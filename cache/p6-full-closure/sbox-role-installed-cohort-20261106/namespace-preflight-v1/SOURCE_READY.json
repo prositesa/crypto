@@ -1,0 +1,204 @@
+{
+  "status": "FROZEN_AUTHOR_STOPPED_SOURCE_PREPARATION_ONLY_EXECUTION_HELD",
+  "claim_main": "da56cefd02ae5957e5be342cd58af1a9e6925f91",
+  "source_head": "adbd532870e8fbaf88617b1a6ae45f988c8f63e9",
+  "gate_sha256": "40dcfa39c9cb892644499796711bcdc65f56dadf88cea3a8fe9203cc6370cb79",
+  "files": {
+    "probe_native.py": {
+      "size": 14593,
+      "sha256": "fa7cea280481ae0ed2d27a36c5475ad4e622f0dcd3a47cd4b0a47ad4056c9835"
+    },
+    "run_probe_once.py": {
+      "size": 10629,
+      "sha256": "bf8a290696863515dc95c020e6c4d3082a59cbaf5d45af6d64cc79cf5540e22e"
+    },
+    "CLAIM.json": {
+      "size": 2652,
+      "sha256": "886bf5f03efb102d87695db76bac53669f9afcad6d111c31ba7453bafd043d7a"
+    },
+    "CLAIM_CORRECTED.json": {
+      "size": 2979,
+      "sha256": "48118b926335d503d68a1d46fb3e1bbe0a0c72a722cb2ab35e623a3efb1fb1a8"
+    }
+  },
+  "producer_correction": {
+    "remote": "snapshot.tar.gz",
+    "retained_local": "router-pack.tar.gz",
+    "staging": "canonical original creation producer bytes, not pretty local creation.json/print newline",
+    "root_ack": "private coordination ACK; original claim unchanged"
+  },
+  "expected_native_files": {
+    "binding.json": [
+      330084,
+      "a19b4f5f7137f26b6d7b4c787318fac47bc7cb4c134dbb8e6829a99584f0ce70"
+    ],
+    "payload.tar.gz": [
+      5745173,
+      "bac74e4ed80c5ebbedb82d6bb5f68761f8ef8af25b22ad2111596a8b9c8842b7"
+    ],
+    "role-payload.json": [
+      262522,
+      "b859bc1298748876327c494e5a1eb26f7338c6556858439c367c57f75f77d293"
+    ],
+    "snapshot.tar.gz": [
+      10859156,
+      "c20074444a157270ba68d9bc1c19c976982333c38490f8f638286002a7833809"
+    ],
+    "staging.json": [
+      137,
+      "a4a4482f7872abac5ac8e060739a3832621e6e35205f3079c3272a938f9f72f9"
+    ]
+  },
+  "checks": [
+    {
+      "case": "both_absent_stays_unknown_not_capability",
+      "result": "PASS_PUBLIC_DATA_ONLY"
+    },
+    {
+      "case": "partial_explicit_unknown_only",
+      "result": "PASS_PUBLIC_DATA_ONLY"
+    },
+    {
+      "case": "wrong_run",
+      "result": "REFUSED_AS_EXPECTED_PUBLIC_DATA"
+    },
+    {
+      "case": "boolean_dev",
+      "result": "REFUSED_AS_EXPECTED_PUBLIC_DATA"
+    },
+    {
+      "case": "claim_retirement",
+      "result": "REFUSED_AS_EXPECTED_PUBLIC_DATA"
+    },
+    {
+      "case": "claim_capability",
+      "result": "REFUSED_AS_EXPECTED_PUBLIC_DATA"
+    },
+    {
+      "case": "extra_field",
+      "result": "REFUSED_AS_EXPECTED_PUBLIC_DATA"
+    },
+    {
+      "case": "missing_mandatory_ns",
+      "result": "REFUSED_AS_EXPECTED_PUBLIC_DATA"
+    },
+    {
+      "case": "boolean_pid",
+      "result": "REFUSED_AS_EXPECTED_PUBLIC_DATA"
+    },
+    {
+      "case": "foreign_file_owner",
+      "result": "REFUSED_AS_EXPECTED_PUBLIC_DATA"
+    },
+    {
+      "case": "file_hardlink",
+      "result": "REFUSED_AS_EXPECTED_PUBLIC_DATA"
+    },
+    {
+      "case": "wrong_file_hash",
+      "result": "REFUSED_AS_EXPECTED_PUBLIC_DATA"
+    },
+    {
+      "case": "unknown_file",
+      "result": "REFUSED_AS_EXPECTED_PUBLIC_DATA"
+    },
+    {
+      "case": "unsupported_config_enum",
+      "result": "REFUSED_AS_EXPECTED_PUBLIC_DATA"
+    },
+    {
+      "case": "bool_ns_inode",
+      "result": "REFUSED_AS_EXPECTED_PUBLIC_DATA"
+    },
+    {
+      "case": "partial_falsely_normal",
+      "result": "REFUSED_AS_EXPECTED_PUBLIC_DATA"
+    },
+    {
+      "case": "duplicate_json_key",
+      "result": "REFUSED_AS_EXPECTED_PUBLIC_DATA"
+    },
+    {
+      "case": "trailing_json",
+      "result": "REFUSED_AS_EXPECTED_PUBLIC_DATA"
+    },
+    {
+      "case": "pretty_noncanonical_json",
+      "result": "REFUSED_AS_EXPECTED_PUBLIC_DATA"
+    },
+    {
+      "case": "config_closed_enum_five_inputs",
+      "result": "PASS_PUBLIC_DATA_ONLY"
+    },
+    {
+      "case": "gzip_valid_truncated_concatenated",
+      "result": "PASS_PUBLIC_DATA_ONLY"
+    }
+  ],
+  "static_checks": [
+    {
+      "argv": [
+        "check",
+        "--no-cache",
+        "--select",
+        "F,E9"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!"
+    },
+    {
+      "argv": [
+        "format",
+        "--check",
+        "--no-cache"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted"
+    }
+  ],
+  "initial_format_check": "would reformat; formatting corrected before freeze, no target or test failure",
+  "static_readonly_scan": {
+    "forbidden_mutation_process_calls": [],
+    "imports": "stdlib only; native target imports no project, subprocess, socket or threading",
+    "native_main_executed": false,
+    "host_main_executed": false
+  },
+  "transport": {
+    "fixed_target": "root@172.31.0.3:22",
+    "ssh": "C:/Windows/System32/OpenSSH/ssh.exe",
+    "source": "captured committed adbd RouterLink/check_target/_router_process, compile exact bytes/fresh module/restore previous registry including None; stdlib executed-import guard",
+    "command": "fixed /usr/local/bin/python3.14 -I -B -S -c captured probe; no argv/options",
+    "command_characters": 14646,
+    "host_timeout": "original QUICK_TIMEOUT_S=120; no hardwall/remote retirement guarantee",
+    "one_attempt": "exclusive local attempt-0001; no retry/copy/upload/target mutation"
+  },
+  "bounds": {
+    "config_compressed": 1048576,
+    "config_decompressed": 8388608,
+    "config_output": "enum and SHA only, never config contents",
+    "proc_stat": 8192,
+    "boot": 128,
+    "offsets": 4096,
+    "native_file_sizes": "exact original five sizes/hash, read blocks <=65536",
+    "run_name_entries": "at most five, unknown refused before member open",
+    "reply_bytes": 32768
+  },
+  "custody": "Root0/positive own PID/native stat start+boot; held nofollow original ancestry using original non-writable Root guards, private700 only role parent/run; original dev27/ino23073093. All file FDs retained; exact before/after path/FD/census and own namespace/boot/start/offsets/config observations. Native proc/ns fstatfs checks; fixed namespace magic links intentionally followed only. Independent FD close attempts; any failure refuses. No PID adoption or original owner/census synthesis.",
+  "limitations": [
+    "DATA controls execute only extracted pure parser functions, no project/native modules or host caller.",
+    "No native source test/SSH/probe/container execution.",
+    "Missing or partial time/config observations never approve capability, imply CONFIG disabled or prove global time.",
+    "Observed configuration enum is reported evidence only, not independent namespace capability acceptance.",
+    "Read-only open/read may update access metadata; no explicit file/dir writes, recovery, deletion, signal, fork or candidate import.",
+    "Original process/namespace retirement remains UNCONFIRMED regardless observed metadata.",
+    "Target kernel supported route, phase/factory/ARM acceptance unchanged and OPEN."
+  ],
+  "effective_plan_inputs": {
+    "SI": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "Linux": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da"
+  },
+  "execution_authorized": false,
+  "phase_accepted": false,
+  "process_retirement": "UNCONFIRMED",
+  "namespace_retirement": "UNCONFIRMED"
+}

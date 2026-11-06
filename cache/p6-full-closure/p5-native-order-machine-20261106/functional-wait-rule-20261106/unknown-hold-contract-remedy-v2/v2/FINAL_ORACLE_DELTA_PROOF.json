@@ -1,0 +1,14 @@
+{
+  "inverse_whole_module_AST_exact": true,
+  "only4added_statements": [
+    "retained_after_ack = risk.durable.repository.lookup(EvaluationRequest(second_intent))",
+    "assert retained_after_ack is None or retained_after_ack.answer.approval is None",
+    "missing_after_ack = await asyncio.to_thread(risk.runtime.core_writer.call, lambda writer: load_row(writer, OrderMachineRow, (key_text(second_key),), clock), wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)",
+    "assert missing_after_ack is None"
+  ],
+  "old155_assertions_exact": true,
+  "new_whole_assertions": 157,
+  "no_reevaluate_or_evidence_budget_change": true,
+  "prior_claim": "eac832589/requirednoBgrantafterACK",
+  "native": "UNRUN; sameUIDbatchreview"
+}

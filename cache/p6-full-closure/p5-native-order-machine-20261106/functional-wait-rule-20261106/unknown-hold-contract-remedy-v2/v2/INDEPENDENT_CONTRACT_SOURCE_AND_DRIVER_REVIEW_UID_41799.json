@@ -1,0 +1,70 @@
+{
+  "status": "CLOSED_SOURCE_AND_UNMONITORED_SDK_DRIVER_DELTA_NATIVE_UNRUN",
+  "scope": "SAME integrated PR134 unknown_hold contract-only fixture batch; original product/peer/source review reused, not repeated",
+  "source_head": "41799c8d9a002fc9c2df518b2fafd9f3ed2b7880",
+  "source_files": 2149,
+  "ready_sha256": "ba642ebb950eedf4756638d98b19ad4bff629345ebee4de8a47cf9f583514ee1",
+  "freeze_sha256": "66ce24339cfef9a40ffb26111f3104da25f1c2dd75b0ff4fb5a283256bd0bb85",
+  "zip_sha256": "21bba6ad0f9b3f09a71cf403f88f8d13234a7fd17ec5189db80d8c23408b8073",
+  "normal_inventory_sha256": "ba14ad5013623ca1d19d014c7e0b1e2b814e85ef6432be597d9ba69934c2088a",
+  "test_sha256": "328468401ebfc44eebf69fc4170832f75a27aad10cf755d5cf365f79372432d7",
+  "driver_sha256": "ffb4ad213ff0811fa1e0281bfa5f161e07c6bc1465c8e90c7ebfe2e7235d0c7b",
+  "inner_sha256": "79bf6afb6e0a8acd43b3f5df338e8991523b6572a8d9d8842a3ef6f8c992ab49",
+  "root_contract_claim": {
+    "main": "eac8325898e2878e1aca5a74f1e98a853df003c8",
+    "file_sha256": "2fcc3e4b431f1c1f12b4fae7d4be8063f82019d8aa77b2929aa849aa3c376f68",
+    "disposition": "Explicitly supersedes impossible B approval/TX1/B SENT expectations; no production change or favorable financial facts"
+  },
+  "findings": [
+    {
+      "id": "UNKNOWN-HOLD-AFTER-ACK-01",
+      "severity": "MEDIUM fixture oracle coverage",
+      "initial_source": "4b30c6a386ebe8b827228226c352163dbee94491",
+      "scenario": "B no-approval/machine absence checked before A ACK, but final checks only dispatch/coverage; explicit contract requires no B grant after ACK",
+      "disposition": "SOURCE_REMEDIED_PENDING_NATIVE",
+      "remedy": "Four appended statements on41799 directly lookup retained B noapproval and actual shared Writer load_row B None with FUNCTIONAL_JOURNAL_WAIT_MS. No B reevaluation/new approval or changed evidence. Independent inverse whole AST exact; all155 prior assertions retained."
+    }
+  ],
+  "independent_checks": {
+    "actual_git_test_equals_packet_and_zip": true,
+    "archive_exact2149_member_set_head_and_hash": true,
+    "product_diff_from_1f35": [
+      "docs/HANDOFF.md",
+      "tests/unit/adapters/test_gate_face_send_window.py"
+    ],
+    "assertions": {
+      "original": 136,
+      "final": 157,
+      "original_multiset_retained": 118,
+      "explicit_superseded": 18,
+      "new_added": 39,
+      "all155_intermediate_assertions_retained": true
+    },
+    "other_four_case_projected_ast": "Independently exact ack/terminal_late/foreign/corrupt after local-import normalization and literal case projection",
+    "whole_finally_native_peer": "Unchanged previous source regions and whole-node inverse; no cleanup/UID/FIFO/timer/peer body changes",
+    "final_four_statement_inverse_exact": true,
+    "outer_to4b30_bytes_inverse_exact": true,
+    "inner_to4b30_bytes_inverse_exact": true,
+    "outer_inner4b30_to_original_v9_ast_inverse": "Independently exact after declared pins/path/report literals only",
+    "reviewer_project_imports_or_tests_or_native": false
+  },
+  "oracle_review": [
+    "A actual native DATA is UNKNOWN with same occupied queue cell, staged sign key and unpersisted original sign timestamp. Queue introspection only observes under mutex; no manual queue/sign/reservation clearing.",
+    "B valid parsed next intent is actually evaluated and must be REJECTED/CALC_FAILURE, no approval or retained grant. Before and after real ACK, no B dispatch or OrderMachineRow. No unapproved TX1/SENT manufactured.",
+    "Genuine rejection audit growth is allowed; native ledger/states/quantity coverage preserved across refusal. Full financial snapshot is captured afterward and unchanged across no-effect operations.",
+    "Actual shared writer is queried for native autocommit and healthy settlement; no new writer financial scan or budget change. Added direct functional Writer reads use unified FUNCTIONAL_JOURNAL_WAIT_MS.",
+    "Exact A repeated DATA write refuses while cell held. Genuine QUERY NEW evidence produces actual ACKED, then real owner._order/native read retires only persisted sign DATA. Same A claim_sent_async returnsFalse with unchanged signed/horizon/DB snapshot and no resend; coverage remains pending.",
+    "Source _retire_postcommit_cell independently observes native autocommit and actual persisted signed row before clearing its own exact queue entry, matching test ordering; SignData accessor observes current worker-mutated data across awaits."
+  ],
+  "driver_review": [
+    "Fixed five DATA cases only; original SDK ContainerSpec user0:0, trusted fixed image, source/scratch mount and original run_container180/MAX6 unchanged.",
+    "No monitoring Tool4, exception-expected success judge, arbitrary args/paths/FD/command interface or new native capability.",
+    "Strict original snapshot/install/run exit0 and fixed five-row report, reaped child/socket/scratch retirement, full source/Git/ZIP/physical/image/CID checks remain. No synthesized pytest count.",
+    "Contract format is native-order-machine-peer-contract-data.v2, not original impossible closed5 acceptance. Guard/Core1001/Clock/factory/LIVE/ARM/IMAGE/phase flags remain false."
+  ],
+  "limits": [
+    "Original generic/enum/monitor/raw failures remain historical; no cause or original whole pass upgraded.",
+    "Native final five-case component is UNRUN; this is source-only review closure and conditional readiness, not execution permission.",
+    "Root retains exact one native release/queue coordination; full production composition/phase/deploy acceptance remains OPEN."
+  ]
+}

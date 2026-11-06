@@ -1,0 +1,53 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_ctl_risk_scope.py tests/architecture/test_exec_static.py tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_mv.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_plans_static.py tests/architecture/test_process_boundaries.py tests/architecture/test_risk_static.py tests/architecture/test_source_text.py tests/architecture/test_status_current_scope.py tests/architecture/test_tripwires.py tests/architecture/test_venue_static.py tests/architecture/test_working_limits_writers.py
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 30%]
+........................................................................ [ 35%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 61%]
+.........................................F.............................. [ 66%]
+........................................................................ [ 71%]
+........................................................................ [ 76%]
+........................................................................ [ 81%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+........................................                                 [100%]
+=================================== FAILURES ===================================
+_______ test_current_status_has_only_its_exact_named_local_network_rows ________
+
+    def test_current_status_has_only_its_exact_named_local_network_rows() -> None:
+        paths = {
+            "src/trader/sys/service/brain_status_rpc.py",
+            "src/trader/sys/service/brain_status_framing.py",
+            "src/trader/sys/service/brain_status_listener.py",
+        }
+        rows = tuple(row for row in EARLY_BRAIN_GRANTS if row.path in paths)
+        assert [(row.path, row.rule, row.detail) for row in rows] == [
+            ("src/trader/sys/service/brain_status_rpc.py", "SCOPE-NET", "imports socket"),
+            ("src/trader/sys/service/brain_status_rpc.py", "SCOPE-NET", "calls sock_accept"),
+            ("src/trader/sys/service/brain_status_rpc.py", "SCOPE-NET", "calls sock_sendall"),
+            ("src/trader/sys/service/brain_status_framing.py", "SCOPE-NET", "imports socket"),
+            ("src/trader/sys/service/brain_status_listener.py", "SCOPE-NET", "imports socket"),
+        ]
+>       assert all(row.document == BRAIN_PLAN + " AMENDMENT 6; B6/B7 current STATUS" for row in rows)
+E       assert False
+E        +  where False = all(<generator object test_current_status_has_only_its_exact_named_local_network_rows.<locals>.<genexpr> at 0x75b6a62dadc0>)
+
+tests/architecture/test_status_current_scope.py:25: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_status_current_scope.py::test_current_status_has_only_its_exact_named_local_network_rows
+1 failed, 1407 passed in 548.84s (0:09:08)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T20:58:25.339579+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 296952, "steps": {"snapshot": {"exit": 0, "seconds": 29.1, "tail": "{\"files\": 2415, \"directories\": 200, \"skipped\": 0}", "files": 2415, "directories": 200, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 551.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1407}, "deselected": 0, "failures": [{"id": "tests/architecture/test_status_current_scope.py::test_current_status_has_only_its_exact_named_local_network_rows", "kind": "failed", "fingerprint": "5bda6b118f1d577ca33c43ef68d6bc31e05d73194fc07cc0933e745bbc762843", "lines": ["E       assert False", "E        +  where False = all(<generator object test_current_status_has_only_its_exact_named_local_network_rows.<locals>.<genexpr> at 0x?>)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/architecture/test_status_current_scope.py::test_current_status_has_only_its_exact_named_local_network_rows
+RED P6-PRIVATE-SOURCE-CURRENT-ARCH13-8364-X86: pytest-A: 2 finding(s)

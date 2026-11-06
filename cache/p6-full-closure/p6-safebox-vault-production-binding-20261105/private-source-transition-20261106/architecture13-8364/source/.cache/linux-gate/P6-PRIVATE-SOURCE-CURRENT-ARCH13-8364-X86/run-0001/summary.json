@@ -1,0 +1,54 @@
+{
+ "label": "P6-PRIVATE-SOURCE-CURRENT-ARCH13-8364-X86",
+ "head": "8364e47accd69877e64e6f1d377309c40947a287",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/architecture/test_status_current_scope.py::test_current_status_has_only_its_exact_named_local_network_rows"
+ ],
+ "started_utc": "2026-11-06T20:58:25.339579+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 296952,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.1,
+   "tail": "{\"files\": 2415, \"directories\": 200, \"skipped\": 0}",
+   "files": 2415,
+   "directories": 200,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 551.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1407
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_status_current_scope.py::test_current_status_has_only_its_exact_named_local_network_rows",
+      "kind": "failed",
+      "fingerprint": "5bda6b118f1d577ca33c43ef68d6bc31e05d73194fc07cc0933e745bbc762843",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = all(<generator object test_current_status_has_only_its_exact_named_local_network_rows.<locals>.<genexpr> at 0x?>)"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

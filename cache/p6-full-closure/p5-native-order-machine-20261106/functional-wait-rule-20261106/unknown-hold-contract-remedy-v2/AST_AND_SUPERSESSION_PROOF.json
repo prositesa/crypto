@@ -1,0 +1,115 @@
+{
+  "status": "CONTRACT_V2_SOURCE_STATIC_READY_NATIVE_UNRUN",
+  "claim": "eac8325898e2878e1aca5a74f1e98a853df003c8/UNKNOWN_HOLD_CONTRACT_REMEDY_CLAIM.json",
+  "all_old_assertions_unchanged": false,
+  "explicit_supersession_count": 18,
+  "supersession_map": [
+    {
+      "original_line": 361,
+      "original_assertion": "answered.answer.approval is not None",
+      "superseded_by": "Actual REJECTED/CALC_FAILURE/noapproval; no retained B grant. Approval expectation superseded by mandatory H1 safety."
+    },
+    {
+      "original_line": 363,
+      "original_assertion": "type(approved_b) is ApprovedOrderIntent",
+      "superseded_by": "Actual REJECTED/CALC_FAILURE/noapproval; no retained B grant. Approval expectation superseded by mandatory H1 safety."
+    },
+    {
+      "original_line": 372,
+      "original_assertion": "type(built) is _Stored",
+      "superseded_by": "No B native dispatch/machine row. Same actualA claim returnsFalse after realACK and nativeownedread; no resend."
+    },
+    {
+      "original_line": 374,
+      "original_assertion": "admitted_b.approval is not None",
+      "superseded_by": "Actual REJECTED/CALC_FAILURE/noapproval; no retained B grant. Approval expectation superseded by mandatory H1 safety."
+    },
+    {
+      "original_line": 375,
+      "original_assertion": "admitted_b.approval.approval_hash == approved_b.approval_hash",
+      "superseded_by": "Actual REJECTED/CALC_FAILURE/noapproval; no retained B grant. Approval expectation superseded by mandatory H1 safety."
+    },
+    {
+      "original_line": 376,
+      "original_assertion": "current.records.commit(admitted_b, built.record) is None",
+      "superseded_by": "Equivalent native DATA/financial invariant retained or strengthened in contract-correct unknowncase; exact supersession reviewed underRootclaim."
+    },
+    {
+      "original_line": 378,
+      "original_assertion": "engine._journal.dispatch_state(second_key) == 'CREATED'",
+      "superseded_by": "No B native dispatch/machine row. Same actualA claim returnsFalse after realACK and nativeownedread; no resend."
+    },
+    {
+      "original_line": 508,
+      "original_assertion": "not current.records._machine._gate_slot.empty()",
+      "superseded_by": "Retainednativeentry remainsone identical queue cell duringUNKNOWN; real persistedACK/actualownedread alone empties it."
+    },
+    {
+      "original_line": 513,
+      "original_assertion": "current.records._machine._sign is None",
+      "superseded_by": "Equivalent native DATA/financial invariant retained or strengthened in contract-correct unknowncase; exact supersession reviewed underRootclaim."
+    },
+    {
+      "original_line": 543,
+      "original_assertion": "second is not None",
+      "superseded_by": "No B native dispatch/machine row. Same actualA claim returnsFalse after realACK and nativeownedread; no resend."
+    },
+    {
+      "original_line": 545,
+      "original_assertion": "not current.records._machine._gate_slot.empty()",
+      "superseded_by": "Retainednativeentry remainsone identical queue cell duringUNKNOWN; real persistedACK/actualownedread alone empties it."
+    },
+    {
+      "original_line": 551,
+      "original_assertion": "retry_b.approval is not None",
+      "superseded_by": "Actual REJECTED/CALC_FAILURE/noapproval; no retained B grant. Approval expectation superseded by mandatory H1 safety."
+    },
+    {
+      "original_line": 554,
+      "original_assertion": "type(tx1_held.value.__cause__).__name__ == 'OrderMachineDataHeldError'",
+      "superseded_by": "No unapproved B TX1 is attempted. Actual riskrefusal plus unchanged ledger/state, writerautocommit and noBrow preserve stronger early-denial safety."
+    },
+    {
+      "original_line": 557,
+      "original_assertion": "str(tx1_held.value.__cause__) == 'ORDER_MACHINE_GATE_DATA_STILL_OWNED'",
+      "superseded_by": "No unapproved B TX1 is attempted. Actual riskrefusal plus unchanged ledger/state, writerautocommit and noBrow preserve stronger early-denial safety."
+    },
+    {
+      "original_line": 584,
+      "original_assertion": "engine._journal.dispatch_state(second.record.key) == 'CREATED'",
+      "superseded_by": "No B native dispatch/machine row. Same actualA claim returnsFalse after realACK and nativeownedread; no resend."
+    },
+    {
+      "original_line": 613,
+      "original_assertion": "await current.records.claim_sent_async(second.record, deadline_ns=send_window(second.record, second.bounds)[0]) is True",
+      "superseded_by": "No B native dispatch/machine row. Same actualA claim returnsFalse after realACK and nativeownedread; no resend."
+    },
+    {
+      "original_line": 622,
+      "original_assertion": "second.record.horizon_local_ns == original_horizon",
+      "superseded_by": "No B native dispatch/machine row. Same actualA claim returnsFalse after realACK and nativeownedread; no resend."
+    },
+    {
+      "original_line": 623,
+      "original_assertion": "engine._journal.dispatch_state(second.record.key) == 'SENT'",
+      "superseded_by": "No B native dispatch/machine row. Same actualA claim returnsFalse after realACK and nativeownedread; no resend."
+    }
+  ],
+  "other_four_case_AST": {
+    "ack": "projected actualcase bodyASTexact after import-only normalization",
+    "terminal_late": "projected actualcase bodyASTexact after import-only normalization",
+    "foreign": "projected actualcase bodyASTexact after import-only normalization",
+    "corrupt": "projected actualcase bodyASTexact after import-only normalization"
+  },
+  "whole_outer_finally_AST_exact": true,
+  "native_peer_program_bytes_exact": true,
+  "semantic_report_format": "native-order-machine-peer-contract-data.v2 (not old impossible closed5 acceptance)",
+  "financial_oracles": "Unchanged native ledger/states/quantitycoverage across genuineRiskGate refusal; fullfinancialsnapshot capturedafterauditedrefusal and exact across forbidden DATA/noresend operations. RealQUERYNEW/ACKED then actualownerread clears onlypersistedsign DATA, nevercoverage.",
+  "statics": "Ruff/format/strictmypy GREEN",
+  "source_sha256": "9cfd69ffc9f352b9a0ca8d8f49df82327f022f906327c4a028fbb19390c43555",
+  "native": "UNRUN; requires UIDreview+Rootexactrelease",
+  "old_helper_assertions": 123,
+  "new_helper_assertions": 142,
+  "old_whole_module_assertions": 136,
+  "new_whole_module_assertions": 155
+}

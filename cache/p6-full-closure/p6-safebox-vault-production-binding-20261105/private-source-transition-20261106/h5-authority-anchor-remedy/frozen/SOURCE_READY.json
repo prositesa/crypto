@@ -1,0 +1,39 @@
+{
+  "claim_commit": "86a436888",
+  "source_rows_file": "tests/hardening/h5/rows/protect.json",
+  "before_sha256": "b4c419b7eb5d6690fcf22c89952a45750f150ab4c64a42852a1c12d7a0445970",
+  "after_sha256": "8fcd0335af7be87d2723dfe17011407330ad00788892f640b2a3538725b3db7f",
+  "authority_source_sha256_unchanged": "eacd730315be85474ffdab712c3f40fb227fbf1ad979dfbe32f77367a224279d",
+  "only_two_rows_changed": true,
+  "all_other_rows_semantically_exact": true,
+  "old_killing_nodes_unchanged": true,
+  "new_anchor_uniqueness": [
+    {
+      "id": "NEW-E16-CF-02",
+      "old_anchor_count": 0,
+      "new_anchor_count": 1,
+      "mutated_source_parses": true,
+      "killing": [
+        "tests/unit/control/test_authority.py::test_a_press_needs_the_fresh_package_hash_and_the_bound_ceilings"
+      ]
+    },
+    {
+      "id": "NEW-E16-CF-03",
+      "old_anchor_count": 0,
+      "new_anchor_count": 1,
+      "mutated_source_parses": true,
+      "killing": [
+        "tests/unit/control/test_authority.py::test_an_unwritable_audit_grants_nothing"
+      ]
+    }
+  ],
+  "CF03_lock_and_all_three_lifetime_checks_and_one_grant_retained": true,
+  "native_kill_UNRUN": true,
+  "phase_accepted": false,
+  "all_other_rows_raw_bytes_exact": true,
+  "head": "8364e47accd69877e64e6f1d377309c40947a287",
+  "freeze_sha256": "5ffa495000470e8716c3beee9217f0c7b5e9609fdaba8428ff119bb5f173d9f2",
+  "zip_sha256": "f7f0675022cb2af5a5676531a998432360ce92dcb6d68fd7d2f14263a4106af7",
+  "tracked_count": 2415,
+  "all221_H5_anchors_now_unique": true
+}

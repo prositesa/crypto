@@ -1,0 +1,212 @@
+{
+  "format": "fixed-role-metadata-host-attempt.v1",
+  "source_head": "adbd532870e8fbaf88617b1a6ae45f988c8f63e9",
+  "gate_sha256": "40dcfa39c9cb892644499796711bcdc65f56dadf88cea3a8fe9203cc6370cb79",
+  "probe_sha256": "bf9245a6b0718e11a142357cddf73ea646cb9505549796dfffdb69b6357792fd",
+  "qualified": false,
+  "phase_accepted": false,
+  "process_retirement": "UNCONFIRMED",
+  "namespace_retirement": "UNCONFIRMED",
+  "native_exit": 0,
+  "raw_sha256": "70b8380e10e6b722881bd289d1c58d3bd1a084e3508f18f83da5829f3fc135b7",
+  "observation": {
+    "census": {
+      "binding.json": {
+        "identity": [
+          27,
+          23073097,
+          33188,
+          0,
+          0,
+          1,
+          330084,
+          1793995574744045781,
+          1793995574744045781
+        ],
+        "sha256": "a19b4f5f7137f26b6d7b4c787318fac47bc7cb4c134dbb8e6829a99584f0ce70",
+        "size": 330084
+      },
+      "payload.tar.gz": {
+        "identity": [
+          27,
+          23073096,
+          33188,
+          0,
+          0,
+          1,
+          5745173,
+          1793995574544047181,
+          1793995574544047181
+        ],
+        "sha256": "bac74e4ed80c5ebbedb82d6bb5f68761f8ef8af25b22ad2111596a8b9c8842b7",
+        "size": 5745173
+      },
+      "role-payload.json": {
+        "identity": [
+          27,
+          23073098,
+          33188,
+          0,
+          0,
+          1,
+          262522,
+          1793995574944044381,
+          1793995574944044381
+        ],
+        "sha256": "b859bc1298748876327c494e5a1eb26f7338c6556858439c367c57f75f77d293",
+        "size": 262522
+      },
+      "snapshot.tar.gz": {
+        "identity": [
+          27,
+          23073095,
+          33188,
+          0,
+          0,
+          1,
+          10859156,
+          1793995573854052012,
+          1793995573854052012
+        ],
+        "sha256": "c20074444a157270ba68d9bc1c19c976982333c38490f8f638286002a7833809",
+        "size": 10859156
+      },
+      "staging.json": {
+        "identity": [
+          27,
+          23073094,
+          33060,
+          0,
+          0,
+          1,
+          137,
+          1793995573274056073,
+          1793995573274056073
+        ],
+        "sha256": "a4a4482f7872abac5ac8e060739a3832621e6e35205f3079c3272a938f9f72f9",
+        "size": 137
+      }
+    },
+    "cleanup_authorized": false,
+    "config": {
+      "availability": "ABSENT_OBSERVED",
+      "time_ns": "UNKNOWN"
+    },
+    "dev": 27,
+    "format": "fixed-role-metadata-observation.v1",
+    "ino": 23073093,
+    "kernel_metadata": {
+      "boot_id": {
+        "fstatfs_type": 40864,
+        "identity": [
+          32,
+          1345878,
+          33060,
+          65534,
+          65534,
+          1,
+          0,
+          1793893993194558969,
+          1793893993194558969
+        ]
+      },
+      "kernel": {
+        "fstatfs_type": 40864,
+        "identity": [
+          32,
+          1345876,
+          16749,
+          65534,
+          65534,
+          1,
+          0,
+          1793893993194558969,
+          1793893993194558969
+        ]
+      },
+      "proc": {
+        "fstatfs_type": 40864,
+        "identity": [
+          32,
+          1,
+          16749,
+          65534,
+          65534,
+          354,
+          0,
+          1793404532496664323,
+          1793404532496664323
+        ]
+      },
+      "random": {
+        "fstatfs_type": 40864,
+        "identity": [
+          32,
+          1345877,
+          16749,
+          65534,
+          65534,
+          1,
+          0,
+          1793893993194558969,
+          1793893993194558969
+        ]
+      },
+      "sys": {
+        "fstatfs_type": 40864,
+        "identity": [
+          32,
+          4026531854,
+          16749,
+          65534,
+          65534,
+          1,
+          0,
+          1793893993194558969,
+          1793893993194558969
+        ]
+      }
+    },
+    "namespace_retirement": "UNCONFIRMED",
+    "namespaces": {
+      "mnt": {
+        "availability": "PRESENT_OBSERVED",
+        "dev": 4,
+        "ino": 4026533479
+      },
+      "pid": {
+        "availability": "PRESENT_OBSERVED",
+        "dev": 4,
+        "ino": 4026533481
+      },
+      "time": {
+        "availability": "ABSENT_OBSERVED"
+      },
+      "time_for_children": {
+        "availability": "ABSENT_OBSERVED"
+      },
+      "user": {
+        "availability": "PRESENT_OBSERVED",
+        "dev": 4,
+        "ino": 4026533385
+      }
+    },
+    "phase_accepted": false,
+    "process_retirement": "UNCONFIRMED",
+    "run": "P6-ROLE-INSTALLED-ADBD-ARM--role-26532eba109abae0c5ce4349aeca7a19",
+    "self": {
+      "boot_id": "58545857-24ed-417b-8efc-b26bde804bb9",
+      "parent_pid": 29089,
+      "pgid": 29090,
+      "pid": 29090,
+      "session": 29090,
+      "start_ticks": 122030668
+    },
+    "status": "BOUNDED_METADATA_OBSERVED",
+    "time_capability_approved": false,
+    "timens_offsets": {
+      "availability": "ABSENT_OBSERVED"
+    }
+  },
+  "status": "BOUNDED_READ_ONLY_METADATA_OBSERVED_NO_RETIREMENT"
+}

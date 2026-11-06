@@ -1,0 +1,115 @@
+{
+  "status": "DEPENDENCY_HELD; concrete parent/integration disposition, not acceptance",
+  "own_head": "a629ee76cfd52ae67a77953a76cf6a013d30cc2d",
+  "actual_main_integrated": "81a5585b67fb42a79e4cdfdf86f713434483c69f",
+  "parents": [
+    {
+      "PR": 48,
+      "head": "a5c2f3793177a56d5b2d36e69041fbdf35578960",
+      "target": "main",
+      "GitHub_state": "OPEN",
+      "current_head_contained": true,
+      "accepted_on_main": false
+    },
+    {
+      "PR": 106,
+      "head": "943ba460c1f5b9e4dea921a0b73dd13faf692cf1",
+      "target": "main",
+      "GitHub_state": "OPEN",
+      "current_head_contained": true,
+      "accepted_on_main": false
+    },
+    {
+      "PR": 125,
+      "head": "0b07be7908cae8c55cd89003badc326c6a8bb0f6",
+      "target": "claude/p6-attestd-runkinds",
+      "GitHub_state": "MERGED",
+      "current_head_contained": true,
+      "accepted_on_main": false
+    },
+    {
+      "PR": 128,
+      "head": "7d2dbf42042bc11b166b0cb981290f02bea5535c",
+      "target": "main",
+      "GitHub_state": "OPEN",
+      "current_head_contained": false,
+      "accepted_on_main": false
+    },
+    {
+      "PR": 129,
+      "head": "6f3fedcc5c14f6446f2132a01ccdab6d9075ba06",
+      "target": "claude/p6-attestd-runkinds",
+      "GitHub_state": "OPEN",
+      "current_head_contained": false,
+      "accepted_on_main": false
+    },
+    {
+      "PR": 131,
+      "head": "db228d82d6cb3bd5900e782565c3baec5ee21de2",
+      "target": "main",
+      "GitHub_state": "OPEN",
+      "current_head_contained": true,
+      "accepted_on_main": false
+    },
+    {
+      "PR": 135,
+      "head": "2650c4837b646cf6c2272746574eea9891d9eebf",
+      "target": "main",
+      "GitHub_state": "OPEN",
+      "current_head_contained": true,
+      "accepted_on_main": false
+    }
+  ],
+  "code_dependency_graph": [
+    "PR125 merged163bab into PR48, NOT main",
+    "PR48a5c + PR106943 + retained PR128f086 + PR129d7bb are contained in PR131db228",
+    "PR131db228 -> PR1352650 -> PR142 current a629",
+    "PR129 current6f3 targets PR48; successor is HANDOFF-only",
+    "PR128 current7d2 is NOT contained: two real source/test files changed since retained f086"
+  ],
+  "required_before_current_architecture_freeze": [
+    "Root disposition of PR128 latest7d2 source successor; integrate via ordinary merge under parent ownership if approved, rather than test known old helper then change it",
+    "Current main81a already ordinary merged; only HANDOFF conflict saved all3 stages; two functional wait auto-merges retained",
+    "Requalify actual merged packet/literal selectors/whole input hashes; native H1-H5 current catalogue is UNRUN"
+  ],
+  "reusable": [
+    "Own twelve Git blobs exact d907 after main merge; bounded ordinary55 retained + failed5PASS and supplemental borrowerPASS + failedRoot2PASS remain valid only for proved unchanged critical inputs",
+    "Current48/106/131/135 heads are already ancestors; do not duplicate their source or remerge solely to reconstruct it",
+    "PR129 d7bb->6f3 noncoord delta empty; no source-triggered native replay",
+    "Existing exact five dependency conflict resolutions and source reviews remain evidence, not parent gate acceptance"
+  ],
+  "must_not_infer": [
+    "Clean HANDOFF-only merge does not accept any parent",
+    "404 before integration included missing upstream files; actual post-integration diff is342files,138385insertions626deletions",
+    "No global400 cap; stack remains scope/dependency held",
+    "Full gate may qualify a committed composition but cannot silently upgrade prior standalone RED/unknown causes or supersede parent acceptance",
+    "Ordinary main merge of PR142 requires verified accepted dependency source on main and final standalone review/gates; operational V1 preparation must ship before invoking SI9 import even though Git ancestry carries import first"
+  ],
+  "full_gate_and_merge": "HELD pending Root concrete inherited-scope disposition and prerequisites, not launched",
+  "source_conflicts": [],
+  "own12_blob_pins": {
+    "src/trader/admin/vault/filevault.py": "260d43754e3772035002167c3d169e10b7f508b4",
+    "src/trader/admin/vault/vault_commands.py": "e9cd5095c47d6b521a09023e2e544d11d2839f07",
+    "tests/unit/vault/test_file_vault_io.py": "faddb97b8b9137dd2455521ad0514f5e6a11f3b8",
+    "tests/unit/vault/test_vault_commands.py": "25a20ded6f42acd8916c1a426e81b46f1f41c801",
+    "tests/unit/vault/test_linux_cli.py": "fe825a5b0c23de18ffbe0f6550331c3c7858be0b",
+    "deploy/router/supervisor.py": "69034647ba5a30bfae52e73026806045ea794d41",
+    "deploy/router/supervisor_image.py": "72cc11f1ddcf6765fb16fa7d5399c3bfe7db445a",
+    "tests/unit/deploy/test_supervisor.py": "1b9137a6546c5d705c3f8ffed0847e6c450599f8",
+    "tests/unit/deploy/test_image_supervisor.py": "02525a7063db5210332351fc6c79a29b18ef87af",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "b8e7e079cde2c5f1679aabedfb7a68e6ac22fbb5",
+    "deploy/router/SI9_SOURCE_PREPARATION.md": "82ea1d930a5960d5cd45efd42949f066257f16ff",
+    "tests/unit/deploy/test_sbox_source_preparation_kit.py": "d0457db96510c90b9aa18a2d6bd793cba0e22eb7"
+  },
+  "auto_merged_tests": {
+    "tests/unit/service/test_admin_composition.py": {
+      "all_assert_AST_exact": true,
+      "delta": "Main FUNCTIONAL_JOURNAL_WAIT_MS import and constructor values only; inherited bodies retained"
+    },
+    "tests/unit/store/test_execution_runtime.py": {
+      "all_assert_AST_exact": true,
+      "delta": "Main FUNCTIONAL_JOURNAL_WAIT_MS import and constructor values only; inherited bodies retained"
+    }
+  },
+  "phase_accepted": false
+}

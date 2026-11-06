@@ -1,0 +1,34 @@
+{
+  "claim_main": "58d3c49b7bf84b122e06df106b73b663c890319a",
+  "source_basis": "8364e47accd69877e64e6f1d377309c40947a287",
+  "file": "tests/architecture/test_status_current_scope.py",
+  "before_sha256": "c668e5977695ec0dc41768633de466423d08aad785f6790a8efcf9385226d5e3",
+  "candidate_sha256": "9e51aaff5520838cb36349567bfff2d0a92bc200c494072c41489b300e658885",
+  "actual_grant_source_sha256_unchanged": "4ea3f8d8bbb130640a45bb0f4aa05b6e612fb1134624d161863aa020a7d36138",
+  "delta": "Module docstring and one exact closed document suffix only",
+  "whole_AST_inverse_exact": true,
+  "all_other_function_AST_exact": true,
+  "five_exact_path_rule_detail_assertion_unchanged": true,
+  "UID_and_AF_UNIX_and_negative_assertions_exact": true,
+  "actual_all_five_grants_document_matches_new_literal_by_AST": true,
+  "native_failed_selector": "tests/architecture/test_status_current_scope.py::test_current_status_has_only_its_exact_named_local_network_rows",
+  "native_UNRUN": true,
+  "branch_edited": false,
+  "branch_head_remains_held": "75e24289a47fb7c4e1580c0f2abc790a6dce7f14",
+  "phase_accepted": false,
+  "host_static_checks": [
+    {
+      "check": "format",
+      "exit": 0
+    },
+    {
+      "check": "ruff",
+      "exit": 0
+    },
+    {
+      "check": "mypy whole module via shadow file",
+      "exit": 0
+    }
+  ],
+  "formatting": "Canonical formatter wraps the changed literal assertion only; AST inverse exact."
+}

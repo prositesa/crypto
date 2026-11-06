@@ -1,0 +1,103 @@
+{
+  "status": "READONLY_PROPOSED_ORACLE_DISPOSITION_NOT_ACCEPTED",
+  "source": "1f35cda8a4ecdd81943141e9da17eb79f711cd4f",
+  "test_sha256": "0d3934900ffb063137db2bba1d4ca644654c18b8962adc5ec04b24df6103ddb8",
+  "actual_monitor_raw": "6ea622560e91abf9fb81c20f10dff2364f7cd06fac2ade648e3735fedaf231f0",
+  "mandatory_contract": [
+    {
+      "path": "src/trader/risk/engine.py",
+      "lines": "425-458",
+      "rule": "_increase_view requires no dispatched coveragepending before newrisk."
+    },
+    {
+      "path": "src/trader_domain/risk_reservations.py",
+      "lines": "12-15,1063-1083",
+      "rule": "Retained boundquantities project dispatched, coveragepending blocksnewincreases."
+    },
+    {
+      "path": "src/trader/risk/durable_repository.py",
+      "lines": "661-684",
+      "rule": "Genuine nativeTX1A applies DISPATCHbinding."
+    },
+    {
+      "path": "src/trader/store/repos/order_machine.py",
+      "lines": "prepare_primary",
+      "rule": "Nativeprimary requiresLIVE PRIMARY, cannotmoveB toforeignbook toborrowthisscope."
+    }
+  ],
+  "legal_order_analysis": "BapprovalafterAdispatch mandatoryrefused; movingBapprovalearlier leaves stalegoverningroot before BnativeTX1; nativeprepare_entry permitsownDISPATCHEDidempotentreceipt butnoforeignnewgrant. No holdclear/financialmutation/caprelaxation allowed.",
+  "proposal": "Contractcorrectunknownhold: genuineBentryrefused, Aheldrisk/ts/cell intact, noBdispatch/noadditionalsign, financialwriterhealthy; actualQueryNEW A->ACKED then actualownedread drainsprovenpostcommit signdata andsameAclaimFalse/noresend, coverageobligationstillretained. Other4cases unchanged.",
+  "report_semantics": "Explicitnewcontractscope/reportversion proposed; nevercarryoriginalimpossiblepositive asacceptedold5.",
+  "dependent_assertions": [
+    {
+      "line": 378,
+      "original_assert": "engine._journal.dispatch_state(second_key) == 'CREATED'",
+      "status": "PROPOSE_SUPERSESSION_REQUIRED_NOT_EDITED",
+      "reason": "Dependent on impossible secondLIVEapproval/dispatch afterAcoveragepending",
+      "replacement_obligation": "Genuine RiskGate refusal/noapproval/noBdispatch/noadditionalrequest; retainAfinancialcoverage/signData untilrealpostcommit evidence, thennoresend."
+    },
+    {
+      "line": 543,
+      "original_assert": "second is not None",
+      "status": "PROPOSE_SUPERSESSION_REQUIRED_NOT_EDITED",
+      "reason": "Dependent on impossible secondLIVEapproval/dispatch afterAcoveragepending",
+      "replacement_obligation": "Genuine RiskGate refusal/noapproval/noBdispatch/noadditionalrequest; retainAfinancialcoverage/signData untilrealpostcommit evidence, thennoresend."
+    },
+    {
+      "line": 544,
+      "original_assert": "second_intent is not None",
+      "status": "PROPOSE_SUPERSESSION_REQUIRED_NOT_EDITED",
+      "reason": "Dependent on impossible secondLIVEapproval/dispatch afterAcoveragepending",
+      "replacement_obligation": "Genuine RiskGate refusal/noapproval/noBdispatch/noadditionalrequest; retainAfinancialcoverage/signData untilrealpostcommit evidence, thennoresend."
+    },
+    {
+      "line": 551,
+      "original_assert": "retry_b.approval is not None",
+      "status": "PROPOSE_SUPERSESSION_REQUIRED_NOT_EDITED",
+      "reason": "Dependent on impossible secondLIVEapproval/dispatch afterAcoveragepending",
+      "replacement_obligation": "Genuine RiskGate refusal/noapproval/noBdispatch/noadditionalrequest; retainAfinancialcoverage/signData untilrealpostcommit evidence, thennoresend."
+    },
+    {
+      "line": 554,
+      "original_assert": "type(tx1_held.value.__cause__).__name__ == 'OrderMachineDataHeldError'",
+      "status": "PROPOSE_SUPERSESSION_REQUIRED_NOT_EDITED",
+      "reason": "Dependent on impossible secondLIVEapproval/dispatch afterAcoveragepending",
+      "replacement_obligation": "Genuine RiskGate refusal/noapproval/noBdispatch/noadditionalrequest; retainAfinancialcoverage/signData untilrealpostcommit evidence, thennoresend."
+    },
+    {
+      "line": 557,
+      "original_assert": "str(tx1_held.value.__cause__) == 'ORDER_MACHINE_GATE_DATA_STILL_OWNED'",
+      "status": "PROPOSE_SUPERSESSION_REQUIRED_NOT_EDITED",
+      "reason": "Dependent on impossible secondLIVEapproval/dispatch afterAcoveragepending",
+      "replacement_obligation": "Genuine RiskGate refusal/noapproval/noBdispatch/noadditionalrequest; retainAfinancialcoverage/signData untilrealpostcommit evidence, thennoresend."
+    },
+    {
+      "line": 584,
+      "original_assert": "engine._journal.dispatch_state(second.record.key) == 'CREATED'",
+      "status": "PROPOSE_SUPERSESSION_REQUIRED_NOT_EDITED",
+      "reason": "Dependent on impossible secondLIVEapproval/dispatch afterAcoveragepending",
+      "replacement_obligation": "Genuine RiskGate refusal/noapproval/noBdispatch/noadditionalrequest; retainAfinancialcoverage/signData untilrealpostcommit evidence, thennoresend."
+    },
+    {
+      "line": 613,
+      "original_assert": "await current.records.claim_sent_async(second.record, deadline_ns=send_window(second.record, second.bounds)[0]) is True",
+      "status": "PROPOSE_SUPERSESSION_REQUIRED_NOT_EDITED",
+      "reason": "Dependent on impossible secondLIVEapproval/dispatch afterAcoveragepending",
+      "replacement_obligation": "Genuine RiskGate refusal/noapproval/noBdispatch/noadditionalrequest; retainAfinancialcoverage/signData untilrealpostcommit evidence, thennoresend."
+    },
+    {
+      "line": 622,
+      "original_assert": "second.record.horizon_local_ns == original_horizon",
+      "status": "PROPOSE_SUPERSESSION_REQUIRED_NOT_EDITED",
+      "reason": "Dependent on impossible secondLIVEapproval/dispatch afterAcoveragepending",
+      "replacement_obligation": "Genuine RiskGate refusal/noapproval/noBdispatch/noadditionalrequest; retainAfinancialcoverage/signData untilrealpostcommit evidence, thennoresend."
+    },
+    {
+      "line": 623,
+      "original_assert": "engine._journal.dispatch_state(second.record.key) == 'SENT'",
+      "status": "PROPOSE_SUPERSESSION_REQUIRED_NOT_EDITED",
+      "reason": "Dependent on impossible secondLIVEapproval/dispatch afterAcoveragepending",
+      "replacement_obligation": "Genuine RiskGate refusal/noapproval/noBdispatch/noadditionalrequest; retainAfinancialcoverage/signData untilrealpostcommit evidence, thennoresend."
+    }
+  ]
+}

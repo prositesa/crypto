@@ -1,0 +1,41 @@
+{
+  "status": "ROOT_CLAIMED_KERNEL_PROCFS_OBSERVATION_REMEDY_BEFORE_EDITS",
+  "owner": "UID author / Root observer integration / win-naji",
+  "files": [
+    "probe_native.py",
+    "run_probe_once.py",
+    "SOURCE_READY.json"
+  ],
+  "base": "Preserve V1/V2 bytes and both failed attempts. Continue immutable adbd transport/read-only fixed metadata purpose.",
+  "evidence": {
+    "public_facts_result_sha256": "b917c7b27c0e89974f40e1bed1485873cd5c3f060dab573de4b330af677f443f",
+    "native_raw_sha256": "cd9971c173774d84ae0e5579821abe2c415c797693a6c0887fec8b7538ea888a",
+    "proc_device": 32,
+    "proc_inode": 1,
+    "proc_native_owner": [
+      65534,
+      65534
+    ],
+    "native_resuid": [
+      0,
+      0,
+      0
+    ],
+    "native_resgid": [
+      0,
+      0,
+      0
+    ],
+    "procfs_magic": 40864,
+    "all_observed_identity_fields_stable": true
+  },
+  "cause": "Original observational helper wrongly requires ordinary Root0 custody on the kernel procfs root. The native directory is actual procfs, read-only to group/world, stable held identity, but reports UID/GID65534 while process is truly Root0. This does not by itself prove why that mapping occurs.",
+  "effective_inputs": "SI7298b6ec and Linux39918b4d unchanged; no new product capability or Root authority.",
+  "exact_remedy": "Treat fixed kernel procfs directory/sysctl/config observations as kernel-produced public metadata, not ordinary Root-owned artifact custody. Require actual PROCFS magic, held native identity/path and unchanged actual ownership/mode; record actual owner without coercing it to0 or inventing a default. Keep own-process/proc namespace link Root/birth/PID binding, all ordinary root/scratch/run/staging/upload Root0/single-link/mode/hash checks, actual process Root0 and every other guard unchanged. No generic caller switch or UID fallback.",
+  "scope": "Metadata observer only. No production Root/Guard/namespace policy edits, no chmod/chown/mount/RouterOS action. No dropped physical custody guard or invented namespace ID/config capability.",
+  "reads": "Same original fixed self proc/ns/timens_offsets/config.gz and original five staging/upload files. No extra process scan/credential/env/cmdline/product paths.",
+  "next": "Author coherent metadata-only adapter, declare exact proc classification and before/after ownership observations; freeze actual inverse and local controls. Root checks exact source then one fixed observer attempt. No automatic retry or candidate run.",
+  "phase_accepted": false,
+  "process_retirement": "UNCONFIRMED",
+  "namespace_retirement": "UNCONFIRMED"
+}

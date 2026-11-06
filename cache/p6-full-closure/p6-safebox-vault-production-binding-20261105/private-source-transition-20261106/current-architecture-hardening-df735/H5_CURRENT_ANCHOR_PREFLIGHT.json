@@ -1,0 +1,1576 @@
+{
+  "head": "df735a11c40150e2791cd0fc0696c216afa3d5ef",
+  "counts": {
+    "UNKNOWN": 108,
+    "RUN": 220,
+    "IN_SUITE": 78,
+    "EQUIVALENT": 1
+  },
+  "RUN_and_EQUIVALENT_rows": [
+    {
+      "id": "NEW-E12-CF-01",
+      "kind": "RUN",
+      "module": "trader_domain.exec_machine",
+      "target": "src/trader_domain/exec_machine.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E5-CF-01",
+      "kind": "RUN",
+      "module": "trader.execution.volatile",
+      "target": "src/trader/execution/volatile.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E5-CF-02",
+      "kind": "RUN",
+      "module": "trader.execution.ejournal",
+      "target": "src/trader/execution/ejournal.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E5-CF-03",
+      "kind": "RUN",
+      "module": "trader.execution.ejournal",
+      "target": "src/trader/execution/ejournal.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-88",
+      "kind": "RUN",
+      "module": "trader_domain.outcomes",
+      "target": "src/trader_domain/outcomes.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-89",
+      "kind": "RUN",
+      "module": "trader_domain.outcomes",
+      "target": "src/trader_domain/outcomes.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E1-KNOWN-RANDOM-CID",
+      "kind": "RUN",
+      "module": "trader_domain.exec_ids",
+      "target": "src/trader_domain/exec_ids.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E1-CF-01-BOOK-HASH-DOMAIN",
+      "kind": "RUN",
+      "module": "trader_domain.exec_ids",
+      "target": "src/trader_domain/exec_ids.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E1-CF-02-SCOPE-ACCOUNT-SEGMENT",
+      "kind": "RUN",
+      "module": "trader_domain.venue_models",
+      "target": "src/trader_domain/venue_models.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E1-CF-03-STRICT-DECIMAL-QUANTITY",
+      "kind": "RUN",
+      "module": "trader_domain.venue_models",
+      "target": "src/trader_domain/venue_models.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E1-CF-04-UNTRUSTED-SNAPSHOT",
+      "kind": "RUN",
+      "module": "trader_domain.venue_models",
+      "target": "src/trader_domain/venue_models.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E2-KNOWN-GTX-AS-GTD",
+      "kind": "RUN",
+      "module": "trader_domain.exec_plan",
+      "target": "src/trader_domain/exec_plan.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E2-CF-01-TERMINAL-REGRESSION",
+      "kind": "RUN",
+      "module": "trader_domain.exec_machine",
+      "target": "src/trader_domain/exec_machine.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+      "kind": "RUN",
+      "module": "trader_domain.exec_machine",
+      "target": "src/trader_domain/exec_machine.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+      "kind": "RUN",
+      "module": "trader_domain.exec_machine",
+      "target": "src/trader_domain/exec_machine.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+      "kind": "RUN",
+      "module": "trader_domain.exec_machine",
+      "target": "src/trader_domain/exec_machine.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+      "kind": "RUN",
+      "module": "trader_domain.exec_machine",
+      "target": "src/trader_domain/exec_machine.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+      "kind": "RUN",
+      "module": "trader_domain.exec_machine",
+      "target": "src/trader_domain/exec_machine.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+      "kind": "RUN",
+      "module": "trader_domain.exec_machine",
+      "target": "src/trader_domain/exec_machine.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-07",
+      "kind": "RUN",
+      "module": "trader.store.migrate",
+      "target": "src/trader/store/migrate.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-08",
+      "kind": "RUN",
+      "module": "trader.store.repos.base",
+      "target": "src/trader/store/repos/base.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-85",
+      "kind": "RUN",
+      "module": "trader.store.repos.base",
+      "target": "src/trader/store/repos/base.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-27",
+      "kind": "RUN",
+      "module": "trader.adapters.binance.trade_face",
+      "target": "src/trader/adapters/binance/trade_face.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-70",
+      "kind": "RUN",
+      "module": "trader_domain.venue_core",
+      "target": "src/trader_domain/venue_core.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-74",
+      "kind": "RUN",
+      "module": "trader_domain.venue_core",
+      "target": "src/trader_domain/venue_core.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-75",
+      "kind": "RUN",
+      "module": "trader_domain.venue_core",
+      "target": "src/trader_domain/venue_core.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-78",
+      "kind": "RUN",
+      "module": "trader_domain.venue_core",
+      "target": "src/trader_domain/venue_core.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-04",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "target": "src/trader/execution/engine.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-91a",
+      "kind": "RUN",
+      "module": "trader_domain.exec_plan",
+      "target": "src/trader_domain/exec_plan.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-91b",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "target": "src/trader/execution/tools.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-93",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "target": "src/trader/execution/tools.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-94",
+      "kind": "RUN",
+      "module": "trader_domain.exec_plan",
+      "target": "src/trader_domain/exec_plan.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-E14-CLOSE",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "target": "src/trader/execution/tools.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-92",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "target": "src/trader/execution/tools.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E14R-R01",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "target": "src/trader/execution/tools.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E14R-R02",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "target": "src/trader/execution/tools.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E14R-R03",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "target": "src/trader/execution/tools.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E14R-R04",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "target": "src/trader/execution/tools.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E14R-R06",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "target": "src/trader/execution/tools.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E14R-R07",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "target": "src/trader/execution/tools.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E14R-R08",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "target": "src/trader/execution/tools.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E14R-R10",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "target": "src/trader/execution/tools.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E14R-R15",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "target": "src/trader/execution/tools.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E14R-R12",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "target": "src/trader/execution/tools.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E14R-R17",
+      "kind": "RUN",
+      "module": "trader.execution.tools",
+      "target": "src/trader/execution/tools.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E11-CF-01",
+      "kind": "RUN",
+      "module": "trader.execution.rate",
+      "target": "src/trader/execution/rate.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E11-CF-02",
+      "kind": "RUN",
+      "module": "trader.execution.rate",
+      "target": "src/trader/execution/rate.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E11-CF-03",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "target": "src/trader/execution/engine.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E11-CF-04",
+      "kind": "RUN",
+      "module": "trader.execution.rate",
+      "target": "src/trader/execution/rate.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E11-CF-05",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "target": "src/trader/execution/engine.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E11-CF-06",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "target": "src/trader/execution/engine.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E11-CF-07",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "target": "src/trader/execution/engine.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E11-CF-08",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "target": "src/trader/execution/engine.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E11-CF-09",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "target": "src/trader/execution/engine.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E11-CF-10",
+      "kind": "RUN",
+      "module": "trader.execution.intake",
+      "target": "src/trader/execution/intake.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E11-CF-11",
+      "kind": "RUN",
+      "module": "trader.execution.intake",
+      "target": "src/trader/execution/intake.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E11-CF-12",
+      "kind": "RUN",
+      "module": "trader.execution.intake",
+      "target": "src/trader/execution/intake.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E11-CF-13",
+      "kind": "RUN",
+      "module": "trader.execution.rate",
+      "target": "src/trader/execution/rate.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E11-CF-14",
+      "kind": "RUN",
+      "module": "trader.bus.timers",
+      "target": "src/trader/bus/timers.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E11-CF-15",
+      "kind": "RUN",
+      "module": "trader.bus.timers",
+      "target": "src/trader/bus/timers.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E11-CF-16",
+      "kind": "RUN",
+      "module": "trader.bus.outbox",
+      "target": "src/trader/bus/outbox.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E15-CF-01",
+      "kind": "RUN",
+      "module": "trader.adapters.paper.wire",
+      "target": "src/trader/adapters/paper/wire.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E15-CF-02",
+      "kind": "RUN",
+      "module": "trader.adapters.paper.venue",
+      "target": "src/trader/adapters/paper/venue.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E15-CF-03",
+      "kind": "RUN",
+      "module": "trader.adapters.paper.venue",
+      "target": "src/trader/adapters/paper/venue.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E15-CF-04",
+      "kind": "RUN",
+      "module": "trader.adapters.paper.venue",
+      "target": "src/trader/adapters/paper/venue.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E15-CF-05",
+      "kind": "RUN",
+      "module": "trader.adapters.paper.wire",
+      "target": "src/trader/adapters/paper/wire.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-01",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.senders",
+      "target": "src/trader_safebox/gate/senders.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-02",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.http",
+      "target": "src/trader_safebox/gate/http.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-03",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "target": "src/trader_safebox/gate/server.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-04",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.relay",
+      "target": "src/trader_safebox/gate/relay.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-05",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "target": "src/trader_safebox/gate/admission.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-06",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.listenkey",
+      "target": "src/trader_safebox/gate/listenkey.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-07",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.senders",
+      "target": "src/trader_safebox/gate/senders.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-08",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "target": "src/trader_safebox/gate/conn.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-09",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "target": "src/trader_safebox/gate/admission.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-10",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.web",
+      "target": "src/trader_safebox/gate/web.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-11",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "target": "src/trader_safebox/gate/admission.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-12",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "target": "src/trader_safebox/gate/conn.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-13",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "target": "src/trader_safebox/gate/server.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-14",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "target": "src/trader_safebox/gate/admission.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-15",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.journal",
+      "target": "src/trader_safebox/gate/journal.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-16",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "target": "src/trader_safebox/gate/server.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-17",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.clock",
+      "target": "src/trader_safebox/gate/clock.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-18",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.clock",
+      "target": "src/trader_safebox/gate/clock.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-19",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.clock",
+      "target": "src/trader_safebox/gate/clock.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-20",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "target": "src/trader_safebox/gate/server.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-21",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.decoder",
+      "target": "src/trader_safebox/gate/decoder.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-22",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.senders",
+      "target": "src/trader_safebox/gate/senders.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-23",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.senders",
+      "target": "src/trader_safebox/gate/senders.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-24",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.senders",
+      "target": "src/trader_safebox/gate/senders.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-25",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.verbs",
+      "target": "src/trader_safebox/gate/verbs.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-26",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "target": "src/trader_safebox/gate/weight.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-27",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "target": "src/trader_safebox/gate/weight.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-28",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "target": "src/trader_safebox/gate/weight.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-29",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "target": "src/trader_safebox/gate/weight.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-30",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "target": "src/trader_safebox/gate/weight.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-31",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "target": "src/trader_safebox/gate/server.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-32",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "target": "src/trader_safebox/gate/weight.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-33",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.journal",
+      "target": "src/trader_safebox/gate/journal.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-34",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "target": "src/trader_safebox/gate/weight.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-35",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "target": "src/trader_safebox/gate/server.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-36",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "target": "src/trader_safebox/gate/weight.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-37",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.journal",
+      "target": "src/trader_safebox/gate/journal.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-38",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.journal",
+      "target": "src/trader_safebox/gate/journal.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-PREAUTH-READ",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "target": "src/trader_safebox/gate/admission.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-KERNEL-PID-FABRICATED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "target": "src/trader_safebox/gate/admission.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-PREQUOTA-READ",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "target": "src/trader_safebox/gate/admission.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-REFUSED-SOCKET-NOT-CLOSED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "target": "src/trader_safebox/gate/admission.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-LEASE-QUOTA-NOT-RELEASED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "target": "src/trader_safebox/gate/admission.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-FRAME-FAILURE-LEASE-NOT-CLOSED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "target": "src/trader_safebox/gate/conn.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-NONCORE-WRITE-VERB-ACCEPTED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "target": "src/trader_safebox/gate/admission.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-OVERSIZE-BODY-READ-BEFORE-REFUSAL",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "target": "src/trader_safebox/gate/conn.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-NEXT-FRAME-PREFETCH",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "target": "src/trader_safebox/gate/conn.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-BOOL-VERSION-ACCEPTED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "target": "src/trader_safebox/gate/conn.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-UNKNOWN-VERSION-ACCEPTED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "target": "src/trader_safebox/gate/conn.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-OUTER-PEER-FIELDS-IGNORED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "target": "src/trader_safebox/gate/conn.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-NONCANONICAL-FRAME-ACCEPTED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.conn",
+      "target": "src/trader_safebox/gate/conn.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-PEER-POLICY-MUTABLE",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.peers",
+      "target": "src/trader_safebox/gate/peers.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-UNSUPPORTED-PA-MODE-FALLBACK",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "target": "src/trader_safebox/gate/admission.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-CANCELLATION-LEASE-NOT-CLOSED",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.admission",
+      "target": "src/trader_safebox/gate/admission.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-H1FIX-01",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.journal",
+      "target": "src/trader_safebox/gate/journal.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-H1FIX-02",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.journal",
+      "target": "src/trader_safebox/gate/journal.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-H1FIX-03",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "target": "src/trader_safebox/gate/server.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-H1FIX-04",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "target": "src/trader_safebox/gate/server.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-H1FIX-05",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.server",
+      "target": "src/trader_safebox/gate/server.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-H1FIX-06",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "target": "src/trader_safebox/gate/weight.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-H1FIX-07",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "target": "src/trader_safebox/gate/weight.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-H1FIX-08",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "target": "src/trader_safebox/gate/weight.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-H1FIX-09",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "target": "src/trader_safebox/gate/weight.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-H1FIX-10",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "target": "src/trader_safebox/gate/weight.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-H1FIX-11",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "target": "src/trader_safebox/gate/weight.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-H1FIX-12",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.weight",
+      "target": "src/trader_safebox/gate/weight.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "GATE-H1FIX-13",
+      "kind": "RUN",
+      "module": "trader_safebox.gate.verbs",
+      "target": "src/trader_safebox/gate/verbs.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "H3-M08-COMPUTED",
+      "kind": "RUN",
+      "module": "trader.adapters.base.transport.model",
+      "target": "src/trader/adapters/base/transport/model.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-13",
+      "kind": "RUN",
+      "module": "trader_domain.outcomes",
+      "target": "src/trader_domain/outcomes.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-28",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-29",
+      "kind": "RUN",
+      "module": "trader_domain.exec_plan",
+      "target": "src/trader_domain/exec_plan.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-30",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-32",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-33",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-35",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-36",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-37",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-38",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-39",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-40",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-64",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-65",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-66",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-67",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-81",
+      "kind": "RUN",
+      "module": "trader.execution.guard",
+      "target": "src/trader/execution/guard.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E12R-P02",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E12R-P03",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E12R-P04",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E12R-P06",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E12R-P08",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E12R-P09",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E12R-P11",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E12R-G01",
+      "kind": "RUN",
+      "module": "trader.execution.guard",
+      "target": "src/trader/execution/guard.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E12R-G03",
+      "kind": "RUN",
+      "module": "trader.execution.guard",
+      "target": "src/trader/execution/guard.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E12R-S01",
+      "kind": "RUN",
+      "module": "trader.execution.settings_writes",
+      "target": "src/trader/execution/settings_writes.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E12R-S02",
+      "kind": "RUN",
+      "module": "trader.execution.settings_writes",
+      "target": "src/trader/execution/settings_writes.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E12R-S03",
+      "kind": "RUN",
+      "module": "trader.execution.settings_writes",
+      "target": "src/trader/execution/settings_writes.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E12R-E01",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "target": "src/trader/execution/engine.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E12R-E02",
+      "kind": "RUN",
+      "module": "trader.execution.engine",
+      "target": "src/trader/execution/engine.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E16-CF-01",
+      "kind": "RUN",
+      "module": "trader.sys.control.live_gate",
+      "target": "src/trader/sys/control/live_gate.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E16-CF-02",
+      "kind": "RUN",
+      "module": "trader.sys.control.authority",
+      "target": "src/trader/sys/control/authority.py",
+      "anchor_occurrences": 0
+    },
+    {
+      "id": "NEW-E16-CF-03",
+      "kind": "RUN",
+      "module": "trader.sys.control.authority",
+      "target": "src/trader/sys/control/authority.py",
+      "anchor_occurrences": 0
+    },
+    {
+      "id": "NEW-E16-CF-04",
+      "kind": "RUN",
+      "module": "trader.sys.control.authority",
+      "target": "src/trader/sys/control/authority.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E16-CF-05",
+      "kind": "RUN",
+      "module": "trader.sys.control.golive_package",
+      "target": "src/trader/sys/control/golive_package.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E16-CF-06",
+      "kind": "RUN",
+      "module": "trader.sys.control.emergency_mode",
+      "target": "src/trader/sys/control/emergency_mode.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E16-CF-07",
+      "kind": "RUN",
+      "module": "trader.sys.control.actions",
+      "target": "src/trader/sys/control/actions.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E16-PACKAGE-LINE-COUNT-9",
+      "kind": "RUN",
+      "module": "trader.sys.control.golive_package",
+      "target": "src/trader/sys/control/golive_package.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E16-EMERGENCY-MODE-OPENS-CORE-DB",
+      "kind": "RUN",
+      "module": "trader.sys.control.emergency_mode",
+      "target": "src/trader/sys/control/emergency_mode.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E16R-L3",
+      "kind": "EQUIVALENT",
+      "module": "trader.sys.control.live_gate",
+      "target": "src/trader/sys/control/live_gate.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-60",
+      "kind": "RUN",
+      "module": "trader_domain.admin_wire",
+      "target": "src/trader_domain/admin_wire.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E17-VERB-BEYOND-LIST",
+      "kind": "RUN",
+      "module": "trader_domain.admin_wire",
+      "target": "src/trader_domain/admin_wire.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-84",
+      "kind": "RUN",
+      "module": "trader_domain.admin_wire",
+      "target": "src/trader_domain/admin_wire.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "F-01",
+      "kind": "RUN",
+      "module": "tests.contract.venue.binance_venue",
+      "target": "tests/contract/venue/binance_venue.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "F-02",
+      "kind": "RUN",
+      "module": "tests.contract.venue.binance_venue",
+      "target": "tests/contract/venue/binance_venue.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "F-03",
+      "kind": "RUN",
+      "module": "tests.contract.venue.binance_venue",
+      "target": "tests/contract/venue/binance_venue.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "F-04",
+      "kind": "RUN",
+      "module": "tests.contract.venue.binance_venue",
+      "target": "tests/contract/venue/binance_venue.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "F-05",
+      "kind": "RUN",
+      "module": "tests.contract.venue.binance_venue",
+      "target": "tests/contract/venue/binance_venue.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "F-06",
+      "kind": "RUN",
+      "module": "tests.contract.venue.binance_venue",
+      "target": "tests/contract/venue/binance_venue.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "F-07",
+      "kind": "RUN",
+      "module": "tests.contract.venue.binance_venue",
+      "target": "tests/contract/venue/binance_venue.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "SI6R-M19",
+      "kind": "RUN",
+      "module": "trader_safebox.guard.view",
+      "target": "src/trader_safebox/guard/view.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-17",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "target": "src/trader_domain/recon_model.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-31",
+      "kind": "RUN",
+      "module": "trader.execution.protection",
+      "target": "src/trader/execution/protection.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-45",
+      "kind": "RUN",
+      "module": "trader.recon.recon",
+      "target": "src/trader/recon/recon.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-46",
+      "kind": "RUN",
+      "module": "trader.recon.recon",
+      "target": "src/trader/recon/recon.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-47",
+      "kind": "RUN",
+      "module": "trader.recon.recon",
+      "target": "src/trader/recon/recon.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-48",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "target": "src/trader_domain/recon_model.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-49",
+      "kind": "RUN",
+      "module": "trader.recon.recon",
+      "target": "src/trader/recon/recon.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-50",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "target": "src/trader_domain/recon_model.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-51",
+      "kind": "RUN",
+      "module": "trader.recon.recon",
+      "target": "src/trader/recon/recon.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-52",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "target": "src/trader_domain/recon_model.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-53",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "target": "src/trader_domain/recon_model.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-54",
+      "kind": "RUN",
+      "module": "trader.adapters.base.user_stream",
+      "target": "src/trader/adapters/base/user_stream.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-54-E13",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "target": "src/trader_domain/recon_model.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-55",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "target": "src/trader_domain/recon_model.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "M5-55-E13",
+      "kind": "RUN",
+      "module": "trader.recon.recon",
+      "target": "src/trader/recon/recon.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E3-CF-01",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "target": "src/trader_domain/recon_model.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E3-CF-02",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "target": "src/trader_domain/recon_model.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E3-CF-03",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "target": "src/trader_domain/recon_model.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E3-CF-04",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "target": "src/trader_domain/recon_model.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E13-CF-01",
+      "kind": "RUN",
+      "module": "trader.recon.account",
+      "target": "src/trader/recon/account.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E13-CF-02",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "target": "src/trader_domain/recon_model.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E13-CF-03",
+      "kind": "RUN",
+      "module": "trader.recon.recovery",
+      "target": "src/trader/recon/recovery.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "NEW-E13-CF-04",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "target": "src/trader_domain/recon_model.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E13-FOREIGN-POSITION-PROTECTED",
+      "kind": "RUN",
+      "module": "trader_domain.recon_model",
+      "target": "src/trader_domain/recon_model.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E8-COINM-ALGO-VERIFIED",
+      "kind": "RUN",
+      "module": "trader.adapters.binance.trade_endpoints",
+      "target": "src/trader/adapters/binance/trade_endpoints.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E9-SILENCE-ON-DATA-FRAMES",
+      "kind": "RUN",
+      "module": "trader.adapters.base.sbox_verbs",
+      "target": "src/trader/adapters/base/sbox_verbs.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E9R-U9",
+      "kind": "RUN",
+      "module": "trader.adapters.base.user_stream",
+      "target": "src/trader/adapters/base/user_stream.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E9R-U10",
+      "kind": "RUN",
+      "module": "trader.adapters.base.user_stream",
+      "target": "src/trader/adapters/base/user_stream.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E9R-S2",
+      "kind": "RUN",
+      "module": "trader.adapters.base.sbox_verbs",
+      "target": "src/trader/adapters/base/sbox_verbs.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E9R-R4",
+      "kind": "RUN",
+      "module": "trader.adapters.binance.recon_reads",
+      "target": "src/trader/adapters/binance/recon_reads.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E9R-R6",
+      "kind": "RUN",
+      "module": "trader.adapters.binance.recon_reads",
+      "target": "src/trader/adapters/binance/recon_reads.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "E9R-R7",
+      "kind": "RUN",
+      "module": "trader.adapters.binance.recon_reads",
+      "target": "src/trader/adapters/binance/recon_reads.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "MV17R-M09",
+      "kind": "RUN",
+      "module": "trader.adapters.base.gate_face",
+      "target": "src/trader/adapters/base/gate_face.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "MV17R-M20",
+      "kind": "RUN",
+      "module": "trader_domain.okx_write",
+      "target": "src/trader_domain/okx_write.py",
+      "anchor_occurrences": 1
+    },
+    {
+      "id": "MV17R-M23",
+      "kind": "RUN",
+      "module": "trader.adapters.okx.recon_reads",
+      "target": "src/trader/adapters/okx/recon_reads.py",
+      "anchor_occurrences": 1
+    }
+  ],
+  "anchor_failures": [
+    {
+      "id": "NEW-E16-CF-02",
+      "kind": "RUN",
+      "module": "trader.sys.control.authority",
+      "target": "src/trader/sys/control/authority.py",
+      "anchor_occurrences": 0
+    },
+    {
+      "id": "NEW-E16-CF-03",
+      "kind": "RUN",
+      "module": "trader.sys.control.authority",
+      "target": "src/trader/sys/control/authority.py",
+      "anchor_occurrences": 0
+    }
+  ],
+  "native_mutation_kill_claimed": false,
+  "notes": "Offline full-source literal anchor inventory only. H1-H5 scenarios and baseline/mutant/after-baseline native judgment remain UNRUN."
+}

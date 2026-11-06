@@ -1,0 +1,116 @@
+{
+  "status": "SOURCE_ONLY_CONFIRMED_OPERATIONAL_GAP_NO_SOURCE_EDITS",
+  "source_head": "dbba81ffb98012c13cbf4c971773b0a7ee49366d",
+  "canonical_head": "b6aa867ce2baeca9c82893dc6bce20d3cd80a7cd",
+  "pins": {
+    "src/trader/sys/service/oms_runtime.py": "20e746c45d356df3ef5960744bfa56b6a2b5f0a3834b8eabb6d297e563ad39b8",
+    "src/trader/sys/service/app.py": "f3f19147a287a78924d529698910cecc7e2637cdbe66b04e8cbb851bb22fb2db",
+    "src/trader/sys/service/oms_publication.py": "cf5b4abfbe6ea7dd966e201868c8cdade1f5f28e50825e3476989f2d84cdacf2",
+    "src/trader/execution/oms.py": "02e476fa09f54dd2d24c135bb6171b643a387e6630689c1d9688e38e76529096",
+    "src/trader/recon/recon.py": "16770ecb4989433e33d7ce614d913a5cf5dbe4b70cbf2270b0ddd68beb3cfb2a",
+    "src/trader/recon/account.py": "3433b229d4ee3f2536170a4f6682158383961f63f8474a25dac4f74709ad501c",
+    "src/trader/store/repos/order_machine.py": "99c80130ba6bddb7b37ebaae39c7aab7dcdf3a2f6e97ad529d8a8e1673892b31",
+    "src/trader/store/repos/reconciliation.py": "cfdd2fe82498fdbde2e66e2c5e32067e1753823328bd93dec95b0d3b6e8ae82b",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+    "src/trader_domain/recon_model.py": "6348bc1a89c9577fba48a7613325ec1ad712cf5c20859c27066e75d825298b77",
+    "src/trader/adapters/binance/recon_reads.py": "4c2027b6d6df738760899a509648657e3edc8a5bff8cbf38f9cc7f623ceb35c7",
+    "src/trader/adapters/base/sbox_verbs.py": "7b08e5267964b3a2ccc89e6b9c25cb81fb34fd0f7159b4406d5d20f1cebab596",
+    "tests/unit/adapters/test_gate_face_send_window.py": "328468401ebfc44eebf69fc4170832f75a27aad10cf755d5cf365f79372432d7"
+  },
+  "primary_pins": {
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "docs/spec/master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+    "docs/spec/readme-answers.md": "5581e9af1f232d2b3936db9010395052fb537379be32783ae8ab31bbe96ec31b",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "failed_receipt": {
+    "raw_sha256": "ad7d0187ccd32a0d06a198b4c325287e23f474b5a05957f16285bed2b4366403",
+    "source": "41799c8d9a002fc9c2df518b2fafd9f3ed2b7880",
+    "assertion": "await owner.observed(stored.record, same_evidence) is OrderState.ACKED",
+    "closed_group_qualified_cases": 0
+  },
+  "callgraph": [
+    {
+      "path": "src/trader_domain/exec_machine.py:665",
+      "fact": "UNKNOWN plus known query produces candidate ACKED with ADOPT and TWO_STABLE_READS effects; apply_evidence does not execute effects."
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py:547",
+      "fact": "observed only publishes ACKED with no effects. ACKED carrying adoption/stability obligations returns None. This is fail closed."
+    },
+    {
+      "path": "src/trader/recon/recon.py:1365",
+      "fact": "Real Recon pass constructs read, derives history/verdicts, then calls local.adopt(verdicts, read). No concrete production LocalStateSource found."
+    },
+    {
+      "path": "src/trader/recon/recon.py:365",
+      "fact": "LocalStateSource also owns local snapshots, quarantines, surviving intents and algo adoption. Implementing only an ACK shortcut does not satisfy this contract."
+    },
+    {
+      "path": "src/trader/store/repos/reconciliation.py",
+      "fact": "Existing report repository records proposals; it is not an order-state adoption consumer."
+    },
+    {
+      "path": "src/trader/sys/service/app.py:191",
+      "fact": "Actual production_ports composes Clock/Store/market/vault/admin, no account Recon. Its heartbeat explicitly retains unknown account protection."
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py:679",
+      "fact": "ExecutionInputs/ExecutionFactory explicitly lack default restored Risk/intake/plans/face/order producer. Caller callbacks are composition inputs, not authority."
+    }
+  ],
+  "effective_requirements": [
+    "Master sections 65-66: reconnect/restart actual reconciliation, protection and state restoration before resumption.",
+    "P5 O16 line691: adopt exchange state; unfreeze after two stable reads.",
+    "P5 E13 lines1540-1567 and section7: actual Recon/account/restoration producer.",
+    "P5 E17 lines1682-1711: real Recon/OMS/Engine service composition.",
+    "P5 AM5 E8/E17: signed reads through gate.read; no Core credentials or WRITE-row borrowing."
+  ],
+  "semantics_caveat": "recon_model order_updates can be proposed before stability; adoption and entry unfreeze are distinct. Never erase holds merely because order state becomes ACKED. ReadSet and ReconVerdicts are public DATA, not admission receipts.",
+  "retained_branches_checked": {
+    "claude/p5-e13-recon": "4b3546a861cd62dbe05fd75c7fd6f76af651e07a",
+    "claude/p5-recon-h4-fixes": "bb4598771dbdea07563f2f23d7730a3c125786f1",
+    "codex/linux-runtime-reconciliation": "dd7a8e62f4be1eda7bf7598efe1f09fee51a491f",
+    "codex/p5-engine-async-composition": "c20b0053de2330c00c3c17d6b870d33850fac953"
+  },
+  "reuse": [
+    "Recon.full/tick/Recovery, genuine read/history comparison and registered stable_reads_required.",
+    "BinanceReconReads and actual SboxGateReader transport implementation; no production constructor match found.",
+    "ReconAccountReader projection/staleness and same service SystemClock.",
+    "ExecutionStoreRuntime writer/schema/audit, durable risk publication, actual retained machine/dispatch rows.",
+    "Existing AsyncOmsRuntime/native Financial publication ownership and patient functional test helper."
+  ],
+  "unmet_prerequisites": [
+    "No production native LocalStateSource/adopt transaction or genuine pass-owned adoption receipt.",
+    "No actual service-owned Recon/account-reader startup/reconnect lifecycle, nor SboxGateReader/BinanceReconReads runtime construction in inspected tree.",
+    "Current ExecutionFactory has no restored-input production default. Existing native peer fixture is not a signed-read producer or service-factory acceptance."
+  ],
+  "proposed_cohesive_goal": {
+    "name": "E13/E17 native reconciliation adoption and owned service lifecycle",
+    "production_lease_candidates": [
+      "NEW src/trader/sys/service/recon_runtime.py",
+      "src/trader/recon/recon.py",
+      "src/trader/sys/service/oms_runtime.py",
+      "src/trader/sys/service/oms_publication.py",
+      "src/trader/execution/oms.py",
+      "src/trader/store/repos/order_machine.py",
+      "src/trader/sys/service/app.py"
+    ],
+    "whole_test_lease_candidates": [
+      "NEW tests/unit/service/test_native_recon_adoption.py",
+      "tests/unit/recon/test_recon_fakebinance.py",
+      "tests/unit/adapters/test_gate_face_send_window.py"
+    ],
+    "contract": "Create actual service-owned LocalStateSource over native Store snapshots and audited adoption transaction. Only the same real Recon pass may submit its captured read/verdict result; bind owner, Clock, book/venue/account generation, Store/schema and previous root. Invoke from real startup/reconnect/full passes before execution exposure; retain holds until real two stable complete reads. Persist actual exchange state and native row lineage without fake approval, manual cell clearing or timestamp edits. Missing native transport/restored-input producer must stay unavailable.",
+    "boundary": "Do not claim this closes full E13 until positions/trades/algos/quarantines/protection/restoration obligations of LocalStateSource are implemented or explicitly held. Additional necessary schema/protection/factory files require precise lease before edits. Current callgraph does not justify an ACK-only patch.",
+    "ownership": "Root must resolve shared app/PR130 composition ownership before claim; exclude Claude MV21 registry, MV23 two_leg, MV24 campaign. No new branch created."
+  },
+  "meaningful_causal_plan": [
+    "Old unchanged observed query remains non-ACK while effects unfulfilled.",
+    "Actual Recon.full consumes captured native transport responses with same Clock and store; first complete read cannot unfreeze; overlapping, changed, failed or missing second read retains hold.",
+    "Two real non-overlapping stable reads followed by actual native adoption preserve financial quantities and original UNKNOWN lineage; real row ACKED then original owner._order retirement and no-resend assertions execute.",
+    "Foreign owner/clock/account generation/root/read DTO and cancelled/late pass cannot publish adoption.",
+    "Production factory startup/reconnect invokes the actual owner; missing real signed reader fails closed, not a fixture-injected ready bool."
+  ],
+  "native_status": "UNRUN; no source change, no test import, no Docker/router action; old RED not upgraded"
+}

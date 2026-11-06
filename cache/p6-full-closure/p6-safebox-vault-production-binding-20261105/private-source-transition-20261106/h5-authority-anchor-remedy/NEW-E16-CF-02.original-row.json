@@ -1,0 +1,13 @@
+{
+  "id": "NEW-E16-CF-02",
+  "group": "E16-NEW",
+  "fault": "breaks PLAN.md:1652 (the lva_ binds the package hash): a press with a stale package hash is accepted",
+  "kind": "RUN",
+  "module": "trader.sys.control.authority",
+  "anchor": "        if consent.package_sha256 != package.sha256:\n            raise AuthorityRefusedError(\"PACKAGE_NOT_FRESH\")\n",
+  "replacement": "",
+  "killing": [
+    "tests/unit/control/test_authority.py::test_a_press_needs_the_fresh_package_hash_and_the_bound_ceilings"
+  ],
+  "note": "Explicitly NEW E16 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Payload taken from the independent E16 review mutant A1_package_freshness_unchecked (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required."
+}

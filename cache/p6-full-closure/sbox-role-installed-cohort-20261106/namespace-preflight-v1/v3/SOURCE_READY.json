@@ -1,0 +1,110 @@
+{
+  "status": "FROZEN_AUTHOR_STOPPED_METADATA_ONLY_SOURCE_REMEDY_NATIVE_UNRUN",
+  "claim_main": "c56507fd970b95bc6bc2dcb5669672b38dcc21c8",
+  "files": {
+    "CLAIM.json": "ccd2ea810c28b29e9ab0dc324fd94607bc11e0dcf3bc9123ebffb0e2f6db627e",
+    "probe_native.py": "bf9245a6b0718e11a142357cddf73ea646cb9505549796dfffdb69b6357792fd",
+    "run_probe_once.py": "c9a995fa35c0ed390968f3e7854a4813a2083bb7868959f8ca1e498bbaf451cd"
+  },
+  "native_evidence": {
+    "result_sha256": "b917c7b27c0e89974f40e1bed1485873cd5c3f060dab573de4b330af677f443f",
+    "observed": "Procfs native UID/GID65534, dev32/ino1/mode0555/magic0x9fa0, actual process resuid/resgid all0 and all observed fields stable",
+    "mapping_cause": "UNKNOWN, not asserted"
+  },
+  "exact_classification": {
+    "kernel_directories": [
+      "/proc",
+      "/proc/sys",
+      "/proc/sys/kernel",
+      "/proc/sys/kernel/random"
+    ],
+    "kernel_files": [
+      "boot_id from held random FD",
+      "config.gz from held proc FD"
+    ],
+    "unchanged_strict_own_process": [
+      "numeric own PID directory",
+      "own ns directory",
+      "own stat and timens_offsets",
+      "namespace symlink owner and binding"
+    ],
+    "unchanged_ordinary_custody": [
+      "root /",
+      "scratch",
+      "role parent/run0700/dev27/ino23073093",
+      "five exact Root0/singlelink/mode/size/hash files"
+    ]
+  },
+  "proof": {
+    "native_whole_AST_inverse_exact": true,
+    "native_allowed_delta": "Dedicated kernel_directory/bounded_kernel_proc helpers only: real PROCFS/full held/path/mode guards, unchanged actual ownership recorded, repeated kernel-file identity must match. Existing fixed callsites reclassified; local kernel_metadata collector and closed success output only.",
+    "host_whole_AST_inverse_exact": true,
+    "host_allowed_delta": "closed kernel_metadata success rows parser/field; sibling HERE and exact probe hash. Failure parser, diagnostic stages, original transport/source/target120s unchanged.",
+    "original_strict_helpers_AST_exact": true,
+    "new_kernel_helpers_OS_call_AST_exact_to_original_helpers": true,
+    "no_new_reads_or_target_effects": true,
+    "UID_allowed_list_or_coercion": false
+  },
+  "controls_public_DATA_only": [
+    "actual65534 kernel metadata retained, not coerced",
+    "actual0 kernel metadata retained, no fallback",
+    "nonproc refused",
+    "writable refused",
+    "replacement refused",
+    "non_directory refused",
+    "ordinary own-PID Root guard still refuses65534",
+    "ordinary Root guard positive DATA unchanged",
+    "closed observed65534 kernel rows accepted as DATA only",
+    "unknown_row refused",
+    "fake_magic refused",
+    "bool_owner refused",
+    "missing_config_row refused",
+    "writable_row refused"
+  ],
+  "statics": [
+    {
+      "args": [
+        "check",
+        "--no-cache",
+        "--select",
+        "F,E9"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!"
+    },
+    {
+      "args": [
+        "format",
+        "--check",
+        "--no-cache"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted"
+    }
+  ],
+  "preparation_failures": [
+    {
+      "stage": "first author AST construction",
+      "error": "IndentationError before either V3 source file existed; subsequent formatter also found files absent. No dependent readiness or execution; corrected construction uses checked subprocess. No product/native failure."
+    }
+  ],
+  "preserved": {
+    "v1_source_ready_sha256": "1f608f8d3d1e27660b70833a3c59df910710233147e686849484fc92ce5b2c2a",
+    "v2_source_ready_sha256": "2a2b228834ebd8a8e86d22782b80f75c30107ff3fcd890c46162b9808aaccc80",
+    "v1_attempt_result_sha256": "bf74c0637c6f2d607869b5b33ae189e3f101bc3e86cc3a8f70bf22f671220da7",
+    "v2_attempt_result_sha256": "a2c5a9f37bcc300b8cf24594737a1b4c1347624418595bf92f249277a726ac8f"
+  },
+  "source_head": "adbd532870e8fbaf88617b1a6ae45f988c8f63e9",
+  "gate_sha256": "40dcfa39c9cb892644499796711bcdc65f56dadf88cea3a8fe9203cc6370cb79",
+  "limitations": [
+    "No native/host-main/project module/test/container execution. Controls execute only extracted helpers/parser with explicit synthetic public metadata.",
+    "Success kernel rows are observations of actual metadata, never UID fallback, ordinary custody approval, Root/process authority or capability acceptance.",
+    "No UIDmap/config/global namespace cause inferred; missing/partial config/time remains UNKNOWN.",
+    "All original bounds, read-only semantics, real Root/PID/birth/native namespace ownership and ordinary artifact custody retained.",
+    "V1/V2 failed attempts unchanged; no retry authorization. Original namespace/process retirement remains UNCONFIRMED."
+  ],
+  "execution_authorized": false,
+  "phase_accepted": false,
+  "process_retirement": "UNCONFIRMED",
+  "namespace_retirement": "UNCONFIRMED"
+}

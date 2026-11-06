@@ -1,0 +1,259 @@
+diff --git a/tests/unit/adapters/test_gate_face_send_window.py b/tests/unit/adapters/test_gate_face_send_window.py
+index aa3b31e80..af7f22e5d 100644
+--- a/tests/unit/adapters/test_gate_face_send_window.py
++++ b/tests/unit/adapters/test_gate_face_send_window.py
+@@ -189,13 +189,13 @@ async def _root_native_gate_data_case(  # noqa: C901, PLR0912, PLR0915 -- Keep t
+     scratch: object, case: str, directory: "Path", risk: "HandoffRig"
+ ) -> dict[str, object]:
+     import hashlib  # noqa: PLC0415 -- Root-only fixture; no product import/capability added.
+-    import json  # noqa: PLC0415 -- Fixed enum-only diagnostic; no verdict payload.
+     import os  # noqa: PLC0415
+     import stat  # noqa: PLC0415
+     import sys  # noqa: PLC0415
+     from functools import partial  # noqa: PLC0415
+     from pathlib import Path  # noqa: PLC0415
+ 
++    from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: PLC0415
+     from tests.unit.execution.test_engine import DEADLINE as ENTRY_DEADLINE  # noqa: PLC0415
+     from tests.unit.execution.test_engine import START_MONO  # noqa: PLC0415
+     from tests.unit.execution.test_order_table import native  # noqa: PLC0415
+@@ -215,7 +215,11 @@ async def _root_native_gate_data_case(  # noqa: C901, PLR0912, PLR0915 -- Keep t
+     from trader.execution.dispatch import DispatchObservation, DispatchStage, dispatch, send_window  # noqa: PLC0415
+     from trader.execution.engine import ExecStatus, _Stored  # noqa: PLC0415
+     from trader.execution.intake import OccupiedInstruments  # noqa: PLC0415
++    from trader.risk.memory_store import EvaluationRequest  # noqa: PLC0415
+     from trader.store.connection import WriterConnection  # noqa: PLC0415
++    from trader.store.journal_db import key_text  # noqa: PLC0415
++    from trader.store.repos.base import load_row  # noqa: PLC0415
++    from trader.store.repos.models import OrderMachineRow  # noqa: PLC0415
+     from trader.store.repos.order_machine import decode_order  # noqa: PLC0415
+     from trader_domain.clock import ManualClock  # noqa: PLC0415
+     from trader_domain.exchange_models import OrderStatus  # noqa: PLC0415
+@@ -223,9 +227,11 @@ async def _root_native_gate_data_case(  # noqa: C901, PLR0912, PLR0915 -- Keep t
+     from trader_domain.exec_machine import EvidenceSource, OrderEvidence, OrderState  # noqa: PLC0415
+     from trader_domain.guard_wire import GateOrigin, WriteRequest, decode  # noqa: PLC0415
+     from trader_domain.outcomes import ClassifiedWriteOutcome  # noqa: PLC0415
++    from trader_domain.risk_codes import RiskCode  # noqa: PLC0415
+     from trader_domain.risk_intent import parse_intent_json  # noqa: PLC0415
+-    from trader_domain.risk_ports import AuditWriteError  # noqa: PLC0415
+     from trader_domain.risk_records import canonical_json, plain_object  # noqa: PLC0415
++    from trader_domain.risk_reservations import reservation_views  # noqa: PLC0415
++    from trader_domain.risk_verdict import VerdictDecision  # noqa: PLC0415
+     from trader_domain.venue_models import VenueResult  # noqa: PLC0415
+ 
+     assert sys.platform == "linux"
+@@ -341,41 +347,6 @@ async def _root_native_gate_data_case(  # noqa: C901, PLR0912, PLR0915 -- Keep t
+                     document = plain_object(intent)
+                     document["trigger_ref"] = intent.trigger_ref + ".next"
+                     second_intent = parse_intent_json(canonical_json(document))
+-                    answered = await engine._intake.evaluate(second_intent, OccupiedInstruments({}))
+-                    assert answered.answer is not None
+-                    if answered.answer.approval is None:
+-                        print(  # noqa: T201 -- Explicit closed enum-only native diagnostic.
+-                            "NATIVE_PEER_RISK_ENUM "
+-                            + json.dumps(
+-                                {
+-                                    "case": "unknown_hold",
+-                                    "decision": answered.answer.verdict.decision.value,
+-                                    "reason_codes": [
+-                                        code.value for code in answered.answer.verdict.reason_codes
+-                                    ],
+-                                },
+-                                sort_keys=True,
+-                            ),
+-                            flush=True,
+-                        )
+-                    assert answered.answer.approval is not None
+-                    approved_b = await engine._preconditions(second_intent)
+-                    assert type(approved_b) is ApprovedOrderIntent
+-                    second_key = DispatchKey(second_intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+-                    built = await engine._stored(
+-                        GateOrigin(second_intent.origin.value),
+-                        approved_b,
+-                        second_key,
+-                        ENTRY_DEADLINE,
+-                        partial(engine._entry_request, approved_b, ENTRY_DEADLINE),
+-                    )
+-                    assert type(built) is _Stored
+-                    async with engine._admission.admit(second_intent) as admitted_b:
+-                        assert admitted_b.approval is not None
+-                        assert admitted_b.approval.approval_hash == approved_b.approval_hash
+-                        assert current.records.commit(admitted_b, built.record) is None
+-                    second = built
+-                    assert engine._journal.dispatch_state(second_key) == "CREATED"
+                 wire = decode(WriteRequest, stored.record.canonical_request)
+                 frame, _ = request_frame(wire)
+                 sign_ts = clock.now_utc_ns() // 1_000_000
+@@ -540,23 +511,63 @@ async def _root_native_gate_data_case(  # noqa: C901, PLR0912, PLR0915 -- Keep t
+                         assert current.records._machine._sign is None
+                     assert await asyncio.to_thread(snapshot, current) == before
+                     if case == "unknown_hold":
+-                        assert second is not None
++                        # The real pending coverage forbids another LIVE approval.
++                        assert second is None
+                         assert second_intent is not None
+-                        assert not current.records._machine._gate_slot.empty()
+-                        original_horizon = second.record.horizon_local_ns
+-                        original_financial = risk.durable.repository.financial_snapshot()
+-                        # The original retained TX1 for B also refuses cleanly,
+-                        # without poisoning the shared financial owner used by A.
+-                        async with engine._admission.admit(second_intent) as retry_b:
+-                            assert retry_b.approval is not None
+-                            with pytest.raises(AuditWriteError) as tx1_held:
+-                                current.records.commit(retry_b, second.record)
+-                        assert (
+-                            type(tx1_held.value.__cause__).__name__ == "OrderMachineDataHeldError"
++                        assert second_intent.intent_id != intent.intent_id
++                        second_key = DispatchKey(
++                            second_intent.intent_id, DispatchPurpose.PRIMARY, 0, 0
++                        )
++                        original_horizon = stored.record.horizon_local_ns
++                        financial_before = risk.durable.repository.read(intent.book)
++                        assert financial_before is not None
++                        coverage = reservation_views(financial_before.ledger)
++                        assert coverage.blocks_new_increases
++                        assert approved.reservation_id in coverage.coverage_pending_ids
++                        slot = current.records._machine._gate_slot
++                        with slot.mutex:
++                            assert len(slot.queue) == slot.unfinished_tasks == 1
++                            retained_cell = slot.queue[0]
++
++                        # This DATA cell is mutated by the real worker across awaits.
++                        def sign_data() -> object:
++                            return current.records._machine._sign
++
++                        retained_sign = current.records._machine._sign
++                        assert retained_sign is not None
++                        assert retained_sign.key == stored.record.key
++                        answered = await engine._intake.evaluate(
++                            second_intent, OccupiedInstruments({})
+                         )
++                        assert answered.answer is not None
++                        assert answered.answer.verdict.decision is VerdictDecision.REJECTED
++                        assert answered.answer.verdict.reason_codes == (RiskCode.CALC_FAILURE,)
++                        assert answered.answer.approval is None
++                        retained = risk.durable.repository.lookup(EvaluationRequest(second_intent))
++                        assert retained is None or retained.answer.approval is None
++                        financial_after = risk.durable.repository.read(intent.book)
++                        assert financial_after is not None
++                        assert financial_after.ledger == financial_before.ledger
++                        assert financial_after.states == financial_before.states
++                        assert reservation_views(financial_after.ledger) == coverage
+                         assert (
+-                            str(tx1_held.value.__cause__) == "ORDER_MACHINE_GATE_DATA_STILL_OWNED"
++                            await asyncio.to_thread(engine._journal.dispatch_state, second_key)
++                            is None
++                        )
++                        missing = await asyncio.to_thread(
++                            risk.runtime.core_writer.call,
++                            lambda writer: load_row(
++                                writer, OrderMachineRow, (key_text(second_key),), clock
++                            ),
++                            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                         )
++                        assert missing is None
++                        assert await asyncio.to_thread(snapshot, current) == before
++                        assert sign_data() == retained_sign
++                        with slot.mutex:
++                            assert len(slot.queue) == slot.unfinished_tasks == 1
++                            assert slot.queue[0] is retained_cell
++                        original_financial = risk.durable.repository.financial_snapshot()
+                         native_owner = current.records._native
+                         assert native_owner is not None
+                         clean_transaction = await asyncio.to_thread(
+@@ -570,30 +581,20 @@ async def _root_native_gate_data_case(  # noqa: C901, PLR0912, PLR0915 -- Keep t
+                         assert owner._settlement is not None
+                         assert owner._settlement.last_error is None
+                         assert risk.durable.repository.financial_snapshot() == original_financial
+-                        owner.enter_primary(engine)
+-                        try:
+-                            with pytest.raises(RuntimeError, match="DISPATCH_OWNED_SIGN_DATA_HELD"):
+-                                await current.records.claim_sent_async(
+-                                    second.record,
+-                                    deadline_ns=send_window(second.record, second.bounds)[0],
+-                                )
+-                        finally:
+-                            owner.leave(engine)
+-                        assert owner._claims.last_error is None
+-                        assert not owner._claims.uncollected
+-                        assert engine._journal.dispatch_state(second.record.key) == "CREATED"
+-                        assert risk.durable.repository.financial_snapshot() == original_financial
++                        # Even the exact original request cannot sign again while DATA is held.
+                         with pytest.raises(
+                             GateFaceRefusedError, match="TRADE_NATIVE_DATA_STILL_OWNED"
+                         ):
+                             await current.records._data._write(
+                                 current.records._face,
+-                                second.record.key,
+-                                decode(WriteRequest, second.record.canonical_request),
+-                                *send_window(second.record, second.bounds),
++                                stored.record.key,
++                                decode(WriteRequest, stored.record.canonical_request),
++                                *send_window(stored.record, stored.bounds),
+                             )
+                         assert current.records._data._active is None
+                         assert current.records._data._reply is None
++                        assert risk.durable.repository.financial_snapshot() == original_financial
++                        assert await asyncio.to_thread(snapshot, current) == before
+                         settled = await owner._order(stored.record.key, owner._deadline())
+                         assert settled is not None
+                         same_evidence = native(
+@@ -607,25 +608,42 @@ async def _root_native_gate_data_case(  # noqa: C901, PLR0912, PLR0915 -- Keep t
+                         )
+                         persisted = await asyncio.to_thread(snapshot, current)
+                         assert persisted.signed_ts_ms == sign_ts
+-                        assert not current.records._machine._gate_slot.empty()
++                        assert persisted.claim_mono_ns == before.claim_mono_ns
++                        assert persisted.horizon_mono_ns == before.horizon_mono_ns
++                        # Only the actual native read retires the persisted sign cell.
++                        acknowledged = await owner._order(stored.record.key, owner._deadline())
++                        assert acknowledged is not None
++                        assert acknowledged.state is OrderState.ACKED
++                        assert acknowledged.sent_exchange_ms == sign_ts
++                        assert current.records._machine._gate_slot.empty()
++                        assert sign_data() is None
+                         owner.enter_primary(engine)
+                         try:
+                             assert (
+                                 await current.records.claim_sent_async(
+-                                    second.record,
+-                                    deadline_ns=send_window(second.record, second.bounds)[0],
++                                    stored.record,
++                                    deadline_ns=send_window(stored.record, stored.bounds)[0],
+                                 )
+-                                is True
++                                is False
+                             )
+                         finally:
+                             owner.leave(engine)
+-                        assert second.record.horizon_local_ns == original_horizon
+-                        assert engine._journal.dispatch_state(second.record.key) == "SENT"
++                        assert stored.record.horizon_local_ns == original_horizon
++                        assert engine._journal.dispatch_state(stored.record.key) == "SENT"
++                        assert owner._claims.last_error is None
++                        assert not owner._claims.uncollected
+                         assert current.records._machine._gate_slot.empty()
+-                        assert current.records._machine._sign is None
++                        assert sign_data() is None
+                         assert current.records._data._active is None
+                         assert current.records._data._reply is None
+                         assert await asyncio.to_thread(snapshot, current) == persisted
++                        after_ack = risk.durable.repository.read(intent.book)
++                        assert after_ack is not None
++                        assert reservation_views(after_ack.ledger) == coverage
++                        assert (
++                            await asyncio.to_thread(engine._journal.dispatch_state, second_key)
++                            is None
++                        )
+                 async with asyncio.timeout(3):
+                     child_output = await child.stdout.read()
+                     assert await child.wait() == 0
+@@ -709,7 +727,7 @@ def _root_native_gate_data_cases(scratch: object) -> dict[str, object]:
+                     asyncio.run(_root_native_gate_data_case(scratch, case, directory, risk))
+                 )
+     return {
+-        "format": "native-order-machine-peer-data.v1",
++        "format": "native-order-machine-peer-contract-data.v2",
+         "results": outcomes,
+         "accepted": False,
+         "phase_accepted": False,

@@ -1,0 +1,143 @@
+{
+  "status": "FROZEN_AUTHOR_STOPPED_DIAGNOSTIC_ONLY_EXECUTION_HELD",
+  "claim_main": "2679e698e3b9828ba816f6e3091691dd47ae0cd9",
+  "files": {
+    "CLAIM.json": "3025ad2a78622c0277d6b4b4c6bbdfbfb89a178fc3d3bab115b5c78052a064cc",
+    "probe_native.py": "8bc6ac8dc8c643ab8176b7ab25e423024c25e20155358646691b76b7bc7da0ea",
+    "run_probe_once.py": "0acdff76c13fea10537fa17be50e04b0905c1a1944d95f2caa9fb58d192e3c5c"
+  },
+  "predecessor": {
+    "ready_sha256": "1f608f8d3d1e27660b70833a3c59df910710233147e686849484fc92ce5b2c2a",
+    "probe_sha256": "fa7cea280481ae0ed2d27a36c5475ad4e622f0dcd3a47cd4b0a47ad4056c9835",
+    "caller_sha256": "bf8a290696863515dc95c020e6c4d3082a59cbaf5d45af6d64cc79cf5540e22e",
+    "native_log_sha256": "c20a8fd63c8a3e0697444f3995f0bca790c4956f7172d7b58422455364f0d397",
+    "result_sha256": "bf74c0637c6f2d607869b5b33ae189e3f101bc3e86cc3a8f70bf22f671220da7",
+    "bytes_unchanged": true
+  },
+  "inverse_proof": {
+    "native_whole_ast_exact": true,
+    "native_allowed_delta": "STAGES immutable literal tuple; internal stage carrier; lexical assignments; capture/restore failure stage across unchanged independent FD cleanup; actual bounded class-only failure renderer; original main failure print replaced only",
+    "host_whole_ast_exact": true,
+    "host_allowed_delta": "STAGES, strict exit1-only failure parser/storage, fixed sibling HERE and exact probe SHA; no other source/target/timeout/transport changes",
+    "original_all_predicates_reads_close_calls_primary_raises_returns_caps": "EXACT after diagnostic inverse",
+    "normal_success_report_parser": "BYTE/AST unchanged"
+  },
+  "literal_stages": [
+    "ADMISSION",
+    "NATIVE_BINDING",
+    "ROOT_DIRECTORY",
+    "PROC_DIRECTORY",
+    "SELF_PID",
+    "SELF_PROC_DIRECTORY",
+    "SELF_NS_DIRECTORY",
+    "PROC_SYS_DIRECTORY",
+    "PROC_KERNEL_DIRECTORY",
+    "PROC_RANDOM_DIRECTORY",
+    "BOOT_READ",
+    "START_READ",
+    "NAMESPACES_BEFORE",
+    "OFFSETS_BEFORE",
+    "CONFIG_BEFORE",
+    "SCRATCH_DIRECTORY",
+    "ROLE_PARENT_DIRECTORY",
+    "RUN_DIRECTORY",
+    "RUN_IDENTITY",
+    "RUN_NAMES_BEFORE",
+    "RUN_MEMBER_OPEN",
+    "RUN_MEMBER_HASH",
+    "RUN_NAMES_AFTER",
+    "NAMESPACES_AFTER",
+    "OFFSETS_AFTER",
+    "CONFIG_AFTER",
+    "SELF_RECHECK",
+    "ANCESTRY_RECHECK",
+    "MEMBERS_RECHECK",
+    "ROOT_RECHECK",
+    "OUTPUT_BUILD",
+    "FD_RETIREMENT",
+    "UNCLASSIFIED"
+  ],
+  "pure_data_controls": [
+    {
+      "case": "all_33_literal_stages_x_three_exception_classes",
+      "count": 99,
+      "status": "PASS_PUBLIC_DATA_ONLY"
+    },
+    {
+      "case": "unknown_stage",
+      "status": "REFUSED_PUBLIC_DATA"
+    },
+    {
+      "case": "long_class",
+      "status": "REFUSED_PUBLIC_DATA"
+    },
+    {
+      "case": "class_message",
+      "status": "REFUSED_PUBLIC_DATA"
+    },
+    {
+      "case": "extra_payload",
+      "status": "REFUSED_PUBLIC_DATA"
+    },
+    {
+      "case": "retirement",
+      "status": "REFUSED_PUBLIC_DATA"
+    },
+    {
+      "case": "cleanup_true",
+      "status": "REFUSED_PUBLIC_DATA"
+    },
+    {
+      "case": "phase_true",
+      "status": "REFUSED_PUBLIC_DATA"
+    },
+    {
+      "case": "positive_status",
+      "status": "REFUSED_PUBLIC_DATA"
+    },
+    {
+      "case": "bool_stage",
+      "status": "REFUSED_PUBLIC_DATA"
+    },
+    {
+      "case": "trailing_duplicate_noncanonical_three",
+      "status": "REFUSED_PUBLIC_DATA"
+    }
+  ],
+  "statics": [
+    {
+      "args": [
+        "check",
+        "--no-cache",
+        "--select",
+        "F,E9"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!"
+    },
+    {
+      "args": [
+        "format",
+        "--check",
+        "--no-cache"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted"
+    }
+  ],
+  "source_head": "adbd532870e8fbaf88617b1a6ae45f988c8f63e9",
+  "gate_sha256": "40dcfa39c9cb892644499796711bcdc65f56dadf88cea3a8fe9203cc6370cb79",
+  "constraints": [
+    "No messages, paths, traceback, locals, financial/metadata payload or reason values in failure output.",
+    "Stage is lexical producer code location only; class is actual propagated native exception class, identifier max64 or OTHER_EXCEPTION_CLASS.",
+    "Existing failed FD cleanup may replace primary error with original refusal: reported stage FD_RETIREMENT/class is propagated error, not an invented inner cleanup class.",
+    "Exit1 parsed failure remains REFUSED/UNKNOWN and qualified false; it is never feature/census/process retirement acceptance.",
+    "No host-main/native/project/test/container execution. Only extracted pure diagnostic parser/report functions executed on declared public DATA.",
+    "Original fixed adbd RouterLink/check_target/WindowsSSH .3, native -I -B -S, original120s, read bounds and all target effects unchanged.",
+    "New sibling attempt-0001 is exclusive; actual execution needs fresh Root review and one exact release."
+  ],
+  "execution_authorized": false,
+  "phase_accepted": false,
+  "process_retirement": "UNCONFIRMED",
+  "namespace_retirement": "UNCONFIRMED"
+}

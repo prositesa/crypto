@@ -6,6 +6,7 @@ initialize a vault or establish any production Role, installation or key authori
 
 import ctypes
 import errno
+import fnmatch
 import hashlib
 import json
 import os
@@ -15,8 +16,8 @@ import stat
 import sys
 import time
 from contextlib import suppress
-from pathlib import Path
-from typing import Any
+from pathlib import Path, PurePosixPath
+from typing import Any, cast
 
 FORMAT = "linux-gate.root-control.si9-fd3.v1"
 CASE = "si9-fd3"
@@ -63,6 +64,185 @@ def protected_hash(path: Path) -> str:
             )
         )
         return hashlib.sha256(data).hexdigest()
+    finally:
+        os.close(fd)
+
+
+# This second purpose uses DATA identity, never a provider/account/approval declaration.
+ROLE_CASE = "sbox-installed-role"
+ROLE_PAYLOAD_FORMAT = "linux-gate.sbox-role-payload.v1"
+ROLE_FORMAT = "linux-gate.root-control.sbox-installed-role.v1"
+ROLE_SECONDS = 180
+ROLE_PAYLOAD_NAMES = frozenset(
+    {
+        "safebox.lock",
+        "source.json",
+        "trader_safebox_bootstrap-0-py3-none-any.whl",
+        "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+        "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
+        "pycparser-3.0-py3-none-any.whl",
+        "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+    }
+)
+ROLE_LIBRARY_MODES = {
+    "supervisor.py": 0o644,
+    "supervisor_image.py": 0o644,
+    "brain_spawn_helper.py": 0o644,
+    "brain_root_policy.py": 0o644,
+    "brain_release.py": 0o644,
+    "brain_account_operations.py": 0o644,
+    "brain_account_homes.py": 0o555,
+    "brain_clock_probe.py": 0o555,
+    "brain_startup.py": 0o644,
+    "brain_runtime_policy.py": 0o644,
+    "brain_startup_coordinator.py": 0o644,
+}
+ROLE_REQUIRED_SOURCE = frozenset(
+    {
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+        "deps/locks/safebox.lock",
+        "deploy/router/Dockerfile",
+        "tests/unit/deploy/test_safebox_role.py",
+        "src/trader_safebox/__init__.py",
+        "src/trader_safebox/bootstrap.py",
+        "src/trader_safebox/sbx.py",
+        "src/trader_safebox/data/MANIFEST.toml",
+        *("deploy/router/" + name for name in ROLE_LIBRARY_MODES),
+    }
+)
+
+# Finite test-courier bounds, not product SOURCE/SIZE or financial limits.
+ROLE_MANIFEST_LIMIT = 2 * 1024 * 1024
+ROLE_ARTIFACT_LIMIT = 32 * 1024 * 1024
+ROLE_FILE_COUNT_LIMIT = 20_000
+ROLE_FILE_MODE = 0o444
+
+
+def _role_hex(value: object, size: int = 64) -> bool:
+    return type(value) is str and len(value) == size and all(c in "0123456789abcdef" for c in value)
+
+
+def _role_source_name(value: object) -> bool:
+    if (
+        type(value) is not str
+        or not value
+        or not value.isprintable()
+        or "\\" in value
+        or "\x00" in value
+    ):
+        return False
+    parts = value.split("/")
+    if any(part in {"", ".", "..", ".cache", ".git", "__pycache__"} for part in parts):
+        return False
+    if PurePosixPath(value).is_absolute():
+        return False
+    # These names never enter the original governed source snapshot either.
+    return not any(
+        fnmatch.fnmatchcase(parts[-1].lower(), pattern)
+        for pattern in (
+            ".env",
+            ".env.*",
+            "*.pem",
+            "*.key",
+            "bootstrap.toml",
+            "tokens.[jtyic]*",
+        )
+    )
+
+
+def _role_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        require(key not in result)
+        result[key] = value
+    return result
+
+
+def role_payload_document(raw: bytes) -> dict[str, Any]:
+    """Strict finite DATA codec; no positive Root/runtime authority is accepted here."""
+    require(type(raw) is bytes and 0 < len(raw) <= ROLE_MANIFEST_LIMIT)
+    try:
+        body = json.loads(raw, object_pairs_hook=_role_pairs)
+    except (ValueError, UnicodeError) as error:
+        raise ControlError("SBOX_ROLE_PAYLOAD_INVALID") from error
+    require(
+        type(body) is dict
+        and set(body)
+        == {
+            "format",
+            "head",
+            "source_archive_sha256",
+            "source_files",
+            "source_sha256",
+            "artifacts",
+        }
+    )
+    require(body["format"] == ROLE_PAYLOAD_FORMAT)
+    require(_role_hex(body["head"], 40) and _role_hex(body["source_archive_sha256"]))
+    sources, artifacts = body["source_files"], body["artifacts"]
+    require(type(sources) is dict and 0 < len(sources) <= ROLE_FILE_COUNT_LIMIT)
+    require(set(sources) >= ROLE_REQUIRED_SOURCE)
+    require(all(_role_source_name(name) and _role_hex(pin) for name, pin in sources.items()))
+    source_bytes = json.dumps(sources, sort_keys=True, separators=(",", ":")).encode("ascii")
+    require(body["source_sha256"] == hashlib.sha256(source_bytes).hexdigest())
+    require(type(artifacts) is dict and set(artifacts) == ROLE_PAYLOAD_NAMES)
+    for row in artifacts.values():
+        require(type(row) is dict and set(row) == {"sha256", "size"})
+        require(_role_hex(row["sha256"]))
+        require(type(row["size"]) is int and 0 < row["size"] <= ROLE_ARTIFACT_LIMIT)
+    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
+        "ascii"
+    )
+    require(raw == canonical)
+    return cast("dict[str, Any]", body)
+
+
+def _role_file_bytes(directory_fd: int, name: str, limit: int) -> bytes:
+    """Capture a fixed Root-owned single-link file once, with held-FD/path checks."""
+    require(name and "/" not in name and "\\" not in name and name not in {".", ".."})
+    fd = os.open(
+        name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory_fd
+    )
+    try:
+        before = os.fstat(fd)
+        require(stat.S_ISREG(before.st_mode) and before.st_uid == 0 and before.st_gid == 0)
+        require(before.st_nlink == 1 and stat.S_IMODE(before.st_mode) == ROLE_FILE_MODE)
+        require(0 <= before.st_size <= limit)
+        chunks: list[bytes] = []
+        count = 0
+        while True:
+            block = os.read(fd, min(65536, limit + 1 - count))
+            if not block:
+                break
+            chunks.append(block)
+            count += len(block)
+            require(count <= limit)
+        fields = (
+            "st_dev",
+            "st_ino",
+            "st_mode",
+            "st_uid",
+            "st_gid",
+            "st_nlink",
+            "st_size",
+            "st_mtime_ns",
+            "st_ctime_ns",
+        )
+        identity = tuple(getattr(before, key) for key in fields)
+        require(
+            all(
+                tuple(getattr(info, key) for key in fields) == identity
+                for info in (
+                    os.fstat(fd),
+                    os.stat(name, dir_fd=directory_fd, follow_symlinks=False),
+                )
+            )
+        )
+        require(count == before.st_size)
+        return b"".join(chunks)
     finally:
         os.close(fd)
 

@@ -3,6 +3,7 @@
 import copy
 import errno
 import hashlib
+import json
 import os
 import select
 import signal
@@ -381,3 +382,124 @@ def test_allocation_refusal_precedes_any_fork(monkeypatch: pytest.MonkeyPatch) -
         control.run()
     assert observed.value is failure
     assert calls == ["timer"]
+
+
+def _role_manifest() -> dict[str, Any]:
+    """DATA codec fixture only: these hashes confer no Root/source/runtime authority."""
+    sources = dict.fromkeys(control.ROLE_REQUIRED_SOURCE, "a" * 64)
+    encoded = json.dumps(sources, sort_keys=True, separators=(",", ":")).encode("ascii")
+    return {
+        "format": control.ROLE_PAYLOAD_FORMAT,
+        "head": "b" * 40,
+        "source_archive_sha256": "c" * 64,
+        "source_files": sources,
+        "source_sha256": hashlib.sha256(encoded).hexdigest(),
+        "artifacts": {name: {"sha256": "d" * 64, "size": 1} for name in control.ROLE_PAYLOAD_NAMES},
+    }
+
+
+def _role_bytes(value: dict[str, Any]) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
+        "ascii"
+    )
+
+
+def test_role_payload_codec_is_canonical_data_without_approval() -> None:
+    value = _role_manifest()
+    assert control.role_payload_document(_role_bytes(value)) == value
+    assert "approved" not in value
+    assert "root_uid" not in value
+    assert len(value["artifacts"]) == 7
+
+
+@pytest.mark.parametrize(
+    ("field", "bad"),
+    [
+        ("format", "other"),
+        ("head", True),
+        ("head", "b" * 39),
+        ("source_archive_sha256", "C" * 64),
+        ("source_files", []),
+        ("source_sha256", "e" * 64),
+        ("artifacts", {}),
+    ],
+)
+def test_role_payload_refuses_wrong_identity_or_shape(field: str, bad: object) -> None:
+    value = _role_manifest()
+    value[field] = bad
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(value))
+
+
+@pytest.mark.parametrize("bad", [True, False, 0, -1, 32 * 1024 * 1024 + 1, "1"])
+def test_role_payload_artifact_size_is_bounded_native_integer(bad: object) -> None:
+    value = _role_manifest()
+    value["artifacts"]["source.json"]["size"] = bad
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(value))
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "/outside",
+        "../outside",
+        "a/../outside",
+        "a\\outside",
+        ".env",
+        "src/.env.private",
+        "a/",
+        "a//b",
+        "bad\nname",
+    ],
+)
+def test_role_payload_never_admits_foreign_or_secret_source_path(name: str) -> None:
+    value = _role_manifest()
+    value["source_files"][name] = "a" * 64
+    encoded = json.dumps(value["source_files"], sort_keys=True, separators=(",", ":")).encode(
+        "ascii"
+    )
+    value["source_sha256"] = hashlib.sha256(encoded).hexdigest()
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(value))
+
+
+def test_role_payload_does_not_accept_missing_required_source_or_extra_artifact() -> None:
+    value = _role_manifest()
+    del value["source_files"]["scripts/linux_gate.py"]
+    encoded = json.dumps(value["source_files"], sort_keys=True, separators=(",", ":")).encode(
+        "ascii"
+    )
+    value["source_sha256"] = hashlib.sha256(encoded).hexdigest()
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(value))
+    value = _role_manifest()
+    value["artifacts"]["arbitrary-command.py"] = {"sha256": "a" * 64, "size": 1}
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(value))
+
+
+def test_role_payload_refuses_duplicates_whitespace_and_authority_flags() -> None:
+    raw = _role_bytes(_role_manifest())
+    duplicate = raw[:-1] + b',"head":"' + b"b" * 40 + b'"}'
+    for broken in (duplicate, raw + b"\n", b"\xff", b"[]"):
+        with pytest.raises(control.ControlError):
+            control.role_payload_document(broken)
+    value = _role_manifest()
+    value["approved"] = True
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(value))
+
+
+def test_role_file_capture_refuses_actual_symlink_without_following(tmp_path: Path) -> None:
+    target = tmp_path / "target"
+    target.write_bytes(b"public DATA")
+    alias = tmp_path / "alias"
+    alias.symlink_to(target)
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        with pytest.raises(OSError, match="Too many levels of symbolic links"):
+            control._role_file_bytes(parent, "alias", 100)
+        assert target.read_bytes() == b"public DATA"
+    finally:
+        os.close(parent)

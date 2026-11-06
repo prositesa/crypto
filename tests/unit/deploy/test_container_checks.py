@@ -1375,9 +1375,10 @@ def test_copy_census_includes_all_seven_binary_context_inputs(mutation: str) -> 
     """Actual Docker producer, synthetic public file DATA; no wheel/build acceptance."""
     root = Path(__file__).resolve().parents[3]
     files = {
-        name.removeprefix("deploy/router/"): (root / name).read_bytes()
+        name.removeprefix("deploy/router/"): b"public source fixture"
         for name in checks.SOURCE_FILES
     }
+    files["Dockerfile"] = (root / "deploy/router/Dockerfile").read_bytes()
     artifacts = {
         "sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl": b"public bootstrap fixture",
         "sbox-bootstrap/source.json": b"public census fixture",

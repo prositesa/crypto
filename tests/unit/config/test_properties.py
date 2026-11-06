@@ -157,6 +157,8 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "exec.retry.reduce_only_attempts",
     "exec.fault.unknown_trip_count",
     "exec.fault.unknown_trip_window_s",
+    "exec.gate.read_timeout_ms",
+    "exec.gate.write_timeout_ms",
     "exec.journal.db_timeout_ms",  # P5 E5: EXECUTION EX-16 (milliseconds)
     "exec.journal.db_retry_s",  # P5 E5: EXECUTION EX-16 (seconds)
     "exec.ejournal.prealloc_mb",  # P5 E5: EXECUTION EX-15 (megabytes)

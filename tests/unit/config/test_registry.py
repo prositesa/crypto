@@ -503,8 +503,9 @@ def test_a_class_a_promotion_key_cannot_be_registered() -> None:
 def test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai() -> None:
     human_only = [rule for rule in NAMESPACE_RULES if rule.human_rows_only]
     assert "promo." in {rule.prefix for rule in human_only}
-    # The original families plus the exact P5 E11 manual switch (not another prefix family).
-    expected = set(HUMAN_ROWS_ONLY_NAMESPACES) | {"exec.manual.symbol_lock"}
+    # The original families plus the exact P5 E11 manual switch (not another prefix family) and
+    # P5 AMENDMENT 5's HUMAN-only gate deadline namespace.
+    expected = set(HUMAN_ROWS_ONLY_NAMESPACES) | {"exec.manual.symbol_lock", "exec.gate."}
     assert {rule.prefix for rule in human_only} == expected
     assert len(human_only) == len(expected)
     for rule in human_only:

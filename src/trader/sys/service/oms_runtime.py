@@ -32,6 +32,8 @@ from trader.sys.service.financial_owner import FinancialOwner
 from trader.sys.service.oms_publication import NativeOmsPublication
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
+from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import (
     LocalAction,
     LocalEvidence,
@@ -39,13 +41,13 @@ from trader_domain.exec_machine import (
     OrderState,
     apply_evidence,
 )
+from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from trader.store.connection import WriterConnection
     from trader_domain.exec_ids import DispatchKey
-    from trader_domain.exec_journal import DispatchRecord
     from trader_domain.exec_machine import OrderEvidence
 
 
@@ -481,7 +483,10 @@ class AsyncOmsRuntime:
         self.check_available()
         engine, orders = self._engine, self._orders
         if (
-            engine is None
+            type(record) is not DispatchRecord
+            or record.key.purpose is not DispatchPurpose.PRIMARY
+            or record.scope.book is not RiskBook.LIVE
+            or engine is None
             or type(orders) is not NativeOrderRecords
             or engine._orders is not orders
             or engine._machine_port is not orders

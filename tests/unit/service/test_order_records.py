@@ -409,3 +409,48 @@ def test_actual_constructor_rejects_foreign_boot_without_publishing_a_primary_bi
             assert risk.durable.repository.financial_snapshot() == before
 
         asyncio.run(run())
+
+
+def test_actual_owned_task_cannot_borrow_primary_claim_owner_for_system_record(
+    tmp_path: Path,
+) -> None:
+    from trader_domain.exec_journal import JournalConflictError  # noqa: PLC0415
+
+    config = settings_at(tmp_path / "settings-DATA")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+        clock = risk.runtime.clock
+        assert type(clock) is ManualClock
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+
+        async def run() -> None:
+            async with compose_records(config, risk) as rig:
+                record = await commit_created(rig)
+                foreign = replace(record, key=replace(record.key, purpose=DispatchPurpose.CLEANUP))
+                before = await asyncio.to_thread(snapshot, rig)
+                financial = risk.durable.repository.financial_snapshot()
+                rig.owner.enter_primary(rig.engine)
+                try:
+                    with pytest.raises(ValueError, match="ASYNC_OMS_ACTUAL_CLAIM_SCOPE_REQUIRED"):
+                        await rig.records.claim_sent_async(foreign, deadline_ns=DEADLINE)
+                    journal = rig.records._native
+                    assert journal is not None
+                    with pytest.raises(
+                        JournalConflictError, match="DB_ACTUAL_RETAINED_CLAIM_REQUIRED"
+                    ):
+                        await asyncio.to_thread(
+                            journal._journal._claim_sent_owned, rig.records._token, foreign
+                        )
+                    assert not rig.owner._claims.uncollected
+                    assert rig.records._data._reply is None
+                    assert rig.records._data._active is None
+                    assert await asyncio.to_thread(snapshot, rig) == before
+                    assert before.stage == "CREATED"
+                    assert risk.durable.repository.financial_snapshot() == financial
+                    assert risk.runtime.journal.dispatch_state(foreign.key) is None
+                finally:
+                    rig.owner.leave(rig.engine)
+
+        asyncio.run(run())

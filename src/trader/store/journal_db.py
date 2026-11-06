@@ -474,7 +474,14 @@ class DbJournal:
     def _claim_sent_owned(self, token: object, record: DispatchRecord) -> bool:
         """Wait for the whole native claim only under the actual retained owner."""
         machine = self._machine_owner()
-        if machine is None or token is not machine._reader_token or token is None:  # noqa: SLF001 -- SAME native owner capability; no caller flag.
+        if (
+            machine is None
+            or token is not machine._reader_token  # noqa: SLF001 -- SAME native owner capability; no caller flag.
+            or token is None
+            or type(record) is not DispatchRecord
+            or record.key.purpose is not DispatchPurpose.PRIMARY
+            or record.scope.book is not RiskBook.LIVE
+        ):
             raise JournalConflictError("DB_ACTUAL_RETAINED_CLAIM_REQUIRED")
         return self.owner.call(self._claim_operation(record))
 

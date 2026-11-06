@@ -115,6 +115,10 @@ class NativeLocalStateSource:
         self._checkpoint_failed = False
         self._observation_failed = False
         self._desk: ProtectionDesk | None = None
+        self._recon: Recon | None = None
+        self._account: RetainedAccountReader | None = None
+        self._account_cache: object | None = None
+        self._account_retained: object | None = None
         self._execution: AsyncOmsRuntime | None = None
         self._settings: Settings | None = None
         self._report_wait_ms: int | None = None
@@ -149,6 +153,8 @@ class NativeLocalStateSource:
             or self._machine.boot_id != self._boot_id
         ):
             raise NativeReconHeldError("RECON_NATIVE_BINDING_CHANGED")
+        if self._recon is not None:
+            self._check_recon()
         if self._desk is not None:
             self._check_desk(bound=True)
         jobs = self._jobs
@@ -172,6 +178,51 @@ class NativeLocalStateSource:
             ):
                 if not native_method_matches(operation, jobs, original):
                     raise NativeReconHeldError("RECON_NATIVE_JOB_OPERATION_CHANGED")
+
+    def bind_recon(self, recon: Recon, account: RetainedAccountReader) -> None:
+        """Capture the actual native lane and registry reader, never a projection seed."""
+        with self._lock:
+            self._check()
+            if self._recon is not None or type(recon) is not Recon:
+                raise NativeReconHeldError("RECON_NATIVE_PASS_OWNER_REFUSED")
+            if type(account) is not RetainedAccountReader:
+                raise TypeError("RECON_NATIVE_REGISTRY_ACCOUNT_REQUIRED")
+            self._recon, self._account = recon, account
+            self._account_cache, self._account_retained = account._held, account._last
+            try:
+                self._check_recon()
+            except BaseException:
+                self._observation_failed = True
+                raise
+
+    def _check_recon(self) -> None:
+        recon, account = self._recon, self._account
+        if (
+            type(recon) is not Recon
+            or type(account) is not RetainedAccountReader
+            or recon._local is not self
+            or recon._async_local is not self
+            or recon._account is not account
+            or recon._clock is not self._clock
+            or recon._book is not self._book
+            or recon._venue is not self._venue
+            or recon._boot != self._boot_id
+            or account._clock is not self._clock
+            or account.venue is not self._venue
+            or account._max_age_ns != recon._keys.account_max_age_ms * 1_000_000
+            or account._held is not self._account_cache
+            or account._last is not self._account_retained
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_PASS_ACCOUNT_BINDING_CHANGED")
+        for operation, owner, original in (
+            (recon._run_pass, recon, Recon._run_pass),
+            (recon._judge, recon, Recon._judge),
+            (recon._segment, recon, Recon._segment),
+            (account.update, account, RetainedAccountReader.update),
+            (account.account, account, RetainedAccountReader.account),
+        ):
+            if not native_method_matches(operation, owner, original):
+                raise NativeReconHeldError("RECON_NATIVE_PASS_ACCOUNT_OPERATION_CHANGED")
 
     def bind_desk(self, desk: ProtectionDesk, *, execution: AsyncOmsRuntime) -> None:
         """Bind the actual native Engine/desk once, before it owns any cover."""
@@ -595,6 +646,7 @@ class NativeReconRuntime:
             terms=terms,
             async_local=self.local,
         )
+        self.local.bind_recon(self.recon, self.account)
         self.lane = ReconStartLane(self.recon, repairs)
 
     async def start(self, *, execution: AsyncOmsRuntime) -> None:

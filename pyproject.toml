@@ -195,6 +195,9 @@ ban-relative-imports = "all"
 "datetime.date.today".msg = "Naive. Use trader_domain.clock."
 
 [tool.ruff.lint.per-file-ignores]
+# IMAGE source is copied 0644 as a library and 0755 as the ForceCommand launcher.
+# Governed test snapshots normalize source modes to 0644; Docker verifies final modes.
+"deploy/router/supervisor_image.py" = ["EXE001"]
 "src/trader_domain/clock.py" = ["TID251"]
 "src/trader_safebox/vault/clock.py" = ["TID251"]
 "tests/**" = [

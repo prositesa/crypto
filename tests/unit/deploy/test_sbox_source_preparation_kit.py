@@ -86,3 +86,13 @@ def test_transition_wrapper_rejects_caller_authority_before_kernel_load(
     monkeypatch.setattr(image, "load_kernel", forbidden)
     with pytest.raises(image.ImageError, match="arguments refused"):
         image._wrapper("vault", arguments)
+
+
+def test_kit_keeps_actual_storage_layout_as_deployment_hold_not_runtime_repair() -> None:
+    text = Path("deploy/router/SI9_SOURCE_PREPARATION.md").read_text(encoding="utf-8")
+    assert "UID1000:GID1000" in text
+    assert "mode750" in text
+    assert "`/data/state` absent" in text
+    assert "Migration use must stay HELD" in text
+    assert "Do not auto-chown, adopt, move or redesign existing production data" in text
+    assert "Docker and trader-test fixtures do not prove" in text

@@ -2199,6 +2199,7 @@ class _SourceMigration:
         self.latched = False
         self.admitted = False
         self.borrower_cleanup_unconfirmed = False
+        self.group_cleanup_unconfirmed = False
         try:
             raw = directory.read("intent.json", CONTROL_LIMIT, mode=0o400)
         except (OSError, SupervisorError):
@@ -2245,6 +2246,12 @@ class _SourceMigration:
 
     def unknown(self) -> None:
         self.latched, self.stage = True, "UNKNOWN_HELD"
+        run = self.run
+        if run is not None and run.child is not None and not run.closed:
+            # A refusal never abandons our real prep child. Killing is not reaping:
+            # the same native group/EOF owner remains held until physical retirement.
+            with suppress(OSError, SupervisorError):
+                run.group.kill()
         if self.operation is not None and self.admitted:
             with suppress(OSError, SupervisorError):
                 self._fact(
@@ -2266,7 +2273,12 @@ class _SourceMigration:
                 retained = True
         finally:
             if not retained:
-                os.close(descriptor)  # One close attempt, including refusal; no numeric retry.
+                try:
+                    os.close(descriptor)  # One attempt, including refusal; no numeric retry.
+                except OSError:
+                    self.borrower_cleanup_unconfirmed = True
+                    self.unknown()
+                    raise
 
     def retire_borrowers(self) -> None:
         for pid, (descriptor, _birth) in tuple(self.borrowers.items()):
@@ -2333,18 +2345,28 @@ class _SourceMigration:
     def consumed(self, pid: int, status: int) -> bool:
         for name, group in tuple(self.groups.items()):
             if pid == group.pid:
-                group.consumed(pid)
-                group.close()
-                del self.groups[name]
+                # Actual waitpid truth is retained before fallible FD retirement.
                 if name == "preparation":
                     if self.run is None:
+                        self.group_cleanup_unconfirmed = True
                         self.unknown()
                     else:
                         self.run.status = status
-                    return True
-                return False  # Existing Runtime exit/log/policy ownership still consumes it.
+                try:
+                    group.consumed(pid)
+                    group.close()
+                except (OSError, SupervisorError):
+                    self.group_cleanup_unconfirmed = True
+                    self.unknown()
+                if not group.members:
+                    del self.groups[name]  # Never retry a retired numeric descriptor.
+                return name == "preparation"  # Existing Runtime cleanup must still execute.
             if pid in group.members:
-                group.consumed(pid)
+                try:
+                    group.consumed(pid)
+                except OSError:
+                    self.group_cleanup_unconfirmed = True
+                    self.unknown()
                 return True
         return False
 
@@ -2414,10 +2436,23 @@ class _SourceMigration:
             )
             self.run.child = child
             self.owner.selector.register(child.log_fd, selectors.EVENT_READ, self.run)
-            group.bind()
+            # Birth/pidfd ownership is already retained. The child may not have
+            # executed setsid yet; terminal observation binds the held anchor
+            # before any descendant census/cleanup. Never invent group readiness.
             self.stage = "PREPARING"
+        except BaseException:
+            if group.start is not None:
+                # The original spawn primitive can fail during rollback/FD close.
+                # Without a distinct clean receipt, never infer retirement from
+                # an empty numeric PID slot after a real birth.
+                self.group_cleanup_unconfirmed = True
+            raise
         finally:
-            os.close(incoming)
+            try:
+                os.close(incoming)
+            except OSError:
+                self.group_cleanup_unconfirmed = True
+                raise
 
     def _retire_output(self) -> None:
         run = self.run
@@ -2491,8 +2526,16 @@ class _SourceMigration:
             directory = SafeDirectory(Path("/data/vault"), CORE_UID)
             try:
                 directory.target("vault.tv1", mode=0o600)
+                directory.target("vault.lock", mode=0o600)
                 info = os.stat("vault.tv1", dir_fd=directory.fd, follow_symlinks=False)
-                if info.st_gid != CORE_UID or not 0 < info.st_size <= 1024 * 1024:
+                lock = os.stat("vault.lock", dir_fd=directory.fd, follow_symlinks=False)
+                if (
+                    os.fstat(directory.fd).st_gid != CORE_UID
+                    or lock.st_gid != CORE_UID
+                    or lock.st_size != 0
+                    or info.st_gid != CORE_UID
+                    or not 0 < info.st_size <= 1024 * 1024
+                ):
                     raise SupervisorError("source prepared inode refused")
             finally:
                 directory.close()
@@ -2516,6 +2559,7 @@ class _SourceMigration:
         if (
             self.borrowers
             or self.borrower_cleanup_unconfirmed
+            or self.group_cleanup_unconfirmed
             or self.groups
             or (self.run is not None and not self.run.closed)
         ):
@@ -3494,22 +3538,42 @@ class Supervisor:
 
     def _source_request(self, connection: socket.socket, verb: str, now: int) -> dict[str, object]:
         pid, birth, descriptor = _source_root_peer(connection)
+        migration = self._source_migration
         try:
-            migration = self._source_migration
             if migration is None:
-                raise SupervisorError("source migration IMAGE binding unavailable")
-            if verb == "core-key-borrow":
-                transferred, descriptor = descriptor, -1
-                migration.register(pid, birth, transferred)
-                return migration.status(accepted=True)
-            if verb == "sbox-source-prepare":
-                return migration.status(accepted=migration.begin(now))
-            if verb == "sbox-source-status":
-                return migration.status(accepted=True)
-            raise SupervisorError("source migration verb refused")
+                return {
+                    "format": "trader.vps.sbox-source.v1",
+                    "operation_id": None,
+                    "stage": "UNKNOWN_HELD",
+                    "generation": None,
+                    "accepted": False,
+                }
+            try:
+                migration.directory.check()
+            except (OSError, SupervisorError):
+                migration.unknown()
+                return migration.status(accepted=False)
+            try:
+                if verb == "core-key-borrow":
+                    transferred, descriptor = descriptor, -1
+                    migration.register(pid, birth, transferred)
+                    accepted = True
+                elif verb == "sbox-source-prepare":
+                    accepted = migration.begin(now)
+                else:
+                    accepted = verb == "sbox-source-status"
+                return migration.status(accepted=accepted)
+            except (OSError, SupervisorError):
+                return migration.status(accepted=False)
         finally:
             if descriptor >= 0:
-                os.close(descriptor)
+                try:
+                    os.close(descriptor)
+                except OSError:
+                    if migration is not None:
+                        migration.borrower_cleanup_unconfirmed = True
+                        migration.unknown()
+                    raise
 
     def _control_request(self, now: int) -> None:
         if self.control is None:
@@ -3659,12 +3723,56 @@ class Supervisor:
                 raise SupervisorError("helper group cleanup unconfirmed")
             select.select([], [], [], min(1, remaining / NS))
 
+    def _abort_source_migration(self) -> None:
+        migration = self._source_migration
+        if migration is None:
+            return
+        migration.latched = True  # Local shutdown fence; no implicit durable migration intent.
+        if migration.admitted:
+            migration.unknown()
+        previous = self.clock.mono_ns()
+        deadline = previous + APPLICATION_GRACE * NS
+        if self.stopping_at is not None:
+            deadline = min(deadline, self.stopping_at + APPLICATION_GRACE * NS)
+        if self.ssh_stop_at is not None:
+            deadline = min(deadline, self.ssh_stop_at + SSH_GRACE * NS)
+        while True:
+            for group in tuple(migration.groups.values()):
+                group.kill()  # Exact retained child/group only, never borrower/UID adoption.
+            now = self.clock.mono_ns()
+            if now < previous:
+                raise SupervisorError("source cleanup clock rollback")
+            previous = now
+            self._reap(now)  # Keeps source zombie anchors until their full tree is consumed.
+            if migration.can_close():
+                return
+            remaining = deadline - now
+            if remaining <= 0:
+                raise SupervisorError("source migration cleanup unconfirmed")
+            select.select([], [], [], min(1, remaining / NS))
+
+    def _abort_source_before_generic(self) -> None:
+        try:
+            self._abort_source_migration()
+        except (OSError, SupervisorError) as source_failure:
+            # Never enter the generic waitpid loop with a still-held source anchor.
+            # Independently reduce risk for our actual descendants; this does not
+            # assert that any child/borrower was reaped or any cleanup succeeded.
+            try:
+                _signal_descendants(signal.SIGKILL)
+            except (OSError, SupervisorError) as descendant_failure:
+                raise ExceptionGroup(
+                    "source abort cleanup unconfirmed", [source_failure, descendant_failure]
+                ) from None
+            raise
+
     def _abort(self) -> None:
         self._installation_invalidate(self.clock.mono_ns())
         if self._helper_barrier is not None:
             self._helper_barrier.close()
             self._helper_barrier = None
         self._abort_helper_group()
+        self._abort_source_before_generic()
         while _descendants(os.getpid()):
             _signal_descendants(signal.SIGKILL)
             try:

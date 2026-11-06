@@ -43,6 +43,7 @@ from trader.admin.vault.fileformat import (
     derive,
     make_index,
     open_index_file,
+    seal_entry_record,
     seal_index_file,
 )
 from trader.admin.vault.secret import Secret
@@ -1569,3 +1570,73 @@ def test_private_source_preparation_uses_original_native_writer_lock(world: Worl
         assert primary.read_bytes() == image
     finally:
         os.close(descriptor)
+
+
+@pytest.mark.parametrize("damage_last", [False, True])
+def test_private_source_full_cardinality_near_byte_cap_uses_real_clock(
+    world: World,
+    record_property: Callable[[str, object], None],
+    damage_last: bool,
+) -> None:
+    """Public production-codec DATA:512 entries near1MiB, not private migration proof.
+
+    The real Source read/authentication/publication owns its original real Clock.
+    The five-second product bound is lock acquisition, not a claimed kernel-IO wall.
+    """
+    assert world.keys.current is not None
+    clock = SystemClock()
+    stamp = clock.now_utc_ns()
+    value = b"PUBLIC-SOURCE-PRODUCTION-SIZED-DATA" * 40
+    value = value[:1312]
+    records = []
+    for index in range(512):
+        with Secret(value) as secret:
+            records.append(
+                seal_entry_record(
+                    world.keys.current,
+                    NAMESPACE,
+                    f"source-{index:03d}",
+                    secret,
+                    os.urandom,
+                    created_utc_ns=stamp,
+                    updated_utc_ns=stamp,
+                )
+            )
+    if damage_last:
+        last = records[-1]
+        records[-1] = replace(last, sealed=last.sealed[:-1] + bytes([last.sealed[-1] ^ 1]))
+    image = seal_index_file(
+        world.keys.current,
+        make_index(NAMESPACE, tuple(records)),
+        1,
+        stamp,
+        os.urandom,
+        expected_namespace=NAMESPACE,
+    )
+    assert MAX_FILE_BYTES * 9 // 10 < len(image) <= MAX_FILE_BYTES
+    primary = world.directory / "vault.tv1"
+    primary.write_bytes(image)  # Explicit public fixture assembly, not a private writer receipt.
+    native = owner.FileVault.open(
+        str(world.directory), world.keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=clock
+    )
+    assert native.generation() == 1  # The full enclosing index is genuinely authenticated.
+    before = _source_preparation_metadata(primary)
+    history = _source_preparation_history(world.directory)
+    started = clock.monotonic_ns()
+    if damage_last:
+        with pytest.raises(VaultUnavailableError):
+            native.prepare_sbox_source()
+        assert _source_preparation_metadata(primary) == before
+    else:
+        receipt = native.prepare_sbox_source()
+        assert receipt.generation == 1
+        assert primary.stat().st_nlink == 1
+        with native.fetch("source-511") as fetched:
+            assert fetched.reveal() == value
+    elapsed = clock.monotonic_ns() - started
+    assert elapsed >= 0
+    record_property("source_preparation_elapsed_ns", elapsed)
+    record_property("source_preparation_bytes", len(image))
+    record_property("source_preparation_records", len(records))
+    assert primary.read_bytes() == image
+    assert _source_preparation_history(world.directory) == history

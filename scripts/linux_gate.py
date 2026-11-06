@@ -2539,7 +2539,10 @@ def _router_job(
     if steps["snapshot"]["exit"] != 0:
         return result
     if job.root_control:
-        return _router_root_control(base, job, files, child, keep_fds, steps)
+        return {
+            **_router_root_control(base, job, files, child, keep_fds, steps),
+            "router": result["router"],
+        }
     if venv_key(work) != key:
         steps["venv"] = {"exit": 1, "tail": "the locks of the snapshot do not give the job's key"}
         return result

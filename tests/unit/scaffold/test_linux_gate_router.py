@@ -2293,7 +2293,10 @@ def test_installed_role_current_producer_rejects_duplicate_fields() -> None:
 def test_installed_role_current_packet_rejects_foreign_or_expanded_target(
     tmp_path: Path, target: dict[str, Any]
 ) -> None:
-    packet = tmp_path / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-current-v2"
+    packet = (
+        tmp_path
+        / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-namespace-current-v1"
+    )
     packet.mkdir(parents=True)
     body = {
         "format": "trader.sbox-role-artifacts.v2",

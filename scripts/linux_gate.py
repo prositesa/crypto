@@ -3370,7 +3370,10 @@ def _role_record_pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
 
 def _role_fresh_artifacts(source: Mapping[str, bytes], cache: Path) -> dict[str, bytes]:
     """Validate fixed current producer DATA; no installation or approval is inferred."""
-    packet = cache / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-current-v2"
+    packet = (
+        cache
+        / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-namespace-current-v1"
+    )
     raw = _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024)
     record = json.loads(raw, object_pairs_hook=_role_record_pairs)
     keys = {

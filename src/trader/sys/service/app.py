@@ -334,8 +334,16 @@ class HealthState:
             ts_utc_ns=self.ports.clock.now_utc_ns(),
             ts_mono_ns=self.ports.clock.monotonic_ns(),
             service_state=self.service_state,
-            store_state=self.ports.store.grade().grade.value,
-            vault_state=self.ports.vault.state(),
+            # The native default never waits on Writer/key I/O from this loop.
+            # No fresh nonblocking observation means UNKNOWN, not old health.
+            store_state=(
+                "UNKNOWN"
+                if self.ports.bootstrap is not None
+                else self.ports.store.grade().grade.value
+            ),
+            vault_state=(
+                "UNKNOWN" if self.ports.bootstrap is not None else self.ports.vault.state()
+            ),
             preflight_state="UNVERIFIED",
             non_flat=non_flat,
             last_protect_verified_ns=verified,
@@ -544,35 +552,54 @@ async def run_service(  # noqa: C901, PLR0915 -- One consumed startup/IPC/heartb
         path = settings.bootstrap.ipc_socket_path()
         if path is None:
             raise ValueError("Linux public service requires a Unix socket")
-        schema = ports.store.open_writer(
-            core_database_settings(
-                settings.bootstrap.data_path(),
-                busy_timeout_ms=settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
-                wal_autocheckpoint_pages=settings.get(RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES),
-            ),
-            wait_for_dead_holder=True,
-        )
-        initial = health.read()
-        ports.log.emit(
-            "preflight",
-            sqlite_grade=initial.store_state,
-            sqlite_version=ports.store.grade().version,
-            vault_state=initial.vault_state,
-            schema=(
-                f"{schema.database_name}:v{schema.version}:{schema.checksum}"
-                if type(schema) is SchemaFact
-                else "UNVERIFIED"
-            ),
-            settings_rows=(
-                "DEFAULTS_VERSION_0" if not any(settings.versions.values()) else "SUPPLIED_ROWS"
-            ),
-        )
-        if initial.store_state == "BLOCKER":
-            raise RuntimeError("SQLite grade refused")
+        if ports.bootstrap is None:
+            schema = ports.store.open_writer(
+                core_database_settings(
+                    settings.bootstrap.data_path(),
+                    busy_timeout_ms=settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
+                    wal_autocheckpoint_pages=settings.get(RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES),
+                ),
+                wait_for_dead_holder=True,
+            )
+            initial = health.read()
+            ports.log.emit(
+                "preflight",
+                sqlite_grade=initial.store_state,
+                sqlite_version=ports.store.grade().version,
+                vault_state=initial.vault_state,
+                schema=(
+                    f"{schema.database_name}:v{schema.version}:{schema.checksum}"
+                    if type(schema) is SchemaFact
+                    else "UNVERIFIED"
+                ),
+                settings_rows=(
+                    "DEFAULTS_VERSION_0" if not any(settings.versions.values()) else "SUPPLIED_ROWS"
+                ),
+            )
+            if initial.store_state == "BLOCKER":
+                raise RuntimeError("SQLite grade refused")
         if halted.is_set():
             return EXIT_OK
 
         async def start_owned() -> None:
+            if ports.bootstrap is not None:
+                actual = await ports.bootstrap.prepare(ports.vault)
+                if resources.stopping_now():
+                    return
+                ports.log.emit(
+                    "preflight",
+                    sqlite_grade=actual.grade.grade.value,
+                    sqlite_version=actual.grade.version,
+                    vault_state=actual.vault_state,
+                    schema=f"{actual.schema.database_name}:v{actual.schema.version}:{actual.schema.checksum}",
+                    settings_rows=(
+                        "DEFAULTS_VERSION_0"
+                        if not any(settings.versions.values())
+                        else "SUPPLIED_ROWS"
+                    ),
+                )
+                if actual.grade.grade.value == "BLOCKER":
+                    raise RuntimeError("SQLite grade refused")
             runtime = await resources.market.enter_async_context(ports.wiring.runtime(ports.clock))
             if resources.stopping_now():
                 return

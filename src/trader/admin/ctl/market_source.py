@@ -183,6 +183,7 @@ from trader_domain.stream_seam import StreamRoute as _NQRoute
 from trader_domain.venues import BINANCE_SEGMENTS, InstrumentKey, VenueId
 
 if TYPE_CHECKING:
+    from trader.config.native_runtime import NativeConfigurationOwner
     from trader.risk.memory_store import _Root
     from trader.risk.paper_config import _NativePaperConfigLoad
 
@@ -373,6 +374,7 @@ class BinanceMarketSource:
         self._bundle = bundle
         self._controller: OwnedMarketController = bundle.repository.market_source()
         self._hub: MarketHub | None = None
+        self._configuration_owner: NativeConfigurationOwner | None = None
         self._ready = False
         self._attempted = False
         self._operations: tuple[_SourceOperations, ...] = ()
@@ -392,6 +394,22 @@ class BinanceMarketSource:
         self._risk_validation_slots: dict[
             _ProducerInvocation, tuple[_ProducerInvocation, InstrumentRiskListing]
         ] = {}
+
+    def bind_configuration(self, owner: "NativeConfigurationOwner") -> None:
+        from trader.config.native_runtime import NativeConfigurationOwner  # noqa: PLC0415 -- Avoid configured source import cycle.
+
+        if (
+            type(owner) is not NativeConfigurationOwner
+            or type(self._bundle) is not DurableBinanceClockBundle
+            or self._configuration_owner is not None
+        ):
+            raise NativeStageAUnavailable("native LIVE configuration binding refused")
+        owner.bind(self._bundle.repository)
+        self._configuration_owner = owner
+
+    @property
+    def configuration_owner(self) -> "NativeConfigurationOwner | None":
+        return self._configuration_owner
 
     @property
     def writer(self) -> MarketSourceWriter:
@@ -1494,7 +1512,14 @@ def _make_native_method_check() -> Callable[[object], None]:
 
 
 def _make_configuration_reader() -> Callable[
-    ["NativeRiskRepository", "_Root", RiskBook, RiskMethod | None], tuple[RiskMethod, Settings]
+    [
+        "NativeRiskRepository",
+        "_Root",
+        RiskBook,
+        RiskMethod | None,
+        "NativeConfigurationOwner | None",
+    ],
+    tuple[RiskMethod, Settings],
 ]:
     """Hold actual class operations/native storage; accept no donated read method."""
     virtual_kind, active_kind, settings_kind = _OwnedVirtual, _ConfigActive, Settings
@@ -1510,7 +1535,18 @@ def _make_configuration_reader() -> Callable[
         root: "_Root",
         book: RiskBook,
         expected_method: RiskMethod | None,
+        live: "NativeConfigurationOwner | None" = None,
     ) -> tuple[RiskMethod, Settings]:
+        if book is RiskBook.LIVE and type(repository) is DurableRiskRepository:
+            from trader.config.native_runtime import NativeConfigurationOwner  # noqa: PLC0415 -- Actual optional LIVE owner, never a virtual registration.
+
+            if type(live) is not NativeConfigurationOwner:
+                raise NativeStageAUnavailable("native LIVE configuration is unavailable")
+            live_method, live_settings = live.read_for(repository, root, book)
+            require_native_method(live_method)
+            if expected_method is not None and not same_method(live_method, expected_method):
+                raise NativeStageAUnavailable("native LIVE method changed during Stage A")
+            return live_method, live_settings
         if repository._capture_root() is not root:  # noqa: SLF001 - same captured predecessor
             raise NativeStageAUnavailable("Stage A configuration predecessor changed")
         virtual = root.books[book].virtual
@@ -1741,7 +1777,9 @@ def _collect_native_stage_a(source: "BinanceMarketSource", intent: TradeIntent) 
         raise NativeStageAUnavailable("native clock has no usable corrected time")
     first_ns, initial_clock = _clock_values(plan, first)
     configuration = _configuration
-    method, settings = configuration(repository, root, intent.book, None)
+    method, settings = configuration(
+        repository, root, intent.book, None, source.configuration_owner
+    )
     required = _required_keys(root, intent)
     coins, links, facts, records = _mapped_keys(root, settings, required)
     required_frames = {timeframe, Timeframe.H1, Timeframe.D1}
@@ -1773,7 +1811,7 @@ def _collect_native_stage_a(source: "BinanceMarketSource", intent: TradeIntent) 
         method=method,
         instrument_references=links,
     )
-    configuration(repository, root, intent.book, method)
+    configuration(repository, root, intent.book, method, source.configuration_owner)
     final = _READ_BRACKET(clock)
     final_ns, final_clock = _clock_values(plan, final)
     if final.monotonic_before_ns < observed_at.monotonic_after_ns or final_ns < now:

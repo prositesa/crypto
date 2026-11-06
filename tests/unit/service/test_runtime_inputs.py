@@ -17,7 +17,6 @@ from tests.unit.marketdata.hubkit import LoggingTransport, VirtualWaiter
 from tests.unit.service.test_app import settings_at
 from trader.adapters.binance import BinanceReadSettings
 from trader.adapters.binance.adapter import default_budgets
-from trader.admin.ctl.clock_service import DurableBinanceClockBundle
 from trader.admin.ctl.market_source import build_binance_market_source
 from trader.execution.intake import OccupiedInstruments
 from trader.marketdata.session import MarketHub
@@ -25,6 +24,7 @@ from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service.execution_bootstrap import restore_durable_binance_clock_bundle
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_inputs import RuntimeInputs, RuntimeInputsUnavailableError
 from trader_domain.clock import ManualClock, SystemClock
@@ -64,7 +64,7 @@ def test_real_clock_existing_native_restore_preserves_twenty_thousand_audit_rows
 
         count = owner.call(seed, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
         assert count >= 20_000
-        restored = DurableBinanceClockBundle(
+        restored = restore_durable_binance_clock_bundle(
             settings=read,
             transport=transport,
             clock=clock,
@@ -90,7 +90,7 @@ def test_actual_intake_refuses_unstarted_registry_before_any_financial_mutation(
         clock = current.runtime.clock
         assert type(clock) is ManualClock
         transport = ScriptedTransport(clock)
-        bundle = DurableBinanceClockBundle(
+        bundle = restore_durable_binance_clock_bundle(
             settings=model.bundle._settings,
             transport=transport,
             clock=clock,

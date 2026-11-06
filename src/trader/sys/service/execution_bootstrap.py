@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
-from typing import TYPE_CHECKING
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Protocol
 
 from trader.adapters.base.sbox_verbs import SboxGateReader, StreamHub
 from trader.adapters.base.transport import (
@@ -26,6 +27,7 @@ from trader.adapters.binance.parse_stream import BinanceStreamDecoder
 from trader.adapters.binance.stream_names import BinanceStreamCatalog
 from trader.admin.ctl.clock_service import (
     BinanceClockBundle,
+    BinanceNativeClockParts,
     DurableBinanceClockBundle,
     NativeFinancialUnavailableError,
 )
@@ -37,21 +39,37 @@ from trader.admin.ctl.market_real_wiring import (
     SystemJitter,
     rest_pool_probe,
 )
-from trader.admin.ctl.market_source import build_binance_market_source
+from trader.admin.ctl.market_source import BinanceMarketSource, build_binance_market_source
 from trader.admin.ctl.market_wiring import MarketConfig, MarketRuntime
 from trader.admin.ctl.public_settings import production_read_settings
-from trader.config.keys import REGISTERED_KEYS
+from trader.config.keys import (
+    REGISTERED_KEYS,
+    RUNTIME_DB_BUSY_TIMEOUT_MS,
+    RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES,
+)
+from trader.config.native_runtime import ConfigurationHistoryAbsentError
 from trader.config.settings import Settings
 from trader.marketdata.session import HubConfig, HubParts, MarketHub
+from trader.risk.durable_state import decode_state
+from trader.store import SqliteGradeRecord, core_database_settings
+from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.oms_runtime import ExecutionFactory, ExecutionInputs
 from trader.sys.service.retained_job import RetainedJob
+from trader.sys.service.risk_wiring import DurableRiskPublication
+from trader.sys.service.runtime_config import (
+    NativeRuntimeConfiguration,
+)
 from trader.sys.service.runtime_inputs import RuntimeInputs, RuntimeInputsUnavailableError
-from trader.sys.service.sbox_channel import NativeReadOpener
+from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
+    from collections.abc import AsyncIterator, Mapping
 
+    from trader.adapters.binance.budget import WeightBudget
+    from trader.adapters.binance.settings import BinanceReadSettings
+    from trader.store.connection import WriterConnection
+    from trader.store.migrate import SchemaFact
     from trader_domain.clock import Clock
     from trader_domain.market_models import StreamHost
     from trader_domain.stream_seam import StreamTransport
@@ -72,6 +90,63 @@ def _observe_close(task: asyncio.Task[None]) -> None:
         task.exception()
 
 
+def restore_durable_binance_clock_bundle(
+    *,
+    settings: BinanceReadSettings,
+    transport: HttpTransport,
+    clock: Clock,
+    budgets: Mapping[HostKind, WeightBudget],
+    store: ExecutionStoreRuntime,
+) -> DurableBinanceClockBundle:
+    """Actual service native restoration, never a lower-layer callback or donated root."""
+    if type(store) is not ExecutionStoreRuntime or store.clock is not clock:
+        raise TypeError("NATIVE_CLOCK_SAME_STORE_REQUIRED")
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        pass
+    else:
+        raise ValueError("DURABLE_CLOCK_STARTUP_WORKER_REQUIRED")
+    parts = BinanceNativeClockParts(
+        settings=settings, transport=transport, clock=clock, budgets=budgets
+    )
+    owner = store.core_writer
+
+    def restore(writer: WriterConnection) -> DurableRiskPublication:
+        if writer is not owner._writer or owner.clock is not clock:  # noqa: SLF001 -- Original actual owning callback.
+            raise ValueError("NATIVE_CLOCK_WRITER_CHANGED")
+        with writer.transaction():
+            current = RiskPublicationRepository(owner).load_snapshot()
+            if current is None:
+                raise NativeFinancialUnavailableError("NATIVE_FINANCIAL_PUBLICATION_UNAVAILABLE")
+            restored = decode_state(current)
+            if len(restored.books) != 1:
+                raise ValueError("NATIVE_FINANCIAL_BOOK_REQUIRED")
+            book = restored.books[0]
+            financial = DurableRiskPublication(
+                owner, states=book.states, ledgers=(book.ledger,), clock_config=parts.clock_config
+            )
+            if financial.repository.financial_snapshot() != current:
+                raise ValueError("NATIVE_FINANCIAL_RESTORE_CHANGED")
+            return financial
+
+    # The retained startup worker observes the original same Writer callback to
+    # physical completion; product read/write waits are not altered.
+    financial = owner.call(restore)
+    return DurableBinanceClockBundle(parts=parts, financial=financial)
+
+
+class _VaultState(Protocol):
+    def state(self) -> str: ...
+
+
+@dataclass(frozen=True, slots=True)
+class NativePreflight:
+    schema: SchemaFact
+    grade: SqliteGradeRecord
+    vault_state: str
+
+
 class ProductionExecutionBootstrap:
     """Actual default factory and market owner; absence stays explicitly unavailable.
 
@@ -88,18 +163,24 @@ class ProductionExecutionBootstrap:
         self._config = self._public.market_settings()
         self._read = production_read_settings(settings)
         self.factory = ExecutionFactory(self.open_inputs)
-        # The actual Root IMAGE profile producer is not yet supplied. These
-        # consumed keyless clients fail before I/O until that producer exists;
-        # a role marker or caller peer-pin DTO is never substituted.
-        self._read_opener = NativeReadOpener(store.clock, profile_source=None, purpose="gate.read")
+        # Only the fixed protected IMAGE publication supplies expected-peer DATA.
+        # Missing/unsafe publication refuses before socket I/O; it is not a slot.
+        self._profile = NativeImageChannelProfile(settings, store.clock)
+        self._read_opener = NativeReadOpener(
+            store.clock, profile_source=self._profile, purpose="gate.read"
+        )
         self._stream_opener = NativeReadOpener(
-            store.clock, profile_source=None, purpose="stream.attach"
+            store.clock, profile_source=self._profile, purpose="stream.attach"
         )
         self.reads = SboxGateReader(self._read_opener, store.clock)
         self.streams = StreamHub(self._stream_opener, store.clock)
+        self._preflight_job: RetainedJob[NativePreflight] | None = None
+        self._preflight_result: NativePreflight | None = None
+        self._preflight_vault: _VaultState | None = None
         self._restore: RetainedJob[DurableBinanceClockBundle | None] | None = None
         self._inputs_job: RetainedJob[RuntimeInputs] | None = None
         self.inputs: RuntimeInputs | None = None
+        self._configuration: NativeRuntimeConfiguration | None = None
         self._reaping: asyncio.Task[None] | None = None
         self._closed = False
         self._entered = False
@@ -108,6 +189,55 @@ class ProductionExecutionBootstrap:
         self._http: HttpTransport | None = None
         self._streams: StreamTransport | None = None
         self._hub: MarketHub | None = None
+
+    def _known_preflight(self) -> NativePreflight | None:
+        return self._preflight_result
+
+    async def prepare(self, vault: _VaultState) -> NativePreflight:
+        if self._closed or (
+            self._preflight_vault is not None and self._preflight_vault is not vault
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_PREFLIGHT_OWNER_REVOKED")
+        if self._preflight_result is not None:
+            return self._preflight_result
+        self._preflight_vault = vault
+        if self._preflight_job is None:
+            wait = _startup_wait(self._settings)
+            job = RetainedJob[NativePreflight](self._clock, wait_ms=wait)
+            self._preflight_job = job
+
+            def original_preflight() -> NativePreflight:
+                if self._closed:
+                    raise RuntimeInputsUnavailableError("NATIVE_PREFLIGHT_REVOKED")
+                schema = self._store.open_writer(
+                    core_database_settings(
+                        self._settings.bootstrap.data_path(),
+                        busy_timeout_ms=self._settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
+                        wal_autocheckpoint_pages=self._settings.get(
+                            RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES
+                        ),
+                    ),
+                    wait_for_dead_holder=True,
+                )
+                grade = self._store.grade()
+                # Revocation cannot consume a fresh key descriptor after the
+                # original Store open has physically completed.
+                state = "UNKNOWN" if self.closed_now() else vault.state()
+                return NativePreflight(schema, grade, state)
+
+            job.start(
+                original_preflight,
+                deadline_ns=self._clock.monotonic_ns() + wait * 1_000_000,
+            )
+        result = await self._preflight_job.quiesce()
+        if result is None:
+            result = self._known_preflight()
+        if type(result) is not NativePreflight:
+            raise RuntimeInputsUnavailableError("NATIVE_PREFLIGHT_RESULT_MISSING")
+        self._preflight_result = result
+        if self.closed_now():
+            raise RuntimeInputsUnavailableError("NATIVE_PREFLIGHT_REVOKED")
+        return result
 
     def closed_now(self) -> bool:
         return self._closed
@@ -157,7 +287,7 @@ class ProductionExecutionBootstrap:
 
             def restore() -> DurableBinanceClockBundle | None:
                 try:
-                    return DurableBinanceClockBundle(
+                    return restore_durable_binance_clock_bundle(
                         settings=self._read,
                         transport=http,
                         clock=clock,
@@ -215,7 +345,7 @@ class ProductionExecutionBootstrap:
                 self._inputs_job = inputs_job
                 actual_hub = hub
                 inputs_job.start(
-                    lambda: RuntimeInputs(self._settings, self._store, native, source, actual_hub),
+                    lambda: self._restore_inputs(native, source, actual_hub),
                     deadline_ns=clock.monotonic_ns() + wait * 1_000_000,
                 )
                 actual_inputs = await inputs_job.quiesce()
@@ -264,6 +394,21 @@ class ProductionExecutionBootstrap:
             if failures:
                 raise BaseExceptionGroup("NATIVE_INPUT_LIFETIME_FAILURE", failures)
 
+    def _restore_inputs(
+        self, native: DurableBinanceClockBundle, source: BinanceMarketSource, hub: MarketHub
+    ) -> RuntimeInputs:
+        financial = native.financial
+        if type(financial) is not DurableRiskPublication:
+            raise RuntimeInputsUnavailableError("NATIVE_FINANCIAL_OWNER_CHANGED")
+        try:
+            config = NativeRuntimeConfiguration(self._settings, self._store, financial)
+        except ConfigurationHistoryAbsentError:
+            config = None
+        if config is not None:
+            self._configuration = config
+            source.bind_configuration(config.native)
+        return RuntimeInputs(self._settings, self._store, native, source, hub, configuration=config)
+
     def open_inputs(self, settings: Settings, store: ExecutionStoreRuntime) -> ExecutionInputs:
         if self._closed or settings is not self._settings or store is not self._store:
             raise RuntimeInputsUnavailableError("EXECUTION_INPUT_OWNER_CHANGED")
@@ -274,6 +419,8 @@ class ProductionExecutionBootstrap:
 
     def revoke(self) -> None:
         self._closed = True
+        if self._configuration is not None:
+            self._configuration.close()
         if self.inputs is not None:
             self.inputs.revoke()
 
@@ -286,7 +433,11 @@ class ProductionExecutionBootstrap:
                 await channel.close()
             except BaseException as error:  # noqa: BLE001 -- Retain each actual channel debt.
                 failures.append(error)
-        for job in (self._inputs_job, self._restore):
+        try:
+            await self._profile.close()
+        except BaseException as error:  # noqa: BLE001 -- Native policy FD/pool debt is retained.
+            failures.append(error)
+        for job in (self._inputs_job, self._restore, self._preflight_job):
             if job is not None:
                 try:
                     await job.reap()
@@ -304,9 +455,13 @@ class ProductionExecutionBootstrap:
     @property
     def workers_retired(self) -> bool:
         return (
-            all(job is None or job.physical_reaped for job in (self._restore, self._inputs_job))
+            all(
+                job is None or job.physical_reaped
+                for job in (self._restore, self._inputs_job, self._preflight_job)
+            )
             and self._read_opener.release_ready
             and self._stream_opener.release_ready
+            and self._profile.release_ready
         )
 
     @property

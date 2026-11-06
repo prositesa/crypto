@@ -44,6 +44,8 @@ from trader.sys.service.entry_admission import NativeAdmittedEntry, NativeEntryA
 from trader.sys.service.entry_publication import NativeEntryPublication
 from trader.sys.service.oms_runtime import ExecutionInputs, OmsRuntime
 from trader.sys.service.order_records import NativeOrderRecords
+from trader.sys.service.risk_wiring import DurableRiskPublication
+from trader.sys.service.runtime_config import NativeRuntimeConfiguration
 from trader.sys.service.trade_wiring import StoreOccupiedInstruments
 from trader.sys.venues.registry import VenueRegistry
 from trader.sys.venues.start import VenueStart
@@ -277,6 +279,7 @@ class RuntimeInputs:
         source: BinanceMarketSource,
         hub: MarketHub,
         *,
+        configuration: NativeRuntimeConfiguration | None = None,
         registry: VenueRegistry | None = None,
         venues: Mapping[VenueId, VenueSources] | None = None,
         guards: GuardSources | None = None,
@@ -306,7 +309,16 @@ class RuntimeInputs:
             source,
             hub,
         )
-        self.financial, self.registry = bundle.financial, registry
+        financial = bundle.financial
+        if type(financial) is not DurableRiskPublication:
+            raise TypeError("NATIVE_RUNTIME_FINANCIAL_OWNER_REQUIRED")
+        self.financial, self.registry = financial, registry
+        if configuration is not None and (
+            type(configuration) is not NativeRuntimeConfiguration
+            or source.configuration_owner is not configuration.native
+        ):
+            raise ValueError("NATIVE_CONFIGURATION_SOURCE_OWNER_CHANGED")
+        self._configuration = configuration
         if startup is not None and (
             type(startup) is not VenueStart
             or startup._registry is not registry

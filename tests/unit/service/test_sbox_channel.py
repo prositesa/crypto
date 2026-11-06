@@ -3,10 +3,13 @@
 import asyncio
 import socket
 import struct
+from pathlib import Path
+from threading import Event
 from typing import cast
 
 import pytest
 
+from tests.unit.service.test_app import settings_at
 from trader.adapters.base.sbox_client import (
     ChannelProfile,
     ImagePeerPin,
@@ -20,7 +23,8 @@ from trader.adapters.base.sbox_verbs import (
     VerbRefusedError,
 )
 from trader.sys.service import sbox_channel
-from trader.sys.service.sbox_channel import NativeReadOpener
+from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import SystemClock
 from trader_domain.venues import VenueId
 
@@ -76,7 +80,7 @@ def test_cancelled_profile_observer_retains_exact_open_until_real_completion() -
             closing = asyncio.create_task(owner.close())
             await asyncio.sleep(0)
             assert not closing.done()
-            assert not owner.release_ready
+            assert not bool(owner.release_ready)
             assert source.calls == 1
         finally:
             release.set()
@@ -145,5 +149,123 @@ def test_actual_keyless_reader_classifies_missing_profile_before_sending() -> No
         finally:
             await opener.close()
         assert opener.release_ready
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("mutation", ["bool", "extra", "uid", "write", "newline", "missing"])
+def test_policy_parser_requires_exact_eight_field_native_publication_bytes(mutation: str) -> None:
+    body = sbox_channel._policy_body()
+    assert sbox_channel._policy_bytes(canonical_bytes(body) + b"\n")
+    if mutation == "bool":
+        body["peer_uid"] = True
+    elif mutation == "extra":
+        body["ready"] = True
+    elif mutation == "uid":
+        body["peer_uid"] = 0
+    elif mutation == "write":
+        body["purposes"] = ["gate.write"]
+    elif mutation == "missing":
+        del body["frame_deadline_ms"]
+    raw = canonical_bytes(body) + (b"" if mutation == "newline" else b"\n")
+    assert not sbox_channel._policy_bytes(raw)
+    assert "ready" not in sbox_channel._policy_body()
+
+
+def test_profile_native_worker_is_retained_after_bounded_observation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Real worker/timer ownership; callback bytes are DATA, not Root file custody."""
+    settings = settings_at(tmp_path)
+    clock = SystemClock()
+    entered, release = Event(), Event()
+    calls = 0
+
+    def data_read() -> bytes:
+        nonlocal calls
+        calls += 1
+        entered.set()
+        release.wait()
+        return canonical_bytes(sbox_channel._policy_body()) + b"\n"
+
+    monkeypatch.setattr(sbox_channel, "_fixed_policy_read", data_read)
+
+    async def scenario() -> None:
+        owner = NativeImageChannelProfile(settings, clock)
+        closing = None
+        try:
+            operation = asyncio.create_task(
+                owner.channel_profile(deadline_ns=clock.monotonic_ns() + 100_000_000)
+            )
+            assert await asyncio.to_thread(entered.wait, 5)
+            with pytest.raises(TimeoutError):
+                await operation
+            assert calls == 1
+            assert (
+                await owner.channel_profile(deadline_ns=clock.monotonic_ns() + 1_000_000_000)
+                is None
+            )
+            assert calls == 1
+            closing = asyncio.create_task(owner.close())
+            await asyncio.sleep(0)
+            assert not closing.done()
+            assert not bool(owner.release_ready)
+        finally:
+            release.set()
+            if closing is None:
+                await owner.close()
+            else:
+                await closing
+        assert owner.release_ready
+        assert calls == 1
+
+    asyncio.run(scenario())
+
+
+def test_completed_late_policy_data_is_not_donated_to_a_fresh_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings = settings_at(tmp_path)
+    clock = SystemClock()
+    entered, release, finished = Event(), Event(), Event()
+    calls = 0
+
+    def data_read() -> bytes:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            entered.set()
+            release.wait()
+            finished.set()
+            return canonical_bytes(sbox_channel._policy_body()) + b"\n"
+        return b"UNQUALIFIED DATA"
+
+    monkeypatch.setattr(sbox_channel, "_fixed_policy_read", data_read)
+
+    async def scenario() -> None:
+        owner = NativeImageChannelProfile(settings, clock)
+        try:
+            operation = asyncio.create_task(
+                owner.channel_profile(deadline_ns=clock.monotonic_ns() + 100_000_000)
+            )
+            assert await asyncio.to_thread(entered.wait, 5)
+            with pytest.raises(TimeoutError):
+                await operation
+            release.set()
+            assert await asyncio.to_thread(finished.wait, 5)
+            assert owner._job is not None
+            assert owner._job._bridge is not None
+            completed = asyncio.Event()
+            owner._job._bridge.add_done_callback(lambda _future: completed.set())
+            await asyncio.wait_for(completed.wait(), timeout=5)
+            assert (
+                await owner.channel_profile(deadline_ns=clock.monotonic_ns() + 1_000_000_000)
+                is None
+            )
+            assert calls == 2
+        finally:
+            release.set()
+            await owner.close()
+        assert owner.release_ready
 
     asyncio.run(scenario())

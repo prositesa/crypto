@@ -5,6 +5,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import replace
 from pathlib import Path
+from threading import Event
 
 import pytest
 
@@ -137,4 +138,59 @@ def test_service_pending_observation_retains_same_startup_on_cancel_until_releas
     try:
         asyncio.run(scenario())
     finally:
+        store.close()
+
+
+class VaultStateData:
+    """Public barrier result; no real key descriptor or vault custody claim."""
+
+    def __init__(self) -> None:
+        self.entered, self.release = Event(), Event()
+        self.calls = 0
+
+    def state(self) -> str:
+        self.calls += 1
+        self.entered.set()
+        self.release.wait()
+        return "KEY_MISSING"
+
+
+def test_actual_preflight_cancellation_reuses_same_completed_store_open(
+    tmp_path: Path,
+) -> None:
+    settings = settings_at(tmp_path)
+    clock = SystemClock()
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    owner = ProductionExecutionBootstrap(settings, store)
+    vault = VaultStateData()
+
+    async def scenario() -> None:
+        first = asyncio.create_task(owner.prepare(vault))
+        second = None
+        try:
+            assert await asyncio.to_thread(vault.entered.wait, 5)
+            first.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await first
+            second = asyncio.create_task(owner.prepare(vault))
+            await asyncio.sleep(0)
+            assert not second.done()
+            assert vault.calls == 1
+        finally:
+            vault.release.set()
+        assert second is not None
+        result = await second
+        assert await owner.prepare(vault) is result
+        assert result.vault_state == "KEY_MISSING"
+        assert vault.calls == 1
+        assert store.core_writer.clock is clock
+        await owner.reap()
+        assert owner.workers_retired
+
+    # Store.open_writer itself refuses a second open, so reuse must pass through
+    # the exact first physical result, not silently call a second constructor.
+    try:
+        asyncio.run(scenario())
+    finally:
+        vault.release.set()
         store.close()

@@ -27,7 +27,6 @@ from trader.adapters.binance.endpoints import ACCOUNT_CONFIG, HostKind
 from trader.admin.ctl import clock_service as native
 from trader.admin.ctl.clock_service import (
     BinanceClockBundle,
-    DurableBinanceClockBundle,
     build_binance_clock_bundle,
 )
 from trader.risk.durable_repository import DurableRiskRepository
@@ -35,6 +34,7 @@ from trader.risk.memory_store import Committed
 from trader.store import core_database_settings
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service.execution_bootstrap import restore_durable_binance_clock_bundle
 from trader_domain.clock import (
     ClockOffsetPolicy,
     ClockOffsetState,
@@ -1057,7 +1057,7 @@ def test_durable_clock_restores_actual_existing_store_and_measures_fresh_source(
             sync_clock_on_connect=False,
         )
         before = current.durable.repository.financial_snapshot()
-        bundle = DurableBinanceClockBundle(
+        bundle = restore_durable_binance_clock_bundle(
             settings=settings,
             transport=transport,
             clock=clock,
@@ -1092,7 +1092,7 @@ def test_durable_clock_refuses_missing_publication_without_creating_genesis(
         repo = RiskPublicationRepository(store.core_writer)
         assert repo.load_snapshot() is None
         with pytest.raises(ValueError, match="NATIVE_FINANCIAL_PUBLICATION_UNAVAILABLE"):
-            DurableBinanceClockBundle(
+            restore_durable_binance_clock_bundle(
                 settings=parts.settings,
                 transport=parts.transport,
                 clock=parts.clock,
@@ -1112,7 +1112,7 @@ def test_durable_clock_refuses_foreign_store_clock_before_read_or_transport(
     parts = _parts()
     with handoff_rig(tmp_path) as current:
         with pytest.raises(TypeError, match="NATIVE_CLOCK_SAME_STORE_REQUIRED"):
-            DurableBinanceClockBundle(
+            restore_durable_binance_clock_bundle(
                 settings=parts.settings,
                 transport=parts.transport,
                 clock=parts.clock,
@@ -1128,7 +1128,7 @@ def test_durable_clock_cannot_block_event_loop_with_store_verification(tmp_path:
 
         async def attempt() -> None:
             with pytest.raises(ValueError, match="DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"):
-                DurableBinanceClockBundle(
+                restore_durable_binance_clock_bundle(
                     settings=parts.settings,
                     transport=parts.transport,
                     clock=current.runtime.clock,

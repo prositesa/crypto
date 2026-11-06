@@ -6,11 +6,11 @@ grants no current ENTRY, source authentication or durable recovery authority.
 Supplied transport/clock/budgets are borrowed; only probe sessions are owned.
 """
 
-from asyncio import Lock, current_task, get_running_loop
+from asyncio import Lock, current_task
 from collections.abc import Callable, Mapping
 from contextvars import ContextVar, Token
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import Protocol
 
 from trader.adapters.base.transport import (
     HttpSession,
@@ -41,15 +41,9 @@ from trader.risk.clock_source import (
     OwnedClockConfig,
     _copy_clock_policy,
 )
-from trader.risk.durable_state import decode_state
+from trader.risk.durable_repository import DurableRiskRepository
 from trader.risk.memory_store import MemoryRiskRepository, OwnedClockController
 from trader.store.repos.risk_publication import RiskPublicationRepository
-from trader.store.runtime import ExecutionStoreRuntime
-from trader.sys.service.risk_wiring import DurableRiskPublication
-
-if TYPE_CHECKING:
-    from trader.risk.durable_repository import DurableRiskRepository
-    from trader.store.connection import WriterConnection
 from trader_domain.clock import (
     MAX_CONSECUTIVE_FAILURES,
     NS_PER_MS,
@@ -571,39 +565,17 @@ class NativeFinancialUnavailableError(ValueError):
     """No native publication exists; not permission to initialize or ignore corruption."""
 
 
-class DurableBinanceClockBundle:
-    """Restore an existing native FULL publication and build its fresh public readers.
+class BinanceNativeClockParts:
+    """Actual unsigned provider inputs; no repository, estimates or financial state donated."""
 
-    This constructor performs Store verification in an owned startup worker. It
-    creates no genesis, credentials or network session. HTTP and Store are borrowed;
-    the actual provider installs only fresh reads into this financial owner's clock.
-    """
-
-    @property
-    def financial(self) -> "DurableRiskPublication":
-        self._require_ready()
-        return self._financial
-
-    def __init__(  # noqa: C901, PLR0915 -- One native provider/Store/clock construction graph.
+    def __init__(
         self,
         *,
         settings: BinanceReadSettings,
         transport: HttpTransport,
         clock: Clock,
         budgets: Mapping[HostKind, WeightBudget],
-        store: "ExecutionStoreRuntime",
     ) -> None:
-        if type(store) is not ExecutionStoreRuntime or store.clock is not clock:
-            raise TypeError("NATIVE_CLOCK_SAME_STORE_REQUIRED")
-        try:
-            get_running_loop()
-        except RuntimeError:
-            pass
-        else:
-            raise ValueError("DURABLE_CLOCK_STARTUP_WORKER_REQUIRED")
-        if hasattr(self, "_ready"):
-            raise RuntimeError("clock bundle cannot be reinitialized")
-        self._ready = False
         self._settings = _settings(settings)
         self._transport = transport
         self._clock = clock
@@ -612,7 +584,8 @@ class DurableBinanceClockBundle:
         self._budgets = _checked_budgets(budgets)
         cell, provider = (_InvalidationCell(), _Provider())
         handler = cell.invalidate
-        client = ReadClient(
+        self._cell, self._provider = cell, provider
+        self._client = ReadClient(
             settings=self._settings,
             transport=transport,
             budgets=self._budgets,
@@ -620,43 +593,63 @@ class DurableBinanceClockBundle:
             on_clock_refused=handler,
         )
 
-        writer_owner = store.core_writer
+    @property
+    def clock_config(self) -> OwnedClockConfig:
+        return OwnedClockConfig(
+            source=VenueId.BINANCE,
+            policy=self._settings.clock_policy,
+            clock=self._clock,
+            time_source=self._provider,
+        )
 
-        def restore(writer: "WriterConnection") -> DurableRiskPublication:
-            if writer is not writer_owner._writer or writer_owner.clock is not clock:  # noqa: SLF001 -- Original same-thread native handle identity.
-                raise ValueError("NATIVE_CLOCK_WRITER_CHANGED")
-            with writer.transaction():
-                current = RiskPublicationRepository(writer_owner).load_snapshot()
-                if current is None:
-                    raise NativeFinancialUnavailableError(
-                        "NATIVE_FINANCIAL_PUBLICATION_UNAVAILABLE"
-                    )
-                restored = decode_state(current)
-                if len(restored.books) != 1:
-                    raise ValueError("NATIVE_FINANCIAL_BOOK_REQUIRED")
-                book = restored.books[0]
-                financial = DurableRiskPublication(
-                    writer_owner,
-                    states=book.states,
-                    ledgers=(book.ledger,),
-                    clock_config=OwnedClockConfig(
-                        source=VenueId.BINANCE,
-                        policy=self._settings.clock_policy,
-                        clock=clock,
-                        time_source=provider,
-                    ),
-                )
-                if financial.repository.financial_snapshot() != current:
-                    raise ValueError("NATIVE_FINANCIAL_RESTORE_CHANGED")
-                return financial
 
-        # Startup owns this one full-history callback to physical completion.
-        # The outer retained job bounds observation, not native restoration.
-        self._financial = writer_owner.call(restore)
+class _NativeFinancialOwner(Protocol):
+    @property
+    def repository(self) -> DurableRiskRepository: ...
+
+    @property
+    def _store(self) -> RiskPublicationRepository: ...
+
+
+class DurableBinanceClockBundle:
+    """Lend the actual service-restored financial root to its original public provider."""
+
+    @property
+    def financial(self) -> _NativeFinancialOwner:
+        self._require_ready()
+        return self._financial
+
+    def __init__(self, *, parts: BinanceNativeClockParts, financial: _NativeFinancialOwner) -> None:
+        if type(parts) is not BinanceNativeClockParts or hasattr(self, "_ready"):
+            raise TypeError("NATIVE_CLOCK_PARTS_REQUIRED")
+        self._ready = False
+        self._settings, self._transport, self._clock = (
+            parts._settings,  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+            parts._transport,  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+            parts._clock,  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+        )
+        self._budgets = parts._budgets  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+        cell, provider, client = parts._cell, parts._provider, parts._client  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+        handler, transport, clock = cell.invalidate, parts._transport, parts._clock  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+        self._financial = financial
         repository = self._financial.repository
+        if (
+            type(repository) is not DurableRiskRepository
+            or type(financial._store) is not RiskPublicationRepository  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+            or repository._store._source is not financial._store  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+            or repository._store._writer is not financial._store.owner  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+            or financial._store.owner.clock is not clock  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+        ):
+            raise TypeError("NATIVE_CLOCK_FINANCIAL_ROOT_REQUIRED")
         owner = repository.clock_source()
         if type(owner) is not OwnedClockController or owner is not repository.clock_source():
             raise TypeError("bootstrap needs its actual repository clock controller")
+        if (
+            owner._repository is not repository  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+            or owner._clock is not clock  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+            or owner._time_source is not provider  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+        ):
+            raise TypeError("NATIVE_CLOCK_PROVIDER_ROOT_CHANGED")
         if owner.capture().source is not VenueId.BINANCE:
             raise ValueError("Binance bootstrap requires its actual BINANCE source")
         cell.bind(owner)

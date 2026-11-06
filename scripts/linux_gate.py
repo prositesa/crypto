@@ -134,6 +134,7 @@ import sys
 import tarfile
 import tempfile
 import threading
+import zipfile
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
@@ -3136,6 +3137,159 @@ def _role_reused_artifacts(source: Mapping[str, bytes], cache: Path) -> dict[str
     return artifacts
 
 
+def _role_packet_files(
+    record: Mapping[str, Any], packet: Path, source: Mapping[str, bytes]
+) -> dict[str, bytes]:
+    expected_names = {"safebox.lock", "source.json", "trader_safebox_bootstrap-0-py3-none-any.whl"}
+    expected_names.update(_ROLE_ARM_WHEELS)
+    rows = record["files"]
+    if type(rows) is not dict or set(rows) != expected_names:
+        raise InfraError("installed-role current producer flat payload refused")
+    artifacts: dict[str, bytes] = {}
+    for name in sorted(expected_names):
+        row = rows[name]
+        if (
+            type(row) is not dict
+            or set(row) != {"sha256", "size"}
+            or type(row["size"]) is not int
+            or row["size"] <= 0
+            or type(row["sha256"]) is not str
+            or re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is None
+        ):
+            raise InfraError("installed-role current artifact row refused")
+        data = _role_host_artifact(packet / name, 32 * 1024 * 1024)
+        if len(data) != row["size"] or hashlib.sha256(data).hexdigest() != row["sha256"]:
+            raise InfraError("installed-role current artifact bytes changed")
+        artifacts[name] = data
+    if artifacts["safebox.lock"] != source["deps/locks/safebox.lock"]:
+        raise InfraError("installed-role current dependency lock changed")
+    return artifacts
+
+
+def _role_verify_distributions(source: Mapping[str, bytes], artifacts: Mapping[str, bytes]) -> None:
+    # Only these two captured, audited, data-only modules may validate distributions.
+    helpers: list[Any] = []
+    for name, relative in (
+        ("_role_pure_builder", "scripts/deploy/build_sbox_bootstrap.py"),
+        ("_role_wheel_verifier", "deploy/router/release_manifest.py"),
+    ):
+        path = ROOT / relative
+        if path.read_bytes() != source[relative]:
+            raise InfraError("installed-role validator source changed")
+        spec = importlib.util.spec_from_file_location(name, path)
+        if spec is None or spec.loader is None:
+            raise InfraError("installed-role validator unavailable")
+        module = importlib.util.module_from_spec(spec)
+        previous = sys.modules.get(name)
+        sys.modules[name] = module
+        try:
+            spec.loader.exec_module(module)
+        finally:
+            if previous is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = previous
+        if path.read_bytes() != source[relative]:
+            raise InfraError("installed-role validator source changed")
+        helpers.append(module)
+    builder, verifier = helpers
+    wheel, census = builder.distribution(source)
+    pure = "trader_safebox_bootstrap-0-py3-none-any.whl"
+    if artifacts[pure] != wheel or artifacts["source.json"] != census:
+        raise InfraError("installed-role pure distribution differs from captured source")
+    target = verifier.Target("cp314", "manylinux_2_41_aarch64")
+    for name in (pure, *_ROLE_ARM_WHEELS):
+        verifier.inspect_wheel(name, artifacts[name], target)
+    for name, digest in _ROLE_ARM_WHEELS.items():
+        if (
+            hashlib.sha256(artifacts[name]).hexdigest() != digest
+            or digest.encode("ascii") not in artifacts["safebox.lock"]
+        ):
+            raise InfraError("installed-role retained ARM dependency changed")
+
+
+def _role_record_pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
+    record: dict[str, Any] = {}
+    for key, value in items:
+        if key in record:
+            raise InfraError("installed-role duplicate producer field refused")
+        record[key] = value
+    return record
+
+
+def _role_fresh_artifacts(source: Mapping[str, bytes], cache: Path) -> dict[str, bytes]:
+    """Validate fixed current producer DATA; no installation or approval is inferred."""
+    packet = cache / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-current-v2"
+    raw = _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024)
+    record = json.loads(raw, object_pairs_hook=_role_record_pairs)
+    keys = {
+        "format",
+        "source_head",
+        "source_zip_sha256",
+        "source_inventory_sha256",
+        "source_files",
+        "inputs",
+        "target",
+        "files",
+    }
+    if (
+        type(record) is not dict
+        or set(record) != keys
+        or record["format"] != "trader.sbox-role-artifacts.v2"
+        or record["target"] != {"python": "cp314", "platform": "manylinux_2_41_aarch64"}
+    ):
+        raise InfraError("installed-role current producer grammar refused")
+    head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
+    archive = _role_git_bytes("archive", "--format=zip", head)
+    original: dict[str, bytes] = {}
+    with zipfile.ZipFile(io.BytesIO(archive)) as frozen:
+        for member in frozen.infolist():
+            if member.is_dir():
+                continue
+            name = member.filename
+            if (
+                name in original
+                or name.startswith("/")
+                or "\\" in name
+                or any(part in {"", ".", ".."} for part in name.split("/"))
+                or stat.S_ISLNK(member.external_attr >> 16)
+            ):
+                raise InfraError("installed-role original source archive refused")
+            original[name] = frozen.read(member)
+    captured = {name: data for name, data in original.items() if snapshot_refusal(name) is None}
+    if captured != source:
+        raise InfraError("installed-role current source is not the exact committed snapshot")
+    inventory = {
+        "head": head,
+        "files": {name: hashlib.sha256(data).hexdigest() for name, data in original.items()},
+        "archive_sha256": hashlib.sha256(archive).hexdigest(),
+    }
+    inventory_sha = hashlib.sha256(json.dumps(inventory, indent=2).encode("utf-8")).hexdigest()
+    if (
+        record["source_head"] != head
+        or record["source_zip_sha256"] != inventory["archive_sha256"]
+        or record["source_inventory_sha256"] != inventory_sha
+        or type(record["source_files"]) is not int
+        or record["source_files"] != len(original)
+    ):
+        raise InfraError("installed-role current producer source binding refused")
+    names = {name for name in source if name.startswith("src/trader_safebox/")} | {
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+        "deps/locks/safebox.lock",
+    }
+    inputs = {name: hashlib.sha256(source[name]).hexdigest() for name in sorted(names)}
+    if record["inputs"] != inputs:
+        raise InfraError("installed-role current producer input census refused")
+    artifacts = _role_packet_files(record, packet, source)
+    _role_verify_distributions(source, artifacts)
+    if _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024) != raw:
+        raise InfraError("installed-role current producer record changed")
+    if _role_packet_files(record, packet, source) != artifacts:
+        raise InfraError("installed-role current artifact cohort changed")
+    return artifacts
+
+
 def _role_pack_inputs(pack: Path) -> tuple[dict[str, bytes], dict[str, bytes]]:
     """Capture only the exact existing governed pack, including its separate job document."""
     rows: dict[str, bytes] = {}
@@ -3193,7 +3347,7 @@ def _role_canonical(document: Mapping[str, Any]) -> bytes:
 def _role_prepare_courier(staging: Path, pack: Path, cache: Path) -> dict[str, Any]:
     """Fixed source/payload binding DATA, without downloads/builds or approval fields."""
     source, rows = _role_pack_inputs(pack)
-    artifacts = _role_reused_artifacts(source, cache)
+    artifacts = _role_fresh_artifacts(source, cache)
     payload = staging / "payload.tar.gz"
     with (
         payload.open("xb") as raw,
@@ -3607,7 +3761,7 @@ finally:
 
 
 _ROOT_ROLE_CLEAN: Final = r"""
-import hashlib, json, os, re, select, signal, stat, sys, time
+import hashlib, json, os, re, select, stat, sys, time
 run, dev, ino, census_sha = sys.argv[1:]
 if (os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0)
         or sys.version_info[:3] != (3, 14, 8)):
@@ -3668,23 +3822,7 @@ def read_file(parent, name, limit):
     close_owned(fd)
     return bytes(data)
 
-def process_identity(pid):
-    with open("/proc/" + str(pid) + "/stat", encoding="ascii") as stream:
-        text = stream.read(4096)
-    fields = text.rpartition(") ")[2].split()
-    if len(fields) <= 19 or not fields[19].isdecimal():
-        refuse()
-    with open("/proc/" + str(pid) + "/status", encoding="ascii") as stream:
-        status = stream.read(65536).splitlines()
-    for key in ("Uid:", "Gid:"):
-        rows = [line.split()[1:] for line in status if line.startswith(key)]
-        if rows != [["0", "0", "0", "0"]]:
-            refuse()
-    return (int(fields[19]), int(fields[2]), int(fields[3]),
-            {name: os.stat("/proc/" + str(pid) + "/ns/" + name).st_ino
-             for name in ("pid", "user", "time", "mnt")})
-
-def stop_owner(parent):
+def require_retired_owner(parent):
     # Candidate owner.json absence says NOTHING about the trusted initial process.
     raw = read_file(parent, "bootstrap-owner.json", 4096)
     body = json.loads(raw, object_pairs_hook=pairs)
@@ -3716,17 +3854,7 @@ def stop_owner(parent):
         return  # No old process can be signalled. Success census is still mandatory.
     owned.append(pidfd)
     if not select.select([pidfd], [], [], 0)[0]:
-        observed = process_identity(body["pid"])
-        expected = (body["start_ticks"], body["pgid"], body["session"], namespaces)
-        if observed != expected or select.select([pidfd], [], [], 0)[0]:
-            refuse()
-        if process_identity(body["pid"]) != observed:
-            refuse()
-        signal.pidfd_send_signal(pidfd, signal.SIGTERM)
-        ready, _, _ = select.select([pidfd, timer], [], [])
-        if timer in ready or pidfd not in ready:
-            signal.pidfd_send_signal(pidfd, signal.SIGKILL)
-            refuse()  # Never invent descendant retirement after killing the owner.
+        refuse()  # Metadata-only retirement must NEVER stop a live/unknown owner.
     close_owned(pidfd)
 
 def capture(directory, prefix=""):
@@ -3783,7 +3911,7 @@ try:
     if (meta.st_dev, meta.st_ino) != expected_root:
         refuse()
     base = current
-    stop_owner(base)
+    require_retired_owner(base)
     try:
         os.stat("uncertainty.json", dir_fd=base, follow_symlinks=False)
     except FileNotFoundError:

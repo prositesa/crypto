@@ -405,6 +405,11 @@ def _write_all(fd: int, body: bytes) -> None:
         offset += written
 
 
+def _abort_check(abort: Callable[[], None] | None) -> None:
+    if abort is not None:
+        abort()  # Abort only; callback return values never validate any state.
+
+
 class SettingsFile:
     """One actual FD/flock owner; file acknowledgement follows file+directory fsync.
 
@@ -557,17 +562,26 @@ class SettingsFile:
         finally:
             os.close(opened)
 
-    def check(self) -> None:
+    def check(self, *, abort: Callable[[], None] | None = None) -> None:
+        _abort_check(abort)
         self._parent()
+        _abort_check(abort)
         if self._read() != (self._body, self._identity):
             raise SettingsRefusedError
+        _abort_check(abort)
         last = None
         count = 0
         previous = (
             self._legacy_base_digest if self._journal_base_revision == 1 else self._base_digest
         )
-        for entry in BrainJournal.replay(self._journal):
-            native = read_entry(entry.line())
+        entries = BrainJournal.replay(self._journal)
+        _abort_check(abort)
+        for entry in entries:
+            _abort_check(abort)
+            raw = entry.line()
+            _abort_check(abort)
+            native = read_entry(raw)
+            _abort_check(abort)
             record = native.record
             if type(record) is BrainAdminRecord and record.verb in _SUPPORTED:
                 if record.before_sha256 != previous:
@@ -586,6 +600,7 @@ class SettingsFile:
             != (last.record_hash, count, previous)
         ):
             raise SettingsRefusedError
+        _abort_check(abort)
 
     def publish(
         self, values: tuple[aw.SettingChange | aw.SettingChangeV2, ...], record_hash: str
@@ -822,6 +837,54 @@ class BrainAdmin:
             raise ActionRefusedError("TERMS_RECORD_REQUIRED")
         return row.account_id, register.status
 
+    def _lookup_accounts_digest(self, abort: Callable[[], None]) -> str:
+        abort()
+        book = AccountBook.of(self._runtime.journal, abort=abort)
+        value = book.digest(abort=abort)
+        abort()
+        return value
+
+    def _lookup_action_reply(
+        self,
+        native: aw.AdminActionV2,
+        terminal: JournalEntry,
+        *,
+        applied: bool,
+        abort: Callable[[], None],
+    ) -> aw.AdminActionStateV2:
+        reply = aw.AdminActionStateV2(
+            v=2,
+            request_id=native.request_id,
+            verb="brain.action",
+            action=native.verb,
+            state="APPLIED" if applied else "DEFERRED",
+            journal_hash=terminal.record_hash,
+            accounts_sha256=self._lookup_accounts_digest(abort),
+            provider_id=native.provider_id,
+            account_id=native.account_id,
+            session_id=None,
+            effective_utc_ns=terminal.record.at_utc_ns if applied else None,
+        )
+        abort()
+        return reply
+
+    def _lookup_replay(self, native: aw.AdminActionV2) -> aw.AdminActionStateV2 | None:
+        owner = self._account_operations
+        if owner is None:
+            raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+        with owner._lookup_entry(native.provider_id) as (check, started, deadline):  # noqa: SLF001 -- Same bound Core purpose owner, not a caller proof.
+            self._files.check(abort=check)
+            retained = owner._retained_lookup_action(  # noqa: SLF001 -- Same one captured budget through full native prefix.
+                native, check=check, started=started, deadline=deadline
+            )
+            check()
+            if retained is None:
+                return None
+            terminal, applied = retained
+            reply = self._lookup_action_reply(native, terminal, applied=applied, abort=check)
+            check()
+            return reply
+
     def _action_reply(
         self,
         native: aw.AdminActionV2 | aw.AdminSignInCodeV2,
@@ -948,24 +1011,15 @@ class BrainAdmin:
             return self._activate(native)
         if native.verb not in _GENERIC_ACTIONS:
             raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
-        self._files.check()
         runtime, provider = self._runtime, native.provider_id
         physical = native.verb in {AdminVerb.ACCOUNT_SIGNOUT, AdminVerb.ACCOUNT_REMOVE}
+        if physical and self._account_operations is not None:
+            reply = self._lookup_replay(native)
+            if reply is not None:
+                return reply
+        self._files.check()
         if physical and self._account_operations is None:
             raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
-        if physical and self._account_operations is not None:
-            retained = self._account_operations.retained_action(native)
-            if retained is not None:
-                terminal, applied = retained
-                return self._action_reply(
-                    native,
-                    native.verb,
-                    terminal.record_hash,
-                    account=native.account_id,
-                    session_id=None,
-                    effective=terminal.record.at_utc_ns if applied else None,
-                    deferred=not applied,
-                )
         if physical and self._account_operations is not None:
             self._account_operations.preflight(native)
         now = runtime.clock.now_utc_ns()

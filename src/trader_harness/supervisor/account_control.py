@@ -24,6 +24,8 @@ from trader_domain.brain_catalog import UID_OF
 from trader_domain.brain_cli import parse_status
 from trader_domain.brain_specs import StatusParser
 from trader_domain.brain_wire import (
+    AccountOperationLookupControlV1,
+    AccountOperationLookupReportV1,
     AccountOperationReportV1,
     AccountOperationRequestV1,
     AccountOperationResultV1,
@@ -407,6 +409,7 @@ class AccountOperationClient:
         self._hello, self._spec, self._clock = hello.model_copy(deep=True), replace(spec), clock
         self._frame_ms, self._cancel_s = frame_timeout_ms, cancel_timeout_ms / 1000
         self._active: tuple[str, asyncio.StreamWriter] | None = None
+        self._lookup_active: asyncio.Task[object] | None = None
 
     @staticmethod
     def _native_domain() -> tuple[str, str]:
@@ -426,6 +429,103 @@ class AccountOperationClient:
         if re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", boot) is None:
             raise AccountControlError("account_operation_native_domain_unavailable")
         return boot, namespace
+
+    @staticmethod
+    def _lookup_report(data: bytes, fields: dict[str, object]) -> AccountOperationLookupReportV1:
+        row = json.loads(data)
+        if (
+            type(row) is not dict
+            or set(row) != set(fields) | {"format", "record_hash", "stage", "result_sha256"}
+            or row.get("format") != "account.operation.lookup.reply.v1"
+            or _canonical(row) != data
+            or any(row.get(name) != value for name, value in fields.items())
+        ):
+            raise AccountControlError("account_metadata_reply_correlation_refused")
+        return AccountOperationLookupReportV1.model_validate_json(
+            _canonical(
+                {
+                    **{name: value for name, value in row.items() if name != "format"},
+                    "account_operation_version": 1,
+                    "action": "LOOKUP_RESULT",
+                }
+            )
+        )
+
+    async def lookup_metadata(
+        self,
+        control: AccountOperationLookupControlV1,
+    ) -> AccountOperationLookupReportV1:
+        """One independent metadata frame; no RUN/cancel or physical debt mutation."""
+        from trader_domain.clock import SystemClock  # noqa: PLC0415 - native production clock boundary.
+
+        control = AccountOperationLookupControlV1.model_validate_json(
+            control.model_dump_json(warnings="error")
+        )
+        task = asyncio.current_task()
+        if (
+            type(self._clock) is not SystemClock
+            or self._lookup_active is not None
+            or task is None
+            or os.geteuid() != UID_OF[self._hello.provider_id] + 30
+            or control.provider_id != self._hello.provider_id
+            or control.session_start_nonce != self._hello.start_nonce
+        ):
+            raise AccountControlError("account_metadata_native_session_required")
+        domain = self._native_domain()
+        last = self._clock.monotonic_ns()
+        deadline = last + self._frame_ms * 1_000_000
+        if type(last) is not int or not 0 <= last < deadline <= _MAX_NS:
+            raise AccountControlError("account_metadata_deadline_required")
+        self._lookup_active = task
+
+        def current() -> None:
+            nonlocal last
+            value = self._clock.monotonic_ns()
+            if (
+                type(value) is not int
+                or not last <= value < deadline
+                or self._native_domain() != domain
+            ):
+                raise AccountControlError("account_metadata_native_deadline_refused")
+            last = value
+
+        fields = {
+            name: value
+            for name, value in control.model_dump(mode="json", warnings="error").items()
+            if name not in {"account_operation_version", "action"}
+        }
+        payload = _canonical({"format": "account.operation.lookup.v1", **fields})
+        writer: asyncio.StreamWriter | None = None
+        descriptors: list[int] = []
+        try:
+            current()
+            async with asyncio.timeout((deadline - last) / 1_000_000_000):
+                reader, writer = await asyncio.open_unix_connection("/run/brain/attestd.sock")
+                peer = attest_client._peer_stamp(writer)  # noqa: SLF001 - actual UID1120 birth stamp.
+                current()
+                cast("attest_client._PauseTransport", writer.transport).pause_reading()  # noqa: SLF001 - actual ancillary owner.
+                writer.write(len(payload).to_bytes(4, "big") + payload)
+                await writer.drain()
+                current()
+                data, descriptors = await _read_status_reply(
+                    reader, writer, (deadline - last) / 1_000_000_000
+                )
+                if descriptors:
+                    raise AccountControlError("account_metadata_reply_has_rights")
+                report = self._lookup_report(data, fields)
+                if attest_client._peer_stamp(writer) != peer or await reader.read(1) != b"":  # noqa: SLF001 - actual native peer through EOF.
+                    raise AccountControlError("account_metadata_peer_or_eof_refused")
+                current()
+        except (OSError, ValueError, RuntimeError, TimeoutError, asyncio.IncompleteReadError):
+            raise AccountControlError("account_metadata_exchange_unconfirmed") from None
+        finally:
+            try:
+                await attest_client._close_exchange(writer, descriptors, self._cancel_s)  # noqa: SLF001 - only this metadata connection; never C.
+            finally:
+                if self._lookup_active is task:
+                    self._lookup_active = None
+        current()
+        return report
 
     async def cancel(self, operation_id: str) -> None:
         active = self._active

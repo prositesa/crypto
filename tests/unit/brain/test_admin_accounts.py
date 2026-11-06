@@ -8,9 +8,10 @@ Channel is a synthetic runner seam; the kernel-peer link is tests/integration/br
 
 import ast
 import asyncio
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import replace
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -49,11 +50,13 @@ from trader_domain.brain_records import (
     AiDispatchRecord,
     BrainAdminRecord,
     BrainAdminRecordV2,
+    JournalEntry,
     ProviderBookState,
     ProviderStateRecord,
     SecurityEventKind,
     SecurityEventRecord,
     SwitchReason,
+    read_entry,
 )
 from trader_domain.brain_wire import (
     BrainReason,
@@ -1118,3 +1121,167 @@ def test_a_canary_of_a_removed_or_unknown_account_is_refused(tmp_path: Path) -> 
         for account in (spare, accounts.account_id_of(P, "f" * 64)):
             with pytest.raises(RuntimeRefusedError, match="ACTIVE_ACCOUNT_REQUIRED"):
                 runtime._probe_context(P, account)
+
+
+def test_abortable_book_preserves_default_projection_digest_and_all_account_fields(
+    tmp_path: Path,
+) -> None:
+    with owners(tmp_path) as (_base, clock, journal, _runtime, settings_file, controller):
+        current = enable_through_admin(controller, settings_file)
+        default = accounts.AccountBook.of(journal)
+        called: list[None] = []
+
+        def abort_only() -> None:
+            called.append(None)
+
+        actual = accounts.AccountBook.of(journal, abort=abort_only)
+        assert actual.digest(abort=abort_only) == default.digest()
+        assert actual.accounts(P) == default.accounts(P)
+        assert actual.activations(P) == default.activations(P)
+        assert actual.current(P, clock.now_utc_ns()) == default.current(P, clock.now_utc_ns())
+        assert actual.account(P, current) == default.account(P, current)
+        assert called
+        false_callback = cast("Callable[[], None]", lambda: False)
+        assert (
+            accounts.AccountBook.of(journal, abort=false_callback).digest(abort=false_callback)
+            == default.digest()
+        )
+
+
+@pytest.mark.parametrize("error_type", [ValueError, RuntimeRefusedError])
+def test_abortable_book_propagates_same_error_at_true_record_decode_frontier(
+    error_type: type[ValueError], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with owners(tmp_path) as (_base, _clock, journal, _runtime, settings_file, controller):
+        enable_through_admin(controller, settings_file)
+        before = tuple(entry.line() for entry in journal.replay())
+        actual_read = read_entry
+        decoded: list[int] = []
+        expired = False
+        refusal = error_type("declared book budget abort")
+
+        def after_actual_decode(line: bytes, *, position: int = 0) -> JournalEntry:
+            nonlocal expired
+            native = actual_read(line, position=position)
+            decoded.append(position)
+            expired = True
+            return native
+
+        def abort_only() -> None:
+            if expired:
+                raise refusal
+
+        monkeypatch.setattr(accounts, "read_entry", after_actual_decode)
+        with pytest.raises(error_type, match="declared book budget abort") as caught:
+            accounts.AccountBook.of(journal, abort=abort_only)
+        assert caught.value is refusal
+        assert decoded == [0]
+        assert len(before) > len(decoded)
+        assert tuple(entry.line() for entry in journal.replay()) == before
+
+
+@pytest.mark.parametrize("error_type", [ValueError, RuntimeRefusedError])
+def test_duplicate_remove_chain_budget_abort_is_never_converted_to_none_or_eligibility(
+    error_type: type[ValueError], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tests.unit.brain.test_account_operation_journal import (  # noqa: PLC0415 -- Existing helper cycle; actual public journal data.
+        _human_remove,
+        _known_not_started_remove_prefix,
+    )
+
+    with owners(tmp_path) as (_base, clock, journal, _runtime, _settings, _controller):
+        _known_not_started_remove_prefix(journal, clock)
+        clock.advance_ns(1)
+        journal.append(_human_remove(journal, clock))
+        before = tuple(entry.line() for entry in journal.replay())
+        actual_retry = accounts._retry_native_prefix
+        actual_read = read_entry
+        inside_retry = expired = False
+        decoded: list[int] = []
+        refusal = error_type("declared retry budget abort")
+
+        def retry_with_barrier(
+            entries: tuple[JournalEntry, ...], abort: Callable[[], None]
+        ) -> tuple[JournalEntry, ...] | None:
+            nonlocal inside_retry
+            inside_retry = True
+            try:
+                return actual_retry(entries, abort)
+            finally:
+                inside_retry = False
+
+        def after_actual_decode(line: bytes, *, position: int = 0) -> JournalEntry:
+            nonlocal expired
+            native = actual_read(line, position=position)
+            if inside_retry:
+                decoded.append(position)
+                expired = True
+            return native
+
+        def abort_only() -> None:
+            if expired:
+                raise refusal
+
+        monkeypatch.setattr(accounts, "_retry_native_prefix", retry_with_barrier)
+        monkeypatch.setattr(accounts, "read_entry", after_actual_decode)
+        with pytest.raises(error_type, match="declared retry budget abort") as caught:
+            accounts.AccountBook.of(journal, abort=abort_only)
+        assert caught.value is refusal
+        assert decoded == [0]
+        assert tuple(entry.line() for entry in journal.replay()) == before
+
+
+@pytest.mark.parametrize("damage", ["unknown", "wrong-claim", "wrong-predecessor"])
+def test_abort_callback_return_never_relaxes_existing_duplicate_remove_refusal(
+    damage: str, tmp_path: Path
+) -> None:
+    from tests.unit.brain.test_account_operation_journal import (  # noqa: PLC0415 -- Actual existing negative prefix cases.
+        _known_not_started_remove_prefix,
+    )
+
+    with owners(tmp_path) as (_base, clock, journal, _runtime, _settings, _controller):
+        _known_not_started_remove_prefix(journal, clock, damage)
+        before = tuple(entry.line() for entry in journal.replay())
+        # Construct the same plain HUMAN data without bypassing any ledger rule.
+        latest_remove = next(
+            entry.record
+            for entry in reversed(journal.replay())
+            if isinstance(entry.record, BrainAdminRecord)
+            and entry.record.verb is AdminVerb.ACCOUNT_REMOVE
+        )
+        journal.append(BrainAdminRecord.model_validate(latest_remove.body(), strict=True))
+        false_callback = cast("Callable[[], None]", lambda: False)
+        with pytest.raises(journal_module.JournalBrokenError):
+            accounts.AccountBook.of(journal, abort=false_callback)
+        assert tuple(entry.line() for entry in journal.replay())[: len(before)] == before
+
+
+def test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with owners(tmp_path) as (_base, _clock, journal, _runtime, settings_file, controller):
+        enable_through_admin(controller, settings_file)
+        book = accounts.AccountBook.of(journal)
+        original = book.digest()
+        refusal = ValueError("declared digest row abort")
+        actual_rows = accounts._checked_rows
+        rows_seen: list[object] = []
+        expired = False
+
+        def read_rows(rows: Iterable[object], abort: Callable[[], None] | None) -> Iterator[object]:
+            nonlocal expired
+            for item in actual_rows(rows, abort):
+                rows_seen.append(item)
+                yield item
+                expired = True
+
+        def abort_only() -> None:
+            if expired:
+                raise refusal
+
+        monkeypatch.setattr(accounts, "_checked_rows", read_rows)
+        with pytest.raises(ValueError, match="declared digest row abort") as caught:
+            book.digest(abort=abort_only)
+        assert caught.value is refusal
+        assert rows_seen
+        assert book.digest() == original

@@ -90,7 +90,8 @@ EARLY_BRAIN_GRANTS: tuple[Grant, ...] = (
         BRAIN_PLAN + " B6 official logout/REMOVE; AMENDMENT 6 B6/B7 attestd",
         (
             "Connect only to fixed attestd endpoint; verify native UID1120 before STATUS or "
-            "distinct HUMAN ACCOUNTOP bytes."
+            "distinct HUMAN ACCOUNTOP or read-only ACCOUNTOP_METADATA_LOOKUP bytes; "
+            "metadata reports never grant effects or cleanup."
         ),
     ),
     Grant(
@@ -116,8 +117,10 @@ EARLY_BRAIN_GRANTS: tuple[Grant, ...] = (
         "calls sock_sendall",
         BRAIN_PLAN + " AMENDMENT 6; B6/B7 STATUS and distinct HUMAN ACCOUNTOP",
         (
-            "Return bounded STATUS facts or exact ACCOUNTOP current/claim/cancel/complete ACK "
-            "after native peer and purpose-owner checks."
+            "Return bounded STATUS facts, exact ACCOUNTOP ACK or separate "
+            "ACCOUNTOP_METADATA_LOOKUP UNKNOWN-history ACK"
+            "after native peer and purpose-owner checks; metadata COMMITTED is persistence "
+            "only, never cleanup authority."
         ),
     ),
     Grant(

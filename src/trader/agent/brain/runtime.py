@@ -19,7 +19,7 @@ from contextlib import suppress
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Final, Protocol
+from typing import TYPE_CHECKING, Final, Protocol, cast
 from urllib.parse import urlsplit
 
 from trader.agent.brain.accounts import AccountBook
@@ -64,6 +64,8 @@ from trader_domain.brain_records import (
 from trader_domain.brain_specs import ProviderSpec, model_accepted, paste_code_accepted
 from trader_domain.brain_wire import (
     SIGNIN_FINAL_STATES,
+    AccountOperationLookupControlV1,
+    AccountOperationLookupReportV1,
     AccountOperationReportV1,
     AccountStatusCheckV1,
     AccountStatusReportV1,
@@ -1572,16 +1574,34 @@ class BrainRuntime:
                 raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
             check(provider)
 
-    def account_operation_report(self, session: Session, report: AccountOperationReportV1) -> None:
-        if (
-            self.runner_session(session.provider_id) is not session
-            or type(report) is not AccountOperationReportV1
-        ):
+    def _discard_lookup_control(
+        self, session: Session, control: AccountOperationLookupControlV1
+    ) -> None:
+        self._outbox = deque(
+            (owner, frame)
+            for owner, frame in self._outbox
+            if not (owner is session and frame.body is control)
+        )
+
+    def account_operation_report(
+        self, session: Session, report: AccountOperationReportV1 | AccountOperationLookupReportV1
+    ) -> None:
+        if self.runner_session(session.provider_id) is not session or type(report) not in {
+            AccountOperationReportV1,
+            AccountOperationLookupReportV1,
+            AccountOperationLookupControlV1,
+        }:
             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
         owner = self._account_operation_retirement
         if owner is None:
             raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
-        owner.observe_runner_report(session, report)
+        if type(report) is AccountOperationLookupReportV1:
+            observer = getattr(owner, "observe_lookup_report", None)
+            if not callable(observer):
+                raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
+            observer(session, report)
+        else:
+            owner.observe_runner_report(session, cast("AccountOperationReportV1", report))
 
     def account_operation_signed_out(self, session: Session, account: str) -> None:
         """Local projection only, called by the fsynced native completion owner."""
@@ -1887,7 +1907,19 @@ class BrainRuntime:
                 return
             self._signin_delivery.add(view.session_id)
         try:
-            await self._send(session, frame)
+            if type(frame.body) is AccountOperationLookupControlV1:
+                remaining = getattr(
+                    self._account_operation_retirement, "lookup_control_remaining", None
+                )
+                if not callable(remaining):
+                    raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
+                duration = remaining(session, frame.body)
+                if type(duration) is not int or duration <= 0:
+                    return
+                async with asyncio.timeout(duration / NS_PER_S):
+                    await self._send(session, frame)
+            else:
+                await self._send(session, frame)
         except (OSError, RuntimeError, TimeoutError):
             target = getattr(frame.body, "session_id", None)
             view = None if target is None else self._signins.get(target)

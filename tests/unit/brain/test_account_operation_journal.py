@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import socket
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -10,7 +12,11 @@ if TYPE_CHECKING:
 import pytest
 from pydantic import ValidationError
 
-from tests.unit.brain.test_account_operation_current_rpc import lifecycle_files_data
+from tests.unit.brain.test_account_operation_current_rpc import (
+    lifecycle_files_data,
+    lookup_completion_data,
+    recovered_lookup_data,
+)
 from tests.unit.brain.test_account_operation_wire import request_data, result_data
 from tests.unit.brain.test_admin import action, owners
 from tests.unit.brain.test_journal import START_NS, admin, state_digest
@@ -18,6 +24,7 @@ from tests.unit.service.test_brain_account_context import files as files  # noqa
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.runtime import RuntimeRefusedError
+from trader.sys.service import brain_account_operation as operations
 from trader.sys.service.brain_admin import BrainAdmin
 from trader_domain.brain_adminwire import AdminActionStateV2
 from trader_domain.brain_catalog import VendorPlan
@@ -466,3 +473,164 @@ def test_late_cancel_retained_lookup_requires_exact_closed_prefix_and_native_abs
         assert tuple(entry.line() for entry in journal.replay()) == before
         assert owner._pending == {}
         assert list(runtime._outbox) == []
+
+
+@pytest.mark.parametrize("damage", ["predecessor", "account-add"])
+def test_lookup_history_requires_actual_full_operation_links_not_only_valid_global_hashes(
+    damage: str, files: Path, tmp_path: Path
+) -> None:
+    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+        owner, history = recovered_lookup_data(files, clock, journal, runtime)
+        previous = journal.replay()[-1]
+        assert isinstance(previous.record, AccountOperationRecordV1)
+        value = {**previous.record.body(), "previous_operation_record_hash": previous.record_hash}
+        value[
+            "previous_operation_record_hash"
+            if damage == "predecessor"
+            else "account_add_record_hash"
+        ] = "e" * 64
+        added = journal.append(AccountOperationRecordV1.model_validate(value, strict=True))
+        # Real public append/replay accepts a canonical chain; lifecycle identity still refuses.
+        assert read_entry(added.line()) == added
+        before = tuple(entry.line() for entry in journal.replay())
+        with pytest.raises(RuntimeRefusedError):
+            owner.history(history.operation_id, "f" * 32)
+        assert tuple(entry.line() for entry in journal.replay()) == before
+        assert owner._pending == {}
+
+
+def test_lookup_stale_cas_cannot_overwrite_newer_actual_unknown_history(
+    files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
+    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+        owner, history = recovered_lookup_data(files, clock, journal, runtime)
+        value = lookup_completion_data(history)
+        previous = journal.replay()[-1]
+        assert isinstance(previous.record, AccountOperationRecordV1)
+        newer = journal.append(
+            AccountOperationRecordV1.model_validate(
+                {**previous.record.body(), "previous_operation_record_hash": previous.record_hash},
+                strict=True,
+            )
+        )
+        before = tuple(entry.line() for entry in journal.replay())
+        left, right = socket.socketpair()
+        try:
+            with pytest.raises(RuntimeRefusedError):
+                owner.complete_lookup(left, value, value.nonce)
+        finally:
+            left.close()
+            right.close()
+        assert owner.history(history.operation_id, "d" * 32).record_hash == newer.record_hash
+        assert tuple(entry.line() for entry in journal.replay()) == before
+        assert owner._pending == {}
+
+
+def test_remove_late_not_started_metadata_never_grants_a_tombstone_retry(
+    files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from trader.sys.service.brain import _CoreContextIdentityReader  # noqa: PLC0415 -- Same native-file DATA fixture.
+    from trader.sys.service.brain_account_context import AccountContextPublisher  # noqa: PLC0415 -- Same native-file DATA fixture.
+    from trader.sys.service.brain_account_operation import AccountOperationOwner  # noqa: PLC0415 -- Actual public journal reader.
+
+    monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
+    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+        category = files / "operations"
+        category.mkdir(mode=0o755)
+        category.chmod(0o755)
+        addition = journal.append(
+            BrainAdminRecord.model_validate(
+                {**admin(clock).body(), "verb": AdminVerb.ACCOUNT_ADD}, strict=True
+            )
+        )
+        human = journal.append(
+            BrainAdminRecord.model_validate(
+                {**admin(clock).body(), "verb": AdminVerb.ACCOUNT_REMOVE}, strict=True
+            )
+        )
+        value = request_data()
+        value.update(purpose="REMOVE", admin_record_hash=human.record_hash)
+        value["operation_id"] = canonical_sha256(
+            {
+                "format": "brain.account-operation.id.v1",
+                "purpose": "REMOVE",
+                "provider_id": value["provider_id"],
+                "account_id": value["account_id"],
+                "request_id": value["request_id"],
+                "admin_record_hash": human.record_hash,
+                "account_add_record_hash": addition.record_hash,
+            }
+        )
+        intent = journal.append(
+            AccountOperationRecordV1.model_validate(
+                {
+                    "at_utc_ns": clock.now_utc_ns(),
+                    "stage": "INTENT",
+                    "provider_id": value["provider_id"],
+                    "account_id": value["account_id"],
+                    "purpose": "REMOVE",
+                    "request_id": value["request_id"],
+                    "operation_id": value["operation_id"],
+                    "admin_record_hash": human.record_hash,
+                    "account_add_record_hash": addition.record_hash,
+                    "previous_operation_record_hash": None,
+                    "context_sha256": None,
+                    "start_nonce": None,
+                    "request": None,
+                    "result": None,
+                },
+                strict=True,
+            )
+        )
+        value["intent_record_hash"] = intent.record_hash
+        publication = journal.append(
+            AccountOperationRecordV1.model_validate(
+                {
+                    **intent.record.body(),
+                    "stage": "PUBLISHED",
+                    "previous_operation_record_hash": intent.record_hash,
+                    "context_sha256": value["context_sha256"],
+                    "start_nonce": value["start_nonce"],
+                    "budget_policy_sha256": "c" * 64,
+                    "installation_sha256": "d" * 64,
+                },
+                strict=True,
+            )
+        )
+        value["publication_record_hash"] = publication.record_hash
+        request = AccountOperationRequestV1.model_validate(value, strict=True)
+        journal.append(
+            AccountOperationRecordV1.model_validate(
+                {
+                    **publication.record.body(),
+                    "stage": "DISPATCH_CLAIMED",
+                    "previous_operation_record_hash": publication.record_hash,
+                    "request": request,
+                },
+                strict=True,
+            )
+        )
+        owner = AccountOperationOwner(
+            runtime, AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
+        )
+        owner.recover()
+        history = owner.history(request.operation_id, "f" * 32)
+        completion = lookup_completion_data(history)
+        before = tuple(entry.line() for entry in journal.replay())
+        left, right = socket.socketpair()
+        try:
+            ack = owner.complete_lookup(left, completion, completion.nonce)
+        finally:
+            left.close()
+            right.close()
+        assert ack.stage == "UNKNOWN"
+        assert tuple(entry.line() for entry in journal.replay())[:-1] == before
+        book = AccountBook.of(journal)
+        row = book.account(request.provider_id, request.account_id)
+        assert row is not None
+        assert row.removed_utc_ns is not None
+        assert book.remove_retry_completion(request.provider_id, request.account_id) is None
+        assert owner._pending == {}
+        with pytest.raises(RuntimeRefusedError):
+            owner.check_provider_idle(request.provider_id)

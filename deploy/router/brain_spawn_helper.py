@@ -1508,7 +1508,7 @@ def _authenticate_peer(connection: socket.socket, exchange: _Exchange) -> tuple[
     return peer
 
 
-def _serve_connection(  # noqa: PLR0912, PLR0915 -- Retain legacy supervision and its owned cleanup.
+def _serve_connection(  # noqa: C901, PLR0912, PLR0915 -- Retain legacy supervision and its owned cleanup.
     connection: socket.socket,
     *,
     policy: RootPolicy | None = None,
@@ -1536,6 +1536,17 @@ def _serve_connection(  # noqa: PLR0912, PLR0915 -- Retain legacy supervision an
     )
     if observation is not None:
         return observation
+    lookup_result = _account_operation_lookup(
+        request,
+        policy,
+        clock,
+        connection,
+        peer,
+        exchange,
+        frame_bounds=(deadline - request_timeout_ms * _MILLISECONDS, deadline),
+    )
+    if lookup_result is not None:
+        return lookup_result
     account_result = _dispatch_account_operation(
         request, policy, clock, connection, peer, run_root, exchange
     )
@@ -3041,6 +3052,125 @@ class AccountOperationBusyError(HelperError):
 @dataclass(frozen=True)
 class AccountOperationTerminal:
     value: dict[str, object]
+
+
+_ACCOUNT_LOOKUP_BUDGET_FIELDS: Final = 2
+
+
+def _account_operation_lookup(  # noqa: C901, PLR0912, PLR0915 - Keep bounded metadata dispatch and send on the same owned socket.
+    request: bytes,
+    policy: RootPolicy,
+    clock: ClockPort,
+    connection: socket.socket,
+    peer: tuple[int, int, int],
+    exchange: _Exchange,
+    *,
+    frame_bounds: tuple[int, int],
+) -> AccountOperationTerminal | None:
+    """Distinct read-only purpose; no provider lock/UID grant/RUN or current permit."""
+    try:
+        value = json.loads(request, object_pairs_hook=_exit_pairs)
+    except (UnicodeError, ValueError, RecursionError):
+        return None
+    if (
+        type(value) is not dict
+        or value.get("format") != "helper.account-operation.lookup.request.v1"
+    ):
+        return None
+    if (
+        len(request) > _ACCOUNT_METADATA_BYTES
+        or json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
+            "ascii"
+        )
+        != request
+    ):
+        raise HelperError("noncanonical account metadata lookup")
+    concrete = policy.policy if type(policy) is _LeasedPolicy else policy
+    if not any(
+        module is not None and type(concrete) is getattr(module, "RootPolicy", None)
+        for module in (
+            sys.modules.get("brain_root_policy"),
+            sys.modules.get("deploy.router.brain_root_policy"),
+        )
+    ):
+        raise HeldError("actual Root metadata policy owner required")
+    module = getattr(concrete, "operation_module", None)
+    if module is None:
+        raise HeldError("Root retained metadata owner unavailable")
+    original, core_claim, nonce = module.lookup_request(value)
+    bounds_value: object = frame_bounds
+    if (
+        type(bounds_value) is not tuple
+        or len(bounds_value) != _ACCOUNT_LOOKUP_BUDGET_FIELDS
+        or any(type(v) is not int or v < 0 for v in bounds_value)
+        or bounds_value[1] <= bounds_value[0]
+    ):
+        raise HeldError("actual Root metadata frame bounds required")
+    started_ns, deadline_ns = frame_bounds
+    limits = getattr(concrete, "clock_limits", None)
+    if (
+        type(limits) is not tuple
+        or len(limits) != _ACCOUNT_LOOKUP_BUDGET_FIELDS
+        or type(limits[0]) is not int
+        or not 1 <= limits[0] <= CLOUD_CEILING_MS
+        or type(started_ns) is not int
+        or started_ns < 0
+    ):
+        raise HeldError("actual Root metadata frame budget required")
+    deadline_ns = min(deadline_ns, started_ns + limits[0] * _MILLISECONDS)
+    last_io = started_ns
+
+    def io_now() -> int:
+        nonlocal last_io
+        observed = _now(clock)
+        if observed < last_io or observed >= deadline_ns:
+            raise HeldError("account metadata original frame deadline or rollback")
+        last_io = observed
+        return observed
+
+    io_now()
+    connection.settimeout(
+        0.0
+    )  # Lookup owns this connection; error teardown cannot block on a legacy sendall.
+    operator = module.AccountOperationOperator(
+        concrete, getattr(concrete, "account_homes", None), clock, concrete
+    )
+    if _peer(connection) != peer:
+        raise HeldError("account metadata peer changed")
+    reply = operator.lookup(
+        original, core_claim, nonce, peer, _deadline_ns=deadline_ns, _started_ns=last_io
+    )
+    observed_last = getattr(operator, "_lookup_last_ns", None)
+    if type(observed_last) is not int or observed_last < last_io:
+        raise HeldError("account metadata owned Clock observation missing")
+    last_io = observed_last
+    io_now()
+    if _peer(connection) != peer:
+        raise HeldError("account metadata peer or deadline changed")
+    _completed_control_input(connection, allow_cancel=False)
+    exchange.receipt_started = True
+    raw = json.dumps(reply, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
+        "ascii"
+    )
+    if not 0 < len(raw) <= _ACCOUNT_METADATA_BYTES:
+        raise HelperError("account metadata reply exceeds existing cap")
+    payload = _LENGTH.pack(len(raw)) + raw
+    sent = 0
+    while sent < len(payload):
+        remaining = deadline_ns - io_now()
+        if remaining <= 0 or not select.select([], [connection], [], _seconds(remaining))[1]:
+            raise HeldError("account metadata reply deadline")
+        if _peer(connection) != peer:
+            raise HeldError("account metadata reply peer changed")
+        try:
+            count = connection.send(payload[sent:], socket.MSG_DONTWAIT | socket.MSG_NOSIGNAL)
+        except BlockingIOError:
+            continue
+        if count <= 0:
+            raise HelperError("account metadata reply incomplete")
+        sent += count
+    io_now()
+    return AccountOperationTerminal(reply)
 
 
 def _dispatch_account_operation(

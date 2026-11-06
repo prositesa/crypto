@@ -3,15 +3,21 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
 from trader_safebox.attestd import account_protocol as wire
-from trader_safebox.attestd.account_core_rpc import AccountCoreRpc
+from trader_safebox.attestd.account_core_rpc import (
+    AccountCoreRpc,
+    OwnedAccountOperationHistory,
+    OwnedLookupHistoryAck,
+)
 from trader_safebox.attestd.helper_client import (
     AccountOperationSession,
     HelperClient,
     HelperHeldError,
     OwnedAccountOperationResult,
+    OwnedRetainedAccountOperationResult,
     now,
 )
 from trader_safebox.attestd.signin import SignInRelay
@@ -48,6 +54,12 @@ async def _cancel_fanout[T](
     return cast("T", root_outcome), not isinstance(core_outcome, BaseException)
 
 
+@dataclass(frozen=True, slots=True)
+class RetainedMetadata:
+    ack: OwnedLookupHistoryAck
+    deadline_ns: int
+
+
 class HelperAccountExecution:
     def __init__(
         self,
@@ -76,9 +88,86 @@ class HelperAccountExecution:
         self._tasks: set[asyncio.Task[OwnedAccountOperationResult]] = set()
         self._cancels: dict[asyncio.Task[OwnedAccountOperationResult], asyncio.Event] = {}
         self._closed = False
+        self._lookup_task: asyncio.Task[RetainedMetadata] | None = None
 
     def uses(self, profiles: ProfileTable, slots: SlotPool) -> bool:
         return self.profiles is profiles and self.slots is slots
+
+    async def lookup_metadata(
+        self,
+        operation_id: str,
+        *,
+        expected_profile: LaunchProfile,
+        expected_account: str,
+    ) -> RetainedMetadata:
+        """Read-only native history/Root/persistence chain, never an effect retry."""
+        if self._closed or self._lookup_task is not None:
+            raise HelperHeldError("account metadata owner unavailable")
+        if (
+            type(expected_profile) is not LaunchProfile
+            or self.profiles.for_peer(expected_profile.runner_uid) is not expected_profile
+        ):
+            raise HelperHeldError("account metadata native profile differs")
+        task = asyncio.create_task(self._lookup(operation_id, expected_profile, expected_account))
+        self._lookup_task = task
+        try:
+            return await task
+        finally:
+            if not task.done():
+                task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+            if self._lookup_task is task:
+                self._lookup_task = None
+
+    async def _lookup(
+        self,
+        operation_id: str,
+        profile: LaunchProfile,
+        account: str,
+    ) -> RetainedMetadata:
+        started = last = now(self.clock)
+        deadline = started + self.helper.frame_timeout_ms * 1_000_000
+        wire.count(deadline)
+        history: OwnedAccountOperationHistory | None = None
+        result: OwnedRetainedAccountOperationResult | None = None
+
+        def check() -> None:
+            nonlocal last
+            current = now(self.clock)
+            wire.require(condition=last <= current < deadline and not self._closed)
+            last = current
+
+        try:
+            check()
+            history = await self.current.history(operation_id, deadline_ns=deadline)
+            row = self.current.owned_history(history)
+            check()
+            wire.require(
+                condition=row["stage"] == "UNKNOWN"
+                and row["result"] is None
+                and history.request.provider_id == profile.provider
+                and history.request.account_id == account
+                and self.profiles.for_peer(profile.runner_uid) is profile
+            )
+            result = await self.helper.lookup_account_operation(
+                history.request,
+                wire.digest(row["core_dispatch_claim_sha256"]),
+                deadline_ns=deadline,
+            )
+            check()
+            ack = await self.current.complete_lookup(
+                history,
+                result,
+                helper=self.helper,
+                deadline_ns=deadline,
+            )
+            check()
+            return RetainedMetadata(ack, deadline)
+        finally:
+            if result is not None:
+                self.helper.retire_retained_result(result)
+            if history is not None:
+                self.current.retire_history(history)
 
     async def execute(
         self,
@@ -149,6 +238,10 @@ class HelperAccountExecution:
 
     async def aclose(self) -> None:
         self._closed = True
+        metadata = self._lookup_task
+        if metadata is not None:
+            metadata.cancel()
+            await asyncio.gather(metadata, return_exceptions=True)
         for cancel in tuple(self._cancels.values()):
             cancel.set()
         tasks = tuple(self._tasks)

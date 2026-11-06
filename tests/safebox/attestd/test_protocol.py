@@ -9,6 +9,7 @@ import pytest
 
 from trader_domain.brain_outputs import OutputSchemaId, schema_bytes
 from trader_safebox import wire
+from trader_safebox.attestd import account_protocol
 from trader_safebox.attestd.protocol import (
     MAX_CALL_BYTES,
     MAX_SCHEMA_DEPTH,
@@ -17,6 +18,7 @@ from trader_safebox.attestd.protocol import (
     ProtocolError,
     bind_call,
     decode_call,
+    decode_request,
     encode_call,
     is_attested,
 )
@@ -446,3 +448,33 @@ def test_invalid_documents_do_not_echo_the_prompt() -> None:
     with pytest.raises(ProtocolError) as caught:
         decode_call(as_json({"body": {"user_text": marker, "system_text": False}}))
     assert marker not in str(caught.value)
+
+
+@pytest.mark.parametrize("mutated", [None, "extra", "provider", "nonce", "format"])
+def test_lookup_has_distinct_closed_metadata_ingress(mutated: str | None) -> None:
+
+    row: dict[str, object] = {
+        "format": "account.operation.lookup.v1",
+        "operation_id": "a" * 64,
+        "provider_id": "claude_cli",
+        "account_id": "acc_01JABCDEFGHJKMNPQRSTVWXYZ0",
+        "session_start_nonce": "b" * 32,
+        "lookup_nonce": "c" * 32,
+    }
+    if mutated == "extra":
+        row["account_operation_version"] = 1
+    elif mutated == "provider":
+        row["provider_id"] = "foreign"
+    elif mutated == "nonce":
+        row["lookup_nonce"] = True
+    elif mutated == "format":
+        row["format"] = "account.operation.lookup.v2"
+    encoded = account_protocol.canonical(row)
+    if mutated is not None:
+        with pytest.raises(ProtocolError):
+            decode_request(encoded)
+    else:
+        decoded = decode_request(encoded)
+        assert type(decoded) is account_protocol.AccountOperationLookup
+        assert decoded.bytes() == encoded
+        assert decoded.session_start_nonce != decoded.lookup_nonce

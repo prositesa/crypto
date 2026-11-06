@@ -1069,6 +1069,132 @@ class AccountOperationReportV1(WireModel):
     result: AccountOperationResultV1
 
 
+class AccountOperationLookupControlV1(WireModel):
+    """Read-only metadata request, not an effect dispatch or renewed operation permit."""
+
+    account_operation_version: Annotated[Literal[1], BeforeValidator(_status_operation_version)]
+    action: Literal["LOOKUP"]
+    operation_id: Sha256Hex
+    provider_id: ProviderId
+    account_id: AccountId
+    session_start_nonce: _OperationNonce
+    lookup_nonce: _OperationNonce
+
+
+class AccountOperationLookupReportV1(WireModel):
+    account_operation_version: Annotated[Literal[1], BeforeValidator(_status_operation_version)]
+    action: Literal["LOOKUP_RESULT"]
+    operation_id: Sha256Hex
+    provider_id: ProviderId
+    account_id: AccountId
+    session_start_nonce: _OperationNonce
+    lookup_nonce: _OperationNonce
+    record_hash: Sha256Hex
+    stage: Literal["UNKNOWN"]
+    result_sha256: Sha256Hex
+
+
+class AccountOperationHistoryV1(WireModel):
+    format: Literal["brain.account-operation.history.reply.v1"]
+    nonce: _OperationNonce
+    operation_id: Sha256Hex
+    request: AccountOperationRequestV1
+    request_sha256: Sha256Hex
+    core_dispatch_claim_sha256: Sha256Hex
+    record_hash: Sha256Hex
+    stage: Literal["UNKNOWN", "TERMINAL"]
+    result: AccountOperationResultV1 | None
+    result_sha256: Sha256Hex | None
+
+    @model_validator(mode="after")
+    def _history_binding(self) -> Self:
+        if (
+            self.operation_id != self.request.operation_id
+            or self.request_sha256 != canonical_sha256(self.request.model_dump(mode="json"))
+        ):
+            raise ValueError("history request correlation required")
+        if (self.result is None) != (self.result_sha256 is None):
+            raise ValueError("history result correlation required")
+        if self.stage == "TERMINAL" and self.result is None:
+            raise ValueError("terminal result required")
+        if self.result is not None and (
+            self.result.operation_id != self.operation_id
+            or self.result.core_dispatch_claim_sha256 != self.core_dispatch_claim_sha256
+            or canonical_sha256(self.result.model_dump(mode="json")) != self.result_sha256
+        ):
+            raise ValueError("history result digest required")
+        if self.result is not None:
+            for key in (
+                "provider_id",
+                "account_id",
+                "purpose",
+                "request_id",
+                "admin_record_hash",
+                "intent_record_hash",
+                "publication_record_hash",
+                "context_sha256",
+                "start_nonce",
+            ):
+                if getattr(self.result, key) != getattr(self.request, key):
+                    raise ValueError("history original identity required")
+        return self
+
+
+class AccountOperationLookupCompleteV1(WireModel):
+    format: Literal["brain.account-operation.lookup-complete.request.v1"]
+    nonce: _OperationNonce
+    request: AccountOperationRequestV1
+    core_dispatch_claim_sha256: Sha256Hex
+    expected_record_hash: Sha256Hex
+    root_claim_sha256: Sha256Hex | None
+    root_terminal_sha256: Sha256Hex
+    result: AccountOperationResultV1
+
+    @model_validator(mode="after")
+    def _lookup_result_binding(self) -> Self:
+        if (
+            self.result.operation_id != self.request.operation_id
+            or self.result.core_dispatch_claim_sha256 != self.core_dispatch_claim_sha256
+            or self.result.root_claim_sha256 != self.root_claim_sha256
+            or self.result.root_terminal_sha256 != self.root_terminal_sha256
+        ):
+            raise ValueError("lookup terminal correlation required")
+        for key in (
+            "provider_id",
+            "account_id",
+            "purpose",
+            "request_id",
+            "admin_record_hash",
+            "intent_record_hash",
+            "publication_record_hash",
+            "context_sha256",
+            "start_nonce",
+        ):
+            if getattr(self.result, key) != getattr(self.request, key):
+                raise ValueError("lookup original request required")
+        terminal = self.result.model_dump(mode="json")
+        terminal.pop("root_terminal_sha256")
+        terminal["format"] = "helper.account-operation.exit.v1"
+        if canonical_sha256(terminal) != self.root_terminal_sha256:
+            raise ValueError("lookup original terminal digest required")
+        return self
+
+
+class AccountOperationLookupAckV1(WireModel):
+    format: Literal["brain.account-operation.lookup-complete.reply.v1"]
+    nonce: _OperationNonce
+    operation_id: Sha256Hex
+    request_sha256: Sha256Hex
+    core_dispatch_claim_sha256: Sha256Hex
+    root_claim_sha256: Sha256Hex | None
+    root_terminal_sha256: Sha256Hex
+    result_sha256: Sha256Hex
+    previous_record_hash: Sha256Hex
+    record_hash: Sha256Hex
+    stage: Literal["UNKNOWN"]
+    state: Literal["COMMITTED", "RETAINED_IDENTICAL"]
+
+
 class AccountOperationCurrentV1(WireModel):
     format: Literal["brain.account-operation.current.reply.v1"]
     nonce: _OperationNonce
@@ -1215,9 +1341,17 @@ class LinkFrame:
             and type(self.body) is not _ACCOUNT_STATUS_BODY_MODELS.get(verb)
             and not (
                 verb is LinkVerb.SIGNOUT
-                and type(self.body) in {AccountOperationRequestV1, AccountOperationCancelV1}
+                and type(self.body)
+                in {
+                    AccountOperationRequestV1,
+                    AccountOperationCancelV1,
+                    AccountOperationLookupControlV1,
+                }
             )
-            and not (verb is LinkVerb.STATUS_REPORT and type(self.body) is AccountOperationReportV1)
+            and not (
+                verb is LinkVerb.STATUS_REPORT
+                and type(self.body) in {AccountOperationReportV1, AccountOperationLookupReportV1}
+            )
         ):
             raise FrameError(FrameFault.BAD_BODY, "the body is not the model of the verb")
         purpose = _PURPOSE_OF_VERB.get(verb)
@@ -1252,6 +1386,8 @@ def _account_operation_encode(body: WireModel) -> dict[str, object]:
         AccountOperationRequestV1,
         AccountOperationCancelV1,
         AccountOperationReportV1,
+        AccountOperationLookupControlV1,
+        AccountOperationLookupReportV1,
         AccountOperationResultV1,
         AccountOperationPhaseReceiptV1,
         AccountOperationHelperTerminalV1,
@@ -1294,6 +1430,8 @@ def encode_frame(frame: LinkFrame) -> bytes:
         AccountOperationRequestV1,
         AccountOperationCancelV1,
         AccountOperationReportV1,
+        AccountOperationLookupControlV1,
+        AccountOperationLookupReportV1,
     }:
         LinkFrame.__post_init__(frame)
         body = _account_operation_encode(frame.body)
@@ -1357,6 +1495,8 @@ def _body_model(verb: LinkVerb, body: dict[str, object]) -> WireModel:
         operation_models: dict[tuple[LinkVerb, object], type[WireModel]] = {
             (LinkVerb.SIGNOUT, "RUN"): AccountOperationRequestV1,
             (LinkVerb.SIGNOUT, "CANCEL"): AccountOperationCancelV1,
+            (LinkVerb.SIGNOUT, "LOOKUP"): AccountOperationLookupControlV1,
+            (LinkVerb.STATUS_REPORT, "LOOKUP_RESULT"): AccountOperationLookupReportV1,
             (LinkVerb.STATUS_REPORT, "RESULT"): AccountOperationReportV1,
         }
         action = body.get("action")

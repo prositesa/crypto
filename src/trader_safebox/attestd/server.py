@@ -31,11 +31,16 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Final, Protocol, cast
 
 from trader_safebox import wire
-from trader_safebox.attestd.account_protocol import AccountOperationRequest, AccountProtocolError
+from trader_safebox.attestd import account_protocol as account_wire
+from trader_safebox.attestd.account_protocol import (
+    AccountOperationLookup,
+    AccountOperationRequest,
+    AccountProtocolError,
+)
 from trader_safebox.attestd.answer import extract_answer
 from trader_safebox.attestd.call_fault_execution import ObservedToolFault
 from trader_safebox.attestd.drain import DRAIN_STOPS, Drained
-from trader_safebox.attestd.helper_client import HelperError
+from trader_safebox.attestd.helper_client import HelperError, now
 from trader_safebox.attestd.live_watch import LiveScan, watch_for
 from trader_safebox.attestd.output import OutputError, seal_output
 from trader_safebox.attestd.output import digest as sha256_hex
@@ -642,7 +647,9 @@ class AttestServer:
                 await self._admitted_connection(reader, writer, profile)
                 return
             request = await read_request(reader, frame_timeout_ms=self._ready())
-            if isinstance(request, AccountOperationRequest):
+            if isinstance(request, AccountOperationLookup):
+                await self._account_lookup_connection(reader, writer, profile, request)
+            elif isinstance(request, AccountOperationRequest):
                 if request.provider_id != profile.provider:
                     raise ServiceRefusedError("account operation native provider differs")
                 await self._account_operation_connection(reader, writer, profile, request)
@@ -661,6 +668,53 @@ class AttestServer:
             await self._refuse_admission(writer, listed, PreSpawnCode.SLOT_BUSY)
         except ProfileHeldError:
             await self._refuse_admission(writer, listed, PreSpawnCode.PROFILE_HELD)
+
+    async def _account_lookup_connection(
+        self,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+        profile: LaunchProfile,
+        request: AccountOperationLookup,
+    ) -> None:
+        owner = self._account_operations
+        if owner is None or request.provider_id != profile.provider:
+            raise ServiceRefusedError("account metadata native producer unavailable")
+        work = asyncio.create_task(
+            owner.lookup_metadata(
+                request.operation_id,
+                expected_profile=profile,
+                expected_account=request.account_id,
+            )
+        )
+        disconnected = asyncio.create_task(reader.read(1))
+        try:
+            done, _ = await asyncio.wait((work, disconnected), return_when=asyncio.FIRST_COMPLETED)
+            if disconnected in done:
+                raise ServiceRefusedError("account metadata connection closed")
+            metadata = work.result()
+            row = account_wire.decode(metadata.ack.raw, cap=account_wire.RPC_BYTES)
+            payload = {
+                **account_wire.decode(request.bytes()),
+                "format": "account.operation.lookup.reply.v1",
+                "record_hash": row["record_hash"],
+                "stage": "UNKNOWN",
+                "result_sha256": row["result_sha256"],
+            }
+            encoded = account_wire.canonical(payload)
+            account_wire.lookup_reply(encoded, request)
+            remaining = metadata.deadline_ns - now(owner.clock)
+            if remaining <= 0:
+                raise ServiceRefusedError("account metadata reply deadline")
+            async with asyncio.timeout(remaining / 1_000_000_000):
+                writer.write(len(encoded).to_bytes(_LENGTH_BYTES, "big") + encoded)
+                await writer.drain()
+            if now(owner.clock) >= metadata.deadline_ns:
+                raise ServiceRefusedError("account metadata cleanup deadline")
+        finally:
+            for task in (work, disconnected):
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(work, disconnected, return_exceptions=True)
 
     async def _account_operation_connection(
         self,

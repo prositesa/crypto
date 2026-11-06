@@ -18,6 +18,7 @@ from trader.sys.service.brain_status_query import _CAP, StatusCurrentQuery, _req
 from trader.sys.service.server import REQUEST_TIMEOUT_S
 from trader_domain.brain_wire import (
     AccountOperationCancelAckV1,
+    AccountOperationLookupCompleteV1,
     AccountOperationRequestV1,
     AccountOperationResultV1,
     WireModel,
@@ -138,7 +139,15 @@ class StatusCurrentRpc:
         nonce = cast("str", nonce)
         reply: WireModel
         fmt = value.get("format")
-        if fmt == "brain.account-operation.complete.request.v1":
+        if fmt == "brain.account-operation.history.request.v1":
+            _require(condition=set(value) == {"format", "nonce", "operation_id"})
+            operation_id = value["operation_id"]
+            _require(condition=type(operation_id) is str)
+            reply = owner.history(cast("str", operation_id), nonce)
+        elif fmt == "brain.account-operation.lookup-complete.request.v1":
+            complete = AccountOperationLookupCompleteV1.model_validate_json(data)
+            reply = owner.complete_lookup(peer, complete, nonce)
+        elif fmt == "brain.account-operation.complete.request.v1":
             _require(condition=set(value) == {"format", "nonce", "result"})
             result = AccountOperationResultV1.model_validate_json(canonical_bytes(value["result"]))
             reply = owner.complete(peer, result, nonce)

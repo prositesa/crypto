@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import os
 import signal
@@ -16,10 +17,13 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.safebox.attestd.test_account_execution import operation, root_terminal
 from tests.safebox.attestd.test_accounts import SyntheticAccounts, bound, decode, row
 from tests.safebox.attestd.test_slots import profiles
+from trader_safebox.attestd import account_protocol as operation_wire
 from trader_safebox.attestd import helper_client as owner
 from trader_safebox.attestd.execution import AccountBinding
+from trader_safebox.attestd.identity import ContextIdentity
 from trader_safebox.attestd.render import render_prompt
 from trader_safebox.attestd.status_protocol import StatusNotStartedError
 from trader_safebox.vault.clock import SystemClock
@@ -680,3 +684,436 @@ if __name__ == "__main__":
         raise SystemExit("explicit isolated Root no-start selector required")
     asyncio.run(_root_authenticated_local_no_start_case(caller_cancelled=False))
     asyncio.run(_root_authenticated_local_no_start_case(caller_cancelled=True))
+
+
+@pytest.mark.parametrize("held", [False, True])
+def test_lookup_native_wrong_uid_remains_refused_without_touching_physical_debt(held: bool) -> None:
+    native = client()
+    assert os.getresuid() != (1120, 1120, 1120)
+    if held:
+        native.hold()
+    prior = native._held
+    with pytest.raises(owner.HelperHeldError, match="actual attestd UID"):
+        asyncio.run(native._lookup_clock(owner.now(native.clock) + 1_000_000_000))
+    assert native._held is prior
+    assert native._clock_cache is None
+    assert native._lookup_results == {}
+    assert native._account_results == {}
+
+
+@pytest.mark.parametrize("size", [1025, 8192, 8193])
+def test_lookup_actual_socket_frame_has_its_own_closed_8kib_bound(
+    size: int,
+    pair: tuple[socket.socket, socket.socket],
+) -> None:
+    async def run() -> None:
+        receiver, sender = pair
+        clock = SystemClock()
+        payload = b"x" * size
+        await asyncio.get_running_loop().sock_sendall(
+            sender, len(payload).to_bytes(4, "big") + payload
+        )
+        sender.shutdown(socket.SHUT_WR)
+        if size > 8192:
+            with pytest.raises(owner.HelperHeldError, match="lookup metadata bound"):
+                await owner._lookup_frame(receiver, owner.now(clock) + 1_000_000_000, clock)
+        else:
+            assert (
+                await owner._lookup_frame(receiver, owner.now(clock) + 1_000_000_000, clock)
+                == payload
+            )
+
+    asyncio.run(run())
+
+
+def test_lookup_actual_socket_rejects_trailing_data(
+    pair: tuple[socket.socket, socket.socket],
+) -> None:
+    async def run() -> None:
+        receiver, sender = pair
+        clock = SystemClock()
+        await asyncio.get_running_loop().sock_sendall(sender, b"\x00\x00\x00\x01x!")
+        sender.shutdown(socket.SHUT_WR)
+        with pytest.raises(owner.HelperHeldError, match="without rights or trailing"):
+            await owner._lookup_frame(receiver, owner.now(clock) + 1_000_000_000, clock)
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    ("field", "bad_value"),
+    [
+        ("peer_pid", 2),
+        ("peer_uid", 0),
+        ("peer_start_ticks", 2),
+        ("peer_proc_dev", 9),
+        ("peer_proc_ino", 9),
+        ("peer_ns_dev", 9),
+        ("peer_ns_ino", 9),
+        ("boot_id", "22222222-2222-2222-2222-222222222222"),
+        ("nonce", "b" * 64),
+        ("time_namespace", "kernel-global"),
+        ("measured_mono_ns", 12),
+        ("peer_pid", True),
+    ],
+)
+def test_lookup_reuses_full_clock_reply_data_guards_without_borrowing_a_cached_proof(
+    field: str,
+    bad_value: object,
+) -> None:
+    # Native origin is deliberately absent: this validates raw DATA guard parity only.
+    snapshot = owner._LocalSnapshot(
+        1,
+        1,
+        "11111111-1111-1111-1111-111111111111",
+        (1, 2),
+        (3, 4),
+        (5, 6),
+        ("time:[7]", "time:[7]", "time:[7]"),
+    )
+    row: dict[str, object] = {
+        "helper_reply": "CLOCK",
+        "helper_version": 2,
+        "nonce": "a" * 64,
+        "peer_pid": 1,
+        "peer_uid": 1120,
+        "peer_start_ticks": 1,
+        "boot_id": snapshot.boot_id,
+        "time_namespace": "time:[7]",
+        "measured_mono_ns": 10,
+        "peer_proc_dev": 3,
+        "peer_proc_ino": 4,
+        "peer_ns_dev": 5,
+        "peer_ns_ino": 6,
+    }
+    assert owner._clock_reply(owner._encode(row), "a" * 64, snapshot, 9, 11) == row
+    row[field] = bad_value
+    with pytest.raises(owner.HelperHeldError):
+        owner._clock_reply(owner._encode(row), "a" * 64, snapshot, 9, 11)
+    native = client()
+    assert native._clock_cache is None
+    assert native._lookup_results == {}
+
+
+class _HistoricalLookupData:
+    """Declared measurement/auth DATA with real bytes; no native Root approval."""
+
+    def __init__(self, pair: tuple[socket.socket, socket.socket], scenario: str) -> None:
+        self.receiver, self.sender = pair
+        self.scenario = scenario
+        self.native = client()
+        self.native.hold()
+        self.request = operation(expires_mono_ns=2)
+        self.deadline = owner.now(self.native.clock) + 1_000_000_000
+        self.stamps: list[int] = []
+        self.seen: list[dict[str, object]] = []
+        self.peer_reads: list[bytes] = []
+        self.current_boot = "22222222-2222-2222-2222-222222222222"
+        self.root = root_terminal()
+        phases = self.root["phases"]
+        assert type(phases) is list
+        phases[1]["detector_id"] = "CODEX_LOGIN_STATUS_TEXT_V1"
+        self.claim = str(self.root["core_dispatch_claim_sha256"])
+        self.native_peer = owner._peer_credentials(self.receiver)
+
+    async def clock_data(self, deadline_ns: int) -> ContextIdentity:
+        assert deadline_ns == self.deadline
+        stamp = owner.now(self.native.clock)
+        second = bool(self.stamps)
+        if second and self.scenario == "rollback":
+            stamp = self.stamps[0] - 1
+        self.stamps.append(stamp)
+        boot = (
+            "33333333-3333-3333-3333-333333333333"
+            if second and self.scenario == "current-boot"
+            else self.current_boot
+        )
+        domain = "time:[789]" if second and self.scenario == "current-domain" else "time:[456]"
+        return ContextIdentity(boot, domain, stamp)
+
+    async def connect_data(self, deadline_ns: int) -> socket.socket:
+        assert deadline_ns == self.deadline
+        assert self.native._held is True
+        return self.receiver
+
+    def peer_data(self, connection: socket.socket) -> bytes:
+        assert connection is self.receiver
+        raw = self.native_peer
+        if self.peer_reads:
+            pid, uid, gid = owner._UCRED.unpack(raw)
+            raw = owner._UCRED.pack(pid + 1, uid, gid)
+        self.peer_reads.append(raw)
+        return raw
+
+    def install(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(self.native, "_lookup_clock", self.clock_data)
+        monkeypatch.setattr(self.native, "_lookup_connect", self.connect_data)
+        if self.scenario != "native-peer":
+            monkeypatch.setattr(owner, "authenticate_root", lambda _connection: None)
+        else:
+            assert os.geteuid() != 0  # Actual kernel Root rejection stays enabled only here.
+        if self.scenario == "peer-change":
+            monkeypatch.setattr(owner, "_peer_credentials", self.peer_data)
+
+    async def root_data(self) -> None:
+        clock = self.native.clock
+        size = int.from_bytes(await owner._read_exact(self.sender, 4, self.deadline, clock), "big")
+        body = operation_wire.decode(
+            await owner._read_exact(self.sender, size, self.deadline, clock)
+        )
+        assert set(body) == {"format", "nonce", "request", "core_dispatch_claim_sha256"}
+        assert body["format"] == "helper.account-operation.lookup.request.v1"
+        assert body["request"] == operation_wire.decode(self.request.bytes())
+        assert body["core_dispatch_claim_sha256"] == self.claim
+        self.seen.append(body)
+        encoded = operation_wire.canonical(
+            {
+                "format": "helper.account-operation.lookup.reply.v1",
+                "nonce": body["nonce"],
+                "request_sha256": hashlib.sha256(self.request.bytes()).hexdigest(),
+                "core_dispatch_claim_sha256": self.claim,
+                "state": "FOUND",
+                "root_claim_sha256": self.root["root_claim_sha256"],
+                "terminal_sha256": hashlib.sha256(operation_wire.canonical(self.root)).hexdigest(),
+                "terminal": self.root,
+            }
+        )
+        await asyncio.get_running_loop().sock_sendall(
+            self.sender, len(encoded).to_bytes(4, "big") + encoded
+        )
+        self.sender.shutdown(socket.SHUT_WR)
+
+    def assert_retained_data(self, result: owner.OwnedRetainedAccountOperationResult) -> None:
+        assert result.request is self.request
+        assert result.request.boot_id != self.current_boot
+        assert result.request.time_namespace != "time:[456]"
+        assert result.request.bytes() == self.request.bytes()
+        assert result.request.expires_mono_ns == 2
+        public = operation_wire.decode(self.native.retained_result_bytes(result))
+        assert (
+            public["root_terminal_sha256"]
+            == hashlib.sha256(operation_wire.canonical(self.root)).hexdigest()
+        )
+
+    def assert_custody_only(self) -> None:
+        if self.scenario != "native-peer":
+            assert len(self.seen) == 1
+            assert len(self.stamps) == (1 if self.scenario == "peer-change" else 2)
+        else:
+            assert self.seen == []
+            assert len(self.stamps) == 1
+        if self.scenario == "peer-change":
+            assert len(self.peer_reads) == 2
+        assert self.native._held is True
+        assert self.native._clock_cache is None
+        assert self.native._account_results == {}
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    ["historical", "current-domain", "current-boot", "rollback", "peer-change", "native-peer"],
+)
+def test_lookup_historical_data_uses_fresh_current_domain_without_reviving_effect_authority(
+    scenario: str,
+    pair: tuple[socket.socket, socket.socket],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Real socket bytes + declared Clock/auth DATA, not actual reboot/Root/CLI proof.
+
+    Only native-peer retains actual SO_PEERCRED Root rejection. Other scenarios explicitly
+    substitute measurement/authentication to isolate historical/current relationships.
+    """
+
+    async def run() -> None:
+        data = _HistoricalLookupData(pair, scenario)
+        data.install(monkeypatch)
+        root_task = asyncio.create_task(data.root_data())
+        result: owner.OwnedRetainedAccountOperationResult | None = None
+        try:
+            async with asyncio.timeout(3):
+                if scenario == "historical":
+                    result = await data.native.lookup_account_operation(
+                        data.request,
+                        data.claim,
+                        deadline_ns=data.deadline,
+                    )
+                    data.assert_retained_data(result)
+                else:
+                    with pytest.raises(
+                        (operation_wire.AccountProtocolError, owner.HelperHeldError)
+                    ):
+                        await data.native.lookup_account_operation(
+                            data.request,
+                            data.claim,
+                            deadline_ns=data.deadline,
+                        )
+                if scenario != "native-peer":
+                    await root_task
+                data.assert_custody_only()
+        finally:
+            root_task.cancel()
+            await asyncio.gather(root_task, return_exceptions=True)
+            if result is not None:
+                data.native.retire_retained_result(result)
+            assert data.native._lookup_results == {}
+
+    asyncio.run(run())
+
+
+class _LookupDeadlineClockData:
+    """Declared Clock/loop timeline; not a native clock, namespace or factory proof."""
+
+    def __init__(self) -> None:
+        self.value_ns = 1_000_000_000
+
+    def monotonic_ns(self) -> int:
+        return self.value_ns
+
+    def now_utc_ns(self) -> int:
+        return 1_800_000_000_000_000_000
+
+    def loop_time(self) -> float:
+        return self.value_ns / 1_000_000_000
+
+
+class _LookupDeadlineViewData:
+    """No native view is forged into a proof cache; pending send never reaches a reply."""
+
+    def __init__(self) -> None:
+        self.closed = asyncio.Event()
+
+    def snapshot(self) -> owner._LocalSnapshot:
+        return owner._LocalSnapshot(
+            1,
+            1,
+            "11111111-1111-1111-1111-111111111111",
+            (1, 2),
+            (3, 4),
+            (5, 6),
+            ("time:[7]", "time:[7]", "time:[7]"),
+        )
+
+    def close(self) -> None:
+        self.closed.set()
+
+
+def _assert_clock_metadata_never_approved(native: owner.HelperClient) -> None:
+    assert native._held is True
+    assert native._clock_cache is None
+    assert native._clock_view is None
+    assert native._lookup_results == {}
+    assert native._account_results == {}
+
+
+def _fill_actual_send_buffer(receiver: socket.socket) -> None:
+    receiver.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 4096)
+    while True:
+        try:
+            receiver.send(b"x" * 4096)
+        except BlockingIOError:
+            break
+    with pytest.raises(BlockingIOError):
+        receiver.send(b"x")
+
+
+def test_lookup_clock_spent_connect_keeps_original_timer_during_real_blocked_socket_send(
+    pair: tuple[socket.socket, socket.socket],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Real full socket + real asyncio timeout under declared loop/Clock DATA, UNRUN.
+
+    No wall-speed bound or actual native clock/Root approval is inferred. The real timer's
+    deadline must equal original expiry after the connect barrier consumes its interval.
+    """
+
+    async def run() -> None:
+        receiver, _sender = pair
+        _fill_actual_send_buffer(receiver)
+        clock, view = _LookupDeadlineClockData(), _LookupDeadlineViewData()
+        native = owner.HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+        native.hold()
+        deadline = clock.monotonic_ns() + 100_000_000
+        loop = asyncio.get_running_loop()
+        real_time, real_sendall, real_timeout = loop.time, loop.sock_sendall, asyncio.timeout
+        timers: list[asyncio.Timeout] = []
+        entered = asyncio.Event()
+
+        async def spent_connect(deadline_ns: int) -> socket.socket:
+            assert deadline_ns == deadline
+            clock.value_ns += 80_000_000
+            return receiver
+
+        async def actual_stalled_send(connection: socket.socket, data: bytes) -> None:
+            assert connection is receiver
+            assert int.from_bytes(data[:4], "big") == len(data) - 4
+            entered.set()
+            await real_sendall(connection, data)
+            raise AssertionError("full native socket unexpectedly completed CLOCK send")
+
+        def real_timer(delay: float | None) -> asyncio.Timeout:
+            timer = real_timeout(delay)
+            timers.append(timer)
+            return timer
+
+        monkeypatch.setattr(owner, "_LocalClockView", lambda: view)
+        monkeypatch.setattr(owner, "authenticate_root", lambda _connection: None)
+        monkeypatch.setattr(native, "_lookup_connect", spent_connect)
+        monkeypatch.setattr(loop, "time", clock.loop_time)
+        monkeypatch.setattr(loop, "sock_sendall", actual_stalled_send)
+        monkeypatch.setattr(asyncio, "timeout", real_timer)
+        task = asyncio.create_task(native._lookup_clock(deadline))
+        try:
+            await entered.wait()
+            assert not task.done()
+            assert len(timers) == 1
+            assert timers[0].when() == pytest.approx(deadline / 1_000_000_000)
+            clock.value_ns = deadline + 1
+            await view.closed.wait()
+            with pytest.raises(TimeoutError):
+                await task
+            assert receiver.fileno() == -1
+            _assert_clock_metadata_never_approved(native)
+        finally:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+            monkeypatch.setattr(loop, "time", real_time)
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("after_connect", [1_100_000_001, 999_999_999])
+def test_lookup_clock_refuses_expired_or_rolled_back_connect_before_request_write(
+    after_connect: int,
+    pair: tuple[socket.socket, socket.socket],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        receiver, _sender = pair
+        clock, view = _LookupDeadlineClockData(), _LookupDeadlineViewData()
+        native = owner.HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+        native.hold()
+        deadline = clock.monotonic_ns() + 100_000_000
+        writes: list[bytes] = []
+
+        async def stale_connect(deadline_ns: int) -> socket.socket:
+            assert deadline_ns == deadline
+            clock.value_ns = after_connect
+            return receiver
+
+        async def forbidden_write(connection: socket.socket, data: bytes) -> None:
+            assert connection is receiver
+            writes.append(data)
+            raise AssertionError("expired or rolled-back metadata request was written")
+
+        monkeypatch.setattr(owner, "_LocalClockView", lambda: view)
+        monkeypatch.setattr(owner, "authenticate_root", lambda _connection: None)
+        monkeypatch.setattr(native, "_lookup_connect", stale_connect)
+        monkeypatch.setattr(asyncio.get_running_loop(), "sock_sendall", forbidden_write)
+        with pytest.raises(operation_wire.AccountProtocolError):
+            await native._lookup_clock(deadline)
+        assert writes == []
+        assert view.closed.is_set()
+        assert receiver.fileno() == -1
+        _assert_clock_metadata_never_approved(native)
+
+    asyncio.run(run())

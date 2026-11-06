@@ -1,0 +1,9 @@
+{
+  "actual_failure_raw": "e7918a03b64d90053354013e077cc2a042f3a8b193017fa6b699550e2f826350",
+  "reason": "TradeIntent intent_id is computed from IntentKey, not an input field; extra_forbidden guard remains unchanged.",
+  "source": "src/trader_domain/risk_intent.py IntentKey634-652; TradeIntent.intent_id800-802; parse_intent_json887",
+  "correction": "For both terminal_late and unknown_hold second-intent DATA, increment existing nonnegative leg input. Same instrument and all financial/authority/payload fields retained; canonical parser computes distinct authentic identity. Remove now unused arbitrary make_key import.",
+  "all_old_asserts_exact": 136,
+  "product": "BYTEEXACT",
+  "native": "UNRUN"
+}

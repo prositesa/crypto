@@ -1,0 +1,38 @@
+{
+  "original_row_algorithm_exact_after_return_to_assignment_inverse": true,
+  "tests": {
+    "tests/unit/store/test_e4_audit.py": {
+      "all_old_assertions_retained": 27,
+      "changed_old_named_nodes": []
+    },
+    "tests/unit/store/test_audit_abort.py": {
+      "all_old_assertions_retained": 20,
+      "changed_old_named_nodes": []
+    },
+    "tests/unit/store/test_reader_thread.py": {
+      "all_old_assertions_retained": 54,
+      "changed_old_named_nodes": [
+        "test_operation_or_submit_errors_release_real_resources_and_recover",
+        "test_native_thread_start_failure_after_enqueue_retires_only_reader_until_owner_reopen"
+      ]
+    },
+    "tests/unit/store/test_execution_runtime.py": {
+      "all_old_assertions_retained": 32,
+      "changed_old_named_nodes": []
+    },
+    "tests/unit/service/test_admin_read_isolation.py": {
+      "all_old_assertions_retained": 35,
+      "changed_old_named_nodes": [
+        "runtime",
+        "test_active_read_retires_without_late_result_and_writer_stays_usable",
+        "test_readonly_snapshot_keeps_audit_and_rows_together_during_real_commit"
+      ]
+    },
+    "tests/unit/service/test_admin_reads.py": {
+      "all_old_assertions_retained": 22,
+      "changed_old_named_nodes": []
+    }
+  },
+  "reserved_request": [],
+  "functional_wait_contract": "New functional writes use FUNCTIONAL_JOURNAL_WAIT_MS; retained500 calls are actual writer isolation or read-budget subjects. Admin runtime500 unchanged. No hardening files edited."
+}

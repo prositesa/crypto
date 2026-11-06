@@ -1,0 +1,65 @@
+{
+  "main": "79da7d06a913c4f770108d86d68f3fba9520e82d",
+  "role_fixed": {
+    "state": "QUALIFIED_031_X86_CHANGED_CONTROLS_ONLY",
+    "passed": 11,
+    "failed": 0,
+    "skips": {},
+    "deselected": 0,
+    "source": "031e1b51ecc77c12d1452e9e87f06e7ae875b205",
+    "source_head_index_physical_archive_held": true,
+    "owned_cids": [],
+    "removed": true,
+    "raw_sha256": "dcb4181d07307341400130cf6493aa8a83e42c08a3eff9089d04d6a4fc237d61",
+    "original130_not_replayed": true,
+    "013_adbd_host_union_not_qualified_by_this": true,
+    "phase_accepted": false
+  },
+  "old_role_causal": {
+    "state": "CAUSAL_OLD_SOURCE_4FAIL_OBSERVED_SOURCE_HELD_NOT_GREEN",
+    "source_product": "8efa7ce7863f3acce9999abe68cbdaecf2d7cca3",
+    "source_basis": "Explicitcomposed2380 prototype,2379oldGitfilebytesexact+soleWHOLEnewfixture; all_git_blobs_match=false",
+    "failed": 4,
+    "failure_ids": [
+      "tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_ignores_valid_stale_timestamp_pyc",
+      "tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[missing]",
+      "tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[replaced]",
+      "tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[symlink]"
+    ],
+    "stale_pyc_runtime_error_observed": true,
+    "path_reopen_failures_observed": 3,
+    "raw_sha256": "b353ca3306adf14496c0d6b71e57854497785de96c6ee2489c36a29aba265e43",
+    "source_archive_image_before_after_held": true,
+    "owned_cids": [],
+    "removed": true,
+    "current031_worktree_guard_after_both_jobs": true,
+    "remedy031": "Separateactual11PASSraw dcb4181d...; not rerun after causalRED",
+    "original130_preserved": true,
+    "phase_accepted": false
+  },
+  "old_admin_causal": {
+    "status": "QUALIFIED_ORIGINAL_SOURCE_CALL_PHASE_RED_ONE_CASE",
+    "head": "b7dbbfc087ca1cdf7e2a7759c18e368774c4397a",
+    "source_base": "abe19cb0cd687f3fc0b093472f36ca0e2e6d6bc2",
+    "production_source_unchanged_from_base": true,
+    "files": 2165,
+    "zip_sha256": "a403a0fa5a055347b09b290c4232fc4757bd35a3bae566dac1ee104e8f63ee58",
+    "raw_sha256": "dcf0dbf5a4658cb28951716777d39248988e0fff28ad583664ef20fef9da4d06",
+    "native_exit": 1,
+    "cases": "0PASS1FAIL, no skips/deselections; strict3findings are not3cases",
+    "observed_failure": "Actual SystemClock long-history service orders request returned RefusedReply UNAVAILABLE after committed20k seed. No absent new API or setup failure.",
+    "inner_exception": "Existing adapter does not export it; do not infer a raw exception class from this report.",
+    "alltracked_physical_after_held": true,
+    "original_before_after_fields": {
+      "before": [],
+      "after": [],
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "owned_CIDs_after": "",
+    "native_python": "3.14.8",
+    "machine": "x86_64",
+    "full_gate_green": false,
+    "phase_accepted": false
+  }
+}

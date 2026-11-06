@@ -1,0 +1,35 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/hardening/h1 tests/hardening/h2 tests/hardening/h3/test_tripwire_mutations.py tests/hardening/h4/test_drift_mutations.py tests/unit/service/test_app.py tests/architecture tests/hardening/h5/test_clock_cap_kills.py tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-03] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E9R-U9] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-54] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-06] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-06b]
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 18%]
+........................................................................ [ 22%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 33%]
+........................................................................ [ 37%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 52%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 67%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 78%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+......................................................                   [100%]
+1926 passed in 976.40s (0:16:16)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T18:39:55.128597+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 251464, "steps": {"snapshot": {"exit": 0, "seconds": 29.3, "tail": "{\"files\": 2176, \"directories\": 199, \"skipped\": 0}", "files": 2176, "directories": 199, "skipped": 0}, "install": {"exit": 0, "seconds": 3.8, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 979.7, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1926}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN p5-train5-harness-repair-B: pytest-B
+exit=0

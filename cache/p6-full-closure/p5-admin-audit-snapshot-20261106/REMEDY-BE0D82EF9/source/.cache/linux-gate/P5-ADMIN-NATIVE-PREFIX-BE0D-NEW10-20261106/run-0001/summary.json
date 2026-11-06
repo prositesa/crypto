@@ -1,0 +1,40 @@
+{
+ "label": "P5-ADMIN-NATIVE-PREFIX-BE0D-NEW10-20261106",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-06T18:54:49.861496+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 130332,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 31.7,
+   "tail": "{\"files\": 2165, \"directories\": 199, \"skipped\": 0}",
+   "files": 2165,
+   "directories": 199,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 19.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 10
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

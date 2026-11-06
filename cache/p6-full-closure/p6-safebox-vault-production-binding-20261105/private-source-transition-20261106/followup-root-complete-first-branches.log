@@ -1,0 +1,9 @@
+too-many-branches: Too many branches (13 > 12)
+    --> tests\unit\deploy\test_supervisor.py:1794:5
+     |
+1794 | def _root_source_complete_native_case(directory: Path) -> None:  # noqa: PLR0915 -- One whole actual Root/uid1001 retirement and nat…
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1795 |     """Isolated Root driver only; public fixture, not installed-image/deployment proof.
+     |
+
+Found 1 error.

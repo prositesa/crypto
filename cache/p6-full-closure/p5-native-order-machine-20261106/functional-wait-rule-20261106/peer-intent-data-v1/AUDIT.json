@@ -1,0 +1,22 @@
+{
+  "all_cases": [
+    "ack",
+    "terminal_late",
+    "unknown_hold",
+    "foreign",
+    "corrupt"
+  ],
+  "known_frontiers_checked": [
+    "native risk probe now synchronous before scenario loop",
+    "both canonical second-intent parse sites now use actual leg input",
+    "strict typed API signatures checked by mypy",
+    "peer case framing/canonicalrequest/decode remain exact",
+    "all deadline/UID/socket/FD/capability/reap guards remain exact"
+  ],
+  "limit": "Static inspection is not proof all remaining paths execute; no native diagnosis replay.",
+  "original_intent_id": "computed by trade_intent_id(intent_key), with leg in canonical key",
+  "new_data_only_fields": [
+    "leg: original+1"
+  ],
+  "native": "UNRUN"
+}

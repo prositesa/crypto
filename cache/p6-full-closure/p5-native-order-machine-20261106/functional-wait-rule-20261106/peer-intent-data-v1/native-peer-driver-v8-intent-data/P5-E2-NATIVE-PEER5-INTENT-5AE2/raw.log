@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Traceback (most recent call last):
+  File "<string>", line 38, in <module>
+    result = _root_native_gate_data_cases(scratch)
+  File "/work/tests/unit/adapters/test_gate_face_send_window.py", line 693, in _root_native_gate_data_cases
+    asyncio.run(_root_native_gate_data_case(scratch, case, directory, risk))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/work/tests/unit/adapters/test_gate_face_send_window.py", line 508, in _root_native_gate_data_case
+    next_intent = parse_intent_json(canonical_json(document))
+  File "/work/src/trader_domain/risk_intent.py", line 910, in parse_intent_json
+    raise IntentSchemaError(_summary(error)) from None
+trader_domain.risk_intent.IntentSchemaError: : value_error
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T19:37:58.018363+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 143204, "steps": {"snapshot": {"exit": 0, "seconds": 28.0, "tail": "{\"files\": 2149, \"directories\": 195, \"skipped\": 0}", "files": 2149, "directories": 195, "skipped": 0}, "install": {"exit": 0, "seconds": 1.6, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 1, "seconds": 9.4, "tail": ""}}}

@@ -1,0 +1,225 @@
+{
+  "head": "604802c97821a2a6ff68544d94625d6a70545c86",
+  "selectors": [
+    {
+      "selector": "tests/unit/store/test_e4_audit.py::test_audit_hash_uses_previous_raw_digest_and_exact_canonical_body",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_audit.py::test_audit_triggers_and_authorizer_both_refuse_mutation",
+      "literal_count": 2
+    },
+    {
+      "selector": "tests/unit/store/test_e4_audit.py::test_gap_or_bad_payload_never_verifies",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_audit.py::test_tampered_head_row_body_or_hash_never_verifies",
+      "literal_count": 2
+    },
+    {
+      "selector": "tests/unit/store/test_e4_audit.py::test_paper_chain_is_separate_and_cannot_name_live",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_audit.py::test_external_anchor_is_real_fsynced_bytes_bound_to_database_head",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_audit.py::test_anchor_detects_a_swapped_database_history_and_writes_no_receipt",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_audit.py::test_anchor_refuses_symlink_and_partial_file_without_sql_ack",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_audit.py::test_anchor_primary_crash_survives_owned_cleanup_close_error",
+      "literal_count": 2
+    },
+    {
+      "selector": "tests/unit/store/test_e4_audit.py::test_anchor_directory_success_returns_still_owned_open_descriptor",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_audit.py::test_anchor_traversal_close_error_does_not_leak_new_child",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_audit_abort.py::test_default_and_noop_full_incremental_verification_preserve_real_head_without_writes",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_audit_abort.py::test_incremental_abort_does_not_advance_partially_verified_writer_cache",
+      "literal_count": 3
+    },
+    {
+      "selector": "tests/unit/store/test_audit_abort.py::test_full_abort_preserves_exception_and_recovers_on_actual_chain",
+      "literal_count": 2
+    },
+    {
+      "selector": "tests/unit/store/test_audit_abort.py::test_optional_check_never_bypasses_real_tampered_chain",
+      "literal_count": 8
+    },
+    {
+      "selector": "tests/unit/store/test_reader_thread.py::test_actual_snapshot_does_not_occupy_dbjournal_500_or_queue_other_reads",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_reader_thread.py::test_cancellation_retains_admission_until_real_worker_cleanup",
+      "literal_count": 2
+    },
+    {
+      "selector": "tests/unit/store/test_reader_thread.py::test_admission_clock_and_exact_owner_generation_are_fenced",
+      "literal_count": 14
+    },
+    {
+      "selector": "tests/unit/store/test_reader_thread.py::test_actual_file_or_schema_change_refuses_then_recovers",
+      "literal_count": 2
+    },
+    {
+      "selector": "tests/unit/store/test_reader_thread.py::test_operation_or_submit_errors_release_real_resources_and_recover",
+      "literal_count": 4
+    },
+    {
+      "selector": "tests/unit/store/test_reader_thread.py::test_invalid_caller_budget_never_enters_callback",
+      "literal_count": 4
+    },
+    {
+      "selector": "tests/unit/store/test_reader_thread.py::test_reader_callback_cannot_close_either_owner_or_join_itself",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_reader_thread.py::test_close_cancels_then_joins_real_reader_and_writer_and_releases_database_fds",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_reader_thread.py::test_reader_construction_failure_closes_real_writer_and_lock",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_reader_thread.py::test_native_thread_start_failure_after_enqueue_retires_only_reader_until_owner_reopen",
+      "literal_count": 2
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_runtime_exposes_observed_schema_and_one_owner_for_existing_ports",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_journal_and_intent_data_survive_runtime_close_and_reopen",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_competing_runtime_cannot_acquire_a_second_writer_and_closed_owner_releases_lock",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_paper_version_is_observed_only_after_explicit_same_home_full_open",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_paper_foreign_home_refused_before_open",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_runtime_requires_explicit_native_positive_journal_wait_budget",
+      "literal_count": 6
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_core_home_and_native_settings_are_checked_before_io",
+      "literal_count": 5
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_recovery_wait_cannot_be_disabled_or_spoofed",
+      "literal_count": 3
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_runtime_lifetime_rejects_reopen_and_never_exposes_ports_before_or_after",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_startup_audit_failure_releases_actual_writer_without_publishing_runtime",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_real_admin_snapshot_does_not_occupy_execution_writer_after_admission",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_equal_reading_foreign_clock_never_replaces_native_read_owner_clock",
+      "literal_count": 2
+    },
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_active_read_retires_without_late_result_and_writer_stays_usable",
+      "literal_count": 4
+    },
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_reader_full_audit_verification_honours_same_clock_inside_python_history",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_readonly_snapshot_keeps_audit_and_rows_together_during_real_commit",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_same_clock_rollback_between_admission_and_worker_never_lends_budget",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_orders_are_verified_bounded_stably_ordered_and_never_write",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_wrong_database_owner_is_refused_not_silently_queried",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write",
+      "literal_count": 3
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_bounds_and_unsafe_request_are_refused",
+      "literal_count": 5
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_wait_requires_explicit_native_positive_bound",
+      "literal_count": 4
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_uncomposed_and_closed_owner_never_claim_other_books",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_full_frame_cap_refuses_actual_large_safe_order_rows",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_nested_native_writer_commit_preserves_real_long_history_service_budget",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/hardening/h1/test_mutations.py::test_m03_dispatch_ignoring_a_lost_claim",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/hardening/h1/test_mutations.py::test_m04_db_claim_granting_a_handed_row",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/hardening/h2/test_emergency_store.py::test_close_all_runs_with_core_db_absent_corrupt_or_full",
+      "literal_count": 1
+    },
+    {
+      "selector": "tests/hardening/h5/test_exec_kills.py::test_m5_85_the_audit_row_precedes_its_effect_row",
+      "literal_count": 1
+    }
+  ],
+  "functions": 54,
+  "literal_cases_sum": 113,
+  "passed_be0_new10_replayed": false,
+  "imports_executed": false
+}

@@ -1,0 +1,19 @@
+{
+  "status": "BOUNDED_STATIC_TIMEOUT_CONCERN_DISPOSITION_NOT_NATIVE_ACCEPTANCE",
+  "source": "c942a6bbcdee5e11a83fc4a178d4e5a74a1b0981",
+  "pins": {
+    "src/trader/store/repos/risk_publication.py": "8d114ec2a760ada0c44452b6814c52f8f77b85ef629c700af88fb4821c0abd0c",
+    "src/trader/store/repos/execution.py": "e0807642d66aa5cc1be9ebbe5894444053243f38448163ca95e4e746dd2957d8",
+    "src/trader/store/journal_db.py": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+    "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56"
+  },
+  "concern": "IntentRepository(original_writer, timeout_ms=500) at publish_entry",
+  "actual_direct_uses": [
+    "receive_pending",
+    "tx1_pending",
+    "verdict_pending"
+  ],
+  "trace": "All three are pending operations on the already-owned WriterConnection. tx1_pending uses journal.initial_order and reserve_pending, neither consumes DbJournal._io/Future wait. Outer original_writer.call(write) has no wait_timeout and is owned by retained native publication.",
+  "conclusion": "That literal is not a functional500 caller-wait in this exact path. Do not speculatively raise product budgets or attribute peer setupRED to it. Genuine default factory input propagation remains separately open.",
+  "method": "Root read complete receive_pending/verdict_pending/tx1_pending and reserve_pending; no imports, tests or product edits."
+}

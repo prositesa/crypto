@@ -1,0 +1,50 @@
+{
+  "status": "STATIC_GREEN_REVIEW_CANDIDATE_NOT_ACCEPTED",
+  "checks": [
+    {
+      "check": "format",
+      "exit": 0
+    },
+    {
+      "check": "ruff",
+      "exit": 0
+    },
+    {
+      "check": "mypy",
+      "exit": 0
+    }
+  ],
+  "old_named_test_nodes_exact": 216,
+  "new_ordinary_cases": 48,
+  "manual_Root_helpers": [
+    "tests/unit/deploy/test_supervisor.py::_root_source_borrower_native_case",
+    "tests/unit/deploy/test_supervisor.py::_root_source_unknown_work_native_case",
+    "tests/unit/deploy/test_supervisor.py::_root_source_complete_native_case"
+  ],
+  "kernel_sha256": "2225e26a9f1cc088a33198a6484d244e357bc6334df22aef61da829e43e5f5a7",
+  "pins": {
+    "src/trader/admin/vault/filevault.py": "156d77bcbb80eed59603f8fc8dc6d2cf3ff6478761da5dac601ac744bcfd2a68",
+    "src/trader/admin/vault/vault_commands.py": "312497aa7fd180665ee2102fc89cfbdf2f6aaec85237e64a79512006dfa1c117",
+    "tests/unit/vault/test_file_vault_io.py": "c5478c36e46ca6395941d0570660d61cc87e58d390a6a7a977122ff9aea3215f",
+    "tests/unit/vault/test_vault_commands.py": "756004c26bcc09004b8c9acf35fbed0dc1bc1f3dbbcf1f57a5ab30879746ab8b",
+    "tests/unit/vault/test_linux_cli.py": "25e307d4105b8f672299b43841d2c39b0f8e2765315215ac7583cf897e6bc24f",
+    "deploy/router/supervisor.py": "2225e26a9f1cc088a33198a6484d244e357bc6334df22aef61da829e43e5f5a7",
+    "deploy/router/supervisor_image.py": "6157941b1c9788ecee8da21fe52c526685faa8295c214ff8a87c48e9037deb13",
+    "tests/unit/deploy/test_supervisor.py": "3e4fe10726c1df4c864585ee8b9bd4905e67d3c87a17a2fa0d7ee35c49780b37",
+    "tests/unit/deploy/test_image_supervisor.py": "b6066dfec56511f0d1e3e6aecba6f6d787abbff6e0c2cf48b152e3022214ba5d",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "0c82a3fe80ba814f34ca7a04d3545eeb7196b5c959924f145d5ecee2230cfd49",
+    "tests/unit/deploy/test_sbox_source_preparation_kit.py": "55884443b8698df6ec65ab4fb446ce24071efb93e2eb1828bddfd0562ca37613"
+  },
+  "native": "ALL_UNRUN; own queues cancelled before containers",
+  "raw_index_gap": "last cancelled wrapper after=[index], cause UNKNOWN, raw unqualified unchanged",
+  "read_size": "real SystemClock,512entries near1MiB valid/corrupt-last; UNRUN, no kernel-IO wall claim",
+  "production_layout": "INELIGIBLE: observed /data1000:1000 mode750,state absent; no runtime repair",
+  "hardening": "H1_H5_EXACT_ANCHOR_INVENTORY.json, AST only, native suite still required",
+  "remaining": [
+    "first meaningful ordinary48 and affected oldIMAGE9",
+    "Root3 fixed-purpose driver review/native proof",
+    "current-main dependency and architecture qualification",
+    "independent integrated source review",
+    "authoritative full gates/deployment/final keyless policy"
+  ]
+}

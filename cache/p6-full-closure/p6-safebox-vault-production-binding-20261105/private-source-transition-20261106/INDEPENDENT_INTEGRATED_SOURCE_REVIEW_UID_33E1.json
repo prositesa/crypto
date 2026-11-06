@@ -1,0 +1,150 @@
+{
+  "status": "OPEN_ONE_PRODUCTION_MEDIUM_TWO_MANUAL_FIXTURES_AND_KNOWN_DATA_API_DEBT",
+  "reviewer": "UID, nonauthor",
+  "head": "33e1f67259ebe3b9467f7294b5c83039fad7a7e5",
+  "base": "9fabe2d52",
+  "source_ready_sha256": "0c8aaf48386e30a345525f7e86335dc7cdd640ae4deb04ccf7847a4a09230c9c",
+  "freeze_sha256": "0c4cecfc620b777c77ca3b3f2be8947a2549c26f855cfb193520622bacba9ceb",
+  "zip_sha256": "f7d2833e421b5fbed90d03040ef8d0db7af0c9a9fb9910734e62a283a024ce85",
+  "own_pins": {
+    "src/trader/admin/vault/filevault.py": "156d77bcbb80eed59603f8fc8dc6d2cf3ff6478761da5dac601ac744bcfd2a68",
+    "src/trader/admin/vault/vault_commands.py": "312497aa7fd180665ee2102fc89cfbdf2f6aaec85237e64a79512006dfa1c117",
+    "tests/unit/vault/test_file_vault_io.py": "c5478c36e46ca6395941d0570660d61cc87e58d390a6a7a977122ff9aea3215f",
+    "tests/unit/vault/test_vault_commands.py": "756004c26bcc09004b8c9acf35fbed0dc1bc1f3dbbcf1f57a5ab30879746ab8b",
+    "tests/unit/vault/test_linux_cli.py": "25e307d4105b8f672299b43841d2c39b0f8e2765315215ac7583cf897e6bc24f",
+    "deploy/router/supervisor.py": "2225e26a9f1cc088a33198a6484d244e357bc6334df22aef61da829e43e5f5a7",
+    "deploy/router/supervisor_image.py": "6157941b1c9788ecee8da21fe52c526685faa8295c214ff8a87c48e9037deb13",
+    "tests/unit/deploy/test_supervisor.py": "3e4fe10726c1df4c864585ee8b9bd4905e67d3c87a17a2fa0d7ee35c49780b37",
+    "tests/unit/deploy/test_image_supervisor.py": "b6066dfec56511f0d1e3e6aecba6f6d787abbff6e0c2cf48b152e3022214ba5d",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "0c82a3fe80ba814f34ca7a04d3545eeb7196b5c959924f145d5ecee2230cfd49",
+    "tests/unit/deploy/test_sbox_source_preparation_kit.py": "55884443b8698df6ec65ab4fb446ce24071efb93e2eb1828bddfd0562ca37613",
+    "deploy/router/SI9_SOURCE_PREPARATION.md": "16d56c9e713cfc5eb6353acca62ea46da2a9266765f729f5a796dcf45f5cdf9e"
+  },
+  "findings": [
+    {
+      "id": "PRIVATE-SOURCE-REAP-01",
+      "severity": "MEDIUM",
+      "kind": "production ownership/lifecycle",
+      "locations": [
+        {
+          "path": "deploy/router/supervisor.py",
+          "line": 2395
+        },
+        {
+          "path": "deploy/router/supervisor.py",
+          "line": 3481
+        },
+        {
+          "path": "deploy/router/supervisor.py",
+          "line": 3661
+        }
+      ],
+      "scenario": "Migration captures an owned Core/portal group and sets Runtime.kill_at. After native waitpid consumes its leader, migration.consumed retires its pidfd/group. The old Runtime callback then drains/closes channels before clearing row.child and kill_at. An OSError there escapes into the new migration.reap catch, which sets UNKNOWN but resumes normal ticks. The stale reaped PID can later reach killpg at the retained deadline, after PID/PGID reuse.",
+      "introduced_relation": "The old generic reap path propagates callback failure; the new migration catch permits continued service ticks. Retaining UNKNOWN alone does not retain or revoke numeric process authority.",
+      "required_disposition": "Retire exact Runtime numeric process authority immediately after native reap, retain independent channel/cleanup debt and owned resources, do not retry ambiguous numeric FDs, and keep original lifecycle/log/error facts. Add actual native process reap plus post-close-failure control showing later ticks never signal its stale PID."
+    },
+    {
+      "id": "PRIVATE-SOURCE-ROOT-FIXTURE-01",
+      "severity": "MEDIUM",
+      "kind": "new manual fixture blocked before target",
+      "locations": [
+        {
+          "path": "tests/unit/deploy/test_supervisor.py",
+          "line": 1643
+        },
+        {
+          "path": "tests/unit/deploy/test_supervisor.py",
+          "line": 1807
+        }
+      ],
+      "scenario": "Both helpers build a Supervisor containing a Core service with watchdog_poll_s=None. Existing Supervisor constructor requires a positive native int whenever Core exists. Both stop at explicit watchdog delivery required before intended source quiescence or CLI coverage.",
+      "required_disposition": "Use an explicit documented positive DATA fixture watchdog input. Preserve constructor guards, old assertions and all real process/FD oracles. Do not claim a native failure or success before execution."
+    },
+    {
+      "id": "PRIVATE-SOURCE-ROOT-FIXTURE-02",
+      "severity": "MEDIUM",
+      "kind": "new manual fixture blocked earlier than intended",
+      "locations": [
+        {
+          "path": "tests/unit/deploy/test_supervisor.py",
+          "line": 1842
+        }
+      ],
+      "scenario": "Complete helper reads every top-level vault member except primary and lock using entry.read_bytes(). Actual FileVault create/store makes backup/ directory. That comprehension raises IsADirectoryError before Supervisor creation; final comparison repeats the same error.",
+      "required_disposition": "Inventory actual encrypted previous and backup file members, including directory identity as appropriate. Preserve complete history bytes/inodes assertions and Root-only public DATA qualification; do not simply exclude backup coverage."
+    },
+    {
+      "id": "PRIVATE-SOURCE-IMAGE-DATA-03",
+      "severity": "MEDIUM qualification debt",
+      "kind": "previously retained affected fixture API debt, now source-confirmed",
+      "locations": [
+        {
+          "path": "tests/unit/deploy/test_image_supervisor.py",
+          "line": 371
+        },
+        {
+          "path": "tests/unit/deploy/test_image_supervisor.py",
+          "line": 316
+        }
+      ],
+      "scenario": "Six existing maintenance DATA cases pass an API without source_private_mount; new run_services calls that port before old assertions, producing AttributeError. Two FIFO native-exec cases reach newly required genuine source-control registration without a DATA boundary seam or role fixture, before their intended exec oracle.",
+      "required_disposition": "Supply narrowly explicit new DATA prerequisite ports/closed registration response and assert registration-before-key-read. Preserve all existing payloads, native FD exec assertions and product guards. This confirms known oldIMAGE input debt rather than claiming a new production bypass; whole nine affected controls remain unrun."
+    }
+  ],
+  "independent_preservation": {
+    "old_named_test_helpers_AST_exact": 216,
+    "per_file": {
+      "tests/unit/vault/test_file_vault_io.py": 62,
+      "tests/unit/vault/test_vault_commands.py": 26,
+      "tests/unit/vault/test_linux_cli.py": 13,
+      "tests/unit/deploy/test_supervisor.py": 55,
+      "tests/unit/deploy/test_image_supervisor.py": 29,
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py": 31
+    },
+    "original_group_proc_FD_key_directory_methods_AST_exact": [
+      "_HelperGroup",
+      "_fork_exec",
+      "_child_exec",
+      "_ProcCensus",
+      "_proc_open_beneath",
+      "KeyPayload",
+      "SafeDirectory",
+      "peer_allowed"
+    ],
+    "old_reap_body_exact_in_new_remaining_method": true,
+    "original_vault_crypto_flock_owner_checks_AST_exact": [
+      "_authenticate",
+      "_load_owner_current",
+      "_lock_owner",
+      "_run_owner",
+      "_write_preflight",
+      "_file_ok",
+      "_snapshot"
+    ]
+  },
+  "reviewed_end_to_end": [
+    "Root role/native SO_PEERCRED positive PID, native proc UID/birth/namespace and retained pidfd borrower registration before PID1 key read",
+    "durable immutable Root intent before quiescence, restart/key-borrow latch, no automatic replay after retained/corrupt intent",
+    "owned Core/portal group zombie anchors and descendant consumption, unknown UID1001 work refusal without UID-wide kill/adoption",
+    "fixed uid1001 argv/groups/caps/FD3 through unchanged fork primitive, retained EOF/status/close debt and output bound",
+    "original flock and held primary native identity, full enclosing AEAD plus every record authentication with Secret wipe",
+    "same ciphertext/generation single-link atomic primary copy, backups/previous bytes not resealed or mutated, uncertain replace/fsync/cleanup not positive",
+    "Root storage custody and honest actual ineligible production layout; no runtime chown/adoption",
+    "new ordinary DATA/native transport and real-clock near-cap crypto vectors, manual Root seams, old IMAGE API consumers"
+  ],
+  "reused_dependency_evidence": [
+    "FOUR_CONFLICT_REUSE_EXACT_INPUT_PROOF.json",
+    "MANIFEST_UNION_PROOF.json",
+    "AUTO_MERGED_INPUT_QUALIFICATION.json",
+    "ACTUAL_11F_CONFLICT_STAGES.json"
+  ],
+  "hardening": "H1_H5_EXACT_ANCHOR_INVENTORY is AST/source input evidence only, not native acceptance. No Core SQL journal wait or ActorContext function moved. Original proc/group/crypto primitive AST is independently held; actual assembled architecture/gates still required.",
+  "native": "NO tests/imports/containers/SSH/build/credentials/data access executed by reviewer. All48 ordinary and3 Root helpers remain UNRUN. Historical queue/index gap remains UNQUALIFIED.",
+  "limits": [
+    "No private source preparation/native deployment acceptance",
+    "No import/init/genesis/pins/slot/normal startup or final keyless policy acceptance",
+    "No current-main/full-gate/phase acceptance",
+    "Readiness does not follow from old216 AST equality; changed prerequisite behavior must be qualified"
+  ],
+  "next": "Author coherent same-lease remedy preserving this freeze; delta inverse review reuses unchanged batch regions, then only meaningful new/affected ordinary and separately reviewed Root purpose checks."
+}

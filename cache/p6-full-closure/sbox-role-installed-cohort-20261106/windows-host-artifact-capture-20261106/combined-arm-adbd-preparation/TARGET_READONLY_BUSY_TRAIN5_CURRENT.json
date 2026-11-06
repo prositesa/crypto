@@ -1,0 +1,14 @@
+{
+  "status": "READONLY_KERNEL_FLOCK_BUSY_NO_INVOCATION",
+  "source_head": "adbd532870e8fbaf88617b1a6ae45f988c8f63e9",
+  "runner_source_sha256": "40dcfa39c9cb892644499796711bcdc65f56dadf88cea3a8fe9203cc6370cb79",
+  "target": "LINUX-GATE-TARGET trader-test 0",
+  "owner": {
+    "run": "train5-arm-20261106T170131Z",
+    "pid": 4633,
+    "pgid": 4630,
+    "leader_start": 120495372
+  },
+  "method": "Original RouterLink.remote/check_target; fixed native O_RDONLY/pread and LOCK_SH|LOCK_NB. Lock metadata unchanged. Own FD closed. No tests/sweep/override/cleanup or target writes.",
+  "next": "Await actual train5 release. First19 and conditional installed caller remain UNRUN."
+}

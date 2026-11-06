@@ -1,0 +1,40 @@
+{
+  "status": "SOURCE_REVIEW_OPEN_NESTED_TRANSACTION_PUBLICATION_MEDIUM_NATIVE_NEW10_PENDING",
+  "head": "be0d82ef97d55241b1d4b808a92a4ed2d1f20449",
+  "base": "abe19cb0cd687f3fc0b093472f36ca0e2e6d6bc2",
+  "file_count": 2165,
+  "zip_sha256": "d1c0c0bc64ede2600e845d2bbf4d88034384b7c8238a326f2467ae04d9a060fa",
+  "changed_pins": {
+    "docs/HANDOFF.md": "e7980d790451e2b78ec5b124af52efbbfb92bc057dc9e9078967c39b2a363f5b",
+    "src/trader/store/audit_db.py": "c714bd7211a2cd8db2ca6ccaf1b4289b8e252707cf181c309523e76544ffc848",
+    "src/trader/store/connection.py": "a1f63beff3640132eafd2b981beab0ce8f941b8e042d52c872b993bedef022c1",
+    "src/trader/store/reader_thread.py": "c22838a3c71e72156ddc0d00ff16dfddfb479502da711ffb909a83df1d3e8f99",
+    "src/trader/store/writer_thread.py": "652621562bfb43f98196758a4c5f59e037a6bbd8dc31c193a8b05bdd4040fa12",
+    "tests/unit/service/test_admin_read_isolation.py": "b39f3c4e5b2dff0116f6cd5231f935abda3dadf1229fb7c01f33a86ecbbcd309",
+    "tests/unit/service/test_admin_reads.py": "ea8435a698e46c17e8ebf93121e322d5206a9df0f6af32aea2c18bdbc419838a",
+    "tests/unit/store/test_audit_abort.py": "4149c50c77c88e956ec0228e0195860b192f857ed8579ac3e3486481b540690f",
+    "tests/unit/store/test_reader_thread.py": "baa7003dd4f00dd20edf84af9d8160bdab9e215bfcb84e03e403e418d502dc74"
+  },
+  "source_paths_changed": 4,
+  "leased_source_paths_unchanged": 5,
+  "whole_test_paths_changed": 4,
+  "whole_test_paths_unchanged": 2,
+  "original_causal": "0PASS1FAIL, source-held call-phase UNAVAILABLE after committed20k seed",
+  "native_pending": "original focused x86 new10, not whole acceptance",
+  "proofs": [
+    "CURRENT_SOURCE_PRESERVATION_PROOF.json",
+    "HARDENING_MOVE_PREFLIGHT.json",
+    "STATIC-WIP-6.json",
+    "NEW_REMEDY_SELECTOR_PROOF.json",
+    "ORIGINAL_CAUSAL_TERMINAL.json"
+  ],
+  "safety": "Native same-writer data_version after actual WAL snapshot; financial queued/inflight admissions force immediate full verification fallback. External change permanently disables reuse. Anchor full body and tail original validation. No product budget change.",
+  "debt": [
+    "Narrow nested actual-writer transaction publication repair and additional real-clock20k service control",
+    "Independent integrated source review",
+    "New and affected native qualification including hardening anchor consumers",
+    "Current-main affected architecture and authoritative gates",
+    "No full phase or production factory acceptance"
+  ],
+  "source_finding": "Root source review: actual nested owner.call publishes while outer transaction remains active, permanently disabling fast prefix. Cache follow-up drafted, not adopted while current source run is pending."
+}

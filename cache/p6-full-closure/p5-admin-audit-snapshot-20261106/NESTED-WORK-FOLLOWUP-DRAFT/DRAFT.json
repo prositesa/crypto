@@ -1,0 +1,7 @@
+{
+  "status": "UNQUALIFIED_FOLLOWUP_DRAFT_NOT_ADOPTED_WHILE_NEW10_RUNNING",
+  "basis": "be0d82ef97d55241b1d4b808a92a4ed2d1f20449",
+  "finding": "Native nested owner.call causes publish before outer transaction ends; work-depth defers publication until outer callback exit. Outer leaked transaction still invalidates; no rollback/epoch/version relaxation.",
+  "new_function": "test_nested_native_writer_commit_preserves_real_long_history_service_budget",
+  "native": "UNRUN"
+}

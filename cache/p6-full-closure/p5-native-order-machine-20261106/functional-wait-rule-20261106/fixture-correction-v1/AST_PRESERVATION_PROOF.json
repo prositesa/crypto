@@ -1,0 +1,48 @@
+{
+  "tests/unit/store/test_order_machine.py": {
+    "before_sha256": "943777ca5e8bfdfcb9b674092c8a32fc3032d0b2936e0a8d0262b20d0a7af17e",
+    "after_sha256": "9556ece7c595c0f56d28b2b56a9bce8681191e668f4432f23842c0ab5e386bfd",
+    "assert_AST_count": 71,
+    "all_assert_AST_exact": true,
+    "inverse_whole_module_AST_exact": true,
+    "byte_exact": false
+  },
+  "tests/unit/execution/test_engine.py": {
+    "before_sha256": "d3f2391a6c593cc4960c94da1ceebb2f5dc7c5fb67a4553eb5352b7d7af4c720",
+    "after_sha256": "977aec3ba936e04dfc745009f5e277ef249b2c35092c9ed50f6a144a91a54f93",
+    "assert_AST_count": 200,
+    "all_assert_AST_exact": true,
+    "inverse_whole_module_AST_exact": true,
+    "byte_exact": false
+  },
+  "tests/unit/service/test_order_records.py": {
+    "before_sha256": "13249186db4c3911a071badeb407edd10ae4c3800c1082090e28e7dd13ea206e",
+    "after_sha256": "1c81d0222c167802b7aa0fea964e325d3de7cf4292f61fb2c0b9e25b8f8f7ee0",
+    "assert_AST_count": 77,
+    "all_assert_AST_exact": true,
+    "inverse_whole_module_AST_exact": true,
+    "byte_exact": false
+  },
+  "tests/unit/service/test_app.py": {
+    "before_sha256": "cdbc6a6cce176b86f4ab0912b0b566581ac9f9b92bcd0799e4d4be156caafe6e",
+    "after_sha256": "00ca24f3179b9f0339e6d44002d199195a643dea00d31720cad3507bc4cfc354",
+    "assert_AST_count": 127,
+    "all_assert_AST_exact": true,
+    "inverse_whole_module_AST_exact": true,
+    "byte_exact": false,
+    "claude_four_functions_AST_exact": [
+      "test_actual_run_service_invokes_native_factory_after_open_and_reaps_before_disposal",
+      "test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures",
+      "test_released_caller_and_gc_keep_actual_close_owned_until_writer_finishes",
+      "test_failed_actual_close_keeps_loop_owned_debt_after_caller_release_and_gc"
+    ]
+  },
+  "tests/unit/adapters/test_gate_face_send_window.py": {
+    "before_sha256": "579fb38f09533db17274f8f9ae87e6c7610a0407daf7daf75f05103014ff6bf2",
+    "after_sha256": "579fb38f09533db17274f8f9ae87e6c7610a0407daf7daf75f05103014ff6bf2",
+    "assert_AST_count": 135,
+    "all_assert_AST_exact": true,
+    "inverse_whole_module_AST_exact": true,
+    "byte_exact": true
+  }
+}

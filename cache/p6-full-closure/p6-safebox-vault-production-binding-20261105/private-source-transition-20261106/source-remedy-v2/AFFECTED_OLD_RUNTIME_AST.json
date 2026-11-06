@@ -1,0 +1,56 @@
+{
+  "status": "SOURCE_INPUT_AFFECTED_NOT_NATIVE",
+  "reason": "numeric authority retirement and PID-free Runtime I/O cleanup change actual exit/start/close methods; retain existing old9 IMAGE scope plus these literal owner call frontiers",
+  "selectors": [
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_status_clock_mark_and_clock_gate_use_actual_supplied_inputs",
+      "calls": [
+        "runtime.tick"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_harden_and_service_launch_refuse_nonroot_before_side_effects",
+      "calls": [
+        "runtime.start"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_real_exited_child_is_reaped_once_and_applies_exit78_policy",
+      "calls": [
+        "runtime._close_log",
+        "runtime._reap"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_clock_mark_write_failure_keeps_ssh_and_holds_only_new_product_starts",
+      "calls": [
+        "runtime.tick"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_status_write_failure_keeps_ssh_supervised_and_status_honestly_stale",
+      "calls": [
+        "runtime.tick"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_log_write_failure_episode_is_named_once_on_stdout_and_recovery_reported",
+      "calls": [
+        "runtime.tick"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_status_write_failure_episode_is_named_once_on_stdout_and_recovery_reported",
+      "calls": [
+        "runtime.tick"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_status_names_clock_mark_hold",
+      "calls": [
+        "owner.close",
+        "owner.tick"
+      ]
+    }
+  ]
+}

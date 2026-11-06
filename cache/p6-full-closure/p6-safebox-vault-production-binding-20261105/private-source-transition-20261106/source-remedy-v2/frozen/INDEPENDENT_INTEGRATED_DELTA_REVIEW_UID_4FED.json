@@ -1,0 +1,72 @@
+{
+  "status": "CLOSED_NO_BLOCKING_SOURCE_FINDINGS_NATIVE_UNRUN",
+  "reviewer": "UID, independent of E11 author",
+  "batch": "Same integrated twelve-path PR142 review; original33e1 report and all unchanged regions reused, not a new per-slice review.",
+  "source": "4fed850bab88ee512f2ea013b32821a5801f3cfb",
+  "original_source": "33e1f67259ebe3b9467f7294b5c83039fad7a7e5",
+  "ready_sha256": "bee805dd2c6c0c93a6c6e85ca76e147584ec80e166bfc8246daca9e5f5d19f9c",
+  "freeze_sha256": "65b047c939b2fde368ec1af497c708b62fdcea7a66cec42826db57b9e00cc2b5",
+  "zip_sha256": "5fe281f4bfee17d5dac4783f6d3ff1b0745af6078e41b23e450f5c5b9ed8a61c",
+  "original_review_sha256": "9f5cdf4746c72544e7f5f119c58f8b0fc01710175c226cdb9582df4f97768850",
+  "delta_sha256": "77efeaf04c5d404a8d2ae14af67de1427d86b7752acd962bf34cbcc6da5e2b10",
+  "pins": {
+    "src/trader/admin/vault/filevault.py": "156d77bcbb80eed59603f8fc8dc6d2cf3ff6478761da5dac601ac744bcfd2a68",
+    "src/trader/admin/vault/vault_commands.py": "312497aa7fd180665ee2102fc89cfbdf2f6aaec85237e64a79512006dfa1c117",
+    "tests/unit/vault/test_file_vault_io.py": "c5478c36e46ca6395941d0570660d61cc87e58d390a6a7a977122ff9aea3215f",
+    "tests/unit/vault/test_vault_commands.py": "756004c26bcc09004b8c9acf35fbed0dc1bc1f3dbbcf1f57a5ab30879746ab8b",
+    "tests/unit/vault/test_linux_cli.py": "25e307d4105b8f672299b43841d2c39b0f8e2765315215ac7583cf897e6bc24f",
+    "deploy/router/supervisor.py": "0c2a36d76eb9513e7fbfe5a3ec23aff6db97e02d8f399792f07d6ec4bc8af116",
+    "deploy/router/supervisor_image.py": "83599150da2e1d83f9cb70dc72776fe07c2399cfe3687de3a1139b3cba46b7f7",
+    "tests/unit/deploy/test_supervisor.py": "0b957e835eabea0ac4cb62b3b90267873628e0b8346c200bcea5981b1fcded3a",
+    "tests/unit/deploy/test_image_supervisor.py": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "202424c0cfa09631163761002c213895145e50ae4ad45b56918db930fd4b9043",
+    "tests/unit/deploy/test_sbox_source_preparation_kit.py": "55884443b8698df6ec65ab4fb446ce24071efb93e2eb1828bddfd0562ca37613",
+    "deploy/router/SI9_SOURCE_PREPARATION.md": "16d56c9e713cfc5eb6353acca62ea46da2a9266765f729f5a796dcf45f5cdf9e"
+  },
+  "finding_dispositions": [
+    {
+      "id": "PRIVATE-SOURCE-REAP-01",
+      "status": "SOURCE_REMEDIED_PENDING_NATIVE",
+      "evidence": "Actual native waitpid remains in _consume_child. _exited now clears row.child and kill_at before any fallible drain/selector/log/channel operation. Actual descriptors move to PID-free _RuntimeExitIO; original Child descriptors are invalidated. Each descriptor is removed before its single close attempt. Drain and each close are attempted independently. Failure sets sticky cleanup_unconfirmed, preserves retiring I/O and source UNKNOWN/debt; start and close reject unresolved retirement. No subsequent numeric PID/PGID or FD retry remains from that Runtime.",
+      "new_oracle": "Two ordinary real-process tests perform genuine fork/pidfd/wait consumption, inject drain or known-not-closed log failure, observe stale authority as first old-source assertion, observe later _tick signals, single close attempt and held close. DATA state does not prove Root admission."
+    },
+    {
+      "id": "PRIVATE-SOURCE-ROOT-FIXTURE-01",
+      "status": "SOURCE_REMEDIED_PENDING_NATIVE",
+      "evidence": "Both Core-bearing manual helpers now pass explicit watchdog_poll_s=2, matching the existing constructor contract. Constructor guards and selected argv/groups are unchanged."
+    },
+    {
+      "id": "PRIVATE-SOURCE-ROOT-FIXTURE-02",
+      "status": "SOURCE_REMEDIED_PENDING_NATIVE",
+      "evidence": "Full manual history inventory now traverses actual encrypted backup and previous file members with relative names, inode and bytes before/after. It no longer read_bytes()s the directory. Ownership changes are confined to freshly created explicit public fixture tree, including its entries; no production adoption."
+    },
+    {
+      "id": "PRIVATE-SOURCE-IMAGE-DATA-03",
+      "status": "SOURCE_REMEDIED_PENDING_NATIVE",
+      "evidence": "Old maintenance DATA APIs explicitly supply unavailable-source port; successful source capability is not fabricated. Native FIFO-exec fixture stubs only closed registration DATA and asserts registration before key DATA, then unchanged real FIFO exec/payload/native assertions. Root-control refusal fixture supplies the same unavailable port while preserving its refusal. All original assertions, including embedded program assertions, remain."
+    }
+  ],
+  "source_semantics_checked": [
+    "Normal successful exit still drains and closes output and ready/pid descriptors before original policy/state/log transition; source wait truth is not replaced by a cleanup claim.",
+    "All unrelated proc/group/fork/borrower/Root intent/quiescence and native authorization code from the full review remains exact.",
+    "Vault crypto, all-record authentication, original flock, exact ciphertext/generation and single-link publication source is byte-exact to reviewed33e1.",
+    "Original48 new ordinary test functions are AST-exact; two new process cases bring50. Three manual Root seams remain separate and UNRUN.",
+    "Old213 named nodes are exact; only three old IMAGE fixture functions adapt the new prerequisite ports. All their prior assertions and embedded native exec assertions are preserved.",
+    "Kernel pin and separate relay fixture pin equal actual supervisor source hash; no clock-probe or Root-policy code changed.",
+    "No budget, source-scope grant, UID permission, key/value input, path/argv effect or final keyless policy was relaxed."
+  ],
+  "proof_file": "INDEPENDENT_DELTA_PROOF_UID.json",
+  "proof_sha256": "b68862f8a1af354939e2693435623aed7e86856eead2ba01e1853b2c78ce7bbd",
+  "findings_remaining": [],
+  "native_execution_by_reviewer": false,
+  "native_status": "ALL_UNRUN. Source review closure is not ordinary or Root-purpose native acceptance.",
+  "required_next": [
+    "First meaningful new50 ordinary plus ten concretely affected old controls on exact source with required input/cleanup qualification",
+    "Separately reviewed closed-purpose Root driver, genuine peer/quiescence/FD3/CLI/process/native cleanup controls; no generic Root pytest",
+    "Current-main dependency and architecture qualification, authoritative gates and verified integration",
+    "Actual eligible Root storage/deployment; current observed product layout remains ineligible",
+    "Separate import/init/genesis/pins/state/slot/normal-start/final-keyless acceptance remain open"
+  ],
+  "phase_complete": false,
+  "merge_ACK": false
+}

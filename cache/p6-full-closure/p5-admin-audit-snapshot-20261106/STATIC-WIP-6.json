@@ -1,0 +1,51 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "src/trader/store/audit_db.py",
+      "src/trader/store/connection.py",
+      "src/trader/store/writer_thread.py",
+      "src/trader/store/reader_thread.py",
+      "tests/unit/store/test_audit_abort.py",
+      "tests/unit/store/test_reader_thread.py",
+      "tests/unit/service/test_admin_read_isolation.py",
+      "tests/unit/service/test_admin_reads.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "src/trader/store/audit_db.py",
+      "src/trader/store/connection.py",
+      "src/trader/store/writer_thread.py",
+      "src/trader/store/reader_thread.py",
+      "tests/unit/store/test_audit_abort.py",
+      "tests/unit/store/test_reader_thread.py",
+      "tests/unit/service/test_admin_read_isolation.py",
+      "tests/unit/service/test_admin_reads.py"
+    ],
+    "exit": 0,
+    "output": "8 files already formatted\n"
+  },
+  {
+    "args": [
+      "mypy",
+      "--strict",
+      "src/trader/store/audit_db.py",
+      "src/trader/store/connection.py",
+      "src/trader/store/writer_thread.py",
+      "src/trader/store/reader_thread.py",
+      "tests/unit/store/test_audit_abort.py",
+      "tests/unit/store/test_reader_thread.py",
+      "tests/unit/service/test_admin_read_isolation.py",
+      "tests/unit/service/test_admin_reads.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 8 source files\n"
+  }
+]

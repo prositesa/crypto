@@ -1,0 +1,480 @@
+diff --git a/deploy/router/supervisor.py b/deploy/router/supervisor.py
+index 2d8e20680..cc0aac998 100644
+--- a/deploy/router/supervisor.py
++++ b/deploy/router/supervisor.py
+@@ -2086,6 +2086,15 @@ def _brain_role_shape(specs: tuple[ServiceSpec, ...]) -> bool:
+     )
+ 
+ 
++@dataclass(slots=True)
++class _RuntimeExitIO:
++    """Retired I/O ownership only. There is deliberately no PID/PGID authority."""
++
++    log_fd: int
++    ready_fd: int | None
++    pid_fd: int | None
++
++
+ @dataclass(slots=True)
+ class Runtime:
+     spec: ServiceSpec
+@@ -2098,6 +2107,8 @@ class Runtime:
+     pending: bytearray = field(default_factory=bytearray, repr=False)
+     dropping_line: bool = False
+     secret_tail: bytearray = field(default_factory=bytearray, repr=False)
++    retiring_io: _RuntimeExitIO | None = field(default=None, repr=False)
++    cleanup_unconfirmed: bool = False
+ 
+ 
+ @dataclass(slots=True)
+@@ -2770,6 +2781,8 @@ class Supervisor:
+             raise
+ 
+     def _source_start_allowed(self, runtime: Runtime) -> None:
++        if runtime.retiring_io is not None or runtime.cleanup_unconfirmed:
++            raise SupervisorError("runtime cleanup unconfirmed")
+         if (
+             self._source_migration is not None
+             and self._source_migration.latched
+@@ -3479,11 +3492,17 @@ class Supervisor:
+             self._consume_child(observed.si_pid, now)
+ 
+     def _exited(self, row: Runtime, now: int, code: int) -> None:
+-        self._drain(row, now)
+-        self._close_log(row)
+-        if row.child is not None:
+-            _close_child_channels(row.child)
++        child = row.child
++        # Actual waitpid precedes this callback. Retire numeric signalling
++        # authority before any drain, selector, log or channel cleanup can fail.
+         row.child, row.kill_at = None, None
++        if child is not None:
++            if row.retiring_io is not None:
++                row.cleanup_unconfirmed = True
++                raise SupervisorError("runtime cleanup already pending")
++            row.retiring_io = _RuntimeExitIO(child.log_fd, child.ready_fd, child.pid_fd)
++            child.log_fd, child.ready_fd, child.pid_fd = -1, None, None
++        self._retire_runtime_io(row, now)
+         if row.spec.name == "brain-helper" and self.helper_timeout_ns is not None:
+             self._invalidate_helper(now)
+         row.pending.clear()
+@@ -3498,13 +3517,63 @@ class Supervisor:
+             row.state, row.retry_at = row.policy.exited(row.started, now, code, self.jitter())
+         self.logs.emit(row.spec.name, f"state {row.state.value}", now, transition=True)
+ 
++    @staticmethod
++    def _runtime_io(row: Runtime) -> Child | _RuntimeExitIO | None:
++        return row.child if row.child is not None else row.retiring_io
++
++    def _retire_runtime_io(self, row: Runtime, now: int) -> None:
++        if row.cleanup_unconfirmed:
++            raise SupervisorError("runtime cleanup unconfirmed")
++        failures: list[Exception] = []
++        try:
++            self._drain(row, now)
++        except (OSError, SupervisorError, ValueError) as error:
++            failures.append(error)
++        try:
++            self._close_log(row)
++        except (OSError, SupervisorError, ValueError) as error:
++            failures.append(error)
++        retired = row.retiring_io
++        if retired is not None:
++            for name in ("ready_fd", "pid_fd"):
++                descriptor = getattr(retired, name)
++                setattr(retired, name, None)  # One attempt even when native close is uncertain.
++                if descriptor is not None:
++                    try:
++                        os.close(descriptor)
++                    except OSError as error:
++                        failures.append(error)
++        if failures:
++            row.cleanup_unconfirmed = True
++            row.state = State.STOPPED  # Process reap and I/O cleanup are distinct facts.
++            if self._source_migration is not None:
++                self._source_migration.group_cleanup_unconfirmed = True
++                self._source_migration.unknown()
++            raise SupervisorError("runtime cleanup unconfirmed") from ExceptionGroup(
++                "runtime I/O retirement failures", failures
++            )
++        row.retiring_io = None
++
+     def _close_log(self, row: Runtime) -> None:
+-        if row.child is not None:
+-            # A failed selector registration still leaves this exact child's
+-            # log descriptor owned and in need of closing after its reap.
++        owned = self._runtime_io(row)
++        if owned is None or owned.log_fd < 0:
++            return
++        descriptor, owned.log_fd = owned.log_fd, -1
++        failures: list[Exception] = []
++        try:
+             with suppress(KeyError):
+-                self.selector.unregister(row.child.log_fd)
+-            os.close(row.child.log_fd)
++                self.selector.unregister(descriptor)
++        except (OSError, ValueError) as error:
++            failures.append(error)
++        try:
++            os.close(descriptor)
++        except OSError as error:
++            failures.append(error)
++        if failures:
++            row.cleanup_unconfirmed = True
++            raise SupervisorError("runtime log cleanup unconfirmed") from ExceptionGroup(
++                "runtime log retirement failures", failures
++            )
+ 
+     def _feed_log(self, row: Runtime, part: bytes, now: int) -> None:
+         part = self.logs.mask_chunk(row, part)
+@@ -3525,11 +3594,12 @@ class Supervisor:
+             row.dropping_line = True
+ 
+     def _drain(self, row: Runtime, now: int) -> None:
+-        if row.child is None:
++        owned = self._runtime_io(row)
++        if owned is None or owned.log_fd < 0:
+             return
+         for _ in range(4):
+             try:
+-                part = os.read(row.child.log_fd, READ_BYTES)
++                part = os.read(owned.log_fd, READ_BYTES)
+             except BlockingIOError:
+                 break
+             if not part:
+@@ -3889,6 +3959,10 @@ class Supervisor:
+             or self._helper_group is not None
+         ):
+             raise SupervisorError("live children still owned")
++        if any(
++            row.retiring_io is not None or row.cleanup_unconfirmed for row in self.services.values()
++        ):
++            raise SupervisorError("runtime cleanup unconfirmed")
+         if self._source_migration is not None:
+             self._source_migration.close()
+         self._installation_invalidate(self.clock.mono_ns())
+diff --git a/deploy/router/supervisor_image.py b/deploy/router/supervisor_image.py
+index 9b31901c6..601ad2fa4 100644
+--- a/deploy/router/supervisor_image.py
++++ b/deploy/router/supervisor_image.py
+@@ -42,7 +42,7 @@ if TYPE_CHECKING:
+ 
+ LIB: Final = Path("/usr/local/lib/trader-vps")
+ KERNEL: Final = LIB / "supervisor.py"
+-KERNEL_SHA: Final = "2225e26a9f1cc088a33198a6484d244e357bc6334df22aef61da829e43e5f5a7"
++KERNEL_SHA: Final = "0c2a36d76eb9513e7fbfe5a3ec23aff6db97e02d8f399792f07d6ec4bc8af116"
+ RUN: Final = Path("/run/trader-vps")
+ CORE_RUN: Final = Path("/run/trader-core")
+ STATE: Final = Path("/data/state")
+diff --git a/docs/HANDOFF.md b/docs/HANDOFF.md
+index 8a3fcc85f..6e4e1bf77 100644
+--- a/docs/HANDOFF.md
++++ b/docs/HANDOFF.md
+@@ -164,10 +164,10 @@ historical entries are removed, user 2026-10-31).
+ - **P6 governed native Root control CURRENT (Root01a187fc / p6_parent successor / win-naji; PR128DRAFT):** CURRENT PR128DRAFT sourceb164416020c93e85fa15eccf4a31dc02c29c380f/docs7d2dbf42042bc11b166b0cb981290f02bea5535c. InheritedARCHRED258bdb41 fourdirectmonotonic fixed usingonekernelCLOCK_MONOTONIC timerfd onceoriginal10s/sameFD report+pidfdwait/expirywins; separateunchanged2s failurecontainment/allFD+ownedkillreap. No hiddenclock/exemption/domain-pydantic dependency/ABSTIMEfiction/budgetrenewal. RootIR1f4d8CLOSED0SOURCE/Ready a3e0838d. ActualfocusedX86 changed8PASS1cb29eb2bfffce723b4aa671fdbdbadbe0ec4f99f007ae28097926c892975213, actualofficial.3 originalclosedmechanicalcasePASS1ae1f33a3034e58d5b8ff0e740e450e7449e7870599b2c4bfae575b570238275 onfull2107GitZIP9dbe902d/source-image-held/removedtrue; terminal41c0ecdf. .3RELEASEDtoUID afterfreshH5/publiclockchecks. ActualRoot0/Py3148→1010:1010/groups[]/caps0/NNP1/FIFO3owner1010mode600/publicKAT/noenvargv/EOF/wait0/reaped. Previous195ordinary+outer2 reused, NOTreplayed. R2ARM89e000 missingrouter envelope andoldad358 mechanicalPASS retained historical; actualb164 ownsnewmechanicalreceipt. Onlymechanicalprerequisite, no Role/vault/init/factory/normalstartup/phase acceptance. Exact4paths gate4cf0/routertest0e88 byteexact; nogeneralRootpytest/command-path-FD API/ordinaryfloorwaiver. NativeRole/currentcohort/fullgates/batchreview/verifiedmainmerge/releaseOPEN.
+ - **P6 native ARM installed role control CURRENT (Root01a187fc / P6 author / UID integrated reviewer / win-naji):** Source5754390af, terminal docs4bc2a9df4: first selected ordinary controls pass130 on x86, with no skip and source/archive/image identity and owned-container cleanup held. Raw log ab25a299; qualification is official-arm-proposal-v1/source-v1/ordinary-first-8efa/QUALIFICATION.json. UID integrated review found helper execution could read stale pyc or reopened path bytes despite before/after hashes. P6 author is released on the same four files for exact captured-bytes execution and meaningful negative controls. Original130 is preserved and is not ARM acceptance. UID keeps the same integrated batch review. Root fresh artifact producer, native ARM, full IMAGE/init/slot/phase acceptance remain open.
+ - **P6 actual sbox role bootstrap CURRENT (Root01a187fc / win-naji; PR131DRAFT):** FIRSTcurrentactualinstalledX86maintenanceRole QUALIFIEDPASS af418182622c8c4dbfd7b6bb57f8067077113c2ba3372549aa5ac4d65feacb05 onactual3ea896b712dd85d94552e49c88b85d333a2dde3a/full2354GitZIP78864abaaea90b96caa67e52bf4c2de82d2c068b7ac7fe63c9e794b4422de0d1/manifest54d73628. ActualnativePy3.14.8/x86/Root0→positivePID1010:1010/NNP1/CapEff0/CapBnd0/uniqueEMPTYGroups/refusedVALIDcanonicalinit/stopwait78/reaped/endpointretired, exact2closedreports andoriginalRUN5 snapshot-install-run0/source-image-ownCIDheld/notimeout. Actualreader3 beforeinheritFalse→True, Groupsfieldcount1 valueTAB+SPACE explainsoldformatfragileliteral; no product/groupwidening. Fixturef63f/Readyguard11DATAcontrols+Ruff-format-mypyGREEN/nonauthorIRf787; allother17Root+64wholeassertASTexact. DriverV4b3d40908/inner7af79b5a/Ready dc7cf29f exactwholeASTliteralinversefromreviewedV3c0fc; newpacket633dfbb7 explicitlyoriginalfda22producer9d6/all156inputs+7artifactbytesunchanged/no rebuild/download/retest. Terminal31cae1d775bbef14f8bd1abc7918cd32405334247cf751f80a8c2d443f62fe75. V1REDd318/missingactualLIBCOPY, V2REDe088/keyintakefrontier andV3RED52e7Groupguard retained; oldR2readerunobserved/no retrocausalupgrade. ActualRolecomponentonly/no pytestcount/fresh4-dependencyPASS. Prioraffected24 BOTHpass8ebf/5553 +ordinary178/57 +Root128mechanical1ae1/X868 reused/no replay. RealRootRolelivegeneration/CSVRECORD/sourcecensus/KeyFIFO/immutableSBwheel remainmaintenance-only. PR131DRAFT/productexact9d6/dependenciesunaccepted; nativeARMinstalledcase currentnewfourpath904e sourcecoding, noARM/IMAGE/factory/Clock/pins29-31/init/genesis/state/slot/normalserve/restore/currentwholegates/mutations/finalreview/verifiedMAINmerge/release-deploy/full5/6 acceptance. UIDmayordinaryintegrate3eafixture preservingimportowner callback; p6newARMmayintegrateafterWIPpreserved. RootreleasesfixtureSOURCElease, retains docs/nativecoordination. No productimage deployed/P0rerun/power/RouterOS/LIVE/credentials acts.
+-- **P6 SI9 private source transition CURRENT (Root / E11 author / win-naji):** E11 continues the twelve-path private Core migration source producer on codex/p6-private-vault-migration-source. The original-flock owner authenticates every record and atomically detaches only the exact primary ciphertext; generation, format and backups remain unchanged. Root registers actual key borrowers before key access, durably fences restart before quiescence, retires its owned Core/portal trees and runs the fixed uid1001 FD3 child. Follow-up closes live-prep UNKNOWN cleanup, premature postfork group binding, reap/FD-close callback ordering and abort-anchor cleanup. All216 old named test/helper nodes remain exact. Whole11 Python-file format, Ruff and mypy are GREEN. New48 ordinary cases include real-clock512-record near1MiB valid/corrupt vectors; three Root-only manual seams cover native borrowers, unknown uid1001 work and full owned-tree/real-CLI flow on explicit public fixture DATA. ALL are UNRUN. The last own42 runner was cancelled while still in its queue, with no container or test. Raw wrapper after=[index] remains UNQUALIFIED; all source/physical/HEAD/ZIP checks held, but raw index drift is unexplained. The actual observed production /data1000:1000 mode750 and absent state do not satisfy the planned Root layout; the kit names this deployment hold and forbids runtime chown/adoption. H1-H5 anchor inventory is AST-only, not a native pass; no Core SQLite wait or ActorContext path changed. Evidence: private-source-transition-20261106. Next: freeze the coherent source, open a dependency-held Draft, run only current new48 and the affected oldIMAGE9 when capacity is available, then the reviewed fixed-purpose Root driver. Current-main/architecture qualification, integrated review, full gates, deployment and separate final keyless policy remain OPEN. No phase acceptance.
++- **P6 SI9 private source transition CURRENT (Root / E11 author / win-naji):** E11 owns the twelve-path private Core migration source producer on codex/p6-private-vault-migration-source (PR142, dependency-held Draft, no auto-merge). Frozen source 33e1f6725 and its original packet remain historical. The one UID integrated review found one production cleanup issue, two manual fixture frontiers and eight older DATA prerequisite cases. This commit retires Runtime PID/kill authority immediately after actual reap, before fallible cleanup. A retained I/O holder has no PID; log/channel descriptors are consumed once, cleanup failures remain permanently held, and unrelated original scheduling and native guards remain. Manual fixtures now deliver the existing explicit watchdog value and inventory encrypted history recursively. Old IMAGE fixtures explicitly model unavailable source or DATA registration before key/native FIFO exec. All old assertions remain; 213 of 216 named old nodes are AST-exact and only three fixture bodies changed. All 11 Python-file format/Ruff/mypy checks are GREEN. The original 48 new tests remain AST-exact; two real-process cleanup-fault cases bring new ordinary scope to 50, all UNRUN. Three Root-only manual seams are also UNRUN. The cancelled own 42-case queue created no container/test; raw index drift remains unexplained and unqualified. Actual production /data ownership/layout remains ineligible; the kit forbids runtime adoption/chown. H1-H5 inventory is AST-only; no SQLite functional wait or ActorContext path changed. Evidence: private-source-transition-20261106/source-remedy-v2. Next: freeze the coherent remedy for the same UID inverse review, finish the execution-disabled driver corrections, then run only the new 50 and ten concretely affected old controls when released. Current-main/architecture qualification, Root-purpose native proof, full gates, deployment and final keyless policy remain OPEN. No phase acceptance.
+ - **P6 Root SSH management continuity residual CURRENT (Root01a187fc / win-naji):** CURRENT source360938d9a749dd0d439107cf1b481685d6db518e: reviewed WHOLEfixture d9d22, production43e1 kernelc799/image4108 held. Actual RootFS R2 TERMINAL QUALIFIED_SUPPLEMENTAL_ROOT_ONLY exit0/loge665e5a410a0d85a8269247e8ecd488e5b591a001e0d433492e3fe31727de532; full2309GitZIP8f53af43/manifest75a4, runner0e72/READY1774. NativeRoot0 real filesystem/FD/UID/Core1001/os.replace groups executed: maintenance graph, prewrite fault, actual postreplace directory-fsync fault with real newPID observed, retirement-fsync refusal. Genuine module report ROOT_MAINTENANCE_FS_ONLY_PASS/ssh_or_release_accepted=false; no invented pytest count. Original RUN5/source+ZIP+image beforeAFTER/census/nlink1 all held, actual own Docker label empty before+after/removedtrue; retained tar alone not cleanup proof. R1 3c1aff remains RED/partial at eagerly constructed malformed-group fixture before refusal context; no postcommit groups were reached there. Only this constructor frontier corrected at360938, all assertions/other functions/PID3 preserved. Ordinary ARM first15 on43e1=10PASS5FAILc3bd, fixture6614 failed5-only=5PASS4546bb; original10 not replayed/no fresh15-run result. Source reviews CLOSED0; genuine SSH-only uses actual Root control/output logs, data faults hold product and unsafe Root/auth/PID retirement fails closed. Next current-input architecture/old supervisor integration and actual SSH/stop/reap/factory/mount/Clock evidence, current full gates/mutations/integrated review/verified MAIN merge/release/deploy. RootFS is bounded X86 filesystem evidence, not SSH/ARM/factory/fullphase acceptance. Claude29/31 leases held; no P0 rerun/credentials/RouterOS/LIVE/paid/product-data/laptop power action. Branch record c3e6cea1da02fea3929481f38a3d68e05522d5b7.
+ - **P6 Root account-operator IMAGE context CLAIM (Root01a187fc / UID artifact build / win-naji):** ACTUAL officialcontextCLI -I -B qualifiedexit0 fromimmutable7b556/2309/sourceinventory19f4/ZIP24f9353 withEXACTretained4ARMwheels/lock354351; receipt40cb824df711dda8d88005efb4a474186d0f63d6be8dd1ebe7fd61ba8f4573d6. Output .cache/p6-full-closure/image-context-v1/actual-arm-context-7b556-metadata32 exact26files(20router+lock+4wheels+contextmanifest), source/wheels/ZIP/inventorybeforeAFTERheld. Claude31 reuseactualtypedcontext and26hashes; no download/rebuild/reinstall or old4ARMtestreplay. R1exit2/0f971 andR2exit2/7b6f90 retained; R1generatedpyc additionalsourceviolation, notsoleprovenexception. Rootnative-preparation hardlinks madeall2309sourcesnlink2, actualbuildercorrectlyrequires1 (guardproof23b71); orchestrationnotproductionbug. OnlyourA links privatelycopied/atomicallyreplaced; Factualsource restoredexact2309/nlink1; stops24ee/b596 retained, nativeA2309tracked+2officialgatereceipts kept, no unrelatedcleanup/guardwaiver. Prior imageaudit600528 wrongdirtysourceheader keptUNQUALIFIED; aa94+9bdfa bindall19 pinsexact7b556. Docker8281/buildere945 alreadydeliver20/26; actualchecker7source/8bakedidentity gaps remainClaude31 exclusiveSOURCE_STACKING_RELEASED303493/reack5b986cf. Claude29probe/rootpolicy/wholeimagecontext untouched. ThisisCONTEXTgenerationONLY, NOTimagebuild/install/nativeARMfactory/CoreUID/Rootclock/mounts/CLI/release/deploy/fullP6 acceptance. NoLaptopPowerAction. Current source1f5/currentkernelc799/Homee17/RootPolicy4c8 supersedes prior7b556 context as currentacceptance. ExistingClaude29/31 owners: source-stack against current reviewassembly now; Root operationsd9fb compatibility reader candidate pending finalhash. Exact test_image_context account-module literal f789 is already stale vsd9fb; refresh only conditional literal after finalREADY, preserving assertions/wheels/lock/closedpaths. Root retains nativeClockmanualtest pins/actualcontext generation/builder, Claude keeps his released3pin paths and checker31. Do not wait for main acceptance or repeat wheelinstall/P0; no finalimage/release claim from old26filecontext. Root ownership update under existing6hour rule: last recorded Finding29 pin-chain release783094326 at2026-11-06T00:32:11Z, no owner progress/returnedPR for thisconditionalconsumer inHANDOFF since; over6hours elapsed. Root/UID bootstrap successor TAKES ONLY WHOLEtests/unit/deploy/test_image_context.py for the conditional strict source/pin/context oracle needed by actual Rolebootstrap +Rootmetadata fixes. Claude retains provider-renewal coordinator/test, brain_clock_probe.py/brain_root_policy.py and checker31 source leases; no takeover of his activeH5/train3 or otherfiles. Old image oracle26must become exact28 outputs ONLYwhen actualnewbootstrapwheel+fullsourcecensus exist; retain20router/fourlockedwheels/lock/target/strict closedset/alloldassertions and genuineartifact provenance. Coordinate both finalRootoperatorfa503 proposedhash andrealbootstrapbundle in sameconditionalfixture; neverblindlycopyoldf789 or weaken equality. No writes to frozen PR48 now, cacheonly forreview/sourceCAS; authorRootmetadata8packet mustnotwrite thisfile separately. Rootserializes finaladoption/MF against bothsources. Thisreplaces priorClaude-only prohibition for thisONEfile; original5b986 release andalloldbytes retained. RemainingFinding29/31 codework stillbelongsClaude, whose nextactionmayexclude thisfile.
+-- Private Core source transition: source and whole tests are statically checked; new48 ordinary and Root3 manual cases are UNRUN. Production storage, current inputs, integrated review and acceptance remain open.
++- Private Core source transition: coherent cleanup and fixture remedy is statically GREEN and awaits the same integrated inverse review. New 50 ordinary, ten affected old controls and three Root manual cases remain UNRUN; production storage and acceptance remain open.
+ 
+ - **P6 PR48 frozen inventory/count hygiene CURRENT (Root01a187fc / win-naji):** Actual old e704/2271ZIP610e native3FAILdd0cb1fa, sourceheld/removed; strict0pass floor is extra finding not fourthcase. Repair7db only4 FILE hashes+2 FILE rows (289to291), count test10to13; metadata/PIN/INVARIANT/deps/all other test AST/assertions exact, production/scanner unchanged. FIRST remedy b0f/2271ZIPf73d actualARM144PASS0d3b5c9c (twoTW1+WHOLEcontainer_checks), sourceheld/official2270expectedbootstrapexclusion/removedtrue; x86same144 nowPASSac62e5b9/sourceheld. Proof/raw .cache/p6-full-closure/claude-integrated-review-pr48-20261105/known-hygiene-7ac; two hostreader/quoting failures preserved and fixed before sourcewrites, no native rerun. Complete Dockerfile source/wheel/alias binding still OPEN; bounded144 does not qualify image/deploy. Final integrated review/current authoritative gate/phase OPEN. Branch record 6454973a421946cf0720980783e5acee5f98c9a4. BOTH144qualified onlythissource; old3FAILdd0c preserved, completeSOURCE_FILES/BAKED/wheel/alias imagebinding andfinalreview/gates/deploystillOPEN.
+ 
+@@ -407,7 +407,7 @@ historical entries are removed, user 2026-10-31).
+ | P6 governed native Root control | Root01a187fc / p6_parent / win-naji; PR128DRAFT | CURRENT PR128DRAFT sourceb164416020c93e85fa15eccf4a31dc02c29c380f/docs7d2dbf42042bc11b166b0cb981290f02bea5535c. InheritedARCHRED258bdb41 fourdirectmonotonic fixed usingonekernelCLOCK_MONOTONIC timerfd onceoriginal10s/sameFD report+pidfdwait/expirywins; separateunchanged2s failurecontainment/allFD+ownedkillreap. No hiddenclock/exemption/domain-pydantic dependency/ABSTIMEfiction/budgetrenewal. RootIR1f4d8CLOSED0SOURCE/Ready a3e0838d. ActualfocusedX86 changed8PASS1cb29eb2bfffce723b4aa671fdbdbadbe0ec4f99f007ae28097926c892975213, actualofficial.3 originalclosedmechanicalcasePASS1ae1f33a3034e58d5b8ff0e740e450e7449e7870599b2c4bfae575b570238275 onfull2107GitZIP9dbe902d/source-image-held/removedtrue; terminal41c0ecdf. .3RELEASEDtoUID afterfreshH5/publiclockchecks. ActualRoot0/Py3148→1010:1010/groups[]/caps0/NNP1/FIFO3owner1010mode600/publicKAT/noenvargv/EOF/wait0/reaped. Previous195ordinary+outer2 reused, NOTreplayed. R2ARM89e000 missingrouter envelope andoldad358 mechanicalPASS retained historical; actualb164 ownsnewmechanicalreceipt. Onlymechanicalprerequisite, no Role/vault/init/factory/normalstartup/phase acceptance. Exact4paths gate4cf0/routertest0e88 byteexact; nogeneralRootpytest/command-path-FD API/ordinaryfloorwaiver. NativeRole/currentcohort/fullgates/batchreview/verifiedmainmerge/releaseOPEN. |
+ | P6 native ARM installed role control | Root01a187fc / P6 author / UID reviewer / win-naji | Ordinary130 pass, identity and cleanup held. Captured-exec review finding is under narrow source repair. Fresh packet and native ARM remain held. |
+ | P6 actual sbox role bootstrap | Root01a187fc / win-naji; PR131DRAFT | FIRSTcurrentactualinstalledX86maintenanceRole QUALIFIEDPASS af418182622c8c4dbfd7b6bb57f8067077113c2ba3372549aa5ac4d65feacb05 onactual3ea896b712dd85d94552e49c88b85d333a2dde3a/full2354GitZIP78864abaaea90b96caa67e52bf4c2de82d2c068b7ac7fe63c9e794b4422de0d1/manifest54d73628. ActualnativePy3.14.8/x86/Root0→positivePID1010:1010/NNP1/CapEff0/CapBnd0/uniqueEMPTYGroups/refusedVALIDcanonicalinit/stopwait78/reaped/endpointretired, exact2closedreports andoriginalRUN5 snapshot-install-run0/source-image-ownCIDheld/notimeout. Actualreader3 beforeinheritFalse→True, Groupsfieldcount1 valueTAB+SPACE explainsoldformatfragileliteral; no product/groupwidening. Fixturef63f/Readyguard11DATAcontrols+Ruff-format-mypyGREEN/nonauthorIRf787; allother17Root+64wholeassertASTexact. DriverV4b3d40908/inner7af79b5a/Ready dc7cf29f exactwholeASTliteralinversefromreviewedV3c0fc; newpacket633dfbb7 explicitlyoriginalfda22producer9d6/all156inputs+7artifactbytesunchanged/no rebuild/download/retest. Terminal31cae1d775bbef14f8bd1abc7918cd32405334247cf751f80a8c2d443f62fe75. V1REDd318/missingactualLIBCOPY, V2REDe088/keyintakefrontier andV3RED52e7Groupguard retained; oldR2readerunobserved/no retrocausalupgrade. ActualRolecomponentonly/no pytestcount/fresh4-dependencyPASS. Prioraffected24 BOTHpass8ebf/5553 +ordinary178/57 +Root128mechanical1ae1/X868 reused/no replay. RealRootRolelivegeneration/CSVRECORD/sourcecensus/KeyFIFO/immutableSBwheel remainmaintenance-only. PR131DRAFT/productexact9d6/dependenciesunaccepted; nativeARMinstalledcase currentnewfourpath904e sourcecoding, noARM/IMAGE/factory/Clock/pins29-31/init/genesis/state/slot/normalserve/restore/currentwholegates/mutations/finalreview/verifiedMAINmerge/release-deploy/full5/6 acceptance. UIDmayordinaryintegrate3eafixture preservingimportowner callback; p6newARMmayintegrateafterWIPpreserved. RootreleasesfixtureSOURCElease, retains docs/nativecoordination. No productimage deployed/P0rerun/power/RouterOS/LIVE/credentials acts. |
+-| P6 SI9 authenticated initialization and recovery | Root / E11 author / win-naji | E11 continues the twelve-path private Core migration source producer on codex/p6-private-vault-migration-source. The original-flock owner authenticates every record and atomically detaches only the exact primary ciphertext; generation, format and backups remain unchanged. Root registers actual key borrowers before key access, durably fences restart before quiescence, retires its owned Core/portal trees and runs the fixed uid1001 FD3 child. Follow-up closes live-prep UNKNOWN cleanup, premature postfork group binding, reap/FD-close callback ordering and abort-anchor cleanup. All216 old named test/helper nodes remain exact. Whole11 Python-file format, Ruff and mypy are GREEN. New48 ordinary cases include real-clock512-record near1MiB valid/corrupt vectors; three Root-only manual seams cover native borrowers, unknown uid1001 work and full owned-tree/real-CLI flow on explicit public fixture DATA. ALL are UNRUN. The last own42 runner was cancelled while still in its queue, with no container or test. Raw wrapper after=[index] remains UNQUALIFIED; all source/physical/HEAD/ZIP checks held, but raw index drift is unexplained. The actual observed production /data1000:1000 mode750 and absent state do not satisfy the planned Root layout; the kit names this deployment hold and forbids runtime chown/adoption. H1-H5 anchor inventory is AST-only, not a native pass; no Core SQLite wait or ActorContext path changed. Evidence: private-source-transition-20261106. Next: freeze the coherent source, open a dependency-held Draft, run only current new48 and the affected oldIMAGE9 when capacity is available, then the reviewed fixed-purpose Root driver. Current-main/architecture qualification, integrated review, full gates, deployment and separate final keyless policy remain OPEN. No phase acceptance. |
++| P6 SI9 authenticated initialization and recovery | Root / E11 author / win-naji | E11 owns the twelve-path private Core migration source producer on codex/p6-private-vault-migration-source (PR142, dependency-held Draft, no auto-merge). Frozen source 33e1f6725 and its original packet remain historical. The one UID integrated review found one production cleanup issue, two manual fixture frontiers and eight older DATA prerequisite cases. This commit retires Runtime PID/kill authority immediately after actual reap, before fallible cleanup. A retained I/O holder has no PID; log/channel descriptors are consumed once, cleanup failures remain permanently held, and unrelated original scheduling and native guards remain. Manual fixtures now deliver the existing explicit watchdog value and inventory encrypted history recursively. Old IMAGE fixtures explicitly model unavailable source or DATA registration before key/native FIFO exec. All old assertions remain; 213 of 216 named old nodes are AST-exact and only three fixture bodies changed. All 11 Python-file format/Ruff/mypy checks are GREEN. The original 48 new tests remain AST-exact; two real-process cleanup-fault cases bring new ordinary scope to 50, all UNRUN. Three Root-only manual seams are also UNRUN. The cancelled own 42-case queue created no container/test; raw index drift remains unexplained and unqualified. Actual production /data ownership/layout remains ineligible; the kit forbids runtime adoption/chown. H1-H5 inventory is AST-only; no SQLite functional wait or ActorContext path changed. Evidence: private-source-transition-20261106/source-remedy-v2. Next: freeze the coherent remedy for the same UID inverse review, finish the execution-disabled driver corrections, then run only the new 50 and ten concretely affected old controls when released. Current-main/architecture qualification, Root-purpose native proof, full gates, deployment and final keyless policy remain OPEN. No phase acceptance. |
+ | P6 Root SSH management continuity residual | Root01a187fc / win-naji | CURRENT source360938d9a749dd0d439107cf1b481685d6db518e: reviewed WHOLEfixture d9d22, production43e1 kernelc799/image4108 held. Actual RootFS R2 TERMINAL QUALIFIED_SUPPLEMENTAL_ROOT_ONLY exit0/loge665e5a410a0d85a8269247e8ecd488e5b591a001e0d433492e3fe31727de532; full2309GitZIP8f53af43/manifest75a4, runner0e72/READY1774. NativeRoot0 real filesystem/FD/UID/Core1001/os.replace groups executed: maintenance graph, prewrite fault, actual postreplace directory-fsync fault with real newPID observed, retirement-fsync refusal. Genuine module report ROOT_MAINTENANCE_FS_ONLY_PASS/ssh_or_release_accepted=false; no invented pytest count. Original RUN5/source+ZIP+image beforeAFTER/census/nlink1 all held, actual own Docker label empty before+after/removedtrue; retained tar alone not cleanup proof. R1 3c1aff remains RED/partial at eagerly constructed malformed-group fixture before refusal context; no postcommit groups were reached there. Only this constructor frontier corrected at360938, all assertions/other functions/PID3 preserved. Ordinary ARM first15 on43e1=10PASS5FAILc3bd, fixture6614 failed5-only=5PASS4546bb; original10 not replayed/no fresh15-run result. Source reviews CLOSED0; genuine SSH-only uses actual Root control/output logs, data faults hold product and unsafe Root/auth/PID retirement fails closed. Next current-input architecture/old supervisor integration and actual SSH/stop/reap/factory/mount/Clock evidence, current full gates/mutations/integrated review/verified MAIN merge/release/deploy. RootFS is bounded X86 filesystem evidence, not SSH/ARM/factory/fullphase acceptance. Claude29/31 leases held; no P0 rerun/credentials/RouterOS/LIVE/paid/product-data/laptop power action. |
+ | P6 Root account-operator IMAGE context | Root01a187fc / UID artifact build / win-naji | ACTUAL officialcontextCLI -I -B qualifiedexit0 fromimmutable7b556/2309/sourceinventory19f4/ZIP24f9353 withEXACTretained4ARMwheels/lock354351; receipt40cb824df711dda8d88005efb4a474186d0f63d6be8dd1ebe7fd61ba8f4573d6. Output .cache/p6-full-closure/image-context-v1/actual-arm-context-7b556-metadata32 exact26files(20router+lock+4wheels+contextmanifest), source/wheels/ZIP/inventorybeforeAFTERheld. Claude31 reuseactualtypedcontext and26hashes; no download/rebuild/reinstall or old4ARMtestreplay. R1exit2/0f971 andR2exit2/7b6f90 retained; R1generatedpyc additionalsourceviolation, notsoleprovenexception. Rootnative-preparation hardlinks madeall2309sourcesnlink2, actualbuildercorrectlyrequires1 (guardproof23b71); orchestrationnotproductionbug. OnlyourA links privatelycopied/atomicallyreplaced; Factualsource restoredexact2309/nlink1; stops24ee/b596 retained, nativeA2309tracked+2officialgatereceipts kept, no unrelatedcleanup/guardwaiver. Prior imageaudit600528 wrongdirtysourceheader keptUNQUALIFIED; aa94+9bdfa bindall19 pinsexact7b556. Docker8281/buildere945 alreadydeliver20/26; actualchecker7source/8bakedidentity gaps remainClaude31 exclusiveSOURCE_STACKING_RELEASED303493/reack5b986cf. Claude29probe/rootpolicy/wholeimagecontext untouched. ThisisCONTEXTgenerationONLY, NOTimagebuild/install/nativeARMfactory/CoreUID/Rootclock/mounts/CLI/release/deploy/fullP6 acceptance. NoLaptopPowerAction. Root ownership update under existing6hour rule: last recorded Finding29 pin-chain release783094326 at2026-11-06T00:32:11Z, no owner progress/returnedPR for thisconditionalconsumer inHANDOFF since; over6hours elapsed. Root/UID bootstrap successor TAKES ONLY WHOLEtests/unit/deploy/test_image_context.py for the conditional strict source/pin/context oracle needed by actual Rolebootstrap +Rootmetadata fixes. Claude retains provider-renewal coordinator/test, brain_clock_probe.py/brain_root_policy.py and checker31 source leases; no takeover of his activeH5/train3 or otherfiles. Old image oracle26must become exact28 outputs ONLYwhen actualnewbootstrapwheel+fullsourcecensus exist; retain20router/fourlockedwheels/lock/target/strict closedset/alloldassertions and genuineartifact provenance. Coordinate both finalRootoperatorfa503 proposedhash andrealbootstrapbundle in sameconditionalfixture; neverblindlycopyoldf789 or weaken equality. No writes to frozen PR48 now, cacheonly forreview/sourceCAS; authorRootmetadata8packet mustnotwrite thisfile separately. Rootserializes finaladoption/MF against bothsources. Thisreplaces priorClaude-only prohibition for thisONEfile; original5b986 release andalloldbytes retained. RemainingFinding29/31 codework stillbelongsClaude, whose nextactionmayexclude thisfile. |
+ | P6 PR48 frozen inventory/count hygiene | Root01a187fc / win-naji | **P6 PR48 frozen inventory/count hygiene CURRENT (Root01a187fc / win-naji):** Actual old e704/2271ZIP610e native3FAILdd0cb1fa, sourceheld/removed; strict0pass floor is extra finding not fourthcase. Repair7db only4 FILE hashes+2 FILE rows (289to291), count test10to13; metadata/PIN/INVARIANT/deps/all other test AST/assertions exact, production/scanner unchanged. FIRST remedy b0f/2271ZIPf73d actualARM144PASS0d3b5c9c (twoTW1+WHOLEcontainer_checks), sourceheld/official2270expectedbootstrapexclusion/removedtrue; x86same144PASSac62e5b9. Proof/raw .cache/p6-full-closure/claude-integrated-review-pr48-20261105/known-hygiene-7ac; two hostreader/quoting failures preserved and fixed before sourcewrites, no native rerun. Complete Dockerfile source/wheel/alias binding still OPEN; bounded144 does not qualify image/deploy. Final integrated review/current authoritative gate/phase OPEN. |
+diff --git a/tests/unit/deploy/test_brain_clock_daemon_relay.py b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+index 25a751137..fabceb5a0 100644
+--- a/tests/unit/deploy/test_brain_clock_daemon_relay.py
++++ b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+@@ -55,7 +55,7 @@ _PINS = {
+         "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f"
+     ),
+ }
+-_KERNEL_SHA = "2225e26a9f1cc088a33198a6484d244e357bc6334df22aef61da829e43e5f5a7"
++_KERNEL_SHA = "0c2a36d76eb9513e7fbfe5a3ec23aff6db97e02d8f399792f07d6ec4bc8af116"
+ _CLOCK_FIELDS = {
+     "helper_reply",
+     "helper_version",
+diff --git a/tests/unit/deploy/test_image_supervisor.py b/tests/unit/deploy/test_image_supervisor.py
+index 927963f76..02525a706 100644
+--- a/tests/unit/deploy/test_image_supervisor.py
++++ b/tests/unit/deploy/test_image_supervisor.py
+@@ -331,12 +331,25 @@ image.require_root = lambda: None
+ image.RELEASES = release.parent
+ image.DEPLOY_UID = os.geteuid()
+ image.CORE_UID = os.geteuid()
+-image.read_pid1_payload = lambda: bytearray(b'current=innocent-native-fixture\nnext=\n')
++# This port is DATA only; the old oracle proves native FIFO exec, not Root registration.
++order = []
++def register_data(_kernel, verb):
++    assert verb == 'core-key-borrow'
++    order.append('registered-DATA')
++    return {'format':'trader.vps.sbox-source.v1','operation_id':None,
++            'stage':'UNARMED','generation':None,'accepted':True}
++def key_data():
++    assert order == ['registered-DATA']
++    order.append('key-DATA')
++    return bytearray(b'current=innocent-native-fixture\nnext=\n')
++image._source_control = register_data
++image.read_pid1_payload = key_data
+ k = SimpleNamespace(
+     harden_root=lambda: None, KeyPayload=kernel.KeyPayload, ServiceSpec=kernel.ServiceSpec
+ )
+ original_exec = os.execve
+ def native_exec(_path, argv, env):
++    assert order == ['registered-DATA', 'key-DATA']
+     assert argv[:3] == ('/usr/bin/setpriv', '--reuid=1001', '--regid=1001')
+     assert '--no-new-privs' in argv and '--bounding-set=-all' in argv
+     assert '--vault-key-fd' in argv and argv[-4:] == ('--vault-key-fd', '3', 'vault', 'status')
+@@ -432,6 +445,10 @@ def test_product_data_or_pid_io_refusal_selects_only_maintenance(  # noqa: C901
+         def close(self) -> None:
+             calls.append("closed")
+ 
++    def source_unavailable_data() -> bool:
++        calls.append("source-unavailable-DATA")
++        return False  # Explicit missing private mount; never a native Root approval.
++
+     key_data = SimpleNamespace(close=lambda: calls.append("keys-closed"))
+     api = SimpleNamespace(
+         take_root_key=lambda _fd: key_data,
+@@ -440,12 +457,14 @@ def test_product_data_or_pid_io_refusal_selects_only_maintenance(  # noqa: C901
+         Supervisor=SupervisorData,
+         LogSink=SinkData,
+         NativeClock=object,
++        source_private_mount=source_unavailable_data,
+     )
+     monkeypatch.setattr(image, "require_root", lambda: None)
+     monkeypatch.setattr(image, "ensure_tls", lambda _api: "DATA")
+     monkeypatch.setattr(image, "_proc", lambda _pid: ("S", 1, 2))
+     image.run_services(cast("image.Kernel", api), None, strict_modes_no=False)
+     assert "ordinary" not in calls
++    assert calls.index("source-unavailable-DATA") < calls.index("pid-retired")
+     assert calls.count("maintenance") == calls.count("serve") == 1
+     assert calls.index("pid-retired") < calls.index("pid-write") < calls.index("maintenance")
+     assert ("unpersisted" in calls) == (fault == "logs")
+@@ -515,6 +534,7 @@ def test_unavailable_root_control_never_uses_a_maintenance_fallback(
+         LogSink=lambda *_args: object(),
+         ServiceSpec=kernel.ServiceSpec,
+         Supervisor=SupervisorData,
++        source_private_mount=lambda: False,  # DATA prerequisite only; original Root failure stays.
+     )
+     monkeypatch.setattr(image, "require_root", lambda: None)
+     monkeypatch.setattr(image, "ensure_tls", lambda _api: "DATA")
+diff --git a/tests/unit/deploy/test_supervisor.py b/tests/unit/deploy/test_supervisor.py
+index c11822718..20268da10 100644
+--- a/tests/unit/deploy/test_supervisor.py
++++ b/tests/unit/deploy/test_supervisor.py
+@@ -22,7 +22,7 @@ import socket
+ import stat
+ import struct
+ import sys
+-from contextlib import suppress
++from contextlib import ExitStack, suppress
+ from dataclasses import dataclass
+ from pathlib import Path
+ from typing import TYPE_CHECKING, cast
+@@ -1675,7 +1675,7 @@ def _root_source_unknown_work_native_case(directory: Path) -> None:  # noqa: PLR
+             state=state,
+             heartbeat=heartbeat,
+             build_utc_ns=0,
+-            watchdog_poll_s=None,
++            watchdog_poll_s=2,
+         )
+         preparation = image.wrapper_command(
+             cast("image.Kernel", sup),
+@@ -1840,12 +1840,13 @@ def _root_source_complete_native_case(directory: Path) -> None:  # noqa: PLR0912
+     before = (vault_path / "vault.tv1").read_bytes()
+     assert (vault_path / "vault.tv1").stat().st_nlink > 1
+     history = {
+-        entry.name: (entry.stat().st_ino, entry.read_bytes())
+-        for entry in vault_path.iterdir()
+-        if entry.name not in {"vault.tv1", "vault.lock"}
++        entry.relative_to(vault_path).as_posix(): (entry.stat().st_ino, entry.read_bytes())
++        for entry in vault_path.rglob("*")
++        if entry.is_file()
++        and entry.relative_to(vault_path).as_posix() not in {"vault.tv1", "vault.lock"}
+     }
+     # Eligible public-fixture ownership only. No production file or private source is touched.
+-    for entry in vault_path.iterdir():
++    for entry in vault_path.rglob("*"):
+         os.chown(entry, 1001, 1001, follow_symlinks=False)
+     os.chown(vault_path, 1001, 1001)
+     del fixture, file_keys
+@@ -1897,7 +1898,7 @@ def _root_source_complete_native_case(directory: Path) -> None:  # noqa: PLR0912
+             state=state,
+             heartbeat=heartbeat,
+             build_utc_ns=0,
+-            watchdog_poll_s=None,
++            watchdog_poll_s=2,
+         )
+         preparation = sup.ServiceSpec(
+             "core",
+@@ -1965,9 +1966,10 @@ def _root_source_complete_native_case(directory: Path) -> None:  # noqa: PLR0912
+         assert (vault_path / "vault.tv1").read_bytes() == before
+         assert (vault_path / "vault.tv1").stat().st_nlink == 1
+         assert {
+-            entry.name: (entry.stat().st_ino, entry.read_bytes())
+-            for entry in vault_path.iterdir()
+-            if entry.name not in {"vault.tv1", "vault.lock"}
++            entry.relative_to(vault_path).as_posix(): (entry.stat().st_ino, entry.read_bytes())
++            for entry in vault_path.rglob("*")
++            if entry.is_file()
++            and entry.relative_to(vault_path).as_posix() not in {"vault.tv1", "vault.lock"}
+         } == history
+         assert source.read("prepared.json", sup.CONTROL_LIMIT, mode=0o400) is not None
+         pid = migration.run.child.pid
+@@ -2062,3 +2064,144 @@ def test_source_consumed_close_failure_preserves_reap_truth_and_runtime_callback
+             original_close(child.log_fd)
+         if group.pidfd is not None:
+             group.close()
++
++
++def _observed_runtime_authority_data(row: sup.Runtime) -> tuple[sup.Child | None, int | None]:
++    """Read current fields after a real callback; no static-narrowing assumption."""
++    return row.child, row.kill_at
++
++
++@pytest.mark.parametrize("fault", ["drain", "log-close"])
++def test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick(  # noqa: C901, PLR0915 -- Whole actual waitpid/FD-fault/next-tick schedule.
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    fault: str,
++) -> None:
++    """Real ordinary process and FD fault; DATA owner is not Root/uid1001 admission."""
++    group = sup._HelperGroup()
++    child = None
++    reaped = False
++    attempts: list[int] = []
++    original_read, original_close = os.read, os.close
++    with ExitStack() as resources:
++        handles = []
++        for name in ("run", "logs", "state", "heartbeat"):
++            path = tmp_path / name
++            path.mkdir(mode=0o700)
++            handle = sup.SafeDirectory(path, os.geteuid())
++            resources.callback(handle.close)
++            handles.append(handle)
++        run, logs, state, heartbeat = handles
++        keys = sup.KeyPayload(bytearray(PAYLOAD))
++        resources.callback(keys.close)
++        sink = sup.LogSink(logs, keys, io.StringIO())
++        resources.callback(sink.close)
++        owner = sup.Supervisor(
++            (
++                sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), tmp_path),
++                sup.core_service(tmp_path, tmp_path / "bootstrap.toml", (1004,)),
++            ),
++            clock=sup.NativeClock(),
++            keys=keys,
++            run=run,
++            logs=sink,
++            state=state,
++            heartbeat=heartbeat,
++            build_utc_ns=0,
++            watchdog_poll_s=2,
++        )
++        resources.callback(owner.selector.close)
++        source_data = object.__new__(sup._SourceMigration)
++        source_data.owner = owner
++        source_data.directory = run
++        source_data.preparation = None
++        source_data.groups = {"core": group}
++        source_data.borrowers = {}
++        source_data.run = None
++        source_data.operation = None
++        source_data.generation = None
++        source_data.stage = "QUIESCING"
++        source_data.latched = True
++        source_data.admitted = False
++        source_data.borrower_cleanup_unconfirmed = False
++        source_data.group_cleanup_unconfirmed = False
++        owner._source_migration = source_data
++        row = owner.services["core"]
++        try:
++            child = sup._fork_exec(
++                (sys.executable, "-I", "-c", "print('PUBLIC_CHILD')"),
++                tmp_path,
++                {"PATH": "/usr/bin:/bin"},
++                None,
++                helper_group=group,
++                track_pidfd=True,
++            )
++            row.child = child
++            row.kill_at = owner.clock.mono_ns()
++            owner.selector.register(child.log_fd, selectors.EVENT_READ, row)
++            assert group.pidfd is not None
++            assert select.select([group.pidfd], [], [], 3)[0] == [group.pidfd]
++            old_pid, log_fd = child.pid, child.log_fd
++            witness_fd = os.dup(group.pidfd)
++            resources.callback(original_close, witness_fd)
++
++            def fail_read(descriptor: int, count: int) -> bytes:
++                if descriptor == log_fd and fault == "drain":
++                    raise OSError(errno.EIO, "synthetic retired log read")
++                return original_read(descriptor, count)
++
++            def fail_close(descriptor: int) -> None:
++                if descriptor == log_fd and fault == "log-close":
++                    attempts.append(descriptor)
++                    raise OSError(errno.EIO, "synthetic retired log close")
++                original_close(descriptor)
++
++            with monkeypatch.context() as failure:
++                failure.setattr(os, "read", fail_read)
++                failure.setattr(os, "close", fail_close)
++                source_data.reap(owner.clock.mono_ns())
++            with pytest.raises(ChildProcessError):
++                os.waitid(os.P_PIDFD, witness_fd, os.WEXITED | os.WNOHANG | os.WNOWAIT)
++            reaped = True
++            active, kill_at = _observed_runtime_authority_data(row)
++            assert active is None  # First old-source failure: actual stale numeric authority.
++            assert kill_at is None
++            assert row.cleanup_unconfirmed
++            assert row.retiring_io is not None
++            assert not hasattr(row.retiring_io, "pid")
++            assert row.retiring_io.log_fd == -1
++            assert row.retiring_io.ready_fd is None
++            assert row.retiring_io.pid_fd is None
++            assert source_data.stage == "UNKNOWN_HELD"
++            assert source_data.group_cleanup_unconfirmed
++            assert source_data.groups == {}
++            signals: list[int] = []
++            with monkeypatch.context() as observation:
++                observation.setattr(sup, "_signal_group", lambda pid, _signal: signals.append(pid))
++                owner.tick()
++            assert old_pid not in signals
++            assert _observed_runtime_authority_data(row)[0] is None
++            with pytest.raises(sup.SupervisorError, match="cleanup unconfirmed"):
++                owner.close()
++            if fault == "log-close":
++                assert attempts == [log_fd]
++                os.fstat(log_fd)  # The injected failure deliberately never called native close.
++            else:
++                assert attempts == []
++        finally:
++            if child is not None and not reaped:
++                group.kill()
++                assert group.pidfd is not None
++                assert select.select([group.pidfd], [], [], 3)[0] == [group.pidfd]
++                assert group.observe_terminal()
++                os.waitpid(child.pid, 0)
++                group.consumed(child.pid)
++            closed_fault_fd = attempts[0] if attempts else None
++            if closed_fault_fd is not None:
++                original_close(closed_fault_fd)  # Known unclosed injected FD; test cleanup only.
++            if child is not None:
++                for descriptor in (child.log_fd, child.ready_fd, child.pid_fd):
++                    if descriptor is not None and descriptor >= 0 and descriptor != closed_fault_fd:
++                        original_close(descriptor)
++            if group.pidfd is not None:
++                group.close()

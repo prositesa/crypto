@@ -1,0 +1,34 @@
+[
+  {
+    "args": [
+      "ruff",
+      "format",
+      "src/trader/store/audit_db.py",
+      "src/trader/store/connection.py",
+      "src/trader/store/writer_thread.py",
+      "src/trader/store/reader_thread.py",
+      "tests/unit/store/test_audit_abort.py",
+      "tests/unit/store/test_reader_thread.py",
+      "tests/unit/service/test_admin_read_isolation.py",
+      "tests/unit/service/test_admin_reads.py"
+    ],
+    "exit": 0,
+    "output": "8 files left unchanged\n"
+  },
+  {
+    "args": [
+      "ruff",
+      "check",
+      "src/trader/store/audit_db.py",
+      "src/trader/store/connection.py",
+      "src/trader/store/writer_thread.py",
+      "src/trader/store/reader_thread.py",
+      "tests/unit/store/test_audit_abort.py",
+      "tests/unit/store/test_reader_thread.py",
+      "tests/unit/service/test_admin_read_isolation.py",
+      "tests/unit/service/test_admin_reads.py"
+    ],
+    "exit": 1,
+    "output": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> src\\trader\\store\\audit_db.py:22:5\n   |\n21 |   if TYPE_CHECKING:\n22 | /     from collections.abc import Callable\n23 | |\n24 | |     from trader.store.writer_thread import WriterThread\n25 | |     from trader.store.store import Store\n26 | |     from trader_domain.clock import Clock\n   | |_________________________________________^\n27 |\n28 |   BATCH: Final = 256\n   |\nhelp: Organize imports\n   |\n23 |\n24 +     from trader.store.store import Store\n25 |     from trader.store.writer_thread import WriterThread\n   -     from trader.store.store import Store\n26 |     from trader_domain.clock import Clock\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n"
+  }
+]

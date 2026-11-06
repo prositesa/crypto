@@ -1,0 +1,42 @@
+{
+  "dependency": "7c8a909cbbb5ad3aa74c317193b631148f168287",
+  "preserved_stages": "stages/1,2,3/docs/HANDOFF.md",
+  "conflicts": [
+    "docs/HANDOFF.md only"
+  ],
+  "disposition": "Keep newer HEAD three board rows; preserve all other automatic merged docs and own current claim. No product/test conflict.",
+  "production_changed": [],
+  "automatic_dependency_test_files_exact": [
+    "tests/hardening/h2/cp_pwr_child.py",
+    "tests/hardening/h2/test_kill_loop.py",
+    "tests/support/__init__.py",
+    "tests/support/journal_wait.py",
+    "tests/unit/adapters/test_face_production_context.py",
+    "tests/unit/bus/test_outbox.py",
+    "tests/unit/execution/test_dispatch.py",
+    "tests/unit/execution/test_dispatch_runtime.py",
+    "tests/unit/execution/test_ej_replay.py",
+    "tests/unit/execution/test_ejournal.py",
+    "tests/unit/execution/test_journal_sink_contract.py",
+    "tests/unit/execution/test_native_oms_outcome.py",
+    "tests/unit/execution/test_native_tx1.py",
+    "tests/unit/execution/test_oms.py",
+    "tests/unit/execution/test_oms_fills.py",
+    "tests/unit/execution/test_ownership_supplier.py",
+    "tests/unit/execution/test_rc_ft.py",
+    "tests/unit/execution/test_reservations_handoff.py",
+    "tests/unit/execution/test_risk_delta.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_admin_unavailable_effects.py",
+    "tests/unit/service/test_admin_wiring.py",
+    "tests/unit/service/test_execution_store.py",
+    "tests/unit/store/e4_crash_child.py",
+    "tests/unit/store/test_amendments.py",
+    "tests/unit/store/test_e12_system_ledger.py",
+    "tests/unit/store/test_e4_journal.py",
+    "tests/unit/store/test_e4_repositories.py",
+    "tests/unit/store/test_e4_tx1.py",
+    "tests/unit/store/test_execution_runtime.py"
+  ],
+  "fixture_audit": "Next; no owned five-file fixture edits yet"
+}

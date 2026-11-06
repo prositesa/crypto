@@ -1,0 +1,43 @@
+{
+  "head": "be0d82ef97d55241b1d4b808a92a4ed2d1f20449",
+  "rows": [
+    {
+      "selector": "tests/unit/store/test_audit_abort.py::test_native_prefix_does_not_hide_external_drop_restore_and_cookie_reset",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/store/test_audit_abort.py::test_native_prefix_never_publishes_rolled_back_authored_rows",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/store/test_audit_abort.py::test_native_prefix_newer_than_real_reader_snapshot_falls_back_to_whole_verification",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/store/test_audit_abort.py::test_native_prefix_refuses_a_real_foreign_reader_even_with_copied_settings",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/store/test_audit_abort.py::test_native_schema_epoch_observes_real_actions_without_weakening_audit_authorizer",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/store/test_reader_thread.py::test_held_financial_writer_does_not_consume_reader_budget_waiting_for_metadata",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/store/test_reader_thread.py::test_running_old_metadata_cannot_attest_a_later_snapshot",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/store/test_reader_thread.py::test_prestart_metadata_pause_coalesces_canceled_readers_into_one_owned_future",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_real_service_long_committed_history_keeps_original_500ms_read_budget",
+      "literal_cases": 1
+    }
+  ],
+  "expected_literal_cases": 10,
+  "imports_executed": false
+}

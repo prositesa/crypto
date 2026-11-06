@@ -1,0 +1,15 @@
+{
+  "status": "BUSY_READONLY_NO_INVOCATION",
+  "target": "trader-test UID0 verified originalcheck_target",
+  "kernel_flock": "BUSY",
+  "owner": {
+    "run": "train5r-arm-20261106T193706Z",
+    "pid": 28653,
+    "pgid": 28650,
+    "leader_start": 121428765
+  },
+  "change_basis": "Canonicalmain26d records oldtrain5/train6 GREEN; actualnewrepairdelta run now holdslock.",
+  "method": "OriginalRouterLink fixed O_RDONLY/pread+LOCK_SH|NB; no writes/sweep/cleanup/testlaunch",
+  "source": "adbd unchanged",
+  "next": "Await actualnewownerrelease; no retryloop"
+}

@@ -1,0 +1,232 @@
+[
+  {
+    "path": "tests/unit/store/test_order_machine.py",
+    "function": "native_machine_risk",
+    "line": 94,
+    "constructor": "ExecutionStoreRuntime",
+    "budgets": {
+      "journal_timeout_ms": "journal_timeout_ms"
+    },
+    "disposition": "FUNCTIONAL_WRITER_WAIT_HELPER_OR_EXPLICIT_SUBJECT_ARGUMENT"
+  },
+  {
+    "path": "tests/unit/store/test_order_machine.py",
+    "function": "native_machine_risk",
+    "line": 99,
+    "constructor": "core_database_settings",
+    "budgets": {
+      "busy_timeout_ms": "500"
+    },
+    "disposition": "KEEP_READ_OR_SQLITE_LOCK_BOUND"
+  },
+  {
+    "path": "tests/unit/store/test_order_machine.py",
+    "function": "machine_rig",
+    "line": 164,
+    "constructor": "OrderMachineRepository",
+    "budgets": {
+      "timeout_ms": "journal.timeout_ms"
+    },
+    "disposition": "KEEP_READ_OR_SQLITE_LOCK_BOUND"
+  },
+  {
+    "path": "tests/unit/store/test_order_machine.py",
+    "function": "test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation",
+    "line": 363,
+    "constructor": "ExecutionStoreRuntime",
+    "budgets": {
+      "journal_timeout_ms": "FUNCTIONAL_JOURNAL_WAIT_MS"
+    },
+    "disposition": "FUNCTIONAL_WRITER_WAIT_HELPER_OR_EXPLICIT_SUBJECT_ARGUMENT"
+  },
+  {
+    "path": "tests/unit/store/test_order_machine.py",
+    "function": "test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation",
+    "line": 369,
+    "constructor": "core_database_settings",
+    "budgets": {
+      "busy_timeout_ms": "500"
+    },
+    "disposition": "KEEP_READ_OR_SQLITE_LOCK_BOUND"
+  },
+  {
+    "path": "tests/unit/store/test_order_machine.py",
+    "function": "test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation",
+    "line": 371,
+    "constructor": "OrderMachineRepository",
+    "budgets": {
+      "timeout_ms": "later.journal_timeout_ms"
+    },
+    "disposition": "KEEP_READ_OR_SQLITE_LOCK_BOUND"
+  },
+  {
+    "path": "tests/unit/store/test_order_machine.py",
+    "function": "test_second_actual_journal_and_oms_inherit_binding_instead_of_bypassing_snapshot",
+    "line": 395,
+    "constructor": "DbJournal",
+    "budgets": {
+      "timeout_ms": "FUNCTIONAL_JOURNAL_WAIT_MS"
+    },
+    "disposition": "FUNCTIONAL_WRITER_WAIT_HELPER_OR_EXPLICIT_SUBJECT_ARGUMENT"
+  },
+  {
+    "path": "tests/unit/store/test_order_machine.py",
+    "function": "test_bound_writer_does_not_backfill_or_fall_back_for_a_real_legacy_tx1_without_snapshot",
+    "line": 413,
+    "constructor": "OrderMachineRepository",
+    "budgets": {
+      "timeout_ms": "journal.timeout_ms"
+    },
+    "disposition": "KEEP_READ_OR_SQLITE_LOCK_BOUND"
+  },
+  {
+    "path": "tests/unit/store/test_order_machine.py",
+    "function": "bind_ephemeral_owner",
+    "line": 440,
+    "constructor": "OrderMachineRepository",
+    "budgets": {
+      "timeout_ms": "500"
+    },
+    "disposition": "KEEP_READ_OR_SQLITE_LOCK_BOUND"
+  },
+  {
+    "path": "tests/unit/store/test_order_machine.py",
+    "function": "test_lost_native_owner_keeps_writer_tombstone_and_does_not_gate_system_metadata",
+    "line": 453,
+    "constructor": "DbJournal",
+    "budgets": {
+      "timeout_ms": "FUNCTIONAL_JOURNAL_WAIT_MS"
+    },
+    "disposition": "FUNCTIONAL_WRITER_WAIT_HELPER_OR_EXPLICIT_SUBJECT_ARGUMENT"
+  },
+  {
+    "path": "tests/unit/execution/test_engine.py",
+    "function": "engine_rig",
+    "line": 341,
+    "constructor": "ExecutionStoreRuntime",
+    "budgets": {
+      "journal_timeout_ms": "FUNCTIONAL_JOURNAL_WAIT_MS"
+    },
+    "disposition": "FUNCTIONAL_WRITER_WAIT_HELPER_OR_EXPLICIT_SUBJECT_ARGUMENT"
+  },
+  {
+    "path": "tests/unit/execution/test_engine.py",
+    "function": "engine_rig",
+    "line": 344,
+    "constructor": "core_database_settings",
+    "budgets": {
+      "busy_timeout_ms": "500"
+    },
+    "disposition": "KEEP_READ_OR_SQLITE_LOCK_BOUND"
+  },
+  {
+    "path": "tests/unit/execution/test_engine.py",
+    "function": "test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off",
+    "line": 1110,
+    "constructor": "native_machine_risk",
+    "budgets": {
+      "journal_timeout_ms": "500 if late else FUNCTIONAL_JOURNAL_WAIT_MS"
+    },
+    "disposition": "EXPLICIT_DETERMINISTIC_TIMEOUT_SUBJECT_500_ONLY_LATE_TRUE"
+  },
+  {
+    "path": "tests/unit/service/test_order_records.py",
+    "function": "run",
+    "line": 282,
+    "constructor": "ExecutionStoreRuntime",
+    "budgets": {
+      "journal_timeout_ms": "FUNCTIONAL_JOURNAL_WAIT_MS"
+    },
+    "disposition": "FUNCTIONAL_WRITER_WAIT_HELPER_OR_EXPLICIT_SUBJECT_ARGUMENT"
+  },
+  {
+    "path": "tests/unit/service/test_order_records.py",
+    "function": "run",
+    "line": 288,
+    "constructor": "core_database_settings",
+    "budgets": {
+      "busy_timeout_ms": "500"
+    },
+    "disposition": "KEEP_READ_OR_SQLITE_LOCK_BOUND"
+  },
+  {
+    "path": "tests/unit/service/test_app.py",
+    "function": "test_actual_run_service_invokes_native_factory_after_open_and_reaps_before_disposal",
+    "line": 619,
+    "constructor": "ExecutionStoreRuntime",
+    "budgets": {
+      "journal_timeout_ms": "500"
+    },
+    "disposition": "KEEP_CLAUDE_OWNED_RUNTIME_500"
+  },
+  {
+    "path": "tests/unit/service/test_app.py",
+    "function": "test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures",
+    "line": 694,
+    "constructor": "ExecutionStoreRuntime",
+    "budgets": {
+      "journal_timeout_ms": "500"
+    },
+    "disposition": "KEEP_CLAUDE_OWNED_RUNTIME_500"
+  },
+  {
+    "path": "tests/unit/service/test_app.py",
+    "function": "test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures",
+    "line": 696,
+    "constructor": "core_database_settings",
+    "budgets": {
+      "busy_timeout_ms": "500"
+    },
+    "disposition": "KEEP_READ_OR_SQLITE_LOCK_BOUND"
+  },
+  {
+    "path": "tests/unit/service/test_app.py",
+    "function": "test_released_caller_and_gc_keep_actual_close_owned_until_writer_finishes",
+    "line": 746,
+    "constructor": "ExecutionStoreRuntime",
+    "budgets": {
+      "journal_timeout_ms": "500"
+    },
+    "disposition": "KEEP_CLAUDE_OWNED_RUNTIME_500"
+  },
+  {
+    "path": "tests/unit/service/test_app.py",
+    "function": "test_released_caller_and_gc_keep_actual_close_owned_until_writer_finishes",
+    "line": 748,
+    "constructor": "core_database_settings",
+    "budgets": {
+      "busy_timeout_ms": "500"
+    },
+    "disposition": "KEEP_READ_OR_SQLITE_LOCK_BOUND"
+  },
+  {
+    "path": "tests/unit/service/test_app.py",
+    "function": "test_failed_actual_close_keeps_loop_owned_debt_after_caller_release_and_gc",
+    "line": 817,
+    "constructor": "ExecutionStoreRuntime",
+    "budgets": {
+      "journal_timeout_ms": "500"
+    },
+    "disposition": "KEEP_CLAUDE_OWNED_RUNTIME_500"
+  },
+  {
+    "path": "tests/unit/service/test_app.py",
+    "function": "test_failed_actual_close_keeps_loop_owned_debt_after_caller_release_and_gc",
+    "line": 819,
+    "constructor": "core_database_settings",
+    "budgets": {
+      "busy_timeout_ms": "500"
+    },
+    "disposition": "KEEP_READ_OR_SQLITE_LOCK_BOUND"
+  },
+  {
+    "path": "tests/unit/service/test_app.py",
+    "function": "test_actual_service_factory_binds_native_primary_data_before_exposure_and_retires_it",
+    "line": 882,
+    "constructor": "ExecutionStoreRuntime",
+    "budgets": {
+      "journal_timeout_ms": "FUNCTIONAL_JOURNAL_WAIT_MS"
+    },
+    "disposition": "FUNCTIONAL_WRITER_WAIT_HELPER_OR_EXPLICIT_SUBJECT_ARGUMENT"
+  }
+]

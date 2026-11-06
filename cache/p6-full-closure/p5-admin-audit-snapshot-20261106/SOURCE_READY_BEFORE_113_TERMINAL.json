@@ -1,0 +1,46 @@
+{
+  "status": "SOURCE_NESTED_REMEDY_STATIC_GREEN_OLD_AFFECTED113_NATIVE_PENDING",
+  "head": "604802c97821a2a6ff68544d94625d6a70545c86",
+  "base": "abe19cb0cd687f3fc0b093472f36ca0e2e6d6bc2",
+  "file_count": 2165,
+  "zip_sha256": "2039023c1858fa55cbd4ab23e3affd5243b1328d2ee118706a6e96b6855527f9",
+  "changed_pins": {
+    "docs/HANDOFF.md": "6caee4ab9f3798035ad06f031a437888d6f03fe6e655a6d0c4ca6c09c0221bf9",
+    "src/trader/store/audit_db.py": "c714bd7211a2cd8db2ca6ccaf1b4289b8e252707cf181c309523e76544ffc848",
+    "src/trader/store/connection.py": "a1f63beff3640132eafd2b981beab0ce8f941b8e042d52c872b993bedef022c1",
+    "src/trader/store/reader_thread.py": "c22838a3c71e72156ddc0d00ff16dfddfb479502da711ffb909a83df1d3e8f99",
+    "src/trader/store/writer_thread.py": "db1f08400f15ff82cf977e4fda1c894042dff0a032d0fd6bfa19d67d88a8bba0",
+    "tests/unit/service/test_admin_read_isolation.py": "b39f3c4e5b2dff0116f6cd5231f935abda3dadf1229fb7c01f33a86ecbbcd309",
+    "tests/unit/service/test_admin_reads.py": "72b7ca7f1bee6d9119adde198e06e10c8cfdbc615ba43e2e09e098596ee799c7",
+    "tests/unit/store/test_audit_abort.py": "4149c50c77c88e956ec0228e0195860b192f857ed8579ac3e3486481b540690f",
+    "tests/unit/store/test_reader_thread.py": "baa7003dd4f00dd20edf84af9d8160bdab9e215bfcb84e03e403e418d502dc74"
+  },
+  "source_paths_changed": 4,
+  "leased_source_paths_unchanged": 5,
+  "whole_test_paths_changed": 4,
+  "whole_test_paths_unchanged": 2,
+  "original_causal": "0PASS1FAIL, source-held call-phase UNAVAILABLE after committed20k seed",
+  "native_pending": "New nested SystemClock case + original six-module contracts and H1/H2/H5 consumers:54 literal functions/113 cases preflight, session85957.",
+  "proofs": [
+    "CURRENT_SOURCE_PRESERVATION_PROOF.json",
+    "HARDENING_MOVE_PREFLIGHT.json",
+    "STATIC-WIP-6.json",
+    "NEW_REMEDY_SELECTOR_PROOF.json",
+    "ORIGINAL_CAUSAL_TERMINAL.json",
+    "FIRST_REMEDY_NEW10_TERMINAL.json",
+    "NESTED_TEST_PRESERVATION.json",
+    "STATIC-NESTED-1.json",
+    "NESTED_AND_OLD_AFFECTED_PREFLIGHT.json",
+    "HARDENING_MOVE_FINAL_PROOF.json"
+  ],
+  "safety": "Native same-writer data_version after actual WAL snapshot; financial queued/inflight admissions force immediate full verification fallback. External change permanently disables reuse. Anchor full body and tail original validation. No product budget change.",
+  "debt": [
+    "Narrow nested actual-writer transaction publication repair and additional real-clock20k service control",
+    "Independent integrated source review",
+    "New and affected native qualification including hardening anchor consumers",
+    "Current-main affected architecture and authoritative gates",
+    "No full phase or production factory acceptance"
+  ],
+  "source_finding": "Root nested publication finding remedied in source by exact actual owner work depth, pending independent delta and native nested case.",
+  "prior_native": "be0 new10 qualified PASS, raw b417a32fa9b61f6392964d011b408c9aa6b0b1497a94d8e79e1fe6b6e3f56512; no replay"
+}

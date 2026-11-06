@@ -2,6 +2,36 @@
 
 Identity note (Claude, 715ff13e5): the E12-adopted RC-FT09 row is filed as NEW-E12-CF-01, group E12-NEW, per Root's H5-M534-ORIGINAL-UNKNOWN-01 remedy; identity only (module, anchor, replacement, killing nodes unchanged), no rerun. The 440401a3e version of this table is kept as H5-TABLE-440401a3e.md.
 
+Train-5 repair note (Claude, 90f1b3b44): source branch claude/p5-train5-harness-repair at 90f1b3b44, on
+train 5 origin/claude/train-20261106e 98dcccc50 (train 4 + Codex PR92, PR94, PR101, PR95, PR127,
+PR130, PR100, PR103). Tests only (no src change). Rows changed or added here:
+- NEW-E11-CF-03 (PR130), E9R-U9 and M5-54 (PR103): anchors re-derived on the train-5 source
+  (each exactly once; fault, replacement meaning and killing nodes unchanged).
+- NEW-E11-CF-06 (ExecEngine._stored's cap clause): predicted SURVIVED on its former killer
+  (PR101 added a second K3 cap check at the TX1 boundary of _submit); re-designated to the new
+  tests/hardening/h5/test_clock_cap_kills.py slice test (the only cap check of a later TWAP slice).
+- NEW-E11-CF-06b (new RUN row): the TX1-boundary cap clause, killed by the second new test of
+  test_clock_cap_kills.py (no existing test reaches that clause with a value above the cap).
+- Synced to the rows JSON without a re-run: the killing nodes c6c0fd478 re-designated (M5-04,
+  M5-07, NEW-E11-CF-05, NEW-E11-CF-16; NEW-E11-CF-03 was re-run here) and NEW-E12-CF-01's
+  group/fault (identity note above). The c6c0fd478 version of this table is kept as
+  H5-TABLE-c6c0fd478.md.
+Train-5 runs (x86_64 Docker, focused; no router, no full gate):
+- Leg A (p5-train5-harness-repair-A): GREEN, `1926 passed in 979.83s (0:16:19)`; source commit
+  90f1b3b448fa52d7f32b2afecdc00e7cce01e073, tree 8d31d34d708ffc3485bffa55d2a2bf348fe0d948 (2174
+  tracked files; snapshot 2176); log C:/Users/NSDAA/CRYPTO/.cache/hardening/h5/train5-harness-repair-90f1b3b44/legA-90f1b3b44.log
+  (sha256 b14326b7030393a62062759592b75f95643cc3884f5db7b041351750b6199235).
+- Leg B (p5-train5-harness-repair-B): GREEN, `1926 passed in 976.40s (0:16:16)`; same source;
+  log .../train5-harness-repair-90f1b3b44/legB-90f1b3b44.log
+  (sha256 fdaec0a95141357cfbf89084cb7f3595de09bd29b3441584b68b6840dcb9eacf).
+- Scope of both legs: tests/hardening/h1, tests/hardening/h2,
+  tests/hardening/h3/test_tripwire_mutations.py, tests/hardening/h4/test_drift_mutations.py,
+  tests/unit/service/test_app.py, tests/architecture, tests/hardening/h5/test_clock_cap_kills.py,
+  test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target (all 221 RUN
+  rows) and the kill rounds of NEW-E11-CF-03, E9R-U9, M5-54, NEW-E11-CF-06 and NEW-E11-CF-06b
+  (each KILLED on both legs). The other 216 RUN rows were not re-run on train 5 (their anchors
+  were re-checked exactly once; their KILLED is the earlier evidence below).
+
 Source: branch claude/p5-h5-mutation-round at 440401a3e642 (commit 440401a3e6428ea8450a5db88dd477bcac185a77, tree 9cc53771fdba1b269e0ece6480c86474e4cf9f93;
 2156 tracked files). It is 12b3d1caf (the assembled H5 round: harness
 6426aeee0 on train-3 4bdc6ba4b plus the five area branches) with the fixes of the independent
@@ -22,9 +52,9 @@ Catalogue: tests/hardening/h5/rows/*.json (one row per line below).
 
 ## Counts
 
-- Rows: 407 (RUN 220, IN_SUITE 78, UNKNOWN 108, EQUIVALENT 1).
-- Results: EQUIVALENT 1, IN_SUITE 78, KILLED 220, UNKNOWN 58, UNKNOWN+NEW 50.
-- Rows by fragment: assembly 8, exec 92, gate 123, h1 1, hsuites 75, m5 2, protect 60, recon 46.
+- Rows: 408 (RUN 221, IN_SUITE 78, UNKNOWN 108, EQUIVALENT 1).
+- Results: EQUIVALENT 1, IN_SUITE 78, KILLED 221, UNKNOWN 58, UNKNOWN+NEW 50.
+- Rows by fragment: assembly 8, exec 93, gate 123, h1 1, hsuites 75, m5 2, protect 60, recon 46.
 - M5-01..M5-94: 95 rows (M5-91 is split into M5-91a and M5-91b), each exactly once: RUN 48 (21 plan-defined payloads, group M5; 27 owner-adopted payloads of labels the plan names without one, group M5-ADOPTED), IN_SUITE 1, UNKNOWN 46.
   - Plan-defined M5 RUN: M5-88, M5-89, M5-07, M5-08, M5-85, M5-27, M5-70, M5-74, M5-75, M5-78, M5-91a, M5-91b, M5-93, M5-94, M5-92, M5-13, M5-81, M5-60, M5-84, M5-54, M5-55.
   - Owner-adopted M5 RUN (ROOT disposition open): M5-04, M5-28, M5-29, M5-30, M5-32, M5-33, M5-35, M5-36, M5-37, M5-38, M5-39, M5-40, M5-64, M5-65, M5-66, M5-67, M5-17, M5-31, M5-45, M5-46, M5-47, M5-48, M5-49, M5-50, M5-51, M5-52, M5-53.
@@ -32,7 +62,7 @@ Catalogue: tests/hardening/h5/rows/*.json (one row per line below).
 - F-01..F-07: 7 RUN rows (KILLED).
 - H1-H4 mutations: 75 rows, all new mutations of the P5 hardening tasks (H1 16, H2 12, H3 35, H4 12): the '>= 25 new' requirement holds (75 >= 25). H3-G3 is a regression assertion with no mutant and has no row.
 - SI5 gate rows: 38 plan rows GATE-SI5-01..38 (si-design PLAN.md SI5 Mutations), each exactly once, plus 16 SI5 component NEW faults and 13 H1-fix reversion rows.
-- NEW contract faults: 51 (all RUN), task-based ids: E1-NEW 4, E11-NEW 16, E12-NEW 1, E13-NEW 4, E15-NEW 5, E16-NEW 7, E2-NEW 7, E3-NEW 4, E5-NEW 3.
+- NEW contract faults: 52 (all RUN), task-based ids: E1-NEW 4, E11-NEW 17 (NEW-E11-CF-01..16 and NEW-E11-CF-06b), E12-NEW 1, E13-NEW 4, E15-NEW 5, E16-NEW 7, E2-NEW 7, E3-NEW 4, E5-NEW 3.
 - UNKNOWN rows: 108; 50 with their NEW coverage, 56 informative GATE-HSI7 rows (owner si-design HSI7), 2 with no target (E16-PHRASE-CASE-INSENSITIVE, E17-CSRF-REMOVED).
 - EQUIVALENT rows: E16R-L3 (payload kept for review; never run or credited).
 
@@ -110,7 +140,7 @@ Open items:
    open. Payload changes it must see: M5-32 (its first payload SURVIVED and was replaced, see its
    note), M5-13 (now the adopted set fragment), NEW-E5-CF-01 (replaced payload), NEW-E12-CF-01
    (filed from M5-34, payload unchanged), M5-54-E13 (new), E16R-L3 (EQUIVALENT), and the seven
-   patient-twin killing nodes. Owner: P5 owner Codex 01a187fc.
+   patient-twin killing nodes (after c6c0fd478 and train 5 only NEW-E11-CF-09 keeps a twin); on train 5 also NEW-E11-CF-06 (re-designated), NEW-E11-CF-06b (new) and the re-derived anchors of NEW-E11-CF-03, E9R-U9 and M5-54. Owner: P5 owner Codex 01a187fc.
 3. **E1/E2 ROOT native release** (E1-KNOWN-RANDOM-CID, NEW-E1-CF-01..04, E2-KNOWN-GTX-AS-GTD,
    NEW-E2-CF-01..07): this in-suite H5 run is not that release. Owner: Codex 01a187fc.
 4. **ROOT disposition of the owner-adopted payloads** (ROOT_METHOD_ADOPTION_20261106.json rule 1:
@@ -184,7 +214,7 @@ contract (never credited); SURVIVED-open / ZERO_CREDIT-open / RED-open = not kil
 | id | group | fault | kind | killing test id | result |
 |---|---|---|---|---|---|
 | M5-34 | M5 | E2 and E12 test-strategy label without a retained payload (PLAN.md:1167 and 1533) | UNKNOWN | - | UNKNOWN+NEW (E2-KNOWN-GTX-AS-GTD, NEW-E2-CF-01..07, E12 payload filed separately as NEW-E12-CF-01) |
-| NEW-E12-CF-01 | E12-ADOPTED | an algo REJECTED at trigger or a TRIGGERING stall is not closed (RC-FT09; the E12 owner's adopted payload, filed under its own id, never as M5-34) | RUN | tests/unit/execution/test_protection.py::test_rc_ft09_algo_rejected_at_trigger_is_closed_reduce_only; tests/unit/execution/test_protection_closes.py::test_triggering_stall_escalates_to_the_close | KILLED (owner-adopted payload; ROOT disposition open) |
+| NEW-E12-CF-01 | E12-NEW | an algo REJECTED at trigger or a TRIGGERING stall is not closed (RC-FT09; NEW current E12 contract fault, the E12 owner's adopted payload under its own id, never M5-34) | RUN | tests/unit/execution/test_protection.py::test_rc_ft09_algo_rejected_at_trigger_is_closed_reduce_only; tests/unit/execution/test_protection_closes.py::test_triggering_stall_escalates_to_the_close | KILLED (owner-adopted payload; ROOT disposition open) |
 | M5-26 | M5 | test-strategy row not retained (no plan task names M5-26) | UNKNOWN | - | UNKNOWN+NEW (NEW-E5-CF-01) |
 | M5-82 | M5 | test-strategy row not retained (no plan task names M5-82) | UNKNOWN | - | UNKNOWN+NEW (NEW-E5-CF-02) |
 | M5-86 | M5 | test-strategy row not retained (no plan task names M5-86) | UNKNOWN | - | UNKNOWN+NEW (NEW-E5-CF-03) |
@@ -221,7 +251,7 @@ contract (never credited); SURVIVED-open / ZERO_CREDIT-open / RED-open = not kil
 | M5-23 | M5 | E2 test-strategy slot without a retained payload (PLAN.md:1167) | UNKNOWN | - | UNKNOWN+NEW (E2-KNOWN-GTX-AS-GTD, NEW-E2-CF-01..07) |
 | M5-24 | M5 | E2 test-strategy slot without a retained payload (PLAN.md:1167) | UNKNOWN | - | UNKNOWN+NEW (E2-KNOWN-GTX-AS-GTD, NEW-E2-CF-01..07) |
 | M5-25 | M5 | E2 test-strategy slot without a retained payload (PLAN.md:1167) | UNKNOWN | - | UNKNOWN+NEW (E2-KNOWN-GTX-AS-GTD, NEW-E2-CF-01..07) |
-| M5-07 | M5 | UNIQUE dispatch key dropped (PLAN.md:1262) | RUN | tests/hardening/h5/test_patient_kills.py::test_patient_native_dispatch_key_constraint_is_independent | KILLED |
+| M5-07 | M5 | UNIQUE dispatch key dropped (PLAN.md:1262) | RUN | tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate | KILLED (killing node re-designated by c6c0fd478; that commit's evidence, not re-run here) |
 | M5-08 | M5 | CAS replaced by a blind update (PLAN.md:1262) | RUN | tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit | KILLED |
 | M5-85 | M5 | audit written after the effect (PLAN.md:1247) | RUN | tests/hardening/h5/test_exec_kills.py::test_m5_85_the_audit_row_precedes_its_effect_row | KILLED |
 | M5-27 | M5 | avgPrice read from the place response (PLAN.md:1405) | RUN | tests/unit/adapters/binance/test_trade_face.py::test_m5_27_accepted_write_reply_never_becomes_a_fill_snapshot | KILLED |
@@ -229,7 +259,7 @@ contract (never credited); SURVIVED-open / ZERO_CREDIT-open / RED-open = not kil
 | M5-74 | M5 | IOC remainder kept (PLAN.md:1463) | RUN | tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book | KILLED |
 | M5-75 | M5 | crossing GTX accepted (PLAN.md:1463) | RUN | tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch | KILLED |
 | M5-78 | M5 | reduce-only flip (PLAN.md:1463) | RUN | tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires | KILLED |
-| M5-04 | M5-ADOPTED | resume after this instance's first submit settles or reports a row of this instance still in flight (PLAN.md:801) | RUN | tests/hardening/h5/test_patient_kills.py::test_patient_resume_is_refused_while_a_row_of_this_instance_is_in_flight | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-04 | M5-ADOPTED | resume after this instance's first submit settles or reports a row of this instance still in flight (PLAN.md:801) | RUN | tests/unit/execution/test_crash_points.py::test_resume_is_refused_while_a_row_of_this_instance_is_in_flight | KILLED (owner-adopted payload; ROOT disposition open; killing node re-designated by c6c0fd478; that commit's evidence, not re-run here) |
 | M5-91a | M5 | cap not applied (exec_plan BUY price drops the cap) (PLAN.md:1596) | RUN | tests/unit/execution/test_execution_tools.py::test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it | KILLED |
 | M5-91b | M5 | cap not applied (tools.check_entry_cap skips the cap) (PLAN.md:1596) | RUN | tests/unit/execution/test_execution_tools.py::test_check_entry_cap_refuses_a_request_priced_beyond_its_cap | KILLED |
 | M5-93 | M5 | failover resends on the backup connection (SENT read as NEVER_SENT) (PLAN.md:1596) | RUN | tests/unit/execution/test_execution_tools.py::test_failover_resolves_by_query_with_exactly_one_order | KILLED |
@@ -249,10 +279,11 @@ contract (never credited); SURVIVED-open / ZERO_CREDIT-open / RED-open = not kil
 | E14R-R17 | E14R | the slice shaper skips check_entry_cap (a slice priced beyond its cap is stored) (PLAN.md:1596) | RUN | tests/hardening/h5/test_exec_kills.py::test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper | KILLED |
 | NEW-E11-CF-01 | E11-NEW | after a 418 the PROTECT lane still admits orders (the ban check comes after the PROTECT bypass) (breaks PLAN.md:1487) | RUN | tests/unit/execution/test_rate_governor.py::test_429_protects_only_and_418_stops_everything | KILLED |
 | NEW-E11-CF-02 | E11-NEW | the venue's ORDER-COUNT header is ignored (only local charges count against the order cap) (breaks PLAN.md:1487) | RUN | tests/unit/execution/test_rate_governor.py::test_exchange_order_counter_is_bounded_and_expires | KILLED |
-| NEW-E11-CF-03 | E11-NEW | the restart scan leaves a CREATED (CP-1) entry row unsettled: no NOT_SENT, its reservation never released (breaks PLAN.md:801) | RUN | tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly | KILLED |
+| NEW-E11-CF-03 | E11-NEW | the restart scan leaves a CREATED (CP-1) entry row unsettled: no NOT_SENT, its reservation never released (breaks PLAN.md:801) | RUN | tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation | KILLED (train 5, this repair) |
 | NEW-E11-CF-04 | E11-NEW | an order-cap refusal keeps the request's weight admission (no rollback of the weight pool) (breaks PLAN.md:1487) | RUN | tests/unit/execution/test_rate_governor.py::test_order_cap_rolls_back_weight_admission | KILLED |
-| NEW-E11-CF-05 | E11-NEW | the restart scan forgets an in-flight SENT entry row: no UNKNOWN_OUTCOME with its cid for reconciliation (breaks PLAN.md:801) | RUN | tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly | KILLED |
-| NEW-E11-CF-06 | E11-NEW | K3 lets an entry be stored while the clock uncertainty exceeds its bounded cap (breaks PLAN.md:820) | RUN | tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing | KILLED |
+| NEW-E11-CF-05 | E11-NEW | the restart scan forgets an in-flight SENT entry row: no UNKNOWN_OUTCOME with its cid for reconciliation (breaks PLAN.md:801) | RUN | tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation | KILLED (killing node re-designated by c6c0fd478; that commit's evidence, not re-run here) |
+| NEW-E11-CF-06 | E11-NEW | K3 lets an entry be stored while the clock uncertainty exceeds its bounded cap (breaks PLAN.md:820) | RUN | tests/hardening/h5/test_clock_cap_kills.py::test_new_e11_cf_06_a_later_slice_above_the_clock_cap_is_refused_and_never_stored | KILLED (train 5, this repair) |
+| NEW-E11-CF-06b | E11-NEW | K3 at the synchronous TX1 boundary lets an entry reach TX1 although its clock uncertainty rose above the bounded cap after the stored-request step (breaks PLAN.md:820) | RUN | tests/hardening/h5/test_clock_cap_kills.py::test_new_e11_cf_06b_a_clock_cap_crossed_while_planning_is_refused_at_tx1 | KILLED (train 5, this repair) |
 | NEW-E11-CF-07 | E11-NEW | the H5-02 RiskGate recheck is skipped: the intake's first answer is dispatched as it was (breaks PLAN.md:1485) | RUN | tests/unit/execution/test_engine_preconditions.py::test_an_answered_intent_is_rechecked_and_dispatched_when_nothing_moved; tests/unit/execution/test_engine_preconditions.py::test_a_recheck_that_refuses_ends_before_tx1_with_its_code | KILLED |
 | NEW-E11-CF-08 | E11-NEW | an approval other than the one the recheck answered reaches TX1 (approval-hash binding dropped) (breaks PLAN.md:1485) | RUN | tests/unit/execution/test_engine_preconditions.py::test_only_the_rechecked_approval_may_reach_tx1 | KILLED |
 | NEW-E11-CF-09 | E11-NEW | an UNKNOWN_OUTCOME report drops the client id reconciliation must look up (breaks PLAN.md:1479) | RUN | tests/hardening/h5/test_patient_kills.py::test_patient_indeterminate_answer_stays_unknown_with_the_cid | KILLED |
@@ -262,7 +293,7 @@ contract (never credited); SURVIVED-open / ZERO_CREDIT-open / RED-open = not kil
 | NEW-E11-CF-13 | E11-NEW | a refunded never-sent CORE_REDUCE admission keeps its weight in the 300/min CORE_REDUCE lane (breaks PLAN.md:2254) | RUN | tests/unit/execution/test_rate_governor.py::test_core_reduce_refuses_locally_above_its_frozen_cap_and_is_retryable | KILLED |
 | NEW-E11-CF-14 | E11-NEW | a re-armed timer's stale earlier deadline still fires (stale heap entry taken as live) (breaks the Timers contract stated in src/trader/bus/timers.py, 'arming it again replaces the earlier deadline', and its contract test; PLAN.md:340 and 449 name the one deadline heap but state no re-arm rule) | RUN | tests/unit/bus/test_timers.py::test_rearm_replaces_and_cancel_disarms_without_an_early_or_stale_fire | KILLED |
 | NEW-E11-CF-15 | E11-NEW | a deadline equal to the clock is not due (every timer fires one poll late) (breaks the Timers contract: a Due is 'one timer that reached its deadline', and the contract test pops a timer at exactly its deadline; PLAN.md:340 and 449 name the heap but state no boundary) | RUN | tests/unit/bus/test_timers.py::test_due_timers_come_out_in_deadline_then_arm_order_exactly_once | KILLED |
-| NEW-E11-CF-16 | E11-NEW | the outbox cursor is acknowledged before the consumer commits (a failed consumer loses the event) (breaks PLAN.md:1489) | RUN | tests/hardening/h5/test_patient_kills.py::test_patient_consumer_failure_stops_before_ack_and_later_events | KILLED |
+| NEW-E11-CF-16 | E11-NEW | the outbox cursor is acknowledged before the consumer commits (a failed consumer loses the event) (breaks PLAN.md:1489) | RUN | tests/unit/bus/test_outbox.py::test_consumer_failure_stops_before_ack_and_later_events | KILLED (killing node re-designated by c6c0fd478; that commit's evidence, not re-run here) |
 | NEW-E15-CF-01 | E15-NEW | a missing or stale measured REST RTT falls back to zero latency (breaks PLAN.md:967) | RUN | tests/unit/paper/test_wire.py::test_rtt_is_actual_per_host_median_and_missing_stale_never_become_zero | KILLED |
 | NEW-E15-CF-02 | E15-NEW | PaperVenue accepts and executes a LIVE-enveloped request (breaks PLAN.md:1620) | RUN | tests/unit/paper/test_venue.py::test_live_envelope_or_live_scope_never_reaches_the_paper_core | KILLED |
 | NEW-E15-CF-03 | E15-NEW | a paper reply produced exactly at the caller's deadline is returned as ACCEPTED instead of a lost reply (breaks the PaperVenue contract: its local clock refuses at monotonic >= deadline and its contract test's reply-at-deadline case expects INDETERMINATE; plan basis PLAN.md:956 same ports as LIVE and 2177 'no answer within exec.gate.write_timeout_ms' INDETERMINATE; PLAN.md:985 states no boundary) | RUN | tests/unit/paper/test_venue.py::test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit | KILLED |
@@ -590,7 +621,7 @@ contract (never credited); SURVIVED-open / ZERO_CREDIT-open / RED-open = not kil
 | M5-51 | M5-ADOPTED | N13 queries are skipped before a dispatch on the symbol | RUN | tests/unit/recon/test_recon.py::test_rc_ft18_old_backup_orphan_is_cancelled_by_id_after_n13_and_foreign_is_untouched | KILLED (owner-adopted payload; ROOT disposition open) |
 | M5-52 | M5-ADOPTED | a WITHDRAW does not halt (the D5 withdraw verdict voids LIVE but never halts) | RUN | tests/unit/recon/test_recon.py::test_rc_ft21_withdraw_halts_voids_live_and_protection_continues; tests/unit/recon/test_recon.py::test_rc_ft21_funding_explained_drift_is_adopted_not_halted | KILLED (owner-adopted payload; ROOT disposition open) |
 | M5-53 | M5-ADOPTED | the quarantine releases before recon.absent.quarantine_s (two stable reads suffice) | RUN | tests/unit/recon/test_recon.py::test_rc_ft30_v2_the_quarantine_releases_only_after_60_s_and_two_stable_reads | KILLED (owner-adopted payload; ROOT disposition open) |
-| M5-54 | M5 | no resync after a gap: a relay GAP makes the venue STALE but starts no new buffered epoch | RUN | tests/unit/adapters/binance/test_user_stream.py::test_a_relay_gap_makes_the_venue_stale_and_starts_a_new_buffered_epoch | KILLED |
+| M5-54 | M5 | no resync after a gap: a relay GAP makes the venue STALE but starts no new buffered epoch | RUN | tests/unit/adapters/binance/test_user_stream.py::test_a_relay_gap_makes_the_venue_stale_and_starts_a_new_buffered_epoch | KILLED (train 5, this repair) |
 | M5-54-E13 | M5-ADOPTED | a late order after ABSENT is not adopted and protected: the quarantine never takes the late binding (FT30) | RUN | tests/unit/recon/test_recon.py::test_rc_ft30_late_order_is_frozen_then_adopted_and_protected | KILLED (owner-adopted payload; ROOT disposition open) |
 | M5-55 | M5 | cross-type ordering by T instead of E: the RC-12 snapshot cut compares the transaction time T | RUN | tests/unit/recon/test_compare.py::test_rc12_cross_type_cut_uses_exchange_event_e_and_never_transaction_t | KILLED |
 | M5-55-E13 | M5-ADOPTED | a liquidation is not an EXCHANGE_FAULT input: a LIQUIDATION closure is dropped from the pass's trip input | RUN | tests/unit/recon/test_recon.py::test_rc_ft19_full_adl_is_classified_and_a_liquidation_is_an_exchange_fault_input; tests/hardening/h5/test_recon_kills.py::test_m5_55_e13_a_liquidation_closure_alone_is_an_exchange_fault_input | KILLED (owner-adopted payload; ROOT disposition open) |
@@ -616,7 +647,7 @@ contract (never credited); SURVIVED-open / ZERO_CREDIT-open / RED-open = not kil
 | E8-COINM-ALGO-VERIFIED | E8 | a COIN-M algo marked verified (BN-CM-ALGO-NEW algo_params_verified True) | RUN | tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag | KILLED |
 | E9-LISTENKEY-DELETE | E9 | DELETE listenKey: a listenKey DELETE row in the core Binance builder or stream table | IN_SUITE | tests/hardening/h3/test_tripwire_mutations.py::test_m05_a_batch_or_listen_key_delete_row_in_the_core_builder_table_is_refused[um-listen-key-delete]; tests/hardening/h3/test_tripwire_mutations.py::test_m05_a_batch_or_listen_key_delete_row_in_the_core_builder_table_is_refused[stream-table-listen-key-delete-literal-eval] | IN_SUITE |
 | E9-SILENCE-ON-DATA-FRAMES | E9 | silence judged on data frames: only a FRAME refreshes the hub's last inbound time | RUN | tests/unit/adapters/binance/test_user_stream.py::test_silence_is_judged_on_every_message_and_ends_the_connection | KILLED |
-| E9R-U9 | E9R | a new epoch keeps the stale buffer of the old one | RUN | tests/hardening/h5/test_recon_kills.py::test_e9r_u9_a_gap_drops_the_old_epochs_buffer_and_releases_only_the_new_one | KILLED |
+| E9R-U9 | E9R | a new epoch keeps the stale buffer of the old one | RUN | tests/hardening/h5/test_recon_kills.py::test_e9r_u9_a_gap_drops_the_old_epochs_buffer_and_releases_only_the_new_one | KILLED (train 5, this repair) |
 | E9R-U10 | E9R | a held-buffer overflow is not a gap | RUN | tests/hardening/h5/test_recon_kills.py::test_e9r_u10_a_held_buffer_overflow_is_a_gap_never_an_unbounded_hold | KILLED |
 | E9R-S2 | E9R | a GAP of another venue is accepted by the per-venue stream decoder | RUN | tests/hardening/h5/test_recon_kills.py::test_e9r_s2_a_gap_of_another_venue_is_refused_by_the_per_venue_decoder | KILLED |
 | E9R-R4 | E9R | a hedge-mode position row is accepted | RUN | tests/unit/adapters/binance/test_recon_reads.py::test_a_hedge_mode_row_is_refused_and_algo_specials_follow_parse_orders | KILLED |

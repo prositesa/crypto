@@ -1,0 +1,33 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Traceback (most recent call last):
+  File "<string>", line 38, in <module>
+    result = _root_native_gate_data_cases(scratch)
+  File "/work/tests/unit/adapters/test_gate_face_send_window.py", line 710, in _root_native_gate_data_cases
+    asyncio.run(_root_native_gate_data_case(scratch, case)) for case in _ROOT_NATIVE_GATE_CASES
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/work/tests/unit/adapters/test_gate_face_send_window.py", line 299, in _root_native_gate_data_case
+    with native_machine_risk(data, requested_leverage=1) as risk:
+         ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/work/tests/unit/store/test_order_machine.py", line 127, in native_machine_risk
+    asyncio.run(repository.clock_source().probe_once())
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 201, in run
+    raise RuntimeError(
+        "asyncio.run() cannot be called from a running event loop")
+RuntimeError: asyncio.run() cannot be called from a running event loop
+<sys>:0: RuntimeWarning: coroutine 'OwnedClockController.probe_once' was never awaited
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T19:11:22.024406+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 141288, "steps": {"snapshot": {"exit": 0, "seconds": 24.2, "tail": "{\"files\": 2149, \"directories\": 195, \"skipped\": 0}", "files": 2149, "directories": 195, "skipped": 0}, "install": {"exit": 0, "seconds": 1.5, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 1, "seconds": 4.4, "tail": ""}}}

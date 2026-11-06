@@ -1,0 +1,60 @@
+{
+  "status": "SOURCE_REVIEW_READY_NOT_ACCEPTED",
+  "head": "33e1f67259ebe3b9467f7294b5c83039fad7a7e5",
+  "branch": "codex/p6-private-vault-migration-source",
+  "source_freeze_sha256": "0c4cecfc620b777c77ca3b3f2be8947a2549c26f855cfb193520622bacba9ceb",
+  "zip_sha256": "f7d2833e421b5fbed90d03040ef8d0db7af0c9a9fb9910734e62a283a024ce85",
+  "tracked_count": 2387,
+  "actual_base": "2650c4837b646cf6c2272746574eea9891d9eebf",
+  "ordinary_dependency_merge": "9fabe2d52",
+  "claim": "ROOT_PRIVATE_SOURCE_TRANSITION_CLAIM.json",
+  "dependency_extension": "ROOT_PRIVATE_SOURCE_DEPENDENCY_EXTENSION.json",
+  "owned_paths": [
+    "src/trader/admin/vault/filevault.py",
+    "src/trader/admin/vault/vault_commands.py",
+    "tests/unit/vault/test_file_vault_io.py",
+    "tests/unit/vault/test_vault_commands.py",
+    "tests/unit/vault/test_linux_cli.py",
+    "deploy/router/supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "tests/unit/deploy/test_supervisor.py",
+    "tests/unit/deploy/test_image_supervisor.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+    "deploy/router/SI9_SOURCE_PREPARATION.md"
+  ],
+  "checks": [
+    {
+      "check": "format",
+      "exit": 0
+    },
+    {
+      "check": "ruff",
+      "exit": 0
+    },
+    {
+      "check": "mypy",
+      "exit": 0
+    }
+  ],
+  "old_named_nodes_exact": 216,
+  "new_ordinary_cases": 48,
+  "Root_manual_helpers": [
+    "tests/unit/deploy/test_supervisor.py::_root_source_borrower_native_case",
+    "tests/unit/deploy/test_supervisor.py::_root_source_unknown_work_native_case",
+    "tests/unit/deploy/test_supervisor.py::_root_source_complete_native_case"
+  ],
+  "native": "ALL_UNRUN",
+  "known_source_findings": "self-audited lifecycle issues remedied in this source; independent review pending",
+  "deployment": "INELIGIBLE observed product storage; no runtime repair or native factory/deployment approval",
+  "dependencies": "PR135/retained role parent acceptance and current-main input qualification remain OPEN",
+  "phase_accepted": false,
+  "full_gate": "UNRUN",
+  "independent_review": "OPEN",
+  "next": [
+    "run new48 plus affected oldIMAGE9 when capacity available",
+    "Root3 purpose/cleanup driver review and genuine native run",
+    "current-main/architecture/H1-H5 qualification",
+    "one integrated source review and required gates"
+  ]
+}

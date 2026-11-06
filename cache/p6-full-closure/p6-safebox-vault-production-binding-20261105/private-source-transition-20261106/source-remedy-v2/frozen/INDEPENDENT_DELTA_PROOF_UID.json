@@ -1,0 +1,52 @@
+{
+  "status": "INDEPENDENT_SOURCE_DELTA_PROOF_ONLY",
+  "head": "4fed850bab88ee512f2ea013b32821a5801f3cfb",
+  "changed_paths": [
+    "deploy/router/supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "docs/HANDOFF.md",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_image_supervisor.py",
+    "tests/unit/deploy/test_supervisor.py"
+  ],
+  "all_own_pins": {
+    "src/trader/admin/vault/filevault.py": "156d77bcbb80eed59603f8fc8dc6d2cf3ff6478761da5dac601ac744bcfd2a68",
+    "src/trader/admin/vault/vault_commands.py": "312497aa7fd180665ee2102fc89cfbdf2f6aaec85237e64a79512006dfa1c117",
+    "tests/unit/vault/test_file_vault_io.py": "c5478c36e46ca6395941d0570660d61cc87e58d390a6a7a977122ff9aea3215f",
+    "tests/unit/vault/test_vault_commands.py": "756004c26bcc09004b8c9acf35fbed0dc1bc1f3dbbcf1f57a5ab30879746ab8b",
+    "tests/unit/vault/test_linux_cli.py": "25e307d4105b8f672299b43841d2c39b0f8e2765315215ac7583cf897e6bc24f",
+    "deploy/router/supervisor.py": "0c2a36d76eb9513e7fbfe5a3ec23aff6db97e02d8f399792f07d6ec4bc8af116",
+    "deploy/router/supervisor_image.py": "83599150da2e1d83f9cb70dc72776fe07c2399cfe3687de3a1139b3cba46b7f7",
+    "tests/unit/deploy/test_supervisor.py": "0b957e835eabea0ac4cb62b3b90267873628e0b8346c200bcea5981b1fcded3a",
+    "tests/unit/deploy/test_image_supervisor.py": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "202424c0cfa09631163761002c213895145e50ae4ad45b56918db930fd4b9043",
+    "tests/unit/deploy/test_sbox_source_preparation_kit.py": "55884443b8698df6ec65ab4fb446ce24071efb93e2eb1828bddfd0562ca37613",
+    "deploy/router/SI9_SOURCE_PREPARATION.md": "16d56c9e713cfc5eb6353acca62ea46da2a9266765f729f5a796dcf45f5cdf9e"
+  },
+  "byte_exact_reused_paths": [
+    "src/trader/admin/vault/filevault.py",
+    "src/trader/admin/vault/vault_commands.py",
+    "tests/unit/vault/test_file_vault_io.py",
+    "tests/unit/vault/test_vault_commands.py",
+    "tests/unit/vault/test_linux_cli.py",
+    "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+    "deploy/router/SI9_SOURCE_PREPARATION.md"
+  ],
+  "old_source_group_proc_crypto_unchanged": true,
+  "changed_existing_Supervisor_methods_only": [
+    "_close_log",
+    "_drain",
+    "_exited",
+    "_source_start_allowed",
+    "close"
+  ],
+  "old_IMAGE_assertions_preserved": {
+    "test_unavailable_root_control_never_uses_a_maintenance_fallback": 1,
+    "test_wrapper_owned_fifo_survives_native_exec_when_fd3_is_free_or_occupied": 2,
+    "test_product_data_or_pid_io_refusal_selects_only_maintenance": 9
+  },
+  "embedded_exec_program_old_assertions_preserved": 4,
+  "original_ordinary_new48_named_function_AST_exact": true,
+  "manual_fixture_edits_only_watchdog_history_and_public_fixture_recursive_chown": true,
+  "native": "UNRUN"
+}

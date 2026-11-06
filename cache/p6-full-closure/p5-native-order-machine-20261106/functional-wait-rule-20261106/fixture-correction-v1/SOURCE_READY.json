@@ -1,0 +1,83 @@
+{
+  "status": "SOURCE_AND_REBOUND_DRIVER_READY_FOR_NONAUTHOR_REVIEW_NATIVE_UNRUN",
+  "source_head": "3636cb5d296928013c072943f862cd25b5719f4c",
+  "branch": "codex/p5-native-order-machine",
+  "pr": 134,
+  "dependency_merge": "668b29da0 ordinarymergeexactPR1397c8a909cb; stagespreserved;30test/helperpaths exact",
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\functional-wait-rule-20261106\\fixture-correction-v1\\FROZEN-3636CB5D2",
+  "files": 2149,
+  "all_git_blobs_match": true,
+  "zip_sha256": "57793bd87b33d95478b41c52230160febfc4964c09a0b9c45be3f27a5c138b1d",
+  "manifest_sha256": "7cc8aabde4b920dd615ff3d6f712e5aa19217952a9c0074aecbbb42d699ea340",
+  "normal_inventory_sha256": "feb253a1168b1a4d7ce616084f2b918ba131cc8036ddea8f730cebab2c6e9fd5",
+  "five_whole_modules": {
+    "tests/unit/store/test_order_machine.py": {
+      "before_sha256": "943777ca5e8bfdfcb9b674092c8a32fc3032d0b2936e0a8d0262b20d0a7af17e",
+      "after_sha256": "9556ece7c595c0f56d28b2b56a9bce8681191e668f4432f23842c0ab5e386bfd",
+      "assert_AST_count": 71,
+      "all_assert_AST_exact": true,
+      "inverse_whole_module_AST_exact": true,
+      "byte_exact": false
+    },
+    "tests/unit/execution/test_engine.py": {
+      "before_sha256": "d3f2391a6c593cc4960c94da1ceebb2f5dc7c5fb67a4553eb5352b7d7af4c720",
+      "after_sha256": "977aec3ba936e04dfc745009f5e277ef249b2c35092c9ed50f6a144a91a54f93",
+      "assert_AST_count": 200,
+      "all_assert_AST_exact": true,
+      "inverse_whole_module_AST_exact": true,
+      "byte_exact": false
+    },
+    "tests/unit/service/test_order_records.py": {
+      "before_sha256": "13249186db4c3911a071badeb407edd10ae4c3800c1082090e28e7dd13ea206e",
+      "after_sha256": "1c81d0222c167802b7aa0fea964e325d3de7cf4292f61fb2c0b9e25b8f8f7ee0",
+      "assert_AST_count": 77,
+      "all_assert_AST_exact": true,
+      "inverse_whole_module_AST_exact": true,
+      "byte_exact": false
+    },
+    "tests/unit/service/test_app.py": {
+      "before_sha256": "cdbc6a6cce176b86f4ab0912b0b566581ac9f9b92bcd0799e4d4be156caafe6e",
+      "after_sha256": "00ca24f3179b9f0339e6d44002d199195a643dea00d31720cad3507bc4cfc354",
+      "assert_AST_count": 127,
+      "all_assert_AST_exact": true,
+      "inverse_whole_module_AST_exact": true,
+      "byte_exact": false,
+      "claude_four_functions_AST_exact": [
+        "test_actual_run_service_invokes_native_factory_after_open_and_reaps_before_disposal",
+        "test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures",
+        "test_released_caller_and_gc_keep_actual_close_owned_until_writer_finishes",
+        "test_failed_actual_close_keeps_loop_owned_debt_after_caller_release_and_gc"
+      ]
+    },
+    "tests/unit/adapters/test_gate_face_send_window.py": {
+      "before_sha256": "579fb38f09533db17274f8f9ae87e6c7610a0407daf7daf75f05103014ff6bf2",
+      "after_sha256": "579fb38f09533db17274f8f9ae87e6c7610a0407daf7daf75f05103014ff6bf2",
+      "assert_AST_count": 135,
+      "all_assert_AST_exact": true,
+      "inverse_whole_module_AST_exact": true,
+      "byte_exact": true
+    }
+  },
+  "assert_AST_exact_total": 610,
+  "production": "658src/deploy files byteexact; no productmove/readpath/budgetchange. ExistingPR134 H1-H5/currentfullGate obligations remain open.",
+  "patient_fixture": "DefaultFUNCTIONAL_JOURNAL_WAIT_MS30000; onlylate=True deterministic500subject explicitoverride. busy_timeout/read500/horizons/clockpayloads fixed.",
+  "shared_ownership_debt": "Claude4earlierAppRuntime500 calls untouched fortrain5ordinaryintegration; laterownHYG2 corrected.",
+  "static": "Format/Ruff/strictmypy6GREEN; no project import/native forpreflight;reservedrequestabsent",
+  "driver": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\functional-wait-rule-20261106\\fixture-correction-v1\\native-peer-driver-v4-functional\\run_peer_checked.py",
+    "sha256": "d318e8dfbb1bf50baa8d0e91b8fd9f9e1e246b0258c1098960c16ca267ec0bd6",
+    "inner_sha256": "1be01e73323b524728b41b054547e6fe64afe87ce4a660d4f37fcffe1d5cb34b",
+    "ready_sha256": "45bd9a89ddc5f7dc20ec4b3a057bb1bc959fd74a78d1b21abe9aa4ef74aa5d0f",
+    "byte_inverse_exact": true,
+    "cases": [
+      "ack",
+      "terminal_late",
+      "unknown_hold",
+      "foreign",
+      "corrupt"
+    ],
+    "native": "UNRUN; independentreviewbeforefirstexecution"
+  },
+  "original_peerV3": "QUEUE_CANCELLED_UNRUN; no Snapshot/raw/native/ownCID; source/imageheld; oldresultretained",
+  "phase_or_factory_accepted": false
+}

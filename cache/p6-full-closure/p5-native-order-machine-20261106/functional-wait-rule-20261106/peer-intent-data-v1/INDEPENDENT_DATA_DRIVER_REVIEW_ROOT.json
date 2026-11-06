@@ -1,0 +1,14 @@
+{
+  "status": "CLOSED_NO_BLOCKING_DATA_OR_DRIVER_DELTA_FINDINGS",
+  "reviewer": "Root01a187fc independent of P6 author",
+  "source": "5ae2eed5908f0fdf0c96d7694f31047813f2266f",
+  "data_contract": "TradeIntent.intent_id is computed from IntentKey including actual nonnegative leg. Both DATA-only second intents increment original leg instead of injecting forbidden intent_id. Canonical schema, financial/instrument/authority fields remain unchanged.",
+  "proof": "Exact whole-module AST inverse after only two DATA assignments and one unused import. All136 assertions exact, product unchanged. Outer8 bindings and inner one TEST_PIN exact inverse bytes, no runtime rewrite.",
+  "driver": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\functional-wait-rule-20261106\\peer-intent-data-v1\\native-peer-driver-v8-intent-data\\run_peer_checked.py",
+  "driver_sha256": "fbbe6dfda2ec6ce21b075a58ebf99fa944fcd76fec401aa1ec070d6449cd7825",
+  "inner_sha256": "8f71a9af406a0d6f0b6faf1a52663c0163e60456c44c263ea0771f177b2a2b0e",
+  "prior_actual_RED": "e7918a03 at terminal_late parse, source/image/cleanup held; prior ACK returned internally but emitted no per-case or closed group report.",
+  "native_release": "CLOSED_REPORT_GAP5: coherent5 report required because prior ACK lacks qualified terminal proof, with repaired DATA affecting failed/unexecuted remaining scope. No invented partial acceptance and no ordinary unchanged GREEN replay. Original raw preserved.",
+  "full_gate_or_phase_accepted": false,
+  "merge_ack": false
+}

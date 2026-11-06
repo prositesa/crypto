@@ -1,0 +1,55 @@
+{
+  "status": "SOURCE_REMEDY_READY_PENDING_SAME_BATCH_INVERSE_REVIEW_NATIVE",
+  "head": "4fed850bab88ee512f2ea013b32821a5801f3cfb",
+  "original_source": "33e1f67259ebe3b9467f7294b5c83039fad7a7e5",
+  "independent_review_original_sha256": "9f5cdf4746c72544e7f5f119c58f8b0fc01710175c226cdb9582df4f97768850",
+  "freeze_sha256": "65b047c939b2fde368ec1af497c708b62fdcea7a66cec42826db57b9e00cc2b5",
+  "zip_sha256": "5fe281f4bfee17d5dac4783f6d3ff1b0745af6078e41b23e450f5c5b9ed8a61c",
+  "delta_sha256": "77efeaf04c5d404a8d2ae14af67de1427d86b7752acd962bf34cbcc6da5e2b10",
+  "tracked_count": 2387,
+  "checks": [
+    {
+      "name": "format",
+      "returncode": 0
+    },
+    {
+      "name": "ruff",
+      "returncode": 0
+    },
+    {
+      "name": "mypy",
+      "returncode": 0
+    }
+  ],
+  "old216_assertions_preserved": true,
+  "old_named_AST_exact": 213,
+  "only_old_fixture_functions_changed": [
+    {
+      "path": "tests/unit/deploy/test_image_supervisor.py",
+      "function": "test_wrapper_owned_fifo_survives_native_exec_when_fd3_is_free_or_occupied",
+      "old_assert_nodes_preserved": 6,
+      "new_assert_nodes": 9
+    },
+    {
+      "path": "tests/unit/deploy/test_image_supervisor.py",
+      "function": "test_product_data_or_pid_io_refusal_selects_only_maintenance",
+      "old_assert_nodes_preserved": 9,
+      "new_assert_nodes": 10
+    },
+    {
+      "path": "tests/unit/deploy/test_image_supervisor.py",
+      "function": "test_unavailable_root_control_never_uses_a_maintenance_fallback",
+      "old_assert_nodes_preserved": 1,
+      "new_assert_nodes": 1
+    }
+  ],
+  "original48_new_AST_held": true,
+  "new_ordinary_cases": 50,
+  "affected_old_controls": 10,
+  "Root_manual_helpers": 3,
+  "native": "ALL_UNRUN",
+  "driver": "EXECUTION_DISABLED_PROPOSAL; Root4mechanism corrections in progress",
+  "fullgate": "UNRUN",
+  "deployment": "actual product storage remains ineligible, no repair/adoption",
+  "phase_accepted": false
+}

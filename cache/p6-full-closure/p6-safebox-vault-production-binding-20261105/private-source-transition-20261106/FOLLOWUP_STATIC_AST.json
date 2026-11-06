@@ -1,0 +1,115 @@
+{
+  "status": "COHERENT_SOURCE_PROPOSAL_STATIC_GREEN_NATIVE_UNRUN",
+  "checks": [
+    {
+      "name": "format",
+      "returncode": 0
+    },
+    {
+      "name": "ruff",
+      "returncode": 0
+    },
+    {
+      "name": "mypy",
+      "returncode": 0
+    }
+  ],
+  "old_named_test_nodes_exact": 216,
+  "nodes": [
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "old_named_nodes_exact": 62,
+      "new_named_nodes": [
+        "_source_preparation_metadata",
+        "_source_preparation_history",
+        "test_private_source_preparation_preserves_ciphertext_generation_and_history",
+        "test_private_source_preparation_single_link_retry_is_no_write_or_entropy",
+        "test_later_native_backup_relinks_source_without_receipt_grant",
+        "test_source_preparation_retains_uncertain_native_publication",
+        "test_private_preparation_authenticates_records_inside_a_valid_index",
+        "test_private_source_preparation_uses_original_native_writer_lock",
+        "test_private_source_full_cardinality_near_byte_cap_uses_real_clock"
+      ]
+    },
+    {
+      "path": "tests/unit/vault/test_vault_commands.py",
+      "old_named_nodes_exact": 26,
+      "new_named_nodes": [
+        "test_real_cli_private_source_preparation_reuses_seven_verbs_and_ciphertext",
+        "test_private_source_preparation_option_refuses_ambiguous_extra_arguments"
+      ]
+    },
+    {
+      "path": "tests/unit/vault/test_linux_cli.py",
+      "old_named_nodes_exact": 13,
+      "new_named_nodes": [
+        "test_private_source_cli_uses_actual_guard_fifo_and_filevault_in_child"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "old_named_nodes_exact": 55,
+      "new_named_nodes": [
+        "test_source_transport_refuses_and_closes_received_rights",
+        "test_source_transport_preserves_closed_plain_frame",
+        "test_source_root_peer_rejects_actual_ordinary_native_uid",
+        "test_source_process_reads_actual_self_birth_and_uid_without_foreign_ns_link",
+        "_root_source_borrower_native_case",
+        "_root_source_unknown_work_native_case",
+        "test_source_unknown_retires_owned_native_group_data_but_does_not_assert_reaped",
+        "_root_source_complete_native_case",
+        "test_source_consumed_close_failure_preserves_reap_truth_and_runtime_callback_data"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_image_supervisor.py",
+      "old_named_nodes_exact": 29,
+      "new_named_nodes": [
+        "_source_response_data",
+        "test_source_response_unknown_is_metadata_not_prepared_success",
+        "test_source_response_closed_data_rejects_wrong_types_and_authority_fields",
+        "test_source_response_all_fields_are_required"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "old_named_nodes_exact": 31,
+      "new_named_nodes": []
+    },
+    {
+      "path": "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+      "old_named_nodes_exact": 0,
+      "new_named_nodes": [
+        "test_interim_kit_keeps_readonly_v0_and_prepare_between_brain_and_vps_stop",
+        "test_wrapper_routes_only_closed_transition_and_does_not_claim_held_success",
+        "test_transition_wrapper_rejects_caller_authority_before_kernel_load",
+        "test_kit_keeps_actual_storage_layout_as_deployment_hold_not_runtime_repair"
+      ]
+    }
+  ],
+  "ordinary_cases": 48,
+  "pins": {
+    "src/trader/admin/vault/filevault.py": "156d77bcbb80eed59603f8fc8dc6d2cf3ff6478761da5dac601ac744bcfd2a68",
+    "src/trader/admin/vault/vault_commands.py": "312497aa7fd180665ee2102fc89cfbdf2f6aaec85237e64a79512006dfa1c117",
+    "tests/unit/vault/test_file_vault_io.py": "c5478c36e46ca6395941d0570660d61cc87e58d390a6a7a977122ff9aea3215f",
+    "tests/unit/vault/test_vault_commands.py": "756004c26bcc09004b8c9acf35fbed0dc1bc1f3dbbcf1f57a5ab30879746ab8b",
+    "tests/unit/vault/test_linux_cli.py": "25e307d4105b8f672299b43841d2c39b0f8e2765315215ac7583cf897e6bc24f",
+    "deploy/router/supervisor.py": "25ba8e47b7d67d9d6b7bc219ea66e10318ce2415881a8b0d9cfc13ef85d9dad1",
+    "deploy/router/supervisor_image.py": "32bffb84fb88f0b3f5fc053dc7c825614f94c8a1ec8b8dc4c63efed8558fd24e",
+    "tests/unit/deploy/test_supervisor.py": "c32d7308bcac4f303d67b828673553c3c94ff796240bb425e76f87d5cf7b630d",
+    "tests/unit/deploy/test_image_supervisor.py": "b6066dfec56511f0d1e3e6aecba6f6d787abbff6e0c2cf48b152e3022214ba5d",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "7f58d7fff5a3cebf62d20cea86f93b51ac84935520e7361cb6e4431829cbe934",
+    "tests/unit/deploy/test_sbox_source_preparation_kit.py": "55884443b8698df6ec65ab4fb446ce24071efb93e2eb1828bddfd0562ca37613"
+  },
+  "native": "ALL_UNRUN; previous own queues cancelled before any container",
+  "raw_index_gap_retained": true,
+  "Root_manual_seams": [
+    "borrower native lifetime and restored hold",
+    "actual unknown uid1001 work refusal/no adoption",
+    "actual owned Core/portal trees and native uid1001 protected-FD3 real CLI preparation on explicit public fixture"
+  ],
+  "production_sized_read": "512 records near1MiB, real SystemClock, valid and damaged-last records; UNRUN, no hard kernel IO deadline claim",
+  "actual_production_layout": "INELIGIBLE; /data1000:1000 mode750, state absent. No runtime repair.",
+  "hardening": "H1_H5_EXACT_ANCHOR_INVENTORY.json is AST inventory, not native pass",
+  "acceptance": "OPEN: meaningful focused checks, current dependency/architecture qualification, independent integrated review, full gates/deployment and separate final keyless policy"
+}

@@ -1,0 +1,25 @@
+{
+  "original_asserts": 135,
+  "all_original_asserts_exact_in_order": true,
+  "new_assert": "synchronous scratch Path guard",
+  "async_scenario_body_AST_exact": true,
+  "cleanup_finally_AST_exact": true,
+  "settings_expression_AST_exact": true,
+  "old_ordinary_functions_exact": [
+    "make",
+    "send",
+    "test_the_frame_write_ends_at_the_stored_cutoff_and_the_reply_at_the_deadline",
+    "test_an_earlier_caller_deadline_is_also_the_frame_write_deadline",
+    "test_a_passed_send_cutoff_sends_nothing_even_before_the_reply_deadline",
+    "test_a_context_without_a_valid_send_cutoff_is_refused_before_rpc"
+  ],
+  "owner_lifetime": "Synchronous same per-case TemporaryDirectory/native_machine_risk and real clock probe before asyncio.run; same actual directory and HandoffRig passed through complete async scenario cleanup; fixture closes afterwards.",
+  "statics": [
+    "Ruff GREEN",
+    "format GREEN",
+    "strict mypy GREEN"
+  ],
+  "before_sha256": "579fb38f09533db17274f8f9ae87e6c7610a0407daf7daf75f05103014ff6bf2",
+  "after_sha256": "6966a6dfa6fe4da4fd0050e5e94d4d4962b67a23b817bac9a69cf7950b408648",
+  "native": "UNRUN; original first setup abort preserved"
+}

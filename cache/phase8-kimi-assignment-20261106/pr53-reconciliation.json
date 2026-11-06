@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "task": "PR53 artifact-goal terminal evidence reconciliation",
+  "owner": "KimiCode session_bf64e024 / win-naji",
+  "branch": "codex/p8-gemini-provider",
+  "pull_request": 53,
+  "claim_commit": "bde6645ef7939fb9f2a8f7f03c985ce09e24bf04",
+  "assignment": ".cache/phase8-kimi-assignment-20261106/ASSIGNMENT.md",
+  "before": {
+    "pr_body": "P8-ARTIFACT-GATE-09a RUNNING",
+    "report": "Already retained the terminal gate921 result; no report correction needed"
+  },
+  "verified_evidence": {
+    "gate": {
+      "source": "921eef3db0e2a0bd03dbb6ed30765680ac6648de",
+      "archive_sha256": "dc5d5cc5866e34b80671e34b40ddb257380daa730d629a824d1e6f060330b9d3",
+      "file_count": 1636,
+      "image": "b04f0459",
+      "A": 41100,
+      "B": 41100,
+      "other_outcomes": 0,
+      "tools": "GREEN; 32 import contracts",
+      "exit": 0,
+      "seconds": 5409.112292399979,
+      "log_sha256": "c94e04c283b493b795f5512281cdaafc1573709f787ef892adad566f4f86acb1",
+      "receipt": ".cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/P8-ARTIFACT-GATE-921-result.json"
+    },
+    "json_x86": {"B": 53, "receipt": "P8-JSON-FIX-921-result.json", "log_sha256": "ed8e5d988557f6ff9e144977a8e7f6f8a7aab1e16479c79db622e1e98b80e8dd"},
+    "json_arm": {"B": 51, "machine": "aarch64", "receipt": "P8-JSON-ARM-921-result.json", "log_sha256": "c6674553b43b01e18f43211a65ef1bddc02325af03a0c796fa526bcfe5bf4532"},
+    "integrated_review": {"source": "921eef3db0e2a0bd03dbb6ed30765680ac6648de", "status": "CLOSED0", "receipt": "qualifier-json-final-review.json"}
+  },
+  "unchanged_sha256": {
+    "scripts/qualify_agy_artifact.py": "324cd2abea2c91030b6bcaebabff4210608dda4792f38aa8ac968d968fef676d",
+    "tests/unit/scaffold/test_qualify_agy_artifact.py": "c2348355fc534d83bde613d672662285fdfba80072006d44b011a8154ac7212d",
+    "docs/evidence/phase-8/report.md": "ea29e3a46985e6cdb55944213241d6c226535a0926ec043167ec7c6723bdee7b"
+  },
+  "after": {
+    "pr_body": "Updated to terminal gate921, B53, ARM51 and CLOSED0; gate09a explicitly INTERRUPTED/SUPERSEDED",
+    "pr_head": "bde6645ef7939fb9f2a8f7f03c985ce09e24bf04",
+    "draft": true,
+    "tests_run": 0,
+    "reason_no_tests": "Documentation/PR-state reconciliation only; all executable inputs and receipts unchanged"
+  },
+  "sync": "Initial sync returned LOCK_BUSY and was respected; no lock override or mirror-complete claim.",
+  "remaining": "Select and claim one genuinely missing unowned Gemini component from the effective plan in a narrow one-goal follow-up. Full Phase8/runtime/Core/portal/target/release and current-input integration remain open.",
+  "safety": "No Phase5/6/shared-tool edit, runtime, router, LIVE, paid call, sign-in, secrets, deployment or new schedule."
+}

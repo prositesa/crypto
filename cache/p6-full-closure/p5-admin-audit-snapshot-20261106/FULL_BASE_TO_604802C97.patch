@@ -1,0 +1,1418 @@
+diff --git a/docs/HANDOFF.md b/docs/HANDOFF.md
+index bc5a19561..bdbe62a96 100644
+--- a/docs/HANDOFF.md
++++ b/docs/HANDOFF.md
+@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
+ 
+ ## ملخص للمستخدم (Arabic summary for the user)
+ 
++- الإصلاح الأول اجتاز الحالات العشر على x86، بعد حفظ فشل الكود الأصلي. عولجت حالة الاستدعاء المتداخل التي وجدتها المراجعة؛ فحصها والفحوص القديمة المتأثرة والقبول الكامل ما زالت مطلوبة.
++
+ - ROOT تصحيحات ربط الأوامر اجتازت الثماني، وتصحيح ملكية الإغلاق اجتاز الست، وتصحيح شرط الاستيراد اجتاز أربع حالات جديدة. القوائم والترتيب وصلت لكلاودي لدفعات الفحص؛ باقي الاختبارات الفعلية والربط والنشر والقبول الكامل.
+ 
+ 
+@@ -154,6 +156,8 @@ historical entries are removed, user 2026-10-31).
+ 
+ ## Now (current entries only; 2026-11-05)
+ 
++- **P5 Admin audit snapshot CURRENT (UID / win-naji):** Draft PR141. Original b7db native causal is 0 PASS / 1 FAIL after committed20k seed, retained. First repair be0d82ef9 has qualified x86 PASS10, no skips, source2165/ZIP/image held and CID removed; raw b417a32f in REMEDY-BE0D82EF9. The queued-cancel attempt refused after native start; no runner was terminated. Root review found nested same-writer calls publish during an outer transaction and disable prefix reuse. A work-depth repair now defers publication to actual outer callback retirement; leaked active outer transactions still invalidate. A separate actual nested-call20k SystemClock service case was added. Product read500, original row verifier and all old assertions remain. Next: current statics, frozen nested and original affected contracts including H1-H5 anchors, integrated source review and current architecture/gates. No merge ACK or phase acceptance.
++
+ - **TO CODEX 01a187fc, FROM THE USER VIA CLAUDE 85437152 (2026-11-06): two more items move to Claude.** Asked what else Claude can take that Codex is not working on now, the user chose: (1) INTEGRATION of Codex's stuck draft PRs, and (2) B2 then B3 (Bybit). (1) Claude builds integration trains (claude/train-* branches = main + PR heads in dependency order), gates each train once (x86 full gate + router run) and, after your ACK per PR in HANDOFF, merges each PR with --match-head-commit and proves main's non-doc tree equals the gated tree. Claude never pushes to codex/* branches; a PR that needs a code change goes back to you, or to a claude/* follow-up branch if you release it. Please write in HANDOFF, in plain words, which of your open PRs are scope-complete and only blocked by RED gates (DB_WRITE_FAILED and the like), and their merge order; until then Claude triages from your rows and asks before merging anything. Trains start after the DB_WRITE_FAILED repair lands. (2) B2: PR102 (codex/p5-bybit-margin-facts fd9b53b00, untouched since 2026-11-05 04:01) is taken over: Claude continues from that head on claude/p5-bybit-b2 (your commits kept), finishes the open B2 items your PR body lists, and closes PR102 as superseded only after its whole change is proven included; then B3 (trailing activation price from core's own journalled request, never from a read) in the same recon_reads.py. Please do not edit src/trader/adapters/bybit/{recon_reads,user_stream,key_reads}.py meanwhile.
+ - **TO CODEX 01a187fc, FROM THE USER VIA CLAUDE 85437152 (2026-11-06): write so the user understands you.** The user read your message «فحوص حفظ سجل الأوامر المتأثرة نجحت بعد إصلاح ربط الساعة وخلل نسخ السجل. الحالتان اللتان نجحتا سابقًا محفوظتان ولم نعدهما...» and asked «وليش كاتب كذا كوديكس»; told that the messages are formal, compressed and full of internal terms, and that the HANDOFF entries glue words together without spaces, he said «ايوه علمه». From now on: (1) every message TO THE USER is short, plain, colloquial Arabic (the way he writes), says in everyday words what is done, what is left and what is next, explains or avoids internal terms (no 'ربط الساعة', 'لم نعدهما', hashes, file pins or run ids unless he asks); (2) every HANDOFF entry and row you write is readable English with normal spaces between words and short sentences (not 'CURRENTactual11923authoritativefull68413TERMINAL_RED'); keep only the ids a successor needs (branch, commit, PR, label, evidence path). When you next edit one of your own HANDOFF rows, rewrite it in this style. No rule about gates, evidence or honesty changes.
+ - **TO CODEX 01a187fc, FROM THE USER (2026-11-06, «وعلم كوديكس»): the order of work from here.** Most of your open PRs are held by RED full gates whose only failures are DB_WRITE_FAILED. Claude's full diagnostic run (full leg A with GC, thread and writer-stack sampling) is running now; when it ends Claude writes the repair, gates it, and only then starts the integration trains of your PRs. So: keep working on your active items (E17, SI9, order machine, P6 image/sbox); do not spend time rerunning whole gates that failed only on DB_WRITE_FAILED; and please list in HANDOFF which of your PRs are finished in scope and in what order they should merge, so the first train can start right after the repair.
+@@ -673,3 +677,5 @@ steps with CPython 3.14 and the same hash-pinned locks, as uid 1000, in separate
+ namespaces with the gate's own leg environments, and judges them with the gate's own
+ `observe()`/`compare()` against `scripts/linux_ledger.json`. The laptop's Docker gate stays the
+ authority.
++
++| P5 Admin audit snapshot | UID / win-naji | Draft141. Original causal0P1F retained; be0 native new10 PASS/source/image/CID qualified. Root nested-call finding repaired with outer-work publication and separate real20k service control, native pending. Old assertions/read500 preserved. Source review and affected architecture/gates remain; no merge ACK. |
+diff --git a/src/trader/store/audit_db.py b/src/trader/store/audit_db.py
+index 4b2bbd81d..a2529c84f 100644
+--- a/src/trader/store/audit_db.py
++++ b/src/trader/store/audit_db.py
+@@ -9,10 +9,11 @@ from __future__ import annotations
+ 
+ import hashlib
+ from dataclasses import dataclass
++from threading import Lock
+ from typing import TYPE_CHECKING, Final
+ from weakref import WeakKeyDictionary
+ 
+-from trader.store.connection import WriterConnection
++from trader.store.connection import ReaderConnection, WriterConnection
+ from trader_domain.canonical_json import loads_strict
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_records import GENESIS_HASH, JsonObject, canonical_json, plain_object
+@@ -20,7 +21,8 @@ from trader_domain.risk_records import GENESIS_HASH, JsonObject, canonical_json,
+ if TYPE_CHECKING:
+     from collections.abc import Callable
+ 
+-    from trader.store.connection import ReaderConnection
++    from trader.store.store import Store
++    from trader.store.writer_thread import WriterThread
+     from trader_domain.clock import Clock
+ 
+ BATCH: Final = 256
+@@ -198,7 +200,11 @@ class AuditLog:
+                 risk_record_hash,
+             ),
+         )
+-        return AuditHead(self.database_name, head.sequence + 1, row_hash)
++        result = AuditHead(self.database_name, head.sequence + 1, row_hash)
++        owner = self.handle.audit_prefix_owner
++        if type(owner) is NativeAuditPrefix and owner.owns_writer(self.handle):
++            owner.authored()
++        return result
+ 
+     def append(self, action: str, payload: object, context: AuditContext) -> AuditHead:
+         if type(self.handle) is not WriterConnection:
+@@ -222,6 +228,23 @@ class AuditLog:
+         """
+         if self._abort_check is not None:
+             self._abort_check()
++        if type(self.handle) is ReaderConnection:
++            owner = self.handle.audit_prefix_owner
++            offered = owner.for_reader(self.handle) if type(owner) is NativeAuditPrefix else None
++            if offered is None or offered.head.sequence == 0:
++                return self.verify()
++            anchor_head = offered.head
++            rows = self.handle.query(
++                "SELECT row_hash,prev_hash FROM audit_log WHERE seq=?", (anchor_head.sequence,)
++            )
++            if rows != [(anchor_head.row_hash, offered.previous)]:
++                return self.verify()
++            # Recompute the anchored row's complete body too, not just its hash
++            # column. The original per-row and per-call abort checks still run.
++            return self._verify_after(
++                AuditHead(self.database_name, anchor_head.sequence - 1, offered.previous),
++                anchor=anchor_head,
++            )
+         if type(self.handle) is not WriterConnection:
+             return self.verify()
+         cached = _VERIFIED_HEADS.get(self.handle)
+@@ -236,7 +259,7 @@ class AuditLog:
+         _VERIFIED_HEADS[self.handle] = head
+         return head
+ 
+-    def _verify_after(self, expected: AuditHead) -> AuditHead:
++    def _verify_after(self, expected: AuditHead, *, anchor: AuditHead | None = None) -> AuditHead:
+         while True:
+             if self._abort_check is not None:
+                 self._abort_check()
+@@ -247,31 +270,37 @@ class AuditLog:
+             if not rows:
+                 return expected
+             for values in rows:
+-                if self._abort_check is not None:
+-                    self._abort_check()
+-                row = dict(zip(_FIELDS.split(","), values, strict=True))
++                expected = self._checked_row(expected, values)
+                 if (
+-                    row["seq"] != expected.sequence + 1
+-                    or row["database_name"] != self.database_name
++                    anchor is not None
++                    and expected.sequence == anchor.sequence
++                    and (expected.row_hash != anchor.row_hash)
+                 ):
+-                    raise AuditIntegrityError("AUDIT_SEQUENCE_OR_DATABASE_CHANGED")
+-                if row["prev_hash"] != expected.row_hash or row["ts_ns"] != row["ts_utc_ns"]:
+-                    raise AuditIntegrityError("AUDIT_LINK_CHANGED")
+-                text = row["payload_json"]
+-                if type(text) is not str:
+-                    raise AuditIntegrityError("AUDIT_PAYLOAD_REFUSED")
+-                payload = loads_strict(text.encode("ascii"))
+-                if canonical_json(payload) != text or row["payload_hash"] != _sha(text):
+-                    raise AuditIntegrityError("AUDIT_PAYLOAD_CHANGED")
+-                body = _body({**row, "payload": payload})
+-                digest = hashlib.sha256(
+-                    bytes.fromhex(expected.row_hash) + canonical_json(body).encode("ascii")
+-                ).hexdigest()
+-                if digest != row["row_hash"]:
+-                    raise AuditIntegrityError("AUDIT_ROW_CHANGED")
+-                if self._abort_check is not None:
+-                    self._abort_check()
+-                expected = AuditHead(self.database_name, expected.sequence + 1, digest)
++                    raise AuditIntegrityError("AUDIT_VERIFIED_ANCHOR_CHANGED")
++
++    def _checked_row(self, expected: AuditHead, values: tuple[object, ...]) -> AuditHead:
++        if self._abort_check is not None:
++            self._abort_check()
++        row = dict(zip(_FIELDS.split(","), values, strict=True))
++        if row["seq"] != expected.sequence + 1 or row["database_name"] != self.database_name:
++            raise AuditIntegrityError("AUDIT_SEQUENCE_OR_DATABASE_CHANGED")
++        if row["prev_hash"] != expected.row_hash or row["ts_ns"] != row["ts_utc_ns"]:
++            raise AuditIntegrityError("AUDIT_LINK_CHANGED")
++        text = row["payload_json"]
++        if type(text) is not str:
++            raise AuditIntegrityError("AUDIT_PAYLOAD_REFUSED")
++        payload = loads_strict(text.encode("ascii"))
++        if canonical_json(payload) != text or row["payload_hash"] != _sha(text):
++            raise AuditIntegrityError("AUDIT_PAYLOAD_CHANGED")
++        body = _body({**row, "payload": payload})
++        digest = hashlib.sha256(
++            bytes.fromhex(expected.row_hash) + canonical_json(body).encode("ascii")
++        ).hexdigest()
++        if digest != row["row_hash"]:
++            raise AuditIntegrityError("AUDIT_ROW_CHANGED")
++        if self._abort_check is not None:
++            self._abort_check()
++        return AuditHead(self.database_name, expected.sequence + 1, digest)
+ 
+     def rows_with_prefix(self, prefix: str) -> tuple[tuple[str, JsonObject], ...]:
+         """(action, payload) of every row whose action starts with ``prefix``, in seq order:
+@@ -294,3 +323,216 @@ class AuditLog:
+         if not rows or type(rows[0][0]) is not str:
+             raise AuditIntegrityError("AUDIT_EFFECT_REFERENCE_MISSING")
+         return plain_object(loads_strict(rows[0][0].encode("ascii")))
++
++
++@dataclass(frozen=True, slots=True)
++class _ReaderOffer:
++    head: AuditHead
++    previous: str
++
++
++class NativeAuditPrefix:
++    """One actual writer's verified append-only prefix, never a caller checkpoint.
++
++    Reader reuse requires a fresh observation on THIS SQLite writer after the
++    reader has established its actual WAL snapshot. External SQLite commits or
++    native schema changes permanently disable this optimization for this owner.
++    They do not erase debt, approve data, or suppress the original full verifier.
++    """
++
++    def __init__(self, writer: WriterConnection, owner: WriterThread) -> None:
++        from trader.store.writer_thread import WriterThread as NativeWriter  # noqa: PLC0415 - native owner, avoid import cycle
++
++        if (
++            type(writer) is not WriterConnection
++            or type(owner) is not NativeWriter
++            or not writer.audit_observer_owned
++            or not (NativeWriter.audit_connection_is_owned(owner, writer))
++        ):
++            raise AuditIntegrityError("AUDIT_NATIVE_PREFIX_OWNER_REQUIRED")
++        self._writer, self._owner = writer, owner
++        self._state = Lock()
++        self._version = self._data_version()
++        self._epoch = writer.audit_schema_epoch
++        self._committed = AuditLog(writer, owner.clock).verify()
++        self._authored = self._committed
++        initial = writer.query(
++            "SELECT prev_hash FROM audit_log WHERE seq=?", (self._committed.sequence,)
++        )
++        previous = GENESIS_HASH if not initial else initial[0][0]
++        if type(previous) is not str:
++            raise AuditIntegrityError("AUDIT_NATIVE_PREFIX_ANCHOR_REFUSED")
++        self._committed_previous: str = previous
++        writer.audit_prefix_owner = self
++        self._available = self._version == self._data_version()
++        self._reader: ReaderConnection | None = None
++        self._read_store: Store | None = None
++        self._offered: _ReaderOffer | None = None
++        self._confirmed: _ReaderOffer | None = None
++
++    def owns_writer(self, writer: WriterConnection) -> bool:
++        return self._writer is writer and self._owner.audit_connection_is_owned(writer)
++
++    def _data_version(self) -> int:
++        rows = self._writer.query("PRAGMA data_version")
++        if len(rows) != 1 or len(rows[0]) != 1 or type(rows[0][0]) is not int:
++            raise AuditIntegrityError("AUDIT_NATIVE_VERSION_UNAVAILABLE")
++        return rows[0][0]
++
++    def authored(self) -> None:
++        """Verify one actual next row, never scan history on the financial queue."""
++        with self._state:
++            if not self._available:
++                return
++        try:
++            if (
++                not self._writer.audit_observer_owned
++                or self._writer.audit_schema_epoch != self._epoch
++                or self._data_version() != self._version
++            ):
++                self.invalidate()
++                return
++            rows = self._writer.query(
++                "SELECT " + _FIELDS + " FROM audit_log WHERE seq=?",  # noqa: S608 - fixed source columns
++                (self._authored.sequence + 1,),
++            )
++            if rows:
++                self._authored = AuditLog(self._writer, self._owner.clock)._checked_row(  # noqa: SLF001 - unchanged native row algorithm, same module
++                    self._authored, rows[0]
++                )
++        except Exception:  # noqa: BLE001 - proof failure cannot rewrite the original append result
++            self.invalidate()
++
++    def publish(self) -> None:
++        """Called only on the original writer thread, after the actual job exits."""
++        with self._state:
++            if not self._available:
++                return
++        try:
++            if (
++                not self._writer.audit_observer_owned
++                or self._writer.transaction_active
++                or self._writer.audit_schema_epoch != self._epoch
++                or self._data_version() != self._version
++            ):
++                self.invalidate()
++                return
++            verified = _VERIFIED_HEADS.get(self._writer)
++            head = self._authored
++            if verified is not None and verified.sequence > head.sequence:
++                head = verified
++            previous = GENESIS_HASH
++            if head.sequence:
++                rows = self._writer.query(
++                    "SELECT row_hash,prev_hash FROM audit_log WHERE seq=?", (head.sequence,)
++                )
++                if len(rows) != 1 or rows[0][0] != head.row_hash or type(rows[0][1]) is not str:
++                    self._authored = self._committed
++                    return  # A rolled-back candidate is never published.
++                previous = rows[0][1]
++            with self._state:
++                if self._available:
++                    self._committed = head
++                    self._committed_previous = previous
++        except Exception:  # noqa: BLE001 - optimization failure never changes the writer's result
++            self.invalidate()
++
++    def invalidate(self) -> None:
++        with self._state:
++            self._available = False
++            self._confirmed = None
++
++    def offer(self, reader: ReaderConnection, store: Store) -> None:
++        """Capture before BEGIN from the actual Store that opened this reader."""
++        from trader.store.store import Store as NativeStore  # noqa: PLC0415 - native issuer, avoid cycle
++
++        if (
++            type(store) is not NativeStore
++            or store.closed
++            or (
++                store._clock is not self._owner.clock  # noqa: SLF001 - actual Store resource custody
++                or not any(item is reader for item in store._readers)  # noqa: SLF001 - actual opened handles
++            )
++        ):
++            return
++        databases = reader.query("PRAGMA database_list")
++        main = [row[2] for row in databases if row[1] == "main"]
++        if (
++            type(reader) is not ReaderConnection
++            or reader.settings != self._writer.settings
++            or main != [str(self._writer.settings.path.resolve(strict=True))]
++        ):
++            return
++        with self._state:
++            self._reader = reader
++            self._read_store = store
++            self._offered = (
++                _ReaderOffer(self._committed, self._committed_previous) if self._available else None
++            )
++            self._confirmed = None
++        reader.audit_prefix_owner = self
++
++    def observe(self) -> object | None:
++        """Fixed native metadata work, on the actual serialized writer thread."""
++        with self._state:
++            offered = self._offered if self._available else None
++        if offered is None:
++            return None
++        before = self._data_version()
++        if (
++            self._writer.closed
++            or not self._writer.audit_observer_owned
++            or self._writer.transaction_active
++            or self._writer.audit_schema_epoch != self._epoch
++            or before != self._version
++        ):
++            self.invalidate()
++            return None
++        head = offered.head
++        if head.sequence and self._writer.query(
++            "SELECT row_hash FROM audit_log WHERE seq=?", (head.sequence,)
++        ) != [(head.row_hash,)]:
++            self.invalidate()
++            return None
++        if self._data_version() != before:
++            self.invalidate()
++            return None
++        with self._state:
++            return offered if self._available and self._offered is offered else None
++
++    def confirm(self, reader: ReaderConnection, deadline_ns: int, not_before_ns: int) -> None:
++        # The owner enqueues this fixed observation only NOW: observe_schema has
++        # already read the real WAL snapshot. No BEGIN-only freshness inference.
++        observed = self._owner.observe_audit_prefix(deadline_ns, not_before_ns=not_before_ns)
++        with self._state:
++            if self._reader is reader and observed is self._offered:
++                self._confirmed = self._offered
++
++    def for_reader(self, reader: ReaderConnection) -> _ReaderOffer | None:
++        with self._state:
++            if (
++                not self._available
++                or self._reader is not reader
++                or self._read_store is None
++                or self._read_store.closed
++                or self._read_store._clock is not self._owner.clock  # noqa: SLF001 - native lifetime
++                or not any(item is reader for item in self._read_store._readers)  # noqa: SLF001 - custody
++                or self._confirmed is None
++                or self._confirmed is not self._offered
++                or self._owner.closed
++                or self._writer.closed
++                or reader.closed
++                or not reader.snapshot_active
++                or reader.audit_prefix_owner is not self
++                or reader.settings != self._writer.settings
++            ):
++                return None
++            return self._confirmed
++
++    def release(self, reader: ReaderConnection) -> None:
++        with self._state:
++            if self._reader is reader:
++                self._reader = None
++                self._read_store = None
++                self._offered = self._confirmed = None
++        reader.audit_prefix_owner = None
+diff --git a/src/trader/store/connection.py b/src/trader/store/connection.py
+index 5180c4503..c651a0eac 100644
+--- a/src/trader/store/connection.py
++++ b/src/trader/store/connection.py
+@@ -261,6 +261,25 @@ def _writer_refusals(sql: str) -> Iterator[None]:
+         raise
+ 
+ 
++_AUDIT_SCHEMA_ACTIONS = frozenset(
++    getattr(sqlite3, name)
++    for name in (
++        "SQLITE_CREATE_INDEX",
++        "SQLITE_CREATE_TABLE",
++        "SQLITE_CREATE_TRIGGER",
++        "SQLITE_CREATE_VIEW",
++        "SQLITE_CREATE_VTABLE",
++        "SQLITE_DROP_INDEX",
++        "SQLITE_DROP_TABLE",
++        "SQLITE_DROP_TRIGGER",
++        "SQLITE_DROP_VIEW",
++        "SQLITE_DROP_VTABLE",
++        "SQLITE_ALTER_TABLE",
++        "SQLITE_REINDEX",
++    )
++)
++
++
+ class WriterConnection:
+     """The single read-write connection of one database file, bound to its writer lock."""
+ 
+@@ -279,6 +298,47 @@ class WriterConnection:
+         self._acquisition = acquisition
+         self._authorizer = authorizer
+         self._in_transaction = False
++        self._schema_epoch = 0
++        self.audit_prefix_owner: object | None = None
++        self._audit_observer: Callable[..., int] | None = None
++
++    def _observe_authorization(
++        self,
++        action: int,
++        arg1: str | None,
++        arg2: str | None,
++        dbname: str | None,
++        source: str | None,
++    ) -> int:
++        decision = self._authorizer(action, arg1, arg2, dbname, source)
++        if decision == sqlite3.SQLITE_OK and (
++            action in _AUDIT_SCHEMA_ACTIONS
++            or (
++                action == sqlite3.SQLITE_PRAGMA
++                and arg2 is not None
++                and arg1 is not None
++                and arg1.casefold() in {"schema_version", "writable_schema", "recursive_triggers"}
++            )
++        ):
++            self._schema_epoch += 1
++        return decision
++
++    @property
++    def audit_observer_owned(self) -> bool:
++        observer = self._audit_observer
++        return (
++            getattr(observer, "__self__", None) is self
++            and getattr(observer, "__func__", None) is WriterConnection._observe_authorization
++        )
++
++    @property
++    def audit_schema_epoch(self) -> int:
++        """Native accepted schema operations; diagnostic continuity, never permission."""
++        return self._schema_epoch
++
++    @property
++    def transaction_active(self) -> bool:
++        return self._connection().in_transaction
+ 
+     @classmethod
+     def open(
+@@ -305,7 +365,16 @@ class WriterConnection:
+         except BaseException:
+             conn.close()
+             raise
+-        return cls(settings, conn, lock, acquisition, authorizer)
++        try:
++            handle = cls(settings, conn, lock, acquisition, authorizer)
++            observer = handle._observe_authorization
++            conn.set_authorizer(observer)
++            handle._audit_observer = observer
++        except BaseException:
++            conn.close()
++            raise
++        else:
++            return handle
+ 
+     @property
+     def settings(self) -> DatabaseSettings:
+@@ -447,6 +516,7 @@ class ReaderConnection:
+         self._conn: sqlite3.Connection | None = conn
+         self._abort: Callable[[], None] | None = None
+         self._progress_error: Exception | None = None
++        self.audit_prefix_owner: object | None = None
+ 
+     @classmethod
+     def open(cls, settings: DatabaseSettings) -> Self:
+@@ -475,6 +545,10 @@ class ReaderConnection:
+             raise
+         return cls(settings, conn)
+ 
++    @property
++    def snapshot_active(self) -> bool:
++        return self._abort is not None and self._connection().in_transaction
++
+     @property
+     def settings(self) -> DatabaseSettings:
+         """The settings this handle was opened with."""
+diff --git a/src/trader/store/reader_thread.py b/src/trader/store/reader_thread.py
+index c9a2f305f..ae8605624 100644
+--- a/src/trader/store/reader_thread.py
++++ b/src/trader/store/reader_thread.py
+@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
+ from threading import Event, Lock, Thread, current_thread
+ 
+ from trader.store import Store
++from trader.store.audit_db import NativeAuditPrefix
+ from trader.store.connection import ReaderConnection
+ from trader.store.database_file import DatabaseFile
+ from trader.store.migrate import SchemaFact, observe_schema
+@@ -21,9 +22,12 @@ class ReaderThread:
+         schema: SchemaFact,
+         database: DatabaseFile,
+         alive: Callable[[], bool],
++        *,
++        audit_prefix: NativeAuditPrefix | None = None,
+     ) -> None:
+         self._settings, self._clock, self._schema = settings, clock, schema
+         self._database, self._alive = database, alive
++        self._audit_prefix = audit_prefix
+         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="store-reader")
+         self._admission, self._state = Lock(), Lock()
+         self._closed = self._failed = False
+@@ -103,27 +107,37 @@ class ReaderThread:
+                 raise ValueError("ADMIN_READER_FILE_CHANGED")
+             with Store(self._clock) as store:
+                 reader = store.open_reader(self._settings)
+-                with reader.snapshot(check):
+-                    observed = observe_schema(reader, self._clock)
+-                    if observed is None or (
+-                        observed.database_name,
+-                        observed.version,
+-                        observed.migration_name,
+-                        observed.checksum,
+-                        observed.schema_sha256,
+-                    ) != (
+-                        self._schema.database_name,
+-                        self._schema.version,
+-                        self._schema.migration_name,
+-                        self._schema.checksum,
+-                        self._schema.schema_sha256,
+-                    ):
+-                        raise ValueError("ADMIN_READER_SCHEMA_CHANGED")
+-                    result = operation(reader, check)
+-                    check()
+-                    if self._database.problems():
+-                        raise ValueError("ADMIN_READER_FILE_CHANGED")
+-                    return result, check
++                prefix = self._audit_prefix
++                if prefix is not None:
++                    prefix.offer(reader, store)
++                try:
++                    with reader.snapshot(check):
++                        observed = observe_schema(reader, self._clock)
++                        if observed is None or (
++                            observed.database_name,
++                            observed.version,
++                            observed.migration_name,
++                            observed.checksum,
++                            observed.schema_sha256,
++                        ) != (
++                            self._schema.database_name,
++                            self._schema.version,
++                            self._schema.migration_name,
++                            self._schema.checksum,
++                            self._schema.schema_sha256,
++                        ):
++                            raise ValueError("ADMIN_READER_SCHEMA_CHANGED")
++                        if prefix is not None:
++                            prefix.confirm(reader, deadline_ns, last)
++                            check()
++                        result = operation(reader, check)
++                        check()
++                        if self._database.problems():
++                            raise ValueError("ADMIN_READER_FILE_CHANGED")
++                        return result, check
++                finally:
++                    if prefix is not None:
++                        prefix.release(reader)
+         finally:
+             with self._state:
+                 if self._active is cancelled:
+diff --git a/src/trader/store/writer_thread.py b/src/trader/store/writer_thread.py
+index 13f963da6..42b82f76e 100644
+--- a/src/trader/store/writer_thread.py
++++ b/src/trader/store/writer_thread.py
+@@ -8,18 +8,22 @@ thread; asyncio callers use run(), synchronous P4/Journal ports use call().
+ from __future__ import annotations
+ 
+ import asyncio
++import sqlite3
+ import threading
+ from concurrent.futures import ThreadPoolExecutor
+ from typing import TYPE_CHECKING
+ 
+ from trader.store import Store
+-from trader.store.audit_db import AuditLog as Audit
++from trader.store.audit_db import AuditIntegrityError, NativeAuditPrefix
+ from trader.store.database_file import resolve_database_file
+-from trader.store.migrate import SchemaFact, migrate, observe_schema, require_full
++from trader.store.errors import StoreError
++from trader.store.migrate import MigrationError, SchemaFact, migrate, observe_schema, require_full
+ from trader.store.reader_thread import ReaderThread
++from trader_domain.clock import NS_PER_S
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable
++    from concurrent.futures import Future
+ 
+     from trader.store.connection import ReaderConnection, WriterConnection
+     from trader.store.settings import DatabaseSettings
+@@ -46,6 +50,12 @@ class WriterThread:
+         self._writer: WriterConnection | None = None
+         self._owner: int | None = None
+         self._closed = False
++        self._audit_metadata_lock = threading.Lock()
++        self._audit_future: Future[object | None] | None = None
++        self._audit_started: threading.Event | None = None
++        self._write_jobs = 0
++        self._work_depth = 0
++        self._audit_scheduling_unknown = False
+         try:
+             self.schema = self._executor.submit(self._open).result()
+             self._reader = self._make_reader()
+@@ -78,7 +88,9 @@ class WriterThread:
+                 and not writer.closed
+             )
+ 
+-        return ReaderThread(settings, clock, schema, database, same_owner)
++        return ReaderThread(
++            settings, clock, schema, database, same_owner, audit_prefix=self._audit_prefix
++        )
+ 
+     def _open(self) -> SchemaFact:
+         self._owner = threading.get_ident()
+@@ -86,8 +98,9 @@ class WriterThread:
+         try:
+             writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+             observed = migrate(writer, self.clock)
+-            Audit(writer, self.clock).verify()
+             self._database = resolve_database_file(self.settings.path, create=False)
++            self._store, self._writer = store, writer
++            self._audit_prefix = NativeAuditPrefix(writer, self)
+         except BaseException:
+             store.close()
+             raise
+@@ -98,7 +111,111 @@ class WriterThread:
+         if self._writer is None or threading.get_ident() != self._owner:
+             raise WriterClosedError("WRITER_NOT_OWNED")
+         require_full(self._writer)
+-        return operation(self._writer)
++        self._work_depth += 1
++        try:
++            return operation(self._writer)
++        finally:
++            self._work_depth -= 1
++            if self._work_depth == 0:
++                self._audit_prefix.publish()
++
++    def _retire_writer_job(self, retired: threading.Event) -> None:
++        with self._audit_metadata_lock:
++            if not retired.is_set():
++                retired.set()
++                self._write_jobs -= 1
++
++    def _admitted_work[T](
++        self, operation: Callable[[WriterConnection], T], retired: threading.Event
++    ) -> T:
++        try:
++            return self._work(operation)
++        finally:
++            # Retire before Future.set_result can wake the caller. Otherwise an
++            # already-finished job could falsely make the next long read busy.
++            self._retire_writer_job(retired)
++
++    def _canceled_writer_job[T](self, future: Future[T], retired: threading.Event) -> None:
++        if future.cancelled():
++            self._retire_writer_job(retired)
++
++    def _submit_work[T](self, operation: Callable[[WriterConnection], T]) -> Future[T]:
++        # This lock orders both actual queue admissions, not an idle hint. A
++        # financial job admitted first makes metadata fall back immediately.
++        retired = threading.Event()
++        with self._audit_metadata_lock:
++            if self._closed:
++                raise WriterClosedError("WRITER_CLOSED")
++            self._write_jobs += 1
++            try:
++                future = self._executor.submit(self._admitted_work, operation, retired)
++            except BaseException:
++                retired.set()
++                self._write_jobs -= 1
++                self._audit_scheduling_unknown = True
++                raise
++        future.add_done_callback(lambda done: self._canceled_writer_job(done, retired))
++        return future
++
++    @property
++    def closed(self) -> bool:
++        return self._closed
++
++    def audit_connection_is_owned(self, writer: WriterConnection) -> bool:
++        return not self._closed and self._writer is writer and threading.get_ident() == self._owner
++
++    def _observe_audit_prefix(self, started: threading.Event) -> object | None:
++        with self._audit_metadata_lock:
++            started.set()
++        writer = self._writer
++        if writer is None or not self.audit_connection_is_owned(writer):
++            return None
++        try:
++            require_full(writer)
++            return self._audit_prefix.observe()
++        except (AuditIntegrityError, MigrationError, StoreError, sqlite3.Error):
++            self._audit_prefix.invalidate()
++            return None  # No proof; the original reader verifier/checks still decide.
++
++    def observe_audit_prefix(self, deadline_ns: int, *, not_before_ns: int) -> object | None:
++        """One fixed coalesced metadata job, requested AFTER the reader's snapshot read.
++
++        A queued job starts after all snapshots that coalesced onto it. A job
++        already running cannot attest freshness for a newer caller. No history
++        scan, admin operation or unbounded callback queue reaches this executor.
++        """
++        with self._audit_metadata_lock:
++            if self._closed or self._write_jobs or self._audit_scheduling_unknown:
++                return None
++            now = self.clock.monotonic_ns()
++            if (
++                type(now) is not int
++                or type(deadline_ns) is not int
++                or type(not_before_ns) is not int
++                or not_before_ns < 0
++                or now < not_before_ns
++                or now < 0
++                or now >= deadline_ns
++            ):
++                return None
++            if self._audit_future is None or self._audit_future.done():
++                started = threading.Event()
++                try:
++                    self._audit_future = self._executor.submit(self._observe_audit_prefix, started)
++                except BaseException:
++                    self._audit_scheduling_unknown = True
++                    raise
++                self._audit_started = started
++            elif self._audit_started is None or self._audit_started.is_set():
++                return None
++            future = self._audit_future
++        current = self.clock.monotonic_ns()
++        if type(current) is not int or current < now or current >= deadline_ns:
++            return None
++        try:
++            return future.result(timeout=(deadline_ns - current) / NS_PER_S)
++        except TimeoutError:
++            return None  # The one owned metadata job is retained, never canceled.
+ 
+     def call[T](
+         self, operation: Callable[[WriterConnection], T], *, wait_timeout_ms: int | None = None
+@@ -115,14 +232,13 @@ class WriterThread:
+             return self._work(operation)
+         # Timeout bounds this caller only. Do not cancel: EX-16/CP-J1 allow a late
+         # atomic commit which recovery must merge with the emergency key.
+-        future = self._executor.submit(self._work, operation)
++        future = self._submit_work(operation)
+         return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+ 
+     async def run[T](self, operation: Callable[[WriterConnection], T]) -> T:
+         if self._closed:
+             raise WriterClosedError("WRITER_CLOSED")
+-        loop = asyncio.get_running_loop()
+-        return await loop.run_in_executor(self._executor, self._work, operation)
++        return await asyncio.wrap_future(self._submit_work(operation))
+ 
+     async def read_snapshot[T](
+         self, operation: Callable[[ReaderConnection, Callable[[], None]], T], *, timeout_ms: int
+diff --git a/tests/unit/service/test_admin_read_isolation.py b/tests/unit/service/test_admin_read_isolation.py
+index f5d7bd977..fe4765bff 100644
+--- a/tests/unit/service/test_admin_read_isolation.py
++++ b/tests/unit/service/test_admin_read_isolation.py
+@@ -8,12 +8,14 @@ from typing import Any
+ 
+ import pytest
+ 
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.execution.test_journal_model import make_record
+ from tests.unit.store.conftest import data_dir as data_dir  # noqa: PLC0414
+ from tests.unit.store.support import timeout_s
+ from trader.store import core_database_settings
+ from trader.store.audit_db import AuditLog
+ from trader.store.connection import ReaderConnection, WriterConnection
++from trader.store.journal_db import DbJournal
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.sys.service.admin_composition import compose_admin
+ from trader_domain.admin_wire import OrdersListRequest, ReadReply, RefusedReply
+@@ -26,7 +28,7 @@ def runtime(data_dir: Path) -> Iterator[ExecutionStoreRuntime]:
+     store = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=500)
+     try:
+         store.open_writer(core_database_settings(data_dir), wait_for_dead_holder=True)
+-        store.journal.reserve(make_record())
++        DbJournal(store.core_writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(make_record())
+         yield store
+     finally:
+         store.close()
+@@ -154,7 +156,10 @@ def test_active_read_retires_without_late_result_and_writer_stays_usable(
+                         await asyncio.sleep(0)
+             assert handles == [ReaderConnection]
+             if finish != "close":
+-                await asyncio.to_thread(runtime.journal.reserve, make_record(2))
++                await asyncio.to_thread(
++                    DbJournal(runtime.core_writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve,
++                    make_record(2),
++                )
+         finally:
+             release.set()
+             if not pending.cancelled():
+@@ -204,7 +209,10 @@ def test_readonly_snapshot_keeps_audit_and_rows_together_during_real_commit(
+         pending = asyncio.create_task(api.handle(1002, orders()))
+         try:
+             assert await asyncio.to_thread(entered.wait, timeout_s())
+-            await asyncio.to_thread(runtime.journal.reserve, make_record(3))
++            await asyncio.to_thread(
++                DbJournal(runtime.core_writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve,
++                make_record(3),
++            )
+         finally:
+             release.set()
+         first = await pending
+diff --git a/tests/unit/service/test_admin_reads.py b/tests/unit/service/test_admin_reads.py
+index 58206d67a..ba3c03758 100644
+--- a/tests/unit/service/test_admin_reads.py
++++ b/tests/unit/service/test_admin_reads.py
+@@ -7,29 +7,38 @@ from typing import cast
+ 
+ import pytest
+ 
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.execution.test_journal_model import make_record
++from tests.unit.recon.test_compare import fill
+ from tests.unit.store.conftest import clock as clock  # noqa: PLC0414 - fixture registration
+ from tests.unit.store.conftest import data_dir as data_dir  # noqa: PLC0414 - fixture registration
+ from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - fixture registration
+ from tests.unit.store.support import timeout_s
+ from tests.unit.store.test_amendments import observed
+ from trader.admin.api.api import ReadResult
+-from trader.store.audit_db import AuditLog
++from trader.store import audit_db, core_database_settings
++from trader.store.audit_db import AuditContext, AuditLog
++from trader.store.connection import WriterConnection
+ from trader.store.journal_db import DbJournal
+ from trader.store.migrate import paper_database_settings
+ from trader.store.repos.admin import AdminReadError, AdminReadRepository
++from trader.store.repos.portfolio import PortfolioRepository
++from trader.store.runtime import ExecutionStoreRuntime
+ from trader.store.writer_thread import WriterThread
++from trader.sys.service.admin_composition import compose_admin
+ from trader.sys.service.admin_reads import StoreAdminReads, _order
+ from trader_domain.admin_wire import (
+     AdminRequest,
++    FillsListRequest,
+     JournalTailRequest,
+     OrdersListRequest,
+     ReadReply,
+     encode_reply,
+ )
+-from trader_domain.clock import ManualClock
++from trader_domain.clock import ManualClock, SystemClock
+ from trader_domain.health_wire import WireError
+ from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_records import JsonObject
+ 
+ 
+ def orders(limit: int = 5, book: RiskBook = RiskBook.LIVE) -> OrdersListRequest:
+@@ -232,3 +241,144 @@ def test_full_frame_cap_refuses_actual_large_safe_order_rows(owner: WriterThread
+     adapter = StoreAdminReads(owner, timeout_ms=int(timeout_s() * 1000))
+     assert read(adapter, orders(500)) is None
+     assert changes(owner) == before
++
++
++def test_real_service_long_committed_history_keeps_original_500ms_read_budget(
++    data_dir: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Real SystemClock/SQLite and actual AdminApi; no exchange or live authority."""
++
++    clock = SystemClock()
++    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
++    try:
++        runtime.open_writer(core_database_settings(data_dir), wait_for_dead_holder=True)
++        owner = runtime.core_writer
++        record = make_record(1)
++        DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(record)
++        owner.call(
++            lambda _writer: PortfolioRepository(owner).fill(fill(trade_id="long-history-fill")),
++            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++        )
++
++        def seed(writer: WriterConnection) -> None:
++            audit = AuditLog(writer, clock)
++            with writer.transaction():
++                for index in range(20_000):
++                    audit.append_pending(
++                        "LONG_HISTORY",
++                        {"index": index},
++                        AuditContext("SYSTEM", "test.long-history"),
++                    )
++
++        owner.call(seed, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++        original = audit_db._body
++        checked: list[object] = []
++
++        def rows(values: dict[str, object]) -> JsonObject:
++            checked.append(values["seq"])
++            return original(values)
++
++        monkeypatch.setattr(audit_db, "_body", rows)
++        api = compose_admin(runtime)
++        assert runtime.journal_timeout_ms == 500
++        before = changes(owner)
++
++        async def scenario() -> None:
++            order_reply = await api.handle(1002, orders())
++            fill_reply = await api.handle(
++                1002,
++                FillsListRequest(
++                    v=1, request_id="long-fill", verb="fills.list", book=RiskBook.LIVE, limit=5
++                ),
++            )
++            journal_reply = await api.handle(
++                1002, JournalTailRequest(v=1, request_id="long-audit", verb="journal.tail", limit=5)
++            )
++            assert isinstance(order_reply, ReadReply)
++            assert isinstance(fill_reply, ReadReply)
++            assert isinstance(journal_reply, ReadReply)
++            assert len(order_reply.rows) == 1
++            assert dict(order_reply.rows[0])["client_id"] == record.client_id
++            assert len(fill_reply.rows) == 1
++            assert dict(fill_reply.rows[0])["trade_id"] == "long-history-fill"
++            assert len(journal_reply.rows) == 5
++
++        asyncio.run(scenario())
++        assert len(checked) == 3  # Complete native anchor body once per real request.
++        assert len(set(checked)) == 1
++        assert changes(owner) == before
++    finally:
++        runtime.close()
++
++
++def test_nested_native_writer_commit_preserves_real_long_history_service_budget(
++    data_dir: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Real SystemClock/SQLite and actual AdminApi; no exchange or live authority."""
++
++    clock = SystemClock()
++    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
++    try:
++        runtime.open_writer(core_database_settings(data_dir), wait_for_dead_holder=True)
++        owner = runtime.core_writer
++        record = make_record(1)
++        DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(record)
++        owner.call(
++            lambda _writer: PortfolioRepository(owner).fill(fill(trade_id="long-history-fill")),
++            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++        )
++
++        def seed(writer: WriterConnection) -> None:
++            audit = AuditLog(writer, clock)
++            with writer.transaction():
++                for index in range(20_000):
++                    audit.append_pending(
++                        "LONG_HISTORY",
++                        {"index": index},
++                        AuditContext("SYSTEM", "test.long-history"),
++                    )
++                owner.call(
++                    lambda same_writer: AuditLog(same_writer, clock).append_pending(
++                        "NESTED_COMMIT", {}, AuditContext("SYSTEM", "test.nested-history")
++                    )
++                )
++
++        owner.call(seed, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++        original = audit_db._body
++        checked: list[object] = []
++
++        def rows(values: dict[str, object]) -> JsonObject:
++            checked.append(values["seq"])
++            return original(values)
++
++        monkeypatch.setattr(audit_db, "_body", rows)
++        api = compose_admin(runtime)
++        assert runtime.journal_timeout_ms == 500
++        before = changes(owner)
++
++        async def scenario() -> None:
++            order_reply = await api.handle(1002, orders())
++            fill_reply = await api.handle(
++                1002,
++                FillsListRequest(
++                    v=1, request_id="long-fill", verb="fills.list", book=RiskBook.LIVE, limit=5
++                ),
++            )
++            journal_reply = await api.handle(
++                1002, JournalTailRequest(v=1, request_id="long-audit", verb="journal.tail", limit=5)
++            )
++            assert isinstance(order_reply, ReadReply)
++            assert isinstance(fill_reply, ReadReply)
++            assert isinstance(journal_reply, ReadReply)
++            assert len(order_reply.rows) == 1
++            assert dict(order_reply.rows[0])["client_id"] == record.client_id
++            assert len(fill_reply.rows) == 1
++            assert dict(fill_reply.rows[0])["trade_id"] == "long-history-fill"
++            assert len(journal_reply.rows) == 5
++
++        asyncio.run(scenario())
++        assert len(checked) == 3  # Complete native anchor body once per real request.
++        assert len(set(checked)) == 1
++        assert changes(owner) == before
++    finally:
++        runtime.close()
+diff --git a/tests/unit/store/test_audit_abort.py b/tests/unit/store/test_audit_abort.py
+index 5135fdb4c..8004e5ec6 100644
+--- a/tests/unit/store/test_audit_abort.py
++++ b/tests/unit/store/test_audit_abort.py
+@@ -1,12 +1,14 @@
+ """Additional real audit-chain verification/abort controls, independent of admin APIs."""
+ 
++import asyncio
+ import sqlite3
+ from contextlib import closing
+ 
+ import pytest
+ 
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - fixture registration
+-from trader.store import ReaderConnection, audit_db
++from trader.store import ReaderConnection, Store, WriterConnection, audit_db
+ from trader.store.audit_db import AuditContext, AuditHead, AuditIntegrityError, AuditLog
+ from trader.store.writer_thread import WriterThread
+ 
+@@ -126,3 +128,158 @@ def test_optional_check_never_bypasses_real_tampered_chain(
+     assert (calls > 0) is use_check
+     # Cache identity remains the original completed head, never the corrupt candidate.
+     assert owner.call(lambda writer: audit_db._VERIFIED_HEADS[writer]) == latest
++
++
++def append_native(owner: WriterThread, action: str) -> AuditHead:
++    return owner.call(
++        lambda writer: AuditLog(writer, owner.clock).append(
++            action, {"observed": action}, AuditContext("SYSTEM", "test.audit_native_prefix")
++        ),
++        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++    )
++
++
++async def native_snapshot_head(owner: WriterThread) -> AuditHead:
++    return await owner.read_snapshot(
++        lambda reader, check: AuditLog(reader, owner.clock, abort_check=check).verify_new(),
++        timeout_ms=500,
++    )
++
++
++@pytest.mark.parametrize("moment", ["before-read", "after-snapshot"])
++def test_native_prefix_does_not_hide_external_drop_restore_and_cookie_reset(
++    owner: WriterThread, monkeypatch: pytest.MonkeyPatch, moment: str
++) -> None:
++    append_native(owner, "ONE")
++    append_native(owner, "TWO")
++    latest = append_native(owner, "THREE")
++    assert asyncio.run(native_snapshot_head(owner)) == latest
++    changed = False
++
++    def damage() -> None:
++        nonlocal changed
++        if changed:
++            return
++        with closing(sqlite3.connect(owner.settings.path, autocommit=True)) as raw:
++            definition = raw.execute(
++                "SELECT sql FROM sqlite_master WHERE name='audit_log_no_update'"
++            ).fetchone()[0]
++            version = raw.execute("PRAGMA schema_version").fetchone()[0]
++            assert type(version) is int
++            raw.execute("BEGIN IMMEDIATE")
++            raw.execute("DROP TRIGGER audit_log_no_update")
++            raw.execute("UPDATE audit_log SET action='FORGED' WHERE seq=1")
++            raw.execute(definition)
++            raw.execute(f"PRAGMA schema_version={version}")
++            raw.execute("COMMIT")
++        changed = True
++
++    if moment == "before-read":
++        damage()
++        with pytest.raises(AuditIntegrityError):
++            asyncio.run(native_snapshot_head(owner))
++    else:
++        original = owner.observe_audit_prefix
++
++        def after_snapshot(deadline_ns: int, *, not_before_ns: int) -> object | None:
++            damage()  # Native reader schema query has already pinned the old WAL view.
++            return original(deadline_ns, not_before_ns=not_before_ns)
++
++        monkeypatch.setattr(owner, "observe_audit_prefix", after_snapshot)
++        assert asyncio.run(native_snapshot_head(owner)) == latest
++        with pytest.raises(AuditIntegrityError):
++            asyncio.run(native_snapshot_head(owner))
++    assert changed
++
++
++def test_native_prefix_never_publishes_rolled_back_authored_rows(owner: WriterThread) -> None:
++    first = append_native(owner, "COMMITTED")
++
++    def rollback(writer: WriterConnection) -> None:
++        with writer.transaction():
++            AuditLog(writer, owner.clock).append_pending(
++                "ROLLBACK", {"never": "committed"}, AuditContext("SYSTEM", "test.rollback-prefix")
++            )
++            raise RuntimeError("ROLLBACK_NATIVE_UNIT")
++
++    with pytest.raises(RuntimeError, match="ROLLBACK_NATIVE_UNIT"):
++        owner.call(rollback, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    assert asyncio.run(native_snapshot_head(owner)) == first
++    actual = append_native(owner, "AFTER_ROLLBACK")
++    assert actual.sequence == first.sequence + 1
++    assert asyncio.run(native_snapshot_head(owner)) == actual
++    assert owner.call(lambda writer: AuditLog(writer, owner.clock).verify()) == actual
++
++
++def test_native_prefix_newer_than_real_reader_snapshot_falls_back_to_whole_verification(
++    owner: WriterThread,
++) -> None:
++    first = append_native(owner, "OLD_VIEW")
++    with (
++        Store(owner.clock) as store,
++        store.open_reader(owner.settings) as reader,
++        reader.snapshot(lambda: None),
++    ):
++        assert AuditLog(reader, owner.clock).head() == first
++        latest = append_native(owner, "NEW_VIEW")
++        prefix = owner._audit_prefix
++        prefix.offer(reader, store)  # Deliberately later than this already-pinned old snapshot.
++        try:
++            prefix.confirm(
++                reader, owner.clock.monotonic_ns() + 500_000_000, owner.clock.monotonic_ns()
++            )
++            assert AuditLog(reader, owner.clock).verify_new() == first
++            assert latest.sequence == first.sequence + 1
++        finally:
++            prefix.release(reader)
++    assert asyncio.run(native_snapshot_head(owner)) == latest
++
++
++def test_native_prefix_refuses_a_real_foreign_reader_even_with_copied_settings(
++    owner: WriterThread,
++) -> None:
++    from trader.store import core_database_settings  # noqa: PLC0415 - actual second SQLite file
++
++    append_native(owner, "NATIVE")
++    directory = owner.settings.path.parent / "foreign-prefix"
++    directory.mkdir()
++    foreign = WriterThread(core_database_settings(directory), owner.clock)
++    try:
++        expected = append_native(foreign, "FOREIGN")
++        with Store(owner.clock) as store, store.open_reader(foreign.settings) as reader:
++            reader._settings = (
++                owner.settings
++            )  # DATA attack; actual SQLite database_list stays foreign.
++            with reader.snapshot(lambda: None):
++                owner._audit_prefix.offer(reader, store)
++                assert reader.audit_prefix_owner is None
++                assert owner._audit_prefix.for_reader(reader) is None
++                assert AuditLog(reader, owner.clock).verify_new() == expected
++    finally:
++        foreign.close()
++
++
++def test_native_schema_epoch_observes_real_actions_without_weakening_audit_authorizer(
++    owner: WriterThread,
++) -> None:
++    from trader.store import StatementRefusedError  # noqa: PLC0415 - original public refusal
++
++    append_native(owner, "IMMUTABLE")
++    before = owner.call(lambda writer: writer.audit_schema_epoch)
++    owner.call(
++        lambda writer: writer.execute("CREATE TABLE native_prefix_probe(value INTEGER)"),
++        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++    )
++    owner.call(
++        lambda writer: writer.execute("DROP TABLE native_prefix_probe"),
++        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++    )
++    assert owner.call(lambda writer: writer.audit_schema_epoch) > before
++    for sql in ("UPDATE audit_log SET action='FORGED'", "DELETE FROM audit_log"):
++
++        def refused(writer: WriterConnection, statement: str = sql) -> None:
++            writer.execute(statement)
++
++        with pytest.raises(StatementRefusedError):
++            owner.call(refused, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    assert asyncio.run(native_snapshot_head(owner)).sequence == 1
+diff --git a/tests/unit/store/test_reader_thread.py b/tests/unit/store/test_reader_thread.py
+index ecd67f60b..cf6059e8e 100644
+--- a/tests/unit/store/test_reader_thread.py
++++ b/tests/unit/store/test_reader_thread.py
+@@ -12,8 +12,15 @@ from typing import Never, cast
+ 
+ import pytest
+ 
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.execution.test_journal_model import make_record
+-from trader.store import DatabaseSettings, ReaderConnection, ReadOnlyViolationError, Row
++from trader.store import (
++    DatabaseSettings,
++    ReaderConnection,
++    ReadOnlyViolationError,
++    Row,
++    WriterConnection,
++)
+ from trader.store.journal_db import DbJournal
+ from trader.store.migrate import MigrationError
+ from trader.store.writer_thread import WriterClosedError, WriterThread
+@@ -266,7 +273,10 @@ def test_operation_or_submit_errors_release_real_resources_and_recover(
+         if fault == "submit":
+             with pytest.raises(TimeoutError, match="UNAVAILABLE"):
+                 await owner.read_snapshot(one, timeout_ms=500)
+-            journal, record = DbJournal(owner, timeout_ms=500), make_record(12)
++            journal, record = (
++                DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
++                make_record(12),
++            )
+             await asyncio.to_thread(journal.reserve, record)
+             assert tuple(journal.load_keys()) == (record.key,)
+             owner.close()
+@@ -427,7 +437,7 @@ def test_native_thread_start_failure_after_enqueue_retires_only_reader_until_own
+         assert calls == []
+         assert owner._reader._active is None
+         assert not owner._reader._admission.locked()
+-        journal, record = DbJournal(owner, timeout_ms=500), make_record(13)
++        journal, record = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), make_record(13)
+         await asyncio.to_thread(journal.reserve, record)
+         assert tuple(journal.load_keys()) == (record.key,)
+         owner.close()
+@@ -445,3 +455,182 @@ def test_native_thread_start_failure_after_enqueue_retires_only_reader_until_own
+             reopened.close()
+ 
+     asyncio.run(scenario())
++
++
++def test_held_financial_writer_does_not_consume_reader_budget_waiting_for_metadata(
++    owner: WriterThread,
++) -> None:
++    from trader.store.audit_db import AuditContext, AuditLog  # noqa: PLC0415 - actual audit path
++
++    expected = owner.call(
++        lambda writer: AuditLog(writer, owner.clock).append(
++            "ONE", {}, AuditContext("SYSTEM", "test.metadata-busy")
++        ),
++        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++    )
++    gate = Gate()
++
++    async def scenario() -> None:
++        blocked = asyncio.create_task(owner.run(lambda _writer: gate.pause()))
++        try:
++            await gate.started()
++            actual = await owner.read_snapshot(
++                lambda reader, check: AuditLog(reader, owner.clock, abort_check=check).verify_new(),
++                timeout_ms=500,
++            )
++            assert actual == expected
++            assert not gate.release.is_set()
++            assert not blocked.done()
++            assert owner._audit_future is None
++        finally:
++            gate.release.set()
++            await blocked
++        assert await owner.read_snapshot(one, timeout_ms=500) == [(41,)]
++
++    asyncio.run(scenario())
++
++
++def test_running_old_metadata_cannot_attest_a_later_snapshot(
++    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    from trader.store import audit_db  # noqa: PLC0415 - transparent native codec instrumentation
++    from trader.store.audit_db import AuditContext, AuditLog  # noqa: PLC0415
++    from trader_domain.risk_records import JsonObject  # noqa: PLC0415
++
++    for action in ("ONE", "TWO", "THREE"):
++
++        def append_row(writer: WriterConnection, name: str = action) -> None:
++            AuditLog(writer, owner.clock).append(
++                name, {}, AuditContext("SYSTEM", "test.started-metadata")
++            )
++
++        owner.call(append_row, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++    gate = Gate()
++    prefix = owner._audit_prefix
++    original_observe, original_body = prefix.observe, audit_db._body
++    checked: list[object] = []
++
++    def held() -> object | None:
++        gate.pause()  # The actual metadata worker has already marked itself started.
++        return original_observe()
++
++    def counted(values: dict[str, object]) -> JsonObject:
++        checked.append(values["seq"])
++        return original_body(values)
++
++    monkeypatch.setattr(prefix, "observe", held)
++    monkeypatch.setattr(audit_db, "_body", counted)
++
++    async def read_head() -> object:
++        return await owner.read_snapshot(
++            lambda reader, check: AuditLog(reader, owner.clock, abort_check=check).verify_new(),
++            timeout_ms=500,
++        )
++
++    async def scenario() -> None:
++        first = asyncio.create_task(read_head())
++        retained = None
++        try:
++            await gate.started()
++            first.cancel()
++            with pytest.raises(asyncio.CancelledError):
++                await first
++            await asyncio.to_thread(drained, owner)
++            retained = owner._audit_future
++            assert retained is not None
++            assert not retained.done()
++            # Independent original full verification remains usable. A running
++            # observation from the old snapshot supplies no freshness authority.
++            assert await read_head() is not None
++            assert len(checked) == 3
++            assert owner._audit_future is retained
++            assert not retained.done()
++        finally:
++            gate.release.set()
++            if not first.done():
++                first.cancel()
++            await asyncio.gather(first, return_exceptions=True)
++            await asyncio.to_thread(drained, owner)
++        assert retained is not None
++        assert await asyncio.to_thread(retained.result, 5) is None
++        monkeypatch.setattr(prefix, "observe", original_observe)
++        checked.clear()
++        assert await read_head() is not None
++        assert len(checked) == 1
++
++    asyncio.run(scenario())
++
++
++def test_prestart_metadata_pause_coalesces_canceled_readers_into_one_owned_future(
++    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """DATA scheduler pause before the real metadata observer's first instruction."""
++    from trader.store.audit_db import AuditContext, AuditLog  # noqa: PLC0415
++
++    expected = owner.call(
++        lambda writer: AuditLog(writer, owner.clock).append(
++            "ONE", {}, AuditContext("SYSTEM", "test.metadata-coalesce")
++        ),
++        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++    )
++    gate, requested = Gate(), threading.Event()
++    original_worker, original_request = owner._observe_audit_prefix, owner.observe_audit_prefix
++
++    def prestart(started: threading.Event) -> object | None:
++        gate.pause()
++        return original_worker(started)
++
++    def notified(deadline_ns: int, *, not_before_ns: int) -> object | None:
++        requested.set()
++        return original_request(deadline_ns, not_before_ns=not_before_ns)
++
++    monkeypatch.setattr(owner, "_observe_audit_prefix", prestart)
++    monkeypatch.setattr(owner, "observe_audit_prefix", notified)
++
++    async def scenario() -> None:
++        retained = None
++        tasks: list[asyncio.Task[object]] = []
++        try:
++            for _index in range(3):
++                requested.clear()
++                task = asyncio.create_task(
++                    owner.read_snapshot(
++                        lambda reader, check: AuditLog(
++                            reader, owner.clock, abort_check=check
++                        ).verify_new(),
++                        timeout_ms=20,
++                    )
++                )
++                tasks.append(task)
++                assert await asyncio.to_thread(requested.wait, 5)
++                await gate.started()
++                task.cancel()
++                with pytest.raises(asyncio.CancelledError):
++                    await task
++                await asyncio.to_thread(drained, owner)
++                if retained is None:
++                    retained = owner._audit_future
++                assert retained is not None
++                assert owner._audit_future is retained
++                assert not retained.done()
++        finally:
++            gate.release.set()
++            for pending in tasks:
++                if not pending.done():
++                    pending.cancel()
++            await asyncio.gather(*tasks, return_exceptions=True)
++            await asyncio.to_thread(drained, owner)
++        assert retained is not None
++        assert await asyncio.to_thread(retained.result, 5) is None
++        monkeypatch.setattr(owner, "_observe_audit_prefix", original_worker)
++        actual = await owner.read_snapshot(
++            lambda reader, check: AuditLog(reader, owner.clock, abort_check=check).verify_new(),
++            timeout_ms=500,
++        )
++        assert actual == expected
++        current = owner._audit_future
++        assert current is not None
++        assert current is not retained
++        assert current.done()
++
++    asyncio.run(scenario())

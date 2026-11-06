@@ -1,0 +1,69 @@
+{
+  "status": "SOURCE_INTEGRATED_REVIEW_CLOSED0_X86_QUALIFIED_DEPENDENCY_HELD",
+  "head": "604802c97821a2a6ff68544d94625d6a70545c86",
+  "base": "abe19cb0cd687f3fc0b093472f36ca0e2e6d6bc2",
+  "file_count": 2165,
+  "zip_sha256": "2039023c1858fa55cbd4ab23e3affd5243b1328d2ee118706a6e96b6855527f9",
+  "changed_pins": {
+    "docs/HANDOFF.md": "6caee4ab9f3798035ad06f031a437888d6f03fe6e655a6d0c4ca6c09c0221bf9",
+    "src/trader/store/audit_db.py": "c714bd7211a2cd8db2ca6ccaf1b4289b8e252707cf181c309523e76544ffc848",
+    "src/trader/store/connection.py": "a1f63beff3640132eafd2b981beab0ce8f941b8e042d52c872b993bedef022c1",
+    "src/trader/store/reader_thread.py": "c22838a3c71e72156ddc0d00ff16dfddfb479502da711ffb909a83df1d3e8f99",
+    "src/trader/store/writer_thread.py": "db1f08400f15ff82cf977e4fda1c894042dff0a032d0fd6bfa19d67d88a8bba0",
+    "tests/unit/service/test_admin_read_isolation.py": "b39f3c4e5b2dff0116f6cd5231f935abda3dadf1229fb7c01f33a86ecbbcd309",
+    "tests/unit/service/test_admin_reads.py": "72b7ca7f1bee6d9119adde198e06e10c8cfdbc615ba43e2e09e098596ee799c7",
+    "tests/unit/store/test_audit_abort.py": "4149c50c77c88e956ec0228e0195860b192f857ed8579ac3e3486481b540690f",
+    "tests/unit/store/test_reader_thread.py": "baa7003dd4f00dd20edf84af9d8160bdab9e215bfcb84e03e403e418d502dc74"
+  },
+  "source_paths_changed": 4,
+  "leased_source_paths_unchanged": 5,
+  "whole_test_paths_changed": 4,
+  "whole_test_paths_unchanged": 2,
+  "original_causal": "0PASS1FAIL, source-held call-phase UNAVAILABLE after committed20k seed",
+  "native_pending": "ARM, current-main affected architecture and authoritative gates remain; no current full acceptance",
+  "proofs": [
+    "CURRENT_SOURCE_PRESERVATION_PROOF.json",
+    "HARDENING_MOVE_PREFLIGHT.json",
+    "STATIC-WIP-6.json",
+    "NEW_REMEDY_SELECTOR_PROOF.json",
+    "ORIGINAL_CAUSAL_TERMINAL.json",
+    "FIRST_REMEDY_NEW10_TERMINAL.json",
+    "NESTED_TEST_PRESERVATION.json",
+    "STATIC-NESTED-1.json",
+    "NESTED_AND_OLD_AFFECTED_PREFLIGHT.json",
+    "HARDENING_MOVE_FINAL_PROOF.json"
+  ],
+  "safety": "Native same-writer data_version after actual WAL snapshot; financial queued/inflight admissions force immediate full verification fallback. External change permanently disables reuse. Anchor full body and tail original validation. No product budget change.",
+  "debt": [
+    "Inherited train6 inclusion/current-main input qualification",
+    "Affected architecture, native ARM and authoritative gates",
+    "No full phase or production factory acceptance"
+  ],
+  "source_finding": "Nested actual-writer publication finding is remedied and closed by the integrated independent review; x86 nested/current affected113 qualified.",
+  "prior_native": "be0 new10 qualified PASS, raw b417a32fa9b61f6392964d011b408c9aa6b0b1497a94d8e79e1fe6b6e3f56512; no replay",
+  "current_native": {
+    "status": "QUALIFIED_FOCUSED_113_PASS_ONLY",
+    "head": "604802c97821a2a6ff68544d94625d6a70545c86",
+    "files": 2165,
+    "zip_sha256": "2039023c1858fa55cbd4ab23e3affd5243b1328d2ee118706a6e96b6855527f9",
+    "raw_sha256": "a3e9b429b943830059ab360c3d0d10a4dd0467c8fbc4acedb64ca51f3f9666e6",
+    "image_before_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "tracked_and_archive_after_held": true,
+    "owned_CID_absent": true,
+    "counts": {
+      "passed": 113
+    },
+    "skips": {},
+    "deselected": 0,
+    "source_review": "OPEN one integrated Root batch",
+    "whole_gate_or_phase_accepted": false,
+    "prior_be0_new10": "PASS10 historical retained, not replayed"
+  },
+  "independent_review": {
+    "status": "CLOSED_NO_BLOCKING_SOURCE_FINDINGS",
+    "sha256": "4ae0e8ab97e2bd39efaa6ca4fca999a11ad5fc26fd96cf2d6073145b5944d9dc",
+    "source": "604802c97821a2a6ff68544d94625d6a70545c86",
+    "own_changed_test_old_assertions": 131,
+    "all_six_leased_test_old_assertions": 190
+  }
+}

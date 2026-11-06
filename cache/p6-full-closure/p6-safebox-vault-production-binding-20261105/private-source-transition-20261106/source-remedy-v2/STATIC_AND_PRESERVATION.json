@@ -1,0 +1,60 @@
+{
+  "status": "STATIC_GREEN_REMEDY_PENDING_INVERSE_REVIEW_NATIVE",
+  "checks": [
+    {
+      "name": "format",
+      "returncode": 0
+    },
+    {
+      "name": "ruff",
+      "returncode": 0
+    },
+    {
+      "name": "mypy",
+      "returncode": 0
+    }
+  ],
+  "kernel_sha256": "0c2a36d76eb9513e7fbfe5a3ec23aff6db97e02d8f399792f07d6ec4bc8af116",
+  "old_named_nodes_exact": 213,
+  "old_modified_fixture_nodes": [
+    {
+      "path": "tests/unit/deploy/test_image_supervisor.py",
+      "function": "test_wrapper_owned_fifo_survives_native_exec_when_fd3_is_free_or_occupied",
+      "old_assert_nodes_preserved": 6,
+      "new_assert_nodes": 9
+    },
+    {
+      "path": "tests/unit/deploy/test_image_supervisor.py",
+      "function": "test_product_data_or_pid_io_refusal_selects_only_maintenance",
+      "old_assert_nodes_preserved": 9,
+      "new_assert_nodes": 10
+    },
+    {
+      "path": "tests/unit/deploy/test_image_supervisor.py",
+      "function": "test_unavailable_root_control_never_uses_a_maintenance_fallback",
+      "old_assert_nodes_preserved": 1,
+      "new_assert_nodes": 1
+    }
+  ],
+  "all_old216_assertions_preserved": true,
+  "all_original48_new_tests_AST_held": true,
+  "new_ordinary_cases": 50,
+  "new_causal_cases": 2,
+  "native": "ALL_UNRUN; no source finding relabelled nativeFAIL",
+  "production_fix": "actual waitpid retires Runtime child/kill authority before fallible cleanup; retained I/O holder contains no PID; permanent cleanup debt; one close attempt per descriptor, independent cleanup",
+  "manual_fixture_fix": "explicit existing watchdog delivery2; full recursive encrypted-history inventory; native guards untouched",
+  "old_fixture_fix": "explicit missing private mount DATA port and DATA registration-before-key/native FIFO exec; no native Root approval",
+  "pins": {
+    "src/trader/admin/vault/filevault.py": "156d77bcbb80eed59603f8fc8dc6d2cf3ff6478761da5dac601ac744bcfd2a68",
+    "src/trader/admin/vault/vault_commands.py": "312497aa7fd180665ee2102fc89cfbdf2f6aaec85237e64a79512006dfa1c117",
+    "tests/unit/vault/test_file_vault_io.py": "c5478c36e46ca6395941d0570660d61cc87e58d390a6a7a977122ff9aea3215f",
+    "tests/unit/vault/test_vault_commands.py": "756004c26bcc09004b8c9acf35fbed0dc1bc1f3dbbcf1f57a5ab30879746ab8b",
+    "tests/unit/vault/test_linux_cli.py": "25e307d4105b8f672299b43841d2c39b0f8e2765315215ac7583cf897e6bc24f",
+    "deploy/router/supervisor.py": "0c2a36d76eb9513e7fbfe5a3ec23aff6db97e02d8f399792f07d6ec4bc8af116",
+    "deploy/router/supervisor_image.py": "83599150da2e1d83f9cb70dc72776fe07c2399cfe3687de3a1139b3cba46b7f7",
+    "tests/unit/deploy/test_supervisor.py": "0b957e835eabea0ac4cb62b3b90267873628e0b8346c200bcea5981b1fcded3a",
+    "tests/unit/deploy/test_image_supervisor.py": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "202424c0cfa09631163761002c213895145e50ae4ad45b56918db930fd4b9043",
+    "tests/unit/deploy/test_sbox_source_preparation_kit.py": "55884443b8698df6ec65ab4fb446ce24071efb93e2eb1828bddfd0562ca37613"
+  }
+}

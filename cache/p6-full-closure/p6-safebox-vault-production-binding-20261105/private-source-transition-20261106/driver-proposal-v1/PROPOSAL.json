@@ -1,0 +1,85 @@
+{
+  "status": "PROPOSAL_ONLY_EXECUTION_DISABLED",
+  "source_under_review": "33e1f67259ebe3b9467f7294b5c83039fad7a7e5",
+  "blocking_review_findings": [
+    "two Root helpers lack explicit core watchdog delivery",
+    "complete helper reads actual backup directory as a file",
+    "production stale Runtime numeric authority after post-waitpid cleanup error"
+  ],
+  "ordinary": {
+    "runner": "exact frozen scripts/linux_gate.py pytest --leg A",
+    "selectors": "CURRENT_NEW48_SELECTORS.txt",
+    "cases": 48,
+    "extra_affected_old_controls": [
+      {
+        "file": "tests/unit/deploy/test_image_supervisor.py",
+        "function": "test_wrapper_owned_fifo_survives_native_exec_when_fd3_is_free_or_occupied",
+        "cases": 2
+      },
+      {
+        "file": "tests/unit/deploy/test_image_supervisor.py",
+        "function": "test_product_data_or_pid_io_refusal_selects_only_maintenance",
+        "cases": 6
+      },
+      {
+        "file": "tests/unit/deploy/test_image_supervisor.py",
+        "function": "test_unavailable_root_control_never_uses_a_maintenance_fallback",
+        "cases": 1
+      }
+    ],
+    "separate_receipts": true,
+    "no_replay": "none of these current cases has executed; retained queues produced no test result"
+  },
+  "Root_cases": {
+    "borrower": "_root_source_borrower_native_case",
+    "unknown-work": "_root_source_unknown_work_native_case",
+    "complete": "_root_source_complete_native_case"
+  },
+  "Root_container_contract": {
+    "count": 3,
+    "isolation": "one fresh throwaway container per literal helper; fresh anonymous /data and /scratch for each",
+    "root_fixture_parent": "/data/public-source-fixture",
+    "uid": "actual0:0; actual helper drops child to1001 through original ServiceSpec/setpriv",
+    "platform": "original native linux/amd64 only; no ARM emulation",
+    "memory": "original frozen runner MEMORY_LIMIT=4g; no increase",
+    "semaphore": "original run_container/acquire_slot,6 global slots unchanged",
+    "network": false,
+    "source_mount": "verified immutable source projection at /work, read-only",
+    "forbidden_mounts": [
+      "product data",
+      "router data",
+      "home/credentials",
+      "Docker socket"
+    ],
+    "timer": "original run_container180s containment, no new retry or cap",
+    "cleanup": "original --rm + init; verify own label inventory absent after run, including failure; no unrelated container removal"
+  },
+  "metadata_projection": {
+    "source_ready_archive": "kept immutable",
+    "driver_source": "separate declared projection, every tracked byte equals reviewed Git blob",
+    "git": "only .git/HEAD containing actual committed source SHA; original git_head reads this exact file without invoking git",
+    "not_pure_git_checkout": true,
+    "all_other_inputs": "before/after ALL tracked source/physical/ZIP, index bytes+stage entries, image ID, runner hash; use git --no-optional-locks for metadata reads"
+  },
+  "strict_qualification": {
+    "required": [
+      "original RUN exact schema/statusPASS/returncode0",
+      "exact single helper completion marker from original source emitter",
+      "actual Linux x86_64/Python3.14.8 and requested native UID facts",
+      "zero skips",
+      "no timeout",
+      "all source/ZIP/image pins held before and after",
+      "own container removed naturally"
+    ],
+    "refuse": "unknown/missing/multiple marker, skipped/setup/cleanup/source failure remains RED_OR_UNQUALIFIED",
+    "authority_denials": [
+      "no actual PID1/installed-image factory acceptance",
+      "no router/ARM acceptance",
+      "no private Core migration data proof",
+      "no SBox import/init/slot acceptance",
+      "no deployment/phase acceptance"
+    ]
+  },
+  "fixture_setup": "only public synthetic encrypted FileVault dataset; explicit root0 creation/chown is DATA. Never inspect/adopt an existing /data/vault. Root parents must be genuine isolated Root-owned traversal-safe layout; no ancestor healing.",
+  "next": "finish one UID batch review, apply coherent source/fixture remedy, repin proposal and get Root fixed-purpose driver disposition before execution"
+}

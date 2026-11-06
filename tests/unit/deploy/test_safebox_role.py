@@ -272,7 +272,22 @@ def _root_sbox_role() -> None:  # noqa: PLR0915 -- One complete native Root proc
             assert "NoNewPrivs:\t1" in status
             assert "CapEff:\t0000000000000000" in status
             assert "CapBnd:\t0000000000000000" in status
-            assert "Groups:\t\n" in status
+            group_fields = [
+                line.partition(":")[2]
+                for line in status.splitlines()
+                if line.partition(":")[0] == "Groups"
+            ]
+            sys.stdout.write(
+                "SBOX-FIXTURE-GROUPS "
+                + json.dumps(
+                    {
+                        "count": len(group_fields),
+                        "fields": [part[:256] for part in group_fields[:2]],
+                    }
+                )
+                + "\n"
+            )
+            assert [part.split() for part in group_fields] == [[]]
             body = b'{"payload":{},"v":1,"verb":"init"}'
             peer.sendall(len(body).to_bytes(4, "big") + body)
             assert peer.recv(1) == b""  # Still unavailable, never a fabricated init ACK.

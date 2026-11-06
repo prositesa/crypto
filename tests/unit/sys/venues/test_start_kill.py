@@ -73,7 +73,11 @@ def _kill_child_at(directory: Path, kill_at: str) -> None:
 
 
 def _restart_with_bybit_stuck(directory: Path) -> None:
+    """The restart's own lanes write through fsync on the gate's disk, so whether Binance and
+    OKX reach S9 within Bybit's deadline is judged in memory (test_start.py); here every lane
+    is joined and the venues are judged by what they hold."""
     world = make_world(directory=directory, stuck=frozenset({VenueId.BYBIT}))
+    bybit_at_restart = list(world.ledgers[VenueId.BYBIT].log)
     registry = world.registry()
     start = VenueStart(registry, world.ports())
 
@@ -84,13 +88,11 @@ def _restart_with_bybit_stuck(directory: Path) -> None:
             kept = registry.account_port(VenueId.BYBIT).account(BOOK, VenueId.BYBIT)
             assert kept is not None, "the UNKNOWN venue's exposure was lost across kill -9"
             assert kept.positions
-            for venue in (VenueId.BINANCE, VenueId.OKX):
-                assert world.ledgers[venue].protected(), venue
-                assert world.ledgers[venue].entries == [], venue
+            assert world.ledgers[VenueId.BYBIT].log == bybit_at_restart  # nothing sent to it
             world.gates[VenueId.BYBIT].set()
             async with asyncio.timeout(OUTER_S):
                 await start.join()
-            assert not registry.is_unknown(VenueId.BYBIT)
+            assert registry.unknown == set()
         finally:
             await start.close()
 

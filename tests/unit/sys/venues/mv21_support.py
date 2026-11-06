@@ -64,10 +64,10 @@ VENUES: Final = (VenueId.BINANCE, VenueId.BYBIT, VenueId.OKX)
 BOOK: Final = RiskBook.LIVE
 STABLE_S: Final = 31
 """K1: realtime minus monotonic stable for 30 s before the first signed request."""
-DEADLINE_S: Final = 0.3
+DEADLINE_S: Final = 1.0
 """The venue deadline of these tests (real seconds of the event loop; the product's is 120)."""
 STEP_DEADLINE_S: Final = 2.0
-OUTER_S: Final = 3.0
+OUTER_S: Final = 5.0
 """The bound of a whole scenario: far above DEADLINE_S, so only a start that waits for the stuck
 venue (M21-1) runs into it."""
 SPECS: Final[Mapping[VenueId, InstrumentRiskSpec]] = {

@@ -7,11 +7,12 @@ clear a risk hold. The service owns the read pass and the separate adoption act.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from hashlib import sha256
 from typing import TYPE_CHECKING
 
 from pydantic import TypeAdapter
 
-from trader.store.audit_db import AuditHead, AuditLog
+from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.repos.base import RepositoryConflictError, load_row
 from trader.store.repos.execution import IntentRepository, OwnershipSnapshot
 from trader.store.repos.models import OrderMachineRow, QuarantineRow
@@ -143,6 +144,83 @@ class NativeReconRepository:
         result = self._owner.call(read, wait_timeout_ms=self._timeout_ms)
         self._check()
         return result
+
+    def _checkpoint_pending(
+        self,
+        writer: WriterConnection,
+        state: ReconLocalState,
+        previous: str | None,
+    ) -> str:
+        """Persist complete adopted DATA inside the owning native transaction.
+
+        The service checks the actual pass receipt and OMS/financial effects
+        before calling this internal metadata act. It grants no restoration.
+        """
+        self._check()
+        encoded = encode_local_state(state)
+        current = self._checkpoint_read_pending(writer, state.book, state.venue_id)
+        actual = None if current is None else sha256(encode_local_state(current)).hexdigest()
+        digest = sha256(encoded).hexdigest()
+        if actual != previous:
+            raise RepositoryConflictError("RECON_CHECKPOINT_PREDECESSOR_CHANGED")
+        if actual == digest:
+            return digest
+        AuditLog(writer, self._clock).append_pending(
+            "recon.native.snapshot",
+            {
+                "format": "trader.native-recon-state.v1",
+                "book": state.book.value,
+                "venue_id": state.venue_id.value,
+                "previous_sha256": previous,
+                "state_sha256": digest,
+                "state_json": encoded.decode("ascii"),
+            },
+            AuditContext("SYSTEM", "reconciliation.adopt", state.book),
+        )
+        return digest
+
+    def _checkpoint_read_pending(
+        self, writer: WriterConnection, book: RiskBook, venue_id: VenueId
+    ) -> ReconLocalState | None:
+        """Replay exact complete snapshots; corruption never creates an empty state."""
+        audit = AuditLog(writer, self._clock)
+        audit.verify()
+        current: ReconLocalState | None = None
+        previous: str | None = None
+        for action, payload in audit.rows_with_prefix("recon.native."):
+            if action != "recon.native.snapshot" or set(payload) != {
+                "format",
+                "book",
+                "venue_id",
+                "previous_sha256",
+                "state_sha256",
+                "state_json",
+            }:
+                raise RepositoryConflictError("RECON_CHECKPOINT_FORMAT_REFUSED")
+            if payload["format"] != "trader.native-recon-state.v1":
+                raise RepositoryConflictError("RECON_CHECKPOINT_FORMAT_REFUSED")
+            raw_book, raw_venue = payload["book"], payload["venue_id"]
+            if type(raw_book) is not str or type(raw_venue) is not str:
+                raise RepositoryConflictError("RECON_CHECKPOINT_SCOPE_REFUSED")
+            scope_book, scope_venue = RiskBook(raw_book), VenueId(raw_venue)
+            body = payload["state_json"]
+            if type(body) is not str:
+                raise RepositoryConflictError("RECON_CHECKPOINT_BODY_REFUSED")
+            encoded = body.encode("ascii")
+            state = decode_local_state(encoded)
+            digest = sha256(encoded).hexdigest()
+            if (
+                state.book is not scope_book
+                or state.venue_id is not scope_venue
+                or payload["state_sha256"] != digest
+            ):
+                raise RepositoryConflictError("RECON_CHECKPOINT_BINDING_CHANGED")
+            if state.book is not book or state.venue_id is not venue_id:
+                continue
+            if payload["previous_sha256"] != previous:
+                raise RepositoryConflictError("RECON_CHECKPOINT_CHAIN_CHANGED")
+            current, previous = state, digest
+        return current
 
 
 _STATE_CODEC = TypeAdapter(ReconLocalState)

@@ -18,6 +18,8 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import GENESIS_HASH, JsonObject, canonical_json, plain_object
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from trader.store.connection import ReaderConnection
     from trader_domain.clock import Clock
 
@@ -89,8 +91,15 @@ def _body(row: dict[str, object]) -> JsonObject:
 
 
 class AuditLog:
-    def __init__(self, handle: WriterConnection | ReaderConnection, clock: Clock) -> None:
+    def __init__(
+        self,
+        handle: WriterConnection | ReaderConnection,
+        clock: Clock,
+        *,
+        abort_check: Callable[[], None] | None = None,
+    ) -> None:
         self.handle, self.clock = handle, clock
+        self._abort_check = abort_check
         if handle.settings.path.name not in {"core.db", "paper.db"}:
             raise AuditIntegrityError("AUDIT_DATABASE_REFUSED")
         self.database_name = handle.settings.path.name
@@ -211,6 +220,8 @@ class AuditLog:
         (a rolled back or rewritten head falls back to the full verify()). Rows before it
         were verified in full by this writer and are append-only (audit_log_no_update).
         """
+        if self._abort_check is not None:
+            self._abort_check()
         if type(self.handle) is not WriterConnection:
             return self.verify()
         cached = _VERIFIED_HEADS.get(self.handle)
@@ -227,6 +238,8 @@ class AuditLog:
 
     def _verify_after(self, expected: AuditHead) -> AuditHead:
         while True:
+            if self._abort_check is not None:
+                self._abort_check()
             rows = self.handle.query(
                 "SELECT " + _FIELDS + " FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?",  # noqa: S608 - identifiers are fixed source constants; values are bound
                 (expected.sequence, BATCH),
@@ -234,6 +247,8 @@ class AuditLog:
             if not rows:
                 return expected
             for values in rows:
+                if self._abort_check is not None:
+                    self._abort_check()
                 row = dict(zip(_FIELDS.split(","), values, strict=True))
                 if (
                     row["seq"] != expected.sequence + 1
@@ -254,6 +269,8 @@ class AuditLog:
                 ).hexdigest()
                 if digest != row["row_hash"]:
                     raise AuditIntegrityError("AUDIT_ROW_CHANGED")
+                if self._abort_check is not None:
+                    self._abort_check()
                 expected = AuditHead(self.database_name, expected.sequence + 1, digest)
 
     def rows_with_prefix(self, prefix: str) -> tuple[tuple[str, JsonObject], ...]:

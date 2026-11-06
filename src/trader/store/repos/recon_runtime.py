@@ -7,6 +7,7 @@ clear a risk hold. The service owns the read pass and the separate adoption act.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
 from hashlib import sha256
 from typing import TYPE_CHECKING
 
@@ -15,7 +16,7 @@ from pydantic import TypeAdapter
 from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.repos.base import RepositoryConflictError, load_row
 from trader.store.repos.execution import IntentRepository, OwnershipSnapshot
-from trader.store.repos.models import FillRow, OrderMachineRow, QuarantineRow
+from trader.store.repos.models import FillRow, OrderMachineRow, QuarantineRow, TradeIntentRow
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchPurpose
@@ -40,6 +41,19 @@ class NativeReconInventory:
     orders: tuple[OrderRecord, ...]
     quarantines: tuple[QuarantineRow, ...]
     fills: tuple[FillRow, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class NativeProtectionImage:
+    """Complete producer DATA, independently checked against native fill lineage."""
+
+    book: RiskBook
+    venue_id: VenueId
+    trade_id: str
+    intent_id: str
+    entry_clients: tuple[str, ...]
+    filled_quantity: Decimal
+    image: bytes
 
 
 class NativeReconRepository:
@@ -164,6 +178,103 @@ class NativeReconRepository:
                 )
 
         result = self._owner.call(read, wait_timeout_ms=self._timeout_ms)
+        self._check()
+        return result
+
+    def _protection_checkpoint_owned(
+        self, image: NativeProtectionImage, expected_financial: str
+    ) -> str:
+        """Durably retain the owning protection producer; no financial state changes.
+
+        The service RetainedJob owns this complete unbounded native callback;
+        its finite caller deadline never pretends that the writer stopped.
+        A native entry and its audited fills must already exist. This cannot seed
+        a trade from an arbitrary complete-looking TradeBinding or empty desk.
+        """
+        if (
+            type(image) is not NativeProtectionImage
+            or type(image.book) is not RiskBook
+            or type(image.venue_id) is not VenueId
+            or type(image.trade_id) is not str
+            or not image.trade_id.startswith("trd_")
+            or type(image.intent_id) is not str
+            or type(image.entry_clients) is not tuple
+            or any(type(client) is not str for client in image.entry_clients)
+            or type(image.filled_quantity) is not Decimal
+            or not image.filled_quantity.is_finite()
+            or image.filled_quantity <= 0
+            or type(image.image) is not bytes
+        ):
+            raise TypeError("RECON_NATIVE_PROTECTION_IMAGE_REQUIRED")
+        self._check()
+
+        def write(writer: WriterConnection) -> str:
+            self._check()
+            ownership = self._intents.ownership_snapshot(image.book, expected_financial)
+            with writer.transaction():
+                intent = load_row(writer, TradeIntentRow, (image.intent_id,), self._clock)
+                if (
+                    intent is None
+                    or intent.book is not image.book
+                    or intent.venue_id is not image.venue_id
+                    or not image.entry_clients
+                    or len(set(image.entry_clients)) != len(image.entry_clients)
+                ):
+                    raise RepositoryConflictError("RECON_PROTECTION_NATIVE_ENTRY_REQUIRED")
+                entries = {
+                    row.client_id
+                    for row in ownership.orders
+                    if row.intent_id == image.intent_id
+                    and row.purpose == DispatchPurpose.PRIMARY.value
+                }
+                if not set(image.entry_clients) <= entries:
+                    raise RepositoryConflictError("RECON_PROTECTION_ENTRY_LINEAGE_CHANGED")
+                fills = tuple(
+                    row
+                    for row in self._fills_pending(writer, image.book, image.venue_id)
+                    if row.client_id in image.entry_clients
+                )
+                if (
+                    not fills
+                    or any(row.trade_ref != intent.trade_ref for row in fills)
+                    or sum((row.qty for row in fills), Decimal(0)) != image.filled_quantity
+                ):
+                    raise RepositoryConflictError("RECON_PROTECTION_NATIVE_FILLS_REQUIRED")
+                body = loads_strict(image.image)
+                if canonical_bytes(body) != image.image:
+                    raise RepositoryConflictError("RECON_PROTECTION_IMAGE_NONCANONICAL")
+                if not isinstance(body, dict):
+                    raise RepositoryConflictError("RECON_PROTECTION_IMAGE_SHAPE_CHANGED")
+                trade, binding = body.get("trade"), body.get("binding")
+                if not isinstance(trade, dict) or not isinstance(binding, dict):
+                    raise RepositoryConflictError("RECON_PROTECTION_IMAGE_SHAPE_CHANGED")
+                if (
+                    trade.get("trade_id") != image.trade_id
+                    or trade.get("entry_client_ids") != list(image.entry_clients)
+                    or trade.get("filled_quantity") != str(image.filled_quantity)
+                    or binding.get("intent_id") != image.intent_id
+                ):
+                    raise RepositoryConflictError("RECON_PROTECTION_IMAGE_BINDING_CHANGED")
+                digest = sha256(image.image).hexdigest()
+                AuditLog(writer, self._clock).append_pending(
+                    "protection.native.cover",
+                    {
+                        "format": "trader.native-protection-cover.v1",
+                        "book": image.book.value,
+                        "venue_id": image.venue_id.value,
+                        "trade_id": image.trade_id,
+                        "intent_id": image.intent_id,
+                        "entry_clients": image.entry_clients,
+                        "financial_sha256": ownership.publication.sha256,
+                        "image_sha256": digest,
+                        "image_json": image.image.decode("ascii"),
+                    },
+                    AuditContext("SYSTEM", "protection.checkpoint", image.book),
+                )
+                self._check()
+                return digest
+
+        result = self._owner.call(write)
         self._check()
         return result
 

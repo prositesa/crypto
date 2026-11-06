@@ -213,7 +213,17 @@ def test_positions_are_signed_and_flat_rows_are_zero() -> None:
             "updatedTime": "1790000000000",
         },
     ]
-    reader = LoopbackReader(lambda _t, _p: (200, bybit_list(rows)))
+
+    def handler(target: str, _params: Mapping[str, str]) -> tuple[int, object]:
+        if target == "/v5/account/info":
+            return 200, {
+                "retCode": 0,
+                "result": {"unifiedMarginStatus": 5, "marginMode": "ISOLATED_MARGIN"},
+            }
+        assert target == "/v5/position/list"
+        return 200, bybit_list(rows)
+
+    reader = LoopbackReader(handler)
     result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
     assert result.snapshot is not None
     short, flat = result.snapshot
@@ -221,7 +231,9 @@ def test_positions_are_signed_and_flat_rows_are_zero() -> None:
     assert short.margin_type is MarginType.ISOLATED
     assert short.leverage == 5
     assert flat.signed_quantity == 0
-    assert reader.calls[0].params == {"category": "linear", "settleCoin": "USDT", "limit": "50"}
+    assert reader.calls[0].target == "/v5/account/info"
+    assert reader.calls[0].params == {}
+    assert reader.calls[1].params == {"category": "linear", "settleCoin": "USDT", "limit": "50"}
 
 
 def test_the_wallet_balance_is_the_usdt_coin() -> None:
@@ -473,8 +485,10 @@ def test_a_sent_trailing_stop_is_confirmed_by_its_client_id_from_position_list()
     def venue(target: str, query: Mapping[str, str]) -> tuple[int, object]:
         assert target == "/v5/position/list"
         assert query["symbol"] == "BTCUSDT"
+        # A stray activePrice is planted on purpose: position/list does not carry one (DOC), and
+        # even if it did, the read must not take the activation price from it (B3).
         return 200, bybit_list(
-            [position_row(trailingStop=params["trailingStop"], activePrice=params["activePrice"])]
+            [position_row(trailingStop=params["trailingStop"], activePrice="999.75")]
         )
 
     reader = LoopbackReader(venue)
@@ -490,7 +504,9 @@ def test_a_sent_trailing_stop_is_confirmed_by_its_client_id_from_position_list()
         AlgoStatus.NEW,
     )
     assert algo.side is OrderSide.SELL
-    assert algo.trigger_price == Decimal("110.25")
+    # B3: the activation price is the journalled request's (sent as activePrice), never a read.
+    assert algo.trigger_price is None
+    assert params["activePrice"] == "110.25"
     assert algo.ownership is Ownership.OWN
 
 

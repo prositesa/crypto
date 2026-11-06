@@ -191,7 +191,7 @@ def test_the_classes_of_later_multi_venue_tasks_are_reserved(name: str) -> None:
 
 
 def test_the_multi_venue_table_names_the_two_packages_and_its_plan() -> None:
-    assert {"trader.adapters.bybit", "trader.adapters.okx"} == MV_PACKAGES
+    assert {"trader.adapters.bybit", "trader.adapters.okx", "trader.sys.venues"} == MV_PACKAGES
     assert MV_PLAN == ".cache/mv-design/PLAN.md"
 
 

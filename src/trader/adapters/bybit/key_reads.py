@@ -111,7 +111,7 @@ def key_facts(result: Mapping[str, object], *, as_of_ms: int) -> BybitKeyFacts:
 
 
 class BybitKeyReads:
-    """The connect-time key and account reads of one Bybit account."""
+    """The signed key and account reads of one Bybit account."""
 
     def __init__(self, reader: GateReader | None) -> None:
         self._reads = SignedReads(
@@ -130,6 +130,11 @@ class BybitKeyReads:
         except (ReadShapeError, ValueError):
             return _shape(), None
         return answer.outcome, judge_bybit(facts)
+
+    async def margin_facts(
+        self, *, deadline_ns: int
+    ) -> tuple[ClassifiedOutcome, BybitAccountFacts | None]:
+        return await read_margin_facts(self._reads, deadline_ns=deadline_ns)
 
     async def account_modes(
         self, *, trading_locked: bool | None, deadline_ns: int
@@ -150,20 +155,39 @@ class BybitKeyReads:
         return info.outcome, bybit_account_modes(facts, trading_locked=trading_locked)
 
 
-def account_facts(info: Mapping[str, object], positions: Mapping[str, object]) -> BybitAccountFacts:
-    """account/info's mode fields and every positionIdx of position/list, as the MV2 facts."""
+def account_facts(
+    info: Mapping[str, object], positions: Mapping[str, object] | None
+) -> BybitAccountFacts:
+    """Actual account/info modes; position indices only when a position payload was read."""
     result = mapping(info.get("result"))
     margin_mode = result.get("marginMode")
     if margin_mode is not None and type(margin_mode) is not str:
         raise ReadShapeError("marginMode")
-    indices: list[int] = []
-    for row in rows(mapping(positions.get("result")).get("list")):
-        index = _optional_int(row, "positionIdx")
-        if index is None:
-            raise ReadShapeError("positionIdx")
-        indices.append(index)
+    indices: tuple[int, ...] | None = None
+    if positions is not None:
+        observed: list[int] = []
+        for row in rows(mapping(positions.get("result")).get("list")):
+            index = _optional_int(row, "positionIdx")
+            if index is None:
+                raise ReadShapeError("positionIdx")
+            observed.append(index)
+        indices = tuple(observed)
     return BybitAccountFacts(
         unified_margin_status=_optional_int(result, "unifiedMarginStatus"),
         margin_mode=margin_mode,
-        position_indices=tuple(indices),
+        position_indices=indices,
     )
+
+
+async def read_margin_facts(
+    reads: SignedReads, *, deadline_ns: int
+) -> tuple[ClassifiedOutcome, BybitAccountFacts | None]:
+    """Fresh account/info through the caller's same signed reader; no position facts invented."""
+    info = await reads.get(ACCOUNT_INFO, {}, deadline_ns=deadline_ns)
+    if info.payload is None:
+        return info.outcome, None
+    try:
+        facts = account_facts(info.payload, None)
+    except (ReadShapeError, ValueError):
+        return _shape(), None
+    return info.outcome, facts

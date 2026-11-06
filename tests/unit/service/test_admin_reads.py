@@ -309,3 +309,76 @@ def test_real_service_long_committed_history_keeps_original_500ms_read_budget(
         assert changes(owner) == before
     finally:
         runtime.close()
+
+
+def test_nested_native_writer_commit_preserves_real_long_history_service_budget(
+    data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Real SystemClock/SQLite and actual AdminApi; no exchange or live authority."""
+
+    clock = SystemClock()
+    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    try:
+        runtime.open_writer(core_database_settings(data_dir), wait_for_dead_holder=True)
+        owner = runtime.core_writer
+        record = make_record(1)
+        DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(record)
+        owner.call(
+            lambda _writer: PortfolioRepository(owner).fill(fill(trade_id="long-history-fill")),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+
+        def seed(writer: WriterConnection) -> None:
+            audit = AuditLog(writer, clock)
+            with writer.transaction():
+                for index in range(20_000):
+                    audit.append_pending(
+                        "LONG_HISTORY",
+                        {"index": index},
+                        AuditContext("SYSTEM", "test.long-history"),
+                    )
+                owner.call(
+                    lambda same_writer: AuditLog(same_writer, clock).append_pending(
+                        "NESTED_COMMIT", {}, AuditContext("SYSTEM", "test.nested-history")
+                    )
+                )
+
+        owner.call(seed, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        original = audit_db._body
+        checked: list[object] = []
+
+        def rows(values: dict[str, object]) -> JsonObject:
+            checked.append(values["seq"])
+            return original(values)
+
+        monkeypatch.setattr(audit_db, "_body", rows)
+        api = compose_admin(runtime)
+        assert runtime.journal_timeout_ms == 500
+        before = changes(owner)
+
+        async def scenario() -> None:
+            order_reply = await api.handle(1002, orders())
+            fill_reply = await api.handle(
+                1002,
+                FillsListRequest(
+                    v=1, request_id="long-fill", verb="fills.list", book=RiskBook.LIVE, limit=5
+                ),
+            )
+            journal_reply = await api.handle(
+                1002, JournalTailRequest(v=1, request_id="long-audit", verb="journal.tail", limit=5)
+            )
+            assert isinstance(order_reply, ReadReply)
+            assert isinstance(fill_reply, ReadReply)
+            assert isinstance(journal_reply, ReadReply)
+            assert len(order_reply.rows) == 1
+            assert dict(order_reply.rows[0])["client_id"] == record.client_id
+            assert len(fill_reply.rows) == 1
+            assert dict(fill_reply.rows[0])["trade_id"] == "long-history-fill"
+            assert len(journal_reply.rows) == 5
+
+        asyncio.run(scenario())
+        assert len(checked) == 3  # Complete native anchor body once per real request.
+        assert len(set(checked)) == 1
+        assert changes(owner) == before
+    finally:
+        runtime.close()

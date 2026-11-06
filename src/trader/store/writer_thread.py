@@ -54,6 +54,7 @@ class WriterThread:
         self._audit_future: Future[object | None] | None = None
         self._audit_started: threading.Event | None = None
         self._write_jobs = 0
+        self._work_depth = 0
         self._audit_scheduling_unknown = False
         try:
             self.schema = self._executor.submit(self._open).result()
@@ -110,10 +111,13 @@ class WriterThread:
         if self._writer is None or threading.get_ident() != self._owner:
             raise WriterClosedError("WRITER_NOT_OWNED")
         require_full(self._writer)
+        self._work_depth += 1
         try:
             return operation(self._writer)
         finally:
-            self._audit_prefix.publish()
+            self._work_depth -= 1
+            if self._work_depth == 0:
+                self._audit_prefix.publish()
 
     def _retire_writer_job(self, retired: threading.Event) -> None:
         with self._audit_metadata_lock:

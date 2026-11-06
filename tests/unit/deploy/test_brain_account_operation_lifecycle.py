@@ -825,6 +825,7 @@ def _root_claimed_not_started_case(purpose: str, stage: str, damage: str) -> Non
             descriptor = os.open(leaf, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=parent)
             try:
                 os.write(descriptor, b"{")
+                os.fchmod(descriptor, 0o400)
                 os.fsync(descriptor)
             finally:
                 os.close(descriptor)
@@ -855,6 +856,10 @@ def _root_claimed_not_started_case(purpose: str, stage: str, damage: str) -> Non
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--root-claimed-not-started-remaining2"]:
+        for damage in ("torn", "recorded-logout"):
+            _root_claimed_not_started_case("LOGOUT", "START", damage)
+        raise SystemExit(0)
     if sys.argv[1:] == ["--root-claimed-not-started"]:
         for purpose in ("LOGOUT", "REMOVE"):
             for stage in ("START", "LOGOUT_STARTED"):

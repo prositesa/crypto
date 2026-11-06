@@ -12,6 +12,11 @@ real behaviour, never the text of a mutant; none imports or reads the H5 catalog
   core's G13 tier").
 * GATE-SI5-33: CANCEL_UNKNOWN is keyed by (venue, segment, symbol, client id), never the client
   id alone (4.5 G13; SI5 "CANCEL_UNKNOWN keyed by client id only").
+
+Every other gate row also names ``test_the_child_run_is_rooted_at_the_project``: it kills
+nothing; it keeps the child pytest of a row rooted at the project. Given tests/safebox nodes
+alone, pytest roots the run at tests/safebox/pytest.ini, and the JUnit classnames the harness
+reads no longer equal the row's node ids (every such row was BASELINE_RED "not collected").
 """
 
 import socket
@@ -43,6 +48,7 @@ from trader_safebox.gate.weight import CORE_RISK_INCREASING_SHARE, SBOX_SHARE, D
 from trader_safebox.venues import CanonicalRequest, Kind
 from trader_safebox.wire import FaultPhase, GateOutcomeKind, Venue
 
+PROJECT = Path(__file__).resolve().parents[3]
 FAPI = "fapi.binance.com"
 FORM = (("Content-Type", "application/x-www-form-urlencoded"),)
 T0_MS = 1_000_000
@@ -51,6 +57,11 @@ ORDERS_10S = 300
 _CREDENTIALS = struct.Struct("3i")
 
 linux_only = pytest.mark.skipif(sys.platform != "linux", reason="Linux SO_PEERCRED prerequisite")
+
+
+def test_the_child_run_is_rooted_at_the_project(pytestconfig: pytest.Config) -> None:
+    assert pytestconfig.rootpath == PROJECT
+    assert pytestconfig.inipath == PROJECT / "pyproject.toml"
 
 
 # --- GATE-SI5-01: no automatic retry of a WRITE fault ------------------------------------------

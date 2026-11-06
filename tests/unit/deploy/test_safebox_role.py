@@ -301,6 +301,7 @@ def test_first_external_sbox_boundary_cannot_inherit_public_key_sentinels(tmp_pa
         },
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
     )
     assert result.returncode == 78

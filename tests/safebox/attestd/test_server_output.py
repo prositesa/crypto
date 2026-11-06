@@ -40,6 +40,7 @@ from trader_safebox.attestd.server import (
     PreSpawnRefusal,
     ServiceRefusedError,
 )
+from trader_safebox.attestd.signin import PeerIdentity
 from trader_safebox.attestd.slots import SlotPool
 from trader_safebox.attestd.spawn_profile import LaunchProfile, RunKind, load_profiles
 
@@ -372,7 +373,7 @@ async def connect(
 ) -> bytes:
     """Full listener callback; only kernel identity is a declared synthetic unit seam."""
     monkeypatch.setattr(
-        server_module, "peer_identity", lambda _writer: server_module.PeerIdentity(uid, os.getpid())
+        server_module, "peer_identity", lambda _writer: PeerIdentity(uid, os.getpid())
     )
     left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
     right.settimeout(5)

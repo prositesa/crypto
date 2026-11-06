@@ -36,7 +36,8 @@ if TYPE_CHECKING:
 def test_actual_helper_refusal_survives_server_mapping_only_with_complete_cleanup(
     code: str, cleanup: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    clock, table, events = SystemClock(), profiles(), []
+    clock, table = SystemClock(), profiles()
+    events: list[str] = []
     helper = HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
     accounts = Accounts()
     attempts: list[BoundCall] = []

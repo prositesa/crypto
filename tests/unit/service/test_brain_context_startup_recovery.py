@@ -290,8 +290,7 @@ def _fresh_human_start(
         and not runtime._sessions
         and runtime.signin_view(old_session) is None
         and not any(
-            type(entry.record) is BrainAdminRecord
-            and entry.record.verb is AdminVerb.SIGNIN_CANCEL
+            type(entry.record) is BrainAdminRecord and entry.record.verb is AdminVerb.SIGNIN_CANCEL
             for entry in journal.replay()
         )
     )

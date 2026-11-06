@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.store.support import STEP_1B_NS
 from trader.admin.api.api import actor_of
 from trader.admin.audit.audit import Audit
@@ -41,7 +42,7 @@ class NoFallback:
 
 
 def test_append_first_commits_one_row_and_names_it(owner: WriterThread) -> None:
-    audit = StoreControlAudit(owner, timeout_ms=2_000)
+    audit = StoreControlAudit(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     before = owner.call(lambda w: Audit(w, owner.clock).head().sequence)
     row = audit.append_first("recon.resolve", {"venue": "OKX", "reason": "venue answered"}, "uid-0")
     database, sequence = row.split(":")
@@ -53,7 +54,7 @@ def test_append_first_commits_one_row_and_names_it(owner: WriterThread) -> None:
 
 
 def test_control_rows_come_back_in_order_and_only_control_rows(owner: WriterThread) -> None:
-    audit = StoreControlAudit(owner, timeout_ms=2_000)
+    audit = StoreControlAudit(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     audit.append(ControlAction.STOP_LIVE.value, {"reason": "STOP_LIVE"}, "uid-1002")
     audit.append_first("limits.set", {"key": "risk.limits.x"}, "uid-1002")
     audit.append(ControlAction.EMERGENCY_STOP.value, {"run_id": "r1"}, "uid-0")
@@ -65,7 +66,7 @@ def test_control_rows_come_back_in_order_and_only_control_rows(owner: WriterThre
 
 def test_the_admin_actor_passes_the_authority_token_rule(owner: WriterThread) -> None:
     """AdminApi's actor reaches AuthorityState.void and record_reducing unchanged (E16)."""
-    audit = StoreControlAudit(owner, timeout_ms=2_000)
+    audit = StoreControlAudit(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     fallback = NoFallback()
     authority = AuthorityState(audit=audit, fallback=fallback, clock=owner.clock)
     for uid in (0, 1002, 1003):
@@ -95,7 +96,7 @@ def test_control_audit_refuses_the_paper_database(tmp_path: Path) -> None:
     try:
         before = paper.call(lambda writer: Audit(writer, paper.clock).head())
         with pytest.raises(ValueError, match=r"core\.db"):
-            StoreControlAudit(paper, timeout_ms=2_000)
+            StoreControlAudit(paper, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
         assert paper.call(lambda writer: Audit(writer, paper.clock).head()) == before
     finally:
         paper.close()

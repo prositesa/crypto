@@ -9,6 +9,7 @@ from typing import NoReturn
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.execution.test_order_table import native, order
 from trader.execution.oms import OMS, OmsConflictError, OmsEffectError
@@ -36,7 +37,9 @@ class Rig:
 
 @contextmanager
 def rig(tmp_path: Path) -> Iterator[Rig]:
-    runtime = ExecutionStoreRuntime(ManualClock(0, 0), journal_timeout_ms=500)
+    runtime = ExecutionStoreRuntime(
+        ManualClock(0, 0), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
     try:
         runtime.open_writer(
             core_database_settings(tmp_path, busy_timeout_ms=500),

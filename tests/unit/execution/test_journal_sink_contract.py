@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Literal
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_ejournal import physical, private_directory, safety_record
 from tests.unit.execution.test_journal_model import make_key, make_record
 from trader.execution.volatile import VolatileJournal
@@ -118,7 +119,7 @@ def sink_factory(
             core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000)
         )
         owners.append(owner)
-        return DbJournal(owner, timeout_ms=500)
+        return DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
 
     try:
         yield factory

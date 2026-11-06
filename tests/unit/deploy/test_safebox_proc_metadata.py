@@ -21,6 +21,7 @@ class ProcData:
         self.opened: dict[int, str] = {}
         self.closed: list[int] = []
         self.observed: list[int] = []
+        self.reads: list[int] = []
         self.fstat_calls: dict[str, int] = {}
         self.named_replacement: str | None = None
         self.owner_change: str | None = None
@@ -31,6 +32,7 @@ class ProcData:
         self.close_failure = False
         self.private_uid: int | None = None
         self._open, self._stat, self._fstat = os.open, os.stat, os.fstat
+        self._lstat = os.lstat
         self._read, self._close, self._native = os.read, os.close, state._native_proc
 
     def projected(self, info: os.stat_result, name: str, *, named: bool) -> os.stat_result:
@@ -75,7 +77,11 @@ class ProcData:
     def named(self, path: Any, **kwargs: Any) -> os.stat_result:
         return self.projected(self._stat(path, **kwargs), str(path), named=True)
 
+    def lstat(self, path: Any, **kwargs: Any) -> os.stat_result:
+        return self.projected(self._lstat(path, **kwargs), str(path), named=True)
+
     def read(self, descriptor: int, count: int) -> bytes:
+        self.reads.append(descriptor)
         if self.bad_data is not None and self.opened.get(descriptor) == "boot_id":
             return self.bad_data
         return self._read(descriptor, count)
@@ -96,6 +102,7 @@ class ProcData:
         patch.setattr(os, "open", self.open)
         patch.setattr(os, "fstat", self.fstat)
         patch.setattr(os, "stat", self.named)
+        patch.setattr(os, "lstat", self.lstat)
         patch.setattr(os, "read", self.read)
         patch.setattr(os, "close", self.close)
         patch.setattr(state, "_native_proc", self.native)
@@ -152,6 +159,7 @@ def test_replaced_public_name_refuses_and_retires_descriptors(
     data.named_replacement = name
     with pytest.raises(state.ImportControlError, match="changed"):
         data.boot(monkeypatch)
+    assert name in data.opened.values()
     data.retired()
 
 
@@ -163,6 +171,8 @@ def test_observed_public_owner_cannot_change_during_capture(
     data.owner_change = name
     with pytest.raises(state.ImportControlError, match="changed"):
         data.boot(monkeypatch)
+    assert "boot_id" in data.opened.values()
+    assert data.fstat_calls[name] >= 2
     data.retired()
 
 
@@ -172,6 +182,7 @@ def test_writable_or_wrong_public_mode_refuses(monkeypatch: pytest.MonkeyPatch, 
     data.bad_mode = name
     with pytest.raises(state.ImportControlError, match="refused"):
         data.boot(monkeypatch)
+    assert name in data.opened.values()
     data.retired()
 
 
@@ -181,6 +192,7 @@ def test_boot_file_requires_single_native_link(monkeypatch: pytest.MonkeyPatch, 
     data.boot_links = count
     with pytest.raises(state.ImportControlError, match="boot file refused"):
         data.boot(monkeypatch)
+    assert "boot_id" in data.opened.values()
     data.retired()
 
 
@@ -192,6 +204,7 @@ def test_boot_uuid_requires_exact_bounded_canonical_kernel_value(
     data.bad_data = raw
     with pytest.raises(state.ImportControlError, match="boot identity refused"):
         data.boot(monkeypatch)
+    assert any(data.opened[descriptor] == "boot_id" for descriptor in data.reads)
     data.retired()
 
 
@@ -202,6 +215,7 @@ def test_foreign_filesystem_never_becomes_mapped_kernel_data(
     data.bad_filesystem = True
     with pytest.raises(state.ImportControlError, match="foreign filesystem refused"):
         data.boot(monkeypatch)
+    assert any(data.opened[descriptor] == "boot_id" for descriptor in data.observed)
     data.retired()
 
 
@@ -212,6 +226,7 @@ def test_close_uncertainty_attempts_all_fds_and_never_returns_boot(
     data.close_failure = True
     with pytest.raises(state.ImportControlError, match="cleanup unconfirmed"):
         data.boot(monkeypatch)
+    assert len(data.opened) == 5
     data.retired()
 
 
@@ -224,4 +239,5 @@ def test_public_mapping_never_relaxes_actual_private_root_process_custody(
         data.install(patch)
         with pytest.raises(state.ImportControlError, match="own process refused"):
             state._stamp(os.getpid(), state.ROOT_UID)
+    assert str(os.getpid()) in data.opened.values()
     data.retired()

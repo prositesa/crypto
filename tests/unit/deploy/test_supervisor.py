@@ -22,7 +22,7 @@ import socket
 import stat
 import struct
 import sys
-from contextlib import suppress
+from contextlib import ExitStack, suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
@@ -1675,7 +1675,7 @@ def _root_source_unknown_work_native_case(directory: Path) -> None:  # noqa: PLR
             state=state,
             heartbeat=heartbeat,
             build_utc_ns=0,
-            watchdog_poll_s=None,
+            watchdog_poll_s=2,
         )
         preparation = image.wrapper_command(
             cast("image.Kernel", sup),
@@ -1840,12 +1840,13 @@ def _root_source_complete_native_case(directory: Path) -> None:  # noqa: PLR0912
     before = (vault_path / "vault.tv1").read_bytes()
     assert (vault_path / "vault.tv1").stat().st_nlink > 1
     history = {
-        entry.name: (entry.stat().st_ino, entry.read_bytes())
-        for entry in vault_path.iterdir()
-        if entry.name not in {"vault.tv1", "vault.lock"}
+        entry.relative_to(vault_path).as_posix(): (entry.stat().st_ino, entry.read_bytes())
+        for entry in vault_path.rglob("*")
+        if entry.is_file()
+        and entry.relative_to(vault_path).as_posix() not in {"vault.tv1", "vault.lock"}
     }
     # Eligible public-fixture ownership only. No production file or private source is touched.
-    for entry in vault_path.iterdir():
+    for entry in vault_path.rglob("*"):
         os.chown(entry, 1001, 1001, follow_symlinks=False)
     os.chown(vault_path, 1001, 1001)
     del fixture, file_keys
@@ -1897,7 +1898,7 @@ def _root_source_complete_native_case(directory: Path) -> None:  # noqa: PLR0912
             state=state,
             heartbeat=heartbeat,
             build_utc_ns=0,
-            watchdog_poll_s=None,
+            watchdog_poll_s=2,
         )
         preparation = sup.ServiceSpec(
             "core",
@@ -1965,9 +1966,10 @@ def _root_source_complete_native_case(directory: Path) -> None:  # noqa: PLR0912
         assert (vault_path / "vault.tv1").read_bytes() == before
         assert (vault_path / "vault.tv1").stat().st_nlink == 1
         assert {
-            entry.name: (entry.stat().st_ino, entry.read_bytes())
-            for entry in vault_path.iterdir()
-            if entry.name not in {"vault.tv1", "vault.lock"}
+            entry.relative_to(vault_path).as_posix(): (entry.stat().st_ino, entry.read_bytes())
+            for entry in vault_path.rglob("*")
+            if entry.is_file()
+            and entry.relative_to(vault_path).as_posix() not in {"vault.tv1", "vault.lock"}
         } == history
         assert source.read("prepared.json", sup.CONTROL_LIMIT, mode=0o400) is not None
         pid = migration.run.child.pid
@@ -2062,3 +2064,144 @@ def test_source_consumed_close_failure_preserves_reap_truth_and_runtime_callback
             original_close(child.log_fd)
         if group.pidfd is not None:
             group.close()
+
+
+def _observed_runtime_authority_data(row: sup.Runtime) -> tuple[sup.Child | None, int | None]:
+    """Read current fields after a real callback; no static-narrowing assumption."""
+    return row.child, row.kill_at
+
+
+@pytest.mark.parametrize("fault", ["drain", "log-close"])
+def test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick(  # noqa: C901, PLR0915 -- Whole actual waitpid/FD-fault/next-tick schedule.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fault: str,
+) -> None:
+    """Real ordinary process and FD fault; DATA owner is not Root/uid1001 admission."""
+    group = sup._HelperGroup()
+    child = None
+    reaped = False
+    attempts: list[int] = []
+    original_read, original_close = os.read, os.close
+    with ExitStack() as resources:
+        handles = []
+        for name in ("run", "logs", "state", "heartbeat"):
+            path = tmp_path / name
+            path.mkdir(mode=0o700)
+            handle = sup.SafeDirectory(path, os.geteuid())
+            resources.callback(handle.close)
+            handles.append(handle)
+        run, logs, state, heartbeat = handles
+        keys = sup.KeyPayload(bytearray(PAYLOAD))
+        resources.callback(keys.close)
+        sink = sup.LogSink(logs, keys, io.StringIO())
+        resources.callback(sink.close)
+        owner = sup.Supervisor(
+            (
+                sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), tmp_path),
+                sup.core_service(tmp_path, tmp_path / "bootstrap.toml", (1004,)),
+            ),
+            clock=sup.NativeClock(),
+            keys=keys,
+            run=run,
+            logs=sink,
+            state=state,
+            heartbeat=heartbeat,
+            build_utc_ns=0,
+            watchdog_poll_s=2,
+        )
+        resources.callback(owner.selector.close)
+        source_data = object.__new__(sup._SourceMigration)
+        source_data.owner = owner
+        source_data.directory = run
+        source_data.preparation = None
+        source_data.groups = {"core": group}
+        source_data.borrowers = {}
+        source_data.run = None
+        source_data.operation = None
+        source_data.generation = None
+        source_data.stage = "QUIESCING"
+        source_data.latched = True
+        source_data.admitted = False
+        source_data.borrower_cleanup_unconfirmed = False
+        source_data.group_cleanup_unconfirmed = False
+        owner._source_migration = source_data
+        row = owner.services["core"]
+        try:
+            child = sup._fork_exec(
+                (sys.executable, "-I", "-c", "print('PUBLIC_CHILD')"),
+                tmp_path,
+                {"PATH": "/usr/bin:/bin"},
+                None,
+                helper_group=group,
+                track_pidfd=True,
+            )
+            row.child = child
+            row.kill_at = owner.clock.mono_ns()
+            owner.selector.register(child.log_fd, selectors.EVENT_READ, row)
+            assert group.pidfd is not None
+            assert select.select([group.pidfd], [], [], 3)[0] == [group.pidfd]
+            old_pid, log_fd = child.pid, child.log_fd
+            witness_fd = os.dup(group.pidfd)
+            resources.callback(original_close, witness_fd)
+
+            def fail_read(descriptor: int, count: int) -> bytes:
+                if descriptor == log_fd and fault == "drain":
+                    raise OSError(errno.EIO, "synthetic retired log read")
+                return original_read(descriptor, count)
+
+            def fail_close(descriptor: int) -> None:
+                if descriptor == log_fd and fault == "log-close":
+                    attempts.append(descriptor)
+                    raise OSError(errno.EIO, "synthetic retired log close")
+                original_close(descriptor)
+
+            with monkeypatch.context() as failure:
+                failure.setattr(os, "read", fail_read)
+                failure.setattr(os, "close", fail_close)
+                source_data.reap(owner.clock.mono_ns())
+            with pytest.raises(ChildProcessError):
+                os.waitid(os.P_PIDFD, witness_fd, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+            reaped = True
+            active, kill_at = _observed_runtime_authority_data(row)
+            assert active is None  # First old-source failure: actual stale numeric authority.
+            assert kill_at is None
+            assert row.cleanup_unconfirmed
+            assert row.retiring_io is not None
+            assert not hasattr(row.retiring_io, "pid")
+            assert row.retiring_io.log_fd == -1
+            assert row.retiring_io.ready_fd is None
+            assert row.retiring_io.pid_fd is None
+            assert source_data.stage == "UNKNOWN_HELD"
+            assert source_data.group_cleanup_unconfirmed
+            assert source_data.groups == {}
+            signals: list[int] = []
+            with monkeypatch.context() as observation:
+                observation.setattr(sup, "_signal_group", lambda pid, _signal: signals.append(pid))
+                owner.tick()
+            assert old_pid not in signals
+            assert _observed_runtime_authority_data(row)[0] is None
+            with pytest.raises(sup.SupervisorError, match="cleanup unconfirmed"):
+                owner.close()
+            if fault == "log-close":
+                assert attempts == [log_fd]
+                os.fstat(log_fd)  # The injected failure deliberately never called native close.
+            else:
+                assert attempts == []
+        finally:
+            if child is not None and not reaped:
+                group.kill()
+                assert group.pidfd is not None
+                assert select.select([group.pidfd], [], [], 3)[0] == [group.pidfd]
+                assert group.observe_terminal()
+                os.waitpid(child.pid, 0)
+                group.consumed(child.pid)
+            closed_fault_fd = attempts[0] if attempts else None
+            if closed_fault_fd is not None:
+                original_close(closed_fault_fd)  # Known unclosed injected FD; test cleanup only.
+            if child is not None:
+                for descriptor in (child.log_fd, child.ready_fd, child.pid_fd):
+                    if descriptor is not None and descriptor >= 0 and descriptor != closed_fault_fd:
+                        original_close(descriptor)
+            if group.pidfd is not None:
+                group.close()

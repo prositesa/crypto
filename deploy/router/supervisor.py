@@ -2087,6 +2087,15 @@ def _brain_role_shape(specs: tuple[ServiceSpec, ...]) -> bool:
 
 
 @dataclass(slots=True)
+class _RuntimeExitIO:
+    """Retired I/O ownership only. There is deliberately no PID/PGID authority."""
+
+    log_fd: int
+    ready_fd: int | None
+    pid_fd: int | None
+
+
+@dataclass(slots=True)
 class Runtime:
     spec: ServiceSpec
     policy: RestartPolicy = field(default_factory=RestartPolicy)
@@ -2098,6 +2107,8 @@ class Runtime:
     pending: bytearray = field(default_factory=bytearray, repr=False)
     dropping_line: bool = False
     secret_tail: bytearray = field(default_factory=bytearray, repr=False)
+    retiring_io: _RuntimeExitIO | None = field(default=None, repr=False)
+    cleanup_unconfirmed: bool = False
 
 
 @dataclass(slots=True)
@@ -2770,6 +2781,8 @@ class Supervisor:
             raise
 
     def _source_start_allowed(self, runtime: Runtime) -> None:
+        if runtime.retiring_io is not None or runtime.cleanup_unconfirmed:
+            raise SupervisorError("runtime cleanup unconfirmed")
         if (
             self._source_migration is not None
             and self._source_migration.latched
@@ -3479,11 +3492,17 @@ class Supervisor:
             self._consume_child(observed.si_pid, now)
 
     def _exited(self, row: Runtime, now: int, code: int) -> None:
-        self._drain(row, now)
-        self._close_log(row)
-        if row.child is not None:
-            _close_child_channels(row.child)
+        child = row.child
+        # Actual waitpid precedes this callback. Retire numeric signalling
+        # authority before any drain, selector, log or channel cleanup can fail.
         row.child, row.kill_at = None, None
+        if child is not None:
+            if row.retiring_io is not None:
+                row.cleanup_unconfirmed = True
+                raise SupervisorError("runtime cleanup already pending")
+            row.retiring_io = _RuntimeExitIO(child.log_fd, child.ready_fd, child.pid_fd)
+            child.log_fd, child.ready_fd, child.pid_fd = -1, None, None
+        self._retire_runtime_io(row, now)
         if row.spec.name == "brain-helper" and self.helper_timeout_ns is not None:
             self._invalidate_helper(now)
         row.pending.clear()
@@ -3498,13 +3517,63 @@ class Supervisor:
             row.state, row.retry_at = row.policy.exited(row.started, now, code, self.jitter())
         self.logs.emit(row.spec.name, f"state {row.state.value}", now, transition=True)
 
+    @staticmethod
+    def _runtime_io(row: Runtime) -> Child | _RuntimeExitIO | None:
+        return row.child if row.child is not None else row.retiring_io
+
+    def _retire_runtime_io(self, row: Runtime, now: int) -> None:
+        if row.cleanup_unconfirmed:
+            raise SupervisorError("runtime cleanup unconfirmed")
+        failures: list[Exception] = []
+        try:
+            self._drain(row, now)
+        except (OSError, SupervisorError, ValueError) as error:
+            failures.append(error)
+        try:
+            self._close_log(row)
+        except (OSError, SupervisorError, ValueError) as error:
+            failures.append(error)
+        retired = row.retiring_io
+        if retired is not None:
+            for name in ("ready_fd", "pid_fd"):
+                descriptor = getattr(retired, name)
+                setattr(retired, name, None)  # One attempt even when native close is uncertain.
+                if descriptor is not None:
+                    try:
+                        os.close(descriptor)
+                    except OSError as error:
+                        failures.append(error)
+        if failures:
+            row.cleanup_unconfirmed = True
+            row.state = State.STOPPED  # Process reap and I/O cleanup are distinct facts.
+            if self._source_migration is not None:
+                self._source_migration.group_cleanup_unconfirmed = True
+                self._source_migration.unknown()
+            raise SupervisorError("runtime cleanup unconfirmed") from ExceptionGroup(
+                "runtime I/O retirement failures", failures
+            )
+        row.retiring_io = None
+
     def _close_log(self, row: Runtime) -> None:
-        if row.child is not None:
-            # A failed selector registration still leaves this exact child's
-            # log descriptor owned and in need of closing after its reap.
+        owned = self._runtime_io(row)
+        if owned is None or owned.log_fd < 0:
+            return
+        descriptor, owned.log_fd = owned.log_fd, -1
+        failures: list[Exception] = []
+        try:
             with suppress(KeyError):
-                self.selector.unregister(row.child.log_fd)
-            os.close(row.child.log_fd)
+                self.selector.unregister(descriptor)
+        except (OSError, ValueError) as error:
+            failures.append(error)
+        try:
+            os.close(descriptor)
+        except OSError as error:
+            failures.append(error)
+        if failures:
+            row.cleanup_unconfirmed = True
+            raise SupervisorError("runtime log cleanup unconfirmed") from ExceptionGroup(
+                "runtime log retirement failures", failures
+            )
 
     def _feed_log(self, row: Runtime, part: bytes, now: int) -> None:
         part = self.logs.mask_chunk(row, part)
@@ -3525,11 +3594,12 @@ class Supervisor:
             row.dropping_line = True
 
     def _drain(self, row: Runtime, now: int) -> None:
-        if row.child is None:
+        owned = self._runtime_io(row)
+        if owned is None or owned.log_fd < 0:
             return
         for _ in range(4):
             try:
-                part = os.read(row.child.log_fd, READ_BYTES)
+                part = os.read(owned.log_fd, READ_BYTES)
             except BlockingIOError:
                 break
             if not part:
@@ -3889,6 +3959,10 @@ class Supervisor:
             or self._helper_group is not None
         ):
             raise SupervisorError("live children still owned")
+        if any(
+            row.retiring_io is not None or row.cleanup_unconfirmed for row in self.services.values()
+        ):
+            raise SupervisorError("runtime cleanup unconfirmed")
         if self._source_migration is not None:
             self._source_migration.close()
         self._installation_invalidate(self.clock.mono_ns())

@@ -331,12 +331,25 @@ image.require_root = lambda: None
 image.RELEASES = release.parent
 image.DEPLOY_UID = os.geteuid()
 image.CORE_UID = os.geteuid()
-image.read_pid1_payload = lambda: bytearray(b'current=innocent-native-fixture\nnext=\n')
+# This port is DATA only; the old oracle proves native FIFO exec, not Root registration.
+order = []
+def register_data(_kernel, verb):
+    assert verb == 'core-key-borrow'
+    order.append('registered-DATA')
+    return {'format':'trader.vps.sbox-source.v1','operation_id':None,
+            'stage':'UNARMED','generation':None,'accepted':True}
+def key_data():
+    assert order == ['registered-DATA']
+    order.append('key-DATA')
+    return bytearray(b'current=innocent-native-fixture\nnext=\n')
+image._source_control = register_data
+image.read_pid1_payload = key_data
 k = SimpleNamespace(
     harden_root=lambda: None, KeyPayload=kernel.KeyPayload, ServiceSpec=kernel.ServiceSpec
 )
 original_exec = os.execve
 def native_exec(_path, argv, env):
+    assert order == ['registered-DATA', 'key-DATA']
     assert argv[:3] == ('/usr/bin/setpriv', '--reuid=1001', '--regid=1001')
     assert '--no-new-privs' in argv and '--bounding-set=-all' in argv
     assert '--vault-key-fd' in argv and argv[-4:] == ('--vault-key-fd', '3', 'vault', 'status')
@@ -432,6 +445,10 @@ def test_product_data_or_pid_io_refusal_selects_only_maintenance(  # noqa: C901 
         def close(self) -> None:
             calls.append("closed")
 
+    def source_unavailable_data() -> bool:
+        calls.append("source-unavailable-DATA")
+        return False  # Explicit missing private mount; never a native Root approval.
+
     key_data = SimpleNamespace(close=lambda: calls.append("keys-closed"))
     api = SimpleNamespace(
         take_root_key=lambda _fd: key_data,
@@ -440,12 +457,14 @@ def test_product_data_or_pid_io_refusal_selects_only_maintenance(  # noqa: C901 
         Supervisor=SupervisorData,
         LogSink=SinkData,
         NativeClock=object,
+        source_private_mount=source_unavailable_data,
     )
     monkeypatch.setattr(image, "require_root", lambda: None)
     monkeypatch.setattr(image, "ensure_tls", lambda _api: "DATA")
     monkeypatch.setattr(image, "_proc", lambda _pid: ("S", 1, 2))
     image.run_services(cast("image.Kernel", api), None, strict_modes_no=False)
     assert "ordinary" not in calls
+    assert calls.index("source-unavailable-DATA") < calls.index("pid-retired")
     assert calls.count("maintenance") == calls.count("serve") == 1
     assert calls.index("pid-retired") < calls.index("pid-write") < calls.index("maintenance")
     assert ("unpersisted" in calls) == (fault == "logs")
@@ -515,6 +534,7 @@ def test_unavailable_root_control_never_uses_a_maintenance_fallback(
         LogSink=lambda *_args: object(),
         ServiceSpec=kernel.ServiceSpec,
         Supervisor=SupervisorData,
+        source_private_mount=lambda: False,  # DATA prerequisite only; original Root failure stays.
     )
     monkeypatch.setattr(image, "require_root", lambda: None)
     monkeypatch.setattr(image, "ensure_tls", lambda _api: "DATA")

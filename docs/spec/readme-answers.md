@@ -1686,3 +1686,7 @@ Told that one failure class (DB_WRITE_FAILED from the Core journal, cause hidden
 ## 2026-11-06 — Codex writes plainly: colloquial Arabic to the user, readable HANDOFF
 
 Reading a Codex progress message (formal, compressed, internal terms), the user asked Claude 85437152 «وليش كاتب كذا كوديكس», and when offered to tell Codex to write plainly he said «ايوه علمه». Decision: Codex's messages to the user are short, plain, colloquial Arabic that say in everyday words what is done, what is left and what is next, without internal jargon, hashes or run ids unless the user asks; Codex's HANDOFF entries are readable English with normal spaces and short sentences, keeping only the ids a successor needs. This changes how things are written, not what must be proved.
+
+## 2026-11-06 — Claude also takes the integration of Codex's stuck PRs, and B2 then B3
+
+Asked «وش كمان تقدر تستلم عشان تسرع العمليه لخمسه وسته ومو ماسكها كوديكس الحين», then offered three items, the user chose two: (1) Claude integrates Codex's stuck draft PRs through gated integration trains, merging each PR only with Codex's ACK, never pushing to Codex's branches; (2) Claude takes over B2 (Codex's PR102, idle since 2026-11-05) and then does B3 in the same Bybit file. MV23 was offered and not chosen; it stays with Codex.

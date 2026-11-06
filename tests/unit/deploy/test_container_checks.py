@@ -1291,3 +1291,118 @@ def test_git_zip_metadata_preserves_dos_variant_and_refuses_unix_link_modes(
     row = zipfile.ZipInfo("source/" if directory else "source.py")
     row.create_system, row.external_attr = system, attributes
     assert checks._context_zip_mode(row, None if directory else "100644") is expected
+
+
+def context_report_data() -> tuple[dict[str, Any], dict[str, str]]:
+    """Public schema DATA only; these bytes never qualify a build or native image."""
+    pins = dict.fromkeys(checks.SOURCE_FILES, SOURCE)
+    files = {
+        name.removeprefix("deploy/router/"): {"sha256": pin, "size": 10}
+        for name, pin in pins.items()
+    }
+    extras = [
+        "context-manifest.json",
+        "safe-box-wheels/safebox.lock",
+        "sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl",
+        "sbox-bootstrap/source.json",
+    ]
+    wheels = [f"public_fixture_{i}-0-py3-none-any.whl" for i in range(4)]
+    extras.extend("safe-box-wheels/" + name for name in wheels)
+    files.update({name: {"sha256": SOURCE, "size": 10} for name in extras})
+    baked = dict.fromkeys(checks.BAKED_FILES, SOURCE)
+    baked.update({"/opt/wheels/safebox/" + name: SOURCE for name in wheels})
+    baked["/opt/wheels/safebox.lock"] = SOURCE
+    baked["/opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl"] = SOURCE
+    baked["/opt/sbox-bootstrap/source.json"] = SOURCE
+    return {
+        "source_head": "a" * 40,
+        "source_inventory_sha256": SOURCE,
+        "source_archive_sha256": SOURCE,
+        "files": files,
+        "baked": baked,
+    }, pins
+
+
+@pytest.mark.parametrize(
+    "mutation", ["none", "wheel_missing", "size_bool", "alias", "head_bool", "source", "extra"]
+)
+def test_current_report_cannot_hide_missing_build_inputs_or_copy_aliases(mutation: str) -> None:
+    binding, pins = context_report_data()
+    if mutation == "none":
+        checks._report_context(binding, pins)
+        return
+    if mutation == "wheel_missing":
+        del binding["files"]["safe-box-wheels/public_fixture_0-0-py3-none-any.whl"]
+    elif mutation == "size_bool":
+        binding["files"]["Dockerfile"]["size"] = True
+    elif mutation == "alias":
+        del binding["baked"]["/usr/local/sbin/trader-brain"]
+    elif mutation == "head_bool":
+        binding["source_head"] = True
+    elif mutation == "source":
+        binding["files"]["brain_clock_probe.py"]["sha256"] = "f" * 64
+    else:
+        binding["approved"] = True
+    with pytest.raises(checks.ControlError, match="REPORT_CONTEXT"):
+        checks._report_context(binding, pins)
+
+
+def test_v2_report_requires_context_while_legacy_receipt_keeps_its_original_scope() -> None:
+    report = report_fixture()
+    report["source_pins"] = dict.fromkeys(checks.SOURCE_FILES[:13], SOURCE)
+    assert checks.validate_report(report) == report
+    report["v"] = 2
+    with pytest.raises(checks.ControlError, match="REPORT_SHAPE"):
+        checks.validate_report(report)
+    binding, pins = context_report_data()
+    report["context_binding"], report["source_pins"] = binding, pins
+    assert checks.validate_report(report) == report
+
+
+def test_legacy_manifest_cannot_start_current_image_controls(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path = pinned_manifest(tmp_path, monkeypatch)
+    output = tmp_path / "run"
+    with pytest.raises(checks.ControlError, match="QUALIFIED_MANIFEST_SHAPE"):
+        checks.run(IMAGE, "fixture", path, output, "desktop-linux")
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("mutation", ["none", "missing_bootstrap", "unmeasured_copy"])
+def test_copy_census_includes_all_seven_binary_context_inputs(mutation: str) -> None:
+    """Actual Docker producer, synthetic public file DATA; no wheel/build acceptance."""
+    root = Path(__file__).resolve().parents[3]
+    files = {
+        name.removeprefix("deploy/router/"): (root / name).read_bytes()
+        for name in checks.SOURCE_FILES
+    }
+    artifacts = {
+        "sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl": b"public bootstrap fixture",
+        "sbox-bootstrap/source.json": b"public census fixture",
+        "safe-box-wheels/safebox.lock": b"public lock fixture",
+    }
+    artifacts.update({f"safe-box-wheels/public_{i}.whl": bytes([i]) for i in range(4)})
+    files.update(artifacts)
+    if mutation == "missing_bootstrap":
+        del files["sbox-bootstrap/source.json"]
+    elif mutation == "unmeasured_copy":
+        files["Dockerfile"] += b"\nCOPY --chmod=0444 source.json /opt/unmeasured.json\n"
+    if mutation != "none":
+        with pytest.raises(checks.ControlError, match="CONTEXT_COPY_SCOPE"):
+            checks._context_baked(files)
+        return
+    observed = checks._context_baked(files)
+    expected = {
+        "/opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl": checks.digest(
+            artifacts["sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl"]
+        ),
+        "/opt/sbox-bootstrap/source.json": checks.digest(artifacts["sbox-bootstrap/source.json"]),
+        "/opt/wheels/safebox.lock": checks.digest(artifacts["safe-box-wheels/safebox.lock"]),
+    }
+    expected.update(
+        {f"/opt/wheels/safebox/public_{i}.whl": checks.digest(bytes([i])) for i in range(4)}
+    )
+    assert {name: observed[name] for name in expected} == expected
+    assert len(observed) == len(checks.BAKED_FILES) + len(expected)

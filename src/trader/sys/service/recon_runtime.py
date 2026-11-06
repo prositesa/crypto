@@ -82,6 +82,7 @@ class NativeLocalStateSource:
         self._writer, self._clock = store.core_writer, store.clock
         self._repository, self._financial_store = financial.repository, financial._store
         self._machine, self._book, self._venue = machine, book, venue_id
+        self._boot_id = machine.boot_id
         self._clock_source = self._repository.clock_source()
         self._budget = store.journal_timeout_ms
         self._closed = False
@@ -115,6 +116,7 @@ class NativeLocalStateSource:
             or self._clock_source._clock is not self._clock
             or self._machine.owner is not self._writer
             or self._machine.clock is not self._clock
+            or self._machine.boot_id != self._boot_id
         ):
             raise NativeReconHeldError("RECON_NATIVE_BINDING_CHANGED")
         if self._desk is not None:
@@ -155,6 +157,7 @@ class NativeLocalStateSource:
             or engine._machine_port is not engine._orders
             or engine._orders is not execution._orders
             or engine._orders._machine is not self._machine
+            or engine._orders._kernel_boot != self._boot_id
             or (bound and desk._checkpoint_owner is not self)
             or desk._checkpoint_failed
         ):
@@ -225,6 +228,7 @@ class NativeLocalStateSource:
             cover.trade.entry_client_ids,
             cover.trade.filled_quantity,
             encoded,
+            self._boot_id,
         )
         deadline = self._checkpoint_deadline()
         jobs, lock = self._jobs, self._job_lock

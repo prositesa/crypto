@@ -1871,3 +1871,67 @@ def test_installed_role_host_artifact_is_bounded_and_requires_one_native_link(
     with pytest.raises(gate.InfraError, match="artifact identity refused"):
         gate._role_host_artifact(path, 6)
     assert linked.read_bytes() == b"public"
+
+
+def test_installed_role_courier_reads_only_original_governed_pack_bytes(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "sample.py").write_bytes(b"public source\n")
+    pack = tmp_path / "source.tar.gz"
+    counts = gate.write_pack(source, ["sample.py"], pack, {"public": "DATA"})
+    found, rows = gate._role_pack_inputs(pack)
+    assert counts["files"] == 1
+    assert found == {"sample.py": b"public source\n"}
+    assert set(rows) == {"work/sample.py", "job.json"}
+    assert json.loads(rows["job.json"]) == {"public": "DATA", "files": 1}
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "../escape",
+        "/absolute",
+        "work/../escape",
+        "work/.env",
+        "work/account.key",
+        "work/bootstrap.toml",
+        "outside.py",
+        "work/.git/config",
+    ],
+)
+def test_installed_role_courier_refuses_non_governed_source_names(
+    tmp_path: Path, name: str
+) -> None:
+    pack = tmp_path / "source.tar.gz"
+    with tarfile.open(pack, "w:gz") as archive:
+        item = tarfile.TarInfo(name)
+        item.size = 1
+        archive.addfile(item, io.BytesIO(b"x"))
+    with pytest.raises(gate.InfraError):
+        gate._role_pack_inputs(pack)
+
+
+@pytest.mark.parametrize("kind", [tarfile.SYMTYPE, tarfile.LNKTYPE, tarfile.FIFOTYPE])
+def test_installed_role_courier_refuses_tar_links_and_special_entries(
+    tmp_path: Path, kind: bytes
+) -> None:
+    pack = tmp_path / "source.tar.gz"
+    with tarfile.open(pack, "w:gz") as archive:
+        item = tarfile.TarInfo("work/sample.py")
+        item.type = kind
+        if kind in {tarfile.SYMTYPE, tarfile.LNKTYPE}:
+            item.linkname = "outside"
+        archive.addfile(item)
+    with pytest.raises(gate.InfraError):
+        gate._role_pack_inputs(pack)
+
+
+def test_installed_role_courier_refuses_duplicate_source_rows(tmp_path: Path) -> None:
+    pack = tmp_path / "source.tar.gz"
+    with tarfile.open(pack, "w:gz") as archive:
+        for _ in range(2):
+            item = tarfile.TarInfo("work/sample.py")
+            item.size = 1
+            archive.addfile(item, io.BytesIO(b"x"))
+    with pytest.raises(gate.InfraError):
+        gate._role_pack_inputs(pack)

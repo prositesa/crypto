@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_native_oms_outcome import (
     assert_current,
     financial_count,
@@ -33,6 +34,11 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from tests.unit.execution.test_native_oms_outcome import NativeFillRig
+
+
+# Functional rig: the fill's caller deadline is not under test here (PR139 rule; train 5 full gate
+# TRAIN5R-dc3e7f6ee run-0001 leg A timed out at 1 s under load while leg B and the router passed).
+PATIENT_DEADLINE_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
 
 
 def native_directory(tmp_path: Path) -> Path:
@@ -243,7 +249,7 @@ def test_public_physical_reap_finishes_original_callback_before_borrowed_store_d
                 current.fill.dispatch.key,
                 current.fill.order,
                 partial(current),
-                deadline_ns=current.risk.runtime.clock.monotonic_ns() + 1_000_000_000,
+                deadline_ns=current.risk.runtime.clock.monotonic_ns() + PATIENT_DEADLINE_NS,
             )
             assert result.order.state is OrderState.PARTIALLY_FILLED
             before_reap = owner.physical_reaped

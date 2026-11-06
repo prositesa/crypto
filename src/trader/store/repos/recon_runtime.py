@@ -415,6 +415,26 @@ class NativeReconRepository:
         self._check()
         return state
 
+    def _checkpoint_owned(
+        self, book: RiskBook, venue_id: VenueId, *, expected_audit: AuditHead
+    ) -> ReconLocalState | None:
+        """Keep the whole verified checkpoint read owned after observer departure."""
+        if type(book) is not RiskBook or type(venue_id) is not VenueId:
+            raise ValueError("RECON_NATIVE_SCOPE_REQUIRED")
+        self._check()
+
+        def read(writer: WriterConnection) -> ReconLocalState | None:
+            self._check()
+            with writer.transaction():
+                state = self._checkpoint_read_pending(writer, book, venue_id)
+                if AuditLog(writer, self._clock).head() != expected_audit:
+                    raise RepositoryConflictError("RECON_CHECKPOINT_OBSERVATION_CHANGED")
+                return state
+
+        result = self._owner.call(read)
+        self._check()
+        return result
+
     def _checkpoint_pending(
         self,
         writer: WriterConnection,

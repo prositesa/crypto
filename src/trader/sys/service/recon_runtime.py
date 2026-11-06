@@ -113,12 +113,13 @@ class NativeLocalStateSource:
         self._closed = False
         self._admission_closed = False
         self._checkpoint_failed = False
+        self._observation_failed = False
         self._desk: ProtectionDesk | None = None
         self._execution: AsyncOmsRuntime | None = None
         self._settings: Settings | None = None
         self._report_wait_ms: int | None = None
-        self._jobs: RetainedJob[str] | None = None
-        self._owned_jobs: RetainedJob[str] | None = None
+        self._jobs: RetainedJob[str | ReconLocalState] | None = None
+        self._owned_jobs: RetainedJob[str | ReconLocalState] | None = None
         self._job_pool: ThreadPoolExecutor | None = None
         self._job_lock: asyncio.Lock | None = None
         self._last_now = -1
@@ -128,6 +129,8 @@ class NativeLocalStateSource:
     def _check(self) -> None:
         if self._closed:
             raise NativeReconHeldError("RECON_NATIVE_SOURCE_CLOSED")
+        if self._observation_failed:
+            raise NativeReconHeldError("RECON_NATIVE_READ_UNCONFIRMED")
         if self._checkpoint_failed:
             raise NativeReconHeldError("RECON_PROTECTION_CHECKPOINT_UNCONFIRMED")
         if (
@@ -230,7 +233,7 @@ class NativeLocalStateSource:
         if type(wait) is not int or wait <= 0:
             raise NativeReconHeldError("RECON_REGISTERED_REPORT_WAIT_REQUIRED")
         self._settings, self._report_wait_ms = settings, wait
-        self._jobs = RetainedJob[str](self._clock, wait_ms=wait)
+        self._jobs = RetainedJob[str | ReconLocalState](self._clock, wait_ms=wait)
         self._owned_jobs = self._jobs
         self._job_pool = self._jobs._pool
         self._job_lock = asyncio.Lock()
@@ -327,14 +330,63 @@ class NativeLocalStateSource:
         if changed:
             raise NativeReconHeldError("RECON_NATIVE_JOB_OWNER_CHANGED")
 
+    async def read_local_state(self) -> ReconLocalState:
+        """Observe a complete actual native read off the service loop.
+
+        Timeout/cancellation stops observation, not the owned callback. No
+        result from this read can itself authorize adoption or release a hold.
+        """
+        self._check()
+        if self._admission_closed:
+            raise NativeReconHeldError("RECON_NATIVE_READ_ADMISSION_CLOSED")
+        deadline = self._checkpoint_deadline()
+        jobs, lock = self._jobs, self._job_lock
+        if jobs is None or lock is None:
+            raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_NOT_STARTED")
+
+        def read() -> ReconLocalState:
+            self._check()
+            if self._sample_now() >= deadline:
+                raise TimeoutError("RECON_READ_DEADLINE_EXPIRED_BEFORE_WORK")
+            return self._read_local_state(owned=True)
+
+        try:
+            remaining = deadline - self._sample_now()
+            if remaining <= 0:
+                raise TimeoutError("RECON_READ_DEADLINE_EXPIRED")  # noqa: TRY301 -- Observer failure retains the same owned resource.
+            async with asyncio.timeout(remaining / 1_000_000_000), lock:
+                self._check()
+                jobs.start(read, deadline_ns=deadline)
+                result = await jobs.collect(deadline_ns=deadline)
+                self._check()
+                if type(result) is not ReconLocalState:
+                    raise NativeReconHeldError("RECON_NATIVE_READ_RESULT_CHANGED")  # noqa: TRY301 -- Wrong native result must remain held.
+                return result
+        except BaseException:
+            self._observation_failed = True
+            raise
+
     def local_state(self) -> ReconLocalState:
+        return self._read_local_state(owned=False)
+
+    def _read_local_state(self, *, owned: bool) -> ReconLocalState:
         with self._lock, self._repository._publication:
             self._check()
             root = self._repository._root
-            inventory = self._native.inventory(self._book, self._venue, self._repository._digest)
-            checkpoint = self._native.checkpoint(
-                self._book, self._venue, expected_audit=inventory.audit
-            )
+            if owned:
+                inventory = self._native._inventory_owned(
+                    self._book, self._venue, self._repository._digest
+                )
+                checkpoint = self._native._checkpoint_owned(
+                    self._book, self._venue, expected_audit=inventory.audit
+                )
+            else:
+                inventory = self._native.inventory(
+                    self._book, self._venue, self._repository._digest
+                )
+                checkpoint = self._native.checkpoint(
+                    self._book, self._venue, expected_audit=inventory.audit
+                )
             self._check()
             if self._repository._root is not root:
                 raise NativeReconHeldError("RECON_FINANCIAL_PREDECESSOR_CHANGED")
@@ -541,6 +593,7 @@ class NativeReconRuntime:
             history_start_ms=history_start_ms,
             live_void=live_void,
             terms=terms,
+            async_local=self.local,
         )
         self.lane = ReconStartLane(self.recon, repairs)
 

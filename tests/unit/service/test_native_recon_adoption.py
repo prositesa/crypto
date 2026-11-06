@@ -296,7 +296,7 @@ def test_native_source_reaps_its_actual_job_after_public_job_reference_is_replac
                     + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
                 )
                 assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
-                source._jobs = cast("RetainedJob[str]", object())
+                source._jobs = cast("RetainedJob[str | ReconLocalState]", object())
                 replaced = True
                 with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_JOB_OWNER_CHANGED"):
                     source.local_state()
@@ -370,5 +370,60 @@ def test_owned_inventory_keeps_the_actual_read_until_writer_completion(tmp_path:
             assert read is not None
             assert inventory.orders == (current.initial,)
             assert inventory.ownership.publication.sha256 == digest
+        assert db_state(current) == before
+        assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
+
+
+def test_native_async_observation_leaves_service_loop_live_while_writer_is_held(
+    tmp_path: Path,
+) -> None:
+    """Actual Store/owned worker; a held query is not a reconciled account receipt."""
+    config = settings_at(tmp_path / "settings-DATA")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with machine_rig(directory) as current:
+        runtime = current.risk.runtime
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        entered, release = Event(), Event()
+
+        def hold(_writer: WriterConnection) -> None:
+            entered.set()
+            release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)  # Failure containment only.
+
+        async def scenario() -> None:
+            await source.start(config)
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                blocker = pool.submit(runtime.core_writer.call, hold)
+                pending: asyncio.Task[ReconLocalState] | None = None
+                try:
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    pending = asyncio.create_task(source.read_local_state())
+                    await asyncio.sleep(0)
+                    await asyncio.sleep(0)
+                    assert not pending.done()
+                    assert not release.is_set()
+                finally:
+                    release.set()
+                    blocker.result(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    try:
+                        if pending is not None:
+                            observed = await pending
+                    finally:
+                        await source.quiesce()
+                assert pending is not None
+                assert observed.orders == (current.initial,)
+                assert observed.book is current.record.scope.book
+                assert observed.venue_id is current.record.scope.venue_id
+                assert source._owned_jobs is not None
+                assert source._owned_jobs.physical_reaped
+
+        asyncio.run(scenario())
         assert db_state(current) == before
         assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]

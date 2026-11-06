@@ -409,6 +409,12 @@ class ReportSink(Protocol):
     ) -> object: ...
 
 
+class AsyncLocalObservation(LocalStateSource, Protocol):
+    """Off-loop native observation only; it grants no adoption or restoration."""
+
+    async def read_local_state(self) -> ReconLocalState: ...
+
+
 class GuardSentStatus(Protocol):
     """sbox's write.status of one guard-minted client id (E13 hand-off of AMENDMENT 5):
     True SENT, False NEVER_SENT, None UNKNOWN."""
@@ -690,6 +696,7 @@ class Recon:
         history_start_ms: int | None = None,
         live_void: LiveAuthorizationVoid | None = None,
         terms: TermsSink | None = None,
+        async_local: AsyncLocalObservation | None = None,
     ) -> None:
         if type(book) is not RiskBook or type(venue_id) is not VenueId:
             raise ReconError("RECON_SCOPE_REFUSED")
@@ -707,7 +714,10 @@ class Recon:
         self._reads = dict(reads)
         self._clock = clock
         self._corrected = corrected
+        if async_local is not None and async_local is not local:
+            raise ReconError("RECON_ASYNC_LOCAL_OWNER_REFUSED")
         self._local = local
+        self._async_local = async_local
         self._keys = keys
         self._policy = keys.policy()
         self._boot = boot_id
@@ -1070,7 +1080,11 @@ class Recon:
         if self._due_now(Loop.AFTER_ACTION, now) and self._quick_keys:
             quick |= self._quick_keys
             trigger = Loop.AFTER_ACTION.value
-        local = self._local.local_state()
+        local = (
+            self._local.local_state()
+            if self._async_local is None
+            else await self._async_local.read_local_state()
+        )
         if self._due_now(Loop.INDETERMINATE, now):
             # L-B: every instrument a read left UNKNOWN or frozen, and every unresolved order.
             unresolved = {order.key for order in local.orders if order.state not in TERMINAL}
@@ -1269,7 +1283,11 @@ class Recon:
     ) -> ReconPass | None:
         if self._rate is not None and self._rate.banned():
             return None
-        local = self._local.local_state()
+        local = (
+            self._local.local_state()
+            if self._async_local is None
+            else await self._async_local.read_local_state()
+        )
         if (local.book, local.venue_id) != (self._book, self._venue):
             raise ReconError("RECON_LOCAL_SCOPE_REFUSED")
         started = self._now()

@@ -113,7 +113,7 @@ class StoreAdminReads:
     def __init__(self, owner: WriterThread, *, timeout_ms: int) -> None:
         if type(timeout_ms) is not int or timeout_ms <= 0:
             raise AdminReadError("ADMIN_READ_WAIT_REQUIRED")
-        self._repository = AdminReadRepository(owner)
+        self._repository = AdminReadRepository(owner, timeout_ms=timeout_ms)
         self._timeout_ms = timeout_ms
 
     async def read(self, request: AdminRequest) -> ReadResult | None:

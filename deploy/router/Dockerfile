@@ -99,6 +99,23 @@ COPY --chmod=0644 brain_startup.py brain_runtime_policy.py brain_startup_coordin
 # The generated frozen context admits only the four hash-locked SafeBox wheels.
 # Its lock stays audit DATA; the loader reads the signed release's own lock.
 COPY --chmod=0444 safe-box-wheels/*.whl /opt/wheels/safebox/
+# Immutable IMAGE bootstrap only: exact tracked SafeBox source, not an approved active slot.
+COPY --chmod=0444 safe-box-wheels/safebox.lock /opt/wheels/safebox.lock
+COPY --chmod=0444 sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl /opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
+COPY --chmod=0444 sbox-bootstrap/source.json /opt/sbox-bootstrap/source.json
+RUN set -eux; \
+    groupadd --gid 1010 sbox; \
+    useradd --uid 1010 --gid 1010 --home-dir / --no-create-home --shell /usr/sbin/nologin sbox; \
+    usermod --password '*' sbox; \
+    python3 -I -B -m venv --copies --without-pip /opt/sbox-bootstrap/venv; \
+    python3 -I -B -m pip --python /opt/sbox-bootstrap/venv/bin/python install --isolated \
+        --no-index --no-deps --no-compile --require-hashes --find-links=/opt/wheels/safebox \
+        -r /opt/wheels/safebox.lock; \
+    python3 -I -B -m pip --python /opt/sbox-bootstrap/venv/bin/python install --isolated \
+        --no-index --no-deps --no-compile /opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl; \
+    find /opt/sbox-bootstrap -type d -exec chmod 0555 {} +; \
+    find /opt/sbox-bootstrap -type f -exec chmod 0444 {} +; \
+    chmod 0555 /opt/sbox-bootstrap/venv/bin/python*
 COPY --chmod=0644 bootstrap.toml /etc/trader/bootstrap.toml
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl

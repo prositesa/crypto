@@ -223,6 +223,8 @@ class LedgerTransaction:
     def record(self, kind: str, fields: Mapping[str, str | int | bool]) -> int:
         self._require()
         return self._ledger.append_in(self, kind, fields)
+
+
 @dataclass(frozen=True, slots=True)
 class ExistingLedger:
     """Verified DATA only; a foreign valid chain is not vault/state authentication."""

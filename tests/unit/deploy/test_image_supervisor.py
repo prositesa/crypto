@@ -519,3 +519,118 @@ def test_unavailable_root_control_never_uses_a_maintenance_fallback(
     with pytest.raises(OSError, match="DATA Root"):
         image.run_services(cast("image.Kernel", api), None, strict_modes_no=False)
     assert closed == [True]
+
+
+def role_data() -> dict[str, object]:
+    """Closed record DATA, never native Root role authority."""
+    return {
+        "format": "trader.image-role.v1",
+        "role": "vps",
+        "stage": "LIVE",
+        "boot_id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+        "namespace": "pid:[77]",
+        "pid": os.getpid() + 10000,
+        "start_ticks": 123,
+        "parent_pid": os.getpid() + 20000,
+        "parent_start_ticks": 456,
+        "generation": "b" * 32,
+    }
+
+
+def role_bytes(record: dict[str, object]) -> bytes:
+    return (json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("pid", True),
+        ("start_ticks", "123"),
+        ("parent_pid", 0),
+        ("role", "core"),
+        ("stage", "APPROVED"),
+        ("namespace", "kernel-global"),
+        ("generation", "caller-approved"),
+        ("boot_id", ""),
+    ],
+)
+def test_role_codec_refuses_malformed_or_caller_approval_data(field: str, value: object) -> None:
+    record = role_data()
+    record[field] = value
+    with pytest.raises(image.ImageError):
+        image._role_record(role_bytes(record))
+
+
+def test_role_codec_is_canonical_and_has_no_native_authority_from_data() -> None:
+    record = role_data()
+    assert image._role_record(role_bytes(record)) == record
+    with pytest.raises(image.ImageError):
+        image._role_record(json.dumps(record).encode("ascii"))
+    with pytest.raises(image.ImageError):
+        image._role_record(role_bytes(record | {"approved": True}))
+
+
+@pytest.mark.parametrize("damage", ["boot", "namespace", "start", "parent-start", "missing"])
+def test_role_native_relation_data_rejects_stale_or_foreign_generations(damage: str) -> None:
+    """Relation DATA only; the real Kernel owns native UID/procfs/pidfd observations."""
+    record = role_data()
+    pid = int(str(record["pid"]))
+    parent = int(str(record["parent_pid"]))
+    boot = str(record["boot_id"])
+    namespace = str(record["namespace"])
+
+    def observed(number: int) -> tuple[str, int, int, int, str]:
+        if number == os.getpid():
+            return boot, number, 999, parent, namespace
+        if number == pid:
+            if damage == "missing":
+                raise FileNotFoundError("DATA vanished")
+            return boot, pid, 123, parent, namespace
+        assert number == parent
+        return boot, parent, 456, 1, namespace
+
+    api = SimpleNamespace(image_role_identity=observed, ImageRoleNotLiveError=RuntimeError)
+    if damage == "boot":
+        record["boot_id"] = "cccccccc-cccc-cccc-cccc-cccccccccccc"
+    elif damage == "namespace":
+        record["namespace"] = "pid:[88]"
+    elif damage == "start":
+        record["start_ticks"] = 124
+    elif damage == "parent-start":
+        record["parent_start_ticks"] = 457
+    assert not image._role_owner_live(cast("image.Kernel", api), record)
+
+
+def test_role_uncertain_native_observation_never_becomes_dead_or_approved() -> None:
+    def unavailable(_pid: int) -> tuple[str, int, int, int, str]:
+        raise PermissionError("public DATA permission refusal")
+
+    api = SimpleNamespace(image_role_identity=unavailable, ImageRoleNotLiveError=RuntimeError)
+    with pytest.raises(PermissionError):
+        image._role_owner_live(cast("image.Kernel", api), role_data())
+
+
+def test_legacy_wrapper_stops_at_role_refusal_before_any_core_or_key_io(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Required Root-control port DATA, not an authenticated native marker."""
+    called: list[str] = []
+    api = SimpleNamespace()
+    monkeypatch.setattr(image, "release_declared", lambda: True)
+    monkeypatch.setattr(image, "load_kernel", lambda: api)
+
+    def refused(_api: object, role: str) -> None:
+        assert role == "vps"
+        called.append("role-refused")
+        raise image.ImageError("IMAGE role unavailable")
+
+    def forbidden(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("role refusal cannot reach Core release or key consumption")
+
+    monkeypatch.setattr(image, "_require_live_role", refused)
+    monkeypatch.setattr(image, "active_release", forbidden)
+    monkeypatch.setattr(image, "read_pid1_payload", forbidden)
+    monkeypatch.setattr(image, "execute_wrapper", forbidden)
+    with pytest.raises(image.ImageError, match="IMAGE role unavailable"):
+        image._wrapper("vault", ("status",))
+    assert called == ["role-refused"]

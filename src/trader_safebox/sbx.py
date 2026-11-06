@@ -736,6 +736,11 @@ def _unrestored_main(layout: Layout, clock: Clock) -> int:
         signal.signal(signal.SIGINT, previous_int)
 
 
+def bootstrap_maintenance() -> int:
+    """IMAGE bootstrap always takes the existing root-only path, never normal serve."""
+    return _unrestored_main(production_layout(), SystemClock())
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """The closed command line: exactly one of COMMANDS, no other argument."""
     args = list(sys.argv[1:] if argv is None else argv)

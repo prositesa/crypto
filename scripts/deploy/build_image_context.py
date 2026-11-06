@@ -29,6 +29,8 @@ if __package__ in {None, ""}:
 
 from deploy.router import release_manifest as rm
 
+from scripts.deploy.build_sbox_bootstrap import WHEEL_NAME, distribution
+
 SAFEBOX_LOCK: Final = "deps/locks/safebox.lock"
 PRODUCT_PLATFORM: Final = "manylinux_2_41_aarch64"
 SAFEBOX_LOCK_SHA256 = "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d"
@@ -153,7 +155,10 @@ def context_files(
         raise ContextError("frozen source identity required")
     held_source, held_wheels = dict(source), dict(wheels)
     pins = _source_pins(held_source)
-    required = {"deploy/router/" + name for name in ROUTER_FILES} | {SAFEBOX_LOCK}
+    required = {"deploy/router/" + name for name in ROUTER_FILES} | {
+        SAFEBOX_LOCK,
+        "scripts/deploy/build_sbox_bootstrap.py",
+    }
     if not required <= set(held_source):
         raise ContextError("tracked router input or SafeBox lock missing")
     lock = held_source[SAFEBOX_LOCK]
@@ -162,6 +167,9 @@ def context_files(
     output["safe-box-wheels/safebox.lock"] = lock
     for name, data in sorted(held_wheels.items()):
         output["safe-box-wheels/" + name] = data
+    bootstrap, census = distribution(held_source)
+    output["sbox-bootstrap/" + WHEEL_NAME] = bootstrap
+    output["sbox-bootstrap/source.json"] = census
     output[MANIFEST] = _canonical(
         {
             "format": "trader.image-context.v1",

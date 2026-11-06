@@ -42,7 +42,7 @@ if TYPE_CHECKING:
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "c799874b734d84b96604ac82fa98d6e9b66acc3aba2d7ef13571edea938818f7"
+KERNEL_SHA: Final = "7fcd9178e68b048ed5ab704f7b6c52a823101e4c5d04990377b8b4a25efc3407"
 RUN: Final = Path("/run/trader-vps")
 CORE_RUN: Final = Path("/run/trader-core")
 STATE: Final = Path("/data/state")
@@ -179,6 +179,10 @@ class Kernel(Protocol):
     _fork_exec: OperationSpawn
     _helper_file_identity: Callable[[os.stat_result], tuple[int, ...]]
     take_root_key: Callable[[int], kernel_types.KeyPayload]
+    image_role_identity: Callable[[int], tuple[str, int, int, int, str]]
+    ImageRoleNotLiveError: type[kernel_types.SupervisorError]
+    sbox_mount_observation: Callable[[], bool]
+    run_sbox_bootstrap: Callable[[kernel_types.KeyPayload], int]
     harden_root: Callable[[], None]
     core_service: Callable[[Path, Path, tuple[int, ...]], kernel_types.ServiceSpec]
     WATCHDOG_AGE: int
@@ -2157,6 +2161,8 @@ def _wrapper(kind: Literal["vault", "ctl"], arguments: Sequence[str]) -> int:
     """Root wrapper coupling: only the activated, receipt-consistent release is executed."""
     # Without an activation, never read PID1 credentials or load the kernel.
     k = load_kernel() if release_declared() else None
+    if k is not None:
+        _require_live_role(k, "vps")
     release = None if k is None else active_release(k)
     if k is None or release is None:
         sys.stderr.write("verified release declaration unavailable; wrapper held\n")
@@ -2168,7 +2174,9 @@ def _wrapper(kind: Literal["vault", "ctl"], arguments: Sequence[str]) -> int:
 
 def _brain_command(words: tuple[str, ...]) -> None:
     if words == ("--health-brain",):
-        liveness(load_kernel(), brain=True)
+        kernel = load_kernel()
+        _require_live_role(kernel, "brain")
+        liveness(kernel, brain=True)
         return
     if words != ("--serve-brain",):
         # Trust-repin requires the actual signed export owner, never a file
@@ -2184,14 +2192,414 @@ def _brain_command(words: tuple[str, ...]) -> None:
         run_brain_services(k, declarations)
 
 
-def main(arguments: Sequence[str]) -> int:  # noqa: PLR0911 -- Fixed role/control refusal exits.
+class _RolePublicationUnconfirmedError(ImageError):
+    """Keep the actual writer lock until this failed closed CLI process exits."""
+
+
+_ROLE_LIMIT: Final = 1024  # Existing L9 fixed control-frame bound, not a new timeout.
+_ROLE_WORDS: Final = 2
+_ROLE_DIRECTORY: Final = Path("/run/trader-image-control")
+_ROLE_FIELDS: Final = frozenset(
+    {
+        "format",
+        "role",
+        "stage",
+        "boot_id",
+        "namespace",
+        "pid",
+        "start_ticks",
+        "parent_pid",
+        "parent_start_ticks",
+        "generation",
+    }
+)
+
+
+def _role_stat(info: os.stat_result) -> tuple[int, ...]:
+    return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid, info.st_nlink
+
+
+@contextmanager
+def _role_transaction(*, create: bool = False) -> Iterator[int]:
+    require_root()
+    parent = _ROLE_DIRECTORY.parent.lstat()
+    if not stat.S_ISDIR(parent.st_mode) or parent.st_uid != 0 or parent.st_mode & 0o022:
+        raise ImageError("IMAGE role control parent refused")
+    if create:
+        with suppress(FileExistsError):
+            _ROLE_DIRECTORY.mkdir(mode=0o700)
+    fd = os.open(_ROLE_DIRECTORY, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    lock = None
+    quarantined = False
+    try:
+        identity = _role_stat(os.fstat(fd))
+        if identity != _role_stat(_ROLE_DIRECTORY.lstat()) or (
+            identity[3],
+            identity[4],
+            stat.S_IMODE(identity[2]),
+        ) != (0, 0, 0o700):
+            raise ImageError("IMAGE role control identity refused")
+        flags = os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC | (os.O_CREAT if create else 0)
+        lock = os.open("role.lock", flags, 0o600, dir_fd=fd)
+        info = os.fstat(lock)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or (info.st_uid, info.st_gid, info.st_nlink, stat.S_IMODE(info.st_mode))
+            != (0, 0, 1, 0o600)
+            or _role_stat(info)
+            != _role_stat(os.stat("role.lock", dir_fd=fd, follow_symlinks=False))
+        ):
+            raise ImageError("IMAGE role lock refused")
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if identity != _role_stat(os.fstat(fd)) or identity != _role_stat(_ROLE_DIRECTORY.lstat()):
+            raise ImageError("IMAGE role control replaced")
+        yield fd
+        if identity != _role_stat(os.fstat(fd)) or identity != _role_stat(_ROLE_DIRECTORY.lstat()):
+            raise ImageError("IMAGE role control replaced")
+    except _RolePublicationUnconfirmedError:
+        quarantined = True  # No reader may accept a possibly visible unconfirmed LIVE record.
+        raise
+    finally:
+        if lock is not None and not quarantined:
+            os.close(lock)
+        os.close(fd)
+
+
+def _role_read(directory: int) -> tuple[dict[str, object], bytes, tuple[int, ...]]:
+    fd = os.open("role.json", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+    try:
+        info = os.fstat(fd)
+        identity = _role_stat(info)
+        if not stat.S_ISREG(info.st_mode) or (
+            info.st_uid,
+            info.st_gid,
+            info.st_nlink,
+            stat.S_IMODE(info.st_mode),
+        ) != (0, 0, 1, 0o600):
+            raise ImageError("IMAGE role record refused")
+        raw = os.read(fd, _ROLE_LIMIT + 1)
+        if (
+            len(raw) > _ROLE_LIMIT
+            or identity != _role_stat(os.fstat(fd))
+            or identity != _role_stat(os.stat("role.json", dir_fd=directory, follow_symlinks=False))
+        ):
+            raise ImageError("IMAGE role record changed")
+        return _role_record(raw), raw, identity
+    finally:
+        os.close(fd)
+
+
+def _role_record(raw: bytes) -> dict[str, object]:
+    record = _object(raw)
+    if (
+        set(record) != _ROLE_FIELDS
+        or record["format"] != "trader.image-role.v1"
+        or type(record["role"]) is not str
+        or record["role"] not in {"vps", "brain", "sbox"}
+        or type(record["stage"]) is not str
+        or record["stage"] not in {"PENDING", "LIVE"}
+    ):
+        raise ImageError("IMAGE role schema refused")
+    for name in ("pid", "start_ticks", "parent_pid", "parent_start_ticks"):
+        if type(record[name]) is not int or cast("int", record[name]) <= 0:
+            raise ImageError("IMAGE role native generation refused")
+    if (
+        type(record["boot_id"]) is not str
+        or re.fullmatch(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", record["boot_id"]) is None
+        or type(record["namespace"]) is not str
+        or re.fullmatch(r"pid:\[[0-9]+\]", record["namespace"]) is None
+        or type(record["generation"]) is not str
+        or re.fullmatch(r"[0-9a-f]{32}", record["generation"]) is None
+    ):
+        raise ImageError("IMAGE role generation refused")
+    encoded = (json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+    if raw != encoded:
+        raise ImageError("IMAGE role encoding refused")
+    return record
+
+
+def _role_write(directory: int, record: dict[str, object]) -> tuple[bytes, tuple[int, ...]]:
+    raw = (json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+    _role_record(raw)
+    name = ".role-" + secrets.token_hex(16)
+    fd = os.open(
+        name,
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+        0o600,
+        dir_fd=directory,
+    )
+    published = False
+    identity = _role_stat(os.fstat(fd))
+    try:
+        view = memoryview(raw)
+        while view:
+            count = os.write(fd, view)
+            if count <= 0:
+                raise ImageError("IMAGE role write refused")  # noqa: TRY301 -- Preserve original error while retiring visible publication.
+            view = view[count:]
+        os.fsync(fd)
+        os.replace(name, "role.json", src_dir_fd=directory, dst_dir_fd=directory)
+        published = True
+        os.fsync(directory)
+    except BaseException:
+        if published:
+            _role_abort(directory, raw, identity)
+        raise
+    finally:
+        os.close(fd)
+        with suppress(FileNotFoundError):
+            os.unlink(name, dir_fd=directory)
+    return raw, identity
+
+
+def _role_abort(directory: int, expected: bytes, identity: tuple[int, ...]) -> None:
+    try:
+        _record, raw, observed = _role_read(directory)
+        if raw == expected and observed == identity:
+            os.unlink("role.json", dir_fd=directory)
+            os.fsync(directory)
+    except (OSError, ImageError) as error:
+        raise _RolePublicationUnconfirmedError("IMAGE role retirement unconfirmed") from error
+
+
+def _role_owner_live(k: Kernel, record: dict[str, object]) -> bool:
+    current = k.image_role_identity(os.getpid())
+    if record["boot_id"] != current[0] or record["namespace"] != current[4]:
+        return False
+    try:
+        owner = k.image_role_identity(cast("int", record["pid"]))
+    except (FileNotFoundError, ProcessLookupError, k.ImageRoleNotLiveError):
+        return False
+    if (owner[0], owner[1], owner[2], owner[3], owner[4]) != (
+        record["boot_id"],
+        record["pid"],
+        record["start_ticks"],
+        record["parent_pid"],
+        record["namespace"],
+    ):
+        return False
+    parent = k.image_role_identity(cast("int", record["parent_pid"]))
+    return (parent[0], parent[1], parent[2], parent[4]) == (
+        record["boot_id"],
+        record["parent_pid"],
+        record["parent_start_ticks"],
+        record["namespace"],
+    )
+
+
+def _prepare_role(role: str) -> None:
+    k = load_kernel()
+    if role not in {"vps", "brain", "sbox"}:
+        raise ImageError("IMAGE role refused")
+    if role == "sbox":
+        with suppress(OSError, k.SupervisorError):
+            k.sbox_mount_observation()  # Still maintenance-only; no private data is created.
+    own = k.image_role_identity(os.getpid())
+    parent = k.image_role_identity(os.getppid())
+    with _role_transaction(create=True) as directory:
+        try:
+            previous, _raw, _identity = _role_read(directory)
+        except FileNotFoundError:
+            previous = None
+        if previous is not None and _role_owner_live(k, previous):
+            raise ImageError("IMAGE role already owned")
+        _role_write(
+            directory,
+            {
+                "format": "trader.image-role.v1",
+                "role": role,
+                "stage": "PENDING",
+                "boot_id": own[0],
+                "namespace": own[4],
+                "pid": own[1],
+                "start_ticks": own[2],
+                "parent_pid": parent[1],
+                "parent_start_ticks": parent[2],
+                "generation": secrets.token_hex(16),
+            },
+        )
+
+
+@dataclass(frozen=True)
+class _RoleLease:
+    raw: bytes
+    identity: tuple[int, ...]
+
+    def close(self) -> None:
+        with _role_transaction() as directory:
+            _role_abort(directory, self.raw, self.identity)
+
+
+def _role_live(role: str) -> _RoleLease:
+    k = load_kernel()
+    own = k.image_role_identity(os.getpid())
+    parent = k.image_role_identity(os.getppid())
+    with _role_transaction() as directory:
+        record, _raw, _identity = _role_read(directory)
+        if (
+            record["stage"] != "PENDING"
+            or record["role"] != role
+            or record["boot_id"] != own[0]
+            or record["namespace"] != own[4]
+            or (record["parent_pid"], record["parent_start_ticks"]) != (parent[1], parent[2])
+        ):
+            raise ImageError("IMAGE role preparation differs")
+        record.update(stage="LIVE", pid=own[1], start_ticks=own[2])
+        raw, identity = _role_write(directory, record)
+        try:
+            observed, reread, read_identity = _role_read(directory)
+            if reread != raw or read_identity != identity or not _role_owner_live(k, observed):
+                raise ImageError("IMAGE role publication unconfirmed")  # noqa: TRY301 -- Same transaction must revoke this exact unconfirmed record.
+        except BaseException:
+            _role_abort(directory, raw, identity)
+            raise
+        return _RoleLease(raw, identity)
+
+
+def _require_live_role(k: Kernel, role: str) -> None:
+    with _role_transaction() as directory:
+        record, _raw, _identity = _role_read(directory)
+        if record["stage"] != "LIVE" or record["role"] != role or not _role_owner_live(k, record):
+            raise ImageError("IMAGE role unavailable")
+
+
+def _sbox_program() -> None:  # noqa: C901, PLR0912 -- Whole installed bootstrap source census and native Root ancestry checks.
+    root = Path("/opt/sbox-bootstrap")
+    for directory in (Path("/opt"), root, root / "venv", root / "venv/bin"):
+        info = directory.lstat()
+        if (
+            not stat.S_ISDIR(info.st_mode)
+            or info.st_uid != 0
+            or info.st_mode & 0o022
+            or directory.resolve(strict=True) != directory
+        ):
+            raise ImageError("IMAGE sbox bootstrap ancestry refused")
+    _regular(root / "venv/bin/python", 0, 0o555, read=False)
+    census = _object(_regular(root / "source.json", 0, 0o444))
+    if (
+        set(census) != {"format", "files", "source_files", "source_bytes"}
+        or census["format"] != "trader.sbox-bootstrap-source.v1"
+        or type(census["files"]) is not dict
+    ):
+        raise ImageError("IMAGE sbox bootstrap census refused")
+    files = cast("dict[str, object]", census["files"])
+    package = root / "venv/lib/python3.14/site-packages"
+    if (
+        type(census["source_files"]) is not int
+        or census["source_files"] != len(files)
+        or type(census["source_bytes"]) is not int
+    ):
+        raise ImageError("IMAGE sbox bootstrap census refused")
+    for directory in (
+        root / "venv/lib",
+        root / "venv/lib/python3.14",
+        package,
+        package / "trader_safebox",
+    ):
+        info = directory.lstat()
+        if (
+            not stat.S_ISDIR(info.st_mode)
+            or info.st_uid != 0
+            or info.st_mode & 0o022
+            or directory.resolve(strict=True) != directory
+        ):
+            raise ImageError("IMAGE sbox bootstrap package ancestry refused")
+    total = 0
+    expected = set()
+    for name, raw in files.items():
+        if (
+            not name.startswith("trader_safebox/")
+            or any(part in {"", ".", ".."} for part in name.split("/"))
+            or "\\" in name
+            or type(raw) is not dict
+        ):
+            raise ImageError("IMAGE sbox bootstrap member refused")
+        row = cast("dict[str, object]", raw)
+        if (
+            set(row) != {"sha256", "size"}
+            or type(row["sha256"]) is not str
+            or type(row["size"]) is not int
+        ):
+            raise ImageError("IMAGE sbox bootstrap member refused")
+        data = _regular(package / name, 0, 0o444)
+        if len(data) != row["size"] or hashlib.sha256(data).hexdigest() != row["sha256"]:
+            raise ImageError("IMAGE sbox bootstrap bytes refused")
+        total += len(data)
+        expected.add(name)
+    actual: set[str] = set()
+    for walk_root, dirs, names in os.walk(package / "trader_safebox", followlinks=False):
+        for name in dirs:
+            info = (Path(walk_root) / name).lstat()
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+                raise ImageError("IMAGE sbox bootstrap directory refused")
+        actual.update((Path(walk_root) / name).relative_to(package).as_posix() for name in names)
+    if (
+        actual != expected
+        or total != census["source_bytes"]
+        or "trader_safebox/bootstrap.py" not in expected
+    ):
+        raise ImageError("IMAGE sbox bootstrap census differs")
+
+
+def _serve_sbox() -> int:
+    k = load_kernel()
+    try:
+        mounted = k.sbox_mount_observation()  # Before any key consumption, child or mutable path.
+    except (OSError, k.SupervisorError):
+        mounted = False
+    if not mounted:
+        sys.stderr.write("SBOX_UNRESTORED_MOUNT\n")
+    _sbox_program()
+    run = Path("/run/sbox-local")
+    if not run.exists():
+        run.mkdir(mode=0o700)
+        os.chown(run, 1010, 1010)
+    info = run.lstat()
+    if (
+        not stat.S_ISDIR(info.st_mode)
+        or (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) != (1010, 1010, 0o700)
+        or run.resolve(strict=True) != run
+    ):
+        raise ImageError("IMAGE sbox runtime refused")
+    keys = k.take_root_key(3)
+    try:
+        return k.run_sbox_bootstrap(keys)
+    finally:
+        keys.close()
+
+
+def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fixed native role/control refusal exits and owner retirement.
     # ForceCommand for deploy is intentionally a real refusal, never an arbitrary shell.
     if Path(sys.argv[0]).name == "trader-release":
         sys.stderr.write("release channel integration required\n")
         return 78
     words = tuple(arguments)
+    role_lease = None
     try:
         require_root()
+        if len(words) == _ROLE_WORDS and words[0] == "--prepare-role":
+            _prepare_role(words[1])
+            return 0
+        if words in {
+            ("--serve-sbox",),
+            ("--serve-brain",),
+            ("--serve",),
+            ("--serve", "--strict-modes-no"),
+        }:
+            role = (
+                "sbox"
+                if words == ("--serve-sbox",)
+                else "brain"
+                if words == ("--serve-brain",)
+                else "vps"
+            )
+            if role == "sbox":
+                kernel = load_kernel()
+                with suppress(OSError, kernel.SupervisorError):
+                    kernel.sbox_mount_observation()  # No positive effect; maintenance only.
+            role_lease = _role_live(role)
+        if words == ("--serve-sbox",):
+            return _serve_sbox()
         if words in {("--serve-brain",), ("--health-brain",)} or (
             words and words[0] == "--brain-control"
         ):
@@ -2201,9 +2609,11 @@ def main(arguments: Sequence[str]) -> int:  # noqa: PLR0911 -- Fixed role/contro
             return _wrapper(_WRAPPERS[words[0]], words[1:])
         k = load_kernel()
         if words == ("--health",):
+            _require_live_role(k, "vps")
             liveness(k)
             return 0
         if words == ("--hup",):
+            _require_live_role(k, "vps")
             _, ssh_pid = liveness(k)
             os.kill(ssh_pid, signal.SIGHUP)
             return 0
@@ -2222,6 +2632,13 @@ def main(arguments: Sequence[str]) -> int:  # noqa: PLR0911 -- Fixed role/contro
         return 78
     else:
         return 0
+    finally:
+        if role_lease is not None:
+            try:
+                role_lease.close()
+            except (OSError, ImageError):
+                sys.stderr.write("IMAGE role retirement unconfirmed\n")
+                return 78
 
 
 _RUNTIME_POLICY: Final = _runtime_policy_module()

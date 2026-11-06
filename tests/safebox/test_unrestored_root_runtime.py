@@ -11,6 +11,7 @@ import threading
 import uuid
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 from typing import cast
 
@@ -614,3 +615,23 @@ def test_runtime_parent_custody_refuses_alias_or_public_directory(
         assert not list(actual.iterdir())
     finally:
         owner.stop()
+
+
+def test_bootstrap_entry_always_uses_unrestored_path_even_when_private_files_exist(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Branch-selection DATA only, not Root/UID/key/slot approval."""
+    layout = replace(sbx.production_layout(), state=tmp_path)
+    (tmp_path / "sbox.db").write_bytes(b"existing private bytes must remain untouched")
+    before = census(tmp_path)
+    observed: list[sbx.Layout] = []
+    monkeypatch.setattr(sbx, "production_layout", lambda: layout)
+
+    def maintenance(candidate: sbx.Layout, _clock: SystemClock) -> int:
+        observed.append(candidate)
+        return 78
+
+    monkeypatch.setattr(sbx, "_unrestored_main", maintenance)
+    assert sbx.bootstrap_maintenance() == 78
+    assert observed == [layout]
+    assert census(tmp_path) == before

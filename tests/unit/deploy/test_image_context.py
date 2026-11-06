@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING, cast
 import pytest
 from deploy.router import release_manifest as rm
 from scripts.deploy import build_image_context as build
+from scripts.deploy.build_sbox_bootstrap import WHEEL_NAME
 from tests.conftest import PROJECT_ROOT
 from tests.unit.deploy.test_bundle import wheel
 
@@ -77,6 +78,13 @@ def synthetic(monkeypatch: pytest.MonkeyPatch) -> SyntheticData:
         "deploy/router/" + name: ("synthetic " + name + "\n").encode("ascii")
         for name in build.ROUTER_FILES
     }
+    source["scripts/deploy/build_sbox_bootstrap.py"] = b"# synthetic builder DATA\n"
+    source.update(
+        {
+            "src/trader_safebox/" + name: b"# synthetic package DATA\n"
+            for name in ("__init__.py", "bootstrap.py", "sbx.py", "data/MANIFEST.toml")
+        }
+    )
     source[build.SAFEBOX_LOCK] = lock
     source["docs/synthetic-tracked-file.md"] = b"tracked DATA, excluded from context\n"
     monkeypatch.setattr(build, "SAFEBOX_LOCK_SHA256", rm.digest(lock))
@@ -120,7 +128,12 @@ def test_pure_context_has_only_reviewed_router_and_exact_locked_arm_wheels(
     output = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
     expected = (
         set(build.ROUTER_FILES)
-        | {build.MANIFEST, "safe-box-wheels/safebox.lock"}
+        | {
+            build.MANIFEST,
+            "safe-box-wheels/safebox.lock",
+            "sbox-bootstrap/" + WHEEL_NAME,
+            "sbox-bootstrap/source.json",
+        }
         | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
     )
     assert set(output) == expected
@@ -190,10 +203,13 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
     }
     assert set(build.ROUTER_FILES) == router
     assert len(router) == 20
-    assert set(output) == router | {build.MANIFEST, "safe-box-wheels/safebox.lock"} | {
-        "safe-box-wheels/" + name for name in WHEEL_NAMES
-    }
-    assert len(output) == 26
+    assert set(output) == router | {
+        build.MANIFEST,
+        "safe-box-wheels/safebox.lock",
+        "sbox-bootstrap/" + WHEEL_NAME,
+        "sbox-bootstrap/source.json",
+    } | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
+    assert len(output) == 28
     document = json.loads(output[build.MANIFEST])
     for name, expected in pins.items():
         assert output[name] == source["deploy/router/" + name]

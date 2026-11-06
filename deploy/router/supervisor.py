@@ -40,6 +40,7 @@ from typing import TYPE_CHECKING, Final, Protocol, TextIO
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
+    from types import FrameType
 
 NS: Final = 1_000_000_000
 MINUTE: Final = 60
@@ -121,6 +122,7 @@ _BRAIN_ATTEST_ENDPOINT: Final = Path("/run/brain/attestd.sock")
 _UIDS: Final = {
     "sshd": 0,
     "core": CORE_UID,
+    "sbox": 1010,
     "portal": PORTAL_UID,
     "brain-helper": 0,
     "attestd": ATTESTD_UID,
@@ -260,6 +262,8 @@ class ServiceSpec:
             type(group) is not int or group < 0 for group in self.supplementary_groups
         ):
             raise SupervisorError("service groups refused")
+        if self.name == "sbox" and self.supplementary_groups:
+            raise SupervisorError("sbox groups refused")
         if self.name == "sshd" and self.supplementary_groups:
             raise SupervisorError("sshd groups refused")
         if self.name == "brain-helper" and self.supplementary_groups:
@@ -276,7 +280,7 @@ class ServiceSpec:
     def environment(self) -> dict[str, str]:
         if self.name in _RUNNER_UIDS:
             home = "/home/brn/" + self.name.partition("@")[2].removesuffix("_cli")
-        elif self.name in {"sshd", "brain-helper"}:
+        elif self.name in {"sshd", "brain-helper", "sbox"}:
             home = "/"
         else:
             home = f"/home/{self.name}"
@@ -3125,6 +3129,209 @@ class Supervisor:
         self.selector.close()
         self.logs.close()
         self.keys.close()
+
+
+class ImageRoleNotLiveError(SupervisorError):
+    """Only an actual native terminal process, not an unavailable observation."""
+
+
+def image_role_identity(pid: int) -> tuple[str, int, int, int, str]:
+    """Fixed native Root process/boot observation, never a caller role or key reader."""
+    if os.geteuid() != 0 or type(pid) is not int or pid <= 0:
+        raise SupervisorError("IMAGE role native identity refused")
+    view = _ProcCensus()
+    owned = []
+    try:
+        process = _proc_open_beneath(view.fd, str(pid), os.O_RDONLY | os.O_DIRECTORY)
+        owned.append(process)
+        _proc_native_fs(process)
+        if os.fstat(process).st_uid != 0:
+            raise SupervisorError("IMAGE role owner refused")
+        # /proc/sys is normally its own read-only procfs mount. Do not weaken the
+        # census NO_XDEV primitive; traverse only this fixed native-procfs chain.
+        ancestor = view.fd
+        for component in ("sys", "kernel", "random"):
+            directory = os.open(
+                component,
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                dir_fd=ancestor,
+            )
+            owned.append(directory)
+            _proc_native_fs(directory)
+            if _proc_identity(os.fstat(directory)) != _proc_identity(
+                os.stat(component, dir_fd=ancestor, follow_symlinks=False)
+            ):
+                raise SupervisorError("IMAGE role boot ancestry changed")
+            ancestor = directory
+        descriptor = os.open(
+            "boot_id", os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=ancestor
+        )
+        owned.append(descriptor)
+        _proc_native_fs(descriptor)
+        before_boot = _proc_identity(os.fstat(descriptor))
+        if (
+            not stat.S_ISREG(before_boot[2])
+            or os.fstat(descriptor).st_uid != 0
+            or os.fstat(descriptor).st_nlink != 1
+        ):
+            raise SupervisorError("IMAGE role boot file refused")
+        boot = os.read(descriptor, 38)
+        if before_boot != _proc_identity(os.fstat(descriptor)) or before_boot != _proc_identity(
+            os.stat("boot_id", dir_fd=ancestor, follow_symlinks=False)
+        ):
+            raise SupervisorError("IMAGE role boot file changed")
+        if re.fullmatch(rb"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\n", boot) is None:
+            raise SupervisorError("IMAGE role boot identity refused")
+        before = _proc_group_record(pid)
+        pidfd = _owned_pidfd(pid)
+        owned.append(pidfd)
+        if select.select([pidfd], [], [], 0)[0]:
+            raise ImageRoleNotLiveError("IMAGE role process is not live")
+        if _proc_group_record(pid) != before:
+            raise SupervisorError("IMAGE role process identity changed")
+        namespace = os.readlink(f"{view.pid}/ns/pid", dir_fd=view.fd)
+        if re.fullmatch(r"pid:\[[0-9]+\]", namespace) is None:
+            raise SupervisorError("IMAGE role namespace refused")
+        view.check()
+        return boot[:-1].decode("ascii"), pid, before[3], before[0], namespace
+    finally:
+        for descriptor in reversed(owned):
+            os.close(descriptor)
+        view.close()
+
+
+def sbox_mount_observation() -> bool:
+    """Actual guarded procfs observation, never a caller mount flag or STATE proof."""
+    if os.geteuid() != 0:
+        raise SupervisorError("sbox mount observer root required")
+    view = _ProcCensus()
+    try:
+        records = []
+        for line in view.mounts.splitlines():
+            fields = line.split()
+            if len(fields) >= _PROC_MOUNT_FIELDS and _proc_mount_path(fields[4]) == b"/data/sb":
+                records.append(fields)
+        view.check()
+        return len(records) == 1
+    finally:
+        view.close()
+
+
+def _sbox_now(previous: int) -> int:
+    current = NativeClock.mono_ns()
+    if current < previous:
+        raise SupervisorError("sbox native clock rollback")
+    return current
+
+
+def _sbox_group_reap(
+    group: _HelperGroup, child: Child | None, deadline: int | None, previous: int
+) -> None:
+    """Retain the native zombie anchor until every owned adopted group member is reaped."""
+    group.kill()
+    previous = _sbox_now(previous)
+    if deadline is None:
+        deadline = previous + APPLICATION_GRACE * NS
+    while not group.observe_terminal():
+        previous = _sbox_now(previous)
+        if previous >= deadline:
+            raise SupervisorError("sbox cleanup unconfirmed")
+        select.select([] if child is None else [child.log_fd], [], [], 0.05)
+        if child is not None:
+            with suppress(BlockingIOError):
+                os.read(child.log_fd, READ_BYTES)
+    while True:
+        group.capture()
+        if not group.members:
+            break
+        group.kill()
+        for pid in tuple(group.members):
+            done, _status = os.waitpid(pid, os.WNOHANG)
+            if done:
+                group.consumed(done)
+        previous = _sbox_now(previous)
+        if previous >= deadline:
+            raise SupervisorError("sbox cleanup unconfirmed")
+        select.select([], [], [], 0.05)
+    if group.pid is None:
+        raise SupervisorError("sbox leader ownership unavailable")
+    done, _status = os.waitpid(group.pid, 0)
+    group.consumed(done)
+    group.close()
+
+
+@dataclass
+class _SboxStop:
+    requested: bool = False
+
+    def is_requested(self) -> bool:
+        return self.requested
+
+
+def run_sbox_bootstrap(keys: KeyPayload) -> int:  # noqa: C901, PLR0912, PLR0915 -- One native child/group/key owner with explicit cleanup paths.
+    """Actual IMAGE-only child owner; no Core runtime, slot or initialization authority."""
+    if os.geteuid() != 0:
+        raise SupervisorError("sbox supervisor root required")
+    spec = ServiceSpec(
+        "sbox",
+        ("/opt/sbox-bootstrap/venv/bin/python", "-I", "-B", "-m", "trader_safebox.bootstrap"),
+        Path("/"),
+    )
+    group = _HelperGroup()
+    child = None
+    stopping = _SboxStop()
+    previous: dict[int, Callable[[int, FrameType | None], object] | int | None] = {}
+    until = None
+    last_clock = NativeClock.mono_ns()
+
+    def stop(_signum: int, _frame: object) -> None:
+        stopping.requested = True
+
+    try:
+        for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+            previous[signum] = signal.signal(signum, stop)
+        if stopping.is_requested():
+            return EXIT_CONFIG
+        incoming = keys.pipe(uid=1010)
+        try:
+            if stopping.is_requested():
+                return EXIT_CONFIG
+            child = _fork_exec(
+                spec.command(), spec.cwd, spec.environment(), incoming, helper_group=group
+            )
+        finally:
+            os.close(incoming)
+        while not group.observe_terminal():
+            last_clock = _sbox_now(last_clock)
+            if group.pid is None:
+                raise SupervisorError("sbox child ownership unavailable")
+            record = _proc_group_record(group.pid)
+            if record[1:3] == (group.pid, group.pid):
+                group.bind()
+            if stopping.is_requested() and until is None:
+                if group.bound:
+                    _signal_group(group.pid, signal.SIGTERM)
+                elif group.pidfd is not None:
+                    signal.pidfd_send_signal(group.pidfd, signal.SIGTERM)
+                until = last_clock + APPLICATION_GRACE * NS
+            if until is not None and last_clock >= until:
+                group.kill()
+                raise SupervisorError("sbox cleanup unconfirmed")
+            ready, _, _ = select.select([child.log_fd], [], [], 0.1)
+            if ready:
+                # Fixed bounded drain only; never print child bytes, payload or secrets.
+                os.read(child.log_fd, READ_BYTES)
+        return EXIT_CONFIG  # Maintenance is never a healthy/confirmed active release.
+    finally:
+        try:
+            if group.pid is not None:
+                _sbox_group_reap(group, child, until, last_clock)
+        finally:
+            if child is not None:
+                os.close(child.log_fd)
+            keys.close()
+            for number, handler in previous.items():
+                signal.signal(number, handler)
 
 
 def take_root_key(descriptor: int = KEY_FD) -> KeyPayload:

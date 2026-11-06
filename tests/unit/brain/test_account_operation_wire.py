@@ -462,3 +462,58 @@ def test_unsafe_lookup_control_extra_fields_are_not_silently_lost_by_encoder() -
     object.__setattr__(control, "__dict__", {**control.__dict__, "request": request_data()})
     with pytest.raises(FrameError):
         encode_frame(LinkFrame(LinkVerb.SIGNOUT, control))
+
+
+def claimed_not_started_data(purpose: str, reason: str) -> dict[str, object]:
+    """Negative specimen only, never a Root claim or cleanup authority."""
+    return {
+        **result_data(),
+        "purpose": purpose,
+        "disposition": "UNKNOWN",
+        "effect": "UNKNOWN",
+        "cleanup": "NOT_STARTED",
+        "reason": reason,
+        "root_claim_id": "a" * 32,
+        "root_claim_sha256": "b" * 64,
+        "home_custody_sha256": "c" * 64,
+        "root_terminal_sha256": "d" * 64,
+        "home_outcome": "UNCHANGED" if purpose == "LOGOUT" else "UNKNOWN",
+    }
+
+
+@pytest.mark.parametrize("purpose", ["LOGOUT", "REMOVE"])
+@pytest.mark.parametrize("reason", ["EFFECT_UNKNOWN", "ROOT_IO_REFUSED"])
+def test_claimed_not_started_is_only_unknown_metadata(purpose: str, reason: str) -> None:
+    result = AccountOperationResultV1.model_validate(claimed_not_started_data(purpose, reason))
+    assert AccountOperationResultV1.model_validate_json(result.model_dump_json()) == result
+    assert result.root_claim_id is not None
+    assert result.root_terminal_sha256 is not None
+    assert result.cleanup == "NOT_STARTED"
+    assert not result.phases
+    assert not AccountOperationOwner.clean_terminal(result)
+
+
+@pytest.mark.parametrize(
+    ("purpose", "field", "bad"),
+    [
+        ("LOGOUT", "home_outcome", "UNKNOWN"),
+        ("REMOVE", "home_outcome", "UNCHANGED"),
+        ("LOGOUT", "reason", "PROFILE_HELD"),
+        ("LOGOUT", "reason", "REQUEST_REPLAYED"),
+        ("LOGOUT", "disposition", "COMPLETED"),
+        ("LOGOUT", "disposition", "REFUSED"),
+        ("LOGOUT", "effect", "SIGNED_OUT"),
+        ("LOGOUT", "root_claim_id", None),
+        ("LOGOUT", "root_claim_sha256", None),
+        ("LOGOUT", "home_custody_sha256", None),
+        ("LOGOUT", "root_terminal_sha256", None),
+        ("LOGOUT", "phases", "valid-phases"),
+    ],
+)
+def test_claimed_not_started_keeps_every_other_result_fence(
+    purpose: str, field: str, bad: object
+) -> None:
+    value = claimed_not_started_data(purpose, "EFFECT_UNKNOWN")
+    value[field] = completed_data()["phases"] if field == "phases" else bad
+    with pytest.raises(ValidationError):
+        AccountOperationResultV1.model_validate(value)

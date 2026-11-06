@@ -685,3 +685,73 @@ def test_restart_after_revocation_preserves_unknown_debt_without_replaying(
         assert tuple(entry.line() for entry in journal.replay()) == stable
         assert tuple(runtime._outbox) == before_outbox
         assert recovered._pending == {}
+
+
+@pytest.mark.parametrize("reason", ["EFFECT_UNKNOWN", "ROOT_IO_REFUSED"])
+def test_claimed_not_started_unknown_persists_debt_without_account_effects(
+    reason: str, files: Path, tmp_path: Path
+) -> None:
+    """Real journal/classifier with declared result DATA; no native Root admission."""
+    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+        owner, pending, _context, _current = lifecycle_files_data(files, clock, journal, runtime)
+        request = pending.request
+        assert request is not None
+        assert pending.claim is not None
+        value = result_data()
+        for name in (
+            "provider_id",
+            "account_id",
+            "purpose",
+            "request_id",
+            "operation_id",
+            "admin_record_hash",
+            "intent_record_hash",
+            "publication_record_hash",
+            "context_sha256",
+            "start_nonce",
+        ):
+            value[name] = getattr(request, name)
+        value.update(
+            core_dispatch_claim_sha256=pending.claim.record_hash,
+            disposition="UNKNOWN",
+            effect="UNKNOWN",
+            cleanup="NOT_STARTED",
+            reason=reason,
+            root_claim_id="a" * 32,
+            root_claim_sha256="b" * 64,
+            root_terminal_sha256="c" * 64,
+            home_custody_sha256="d" * 64,
+        )
+        result = AccountOperationResultV1.model_validate(value)
+        assert not owner.clean_terminal(result)
+        before = tuple(entry.line() for entry in journal.replay())
+        account_before = AccountBook.of(journal).digest()
+        outbox_before = tuple(runtime._outbox)
+        entry = journal.append(
+            AccountOperationRecordV1.model_validate(
+                {
+                    **pending.last.record.body(),
+                    "stage": "UNKNOWN",
+                    "result": result,
+                    "previous_operation_record_hash": pending.last.record_hash,
+                },
+                strict=True,
+            )
+        )
+        assert read_entry(entry.line()) == entry
+        history = owner.history(request.operation_id, "f" * 32)
+        assert history.record_hash == entry.record_hash
+        assert history.result == result
+        assert tuple(row.line() for row in journal.replay())[:-1] == before
+        assert AccountBook.of(journal).digest() == account_before
+        assert tuple(runtime._outbox) == outbox_before
+        assert (
+            AccountBook.of(journal).remove_retry_completion(request.provider_id, request.account_id)
+            is None
+        )
+        owner._pending.clear()  # Restart has no adopted graph, not a cleanup receipt.
+        stable = tuple(row.line() for row in journal.replay())
+        with pytest.raises(RuntimeRefusedError, match="ACCOUNT_CONTEXT_UNAVAILABLE"):
+            owner.check_provider_idle(request.provider_id)
+        assert tuple(row.line() for row in journal.replay()) == stable
+        assert owner._pending == {}

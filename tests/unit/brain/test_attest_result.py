@@ -14,6 +14,7 @@ from trader_harness.supervisor.attest_output import (
     AttestOutputError,
     CallKind,
     CallOutput,
+    OutputStop,
     RunKind,
     digest,
 )
@@ -72,6 +73,64 @@ def test_attested_answer_digest_must_match_the_extracted_answer() -> None:
             b"",
             ManualClock(STARTED_NS + 4_000_000_000),
         )
+
+
+@pytest.mark.parametrize("kind", list(CallKind))
+def test_an_unattested_answer_of_an_attested_kind_is_never_ok(kind: CallKind) -> None:
+    # attestd replies attested=false when its extractor finds no answer (any provider
+    # without an extractor, or a refused claude init): P78-2 D3 refuses INVALID_OUTPUT.
+    value = dataclasses.replace(output(kind), attested=False, answer_sha256=None)
+    clock = ManualClock(STARTED_NS + 4_000_000_000)
+    result = result_from_output(
+        call_request(model_id="gpt-5.2"), value, _ok_stream().encode(), b"", clock
+    )
+    assert result.outcome is CallOutcome.ABSTAIN
+    assert result.reason is BrainReason.INVALID_OUTPUT
+    assert result.detail_code == "unattested_answer"
+    assert result.output_json is None
+    assert result.output_sha256 is None
+    assert result.lockdown_ok
+    assert result.quota_until_utc_ns is None
+    assert result.exit_code == 0
+    assert result.stderr_sha256 == digest(b"")
+    assert result.received_utc_ns == clock.now_utc_ns()
+
+
+@pytest.mark.parametrize("kind", list(CallKind))
+def test_a_genuinely_attested_answer_of_an_attested_kind_stays_ok(kind: CallKind) -> None:
+    result = result_from_output(
+        call_request(model_id="gpt-5.2"),
+        output(kind),
+        _ok_stream().encode(),
+        b"",
+        ManualClock(STARTED_NS + 4_000_000_000),
+    )
+    assert result.outcome is CallOutcome.OK
+    assert result.reason is None
+    assert result.output_json == ANSWER
+    assert result.output_sha256 == digest(ANSWER.encode())
+
+
+def test_an_unattested_failed_attested_kind_keeps_its_own_reason() -> None:
+    value = dataclasses.replace(
+        output(CallKind.RISK),
+        attested=False,
+        answer_sha256=None,
+        exit_code=None,
+        signal=15,
+        stop=OutputStop.CANCELLED,
+    )
+    result = result_from_output(
+        call_request(model_id="gpt-5.2"),
+        value,
+        _ok_stream().encode(),
+        b"",
+        ManualClock(STARTED_NS + 4_000_000_000),
+    )
+    assert result.outcome is CallOutcome.ABSTAIN
+    assert result.reason is BrainReason.CANCELLED
+    assert result.output_json is None
+    assert result.output_sha256 is None
 
 
 def test_section_digest_and_time_are_checked_before_classification() -> None:

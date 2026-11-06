@@ -4,9 +4,19 @@ Keep this file current: the "Now" section and the work board change with the wor
 commit. History stays in git; this file says only what is true now (finished, merged, superseded and
 historical entries are removed, user 2026-10-31).
 
+## Now: native reconciliation runtime
+
+P6 author / p6_parent_failure_cleanup / win-naji is RUNNING the E13/E17 native reconciliation producer on codex/p5-native-reconciliation-runtime, based on preserved PR134 dbba81ff. Root claim 7fa212b6 and its exact lease precede implementation. This branch owns native Store adoption and Recon lifecycle. UID owns app and restored runtime inputs. The constructor and lifecycle ABI is being agreed directly before source changes. The original query-to-ACK failure remains RED; no native checks have run for this goal.
+
+Next: implement the full native LocalStateSource and audited owned-pass adoption, then bind the agreed lifecycle to UID's actual production consumer. Keep all unresolved read, account, protection and restoration prerequisites fail closed.
+
+| Task | Owner | Current status |
+| --- | --- | --- |
+| E13/E17 native reconciliation runtime | P6 author / p6_parent_failure_cleanup / win-naji | RUNNING. Exact leased files only. Source and native acceptance pending. |
+
 ## ملخص للمستخدم (Arabic summary for the user)
 
-- اجتاز الاختبار رفض الاعتماد الثاني وبقاء الحجز، ثم توقف عند تبنّي نتيجة QUERY من UNKNOWN. لم نخفف شرط القراءتين المستقرتين؛ الخطوة التالية ربط المستهلك التشغيلي الحقيقي للمصالحة.
+- Native reconciliation implementation is running under the existing Phase 5 claim. The previous adoption failure remains preserved. Production integration and acceptance are pending.
 
 
 

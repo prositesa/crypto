@@ -45,3 +45,13 @@ FD closure, all-record authentication and byte-identical publication on the sour
 Public fixture ciphertext and ordinary UID1000 codec tests do not prove private Core migration,
 UID1001 admission, private mount custody, router deployment or whole-phase acceptance.
 Never read real vault contents, keys or environment files during development checks.
+
+## Deployment prerequisite: private Root storage
+
+The actual read-only production metadata observation found `/data` owned by UID1000:GID1000
+with mode750, and `/data/state` absent. That current layout does not satisfy this interim
+producer’s fixed Root-owned, nonwritable ancestry contract. Migration use must stay HELD
+until the authorized L9 deployment provides its planned Root-owned storage layout.
+Do not auto-chown, adopt, move or redesign existing production data, invent a new mount,
+or change permissions on the router to make a test pass. No such change was performed.
+Docker and trader-test fixtures do not prove that this production prerequisite is satisfied.

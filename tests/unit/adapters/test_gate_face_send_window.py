@@ -644,6 +644,20 @@ async def _root_native_gate_data_case(  # noqa: C901, PLR0912, PLR0915 -- Keep t
                             await asyncio.to_thread(engine._journal.dispatch_state, second_key)
                             is None
                         )
+                        retained_after_ack = risk.durable.repository.lookup(
+                            EvaluationRequest(second_intent)
+                        )
+                        assert (
+                            retained_after_ack is None or retained_after_ack.answer.approval is None
+                        )
+                        missing_after_ack = await asyncio.to_thread(
+                            risk.runtime.core_writer.call,
+                            lambda writer: load_row(
+                                writer, OrderMachineRow, (key_text(second_key),), clock
+                            ),
+                            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                        )
+                        assert missing_after_ack is None
                 async with asyncio.timeout(3):
                     child_output = await child.stdout.read()
                     assert await child.wait() == 0

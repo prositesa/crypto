@@ -392,12 +392,25 @@ class _ResourceClose:
                 if failure is not None:
                     raise failure
                 raise RuntimeError("EXECUTION_CLEANUP_UNCONFIRMED")
-        # No separate Stack callback may dispose these while the borrower is alive.
-        await asyncio.to_thread(self._ports.store.close)
-        self._ports.vault.close()
-        self.closed = True
-        if failure is not None:
-            raise failure
+        # Once borrower retirement is genuine, independent resource cleanup must
+        # still run if either close fails; failure never proves a resource closed.
+        failures = [] if failure is None else [failure]
+        resources_closed = True
+        try:
+            await asyncio.to_thread(self._ports.store.close)
+        except BaseException as error:  # noqa: BLE001 -- Preserve every independent retirement failure.
+            resources_closed = False
+            failures.append(error)
+        try:
+            self._ports.vault.close()
+        except BaseException as error:  # noqa: BLE001 -- Store failure must not skip vault retirement.
+            resources_closed = False
+            failures.append(error)
+        self.closed = resources_closed
+        if len(failures) == 1:
+            raise failures[0]
+        if failures:
+            raise BaseExceptionGroup("service resource cleanup failures", failures)
 
     def _observed(self, task: asyncio.Task[None]) -> None:
         if not task.cancelled():

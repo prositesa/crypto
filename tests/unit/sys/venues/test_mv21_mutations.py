@@ -1,7 +1,10 @@
-"""MV21 mutations M21-1, M21-2 and M21-3: each guard, broken in memory, is caught by its check.
+"""MV21 mutations M21-1, M21-2, M21-3, M21-B and M21-K1: each guard, broken in memory, is caught.
 
 Owner document: .cache/mv-design/PLAN.md task MV21 (Mutations: "M21-1 serial start; M21-2 a shared
-governor across venues; M21-3 an UNKNOWN venue's exposure dropped"). Every mutation recompiles
+governor across venues; M21-3 an UNKNOWN venue's exposure dropped"; and two of the independent
+review of 0d453ce3d: M21-B for line 1642 "a stuck venue never delays another venue's protection"
+with the venue hung at its time endpoint, M21-K1 for K1, .cache/p5-design/PLAN.md line 818).
+Every mutation recompiles
 ONE real product function or method from its source text with one textual change
 (tests/hardening/h2/mutants.py: a missing or ambiguous anchor is MutantNotAppliedError, never a
 pass) and installs it for that test only; nothing on disk changes. Each check first passes on
@@ -10,9 +13,14 @@ the real product, then must FAIL with an AssertionError in the call phase on the
     M21-1 ``VenueStart.run`` awaits each venue's lane before it starts the next (a serial start)
           [check_stuck_venue_does_not_hold_the_others: the stuck venue holds the others]
     M21-2 ``registry._governors`` builds ONE governor for every venue and shares it
-          [check_governors_are_per_venue: distinct governors, each bound to its own venue]
+          [check_governors_are_per_venue: distinct governors, each bound to its own venue; the
+          bundle's own refusal of a governor serving another venue is that check's failure]
     M21-3 ``VenueAccountPort.account`` answers None for an UNKNOWN venue (its exposure dropped)
           [check_unknown_venue_keeps_its_exposure: the BTC of the UNKNOWN venue still counts]
+    M21-B ``VenueStart.run`` runs every venue's clock round as one barrier before the lanes
+          [check_hung_venue_does_not_delay_the_others: the hung time endpoint holds the others]
+    M21-K1 ``VenueStart._signable`` lets a venue without a USABLE round go on to its stream login
+          [check_venue_without_a_usable_round_sends_nothing: its stream is never opened]
 """
 
 import pytest
@@ -22,7 +30,11 @@ from tests.unit.sys.venues.test_registry import (
     check_governors_are_per_venue,
     check_unknown_venue_keeps_its_exposure,
 )
-from tests.unit.sys.venues.test_start import check_stuck_venue_does_not_hold_the_others
+from tests.unit.sys.venues.test_start import (
+    check_hung_venue_does_not_delay_the_others,
+    check_stuck_venue_does_not_hold_the_others,
+    check_venue_without_a_usable_round_sends_nothing,
+)
 from trader.sys.venues import registry
 from trader.sys.venues.registry import VenueAccountPort
 from trader.sys.venues.start import VenueStart
@@ -40,6 +52,13 @@ SHARED_GOVERNOR = """    shared = RateGovernor(
 """
 """ONE governor over every venue's policy, the same object in every bundle."""
 KEPT_ANCHOR = "return self._reader.last_reconciled(book)"
+BARRIER_ANCHOR = "keyless_only = await self._global_steps()"
+BARRIER = (
+    f"{BARRIER_ANCHOR}; await asyncio.gather(*(self._bounded(StartStep.S0, b.venue, "
+    "b.clock.round()) for b in registry.bundles()))"
+)
+"""Every venue's S0 round as one global barrier before any lane starts (the pre-review design)."""
+K1_ANCHOR = "return False"
 
 
 def test_a_missing_anchor_never_passes_for_a_bite() -> None:
@@ -73,3 +92,19 @@ def test_m21_3_an_unknown_venues_exposure_dropped_is_caught(
     check_unknown_venue_keeps_its_exposure()
     install(monkeypatch, VenueAccountPort, "account", KEPT_ANCHOR, "return None")
     assert_bites(check_unknown_venue_keeps_its_exposure)
+
+
+def test_m21_b_a_global_barrier_on_the_venues_rounds_is_caught(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    check_hung_venue_does_not_delay_the_others()
+    install(monkeypatch, VenueStart, "run", BARRIER_ANCHOR, BARRIER)
+    assert_bites(check_hung_venue_does_not_delay_the_others)
+
+
+def test_m21_k1_a_stream_login_without_a_usable_round_is_caught(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    check_venue_without_a_usable_round_sends_nothing()
+    install(monkeypatch, VenueStart, "_signable", K1_ANCHOR, "return True")
+    assert_bites(check_venue_without_a_usable_round_sends_nothing)

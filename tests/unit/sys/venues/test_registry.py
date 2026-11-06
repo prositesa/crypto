@@ -4,8 +4,9 @@ Owner document: .cache/mv-design/PLAN.md task MV21 (lines 1632-1657: "Per venue:
 ClockOffsetEstimator and K3 gate (Bybit alarm 500 ms; OKX alarm 5 s), Recon, Guard jobs, private
 stream, circuit breakers"; "AccountReader per venue feeds RiskInputs.accounts"; "Locks per
 (venue_id, symbol); the book lock stays per BOOK"; "Venue I/O never blocks core's loop") and
-rule MV-0 (lines 351-354). The checks M21-2 and M21-3 also run against their mutants
-(tests/unit/sys/venues/test_mv21_mutations.py).
+rule MV-0 (lines 351-354); the registry holds four venues (.cache/kr-design/PLAN.md line 2180:
+"Three venues" reads "four venues"; Kraken's K3 alarm 2000 ms, line 1918). The checks M21-2 and
+M21-3 also run against their mutants (tests/unit/sys/venues/test_mv21_mutations.py).
 """
 
 import asyncio
@@ -31,6 +32,8 @@ from tests.unit.sys.venues.mv21_support import (
     account_of,
     make_world,
 )
+from trader.adapters.binance.budget import WeightBudget
+from trader.execution.rate import RateGovernor, VenueRatePolicy
 from trader.sys.venues.registry import (
     DEFAULT_CLOCK_ALARM_MS,
     UNKNOWN_TRIP_COUNT,
@@ -38,6 +41,7 @@ from trader.sys.venues.registry import (
     VenueBreaker,
     VenueIo,
     VenueLocks,
+    VenueRegistry,
     build_registry,
 )
 from trader_domain.clock import ManualClock
@@ -57,7 +61,10 @@ def check_governors_are_per_venue() -> None:
     """M21-2: one RateGovernor per venue, bound to that venue alone: a request of one venue
     cannot spend another venue's budget, and one venue's spent budget never refuses another."""
     world = make_world()
-    registry = world.registry()
+    try:
+        registry = world.registry()
+    except ValueError as error:  # a governor serving another venue is refused structurally
+        raise AssertionError(f"one governor serves several venues: {error}") from error
     try:
         governors = [registry.bundle(venue).governor for venue in VENUES]
         assert len({id(governor) for governor in governors}) == len(VENUES)
@@ -99,7 +106,7 @@ def test_clock_alarms_are_total_and_each_venue_has_its_own_estimator() -> None:
     registry = make_world().registry()
     try:
         gates = [registry.bundle(venue).clock for venue in VENUES]
-        assert [gate.alarm_ms for gate in gates] == [500, 500, 5_000]
+        assert [gate.alarm_ms for gate in gates] == [500, 500, 5_000, 2_000]
         assert len({id(gate.estimator) for gate in gates}) == len(VENUES)
     finally:
         registry.close()
@@ -107,8 +114,9 @@ def test_clock_alarms_are_total_and_each_venue_has_its_own_estimator() -> None:
 
 def test_k3_judges_each_venue_against_its_own_alarm() -> None:
     """The dev PC was measured 1.12 s ahead of Bybit (MV9): at 1.2 s Binance and Bybit are
-    skewed (500 ms alarms), OKX is not (5 s); every venue stays usable for signing (K3: reads and
-    protective writes continue); a wall-clock step invalidates only that venue's samples."""
+    skewed (500 ms alarms), OKX (5 s) and Kraken (2 s) are not; every venue stays usable for
+    signing (K3: reads and protective writes continue); a wall-clock step of one venue's gate
+    invalidates only that venue's samples, the registry's ``wall_step`` every venue's."""
     world = make_world(offsets_ms=dict.fromkeys(VENUES, 1_200))
     registry = world.registry()
 
@@ -119,12 +127,21 @@ def test_k3_judges_each_venue_against_its_own_alarm() -> None:
     try:
         asyncio.run(rounds())
         skew = {venue: registry.bundle(venue).clock.skew() for venue in VENUES}
-        assert skew == {VenueId.BINANCE: True, VenueId.BYBIT: True, VenueId.OKX: False}
+        assert skew == {
+            VenueId.BINANCE: True,
+            VenueId.BYBIT: True,
+            VenueId.OKX: False,
+            VenueId.KRAKEN: False,
+        }
         assert all(registry.bundle(venue).clock.usable() for venue in VENUES)
         registry.bundle(VenueId.OKX).clock.wall_step()
         assert registry.bundle(VenueId.OKX).clock.skew()
         assert not registry.bundle(VenueId.OKX).clock.usable()
         assert registry.bundle(VenueId.BYBIT).clock.usable()
+        registry.wall_step()  # the BootClockGate's on_step: every venue starts a new round
+        assert not any(registry.bundle(venue).clock.usable() for venue in VENUES)
+        asyncio.run(rounds())
+        assert all(registry.bundle(venue).clock.usable() for venue in VENUES)
     finally:
         registry.close()
 
@@ -284,11 +301,48 @@ def test_build_registry_refuses_duplicates_and_misrouted_lanes() -> None:
         build_registry(misrouted, clock=world.clock)
     registry = build_registry(reversed(specs), clock=world.clock)
     try:
-        assert registry.venues == VENUES  # VenueId order, whatever the spec order
-        assert not registry.is_connected(VenueId.KRAKEN)
-        with pytest.raises(ValueError, match="VENUE_NOT_CONNECTED"):
-            registry.bundle(VenueId.KRAKEN)
-        assert registry.accounts.account(BOOK, VenueId.KRAKEN) is None
+        assert registry.venues == VENUES == tuple(VenueId)  # four venues, in VenueId order
+        assert registry.bundle(VenueId.KRAKEN).clock.alarm_ms == 2_000
         assert registry.bundle(VenueId.OKX).books == (BOOK,)
+    finally:
+        registry.close()
+    without_kraken = build_registry(
+        [spec for spec in specs if spec.venue is not VenueId.KRAKEN], clock=world.clock
+    )
+    try:
+        assert not without_kraken.is_connected(VenueId.KRAKEN)
+        with pytest.raises(ValueError, match="VENUE_NOT_CONNECTED"):
+            without_kraken.bundle(VenueId.KRAKEN)
+        assert without_kraken.accounts.account(BOOK, VenueId.KRAKEN) is None
+    finally:
+        without_kraken.close()
+
+
+def test_a_part_shared_by_two_venues_is_refused() -> None:
+    """M21-2 made structurally impossible: a bundle refuses a governor that serves any other
+    venue, and the registry refuses any part (stream, Guard jobs, ...) held by two bundles."""
+    world = make_world()
+    specs = world.specs()
+    shared = [
+        spec if spec.venue is not VenueId.OKX else replace(spec, stream=specs[0].stream)
+        for spec in specs
+    ]
+    with pytest.raises(ValueError, match="VENUE_REGISTRY_SHARED_PART"):
+        build_registry(shared, clock=world.clock)
+    registry = world.registry()
+    try:
+        binance, okx = registry.bundle(VenueId.BINANCE), registry.bundle(VenueId.OKX)
+        policy = VenueRatePolicy(10, 0.5, 2, 0.5)
+        two = RateGovernor(
+            {VenueId.BINANCE: policy, VenueId.OKX: policy}, world.clock, WeightBudget
+        )
+        with pytest.raises(ValueError, match="VENUE_BUNDLE_GOVERNOR_SHARED"):
+            replace(okx, governor=two)
+        with pytest.raises(ValueError, match="VENUE_REGISTRY_SHARED_PART"):
+            VenueRegistry((binance, replace(okx, guard=binance.guard)), locks=registry.locks)
+        assert VenueRegistry((binance, okx), locks=registry.locks).venues == (
+            VenueId.BINANCE,
+            VenueId.OKX,
+        )
     finally:
         registry.close()

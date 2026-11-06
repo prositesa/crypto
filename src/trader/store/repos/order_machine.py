@@ -198,9 +198,12 @@ def _key(key: DispatchKey) -> str:
 
 
 def copy_order(original: OrderRecord) -> OrderRecord:
-    if type(original) is not OrderRecord or set(vars(original)) != _FIELDS:
+    if type(original) is not OrderRecord:
         raise OrderMachineError("ORDER_MACHINE_NATIVE_FIELDS_REQUIRED")
-    values = dict(vars(original))
+    try:
+        values = {name: getattr(original, name) for name in _FIELDS}
+    except AttributeError:
+        raise OrderMachineError("ORDER_MACHINE_NATIVE_FIELDS_REQUIRED") from None
     values["scope"] = model_copy(VenueScope, original.scope)
     if type(original.key) is not InstrumentKey:
         raise OrderMachineError("ORDER_MACHINE_NATIVE_KEY_REQUIRED")
@@ -252,7 +255,10 @@ def clock_document(original: ClockOffsetSnapshot) -> dict[str, object]:
     policy["degraded_denominator"] = denominator
     return {
         "policy": policy,
-        "samples": [vars(sample) for sample in snapshot.samples],
+        "samples": [
+            {field.name: getattr(sample, field.name) for field in fields(OffsetSample)}
+            for sample in snapshot.samples
+        ],
         "invalidated": snapshot.invalidated,
     }
 

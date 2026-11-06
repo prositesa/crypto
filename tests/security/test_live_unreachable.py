@@ -81,6 +81,34 @@ def test_only_authority_sets_live_authorized_true() -> None:
     assert any(_sets_true(node) for node in ast.walk(_tree(AUTHORITY)))
 
 
+def _persisted_live_flags(tree: ast.Module) -> list[int]:
+    """Literal payload writes in the two authority-to-durable audit producers.
+
+    RAM attributes and reads remain allowed. This is a syntactic tripwire, not a
+    proof against computed keys or arbitrary interprocedural aliasing.
+    """
+    flags = {"live_authorized", "_live_authorized"}
+    found: list[int] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Dict):
+            if any(isinstance(key, ast.Constant) and key.value in flags for key in node.keys):
+                found.append(node.lineno)
+        elif isinstance(node, ast.Call) and (
+            (isinstance(node.func, ast.Name) and node.func.id == "dict")
+            or (isinstance(node.func, ast.Attribute) and node.func.attr == "update")
+        ):
+            if any(keyword.arg in flags for keyword in node.keywords):
+                found.append(node.lineno)
+        elif (
+            isinstance(node, ast.Subscript)
+            and isinstance(node.ctx, ast.Store)
+            and isinstance(node.slice, ast.Constant)
+            and node.slice.value in flags
+        ):
+            found.append(node.lineno)
+    return found
+
+
 def test_live_authorized_is_never_persisted() -> None:
     store = SRC / "trader/store"
     for path in sorted(store.rglob("*")):
@@ -88,6 +116,8 @@ def test_live_authorized_is_never_persisted() -> None:
             assert "live_authorized" not in path.read_text(encoding="utf-8"), path
     for path in CONTROL.glob("*.py"):
         assert not any(n.startswith("trader.store") for n in _imports(_tree(path))), path
+    for path in (AUTHORITY, SRC / "trader/sys/service/admin_wiring.py"):
+        assert _persisted_live_flags(_tree(path)) == [], path
 
 
 def test_authority_state_takes_no_store_and_imports_no_store() -> None:

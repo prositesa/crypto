@@ -238,8 +238,9 @@ def test_position_and_wallet_rows_are_account_events() -> None:
     short, flat = position_event.positions
     assert short.key == BTC
     assert short.signed_quantity == Decimal("-0.004")
-    assert short.margin_type is MarginType.ISOLATED
-    assert short.isolated_wallet == Decimal(24)
+    # These deprecated wire fields prove neither account mode nor isolated wallet.
+    assert short.margin_type is MarginType.UNKNOWN
+    assert short.isolated_wallet is None
     assert short.break_even_price == Decimal(60010)
     assert flat.signed_quantity == 0
     coins = [{"coin": "USDT", "walletBalance": "1000"}, {"coin": "BTC", "walletBalance": "0.1"}]

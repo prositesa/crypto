@@ -12,6 +12,7 @@ broker of each part (as in a Docker leg), the strict judging of the reports and 
 arm64 path remains.
 """
 
+import ast
 import gzip
 import hashlib
 import io
@@ -2247,3 +2248,61 @@ def test_installed_role_judge_refuses_missing_step_and_changed_source() -> None:
     result, inputs = _installed_role_data_report()
     result["root_control_source"]["linux_si9_root_control.py"] = "0" * 64
     assert gate.root_role_findings(result, inputs)
+
+
+def test_installed_role_postfetch_cleanup_cannot_signal_or_retire_physical_children() -> None:
+    tree = ast.parse(gate._ROOT_ROLE_CLEAN)
+    calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
+    assert not any(
+        isinstance(node.func, ast.Attribute)
+        and node.func.attr in {"kill", "killpg", "pidfd_send_signal", "waitpid", "waitid"}
+        for node in calls
+    )
+    owner = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "require_retired_owner"
+    )
+    assert any(
+        isinstance(node, ast.If)
+        and isinstance(node.test, ast.UnaryOp)
+        and any(
+            isinstance(item, ast.Call)
+            and isinstance(item.func, ast.Name)
+            and item.func.id == "refuse"
+            for item in ast.walk(node)
+        )
+        for node in ast.walk(owner)
+    )
+
+
+def test_installed_role_current_producer_rejects_duplicate_fields() -> None:
+    with pytest.raises(gate.InfraError, match="duplicate producer field"):
+        gate._role_record_pairs([("source_head", "a" * 40), ("source_head", "b" * 40)])
+
+
+@pytest.mark.parametrize(
+    "target",
+    [
+        {"python": "cp314", "platform": "manylinux_2_41_x86_64"},
+        {"python": "cp314", "platform": "manylinux_2_41_aarch64", "approved": True},
+    ],
+)
+def test_installed_role_current_packet_rejects_foreign_or_expanded_target(
+    tmp_path: Path, target: dict[str, Any]
+) -> None:
+    packet = tmp_path / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-current-v2"
+    packet.mkdir(parents=True)
+    body = {
+        "format": "trader.sbox-role-artifacts.v2",
+        "source_head": "a" * 40,
+        "source_zip_sha256": "b" * 64,
+        "source_inventory_sha256": "c" * 64,
+        "source_files": 1,
+        "inputs": {},
+        "target": target,
+        "files": {},
+    }
+    (packet / "ARTIFACT_PACKET.json").write_text(json.dumps(body), encoding="utf-8")
+    with pytest.raises(gate.InfraError, match="producer grammar"):
+        gate._role_fresh_artifacts({}, tmp_path)

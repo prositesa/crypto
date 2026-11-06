@@ -7,6 +7,9 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.execution.test_native_oms_outcome import NativeFillRig, partial
+from tests.unit.execution.test_oms_fills import FillRig
+from tests.unit.execution.test_order_table import native
 from tests.unit.store.test_order_machine import db_state, machine_rig
 from trader.store.audit_db import AuditLog
 from trader.store.repos.base import RepositoryConflictError
@@ -15,9 +18,12 @@ from trader.store.repos.recon_runtime import (
     decode_local_state,
     encode_local_state,
 )
+from trader.sys.service.oms_publication import NativeOmsPublication
 from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
+from trader_domain.exchange_models import OrderStatus
+from trader_domain.exec_machine import EvidenceSource
 from trader_domain.recon_model import ReconLocalState
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import VenueId
@@ -154,3 +160,51 @@ def test_native_local_source_reads_own_store_and_refuses_equal_reading_foreign_c
         with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_SOURCE_CLOSED"):
             source.local_state()
         assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
+
+
+def test_actual_financial_fill_is_not_reconstructed_as_an_empty_protected_trade(
+    tmp_path: Path,
+) -> None:
+    # Native SQLite/OMS/financial operations; exchange payload remains test DATA.
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        assert runtime.journal.claim_sent(current.record)
+        sent = current.machine.read(current.record.key)
+        accepted = current.oms.acknowledge(
+            current.record.key,
+            sent,
+            native(sent, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000),
+        )
+        retained = current.risk.durable.repository.read(RiskBook.LIVE)
+        assert retained is not None
+        fill = FillRig(
+            runtime, runtime.journal, current.oms, current.record, accepted.order, retained.ledger
+        )
+        publisher = NativeOmsPublication(current.oms, current.risk.durable)
+        result = publisher.fill(
+            current.record.key,
+            accepted.order,
+            partial(NativeFillRig(current.risk, fill, publisher)),
+        )
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        inventory = repository.inventory(
+            current.record.scope.book,
+            current.record.scope.venue_id,
+            current.risk.durable.repository._digest,
+        )
+        assert len(inventory.fills) == 1
+        assert inventory.fills[0].qty == result.order.cumulative_quantity
+        assert inventory.orders == (result.order,)
+        before = db_state(current)
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        with pytest.raises(NativeReconHeldError, match="RECON_COMPLETE_EXECUTION_HISTORY_REQUIRED"):
+            source.local_state()
+        assert db_state(current) == before

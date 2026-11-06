@@ -113,15 +113,28 @@ class NativeLocalStateSource:
                 if row.venue_id is self._venue and row.algo_id is not None
             )
             if checkpoint is None:
-                if trades or conditional or inventory.quarantines:
+                if (
+                    trades
+                    or conditional
+                    or inventory.quarantines
+                    or any(order.cumulative_quantity > 0 for order in inventory.orders)
+                ):
                     raise NativeReconHeldError("RECON_COMPLETE_EXECUTION_HISTORY_REQUIRED")
                 checkpoint = ReconLocalState(
                     book=self._book,
                     venue_id=self._venue,
                     ntc=(RiskCode.RECONCILIATION_PENDING,),
                 )
-            if {row.trade_id for row in trades} != {row.trade_id for row in checkpoint.trades}:
+            if not {row.trade_id for row in trades} <= {row.trade_id for row in checkpoint.trades}:
                 raise NativeReconHeldError("RECON_TRADE_HISTORY_CHANGED")
+            covered_clients = {
+                client for trade in checkpoint.trades for client in trade.entry_client_ids
+            }
+            if any(
+                order.cumulative_quantity > 0 and order.client_id not in covered_clients
+                for order in inventory.orders
+            ):
+                raise NativeReconHeldError("RECON_FILLED_TRADE_HISTORY_REQUIRED")
             by_trade = {row.trade_id: row for row in checkpoint.trades}
             for row in trades:
                 actual = by_trade[row.trade_id]

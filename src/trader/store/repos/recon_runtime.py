@@ -15,9 +15,10 @@ from pydantic import TypeAdapter
 from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.repos.base import RepositoryConflictError, load_row
 from trader.store.repos.execution import IntentRepository, OwnershipSnapshot
-from trader.store.repos.models import OrderMachineRow, QuarantineRow
+from trader.store.repos.models import FillRow, OrderMachineRow, QuarantineRow
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.recon_model import ReconLocalState
 from trader_domain.risk_intent import RiskBook
@@ -38,6 +39,7 @@ class NativeReconInventory:
     machines: tuple[OrderMachineRow, ...]
     orders: tuple[OrderRecord, ...]
     quarantines: tuple[QuarantineRow, ...]
+    fills: tuple[FillRow, ...]
 
 
 class NativeReconRepository:
@@ -70,6 +72,21 @@ class NativeReconRepository:
             or self._owner.schema is not self._schema
         ):
             raise RepositoryConflictError("RECON_NATIVE_OWNER_CHANGED")
+
+    def _fills_pending(
+        self, writer: WriterConnection, book: RiskBook, venue_id: VenueId
+    ) -> tuple[FillRow, ...]:
+        fills: list[FillRow] = []
+        for key in writer.query(
+            "SELECT venue_id,venue,symbol,trade_id FROM fill WHERE book=? AND venue_id=? "
+            "ORDER BY venue_id,venue,symbol,trade_id",
+            (book.value, venue_id.value),
+        ):
+            fill = load_row(writer, FillRow, tuple(key), self._clock)
+            if fill is None or fill.book is not book or fill.venue_id is not venue_id:
+                raise RepositoryConflictError("RECON_FILL_DISAPPEARED")
+            fills.append(fill)
+        return tuple(fills)
 
     def inventory(
         self, book: RiskBook, venue_id: VenueId, expected_financial: str
@@ -116,7 +133,11 @@ class NativeReconRepository:
                     order = self._machine.current_pending(writer, dispatch.key)
                     machines.append(row)
                     orders.append(order)
-                visible = {row.client_id for row in ownership.orders if row.venue_id is venue_id}
+                visible = {
+                    row.client_id
+                    for row in ownership.orders
+                    if row.venue_id is venue_id and row.purpose == DispatchPurpose.PRIMARY.value
+                }
                 captured = {row.client_id for row in machines}
                 if visible != captured:
                     raise RepositoryConflictError("RECON_ORDER_MACHINE_HISTORY_REQUIRED")
@@ -134,11 +155,12 @@ class NativeReconRepository:
                     ):
                         raise RepositoryConflictError("RECON_QUARANTINE_DISAPPEARED")
                     quarantines.append(quarantine)
+                fills = self._fills_pending(writer, book, venue_id)
                 self._check()
                 if audit.head() != head:
                     raise RepositoryConflictError("RECON_INVENTORY_CHANGED_DURING_READ")
                 return NativeReconInventory(
-                    ownership, head, tuple(machines), tuple(orders), tuple(quarantines)
+                    ownership, head, tuple(machines), tuple(orders), tuple(quarantines), fills
                 )
 
         result = self._owner.call(read, wait_timeout_ms=self._timeout_ms)

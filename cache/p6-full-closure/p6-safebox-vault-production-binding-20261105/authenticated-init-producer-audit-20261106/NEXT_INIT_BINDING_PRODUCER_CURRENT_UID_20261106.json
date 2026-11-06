@@ -1,0 +1,134 @@
+{
+  "status": "READ_ONLY_NEXT_PRODUCER_PROPOSAL_NO_SOURCE_LEASE_OR_IMPLEMENTATION",
+  "claim": "3d74467b0",
+  "current_main": "3d74467b00e0108fb2bd8d2fd55db9895998f5d0",
+  "import135_head": "ab5c13aaaa132b5c71928feaccb9ee3a93669afb",
+  "import_product_source": "d33b1098d5d18a409e8f5f1acfbaaade187c4a2e",
+  "import135_draft_native60": "UNRUN_UNACCEPTED",
+  "effective_inputs": {
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "473544cd91b7a14f3bced597269d043b42cf75ca93957edb53ec96b2c4430c76"
+  },
+  "import_source_pins": {
+    "src/trader_safebox/sbx.py": "787cbf9803c856f649ddc139da0fa1eb8947fd0cbbd8eeaf56977549748284aa",
+    "src/trader_safebox/bootstrap.py": "9549589248d96b2d56c5f8142b9c955774f321d2d2c91b3191762db9d405a7f9",
+    "src/trader_safebox/ledger.py": "77581af382992f9c49a090c26f93446ac83ba3134e996cc54f2ffb1587ac7ef7",
+    "src/trader_safebox/vault/filevault.py": "92021f7a6a331d35c2fb3b743682549e26f48ab091b23b60caa21cc967e87c01",
+    "src/trader_safebox/vault/import_legacy.py": "6dcbd84610f476fdde0048b56ef0f92200b9032864a58cffea419bde7003c399",
+    "src/trader_safebox/vault/filekeys.py": "4511c89259be5d3c5bf60957a4b17f10ee88683e0e2b1a77e3bbdce6f956ae7d",
+    "src/trader_safebox/gate/peerauth.py": "6cf092f7e4fa00f03f5d60c9562a5c2224ab1018f530714f838e9d46e6056d11",
+    "src/trader_safebox/gate/server.py": "a17b117486257e9b889ec0bf02d368a8f162ce360dde5643f1f5d92423985606",
+    "src/trader_safebox/gate/rootsock.py": "cf9fc3a6eb70623e1ab8534fff558d58f3177c37ed1582289e154d8d6be6e08b",
+    "src/trader_safebox/gate/conn.py": "68c64c65c618c08c3341880f423d4e9018fd2efe328aa7922e59a646cbd23d5b",
+    "src/trader_safebox/gate/admission.py": "4da8168ff9992ae2fdf08f3fb7ca8e1d93e63d351e9b052087f65f85ed1579a3",
+    "src/trader_safebox/data/MANIFEST.toml": "a09b11950a721b38a7876326e33b820da57e87645fdd2e1ff24ea051afb527e1",
+    "deploy/router/safebox_state.py": "4767d045cc49b5e3cdf5160c2c79d5aaec0078d825c84954581f661eb13e6389",
+    "deploy/router/supervisor_image.py": "16479bb28c1c680077f510a05b24c650960daea01d559a4a3902191a4289216c",
+    "deploy/router/wrappers.sh": "982bd5a37247384ab0f3ca91320d6f310169a3862e607c6312dd221c5de8e443",
+    "deploy/router/Dockerfile": "42b0f48c491393002931c3db6eaa6a4ec66c92dd9383c520c9a6836c47d8a271",
+    "scripts/deploy/build_image_context.py": "d70cf32925adc8f2f3c0176058ae382a430fc67b21ff0b50239507a2212520c2",
+    "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d"
+  },
+  "historical_inputs": {
+    "NEXT_INITIALIZATION_PRODUCER_PREFLIGHT_E11_20261106.json": "e75cbf4d4c73718bf9a7895fc153131ffa46b2dd7d7c1fb93ae97270965830bd",
+    "ROOT_UID1010_INIT_TECHNICAL_CONTRACT_E11_20261106.json": "b7b4dc7ed463369e8a77f0e193455b19ca5ca7fba8aa6aeb13f3fc9c7f5a19e1"
+  },
+  "governing_plan_lines": {
+    "369": "Only explicit native Root init creates DB/genesis and exact3 AEAD binding; ordinary start never creates.",
+    "374_2110": "Imported existing vault at /data/sb/state; same-content authenticated idempotence, no overwrite.",
+    "375_531": "Actual UID1010 retained FD3 keys; native Root0 positivePID same namespace root.sock.",
+    "484_899": "Image-owned trust key provenance and Root0400 pins; PA1 native identity selection does not invent sbgk/bench keys.",
+    "1305_1312": "STATE confirmed/previous/pending/tries; confirmation only after full local health, never package0 or Role record.",
+    "2091": "SI9 after E17/L6/L9/L10 and before MV21/MV22/E19; real RouterOS act and P0 required.",
+    "QSI3A3": "Core vault retained until actual SI9 acceptance; no Core production crossimport."
+  },
+  "actual_reuse": [
+    "Role bootstrap actual1010 FD3/key wiping, mount-before-key, nativeRoot-only maintenance socket already delivered.",
+    "PR135 native Root intent/readonly3FD custody, imported primary FileVault.open/check and no-replace publication already delivered; do not duplicate import.",
+    "Existing FileVault generation/batch CAS, Secret ownership and shared public KAT supply binding storage without a new vault format.",
+    "ExistingLedger.genesis_sha256 is first real verified row SHA, not zero GENESIS seed.",
+    "Existing native Root transport and descriptor guards can be reused via a distinct closed init purpose, never a generic arbitrary path/FD API."
+  ],
+  "concrete_first_goal": {
+    "name": "Explicit native Root init creates and authenticates one SafeBox initialization identity, real first ledger row and vault binding; maintenance remains until separate slot/normal-start producers qualify.",
+    "flow": [
+      "Root fixed init wrapper verifies separate mount, completed imported ciphertext custody and native Root image generation. Holds original Root files/identities and one durable init intent; never trusts caller expected hashes or imported=true.",
+      "Root obtains pins only from genuine image-owned native key/offer producer; publishes immutable Root0400 pins with native nofollow/owner/nlink/path identity and atomic fsync. Missing actual key evidence holds; no empty/fabricated pins.",
+      "Root creates one immutable init identity separate from four-field releases/STATE, then transfers fixed readonly metadata descriptors on actual nativeRoot0 admitted channel. JSON only correlates the same operation.",
+      "UID1010 actual retained intake derives keys, opens/checks imported existing vault, holds original lifetime sbox flock, creates explicitly authorized sbox.db and a literal first initialization ledger event. Capture genuine first hash, native pins byte SHA and immutable state_id.",
+      "Store exact3 binding under tvk1 with FileVault batch generation CAS; read back/decrypt and verify full ledger before Root durable completion. Known existing identical authenticated transaction is recovery-only; never replace conflicting DB/binding/pins.",
+      "Any crash/ACK/cleanup uncertainty remains STUCK. Ordinary bootstrap remains maintenance-only in this goal; no STATE.confirmed or normal signing/gate/web startup synthesized."
+    ]
+  },
+  "proposed_exact_source_lease": [
+    "deploy/router/safebox_state.py",
+    "deploy/router/supervisor_image.py",
+    "deploy/router/wrappers.sh",
+    "src/trader_safebox/bootstrap.py",
+    "src/trader_safebox/sbx.py",
+    "src/trader_safebox/gate/server.py",
+    "src/trader_safebox/gate/rootsock.py",
+    "src/trader_safebox/gate/conn.py",
+    "src/trader_safebox/gate/admission.py",
+    "src/trader_safebox/ledger.py",
+    "NEW src/trader_safebox/vault/state_binding.py",
+    "NEW src/trader_safebox/bootstrap_init.py",
+    "src/trader_safebox/data/MANIFEST.toml"
+  ],
+  "proposed_whole_test_lease": [
+    "NEW tests/safebox/vault/test_state_binding.py",
+    "NEW tests/safebox/test_bootstrap_init.py",
+    "NEW tests/unit/deploy/test_safebox_initialization.py",
+    "WHOLE tests/safebox/test_unrestored_root_runtime.py",
+    "WHOLE tests/safebox/gate/test_ledger_sbx.py"
+  ],
+  "genuine_unresolved_engineering_choices_before_code": [
+    "Exact immutable Root init-intent/id path and canonical DATA schema, retaining separate four-field STATE.",
+    "Literal first ledger initialization event; existing Ledger constructor/empty verify or SBOX_START alone is not init approval.",
+    "Exact binding entry name and closed3field canonical codec.",
+    "Actual sbgk/bench public-key source custody/publication path: not supplied by package MANIFEST; existing PA2 offers cannot silently substitute ADV12 keys. Existing pin_offers0400/Root ownership mismatch must be explicitly resolved under its actual source lease if reused.",
+    "Whether initializer may complete binding against immutable IMAGE bootstrap provenance before first approved SBox slot, or must wait for genuine initial unconfirmed slot producer. In either case never confirmed before local health.",
+    "Exact init SCM descriptor count/payload/captured original budget from existing idle300/frame1000; do not borrow import receipt as proof."
+  ],
+  "source_lease_condition": "List is a concrete proposal only. Any needed peerauth/pins producer or dedicated Root slot module must be claimed before edits. Root should resolve literal key/initial-slot inputs once, not request routine user permission.",
+  "parent_order": [
+    "Preserve and qualify frozen Role131 and Import135 dependencies/current-main inputs.",
+    "Root ACK literal init identity/genesis/binding/pins and initial-slot distinction; claim exact cohesive paths.",
+    "Author/review/source-pin and actual nativeRoot0/1010 transport+FS crash cases on fixtures only.",
+    "Separate approved SBox release slot/local-health/normal-start and coherent whole-state restore producers.",
+    "Full current gates/integrated reviews/verified merges/native IMAGE/deploy/SI9 human kit and acceptance before Core vault retirement."
+  ],
+  "native_evidence_required": [
+    "Actual native Root0 positivePID namespace and actual1010 FD3 retention; no fake UID/current boolean or inherited arbitrary caller FD.",
+    "Native descriptors reject replaced/symlink/hardlink/wrongowner/mode/access/extraSCM/truncated/disconnect cases and retain all originals.",
+    "Public fixture imported vault+real ledger; different valid chain/pins/id fails authenticated binding even if standalone chain verifies.",
+    "Crash each Root intent/pins/genesis/vaultCAS/completion frontier, preserve prior primary and no partial usable normal state.",
+    "No native replay or real vault/environment/credentials/mount access performed by this preflight."
+  ],
+  "existing_export_receiver_recheck": {
+    "pins": {
+      "src/trader_safebox/attestd/export.py": "7beb88f06558e3f12fd2b22be4152d071851462748b15d3a9df1580d9447f164",
+      "src/trader_safebox/attestd/slots.py": "d9c1f585d8fc2f206ba5d9ac1f98306af9ec941c261b4f7a0eb1e2c9c01c9252",
+      "deploy/router/brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+      "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+      "scripts/deploy/build_bundle.py": "53c923551c07b6023d519de8b6ccfc033a08b04f8fcc1963570fe7c41a9d0c6d",
+      "src/trader_safebox/approve/keys.py": "c825ac907a9d1d259169dddbbee285e06f3d7b85130e995ec50341fd6777a0e4"
+    },
+    "actual_export_contract": "attestd/export.py docstring and publish contract require actual Root confirmed archive/manifest+reserved sequence; explicitly no approval/slot/confirmed-start producer exists here.",
+    "receiver_boundary": "Brain release/attestd slots consume signed sbrel; Core trader_release/build_bundle do not implement SBox sb-install/token/judge/STATE owner. No replacement authority inferred.",
+    "effective_owner": "SI4 supplies keys/signers/approval primitives. SI9 line2098 owns native sb-install/full slot protocol; SI22 later release integration does not waive SI9 prerequisite."
+  },
+  "input_producer_map": {
+    "vault": "Delivered PR135 native import owner + real FileVault.open/check; native acceptance still UNRUN.",
+    "key_custody": "Delivered Role131 Root->1010 FD3 intake/retained owner; no key values read in audit.",
+    "mount": "Delivered native Root supervisor mountinfo first; target installed route still separate acceptance.",
+    "pins": "Missing native Root0400 sbgk/bench provenance+publication; daemon pin_offers0600 is not replacement.",
+    "genesis": "Existing explicit Ledger append+verified first-row SHA mechanism; no authorized initial event/lifecycle producer yet.",
+    "state_id": "Missing immutable native Root init identity producer; Role record is not state_id.",
+    "binding": "Missing exact3 AEAD record owner/codec/CAS transaction; original FileVault APIs available.",
+    "selected_slot": "Missing genuine SafeBox initial approved release/Root slot owner. Signed export/Brain receiver consumes completed result; cannot bootstrap its own authority."
+  },
+  "fail_closed_input_rule": "Init entry remains UNAVAILABLE/STUCK before any DB/binding creation if required actual pins or initial slot/image bootstrap authority has no Root-approved native producer. No package0, role marker, caller hash/boolean, Core or Brain receipt substitution. Root must resolve whether immutable initial IMAGE is a distinct authorized pre-slot genesis basis; this is currently an unresolved engineering contract, not accepted code.",
+  "first_goal_disposition": "Concrete init-binding transaction is the next cohesive consumer/producer once missing root metadata authority is fixed in a precise ACK. Do not implement a permanently-unavailable unused factory or pretend delivery before those inputs are supplied. Native pins/initial-slot producer may need the immediately preceding goal under SI9 ownership."
+}

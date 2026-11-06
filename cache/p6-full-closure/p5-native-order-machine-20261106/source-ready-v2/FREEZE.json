@@ -1,0 +1,65 @@
+{
+  "head": "20fae264acf74ff00e8753855fb254310f04258f",
+  "files": {
+    "src/trader/store/migrations/0005_order_machine.sql": "77cb230df64ea0a1196aea6b7d0d0f264be8c321f5dffdad2df3d13bdf83b837",
+    "src/trader/store/migrate.py": "4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655",
+    "src/trader/store/repos/models.py": "d620daaec1bcb5c0ebee69a0f9057d999df737f859dfb1e05242d4bfc151e3d3",
+    "src/trader/store/repos/order_machine.py": "99c80130ba6bddb7b37ebaae39c7aab7dcdf3a2f6e97ad529d8a8e1673892b31",
+    "src/trader/risk/durable_repository.py": "c3395bfe531a560d7e59bb0fe4c9c439c7c979d660ba0894ee3d4d789903d49a",
+    "src/trader/store/repos/risk_publication.py": "8d114ec2a760ada0c44452b6814c52f8f77b85ef629c700af88fb4821c0abd0c",
+    "src/trader/sys/service/entry_publication.py": "32c444191d33fa23afb2126187439251c9b4c78f18777a683e5c74b5a4e99e0e",
+    "src/trader/sys/service/entry_admission.py": "3eff2bb545067a2a83567712191eca1f1b640efa5177b5ce8f059eb128c56e8c",
+    "src/trader/store/journal_db.py": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+    "src/trader/execution/dispatch.py": "0b92f9d1b135fcc22a12a71273f402c4640b213d3605390d97e3315d830f39f6",
+    "src/trader/execution/oms.py": "02e476fa09f54dd2d24c135bb6171b643a387e6630689c1d9688e38e76529096",
+    "src/trader/sys/service/order_records.py": "29508318c631a0bf3f2166c6946df085b1062938112b8445042966eec92f8d2b",
+    "src/trader/sys/service/oms_runtime.py": "20e746c45d356df3ef5960744bfa56b6a2b5f0a3834b8eabb6d297e563ad39b8",
+    "src/trader/execution/engine.py": "f0b25eeed48fa5a0516b90298af5576c6d5d39663353158ed1718a45f049a6e1",
+    "src/trader/adapters/base/gate_face.py": "0be4aaa7352b779c38c8bbcc9b0a9a5ad01b3598d150e5f38c20752a88bd08cc",
+    "src/trader/sys/service/oms_publication.py": "cf5b4abfbe6ea7dd966e201868c8cdade1f5f28e50825e3476989f2d84cdacf2",
+    "tests/unit/store/test_order_machine.py": "943777ca5e8bfdfcb9b674092c8a32fc3032d0b2936e0a8d0262b20d0a7af17e",
+    "tests/unit/service/test_order_records.py": "13249186db4c3911a071badeb407edd10ae4c3800c1082090e28e7dd13ea206e",
+    "tests/unit/service/test_oms_runtime.py": "d53b520a6f09aa9e18bec41ab0d75d4eb847d70f156b385424471685d1943a89",
+    "tests/unit/execution/test_engine.py": "d3f2391a6c593cc4960c94da1ceebb2f5dc7c5fb67a4553eb5352b7d7af4c720",
+    "tests/unit/service/test_app.py": "62370fd055679cc92dedba9c83d017749b689c908f7dcced8ac53df6ad852c6b",
+    "tests/unit/adapters/test_gate_face_send_window.py": "579fb38f09533db17274f8f9ae87e6c7610a0407daf7daf75f05103014ff6bf2",
+    "src/trader/adapters/binance/trade_face.py": "4e09c5a2ad8af3ac8ebd27f5cba937256a460aa11c8775a6482f7bc77ce9bd0d",
+    "tests/unit/adapters/binance/test_trade_face_gate_conformance.py": "bb49cc577303ef378744e4f779ceff9178a431c81af7cc6c72331f100f12590e"
+  },
+  "delta_vs_v1": {
+    "src/trader/store/repos/order_machine.py": {
+      "old": "059c84066714273ed0a6334468c29208ad1d2ad929c94c2843f69f4b9367f38f",
+      "new": "99c80130ba6bddb7b37ebaae39c7aab7dcdf3a2f6e97ad529d8a8e1673892b31"
+    },
+    "src/trader/store/repos/risk_publication.py": {
+      "old": "2df242f4a2ba4c2fff4866531b44e0d3c395a97a562d7f12c0550a22fdf25555",
+      "new": "8d114ec2a760ada0c44452b6814c52f8f77b85ef629c700af88fb4821c0abd0c"
+    },
+    "src/trader/store/journal_db.py": {
+      "old": "69a30765b33e901cac3441503381584b115a9c40feb7c7b73dec32440dd0949c",
+      "new": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700"
+    },
+    "src/trader/execution/dispatch.py": {
+      "old": "736838b9d0e60fb22984bd7e2c568b92cdd6a15210dd61c4b18a33352c9e1929",
+      "new": "0b92f9d1b135fcc22a12a71273f402c4640b213d3605390d97e3315d830f39f6"
+    },
+    "src/trader/sys/service/oms_runtime.py": {
+      "old": "7b97f03e19eb60290a496514073ea8685c197bb622e3a7b96ecf4896417a9463",
+      "new": "20e746c45d356df3ef5960744bfa56b6a2b5f0a3834b8eabb6d297e563ad39b8"
+    },
+    "src/trader/execution/engine.py": {
+      "old": "f6c82740bd18aa5ce84d55528f9a71760387eebf6f56de078c04b6ec416d06ab",
+      "new": "f0b25eeed48fa5a0516b90298af5576c6d5d39663353158ed1718a45f049a6e1"
+    },
+    "tests/unit/store/test_order_machine.py": {
+      "old": "9435f3f056ee4c53ba809e56f89089bc8e6293a129d1eb243d59e0e512eda659",
+      "new": "943777ca5e8bfdfcb9b674092c8a32fc3032d0b2936e0a8d0262b20d0a7af17e"
+    },
+    "tests/unit/adapters/test_gate_face_send_window.py": {
+      "old": "839c59ca28603068b64f8f92a052fe6aebf2b688074a50e14e12236dbd939885",
+      "new": "579fb38f09533db17274f8f9ae87e6c7610a0407daf7daf75f05103014ff6bf2"
+    }
+  },
+  "ready_sha256": "b9bbd58e5184b3c9644e6f6419f295bbc41388cc2ae4ee1708d8bbd7ac57fb88",
+  "author_stopped": true
+}

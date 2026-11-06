@@ -1,0 +1,111 @@
+{
+  "head": "c4601f2e9aca07c202f03bc6922437314741bb1b",
+  "record": {
+    "status": "DEPENDENCY_MERGED_SOURCE_PINS_EXACT_INPUT_QUALIFICATION_PENDING",
+    "source_before": "61e999be30b3978405eb89d50a8657781bb4b66b",
+    "main": "59698a8f75d9a96cbc9109e66158324409c8a85c",
+    "conflicts": [
+      "docs/HANDOFF.md"
+    ],
+    "handoff_stage_sha256": {
+      "1": "756291ea31479a1df9375d050c5273faaeb832eef85e2b4a4425664a4e567819",
+      "2": "0842e442dfb7d5a45034d50a8c5b0a6f3ca021cf9411121916b0f5cdba1c99cd",
+      "3": "7363f630246556f07b80b21218d44e3bbd54c273315d8234bb2e9d4fe20e98c5"
+    },
+    "all24_reviewed_V2_pins_exact": true,
+    "inputs": {
+      "docs/spec/RULES-PRECEDENCE.md": {
+        "before": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+        "after": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+        "unchanged": true
+      },
+      "docs/spec/readme-answers.md": {
+        "before": "d9751582eec643501703f22757f5f1dbfc5585ed9a9d23f6f3c001ff8d10b769",
+        "after": "598a11df87c1b3fa3993ccf51daeded69fae3cf7f0c0e0281e40149728f1819f",
+        "unchanged": false
+      },
+      "pyproject.toml": {
+        "before": "6fd99b224dc7cb64886a485b7beaa912754ee7809caae7ae9cf33024fec13efa",
+        "after": "019290c14d535ecc468f42d1392645eb967a0e4582f0cfbca784fccb3101823a",
+        "unchanged": false
+      },
+      "deps/locks/core.lock": {
+        "before": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+        "after": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+        "unchanged": true
+      },
+      "tests/architecture/rules/scope.py": {
+        "before": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+        "after": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+        "unchanged": true
+      },
+      "tests/architecture/rules/scope_brain.py": {
+        "before": "225b356cac6832c5f60d31121146c267af3ed0a2d438d13c432d47fdfe2e4726",
+        "after": "225b356cac6832c5f60d31121146c267af3ed0a2d438d13c432d47fdfe2e4726",
+        "unchanged": true
+      },
+      "src/trader/sys/power/boot.py": {
+        "before": "51ec69a37c4007a9b379db07e02343857d800b8186ca49979135bb0d304ad6a2",
+        "after": "51ec69a37c4007a9b379db07e02343857d800b8186ca49979135bb0d304ad6a2",
+        "unchanged": true
+      }
+    },
+    "upstream_changed_paths": [
+      "docs/HANDOFF.md",
+      "docs/spec/readme-answers.md",
+      "pyproject.toml",
+      "src/trader/adapters/base/transport/constants.py",
+      "src/trader/recon/recon.py",
+      "src/trader_domain/recon_model.py",
+      "src/trader_safebox/approve/pairing.py",
+      "src/trader_safebox/approve/static/__init__.py",
+      "src/trader_safebox/approve/static/app.css",
+      "src/trader_safebox/approve/static/app.js",
+      "src/trader_safebox/approve/static/index.html",
+      "src/trader_safebox/approve/static/pair.html",
+      "src/trader_safebox/approve/views.py",
+      "src/trader_safebox/approve/web.py",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "src/trader_safebox/gate/journal.py",
+      "src/trader_safebox/gate/peers.py",
+      "src/trader_safebox/gate/server.py",
+      "src/trader_safebox/gate/verbs.py",
+      "src/trader_safebox/gate/web.py",
+      "src/trader_safebox/gate/weight.py",
+      "src/trader_safebox/sbx.py",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/rules/scope_sb.py",
+      "tests/architecture/test_tripwires.py",
+      "tests/hardening/h2/test_mutations.py",
+      "tests/hardening/h3/__init__.py",
+      "tests/hardening/h3/spies.py",
+      "tests/hardening/h3/test_gate_adversary.py",
+      "tests/hardening/h3/test_secret_canary.py",
+      "tests/hardening/h3/test_spies.py",
+      "tests/hardening/h3/test_tripwire_mutations.py",
+      "tests/hardening/h3/test_write_paths.py",
+      "tests/hardening/h4/test_drift_mutations.py",
+      "tests/safebox/approve/__init__.py",
+      "tests/safebox/approve/support.py",
+      "tests/safebox/approve/test_load.py",
+      "tests/safebox/approve/test_mutations.py",
+      "tests/safebox/approve/test_page.py",
+      "tests/safebox/approve/test_pairing.py",
+      "tests/safebox/approve/test_static.py",
+      "tests/safebox/gate/fakes.py",
+      "tests/safebox/gate/test_h1_replay_rate.py",
+      "tests/safebox/gate/test_h1_weight_read.py",
+      "tests/safebox/guard/test_shell.py",
+      "tests/security/test_h3_control_gaps.py",
+      "tests/security/test_live_unreachable.py",
+      "tests/security/test_write_path_confinement.py",
+      "tests/unit/boundary/test_scope_kr_rule.py",
+      "tests/unit/recon/test_decisions.py",
+      "tests/unit/recon/test_h4_defects.py",
+      "tests/unit/recon/test_recon.py",
+      "tests/unit/store/test_single_writer.py"
+    ],
+    "no_new_native_results": true,
+    "no_whole_train_or_merge_ack": true
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "status": "NOT READY",
+  "native": "UNRUN",
+  "proof": {
+    "scripts/linux_gate.py": {
+      "sha256": "e60f6f0ab04e0079118536f9b7cbf4c64a51689f505d1b3d60628e21ee02a5a1",
+      "original_named_nodes": 169,
+      "bounded_disposition": [
+        "RouterLock.acquire adds only the new-purpose uncertainty predicate before unchanged group_alive."
+      ]
+    },
+    "scripts/linux_si9_root_control.py": {
+      "sha256": "79dea92e8e31fd90c92ea4344d7858909805867b14257bca01be56ce5a708cba",
+      "original_named_nodes": 11,
+      "bounded_disposition": []
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "sha256": "9988b5780a32298bf5960526b0a33e4cf2e141a2aa0c29318d53d91e70a876b0",
+      "original_named_nodes": 85,
+      "bounded_disposition": []
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "sha256": "0df3ba1358a4b6f31bec16feb218f25c06021a004ef5d3cb2541d6608ac00f40",
+      "original_named_nodes": 19,
+      "bounded_disposition": []
+    }
+  },
+  "checks": "Ruff format/check and strict mypy4 GREEN. New tests are UNRUN.",
+  "remaining": "Marker production/retirement and full fixed route remain to be wired. Current-main dependency merge is claimed by Root88a and preserved before source resolutions."
+}

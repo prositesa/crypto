@@ -1,0 +1,21 @@
+{
+  "source": "9b4325a6747f5cbc7864d879230ec82f219fc55d",
+  "archive_sha256": "254e195fa190693c3ca1f58aa333990644d0127ddb90e9c1d0a2e602373d1777",
+  "files": 2354,
+  "new_and_concretely_affected_only": [
+    "tests/unit/deploy/test_container_checks.py::test_frozen_source_rejects_unproved_inventory_before_git",
+    "tests/unit/deploy/test_container_checks.py::test_context_capture_refuses_real_links_without_reading_foreign_bytes",
+    "tests/unit/deploy/test_container_checks.py::test_git_zip_metadata_preserves_dos_variant_and_refuses_unix_link_modes",
+    "tests/unit/deploy/test_container_checks.py::test_current_report_cannot_hide_missing_build_inputs_or_copy_aliases",
+    "tests/unit/deploy/test_container_checks.py::test_v2_report_requires_context_while_legacy_receipt_keeps_its_original_scope",
+    "tests/unit/deploy/test_container_checks.py::test_legacy_manifest_cannot_start_current_image_controls",
+    "tests/unit/deploy/test_container_checks.py::test_copy_census_includes_all_seven_binary_context_inputs",
+    "tests/unit/deploy/test_container_checks.py::test_report_schema_accepts_only_complete_scoped_claims",
+    "tests/unit/deploy/test_container_checks.py::test_forged_reports_and_payload_smuggling_are_rejected",
+    "tests/unit/deploy/test_container_checks.py::test_embedded_probes_parse_and_lower_uid_program_has_no_master_input",
+    "tests/unit/deploy/test_container_checks.py::test_actual_image_measurement_binds_inspected_root_descriptor_and_rootfs"
+  ],
+  "selector_AST_checked": true,
+  "reserved_request_checked": true,
+  "automatic_retry": false
+}

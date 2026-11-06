@@ -1,0 +1,23 @@
+{
+  "owner": "Root01a187fc / p6_parent dependency resolver / win-naji",
+  "status": "EXACT_DEPENDENCY_MERGE_EXTENSION_BEFORE_EDITS_NOT_NEW_FEATURE_SCOPE",
+  "branch": "codex/p6-arm-installed-role-control",
+  "source_checkpoint": "8adee5254",
+  "current_main": "3d74467b00e0108fb2bd8d2fd55db9895998f5d0",
+  "original_feature_paths": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py"
+  ],
+  "additional_dependency_conflict_paths": [
+    "src/trader_safebox/data/MANIFEST.toml",
+    "src/trader_safebox/gate/web.py",
+    "tests/architecture/rules/scope_sb.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/unit/boundary/test_scope_kr_rule.py"
+  ],
+  "coordination": "PR135 source is frozen. Claude train3 source is already merged. No concurrent writer owns these target-branch resolution files. HANDOFF is coordination-only.",
+  "rules": "Ordinary merge only; preserve all three stages. Preserve both genuine current features and all architecture oracles/grants. Recompute native source hashes for the actual union; never choose stale full files, add grants unrelated to existing features, waive limits or relabel old wheel payload current. Stop if semantic product changes beyond these conflicts are needed. Independent integrated review/affected architecture and exact native acceptance remain pending.",
+  "next": "Resolver preserves current source, merges current main and Role3ea with explicit conflict proof. Root supplies fresh pure bootstrap/census once final package source is frozen; reuse unchanged locked ARM4 only."
+}

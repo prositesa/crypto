@@ -1,0 +1,59 @@
+{
+  "tests/architecture/test_tripwires.py": {
+    "current_asserts": 559,
+    "parents": {
+      "2": {
+        "asserts": 557,
+        "missing_assert_nodes": 1,
+        "missing_samples": [
+          "The whole PINNED_SB_RESTRICTED equality now pins the exact ordered union; no existing tuple was removed or reordered."
+        ]
+      },
+      "3": {
+        "asserts": 548,
+        "missing_assert_nodes": 1,
+        "missing_samples": [
+          "The whole PINNED_SB_RESTRICTED equality now pins the exact ordered union; no existing tuple was removed or reordered."
+        ]
+      }
+    },
+    "sha256": "9e3affa5e808ac3cc3344180e674bac92ffb7d0816b29213cdb7380fc0133e07",
+    "pinned_equality_union": {
+      "ours": 60,
+      "main": 59,
+      "union": 61,
+      "no_extra_rows": true,
+      "both_parent_orders_preserved": true
+    }
+  },
+  "tests/unit/boundary/test_scope_kr_rule.py": {
+    "current_asserts": 113,
+    "parents": {
+      "2": {
+        "asserts": 110,
+        "missing_assert_nodes": 0,
+        "missing_samples": []
+      },
+      "3": {
+        "asserts": 110,
+        "missing_assert_nodes": 0,
+        "missing_samples": []
+      }
+    },
+    "sha256": "f1873ada7306b4e7425dac1b00adaa590a81726df556ddd68d65ca9c9a626e9a"
+  },
+  "tests/architecture/rules/scope_sb.py": {
+    "ours_grants": 106,
+    "main_grants": 95,
+    "union_grants": 112,
+    "all_original_functions_exact": true,
+    "no_extra_or_missing_Grant_calls": true,
+    "sha256": "b66f8d902c288739c73eac81248762db342323bee5e7d6785aeff43983e857e6"
+  },
+  "src/trader_safebox/gate/web.py": {
+    "sha256": "82fb239e3821cd05f3cc87321f9625bdc36a826f61647978ed4fa4a9371d2ff4"
+  },
+  "src/trader_safebox/data/MANIFEST.toml": {
+    "sha256": "46cdaa3122c85acb3e3a53cfc44158db77975d2dd3b6f1aad5699b7654f15d6b"
+  }
+}

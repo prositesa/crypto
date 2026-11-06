@@ -1,0 +1,8 @@
+{
+  "src/trader_safebox/gate/web.py": "Retain both original handler contracts: native lease consent and current no-device pairing, UTC device expiry, device listing/removal and section views. Reject overlaps across all tables. Small typed helpers retain exact original read/send/admission error handling. No budget or wire shape changes.",
+  "src/trader_safebox/data/MANIFEST.toml": "Exact 315-row union. Refresh only nine FILE hashes for the actual merged contents; preserve format, lock metadata, all kinds/bounds and every non-FILE frozen hash. Exact unchanged frozen file census is independently computed without importing/running tests.",
+  "tests/architecture/rules/scope_sb.py": "Both original identity-pinned consent and page accessors/constants remain byte-AST exact. The 112 Grant-call ASTs are the exact union of 106 and 95 parent rows; no additional grant exists.",
+  "tests/architecture/test_tripwires.py": "Retain both page and consent contexts. All original assertions remain exact except the one whole pinned equality per parent, replaced by exact ordered union with all parent tuples/order intact.",
+  "tests/unit/boundary/test_scope_kr_rule.py": "All 110 assertions from each parent remain exact; 113 union assertions include both original identity-copy refusal controls and exact exemption inventory.",
+  "docs/HANDOFF.md": "Current main retains other owner states. Update only the one current ARM Now/row/summary; original branch bytes and all conflict stages remain preserved."
+}

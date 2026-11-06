@@ -1,0 +1,34 @@
+{
+  "status": "OPEN_SOURCE_REVIEW_NOT_NATIVE_APPROVAL",
+  "reviewer": "Root01a187fc / win-naji",
+  "source_sha256": "839c59ca28603068b64f8f92a052fe6aebf2b688074a50e14e12236dbd939885",
+  "reviewed": "The fixed UID1010 child literal and parent lifetime/cleanup were read. The child clears groups and capabilities, sets NNP, authenticates real peer credentials and exchanges public DATA only. It is not the real SafeBox Guard or Core1001 authority.",
+  "findings": [
+    {
+      "id": "PEER-CLEAN-01",
+      "status": "OPEN",
+      "detail": "Directory creation and chown precede the owned outer cleanup. A setup failure can strand the new fixed prefix."
+    },
+    {
+      "id": "PEER-CLEAN-02",
+      "status": "OPEN",
+      "detail": "Child termination sits outside compose_records exit. A failure after frame capture can leave the peer waiting for release while runtime exit awaits its worker, preventing outer cleanup. Reap the owned peer and join the worker inside the borrower lifetime first."
+    },
+    {
+      "id": "PEER-CLEAN-03",
+      "status": "OPEN",
+      "detail": "Independent retirements must all be attempted after pipe/kill/wait failure. ProcessLookup races still require reaping; uncertainty cannot become cleanup success."
+    },
+    {
+      "id": "PEER-CLEAN-04",
+      "status": "OPEN",
+      "detail": "Capture the real socket inode at ready before client use. UID/type alone cannot authorize unlink after a foreign replacement."
+    },
+    {
+      "id": "PEER-CELL-05",
+      "status": "OPEN",
+      "detail": "The unknown control must stage the held sign cell, refuse another valid PRIMARY without a second handoff/TX2, and preserve reachable same-claim recovery."
+    }
+  ],
+  "next": "Author already has these findings. Review the frozen corrected peer in the same batch before any closed Root driver or native run. No native run of this old source is approved."
+}

@@ -1,0 +1,19 @@
+{
+  "status": "PARTIAL_SOURCE_CHECKPOINT_NOT_NATIVE_IMAGE_OR_PHASE_ACCEPTANCE",
+  "base": "86942b6a438f59957621b4fbab28b88ec83d1c5f",
+  "paths": {
+    "scripts/container_checks.py": "2994c651d968c5fc6ba0437a7a20324eb255a6a5a47f4abcf3ce1b3cabba167a",
+    "tests/unit/deploy/test_container_checks.py": "7fc4bf784cd1c3802f94924c4b37e885175dff0fe022e7f098853e2b00441665"
+  },
+  "original_test_nodes_exact": 56,
+  "new_test_functions": [
+    "test_copy_census_includes_all_seven_binary_context_inputs",
+    "test_current_report_cannot_hide_missing_build_inputs_or_copy_aliases",
+    "test_legacy_manifest_cannot_start_current_image_controls",
+    "test_v2_report_requires_context_while_legacy_receipt_keeps_its_original_scope"
+  ],
+  "host_static": "Ruff, format and strict mypy passed on both files.",
+  "implementation": "Current run now requires V2. Captured Git source and actual B10 context are compared byte for byte. All twenty router inputs, wrapper aliases and seven SafeBox artifacts join the native regular-file census. Legacy V1 receipts remain explicitly scoped.",
+  "pending": "First new/affected native unit run, actual retained ARM-wheel context smoke, independent integrated review, current dependency qualification, native ARM IMAGE, full gates and merge/deployment.",
+  "dependency": "PR135 adds safebox_state.py: its later reviewed source requires a normal dependency merge and qualification; current twenty/twenty-eight context is not acceptance of that future input."
+}

@@ -1,0 +1,15 @@
+{
+  "status": "BOUNDED_SOURCE_AND_INPUT_CHECKS_PASSED_FULL_FINDING31_OPEN",
+  "source": "9b4325a6747f5cbc7864d879230ec82f219fc55d",
+  "files": {
+    "scripts/container_checks.py": "2994c651d968c5fc6ba0437a7a20324eb255a6a5a47f4abcf3ce1b3cabba167a",
+    "tests/unit/deploy/test_container_checks.py": "3eba950ac11f635314d4439f5127d5144e7d18af5bfedc3ea581b4a097e5f36a"
+  },
+  "native_result_sha256": "b23c012b781b7d7a1d0c63ac3d58373096f8e39ca88d24cd319e1f2ef6192540",
+  "native_log_sha256": "eb6e03bd2fd97f1c521fa1ca7d43399d994c49367958ae38bd94b25e2dc30bf3",
+  "actual_context_result_sha256": "996f8182fda5907d0801508e6111dc2c7cb9eb5799195beab9f7d741f7f64701",
+  "integrated_source_review_sha256": "cb5f837b8d19074879fdad8d187644ff476b6fe405109e00fa429c79f4c49c5d",
+  "actual": "44 new/affected x86 tests passed, no skips or deselections; original source/archive identity held before and after, own containers absent afterward. Host used actual full2354 Git archive and retained locked ARM4 wheels:28 context files,27 COPY census entries; six forged/changed/link inputs refused.",
+  "correction_to_pre_native_note": "The new COPY fixture correctly uses actual Dockerfile and public file DATA. The earlier assertion that the ordinary official pytest snapshot omits deploy/router/bootstrap.toml was mistaken. This actual snapshot copied all2354 files with zero skipped; the2353 omission belonged to an older custom Role payload. No native test failed or was replayed for the fixture adjustment. Preserve COPY_FIXTURE_PRE_NATIVE.json as the original record.",
+  "limits": "Native tests parse the updated Root probe but do not execute its new native census. Native ARM IMAGE/full controls remain required. PR135 adds safebox_state.py and later dependency qualification is open. Current-main integration, affected architecture/gates, verified merge/release/deployment and full Phases5/6 remain open."
+}

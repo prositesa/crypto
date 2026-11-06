@@ -1,0 +1,121 @@
+{
+  "status": "CLOSED_BOUNDED_INTEGRATED_SOURCE_0_BLOCKING_FINDINGS_NATIVE_PENDING",
+  "claim": "49338350e5e9e826e6601924144651441b0231bf",
+  "source_head": "20fae264acf74ff00e8753855fb254310f04258f",
+  "source_ready_sha256": "b9bbd58e5184b3c9644e6f6419f295bbc41388cc2ae4ee1708d8bbd7ac57fb88",
+  "freeze_sha256": "0073b3741ff79490c3964fed8ec3f80c1db097dba2414d1a65d1251585a4fe08",
+  "source_pins": {
+    "src/trader/store/migrations/0005_order_machine.sql": "77cb230df64ea0a1196aea6b7d0d0f264be8c321f5dffdad2df3d13bdf83b837",
+    "src/trader/store/migrate.py": "4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655",
+    "src/trader/store/repos/models.py": "d620daaec1bcb5c0ebee69a0f9057d999df737f859dfb1e05242d4bfc151e3d3",
+    "src/trader/store/repos/order_machine.py": "99c80130ba6bddb7b37ebaae39c7aab7dcdf3a2f6e97ad529d8a8e1673892b31",
+    "src/trader/risk/durable_repository.py": "c3395bfe531a560d7e59bb0fe4c9c439c7c979d660ba0894ee3d4d789903d49a",
+    "src/trader/store/repos/risk_publication.py": "8d114ec2a760ada0c44452b6814c52f8f77b85ef629c700af88fb4821c0abd0c",
+    "src/trader/sys/service/entry_publication.py": "32c444191d33fa23afb2126187439251c9b4c78f18777a683e5c74b5a4e99e0e",
+    "src/trader/sys/service/entry_admission.py": "3eff2bb545067a2a83567712191eca1f1b640efa5177b5ce8f059eb128c56e8c",
+    "src/trader/store/journal_db.py": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+    "src/trader/execution/dispatch.py": "0b92f9d1b135fcc22a12a71273f402c4640b213d3605390d97e3315d830f39f6",
+    "src/trader/execution/oms.py": "02e476fa09f54dd2d24c135bb6171b643a387e6630689c1d9688e38e76529096",
+    "src/trader/sys/service/order_records.py": "29508318c631a0bf3f2166c6946df085b1062938112b8445042966eec92f8d2b",
+    "src/trader/sys/service/oms_runtime.py": "20e746c45d356df3ef5960744bfa56b6a2b5f0a3834b8eabb6d297e563ad39b8",
+    "src/trader/execution/engine.py": "f0b25eeed48fa5a0516b90298af5576c6d5d39663353158ed1718a45f049a6e1",
+    "src/trader/adapters/base/gate_face.py": "0be4aaa7352b779c38c8bbcc9b0a9a5ad01b3598d150e5f38c20752a88bd08cc",
+    "src/trader/sys/service/oms_publication.py": "cf5b4abfbe6ea7dd966e201868c8cdade1f5f28e50825e3476989f2d84cdacf2",
+    "tests/unit/store/test_order_machine.py": "943777ca5e8bfdfcb9b674092c8a32fc3032d0b2936e0a8d0262b20d0a7af17e",
+    "tests/unit/service/test_order_records.py": "13249186db4c3911a071badeb407edd10ae4c3800c1082090e28e7dd13ea206e",
+    "tests/unit/service/test_oms_runtime.py": "d53b520a6f09aa9e18bec41ab0d75d4eb847d70f156b385424471685d1943a89",
+    "tests/unit/execution/test_engine.py": "d3f2391a6c593cc4960c94da1ceebb2f5dc7c5fb67a4553eb5352b7d7af4c720",
+    "tests/unit/service/test_app.py": "62370fd055679cc92dedba9c83d017749b689c908f7dcced8ac53df6ad852c6b",
+    "tests/unit/adapters/test_gate_face_send_window.py": "579fb38f09533db17274f8f9ae87e6c7610a0407daf7daf75f05103014ff6bf2",
+    "src/trader/adapters/binance/trade_face.py": "4e09c5a2ad8af3ac8ebd27f5cba937256a460aa11c8775a6482f7bc77ce9bd0d",
+    "tests/unit/adapters/binance/test_trade_face_gate_conformance.py": "bb49cc577303ef378744e4f779ceff9178a431c81af7cc6c72331f100f12590e"
+  },
+  "unchanged_inputs": {
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "d9751582eec643501703f22757f5f1dbfc5585ed9a9d23f6f3c001ff8d10b769",
+    "pyproject.toml": "6fd99b224dc7cb64886a485b7beaa912754ee7809caae7ae9cf33024fec13efa",
+    "deps/locks/core.lock": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+    "tests/architecture/rules/scope.py": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+    "tests/architecture/rules/scope_brain.py": "225b356cac6832c5f60d31121146c267af3ed0a2d438d13c432d47fdfe2e4726",
+    "src/trader/sys/power/boot.py": "51ec69a37c4007a9b379db07e02343857d800b8186ca49979135bb0d304ad6a2"
+  },
+  "reused_v1_review": "INDEPENDENT_E2_REVIEW_UID_INTERIM.json/c40bb5acf2eb750bd8f064080c1815ad0270f24e706e69ed97120fa7df35b410",
+  "v2_changed_paths": [
+    "src/trader/store/repos/order_machine.py",
+    "src/trader/store/repos/risk_publication.py",
+    "src/trader/store/journal_db.py",
+    "src/trader/execution/dispatch.py",
+    "src/trader/sys/service/oms_runtime.py",
+    "src/trader/execution/engine.py",
+    "tests/unit/store/test_order_machine.py",
+    "tests/unit/adapters/test_gate_face_send_window.py"
+  ],
+  "findings": [],
+  "accepted_finding_disposition": {
+    "E2-SIGN-CELL-01": "SOURCE_REMEDIED_PENDING_NATIVE",
+    "proof": [
+      "Staging retains the identical Queue entry and unfinished_tasks1; transport cannot admit another PRIMARY while staged sign DATA is unpersisted.",
+      "Only actual original Writer autocommit observer outside both wrapper/raw SQLite transactions may retire. It reconstructs full audited dispatch/machine/order/financial relation before clearing.",
+      "Rollback of ACK/fill/outcome leaves native row unpersisted and same queue entry retained; in-memory sign does not grant permission or make SQL durable. Same A remains able to converge via original FULL transaction.",
+      "After successful commit, next native pre-TX1/pre-TX2/read callback can observe persisted sign or exact validated terminal financial relation and retire only the same entry.",
+      "Different valid B is blocked before existing TX1/TX2 transaction while A remains unpersisted. Same A recovery is not blocked. No caller proof/status/time refresh substitutes for original native rows."
+    ]
+  },
+  "known_clean_busy_disposition": {
+    "status": "SOURCE_REMEDIED_PENDING_NATIVE",
+    "proof": [
+      "Only OrderMachineDataHeldError from verified different-key cell refusal maps to private _ClaimRefusal.CELL_HELD.",
+      "Mapping occurs after actual owner.call callback physically returns. RetainedJob collects a normal enum result, so no generic error suppression/poisoning or pending callback disposal occurs.",
+      "Async runtime samples Clock, clears only exact physically returned active claim and raises dedicated DispatchClaimHeldError; engine returns UNKNOWN without synchronous writer query, O2, resend or send permission.",
+      "All other IO/corruption/rollback/timeouts continue existing retained/held paths; no broad catch/default or budget change."
+    ]
+  },
+  "native_test_oracle_review": [
+    "New ordinary test rejects autocommit retirement inside actual open SQLite transaction and preserves DB/audit/machine state.",
+    "Changed sign-cell scenario asserts distinct B real native CREATED TX1, refused B retained TX1 with unchanged financial snapshot and real SQLite autocommit, clean native B claim refusal with no retained error, transport refusal, same A convergence, then B real TX2 after committed retirement.",
+    "Original transaction rollback Store witness remains exact; new source keeps Queue occupied across rollback rather than treating staged memory as durability.",
+    "Privileged peer5 admission/purpose/cleanup and execution driver are explicitly excluded; Root reviews their579fb38f scope separately. No claimed pass from reading their assertions."
+  ],
+  "old_test_ast_proof": [
+    {
+      "path": "tests/unit/service/test_oms_runtime.py",
+      "old_nodes": 7,
+      "changed": []
+    },
+    {
+      "path": "tests/unit/execution/test_engine.py",
+      "old_nodes": 35,
+      "changed": []
+    },
+    {
+      "path": "tests/unit/service/test_app.py",
+      "old_nodes": 25,
+      "changed": []
+    },
+    {
+      "path": "tests/unit/adapters/test_gate_face_send_window.py",
+      "old_nodes": 6,
+      "changed": []
+    },
+    {
+      "path": "tests/unit/adapters/binance/test_trade_face_gate_conformance.py",
+      "old_nodes": 18,
+      "changed": []
+    }
+  ],
+  "budget_proof": "No registered budget, timeout, clock sample, horizon or original native wait value changed by V2 delta. New error classification does not extend deadline.",
+  "remaining": [
+    "All V2 ordinary/new or changed native tests UNRUN; original qualified8/9/3 evidence retained, not upgraded",
+    "Root privileged peer5 review/driver/native qualification",
+    "Current-main/dependency integration and affected architecture before whole gate",
+    "Authoritative full current gates, final accepted dependencies, verified merge/deployment",
+    "Genuine production Clock/timing/PlanInputs/Appfactory and SYSTEM/ALGO producer remain explicit full-phase blockers"
+  ],
+  "factory_boundary": "Never-bound generic legacy composition remains unqualified as production; bound actual Writer registry prevents second Journal/OMS/native TX1 fallback, with retired-owner tombstone. No legacy flag/waiver granted.",
+  "execution": "Independent source/AST/hash/git-show only. No source/test/branch/HANDOFF edits, imports, pytest, Docker, router, credentials or real effects.",
+  "static_evidence": {
+    "path": "V2_FINAL_STATIC_AND_PRESERVATION.json",
+    "sha256": "394abe8341acfbb90355a802fa8a338658e839f4091d93b5c1f1bd3f53de4280",
+    "qualification": "Author-reported20-file host Ruff/format/mypy GREEN; reviewer did not rerun."
+  }
+}

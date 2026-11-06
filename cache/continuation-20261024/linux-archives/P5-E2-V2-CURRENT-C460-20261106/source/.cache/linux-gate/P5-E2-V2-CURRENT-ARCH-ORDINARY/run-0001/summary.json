@@ -1,0 +1,82 @@
+{
+ "label": "P5-E2-V2-CURRENT-ARCH-ORDINARY",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+  "failed: tests/architecture/test_tripwires.py::test_e8_exact_builder_data_and_gate_bridge_contexts",
+  "failed: tests/architecture/test_tripwires.py::test_e8_face_cannot_import_the_amend_helpers_itself"
+ ],
+ "started_utc": "2026-11-06T14:39:41.377630+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 216028,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.0,
+   "tail": "{\"files\": 2147, \"directories\": 194, \"skipped\": 0}",
+   "files": 2147,
+   "directories": 194,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.8,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 318.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 1399
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "kind": "failed",
+      "fingerprint": "1b528843988e2e65443451fb297e232bc6212b6217b6b6a25184b88a81403f4f",
+      "lines": [
+       "E       AssertionError: assert ['src/trader/sys/service/app.py:N [HYG-2] mutable global _RETAINED_RESOURCE_CLOSES'] == []",
+       "E",
+       "E         Left contains one more item: 'src/trader/sys/service/app.py:N [HYG-2] mutable global _RETAINED_RESOURCE_CLOSES'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/sys/service/app.py:N [HYG-2] mutable global '",
+       "E         +     '_RETAINED_RESOURCE_CLOSES',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_e8_exact_builder_data_and_gate_bridge_contexts",
+      "kind": "failed",
+      "fingerprint": "c3cef855941bca4b88adf6797df380b7af32d6e219aab61179d8f77fb4ebf5e6",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = all(<generator object _assert_e8_face_context.<locals>.<genexpr> at 0x?>)"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_e8_face_cannot_import_the_amend_helpers_itself",
+      "kind": "failed",
+      "fingerprint": "c3cef855941bca4b88adf6797df380b7af32d6e219aab61179d8f77fb4ebf5e6",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = all(<generator object _assert_e8_face_context.<locals>.<genexpr> at 0x?>)"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

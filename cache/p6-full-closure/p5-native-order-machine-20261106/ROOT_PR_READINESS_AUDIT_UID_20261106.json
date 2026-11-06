@@ -1,0 +1,281 @@
+{
+  "status": "READ_ONLY_READINESS_AUDIT_NO_MERGE_ACK",
+  "claim": "59698a8f7",
+  "current_main": "59698a8f75d9a96cbc9109e66158324409c8a85c",
+  "user_decisions": [
+    "5f4fbc4ed",
+    "7e713941e"
+  ],
+  "gh_snapshot_sha256": "e06236c3a5a9d105ce8365e5be7dfc5f03915d7bd849e7017070a0bacfbdcc48",
+  "rows": [
+    {
+      "pr": 92,
+      "head": "86e9487688acef9a0971248eebff12d4d32c67a7",
+      "branch": "codex/p5-retained-native-job",
+      "draft": true,
+      "autoMergeRequest": null,
+      "source_scope": "BOUNDED_SOURCE_CANDIDATE_COMPLETE_NOT_ACCEPTED",
+      "review_evidence": "74a source review;8 each;current affected62ARM/a77",
+      "unresolved": "Old1a8 wholeRED1 DB_WRITE_FAILED. Isolated1PASS nonreproduction. Current affected x86/full cohort/final inputs pending.",
+      "dependencies": [],
+      "recorded_reference": "16dd816b49e5fdcd10caeb260c6a97ed8b3b6217",
+      "delta_from_reference": [
+        "docs/HANDOFF.md"
+      ],
+      "merge_ack": false
+    },
+    {
+      "pr": 94,
+      "head": "d9fc8891bd12afa33770f3064dc04b7898f9f210",
+      "branch": "codex/p5-native-entry-admission",
+      "draft": true,
+      "autoMergeRequest": null,
+      "source_scope": "BOUNDED_SOURCE_CANDIDATE_COMPLETE_NOT_ACCEPTED",
+      "review_evidence": "dacb source review;12each;current1386ARM",
+      "unresolved": "Full current cohort/final inputs pending; moved approval/planning repair is dependent101.",
+      "dependencies": [],
+      "recorded_reference": "17624b82623ba61e0a8cbd553f9c1eacb97b8ef3",
+      "delta_from_reference": [
+        "docs/HANDOFF.md"
+      ],
+      "merge_ack": false
+    },
+    {
+      "pr": 95,
+      "head": "f858211e1cf17da2c456a489852e814e909d43f6",
+      "branch": "codex/p5-report-wait-key",
+      "draft": true,
+      "autoMergeRequest": null,
+      "source_scope": "BOUNDED_SOURCE_CANDIDATE_COMPLETE_NOT_ACCEPTED",
+      "review_evidence": "c338+d164 source review;config+architecture evidence",
+      "unresolved": "b890 whole ToolsGREEN/A48650P1F/B48650P1F DB_WRITE_FAILED setup; Claude owns cause repair.",
+      "dependencies": [],
+      "recorded_reference": "b890907020c7121d399dbff4f4eed2d1ac7a21ca",
+      "delta_from_reference": [
+        "docs/HANDOFF.md"
+      ],
+      "merge_ack": false
+    },
+    {
+      "pr": 98,
+      "head": "0fa1a0376010f239d6c3ad34ea00f36fc51ffe84",
+      "branch": "codex/p5-gate-timeout-producer",
+      "draft": true,
+      "autoMergeRequest": null,
+      "source_scope": "BOUNDED_SOURCE_CANDIDATE_COMPLETE_NOT_ACCEPTED",
+      "review_evidence": "5814 source review;20each",
+      "unresolved": "11923 whole ToolsGREEN/A47129P/B47126P3F DB_WRITE_FAILED;diagnostic3PASS does not upgrade.",
+      "dependencies": [],
+      "recorded_reference": "11923806cea38c19e35b88b3f47a601d3c14e7f3",
+      "delta_from_reference": [
+        "docs/HANDOFF.md"
+      ],
+      "merge_ack": false
+    },
+    {
+      "pr": 100,
+      "head": "a097d0b1908c81581cbaa7d1a9d1de5cdf2d301c",
+      "branch": "codex/p5-snapshot-replay-scope",
+      "draft": true,
+      "autoMergeRequest": null,
+      "source_scope": "BOUNDED_SOURCE_CANDIDATE_COMPLETE_NOT_ACCEPTED",
+      "review_evidence": "2cdef actualsource review;13each;composedpositive500+43each",
+      "unresolved": "13c330 fullRED3/06d8. Passive1+2PASS EMPTYcontexts NONREPRO only. Current inputs/full gate pending.",
+      "dependencies": [],
+      "recorded_reference": "13c330c6b04b69fc4c7252c5b959cb9551e11e57",
+      "delta_from_reference": [
+        "docs/HANDOFF.md"
+      ],
+      "merge_ack": false
+    },
+    {
+      "pr": 101,
+      "head": "4e774f1f09df3e2fc91a1b7e45bceb6b578ca8b6",
+      "branch": "codex/p5-actual-engine-causal",
+      "draft": true,
+      "autoMergeRequest": null,
+      "source_scope": "BOUNDED_SOURCE_CANDIDATE_COMPLETE_NOT_ACCEPTED",
+      "review_evidence": "f8 bounded reviews;1694ARM;54+1x86;604affected",
+      "unresolved": "Depends94;final integrated cohort/fullgate pending;finitehistory/runtime not completed.",
+      "dependencies": [
+        94
+      ],
+      "recorded_reference": "71c23db8082b037fb56556fd27fabf667763fbf7",
+      "delta_from_reference": [
+        "docs/HANDOFF.md"
+      ],
+      "merge_ack": false
+    },
+    {
+      "pr": 103,
+      "head": "c7684779f9ff075118847577c02f2283797588f3",
+      "branch": "codex/p5-stream-delivery-lifetime",
+      "draft": true,
+      "autoMergeRequest": null,
+      "source_scope": "BOUNDED_SOURCE_CANDIDATE_COMPLETE_NOT_ACCEPTED",
+      "review_evidence": "3a1e+274b source/native supplement closed;97each",
+      "unresolved": "Current wholegate+changed BybitB2/B3 input qualification pending;Claude owns102/B2B3.",
+      "dependencies": [],
+      "recorded_reference": "f9c92b4781a26ba055c5d6d949be39d823d4a5f9",
+      "delta_from_reference": [
+        "docs/HANDOFF.md"
+      ],
+      "merge_ack": false
+    },
+    {
+      "pr": 104,
+      "head": "26af9660810b152638ee912667ece65af8559c3d",
+      "branch": "codex/p5-audit-cooperative-abort",
+      "draft": true,
+      "autoMergeRequest": null,
+      "source_scope": "BOUNDED_SOURCE_CANDIDATE_COMPLETE_NOT_ACCEPTED",
+      "review_evidence": "6e570 review;28each;44affectedARM",
+      "unresolved": "Current wholegate/finalinputs pending;queuedx86 terminal not independently collected here. Exact wholefiles in108.",
+      "dependencies": [],
+      "recorded_reference": "9c333d2417a71ced30ead406aced1c7a7f2aae1b",
+      "delta_from_reference": [
+        "docs/HANDOFF.md"
+      ],
+      "merge_ack": false
+    },
+    {
+      "pr": 105,
+      "head": "0de330b93002711c3a5df0e41363f0a1fee9df76",
+      "branch": "codex/p5-reader-abort-snapshot",
+      "draft": true,
+      "autoMergeRequest": null,
+      "source_scope": "BOUNDED_SOURCE_CANDIDATE_COMPLETE_NOT_ACCEPTED",
+      "review_evidence": "91f9 review;causal1FAIL preserved;95each",
+      "unresolved": "Own2files held;upstream pure financial/UID changes need current qualification/fullgate. Exact wholefiles in108.",
+      "dependencies": [],
+      "recorded_reference": "9b9956751bef341690599d59b01e13cc4c30f93a",
+      "delta_from_reference": [
+        "docs/HANDOFF.md",
+        "docs/spec/readme-answers.md",
+        "scripts/linux_uid_peer_fixture.py",
+        "src/trader/risk/cash.py",
+        "src/trader/risk/durable_state.py",
+        "src/trader/risk/reservations.py",
+        "src/trader_domain/risk_replay.py",
+        "tests/unit/risk/test_fresh_replay_derivation.py",
+        "tests/unit/scaffold/test_uid_peer_first_send.py"
+      ],
+      "merge_ack": false
+    },
+    {
+      "pr": 107,
+      "head": "ee7fc9b949f2b9e062997fa334c3b904ae7c5ba1",
+      "branch": "codex/p5-writer-read-worker",
+      "draft": true,
+      "autoMergeRequest": null,
+      "source_scope": "BOUNDED_SOURCE_CANDIDATE_COMPLETE_NOT_ACCEPTED",
+      "review_evidence": "857 review;32ARM",
+      "unresolved": "Depends105;affectedoldWriter/architecture/fullgate/finalreview pending;x86queued not presumed terminal. Exact wholefiles in108.",
+      "dependencies": [
+        105
+      ],
+      "recorded_reference": "064fa283e0c892cda8b775817d6edcc6882382a2",
+      "delta_from_reference": [
+        "docs/HANDOFF.md"
+      ],
+      "merge_ack": false
+    },
+    {
+      "pr": 108,
+      "head": "4c201973bb284def6eee61851c418a4ae2e44157",
+      "branch": "codex/p5-admin-read-isolation",
+      "draft": true,
+      "autoMergeRequest": null,
+      "source_scope": "BOUNDED_SOURCE_CANDIDATE_COMPLETE_NOT_ACCEPTED",
+      "review_evidence": "c161 cohesive source review;95/28/32/10;11architectureeach",
+      "unresolved": "b44 full ToolsGREEN/A48152P3F/B48155P:2DB_WRITE_FAILED+independent native socketTimeout. Neither resolved by cleanB. Full current acceptance pending.",
+      "dependencies": [
+        104,
+        105,
+        107
+      ],
+      "recorded_reference": "b44e8a8ddf4d56aa71e950d6090a1c4d8c88294f",
+      "delta_from_reference": [
+        "docs/HANDOFF.md"
+      ],
+      "merge_ack": false
+    },
+    {
+      "pr": 127,
+      "head": "7b1620f4a8977ecd02f40e65e33504976fa9cc60",
+      "branch": "codex/p5-financial-owner-facade",
+      "draft": true,
+      "autoMergeRequest": null,
+      "source_scope": "BOUNDED_SOURCE_CANDIDATE_COMPLETE_NOT_ACCEPTED",
+      "review_evidence": "ceddb80f batch review;7each;20architectureX86",
+      "unresolved": "1356 full ToolsGREEN/A48665P1F/B48666P;actual setupFuture.result(0.5)TimeoutError. Claude owns DBcause. Parents/gates pending.",
+      "dependencies": [
+        92,
+        95
+      ],
+      "recorded_reference": "1356c8a941ca00a54945804ec3d42e103b6e01e9",
+      "delta_from_reference": [
+        "docs/HANDOFF.md"
+      ],
+      "merge_ack": false
+    },
+    {
+      "pr": 130,
+      "head": "b603c9b563a8500a5a66a11056daab0ad65d49c0",
+      "branch": "codex/p5-engine-async-composition",
+      "draft": true,
+      "autoMergeRequest": null,
+      "source_scope": "BOUNDED_SOURCE_CANDIDATE_COMPLETE_NOT_ACCEPTED",
+      "review_evidence": "7753 finding fixed3517/cea review;20X86+causal2FAIL->remedy2PASS+oldApp26PASS;currentARCH20 recorded",
+      "unresolved": "CurrentApp68bd fix committed;oldOPEN/body stale. Fullgate/finalcohort/parents pending. Genuine production factory inputs/E2/SystemALGO remain separate operational gaps.",
+      "dependencies": [
+        127,
+        94,
+        101
+      ],
+      "recorded_reference": "2bfe17b57363f4b1791e43c21e45f35f3cc7ceff",
+      "delta_from_reference": [
+        "docs/HANDOFF.md",
+        "src/trader/sys/service/app.py",
+        "tests/unit/service/test_app.py"
+      ],
+      "merge_ack": false
+    }
+  ],
+  "admin_whole_file_exact_containment_in108": {
+    "104": {
+      "src/trader/store/audit_db.py": "6371cad4931b0045310954a8733e0462e4c584a4e6acded311f273d286e19554",
+      "tests/unit/store/test_audit_abort.py": "ec3784e545f240f58843daaac8bbfb57eaa4fce23bb8e57c46b9f546f239cc2b"
+    },
+    "105": {
+      "src/trader/store/connection.py": "6835586f2780c33ef2db2aa4d5835f4f69845235b035e72e5ba72bd7f35e28a5",
+      "tests/unit/store/test_reader_abort_snapshot.py": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c"
+    },
+    "107": {
+      "src/trader/store/reader_thread.py": "2f18cba21292d32efb0db1c73736ef4d1ac19c1ae062342a955db6df1b789ad8",
+      "src/trader/store/writer_thread.py": "e0eaba7ce565231880c49a37715877a379cdd402959d89da9f5a9e7e1bc9aeff",
+      "tests/unit/store/test_reader_thread.py": "a840ecc84eedc6e99edbcea93368d00397b25787c614f77db49c7ec94d18e2bc"
+    }
+  },
+  "suggested_order": [
+    "Independent foundations92/95/98/100/103 after current input and required full train acceptance.",
+    "94->101;92+95->127;127+94+101->130.",
+    "Admin105->107,104 independent,then108;alternatively one complete reviewed108 cohort includes exact entire104/105/107 files. Close producerPRs only after actual verified108 merge and complete source/test inclusion."
+  ],
+  "global_disposition": [
+    "No PR is merge-ready solely from this audit. Root alone supplies exact-head ACK after required current gates/review;Claude owns actual trains after DB repair.",
+    "All recorded current heads except105/130 differ from source reference onlyHANDOFF.105 incorporates accepted pure financial+UID package inputs;130 incorporates reviewedAppcleanup+wholetest2.",
+    "Current wholeREDs remainRED. Diagnostic/focused passes never establish environmentcause or wholeacceptance.108socketTimeout remains separate.",
+    "Old running/queued/body markers are stale;do not infer terminals absentactualreceipt.",
+    "No arbitrary400Gitdiff hold;real bundle/LOCKED/approval limits remain.",
+    "PR102Claude takeover untouched.134/135/136 activeunfinishedwhole scopes notACKed;134V2sourceclosed only/nativepending.",
+    "No tests/imports/source/HANDOFF edits/push/comments/merges performed."
+  ],
+  "evidence_sources": [
+    "ActualGH13heads/bodies captured",
+    "CurrentNow/workboard and immutablegit source-reference comparisons",
+    "async-engine-current/current-source-after-cleanup/SOURCE_READY +cleanup-retirement-v2 independent review +oldAppterminal evidence",
+    "Preserved whole95/98/100/108/127 failure references in each row"
+  ],
+  "preparation_failures": "Initial containment report attempt used nonexistent store/audit.py; stopped without report, corrected exact immutable audit_db.py path and proved wholefile equality."
+}

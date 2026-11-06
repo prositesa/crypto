@@ -1,0 +1,247 @@
+{
+  "review": "ONE integrated nonauthor PR135 source review",
+  "status": "OPEN_1_SOURCE_CONFORMANCE_FINDING",
+  "reviewer": "e11_integrated_review",
+  "source_head": "d33b1098d5d18a409e8f5f1acfbaaade187c4a2e",
+  "public_docs_head": "ab5c13aaaa132b5c71928feaccb9ee3a93669afb",
+  "source_ready_sha256": "c8d5f92e6e933f34c728d9a9848d82e081f5492f42efeb0d5eb32181c778d0a6",
+  "source_paths": [
+    {
+      "path": "deploy/router/safebox_state.py",
+      "sha256": "4767d045cc49b5e3cdf5160c2c79d5aaec0078d825c84954581f661eb13e6389",
+      "size": 38258,
+      "git_blob": "36e8848c1f66054184b4d0147d8d374355a004d1",
+      "basis_sha256": null,
+      "new": true
+    },
+    {
+      "path": "deploy/router/wrappers.sh",
+      "sha256": "982bd5a37247384ab0f3ca91320d6f310169a3862e607c6312dd221c5de8e443",
+      "size": 795,
+      "git_blob": "c6cc85d7a70b476a90b6fd5655b01085ec6f81fe",
+      "basis_sha256": "990e780fd11f0586e69410567ca8e2ed125a8300e7f14b852c09a19ec385631c",
+      "new": false
+    },
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "sha256": "16479bb28c1c680077f510a05b24c650960daea01d559a4a3902191a4289216c",
+      "size": 105263,
+      "git_blob": "d035a71c8afa27090e77b4776a82760aebc0019a",
+      "basis_sha256": "7464e62b4d1e5b0d3888cdd4838052d6638b2db577bb3c484e2942ccc100c892",
+      "new": false
+    },
+    {
+      "path": "deploy/router/Dockerfile",
+      "sha256": "42b0f48c491393002931c3db6eaa6a4ec66c92dd9383c520c9a6836c47d8a271",
+      "size": 9756,
+      "git_blob": "59c67adcecad2422de594f93faded8deabf320e7",
+      "basis_sha256": "6878505742839ef6d55acd44dc2ce2771556c0305e7a80e10a4c526312af21b2",
+      "new": false
+    },
+    {
+      "path": "scripts/deploy/build_image_context.py",
+      "sha256": "d70cf32925adc8f2f3c0176058ae382a430fc67b21ff0b50239507a2212520c2",
+      "size": 23247,
+      "git_blob": "f3ff51b2d9c2fbe84d89f86f9496c7f825ef8cd5",
+      "basis_sha256": "c7e668984de407a7ce9f643ced3e17079fef9890ae972786e25846a526dccb38",
+      "new": false
+    },
+    {
+      "path": "src/trader_safebox/bootstrap.py",
+      "sha256": "9549589248d96b2d56c5f8142b9c955774f321d2d2c91b3191762db9d405a7f9",
+      "size": 2893,
+      "git_blob": "d097a419bf99a05fdc7ee55988f6a36d25842453",
+      "basis_sha256": "01597ef0f2e0362175befdb59461f15842e14ebb61d4eac38ad24569855de635",
+      "new": false
+    },
+    {
+      "path": "src/trader_safebox/sbx.py",
+      "sha256": "787cbf9803c856f649ddc139da0fa1eb8947fd0cbbd8eeaf56977549748284aa",
+      "size": 30099,
+      "git_blob": "6a460726c9f81683db647f364daa2d289aba78fd",
+      "basis_sha256": "edbab3354224ebb99d0484cc00fe0698480f03d10873447b48e27dfd10eba3d9",
+      "new": false
+    },
+    {
+      "path": "src/trader_safebox/gate/rootsock.py",
+      "sha256": "cf9fc3a6eb70623e1ab8534fff558d58f3177c37ed1582289e154d8d6be6e08b",
+      "size": 6311,
+      "git_blob": "7bb0eb0989eaf40bf26c3e7e46798151b84ae125",
+      "basis_sha256": "f0e6779de131316ae9adfc27c09b71f5d6a9dfd5d62badf0df24d931ed98d0fc",
+      "new": false
+    },
+    {
+      "path": "src/trader_safebox/gate/conn.py",
+      "sha256": "68c64c65c618c08c3341880f423d4e9018fd2efe328aa7922e59a646cbd23d5b",
+      "size": 14701,
+      "git_blob": "8c11131f2e0c548d654f9231e3a021815ee44edd",
+      "basis_sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b",
+      "new": false
+    },
+    {
+      "path": "src/trader_safebox/gate/admission.py",
+      "sha256": "4da8168ff9992ae2fdf08f3fb7ca8e1d93e63d351e9b052087f65f85ed1579a3",
+      "size": 14026,
+      "git_blob": "8eff3d3086efe58ba07def7f77ea65f41791d0e5",
+      "basis_sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+      "new": false
+    },
+    {
+      "path": "src/trader_safebox/vault/import_legacy.py",
+      "sha256": "6dcbd84610f476fdde0048b56ef0f92200b9032864a58cffea419bde7003c399",
+      "size": 17132,
+      "git_blob": "073da31c931ef0252870cb813668e27fca82c1c3",
+      "basis_sha256": null,
+      "new": true
+    },
+    {
+      "path": "src/trader_safebox/vault/filevault.py",
+      "sha256": "92021f7a6a331d35c2fb3b743682549e26f48ab091b23b60caa21cc967e87c01",
+      "size": 82014,
+      "git_blob": "c9561a6bfb4d7297c3aa7568e5d79d3c4a0a1064",
+      "basis_sha256": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+      "new": false
+    },
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "sha256": "a09b11950a721b38a7876326e33b820da57e87645fdd2e1ff24ea051afb527e1",
+      "size": 46462,
+      "git_blob": "b964755112aaad791ab07974f05df0e8b8db8a3d",
+      "basis_sha256": "4b141591c9cf18ce7081fbb614a0c43887f509ef8e4cd42252b1c0b95a240233",
+      "new": false
+    },
+    {
+      "path": "tests/unit/deploy/test_safebox_initialization.py",
+      "sha256": "d87a281d64d69bb65ad58190ec945915eb61bed787b1dae7d3f897539a1e775d",
+      "size": 8356,
+      "git_blob": "db299fffc9ae6cc3477e99b5860cc470122f9a91",
+      "basis_sha256": null,
+      "new": true
+    },
+    {
+      "path": "tests/safebox/vault/test_import_legacy.py",
+      "sha256": "a41e4f999659c7e3391ce888636b59568bcb2596d15c21643f6f64d784fcb8be",
+      "size": 7572,
+      "git_blob": "dd115af7d683b5aace6c12539cbfc3391df43a5b",
+      "basis_sha256": null,
+      "new": true
+    },
+    {
+      "path": "tests/safebox/test_root_initialization_transport.py",
+      "sha256": "f39829cb4428076619866959f4ec560f34b4c009ea508fc5bc1e41d07ecad8ca",
+      "size": 4768,
+      "git_blob": "0bafb7b175d357069af2fef085bb7b6a10efdef3",
+      "basis_sha256": null,
+      "new": true
+    },
+    {
+      "path": "tests/safebox/test_unrestored_root_runtime.py",
+      "sha256": "31ac0d536850eb6d03fd62a54c1e565d77c17a9eb51d78d31987451abd12f57c",
+      "size": 24661,
+      "git_blob": "cfc15a02106878ea54c2b949c14320d4a08a32e6",
+      "basis_sha256": "03364e8755056dbf9371deb959e1b6b3c5206e3fb68c12609feb2438f5a857c8",
+      "new": false
+    },
+    {
+      "path": "tests/unit/deploy/test_image_context.py",
+      "sha256": "913f1bb1c01faca9e5669fb4ef275c6d1672e424861bf0bb02b2ee7a58e97d7a",
+      "size": 27974,
+      "git_blob": "50e8341f06e6ac56a29240d0829d3b41a0cc9190",
+      "basis_sha256": "c5c7e4146fe8a62fc7a071408f530a5f704fe3db7758932a4f7ba32c17859032",
+      "new": false
+    },
+    {
+      "path": "tests/unit/deploy/test_image_supervisor.py",
+      "sha256": "ac4e1a1906ad64160e39e9aa18ea7ea075851cbca4779830686fef616b883235",
+      "size": 26472,
+      "git_blob": "61a2c95af2232eed193d749e5fcb9efe3543ff8d",
+      "basis_sha256": "ebf720e155ebc1073649001d82ac6a508e35f3532dd5aea4e151dfe0d750765f",
+      "new": false
+    },
+    {
+      "path": "tests/unit/deploy/test_safebox_role.py",
+      "sha256": "d6b0282dd25573d2d4c7628263a9df6e5bb1a6c033febc6f6c1872ba074f34bf",
+      "size": 13186,
+      "git_blob": "f0d13ed5330e734907162cde977ffc25fe20e2c1",
+      "basis_sha256": "a18a2a2d2428611d5b5499cc948c6c42642b162d353cfaec621df714b54a68df",
+      "new": false
+    },
+    {
+      "path": "src/trader_safebox/gate/server.py",
+      "sha256": "a17b117486257e9b889ec0bf02d368a8f162ce360dde5643f1f5d92423985606",
+      "size": 47596,
+      "git_blob": "3702adcae02edc2c3f74503a4ec516601fefb46a",
+      "basis_sha256": "5811c6763ef810e390f722e956bd7a1373710f9c79b5af2ce195e44d007fcbc7",
+      "new": false
+    }
+  ],
+  "all_21_packet_and_git_blob_hashes_verified_before_after": true,
+  "effective_inputs": {
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "598a11df87c1b3fa3993ccf51daeded69fae3cf7f0c0e0281e40149728f1819f"
+  },
+  "findings": [
+    {
+      "id": "IMPORT-SF1-01",
+      "severity": "P2",
+      "status": "OPEN_SOURCE_CONFORMANCE",
+      "locations": [
+        "deploy/router/safebox_state.py:739",
+        "src/trader_safebox/vault/import_legacy.py:191"
+      ],
+      "problem": "Both independent source custody boundaries deliberately accept multi-link source primaries (single=False). SI SF-1 READ requires st_nlink == 1 and V4 explicitly requires import-legacy to read with SF-1. The engineering source ACK is not a product amendment. No later applicable hardlink exception was found.",
+      "primary": [
+        {
+          "path": ".cache/si-design/PLAN.md",
+          "line": 347,
+          "quote": "fstat must show S_ISREG, st_nlink == 1"
+        },
+        {
+          "path": ".cache/si-design/PLAN.md",
+          "line": 2110,
+          "quote": "reads with SF-1 into staging"
+        }
+      ],
+      "existing_format_fact": "FileVault _perform_owner publishes current primary, then _link_current_backup hardlinks that NEW current inode; explicit backup does likewise. Therefore normal current primary can genuinely have multiple links. This fact explains the original ACK but does not amend the input guard.",
+      "existing_evidence": [
+        "src/trader_safebox/vault/filevault.py:1039-1067",
+        "src/trader_safebox/vault/filevault.py:1831-1848"
+      ],
+      "required_disposition": "Enforce the specified guard at both boundaries, or establish an applicable primary amendment before accepting broader input. Do not change ciphertext format or silently unlink/heal the legacy source. If migration needs a single-link export, identify its genuine owner and source contract separately.",
+      "test_plan": "Actual filesystem hardlink source negative at Root preparation and daemon custody; assert refusal before target publication. Retain single-link valid import, all-record AEAD, different-target nonmutation, and managed backup history controls. Native Root/1010 positive proof remains separately required."
+    }
+  ],
+  "other_source_review": {
+    "additional_confirmed_findings": 0,
+    "covered": [
+      "Fixed Root wrapper entry and actual live Role parent; Root0 positive PID and same native process namespace; UID1010 empty groups/caps and FD3 intake.",
+      "Three native descriptor custody, read-only source mount and original shared flock, immutable protected attempt and native process generation correlation.",
+      "Strict canonical closed frame and ancillary handling, original frame and idle budgets, descriptor cleanup before ACK.",
+      "Full source and target AEAD authentication of every record, exact ciphertext/generation preservation, target native flock and no-replace publication, different target refused.",
+      "Private ciphertext staging and inode-bound nonrecursive cleanup, retained intake jobs before master wipe.",
+      "Immutable original intent and per-generation attempts, lost ACK stays UNKNOWN; explicit fresh invocation reauthenticates rather than inferring success from a hash.",
+      "Image copy/wrapper/build context and all 301 manifest rows; exactly eight existing FILE hash changes plus three FILE rows, other kinds/PINNED unchanged.",
+      "All eight whole test modules, DATA versus native authority labels, public filesystem tests and unchanged parent controls."
+    ]
+  },
+  "preservation": {
+    "independently_compared_old_named_AST_nodes": 418,
+    "per_record_basis_used": true,
+    "failures": [],
+    "old_role_native_fixture_basis": "3ea896b712dd85d94552e49c88b85d333a2dde3a",
+    "proof_sha256": "f07901e78ed2146991989ba0a1216e0e80590e891521ffb4309ba83895d36bfb",
+    "note": "An initial comparison used the generic basis for the Role helper and showed a mismatch; corrected to the explicitly declared Role basis, all 418 held. No source or test was changed."
+  },
+  "acceptance_limits": [
+    "All new native tests remain UNRUN. Static packet results are not native Root/1010 authority.",
+    "Root installed image, actual protected mounts, FD3 and positive Root-to-1010 KAT route need authoritative native qualification.",
+    "Not init, exact-three-binding, genesis, pins/STATE, selected slot, normal service admission, SI9 cutover or whole-phase acceptance.",
+    "Hard-kill orphan stage remains HELD; no recursive healing or automatic retry. Opaque library AEAD objects cannot promise complete immutable memory erasure.",
+    "Current-main train3 integration and affected package/grant/config/manifest qualification, full gates, integrated review closure and verified merge remain required.",
+    "Draft PR has no auto-merge. Existing Role parent proof remains bounded and does not prove import."
+  ],
+  "native_or_tests_executed_by_reviewer": false,
+  "tracked_edits": false,
+  "github_posts_or_state_changes": false
+}

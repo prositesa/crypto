@@ -1,0 +1,27 @@
+{
+  "status": "DEPENDENCY_SOURCE_INTEGRATED_NOT_READY",
+  "feature_parent": "d8c5a7e63546a39810b9e909a07744b106b128f4",
+  "main_parent": "59698a8f75d9a96cbc9109e66158324409c8a85c",
+  "statics": "Ruff format/check and strict mypy10 GREEN",
+  "selectors_preflight_only": [
+    "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+    "tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants",
+    "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+    "tests/architecture/test_tripwires.py::test_si7_local_sql_row_is_identity_owned_and_confined_to_its_validator",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+    "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files",
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256"
+  ],
+  "resolved_sha256": {
+    "docs/HANDOFF.md": "1562bdbdaa9c3a9d3dbd0902911b568590d296733210a7a2054bc4a04d101e02",
+    "src/trader_safebox/data/MANIFEST.toml": "46cdaa3122c85acb3e3a53cfc44158db77975d2dd3b6f1aad5699b7654f15d6b",
+    "src/trader_safebox/gate/web.py": "82fb239e3821cd05f3cc87321f9625bdc36a826f61647978ed4fa4a9371d2ff4",
+    "tests/architecture/rules/scope_sb.py": "b66f8d902c288739c73eac81248762db342323bee5e7d6785aeff43983e857e6",
+    "tests/architecture/test_tripwires.py": "9e3affa5e808ac3cc3344180e674bac92ffb7d0816b29213cdb7380fc0133e07",
+    "tests/unit/boundary/test_scope_kr_rule.py": "f1873ada7306b4e7425dac1b00adaa590a81726df556ddd68d65ca9c9a626e9a"
+  },
+  "native": "UNRUN",
+  "package_files": 161,
+  "legacy_156_input_producer": "STALE; guard remains unchanged and must refuse",
+  "source_readiness": "Fixed route, marker lifecycle, conditional namespace cleanup, judge and independent source review still pending"
+}

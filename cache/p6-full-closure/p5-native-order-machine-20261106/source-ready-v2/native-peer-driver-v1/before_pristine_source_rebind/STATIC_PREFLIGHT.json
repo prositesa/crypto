@@ -1,0 +1,53 @@
+{
+  "status": "STATIC_ONLY_NATIVE_UNRUN",
+  "full_physical_files": 2147,
+  "all_source_hashes_nlink1": true,
+  "ZIP_members_hashes_head_held": true,
+  "literal_cases": [
+    "ack",
+    "terminal_late",
+    "unknown_hold",
+    "foreign",
+    "corrupt"
+  ],
+  "reserved_request_absent": true,
+  "gate_sha256": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+  "original_role_driver_sha256": "b3d40908406179a1aefb94661432c8a3ae8f9ed9b526c11d592b7721dfc2d441",
+  "statics": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--select",
+        "F",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\source-ready-v2\\native-peer-driver-v1\\peer_inner.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\source-ready-v2\\native-peer-driver-v1\\run_peer_checked.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\source-ready-v2\\native-peer-driver-v1\\peer_inner.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\source-ready-v2\\native-peer-driver-v1\\run_peer_checked.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    }
+  ],
+  "preparation_history": "Initial final pin rebinding caused CRLF formatter mismatch, preserved draft bytes; standard AST-equivalent readable rendering then format/F checks green. No driver/source/test execution.",
+  "actual_git_tree_blob_sha_verified": true
+}

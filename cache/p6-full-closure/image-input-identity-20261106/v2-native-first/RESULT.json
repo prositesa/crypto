@@ -1,0 +1,47 @@
+{
+  "source": "9b4325a6747f5cbc7864d879230ec82f219fc55d",
+  "archive_sha256": "254e195fa190693c3ca1f58aa333990644d0127ddb90e9c1d0a2e602373d1777",
+  "files": 2354,
+  "exit": 0,
+  "log_sha256": "eb6e03bd2fd97f1c521fa1ca7d43399d994c49367958ae38bd94b25e2dc30bf3",
+  "summary": {
+    "started_utc": "2026-11-06T14:07:26.430391+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 67884,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 25.8,
+        "tail": "{\"files\": 2354, \"directories\": 192, \"skipped\": 0}",
+        "files": 2354,
+        "directories": 192,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.8,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 1.7,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 44
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "source_worktree_Git_archive_identity_before_and_after": true,
+  "own_containers_observed_after": "",
+  "automatic_retry": false,
+  "scope": "Focused new and affected x86 unit checks only; no native Root/ARM IMAGE or phase acceptance."
+}

@@ -1,0 +1,41 @@
+{
+  "files": [
+    "src/trader/adapters/base/gate_face.py",
+    "src/trader/adapters/binance/trade_face.py",
+    "src/trader/execution/dispatch.py",
+    "src/trader/execution/engine.py",
+    "src/trader/execution/oms.py",
+    "src/trader/risk/durable_repository.py",
+    "src/trader/store/journal_db.py",
+    "src/trader/store/migrate.py",
+    "src/trader/store/repos/models.py",
+    "src/trader/store/repos/order_machine.py",
+    "src/trader/store/repos/risk_publication.py",
+    "src/trader/sys/service/entry_admission.py",
+    "src/trader/sys/service/entry_publication.py",
+    "src/trader/sys/service/oms_runtime.py",
+    "src/trader/sys/service/order_records.py",
+    "tests/unit/adapters/test_gate_face_send_window.py",
+    "tests/unit/execution/test_engine.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_order_records.py",
+    "tests/unit/store/test_order_machine.py"
+  ],
+  "results": [
+    {
+      "check": "ruff",
+      "exit": 0
+    },
+    {
+      "check": "format",
+      "exit": 0
+    },
+    {
+      "check": "mypy",
+      "exit": 0
+    }
+  ],
+  "count": 20,
+  "native": "UNRUN for V2 changes",
+  "phase_accepted": false
+}

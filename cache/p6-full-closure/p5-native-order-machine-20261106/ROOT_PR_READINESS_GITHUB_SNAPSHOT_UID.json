@@ -1,0 +1,207 @@
+[
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "main",
+    "body": "Caller timeout or cancellation must leave a native callback owned until it actually finishes, so the service can wait for that work before releasing its borrowed resources. Add a single-job owner that retains the same future, stops new admission during shutdown, and exposes explicit unfinished cleanup debt.\n\nEight tests using real native financial publications pass on x86 Linux and the router. The current-main change is 311 added/deleted lines including tests and coordination; the existing independent source review is closed. The full gate on source `1a8af5fa81554e67fba9ed5cac548f4697e379aa` is running. Financial facade, Execution Engine integration, physical thread reaping and phase acceptance remain separate unfinished work.\n",
+    "headRefName": "codex/p5-retained-native-job",
+    "headRefOid": "86e9487688acef9a0971248eebff12d4d32c67a7",
+    "isDraft": true,
+    "number": 92,
+    "state": "OPEN",
+    "title": "Retain native work through caller timeout and service shutdown",
+    "recorded_source_reference": "16dd816b49e5fdcd10caeb260c6a97ed8b3b6217",
+    "delta_from_recorded_reference": [
+      "docs/HANDOFF.md"
+    ]
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "main",
+    "body": "",
+    "headRefName": "codex/p5-native-entry-admission",
+    "headRefOid": "d9fc8891bd12afa33770f3064dc04b7898f9f210",
+    "isDraft": true,
+    "number": 94,
+    "state": "OPEN",
+    "title": "feat(service): bind entry admission to actual risk preparation and atomic publication",
+    "recorded_source_reference": "17624b82623ba61e0a8cbd553f9c1eacb97b8ef3",
+    "delta_from_recorded_reference": [
+      "docs/HANDOFF.md"
+    ]
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "main",
+    "body": "Registers the original Phase 5 E11 execution configuration: report wait and ten controls, typed defaults, settlement consistency and the HUMAN-only manual symbol lock. Promoted keys leave the deferred table; generated defaults and independent expected-value fixtures stay in step.\r\n\r\nScope is configuration registration only. Runtime consumers, the separate HTTP write timeout migration and complete Phase 5 acceptance remain open.\r\n\r\nValidation: scoped Ruff/format GREEN; original native configuration and architecture runs on each platform retained as 4629 passed + 4 failed. The four repaired fixtures now pass on x86 Docker and native router ARM, with source identity held. Independent integrated source review on c338e1dea closed with no findings; whole coherent goal is 371 changed lines including all tracked files. Current-main integration 77673cf33 measures 368 changed lines against main. Affected architecture qualification is running; authoritative whole gate, final source/size and merge qualification are pending.\r\n\r\nOriginal failures, preflight stop and evidence remain under .cache/p5-e11-execution-config-first1 and .cache/continuation-20261024/linux-archives/P5-E11-FIXTURES-c338. This PR is not ready for auto-merge.\r\n",
+    "headRefName": "codex/p5-report-wait-key",
+    "headRefOid": "f858211e1cf17da2c456a489852e814e909d43f6",
+    "isDraft": true,
+    "number": 95,
+    "state": "OPEN",
+    "title": "Register original E11 execution controls and human-owned symbol lock",
+    "recorded_source_reference": "b890907020c7121d399dbff4f4eed2d1ac7a21ca",
+    "delta_from_recorded_reference": [
+      "docs/HANDOFF.md"
+    ]
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "main",
+    "body": "Adds AM5 HUMAN-only read/write6000ms budgets and fresh per-call deadlines from the same configured Clock. Invalid budgets/clock rollback refuse; exact Python integer nanoseconds preserve the existing Clock contract. No invented overflow cap, report-wait substitution or authority.\n\nActual producer20 focused checks passed on each platform; scoped static and independent source review5814 closed0. Generated defaults add only the two keys and retain prior values. Current11923 ordinarily integrates current main and exact UIDfixture d4b.\n\nAUTHORITATIVE whole11923 is RED: toolsGREEN/A47129PASS, B47126PASS3FAIL, each documented router-only SI5 skip; source held/log2f369fc6. The failures are journal.reserve in dispatch_runtime changed-record setup, journal.claim_sent in native dispatch and journal.reserve in OMS setup, all normalized DB_WRITE_FAILED with UNKNOWN suppressed inner cause. The producer focused passes do not upgrade this result. Actual causal diagnosis/current full acceptance, real runtime consumer binding and verified merge remain pending. Draft, not ready for auto-merge.\n\nDated ALLtracked additions+deletions: 340 at head fa86e6da4 versus main bb3b03df4. Remeasure before readiness.\n",
+    "headRefName": "codex/p5-gate-timeout-producer",
+    "headRefOid": "0fa1a0376010f239d6c3ad34ea00f36fc51ffe84",
+    "isDraft": true,
+    "number": 98,
+    "state": "OPEN",
+    "title": "Derive fresh gate deadlines from human-owned settings and the same clock",
+    "recorded_source_reference": "11923806cea38c19e35b88b3f47a601d3c14e7f3",
+    "delta_from_recorded_reference": [
+      "docs/HANDOFF.md"
+    ]
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "main",
+    "body": "Owns one private pristine replay result only within a single synchronous full snapshot decode. The first validation is complete, every return is freshly deep-copied, all external anchors and native primitive keys participate, and copied/closed/thread/nested contexts are fenced. All original structural, canonical, cash-field and re-encode checks run; public Domain replay is unchanged.\n\nActual95ff NEW13PASS on each platform, identities held, strict router cleanup. Actual-source/native review2cdef38c closed0 for the current pinned JSON/Pydantic graph; future schema/custom-copy changes require requalification. In actual866fd composition the original unchanged251-line test and500ms positive case pass each platform; doc-onlya505 affected43 also pass each platform. No fresh44-run or absolute CPU-time claim.\n\nStandalone346 ALLtracked versus pureb863. Combined main stack is SIZE_HELD pending genuine prerequisite PR99; current architecture/full gates/dependencies/finite runtime binding/verified merge remain open. Draft, no full phase acceptance.\n\nMeasured ALL tracked additions+deletions at main 9daddd24a: 654 on head 21c896c18. This is a dated measurement, to be remeasured before readiness.\n",
+    "headRefName": "codex/p5-snapshot-replay-scope",
+    "headRefOid": "a097d0b1908c81581cbaa7d1a9d1de5cdf2d301c",
+    "isDraft": true,
+    "number": 100,
+    "state": "OPEN",
+    "title": "Reuse checked replay within one owned snapshot decode",
+    "recorded_source_reference": "13c330c6b04b69fc4c7252c5b959cb9551e11e57",
+    "delta_from_recorded_reference": [
+      "docs/HANDOFF.md"
+    ]
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "main",
+    "body": "Real rechecked entries could be refused because Risk preparation and native TX1 selected the original evaluation receipt. Awaited plan reads also invalidated admission after its whole-root pin, while plan interleavings could bypass the final Exec uncertainty check.\r\n\r\nThe repair completes awaited planning before admission, follows only genuine retained recheck links in Risk and Store, and repeats the original Exec clock predicate immediately before TX1. Same-root already-DISPATCHED entries retain the original exact native data-only retry path; Store still refuses a changed retained dispatch record. Financial, configuration, approval, lease, owner, event and dispatch checks remain intact.\r\n\r\nCurrent qualification: native ARM twenty-file scope 1694 PASS, zero failures/skips/deselections on71c23/2048files/ZIP2b79, logdff3b587; source/index/archive held before and after, strict cleanup removed the remote run. Scope includes old native TX1/leases/Exec/OMS/classifiers, all11 architecture files and the eight-case actual integration module. Current docs-only head4e774f1f0 records the result with all non-HANDOFF inputs exact.\r\n\r\nx86 provenance is deliberately separate: first affected run1684 PASS2 FAIL preserved; minimal retry repair restores both old regressions in54 passing cases. New negative originally had one exact-error regex mismatch despite correct refusal; corrected full negative case1 PASS including unchanged DB counts/financial snapshot/durability/lease assertions. Three changed Risk AST architecture consumers604 PASS; the other eight and unaffected old paths retain qualified exact input projections. No invented fresh1694/55 x86 run. Original test229 function/class AST, all old tests and budgets remain unchanged; one negative case appended. Scoped Ruff/format/mypy pass; bounded source reviews closed, integrated review debt remains explicit.\r\n\r\nDRAFT dependent on #94. Ordinary main33151340 merge retained all critical source/test pins; inherited classifier/readme deltas explicitly qualified. Current ALLtracked746 versus main33151340 (includes bridge prerequisite), 517 versus historicaldaacc: SIZE_HELD. Full required gates, integrated review, dependency merge order and finite synchronous/history/runtime/source-frame work remain open. No whole Phase5/6 acceptance, deployment or LIVE claim.\r\n",
+    "headRefName": "codex/p5-actual-engine-causal",
+    "headRefOid": "4e774f1f09df3e2fc91a1b7e45bceb6b578ca8b6",
+    "isDraft": true,
+    "number": 101,
+    "state": "OPEN",
+    "title": "Validate native entry after planning and bind the latest recheck receipt",
+    "recorded_source_reference": "71c23db8082b037fb56556fd27fabf667763fbf7",
+    "delta_from_recorded_reference": [
+      "docs/HANDOFF.md"
+    ]
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "main",
+    "body": "An event consumer can await an observation while StreamHub queues a GAP or reconnect; the consumer's local epoch has not advanced yet. Native delivery metadata now records the enqueue lifecycle revision and retains that original revision across buffering and release, so the consumer can reject an obsolete result synchronously after the await.\r\n\r\nNormal frames and wakeups leave the revision unchanged. Actual GAP, connection signals, implicit queue overflow and closed owners invalidate the current token. Public HubItem/UserEvent/EventStamp, wire data, ordering, fill dedupe, overflow and release behavior are retained. Consumers must capture the delivery token synchronously before awaiting and use delivery_current afterward; this is metadata, never exchange permission.\r\n\r\nValidation: independent bounded static review closed with zero blockers; canonical Ruff/format and strict mypy pass on all three intended paths. Existing candidate source reused byte-for-byte; the original three test functions/assertions are preserved and six boundary variants added (nine cases total). Source2 plus whole271-line test is381 changed lines; HANDOFF6 gives actual387 against base43c8. Source683cc frozen2046 files, ZIP5eaaf4a2.\r\n\r\nNative tests are UNRUN: the UID full gate exclusively owns Docker. Next: pinned native nine lifecycle cases plus existing Binance/Bybit/OKX user-stream regressions, then required integration/architecture/gates under Root coordination. Missing new API on the original source is missing producer capability, not evidence of unsafe old Bybit acceptance. Close controls prove immediate invalidation, not iterator termination. Real Bybit same-account fresh factory,6000Clock budget and genuine wallet integration remain a later required consumer goal. No whole B2/Phase5/6 or runtime/LIVE acceptance.\r\n",
+    "headRefName": "codex/p5-stream-delivery-lifetime",
+    "headRefOid": "c7684779f9ff075118847577c02f2283797588f3",
+    "isDraft": true,
+    "number": 103,
+    "state": "OPEN",
+    "title": "Track native private-stream delivery lifetime across queued boundaries",
+    "recorded_source_reference": "f9c92b4781a26ba055c5d6d949be39d823d4a5f9",
+    "delta_from_recorded_reference": [
+      "docs/HANDOFF.md"
+    ]
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "main",
+    "body": "Audit verification can now stop cooperatively between batches and verified rows when a trusted Store owner cancels the read. The default path and every existing chain and cached-head integrity check remain intact.\n\nAdds 14 Store cases covering full/incremental cancellation, recovery and actual SQLite row corruption. Source review and scoped static checks pass; native runs and full authoritative gates remain pending. This is the independent Store producer, with actual Admin isolation and service lifecycle still open.\n",
+    "headRefName": "codex/p5-audit-cooperative-abort",
+    "headRefOid": "26af9660810b152638ee912667ece65af8559c3d",
+    "isDraft": true,
+    "number": 104,
+    "state": "OPEN",
+    "title": "feat(store): add cooperative audit verification abort checkpoints",
+    "recorded_source_reference": "9c333d2417a71ced30ead406aced1c7a7f2aae1b",
+    "delta_from_recorded_reference": [
+      "docs/HANDOFF.md"
+    ]
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "main",
+    "body": "Add a cancellable, coherent read-only WAL snapshot API without changing the existing read-only authorizer or default query path. Failed rollback now retires the unsafe handle.\n\nThe actual router baseline reproduced the unretired handle after SQLite refused ROLLBACK (1 failed case). The reviewed remedy preserves that test unchanged; 44 new cases and existing reader regressions, x86 checks and authoritative full gates are pending. This is the standalone Store producer; actual Admin isolation and runtime completion remain open.\n",
+    "headRefName": "codex/p5-reader-abort-snapshot",
+    "headRefOid": "0de330b93002711c3a5df0e41363f0a1fee9df76",
+    "isDraft": true,
+    "number": 105,
+    "state": "OPEN",
+    "title": "feat(store): add cancellable readonly snapshots with safe rollback retirement",
+    "recorded_source_reference": "9b9956751bef341690599d59b01e13cc4c30f93a",
+    "delta_from_recorded_reference": [
+      "docs/HANDOFF.md",
+      "docs/spec/readme-answers.md",
+      "scripts/linux_uid_peer_fixture.py",
+      "src/trader/risk/cash.py",
+      "src/trader/risk/durable_state.py",
+      "src/trader/risk/reservations.py",
+      "src/trader_domain/risk_replay.py",
+      "tests/unit/risk/test_fresh_replay_derivation.py",
+      "tests/unit/scaffold/test_uid_peer_first_send.py"
+    ]
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "main",
+    "body": "Store WriterThread now owns one independently admitted read-only snapshot worker. Long reads no longer occupy its financial writer queue. Admission remains held until the real reader finishes cleanup; cancellation, file/schema identity and the actual Clock deadline are checked. An executor submission failure retires the reader until owner reopen while the financial writer stays healthy, and owner close joins the actual worker.\n\nThis is the reusable Store producer. Admin command composition is a separate consumer. Depends on the genuine reader snapshot API in PR105; merge readiness waits for that parent to be accepted and merged, then final current source qualification.\n\nValidation: the complete new 447-line module has 32 native arm64 passing cases, including real DbJournal progress under its original 500 ms bound, owner/thread/FD lifecycle, cancellation, identity changes, and actual executor Thread.start refusal. Exact source/archive identity and router cleanup held. Independent source review closed. x86, current architecture, full authoritative Tools+A+B, final integrated review and verified merge remain pending. No phase completion or deployment is claimed.\n",
+    "headRefName": "codex/p5-writer-read-worker",
+    "headRefOid": "ee7fc9b949f2b9e062997fa334c3b904ae7c5ba1",
+    "isDraft": true,
+    "number": 107,
+    "state": "OPEN",
+    "title": "Own cancellable read snapshots separately from the financial writer",
+    "recorded_source_reference": "064fa283e0c892cda8b775817d6edcc6882382a2",
+    "delta_from_recorded_reference": [
+      "docs/HANDOFF.md"
+    ]
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "main",
+    "body": "Slow orders/fills/journal admin reads shared the financial writer queue. A real delayed admin read could therefore make DbJournal.reserve fail within its unchanged 500 ms budget. Admin reads now use one owned read-only SQLite snapshot worker with cooperative SQL/audit cancellation, exact native Clock/file/schema checks and the actual registered caller budget. The financial writer remains available, while cancellation retains reader admission until real cleanup.\n\nThis is one end-to-end admin writer isolation fix. It includes the complete snapshot/audit/worker producers from PR105, PR104 and PR107 plus their actual admin consumer. All whole test modules remain: reader218, audit128, worker447 and consumer265 lines. Those PRs remain open until verified merge and complete source/test containment proof. This does not supersede the full independent scope of PR83.\n\nValidation: the unchanged old consumer on genuine A/B/C production sources failed the native causal case with DB_WRITE_FAILED at the real 500 ms journal reserve. After the reviewed consumer change, all 10 native consumer cases pass; source/archive identity and router cleanup hold. Prior producer scopes passed native95/28/32, with qualified x8695/28 and remaining x86 queued. Independent cohesive scope and consumer source reviews closed. Current old regression scope, architecture, exact integrated full authoritative Tools+A+B, final all-source independent review and verified merge remain pending. No phase completion, hard kernel I/O deadline or deployment is claimed.\n",
+    "headRefName": "codex/p5-admin-read-isolation",
+    "headRefOid": "4c201973bb284def6eee61851c418a4ae2e44157",
+    "isDraft": true,
+    "number": 108,
+    "state": "OPEN",
+    "title": "Keep admin reads off the execution writer",
+    "recorded_source_reference": "b44e8a8ddf4d56aa71e950d6090a1c4d8c88294f",
+    "delta_from_recorded_reference": [
+      "docs/HANDOFF.md"
+    ]
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "main",
+    "body": "Adds FinancialOwner over the retained native job producer, binding actual Store, financial repository and OMS publication owners while retaining transaction errors and caller-timeout lifetimes. The whole seven-case module exercises refusal, expiry and foreign-owner isolation.\r\n\r\nDEPENDENCY_HELD: ordinary PR95 and PR92 parents are included but not accepted into main; this Draft contains their changes until those prerequisites land. FinancialOwner54ff is unchanged; the reviewed whole fixture e18c is canonically LF bd1acde3 with all AST/assertions preserved.\r\n\r\nValidation: Ruff/check/format and strict mypy2 pass. First exact committed seven-case x86 leg A passed7/strict0/source+ZIP before/after held on fb038aa30 /2111 blobs/ZIP cfffc376. ARM7 strict passes are externally source-qualified by Root; raw wrapper retained-pack failure and unavailable transmitted-tar hash remain preserved. Actual affected architecture20 passed, current integrated source review closed with zero findings. Full current gate is running on1356c8a94/2111/ZIPc451e29f; its five Tools passed, A/B remain pending. Original prototype6PASS1FAIL and failed1-onlyPASS are historical, not current acceptance. Actual Engine/app lifetime integration and phase5/6 acceptance remain open.\r\n",
+    "headRefName": "codex/p5-financial-owner-facade",
+    "headRefOid": "7b1620f4a8977ecd02f40e65e33504976fa9cc60",
+    "isDraft": true,
+    "number": 127,
+    "state": "OPEN",
+    "title": "Retain actual native financial publication through caller timeout",
+    "recorded_source_reference": "1356c8a941ca00a54945804ec3d42e103b6e01e9",
+    "delta_from_recorded_reference": [
+      "docs/HANDOFF.md"
+    ]
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "main",
+    "body": "Engine settlement now uses an explicit awaited native port for outcome/O2 and ACK while retaining the original synchronous route. Actual Engine task scopes and financial worker pools remain owned until physical reap before borrowed Store disposal; App invokes the composition only after its actual Store opens.\r\n\r\nDependency held: PR127, PR94 and PR101 are ordinary parents and remain unaccepted. Production ExecutionFactory input restoration is still absent, so this is not operational readiness. No authority, gate or send deadline is renewed.\r\n\r\nValidation: Ruff, formatting and strict mypy passed for all ten leased files. Original named tests and OmsRuntime class AST are retained. Changed/causal native tests, affected architecture, integrated batch review and full current gates remain open. Historical failures and PR127 immutable full gate remain separate.\r\n",
+    "headRefName": "codex/p5-engine-async-composition",
+    "headRefOid": "b603c9b563a8500a5a66a11056daab0ad65d49c0",
+    "isDraft": true,
+    "number": 130,
+    "state": "OPEN",
+    "title": "Wire explicit async Engine settlement and retained native cleanup",
+    "recorded_source_reference": "2bfe17b57363f4b1791e43c21e45f35f3cc7ceff",
+    "delta_from_recorded_reference": [
+      "docs/HANDOFF.md",
+      "src/trader/sys/service/app.py",
+      "tests/unit/service/test_app.py"
+    ]
+  }
+]

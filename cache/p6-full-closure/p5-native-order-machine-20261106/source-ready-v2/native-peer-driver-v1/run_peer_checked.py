@@ -1,0 +1,338 @@
+"""Closed pinned peer DATA component driver. Final source pins and review required."""
+
+from pathlib import Path
+import ast
+import hashlib
+import importlib.util
+import json
+import os
+import stat
+import subprocess
+import sys
+import time
+import zipfile
+
+ROOT = Path("C:/Users/NSDAA/CRYPTO")
+HERE = (
+    ROOT
+    / ".cache/p6-full-closure/p5-native-order-machine-20261106/source-ready-v2/native-peer-driver-v1"
+)
+ARCHIVE = ROOT / ".cache/continuation-20261024/linux-archives/P5-E2-V2-PEER-C460-20261106"
+HEAD = "c4601f2e9aca07c202f03bc6922437314741bb1b"
+ZIP_PIN = "8e81b350f6d9a39b6dbb17239a98e4a0c530b1be7f065733a838d91f72612e87"
+MANIFEST_PIN = "42415c1b95fc21d7c410f64c01c6da5344dbce1c1e263a48b40ce522481ee8f5"
+FILE_COUNT = 2147
+IMAGE = "trader-linux-test:c4c2f8cdce5c"
+IMAGE_ID = "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+LABEL = "P5-E2-NATIVE-PEER5-X86-V1"
+TEST = "tests/unit/adapters/test_gate_face_send_window.py"
+TEST_PIN = "579fb38f09533db17274f8f9ae87e6c7610a0407daf7daf75f05103014ff6bf2"
+INNER_PIN = "1be01e73323b524728b41b054547e6fe64afe87ce4a660d4f37fcffe1d5cb34b"
+CASES = ("ack", "terminal_late", "unknown_hold", "foreign", "corrupt")
+FALSE_FIELDS = (
+    "actual_safebox_guard",
+    "actual_core_uid1001",
+    "clock_epoch_proof",
+    "factory_accepted",
+    "live_accepted",
+    "phase_accepted",
+)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def docker(*args):
+    return subprocess.check_output(("docker", *args), encoding="utf-8").strip()
+
+
+def capture_source():
+    assert ARCHIVE is not None and HEAD and ZIP_PIN and MANIFEST_PIN and (FILE_COUNT > 0), (
+        "FINAL_ROOT_SOURCE_BINDING_REQUIRED"
+    )
+    assert ARCHIVE.resolve().is_relative_to(ROOT.resolve())
+    assert sha(ARCHIVE / "manifest.json") == MANIFEST_PIN
+    value = json.loads((ARCHIVE / "manifest.json").read_text(encoding="utf-8"))
+    assert set(value) == {"head", "files", "archive_sha256"}
+    assert value["head"] == HEAD and value["archive_sha256"] == ZIP_PIN
+    assert len(value["files"]) == FILE_COUNT and value["files"][TEST] == TEST_PIN
+    assert sha(ARCHIVE / "source.zip") == ZIP_PIN
+    entries = subprocess.check_output(("git", "ls-tree", "-rz", HEAD), cwd=ROOT).split(b"\x00")
+    blobs = {}
+    for entry in entries:
+        if not entry:
+            continue
+        fields, name = entry.split(b"\t", 1)
+        mode, kind, oid = fields.decode("ascii").split()
+        assert kind == "blob" and mode in {"100644", "100755"}
+        decoded = name.decode("utf-8")
+        assert decoded not in blobs
+        blobs[decoded] = oid
+    assert set(blobs) == set(value["files"])
+    with zipfile.ZipFile(ARCHIVE / "source.zip") as bundle:
+        members = bundle.infolist()
+        assert len({member.filename for member in members}) == len(members)
+        assert bundle.comment.decode("ascii") == HEAD
+        assert {member.filename for member in members if not member.is_dir()} == set(blobs)
+        for name, oid in blobs.items():
+            data = bundle.read(name)
+            assert (
+                hashlib.sha1(
+                    b"blob " + str(len(data)).encode() + b"\x00" + data, usedforsecurity=False
+                ).hexdigest()
+                == oid
+            )
+            assert hashlib.sha256(data).hexdigest() == value["files"][name]
+    return value
+
+
+def identities(manifest):
+    assert ARCHIVE is not None
+    source = ARCHIVE / "source"
+    assert source.is_dir() and (not source.is_symlink())
+    files = set()
+    for current, directories, leaves in os.walk(source, followlinks=False):
+        parent = Path(current)
+        assert all((not (parent / name).is_symlink() for name in directories))
+        for name in leaves:
+            path = parent / name
+            info = path.lstat()
+            relative = path.relative_to(source).as_posix()
+            assert stat.S_ISREG(info.st_mode) and (not path.is_symlink()) and (info.st_nlink == 1)
+            assert relative in manifest["files"] and sha(path) == manifest["files"][relative]
+            files.add(relative)
+    assert files == set(manifest["files"])
+    assert sha(ARCHIVE / "source.zip") == ZIP_PIN
+    assert sha(ARCHIVE / "manifest.json") == MANIFEST_PIN
+    assert sha(HERE / "peer_inner.py") == INNER_PIN
+    return True
+
+
+def report_valid(report):
+    if type(report) is not dict or set(report) != {
+        "status",
+        "test_sha256",
+        "source_result",
+        "scratch_removed",
+        "arm_accepted",
+        "image_accepted",
+        "phase_accepted",
+    }:
+        return False
+    if (
+        report["status"] != "NATIVE_ORDER_MACHINE_PEER_DATA_ONLY_PASS"
+        or report["test_sha256"] != TEST_PIN
+        or report["scratch_removed"] is not True
+    ):
+        return False
+    if not all(
+        (report[key] is False for key in ("arm_accepted", "image_accepted", "phase_accepted"))
+    ):
+        return False
+    result = report["source_result"]
+    if type(result) is not dict or set(result) != {
+        "format",
+        "results",
+        "accepted",
+        "phase_accepted",
+        "guard_or_factory_accepted",
+    }:
+        return False
+    if result["format"] != "native-order-machine-peer-data.v1" or not all(
+        (
+            result[key] is False
+            for key in ("accepted", "phase_accepted", "guard_or_factory_accepted")
+        )
+    ):
+        return False
+    rows = result["results"]
+    if type(rows) is not list or len(rows) != len(CASES):
+        return False
+    for case, row in zip(CASES, rows, strict=True):
+        if type(row) is not dict or set(row) != {
+            "case",
+            "passed",
+            "native_peer_uid",
+            "request_sha256",
+            "child_reaped",
+            "socket_directory_removed",
+            *FALSE_FIELDS,
+        }:
+            return False
+        digest = row["request_sha256"]
+        if row["case"] != case or any(
+            (row[key] is not True for key in ("passed", "child_reaped", "socket_directory_removed"))
+        ):
+            return False
+        if (
+            type(row["native_peer_uid"]) is not int
+            or row["native_peer_uid"] != 1010
+            or (not all((row[key] is False for key in FALSE_FIELDS)))
+        ):
+            return False
+        if (
+            type(digest) is not str
+            or len(digest) != 64
+            or any((character not in "0123456789abcdef" for character in digest))
+        ):
+            return False
+    return True
+
+
+def main():
+    assert sys.argv[1:] == [], "NO_COMMAND_PATH_FD_OR_TARGET_ARGUMENTS"
+    manifest = capture_source()
+    assert identities(manifest)
+    assert ARCHIVE is not None
+    source = ARCHIVE / "source"
+    tree = ast.parse((source / TEST).read_text(encoding="utf-8"))
+    assert any(
+        (
+            isinstance(node, ast.FunctionDef) and node.name == "_root_native_gate_data_cases"
+            for node in tree.body
+        )
+    )
+    declaration = next(
+        (
+            node
+            for node in tree.body
+            if isinstance(node, ast.Assign)
+            and any(
+                (
+                    isinstance(target, ast.Name) and target.id == "_ROOT_NATIVE_GATE_CASES"
+                    for target in node.targets
+                )
+            )
+        )
+    )
+    assert ast.literal_eval(declaration.value) == CASES
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and (node.func.attr == "parametrize")
+        ):
+            names = ast.literal_eval(node.args[0])
+            names = names.split(",") if isinstance(names, str) else names
+            assert "request" not in [name.strip() for name in names]
+    assert docker("image", "inspect", IMAGE, "--format", "{{.Id}}") == IMAGE_ID
+    own_filter = "label=trader.linux-gate.label=" + LABEL
+    assert not docker("ps", "-aq", "--filter", own_filter)
+    output = HERE / LABEL
+    output.mkdir(exist_ok=False)
+    sys.dont_write_bytecode = True
+    spec = importlib.util.spec_from_file_location(
+        "peer_original_frozen_gate", source / "scripts/linux_gate.py"
+    )
+    assert spec is not None and spec.loader is not None
+    gate = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = gate
+    spec.loader.exec_module(gate)
+    code = (HERE / "peer_inner.py").read_text(encoding="utf-8")
+    command = (gate.VENV_PYTHON, "-I", "-B", "-c", code)
+    container = gate.ContainerSpec(
+        image=IMAGE,
+        command=gate.inner_command("run", rest=command),
+        user="0:0",
+        mounts=(gate.source_mount(source), gate.Mount(target=gate.SCRATCH)),
+        labels=(
+            (gate.LABEL_KEY, "1"),
+            (gate.LABEL_KEY + ".label", LABEL),
+            (gate.LABEL_KEY + ".step", "native-peer5"),
+        ),
+    )
+    result = {
+        "state": "RUNNING_DATA_COMPONENT_ONLY",
+        "head": HEAD,
+        "source_files": FILE_COUNT,
+        "source_zip_sha256": ZIP_PIN,
+        "manifest_sha256": MANIFEST_PIN,
+        "image_before": IMAGE_ID,
+        "driver_sha256": sha(Path(__file__)),
+        "inner_sha256": INNER_PIN,
+        "all_git_blobs_match": True,
+        "accepted": False,
+        "arm_accepted": False,
+        "phase_accepted": False,
+    }
+    result_path = output / "result.json"
+    result_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    completed = None
+    failures = []
+    checks = {}
+    started = time.perf_counter()
+    try:
+        completed = gate.run_container(container, output / "raw.log", 180)
+    except BaseException as error:
+        failures.append({"stage": "original_gate_run", "class": type(error).__name__})
+    finally:
+        for name, operation in (
+            ("source_after", lambda: identities(manifest)),
+            ("image_after", lambda: docker("image", "inspect", IMAGE, "--format", "{{.Id}}")),
+            ("owned_containers_after", lambda: docker("ps", "-aq", "--filter", own_filter)),
+        ):
+            try:
+                checks[name] = operation()
+            except BaseException as error:
+                failures.append({"stage": name, "class": type(error).__name__})
+    native = completed.result if completed is not None else None
+    reports = []
+    raw = output / "raw.log"
+    for line in (
+        raw.read_text(encoding="utf-8", errors="replace").splitlines() if raw.exists() else []
+    ):
+        if line.startswith("{"):
+            try:
+                value = json.loads(line)
+            except ValueError:
+                continue
+            if (
+                type(value) is dict
+                and value.get("status") == "NATIVE_ORDER_MACHINE_PEER_DATA_ONLY_PASS"
+            ):
+                reports.append(value)
+    qualified = (
+        completed is not None
+        and type(completed.exit_code) is int
+        and (completed.exit_code == 0)
+        and (not completed.timed_out)
+        and (not failures)
+        and (
+            checks == {"source_after": True, "image_after": IMAGE_ID, "owned_containers_after": ""}
+        )
+        and (type(native) is dict)
+        and (set(native) == {"started_utc", "machine", "python", "max_rss_kib", "steps"})
+        and (native["machine"] == "x86_64")
+        and (native["python"] == "3.14.8")
+        and (set(native["steps"]) == {"snapshot", "install", "run"})
+        and all(
+            (
+                type(step.get("exit")) is int and step["exit"] == 0
+                for step in native["steps"].values()
+            )
+        )
+        and (native["steps"]["snapshot"].get("files") == FILE_COUNT)
+        and (native["steps"]["snapshot"].get("skipped") == 0)
+        and (len(reports) == 1)
+        and report_valid(reports[0])
+    )
+    result.update(
+        state="QUALIFIED_NATIVE_PEER_DATA_ONLY" if qualified else "RED_OR_UNQUALIFIED",
+        qualified=qualified,
+        seconds=time.perf_counter() - started,
+        native=native,
+        reports=reports,
+        failures=failures,
+        checks=checks,
+        exit=completed.exit_code if completed is not None else None,
+        timed_out=completed.timed_out if completed is not None else None,
+        raw_sha256=sha(raw) if raw.exists() else None,
+    )
+    result_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(result), flush=True)
+    return 0 if qualified else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

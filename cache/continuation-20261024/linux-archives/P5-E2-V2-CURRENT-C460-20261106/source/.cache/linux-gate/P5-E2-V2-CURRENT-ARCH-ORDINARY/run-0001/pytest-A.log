@@ -1,0 +1,159 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/store/test_order_machine.py::test_native_postcommit_observer_refuses_the_actual_open_sqlite_transaction tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 30%]
+........................................................................ [ 35%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 61%]
+........................................................................ [ 66%]
+..................F..................................................... [ 71%]
+.............................F.............................F............ [ 77%]
+........................................................................ [ 82%]
+........................................................................ [ 87%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+_________ test_no_import_time_side_effect_and_no_mutable_global_in_src _________
+
+    def test_no_import_time_side_effect_and_no_mutable_global_in_src() -> None:
+>       assert _render(scan_files(scan_import_time_state, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader/sys/service/app.py:367 [HYG-2] mutable global _RETAINED_RESOURCE_CLOSES'] == []
+E         
+E         Left contains one more item: 'src/trader/sys/service/app.py:367 [HYG-2] mutable global _RETAINED_RESOURCE_CLOSES'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/sys/service/app.py:367 [HYG-2] mutable global '
+E         +     '_RETAINED_RESOURCE_CLOSES',
+E         + ]
+
+tests/architecture/test_tripwires.py:1254: AssertionError
+_____________ test_e8_exact_builder_data_and_gate_bridge_contexts ______________
+
+    def test_e8_exact_builder_data_and_gate_bridge_contexts() -> None:
+        _assert_shared_face_records(
+            (PROJECT_ROOT / "src/trader/adapters/base/face_context.py").read_text(encoding="utf-8")
+        )
+        _assert_e8_table_context(
+            (PROJECT_ROOT / "src/trader/adapters/binance/trade_endpoints.py").read_text(
+                encoding="utf-8"
+            )
+        )
+>       _assert_e8_face_context(
+            (PROJECT_ROOT / "src/trader/adapters/binance/trade_face.py").read_text(encoding="utf-8")
+        )
+
+tests/architecture/test_tripwires.py:2818: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = '"""P5 E8 Core trade face: native builders -> bound durable context -> keyless gate.\n\nNo HTTP, signing, default requ... VenueResult(\n            await self._run(WriteOperation.MARGIN_TYPE, token, request, deadline_ns), None\n        )\n'
+
+    def _assert_e8_face_context(source: str) -> None:
+        tree = ast.parse(source)
+        assert not any(
+            isinstance(node, ast.Import)
+            and any(alias.name not in {"asyncio", "hashlib", "re"} for alias in node.names)
+            for node in ast.walk(tree)
+        )
+        allowed = {
+            "dataclasses",
+            "typing",
+            "pydantic",
+            # MV17/MV18 review: the face records shared with the Bybit/OKX gate faces; data only,
+            # pinned by _assert_shared_face_records below.
+            "trader.adapters.base.face_context",
+            "trader.adapters.base.sbox_client",
+            "trader.adapters.binance.parse_trade",
+            "trader_domain.binance_write",
+            "trader_domain.clock",
+            "trader_domain.contract_family",
+            "trader_domain.exec_ids",
+            "trader_domain.guard_wire",
+            "trader_domain.outcomes",
+            "trader_domain.risk_intent",
+            "trader_domain.venue_models",
+            "trader_domain.venue_ports",
+            "trader_domain.venue_write_binding",
+            "trader_domain.venues",
+        }
+        # The amend record (DurableAmendContext) reaches the face only inside the shared
+        # DispatchContext of face_context.py, whose one exact import _assert_shared_face_records
+        # pins; the face itself imports nothing from trader_domain.venue_amend.
+>       assert all(
+            node.level == 0 and node.module in allowed
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom)
+        )
+E       assert False
+E        +  where False = all(<generator object _assert_e8_face_context.<locals>.<genexpr> at 0x774729517880>)
+
+tests/architecture/test_tripwires.py:2616: AssertionError
+_____________ test_e8_face_cannot_import_the_amend_helpers_itself ______________
+
+    def test_e8_face_cannot_import_the_amend_helpers_itself() -> None:
+        """The Binance face reads the amend record only through the shared DispatchContext."""
+        source = (SRC_ROOT / "trader/adapters/binance/trade_face.py").read_text(encoding="utf-8")
+>       _assert_e8_face_context(source)
+
+tests/architecture/test_tripwires.py:3086: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = '"""P5 E8 Core trade face: native builders -> bound durable context -> keyless gate.\n\nNo HTTP, signing, default requ... VenueResult(\n            await self._run(WriteOperation.MARGIN_TYPE, token, request, deadline_ns), None\n        )\n'
+
+    def _assert_e8_face_context(source: str) -> None:
+        tree = ast.parse(source)
+        assert not any(
+            isinstance(node, ast.Import)
+            and any(alias.name not in {"asyncio", "hashlib", "re"} for alias in node.names)
+            for node in ast.walk(tree)
+        )
+        allowed = {
+            "dataclasses",
+            "typing",
+            "pydantic",
+            # MV17/MV18 review: the face records shared with the Bybit/OKX gate faces; data only,
+            # pinned by _assert_shared_face_records below.
+            "trader.adapters.base.face_context",
+            "trader.adapters.base.sbox_client",
+            "trader.adapters.binance.parse_trade",
+            "trader_domain.binance_write",
+            "trader_domain.clock",
+            "trader_domain.contract_family",
+            "trader_domain.exec_ids",
+            "trader_domain.guard_wire",
+            "trader_domain.outcomes",
+            "trader_domain.risk_intent",
+            "trader_domain.venue_models",
+            "trader_domain.venue_ports",
+            "trader_domain.venue_write_binding",
+            "trader_domain.venues",
+        }
+        # The amend record (DurableAmendContext) reaches the face only inside the shared
+        # DispatchContext of face_context.py, whose one exact import _assert_shared_face_records
+        # pins; the face itself imports nothing from trader_domain.venue_amend.
+>       assert all(
+            node.level == 0 and node.module in allowed
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom)
+        )
+E       assert False
+E        +  where False = all(<generator object _assert_e8_face_context.<locals>.<genexpr> at 0x774729516020>)
+
+tests/architecture/test_tripwires.py:2616: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+FAILED tests/architecture/test_tripwires.py::test_e8_exact_builder_data_and_gate_bridge_contexts
+FAILED tests/architecture/test_tripwires.py::test_e8_face_cannot_import_the_amend_helpers_itself
+3 failed, 1399 passed in 316.28s (0:05:16)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T14:39:41.377630+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 216028, "steps": {"snapshot": {"exit": 0, "seconds": 26.0, "tail": "{\"files\": 2147, \"directories\": 194, \"skipped\": 0}", "files": 2147, "directories": 194, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 318.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 1399}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src", "kind": "failed", "fingerprint": "1b528843988e2e65443451fb297e232bc6212b6217b6b6a25184b88a81403f4f", "lines": ["E       AssertionError: assert ['src/trader/sys/service/app.py:N [HYG-2] mutable global _RETAINED_RESOURCE_CLOSES'] == []", "E", "E         Left contains one more item: 'src/trader/sys/service/app.py:N [HYG-2] mutable global _RETAINED_RESOURCE_CLOSES'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/sys/service/app.py:N [HYG-2] mutable global '", "E         +     '_RETAINED_RESOURCE_CLOSES',", "E         + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_e8_exact_builder_data_and_gate_bridge_contexts", "kind": "failed", "fingerprint": "c3cef855941bca4b88adf6797df380b7af32d6e219aab61179d8f77fb4ebf5e6", "lines": ["E       assert False", "E        +  where False = all(<generator object _assert_e8_face_context.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_tripwires.py::test_e8_face_cannot_import_the_amend_helpers_itself", "kind": "failed", "fingerprint": "c3cef855941bca4b88adf6797df380b7af32d6e219aab61179d8f77fb4ebf5e6", "lines": ["E       assert False", "E        +  where False = all(<generator object _assert_e8_face_context.<locals>.<genexpr> at 0x?>)"]}], "skips": {}, "skip_ids": {}}}}}

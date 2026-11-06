@@ -1,0 +1,12 @@
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\service\test_order_records.py:440:101
+    |
+438 |                     journal = rig.records._native
+439 |                     assert journal is not None
+440 |                     with pytest.raises(JournalConflictError, match="DB_ACTUAL_RETAINED_CLAIM_REQUIRED"):
+    |                                                                                                     ^^^^
+441 |                         await asyncio.to_thread(
+442 |                             journal._journal._claim_sent_owned, rig.records._token, foreign
+    |
+
+Found 2 errors (1 fixed, 1 remaining).

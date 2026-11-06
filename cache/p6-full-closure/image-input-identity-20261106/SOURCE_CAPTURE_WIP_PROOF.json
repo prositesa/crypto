@@ -1,0 +1,43 @@
+{
+  "status": "PARTIAL_SOURCE_CAPTURE_NOT_WIRED_NOT_GOAL_READY",
+  "before": "0b71e2db22dadec72bdb0cf193b40a5802605f48",
+  "files": {
+    "scripts/container_checks.py": "2c22a4c669484938533952fb425f32c1078c48b9b3cf96bcc4b4e5cd71c4d357",
+    "tests/unit/deploy/test_container_checks.py": "6bd6860a4d16809d7cacad97fc36ad727374a5cdc5d2f1499433ee2be87195d2"
+  },
+  "all_previous_named_function_class_AST_exact": true,
+  "host_smoke": {
+    "status": "HOST_PURE_SOURCE_CAPTURE_SMOKE_ONLY_NOT_NATIVE_IMAGE_OR_DEPLOY_APPROVAL",
+    "head": "99d1e6f669a00bf4b114d400ed9cbb3bc893863e",
+    "files": 2354,
+    "source_zip_sha256": "31375fe79ab7b80a022685d46645f1e4d7837d7664006da4f1db2399e2b596ff",
+    "script_sha256": "2c22a4c669484938533952fb425f32c1078c48b9b3cf96bcc4b4e5cd71c4d357",
+    "actual_Git_tree_and_all_captured_ZIP_blobs_verified": true,
+    "negative_cases": [
+      {
+        "name": "unknown_field",
+        "closed_refusal": "CONTEXT_SOURCE_INVENTORY"
+      },
+      {
+        "name": "wrong_archive",
+        "closed_refusal": "CONTEXT_SOURCE_INVENTORY"
+      },
+      {
+        "name": "unknown_commit",
+        "closed_refusal": "CONTEXT_SOURCE_COMMIT"
+      },
+      {
+        "name": "missing_member",
+        "closed_refusal": "CONTEXT_SOURCE_INVENTORY"
+      }
+    ],
+    "not_yet": "Helper not wired into manifest/runtime; V2typedcontext/4ARMwheels/SBwheel/nativecensus/receipts/gates/review remainOPEN. No packagebuild/download/nativeRoot/RouterOS orsecretread."
+  },
+  "new_test_cases_native_UNRUN": 14,
+  "preserved_failures": [
+    "source-capture-smoke-99d1/FIRST_SMOKE_FAILURE.json",
+    "source-capture-smoke-99d1/FAILED_WINDOWS_METADATA_OBSERVATION.json",
+    "source-capture-smoke-v2-99d1/ZIP_MODE_OBSERVATION.json"
+  ],
+  "remaining": "Wire typedcontext/exact4ARMwheels/SBwheel-census/nativeCOPYartifactcensus/V2receipt+historicalreader; no IMAGE/nativeRoot/approval/deploy proof."
+}

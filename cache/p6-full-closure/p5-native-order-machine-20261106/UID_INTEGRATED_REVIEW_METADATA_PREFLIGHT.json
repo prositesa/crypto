@@ -1,0 +1,232 @@
+{
+  "status": "METADATA_HASH_PREFLIGHT_ONLY_AWAIT_ROOT_REVIEW_CLAIM",
+  "source_ready_sha256": "8396fd604ae2b2502bff475af458a3481587af48f445c9bab1e5a1a9c9c115c8",
+  "freeze_sha256": "15aed6f1bf2e870e657e1c7ff0b773f6bc052eac13db90697a8d4e3a8456f75b",
+  "head": "6d2ef5fdc7fc788187ed49c5d1d665aa7bf0212e",
+  "base_actual_goal": "f3d3cf546adf0de8e0ccb6924ab2282951a4ada3",
+  "effective_plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "candidate24_verified": [
+    {
+      "path": "src/trader/store/migrations/0005_order_machine.sql",
+      "sha256": "77cb230df64ea0a1196aea6b7d0d0f264be8c321f5dffdad2df3d13bdf83b837",
+      "size": 3192
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "sha256": "4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655",
+      "size": 7353
+    },
+    {
+      "path": "src/trader/store/repos/models.py",
+      "sha256": "d620daaec1bcb5c0ebee69a0f9057d999df737f859dfb1e05242d4bfc151e3d3",
+      "size": 25732
+    },
+    {
+      "path": "src/trader/store/repos/order_machine.py",
+      "sha256": "059c84066714273ed0a6334468c29208ad1d2ad929c94c2843f69f4b9367f38f",
+      "size": 49958
+    },
+    {
+      "path": "src/trader/risk/durable_repository.py",
+      "sha256": "c3395bfe531a560d7e59bb0fe4c9c439c7c979d660ba0894ee3d4d789903d49a",
+      "size": 43904
+    },
+    {
+      "path": "src/trader/store/repos/risk_publication.py",
+      "sha256": "2df242f4a2ba4c2fff4866531b44e0d3c395a97a562d7f12c0550a22fdf25555",
+      "size": 37469
+    },
+    {
+      "path": "src/trader/sys/service/entry_publication.py",
+      "sha256": "32c444191d33fa23afb2126187439251c9b4c78f18777a683e5c74b5a4e99e0e",
+      "size": 5043
+    },
+    {
+      "path": "src/trader/sys/service/entry_admission.py",
+      "sha256": "3eff2bb545067a2a83567712191eca1f1b640efa5177b5ce8f059eb128c56e8c",
+      "size": 6175
+    },
+    {
+      "path": "src/trader/store/journal_db.py",
+      "sha256": "69a30765b33e901cac3441503381584b115a9c40feb7c7b73dec32440dd0949c",
+      "size": 25635
+    },
+    {
+      "path": "src/trader/execution/dispatch.py",
+      "sha256": "736838b9d0e60fb22984bd7e2c568b92cdd6a15210dd61c4b18a33352c9e1929",
+      "size": 13256
+    },
+    {
+      "path": "src/trader/execution/oms.py",
+      "sha256": "02e476fa09f54dd2d24c135bb6171b643a387e6630689c1d9688e38e76529096",
+      "size": 51326
+    },
+    {
+      "path": "src/trader/sys/service/order_records.py",
+      "sha256": "29508318c631a0bf3f2166c6946df085b1062938112b8445042966eec92f8d2b",
+      "size": 17994
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "sha256": "7b97f03e19eb60290a496514073ea8685c197bb622e3a7b96ecf4896417a9463",
+      "size": 29643
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "sha256": "f6c82740bd18aa5ce84d55528f9a71760387eebf6f56de078c04b6ec416d06ab",
+      "size": 59927
+    },
+    {
+      "path": "src/trader/adapters/base/gate_face.py",
+      "sha256": "0be4aaa7352b779c38c8bbcc9b0a9a5ad01b3598d150e5f38c20752a88bd08cc",
+      "size": 29476
+    },
+    {
+      "path": "src/trader/sys/service/oms_publication.py",
+      "sha256": "cf5b4abfbe6ea7dd966e201868c8cdade1f5f28e50825e3476989f2d84cdacf2",
+      "size": 4774
+    },
+    {
+      "path": "tests/unit/store/test_order_machine.py",
+      "sha256": "9435f3f056ee4c53ba809e56f89089bc8e6293a129d1eb243d59e0e512eda659",
+      "size": 19306
+    },
+    {
+      "path": "tests/unit/service/test_order_records.py",
+      "sha256": "13249186db4c3911a071badeb407edd10ae4c3800c1082090e28e7dd13ea206e",
+      "size": 21237
+    },
+    {
+      "path": "tests/unit/service/test_oms_runtime.py",
+      "sha256": "d53b520a6f09aa9e18bec41ab0d75d4eb847d70f156b385424471685d1943a89",
+      "size": 14556
+    },
+    {
+      "path": "tests/unit/execution/test_engine.py",
+      "sha256": "d3f2391a6c593cc4960c94da1ceebb2f5dc7c5fb67a4553eb5352b7d7af4c720",
+      "size": 51703
+    },
+    {
+      "path": "tests/unit/service/test_app.py",
+      "sha256": "62370fd055679cc92dedba9c83d017749b689c908f7dcced8ac53df6ad852c6b",
+      "size": 31289
+    },
+    {
+      "path": "tests/unit/adapters/test_gate_face_send_window.py",
+      "sha256": "839c59ca28603068b64f8f92a052fe6aebf2b688074a50e14e12236dbd939885",
+      "size": 24189
+    },
+    {
+      "path": "src/trader/adapters/binance/trade_face.py",
+      "sha256": "4e09c5a2ad8af3ac8ebd27f5cba937256a460aa11c8775a6482f7bc77ce9bd0d",
+      "size": 18701
+    },
+    {
+      "path": "tests/unit/adapters/binance/test_trade_face_gate_conformance.py",
+      "sha256": "bb49cc577303ef378744e4f779ceff9178a431c81af7cc6c72331f100f12590e",
+      "size": 18845
+    }
+  ],
+  "originals_verified": [
+    {
+      "path": "src/trader/store/migrations/0005_order_machine.sql",
+      "sha256": null
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "sha256": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd"
+    },
+    {
+      "path": "src/trader/store/repos/models.py",
+      "sha256": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d"
+    },
+    {
+      "path": "src/trader/store/repos/order_machine.py",
+      "sha256": null
+    },
+    {
+      "path": "src/trader/risk/durable_repository.py",
+      "sha256": "73c663c37792ef4124ac7740c95fb8a86e28e87a797566b4d0d9c2f44344567b"
+    },
+    {
+      "path": "src/trader/store/repos/risk_publication.py",
+      "sha256": "55f6011db52f0b962fd27f4d9f108ec01880d17a2a419cdf60d6ee65ae0d0ab3"
+    },
+    {
+      "path": "src/trader/sys/service/entry_publication.py",
+      "sha256": "78c609b24670ddbd3e782a07634c19f487ae4f59cd5d3a12f955f7d32fd94eb3"
+    },
+    {
+      "path": "src/trader/sys/service/entry_admission.py",
+      "sha256": "c20636b2424276b46c9c1a8a6ce94fc97b7f9ba5d421bbc7ed954c52e5668538"
+    },
+    {
+      "path": "src/trader/store/journal_db.py",
+      "sha256": "b830f34faf0b43bcb6e16a703e7bbf667ec3931bd746fad2d643dd29b2008226"
+    },
+    {
+      "path": "src/trader/execution/dispatch.py",
+      "sha256": "f2f06d4fd70e246cb302561c82d8ca2857c04ae473ea8990420c0c0558ae2a2f"
+    },
+    {
+      "path": "src/trader/execution/oms.py",
+      "sha256": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333"
+    },
+    {
+      "path": "src/trader/sys/service/order_records.py",
+      "sha256": null
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "sha256": "7e92d3371967be841e86b47dc982ad5998542153ab4f0b11b827e65006325e3a"
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "sha256": "32c6c9ef42baf8f1c251a7b9e5e7e1cc4cf283b5fa5732c657287673e5cb71bb"
+    },
+    {
+      "path": "src/trader/adapters/base/gate_face.py",
+      "sha256": "a3377a9e645fbf316d97577bb7031651d1d57a388b156e222fe707157e85ec94"
+    },
+    {
+      "path": "src/trader/sys/service/oms_publication.py",
+      "sha256": "cf5b4abfbe6ea7dd966e201868c8cdade1f5f28e50825e3476989f2d84cdacf2"
+    },
+    {
+      "path": "tests/unit/store/test_order_machine.py",
+      "sha256": null
+    },
+    {
+      "path": "tests/unit/service/test_order_records.py",
+      "sha256": null
+    },
+    {
+      "path": "tests/unit/service/test_oms_runtime.py",
+      "sha256": "d53b520a6f09aa9e18bec41ab0d75d4eb847d70f156b385424471685d1943a89"
+    },
+    {
+      "path": "tests/unit/execution/test_engine.py",
+      "sha256": "480942532826a9a21d90862e5e2524fd7108f9e63ef33228f8bfba7a369281d8"
+    },
+    {
+      "path": "tests/unit/service/test_app.py",
+      "sha256": "47e1990e6f97ee47bf94c3ba0f8fcfac05b43e528f033a9d2dd28c95e8161741"
+    },
+    {
+      "path": "tests/unit/adapters/test_gate_face_send_window.py",
+      "sha256": "7b8f039c4618eb844037ec916ea769dd6e4eaa77ce59379f64881be10d142542"
+    },
+    {
+      "path": "src/trader/adapters/binance/trade_face.py",
+      "sha256": "2e75e2b129575fb47685df5e7d55b8aae10405f90a5c54c8580a81e39e845766"
+    },
+    {
+      "path": "tests/unit/adapters/binance/test_trade_face_gate_conformance.py",
+      "sha256": "bb49cc577303ef378744e4f779ceff9178a431c81af7cc6c72331f100f12590e"
+    }
+  ],
+  "semantic_source_review_started": false,
+  "native_tests_run": false,
+  "known_cell_finding": "author repairing queued-to-staged unpersisted sign DATA cell in separate successor; original V1 not merge-ready",
+  "review_closed": false
+}

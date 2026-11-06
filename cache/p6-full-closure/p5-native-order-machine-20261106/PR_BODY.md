@@ -1,0 +1,7 @@
+Persist complete PRIMARY LIVE order-machine snapshots in the original native TX1, TX2 and ACK/fill/O2 transactions. The actual service binds a typed snapshot owner, keeps claim/read callbacks off the event loop until physical reap, and captures authenticated client reply DATA without adding a signing transaction or changing the pure Domain machine.
+
+This is a dependency-held draft. It includes the existing unaccepted PR130/127/95/92/94/101 source stack; those parents must be accepted in genuine order before this goal can merge. No auto-merge is requested.
+
+Validation: Ruff/format/strict mypy pass for all20 changed Python files. The actual locked Linux x86 Store failed-eight remedy passed8, and the service failed-nine remedy passed9 with exact source/archive/index/image identity. Earlier failures remain preserved; these results are bounded and are not a fresh combined run. The new PRIMARY-only negative and two affected claim cases, five privileged native-peer DATA controls, affected architecture, current authoritative gates and one integrated review remain open.
+
+The immutable source packet is `.cache/p6-full-closure/p5-native-order-machine-20261106/source-ready-v1` (head6d2ef5fdc). Original whole tests and protected Domain/TX2/System paths are preserved. Genuine production Clock/PlanInputs/timing/factory wiring and SYSTEM/ALGO snapshot production remain explicit follow-ups; this does not close E2, E17 or Phases5/6, and authorizes no LIVE/deployment.

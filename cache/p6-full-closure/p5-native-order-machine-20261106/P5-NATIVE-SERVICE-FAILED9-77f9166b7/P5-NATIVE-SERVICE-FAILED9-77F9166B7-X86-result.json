@@ -1,0 +1,65 @@
+{
+  "state": "TERMINAL",
+  "before": [],
+  "head": "77f9166b7a92dde1d71667f20695e322c5f627d2",
+  "archive_sha256": "64b29bed9f23f61e18190f288ee5b3134375ccbed5fa436d3bcdfd49c5f92847",
+  "file_count": 2121,
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "index_before": "4405edd02bb9818ae2718c2a4c38e954c896e568a29645e4277c6eff232902e8",
+  "selectors": [
+    "tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing",
+    "tests/unit/service/test_order_records.py::test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent",
+    "tests/unit/service/test_order_records.py::test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives_cancel",
+    "tests/unit/execution/test_engine.py::test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap",
+    "tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off",
+    "tests/unit/service/test_app.py::test_actual_service_factory_binds_native_primary_data_before_exposure_and_retires_it"
+  ],
+  "phase_accepted": false,
+  "source_projection": "ALL committed Git blobs and ALL physical frozen/worktree bytes; .git intentionally absent in snapshot, innerheadunknown is not native Git evidence",
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 0,
+  "after": [],
+  "index_after": "4405edd02bb9818ae2718c2a4c38e954c896e568a29645e4277c6eff232902e8",
+  "summary": {
+    "label": "P5-NATIVE-SERVICE-FAILED9-77F9166B7-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T13:06:11.713593+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 169592,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 23.8,
+        "tail": "{\"files\": 2121, \"directories\": 191, \"skipped\": 0}",
+        "files": 2121,
+        "directories": 191,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 29.7,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 9
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "log_sha256": "46b9c51a6aaf18398ce2fbdec7bd8643fd3078771448c1f8979ab4fd34ab321a",
+  "qualified": true
+}

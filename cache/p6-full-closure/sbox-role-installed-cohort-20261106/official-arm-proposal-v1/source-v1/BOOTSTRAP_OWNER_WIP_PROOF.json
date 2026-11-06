@@ -1,0 +1,43 @@
+{
+  "base": "76af1a0549cf02c0b590ddaa308d5e64fae10073",
+  "status": "PARTIAL_SOURCE_WIP_NOT_READY",
+  "static": "Ruff format/check + strict mypy4 GREEN; compiled trusted literals only; no project/native test execution",
+  "native_pack_boundary": "Original snapshot excludes bootstrap.toml; historical current full2354/native2353, sidecar7 separate. Future actual counts must be recomputed, not asserted allGit inner.",
+  "proof": {
+    "scripts/linux_gate.py": {
+      "sha256": "a9b50d90eeac8003d17ecb0a867ce01b558fd92e580f957f5ce8676ce26c1c2c",
+      "prior_named_nodes_exact": 171,
+      "new_nodes": [
+        "_role_git_bytes",
+        "_role_host_artifact",
+        "_role_reused_artifacts",
+        "root_role_start_command"
+      ]
+    },
+    "scripts/linux_si9_root_control.py": {
+      "sha256": "a187a75580ab9006920c2a85089ccbbd9bb72be4d6d4a2f7ca969aab8b2c520e",
+      "prior_named_nodes_exact": 17,
+      "new_nodes": [
+        "_RoleChildren"
+      ]
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "sha256": "803140651c211562aee90de6fdf9a9fd365394393cf5f701a324e6fe47463219",
+      "prior_named_nodes_exact": 90,
+      "new_nodes": [
+        "test_installed_role_host_artifact_is_bounded_and_requires_one_native_link",
+        "test_installed_role_host_artifact_rejects_link_without_reading_target",
+        "test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec",
+        "test_installed_role_initial_unpack_refuses_nonhash_bindings"
+      ]
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "sha256": "b35d2aac308ec27b750adcd82109b0af37eee7bce81d5e939f3f238849ec7229",
+      "prior_named_nodes_exact": 32,
+      "new_nodes": [
+        "test_installed_role_subreaper_refuses_an_existing_unowned_child",
+        "test_installed_role_subreaper_retires_actual_escaped_descendant_session"
+      ]
+    }
+  }
+}

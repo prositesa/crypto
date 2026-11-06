@@ -1,0 +1,93 @@
+{
+  "frozen_red_head": "6c7320779398134e78c1a3a348c83f8c32d30a69",
+  "log_sha256": "e0ba742cc7a0d20376e03b5f498ada670bcf81cff53de724b575681fe08f10c7",
+  "independent_root_source_diagnosis": "Store.journal constructs fresh DbJournal peraccess; supplied OmsRuntime owns one facade but newEnginefactory wrongly readsStore again. All writer/Clock equal but journal identity differs. Exact nativeprovided journal must beconsumed. No guard/prodAPI relaxation.",
+  "diagnostic_head": "99bcd87d6b8a7ac9192675936fcb33cff11e8f7b",
+  "diagnostic_native": "UNRUN_NO_LONGER_NEEDED",
+  "inputs": [
+    {
+      "path": "src/trader/store/runtime.py",
+      "sha256": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "journal_lines": [
+        {
+          "line": 15,
+          "text": "from trader.store.journal_db import DbJournal"
+        },
+        {
+          "line": 170,
+          "text": "def journal(self) -> DbJournal:"
+        },
+        {
+          "line": 172,
+          "text": "return DbJournal(self._core_owner(), timeout_ms=self.journal_timeout_ms)"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "sha256": "6ff9433d36a4792cc2d695bd32ef0835e518fb93900c1e2ed0950707f0869c7f",
+      "journal_lines": [
+        {
+          "line": 26,
+          "text": "from trader.store.journal_db import DbJournal"
+        },
+        {
+          "line": 59,
+          "text": "budget = store.journal_timeout_ms"
+        },
+        {
+          "line": 69,
+          "text": "self._writer, self._journal = store.core_writer, store.journal"
+        },
+        {
+          "line": 91,
+          "text": "or type(self._store.journal_timeout_ms) is not int"
+        },
+        {
+          "line": 92,
+          "text": "or self._store.journal_timeout_ms != self._budget"
+        },
+        {
+          "line": 466,
+          "text": "if native is None or engine is None or engine._journal is not native._journal:"
+        },
+        {
+          "line": 476,
+          "text": "return native._journal._claim_sent_owned(orders._token, record)"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_order_records.py",
+      "sha256": "eedcdaae3a976bc28b777ae56cea7b48ff3b68c325ebb5c3c8cbae928e881ffd",
+      "journal_lines": [
+        {
+          "line": 47,
+          "text": "from trader.store.journal_db import key_text"
+        },
+        {
+          "line": 126,
+          "text": "contexts=StoreDispatchContexts(store.journal, boot_id=actual_boot, bounds=BOUNDS),"
+        },
+        {
+          "line": 138,
+          "text": "journal=store.journal,"
+        },
+        {
+          "line": 182,
+          "text": "\"journal\": engine._journal is native._journal,"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_app.py",
+      "sha256": "57d3dc97197df46a341ee0e2ca107e26f8bb260ea98e28dd5f8b537a0b802c6d",
+      "journal_lines": [
+        {
+          "line": 824,
+          "text": "from trader.store.journal_db import DbJournal  # noqa: PLC0415"
+        }
+      ]
+    }
+  ]
+}

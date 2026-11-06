@@ -1,0 +1,80 @@
+{
+  "status": "INTERIM_SOURCE_REVIEW_OPEN_AWAITING_V2_SAME_BATCH",
+  "claim": "49338350e5e9e826e6601924144651441b0231bf",
+  "source_ready_sha256": "8396fd604ae2b2502bff475af458a3481587af48f445c9bab1e5a1a9c9c115c8",
+  "source_head": "6d2ef5fdc7fc788187ed49c5d1d665aa7bf0212e",
+  "pins": {
+    "tests/unit/adapters/test_gate_face_send_window.py": "839c59ca28603068b64f8f92a052fe6aebf2b688074a50e14e12236dbd939885",
+    "tests/unit/execution/test_engine.py": "d3f2391a6c593cc4960c94da1ceebb2f5dc7c5fb67a4553eb5352b7d7af4c720",
+    "tests/unit/service/test_app.py": "62370fd055679cc92dedba9c83d017749b689c908f7dcced8ac53df6ad852c6b",
+    "tests/unit/service/test_oms_runtime.py": "d53b520a6f09aa9e18bec41ab0d75d4eb847d70f156b385424471685d1943a89",
+    "tests/unit/service/test_order_records.py": "13249186db4c3911a071badeb407edd10ae4c3800c1082090e28e7dd13ea206e",
+    "tests/unit/store/test_order_machine.py": "9435f3f056ee4c53ba809e56f89089bc8e6293a129d1eb243d59e0e512eda659",
+    "tests/unit/adapters/binance/test_trade_face_gate_conformance.py": "bb49cc577303ef378744e4f779ceff9178a431c81af7cc6c72331f100f12590e",
+    "src/trader/execution/dispatch.py": "736838b9d0e60fb22984bd7e2c568b92cdd6a15210dd61c4b18a33352c9e1929",
+    "src/trader/execution/engine.py": "f6c82740bd18aa5ce84d55528f9a71760387eebf6f56de078c04b6ec416d06ab",
+    "src/trader/execution/oms.py": "02e476fa09f54dd2d24c135bb6171b643a387e6630689c1d9688e38e76529096",
+    "src/trader/risk/durable_repository.py": "c3395bfe531a560d7e59bb0fe4c9c439c7c979d660ba0894ee3d4d789903d49a",
+    "src/trader/store/journal_db.py": "69a30765b33e901cac3441503381584b115a9c40feb7c7b73dec32440dd0949c",
+    "src/trader/store/migrate.py": "4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655",
+    "src/trader/sys/service/entry_admission.py": "3eff2bb545067a2a83567712191eca1f1b640efa5177b5ce8f059eb128c56e8c",
+    "src/trader/sys/service/entry_publication.py": "32c444191d33fa23afb2126187439251c9b4c78f18777a683e5c74b5a4e99e0e",
+    "src/trader/sys/service/oms_publication.py": "cf5b4abfbe6ea7dd966e201868c8cdade1f5f28e50825e3476989f2d84cdacf2",
+    "src/trader/sys/service/oms_runtime.py": "7b97f03e19eb60290a496514073ea8685c197bb622e3a7b96ecf4896417a9463",
+    "src/trader/sys/service/order_records.py": "29508318c631a0bf3f2166c6946df085b1062938112b8445042966eec92f8d2b",
+    "src/trader/store/migrations/0005_order_machine.sql": "77cb230df64ea0a1196aea6b7d0d0f264be8c321f5dffdad2df3d13bdf83b837",
+    "src/trader/store/repos/models.py": "d620daaec1bcb5c0ebee69a0f9057d999df737f859dfb1e05242d4bfc151e3d3",
+    "src/trader/store/repos/order_machine.py": "059c84066714273ed0a6334468c29208ad1d2ad929c94c2843f69f4b9367f38f",
+    "src/trader/store/repos/risk_publication.py": "2df242f4a2ba4c2fff4866531b44e0d3c395a97a562d7f12c0550a22fdf25555",
+    "src/trader/adapters/base/gate_face.py": "0be4aaa7352b779c38c8bbcc9b0a9a5ad01b3598d150e5f38c20752a88bd08cc",
+    "src/trader/adapters/binance/trade_face.py": "4e09c5a2ad8af3ac8ebd27f5cba937256a460aa11c8775a6482f7bc77ce9bd0d"
+  },
+  "old_test_named_node_checks": [
+    {
+      "path": "tests/unit/adapters/test_gate_face_send_window.py",
+      "original_named_nodes": 6,
+      "changed_old_nodes": []
+    },
+    {
+      "path": "tests/unit/execution/test_engine.py",
+      "original_named_nodes": 35,
+      "changed_old_nodes": []
+    },
+    {
+      "path": "tests/unit/service/test_app.py",
+      "original_named_nodes": 25,
+      "changed_old_nodes": []
+    },
+    {
+      "path": "tests/unit/service/test_oms_runtime.py",
+      "original_named_nodes": 7,
+      "changed_old_nodes": []
+    },
+    {
+      "path": "tests/unit/adapters/binance/test_trade_face_gate_conformance.py",
+      "original_named_nodes": 18,
+      "changed_old_nodes": []
+    }
+  ],
+  "confirmed_open": [
+    "E2-SIGN-CELL-01 (already assigned to author; final V2 delta pending)"
+  ],
+  "additional_confirmed_findings": [],
+  "reviewed_boundaries": [
+    "Bound Writer registry identity and retired-owner tombstone; second Journal and OMS cannot legacy-fallback",
+    "Same-transaction original TX1 publication and complete order snapshot",
+    "Actual native claim TX2 and dispatch/machine/audit rollback relation",
+    "OMS ACK/fill/outcome plus financial publication and machine update in original FULL transaction",
+    "CREATED-only foreign-boot recovery, historical clock preservation and SENT no-resend",
+    "Async retained read/claim/financial ownership and physical reap",
+    "Gate reply is DATA; sign queue staging defect remains explicitly open"
+  ],
+  "factory_debt": "Never-bound generic legacy factory is not production-qualified. Genuine App Clock/PlanInputs/timing/SystemALGO/default native factory remains a full-phase blocker; no compatibility waiver for a bound Writer.",
+  "evidence_limits": [
+    "Source-only, no test imports or execution",
+    "Peer5 purpose/driver excluded (Root owner)",
+    "No native, phase, merge or factory acceptance",
+    "Final source disposition requires frozen author V2 SIGN-CELL-01 delta in this same batch."
+  ],
+  "remaining_oracle_coverage": "Completed bounded read of new Store/service ownership and appended engine physical-reap/late-TX2 controls. No additional confirmed finding; author V2 delta remains pending."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "E2-SIGN-CELL-01",
+  "severity": "P2",
+  "status": "SOURCE_CONFIRMED_ROOT_DISPOSITION_REPAIR_AUTHORIZED_NATIVE_UNRUN",
+  "source": "6d2ef5fdc7fc788187ed49c5d1d665aa7bf0212e",
+  "path": "src/trader/store/repos/order_machine.py",
+  "producer": "_drain_sign_pending pops owned compact queue into staged _sign before original ACK/fill/O2 has durably persisted stamp",
+  "consumer": "NativeGateData._begin checks queue/raw only, while differentclaim create/claim lacks staged-cell check",
+  "consequence": "second PRIMARY may consume empty transportslot while oldstagedsign unresolved; differentqueuedreceipt can obstruct oldreconciliation",
+  "required_fix": "keep samecell queued/staged; release ONLY actual full audited postcommit sameclaim persistedstamp or previouslyACKed full audited terminal+financialanchor DATA-only retirement; no newTX/fsync/effect/debtclear; block differentclaim beforeTX2, keep sameclaim reconciliation reachable",
+  "native_failure": "NOT_RUN; source finding only",
+  "prior_native3": "08db/source2121/ZIP6190 actual3PASS loge022e00eabf826dda99628ace4194bbc843f7db19a225f7264c0f7be50b048d6 independentbounded, no signcellclaim",
+  "phase_accepted": false
+}

@@ -1,0 +1,40 @@
+{
+ "label": "P5-NATIVE-PRIMARY-FENCE3-08DBD5290-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-06T13:22:42.423324+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 165880,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.4,
+   "tail": "{\"files\": 2121, \"directories\": 191, \"skipped\": 0}",
+   "files": 2121,
+   "directories": 191,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 14.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

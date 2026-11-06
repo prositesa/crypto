@@ -1,0 +1,61 @@
+{
+  "state": "TERMINAL",
+  "before": [],
+  "head": "08dbd52904f5a71661c5702eb72c89fc6d119937",
+  "archive_sha256": "6190ac50706a993d72e74fb0acf56094c6f9b6a6d29b26f242be90b3f5367c81",
+  "file_count": 2121,
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "index_before": "b40fb665842246d5e5be6f2985ca46a06a056bfc27ce474bca9e0b8d69086fc0",
+  "selectors": [
+    "tests/unit/service/test_order_records.py::test_actual_owned_task_cannot_borrow_primary_claim_owner_for_system_record",
+    "tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off"
+  ],
+  "phase_accepted": false,
+  "source_projection": "ALL committed Git blobs and ALL physical frozen/worktree bytes; .git intentionally absent in snapshot, innerheadunknown is not native Git evidence",
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 0,
+  "after": [],
+  "index_after": "b40fb665842246d5e5be6f2985ca46a06a056bfc27ce474bca9e0b8d69086fc0",
+  "summary": {
+    "label": "P5-NATIVE-PRIMARY-FENCE3-08DBD5290-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T13:22:42.423324+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 165880,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 26.4,
+        "tail": "{\"files\": 2121, \"directories\": 191, \"skipped\": 0}",
+        "files": 2121,
+        "directories": 191,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 14.4,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 3
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "log_sha256": "e022e00eabf826dda99628ace4194bbc843f7db19a225f7264c0f7be50b048d6",
+  "qualified": true
+}

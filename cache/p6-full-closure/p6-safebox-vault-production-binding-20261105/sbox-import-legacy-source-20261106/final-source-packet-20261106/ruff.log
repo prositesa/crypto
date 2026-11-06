@@ -1,0 +1,13 @@
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\deploy\test_safebox_initialization.py:182:5
+    |
+181 | @pytest.mark.parametrize(
+182 |     "damage,path,replacement",
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+183 |     [
+184 |         ("extra", ("approved",), True),
+    |
+help: Use a `tuple` for the first argument
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

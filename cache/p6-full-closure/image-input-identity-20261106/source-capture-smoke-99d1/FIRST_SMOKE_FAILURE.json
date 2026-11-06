@@ -1,0 +1,7 @@
+{
+  "status": "HOST_SMOKE_RED_BEFORE_GIT_CAPTURE_NO_NATIVE_IMAGE_TEST",
+  "source_sha256": "4fd76fcb167b7e969f74c4c8f73d5ba8b292f4e8c7fd538b18f7a479d2bb69ed",
+  "failure": "CONTEXT_INPUT_IDENTITY",
+  "actual_evidence": "FAILED_WINDOWS_METADATA_OBSERVATION.json shows same nativefile/dev/inode/size/write but CPythonWindows fstat andlstat st_ctime_ns semanticsdiffer. KnownexistingB10 auditedreader already handlesnativeChangeTime.",
+  "repair": "Reuse SAMEexistingbuild_image_context._directory/_read (Windowsnativeheldhandle+BasicInfoandPOSIXheldFD), no metadatafield omission/guardwaiver. Helper stillunwired/incomplete."
+}

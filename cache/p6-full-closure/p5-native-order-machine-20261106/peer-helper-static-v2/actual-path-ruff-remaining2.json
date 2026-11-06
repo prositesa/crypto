@@ -1,0 +1,132 @@
+[
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 38,
+      "row": 183
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-order-machine\\tests\\unit\\adapters\\test_gate_face_send_window.py",
+    "fix": null,
+    "location": {
+      "column": 11,
+      "row": 183
+    },
+    "message": "`_root_native_gate_data_case` is too complex (16 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 183,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 38,
+      "row": 183
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-order-machine\\tests\\unit\\adapters\\test_gate_face_send_window.py",
+    "fix": null,
+    "location": {
+      "column": 11,
+      "row": 183
+    },
+    "message": "Too many branches (13 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 183,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 55,
+      "row": 221
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-order-machine\\tests\\unit\\adapters\\test_gate_face_send_window.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    import hashlib  # noqa: PLC0415 -- Root-only fixture; no product import/capability added.\r\n    import os  # noqa: PLC0415\r\n    import stat  # noqa: PLC0415\r\n    import sys  # noqa: PLC0415\r\n    from functools import partial  # noqa: PLC0415\r\n    from pathlib import Path  # noqa: PLC0415\r\n    from tempfile import TemporaryDirectory  # noqa: PLC0415\r\n    from typing import cast  # noqa: PLC0415\r\n\r\n    from tests.unit.execution.test_engine import DEADLINE as ENTRY_DEADLINE  # noqa: PLC0415\r\n    from tests.unit.execution.test_engine import START_MONO  # noqa: PLC0415\r\n    from tests.unit.execution.test_journal_model import make_key  # noqa: PLC0415\r\n    from tests.unit.execution.test_order_table import native  # noqa: PLC0415\r\n    from tests.unit.service.test_app import settings_at  # noqa: PLC0415\r\n    from tests.unit.service.test_order_records import compose_records, snapshot  # noqa: PLC0415\r\n    from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415\r\n    from tests.unit.transport.test_sbox_client import ProfileData, _admission  # noqa: PLC0415\r\n    from trader.adapters.base.sbox_client import (  # noqa: PLC0415\r\n        ChannelLimits,\r\n        ChannelProfile,\r\n        ImagePeerPin,\r\n        PeerMode,\r\n        SignedVenueClient,\r\n        request_frame,\r\n    )\r\n    from trader.adapters.binance.trade_endpoints import row_for  # noqa: PLC0415\r\n    from trader.execution.dispatch import DispatchObservation, DispatchStage, dispatch  # noqa: PLC0415\r\n    from trader.execution.engine import ExecStatus, _Stored  # noqa: PLC0415\r\n    from trader.execution.intake import OccupiedInstruments  # noqa: PLC0415\r\n    from trader.store.repos.order_machine import decode_order  # noqa: PLC0415\r\n    from trader_domain.clock import ManualClock  # noqa: PLC0415\r\n    from trader_domain.exchange_models import OrderStatus  # noqa: PLC0415\r\n    from trader_domain.exec_machine import EvidenceSource, OrderEvidence, OrderState  # noqa: PLC0415\r\n    from trader_domain.guard_wire import GateOrigin, WriteRequest, decode  # noqa: PLC0415\r\n    from trader_domain.outcomes import ClassifiedWriteOutcome  # noqa: PLC0415\r\n    from trader_domain.risk_intent import parse_intent_json  # noqa: PLC0415\r\n    from trader_domain.risk_records import canonical_json, plain_object  # noqa: PLC0415\r\n    from trader_domain.venue_models import VenueResult  # noqa: PLC0415\r\n",
+          "end_location": {
+            "column": 1,
+            "row": 222
+          },
+          "location": {
+            "column": 1,
+            "row": 184
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 5,
+      "row": 184
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 184,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "TC001",
+    "end_location": {
+      "column": 48,
+      "row": 214
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-order-machine\\tests\\unit\\adapters\\test_gate_face_send_window.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from typing import Final, TYPE_CHECKING",
+          "end_location": {
+            "column": 25,
+            "row": 13
+          },
+          "location": {
+            "column": 1,
+            "row": 13
+          }
+        },
+        {
+          "content": "\r\nif TYPE_CHECKING:\r\n    from trader_domain.clock import ManualClock\r\n",
+          "end_location": {
+            "column": 1,
+            "row": 26
+          },
+          "location": {
+            "column": 1,
+            "row": 26
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 215
+          },
+          "location": {
+            "column": 1,
+            "row": 214
+          }
+        }
+      ],
+      "message": "Move into type-checking block"
+    },
+    "location": {
+      "column": 37,
+      "row": 214
+    },
+    "message": "Move application import `trader_domain.clock.ManualClock` into a type-checking block",
+    "name": "typing-only-first-party-import",
+    "noqa_row": 214,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+  }
+]

@@ -1,0 +1,118 @@
+{
+  "status": "READ_ONLY_COORDINATION_NOT_NEW_BATCH_REVIEW_OR_GATE_ACCEPTANCE",
+  "pr": 133,
+  "head": "715ff13e5d513b7d6dcbeeeebe84a49cd2850c41",
+  "document_commit": "c14573763",
+  "document_delta": "docs/HANDOFF.md only, two replacements; no production/test changes",
+  "catalogue_rows": 407,
+  "counts": {
+    "UNKNOWN": 108,
+    "RUN": 220,
+    "IN_SUITE": 78,
+    "EQUIVALENT": 1
+  },
+  "old_12b_count": 406,
+  "count_difference": "E16R-L3 EQUIVALENT row added by prior review fixes; identity-only postrun rename does not change 407 count",
+  "m5_34": {
+    "id": "M5-34",
+    "group": "M5",
+    "fault": "E2 and E12 test-strategy label without a retained payload (PLAN.md:1167 and 1533)",
+    "kind": "UNKNOWN",
+    "note": "UNKNOWN per the E2 clarification (PLAN.md:1167-1170: the seven numbered E2 labels M5-10, 18, 22-25 and 34 remain UNKNOWN, no recovered definition, equivalence or kill is asserted, and the seven UNKNOWN entries are preserved in H5 traceability); PLAN.md:1533 (E12) names it without a payload too. Never run and never reported KILLED. H5 coverage: the E2 replacement set E2-KNOWN-GTX-AS-GTD and NEW-E2-CF-01..07 (cited, never aliases, as for M5-10, M5-18 and M5-22..M5-25); the E12 owner's docstring payload (RC-FT09) is filed separately as NEW-E12-CF-01 (Root's H5-M534-ORIGINAL-UNKNOWN-01 remedy), never as M5-34. Folded from the former RUN row M5-34 and role row M5-34-E2 by the independent review RV-H5-A-12b3d1caf."
+  },
+  "new_e12": {
+    "id": "NEW-E12-CF-01",
+    "group": "E12-NEW",
+    "fault": "an algo REJECTED at trigger or a TRIGGERING stall is not closed (RC-FT09; NEW current E12 contract fault, the E12 owner's adopted payload under its own id, never M5-34)",
+    "kind": "RUN",
+    "module": "trader_domain.exec_machine",
+    "anchor": "        if (\n            evidence.source is EvidenceSource.QUERY\n            and evidence.observed_mono_ns - since > record.trigger_stall_ns\n        ):\n            return result, _algo_effect(\n                AlgoEffectKind.PROTECTION_MISSING, AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET\n            )\n    elif native.status is AlgoStatus.TRIGGERED:\n        result = replace(result, triggering_since_mono_ns=None)\n    if child is not None:\n        return result, (AlgoEffect(AlgoEffectKind.FOLLOW_ENGINE_ORDER, order_id=child),)\n    if native.status is AlgoStatus.FINISHED:\n        result, effects = _algo_pending(result, evidence.observed_mono_ns)\n        return result, effects + _algo_queries(record)\n    return result, _algo_effect(AlgoEffectKind.VERIFY_ALGO)\n\n\ndef _algo_status(\n    record: AlgoRecord, evidence: AlgoEvidence, native: _AlgoNative\n) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:\n    status = native.status\n    if status is AlgoStatus.UNKNOWN:\n        updated = _algo_remember(record, evidence, native, AlgoState.UNKNOWN)\n        return _algo_pending(updated, evidence.observed_mono_ns)\n    if status is AlgoStatus.NEW:\n        return _algo_new(record, evidence, native)\n    if status in {AlgoStatus.TRIGGERING, AlgoStatus.TRIGGERED, AlgoStatus.FINISHED}:\n        return _algo_trigger(record, evidence, native)\n    if status is AlgoStatus.REJECTED:\n        return _algo_remember(record, evidence, native, AlgoState.REJECTED), _algo_effect(\n            AlgoEffectKind.PROTECTION_MISSING, AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET\n        )\n",
+    "replacement": "        if (\n            evidence.source is EvidenceSource.QUERY\n            and evidence.observed_mono_ns - since > record.trigger_stall_ns\n        ):\n            return result, _algo_effect(\n                AlgoEffectKind.PROTECTION_MISSING\n            )\n    elif native.status is AlgoStatus.TRIGGERED:\n        result = replace(result, triggering_since_mono_ns=None)\n    if child is not None:\n        return result, (AlgoEffect(AlgoEffectKind.FOLLOW_ENGINE_ORDER, order_id=child),)\n    if native.status is AlgoStatus.FINISHED:\n        result, effects = _algo_pending(result, evidence.observed_mono_ns)\n        return result, effects + _algo_queries(record)\n    return result, _algo_effect(AlgoEffectKind.VERIFY_ALGO)\n\n\ndef _algo_status(\n    record: AlgoRecord, evidence: AlgoEvidence, native: _AlgoNative\n) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:\n    status = native.status\n    if status is AlgoStatus.UNKNOWN:\n        updated = _algo_remember(record, evidence, native, AlgoState.UNKNOWN)\n        return _algo_pending(updated, evidence.observed_mono_ns)\n    if status is AlgoStatus.NEW:\n        return _algo_new(record, evidence, native)\n    if status in {AlgoStatus.TRIGGERING, AlgoStatus.TRIGGERED, AlgoStatus.FINISHED}:\n        return _algo_trigger(record, evidence, native)\n    if status is AlgoStatus.REJECTED:\n        return _algo_remember(record, evidence, native, AlgoState.REJECTED), _algo_effect(\n            AlgoEffectKind.PROTECTION_MISSING\n        )\n",
+    "killing": [
+      "tests/unit/execution/test_protection.py::test_rc_ft09_algo_rejected_at_trigger_is_closed_reduce_only",
+      "tests/unit/execution/test_protection_closes.py::test_triggering_stall_escalates_to_the_close"
+    ],
+    "note": "The E12 owner's docstring adoption (test_protection.py: 'an algo REJECTED at trigger or a TRIGGERING stall is not closed (RC-FT09)'), filed under this id by the independent review RV-H5-A-12b3d1caf: PLAN.md:1167-1170 keeps M5-34 an UNKNOWN E2 label (row M5-34), so this payload is never reported as M5-34. Anchor, replacement and both killing nodes are unchanged from the former RUN row M5-34. Both halves in one contiguous anchor of the algo machine the ProtectionDesk acts on: the stall verdict and the native REJECTED verdict keep PROTECTION_MISSING but lose EMERGENCY_REDUCE_ONLY_MARKET (the RC-P01 deadline close of a REJECTED cover stays). Killing nodes: the docstring-designated RC-FT09 test and the stall-half test (test_protection_closes.py names it the stall half). Owner-adopted payload: ROOT disposition open (H5 table, open item)."
+  },
+  "post_440_paths": [
+    "tests/hardening/h5/rows/assembly.json"
+  ],
+  "post_440_metadata_changes": [
+    {
+      "old_id": "M5-34",
+      "new_id": "M5-34",
+      "fields": [
+        "note"
+      ]
+    },
+    {
+      "old_id": "E12-ADOPTED-RC-FT09",
+      "new_id": "NEW-E12-CF-01",
+      "fields": [
+        "fault",
+        "group",
+        "id"
+      ]
+    }
+  ],
+  "mutation_and_killer_bytes_unchanged": true,
+  "current_h5_pins": {
+    "tests/hardening/h5/__init__.py": "1e79cb02274679f3165ebd1d6e1efcca0fb46dda5db0d26005f73d5dc037a2e2",
+    "tests/hardening/h5/catalogue.py": "0f443e4334db8a8c6f3fd52be065a0079d3a4baa6d1536cd220f6b2430062739",
+    "tests/hardening/h5/fixtures/__init__.py": "f4236bea63dc158411b2f61dd12c80749a06545a3a9e3eebe80961326f2ef29b",
+    "tests/hardening/h5/fixtures/rows/self.json": "10eb8520306a88af173f653e16a2baef1a1e185e2d0ee2a304c88e78ea9ec544",
+    "tests/hardening/h5/fixtures/target.py": "a1de1b20d8fc0df14f7ec715441fca764f348393dbca55a4f8715de9f2a821f0",
+    "tests/hardening/h5/fixtures/test_target.py": "6acc40c8369271831e8d1d2358159f3366df2f5487abe8fb934af0a3eb320495",
+    "tests/hardening/h5/plugin.py": "252b2983d323d0f1bb2b9acf61bc8e04148c17102f053598759facdd26ebe642",
+    "tests/hardening/h5/rows/assembly.json": "9c88931c83d30eebad322dfd12d0101bc3ba60a1e1318ce629ea83f2d32ab38b",
+    "tests/hardening/h5/rows/exec.json": "62bc3437941238a90286b012cda4af747222cbe02a62fbe5a0f2be6985e5e49a",
+    "tests/hardening/h5/rows/gate.json": "725cad6e16d2579a5d4933319078b85b9985b31e2b83cdb8be3d7eb030443740",
+    "tests/hardening/h5/rows/h1.json": "73ff3763c518300860137abca05114e3dfb04aaeb3deeab30d92375a033ff118",
+    "tests/hardening/h5/rows/hsuites.json": "cb021fffd07f90c15d6afdb934ce18b468ce84bc6bfbcdce8c164e3290907433",
+    "tests/hardening/h5/rows/m5.json": "bcb21adf39d59c4dc5ba1cff2701c08aac1b205f0829d4209d4df5f2af960ac9",
+    "tests/hardening/h5/rows/protect.json": "b4c419b7eb5d6690fcf22c89952a45750f150ab4c64a42852a1c12d7a0445970",
+    "tests/hardening/h5/rows/recon.json": "ecf3927e4fa04e3c505e20508fb661e0c659d82bb9216c188d1ffcdc96db49ba",
+    "tests/hardening/h5/runner.py": "c594a1c01cae40c89fb930ed81462f327b2df7bfc7a9bc908044f736c71cfae3",
+    "tests/hardening/h5/test_assembly_kills.py": "6a6e495af3e5a54515f818e15e89860fbecd89eb40bb661a1ac790b30ad3d8e5",
+    "tests/hardening/h5/test_exec_kills.py": "cc6cf1d031b2fda6fd5f1233c59d22d3813767a1246346e6bc693a849bd77815",
+    "tests/hardening/h5/test_gate_kills.py": "2f0e9af9cb4e199868d1d561e65f8875dcfdc732eca2a8ae331c99b3a405ec5c",
+    "tests/hardening/h5/test_harness_self.py": "61e207d6437197e47de8d062de55a7ce9be0cf902680c4c73a2cb29cd849cf2b",
+    "tests/hardening/h5/test_hsuites_kills.py": "f2abb3ed1bc0b58ea398fb21babaf62f3c04163d1a2f41f8e2b831d4f820fcb0",
+    "tests/hardening/h5/test_mutation_round.py": "7b527a551be9ebbbc00a5029ab5b1ccbe48362434c4364b8fd1bbd1c74d92bb6",
+    "tests/hardening/h5/test_patient_kills.py": "9c8c27d6db247121e5cf1629bb604e336b3fcc35f407e5b07df82f137d8870de",
+    "tests/hardening/h5/test_protect_kills.py": "814da28b49634c7650f7385334fa143dc988f99f0ecb078f2c0f6d170a732b60",
+    "tests/hardening/h5/test_recon_kills.py": "ebeda0bf6bb9e4a14cb6f8a5e5fac8d76e4b1c86c9cb5b9380b67787e7e5c9f4"
+  },
+  "arm": {
+    "directory": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-h5\\.cache\\linux-gate\\h5-arm\\run-0001",
+    "reported_passed": {
+      "passed": 752
+    },
+    "complete": true,
+    "removed": true,
+    "head_field": "unknown",
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "pack": {
+      "files": 2156,
+      "directories": 198,
+      "skipped": 0,
+      "refused": {}
+    },
+    "verdict": "GREEN",
+    "artifact_pins": {
+      "failures.json": "2ffc4157b90e45d339334dc300729ece297374c01ec5f38e0744653b22c1203e",
+      "observed-results.json": "8be546de769aafde173c984014d80cc7a109eeaf7896da1d1e0f8fbb0fc7b5e2",
+      "router-pytest-B.log": "27dce26a175f90f368ccfd4a76faf33390e77d21ec521c82f5199cdbc38fd175",
+      "router-result.json": "5d7489096b95ec32e6724aac01a8fb9d3f84955b85920decc9a67aaa14c1abc9",
+      "summary.json": "273529187878061403f00d931ce07a414b6a264fa000693e9289fc85ac42e537"
+    }
+  },
+  "identity_limits": [
+    "ARM summary head is literal unknown. Run directory retains no source inventory/ZIP/hash manifest, so current committed-source and ZIP identity cannot be independently proven from this receipt alone.",
+    "Claimed 440 source association is separate identity.json assertion; no full retained ARM pack byte comparison available here.",
+    "Current postrun assembly metadata rename requires explicit mapping; it is not itself a rerun or full-gate acceptance."
+  ],
+  "preserved_red": "Original RV-H5-A-12b3d1caf BASELINE_RED DB_WRITE_FAILED and d33 focused9 BASELINE_RED remain retained; later bounded pass does not erase them.",
+  "remaining": "Existing Root integrated review dispositions, full train gate, dependency order and phase acceptance remain open."
+}

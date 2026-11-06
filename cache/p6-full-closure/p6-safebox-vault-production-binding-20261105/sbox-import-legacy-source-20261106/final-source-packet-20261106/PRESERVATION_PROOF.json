@@ -1,0 +1,119 @@
+{
+  "status": "PASS_SOURCE_AST_AND_ALL301_MANIFEST_HASHES_NOT_NATIVE",
+  "records": [
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "basis": "cf30c0b747b1a3cc00b8bc40248c71f8fdb7932c",
+      "all_old_named_nodes_except": [
+        "_wrapper"
+      ],
+      "exact": true
+    },
+    {
+      "path": "scripts/deploy/build_image_context.py",
+      "basis": "cf30c0b747b1a3cc00b8bc40248c71f8fdb7932c",
+      "all_old_named_nodes_except": [],
+      "exact": true
+    },
+    {
+      "path": "src/trader_safebox/bootstrap.py",
+      "basis": "cf30c0b747b1a3cc00b8bc40248c71f8fdb7932c",
+      "all_old_named_nodes_except": [
+        "main"
+      ],
+      "exact": true
+    },
+    {
+      "path": "src/trader_safebox/sbx.py",
+      "basis": "cf30c0b747b1a3cc00b8bc40248c71f8fdb7932c",
+      "all_old_named_nodes_except": [
+        "serve_unrestored",
+        "_unrestored_main",
+        "bootstrap_maintenance"
+      ],
+      "exact": true
+    },
+    {
+      "path": "src/trader_safebox/gate/server.py",
+      "basis": "cf30c0b747b1a3cc00b8bc40248c71f8fdb7932c",
+      "all_old_named_nodes_except": [
+        "Listener"
+      ],
+      "exact": true,
+      "all_listener_methods_except_start_root_maintenance_exact": true
+    },
+    {
+      "path": "src/trader_safebox/gate/rootsock.py",
+      "basis": "cf30c0b747b1a3cc00b8bc40248c71f8fdb7932c",
+      "all_old_named_nodes_except": [],
+      "exact": true
+    },
+    {
+      "path": "src/trader_safebox/gate/conn.py",
+      "basis": "cf30c0b747b1a3cc00b8bc40248c71f8fdb7932c",
+      "all_old_named_nodes_except": [],
+      "exact": true
+    },
+    {
+      "path": "src/trader_safebox/gate/admission.py",
+      "basis": "cf30c0b747b1a3cc00b8bc40248c71f8fdb7932c",
+      "all_old_named_nodes_except": [
+        "AcceptedConnection"
+      ],
+      "exact": true,
+      "original_accepted_connection_body_exact_after_removing_new_receive_method": true
+    },
+    {
+      "path": "src/trader_safebox/vault/filevault.py",
+      "basis": "cf30c0b747b1a3cc00b8bc40248c71f8fdb7932c",
+      "all_old_named_nodes_except": [
+        "_Operation",
+        "FileVault",
+        "_perform_owner",
+        "_run_owner"
+      ],
+      "exact": true,
+      "old_api_class_and_owner_bodies_exact_after_only_import_field_branch_cleanup_removal": true
+    },
+    {
+      "path": "tests/unit/deploy/test_image_supervisor.py",
+      "basis": "cf30c0b747b1a3cc00b8bc40248c71f8fdb7932c",
+      "all_old_named_nodes_except": [],
+      "exact": true
+    },
+    {
+      "path": "tests/safebox/test_unrestored_root_runtime.py",
+      "basis": "cf30c0b747b1a3cc00b8bc40248c71f8fdb7932c",
+      "all_old_named_nodes_except": [],
+      "exact": true,
+      "old_child_program_exact": true
+    },
+    {
+      "path": "tests/unit/deploy/test_image_context.py",
+      "basis": "cf30c0b747b1a3cc00b8bc40248c71f8fdb7932c",
+      "all_old_named_nodes_except": [
+        "test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels"
+      ],
+      "exact": true,
+      "only_added_router_member_and_exact21_29_counts": true
+    },
+    {
+      "path": "tests/unit/deploy/test_safebox_role.py",
+      "basis": "3ea896b712dd85d94552e49c88b85d333a2dde3a",
+      "all_old_named_nodes_except": [
+        "test_data_key_holder_wipes_when_maintenance_fails"
+      ],
+      "exact": true,
+      "only_genuine_import_owner_keyword_and_new_data_type_assert": true
+    }
+  ],
+  "manifest_before": 298,
+  "manifest_after": 301,
+  "new_file_rows": [
+    "src/trader_safebox/vault/import_legacy.py",
+    "tests/safebox/test_root_initialization_transport.py",
+    "tests/safebox/vault/test_import_legacy.py"
+  ],
+  "pin_invariant_kind_and_other_toml_values_exact": true,
+  "native_tests_run": false
+}

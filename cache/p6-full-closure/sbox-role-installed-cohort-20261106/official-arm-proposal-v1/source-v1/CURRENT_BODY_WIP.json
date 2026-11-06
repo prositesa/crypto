@@ -1,0 +1,103 @@
+{
+  "status": "NOT READY",
+  "native": "UNRUN; no new native purpose exposed",
+  "base": "34f648edbed67523d403e46158f78e0b23d73297",
+  "checks": "Ruff format/check and strict mypy on all four files are GREEN. Original named nodes remain exact. New tests are UNRUN.",
+  "remaining": [
+    "Fixed router inner and host courier/fetch wiring",
+    "Conditional namespace cleanup and strict report judge",
+    "Additional failure, source identity and whole-orchestration controls",
+    "Independent integrated source review before any native run"
+  ],
+  "proof": {
+    "scripts/linux_gate.py": {
+      "sha256": "4e1de9e15aafaf632b6266356e488bb27dcd271783d3e239ac3b98c9ef61baf2",
+      "original_named_nodes_exact": 169,
+      "new_named_nodes": [
+        "_role_canonical",
+        "_role_git_bytes",
+        "_role_host_artifact",
+        "_role_pack_inputs",
+        "_role_prepare_courier",
+        "_role_reused_artifacts",
+        "root_role_mkrun_command",
+        "root_role_start_command",
+        "validate_root_role_run"
+      ]
+    },
+    "scripts/linux_si9_root_control.py": {
+      "sha256": "79dea92e8e31fd90c92ea4344d7858909805867b14257bca01be56ce5a708cba",
+      "original_named_nodes_exact": 11,
+      "new_named_nodes": [
+        "_OwnedPrefix",
+        "_RoleChildren",
+        "_RolePrefixes",
+        "_RoleSignals",
+        "_role_active",
+        "_role_cleanup",
+        "_role_close",
+        "_role_copy_cohort",
+        "_role_directory_entries",
+        "_role_environment",
+        "_role_execute",
+        "_role_file_bytes",
+        "_role_hex",
+        "_role_install",
+        "_role_oracle",
+        "_role_package_census",
+        "_role_pairs",
+        "_role_parent",
+        "_role_readonly",
+        "_role_retire_prefixes",
+        "_role_retirement_record",
+        "_role_source_census",
+        "_role_source_data",
+        "_role_source_name",
+        "_role_uid_preabsence",
+        "_role_write",
+        "role_payload_document",
+        "run_installed_role"
+      ]
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "sha256": "31104301f328c62fcd87f1ea8ed327c0469dcb22232c77b3c663cddc0351197c",
+      "original_named_nodes_exact": 85,
+      "new_named_nodes": [
+        "test_dead_installed_role_record_never_adopts_or_purges_protected_result",
+        "test_installed_role_courier_reads_only_original_governed_pack_bytes",
+        "test_installed_role_courier_refuses_duplicate_source_rows",
+        "test_installed_role_courier_refuses_non_governed_source_names",
+        "test_installed_role_courier_refuses_tar_links_and_special_entries",
+        "test_installed_role_host_artifact_is_bounded_and_requires_one_native_link",
+        "test_installed_role_host_artifact_rejects_link_without_reading_target",
+        "test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec",
+        "test_installed_role_initial_unpack_refuses_nonhash_bindings",
+        "test_installed_role_run_names_are_closed",
+        "test_installed_role_staging_command_never_executes_uploaded_or_uid_cached_source",
+        "test_installed_role_staging_command_refuses_nonclosed_names",
+        "test_live_installed_role_record_keeps_ordinary_queue_busy"
+      ]
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "sha256": "0df3ba1358a4b6f31bec16feb218f25c06021a004ef5d3cb2541d6608ac00f40",
+      "original_named_nodes_exact": 19,
+      "new_named_nodes": [
+        "_role_bytes",
+        "_role_manifest",
+        "test_installed_role_subreaper_refuses_an_existing_unowned_child",
+        "test_installed_role_subreaper_retires_actual_escaped_descendant_session",
+        "test_owned_prefix_close_failure_still_attempts_every_owned_fd",
+        "test_owned_prefix_existing_foreign_directory_is_never_adopted",
+        "test_owned_prefix_foreign_or_changed_census_is_not_deleted",
+        "test_owned_prefix_retires_its_sealed_actual_tree_without_following_links",
+        "test_role_file_capture_refuses_actual_symlink_without_following",
+        "test_role_payload_artifact_size_is_bounded_native_integer",
+        "test_role_payload_codec_is_canonical_data_without_approval",
+        "test_role_payload_does_not_accept_missing_required_source_or_extra_artifact",
+        "test_role_payload_never_admits_foreign_or_secret_source_path",
+        "test_role_payload_refuses_duplicates_whitespace_and_authority_flags",
+        "test_role_payload_refuses_wrong_identity_or_shape"
+      ]
+    }
+  }
+}

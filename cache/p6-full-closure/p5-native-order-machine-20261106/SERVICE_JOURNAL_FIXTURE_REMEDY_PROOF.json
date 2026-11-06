@@ -1,0 +1,23 @@
+{
+  "production_byteheld": true,
+  "statics_ruff_format_mypy2": 0,
+  "changes": [
+    {
+      "path": "tests/unit/service/test_order_records.py",
+      "changed_functions": [
+        "compose_records"
+      ],
+      "old_assert_ast_held": true
+    },
+    {
+      "path": "tests/unit/service/test_app.py",
+      "changed_functions": [
+        "test_actual_service_factory_binds_native_primary_data_before_exposure_and_retires_it"
+      ],
+      "old_assert_ast_held": true
+    }
+  ],
+  "diagnostic99bcd": "UNRUN_SEPARATELY_FROZEN",
+  "no_guard_relaxation": true,
+  "native": "UNRUN"
+}

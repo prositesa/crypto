@@ -15,8 +15,12 @@ Every payload is a closed schema: exactly the named keys, of the named types.
 - gate.read {request_id, venue, segment, read_id | path, params}: sbox builds the request itself
   (``venues.build_read``: GET with the params in the query; only an exact READ row keeps its own
   method). A read_id naming a WRITE row (or any other allow-list refusal) is REFUSED
-  GUARD.ALLOWLIST with zero bytes, recorded SUSPECT and GUARD_DISAGREE (an e-mail). Costed and
-  capped by G18's CORE lane; at most 4 reads in flight per peer; the answer is a GateOutcome.
+  GUARD.ALLOWLIST with zero bytes, recorded SUSPECT and GUARD_DISAGREE (an e-mail); so is a
+  parameter the venue's SI4 signer adds to the query itself (Binance timestamp, recvWindow and
+  signature, compared case-folded), before anything is built or signed (H3). Costed and capped by
+  G18's CORE lane, checked and held as one ``WeightBook.reserve`` until the read leaves (racing
+  reads cannot both pass the last share); at most 4 reads in flight per peer; the answer is a
+  GateOutcome.
 - gate.replace_stop {request_id, venue, cancel_client_id, new_stop}: new_stop is a gate.write
   request (its envelope inside). The ``MoveGuard`` decides the whole move once (G14 (6): until
   SI6 the stub refuses every move it cannot prove, GUARD.LIVE_OFF), behind ``LatchMoveGuard``:
@@ -40,6 +44,7 @@ import json
 import re
 import threading
 from collections.abc import Callable, Mapping
+from types import MappingProxyType
 from typing import Final, Protocol, cast
 
 from trader_safebox import venues, wire
@@ -66,7 +71,7 @@ from trader_safebox.gate.stops import (
     UnstableLatch,
     latched,
 )
-from trader_safebox.gate.weight import WeightBook, WeightEvent
+from trader_safebox.gate.weight import WeightBook, WeightEvent, WeightReservation
 from trader_safebox.guard.backstops import MAX_GAP_NS, ProtectionLocks, replace_holder
 from trader_safebox.guard.rules import Lane
 from trader_safebox.vault.clock import Clock, SystemClock
@@ -79,6 +84,11 @@ READS_IN_FLIGHT: Final = 4
 """ATK-02, ATK-05: at most 4 gate.read frames in flight per peer."""
 READ_BUSY_RETRY_MS: Final = 100
 MAX_PARAMS: Final = 32
+SIGNER_PARAMS: Final[Mapping[Venue, frozenset[str]]] = MappingProxyType(
+    {Venue.BINANCE: frozenset({"timestamp", "recvwindow", "signature"})}
+)
+"""The query names a venue's SI4 signer adds itself (sign/binance.py; Bybit, OKX and Kraken sign
+in headers), case-folded: a gate.read carrying one is refused before it is built (H3)."""
 _REQUEST_ID: Final = re.compile(r"[A-Za-z0-9_.:-]{1,64}", re.ASCII)
 _RELEASE_ID: Final = re.compile(r"[A-Za-z0-9_.:-]{1,64}", re.ASCII)
 _NS_PER_MS: Final = 1_000_000
@@ -109,6 +119,12 @@ def _str_map(value: object) -> dict[str, str] | None:
     if any(type(key) is not str or type(item) is not str for key, item in items.items()):
         return None
     return cast("dict[str, str]", items)
+
+
+def _signer_param(venue: Venue, params: Mapping[str, str]) -> bool:
+    """True when ``params`` name a parameter the venue's signer adds itself (any case)."""
+    reserved = SIGNER_PARAMS.get(venue, frozenset())
+    return any(name.casefold() in reserved for name in params)
 
 
 def _venue(value: object) -> Venue | None:
@@ -243,7 +259,7 @@ class GateRead:
             with self._lock:
                 self._busy[role] -= 1
 
-    def _read(  # noqa: PLR0911 - one answer per step of the order
+    def _read(
         self,
         request_id: str,
         venue: Venue,
@@ -252,22 +268,38 @@ class GateRead:
         params: Mapping[str, str],
         role: str,
     ) -> wire.GateOutcome:
-        try:
-            canonical = venues.build_read(venue, segment, target, params)
-        except (AllowlistRefusedError, AllowlistDataError):
-            canonical = None
+        canonical: venues.CanonicalRequest | None = None
+        if not _signer_param(venue, params):
+            try:
+                canonical = venues.build_read(venue, segment, target, params)
+            except (AllowlistRefusedError, AllowlistDataError):
+                canonical = None
         if canonical is None or canonical.kind is not Kind.READ:
-            # Categorical: a release that asks to read through a WRITE row is suspect.
+            # Categorical: a release that asks to read through a WRITE row, or that presets what
+            # only the signer may write, is suspect.
             fields: dict[str, str | int] = {"verb": "gate.read", "venue": venue.value, "peer": role}
             self._events.record("SUSPECT", fields)
             self._events.record("GUARD_DISAGREE", {**fields, "code": GuardCode.ALLOWLIST.value})
             return refused(request_id, GuardCode.ALLOWLIST)
-        now_ms = self._now_ms()
-        code, retry = self._weights.check(
-            venue, Lane.CORE, canonical.weight, now_ms=now_ms, open_entry_cancel=False
+        weighed = self._weights.reserve(
+            venue, Lane.CORE, canonical.weight, now_ms=self._now_ms(), open_entry_cancel=False
         )
-        if code is not None:
+        if not isinstance(weighed, WeightReservation):
+            code, retry = weighed
             return refused(request_id, code, retry)
+        try:
+            return self._held_read(request_id, venue, canonical, weighed)
+        finally:
+            self._weights.release(weighed)  # a no-op once the read left (committed)
+
+    def _held_read(  # noqa: PLR0911 - one answer per step of the order
+        self,
+        request_id: str,
+        venue: Venue,
+        canonical: venues.CanonicalRequest,
+        weighed: WeightReservation,
+    ) -> wire.GateOutcome:
+        """The admitted read: its G18 weight is held until it leaves or is released."""
         if not self._reader.ready(venue):
             return not_ready(request_id, NotReadyReason.KEY_MISSING)
         verdict = self._clocks.verdict(venue, GateEffect.RISK_REDUCING)
@@ -279,9 +311,7 @@ class GateRead:
             basis = self._clocks.sign_basis_ms(venue)
         except ClockError:
             return not_ready(request_id, NotReadyReason.CLOCK)
-        self._record(
-            venue, self._weights.charge(venue, Lane.CORE, canonical.weight, now_ms=self._now_ms())
-        )
+        self._record(venue, self._weights.commit(weighed, now_ms=self._now_ms()))
         result = self._reader.read(venue, canonical, sign_basis_ms=basis)
         if isinstance(result, Undelivered):
             return fault(request_id, result.phase)

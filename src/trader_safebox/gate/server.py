@@ -19,19 +19,19 @@ The order of one gate.write, each step refusing before the next one runs:
    instrument), checked and held as one ``RateBook.reserve`` so racing writes cannot both pass
    (H1-D2), and G18 with the lane chosen by the row: a cancel is CORE_REDUCE; a reduce-only
    placement or a risk-reducing amend is costed and never refused by G18; the rest is CORE.
-   G18 is still a look here and a charge at the send (``WeightBook.check`` then ``charge``):
-   racing writes can both pass the last IP-weight share (an open follow-up of H1-D2, whose scope
-   is G13; the exchange's own weight headers and the after-429 hold still bound it);
+   G18 is likewise checked and held as one ``WeightBook.reserve`` (the weight-free requests are
+   held without a check), so racing writes cannot both pass the last IP-weight share of a lane;
 5. the key (NOT_READY KEY_MISSING) and the exchange clock (NOT_READY CLOCK, or the 2,000 ms hold
    of a risk-reducing request, journal state WAITING_CLOCK);
 6. the journal row, written with write(2) before anything is signed (a journal failure closes
    the connection with no reply: Core's delivery stays UNKNOWN and nothing left);
 7. sign and send through the ``Dispatcher`` (SI4 signers and the sender pools: a later SI5 slice;
    until then ``NoDispatcher`` answers KEY_MISSING), with the corrected clock as the sign basis.
-A refusal at steps 1-5 sends zero bytes and writes no journal row. G13's reservation is held
-outside every window until the send, then counts from it (``RateBook.commit``); it is released
-when nothing is sent (the clock hold's timeout included). Only the per-id claim and the
-RateBook decision take a lock; no lock is held across the journal write or the network send.
+A refusal at steps 1-5 sends zero bytes and writes no journal row. G13's and G18's reservations
+are held outside every window until the send, then count from it (``RateBook.commit``,
+``WeightBook.commit``); both are released when nothing is sent (NOT_READY, the clock hold's
+timeout, VIEW_STALE, a journal abort). Only the per-id claim and the RateBook and WeightBook
+decisions take a lock; no lock is held across the journal write or the network send.
 """
 
 import socket
@@ -58,6 +58,7 @@ from trader_safebox.gate.weight import (
     Reservation,
     WeightBook,
     WeightEvent,
+    WeightReservation,
     cancel_terminal,
     g13_pool,
 )
@@ -347,6 +348,14 @@ class _Planned:
         return self.action is WriteAction.CANCEL
 
 
+@dataclass(frozen=True, slots=True)
+class _Held:
+    """What one admitted gate.write holds until it is sent (commit) or not (release)."""
+
+    rate: Reservation
+    weight: WeightReservation
+
+
 def _action(row_id: str | None) -> WriteAction:
     if row_id in CANCEL_ROWS:
         return WriteAction.CANCEL
@@ -499,8 +508,8 @@ class GateWrite:
 
     def _limits(
         self, request: wire.WriteRequest, plan: _Planned, now_ms: int
-    ) -> Reservation | tuple[GuardCode, int | None]:
-        """G13 then G18: the G13 reservation, or the refusal (which holds no reservation)."""
+    ) -> _Held | tuple[GuardCode, int | None]:
+        """G13 then G18: both reservations, or the refusal (which holds no reservation)."""
         facts = self._view.order(plan.key) if plan.cancel else None
         algo = plan.canonical.row_id in ALGO_CANCEL_ROWS
         if plan.cancel:
@@ -521,8 +530,6 @@ class GateWrite:
         )
         if not isinstance(reserved, Reservation):
             return reserved
-        if plan.weight_free:
-            return reserved  # G18: bounded only by G13's reduce-only share, never refused
         open_entry_cancel = (
             plan.cancel
             and facts is not None
@@ -531,20 +538,22 @@ class GateWrite:
         )
         admitted = False
         try:
-            code, retry = self._weights.check(
+            weighed = self._weights.reserve(
                 request.venue,
                 plan.lane,
                 plan.canonical.weight,
                 now_ms=now_ms,
                 open_entry_cancel=open_entry_cancel,
+                # Weight-free: bounded only by G13's reduce-only share, costed, never refused.
+                refusable=not plan.weight_free,
             )
-            admitted = code is None
+            admitted = isinstance(weighed, WeightReservation)
         finally:
             if not admitted:
                 self._rates.release(reserved)  # refused by G18: G13 holds nothing for it
-        if code is not None:
-            return code, retry
-        return reserved
+        if not isinstance(weighed, WeightReservation):
+            return weighed
+        return _Held(reserved, weighed)
 
     def _write(self, request: wire.WriteRequest, plan: _Planned, state: WriteState) -> None:
         try:
@@ -611,19 +620,21 @@ class GateWrite:
     def _limited(self, request: wire.WriteRequest, plan: _Planned) -> wire.GateOutcome:
         venue = request.venue
         now_ms = self._now_ms()
-        reserved = self._limits(request, plan, now_ms)
-        if not isinstance(reserved, Reservation):
-            code, retry = reserved
+        held = self._limits(request, plan, now_ms)
+        if not isinstance(held, _Held):
+            code, retry = held
             if code is GuardCode.RATE:
                 self._event(venue, self._rates.note_core_refusal(venue, now_ms=now_ms))
             return refused(request.request_id, code, retry)
         try:
-            return self._admitted(request, plan, reserved)
+            return self._admitted(request, plan, held)
         finally:
-            self._rates.release(reserved)  # a no-op once the request was sent (committed)
+            # No-ops once the request was sent (committed).
+            self._rates.release(held.rate)
+            self._weights.release(held.weight)
 
     def _admitted(
-        self, request: wire.WriteRequest, plan: _Planned, reserved: Reservation
+        self, request: wire.WriteRequest, plan: _Planned, held: _Held
     ) -> wire.GateOutcome:
         venue = request.venue
         if not self._dispatcher.ready(venue):
@@ -639,7 +650,7 @@ class GateWrite:
                 # The guard cannot book the entry's PENDING term: nothing is signed.
                 self._close(request, plan, WriteState.NOT_SENT)
                 return refused(request.request_id, GuardCode.VIEW_STALE, _ENTRY_RETRY_MS)
-        outcome = self._send(request, plan, basis, reserved)
+        outcome = self._send(request, plan, basis, held)
         if entries is not None:
             entries.entry_answered(request, placed=_placed(outcome))
         return outcome
@@ -666,14 +677,13 @@ class GateWrite:
             return None
 
     def _send(
-        self, request: wire.WriteRequest, plan: _Planned, basis: int, reserved: Reservation
+        self, request: wire.WriteRequest, plan: _Planned, basis: int, held: _Held
     ) -> wire.GateOutcome:
         venue = request.venue
         now_ms = self._now_ms()
-        self._rates.commit(reserved, now_ms=now_ms)  # G13 counts from the send, as a charge
-        self._event(
-            venue, self._weights.charge(venue, plan.lane, plan.canonical.weight, now_ms=now_ms)
-        )
+        # G13 and G18 count from the send, as a charge.
+        self._rates.commit(held.rate, now_ms=now_ms)
+        self._event(venue, self._weights.commit(held.weight, now_ms=now_ms))
         result = self._dispatcher.send(
             venue,
             plan.canonical,

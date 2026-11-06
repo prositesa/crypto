@@ -20,7 +20,13 @@ outside the windowed entries (a held sum per bucket and a held count per cancell
 window prunes it however long its request waits (the 2,000 ms clock hold outlives the 1 s and 2 s
 buckets); it becomes one entry at the send time when the request leaves (``commit``) and is
 dropped when it never does (``release``), so the accounting equals one ``charge`` at the send.
-OKX's order rows count
+gate.write and gate.read take G18 the same way, as one ``WeightBook.reserve``: the lane decision
+and the hold are made under the WeightBook lock, the held weight is counted in every lane sum
+(outside the windows, per lane) until ``commit`` moves it to the send time or ``release`` drops
+it, so racing requests can never both pass the last share of a lane. The used weight is still
+max(sbox's sliding sum of what it sent, the last fresh used-weight header); the held weight is
+added after that max, since no header counts a request that has not left (``_used_weight``).
+The after-429 hold is read exactly as before. OKX's order rows count
 per (row, instId), as its DOC states (``g13_pool``); a request without its instId has no
 bucket. Bucket values not pinned yet (the Bybit and OKX setting endpoints) are absent on purpose:
 core is refused GUARD.RATE there until their DOC values are pinned (fail closed; SI5 verification
@@ -196,13 +202,40 @@ def _retry_after(entries: deque[tuple[int, int]], now_ms: int, window_ms: int) -
 # ---------------------------------------------------------------------------------------------
 
 
+def _used_weight(sent: int, header: int | None, held: int) -> int:
+    """G18's used weight (4.5): max(sbox's sliding sum of what it sent, the last fresh used-weight
+    header), plus what is held. A held request has not left yet, so no header can count it: it is
+    added after the max, never folded into it (inside the max, a header above sbox's own sum would
+    hide every hold, and racing requests could again both pass the last share of a lane)."""
+    return (sent if header is None else max(sent, header)) + held
+
+
 class _Pool:
-    __slots__ = ("header", "hold_until_ms", "lanes")
+    __slots__ = ("header", "held", "hold_until_ms", "lanes")
 
     def __init__(self) -> None:
         self.lanes: dict[Lane, deque[tuple[int, int]]] = {lane: deque() for lane in Lane}
+        self.held: dict[Lane, int] = {}
+        """The weight reserved and not yet sent or released, per lane (never pruned)."""
         self.header: tuple[int, int] | None = None
         self.hold_until_ms: int | None = None
+
+
+class WeightReservation:
+    """The G18 weight one request holds from its decision until it is sent or not (H1-D2's
+    G18 sibling).
+
+    Held under the WeightBook lock, outside every window; ``WeightBook.commit`` turns it into the
+    lane entry of a charge at the send time, ``WeightBook.release`` drops it (zero bytes left).
+    Settled once: a later commit or release is a no-op."""
+
+    __slots__ = ("cost", "lane", "settled", "venue")
+
+    def __init__(self, venue: Venue, lane: Lane, cost: int) -> None:
+        self.venue = venue
+        self.lane = lane
+        self.cost = cost
+        self.settled = False
 
 
 class WeightBook:
@@ -213,14 +246,18 @@ class WeightBook:
         self._pools = {venue: _Pool() for venue in Venue}
 
     def _use(self, venue: Venue, now_ms: int) -> WeightUse:
+        """The lane sums the decisions read (the caller holds the lock); a held reservation
+        counts on top of the used weight, so a racer sees what an admitted request will send."""
         pool = self._pools[venue]
         window = POOL_WINDOW_MS.get(venue, WINDOW_MS)
         for entries in pool.lanes.values():
             _prune(entries, now_ms)
-        total = sum(_sum_within(entries, now_ms, window) for entries in pool.lanes.values())
-        if pool.header is not None and now_ms - pool.header[1] < WINDOW_MS:
-            total = max(total, pool.header[0])
+        sent = sum(_sum_within(entries, now_ms, window) for entries in pool.lanes.values())
+        header = pool.header
+        fresh = None if header is None or now_ms - header[1] >= WINDOW_MS else header[0]
+        total = _used_weight(sent, fresh, sum(pool.held.values()))
         reduce = _sum_within(pool.lanes[Lane.CORE_REDUCE], now_ms, WINDOW_MS)
+        reduce += pool.held.get(Lane.CORE_REDUCE, 0)
         return WeightUse(used=total, core_reduce_used=reduce, hold_until_ms=pool.hold_until_ms)
 
     def check(
@@ -228,7 +265,68 @@ class WeightBook:
     ) -> tuple[GuardCode | None, int | None]:
         """G18 for one request: GUARD.WEIGHT with retry_after_ms, or (None, None)."""
         with self._lock:
-            use = self._use(venue, now_ms)
+            return self._decide(
+                venue, lane, cost, now_ms=now_ms, open_entry_cancel=open_entry_cancel
+            )
+
+    def reserve(
+        self,
+        venue: Venue,
+        lane: Lane,
+        cost: int,
+        *,
+        now_ms: int,
+        open_entry_cancel: bool,
+        refusable: bool = True,
+    ) -> WeightReservation | tuple[GuardCode, int | None]:
+        """G18 checked and held as one decision; GUARD.WEIGHT with retry_after_ms holds nothing.
+
+        ``refusable`` False: a request G18 costs and never refuses (core's reduce-only
+        placements and risk-reducing amends) is held without a check. A racing request sees what
+        an admitted one holds, so no lane share can be exceeded by concurrent requests (si-design
+        4.5 G18, ATK-05: independent of the sender's concurrency)."""
+        with self._lock:
+            if refusable:
+                code, retry = self._decide(
+                    venue, lane, cost, now_ms=now_ms, open_entry_cancel=open_entry_cancel
+                )
+                if code is not None:
+                    return code, retry
+            reservation = WeightReservation(venue, lane, cost)
+            self._hold(reservation, 1)
+        return reservation
+
+    def _hold(self, reservation: WeightReservation, sign: int) -> None:
+        """Add (1) or drop (-1) a reservation's held weight; the caller holds the lock."""
+        held = self._pools[reservation.venue].held
+        amount = held.get(reservation.lane, 0) + sign * reservation.cost
+        if amount:
+            held[reservation.lane] = amount
+        else:
+            held.pop(reservation.lane, None)
+
+    def commit(self, reservation: WeightReservation, *, now_ms: int) -> tuple[WeightEvent, ...]:
+        """The request leaves now: its held weight counts from ``now_ms`` (as ``charge``)."""
+        with self._lock:
+            if reservation.settled:
+                return ()
+            reservation.settled = True
+            self._hold(reservation, -1)
+            return self._append(reservation.venue, reservation.lane, reservation.cost, now_ms)
+
+    def release(self, reservation: WeightReservation) -> None:
+        """The request was never sent (zero bytes): it costs nothing, as if never checked."""
+        with self._lock:
+            if reservation.settled:
+                return
+            reservation.settled = True
+            self._hold(reservation, -1)
+
+    def _decide(
+        self, venue: Venue, lane: Lane, cost: int, *, now_ms: int, open_entry_cancel: bool
+    ) -> tuple[GuardCode | None, int | None]:
+        """G18's decision for one request; the caller holds the lock."""
+        use = self._use(venue, now_ms)
         hold = use.hold_until_ms
         if (
             venue not in WEIGHT_POOLS
@@ -254,23 +352,28 @@ class WeightBook:
     ) -> tuple[WeightEvent, ...]:
         """Count a request that leaves; BACKSTOP beyond its frozen cap is SBOX_UNSTABLE."""
         with self._lock:
-            entries = self._pools[venue].lanes[lane]
-            entries.append((now_ms, cost))
-            _prune(entries, now_ms)
-            if (
-                lane is Lane.BACKSTOP
-                and venue is Venue.BINANCE
-                and _sum_within(entries, now_ms, WINDOW_MS) > BACKSTOP_LANE_MAX
-            ):
-                return (WeightEvent.BACKSTOP_OVER,)
+            return self._append(venue, lane, cost, now_ms)
+
+    def _append(self, venue: Venue, lane: Lane, cost: int, now_ms: int) -> tuple[WeightEvent, ...]:
+        """One sent request's lane entry; the caller holds the lock."""
+        entries = self._pools[venue].lanes[lane]
+        entries.append((now_ms, cost))
+        _prune(entries, now_ms)
+        if (
+            lane is Lane.BACKSTOP
+            and venue is Venue.BINANCE
+            and _sum_within(entries, now_ms, WINDOW_MS) > BACKSTOP_LANE_MAX
+        ):
+            return (WeightEvent.BACKSTOP_OVER,)
         return ()
 
     def guard_room(self, venue: Venue, *, now_ms: int) -> int:
         """What the GUARD lane may still draw this minute on Binance (at most 240)."""
         with self._lock:
-            entries = self._pools[venue].lanes[Lane.GUARD]
+            pool = self._pools[venue]
+            entries = pool.lanes[Lane.GUARD]
             _prune(entries, now_ms)
-            used = _sum_within(entries, now_ms, WINDOW_MS)
+            used = _sum_within(entries, now_ms, WINDOW_MS) + pool.held.get(Lane.GUARD, 0)
         return max(0, GUARD_LANE_MAX - used)
 
     def hold_ms(self, venue: Venue, *, now_ms: int) -> int:

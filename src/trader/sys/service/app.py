@@ -420,7 +420,7 @@ class _ResourceClose:
             self._supervision = None
 
     async def _run(self) -> None:  # noqa: C901, PLR0912, PLR0915 -- One explicit borrower-before-Store/vault retirement chain.
-        failure: BaseException | None = None
+        failures: list[BaseException] = []
         self.stopping = True
         bootstrap = self._ports.bootstrap
         if bootstrap is not None:
@@ -434,7 +434,7 @@ class _ResourceClose:
             try:
                 await asyncio.shield(self.startup)
             except BaseException as error:  # noqa: BLE001 -- Retire original startup before borrowed resources.
-                failure = error
+                failures.append(error)
         if self.execution is not None:
             if (
                 type(self.execution) is not AsyncOmsRuntime
@@ -444,14 +444,15 @@ class _ResourceClose:
             try:
                 await self.execution.reap()
             except BaseException as error:  # noqa: BLE001 -- Preserve failure while checking actual physical state.
-                failure = error
+                failures.append(error)
             if not self.execution.disposal_ready:
-                if failure is not None:
-                    raise failure
+                if len(failures) == 1:
+                    raise failures[0]
+                if failures:
+                    raise BaseExceptionGroup("service borrower cleanup failures", failures)
                 raise RuntimeError("EXECUTION_CLEANUP_UNCONFIRMED")
         # Once borrower retirement is genuine, independent resource cleanup must
         # still run if either close fails; failure never proves a resource closed.
-        failures = [] if failure is None else [failure]
         if bootstrap is not None:
             try:
                 await bootstrap.reap()

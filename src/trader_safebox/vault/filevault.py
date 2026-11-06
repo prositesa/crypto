@@ -1741,7 +1741,13 @@ def _owned_image(fd: int, uid: int) -> bytes:
     before = os.fstat(fd)
     if not _file_ok(before, uid) or not 0 < before.st_size <= MAX_FILE_BYTES:
         raise _OwnerRefusalError("PERMISSIONS")
-    data = os.pread(fd, MAX_FILE_BYTES + 1, 0)
+    image = bytearray()
+    while len(image) < before.st_size:
+        chunk = os.pread(fd, before.st_size - len(image), len(image))
+        if not chunk:
+            raise _OwnerRefusalError("STORAGE")
+        image.extend(chunk)
+    data = bytes(image)
     if len(data) != before.st_size or _snapshot(before) != _snapshot(os.fstat(fd)):
         raise _OwnerRefusalError("STORAGE")
     return data

@@ -18,8 +18,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from trader_safebox.gate.admission import AcceptedConnection
+from trader_safebox.vault.errors import VaultExistsError
 from trader_safebox.vault.fileformat import MAX_FILE_BYTES
-from trader_safebox.vault.filekeys import derive_intake
+from trader_safebox.vault.filekeys import FileKeys, derive_intake
 from trader_safebox.vault.filevault import FileVault
 from trader_safebox.vault.vaultkey import KeyIntake
 
@@ -35,9 +36,12 @@ ATTEMPT = "trader.sbox.vault-import-attempt.v1"
 _HEX32 = re.compile(r"[0-9a-f]{32}\Z")
 _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 _META_MAX = 65536
+_DESCRIPTOR_COUNT = 3
+_IDENTITY_FIELDS = 9
+_DIRECTORY_MODE = 0o700
 
 
-class ImportRefused(ValueError):
+class ImportRefusedError(ValueError):
     """Fixed refusal; never a key, payload, native error or completion claim."""
 
 
@@ -66,19 +70,19 @@ def _pairs(values: list[tuple[str, object]]) -> dict[str, object]:
     result: dict[str, object] = {}
     for name, value in values:
         if name in result:
-            raise ImportRefused("import metadata refused")
+            raise ImportRefusedError("import metadata refused")
         result[name] = value
     return result
 
 
 def _not_integer(_text: str) -> object:
-    raise ImportRefused("import metadata refused")
+    raise ImportRefusedError("import metadata refused")
 
 
 def _read(fd: int, limit: int) -> bytes:
     before = os.fstat(fd)
     if not stat.S_ISREG(before.st_mode) or not 0 <= before.st_size <= limit:
-        raise ImportRefused("import descriptor refused")
+        raise ImportRefusedError("import descriptor refused")
     result = bytearray()
     while len(result) <= limit:
         chunk = os.pread(fd, min(65536, limit + 1 - len(result)), len(result))
@@ -86,39 +90,40 @@ def _read(fd: int, limit: int) -> bytes:
             break
         result.extend(chunk)
     if len(result) != before.st_size or snapshot(before) != snapshot(os.fstat(fd)):
-        raise ImportRefused("import descriptor changed")
+        raise ImportRefusedError("import descriptor changed")
     return bytes(result)
 
 
 def _birth(pid: int, uid: int) -> int:
     if type(pid) is not int or pid <= 0 or Path(f"/proc/{pid}").stat().st_uid != uid:
-        raise ImportRefused("import process refused")
+        raise ImportRefusedError("import process refused")
     with Path(f"/proc/{pid}/stat").open("rb") as stream:
         data = stream.read(_META_MAX + 1)
     if len(data) > _META_MAX:
-        raise ImportRefused("import process refused")
+        raise ImportRefusedError("import process refused")
     fields = data.rsplit(b")", 1)[1].split()
     if fields[0] in (b"Z", b"X"):
-        raise ImportRefused("import process refused")
+        raise ImportRefusedError("import process refused")
     return int(fields[19])
 
 
 def _stamp(value: object, *, pid: int, uid: int) -> None:
     if type(value) is not dict or set(value) != {"pid", "start_ticks", "boot_id", "namespace"}:
-        raise ImportRefused("import process metadata refused")
+        raise ImportRefusedError("import process metadata refused")
     if (
         type(value["pid"]) is not int
         or value["pid"] != pid
         or type(value["start_ticks"]) is not int
         or value["start_ticks"] != _birth(pid, uid)
     ):
-        raise ImportRefused("import process metadata refused")
+        raise ImportRefusedError("import process metadata refused")
     with Path("/proc/sys/kernel/random/boot_id").open("rb") as stream:
         boot = stream.read(128)
-    if value["boot_id"] != boot.decode("ascii").strip() or value["namespace"] != os.readlink(
-        "/proc/self/ns/pid"
+    if (
+        value["boot_id"] != boot.decode("ascii").strip()
+        or value["namespace"] != Path("/proc/self/ns/pid").readlink().as_posix()
     ):
-        raise ImportRefused("import namespace refused")
+        raise ImportRefusedError("import namespace refused")
 
 
 def _readonly(fd: int, uid: int, mode: int, *, single: bool) -> os.stat_result:
@@ -133,7 +138,7 @@ def _readonly(fd: int, uid: int, mode: int, *, single: bool) -> os.stat_result:
         or flags & os.O_PATH
         or (single and info.st_nlink != 1)
     ):
-        raise ImportRefused("import descriptor refused")
+        raise ImportRefusedError("import descriptor refused")
     return info
 
 
@@ -143,43 +148,43 @@ def _native_runtime() -> None:
         or os.getresgid() != (1010, 1010, 1010)
         or os.getgroups()
     ):
-        raise ImportRefused("import native process refused")
+        raise ImportRefusedError("import native process refused")
     with Path("/proc/self/status").open("rb") as stream:
         data = stream.read(_META_MAX + 1)
     if len(data) > _META_MAX:
-        raise ImportRefused("import native process refused")
+        raise ImportRefusedError("import native process refused")
     rows: dict[bytes, bytes] = {}
     for line in data.splitlines():
         key, separator, value = line.partition(b":")
         if separator:
             if key in rows:
-                raise ImportRefused("import native process refused")
+                raise ImportRefusedError("import native process refused")
             rows[key] = value.strip()
     if rows.get(b"NoNewPrivs") != b"1" or any(
         rows.get(name) != b"0000000000000000"
         for name in (b"CapInh", b"CapPrm", b"CapEff", b"CapBnd", b"CapAmb")
     ):
-        raise ImportRefused("import native process refused")
+        raise ImportRefusedError("import native process refused")
 
 
 def _proof(
     lease: AcceptedConnection, payload: Mapping[str, object], descriptors: tuple[int, ...]
 ) -> tuple[dict[str, object], bytes]:
     if type(lease) is not AcceptedConnection:
-        raise ImportRefused("native admitted import required")
+        raise ImportRefusedError("native admitted import required")
     _native_runtime()
     lease.require_verb("vault.import_legacy")
     if lease.uid != 0 or lease.pid <= 0 or os.getresuid() != (1010, 1010, 1010):
-        raise ImportRefused("import native owner refused")
+        raise ImportRefusedError("import native owner refused")
     if (
         set(payload) != {"format", "source", "import_id"}
         or payload["format"] != FORMAT
         or payload["source"] != SOURCE
         or type(payload["import_id"]) is not str
         or _HEX32.fullmatch(payload["import_id"]) is None
-        or len(descriptors) != 3
+        or len(descriptors) != _DESCRIPTOR_COUNT
     ):
-        raise ImportRefused("import request refused")
+        raise ImportRefusedError("import request refused")
     primary, lock, intent = descriptors
     source = _readonly(primary, 1001, 0o600, single=False)
     locked = _readonly(lock, 1001, 0o600, single=True)
@@ -189,10 +194,10 @@ def _proof(
         or locked.st_size != 0
         or not os.fstatvfs(primary).f_flag & os.ST_RDONLY
         or not os.fstatvfs(lock).f_flag & os.ST_RDONLY
-        or os.readlink(f"/proc/self/fd/{primary}") != SOURCE + "/vault.tv1"
-        or os.readlink(f"/proc/self/fd/{lock}") != SOURCE + "/vault.lock"
+        or Path(f"/proc/self/fd/{primary}").readlink().as_posix() != SOURCE + "/vault.tv1"
+        or Path(f"/proc/self/fd/{lock}").readlink().as_posix() != SOURCE + "/vault.lock"
     ):
-        raise ImportRefused("import readonly source refused")
+        raise ImportRefusedError("import readonly source refused")
     # Duplicate of the actual source-lock OFD: this real acquisition is not a
     # caller's locked=true claim. No unlock is performed on borrowed ownership.
     fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
@@ -215,7 +220,7 @@ def _proof(
         "daemon",
     }
     if type(value) is not dict or set(value) != fields or canonical(value) != raw:
-        raise ImportRefused("import intent refused")
+        raise ImportRefusedError("import intent refused")
     if (
         value["format"] != ATTEMPT
         or value["import_id"] != payload["import_id"]
@@ -232,25 +237,25 @@ def _proof(
         or value["primary"] != snapshot(source)
         or value["lock"] != snapshot(locked)
     ):
-        raise ImportRefused("import intent binding refused")
+        raise ImportRefusedError("import intent binding refused")
     for field in ("primary", "lock"):
         numbers = value[field]
         if (
             type(numbers) is not list
-            or len(numbers) != 9
+            or len(numbers) != _IDENTITY_FIELDS
             or any(type(number) is not int or number < 0 for number in numbers)
         ):
-            raise ImportRefused("import native identity refused")
+            raise ImportRefusedError("import native identity refused")
     name = (
         CONTROL + "/" + str(value["import_id"]) + "/" + str(value["attempt_id"]) + ".attempt.json"
     )
-    if os.readlink(f"/proc/self/fd/{intent}") != name:
-        raise ImportRefused("import intent path refused")
+    if Path(f"/proc/self/fd/{intent}").readlink().as_posix() != name:
+        raise ImportRefusedError("import intent path refused")
     _stamp(value["root"], pid=lease.pid, uid=0)
     _stamp(value["daemon"], pid=os.getpid(), uid=1010)
     data = _read(primary, MAX_FILE_BYTES)
     if hashlib.sha256(data).hexdigest() != value["cipher_sha256"]:
-        raise ImportRefused("import ciphertext differs")
+        raise ImportRefusedError("import ciphertext differs")
     return value, data
 
 
@@ -264,7 +269,7 @@ class ImportOwner:
 
     def __init__(self, intake: KeyIntake, clock: Clock) -> None:
         if type(intake) is not KeyIntake:
-            raise ImportRefused("import intake refused")
+            raise ImportRefusedError("import intake refused")
         self._intake: KeyIntake | None = intake
         self._clock = clock
         self._state = threading.Condition()
@@ -274,7 +279,7 @@ class ImportOwner:
     def close(self) -> None:
         with self._state:
             if threading.current_thread() in self._jobs:
-                raise ImportRefused("import owner self-close refused")
+                raise ImportRefusedError("import owner self-close refused")
             self._closed = True
             while self._jobs:
                 self._state.wait()
@@ -286,7 +291,7 @@ class ImportOwner:
         thread = threading.current_thread()
         with self._state:
             if self._closed or self._intake is None or thread in self._jobs:
-                raise ImportRefused("import owner closed")
+                raise ImportRefusedError("import owner closed")
             self._jobs.add(thread)
             intake = self._intake
         keys = None
@@ -295,17 +300,17 @@ class ImportOwner:
             keys = derive_intake(intake)
             return self._import(value, image, keys)
         finally:
-            keys = intake = None
+            keys = None
+            del intake
             with self._state:
                 self._jobs.remove(thread)
                 self._state.notify_all()
 
     def _import(self, proof: dict[str, object], image: bytes, keys: object) -> Mapping[str, object]:
         # FileKeys are original opaque native owners, not a caller approval graph.
-        from trader_safebox.vault.filekeys import FileKeys
 
         if type(keys) is not FileKeys:
-            raise ImportRefused("import derived keys refused")
+            raise ImportRefusedError("import derived keys refused")
         target_info = TARGET.lstat()
         if (
             not stat.S_ISDIR(target_info.st_mode)
@@ -314,7 +319,7 @@ class ImportOwner:
             or (target_info.st_uid, target_info.st_gid) != (1010, 1010)
             or stat.S_IMODE(target_info.st_mode) != 0o700
         ):
-            raise ImportRefused("import target refused")
+            raise ImportRefusedError("import target refused")
         parent = os.open(TARGET, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
         stage = ".import-" + str(proof["attempt_id"])
         directory = file = -1
@@ -323,7 +328,7 @@ class ImportOwner:
         cleanup_failed = False
         try:
             if snapshot(os.fstat(parent)) != snapshot(target_info):
-                raise ImportRefused("import target changed")
+                raise ImportRefusedError("import target changed")
             os.mkdir(stage, 0o700, dir_fd=parent)
             directory = os.open(
                 stage, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent
@@ -340,7 +345,7 @@ class ImportOwner:
             while offset < len(image):
                 count = os.write(file, image[offset:])
                 if count <= 0:
-                    raise ImportRefused("import stage write failed")
+                    raise ImportRefusedError("import stage write failed")
                 offset += count
             os.fsync(file)
             os.fsync(directory)
@@ -361,7 +366,7 @@ class ImportOwner:
             try:
                 current = _read(target, MAX_FILE_BYTES)
                 if current != image:
-                    raise ImportRefused("import target changed")
+                    raise ImportRefusedError("import target changed")
                 target_identity = snapshot(os.fstat(target))
             finally:
                 os.close(target)
@@ -376,13 +381,21 @@ class ImportOwner:
                 "cipher_sha256": hashlib.sha256(image).hexdigest(),
                 "target": target_identity,
             }
+        except VaultExistsError:
+            answer = {
+                "format": "sbox.vault.import-legacy.result.v1",
+                "import_id": proof["import_id"],
+                "attempt_id": proof["attempt_id"],
+                "intent_sha256": proof["intent_sha256"],
+                "status": "REFUSED_DIFFERENT",
+            }
         finally:
             # Never recursive cleanup or deletion of a replacement/foreign file.
             try:
                 if file_identity is not None and directory >= 0:
                     named = os.stat("vault.tv1", dir_fd=directory, follow_symlinks=False)
                     if (named.st_dev, named.st_ino) != (file_identity.st_dev, file_identity.st_ino):
-                        raise ImportRefused("import stage changed")
+                        raise ImportRefusedError("import stage changed")
                     os.unlink("vault.tv1", dir_fd=directory)
                     os.fsync(directory)
                 if stage_identity is not None:
@@ -391,7 +404,7 @@ class ImportOwner:
                         stage_identity.st_dev,
                         stage_identity.st_ino,
                     ):
-                        raise ImportRefused("import stage changed")
+                        raise ImportRefusedError("import stage changed")
                     os.rmdir(stage, dir_fd=parent)
                     os.fsync(parent)
             except (OSError, ValueError):
@@ -403,5 +416,5 @@ class ImportOwner:
                     except OSError:
                         cleanup_failed = True
         if cleanup_failed or answer is None:
-            raise ImportRefused("import completion unconfirmed")
+            raise ImportRefusedError("import completion unconfirmed")
         return answer

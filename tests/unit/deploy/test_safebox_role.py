@@ -189,7 +189,8 @@ def test_data_key_holder_wipes_when_maintenance_fails(monkeypatch: pytest.Monkey
     monkeypatch.setattr(bootstrap, "read_key_intake", lambda _fd: KeyIntake(key, None, ()))
     monkeypatch.setattr(sys, "argv", ["bootstrap.py"])
 
-    def failed() -> int:
+    def failed(*, import_owner: object) -> int:
+        assert type(import_owner) is bootstrap.ImportOwner
         raise RuntimeError("public data maintenance failure")
 
     monkeypatch.setattr(sbox, "bootstrap_maintenance", failed)

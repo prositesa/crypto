@@ -196,20 +196,21 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
         "health.sh",
         "profile.sh",
         "release_manifest.py",
+        "safebox_state.py",
         "sshd_config",
         "supervisor.py",
         "supervisor_image.py",
         "wrappers.sh",
     }
     assert set(build.ROUTER_FILES) == router
-    assert len(router) == 20
+    assert len(router) == 21
     assert set(output) == router | {
         build.MANIFEST,
         "safe-box-wheels/safebox.lock",
         "sbox-bootstrap/" + WHEEL_NAME,
         "sbox-bootstrap/source.json",
     } | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
-    assert len(output) == 28
+    assert len(output) == 29
     document = json.loads(output[build.MANIFEST])
     for name, expected in pins.items():
         assert output[name] == source["deploy/router/" + name]

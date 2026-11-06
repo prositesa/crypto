@@ -55,13 +55,24 @@ class Clock(Protocol):
 
 
 def canonical(value: object) -> bytes:
-    return (json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
-                       allow_nan=False) + "\n").encode("ascii")
+    return (
+        json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
+        + "\n"
+    ).encode("ascii")
 
 
 def snapshot(info: os.stat_result) -> list[int]:
-    return [info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid,
-            info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns]
+    return [
+        info.st_dev,
+        info.st_ino,
+        info.st_mode,
+        info.st_uid,
+        info.st_gid,
+        info.st_nlink,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    ]
 
 
 def _pairs(values: list[tuple[str, object]]) -> dict[str, object]:
@@ -78,8 +89,9 @@ def _non_integer(_text: str) -> object:
 
 
 def parse(data: bytes) -> dict[str, object]:
-    value = json.loads(data, object_pairs_hook=_pairs, parse_float=_non_integer,
-                       parse_constant=_non_integer)
+    value = json.loads(
+        data, object_pairs_hook=_pairs, parse_float=_non_integer, parse_constant=_non_integer
+    )
     if type(value) is not dict or canonical(value) != data:
         raise ImportControlError("import metadata refused")
     return value
@@ -106,7 +118,8 @@ def _flock(fd: int, operation: int, clock: Clock) -> None:
         except BlockingIOError:
             pause.wait(min(0.01, (deadline - now) / 1_000_000_000))
         else:
-            _now(clock, previous)
+            if _now(clock, previous) >= deadline:
+                raise ImportControlError("import lock deadline")
             return
 
 
@@ -123,10 +136,19 @@ def _mounts() -> dict[str, object]:
             if name in entries:
                 raise ImportControlError("import mount ambiguous")
             entries[name] = fields
-    if set(entries) != {str(MOUNT), str(SOURCE)} or b"ro" not in entries[str(SOURCE)][5].split(b","):
+    if set(entries) != {str(MOUNT), str(SOURCE)} or b"ro" not in entries[str(SOURCE)][5].split(
+        b","
+    ):
         raise ImportControlError("import private readonly mount unavailable")
-    return {name: [row[0].decode("ascii"), row[2].decode("ascii"), row[3].decode("ascii"),
-                   row[5].decode("ascii")] for name, row in entries.items()}
+    return {
+        name: [
+            row[0].decode("ascii"),
+            row[2].decode("ascii"),
+            row[3].decode("ascii"),
+            row[5].decode("ascii"),
+        ]
+        for name, row in entries.items()
+    }
 
 
 def _directory(path: Path, uid: int, mode: int) -> int:
@@ -134,9 +156,12 @@ def _directory(path: Path, uid: int, mode: int) -> int:
         raise ImportControlError("import directory refused")
     fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
     info = os.fstat(fd)
-    if (not stat.S_ISDIR(info.st_mode) or (info.st_uid, info.st_gid) != (uid, uid)
-            or stat.S_IMODE(info.st_mode) != mode
-            or snapshot(info) != snapshot(path.lstat())):
+    if (
+        not stat.S_ISDIR(info.st_mode)
+        or (info.st_uid, info.st_gid) != (uid, uid)
+        or stat.S_IMODE(info.st_mode) != mode
+        or snapshot(info) != snapshot(path.lstat())
+    ):
         os.close(fd)
         raise ImportControlError("import directory refused")
     return fd
@@ -155,9 +180,12 @@ def _child_directory(parent: int, name: str, uid: int) -> int:
         os.fsync(parent)
     fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent)
     info = os.fstat(fd)
-    if (not stat.S_ISDIR(info.st_mode) or (info.st_uid, info.st_gid) != (uid, uid)
-            or stat.S_IMODE(info.st_mode) != MODE_DIRECTORY
-            or snapshot(info) != snapshot(os.stat(name, dir_fd=parent, follow_symlinks=False))):
+    if (
+        not stat.S_ISDIR(info.st_mode)
+        or (info.st_uid, info.st_gid) != (uid, uid)
+        or stat.S_IMODE(info.st_mode) != MODE_DIRECTORY
+        or snapshot(info) != snapshot(os.stat(name, dir_fd=parent, follow_symlinks=False))
+    ):
         os.close(fd)
         raise ImportControlError("import directory refused")
     return fd
@@ -166,9 +194,13 @@ def _child_directory(parent: int, name: str, uid: int) -> int:
 def _regular(parent: int, name: str, uid: int, mode: int, *, single: bool) -> int:
     fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=parent)
     info = os.fstat(fd)
-    if (not stat.S_ISREG(info.st_mode) or (info.st_uid, info.st_gid) != (uid, uid)
-            or stat.S_IMODE(info.st_mode) != mode or (single and info.st_nlink != 1)
-            or snapshot(info) != snapshot(os.stat(name, dir_fd=parent, follow_symlinks=False))):
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or (info.st_uid, info.st_gid) != (uid, uid)
+        or stat.S_IMODE(info.st_mode) != mode
+        or (single and info.st_nlink != 1)
+        or snapshot(info) != snapshot(os.stat(name, dir_fd=parent, follow_symlinks=False))
+    ):
         os.close(fd)
         raise ImportControlError("import file refused")
     return fd
@@ -205,8 +237,12 @@ def _record(parent: int, name: str, value: Mapping[str, object]) -> bytes:
         finally:
             os.close(old)
     temporary = "." + os.urandom(16).hex() + ".tmp"
-    fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
-                 MODE_RECORD, dir_fd=parent)
+    fd = os.open(
+        temporary,
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+        MODE_RECORD,
+        dir_fd=parent,
+    )
     identity = os.fstat(fd)
     try:
         offset = 0
@@ -246,7 +282,9 @@ def _stamp(pid: int, uid: int) -> dict[str, object]:
 
 
 def _peer(channel: socket.socket, role: Mapping[str, object]) -> dict[str, object]:
-    pid, uid, gid = struct.unpack("3i", channel.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+    pid, uid, gid = struct.unpack(
+        "3i", channel.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+    )
     if pid <= 0 or (uid, gid) != (SBOX_UID, SBOX_UID):
         raise ImportControlError("import native daemon refused")
     stamp = _stamp(pid, SBOX_UID)
@@ -259,14 +297,89 @@ def _peer(channel: socket.socket, role: Mapping[str, object]) -> dict[str, objec
     return stamp
 
 
-def _exchange(channel: socket.socket, payload: Mapping[str, object], descriptors: tuple[int, int, int],
-              clock: Clock) -> dict[str, object]:
+def _identity_data(value: object) -> bool:
+    return (
+        type(value) is list
+        and len(value) == 9
+        and all(type(number) is int and number >= 0 for number in value)
+    )
+
+
+def _process_data(value: object) -> bool:
+    if type(value) is not dict or set(value) != {"pid", "start_ticks", "boot_id", "namespace"}:
+        return False
+    return (
+        type(value["pid"]) is int and value["pid"] > 0
+        and type(value["start_ticks"]) is int and value["start_ticks"] > 0
+        and type(value["boot_id"]) is str
+        and re.fullmatch(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", value["boot_id"]) is not None
+        and type(value["namespace"]) is str
+        and re.fullmatch(r"pid:\[[0-9]+\]", value["namespace"]) is not None
+    )
+
+
+def _original_intent(raw: bytes, import_id: str, digest: str, size: int) -> dict[str, object]:
+    value = parse(raw)
+    fields = {"format", "import_id", "source", "target", "cipher_sha256", "cipher_size",
+              "mounts", "primary", "lock", "root", "daemon"}
+    if (
+        set(value) != fields or value["format"] != _INTENT
+        or value["import_id"] != import_id or value["source"] != str(SOURCE)
+        or value["target"] != str(TARGET) or value["cipher_sha256"] != digest
+        or type(value["cipher_size"]) is not int or value["cipher_size"] != size
+        or not _identity_data(value["primary"]) or not _identity_data(value["lock"])
+        or not _process_data(value["root"]) or not _process_data(value["daemon"])
+        or type(value["mounts"]) is not dict
+        or set(value["mounts"]) != {str(MOUNT), str(SOURCE)}
+    ):
+        raise ImportControlError("import original identity differs")
+    for row in value["mounts"].values():
+        if type(row) is not list or len(row) != 4 or any(type(item) is not str for item in row):
+            raise ImportControlError("import original mount identity refused")
+    return value
+
+
+def _reply_piece(channel: socket.socket, size: int) -> bytes:
+    """Reply data never carries descriptor custody; close every received FD."""
+    width = array.array("i").itemsize
+    data, controls, flags, _ = channel.recvmsg(
+        size, socket.CMSG_SPACE(3 * width), socket.MSG_CMSG_CLOEXEC
+    )
+    received: list[int] = []
+    try:
+        for level, kind, raw in controls:
+            if level == socket.SOL_SOCKET and kind == socket.SCM_RIGHTS:
+                items = array.array("i")
+                items.frombytes(raw[: len(raw) - len(raw) % width])
+                received.extend(items)
+        if controls or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC):
+            raise ImportControlError("import reply ancillary refused")
+        return data
+    finally:
+        close_failed = False
+        for descriptor in set(received):
+            try:
+                os.close(descriptor)
+            except OSError:
+                close_failed = True
+        if close_failed:
+            raise ImportControlError("import reply custody unconfirmed")
+
+
+def _exchange(
+    channel: socket.socket,
+    payload: Mapping[str, object],
+    descriptors: tuple[int, int, int],
+    clock: Clock,
+) -> dict[str, object]:
     body = canonical({"v": 1, "verb": "vault.import_legacy", "payload": dict(payload)})[:-1]
     frame = len(body).to_bytes(4, "big") + body
     before = _now(clock)
     deadline = before + FRAME_NS
     channel.settimeout(FRAME_NS / 1_000_000_000)
-    count = channel.sendmsg([frame], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array("i", descriptors))])
+    count = channel.sendmsg(
+        [frame], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array("i", descriptors))]
+    )
     while count < len(frame):
         now = _now(clock, before)
         if now >= deadline:
@@ -277,9 +390,10 @@ def _exchange(channel: socket.socket, payload: Mapping[str, object], descriptors
         if sent <= 0:
             raise ImportControlError("import frame incomplete")
         count += sent
-    _now(clock, before)
+    if _now(clock, before) >= deadline:
+        raise ImportControlError("import frame deadline")
     channel.settimeout(IDLE_SECONDS)
-    first = channel.recv(1)
+    first = _reply_piece(channel, 1)
     if not first:
         raise ImportControlError("import outcome unknown")
     previous = _now(clock)
@@ -294,7 +408,7 @@ def _exchange(channel: socket.socket, payload: Mapping[str, object], descriptors
                 raise ImportControlError("import reply deadline")
             previous = now
             channel.settimeout((reply_deadline - now) / 1_000_000_000)
-            chunk = channel.recv(size - len(data))
+            chunk = _reply_piece(channel, size - len(data))
             finished = _now(clock, previous)
             if finished >= reply_deadline or not chunk:
                 raise ImportControlError("import reply incomplete")
@@ -306,21 +420,34 @@ def _exchange(channel: socket.socket, payload: Mapping[str, object], descriptors
     if not 0 < size <= FRAME_LIMIT:
         raise ImportControlError("import reply refused")
     value = parse(exact(size) + b"\n")
-    if set(value) != {"v", "verb", "payload"} or type(value["v"]) is not int or value["v"] != 1 or value["verb"] != "vault.import_legacy" or type(value["payload"]) is not dict:
+    if (
+        set(value) != {"v", "verb", "payload"}
+        or type(value["v"]) is not int
+        or value["v"] != 1
+        or value["verb"] != "vault.import_legacy"
+        or type(value["payload"]) is not dict
+    ):
         raise ImportControlError("import reply refused")
     now = _now(clock, previous)
     if now >= reply_deadline:
         raise ImportControlError("import reply deadline")
     channel.settimeout((reply_deadline - now) / 1_000_000_000)
-    if channel.recv(1):
+    if _reply_piece(channel, 1):
         raise ImportControlError("import trailing bytes")
-    _now(clock, now)
+    if _now(clock, now) >= reply_deadline:
+        raise ImportControlError("import reply deadline")
     return value["payload"]
 
 
-def run(arguments: Sequence[str], *, clock: Clock, live_role: Callable[[], Mapping[str, object]]) -> int:
+def run(
+    arguments: Sequence[str], *, clock: Clock, live_role: Callable[[], Mapping[str, object]]
+) -> int:
     """Closed explicit Root wrapper; all FDs and transport belong to this invocation."""
-    if sys.platform != "linux" or os.getresuid() != (0, 0, 0) or tuple(arguments) != ("import-legacy", str(SOURCE)):
+    if (
+        sys.platform != "linux"
+        or os.getresuid() != (0, 0, 0)
+        or tuple(arguments) != ("import-legacy", str(SOURCE))
+    ):
         raise ImportControlError("import operator refused")
     mounts = _mounts()  # Before any source/target/Root metadata IO.
     role = live_role()
@@ -351,22 +478,41 @@ def run(arguments: Sequence[str], *, clock: Clock, live_role: Callable[[], Mappi
         descriptors.append(root_control)
         store = _child_directory(root_control, "import-legacy", ROOT_UID)
         descriptors.append(store)
-        control_lock = os.open("control.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC,
-                               MODE_FILE, dir_fd=store)
+        control_lock = os.open(
+            "control.lock",
+            os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC,
+            MODE_FILE,
+            dir_fd=store,
+        )
         descriptors.append(control_lock)
         info = os.fstat(control_lock)
-        if (not stat.S_ISREG(info.st_mode) or (info.st_uid, info.st_gid, info.st_nlink, info.st_size, stat.S_IMODE(info.st_mode)) != (0, 0, 1, 0, MODE_FILE)):
+        if not stat.S_ISREG(info.st_mode) or (
+            info.st_uid,
+            info.st_gid,
+            info.st_nlink,
+            info.st_size,
+            stat.S_IMODE(info.st_mode),
+        ) != (0, 0, 1, 0, MODE_FILE):
             raise ImportControlError("import control lock refused")
         _flock(control_lock, fcntl.LOCK_EX, clock)
         try:
             index = _regular(store, "current.json", ROOT_UID, MODE_RECORD, single=True)
         except FileNotFoundError:
             import_id = os.urandom(16).hex()
-            _record(store, "current.json", {"format": "trader.sbox.vault-import-current.v1", "import_id": import_id})
+            _record(
+                store,
+                "current.json",
+                {"format": "trader.sbox.vault-import-current.v1", "import_id": import_id},
+            )
         else:
             descriptors.append(index)
             current = parse(_read(index, FRAME_LIMIT))
-            if set(current) != {"format", "import_id"} or current["format"] != "trader.sbox.vault-import-current.v1" or type(current["import_id"]) is not str or _HEX32.fullmatch(current["import_id"]) is None:
+            if (
+                set(current) != {"format", "import_id"}
+                or current["format"] != "trader.sbox.vault-import-current.v1"
+                or type(current["import_id"]) is not str
+                or _HEX32.fullmatch(current["import_id"]) is None
+            ):
                 raise ImportControlError("import current refused")
             import_id = current["import_id"]
         operation = _child_directory(store, import_id, ROOT_UID)
@@ -381,53 +527,143 @@ def run(arguments: Sequence[str], *, clock: Clock, live_role: Callable[[], Mappi
             try:
                 old = _regular(operation, "intent.json", ROOT_UID, MODE_RECORD, single=True)
             except FileNotFoundError:
-                intent = {"format": _INTENT, "import_id": import_id, "source": str(SOURCE), "target": str(TARGET),
-                          "cipher_sha256": cipher_sha, "cipher_size": len(image), "mounts": mounts,
-                          "primary": primary_before, "lock": lock_before, "root": root, "daemon": daemon}
+                intent = {
+                    "format": _INTENT,
+                    "import_id": import_id,
+                    "source": str(SOURCE),
+                    "target": str(TARGET),
+                    "cipher_sha256": cipher_sha,
+                    "cipher_size": len(image),
+                    "mounts": mounts,
+                    "primary": primary_before,
+                    "lock": lock_before,
+                    "root": root,
+                    "daemon": daemon,
+                }
                 raw_intent = _record(operation, "intent.json", intent)
             else:
                 descriptors.append(old)
                 raw_intent = _read(old, FRAME_LIMIT)
-                intent = parse(raw_intent)
-                if (intent.get("format") != _INTENT or intent.get("import_id") != import_id
-                        or intent.get("source") != str(SOURCE) or intent.get("target") != str(TARGET)
-                        or intent.get("cipher_sha256") != cipher_sha or intent.get("cipher_size") != len(image)):
-                    raise ImportControlError("import original identity differs")
+                intent = _original_intent(raw_intent, import_id, cipher_sha, len(image))
             intent_hash = hashlib.sha256(raw_intent).hexdigest()
-            attempt = {"format": _ATTEMPT, "import_id": import_id, "intent_sha256": intent_hash,
-                       "source": str(SOURCE), "target": str(TARGET), "cipher_sha256": cipher_sha,
-                       "cipher_size": len(image), "primary": primary_before, "lock": lock_before,
-                       "root": root, "daemon": daemon}
+            attempt = {
+                "format": _ATTEMPT,
+                "import_id": import_id,
+                "intent_sha256": intent_hash,
+                "source": str(SOURCE),
+                "target": str(TARGET),
+                "cipher_sha256": cipher_sha,
+                "cipher_size": len(image),
+                "primary": primary_before,
+                "lock": lock_before,
+                "root": root,
+                "daemon": daemon,
+            }
             attempt_id = hashlib.sha256(canonical(attempt)).hexdigest()[:32]
             attempt["attempt_id"] = attempt_id
             _record(operation, attempt_id + ".attempt.json", attempt)
-            proof = _regular(operation, attempt_id + ".attempt.json", ROOT_UID, MODE_RECORD, single=True)
+            proof = _regular(
+                operation, attempt_id + ".attempt.json", ROOT_UID, MODE_RECORD, single=True
+            )
             descriptors.append(proof)
-            answer = _exchange(channel, {"format": "sbox.vault.import-legacy.v1", "source": str(SOURCE), "import_id": import_id}, (primary, lock, proof), clock)
+            answer = _exchange(
+                channel,
+                {
+                    "format": "sbox.vault.import-legacy.v1",
+                    "source": str(SOURCE),
+                    "import_id": import_id,
+                },
+                (primary, lock, proof),
+                clock,
+            )
             _peer(channel, live_role())
-        fields = {"format", "import_id", "attempt_id", "intent_sha256", "status", "generation", "entry_count", "cipher_sha256", "target"}
-        if (set(answer) != fields or answer["format"] != "sbox.vault.import-legacy.result.v1"
-                or answer["import_id"] != import_id or answer["attempt_id"] != attempt_id
-                or answer["intent_sha256"] != intent_hash or answer["status"] not in ("IMPORTED", "IDENTICAL")
-                or type(answer["generation"]) is not int or answer["generation"] < 0
-                or type(answer["entry_count"]) is not int or answer["entry_count"] < 0
-                or answer["cipher_sha256"] != cipher_sha):
+        if answer.get("status") == "REFUSED_DIFFERENT":
+            if (
+                set(answer) != {"format", "import_id", "attempt_id", "intent_sha256", "status"}
+                or answer["format"] != "sbox.vault.import-legacy.result.v1"
+                or answer["import_id"] != import_id
+                or answer["attempt_id"] != attempt_id
+                or answer["intent_sha256"] != intent_hash
+            ):
+                raise ImportControlError("import refusal correlation differs")
+            if (
+                snapshot(os.fstat(primary)) != primary_before
+                or snapshot(os.fstat(lock)) != lock_before
+                or _mounts() != mounts
+            ):
+                raise ImportControlError("import custody changed")
+            live_role()
+            _record(operation, attempt_id + ".refused.json", {
+                "format": _RESULT, "status": "REFUSED_DIFFERENT",
+                "attempt_id": attempt_id, "intent_sha256": intent_hash,
+                "control_cleanup": "NOT_ASSERTED",
+            })
+            return 78
+        fields = {
+            "format",
+            "import_id",
+            "attempt_id",
+            "intent_sha256",
+            "status",
+            "generation",
+            "entry_count",
+            "cipher_sha256",
+            "target",
+        }
+        if (
+            set(answer) != fields
+            or answer["format"] != "sbox.vault.import-legacy.result.v1"
+            or answer["import_id"] != import_id
+            or answer["attempt_id"] != attempt_id
+            or answer["intent_sha256"] != intent_hash
+            or answer["status"] not in ("IMPORTED", "IDENTICAL")
+            or type(answer["generation"]) is not int
+            or answer["generation"] < 0
+            or type(answer["entry_count"]) is not int
+            or answer["entry_count"] < 0
+            or answer["cipher_sha256"] != cipher_sha
+            or not _identity_data(answer["target"])
+        ):
             raise ImportControlError("import result refused")
         target = _regular(state, "vault.tv1", SBOX_UID, MODE_FILE, single=False)
         descriptors.append(target)
         if _read(target, LIMIT) != image or snapshot(os.fstat(target)) != answer["target"]:
             raise ImportControlError("import target attestation differs")
-        if (snapshot(os.fstat(primary)) != primary_before or snapshot(os.fstat(lock)) != lock_before
-                or _mounts() != mounts or _stamp(os.getpid(), ROOT_UID) != root):
+        if (
+            snapshot(os.fstat(primary)) != primary_before
+            or snapshot(os.fstat(lock)) != lock_before
+            or _mounts() != mounts
+            or _stamp(os.getpid(), ROOT_UID) != root
+        ):
             raise ImportControlError("import custody changed")
         live_role()
-        _record(operation, attempt_id + ".result.json", {"format": _RESULT, "status": "COMMITTED", "attempt_id": attempt_id, "intent_sha256": intent_hash, "answer": answer})
+        _record(
+            operation,
+            attempt_id + ".result.json",
+            {
+                "format": _RESULT,
+                "status": "COMMITTED",
+                "control_cleanup": "NOT_ASSERTED",
+                "attempt_id": attempt_id,
+                "intent_sha256": intent_hash,
+                "answer": answer,
+            },
+        )
         print("entries: " + str(answer["entry_count"]))
         return 0
     except (OSError, ValueError, RuntimeError):
         if operation is not None and attempt_id is not None and intent_hash is not None:
             try:
-                _record(operation, attempt_id + ".unknown.json", {"format": _RESULT, "status": "UNKNOWN", "attempt_id": attempt_id, "intent_sha256": intent_hash})
+                _record(
+                    operation,
+                    attempt_id + ".unknown.json",
+                    {
+                        "format": _RESULT,
+                        "status": "UNKNOWN",
+                        "attempt_id": attempt_id,
+                        "intent_sha256": intent_hash,
+                    },
+                )
             except (OSError, ValueError):
                 pass
         raise ImportControlError("legacy import unconfirmed") from None

@@ -149,6 +149,7 @@ def serve_root_import(
                 closing, owned = owned, ()
                 close_import_descriptors(closing)
                 send_answer(lease, request.verb, answer)
+                return
             except (OSError, ValueError):
                 return
             finally:

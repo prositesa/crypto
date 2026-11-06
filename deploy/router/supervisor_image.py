@@ -2157,8 +2157,45 @@ def run_services(
                 handle.close()
 
 
+class SboxImportModule(Protocol):
+    def run(
+        self,
+        arguments: Sequence[str],
+        *,
+        clock: kernel_types.NativeClock,
+        live_role: Callable[[], Mapping[str, object]],
+    ) -> int: ...
+
+
+def _import_legacy(arguments: Sequence[str]) -> int:
+    """The explicit import command uses only the current native SBOX Root owner."""
+    kernel = load_kernel()
+
+    def live_role() -> Mapping[str, object]:
+        with _role_transaction() as directory:
+            record, _raw, _identity = _role_read(directory)
+            if (
+                record["stage"] != "LIVE"
+                or record["role"] != "sbox"
+                or not _role_owner_live(kernel, record)
+            ):
+                raise ImageError("IMAGE sbox import role unavailable")
+            return dict(record)
+
+    live_role()
+    module = cast(
+        "SboxImportModule", _image_module(LIB / "safebox_state.py", "_trader_sbox_state")
+    )
+    try:
+        return module.run(arguments, clock=kernel.NativeClock(), live_role=live_role)
+    except (OSError, ValueError, RuntimeError):
+        raise ImageError("IMAGE sbox import unconfirmed") from None
+
+
 def _wrapper(kind: Literal["vault", "ctl"], arguments: Sequence[str]) -> int:
     """Root wrapper coupling: only the activated, receipt-consistent release is executed."""
+    if kind == "vault" and tuple(arguments) == ("import-legacy", "/mnt/oldvault"):
+        return _import_legacy(arguments)
     # Without an activation, never read PID1 credentials or load the kernel.
     k = load_kernel() if release_declared() else None
     if k is not None:

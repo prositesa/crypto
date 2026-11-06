@@ -1404,3 +1404,122 @@ def test_actual_wrong_native_uid_cannot_obtain_a_lookup_history_receipt() -> Non
         )
     assert rpc._history == {}
     assert rpc._clean_terminals == {}
+
+
+def claimed_not_started_terminal(purpose: str, reason: str) -> dict[str, object]:
+    """Explicit terminal DATA; no native factory or authority is constructed."""
+    return {
+        **root_terminal(),
+        "purpose": purpose,
+        "disposition": "UNKNOWN",
+        "effect": "UNKNOWN",
+        "cleanup": "NOT_STARTED",
+        "reason": reason,
+        "phases": [],
+        "home_outcome": "UNCHANGED" if purpose == "LOGOUT" else "UNKNOWN",
+    }
+
+
+@pytest.mark.parametrize("purpose", ["LOGOUT", "REMOVE"])
+@pytest.mark.parametrize("reason", ["EFFECT_UNKNOWN", "ROOT_IO_REFUSED"])
+def test_claimed_not_started_codec_keeps_real_claim_but_no_completion_authority(
+    purpose: str, reason: str
+) -> None:
+    request = operation(purpose=purpose)
+    row = claimed_not_started_terminal(purpose, reason)
+    assert wire.terminal(wire.canonical(row), request, "4" * 64) == row
+    value = {**row, "format": "brain.account-operation.result.v1", "root_terminal_sha256": "8" * 64}
+    assert wire.decode_result(wire.canonical(value), request, "4" * 64) == value
+    helper = HelperClient(SystemClock(), frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+    forged = OwnedAccountOperationResult(request.provider_id, wire.canonical(value))
+    with pytest.raises(HelperHeldError, match="actual account operation result owner"):
+        helper.account_result_bytes(forged)
+    value["root_terminal_sha256"] = None
+    with pytest.raises(wire.AccountProtocolError):
+        wire.decode_result(wire.canonical(value), request, "4" * 64)
+
+
+@pytest.mark.parametrize(
+    ("purpose", "field", "bad"),
+    [
+        ("LOGOUT", "home_outcome", "UNKNOWN"),
+        ("REMOVE", "home_outcome", "UNCHANGED"),
+        ("LOGOUT", "reason", "REQUEST_REPLAYED"),
+        ("LOGOUT", "reason", "PROFILE_HELD"),
+        ("LOGOUT", "effect", "SIGNED_OUT"),
+        ("LOGOUT", "disposition", "COMPLETED"),
+        ("LOGOUT", "root_claim_id", None),
+        ("LOGOUT", "root_claim_sha256", None),
+        ("LOGOUT", "home_custody_sha256", None),
+    ],
+)
+def test_claimed_not_started_codec_refuses_relaxed_neighbor_shapes(
+    purpose: str, field: str, bad: object
+) -> None:
+    row = claimed_not_started_terminal(purpose, "EFFECT_UNKNOWN")
+    row[field] = bad
+    with pytest.raises(wire.AccountProtocolError):
+        wire.terminal(wire.canonical(row), operation(purpose=purpose), "4" * 64)
+
+
+@pytest.mark.parametrize("reason", ["EFFECT_UNKNOWN", "ROOT_IO_REFUSED"])
+def test_claimed_not_started_unknown_ack_keeps_provider_and_result_debt(
+    monkeypatch: pytest.MonkeyPatch, reason: str
+) -> None:
+    """Declared registry/transport DATA seams; UNKNOWN ACK is not clean closure."""
+
+    async def exercise() -> None:
+        execution, profile, request, _old = _terminal_owner_data(monkeypatch, disposition="UNKNOWN")
+        row = claimed_not_started_terminal("LOGOUT", reason)
+        row.update(format="brain.account-operation.result.v1", root_terminal_sha256="8" * 64)
+        result = OwnedAccountOperationResult(request.provider_id, wire.canonical(row))
+        execution.helper._account_results[request.provider_id] = result
+        acknowledgements: list[str] = []
+
+        class SessionData:
+            async def wait_complete(self) -> OwnedAccountOperationResult:
+                return result
+
+            async def cancel_and_wait(self) -> OwnedAccountOperationResult:
+                return result
+
+            async def aclose(self) -> None:
+                return None
+
+        async def start_data(*_args: object, **_kwargs: object) -> AccountOperationSession:
+            return cast("AccountOperationSession", SessionData())
+
+        async def ack_data(
+            action: str, _payload: dict[str, object], *, expires_mono_ns: int | None = None
+        ) -> tuple[dict[str, object], bytes, str]:
+            assert action == "complete"
+            assert expires_mono_ns is None
+            assert _payload == {"result": wire.decode(result.raw)}
+            acknowledgements.append(action)
+            return (
+                {
+                    "format": "brain.account-operation.complete.reply.v1",
+                    "nonce": "1" * 32,
+                    "operation_id": request.operation_id,
+                    "result_sha256": hashlib.sha256(result.raw).hexdigest(),
+                    "completion_record_hash": "9" * 64,
+                    "state": "UNKNOWN",
+                },
+                b"DATA UNKNOWN ACK",
+                "1" * 32,
+            )
+
+        monkeypatch.setattr(execution.helper, "start_account_operation", start_data)
+        monkeypatch.setattr(execution.current, "_exchange", ack_data)
+        with pytest.raises(wire.AccountProtocolError):
+            await execution.execute(cast("LaunchProfile", profile), request, asyncio.Event())
+        assert acknowledgements == ["complete"]
+        assert not execution.current.completed_clean(request, result, helper=execution.helper)
+        assert execution.slots.snapshot().total == 1
+        assert request.provider_id in execution._debts
+        assert execution.helper.account_result_bytes(result) == result.raw
+        await execution.aclose()
+        assert not execution._tasks
+        assert not execution._cancels
+
+    asyncio.run(exercise())

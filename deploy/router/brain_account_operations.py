@@ -963,11 +963,13 @@ def _history_terminal(
     if (
         value["disposition"] not in {"COMPLETED", "UNKNOWN"}
         or value["effect"] not in {"SIGNED_OUT", "REMOVED", "UNKNOWN"}
-        or value["cleanup"] not in {"COMPLETE", "UNCONFIRMED"}
+        or value["cleanup"] not in {"NOT_STARTED", "COMPLETE", "UNCONFIRMED"}
         or value["home_outcome"] not in {"UNCHANGED", "REMOVED_VERIFIED", "UNKNOWN"}
         or type(value["phases"]) is not list
         or len(value["phases"]) > _LOOKUP_PHASE_COUNT
     ):
+        raise OperationRefusedError("OPERATION_LOOKUP_TERMINAL_RELATION")
+    if value["cleanup"] == "NOT_STARTED" and not _claimed_not_started(value, original["purpose"]):
         raise OperationRefusedError("OPERATION_LOOKUP_TERMINAL_RELATION")
     phases = value["phases"]
     for index, phase in enumerate(phases):
@@ -998,6 +1000,21 @@ def _history_terminal(
     ):
         raise OperationRefusedError("OPERATION_LOOKUP_UNKNOWN_RELATION")
     return value.copy()
+
+
+def _claimed_not_started(value: Mapping[str, object], purpose: object) -> bool:
+    """Negative metadata only; a durable claim never becomes retry authority."""
+    return (
+        value["disposition"] == "UNKNOWN"
+        and value["effect"] == "UNKNOWN"
+        and value["cleanup"] == "NOT_STARTED"
+        and value["phases"] == []
+        and value["reason"] in ("EFFECT_UNKNOWN", "ROOT_IO_REFUSED")
+        and value["root_claim_id"] is not None
+        and value["root_claim_sha256"] is not None
+        and value["home_custody_sha256"] is not None
+        and value["home_outcome"] == ("UNCHANGED" if purpose == "LOGOUT" else "UNKNOWN")
+    )
 
 
 def _history_receipt(value: object) -> dict[str, object]:
@@ -1106,8 +1123,16 @@ def _history_phase_relation(
 ) -> None:
     """Match run's actual append order; verifier negatives need no finished row."""
     phases = cast("list[dict[str, object]]", terminal["phases"])
-    if stage == "START" and not phases:
+    if stage == "START" and not phases and not _claimed_not_started(terminal, terminal["purpose"]):
         raise OperationRefusedError("OPERATION_LOOKUP_TERMINAL_BEFORE_START")
+    if terminal["cleanup"] == "NOT_STARTED" and (
+        stage not in {"START", "LOGOUT_STARTED"}
+        or failed_capture is not None
+        or receipt is not None
+        or capture_unconfirmed
+        or not _claimed_not_started(terminal, terminal["purpose"])
+    ):
+        raise OperationRefusedError("OPERATION_LOOKUP_TERMINAL_PHASE_RELATION")
     expected = {
         "START": {0},
         "LOGOUT_STARTED": {0},

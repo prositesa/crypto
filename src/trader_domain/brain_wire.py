@@ -1038,8 +1038,22 @@ class AccountOperationResultV1(_AccountOperationIdentity):
             raise ValueError("phase order")
         if (self.root_claim_id is None) != (self.root_claim_sha256 is None):
             raise ValueError("claim pair")
-        if self.cleanup == "NOT_STARTED" and (
-            self.effect != "NONE_PROVEN" or self.phases or self.root_claim_id is not None
+        claimed_not_started = (
+            self.disposition == "UNKNOWN"
+            and self.effect == "UNKNOWN"
+            and self.cleanup == "NOT_STARTED"
+            and not self.phases
+            and self.root_claim_id is not None
+            and self.root_claim_sha256 is not None
+            and self.home_custody_sha256 is not None
+            and self.root_terminal_sha256 is not None
+            and self.reason in {"EFFECT_UNKNOWN", "ROOT_IO_REFUSED"}
+            and self.home_outcome == ("UNCHANGED" if self.purpose == "LOGOUT" else "UNKNOWN")
+        )
+        if (
+            self.cleanup == "NOT_STARTED"
+            and not claimed_not_started
+            and (self.effect != "NONE_PROVEN" or self.phases or self.root_claim_id is not None)
         ):
             raise ValueError("not-started consistency")
         if self.disposition == "COMPLETED":

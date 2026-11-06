@@ -85,7 +85,7 @@ from collections import Counter as _DgCounter
 
 from trader.store import writer_thread as _dg_wt
 
-_DG = {"calls": 0, "timeouts": [], "slow": [], "wait": _DgCounter(), "rf": _DgCounter(), "op": _DgCounter(), "test": [""]}
+_DG = {"calls": 0, "timeouts": [], "slow": [], "wait": _DgCounter(), "bounded": _DgCounter(), "bslow": [], "rf": _DgCounter(), "op": _DgCounter(), "test": [""]}
 _DG_B = (1, 5, 10, 25, 50, 100, 200, 300, 500, 1000, 2000, 5000)
 
 
@@ -135,12 +135,17 @@ def _dg_call(self, operation, *, wait_timeout_ms=None):  # type: ignore[no-untyp
     except TimeoutError:
         now = _dg_time.monotonic()
         st = rec["start"]
+        import sys as _dg_sys
+        import traceback as _dg_tb
+        wid = self._executor._threads and next(iter(self._executor._threads)).ident
+        frame = _dg_sys._current_frames().get(wid) if wid else None
+        stack = [] if frame is None else [f"{f.filename.rsplit('/', 2)[-1]}:{f.lineno}:{f.name}" for f in _dg_tb.extract_stack(frame)[-14:]]
         _DG["timeouts"].append({
             "test": _DG["test"][0], "op": rec["op"], "budget": wait_timeout_ms, "queued_before": rec["q"],
             "queue_wait_ms": None if st is None else round((st - rec["submit"]) * 1000, 1),
             "not_started_after_ms": round((now - rec["submit"]) * 1000, 1) if st is None else None,
             "exec_so_far_ms": None if st is None else round((now - st) * 1000, 1),
-            "require_full_ms": rec["rf"],
+            "require_full_ms": rec["rf"], "writer_stack": stack,
         })
         raise
     finally:
@@ -152,6 +157,10 @@ def _dg_call(self, operation, *, wait_timeout_ms=None):  # type: ignore[no-untyp
                 _DG["op"][_dg_bucket(e)] += 1
                 if rec["rf"] is not None:
                     _DG["rf"][_dg_bucket(rec["rf"])] += 1
+                if wait_timeout_ms is not None:
+                    _DG["bounded"][(wait_timeout_ms, _dg_bucket(w + e))] += 1
+                    if w + e > 100:
+                        _DG["bslow"].append((_DG["test"][0][-90:], rec["op"], wait_timeout_ms, round(w, 1), round(e, 1)))
                 if w + e > 150:
                     _DG["slow"].append((_DG["test"][0][-90:], rec["op"], round(w, 1), round(e, 1), rec["rf"] and round(rec["rf"], 1), rec["q"]))
 
@@ -170,6 +179,9 @@ def pytest_terminal_summary(terminalreporter):  # type: ignore[no-untyped-def]
     w(f"DGDIAG queue_wait_hist={sorted(_DG['wait'].items())}")
     w(f"DGDIAG op_exec_hist={sorted(_DG['op'].items())}")
     w(f"DGDIAG require_full_hist={sorted(_DG['rf'].items())}")
+    w(f"DGDIAG bounded_hist(budget,total_ms_bucket)={sorted(_DG['bounded'].items())}")
+    for b in sorted(_DG["bslow"], key=lambda b: -(b[3] + b[4]))[:40]:
+        w(f"DGDIAG BSLOW {b}")
     for t in _DG["timeouts"][:50]:
         w(f"DGDIAG TIMEOUT {t}")
     for s in sorted(_DG["slow"], key=lambda s: -(s[2] + s[3]))[:60]:

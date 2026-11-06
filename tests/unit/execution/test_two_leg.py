@@ -478,8 +478,10 @@ def test_a_backtest_book_and_malformed_pairs_are_refused() -> None:
 def test_a_duplicate_open_sends_nothing_again() -> None:
     r, plan, report = _opened()
     calls = len(r.all_calls())
-    assert asyncio.run(r.coordinator().open(plan)).phase is report.phase
+    second = r.coordinator()
+    assert asyncio.run(second.open(plan)) == report
     assert len(r.all_calls()) == calls
+    assert asyncio.run(second.poll(plan.trade_ref)).phase is PairPhase.OPEN
 
 
 def test_restart_replay_of_an_open_pair_sends_nothing() -> None:

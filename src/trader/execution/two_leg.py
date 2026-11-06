@@ -679,7 +679,9 @@ class TwoLegCoordinator:
         async with self._lock(plan.trade_ref):
             known = self._pairs.get(plan.trade_ref)
             if known is not None or self._rows(plan.trade_ref):
-                return self._report(known or self._replay(plan.trade_ref))
+                known = known or self._replay(plan.trade_ref)
+                self._pairs[plan.trade_ref] = known
+                return self._report(known)
             first = await self._thinner(plan) if self._authorized(plan.trade_ref) else None
             pair = _Pair(plan, (_Leg(plan.legs[0]), _Leg(plan.legs[1])), first)
             self._pairs[plan.trade_ref] = pair

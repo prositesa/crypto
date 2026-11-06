@@ -2165,6 +2165,7 @@ def stop_group(record: Mapping[str, Any], grace_s: int = ROUTER_STOP_GRACE_S) ->
 ROOT_ROLE_FENCE: Final = "uncertainty.json"
 ROOT_ROLE_MODE: Final = 0o700
 ROOT_ROLE_FILE_MODE: Final = 0o444
+ROOT_ROLE_RECORD_LIMIT: Final = 4096
 
 
 class _RootRoleScope:
@@ -3518,6 +3519,38 @@ try:
         refuse()
     if (stage["dev"], stage["ino"]) != expected_identity:
         refuse()
+    # This is the actual initial process, and exec preserves this native identity.
+    with open("/proc/self/stat", encoding="ascii") as proc:
+        fields = proc.read(4096).rpartition(") ")[2].split()
+    if len(fields) <= 19 or not fields[19].isdecimal() or int(fields[19]) <= 0:
+        refuse()
+    with open("/proc/sys/kernel/random/boot_id", encoding="ascii") as proc:
+        boot_id = proc.read(128).strip()
+    if re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", boot_id) is None:
+        refuse()
+    native_owner = {
+        "format": "linux-gate.role-bootstrap-owner.v1", "run": run,
+        "dev": actual.st_dev, "ino": actual.st_ino,
+        "pid": os.getpid(), "pgid": os.getpgrp(), "session": os.getsid(0),
+        "start_ticks": int(fields[19]), "boot_id": boot_id,
+        "namespaces": {name: os.stat("/proc/self/ns/" + name).st_ino
+                       for name in ("pid", "user", "time", "mnt")},
+    }
+    encoded_owner = json.dumps(native_owner, sort_keys=True, separators=(",", ":")).encode("ascii")
+    owner_fd = os.open("bootstrap-owner.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL |
+                       os.O_NOFOLLOW | os.O_CLOEXEC, 0o444, dir_fd=parent)
+    owned.append(owner_fd)
+    left = memoryview(encoded_owner)
+    while left:
+        check_timer()
+        written = os.write(owner_fd, left)
+        if written <= 0:
+            refuse()
+        left = left[written:]
+    os.fchmod(owner_fd, 0o444)
+    os.fsync(owner_fd)
+    os.fsync(parent)
+    close_owned(owner_fd)
     raw = read(parent, "binding.json", 4194304)
     if hashlib.sha256(raw).hexdigest() != binding_sha:
         refuse()
@@ -3940,6 +3973,57 @@ def _root_role_module() -> _InstalledRoleControl:
     return cast("_InstalledRoleControl", module)
 
 
+def _root_role_initial_owner(directory: int, run: str) -> dict[str, Any]:
+    fd = os.open(
+        "bootstrap-owner.json", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
+    )
+    try:
+        before = os.fstat(fd)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or (before.st_uid, before.st_gid) != (0, 0)
+            or before.st_nlink != 1
+            or stat.S_IMODE(before.st_mode) != ROOT_ROLE_FILE_MODE
+            or not 0 < before.st_size <= ROOT_ROLE_RECORD_LIMIT
+        ):
+            raise InfraError("installed-role initial owner custody refused")
+        raw = os.read(fd, ROOT_ROLE_RECORD_LIMIT + 1)
+        if len(raw) != before.st_size or _RootRoleFence.stat_identity(
+            os.fstat(fd)
+        ) != _RootRoleFence.stat_identity(before):
+            raise InfraError("installed-role initial owner changed")
+        named = os.stat("bootstrap-owner.json", dir_fd=directory, follow_symlinks=False)
+        if _RootRoleFence.stat_identity(named) != _RootRoleFence.stat_identity(before):
+            raise InfraError("installed-role initial owner was replaced")
+    finally:
+        os.close(fd)
+    body = json.loads(raw)
+    actual = os.fstat(directory)
+    expected = {
+        "format": "linux-gate.role-bootstrap-owner.v1",
+        "run": run,
+        "dev": actual.st_dev,
+        "ino": actual.st_ino,
+        "pid": os.getpid(),
+        "pgid": os.getpgrp(),
+        "session": os.getsid(0),
+        "start_ticks": process_start(os.getpid()),
+        "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip(),
+        "namespaces": {
+            name: Path("/proc/self/ns", name).stat().st_ino
+            for name in ("pid", "user", "time", "mnt")
+        },
+    }
+    if (
+        expected["start_ticks"] is None
+        or not isinstance(body, dict)
+        or raw != _role_canonical(body)
+        or _role_canonical(body) != _role_canonical(expected)
+    ):
+        raise InfraError("installed-role initial native owner binding refused")
+    return body
+
+
 def _root_role_publish_owner(directory: int, run: str) -> None:
     owner = {"run": run, "pid": os.getpid(), **owner_record()}
     raw = _role_canonical(owner)
@@ -4012,6 +4096,7 @@ def router_role_inner_main(run: str) -> int:
     try:
         if scope.directory is None:
             raise InfraError("installed-role protected run is absent")
+        _root_role_initial_owner(scope.directory, run)
         _root_role_publish_owner(scope.directory, run)
         lock = RouterLock.acquire(Path(ROUTER_RUNS), run)
         fence = _RootRoleFence(scope, run)  # BEFORE any child or global-prefix effect.

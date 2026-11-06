@@ -485,8 +485,10 @@ def test_a_sent_trailing_stop_is_confirmed_by_its_client_id_from_position_list()
     def venue(target: str, query: Mapping[str, str]) -> tuple[int, object]:
         assert target == "/v5/position/list"
         assert query["symbol"] == "BTCUSDT"
+        # A stray activePrice is planted on purpose: position/list does not carry one (DOC), and
+        # even if it did, the read must not take the activation price from it (B3).
         return 200, bybit_list(
-            [position_row(trailingStop=params["trailingStop"], activePrice=params["activePrice"])]
+            [position_row(trailingStop=params["trailingStop"], activePrice="999.75")]
         )
 
     reader = LoopbackReader(venue)
@@ -502,7 +504,9 @@ def test_a_sent_trailing_stop_is_confirmed_by_its_client_id_from_position_list()
         AlgoStatus.NEW,
     )
     assert algo.side is OrderSide.SELL
-    assert algo.trigger_price == Decimal("110.25")
+    # B3: the activation price is the journalled request's (sent as activePrice), never a read.
+    assert algo.trigger_price is None
+    assert params["activePrice"] == "110.25"
     assert algo.ownership is Ownership.OWN
 
 

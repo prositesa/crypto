@@ -2613,8 +2613,18 @@ def _assert_e8_face_context(source: str) -> None:
     # The amend record (DurableAmendContext) reaches the face only inside the shared
     # DispatchContext of face_context.py, whose one exact import _assert_shared_face_records
     # pins; the face itself imports nothing from trader_domain.venue_amend.
+    # E2's native DATA owner observes the SAME keyless channel after TX2. This
+    # admits that exact concrete type, not the module's other bridges or helpers.
+    native_data = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom) and node.module == "trader.adapters.base.gate_face"
+    ]
+    assert len(native_data) == 1
+    assert native_data[0].level == 0
+    assert [(item.name, item.asname) for item in native_data[0].names] == [("NativeGateData", None)]
     assert all(
-        node.level == 0 and node.module in allowed
+        node.level == 0 and (node.module in allowed or node is native_data[0])
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
     )
@@ -3093,6 +3103,38 @@ def test_e8_face_cannot_import_the_amend_helpers_itself() -> None:
         assert changed != source
         with pytest.raises(AssertionError):
             _assert_e8_face_context(changed)
+
+
+@pytest.mark.parametrize(
+    "replacement",
+    [
+        "*",
+        "NativeGateData as OtherOwner",
+        "NativeGateData, GateFace",
+        "GateFace",
+        "NativeGateData\nfrom trader.adapters.base.gate_face import NativeGateData",
+        "LOCAL_IMPORT",
+    ],
+)
+def test_e2_native_gate_data_import_cannot_admit_other_helpers_or_aliases(
+    replacement: str,
+) -> None:
+    source = (SRC_ROOT / "trader/adapters/binance/trade_face.py").read_text(encoding="utf-8")
+    original = "from trader.adapters.base.gate_face import NativeGateData"
+    assert source.count(original) == 1
+    if replacement == "LOCAL_IMPORT":
+        changed = source.replace(original, "").replace(
+            "    def bind_native_data(self, owner: NativeGateData) -> None:\n",
+            "    def bind_native_data(self, owner: NativeGateData) -> None:\n"
+            "        from trader.adapters.base.gate_face import NativeGateData\n",
+        )
+    else:
+        changed = source.replace(
+            original, "from trader.adapters.base.gate_face import " + replacement
+        )
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_e8_face_context(changed)
 
 
 def _assert_si4_signing_vocabulary_occurrences(findings: list[Violation]) -> None:

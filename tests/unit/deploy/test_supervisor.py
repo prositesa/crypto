@@ -1277,7 +1277,6 @@ def _root_maintenance_native_case(directory: Path) -> None:  # noqa: PLR0915 -- 
         for refused in (
             sup.ServiceSpec("sshd", ("/fixture/sshd", "-D"), Path("/")),
             sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), directory),
-            sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), Path("/"), (1001,)),
         ):
             with pytest.raises(sup.SupervisorError, match="SSH only"):
                 sup.Supervisor.for_maintenance(
@@ -1287,6 +1286,8 @@ def _root_maintenance_native_case(directory: Path) -> None:  # noqa: PLR0915 -- 
                     run=control,
                     logs=sink,
                 )
+        with pytest.raises(sup.SupervisorError, match="sshd groups refused"):
+            sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), Path("/"), (1001,))
         foreign_runtime = sup.Runtime(sup.ServiceSpec("core", ("/fixture/python",), Path("/")))
         with pytest.raises(sup.SupervisorError, match="cannot launch"):
             owner.start(foreign_runtime, 0)

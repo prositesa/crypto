@@ -124,13 +124,48 @@ def _child(read_fd: int, report_fd: int) -> None:
     os.close(3)
 
 
-def _wait(pid: int, deadline: float) -> int:
-    while time.monotonic() < deadline:  # noqa: TID251 - native control deadline
+def _timer(seconds: int) -> int:
+    """Arm once: the kernel owns expiration; no host-clock read or deadline renewal."""
+    fd = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
+    try:
+        os.timerfd_settime_ns(fd, initial=seconds * 1_000_000_000, interval=0)
+    except BaseException:
+        os.close(fd)
+        raise
+    return fd
+
+
+def _ready(fd: int, timer: int) -> None:
+    ready, _, _ = select.select([fd, timer], [], [])
+    # Never consume expiration: it stays latched across every operation wait.
+    require(timer not in ready and fd in ready)
+
+
+def _wait(pid: int, timer: int) -> int:
+    pid_fd = os.pidfd_open(pid)
+    try:
+        _ready(pid_fd, timer)
         found, status = os.waitpid(pid, os.WNOHANG)
-        if found == pid:
-            return status
-        select.select([], [], [], 0.01)
-    raise ControlError("SI9_ROOT_CHILD_NOT_REAPED")
+        require(found == pid)
+        return status
+    finally:
+        os.close(pid_fd)
+
+
+def _contain(pid: int) -> None:
+    timer = -1
+    try:
+        timer = _timer(2)  # Separate existing failure-containment allowance.
+        _wait(pid, timer)
+    finally:
+        try:
+            if timer >= 0:
+                os.close(timer)
+        finally:
+            # Even timer/pidfd/close failure cannot bypass a final owned reap attempt.
+            # Nonblocking: missing timer support never permits an unbounded wait.
+            with suppress(ChildProcessError):
+                os.waitpid(pid, os.WNOHANG)
 
 
 def _retire(fds: tuple[int, ...], pid: int, *, reaped: bool) -> None:
@@ -156,9 +191,10 @@ def _retire(fds: tuple[int, ...], pid: int, *, reaped: bool) -> None:
                 except OSError as error:
                     failure = failure or error
                 try:
-                    _wait(pid, time.monotonic() + 2)  # noqa: TID251 - failure containment only
+                    _contain(pid)
                 except (OSError, ControlError) as error:
                     failure = failure or error
+
     if failure is not None:
         raise ControlError("SI9_ROOT_RETIREMENT_UNCONFIRMED") from failure
 
@@ -170,11 +206,23 @@ def run() -> dict[str, Any]:
     pins = {
         name: protected_hash(root / name) for name in ("linux_si9_root_control.py", "linux_gate.py")
     }
-    deadline = time.monotonic() + SECONDS  # noqa: TID251 - native control deadline
-    read_fd = write_fd = report_read = report_write = -1
+    read_fd = write_fd = report_read = report_write = timer = -1
     pid = 0
     reaped = False
     try:
+        require(
+            all(
+                hasattr(os, name)
+                for name in (
+                    "timerfd_create",
+                    "timerfd_settime_ns",
+                    "TFD_CLOEXEC",
+                    "TFD_NONBLOCK",
+                    "pidfd_open",
+                )
+            )
+        )
+        timer = _timer(SECONDS)
         read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
         os.fchown(read_fd, 1010, 1010)
         os.fchmod(read_fd, 0o600)
@@ -183,6 +231,7 @@ def run() -> dict[str, Any]:
         if pid == 0:
             code = 1
             try:
+                os.close(timer)
                 _child(read_fd, report_write)
                 code = 0
             finally:
@@ -192,12 +241,11 @@ def run() -> dict[str, Any]:
         closing, report_write = report_write, -1
         os.close(closing)
         require(os.write(write_fd, KAT) == len(KAT))
-        ready, _, _ = select.select([report_read], [], [], max(0, deadline - time.monotonic()))  # noqa: TID251 - native control deadline
-        require(bool(ready))
+        _ready(report_read, timer)
         observed = json.loads(os.read(report_read, 4097))
         closing, write_fd = write_fd, -1
         os.close(closing)
-        status = _wait(pid, deadline)
+        status = _wait(pid, timer)
         reaped = True
         require(status == 0 and isinstance(observed, dict) and observed.get("pid") == pid)
         require(pins == {name: protected_hash(root / name) for name in pins})
@@ -214,7 +262,7 @@ def run() -> dict[str, Any]:
             "fifo_writer_closed": True,
         }
     finally:
-        _retire((read_fd, write_fd, report_read, report_write), pid, reaped=reaped)
+        _retire((read_fd, write_fd, report_read, report_write, timer), pid, reaped=reaped)
 
 
 def main() -> int:

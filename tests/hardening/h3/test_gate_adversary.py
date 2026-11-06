@@ -51,7 +51,7 @@ import struct
 import sys
 import threading
 from collections.abc import Callable, Iterator, Mapping
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import replace
 from pathlib import Path
 from types import MappingProxyType
@@ -195,9 +195,17 @@ def write_answer(box: Box, request: wire.WriteRequest) -> dict[str, object]:
 
 
 def raw_answer(box: Box, data: bytes, role: str = "core") -> dict[str, object] | None:
-    """Raw bytes on an admitted lease; None when the gate closed the connection."""
+    """Raw bytes on an admitted lease; None when the gate closed the connection.
+
+    The gate may close while our own send is still in flight: conn._read_body refuses an
+    over-the-cap length after the 4-byte prefix and read_any closes the lease, so the rest of a
+    large frame meets a closed peer (EPIPE, or ECONNRESET). That is the close under test, so an
+    error of the send is taken as it and the answer is still read: a reply the gate had sent
+    would still be returned, and the caller's ``is None`` would fail.
+    """
     with served("sbox.sock", role, box.handler()) as peer:
-        peer.stream.sendall(data)
+        with suppress(BrokenPipeError, ConnectionResetError):  # closed by the gate mid-send
+            peer.stream.sendall(data)
         try:
             return read_frame(peer.stream)
         except ConnectionResetError:  # closed with our bytes still unread: closed all the same

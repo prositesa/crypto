@@ -6,10 +6,11 @@ grants no current ENTRY, source authentication or durable recovery authority.
 Supplied transport/clock/budgets are borrowed; only probe sessions are owned.
 """
 
-from asyncio import Lock, current_task
+from asyncio import Lock, current_task, get_running_loop
 from collections.abc import Callable, Mapping
 from contextvars import ContextVar, Token
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from trader.adapters.base.transport import (
     HttpSession,
@@ -40,7 +41,15 @@ from trader.risk.clock_source import (
     OwnedClockConfig,
     _copy_clock_policy,
 )
+from trader.risk.durable_state import decode_state
 from trader.risk.memory_store import MemoryRiskRepository, OwnedClockController
+from trader.store.repos.risk_publication import RiskPublicationRepository
+from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service.risk_wiring import DurableRiskPublication
+
+if TYPE_CHECKING:
+    from trader.risk.durable_repository import DurableRiskRepository
+    from trader.store.connection import WriterConnection
 from trader_domain.clock import (
     MAX_CONSECUTIVE_FAILURES,
     NS_PER_MS,
@@ -556,6 +565,173 @@ class BinanceClockBundle:
             read_client=client,
             clock_service=self._service,
         )
+
+
+class DurableBinanceClockBundle:
+    """Restore an existing native FULL publication and build its fresh public readers.
+
+    This constructor performs Store verification in an owned startup worker. It
+    creates no genesis, credentials or network session. HTTP and Store are borrowed;
+    the actual provider installs only fresh reads into this financial owner's clock.
+    """
+
+    @property
+    def financial(self) -> "DurableRiskPublication":
+        self._require_ready()
+        return self._financial
+
+    def __init__(  # noqa: C901, PLR0915 -- One native provider/Store/clock construction graph.
+        self,
+        *,
+        settings: BinanceReadSettings,
+        transport: HttpTransport,
+        clock: Clock,
+        budgets: Mapping[HostKind, WeightBudget],
+        store: "ExecutionStoreRuntime",
+    ) -> None:
+        if type(store) is not ExecutionStoreRuntime or store.clock is not clock:
+            raise TypeError("NATIVE_CLOCK_SAME_STORE_REQUIRED")
+        try:
+            get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            raise ValueError("DURABLE_CLOCK_STARTUP_WORKER_REQUIRED")
+        if hasattr(self, "_ready"):
+            raise RuntimeError("clock bundle cannot be reinitialized")
+        self._ready = False
+        self._settings = _settings(settings)
+        self._transport = transport
+        self._clock = clock
+        if any(type(host) is not HostKind for host in budgets):
+            raise TypeError("budget mapping keys must be native HostKind values")
+        self._budgets = _checked_budgets(budgets)
+        cell, provider = (_InvalidationCell(), _Provider())
+        handler = cell.invalidate
+        client = ReadClient(
+            settings=self._settings,
+            transport=transport,
+            budgets=self._budgets,
+            signer=None,
+            on_clock_refused=handler,
+        )
+
+        def restore(writer: "WriterConnection") -> DurableRiskPublication:
+            if writer is not store.core_writer._writer or store.core_writer.clock is not clock:  # noqa: SLF001 -- Original same-thread native handle identity.
+                raise ValueError("NATIVE_CLOCK_WRITER_CHANGED")
+            with writer.transaction():
+                current = RiskPublicationRepository(store.core_writer).load_snapshot()
+                if current is None:
+                    raise ValueError("NATIVE_FINANCIAL_PUBLICATION_UNAVAILABLE")
+                restored = decode_state(current)
+                if len(restored.books) != 1:
+                    raise ValueError("NATIVE_FINANCIAL_BOOK_REQUIRED")
+                book = restored.books[0]
+                financial = DurableRiskPublication(
+                    store.core_writer,
+                    states=book.states,
+                    ledgers=(book.ledger,),
+                    clock_config=OwnedClockConfig(
+                        source=VenueId.BINANCE,
+                        policy=self._settings.clock_policy,
+                        clock=clock,
+                        time_source=provider,
+                    ),
+                )
+                if financial.repository.financial_snapshot() != current:
+                    raise ValueError("NATIVE_FINANCIAL_RESTORE_CHANGED")
+                return financial
+
+        self._financial = store.core_writer.call(restore, wait_timeout_ms=store.journal_timeout_ms)
+        repository = self._financial.repository
+        owner = repository.clock_source()
+        if type(owner) is not OwnedClockController or owner is not repository.clock_source():
+            raise TypeError("bootstrap needs its actual repository clock controller")
+        if owner.capture().source is not VenueId.BINANCE:
+            raise ValueError("Binance bootstrap requires its actual BINANCE source")
+        cell.bind(owner)
+        reader = _OwnedExchangeTime(owner, clock)
+
+        def exchange_now() -> ExchangeNow:
+            estimate = reader.estimate()
+            if (
+                not estimate.usable_for_signing
+                or estimate.offset_ns is None
+                or estimate.uncertainty_ns is None
+            ):
+                raise ClockOffsetUnavailableError(
+                    "no usable clock offset: "
+                    + ", ".join(reason.value for reason in estimate.reasons)
+                )
+            now_ns = clock.now_utc_ns() + estimate.offset_ns
+            uncertainty_ms = (estimate.uncertainty_ns + NS_PER_MS - 1) // NS_PER_MS
+            return ExchangeNow(now_ms=now_ns // NS_PER_MS, uncertainty_ms=uncertainty_ms)
+
+        market = BinanceMarketClient(
+            client, budgets=self._budgets, clock=clock, exchange_now=exchange_now
+        )
+        window = RestRttWindow()
+        metered = MeteredRest(market, clock, window)
+        provider.bind(owner, metered)
+        service = _BinanceClockService(
+            owner=owner,
+            provider=provider,
+            reader=reader,
+            settings=self._settings,
+            transport=transport,
+            client=client,
+            clock_refused=handler,
+        )
+        self._repository = repository
+        self._service = service
+        self._reader = reader
+        self._market = market
+        self._metered = metered
+        self._window = window
+        self._cell = cell
+        self._handler = handler
+        self._raw_client = client
+        self._ready = True
+
+    def _require_ready(self) -> None:
+        if not self._ready:
+            raise RuntimeError("clock bundle bootstrap is incomplete")
+
+    @property
+    def repository(self) -> "DurableRiskRepository":
+        """The actual single root created by this native composition."""
+        self._require_ready()
+        return self._repository
+
+    @property
+    def service(self) -> OwnedClockService:
+        """The fixed L0-facing service; no mutable estimator is exposed."""
+        self._require_ready()
+        return self._service
+
+    @property
+    def exchange_time(self) -> OwnedExchangeTime:
+        """Read-only corrected/signing source for this actual owner."""
+        self._require_ready()
+        return self._reader
+
+    @property
+    def market(self) -> BinanceMarketClient:
+        """The actual unsigned market facade around the fixed raw client."""
+        self._require_ready()
+        return self._market
+
+    @property
+    def metered_rest(self) -> MeteredRest:
+        """The one wrapper whose successful small reads feed the shared window."""
+        self._require_ready()
+        return self._metered
+
+    @property
+    def rtt_window(self) -> RestRttWindow:
+        """The actual window shared by this composition."""
+        self._require_ready()
+        return self._window
 
 
 def build_binance_clock_bundle(

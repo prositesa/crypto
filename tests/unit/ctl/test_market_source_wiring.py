@@ -1,20 +1,28 @@
 """Native one-world source binding; controlled ports never become authority."""
 
-from dataclasses import fields
-from typing import Any
+from dataclasses import fields, replace
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
+from tests.unit.binance_read.scripted import ScriptedTransport
 from tests.unit.ctl.market_source_support import native_world
+from tests.unit.execution.test_reservations_handoff import handoff_rig
 from tests.unit.marketdata.candlekit import make_history_settings
+from tests.unit.marketdata.hubkit import LoggingTransport, VirtualWaiter
 from tests.unit.marketdata.support import RecordingMarketSourceWriter
+from trader.adapters.binance.adapter import default_budgets
+from trader.admin.ctl.clock_service import DurableBinanceClockBundle
 from trader.admin.ctl.market_source import build_binance_market_source
 from trader.marketdata.loopmon import LagMonitor
-from trader.marketdata.session import HubParts
+from trader.marketdata.session import HubParts, MarketHub
 from trader.marketdata.state import MarketStateStore, MarketViewImpl
 from trader_domain.clock import ManualClock
 from trader_domain.market_source import MarketSeriesSource, MarketSourcePublishStatus
 from trader_domain.venues import VenueId
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def test_actual_fixed_world_binds_once_without_request_or_stream_start() -> None:
@@ -148,3 +156,46 @@ def test_diagnostic_writer_is_explicit_fresh_and_never_native_authority() -> Non
         "symbols",
         "verdict",
     }
+
+
+def test_native_market_binds_to_same_restored_durable_root_without_donating_frames(
+    tmp_path: "Path",
+) -> None:
+
+    with handoff_rig(tmp_path) as current:
+        model = native_world(bind=False)
+        clock = current.runtime.clock
+        assert type(clock) is ManualClock
+        transport = ScriptedTransport(clock)
+        transport.respond_time()
+        bundle = DurableBinanceClockBundle(
+            settings=model.bundle._settings,
+            transport=transport,
+            clock=clock,
+            budgets=default_budgets(model.bundle._settings, clock),
+            store=current.runtime,
+        )
+        source = build_binance_market_source(bundle)
+        before = bundle.repository.financial_snapshot()
+        parts = replace(
+            model.parts,
+            clock=clock,
+            transport=LoggingTransport(clock, []),
+            rest=bundle.metered_rest,
+            clock_service=bundle.service,
+            source_writer=source.writer,
+            waiter=VirtualWaiter(clock),
+        )
+        hub = MarketHub(parts, model.config)
+        source.bind(hub)
+        frame = source.reader.capture()
+        assert frame is not None
+        assert bundle.repository.market_source() is source.reader
+        assert source.reader is not model.source.reader
+        assert source.reader.capture() is not model.source.reader.capture()
+        assert bundle.repository.financial_snapshot() == before
+        assert frame.quality is None
+        assert frame.listings == ()
+        assert frame.instruments == ()
+        assert frame.books == ()
+        assert transport.requests == []

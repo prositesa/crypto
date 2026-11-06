@@ -5,7 +5,10 @@ Owner document: .cache/si-design/PLAN.md 4.4 (gate.write; no automatic retry), 4
 client id ... Expected: zero hits") and the H1 duplicate-order adversary ("refused-then-resent, a
 GUARD.RATE retry racing the original"). The two defects were found by the non-author H1 adversary
 (reproducers .cache/hardening/h1/defects/gate_replayed_client_id.py and gate_cancel_rate_race.py);
-the scenarios below are those reproducers as regression tests.
+the scenarios below are those reproducers as regression tests. The one re-placement the plan
+defines (4.5 G14 (6): gate.replace_stop places new_stop again after the venue's pinned
+two-stops refusal, in the bridge's step (iii) or cancel-first) is admitted exactly while the
+journal's last row of the id is that refusal; every other journaled state stays a replay.
 
 Every race is driven by the test's own threads and events (a journal that holds one INTENT row
 until it is released, or a barrier): no sleep and no host clock. Each fix is also shown to be
@@ -13,6 +16,7 @@ load-bearing: the ``test_mutant_*`` tests revert it IN MEMORY (a patched attribu
 disk) and require the same scenario to show the old defect again.
 """
 
+import dataclasses
 import functools
 import sys
 import threading
@@ -51,7 +55,7 @@ from trader_safebox.gate.weight import (
 )
 from trader_safebox.guard.rules import Lane
 from trader_safebox.vault.clock import Clock
-from trader_safebox.wire import FaultPhase, GateOutcomeKind, NotReadyReason, Venue
+from trader_safebox.wire import FaultPhase, GateEffect, GateOutcomeKind, NotReadyReason, Venue
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="Linux journal (O_NOFOLLOW)")
 
@@ -520,6 +524,107 @@ def test_a_cancel_refused_by_g18_holds_no_cancel_count(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------------------------
+# G14 (6): gate.replace_stop places its new_stop once more after the venue refused it
+# ---------------------------------------------------------------------------------------------
+
+TWO_STOPS = Delivered(400, {}, b'{"code":-4999,"msg":"uniqueness"}')
+"""The venue's refusal of new_stop's first placement (SI6's bridge pins the U8 code)."""
+MAY_STAND: dict[str, Delivered | Undelivered] = {
+    "sent-2xx": Delivered(200, {}, b'{"ok":true}'),
+    "sent-5xx": Delivered(503, {}, b'{"code":-1007}'),
+    "fault-write": Undelivered(FaultPhase.WRITE),
+    "fault-read": Undelivered(FaultPhase.READ),
+}
+"""First answers after which new_stop's id may stand on the venue (or is indeterminate)."""
+
+
+def first_move(
+    root: Path, answer: Delivered | Undelivered
+) -> tuple[Gate, wire.WriteRequest, wire.GateOutcome]:
+    """new_stop's first placement inside a gate.replace_stop, answered ``answer``."""
+    gate = make_gate(root, guard=ReducingGuard())
+    gate.dispatcher.answer = answer
+    request = reduce_close(own_id("stp", 50))
+    first = gate.pipeline.handle_move(request, role="core", effect=GateEffect.RISK_REDUCING)
+    gate.dispatcher.answer = Delivered(200, {}, b'{"ok":true}')
+    return gate, request, first
+
+
+def move_again(gate: Gate, request: wire.WriteRequest, after: wire.GateOutcome) -> wire.GateOutcome:
+    return gate.pipeline.handle_move(
+        request, role="core", effect=GateEffect.RISK_REDUCING, again_after=after
+    )
+
+
+def test_a_move_places_its_refused_new_stop_once_more(tmp_path: Path) -> None:
+    gate, request, first = first_move(tmp_path, TWO_STOPS)
+    assert first.outcome is GateOutcomeKind.SENT  # the venue's 4xx: nothing of it stands
+    rows = journal_rows(tmp_path)
+    placed = move_again(gate, request, first)
+    assert placed.outcome is GateOutcomeKind.SENT  # the bridge's (iii) or cancel-first
+    assert len(gate.dispatcher.sent) == 2
+    assert journal_rows(tmp_path) == rows + 2  # INTENT before the signature, then SENT
+    assert gate.pipeline._placing == set()
+    # Placed now: neither the same refusal, nor a new move, nor a gate.write places it again.
+    for replay in (
+        move_again(gate, request, first),
+        gate.pipeline.handle_move(request, role="core", effect=GateEffect.RISK_REDUCING),
+        gate.pipeline.handle(again(request, "REQ2"), role="core"),
+    ):
+        assert code_of(replay) == (GuardCode.ALLOWLIST, RefusalKind.CATEGORICAL, None)
+    assert len(gate.dispatcher.sent) == 2
+
+
+@pytest.mark.parametrize("answer_name", sorted(MAY_STAND))
+def test_a_move_never_places_again_an_id_that_may_stand(answer_name: str, tmp_path: Path) -> None:
+    gate, request, first = first_move(tmp_path, MAY_STAND[answer_name])
+    rows = journal_rows(tmp_path)
+    assert code_of(move_again(gate, request, first)) == (
+        GuardCode.ALLOWLIST, RefusalKind.CATEGORICAL, None,
+    )  # fmt: skip
+    assert len(gate.dispatcher.sent) == 1  # zero bytes for the replay
+    assert journal_rows(tmp_path) == rows  # and no journal row
+
+
+def test_a_move_admits_only_the_refusal_the_journal_holds(tmp_path: Path) -> None:
+    gate, request, first = first_move(tmp_path / "forged", TWO_STOPS)
+    assert first.sent is not None
+    for forged in (
+        dataclasses.replace(first, request_id="OTHER"),
+        dataclasses.replace(first, sent=dataclasses.replace(first.sent, body='{"code":-2010}')),
+        dataclasses.replace(first, sent=dataclasses.replace(first.sent, status=401)),
+    ):
+        assert code_of(move_again(gate, request, forged))[0] is GuardCode.ALLOWLIST
+    assert len(gate.dispatcher.sent) == 1
+    key = WriteKey("BINANCE", "USD_M", "BTCUSDT", request.client_id)
+    for name, standing in (
+        ("other-key", WriteKey("BINANCE", "COIN_M", "BTCUSD_PERP", request.client_id)),
+        ("later-row", key),
+    ):
+        gate, request, first = first_move(tmp_path / name, TWO_STOPS)
+        # The id on another key, or a later row of the refused key with no known outcome.
+        gate.journal.record(standing, "p", WriteState.INTENT, action=WriteAction.PLACE)
+        assert code_of(move_again(gate, request, first))[0] is GuardCode.ALLOWLIST
+        assert len(gate.dispatcher.sent) == 1
+
+
+def test_a_folded_refusal_is_read_back_from_its_day_file(tmp_path: Path) -> None:
+    gate, request, first = first_move(tmp_path, TWO_STOPS)
+    clock = gate.clock
+    clock.advance(DAY_NS)
+    gate.journal.record(
+        WriteKey("BINANCE", "USD_M", "BTCUSDT", own_id("cls", 51)), "r", WriteState.SENT,
+        action=WriteAction.PLACE,
+    )  # fmt: skip
+    gate.journal.sync()  # the refusal's day is folded into the index and forgotten in memory
+    gate.journal.close()
+    gate = make_gate(tmp_path, clock=clock, guard=ReducingGuard())  # exchange clocks known now
+    assert request.client_id not in {key.client_id for key in gate.journal._recent}
+    assert move_again(gate, request, first).outcome is GateOutcomeKind.SENT
+    assert len(gate.dispatcher.sent) == 1
+
+
+# ---------------------------------------------------------------------------------------------
 # The fixes are load-bearing: each in-memory mutant brings its defect back
 # ---------------------------------------------------------------------------------------------
 
@@ -532,6 +637,19 @@ def test_mutant_without_the_journal_check_sends_a_replay_twice(
         _, second, sends, _, _ = replay_after(tmp_path / name, ANSWERS[name])
         assert second.outcome is not GateOutcomeKind.REFUSED
         assert sends == 2  # H1-D1 as reproduced: two POSTs under one client id
+
+
+def test_mutant_without_the_refusal_check_places_a_standing_id_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(Journal, "placement_refused", lambda *_args, **_kwargs: True)
+    gate, request, first = first_move(tmp_path, TWO_STOPS)
+    gate.journal.record(
+        WriteKey("BINANCE", "COIN_M", "BTCUSD_PERP", request.client_id), "p", WriteState.SENT,
+        action=WriteAction.PLACE,
+    )  # fmt: skip
+    assert move_again(gate, request, first).outcome is GateOutcomeKind.SENT
+    assert len(gate.dispatcher.sent) == 2  # a standing id placed again under the move's pass
 
 
 def test_mutant_without_the_claim_sends_a_concurrent_replay_twice(

@@ -3,7 +3,7 @@
 import asyncio
 from pathlib import Path
 from threading import Event
-from typing import cast
+from typing import Any, cast
 
 import pytest
 
@@ -60,12 +60,12 @@ def changes(owner: WriterThread) -> tuple[object, ...]:
 
 
 def test_orders_are_verified_bounded_stably_ordered_and_never_write(owner: WriterThread) -> None:
-    journal = DbJournal(owner, timeout_ms=500)
+    journal = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     records = [make_record(seed) for seed in (0, 2, 1)]
     for record in records:
         journal.reserve(record)
     before = changes(owner)
-    result = read(StoreAdminReads(owner, timeout_ms=500), orders(2))
+    result = read(StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), orders(2))
     assert result is not None
     assert result.as_of_utc_ns == owner.clock.now_utc_ns()
     assert [dict(row)["client_id"] for row in result.rows] == [
@@ -145,7 +145,9 @@ def test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes(
         # No old worker or admission may lend BUSY to the next actual read.
         started.clear()
         release.clear()
-        pending = asyncio.create_task(StoreAdminReads(owner, timeout_ms=500).read(orders()))
+        pending = asyncio.create_task(
+            StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).read(orders())
+        )
         try:
             assert await asyncio.to_thread(started.wait, timeout_s())
             assert not pending.done()
@@ -173,7 +175,7 @@ def test_real_materialized_or_sql_failure_is_unavailable_without_write(
     if fault == "unsafe":
         observed(owner, order_id="unsafe\n")
     else:
-        DbJournal(owner, timeout_ms=500).reserve(make_record())
+        DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(make_record())
         statement = (
             'UPDATE "order" SET cum_qty=9,revision=revision+1'
             if fault == "tamper"
@@ -183,8 +185,12 @@ def test_real_materialized_or_sql_failure_is_unavailable_without_write(
     before = changes(owner)
     if fault == "sql":
         with pytest.raises(AdminReadError, match=r"^ADMIN_READ_DATABASE_UNAVAILABLE$"):
-            asyncio.run(AdminReadRepository(owner, timeout_ms=500).orders(RiskBook.LIVE, 1))
-    assert read(StoreAdminReads(owner, timeout_ms=500), orders()) is None
+            asyncio.run(
+                AdminReadRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).orders(
+                    RiskBook.LIVE, 1
+                )
+            )
+    assert read(StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), orders()) is None
     assert changes(owner) == before
 
 
@@ -209,7 +215,7 @@ def test_wait_requires_explicit_native_positive_bound(owner: WriterThread, bad: 
 
 
 def test_uncomposed_and_closed_owner_never_claim_other_books(owner: WriterThread) -> None:
-    adapter = StoreAdminReads(owner, timeout_ms=500)
+    adapter = StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     before = changes(owner)
     with pytest.raises(AdminReadError, match="BOOK_REFUSED"):
         asyncio.run(AdminReadRepository(owner, timeout_ms=500).orders(RiskBook.PAPER, 1))
@@ -226,7 +232,9 @@ def test_full_frame_cap_refuses_actual_large_safe_order_rows(owner: WriterThread
     for index in range(500):
         observed(owner, client_id=f"entL00{index:026d}", order_id="A" * 512)
     before = changes(owner)
-    snapshot = asyncio.run(AdminReadRepository(owner, timeout_ms=500).orders(RiskBook.LIVE, 500))
+    snapshot = asyncio.run(
+        AdminReadRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).orders(RiskBook.LIVE, 500)
+    )
     assert len(snapshot.rows) == 500
     with pytest.raises(WireError):
         encode_reply(
@@ -382,3 +390,44 @@ def test_nested_native_writer_commit_preserves_real_long_history_service_budget(
         assert changes(owner) == before
     finally:
         runtime.close()
+
+
+@pytest.mark.parametrize("fault", ["tamper", "sql", "unsafe"])
+def test_only_an_integrity_failure_reaches_the_integrity_observer(
+    owner: WriterThread,
+    fault: str,
+) -> None:
+    """PR83 review: a detected tamper is no longer only a silent UNAVAILABLE. The reply
+    stays UNAVAILABLE and the read still writes nothing; the observer gets the closed verb."""
+    if fault == "unsafe":
+        observed(owner, order_id="unsafe\n")
+    else:
+        DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(make_record())
+        statement = (
+            'UPDATE "order" SET cum_qty=9,revision=revision+1'
+            if fault == "tamper"
+            else 'DROP TABLE "order"'
+        )
+        owner.call(lambda writer: writer.execute(statement))
+    seen: list[str] = []
+    before = changes(owner)
+    adapter = StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, integrity=seen.append)
+    assert read(adapter, orders()) is None
+    assert seen == (["orders.list"] if fault == "tamper" else [])
+    assert changes(owner) == before
+
+
+def test_failing_integrity_observer_never_leaks_past_unavailable(owner: WriterThread) -> None:
+    DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(make_record())
+    owner.call(lambda writer: writer.execute('UPDATE "order" SET cum_qty=9,revision=revision+1'))
+    calls: list[str] = []
+
+    def broken(verb: str) -> None:
+        calls.append(verb)
+        raise RuntimeError("observer down")
+
+    adapter = StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, integrity=broken)
+    assert read(adapter, orders()) is None
+    assert calls == ["orders.list"]
+    with pytest.raises(AdminReadError, match=r"^ADMIN_INTEGRITY_OBSERVER_REQUIRED$"):
+        StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, integrity=cast("Any", 1))

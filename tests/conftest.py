@@ -184,5 +184,123 @@ def pytest_terminal_summary(terminalreporter):  # type: ignore[no-untyped-def]
         w(f"DGDIAG BSLOW {b}")
     for t in _DG["timeouts"][:50]:
         w(f"DGDIAG TIMEOUT {t}")
+    _dg_v3_summary(w)
     for s in sorted(_DG["slow"], key=lambda s: -(s[2] + s[3]))[:60]:
         w(f"DGDIAG SLOW {s}")
+
+
+# ---- diag v3: GC pauses, thread population, mid-op writer samples ----
+import gc as _dg_gc
+import sys as _dg_sys2
+import traceback as _dg_tb2
+from collections import deque as _dg_deque
+
+_DG3 = {"gc_start": None, "gc_events": _dg_deque(maxlen=4000), "gc_hist": _DgCounter(), "gc_big": [],
+        "inflight": {}, "samples": [], "trace": [], "n": 0}
+
+
+def _dg_gc_cb(phase, info):  # type: ignore[no-untyped-def]
+    t = _dg_time.monotonic()
+    if phase == "start":
+        _DG3["gc_start"] = t
+    elif _DG3["gc_start"] is not None:
+        d = (t - _DG3["gc_start"]) * 1000
+        _DG3["gc_events"].append((_DG3["gc_start"], t, info.get("generation")))
+        _DG3["gc_hist"][(info.get("generation"), _dg_bucket(d))] += 1
+        if d > 50:
+            _DG3["gc_big"].append((round(d, 1), info.get("generation"), info.get("collected"), _DG["test"][0][-80:]))
+        _DG3["gc_start"] = None
+
+
+_dg_gc.callbacks.append(_dg_gc_cb)
+
+
+def _dg_threads():  # type: ignore[no-untyped-def]
+    frames = _dg_sys2._current_frames()
+    names = _DgCounter()
+    for th in _dg_threading.enumerate():
+        f = frames.get(th.ident)
+        top = "?" if f is None else f"{f.f_code.co_name}@{f.f_code.co_filename.rsplit('/', 1)[-1]}"
+        names[("".join(c for c in th.name if not c.isdigit()), top)] += 1
+    return len(frames), names.most_common(12)
+
+
+def _dg_gc_overlap(t0, t1):  # type: ignore[no-untyped-def]
+    return round(sum(max(0.0, min(b, t1) - max(a, t0)) for a, b, _g in _DG3["gc_events"]) * 1000, 1)
+
+
+def _dg_sampler():  # type: ignore[no-untyped-def]
+    while True:
+        _dg_time.sleep(0.04)
+        now = _dg_time.monotonic()
+        for key, (owner, rec, budget) in list(_DG3["inflight"].items()):
+            if rec.get("sampled") or now - rec["submit"] < 0.12:
+                continue
+            rec["sampled"] = True
+            try:
+                wid = owner._executor._threads and next(iter(owner._executor._threads)).ident
+                fr = _dg_sys2._current_frames().get(wid) if wid else None
+                stack = [] if fr is None else [f"{f.filename.rsplit('/', 1)[-1]}:{f.lineno}:{f.name}" for f in _dg_tb2.extract_stack(fr)[-10:]]
+                cnt, names = _dg_threads()
+                if len(_DG3["samples"]) < 300:
+                    _DG3["samples"].append({"test": _DG["test"][0][-90:], "op": rec["op"], "budget": budget,
+                                            "started": rec["start"] is not None, "stack": stack, "threads": cnt,
+                                            "names": names[:6], "gc_ms_so_far": _dg_gc_overlap(rec["submit"], now)})
+            except Exception as e:  # noqa: BLE001
+                _DG3["samples"].append({"err": repr(e)})
+
+
+_dg_threading.Thread(target=_dg_sampler, name="dg-sampler", daemon=True).start()
+
+_dg_call_v2 = _dg_wt.WriterThread.call
+
+
+def _dg_call3(self, operation, *, wait_timeout_ms=None):  # type: ignore[no-untyped-def]
+    if wait_timeout_ms is None or _dg_threading.get_ident() == self._owner:
+        return _dg_call_v2(self, operation, wait_timeout_ms=wait_timeout_ms)
+    rec = {"submit": _dg_time.monotonic(), "start": None, "op": getattr(operation, "__qualname__", type(operation).__name__)}
+
+    def marked(writer):  # type: ignore[no-untyped-def]
+        rec["start"] = _dg_time.monotonic()
+        return operation(writer)
+
+    marked.__qualname__ = rec["op"]
+    key = id(rec)
+    _DG3["inflight"][key] = (self, rec, wait_timeout_ms)
+    try:
+        return _dg_call_v2(self, marked, wait_timeout_ms=wait_timeout_ms)
+    except TimeoutError:
+        now = _dg_time.monotonic()
+        cnt, names = _dg_threads()
+        _DG["timeouts"][-1]["gc_ms_in_wait"] = _dg_gc_overlap(rec["submit"], now) if _DG["timeouts"] else None
+        _DG["timeouts"][-1]["threads"] = cnt
+        _DG["timeouts"][-1]["thread_names"] = names
+        raise
+    finally:
+        _DG3["inflight"].pop(key, None)
+
+
+_dg_wt.WriterThread.call = _dg_call3
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_runtest_teardown(item):  # type: ignore[no-untyped-def]
+    _DG3["n"] += 1
+    if _DG3["n"] % 2000 == 0:
+        cnt, names = _dg_threads()
+        _DG3["trace"].append((_DG3["n"], item.nodeid[-60:], cnt, _dg_gc.get_count(), names[:5]))
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_sessionfinish(session):  # type: ignore[no-untyped-def]
+    pass
+
+
+def _dg_v3_summary(w):  # type: ignore[no-untyped-def]
+    w(f"DGDIAG3 gc_hist(gen,bucket)={sorted(_DG3['gc_hist'].items())}")
+    for g in sorted(_DG3["gc_big"], key=lambda g: -g[0])[:25]:
+        w(f"DGDIAG3 GCBIG {g}")
+    for t in _DG3["trace"]:
+        w(f"DGDIAG3 TRACE {t}")
+    for smp in _DG3["samples"][:120]:
+        w(f"DGDIAG3 SAMPLE {smp}")

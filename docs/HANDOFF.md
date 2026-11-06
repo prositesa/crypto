@@ -20,6 +20,8 @@ PR91 dependency supplement, claimed before merge/edit: exact 93ae7638 on the sam
 
 Query-adoption supplement, claimed before edits: src/trader_domain/exec_publication.py and src/trader/risk/durable_repository.py, plus the already owned native adoption tests. Root explicitly assigned the closed DATA batch and genuine owned native publication path. No query is relabelled STREAM; no DTO, hash syntax or restored flag grants adoption. The original fill/terminal mathematics and all commit/write fences remain. Exact source pins are in QUERY_ADOPTION_SUPPLEMENT.json. The leased Recon N13 sweep also needs the actual two-leg LGU slice 3 EXCESS_CLOSE and EMERGENCY candidates, with public-API lost-commit controls.
 
+Necessary N13 test supplement, claimed before edit: whole tests/unit/recon/test_recon.py. Its existing explicit 4*7 candidate-count oracle must become the actual 4*9 set after adding the two real LGU slice 3 producers. Preserve its existing query-before-write and no-foreign-write controls, and add exact candidate coverage/lost-commit cases through existing public APIs. This is a precise oracle extension, not a relaxed bound. Original bytes/pin are retained in N13_ORACLE_SUPPLEMENT.json; no concurrent E13 test owner is claimed.
+
 ## ملخص للمستخدم (Arabic summary for the user)
 
 - Current native read/snapshot/machine integration passed28 checks. The native checkpoint consumer and full cover replay remain in progress; adoption and production integration are still pending. The previous adoption failure is preserved.

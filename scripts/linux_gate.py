@@ -5044,7 +5044,7 @@ def router_role_inner_main(run: str) -> int:
         raise InfraError("installed-role initial source custody refused")
     if problems := this_target_problems():
         raise InfraError("installed-role target refused: " + "; ".join(problems))
-    job, files, _key = load_job(base / "source")
+    job, files, _key = load_job(base / "source" / ROUTER_JOB)
     if job.root_control != "sbox-installed-role" or job.mode != "pytest" or job.args:
         raise InfraError("installed-role closed job refused")
     if os.getpgrp() != os.getpid() or not process_start(os.getpid()):

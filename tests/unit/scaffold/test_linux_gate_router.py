@@ -2584,3 +2584,45 @@ def test_host_reader_keeps_native_windows_metadata_change_detection(field: str) 
     else:
         with pytest.raises(reader.ContextError, match="metadata correlation refused"):
             reader._windows_metadata(info, modified, 9)
+
+
+def test_installed_role_data_job_leaf_reaches_real_closed_job_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DATA guard ports only: no native Root, target, namespace or case approval.
+
+    The original loader must open the fixed authenticated job leaf and reject a
+    real alternate closed job before any privileged scope/process/case work.
+    """
+    run = "L1--role-" + "f" * 32
+    base = tmp_path / run
+    source = base / "source"
+    source.mkdir(parents=True)
+    document = gate.job_document(
+        LABEL, RouterJob("pytest", "A", root_control="si9-fd3"), venv=KEY
+    ) | {"files": 2}
+    job_path = source / gate.ROUTER_JOB
+    job_path.write_text(json.dumps(document), encoding="utf-8")
+    loaded: list[Path] = []
+    original_loader = gate.load_job
+
+    def actual_loader(path: Path) -> tuple[RouterJob, int, str]:
+        loaded.append(path)
+        return original_loader(path)
+
+    def no_privileged_work(*_args: object) -> None:
+        pytest.fail("DATA closed job must refuse before privileged work")
+
+    monkeypatch.setattr(gate, "ROOT_ROLE_RUNS", str(tmp_path))
+    monkeypatch.setattr(gate, "ROOT", source / "work")
+    monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0))
+    monkeypatch.setattr(gate, "this_target_problems", list)
+    monkeypatch.setattr(gate, "load_job", actual_loader)
+    monkeypatch.setattr(gate, "_RootRoleScope", no_privileged_work)
+    monkeypatch.setattr(gate, "process_start", no_privileged_work)
+    monkeypatch.setattr(gate, "_root_role_module", no_privileged_work)
+    with pytest.raises(gate.InfraError, match="installed-role closed job refused"):
+        gate.router_role_inner_main(run)
+    assert loaded == [job_path]
+    assert original_loader(job_path) == (RouterJob("pytest", "A", root_control="si9-fd3"), 2, KEY)
+    assert job_path.read_text(encoding="utf-8") == json.dumps(document)

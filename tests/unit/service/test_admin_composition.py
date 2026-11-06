@@ -8,15 +8,11 @@ import asyncio
 import grp
 import hashlib
 import io
-import json
 import os
-import sqlite3
-import sys
-import threading
 from collections.abc import Callable, Iterator
 from dataclasses import replace
 from pathlib import Path
-from types import FrameType, SimpleNamespace
+from types import SimpleNamespace
 
 import pytest
 
@@ -46,8 +42,6 @@ from trader_domain.admin_wire import (
 from trader_domain.clock import ManualClock
 from trader_domain.health_wire import CoreHealth
 from trader_domain.risk_intent import RiskBook
-
-type DiagnosticTrace = Callable[[FrameType, str, object], DiagnosticTrace | None]
 
 
 @pytest.fixture
@@ -304,11 +298,20 @@ def test_uncomposed_live_stop_is_unavailable_before_audit(runtime: ExecutionStor
 
 def _safety_file_pins(directory: Path) -> dict[str, tuple[int, int, int, int, str]]:
     pins = {}
-    for path in directory.iterdir():
+    for path in directory.rglob("*"):
         stat = path.stat()
-        with path.open("rb") as stream:
-            digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        pins[path.name] = (stat.st_dev, stat.st_ino, stat.st_mode, stat.st_size, digest)
+        if path.is_dir():
+            digest = "DIRECTORY"
+        else:
+            with path.open("rb") as stream:
+                digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        pins[path.relative_to(directory).as_posix()] = (
+            stat.st_dev,
+            stat.st_ino,
+            stat.st_mode,
+            stat.st_size,
+            digest,
+        )
     return pins
 
 
@@ -338,7 +341,7 @@ def _assert_sql_held_server(server: CoreServer, store: ExecutionStoreRuntime, pa
 
 
 @pytest.mark.parametrize("phase", ["prepare", "open"])
-def test_real_sqlite_failure_in_safety_factory_keeps_held_health_without_healing_or_ipc(  # noqa: C901, PLR0915 -- Bounded passive diagnostic inside original fixture lifetime.
+def test_real_sqlite_failure_in_safety_factory_keeps_held_health_without_healing_or_ipc(
     phase: str,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -387,80 +390,13 @@ def test_real_sqlite_failure_in_safety_factory_keeps_held_health_without_healing
         else:
             monkeypatch.setattr(SafetyRuntime, "open_existing", classmethod(open_failure))
         owner = store.core_writer
-        diagnostic_events: list[dict[str, object]] = []
-        diagnostic_overflow = False
-
-        def diagnostic_trace(frame: FrameType, event: str, argument: object) -> DiagnosticTrace:
-            nonlocal diagnostic_overflow
-            if event == "exception":
-                code = frame.f_code
-                filename = code.co_filename.replace("\\", "/")
-                allowed = (
-                    "trader/sys/service/admin_composition.py",
-                    "trader/sys/service/safety_boot.py",
-                    "trader/store/runtime.py",
-                )
-                match = next((value for value in allowed if filename.endswith(value)), None)
-                if match is not None and len(diagnostic_events) >= 32:
-                    diagnostic_overflow = True
-                elif match is not None:
-                    entry: dict[str, object] = {
-                        "file": match,
-                        "function": code.co_qualname,
-                        "line": frame.f_lineno,
-                        "stage": event,
-                        "thread": threading.get_ident(),
-                    }
-                    if event == "exception" and isinstance(argument, tuple) and len(argument) == 3:
-                        error = argument[1]
-                        if isinstance(error, BaseException):
-                            cls = type(error)
-                            module = type.__getattribute__(cls, "__module__")
-                            class_name = type.__getattribute__(cls, "__name__")
-                            safe = module in {"builtins", "sqlite3"} or module.startswith(
-                                ("trader.", "trader_domain.")
-                            )
-                            entry["exception_class"] = (
-                                module + "." + class_name if safe else "OTHER_EXCEPTION"
-                            )
-                            if isinstance(error, sqlite3.Error):
-                                error_code = getattr(error, "sqlite_errorcode", None)
-                                if type(error_code) is int:
-                                    entry["sqlite_errorcode"] = error_code
-                    diagnostic_events.append(entry)
-            return diagnostic_trace
-
-        previous_trace = sys.gettrace()
-        if previous_trace is None:
-            sys.settrace(diagnostic_trace)
-        else:
-            diagnostic_events.append({"capture": "DIAGNOSTIC_UNAVAILABLE_EXISTING_TRACE"})
-        try:
-            server = composition.AdminServerFactory(store, settings=settings)(
-                FakePublicHub(),
-                health,
-                path=path,
-                socket_gid=os.getgid(),
-                allowed_uids=frozenset({0, 1002, 1003}),
-            )
-        finally:
-            if previous_trace is None:
-                sys.settrace(previous_trace)
-            sys.stdout.write(
-                "UNQUALIFIED-SQL-OPEN-STAGES "
-                + json.dumps(
-                    {
-                        "events": diagnostic_events,
-                        "overflow": diagnostic_overflow,
-                        "completeness": "TRUNCATED_UNKNOWN"
-                        if diagnostic_overflow
-                        else "BOUNDED_OBSERVED",
-                    },
-                    sort_keys=True,
-                )
-                + "\n"
-            )
-            sys.stdout.flush()
+        server = composition.AdminServerFactory(store, settings=settings)(
+            FakePublicHub(),
+            health,
+            path=path,
+            socket_gid=os.getgid(),
+            allowed_uids=frozenset({0, 1002, 1003}),
+        )
         assert entered == [phase]
         assert before is not None
         assert _safety_file_pins(directory) == before

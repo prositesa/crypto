@@ -1507,3 +1507,9 @@ The actual shared runner/helper/attestd/image, core-cycle and portal producers r
 dependencies of final acceptance; full scope, authoritative gates, target-router checks, mutations,
 integrated review, verified merges, deployment and formal acceptance remain required. This adds
 no LIVE, paid call, credential access, sign-in or RouterOS authority.
+
+## 2026-11-06 — Kimi Code takes the independent Phase 8 Gemini continuation
+
+The user asked for Kimi to take work from phases 7–9 so the project closes sooner. Root assigned Phase 8, Gemini integration, to Kimi Code `session_bf64e024` on `win-naji`, while Codex and Claude continue Phases 5/6. This lifts the old deferral for this independent source-work scope only; it does not change final acceptance dependencies or ownership of other phases.
+
+Continue Draft PR53 `codex/p8-gemini-provider` at `e337e85d5c54ca1f9d9400accc3248916392bce6`, preserving prior Phase 17–20 work and the qualified gate921 A41100/B41100, B53/ARM51 and review evidence without replay. First reconcile the artifact goal's report/PR status with those terminal receipts, then claim a genuinely missing unowned Gemini component in a narrow one-goal follow-up. Exclusive files are claimed in HANDOFF before editing. No main-branch switch, Phase5/6/shared-tool files, LIVE, paid calls, account sign-in, credentials, RouterOS, deployment or new schedule is authorized.

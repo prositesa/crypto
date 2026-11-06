@@ -1,0 +1,22 @@
+{
+  "state": "CAUSAL_OLD_SOURCE_4FAIL_OBSERVED_SOURCE_HELD_NOT_GREEN",
+  "source_product": "8efa7ce7863f3acce9999abe68cbdaecf2d7cca3",
+  "source_basis": "Explicitcomposed2380 prototype,2379oldGitfilebytesexact+soleWHOLEnewfixture; all_git_blobs_match=false",
+  "failed": 4,
+  "failure_ids": [
+    "tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_ignores_valid_stale_timestamp_pyc",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[missing]",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[replaced]",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[symlink]"
+  ],
+  "stale_pyc_runtime_error_observed": true,
+  "path_reopen_failures_observed": 3,
+  "raw_sha256": "b353ca3306adf14496c0d6b71e57854497785de96c6ee2489c36a29aba265e43",
+  "source_archive_image_before_after_held": true,
+  "owned_cids": [],
+  "removed": true,
+  "current031_worktree_guard_after_both_jobs": true,
+  "remedy031": "Separateactual11PASSraw dcb4181d...; not rerun after causalRED",
+  "original130_preserved": true,
+  "phase_accepted": false
+}

@@ -1,0 +1,34 @@
+{
+  "status": "ACTUAL_TRAIN6_REGRESSION_REPAIR_CLAIM_BEFORE_BRANCH_OR_EDITS",
+  "owner": "Root01a187fc / UID author / win-naji",
+  "branch": "codex/p5-admin-audit-snapshot",
+  "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-admin-audit-snapshot",
+  "base": "abe19cb0cd687f3fc0b093472f36ca0e2e6d6bc2",
+  "scope": "Repair actual orders/fills/journal long-history regression in PR108/train6, consumed by current admin service. No unused optimization helper or new user capability.",
+  "source_paths": [
+    "src/trader/store/audit_db.py",
+    "src/trader/store/connection.py",
+    "src/trader/store/writer_thread.py",
+    "src/trader/store/reader_thread.py",
+    "src/trader/store/runtime.py",
+    "src/trader/store/runtime_facts.py",
+    "src/trader/store/repos/reader.py",
+    "src/trader/store/repos/admin.py",
+    "src/trader/sys/service/admin_composition.py"
+  ],
+  "whole_test_paths": [
+    "tests/unit/store/test_e4_audit.py",
+    "tests/unit/store/test_audit_abort.py",
+    "tests/unit/store/test_reader_thread.py",
+    "tests/unit/store/test_execution_runtime.py",
+    "tests/unit/service/test_admin_read_isolation.py",
+    "tests/unit/service/test_admin_reads.py"
+  ],
+  "effective_plan": "P5 a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d, E17 and audit/readonly/AM5 amendments; verify current inputs before authoring.",
+  "cause": "AuditLog.verify_new falls back to genesis for ReaderConnection. Under PR108 every admin read rechecks all prior rows; a real-clock500ms request eventually expires on a legitimate long chain.",
+  "required": "Keep product500ms read budget and all integrity/cancellation/rollback/snapshot checks. Reuse a genuine native verified prefix or correctly owned startup verification, bound to original same physical Store/database and actual committed readonly snapshot. No caller DTO/approved flag/hash-only watermark, skipped prefix verification without original append-only/integrity guarantees, uncommitted/foreign/rolledback head authority or source identity shortcut. Share verification facts, not private execution authority. Avoid costly admin work returning to or starving the financial writer.",
+  "tests": "Real SystemClock/SQLite long-chain actual orders/fills/journal service path; no ManualClock-only performance claim. Original budget remains500, all data/request assertions remain. Include actual foreign DB/head, rollback/newer-than-snapshot head, corrupted audit/schema and cancellation/physical-retirement controls as applicable. First changed/failed/affected scope only, not whole-gate replay. Claude retains current train6 run and independent socketTimeout debt.",
+  "functional_waits": "On this base the patient functional helper exists. Switch only functional writer waits in the two reviewer-identified reader_thread/admin_read_isolation fixtures; keep500 wherever read/writer timeout is the actual subject. Record exact per-call disposition; no product wait increase.",
+  "workflow": "Own claim/HANDOFF commit/sync before code. Never edit/push Claude train or codex parent branches. One concrete draft follow-up PR. Current source reviews/gates and verified integration precede merge; no MERGE_ACK or auto-merge now.",
+  "excluded": "No exchange/private gate/SafeBox/Root/image/Bybit changes, new phase expansion or router/product data actions."
+}

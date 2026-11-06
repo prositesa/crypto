@@ -1,0 +1,67 @@
+[
+  {
+    "args": [
+      "ruff",
+      "format",
+      "src/trader/store/audit_db.py",
+      "src/trader/store/connection.py",
+      "src/trader/store/writer_thread.py",
+      "src/trader/store/reader_thread.py",
+      "tests/unit/store/test_audit_abort.py",
+      "tests/unit/store/test_reader_thread.py",
+      "tests/unit/service/test_admin_read_isolation.py",
+      "tests/unit/service/test_admin_reads.py"
+    ],
+    "exit": 0,
+    "output": "1 file reformatted, 7 files left unchanged\n"
+  },
+  {
+    "args": [
+      "ruff",
+      "check",
+      "src/trader/store/audit_db.py",
+      "src/trader/store/connection.py",
+      "src/trader/store/writer_thread.py",
+      "src/trader/store/reader_thread.py",
+      "tests/unit/store/test_audit_abort.py",
+      "tests/unit/store/test_reader_thread.py",
+      "tests/unit/service/test_admin_read_isolation.py",
+      "tests/unit/service/test_admin_reads.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "src/trader/store/audit_db.py",
+      "src/trader/store/connection.py",
+      "src/trader/store/writer_thread.py",
+      "src/trader/store/reader_thread.py",
+      "tests/unit/store/test_audit_abort.py",
+      "tests/unit/store/test_reader_thread.py",
+      "tests/unit/service/test_admin_read_isolation.py",
+      "tests/unit/service/test_admin_reads.py"
+    ],
+    "exit": 0,
+    "output": "8 files already formatted\n"
+  },
+  {
+    "args": [
+      "mypy",
+      "--strict",
+      "src/trader/store/audit_db.py",
+      "src/trader/store/connection.py",
+      "src/trader/store/writer_thread.py",
+      "src/trader/store/reader_thread.py",
+      "tests/unit/store/test_audit_abort.py",
+      "tests/unit/store/test_reader_thread.py",
+      "tests/unit/service/test_admin_read_isolation.py",
+      "tests/unit/service/test_admin_reads.py"
+    ],
+    "exit": 1,
+    "output": "src\\trader\\store\\audit_db.py:248: error: Incompatible types in assignment (expression has type \"AuditHead | None\", variable has type \"AuditHead\")  [assignment]\nsrc\\trader\\store\\audit_db.py:250: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc\\trader\\store\\audit_db.py:454: error: Argument 2 to \"_ReaderOffer\" has incompatible type \"int | float | str | bytes | None\"; expected \"str\"  [arg-type]\ntests\\unit\\store\\test_audit_abort.py:188: error: Name \"audit_db.WriterConnection\" is not defined  [name-defined]\ntests\\unit\\store\\test_audit_abort.py:258: error: Cannot infer type of lambda  [misc]\ntests\\unit\\store\\test_reader_thread.py:516: error: Item \"None\" of \"Future[object] | None\" has no attribute \"done\"  [union-attr]\ntests\\unit\\store\\test_reader_thread.py:530: error: Cannot infer type of lambda  [misc]\nFound 7 errors in 3 files (checked 8 source files)\n"
+  }
+]

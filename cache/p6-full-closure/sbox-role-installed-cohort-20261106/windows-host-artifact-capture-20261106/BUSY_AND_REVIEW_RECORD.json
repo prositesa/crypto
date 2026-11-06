@@ -1,0 +1,29 @@
+{
+  "main": "5f596867b268a159fe0477c705418b3915ae0c46",
+  "review": {
+    "status": "OPEN_ONE_TEST_FIXTURE_FINDING_PRODUCTION_DELTA_NO_CONFIRMED_BLOCKER",
+    "reviewer": "Root01a187fc / win-naji",
+    "source": "deebee378c372cc6f317874796f52d4805d04061",
+    "ready_sha256": "ade79889f90e75279ef1d556e92647183f33275477d2910e2f132f8690ff5515",
+    "production_gate_sha256": "1c9fec340a0be21d437890edf9f54e5afed435d2498d5c70c189034f58008d79",
+    "findings": [
+      {
+        "id": "HOST-UNIT-GIT-CONTEXT-01",
+        "severity": "P2",
+        "scope": "New unit fixtures",
+        "issue": "Four new unit functions call actual Git against PROJECT_ROOT, but original Docker/router snapshot prunes .git. These native unit tests would fail at setup rather than exercise intended reader controls.",
+        "required": "Explicit new-tests-only closed DATA Git fixture using the actual captured three helper bytes and public fixed40 head. Refuse unknown requests. Preserve all original117 functions and all new assertions. Genuine committed Git/nativeWindows must remain separate actual host admission."
+      }
+    ],
+    "reviewed_production": [
+      "POSIX body unchanged except Windows-only dispatch",
+      "Captured committed single-head B10/builder/verifier closed dependency imports",
+      "Private package prevents ambient sys.path imports; registry restoration preserved",
+      "Actual audited B10 share-read held handle and native ChangeTime/birth/write path correlation are consumed",
+      "Host head checked before/after capture; no Root permissions, role budgets or target grammar expansion"
+    ],
+    "native_executed": false,
+    "host_positive_executed": false,
+    "phase_accepted": false
+  }
+}

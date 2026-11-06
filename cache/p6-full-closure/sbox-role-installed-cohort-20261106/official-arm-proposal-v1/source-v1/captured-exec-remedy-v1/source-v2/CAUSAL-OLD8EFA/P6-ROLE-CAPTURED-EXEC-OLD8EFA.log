@@ -1,1 +1,214 @@
 all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_ignores_valid_stale_timestamp_pyc tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_________ test_captured_distribution_ignores_valid_stale_timestamp_pyc _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_captured_distribution_ign0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7465c8677a80>
+
+    def test_captured_distribution_ignores_valid_stale_timestamp_pyc(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        source = _captured_distribution_source()
+        for relative in ("scripts/deploy/build_sbox_bootstrap.py", "deploy/router/release_manifest.py"):
+            path = tmp_path / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            captured = source[relative]
+            attack = b'raise RuntimeError("UNQUALIFIED_PYC_EXECUTED")\n'
+            path.write_bytes(attack + b" " * (len(captured) - len(attack)))
+            stamp = 1600000000
+            os.utime(path, (stamp, stamp))
+            compiled = py_compile.compile(str(path), doraise=True)
+            assert compiled is not None
+            cache = Path(compiled)
+            path.write_bytes(captured)
+            os.utime(path, (stamp, stamp))
+            header = cache.read_bytes()[:16]
+            assert header[:4] == importlib.util.MAGIC_NUMBER
+            assert int.from_bytes(header[4:8], "little") == 0
+            assert int.from_bytes(header[8:12], "little") == stamp
+            assert int.from_bytes(header[12:16], "little") == len(captured)
+            spec = importlib.util.spec_from_file_location("_unqualified_pyc_control", path)
+            assert spec is not None
+            assert spec.loader is not None
+            with pytest.raises(RuntimeError, match="UNQUALIFIED_PYC_EXECUTED"):
+                spec.loader.exec_module(importlib.util.module_from_spec(spec))
+        monkeypatch.setattr(gate, "ROOT", tmp_path)
+        # Real existing production verifier API must execute the captured helpers,
+        # reach distribution validation, then refuse absent artifacts. No wheel is approved.
+        with pytest.raises(KeyError, match="trader_safebox_bootstrap"):
+>           gate._role_verify_distributions(source, {})
+
+tests/unit/scaffold/test_linux_gate_router.py:2359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/linux_gate.py:3186: in _role_verify_distributions
+    spec.loader.exec_module(module)
+<frozen importlib._bootstrap_external>:763: in exec_module
+    ???
+<frozen importlib._bootstrap>:491: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   """Deterministic IMAGE-only bootstrap distribution, never release/slot approval.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    
+    The caller must first validate the complete frozen source inventory. Every tracked
+    SafeBox source/data byte enters the wheel; the source census remains explicit.
+    """
+E   RuntimeError: UNQUALIFIED_PYC_EXECUTED
+
+/scratch/basetemp/test_captured_distribution_ign0/scripts/deploy/build_sbox_bootstrap.py:1: RuntimeError
+________ test_captured_distribution_never_reopens_helper_paths[missing] ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_captured_distribution_nev0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7465c9860640>
+state = 'missing'
+
+    @pytest.mark.parametrize("state", ["missing", "replaced", "symlink"])
+    def test_captured_distribution_never_reopens_helper_paths(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: str
+    ) -> None:
+        source = _captured_distribution_source()
+        foreign = tmp_path / "foreign.py"
+        foreign.write_bytes(b'raise RuntimeError("UNQUALIFIED_PATH_EXECUTED")\n')
+        for relative in ("scripts/deploy/build_sbox_bootstrap.py", "deploy/router/release_manifest.py"):
+            path = tmp_path / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if state == "replaced":
+                path.write_bytes(foreign.read_bytes())
+            elif state == "symlink":
+                path.symlink_to(foreign)
+        monkeypatch.setattr(gate, "ROOT", tmp_path)
+        with pytest.raises(KeyError, match="trader_safebox_bootstrap"):
+>           gate._role_verify_distributions(source, {})
+
+tests/unit/scaffold/test_linux_gate_router.py:2378: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/linux_gate.py:3177: in _role_verify_distributions
+    if path.read_bytes() != source[relative]:
+       ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/scratch/basetemp/test_captured_distribution_nev0/scripts/deploy/build_sbox_bootstrap.py')
+mode = 'rb', buffering = 0, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_captured_distribution_nev0/scripts/deploy/build_sbox_bootstrap.py'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError
+_______ test_captured_distribution_never_reopens_helper_paths[replaced] ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_captured_distribution_nev1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7465c866f1d0>
+state = 'replaced'
+
+    @pytest.mark.parametrize("state", ["missing", "replaced", "symlink"])
+    def test_captured_distribution_never_reopens_helper_paths(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: str
+    ) -> None:
+        source = _captured_distribution_source()
+        foreign = tmp_path / "foreign.py"
+        foreign.write_bytes(b'raise RuntimeError("UNQUALIFIED_PATH_EXECUTED")\n')
+        for relative in ("scripts/deploy/build_sbox_bootstrap.py", "deploy/router/release_manifest.py"):
+            path = tmp_path / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if state == "replaced":
+                path.write_bytes(foreign.read_bytes())
+            elif state == "symlink":
+                path.symlink_to(foreign)
+        monkeypatch.setattr(gate, "ROOT", tmp_path)
+        with pytest.raises(KeyError, match="trader_safebox_bootstrap"):
+>           gate._role_verify_distributions(source, {})
+
+tests/unit/scaffold/test_linux_gate_router.py:2378: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'scripts/deploy/build_sbox_bootstrap.py': b'"""Deterministic IMAGE-only bootstrap distribution, never release/slot ap...box/__init__.py': b'# distribution DATA only\n', 'src/trader_safebox/bootstrap.py': b'# distribution DATA only\n', ...}
+artifacts = {}
+
+    def _role_verify_distributions(source: Mapping[str, bytes], artifacts: Mapping[str, bytes]) -> None:
+        # Only these two captured, audited, data-only modules may validate distributions.
+        helpers: list[Any] = []
+        for name, relative in (
+            ("_role_pure_builder", "scripts/deploy/build_sbox_bootstrap.py"),
+            ("_role_wheel_verifier", "deploy/router/release_manifest.py"),
+        ):
+            path = ROOT / relative
+            if path.read_bytes() != source[relative]:
+>               raise InfraError("installed-role validator source changed")
+E               scripts.linux_gate.InfraError: installed-role validator source changed
+
+scripts/linux_gate.py:3178: InfraError
+________ test_captured_distribution_never_reopens_helper_paths[symlink] ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_captured_distribution_nev2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7465c87e4490>
+state = 'symlink'
+
+    @pytest.mark.parametrize("state", ["missing", "replaced", "symlink"])
+    def test_captured_distribution_never_reopens_helper_paths(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: str
+    ) -> None:
+        source = _captured_distribution_source()
+        foreign = tmp_path / "foreign.py"
+        foreign.write_bytes(b'raise RuntimeError("UNQUALIFIED_PATH_EXECUTED")\n')
+        for relative in ("scripts/deploy/build_sbox_bootstrap.py", "deploy/router/release_manifest.py"):
+            path = tmp_path / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if state == "replaced":
+                path.write_bytes(foreign.read_bytes())
+            elif state == "symlink":
+                path.symlink_to(foreign)
+        monkeypatch.setattr(gate, "ROOT", tmp_path)
+        with pytest.raises(KeyError, match="trader_safebox_bootstrap"):
+>           gate._role_verify_distributions(source, {})
+
+tests/unit/scaffold/test_linux_gate_router.py:2378: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'scripts/deploy/build_sbox_bootstrap.py': b'"""Deterministic IMAGE-only bootstrap distribution, never release/slot ap...box/__init__.py': b'# distribution DATA only\n', 'src/trader_safebox/bootstrap.py': b'# distribution DATA only\n', ...}
+artifacts = {}
+
+    def _role_verify_distributions(source: Mapping[str, bytes], artifacts: Mapping[str, bytes]) -> None:
+        # Only these two captured, audited, data-only modules may validate distributions.
+        helpers: list[Any] = []
+        for name, relative in (
+            ("_role_pure_builder", "scripts/deploy/build_sbox_bootstrap.py"),
+            ("_role_wheel_verifier", "deploy/router/release_manifest.py"),
+        ):
+            path = ROOT / relative
+            if path.read_bytes() != source[relative]:
+>               raise InfraError("installed-role validator source changed")
+E               scripts.linux_gate.InfraError: installed-role validator source changed
+
+scripts/linux_gate.py:3178: InfraError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_ignores_valid_stale_timestamp_pyc
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[missing]
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[replaced]
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[symlink]
+4 failed in 1.18s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T18:36:15.002970+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 87928, "steps": {"snapshot": {"exit": 0, "seconds": 82.1, "tail": "{\"files\": 2380, \"directories\": 195, \"skipped\": 0}", "files": 2380, "directories": 195, "skipped": 0}, "install": {"exit": 0, "seconds": 3.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_ignores_valid_stale_timestamp_pyc", "kind": "failed", "fingerprint": "0013740e635c9cd68d9f6310634c92f4657745669d8c6186220a95a8986f4c59", "lines": ["E   RuntimeError: UNQUALIFIED_PYC_EXECUTED"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[missing]", "kind": "failed", "fingerprint": "f11a79eac97b466c068f770cf15f7da1aebd781501d43fca5d9a7fd299d6b873", "lines": ["E       FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[replaced]", "kind": "failed", "fingerprint": "028544fa6881bf1267357ed211813b900b9f56a25e230d27e290e591c70944c4", "lines": ["E               scripts.linux_gate.InfraError: installed-role validator source changed"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[symlink]", "kind": "failed", "fingerprint": "028544fa6881bf1267357ed211813b900b9f56a25e230d27e290e591c70944c4", "lines": ["E               scripts.linux_gate.InfraError: installed-role validator source changed"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_ignores_valid_stale_timestamp_pyc
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[missing]
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[replaced]
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[symlink]
+RED P6-ROLE-CAPTURED-EXEC-OLD8EFA: pytest-A: 6 finding(s)

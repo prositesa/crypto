@@ -1,0 +1,33 @@
+[
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "scripts/linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_router.py"
+    ],
+    "exit": 0,
+    "output": "2 files already formatted\n"
+  },
+  {
+    "args": [
+      "ruff",
+      "check",
+      "scripts/linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_router.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "args": [
+      "mypy",
+      "--strict",
+      "scripts/linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_router.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 2 source files\n"
+  }
+]

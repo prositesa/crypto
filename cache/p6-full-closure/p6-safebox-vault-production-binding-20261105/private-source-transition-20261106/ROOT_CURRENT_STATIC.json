@@ -1,0 +1,30 @@
+{
+  "status": "SOURCE_WIP_NOT_READY",
+  "checks": [
+    {
+      "check": "format",
+      "returncode": 0
+    },
+    {
+      "check": "ruff",
+      "returncode": 0
+    },
+    {
+      "check": "mypy",
+      "returncode": 0
+    }
+  ],
+  "native": "UNRUN",
+  "core11": "UNRUN_QUEUED_RUN_CANCELLED_BEFORE_SNAPSHOT",
+  "pins": {
+    "deploy/router/supervisor.py": "1584874e1615e34b1053d35d2441227a47a2d2d0807c80f224e1c89d53d9d1d6",
+    "deploy/router/supervisor_image.py": "e62263d6a28bbd5153cc38949f065a94bd8aff57f713ec08d2f11422ea5972b1"
+  },
+  "remaining": [
+    "whole Root causal and negative tests",
+    "kit and kit tests",
+    "final paired kernel pins",
+    "meaningful frozen focused tests",
+    "integrated review and authoritative gates"
+  ]
+}

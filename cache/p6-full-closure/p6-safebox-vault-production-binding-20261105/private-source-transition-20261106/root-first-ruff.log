@@ -1,0 +1,428 @@
+private-member-access: Private member accessed: `_read`
+    --> deploy\router\supervisor.py:1437:23
+     |
+1435 |     if type(pid) is not int or not 0 < pid <= _PROC_PID_MAX:
+1436 |         raise SupervisorError("source process identity refused")
+1437 |     first, first_id = view._read(f"{pid}/stat", CONTROL_LIMIT)
+     |                       ^^^^^^^^^^
+1438 |     descriptor = _proc_open_beneath(view.fd, f"{pid}/status", os.O_RDONLY | os.O_NONBLOCK)
+1439 |     try:
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4` with a constant variable
+    --> deploy\router\supervisor.py:1458:32
+     |
+1456 |         if (
+1457 |             len(rows) != 1
+1458 |             or len(rows[0]) != 4
+     |                                ^
+1459 |             or any(not word.isdigit() or len(word) > 10 for word in rows[0])
+1460 |         ):
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `10` with a constant variable
+    --> deploy\router\supervisor.py:1459:54
+     |
+1457 |             len(rows) != 1
+1458 |             or len(rows[0]) != 4
+1459 |             or any(not word.isdigit() or len(word) > 10 for word in rows[0])
+     |                                                      ^^
+1460 |         ):
+1461 |             raise SupervisorError("source process uid unavailable")
+     |
+
+private-member-access: Private member accessed: `_read`
+    --> deploy\router\supervisor.py:1465:29
+     |
+1463 |         if any(value >= 2**32 - 1 for value in uids):
+1464 |             raise SupervisorError("source process uid refused")
+1465 |         second, second_id = view._read(f"{pid}/stat", CONTROL_LIMIT)
+     |                             ^^^^^^^^^^
+1466 |         if first_id != second_id or _proc_decode_record(pid, first) != _proc_decode_record(
+1467 |             pid, second
+     |
+
+private-member-access: Private member accessed: `_read`
+    --> deploy\router\supervisor.py:1541:27
+     |
+1539 |     view = _ProcCensus()
+1540 |     try:
+1541 |         data, _identity = view._read(f"{view.pid}/mountinfo", _PROC_METADATA_LIMIT)
+     |                           ^^^^^^^^^^
+1542 |         selected = [
+1543 |             line.split()
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `6` with a constant variable
+    --> deploy\router\supervisor.py:1545:37
+     |
+1543 |             line.split()
+1544 |             for line in data.splitlines()
+1545 |             if len(line.split()) >= 6 and line.split()[4] == b"/data"
+     |                                     ^
+1546 |         ]
+1547 |         view.check()
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `0o700` with a constant variable
+    --> deploy\router\supervisor.py:2162:55
+     |
+2160 |                 or (
+2161 |                     path in {SBOX_SOURCE_CONTROL.parent, SBOX_SOURCE_CONTROL}
+2162 |                     and stat.S_IMODE(info.st_mode) != 0o700
+     |                                                       ^^^^^
+2163 |                 )
+2164 |             ):
+     |
+
+private-member-access: Private member accessed: `_pid_receipt_confirmed`
+    --> deploy\router\supervisor.py:2284:20
+     |
+2282 |             self.preparation is None
+2283 |             or self.owner.stopping_at is not None
+2284 |             or not self.owner._pid_receipt_confirmed
+     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2285 |         ):
+2286 |             return False
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> deploy\router\supervisor.py:2292:17
+     |
+2290 |             boot, pid, ticks, uid, namespace = image_role_identity(os.getpid())
+2291 |             if uid != 0:
+2292 |                 raise SupervisorError("source intent native owner differs")
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2293 |             self._fact(
+2294 |                 "intent",
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> deploy\router\supervisor.py:2316:21
+     |
+2314 |                 group.bind()
+2315 |                 if row.child is not child:
+2316 |                     raise SupervisorError("source product owner changed")
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2317 |         except (OSError, SupervisorError):
+2318 |             self.unknown()
+     |
+
+private-member-access: Private member accessed: `_requested_restarts`
+    --> deploy\router\supervisor.py:2320:13
+     |
+2318 |             self.unknown()
+2319 |         if self.admitted:
+2320 |             self.owner._requested_restarts.difference_update({"core", "portal"})
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2321 |             for name in ("core", "portal"):
+2322 |                 row = self.owner.services.get(name)
+     |
+
+private-member-access: Private member accessed: `_terminate`
+    --> deploy\router\supervisor.py:2324:21
+     |
+2322 |                 row = self.owner.services.get(name)
+2323 |                 if row is not None:
+2324 |                     self.owner._terminate(row, now)
+     |                     ^^^^^^^^^^^^^^^^^^^^^
+2325 |         return self.admitted
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> deploy\router\supervisor.py:2355:25
+     |
+2353 |                     # A recorded failed birth remains owned through its group.pid.
+2354 |                     if group.members:
+2355 |                         raise SupervisorError("source child birth unconfirmed")
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2356 |                     del self.groups[name]
+2357 |                     if name == "preparation" and self.run is not None and self.run.child is None:
+     |
+
+private-member-access: Private member accessed: `_consume_child`
+    --> deploy\router\supervisor.py:2367:25
+     |
+2365 |                     observed = os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+2366 |                     if observed is not None:
+2367 |                         self.owner._consume_child(pid, now)
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+2368 |                 group.capture()
+2369 |                 if not group.members and group.pid is not None:
+     |
+
+private-member-access: Private member accessed: `_consume_child`
+    --> deploy\router\supervisor.py:2370:21
+     |
+2368 |                 group.capture()
+2369 |                 if not group.members and group.pid is not None:
+2370 |                     self.owner._consume_child(group.pid, now)
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2371 |             except (OSError, SupervisorError):
+2372 |                 self.unknown()  # No numeric/UID-wide fallback, adoption or invented reap.
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> deploy\router\supervisor.py:2388:21
+     |
+2386 |                     break
+2387 |                 if len(run.pending) + len(piece) > CONTROL_LIMIT:
+2388 |                     raise SupervisorError("source preparation output bound refused")
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2389 |                 run.pending.extend(piece)
+2390 |         except (OSError, SupervisorError):
+     |
+
+private-member-access: Private member accessed: `_installation_run`
+    --> deploy\router\supervisor.py:2461:21
+     |
+2459 |                     return
+2460 |                 if (
+2461 |                     self.owner._installation_run is not None
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2462 |                     or self.owner._helper_group is not None
+2463 |                     or _source_core_census()
+     |
+
+private-member-access: Private member accessed: `_helper_group`
+    --> deploy\router\supervisor.py:2462:24
+     |
+2460 |                 if (
+2461 |                     self.owner._installation_run is not None
+2462 |                     or self.owner._helper_group is not None
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^
+2463 |                     or _source_core_census()
+2464 |                 ):
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> deploy\router\supervisor.py:2465:21
+     |
+2463 |                     or _source_core_census()
+2464 |                 ):
+2465 |                     raise SupervisorError("source quiescence has unexplained work")
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2466 |                 self._fact(
+2467 |                     "quiesced",
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> deploy\router\supervisor.py:2484:17
+     |
+2482 |                 or os.WEXITSTATUS(run.status) != 0
+2483 |             ):
+2484 |                 raise SupervisorError("source preparation completion unconfirmed")
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2485 |             output = _SOURCE_OUTPUT.fullmatch(bytes(run.pending))
+2486 |             if output is None or int(output[1]) > 2**64 - 1:
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> deploy\router\supervisor.py:2487:17
+     |
+2485 |             output = _SOURCE_OUTPUT.fullmatch(bytes(run.pending))
+2486 |             if output is None or int(output[1]) > 2**64 - 1:
+2487 |                 raise SupervisorError("source preparation result refused")
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2488 |             directory = SafeDirectory(Path("/data/vault"), CORE_UID)
+2489 |             try:
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> deploy\router\supervisor.py:2725:9
+     |
+2723 |             raise
+2724 |
+2725 |     def start(self, runtime: Runtime, now: int) -> None:
+     |         ^^^^^
+2726 |         if os.geteuid() != 0:
+2727 |             raise SupervisorError("service launch root required")
+     |
+
+complex-structure: `_reap` is too complex (13 > 12)
+    --> deploy\router\supervisor.py:3387:9
+     |
+3385 |         self._helper_group = None
+3386 |
+3387 |     def _reap(self, now: int) -> None:
+     |         ^^^^^
+3388 |         migration = self._source_migration
+3389 |         if migration is not None and migration.groups:
+     |
+
+too-many-return-statements: Too many return statements (7 > 6)
+    --> deploy\router\supervisor.py:3387:9
+     |
+3385 |         self._helper_group = None
+3386 |
+3387 |     def _reap(self, now: int) -> None:
+     |         ^^^^^
+3388 |         migration = self._source_migration
+3389 |         if migration is not None and migration.groups:
+     |
+
+complex-structure: `_control_request` is too complex (13 > 12)
+    --> deploy\router\supervisor.py:3486:9
+     |
+3484 |             self._feed_log(row, part, now)
+3485 |
+3486 |     def _control_request(self, now: int) -> None:
+     |         ^^^^^^^^^^^^^^^^
+3487 |         if self.control is None:
+3488 |             return
+     |
+
+too-many-branches: Too many branches (15 > 12)
+    --> deploy\router\supervisor.py:3486:9
+     |
+3484 |             self._feed_log(row, part, now)
+3485 |
+3486 |     def _control_request(self, now: int) -> None:
+     |         ^^^^^^^^^^^^^^^^
+3487 |         if self.control is None:
+3488 |             return
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> deploy\router\supervisor.py:3506:25
+     |
+3504 |                     migration = self._source_migration
+3505 |                     if migration is None:
+3506 |                         raise SupervisorError("source migration IMAGE binding unavailable")
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3507 |                     pid, birth, descriptor = _source_root_peer(connection)
+3508 |                     try:
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> deploy\router\supervisor.py:3704:9
+     |
+3702 |                 directory.check()
+3703 |
+3704 |     def serve(self) -> None:
+     |         ^^^^^
+3705 |         """Run after hardened intake; only return once managed children are reaped."""
+3706 |         harden_root()
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `0o700` with a constant variable
+    --> deploy\router\supervisor_image.py:2125:50
+     |
+2123 |                 not stat.S_ISDIR(info.st_mode)
+2124 |                 or (info.st_uid, info.st_gid) != (0, 0)
+2125 |                 or stat.S_IMODE(info.st_mode) != 0o700
+     |                                                  ^^^^^
+2126 |                 or path.resolve(strict=True) != path
+2127 |             ):
+     |
+
+complex-structure: `_source_control` is too complex (14 > 12)
+    --> deploy\router\supervisor_image.py:2135:5
+     |
+2135 | def _source_control(k: Kernel, verb: str) -> dict[str, object]:
+     |     ^^^^^^^^^^^^^^^
+2136 |     """The current Root wrapper speaks three closed metadata-only local requests."""
+2137 |     if verb not in {"core-key-borrow", "sbox-source-prepare", "sbox-source-status"}:
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> deploy\router\supervisor_image.py:2135:5
+     |
+2135 | def _source_control(k: Kernel, verb: str) -> dict[str, object]:
+     |     ^^^^^^^^^^^^^^^
+2136 |     """The current Root wrapper speaks three closed metadata-only local requests."""
+2137 |     if verb not in {"core-key-borrow", "sbox-source-prepare", "sbox-source-status"}:
+     |
+
+too-many-statements: Too many statements (62 > 50)
+    --> deploy\router\supervisor_image.py:2135:5
+     |
+2135 | def _source_control(k: Kernel, verb: str) -> dict[str, object]:
+     |     ^^^^^^^^^^^^^^^
+2136 |     """The current Root wrapper speaks three closed metadata-only local requests."""
+2137 |     if verb not in {"core-key-borrow", "sbox-source-prepare", "sbox-source-status"}:
+     |
+
+private-member-access: Private member accessed: `_source_root_peer`
+    --> deploy\router\supervisor_image.py:2173:35
+     |
+2171 |             connection.settimeout(remaining())
+2172 |             connection.connect(str(endpoint))
+2173 |             pid, birth, peer_fd = k._source_root_peer(connection)
+     |                                   ^^^^^^^^^^^^^^^^^^^
+2174 |             try:
+2175 |                 own_boot, _pid, _ticks, _uid, own_namespace = k.image_role_identity(os.getpid())
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `1024` with a constant variable
+    --> deploy\router\supervisor_image.py:2194:38
+     |
+2192 |                 connection.shutdown(socket.SHUT_WR)
+2193 |                 answer = bytearray()
+2194 |                 while len(answer) <= 1024:
+     |                                      ^^^^
+2195 |                     connection.settimeout(remaining())
+2196 |                     part = k._source_control_piece(connection)
+     |
+
+private-member-access: Private member accessed: `_source_control_piece`
+    --> deploy\router\supervisor_image.py:2196:28
+     |
+2194 |                 while len(answer) <= 1024:
+2195 |                     connection.settimeout(remaining())
+2196 |                     part = k._source_control_piece(connection)
+     |                            ^^^^^^^^^^^^^^^^^^^^^^^
+2197 |                     if not part:
+2198 |                         break
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `1024` with a constant variable
+    --> deploy\router\supervisor_image.py:2201:34
+     |
+2199 |                     answer.extend(part)
+2200 |                 remaining()
+2201 |                 if len(answer) > 1024 or not answer.endswith(b"\n"):
+     |                                  ^^^^
+2202 |                     raise ImageError("IMAGE source response frame refused")
+2203 |             finally:
+     |
+
+complex-structure: `run_services` is too complex (14 > 12)
+    --> deploy\router\supervisor_image.py:2235:5
+     |
+2235 | def run_services(
+     |     ^^^^^^^^^^^^
+2236 |     k: Kernel,
+2237 |     declarations: Services | None,
+     |
+
+too-many-branches: Too many branches (15 > 12)
+    --> deploy\router\supervisor_image.py:2235:5
+     |
+2235 | def run_services(
+     |     ^^^^^^^^^^^^
+2236 |     k: Kernel,
+2237 |     declarations: Services | None,
+     |
+
+too-many-statements: Too many statements (59 > 50)
+    --> deploy\router\supervisor_image.py:2235:5
+     |
+2235 | def run_services(
+     |     ^^^^^^^^^^^^
+2236 |     k: Kernel,
+2237 |     declarations: Services | None,
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> deploy\router\supervisor_image.py:2373:63
+     |
+2371 |         kernel = load_kernel()
+2372 |         result = _source_control(
+2373 |             kernel, "sbox-source-status" if len(arguments) == 2 else "sbox-source-prepare"
+     |                                                               ^
+2374 |         )
+2375 |         sys.stdout.write(json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n")
+     |
+
+Found 40 errors.

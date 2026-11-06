@@ -1,0 +1,10 @@
+{
+  "status": "CLOSED",
+  "blocking_findings": [],
+  "reviewer": "Root01a187fc / win-naji",
+  "source_head": "adbd532870e8fbaf88617b1a6ae45f988c8f63e9",
+  "source_ready_sha256": "88ffe3ab4d978812c4f73066fe4b56888916b096e523acb86ba713ca8be9227c",
+  "finding_closed": "Observed CPython3.14 ctypes.Structure implicit ctypes._layout import. Only this exact stdlib name added; no prefix/general import widening.",
+  "independent_proof": "Entire gate AST inverse exact after removing the single literal; whole router tests exact013. Previous closed production/fixture review reused.",
+  "native_or_host_or_phase_accepted": false
+}

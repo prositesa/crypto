@@ -1,0 +1,104 @@
+{
+  "status": "SOURCE_WIP_NOT_READY",
+  "checks": [
+    {
+      "name": "format",
+      "returncode": 0
+    },
+    {
+      "name": "ruff",
+      "returncode": 0
+    },
+    {
+      "name": "mypy",
+      "returncode": 0
+    }
+  ],
+  "test_nodes": [
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "old_named_nodes_exact": 62,
+      "new_named_nodes": [
+        "_source_preparation_metadata",
+        "_source_preparation_history",
+        "test_private_source_preparation_preserves_ciphertext_generation_and_history",
+        "test_private_source_preparation_single_link_retry_is_no_write_or_entropy",
+        "test_later_native_backup_relinks_source_without_receipt_grant",
+        "test_source_preparation_retains_uncertain_native_publication",
+        "test_private_preparation_authenticates_records_inside_a_valid_index",
+        "test_private_source_preparation_uses_original_native_writer_lock"
+      ]
+    },
+    {
+      "path": "tests/unit/vault/test_vault_commands.py",
+      "old_named_nodes_exact": 26,
+      "new_named_nodes": [
+        "test_real_cli_private_source_preparation_reuses_seven_verbs_and_ciphertext",
+        "test_private_source_preparation_option_refuses_ambiguous_extra_arguments"
+      ]
+    },
+    {
+      "path": "tests/unit/vault/test_linux_cli.py",
+      "old_named_nodes_exact": 13,
+      "new_named_nodes": [
+        "test_private_source_cli_uses_actual_guard_fifo_and_filevault_in_child"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "old_named_nodes_exact": 55,
+      "new_named_nodes": [
+        "test_source_transport_refuses_and_closes_received_rights",
+        "test_source_transport_preserves_closed_plain_frame",
+        "test_source_root_peer_rejects_actual_ordinary_native_uid",
+        "test_source_process_reads_actual_self_birth_and_uid_without_foreign_ns_link",
+        "_root_source_borrower_native_case"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_image_supervisor.py",
+      "old_named_nodes_exact": 29,
+      "new_named_nodes": [
+        "_source_response_data",
+        "test_source_response_unknown_is_metadata_not_prepared_success",
+        "test_source_response_closed_data_rejects_wrong_types_and_authority_fields",
+        "test_source_response_all_fields_are_required"
+      ]
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "old_named_nodes_exact": 31,
+      "new_named_nodes": []
+    },
+    {
+      "path": "tests/unit/deploy/test_sbox_source_preparation_kit.py",
+      "old_named_nodes_exact": 0,
+      "new_named_nodes": [
+        "test_interim_kit_keeps_readonly_v0_and_prepare_between_brain_and_vps_stop",
+        "test_wrapper_routes_only_closed_transition_and_does_not_claim_held_success",
+        "test_transition_wrapper_rejects_caller_authority_before_kernel_load"
+      ]
+    }
+  ],
+  "pins": {
+    "src/trader/admin/vault/filevault.py": "156d77bcbb80eed59603f8fc8dc6d2cf3ff6478761da5dac601ac744bcfd2a68",
+    "src/trader/admin/vault/vault_commands.py": "312497aa7fd180665ee2102fc89cfbdf2f6aaec85237e64a79512006dfa1c117",
+    "tests/unit/vault/test_file_vault_io.py": "be288355152c4c9d5527e1cd013554b9dc627bad185042e66e4575157c64f0be",
+    "tests/unit/vault/test_vault_commands.py": "756004c26bcc09004b8c9acf35fbed0dc1bc1f3dbbcf1f57a5ab30879746ab8b",
+    "tests/unit/vault/test_linux_cli.py": "25e307d4105b8f672299b43841d2c39b0f8e2765315215ac7583cf897e6bc24f",
+    "deploy/router/supervisor.py": "0dcd8341644a34ffe04c3b286923f9b06991c32ee1ad5a5fa58284e4344fa224",
+    "deploy/router/supervisor_image.py": "0176554a023966df955453022b97603659c53c4ffe89fdf75ab3dc4978d86a8a",
+    "tests/unit/deploy/test_supervisor.py": "89881fa921f663903b7472e9938e4f46a42adbede2066829cf828e188335a377",
+    "tests/unit/deploy/test_image_supervisor.py": "b6066dfec56511f0d1e3e6aecba6f6d787abbff6e0c2cf48b152e3022214ba5d",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "b8936206cdc53b00fec8137f52fd218ffbd1df1166f4d981aeaada568ff3794a",
+    "tests/unit/deploy/test_sbox_source_preparation_kit.py": "d116a1e44b1bdcb74db8429610822e883a8ad2b5c92f775d40832748b37e2099"
+  },
+  "native": "UNRUN",
+  "privileged_manual": "UNRUN_REQUIRES_ROOT_DRIVER_REVIEW",
+  "remaining": [
+    "full owned-worker quiescence/failure causal coverage",
+    "Root privileged peer/pidfd and actual uid1001 execution qualification",
+    "current architecture inputs and authoritative gates",
+    "independent integrated source review"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+ "label": "P5-ADMIN-LONG-AUDIT-OLD-B7DB-20261106",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_admin_reads.py::test_real_service_long_committed_history_keeps_original_500ms_read_budget"
+ ],
+ "started_utc": "2026-11-06T18:35:24.779797+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 132180,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 27.2,
+   "tail": "{\"files\": 2165, \"directories\": 199, \"skipped\": 0}",
+   "files": 2165,
+   "directories": 199,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.3,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 11.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_admin_reads.py::test_real_service_long_committed_history_keeps_original_500ms_read_budget",
+      "kind": "failed",
+      "fingerprint": "cd166f83a0ee7635001141f06cc325a8608c0879bc6a84b8e718f7730e9ebeaf",
+      "lines": [
+       "E       AssertionError: assert False",
+       "E        +  where False = isinstance(RefusedReply(v=1, request_id='orders-1', verb='refused', code=<RefusalCode.UNAVAILABLE: 'UNAVAILABLE'>), ReadReply)"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

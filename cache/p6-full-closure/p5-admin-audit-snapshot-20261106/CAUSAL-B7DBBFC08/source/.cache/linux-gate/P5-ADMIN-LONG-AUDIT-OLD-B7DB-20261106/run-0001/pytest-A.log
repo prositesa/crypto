@@ -1,0 +1,106 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_admin_reads.py::test_real_service_long_committed_history_keeps_original_500ms_read_budget
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_real_service_long_committed_history_keeps_original_500ms_read_budget ___
+
+data_dir = PosixPath('/scratch/basetemp/test_real_service_long_committ0/data')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x705b56d56d70>
+
+    def test_real_service_long_committed_history_keeps_original_500ms_read_budget(
+        data_dir: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Real SystemClock/SQLite and actual AdminApi; no exchange or live authority."""
+    
+        clock = SystemClock()
+        runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+        try:
+            runtime.open_writer(core_database_settings(data_dir), wait_for_dead_holder=True)
+            owner = runtime.core_writer
+            record = make_record(1)
+            DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(record)
+            owner.call(
+                lambda _writer: PortfolioRepository(owner).fill(fill(trade_id="long-history-fill")),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+    
+            def seed(writer: WriterConnection) -> None:
+                audit = AuditLog(writer, clock)
+                with writer.transaction():
+                    for index in range(20_000):
+                        audit.append_pending(
+                            "LONG_HISTORY",
+                            {"index": index},
+                            AuditContext("SYSTEM", "test.long-history"),
+                        )
+    
+            owner.call(seed, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+            original = audit_db._body
+            checked: list[object] = []
+    
+            def rows(values: dict[str, object]) -> JsonObject:
+                checked.append(values["seq"])
+                return original(values)
+    
+            monkeypatch.setattr(audit_db, "_body", rows)
+            api = compose_admin(runtime)
+            assert runtime.journal_timeout_ms == 500
+            before = changes(owner)
+    
+            async def scenario() -> None:
+                order_reply = await api.handle(1002, orders())
+                fill_reply = await api.handle(
+                    1002,
+                    FillsListRequest(
+                        v=1, request_id="long-fill", verb="fills.list", book=RiskBook.LIVE, limit=5
+                    ),
+                )
+                journal_reply = await api.handle(
+                    1002, JournalTailRequest(v=1, request_id="long-audit", verb="journal.tail", limit=5)
+                )
+                assert isinstance(order_reply, ReadReply)
+                assert isinstance(fill_reply, ReadReply)
+                assert isinstance(journal_reply, ReadReply)
+                assert len(order_reply.rows) == 1
+                assert dict(order_reply.rows[0])["client_id"] == record.client_id
+                assert len(fill_reply.rows) == 1
+                assert dict(fill_reply.rows[0])["trade_id"] == "long-history-fill"
+                assert len(journal_reply.rows) == 5
+    
+>           asyncio.run(scenario())
+
+tests/unit/service/test_admin_reads.py:306: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        order_reply = await api.handle(1002, orders())
+        fill_reply = await api.handle(
+            1002,
+            FillsListRequest(
+                v=1, request_id="long-fill", verb="fills.list", book=RiskBook.LIVE, limit=5
+            ),
+        )
+        journal_reply = await api.handle(
+            1002, JournalTailRequest(v=1, request_id="long-audit", verb="journal.tail", limit=5)
+        )
+>       assert isinstance(order_reply, ReadReply)
+E       AssertionError: assert False
+E        +  where False = isinstance(RefusedReply(v=1, request_id='orders-1', verb='refused', code=<RefusalCode.UNAVAILABLE: 'UNAVAILABLE'>), ReadReply)
+
+tests/unit/service/test_admin_reads.py:297: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_admin_reads.py::test_real_service_long_committed_history_keeps_original_500ms_read_budget
+1 failed in 8.47s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T18:35:24.779797+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 132180, "steps": {"snapshot": {"exit": 0, "seconds": 27.2, "tail": "{\"files\": 2165, \"directories\": 199, \"skipped\": 0}", "files": 2165, "directories": 199, "skipped": 0}, "install": {"exit": 0, "seconds": 4.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 11.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_admin_reads.py::test_real_service_long_committed_history_keeps_original_500ms_read_budget", "kind": "failed", "fingerprint": "cd166f83a0ee7635001141f06cc325a8608c0879bc6a84b8e718f7730e9ebeaf", "lines": ["E       AssertionError: assert False", "E        +  where False = isinstance(RefusedReply(v=1, request_id='orders-1', verb='refused', code=<RefusalCode.UNAVAILABLE: 'UNAVAILABLE'>), ReadReply)"]}], "skips": {}, "skip_ids": {}}}}}

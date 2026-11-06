@@ -1,0 +1,10 @@
+{
+  "source_execution": false,
+  "historical_static_failures": [
+    "Initial Ruff private-member access/import duplication/literal concatenation; corrected with explicit fixed B10 provenance comments and normal source fixes.",
+    "Initial mypy ModuleType attribute error; changed to actual module dictionary binding.",
+    "Followup format check failed on line length before formatter run; final fail-fast Ruff/format/mypy2 all GREEN."
+  ],
+  "freeze_orchestration_failure": "Attempted runpy loading existing frozen_native CLI failed IndexError before any freeze; reused its actual documented freeze CLI successfully.",
+  "native_or_host_positive": false
+}

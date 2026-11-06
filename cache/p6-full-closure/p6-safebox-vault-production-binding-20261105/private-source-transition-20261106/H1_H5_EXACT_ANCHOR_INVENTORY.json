@@ -1,0 +1,937 @@
+{
+  "status": "READ_ONLY_AST_ANCHOR_INVENTORY_NOT_NATIVE_PASS",
+  "heads": {
+    "branch": "dd1b2af1121dd6704905ad633628e4645e40d096",
+    "canonical": "9f296219eb94f9962e51b11714221536c0d6f823"
+  },
+  "user_rule_commit": "a30b820d0c5973acfea3585b66a7927fb715ad64",
+  "inventories": {
+    "branch": {
+      "pins": {
+        "tests/hardening/__init__.py": "982461f8efd753a009fe4d5ae1b63d4c1133884ccb7833fe467e59f0b1dc4331",
+        "tests/hardening/h1/__init__.py": "f836f56013e20b5255aa15bfac33c65e9bff6b07c9b090a5e251b26ed63f42e9",
+        "tests/hardening/h1/support.py": "6fd19ade0634f3838e6d3ce08f3ae14307ca1f2e91b492f4bd1ccf3d11829b20",
+        "tests/hardening/h1/test_concurrency.py": "44555e10fd8077627c74625600267a4cbaa1823d4c4f84aa1ddfd3f07a1d13d3",
+        "tests/hardening/h1/test_crash_matrix.py": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532",
+        "tests/hardening/h1/test_gate_path.py": "9c88f9c561982fed256400fdc5dfa54a680e150c614af36966f6f980aa28176a",
+        "tests/hardening/h1/test_instances.py": "a85a735b67465ffa392b80a67e1e9f605da2575e89f6cfebfc9800a55f725953",
+        "tests/hardening/h1/test_mutations.py": "fc5912611e8e676557b4e72f92b24a5cf239bf826bbc883de24f28ab722d472e",
+        "tests/hardening/h1/test_paper.py": "09a96149640fcd0a644d6086c92510caf9d2aa0885a9f196ce40b487f6a66f4e",
+        "tests/hardening/h2/__init__.py": "83946728373b764f6104c561db067369bcff784fdfd3f59baf5c474e76bb743a",
+        "tests/hardening/h2/cp_pwr_child.py": "27e6b35b53c0cce338c94bcc0a8850286d44f9cde89729ee49d34bb515864f99",
+        "tests/hardening/h2/mutants.py": "0cc2effa2dfa21dc7030fabaac3eb81b7ea6f2e7cbd220682112bf389f5b7d07",
+        "tests/hardening/h2/test_ejournal_tail.py": "5a6999219fc6633e0d5179fa3cb88f35061618458b7204f578a7fbf217e0d315",
+        "tests/hardening/h2/test_emergency_store.py": "ddebb10fdb95e7ea6f26b32f6558e29abed038590b4288b2942827fcce68003e",
+        "tests/hardening/h2/test_kill_loop.py": "70a665b22a57dbd40b9f6fa7015093cb58d6c5f23538104a81b4619765d69a92",
+        "tests/hardening/h2/test_lying_flush.py": "deef3d5fd23462d8df71c32e175eec352540f189f907f6c6d60803313ae6443c",
+        "tests/hardening/h2/test_mutations.py": "bda7a988c6040e4cde686fbdb874a2a9121ae4db7ebee62bf9cb4135b85b13b9",
+        "tests/hardening/h2/test_paper_gap.py": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca",
+        "tests/hardening/h2/test_power_cut.py": "d6510c5ade06087e9b72934a7c12a4a4b1f82f58328cf1fbb98c067389a93d4e",
+        "tests/hardening/h2/test_safebox_boot.py": "5242bbf5c43cd30fe1c728aa408e656b0e447d5cf637af7ab13dbb22704e154f",
+        "tests/hardening/h3/__init__.py": "e768ee79276f86350ffc6cf1ac14c19c046b0d6048a9d145ee2d78ae8e1ae3ff",
+        "tests/hardening/h3/spies.py": "c62308ace6e40100d0d62129bb54aade284e87c22eee5757a876bf10428cd78c",
+        "tests/hardening/h3/test_gate_adversary.py": "ea5baad09a7e5d308bba9b120654c721b24c7d89f665e813821d76ad8e5e5848",
+        "tests/hardening/h3/test_secret_canary.py": "354e65f591cad025fdb66ac27cbd873a1eea3f8e22ae2731f251947c88d925d5",
+        "tests/hardening/h3/test_spies.py": "51b1844dca2909b4e5618a2eea2280df69c6437d892cdca38b03f41491fa24f7",
+        "tests/hardening/h3/test_tripwire_mutations.py": "30044d148f38d3eadd655006e2675efb83eaa8a164370878c51dccb4e4659aa2",
+        "tests/hardening/h3/test_write_paths.py": "92be45a73b19cd5d1dbc7e39640823789ed7069e01473bd89eac5d212e07c5b2",
+        "tests/hardening/h4/__init__.py": "746883ec131a26797e9adac57f2d029a5159416332ccc4ff01bd47baf70653e5",
+        "tests/hardening/h4/catalogue.py": "184c2b6f4e4be40d9f24c0ae8733c7d4415d5f5e99890688bdf241939fb55f86",
+        "tests/hardening/h4/drift.py": "b817cab57f7e5620f3130c5821ed3032eb4b2aeee6d2431b1750f12b123b81d2",
+        "tests/hardening/h4/test_divergences.py": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+        "tests/hardening/h4/test_drift_mutations.py": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+        "tests/hardening/h4/test_failed_reads.py": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+        "tests/hardening/h4/test_guard_backstop.py": "55674553e2c4f58347d59c31da180d9745fc5f4fd6666126ca9f753ccedfed58"
+      },
+      "owned_target_hits": [],
+      "mutation_anchor_sites": [
+        {
+          "path": "tests/hardening/h1/support.py",
+          "line": 134,
+          "call": "mutant",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h1/support.py",
+          "line": 115,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 96,
+          "call": "install",
+          "literal_arguments": [
+            "ExecEngine.submit"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 102,
+          "call": "install",
+          "literal_arguments": [
+            "ExecEngine.submit"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 116,
+          "call": "install",
+          "literal_arguments": [
+            "dispatch"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 130,
+          "call": "install",
+          "literal_arguments": [
+            "DbJournal.claim_sent"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 141,
+          "call": "install",
+          "literal_arguments": [
+            "_ownership_refusal"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 155,
+          "call": "install",
+          "literal_arguments": [
+            "client_id"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 168,
+          "call": "install",
+          "literal_arguments": [
+            "FailoverResolver.may_carry"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 179,
+          "call": "install",
+          "literal_arguments": [
+            "failover_action"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 198,
+          "call": "install",
+          "literal_arguments": [
+            "classify_gate_reply"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 212,
+          "call": "install",
+          "literal_arguments": [
+            "WriterLock._lock"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 225,
+          "call": "install",
+          "literal_arguments": [
+            "run_emergency_mode"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 238,
+          "call": "install",
+          "literal_arguments": [
+            "EmergencyProcedures._step"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 250,
+          "call": "install",
+          "literal_arguments": [
+            "Spares.take"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 267,
+          "call": "install",
+          "literal_arguments": [
+            "Connection.exchange"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 275,
+          "call": "install",
+          "literal_arguments": [
+            "ExecEngine.dispatch_slice"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 283,
+          "call": "install",
+          "literal_arguments": [
+            "PaperVenue._write"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/mutants.py",
+          "line": 81,
+          "call": "mutant",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 78,
+          "call": "install",
+          "literal_arguments": [
+            "resume",
+            "elif state == \"SENT\":",
+            "elif state == \"LOST\":"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 85,
+          "call": "install",
+          "literal_arguments": [
+            "state",
+            "if self._mark is not None and self._clock.now_utc_ns() < self._mark:",
+            "if False:"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 99,
+          "call": "install",
+          "literal_arguments": [
+            "_run_pass",
+            "if self._rate is not None and self._rate.banned():",
+            "if False:"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 110,
+          "call": "install",
+          "literal_arguments": [
+            "retry_restore",
+            "now = self._ports.corrected_utc_ns()",
+            "now = self._ports.clock.now_utc_ns()"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 123,
+          "call": "install",
+          "literal_arguments": [
+            "day_start_equity",
+            "if _income_ns(row) >= midnight]",
+            "if _income_ns(row) > midnight]"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 136,
+          "call": "install",
+          "literal_arguments": [
+            "_compare_ownership",
+            "ReconKind.MISMATCH,\n                \"RC-O02\",",
+            "ReconKind.MATCH,\n                \"RC-O02\","
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 153,
+          "call": "install",
+          "literal_arguments": [
+            "_sent_bindings",
+            "if await self._sent_status.sent(binding) is True:",
+            "if await self._sent_status.sent(binding) is not False:"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 166,
+          "call": "install",
+          "literal_arguments": [
+            "status",
+            "return StatusAnswer(StatusKind.NEVER_SENT if same_boot else StatusKind.UNKNOWN)",
+            "return StatusAnswer(StatusKind.NEVER_SENT)"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 181,
+          "call": "install",
+          "literal_arguments": [
+            "_reload",
+            "if not checked.verified or checked.torn_tail:",
+            "if not checked.verified:"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 197,
+          "call": "install",
+          "literal_arguments": [
+            "ej_chain_verify",
+            "torn = True\n                continue",
+            "problems.append(\"EJ_INVALID_ROW\")\n                continue"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 210,
+          "call": "install",
+          "literal_arguments": [
+            "try_acquire",
+            "create_database=False",
+            "create_database=True"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 226,
+          "call": "install",
+          "literal_arguments": [
+            "_replay_bar",
+            "for row in funding:",
+            "for row in ():"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 69,
+          "call": "mutant",
+          "literal_arguments": [
+            "resume",
+            "no such text in resume",
+            "x"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 71,
+          "call": "mutant",
+          "literal_arguments": [
+            "day_start_equity",
+            "midnight",
+            "x"
+          ]
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 338,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 839,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 840,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 329,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 514,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 520,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 526,
+          "call": "_replace_once",
+          "literal_arguments": [
+            "    GET = \"GET\"\n",
+            "    GET = \"GET\"\n    POST = \"POST\"\n"
+          ]
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 595,
+          "call": "_replace_once",
+          "literal_arguments": [
+            "True"
+          ]
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 596,
+          "call": "_replace_once",
+          "literal_arguments": [
+            "phase_gate.live_lock_open(passed, 5)"
+          ]
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 680,
+          "call": "_replace_once",
+          "literal_arguments": [
+            "\nimport re\n",
+            "\nimport re\n\nimport trader.store\n"
+          ]
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 737,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h3/test_write_paths.py",
+          "line": 1276,
+          "call": "_swap",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h3/test_write_paths.py",
+          "line": 1286,
+          "call": "_swap",
+          "literal_arguments": [
+            "    GET = \"GET\"\n",
+            "    GET = \"GET\"\n    POST = \"POST\"\n"
+          ]
+        },
+        {
+          "path": "tests/hardening/h3/test_write_paths.py",
+          "line": 1306,
+          "call": "_swap",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h4/test_drift_mutations.py",
+          "line": 80,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h4/test_drift_mutations.py",
+          "line": 246,
+          "call": "mutant",
+          "literal_arguments": [
+            "this text is not in recon.py",
+            ""
+          ]
+        },
+        {
+          "path": "tests/hardening/h4/test_drift_mutations.py",
+          "line": 248,
+          "call": "mutant",
+          "literal_arguments": [
+            "        ",
+            ""
+          ]
+        },
+        {
+          "path": "tests/hardening/h4/test_drift_mutations.py",
+          "line": 119,
+          "call": "mutant",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h4/test_drift_mutations.py",
+          "line": 123,
+          "call": "mutant",
+          "literal_arguments": []
+        }
+      ],
+      "separate_h5_directory_exists": false
+    },
+    "canonical": {
+      "pins": {
+        "tests/hardening/__init__.py": "982461f8efd753a009fe4d5ae1b63d4c1133884ccb7833fe467e59f0b1dc4331",
+        "tests/hardening/h1/__init__.py": "f836f56013e20b5255aa15bfac33c65e9bff6b07c9b090a5e251b26ed63f42e9",
+        "tests/hardening/h1/support.py": "6fd19ade0634f3838e6d3ce08f3ae14307ca1f2e91b492f4bd1ccf3d11829b20",
+        "tests/hardening/h1/test_concurrency.py": "44555e10fd8077627c74625600267a4cbaa1823d4c4f84aa1ddfd3f07a1d13d3",
+        "tests/hardening/h1/test_crash_matrix.py": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532",
+        "tests/hardening/h1/test_gate_path.py": "9c88f9c561982fed256400fdc5dfa54a680e150c614af36966f6f980aa28176a",
+        "tests/hardening/h1/test_instances.py": "a85a735b67465ffa392b80a67e1e9f605da2575e89f6cfebfc9800a55f725953",
+        "tests/hardening/h1/test_mutations.py": "fc5912611e8e676557b4e72f92b24a5cf239bf826bbc883de24f28ab722d472e",
+        "tests/hardening/h1/test_paper.py": "09a96149640fcd0a644d6086c92510caf9d2aa0885a9f196ce40b487f6a66f4e",
+        "tests/hardening/h2/__init__.py": "83946728373b764f6104c561db067369bcff784fdfd3f59baf5c474e76bb743a",
+        "tests/hardening/h2/cp_pwr_child.py": "27e6b35b53c0cce338c94bcc0a8850286d44f9cde89729ee49d34bb515864f99",
+        "tests/hardening/h2/mutants.py": "0cc2effa2dfa21dc7030fabaac3eb81b7ea6f2e7cbd220682112bf389f5b7d07",
+        "tests/hardening/h2/test_ejournal_tail.py": "5a6999219fc6633e0d5179fa3cb88f35061618458b7204f578a7fbf217e0d315",
+        "tests/hardening/h2/test_emergency_store.py": "ddebb10fdb95e7ea6f26b32f6558e29abed038590b4288b2942827fcce68003e",
+        "tests/hardening/h2/test_kill_loop.py": "70a665b22a57dbd40b9f6fa7015093cb58d6c5f23538104a81b4619765d69a92",
+        "tests/hardening/h2/test_lying_flush.py": "deef3d5fd23462d8df71c32e175eec352540f189f907f6c6d60803313ae6443c",
+        "tests/hardening/h2/test_mutations.py": "bda7a988c6040e4cde686fbdb874a2a9121ae4db7ebee62bf9cb4135b85b13b9",
+        "tests/hardening/h2/test_paper_gap.py": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca",
+        "tests/hardening/h2/test_power_cut.py": "d6510c5ade06087e9b72934a7c12a4a4b1f82f58328cf1fbb98c067389a93d4e",
+        "tests/hardening/h2/test_safebox_boot.py": "5242bbf5c43cd30fe1c728aa408e656b0e447d5cf637af7ab13dbb22704e154f",
+        "tests/hardening/h3/__init__.py": "e768ee79276f86350ffc6cf1ac14c19c046b0d6048a9d145ee2d78ae8e1ae3ff",
+        "tests/hardening/h3/spies.py": "c62308ace6e40100d0d62129bb54aade284e87c22eee5757a876bf10428cd78c",
+        "tests/hardening/h3/test_gate_adversary.py": "ea5baad09a7e5d308bba9b120654c721b24c7d89f665e813821d76ad8e5e5848",
+        "tests/hardening/h3/test_secret_canary.py": "354e65f591cad025fdb66ac27cbd873a1eea3f8e22ae2731f251947c88d925d5",
+        "tests/hardening/h3/test_spies.py": "51b1844dca2909b4e5618a2eea2280df69c6437d892cdca38b03f41491fa24f7",
+        "tests/hardening/h3/test_tripwire_mutations.py": "30044d148f38d3eadd655006e2675efb83eaa8a164370878c51dccb4e4659aa2",
+        "tests/hardening/h3/test_write_paths.py": "92be45a73b19cd5d1dbc7e39640823789ed7069e01473bd89eac5d212e07c5b2",
+        "tests/hardening/h4/__init__.py": "746883ec131a26797e9adac57f2d029a5159416332ccc4ff01bd47baf70653e5",
+        "tests/hardening/h4/catalogue.py": "184c2b6f4e4be40d9f24c0ae8733c7d4415d5f5e99890688bdf241939fb55f86",
+        "tests/hardening/h4/drift.py": "b817cab57f7e5620f3130c5821ed3032eb4b2aeee6d2431b1750f12b123b81d2",
+        "tests/hardening/h4/test_divergences.py": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+        "tests/hardening/h4/test_drift_mutations.py": "9381efa8056336bd1a8a4ef9232923b2b3f71c8bba8c7068d5b3d57cbcb3017a",
+        "tests/hardening/h4/test_failed_reads.py": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+        "tests/hardening/h4/test_guard_backstop.py": "55674553e2c4f58347d59c31da180d9745fc5f4fd6666126ca9f753ccedfed58"
+      },
+      "owned_target_hits": [],
+      "mutation_anchor_sites": [
+        {
+          "path": "tests/hardening/h1/support.py",
+          "line": 134,
+          "call": "mutant",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h1/support.py",
+          "line": 115,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 96,
+          "call": "install",
+          "literal_arguments": [
+            "ExecEngine.submit"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 102,
+          "call": "install",
+          "literal_arguments": [
+            "ExecEngine.submit"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 116,
+          "call": "install",
+          "literal_arguments": [
+            "dispatch"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 130,
+          "call": "install",
+          "literal_arguments": [
+            "DbJournal.claim_sent"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 141,
+          "call": "install",
+          "literal_arguments": [
+            "_ownership_refusal"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 155,
+          "call": "install",
+          "literal_arguments": [
+            "client_id"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 168,
+          "call": "install",
+          "literal_arguments": [
+            "FailoverResolver.may_carry"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 179,
+          "call": "install",
+          "literal_arguments": [
+            "failover_action"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 198,
+          "call": "install",
+          "literal_arguments": [
+            "classify_gate_reply"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 212,
+          "call": "install",
+          "literal_arguments": [
+            "WriterLock._lock"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 225,
+          "call": "install",
+          "literal_arguments": [
+            "run_emergency_mode"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 238,
+          "call": "install",
+          "literal_arguments": [
+            "EmergencyProcedures._step"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 250,
+          "call": "install",
+          "literal_arguments": [
+            "Spares.take"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 267,
+          "call": "install",
+          "literal_arguments": [
+            "Connection.exchange"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 275,
+          "call": "install",
+          "literal_arguments": [
+            "ExecEngine.dispatch_slice"
+          ]
+        },
+        {
+          "path": "tests/hardening/h1/test_mutations.py",
+          "line": 283,
+          "call": "install",
+          "literal_arguments": [
+            "PaperVenue._write"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/mutants.py",
+          "line": 81,
+          "call": "mutant",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 78,
+          "call": "install",
+          "literal_arguments": [
+            "resume",
+            "elif state == \"SENT\":",
+            "elif state == \"LOST\":"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 85,
+          "call": "install",
+          "literal_arguments": [
+            "state",
+            "if self._mark is not None and self._clock.now_utc_ns() < self._mark:",
+            "if False:"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 99,
+          "call": "install",
+          "literal_arguments": [
+            "_run_pass",
+            "if self._rate is not None and self._rate.banned():",
+            "if False:"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 110,
+          "call": "install",
+          "literal_arguments": [
+            "retry_restore",
+            "now = self._ports.corrected_utc_ns()",
+            "now = self._ports.clock.now_utc_ns()"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 123,
+          "call": "install",
+          "literal_arguments": [
+            "day_start_equity",
+            "if _income_ns(row) >= midnight]",
+            "if _income_ns(row) > midnight]"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 136,
+          "call": "install",
+          "literal_arguments": [
+            "_compare_ownership",
+            "ReconKind.MISMATCH,\n                \"RC-O02\",",
+            "ReconKind.MATCH,\n                \"RC-O02\","
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 153,
+          "call": "install",
+          "literal_arguments": [
+            "_sent_bindings",
+            "if await self._sent_status.sent(binding) is True:",
+            "if await self._sent_status.sent(binding) is not False:"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 166,
+          "call": "install",
+          "literal_arguments": [
+            "status",
+            "return StatusAnswer(StatusKind.NEVER_SENT if same_boot else StatusKind.UNKNOWN)",
+            "return StatusAnswer(StatusKind.NEVER_SENT)"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 181,
+          "call": "install",
+          "literal_arguments": [
+            "_reload",
+            "if not checked.verified or checked.torn_tail:",
+            "if not checked.verified:"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 197,
+          "call": "install",
+          "literal_arguments": [
+            "ej_chain_verify",
+            "torn = True\n                continue",
+            "problems.append(\"EJ_INVALID_ROW\")\n                continue"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 210,
+          "call": "install",
+          "literal_arguments": [
+            "try_acquire",
+            "create_database=False",
+            "create_database=True"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 226,
+          "call": "install",
+          "literal_arguments": [
+            "_replay_bar",
+            "for row in funding:",
+            "for row in ():"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 69,
+          "call": "mutant",
+          "literal_arguments": [
+            "resume",
+            "no such text in resume",
+            "x"
+          ]
+        },
+        {
+          "path": "tests/hardening/h2/test_mutations.py",
+          "line": 71,
+          "call": "mutant",
+          "literal_arguments": [
+            "day_start_equity",
+            "midnight",
+            "x"
+          ]
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 338,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 839,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 840,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 329,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 514,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 520,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 526,
+          "call": "_replace_once",
+          "literal_arguments": [
+            "    GET = \"GET\"\n",
+            "    GET = \"GET\"\n    POST = \"POST\"\n"
+          ]
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 595,
+          "call": "_replace_once",
+          "literal_arguments": [
+            "True"
+          ]
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 596,
+          "call": "_replace_once",
+          "literal_arguments": [
+            "phase_gate.live_lock_open(passed, 5)"
+          ]
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 680,
+          "call": "_replace_once",
+          "literal_arguments": [
+            "\nimport re\n",
+            "\nimport re\n\nimport trader.store\n"
+          ]
+        },
+        {
+          "path": "tests/hardening/h3/test_tripwire_mutations.py",
+          "line": 737,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h3/test_write_paths.py",
+          "line": 1276,
+          "call": "_swap",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h3/test_write_paths.py",
+          "line": 1286,
+          "call": "_swap",
+          "literal_arguments": [
+            "    GET = \"GET\"\n",
+            "    GET = \"GET\"\n    POST = \"POST\"\n"
+          ]
+        },
+        {
+          "path": "tests/hardening/h3/test_write_paths.py",
+          "line": 1306,
+          "call": "_swap",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h4/test_drift_mutations.py",
+          "line": 80,
+          "call": "_replace_once",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h4/test_drift_mutations.py",
+          "line": 246,
+          "call": "mutant",
+          "literal_arguments": [
+            "this text is not in recon.py",
+            ""
+          ]
+        },
+        {
+          "path": "tests/hardening/h4/test_drift_mutations.py",
+          "line": 248,
+          "call": "mutant",
+          "literal_arguments": [
+            "        ",
+            ""
+          ]
+        },
+        {
+          "path": "tests/hardening/h4/test_drift_mutations.py",
+          "line": 119,
+          "call": "mutant",
+          "literal_arguments": []
+        },
+        {
+          "path": "tests/hardening/h4/test_drift_mutations.py",
+          "line": 123,
+          "call": "mutant",
+          "literal_arguments": []
+        }
+      ],
+      "separate_h5_directory_exists": false
+    }
+  },
+  "scope": "Core5 filesystem producer and Root lifecycle methods; no ActorContext file or Core SQLite functional wait added",
+  "H5": "existing H1-H4 mutation coverage/report task, no separate h5 Python directory in either inspected tree",
+  "hardening_native": "UNRUN_REQUIRED_CURRENT_GATE; no old pass transferred",
+  "global_H3_scan": "still affected by source-tree inputs; must qualify/run actual global scan before authoritative acceptance",
+  "read_budget": "cooperative all-record cryptographic authentication; no hard kernel IO wall or production-size runtime pass claimed"
+}

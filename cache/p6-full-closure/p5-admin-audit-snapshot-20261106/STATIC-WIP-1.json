@@ -1,0 +1,34 @@
+[
+  {
+    "args": [
+      "ruff",
+      "format",
+      "src/trader/store/audit_db.py",
+      "src/trader/store/connection.py",
+      "src/trader/store/writer_thread.py",
+      "src/trader/store/reader_thread.py",
+      "tests/unit/store/test_audit_abort.py",
+      "tests/unit/store/test_reader_thread.py",
+      "tests/unit/service/test_admin_read_isolation.py",
+      "tests/unit/service/test_admin_reads.py"
+    ],
+    "exit": 0,
+    "output": "4 files reformatted, 4 files left unchanged\n"
+  },
+  {
+    "args": [
+      "ruff",
+      "check",
+      "src/trader/store/audit_db.py",
+      "src/trader/store/connection.py",
+      "src/trader/store/writer_thread.py",
+      "src/trader/store/reader_thread.py",
+      "tests/unit/store/test_audit_abort.py",
+      "tests/unit/store/test_reader_thread.py",
+      "tests/unit/service/test_admin_read_isolation.py",
+      "tests/unit/service/test_admin_reads.py"
+    ],
+    "exit": 1,
+    "output": "try-consider-else: Consider moving this statement to an `else` block\n   --> src\\trader\\store\\connection.py:373:13\n    |\n371 |             conn.set_authorizer(observer)\n372 |             handle._audit_observer = observer\n373 |             return handle\n    |             ^^^^^^^^^^^^^\n374 |         except BaseException:\n375 |             conn.close()\n    |\n\ntoo-many-statements: Too many statements (53 > 50)\n   --> tests\\unit\\service\\test_admin_reads.py:237:5\n    |\n237 | def test_real_service_long_committed_history_keeps_original_500ms_read_budget(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n238 |     data_dir: Path, monkeypatch: pytest.MonkeyPatch\n239 | ) -> None:\n    |\n\nunsorted-imports: [*] Import block is un-sorted or un-formatted\n   --> tests\\unit\\service\\test_admin_reads.py:241:5\n    |\n239 |   ) -> None:\n240 |       \"\"\"Real SystemClock/SQLite and actual AdminApi; no exchange or live authority.\"\"\"\n241 | /     from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: PLC0415\n242 | |     from tests.unit.recon.test_compare import fill  # noqa: PLC0415\n243 | |     from trader.store import core_database_settings  # noqa: PLC0415\n244 | |     from trader.store import audit_db  # noqa: PLC0415\n245 | |     from trader.store.audit_db import AuditContext  # noqa: PLC0415\n246 | |     from trader.store.connection import WriterConnection  # noqa: PLC0415\n247 | |     from trader.store.repos.portfolio import PortfolioRepository  # noqa: PLC0415\n248 | |     from trader.store.runtime import ExecutionStoreRuntime  # noqa: PLC0415\n249 | |     from trader.sys.service.admin_composition import compose_admin  # noqa: PLC0415\n250 | |     from trader_domain.admin_wire import FillsListRequest  # noqa: PLC0415\n251 | |     from trader_domain.clock import SystemClock  # noqa: PLC0415\n252 | |     from trader_domain.risk_records import JsonObject  # noqa: PLC0415\n    | |_____________________________________________________^\n253 |\n254 |       clock = SystemClock()\n    |\nhelp: Organize imports\n    |\n242 |     from tests.unit.recon.test_compare import fill  # noqa: PLC0415\n    -     from trader.store import core_database_settings  # noqa: PLC0415\n    -     from trader.store import audit_db  # noqa: PLC0415\n243 +     from trader.store import (\n244 +         audit_db,  # noqa: PLC0415\n245 +         core_database_settings,  # noqa: PLC0415\n246 +     )\n247 |     from trader.store.audit_db import AuditContext  # noqa: PLC0415\n    |\n\nunused-noqa: [*] Unused `noqa` directive (unused: `S608`)\n   --> tests\\unit\\store\\test_audit_abort.py:163:62\n    |\n161 |             raw.execute(\"UPDATE audit_log SET action='FORGED' WHERE seq=1\")\n162 |             raw.execute(definition)\n163 |             raw.execute(f\"PRAGMA schema_version={version}\")  # noqa: S608 - actual native integer\n    |                                                              ^^^^^^^^^^^^\n164 |             raw.execute(\"COMMIT\")\n165 |         changed = True\n    |\nhelp: Remove unused `noqa` directive\n    |\n162 |             raw.execute(definition)\n    -             raw.execute(f\"PRAGMA schema_version={version}\")  # noqa: S608 - actual native integer\n163 +             raw.execute(f\"PRAGMA schema_version={version}\")\n164 |             raw.execute(\"COMMIT\")\n    |\n\nmultiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements\n   --> tests\\unit\\store\\test_audit_abort.py:208:5\n    |\n206 |   ) -> None:\n207 |       first = append(owner, \"OLD_VIEW\")\n208 | /     with closing(ReaderConnection.open(owner.settings)) as reader:\n209 | |         with reader.snapshot(lambda: None):\n    | |___________________________________________^\n210 |               assert AuditLog(reader, owner.clock).head() == first\n211 |               latest = append(owner, \"NEW_VIEW\")\n    |\nhelp: Combine `with` statements\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\store\\test_reader_thread.py:566:13\n    |\n564 |             await asyncio.to_thread(drained, owner)\n565 |             retained = owner._audit_future\n566 |             assert retained is not None and not retained.done()\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n567 |             # Independent original full verification remains usable. A running\n568 |             # observation from the old snapshot supplies no freshness authority.\n    |\nhelp: Break down assertion into multiple parts\n    |\n565 |             retained = owner._audit_future\n    -             assert retained is not None and not retained.done()\n566 +             assert retained is not None\n567 +             assert not retained.done()\n568 |             # Independent original full verification remains usable. A running\n    |\n\nFound 6 errors.\n[*] 3 fixable with the `--fix` option.\n"
+  }
+]

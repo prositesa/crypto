@@ -1,0 +1,53 @@
+{
+  "tests/unit/store/test_e4_audit.py": {
+    "old_asserts_retained": 27,
+    "changed_old_functions": [],
+    "new_functions": []
+  },
+  "tests/unit/store/test_audit_abort.py": {
+    "old_asserts_retained": 20,
+    "changed_old_functions": [],
+    "new_functions": [
+      "append_native",
+      "native_snapshot_head",
+      "test_native_prefix_does_not_hide_external_drop_restore_and_cookie_reset",
+      "test_native_prefix_never_publishes_rolled_back_authored_rows",
+      "test_native_prefix_newer_than_real_reader_snapshot_falls_back_to_whole_verification",
+      "test_native_prefix_refuses_a_real_foreign_reader_even_with_copied_settings",
+      "test_native_schema_epoch_observes_real_actions_without_weakening_audit_authorizer"
+    ]
+  },
+  "tests/unit/store/test_reader_thread.py": {
+    "old_asserts_retained": 54,
+    "changed_old_functions": [
+      "test_operation_or_submit_errors_release_real_resources_and_recover",
+      "test_native_thread_start_failure_after_enqueue_retires_only_reader_until_owner_reopen"
+    ],
+    "new_functions": [
+      "test_held_financial_writer_does_not_consume_reader_budget_waiting_for_metadata",
+      "test_prestart_metadata_pause_coalesces_canceled_readers_into_one_owned_future",
+      "test_running_old_metadata_cannot_attest_a_later_snapshot"
+    ]
+  },
+  "tests/unit/store/test_execution_runtime.py": {
+    "old_asserts_retained": 32,
+    "changed_old_functions": [],
+    "new_functions": []
+  },
+  "tests/unit/service/test_admin_read_isolation.py": {
+    "old_asserts_retained": 35,
+    "changed_old_functions": [
+      "runtime",
+      "test_active_read_retires_without_late_result_and_writer_stays_usable",
+      "test_readonly_snapshot_keeps_audit_and_rows_together_during_real_commit"
+    ],
+    "new_functions": []
+  },
+  "tests/unit/service/test_admin_reads.py": {
+    "old_asserts_retained": 22,
+    "changed_old_functions": [],
+    "new_functions": [
+      "test_real_service_long_committed_history_keeps_original_500ms_read_budget"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "scope": "READ_ONLY exact known driver and its actual parent/children. No process/container stopped.",
+  "observed_at": "2026-11-06T21:30:50.6582737+03:00",
+  "python_nodes": [
+    {
+      "ProcessId": 210704,
+      "ParentProcessId": 211812,
+      "CreationDate": "2026-11-06T19:31:28.380091+03:00",
+      "ExecutablePath": "C:\\Python314\\python.exe",
+      "CommandLine": "\"C:\\Python314\\python.exe\" -I -B -X utf8 -c \"from pathlib import Path; import hashlib,subprocess,sys; p=Path('.cache/p6-full-closure/p5-native-order-machine-20261106/source-ready-v2/native-peer-driver-v3'); r=p/'INDEPENDENT_DELTA_REVIEW_UID.json'; assert hashlib.sha256(r.read_bytes()).hexdigest()=='edb858b31fcd05572bdc2084423ac349c767c9d55c48a897833f72f0a6b49421'; d=p/'run_peer_checked.py'; assert hashlib.sha256(d.read_bytes()).hexdigest()=='2f3a46dc7904b7ac3cd74d4fa2e6cef68e5744806baa724a89030f6cd6efcbbd'; subprocess.run([sys.executable,'-I','-B','-X','utf8',str(d.resolve())],check=True)\""
+    },
+    {
+      "ProcessId": 206988,
+      "ParentProcessId": 210704,
+      "CreationDate": "2026-11-06T19:31:28.510811+03:00",
+      "ExecutablePath": "C:\\Python314\\python.exe",
+      "CommandLine": "C:\\Python314\\python.exe -I -B -X utf8 C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\source-ready-v2\\native-peer-driver-v3\\run_peer_checked.py"
+    }
+  ],
+  "current_driver_children": [],
+  "parent_session_id": "63779 belongs to Root tool scope; child write_stdin returned Unknown process id; no transcript access",
+  "owned_label": "P5-E2-NATIVE-PEER5-X86-V3"
+}

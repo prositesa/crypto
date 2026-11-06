@@ -1,0 +1,27 @@
+{
+  "status": "SOURCE_WIP_UNRUN",
+  "checks": [
+    {
+      "path": "deploy/router/supervisor.py",
+      "ruff": 0
+    },
+    {
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "ruff": 0
+    }
+  ],
+  "existing_whole_test_nodes_exact": 60,
+  "kernel_sha256": "a7f0672305a7a1c2b30bcef555a7e964e2ddb0b070c22250217062a72f6951c4",
+  "delta_methods": [
+    "SourceMigration.unknown",
+    "SourceMigration._start_preparation",
+    "SourceMigration.tick postchild source metadata"
+  ],
+  "new_tests": [
+    "actual ordinary owned-group unknown cleanup; DATA shell explicitly not Root permission",
+    "actual Root unknown uid1001 work refusal/no-adoption manual seam"
+  ],
+  "paired_kernel_pins": true,
+  "old_42_tests": "UNRUN and unchanged",
+  "source_ready": false
+}

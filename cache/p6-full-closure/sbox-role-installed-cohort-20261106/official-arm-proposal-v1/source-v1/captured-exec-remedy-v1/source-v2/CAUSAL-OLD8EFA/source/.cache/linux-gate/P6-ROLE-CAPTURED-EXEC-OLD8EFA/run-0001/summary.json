@@ -1,0 +1,80 @@
+{
+ "label": "P6-ROLE-CAPTURED-EXEC-OLD8EFA",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_ignores_valid_stale_timestamp_pyc",
+  "failed: tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[missing]",
+  "failed: tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[replaced]",
+  "failed: tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[symlink]"
+ ],
+ "started_utc": "2026-11-06T18:36:15.002970+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 87928,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 82.1,
+   "tail": "{\"files\": 2380, \"directories\": 195, \"skipped\": 0}",
+   "files": 2380,
+   "directories": 195,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 3.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_ignores_valid_stale_timestamp_pyc",
+      "kind": "failed",
+      "fingerprint": "0013740e635c9cd68d9f6310634c92f4657745669d8c6186220a95a8986f4c59",
+      "lines": [
+       "E   RuntimeError: UNQUALIFIED_PYC_EXECUTED"
+      ]
+     },
+     {
+      "id": "tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[missing]",
+      "kind": "failed",
+      "fingerprint": "f11a79eac97b466c068f770cf15f7da1aebd781501d43fca5d9a7fd299d6b873",
+      "lines": [
+       "E       FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"
+      ]
+     },
+     {
+      "id": "tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[replaced]",
+      "kind": "failed",
+      "fingerprint": "028544fa6881bf1267357ed211813b900b9f56a25e230d27e290e591c70944c4",
+      "lines": [
+       "E               scripts.linux_gate.InfraError: installed-role validator source changed"
+      ]
+     },
+     {
+      "id": "tests/unit/scaffold/test_linux_gate_router.py::test_captured_distribution_never_reopens_helper_paths[symlink]",
+      "kind": "failed",
+      "fingerprint": "028544fa6881bf1267357ed211813b900b9f56a25e230d27e290e591c70944c4",
+      "lines": [
+       "E               scripts.linux_gate.InfraError: installed-role validator source changed"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

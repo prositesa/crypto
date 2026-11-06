@@ -1,0 +1,22 @@
+{
+  "state": "EXPLICIT_ADBD_METADATA_QUALIFICATION_SAME164_AND_SAME7_BYTES",
+  "head": "adbd532870e8fbaf88617b1a6ae45f988c8f63e9",
+  "source_zip_sha256": "34cf2c21bd24b625daf9f96935bbc88e2c52a1a8d827b33c4be93eb9893ea0a9",
+  "source_inventory_sha256": "dfc408e46a8bc1bb54d8848744e7ab2cbdb8392ed8c5abc6f415e4461265a683",
+  "old_packet_sha256": "d9b9c7497fa49879c8afa74e1adeeeba79b3a6e819355c3d0e4f6f964d4d257c",
+  "packet_sha256": "69aa28db262e5fad34597d0e25b86857c45debaf7ed88fa808f0bd7481562108",
+  "old_metadata_preserved": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\sbox-role-installed-cohort-20261106\\windows-host-artifact-capture-20261106\\PACKET_METADATA_01370_BEFORE_ADBD.json",
+  "original_all_artifact_bytes_preserved": "packet-arm-current-v2-original-031e",
+  "purewheel_census_arm4_rebuilt_downloaded_or_retested": false,
+  "source_review": {
+    "status": "CLOSED",
+    "blocking_findings": [],
+    "reviewer": "Root01a187fc / win-naji",
+    "source_head": "adbd532870e8fbaf88617b1a6ae45f988c8f63e9",
+    "source_ready_sha256": "88ffe3ab4d978812c4f73066fe4b56888916b096e523acb86ba713ca8be9227c",
+    "finding_closed": "Observed CPython3.14 ctypes.Structure implicit ctypes._layout import. Only this exact stdlib name added; no prefix/general import widening.",
+    "independent_proof": "Entire gate AST inverse exact after removing the single literal; whole router tests exact013. Previous closed production/fixture review reused.",
+    "native_or_host_or_phase_accepted": false
+  },
+  "native_or_image_or_phase_accepted": false
+}

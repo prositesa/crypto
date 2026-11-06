@@ -1,0 +1,90 @@
+{
+  "head": "b7dbbfc087ca1cdf7e2a7759c18e368774c4397a",
+  "archive_sha256": "a403a0fa5a055347b09b290c4232fc4757bd35a3bae566dac1ee104e8f63ee58",
+  "file_count": 2165,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-ADMIN-LONG-AUDIT-OLD-B7DB-20261106",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/service/test_admin_reads.py::test_real_service_long_committed_history_keeps_original_500ms_read_budget"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-admin-audit-snapshot-20261106\\CAUSAL-B7DBBFC08\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-ADMIN-LONG-AUDIT-OLD-B7DB-20261106",
+    "--",
+    "tests/unit/service/test_admin_reads.py::test_real_service_long_committed_history_keeps_original_500ms_read_budget"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 53.88855129992589,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-ADMIN-LONG-AUDIT-OLD-B7DB-20261106",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/service/test_admin_reads.py::test_real_service_long_committed_history_keeps_original_500ms_read_budget"
+    ],
+    "started_utc": "2026-11-06T18:35:24.779797+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 132180,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 27.2,
+        "tail": "{\"files\": 2165, \"directories\": 199, \"skipped\": 0}",
+        "files": 2165,
+        "directories": 199,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.3,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 11.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_admin_reads.py::test_real_service_long_committed_history_keeps_original_500ms_read_budget",
+              "kind": "failed",
+              "fingerprint": "cd166f83a0ee7635001141f06cc325a8608c0879bc6a84b8e718f7730e9ebeaf",
+              "lines": [
+                "E       AssertionError: assert False",
+                "E        +  where False = isinstance(RefusedReply(v=1, request_id='orders-1', verb='refused', code=<RefusalCode.UNAVAILABLE: 'UNAVAILABLE'>), ReadReply)"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "dcf0dbf5a4658cb28951716777d39248988e0fff28ad583664ef20fef9da4d06"
+}

@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.config.support import bootstrap_text
 from tests.unit.execution.e11_support import Vacant
 from tests.unit.execution.test_engine import (
@@ -615,7 +616,7 @@ def test_actual_run_service_invokes_native_factory_after_open_and_reaps_before_d
     config = settings_at(tmp_path)
     world = live_world()
     clock = ManualClock(world.inputs.now_utc_ns)
-    store = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     engines: list[ExecEngine] = []
     worker_ids: list[int] = []
     main_thread = get_ident()
@@ -690,7 +691,7 @@ def test_actual_store_close_failure_still_retires_vault_and_preserves_all_failur
 ) -> None:
     """Actual SQLite owner close; vault retirement is an explicit unit port seam."""
     clock = ManualClock(1_800_000_000_000_000_000)
-    store = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     store.open_writer(
         core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
     )
@@ -742,7 +743,7 @@ def test_released_caller_and_gc_keep_actual_close_owned_until_writer_finishes(  
 ) -> None:
     """The real Writer stays blocked; caller and ports provide no retained owner."""
     clock = ManualClock(1_800_000_000_000_000_000)
-    store = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     store.open_writer(
         core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
     )
@@ -813,7 +814,7 @@ def test_failed_actual_close_keeps_loop_owned_debt_after_caller_release_and_gc(
 ) -> None:
     """Observed failure stays retained; supervision neither retries nor claims closed."""
     clock = ManualClock(1_800_000_000_000_000_000)
-    store = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     store.open_writer(
         core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
     )

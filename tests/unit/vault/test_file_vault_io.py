@@ -1399,6 +1399,22 @@ def test_reinitialize_of_no_retained_state_refuses_and_keeps_normal_init_explici
     assert not (world.directory / "lost").exists()
 
 
+def _source_preparation_metadata(path: Path) -> tuple[int, ...]:
+    """Read access may change atime; identity, content metadata and links must hold."""
+    info = path.stat()
+    return (
+        info.st_dev,
+        info.st_ino,
+        info.st_mode,
+        info.st_uid,
+        info.st_gid,
+        info.st_nlink,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    )
+
+
 def _source_preparation_history(directory: Path) -> dict[str, tuple[int, int, bytes]]:
     """Native history names/inodes/bytes; replacing primary changes old link metadata."""
     paths = sorted((directory / "backup").iterdir())
@@ -1444,7 +1460,7 @@ def test_private_source_preparation_single_link_retry_is_no_write_or_entropy(
     world.vault.prepare_sbox_source()
     primary = world.directory / "vault.tv1"
     before, data, history = (
-        primary.stat(),
+        _source_preparation_metadata(primary),
         primary.read_bytes(),
         _source_preparation_history(world.directory),
     )
@@ -1457,7 +1473,7 @@ def test_private_source_preparation_single_link_retry_is_no_write_or_entropy(
     monkeypatch.setattr(owner, "_w_replace", forbidden)
     receipt = world.vault.prepare_sbox_source()
     assert receipt == owner.CommitReceipt(1, committed=False)
-    assert primary.stat() == before
+    assert _source_preparation_metadata(primary) == before
     assert primary.read_bytes() == data
     assert _source_preparation_history(world.directory) == history
 
@@ -1529,11 +1545,14 @@ def test_private_preparation_authenticates_records_inside_a_valid_index(world: W
         expected_namespace=NAMESPACE,
     )
     primary.write_bytes(image)
-    before, history = primary.stat(), _source_preparation_history(world.directory)
+    before, history = (
+        _source_preparation_metadata(primary),
+        _source_preparation_history(world.directory),
+    )
     assert world.vault.generation() == header.generation  # The enclosing index authenticates.
     with pytest.raises(VaultUnavailableError):
         world.vault.prepare_sbox_source()
-    assert primary.stat() == before
+    assert _source_preparation_metadata(primary) == before
     assert primary.read_bytes() == image
     assert _source_preparation_history(world.directory) == history
 
@@ -1541,12 +1560,12 @@ def test_private_preparation_authenticates_records_inside_a_valid_index(world: W
 def test_private_source_preparation_uses_original_native_writer_lock(world: World) -> None:
     descriptor = os.open(world.directory / "vault.lock", os.O_RDWR | os.O_CLOEXEC)
     primary = world.directory / "vault.tv1"
-    before, image = primary.stat(), primary.read_bytes()
+    before, image = _source_preparation_metadata(primary), primary.read_bytes()
     try:
         fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
         with pytest.raises(VaultBusyError):
             world.reopen(real_clock=True).prepare_sbox_source()
-        assert primary.stat() == before
+        assert _source_preparation_metadata(primary) == before
         assert primary.read_bytes() == image
     finally:
         os.close(descriptor)

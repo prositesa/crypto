@@ -44,6 +44,10 @@ class DispatchClaimPendingError(TimeoutError):
     """The real native claim may still commit; no handoff or retry is permitted."""
 
 
+class DispatchClaimHeldError(RuntimeError):
+    """Owned DATA still awaits convergence; no new handoff or absence proof."""
+
+
 class AsyncDispatchClaim(Protocol):
     async def claim_sent_async(self, record: DispatchRecord, *, deadline_ns: int) -> bool: ...
 

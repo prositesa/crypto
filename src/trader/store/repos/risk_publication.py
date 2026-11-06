@@ -684,6 +684,8 @@ class RiskPublicationRepository:
 
         def write(writer: WriterConnection) -> None:  # noqa: C901, PLR0912 -- Fresh and retained native TX1 must share the same transaction.
             require_full(writer)
+            if machine is not None and command is not None:
+                machine.before_primary_pending(writer, command.record.key)
             with writer.transaction():
                 if self.owner is not original_writer or self._machine is not binding:
                     raise AuditWriteError("DB_FINANCIAL_TX1_ORIGINAL_WRITER_CHANGED")

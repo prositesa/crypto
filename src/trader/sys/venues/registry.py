@@ -13,14 +13,18 @@ shared with another venue:
 
 * ``governor``: the venue's own ``RateGovernor``, bound to that venue ALONE, so a request routed
   to another venue's governor is refused before anything is sent ("no explicit rate policy for
-  this venue"). Mutation M21-2 is one governor shared across venues.
+  this venue"). Mutation M21-2 is one governor shared across venues: a bundle refuses a governor
+  that serves any other venue, and the registry refuses any part held by two bundles, so a shared
+  governor cannot be composed.
 * ``clock``: ``VenueClockGate``, the venue's own ``ClockOffsetEstimator`` with its own K3 alarm
   (``DEFAULT_CLOCK_ALARM_MS``: Bybit 500 ms and OKX 5 s by the MV21 line; Binance the documented
   ``time.offset_alarm_ms`` of 500 ms; Kraken venue.kraken.clock_alarm_ms 2000 ms, KR18). A skew
-  blocks entries on that venue only; reads and protective writes continue (K3).
+  blocks entries on that venue only; reads and protective writes continue (K3). A wall-clock
+  step invalidates every venue's samples (``VenueRegistry.wall_step``).
 * ``lanes``: the venue's reconciliation, one ``StartLane`` per book (the service adapts the
   existing E13 ``Recon`` and ``RepairExecutor`` with ``start.ReconStartLane``).
-* ``guard``: the venue's Guard jobs (``GuardJobs``; the existing ``execution.guard.Guard`` fits).
+* ``guard``: the venue's Guard jobs (``GuardJobs``; the existing ``execution.guard.Guard`` fits),
+  required for every venue.
 * ``stream``: the venue's private stream, opened and BUFFERING before its REST reads (7.6 S4).
 * ``breaker``: ``VenueBreaker``, the venue's EXCHANGE_FAULT input of P5 7.8 (f).
 * ``accounts``: ``RetainedAccountReader``, the venue's AccountReader (H5-04) that also keeps the
@@ -332,7 +336,10 @@ class RetainedAccountReader(ReconAccountReader):
     ``account`` is the E13 answer unchanged (None when missing, unbuildable or older than
     recon.account_max_age_ms). ``last_reconciled`` is the newest account a FULL read reconciled,
     whatever its age. ``seed`` is the service's durable copy of the last one (it survives a
-    restart) and ``persist`` receives every newer one, so the service can keep it durable."""
+    restart) and ``persist`` receives every newer one, so the service can keep it durable.
+    ``persist`` is called synchronously from the E13 projection on core's loop: it must only hand
+    the account off (to the store's writer), never write in place. That durable store is an open
+    MV21 item: until it exists, a venue UNKNOWN at boot has no seed and its port answers None."""
 
     def __init__(
         self,
@@ -466,7 +473,8 @@ class VenueSpec:
     time_source: AsyncTimeSource
     stream: VenueStream
     lanes: Callable[[VenueParts], Mapping[RiskBook, StartLane]]
-    guard: Callable[[VenueParts], GuardJobs] | None = None
+    guard: Callable[[VenueParts], GuardJobs]
+    """Required: "Per venue: ... Guard jobs" (MV PLAN line 1641), whatever books it holds."""
     clock_alarm_ms: int | None = None
     trip_count: int = UNKNOWN_TRIP_COUNT
     trip_window_s: int = UNKNOWN_TRIP_WINDOW_S
@@ -485,7 +493,7 @@ class VenueBundle:
     breaker: VenueBreaker
     io: VenueIo
     lanes: Mapping[RiskBook, StartLane]
-    guard: GuardJobs | None
+    guard: GuardJobs
     stream: VenueStream
 
     def __post_init__(self) -> None:
@@ -497,10 +505,18 @@ class VenueBundle:
             or (self.clock.venue, self.accounts.venue, self.breaker.venue, self.io.venue)
             != (self.venue,) * 4
             or not isinstance(stream, VenueStream)
-            or (guard is not None and not isinstance(guard, GuardJobs))
+            or not isinstance(guard, GuardJobs)
         ):
             raise ValueError("VENUE_BUNDLE_REFUSED")
         self.governor.snapshot(self.venue)  # the governor serves this venue (ValueError if not)
+        for other in VenueId:  # ... and no other venue (M21-2: one governor per venue)
+            if other is self.venue:
+                continue
+            try:
+                self.governor.snapshot(other)
+            except ValueError:
+                continue
+            raise ValueError("VENUE_BUNDLE_GOVERNOR_SHARED")
         rows: tuple[tuple[object, object], ...] = tuple(self.lanes.items())
         if not rows or any(
             type(book) is not RiskBook
@@ -514,6 +530,10 @@ class VenueBundle:
     @property
     def books(self) -> tuple[RiskBook, ...]:
         return tuple(book for book in RiskBook if book in self.lanes)
+
+
+_PER_VENUE_PARTS: Final = ("governor", "clock", "accounts", "breaker", "io", "guard", "stream")
+"""The parts of a ``VenueBundle`` that no two venues may share."""
 
 
 class VenueRegistry:
@@ -533,6 +553,11 @@ class VenueRegistry:
         venues = [bundle.venue for bundle in bundles]
         if len(set(venues)) != len(venues):
             raise ValueError("VENUE_REGISTRY_DUPLICATE_VENUE")
+        # Every part is one venue's alone (module docstring): the same object in two bundles,
+        # a shared governor first (M21-2), is refused.
+        for part in _PER_VENUE_PARTS:
+            if len({id(getattr(bundle, part)) for bundle in bundles}) != len(bundles):
+                raise ValueError("VENUE_REGISTRY_SHARED_PART")
         order = tuple(VenueId)
         self._bundles = {
             bundle.venue: bundle
@@ -590,6 +615,12 @@ class VenueRegistry:
 
     def is_unknown(self, venue: VenueId) -> bool:
         return venue in self._unknown
+
+    def wall_step(self) -> None:
+        """K3: a wall-clock step invalidates every venue's samples (each starts a new round).
+        The service hands this to ``BootClockGate(on_step=...)``."""
+        for bundle in self._bundles.values():
+            bundle.clock.wall_step()
 
     def close(self) -> None:
         for bundle in self._bundles.values():
@@ -663,7 +694,7 @@ def build_registry(
                 breaker=parts.breaker,
                 io=parts.io,
                 lanes=MappingProxyType(dict(spec.lanes(parts))),
-                guard=None if spec.guard is None else spec.guard(parts),
+                guard=spec.guard(parts),
                 stream=spec.stream,
             )
         )

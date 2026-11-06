@@ -1,0 +1,62 @@
+[
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "tests/unit/brain/test_account_operation_current_rpc.py",
+      "tests/unit/brain/test_admin.py",
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/safebox/attestd/test_account_execution.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "tests/unit/brain/test_account_operation_current_rpc.py",
+      "tests/unit/brain/test_admin.py",
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/safebox/attestd/test_account_execution.py"
+    ],
+    "exit": 0,
+    "output": "4 files already formatted\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\root\\lookup-failed8-v4\\mypy-cache",
+      "tests/unit/brain/test_account_operation_current_rpc.py",
+      "tests/unit/brain/test_admin.py",
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/safebox/attestd/test_account_execution.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 4 source files\r\n"
+  }
+]

@@ -1,0 +1,53 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "deploy/router/supervisor.py",
+      "tests/unit/deploy/test_supervisor.py",
+      "deploy/router/supervisor_image.py",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "deploy/router/supervisor.py",
+      "tests/unit/deploy/test_supervisor.py",
+      "deploy/router/supervisor_image.py",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py"
+    ],
+    "exit": 0,
+    "output": "4 files already formatted\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-integrated-review-pr48-20261105\\claude125-current-qualification-20261106\\mypy-cache",
+      "deploy/router/supervisor.py",
+      "tests/unit/deploy/test_supervisor.py",
+      "deploy/router/supervisor_image.py",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 4 source files\r\n"
+  }
+]

@@ -1,0 +1,42 @@
+{
+  "status": "READONLY_PASSIVE_EXTENSION_DESIGN_NOT_IMPLEMENTED",
+  "retained_plugin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-GATE-TIMEOUT-LEG-B-CONTEXT-DIAGNOSTIC-V2\\source\\scripts\\uid_failure_context_diag.py",
+  "plugin_sha256": "198cda68aad6905b2c08cdea512a8e28a79def595b0dd97840a5e5f66576476e",
+  "source_basis": "0a7a9ae59934d2be5e384f1c70e8f005c1b6f3e3",
+  "selector": "tests/unit/execution/test_dispatch_runtime.py::test_all_seven_native_verbs_handoff_only_after_actual_tx2[MARGIN_TYPE]",
+  "minimum_overlay_lease": [
+    "scripts/uid_failure_context_diag.py"
+  ],
+  "production_paths_edited": [],
+  "reuse_existing": [
+    "Keep existing pytest report hook suppressed __context__/__cause__ traversal (max6) and max8 observations, module/name allowlist, no exception string or locals. fromNone hides displayed traceback but preserves __context__, so existing plugin can reveal original _io error class.",
+    "Extend same plugin only; do not create parallel module or wrap production methods. Preserve original plugin bytes/hash alongside overlay."
+  ],
+  "proposed_safe_fields": [
+    "fixed phase labels from allowlisted original co_filename/co_name",
+    "exception class module/name same existing safe allowlist",
+    "for actual sqlite3.Error only: sqlite_errorcode exact nativeint; optional sqlite_errorname only prevalidated known SQLITE_* ASCII identifier, otherwise omit",
+    "monotonic_ns and native thread ident plus bounded event sequence; no wall timestamps/account data",
+    "exception context suppressed flag; no message/args/SQL/locals/filepaths/payload/stack dumps"
+  ],
+  "stage_capture_plan": {
+    "preferred_first": "Run retained suppressed-context capture plus safe sqlite code extension; no worker trace needed if original class already sufficient.",
+    "if_stage_needed_same_overlay": "Scoped pytest setup/call/teardown lifecycle hook registers passive CPython tracing only on future new writer threads plus current test thread; exact immutable source filename/function allowlist: WriterThread.call,_work,DbJournal._io,claim_sent.<locals>.claim,concurrent.futures.Future.result. Call/exception/return events only; trace callback reads frame.f_code and event argument exception object, NEVER f_locals. Bounded ring buffer. Existing trace presence => diagnostic unavailable/refuse stage attachment, never overwrite debugger. Restore exact prior tracing finally.",
+    "limits": [
+      "Thread timeline is not per-job proof without private local access; do not infer queued-job identity or commit from coincident timestamps.",
+      "Future.result TimeoutError identifies caller wait expiration; worker may continue and commit afterward; record later worker return if seen, never cancel/shutdown/changequeue.",
+      "No clock replacement, sleep, locks/barriers, monkeypatch, IO inside writer trace, task control, deadline/budget change or exception mutation. Buffer only, terminal-summary output after scope.",
+      "Tracing has observer overhead; diagnostic execution UNQUALIFIED for performance/gate acceptance. Original RED remains RED.",
+      "Return trace event alone does not reliably distinguish normalreturn from exception unwind: require explicit exception event linkage, label raw events, never invent successful commit."
+    ]
+  },
+  "proof_plan": [
+    "CAS original plugin198c plus immutable0a7 production/test manifest before overlay.",
+    "All tracked source/test AST and bytes EXACT original; only diagnostic plugin added/changed to snapshot with manifest explicitly nonpureGit/overlay identity.",
+    "Existing plugin hook/assert-free behavior retained; explicit allowlist bounded JSON field inventory, no f_locals/str(error)/repr(error)/args extraction; AST prove no production write/monkeypatch/timeout argument edit.",
+    "Literal selector AST/paramID/reservedrequest check against same frozen0a7 source; no import for selector validation.",
+    "Freeze diagnostic snapshot/code/image/source identity, run only exact failing case if Root authorizes, preserve pass/nonrepro without upgrading wholeRED.",
+    "Before/after source identity and cleanup receipt required; compare raw event findings against original17c43 and suppressed normalization, no load/environment inference."
+  ],
+  "native_status": "UNRUN; no implementation/source/branch/HANDOFF edits performed."
+}

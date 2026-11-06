@@ -1,0 +1,86 @@
+{
+  "head": "0722d7b17191e6cb0c993f752fbda8408cbe2b99",
+  "archive_sha256": "79886849e2bf0a2fb8b1e73d121ddb7dee7a67f1ce65f8ca32ecd7f52c88bb5f",
+  "file_count": 2309,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-LOOKUP-FAILED8-0722-X86",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics",
+    "tests/unit/brain/test_admin.py::test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_book_preserves_default_projection_digest_and_all_account_fields",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest",
+    "tests/safebox/attestd/test_account_execution.py::test_retained_root_data_refuses_borrowed_or_mutated_terminal[core_dispatch_claim_sha256-8888888888888888888888888888888888888888888888888888888888888888]"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\root\\lookup-failed8-v4\\native-preparation\\committed0722\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-LOOKUP-FAILED8-0722-X86",
+    "--",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics",
+    "tests/unit/brain/test_admin.py::test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_book_preserves_default_projection_digest_and_all_account_fields",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest",
+    "tests/safebox/attestd/test_account_execution.py::test_retained_root_data_refuses_borrowed_or_mutated_terminal[core_dispatch_claim_sha256-8888888888888888888888888888888888888888888888888888888888888888]"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 54.32041839999147,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-LOOKUP-FAILED8-0722-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T01:44:12.680327+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 170556,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 28.4,
+        "tail": "{\"files\": 2309, \"directories\": 188, \"skipped\": 0}",
+        "files": 2309,
+        "directories": 188,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 13.5,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 8
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "a3c4c1611c842a2c98b69970a1c03aced903cabe628ec15d0d121d7743ea5d21"
+}

@@ -1,0 +1,101 @@
+{
+  "head": "5d9315c6e6742d91eff6cbb47a960c54353cc5f8",
+  "base_head_semantics": "BASE_PR95_ONLY_NOT_COMPOSED_GIT_COMMIT",
+  "archive_sha256": "d3a2867004a9ef7d661b0b3145b8a24287324e9f14f1b52652dc7d65b74a05a1",
+  "file_count": 2050,
+  "all_git_blobs_match": false,
+  "source_basis": "Full exact PR95 committed tree plus THREE explicitly declared overlays, composed prototype not pureGit",
+  "original_archive_sha256": "0e71887a7e7fa7ffec93684726a458f34abc236d51fba12f783f161fc6401ecd",
+  "original_file_count": 2047,
+  "original_git_mapping_sha256": "8a53d8e17cb8220881402b92acec433fdef008fcaa1ed906d668ec241495b7f0",
+  "overlays": {
+    "src/trader/sys/service/retained_job.py": {
+      "sha256": "aa9653dcb5e4003dc6490f8412e1d76f06e120b3f767a143e45d72a094a00cfb",
+      "provenance": "actual committed PR92 86e9487688acef9a0971248eebff12d4d32c67a7",
+      "old": null
+    },
+    "src/trader/sys/service/financial_owner.py": {
+      "sha256": "54ff2169eb24281ffe9a5d9afbfe111e8f06f9a0a9ac46a0b62abe298ba0da24",
+      "provenance": "exact frozen B source/test; IR74a",
+      "old": null
+    },
+    "tests/unit/service/test_financial_owner.py": {
+      "sha256": "e18c25ac3c976b16948d5d25343532c924205a062222d3da5488743184074ea0",
+      "provenance": "WHOLEfixturev2 READY75d631/IR66e628; precise native evidenceDATA only; originalB7RED retained",
+      "old": null
+    }
+  },
+  "bootstrap_omitted": false,
+  "source_unchanged_before_native": true,
+  "native": "UNRUN",
+  "prior_prototype_zip": "66e4d3d5d0b9b53afa17e0bf583b6f99113ed99545c7b2fd8bc92d00ac4709e7",
+  "remedy_only_changed_file": "tests/unit/service/test_financial_owner.py",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-FINANCIAL-B-FAILED1-CONFLICT-X86",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_financial_owner.py::test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics[native_conflict-fill]"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-financial-async-owner-20261104\\split-goals\\financial-facade-v2\\native-preparation\\FAILED1-VALID-EVIDENCE-20261106\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-FINANCIAL-B-FAILED1-CONFLICT-X86",
+    "--",
+    "tests/unit/service/test_financial_owner.py::test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics[native_conflict-fill]"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 45.338607399957255,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-FINANCIAL-B-FAILED1-CONFLICT-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T01:26:38.627584+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 151296,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 26.2,
+        "tail": "{\"files\": 2050, \"directories\": 183, \"skipped\": 0}",
+        "files": 2050,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.5,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 12.2,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "b9d7f422477e04f3a1d823d36eec23d17f7ee49272d72bdd7dc44335e9d52d10"
+}

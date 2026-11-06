@@ -1,0 +1,90 @@
+{
+  "status": "AUTHOR_STOPPED_SOURCE_READY_NATIVE_UNRUN",
+  "goal": "SI9nativeROOT-onlyUNRESTOREDstartup prerequisite; NOTinit/import/restore/bindingcompletion",
+  "freeze_sha256": "8c43c23628c4e7c6e1790724039e95cb1c97329204b801aeb8a7319e24eb7a82",
+  "pins": {
+    "basis": "0a7a9ae59934d2be5e384f1c70e8f005c1b6f3e3",
+    "claim": "ab959fe5726227a8d2a20a42c6a2f0d8bdb5ce7d",
+    "files": {
+      "src/trader_safebox/sbx.py": "6504fa0631d7faffdb540d6318305b1217c60a7500a0de668688b8d7848fccfd",
+      "src/trader_safebox/gate/server.py": "199fca10222fcd6bae38291a332635d1becb4be5fcaa0290e70a2a37b2e5f9f8",
+      "tests/safebox/test_unrestored_root_runtime.py": "98a496b6e2aae0ddc4af0c6113b9daa174787215818845ca965d33782be7a4ac",
+      "src/trader_safebox/data/MANIFEST.toml": "72b224767d02151b3a7a023004f338c92df1665ddfaaa273eefb42e11d54a783"
+    },
+    "originals": {
+      "src/trader_safebox/sbx.py": "252595e88e05d42d0337ff044b204fc22dfeeafdb7795c237ce2e772ea4879c7",
+      "src/trader_safebox/gate/server.py": "0b7251ff624e58a19226e861956b52b92320bac38cc8675b2faf8efd71b004be",
+      "src/trader_safebox/data/MANIFEST.toml": "54773a0f5a251543723f8c575967ceb82eb7380cba75d6ad34a77c1e4bec85b6"
+    }
+  },
+  "AST_TW1_proof_sha256": "c4a69266890d153308dfae1a7b10da8b7804a7a3d7f8b7d4cc0843375515dba9",
+  "statics_sha256": "f397a1881211daf6274515928e7a8a12b91bc238bba2ac3d9d0c42f75f514655",
+  "numstat": {
+    "src/trader_safebox/sbx.py": {
+      "add": 57,
+      "delete": 1
+    },
+    "src/trader_safebox/gate/server.py": {
+      "add": 34,
+      "delete": 0
+    },
+    "tests/safebox/test_unrestored_root_runtime.py": {
+      "add": 288,
+      "delete": 0
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "add": 7,
+      "delete": 2
+    }
+  },
+  "total_add_delete": 389,
+  "new_whole_tests": [
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_actual_main_unrestored_keeps_only_root_socket_and_never_initializes",
+      "literal_cases": 3
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_native_root_and_unlisted_uid_never_reach_caller_handler_or_init_ack",
+      "literal_cases": 5
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_maintenance_api_cannot_start_another_listener",
+      "literal_cases": 4
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_original_protected_gate_guard_and_foreign_path_survive",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_invalid_runtime_parent_and_bounded_diagnostics_do_not_create_state",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_maintenance_refuses_wrong_socket_shape_before_binding",
+      "literal_cases": 4
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_maintenance_thread_start_failure_closes_owned_fd_and_socket",
+      "literal_cases": 1
+    }
+  ],
+  "literal_cases": 19,
+  "causal_baseline": "Firstnewfunction3cases invokes actualoldmain onmissing/empty/corruptstate; oldexit78/norootsocket iscausalRED, notnewAPIAttributeError. OthernewAPI tests are remedycontrols only.",
+  "preservation": "Wholeoldtests/asserts untouched; normalizedentire sbx/server AST held outside addedmaintenancehelpers/method plus original78return->_unrestored_main. Existingrootlayout unused/nonabsoluteoldfixture stillreturns78. Normalvalidserve/selftest/Listener.start/protect exact.",
+  "semantics": [
+    "No fakeProtected/Ledger/Journal/IO/KeySource/selftest. readonlyledgerobserver unchanged.",
+    "Rootonlymethod requiresROOTname/0700/UID/absolute/root.sock; forceactualserve_rootemptytable, no callerhandler/fakeACK.",
+    "ActualkernelUID0positivePID admission unchanged; genuineUIDbrokerpeercontrols UNRUN.",
+    "Boundednon-durable32counter discardsfields, runtimeUNRESTOREDstatusonly, nohealthy/audit/mailreceipt.",
+    "Privatefullcensus includes dev/inode/mode/size/filebytes; runtimeparent mustexist, no vault/db/pin/STATEautocreate.",
+    "Cleanuprealchildsignal/reap/socketunlink, ownedthreadstartfailureFD controls, protectedgate/socket/verb/foreignUID negatives."
+  ],
+  "open_debt": [
+    "ActualSI9init/import-legacy/restorehandlersunavailable; no positiveinitACK",
+    "Authenticatedmount/vaultAEAD/dbgenesis/pins/stateidbinding laterproducer",
+    "ROLE=sboxuid1010/nativeFDcustody/targetP0positivePIDroute laterdeployproducer",
+    "Fullnativecausal/remedy/gates/review/verifiedmerge/deployOPEN"
+  ],
+  "governance": "No invented400line PRcap; wholegoal reported, finalbundleSI4.9limits remain Rootqualification.",
+  "execution": "No tests/importexecution/native/Docker/router/actualbranch/HANDOFF edits; hoststatics/ASTonly."
+}

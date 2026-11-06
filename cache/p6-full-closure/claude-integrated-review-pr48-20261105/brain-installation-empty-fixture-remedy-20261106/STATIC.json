@@ -1,0 +1,54 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-integrated-review-pr48-20261105\\brain-installation-empty-fixture-remedy-20261106\\files\\tests\\unit\\deploy\\test_brain_installation_owner.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file reformatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--stdin-filename",
+      "tests/unit/deploy/test_brain_installation_owner.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-integrated-review-pr48-20261105\\brain-installation-empty-fixture-remedy-20261106\\files\\tests\\unit\\deploy\\test_brain_installation_owner.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "mypy",
+      "--strict",
+      "--follow-imports=silent",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-integrated-review-pr48-20261105\\brain-installation-empty-fixture-remedy-20261106\\files\\tests\\unit\\deploy\\test_brain_installation_owner.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 1 source file\r\n",
+    "stderr": ""
+  }
+]

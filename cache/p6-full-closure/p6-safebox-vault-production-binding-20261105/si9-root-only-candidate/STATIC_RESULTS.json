@@ -1,0 +1,36 @@
+[
+  {
+    "path": "src/trader_safebox/sbx.py",
+    "check": "ruff",
+    "exit": 0
+  },
+  {
+    "path": "src/trader_safebox/sbx.py",
+    "check": "format",
+    "exit": 0
+  },
+  {
+    "path": "src/trader_safebox/gate/server.py",
+    "check": "ruff",
+    "exit": 0
+  },
+  {
+    "path": "src/trader_safebox/gate/server.py",
+    "check": "format",
+    "exit": 0
+  },
+  {
+    "path": "tests/safebox/test_unrestored_root_runtime.py",
+    "check": "ruff",
+    "exit": 0
+  },
+  {
+    "path": "tests/safebox/test_unrestored_root_runtime.py",
+    "check": "format",
+    "exit": 0
+  },
+  {
+    "check": "strict_mypy_shadow",
+    "exit": 0
+  }
+]

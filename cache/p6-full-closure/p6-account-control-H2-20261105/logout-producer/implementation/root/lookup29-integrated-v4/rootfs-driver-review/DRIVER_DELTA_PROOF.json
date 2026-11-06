@@ -1,0 +1,101 @@
+{
+  "status": "SOURCE_READY_DRIVER_ONLY_NATIVE_UNRUN",
+  "base_sha256": "75bfe43781a8aecd8f275af9980ad4be476973c30aa17a6cf4bf35a14bb753a7",
+  "driver_sha256": "0d797cd4ee8ca8985919b18c41e457601b41e2b4cbaf7c47dd76f85aef074ad7",
+  "inverse_full_original_bytes_exact": true,
+  "only_additions": 4,
+  "original_functions_AST_exact": {
+    "sha": true,
+    "identities": true
+  },
+  "old_policy7_helper2_storage2_code_branches_bytes_retained": true,
+  "actual_normalized_Root3_pins": {
+    "deploy/router/brain_account_operations.py": "d9fb3477d332ab0ae7b0ade87ac3119d11c9e6b853d7ee9833492d2753267771",
+    "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": "18277a814ceecf279acbc24d93c77c9167dd1c1338a667bc6f3dbca3ffae9159"
+  },
+  "actual_pin_map_sha256": "35f33cff8f49b356d886910d35c25432e74fa752fa7f10199d3a2c25ab3a3e6e",
+  "flag_cases_AST_extracted_from_actual_commit": {
+    "--root-lookup-before-start": [
+      "COMPLETE",
+      "UNCONFIRMED"
+    ],
+    "--root-lookup-relation": [
+      "start-one",
+      "start-two",
+      "started-one",
+      "finished-empty",
+      "finished-two",
+      "finished-verdict",
+      "verify-empty",
+      "finished-one",
+      "verify-one",
+      "verify-two",
+      "capture-clean",
+      "capture-repeat",
+      "capture-sticky",
+      "claim-bool-version",
+      "claim-bool-issued"
+    ],
+    "--root-lookup": [
+      "absent",
+      "absent-race",
+      "none",
+      "partial",
+      "orphan",
+      "gap",
+      "hardlink",
+      "mode",
+      "terminal",
+      "trailing",
+      "swap",
+      "directory-swap"
+    ]
+  },
+  "controls": [
+    "--root-lookup:absent",
+    "--root-lookup:absent-race",
+    "--root-lookup:none",
+    "--root-lookup:partial",
+    "--root-lookup:orphan",
+    "--root-lookup:gap",
+    "--root-lookup:hardlink",
+    "--root-lookup:mode",
+    "--root-lookup:terminal",
+    "--root-lookup:trailing",
+    "--root-lookup:swap",
+    "--root-lookup:directory-swap",
+    "--root-lookup-relation:start-one",
+    "--root-lookup-relation:start-two",
+    "--root-lookup-relation:started-one",
+    "--root-lookup-relation:finished-empty",
+    "--root-lookup-relation:finished-two",
+    "--root-lookup-relation:finished-verdict",
+    "--root-lookup-relation:verify-empty",
+    "--root-lookup-relation:finished-one",
+    "--root-lookup-relation:verify-one",
+    "--root-lookup-relation:verify-two",
+    "--root-lookup-relation:capture-clean",
+    "--root-lookup-relation:capture-repeat",
+    "--root-lookup-relation:capture-sticky",
+    "--root-lookup-relation:claim-bool-version",
+    "--root-lookup-relation:claim-bool-issued",
+    "--root-lookup-before-start:COMPLETE",
+    "--root-lookup-before-start:UNCONFIRMED"
+  ],
+  "count": 29,
+  "new_mode": "retained-lookup-rootfs",
+  "report_keys": [
+    "status",
+    "controls",
+    "account_or_release_accepted",
+    "clock_or_factory_accepted",
+    "uid1120_or_arm_accepted"
+  ],
+  "native_schema_exact_five_keys": true,
+  "snapshot_no_skip_guard_unchanged": true,
+  "native_cleanup_timeout_image_source_ZIP_guard_unchanged": true,
+  "source_basis": "Root future actual committed fullmanifest all_git_blobs_match true/no overlays; exact3sourcepins guard, not artifactoverlay or approval",
+  "native": "UNRUN",
+  "limits": "RootFS actualinode/FD/ownership over synthetic terminalDATA only; no CLI/HUMAN/Clockfactory/UID1120/ARM/release approval. All old modes untouched/no rerun."
+}

@@ -1,0 +1,54 @@
+{
+  "status": "READONLY_ACTUAL_R2_RED_DIAGNOSIS_CAUSE_UNKNOWN",
+  "source_head": "0a7a9ae59934d2be5e384f1c70e8f005c1b6f3e3",
+  "outer_result": {
+    "head": "0a7a9ae59934d2be5e384f1c70e8f005c1b6f3e3",
+    "exit": 3,
+    "source_unchanged": true,
+    "log_sha256": "728389066b433ca7d6c824fa3c5486a09b8e2a9527007f63f1e518cf0b0b6083",
+    "acceptance_exit": 3
+  },
+  "outer_log_sha256": "728389066b433ca7d6c824fa3c5486a09b8e2a9527007f63f1e518cf0b0b6083",
+  "A_log_sha256": "8903b34160e38169fe3a628b8b32df5c5be77829f2ac354bda8f0872c7620ca3",
+  "failed_selector": "tests/unit/execution/test_dispatch_runtime.py::test_all_seven_native_verbs_handoff_only_after_actual_tx2[MARGIN_TYPE]",
+  "fingerprint": "17c43ab4c814de78170380dd0b2e072793fa86fc587002a2c8d97ff86b3ad948",
+  "actual_A": "48075 passed,1failed,1documented target skip;8720.70s",
+  "actual_B": "timeout/killed;no completed judgement; never PASS",
+  "tools": "Root reports all6GREEN; no contrary evidence inferred",
+  "source_pins": {
+    "src/trader/store/journal_db.py": "b830f34faf0b43bcb6e16a703e7bbf667ec3931bd746fad2d643dd29b2008226",
+    "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+    "src/trader/execution/dispatch.py": "f2f06d4fd70e246cb302561c82d8ca2857c04ae473ea8990420c0c0558ae2a2f",
+    "tests/unit/execution/test_dispatch.py": "52263c3f64a3bd08be40f4f1aff4d2e80bad40c1c2c49e27d9e015e4bf89bbd7",
+    "tests/unit/execution/test_dispatch_runtime.py": "1cb2140992781a0114cb21dc12db82460b1a570dc63764122e8e470f3bfc9ff1"
+  },
+  "established": [
+    "context_rig actualRuntime journal_timeout_ms500 and SQLite busy_timeout_ms500; ManualClock0,0. Setup/ready/current.journal.reserve(record) completed before failed dispatch.",
+    "dispatch command bind/send-window/deadline prechecks passed; first failing observed call is journal.claim_sent(record) atdispatch272, before _write/handoff.",
+    "claim_sent checked record/key then _io(claim); DbJournal._io catches sqlite3.Error,StoreError,MigrationError,WriterClosedError,OSError,TimeoutError and replaces with SinkFailureError(DB_WRITE_FAILED) fromNone. Unique/primary-key IntegrityError would map DB_UNIQUE_CONFLICT; other IntegrityError DB_CONSTRAINT_FAILED, so observed generic mapping excludes those explicit branches.",
+    "WriterThread.call submits _work then Future.result(timeout500ms). _work owner check +require_full precede callback. Callback repeatsrequire_full,transaction,loadrow/recordcompare/mark_sent_pending; observed traceback cannot prove worker started/callback/transaction stage or commit outcome.",
+    "Caller timeout does NOT cancel future; source explicitly allows late atomic commit. DB_WRITE_FAILED does not prove rollback or no late commit.",
+    "No native admission socket failure appears in this failure path; no evidence of exchange sender call."
+  ],
+  "unknown": [
+    "Original exception class/code/stage is suppressed by fromNone; cannot distinguish wait timeout, SQLite IO/busy, schema/full checks, closedowner orOSerror from this log.",
+    "No evidence establishes load/environment cause; B timeout is separate infrastructure outcome, not proof of A cause.",
+    "Known older normalizations cannot upgrade or explain this exact R2 outcome without original exception telemetry."
+  ],
+  "minimal_passive_instrumentation_proposal": {
+    "scope": "Existing test-only diagnostic plugin under future precise claim; no production semantics changes. Prefer pytest tracing original exception at DbJournal._io BEFORE normalization plus WriterThread.call/_work events for only exact failed selector.",
+    "record": [
+      "monotonic_ns/native thread ident",
+      "safe fixed exception type +sqlite_errorcode/sqlite_errorname only (no str(error),SQL,payload,paths,account/credentials)",
+      "submit/worker-enter/require_full/operation-enter/operation-return-or-raise/future-return-or-raise/normalization events",
+      "event sequence+stable percall job correlation using actual operation/future identity in plugin; do not inventcommit evidence",
+      "transaction begin/commit-return/rollback-return only if passive tracing actualexistingfunctions; no monkeypatch altering timing, deadlines,cancellation or exceptions"
+    ],
+    "constraints": [
+      "No budgets/500 change, no swallowed/rethrown semantics changes, no actualdb reads/writes from telemetry, bounded exactselector log",
+      "Pass or nonrepro alone cannot upgrade wholeRED; retain original R2 and B incomplete",
+      "Existing diagplugin4d267/EMPTY198c not located in bounded admin-reader cache; Root should supply precise retained path before reuse, not invent duplicate."
+    ]
+  },
+  "executed": "Read-only text/hash only; no tests/native/retry/import/source/HANDOFF edit."
+}

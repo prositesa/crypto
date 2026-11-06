@@ -1,0 +1,37 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/safebox/attestd/test_account_execution.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/safebox/attestd/test_account_execution.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": ""
+  }
+]

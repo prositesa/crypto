@@ -1,0 +1,53 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "src/trader_safebox/attestd/signin.py",
+      "tests/safebox/attestd/test_signin.py",
+      "src/trader_harness/supervisor/attest_result.py",
+      "tests/unit/brain/test_attest_result.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "src/trader_safebox/attestd/signin.py",
+      "tests/safebox/attestd/test_signin.py",
+      "src/trader_harness/supervisor/attest_result.py",
+      "tests/unit/brain/test_attest_result.py"
+    ],
+    "exit": 0,
+    "output": "4 files already formatted\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-integrated-review-pr48-20261105\\claude121-122-current-qualification-20261106\\ordinary-parent-assembly\\mypy-cache",
+      "src/trader_safebox/attestd/signin.py",
+      "tests/safebox/attestd/test_signin.py",
+      "src/trader_harness/supervisor/attest_result.py",
+      "tests/unit/brain/test_attest_result.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 4 source files\r\n"
+  }
+]

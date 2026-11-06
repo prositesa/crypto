@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "deploy/router/supervisor.py",
+    "tests/unit/deploy/test_supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "tests/unit/deploy/test_image_supervisor.py",
+    "tests/unit/deploy/test_entrypoint_static.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py"
+  ],
+  "exit": 1,
+  "stdout": "too-many-arguments: Too many arguments in function definition (11 > 7)\n    --> deploy\\router\\supervisor_image.py:2044:5\n     |\n2044 | def _vps_supervisor(\n     |     ^^^^^^^^^^^^^^^\n2045 |     k: Kernel,\n2046 |     specs: tuple[kernel_types.ServiceSpec, ...],\n     |\n\nsuperfluous-else-return: [*] Unnecessary `else` after `return` statement\n    --> deploy\\router\\supervisor_image.py:2067:5\n     |\n2065 |             logs=sink,\n2066 |         )\n2067 |     else:\n     |     ^^^^\n2068 |         if state is None or heartbeat is None:\n2069 |             raise ImageError(\"IMAGE product directory custody unavailable\")\n     |\nhelp: Remove unnecessary `else`\n     |\n2066 |         )\n     -     else:\n     -         if state is None or heartbeat is None:\n     -             raise ImageError(\"IMAGE product directory custody unavailable\")\n     -         return k.Supervisor(\n     -             specs,\n     -             clock=k.NativeClock(),\n     -             keys=keys,\n     -             run=run,\n     -             logs=sink,\n     -             state=state,\n     -             heartbeat=heartbeat,\n     -             build_utc_ns=build,\n     -             watchdog_poll_s=poll,\n     -         )\n2067 +     if state is None or heartbeat is None:\n2068 +         raise ImageError(\"IMAGE product directory custody unavailable\")\n2069 +     return k.Supervisor(\n2070 +         specs,\n2071 +         clock=k.NativeClock(),\n2072 +         keys=keys,\n2073 +         run=run,\n2074 +         logs=sink,\n2075 +         state=state,\n2076 +         heartbeat=heartbeat,\n2077 +         build_utc_ns=build,\n2078 +         watchdog_poll_s=poll,\n2079 +     )\n2080 |\n     |\n\nFound 2 errors.\n[*] 1 fixable with the `--fix` option.\n",
+  "stderr": ""
+}

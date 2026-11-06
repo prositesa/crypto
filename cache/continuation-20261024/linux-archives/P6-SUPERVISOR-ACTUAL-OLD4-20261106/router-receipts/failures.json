@@ -1,0 +1,44 @@
+{
+ "label": "P6-SUPERVISOR-OLD4-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/unit/deploy/test_brain_installation_owner.py::test_empty_operation_requires_independent_absence_and_same_generation[absent]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "1a3ccf62c886ab90d30435c33e4ea7c24391e6d90d905a49ae9261b80c2b64d5",
+   "lines": [
+    "E           deploy.router.supervisor_image.ImageError: IMAGE root required",
+    "E           deploy.router.supervisor.SupervisorError: IMAGE installation projection refused"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_installation_owner.py::test_empty_operation_requires_independent_absence_and_same_generation[generation_changed]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "6dd2a83b06cfd4def0227290cf56bec3c121d160d48b53e0d03bfae85e4d3184",
+   "lines": [
+    "E           AssertionError: assert ['common', 'absence'] == ['common', 'absence', 'common']",
+    "E",
+    "E             Right contains one more item: 'common'",
+    "E",
+    "E             Full diff:",
+    "E               [",
+    "E                   'common',",
+    "E                   'absence',",
+    "E             -     'common',",
+    "E               ]"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_supervisor.py::test_actual_owned_process_identity_matches_parent_and_self_kernel_views",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "e152bc10b17004a4b63bb4138a24a6310db6a6d84fd2698509b1a02ca92c9080",
+   "lines": [
+    "E           json.decoder.JSONDecodeError: Expecting value: line N column 1 (char 0)"
+   ]
+  }
+ ]
+}

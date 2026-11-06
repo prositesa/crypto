@@ -1,0 +1,599 @@
+merged
+  result 100644 8e330d182c7dc6298eed82c87837e68b8fc36507 config/settings/defaults.export.toml
+  our    100644 5a5a654a92d988ece8705357ede3c32de6332035 config/settings/defaults.export.toml
+@@ -496,6 +496,28 @@
+ "exec.entry.gtx_ttl_s" = 900
+ # exec.entry.remainder_policy: class H, AI reach NEVER; EXECUTION EX-32; P5 E2: KEEP_UNTIL_EXPIRY requires WHOLE_POSITION stop cover
+ "exec.entry.remainder_policy" = "CANCEL_AFTER_FIRST_FILL"
++# exec.report_wait_ms: class H, AI reach NEVER; EXECUTION EX-03; P5 E11: report caller wait below shim deadline, not transaction rollback
++"exec.report_wait_ms" = 8000
++# exec.intent.max_revisions: class H, AI reach NEVER; GL 2.11; P5 E11: proposed default, to be calibrated by evidence
++"exec.intent.max_revisions" = 3
++# exec.settle_window_ms: class H, AI reach NEVER; EXECUTION section 13 BX-CFG-04; P5 E11: proposed default, to be calibrated by evidence
++"exec.settle_window_ms" = 5000
++# exec.indeterminate.recheck_ms: class H, AI reach NEVER; EXECUTION EX-44; P5 E11: proposed default, to be calibrated by evidence
++"exec.indeterminate.recheck_ms" = 1000
++# exec.indeterminate.max_wait_s: class H, AI reach NEVER; EXECUTION EX-44; P5 E11: proposed default, to be calibrated by evidence
++"exec.indeterminate.max_wait_s" = 60
++# exec.retry.entry_attempts: class H, AI reach NEVER; P5 E11/N3: entries never retry automatically; a new entry is a new decision
++"exec.retry.entry_attempts" = 0
++# exec.retry.reduce_only_attempts: class H, AI reach NEVER; EXECUTION EX-42; P5 E11: proposed default, to be calibrated by evidence
++"exec.retry.reduce_only_attempts" = 3
++# exec.retry.backoff_ms: class H, AI reach NEVER; EXECUTION EX-42; P5 E11: proposed default, to be calibrated by evidence
++"exec.retry.backoff_ms" = [200, 400, 800]
++# exec.fault.unknown_trip_count: class H, AI reach NEVER; P5 E11: proposed default, to be calibrated by evidence; section 8.2(f)
++"exec.fault.unknown_trip_count" = 3
++# exec.fault.unknown_trip_window_s: class H, AI reach NEVER; P5 E11: proposed default, to be calibrated by evidence; section 8.2(f)
++"exec.fault.unknown_trip_window_s" = 3600
++# exec.manual.symbol_lock: class H, AI reach NEVER; P5 E11: HUMAN rows only, AI reach NEVER
++"exec.manual.symbol_lock" = true
+ # exec.journal.db_timeout_ms: class H, AI reach NEVER; EXECUTION EX-16; P5 E5: caller wait, not SQLite busy timeout
+ "exec.journal.db_timeout_ms" = 500
+ # exec.journal.db_retry_s: class H, AI reach NEVER; EXECUTION EX-16; P5 E5: sticky degraded safety routing
+merged
+  result 100644 b77e59b3f1166f7edd8f3d7ff8d80ea1a9b101e9 docs/GLOSSARY.md
+  our    100644 c37ab5b82a7777bb4136257231eb21f86e49d2d5 docs/GLOSSARY.md
+@@ -1147,6 +1147,7 @@
+ | `sec.*`, `privacy.*` | SECURITY | H | NEVER | isolation level (L1 is enough for GO LIVE, RD-Q-17/18/19 resolution), step-up settings (NOT_APPLICABLE: no second factor, names kept), secret target names (never values), `privacy.external_absolute_values` (false; the local model is exempt, RD-Q-21) |
+ | `exchange.*` | EXECUTION | H | NEVER (a non-sensitive projection is available through tools: venue, environment, symbol rules) | environment, hosts (BX-CFG-01), account selector, key type |
+ | `exec.*`, `stream.*`, `recon.*`, `protect.*`, `deadman.*`, `rate.*`, `book.*`, `time.*`, `data.*` | EXECUTION, RECONCILIATION, MARKET_INTELLIGENCE | H | NEVER | BX-CFG-02..17, `data.max_age_ms`, `exec.intent.*` |
++| `exec.manual.symbol_lock` | EXECUTION | H | NEVER | P5 E11: bool, default true; only HUMAN rows, never AI or SYSTEM. Registration does not implement manual-intake runtime enforcement. |
+ | `trigger.*`, `intel.*` | ARCHITECTURE, MARKET_INTELLIGENCE | H | NEVER | scan and manage intervals, candle-close timeframes, detector thresholds, regime classifier settings; the optional session filter `trigger.session_filter.enabled` (default false) and `trigger.session_filter.windows_utc` (default empty), defined in MI-W8 (UD-03; review F4, 2026-10-09) |
+ | `universe.eligible.*` | MARKET_INTELLIGENCE | C with H restriction | READ | contract types, quote assets, status (BX-CFG-16); the spread, depth and listing-age gates `universe.eligible.max_spread_bps`, `universe.eligible.min_depth_cover`, `universe.eligible.min_history_days` are class C code constants: fixed and code-owned, only a software release changes them, a human may only tighten them through the class H keys `data.max_spread_bps`, `data.min_depth_cover`, `intel.history.min_days` (the effective threshold is the stricter of the two), and the AI cannot loosen them (USER DEPARTURE 2026-10-09, RD-Q-37: the universe is every symbol that passes them; reading decided by review finding DA-11, MI-D15, PROPOSED) |
+ | `universe.active_set` | MARKET_INTELLIGENCE | A | WRITE: `set_active_universe`, role RISK_GOVERNOR | the symbols the AI may trade now |
+changed in both
+  base   100644 b4b2a6ffbb73218b081c533ba5573e17c7e65c47 docs/HANDOFF.md
+  our    100644 3716678d4cc6b3d8b1f8b8636f19d6897d982bb3 docs/HANDOFF.md
+  their  100644 54e4746ca299d90495df8768b86df6b229ed5bbb docs/HANDOFF.md
+@@ -65,6 +65,10 @@
+ - 2026-10-31: نُظّف الملف بطلبك: حُذف كل ما انتهى والمراحل المغلقة والسجلات القديمة؛ التاريخ كامل في git.
+ - المراحل المغلقة: ١–٣ منجزة في الخطة، والرابعة مكتملة ومدموجة عبر PR9. لم تُغلق بعد أي مرحلة من ٥ إلى ٢٠ إغلاقًا كاملًا.
+ - الخامسة والسادسة عند كوديكس01a187fc وتعملان بالتوازي. دُمج تدقيق الإدارة وقراءة الأوامر والتعبئات وربط خدمة الإدارة وإصلاح تصفية مصادقة الجلسات؛ سجل الإدارة وقراءة الصلاحيات وحالة المخاطر والتكامل الباقي مستمر. لا إغلاق كامل بعد.
++<<<<<<< .our
++=======
++- ROOT current2026-11-05: الأولوية إغلاق٥/٦ بالكامل؛ لم تُقبل أي منهما بعد. PR99 بوابته المركبة خضراء47128 لكل ساق، وينتظر قبول ودمج متطلب UID/PR96؛ إخفاق UID السابق محفوظ وسببه مجهول، والبوابة الكاملة الجديدة59205 تعمل دون بوابات Docker أخرى. PR98 بوابته حمراء بثلاثة إخفاقات سجل تنفيذ؛ تشخيصها المحدد جاهز ولم يُشغّل. Bybit/PR102: الجديد24 ناجح على المعماريتين، توافق ARM196 وبنية ARM1386 ناجحان؛ ربط الحساب والبث الإيجابي والبوابة الكاملة ما زالت مطلوبة. PR94 مراجعته مغلقة بلا ملاحظات وبنيته1386 ناجحة على الراوتر؛ PR101 اجتاز1694 على ARM ويبقى محجوزًا بالحجم والاعتماد. PR103 إصلاح عمر بيانات البث اجتاز97 على الراوتر، وينتظر x86 والبوابة الكاملة. متطلبات السادسة الحقيقية وRoot/factory/P0/SafeBox والإصدار والنشر والقبول النهائي مفتوحة؛ تفاصيل المصدر والأدلة والمسؤول والخطوة التالية في Now وصفوف العمل.٧–٢٠ والتنظيف مؤجلة، ولا LIVE أو طلبات مدفوعة أو تعديل RouterOS. عُيّن إصلاح عزل قارئ الإدارة الفعلي قبل تعديل المصدر، وفق preflight08be؛ العمل الآن مقترح محفوظ فقط، وليس إصلاحًا مقبولًا. مُرّرت ملكية تعديل constructor قارئ الإدارة فقط ضمن المقترح، لإعادة استخدام المهلة الفعلية دون اختراع حد جديد. عُيّن استكمال اختبار تلف الصف الحقيقي في PR85؛ الشاهد السابق لا يختبر هذا التلف، والمصدر الإنتاجي محفوظ. مراجعة الاستمرارية b2dd أثبتت أن Safety11 وFallback33 وCodec767 وربط الإدارة106 نجحت سابقًا على المعماريتين؛ نعيد استخدام أدلتها ونستكمل التكامل الحالي بدل تكرارها. PR96 دُمجت وثائق التنسيق الحالية في فرعه مع حفظ المصدر نفسه، وحجمه76، وبوابته الكاملة ما زالت تعمل. مقترح عزل القارئ423 سطرًا محجوز بالحجم؛ المراجعة كشفت خلل ربط الساعة ADMIN-ISO-01، ويُصلح في المقترح قبل اعتماده. PR94 actual17624 currentarchitecture11ARM1386PASS63bff6bc/source2047ZIP234d9836/pre-postsourceheld/strictremovedtrue; canonicalreceipt native-current-architecture-17624. Bridgeproductionc206/test405a exactoriginaldaacc, original12PASS EACH reusablebounded perIRdacbCLOSED0/currentinputsheld. Newmain classifierconsumer/currentfullgate/UIDprereq/finalsize/expectedhead/verifiedmerge OPEN; no fullfiniteEngine/runtime/phaseacceptance. DependentactualEnginePR101 source71c23/native1694ARM isseparategenuinegoal/SIZE_HELD untilBridge, notclosedthroughBridge. No otherDockerchecks whileUID59205. PR85 sourcee0ae1f62b actual18line stored-rowpayload witness202a adopted/pushed afterBEFOREclaim08035; production686150/WHOLEoriginal82AST/assertions unchanged, Rootindependentadded-testreviewCLOSED0/staticGREEN, NEW1nativeUNRUN. Sourcecommit e0 followedprecedingclaimHandoff080; postadoptionHANDOFF timinggap correctedbyordinarydocumentationcommit here (no rewrittenhistory/no pretend sourcechanged). ActualGitHubbeforewitness973 includesgenuineinheritedAdmin/Risk/Live goals; tree-delta18791 missingmodernfixtures notproposeddeletions. StillDRAFT/SIZE_HELD untilgenuineprerequisites/currentmainintegration/fullcurrentgate/finalscope/review/verifiedmerge; prior767each retainedowninputs, no fullphaseclaim. PR103 actualf9c92 FIRSTARM4files97PASS973495b8 =new9+old88/3venuefiles, source2046ZIPc91da7/pre-postidentityheld/strictremovedtrue; canonicalreceipt native-current-ARM-f9c92. RootARMfirst disposition avoidsotherDockerjobs whileUID59205; x86same97scope remainsUNRUN/currentfullgatepending. Ordinarycurrentmain coordinationintegration preservesALL3sourcepins23b147/d8466/6b644 andoriginal3AST/static; source381+coord6 dated387 beforefinalmeasurement. Review3a1e9926 CLOSEDbounded0, nativeactualsource supplement/finalbatchreview remains. SourcecontainsoldmainBybitdecoder/fixtures: futureB2integration mustqualifychangedBybitinputs; no positiveaccountfactory/6000Clock/wallet/runtime/full5/6 claim. DRAFT/noautoqueue untilcurrentgates/source/deps/size/verifiedmerge. نسخة عزل القراءة532 محفوظة؛ عولج خللا الساعة مصدريًا وينتظران native. عُيّنت قبل التنفيذ عقود Store المستقلة A/B/C والربط D، مع إبقاء ملف اختبارات المستهلك كاملًا. PR85 actual9351 FIRSTnewactualcanonicalrowdamage1PASS ARMca462fe5/source2037ZIP936bbcc2/sourceprepostheld/strictremovedtrue; canonicalreceipt native-ARM-9351. Newcase202a retainswholeoriginal82AST+production686150, actualpositiveencodedrow thenvalidpayload7→6 underUNCHANGEDhead/hash/link/end/padding, exactCHAINrefusal. Original767PASS EACH heldowninputs, no fresh768 claim; new1x86UNRUN whileUIDexclusive59205. AddedtestsourceindependentROOTCLOSED0; actualnativeintegratedreview/currentmainintegration/inheritedgenuineAdmin-Risk-Liveprereqs/CORE400/fullcurrentgate/finalhead/verifiedmerge OPEN. DRAFT/SIZE_HELD actualGHbeforewitness973 notcodec220-onlyreadiness; codecDATAonly/no I/Oauthority/wholephaseclaim. E11 PR95: دمج main المحدد في الفرع نفسه دون تغيير ملفات المنتج والاختبارات؛ تعارض التنسيق محفوظ ومحلول بأحدث حالة ROOT، والمدخلات مثبتة والحجم375 شامل التنسيق؛ البوابة الحالية والقبول النهائي ما زالا مفتوحين.
++>>>>>>> .their
+ - السادسة ثم السابعة ثم الثامنة عند كوديكس01a187fc بقرارك (2026-10-30)؛ السابعة والثامنة مؤجلتان حتى تُغلق السادسة، وشغلهما المحفوظ باقٍ.
+ - كيمي كود يساعد بطلبات محدودة (PR51 وPR61 وPR68)؛ حالة تشغيله في سطري متابعة كيمي في Now.
+ - المراحل ٩–٢٠: كوديكس01a187fc يستكمل العمل المحفوظ حتى الإغلاق الكامل بطلبك2026-11-04؛ تأتي بعد إكمال٥/٦ ثم٧ ثم٨ وفق الاعتمادات.
+@@ -159,9 +163,15 @@
+ 
+ - **P5 E17 actual native EntryAdmission bridge CURRENT (Rootp8 / win-naji):** PR94 actual17624 currentarchitecture11ARM1386PASS63bff6bc/source2047ZIP234d9836/pre-postsourceheld/strictremovedtrue; canonicalreceipt native-current-architecture-17624. Bridgeproductionc206/test405a exactoriginaldaacc, original12PASS EACH reusablebounded perIRdacbCLOSED0/currentinputsheld. Newmain classifierconsumer/currentfullgate/UIDprereq/finalsize/expectedhead/verifiedmerge OPEN; no fullfiniteEngine/runtime/phaseacceptance. DependentactualEnginePR101 source71c23/native1694ARM isseparategenuinegoal/SCOPE_DEPENDENCY_ACCEPTANCE_HELD untilBridge, notclosedthroughBridge. No otherDockerchecks whileUID59205.
+ 
++<<<<<<< .our
+ - **P5 E11 execution configuration integration CURRENT (Rootp8 / integratione11 / win-naji; PR95DRAFT):** ActualSAMEPR95 ordinarymainintegration5d9315c6 afterBEFOREclaim6176/currentmainDD9ca: ONLYHANDOFFconflict/all3stagespreserved, all15ownsource/config/test/docpins exactd164; source→current onlycoord/readmepriority, package/grants/locksheld. ActualGitHub16files375ALLtracked/DRAFT/nullautoMerge verified8d462ead. Originalretry2PASS EACHb217/760e +prior4629 +oldarchitecture77673 remainOWNboundedinputs; le99newinput requirescurrentaffectedarchitecture beforefullgate. Oldfull77673CANCELLED neverrevived. New8literalASTselectors preflightonly, no tests/Docker/router. Currentfullgate/finalreview/source/size/expectedhead/verifiedmerge/runtimebackofflistdebt/full5/6 OPEN.
+ 
+ - **P6 connection-worker parent-death primitive checks CURRENT (Codex successor / win-naji):** CURRENT actual532111c4 repaired4PASS EACH x8630f2e2b6/ARMae9ec6c8, original269 ARM4FAIL889f8a54 retained HISTORICAL. Independent actualsource/native reviewb2b5dda1 CLOSED bounded0, strict native waitpid mustraiseECHILD; zero/liveunknown or returnedpositive FAIL. Fullgoal357ALLtracked vs actuale3de93; helpersourcecd242 unchanged269→532. Currentmain helper1e00 lacks _worker_identity/_worker_shutdown, so genuineproducerdependency/currentinput integration OPEN before any rerun; unknownpre-reportchild cleanup remains actualfailure-path debt. No Rootbirth/UIDdrop/installedfactory/P0/full6 acceptance. SuccessorRoot delegated p6_parent_failure_cleanup / win-naji BEFOREedits: continue SAMEparentkernelcontrolgoal, cache-onlyproposal lease tests/unit/deploy/test_brain_worker_parent_death.py existing325line module on codex/p6-worker-parent-death/current3db. Original4bodyassertions/UID1000/fork/prctl/original native deadlines MUSTbe read/preserved; helpercd242 productionUNCHANGED. Concreteknownfailure-path debt: unavailableproc census +unknownunreportedlive adoptedchild yieldsstrictECHILDfailure butcannotidentify/kill/reapchild. Investigate REUSE existingowned-process/group/subreaper testharness first; propose bounded genuineOS cleanup for exclusivelyowned descendants while preservingoriginalfailure/nonzero, no numericPID/groupidentityguess/unrelatedchildrenkill/empty-success andno passingfakeRoot/P0claim. No nativeexecution/router/production edits untilRootreviews scopes/size, no newbranch/memory/checkout. Actualwholegoal alltracked325+coord+newcode/tests must be accounted as the actual coherent goal, without a numeric development cap; neverminify/droporiginalasserts orartificialpartition. Existing4nativePASS each/reviewb2b5 remain onoldsourceonly; newchanged/failed/uncollected scope later. Currentmain genuinehelperdependency is publishedPR48@4c1386f1; preserve newer9b703ownerfixture ifintegratingparentbranch later. Rootnewauthor sourceproposal only, criticalindependentreview/gates/currentinput/factory/Rootbirth/UIDdrop/P0/release/full6 stayOPEN. Cachecleanupcandidate3462 COMPLETE_SOURCEPROPOSAL_ONLY/hoststaticGREEN/reviewa320CLOSED0 bounded; original4bodies/helpercd242 unchanged. Reuses supervisor_native_children completeproc+PPid/WNOWAIT/pidfd/positivewait/ECHILD, genuineunreportedaliveworkerfault keepsRuntimeError/nonzero. EXACT375source+34coord=409 preserved; numeric-cap-only hold SUPERSEDED_WRONG_SCOPE. Native/adoption and actual dependency qualification still OPEN; Fullproc-afterforklosscleanuppath remainsHELD; firstunqualifiedfault(oldornew) onrouterrequiresindependentlyqualifiedoutercontainment, no unsafebaseline. Currentmainproducer/factory/P0/full6 remainOPEN.
++=======
++- **P5 E11 execution configuration integration CURRENT REVIEW REOPENED (Codex successor / win-naji; PR95DRAFT):** All original valid results retained: failed4PASS each/prior4629 perplatform, independent initialsourcec338, current architecture1386PASS/source77673. Claude actualMAJOR retry100 counter mismatch verified host then officialARM0392 baseline1PASS99+1FAIL100/log3a22b346. Old full77673 deliberately CANCELLED after exactPID/container/source verification, no acceptancecredit/UIDfull unaffected. AFTERRED keys le99 actualAMEND4 wire bound adopted d164, default/type/HUMAN policy held; scopedstatic2GREEN/alltracked395. Actuald164 boundaries2PASS EACH x86b217b5dd/ARM760e4632 with source/archive held; source supplement4ff99995 CLOSED0 confirms actualwire99bound and declaredbackoff runtime debt. Root finalmain integration/size/currentgate next, same review disposition/newgate/currentinputs/finalsize/merge OPEN. Backoff-shortlist minor stays runtime-consumer compatibility debt, no invented policy. Whole5/6 OPEN. SuccessorRoot delegates e11_integrated_review BEFOREordinarycurrentmainintegration intoSAMEPR95/d164existingbranch; exactownproductpins/retrytests held, preserveallconflictstages/currentfixtures, sourceconflicts STOPforRoot beforesemanticedit. No repeated2/4629/1386 withoutchangedinputs; currentactualscope+sourcequalification+gates next, no otherDockerjobs.
++ Integration successor /root/e11_integrated_review preserved original d164 product/config/test pins; ordinary claimed main dd9ca merged with ONLY coordination conflict, all3 stages saved canonical evidence. Actual ALLtracked375 including coordination vs claimed main dd9ca; all15 own source/config/test/docs pins exactd164 and all other product/package/grant/config inputs held; only HANDOFF/readme coordination differs from d164. Existing boundary2each/old4629/architecture retained bounded; current gate/architecture acceptance pending, no tests run.
++- **P6 connection-worker parent-death primitive checks CURRENT (Codex successor / win-naji):** CURRENT actual532111c4 repaired4PASS EACH x8630f2e2b6/ARMae9ec6c8, original269 ARM4FAIL889f8a54 retained HISTORICAL. Independent actualsource/native reviewb2b5dda1 CLOSED bounded0, strict native waitpid mustraiseECHILD; zero/liveunknown or returnedpositive FAIL. Fullgoal357ALLtracked vs actuale3de93; helpersourcecd242 unchanged269→532. Currentmain helper1e00 lacks _worker_identity/_worker_shutdown, so genuineproducerdependency/currentinput integration OPEN before any rerun; unknownpre-reportchild cleanup remains actualfailure-path debt. No Rootbirth/UIDdrop/installedfactory/P0/full6 acceptance. SuccessorRoot delegated p6_parent_failure_cleanup / win-naji BEFOREedits: continue SAMEparentkernelcontrolgoal, cache-onlyproposal lease tests/unit/deploy/test_brain_worker_parent_death.py existing325line module on codex/p6-worker-parent-death/current3db. Original4bodyassertions/UID1000/fork/prctl/original native deadlines MUSTbe read/preserved; helpercd242 productionUNCHANGED. Concreteknownfailure-path debt: unavailableproc census +unknownunreportedlive adoptedchild yieldsstrictECHILDfailure butcannotidentify/kill/reapchild. Investigate REUSE existingowned-process/group/subreaper testharness first; propose bounded genuineOS cleanup for exclusivelyowned descendants while preservingoriginalfailure/nonzero, no numericPID/groupidentityguess/unrelatedchildrenkill/empty-success andno passingfakeRoot/P0claim. No nativeexecution/router/production edits untilRootreviews scopes/size, no newbranch/memory/checkout. Actualwholegoal alltracked325+coord+newcode/tests <=400 orhonestSIZE_HELD; neverminify/droporiginalasserts orartificialpartition. Existing4nativePASS each/reviewb2b5 remain onoldsourceonly; newchanged/failed/uncollected scope later. Currentmain genuinehelperdependency is publishedPR48@4c1386f1; preserve newer9b703ownerfixture ifintegratingparentbranch later. Rootnewauthor sourceproposal only, criticalindependentreview/gates/currentinput/factory/Rootbirth/UIDdrop/P0/release/full6 stayOPEN. Cachecleanupcandidate3462 COMPLETE_SOURCEPROPOSAL_ONLY/hoststaticGREEN/reviewa320CLOSED0 bounded; original4bodies/helpercd242 unchanged. Reuses supervisor_native_children completeproc+PPid/WNOWAIT/pidfd/positivewait/ECHILD, genuineunreportedaliveworkerfault keepsRuntimeError/nonzero. EXACT375source+34coord=409 SIZE_HELD, NOadoption/native. Fullproc-afterforklosscleanuppath remainsHELD; firstunqualifiedfault(oldornew) onrouterrequiresindependentlyqualifiedoutercontainment, no unsafebaseline. Currentmainproducer/factory/P0/full6 remainOPEN.
++>>>>>>> .their
+ 
+ - **P5 E17 retained native-job owner exclusive lease (Root01a187fc / E11 / win-naji; PR92DRAFT):** Actual SAME PR92 ordinary current-main integration16dd816b49e5; own source aa9653dc/test b5bcf260 unchanged; postmerge proof0c2f2ede and input qualification8df97c48. Frozen2071/ZIP6c0a5069; FIRST affected24 literal functions expand to62 actual ARM PASS, strictGREEN/aarch64/Py3.14.8, all2071 exact nativepack/no omitted bootstrap (not tracked on16dd). Source/archive held before-after; removedtrue and independently observed run absent/runner lock FREE. Log6df4ae2c/summary244f239d, receipt a77d4895 in current qualification/native-affected24-ARM. Original8PASS EACH and review74a reused without repetition. Old whole1a8 RED1/log1e168 remains RED; isolated fixture1PASS is only nonreproduction/causeUNKNOWN. NEXT current affected x86 scope then qualified full gate, no unchanged8/review replay. Current fullTools+A+B, final integrated review/source-input qualification/expected-head verified merge OPEN. Risk asyncCore/NativeOms zeroarg fence/FinancialB7/report-key95/Engine/Stack runtime wiring/fullE17 and full5/6 remain OPEN; DRAFT/noautoMerge.
+ 
+@@ -319,9 +329,15 @@
+ | P5 actual gate timeout producer | ROOT01a187fc / p6_helper_runtime / win-naji | CURRENTactual11923 authoritativefull68413 TERMINAL_RED/sourceheld/log2f369fc6: toolsGREEN, A47129PASS+SI5targetskip; B47126PASS3FAIL+same skip. Failed dispatch_runtime::test_changed_original_record_is_refused_by_actual_store_even_with_same_key atjournal.reserve, dispatch_runtime::test_actual_risk_prepared_native_tx1_then_exclusive_tx2_and_one_handoff atjournal.claim_sent, oms::test_acknowledgement_commits_state_evidence_audit_and_outbox_together atfixturejournal.reserve; all DB_WRITE_FAILED normalized_io, hiddeninnercauseUNKNOWN (notprovenGateTimeoutsbug). Exactgateproducer sourcef570/native20each/review5814 retained boundedonly, no wholeREDupgrade. Diagnose onlyactualfailedscope/no budgetraise/assertiondrop; PR98DRAFT/notready/full5/6 OPEN. Passive exact3failedscope LEG-B diagnostic FINISHED3PASS log1ffdfa7d/sourceheld/captureok/contextUNKNOWN/NONREPRODUCTION_CONTEXT_UNKNOWN. Originalwhole68413RED2f369fc6 remainsRED/causeUNKNOWN; no causalfix/environmentclaim. Currentmainintegration/affectedarchitecture/newwholegate/review/mergeOPEN. |
+ | P5 Bybit position margin correctness B2 | Codex successor p8-gemini / win-naji; codex/p5-bybit-margin-facts | Current77c9 architecture11literalfiles ARM1386PASS d6f21a43/source2046ZIP36da6/sourceheldbefore-after/strictGREEN; receiptcanonicalnative-architecture-77c9. Production3/new152/oldfixtures exactf242 (onlyHANDOFFdelta). Original24PASS EACH8946/1eb6, old6ARM196PASSa5b1; oldx86194P2F673b thenONLYcorrected2PASS9ef6, no fresh196x86. Scopedstatic/IRc9b currentinputs held; old20FAIL3PASS EACHbaseline and formatting/consolefailures preserved. Firstproducer scopedgoal only, positiveWS/SIpeeraccountbinding/runtime/openers/genuinewallet/currentfullgate/integratedreview/finalsize/verifiedmerge/fullB2/full5/6 OPEN. DockerexclusiveUID59205 continues; no otherDockerchecks. |
+ | Generated cache cleanup | ROOT01a187fc / win-naji | Bounded verified8549 old local files/2356354921B and6244 remote paths/98632724B removed. DEFERRED by user: finish full5/6 and deploy to router BEFORE any further cleanup. Broader unsupported metadata remains UNCLASSIFIED, source/evidence retained. |
++<<<<<<< .our
+ | P5 E17 actual EntryAdmission bridge | ROOT01a187fc / native_ej_existing / win-naji | PR94 actual17624 currentarchitecture11ARM1386PASS63bff6bc/source2047ZIP234d9836/pre-postsourceheld/strictremovedtrue; canonicalreceipt native-current-architecture-17624. Bridgeproductionc206/test405a exactoriginaldaacc, original12PASS EACH reusablebounded perIRdacbCLOSED0/currentinputsheld. Newmain classifierconsumer/currentfullgate/UIDprereq/finalsize/expectedhead/verifiedmerge OPEN; no fullfiniteEngine/runtime/phaseacceptance. DependentactualEnginePR101 source71c23/native1694ARM isseparategenuinegoal/SCOPE_DEPENDENCY_ACCEPTANCE_HELD untilBridge, notclosedthroughBridge. No otherDockerchecks whileUID59205. |
+ | P5 E11 execution configuration integration | Rootp8 / integratione11_integrated_review / win-naji; SAMEPR95 | ActualSAMEPR95 ordinarymainintegration5d9315c6 afterBEFOREclaim6176/currentmainDD9ca: ONLYHANDOFFconflict/all3stagespreserved, all15ownsource/config/test/docpins exactd164; source→current onlycoord/readmepriority, package/grants/locksheld. ActualGitHub16files375ALLtracked/DRAFT/nullautoMerge verified8d462ead. Originalretry2PASS EACHb217/760e +prior4629 +oldarchitecture77673 remainOWNboundedinputs; le99newinput requirescurrentaffectedarchitecture beforefullgate. Oldfull77673CANCELLED neverrevived. New8literalASTselectors preflightonly, no tests/Docker/router. Currentfullgate/finalreview/source/size/expectedhead/verifiedmerge/runtimebackofflistdebt/full5/6 OPEN. |
+ | P6 connection-worker parent death kernel controls | ROOTp8 successor / authorp6_parent_failure_cleanup / win-naji | CURRENT actual532111c4 repaired4PASS EACH x8630f2e2b6/ARMae9ec6c8, original269 ARM4FAIL889f8a54 retained HISTORICAL. Independent actualsource/native reviewb2b5dda1 CLOSED bounded0, strict native waitpid mustraiseECHILD; zero/liveunknown or returnedpositive FAIL. Fullgoal357ALLtracked vs actuale3de93; helpersourcecd242 unchanged269→532. Currentmain helper1e00 lacks _worker_identity/_worker_shutdown, so genuineproducerdependency/currentinput integration OPEN before any rerun; unknownpre-reportchild cleanup remains actualfailure-path debt. No Rootbirth/UIDdrop/installedfactory/P0/full6 acceptance. SuccessorRoot delegated p6_parent_failure_cleanup / win-naji BEFOREedits: continue SAMEparentkernelcontrolgoal, cache-onlyproposal lease tests/unit/deploy/test_brain_worker_parent_death.py existing325line module on codex/p6-worker-parent-death/current3db. Original4bodyassertions/UID1000/fork/prctl/original native deadlines MUSTbe read/preserved; helpercd242 productionUNCHANGED. Concreteknownfailure-path debt: unavailableproc census +unknownunreportedlive adoptedchild yieldsstrictECHILDfailure butcannotidentify/kill/reapchild. Investigate REUSE existingowned-process/group/subreaper testharness first; propose bounded genuineOS cleanup for exclusivelyowned descendants while preservingoriginalfailure/nonzero, no numericPID/groupidentityguess/unrelatedchildrenkill/empty-success andno passingfakeRoot/P0claim. No nativeexecution/router/production edits untilRootreviews scopes/size, no newbranch/memory/checkout. Actualwholegoal alltracked325+coord+newcode/tests must be accounted as the actual coherent goal, without a numeric development cap; neverminify/droporiginalasserts orartificialpartition. Existing4nativePASS each/reviewb2b5 remain onoldsourceonly; newchanged/failed/uncollected scope later. Currentmain genuinehelperdependency is publishedPR48@4c1386f1; preserve newer9b703ownerfixture ifintegratingparentbranch later. Rootnewauthor sourceproposal only, criticalindependentreview/gates/currentinput/factory/Rootbirth/UIDdrop/P0/release/full6 stayOPEN. Proposal3462/IRa320 bounded0/staticGREEN but375+34=409 preserved; cap-only hold SUPERSEDED_WRONG_SCOPE/nativeUNRUN; entireproc-afterforkstillHELD/outercontainmentrequired beforefaulttarget. No adoption/P0/full6. |
++=======
++| P5 E17 actual EntryAdmission bridge | ROOT01a187fc / native_ej_existing / win-naji | PR94 actual17624 currentarchitecture11ARM1386PASS63bff6bc/source2047ZIP234d9836/pre-postsourceheld/strictremovedtrue; canonicalreceipt native-current-architecture-17624. Bridgeproductionc206/test405a exactoriginaldaacc, original12PASS EACH reusablebounded perIRdacbCLOSED0/currentinputsheld. Newmain classifierconsumer/currentfullgate/UIDprereq/finalsize/expectedhead/verifiedmerge OPEN; no fullfiniteEngine/runtime/phaseacceptance. DependentactualEnginePR101 source71c23/native1694ARM isseparategenuinegoal/SIZE_HELD untilBridge, notclosedthroughBridge. No otherDockerchecks whileUID59205. |
++| P5 E11 execution configuration integration | Rootp8 / integratione11_integrated_review / win-naji; SAMEPR95 | Actualcounter99/1002PASS each on d164 after causal1P1F; review4ffCLOSED0, oldwhole77673 CANCELLED. Finalmain/CORE400/currentgate/merge OPEN, no phase acceptance. BEFOREintegrationclaim: mergecurrentmainonly/preserveoriginald164ownpins+allfixtures+conflictstages; no semanticconflictresolution/newtests whileUIDexclusive. ActualcurrentALLtracked/inputqualification/gates/merge pending.  Integration successor /root/e11_integrated_review preserved original d164 product/config/test pins; ordinary claimed main dd9ca merged with ONLY coordination conflict, all3 stages saved canonical evidence. Actual ALLtracked375 including coordination vs claimed main dd9ca; all15 own source/config/test/docs pins exactd164 and all other product/package/grant/config inputs held; only HANDOFF/readme coordination differs from d164. Existing boundary2each/old4629/architecture retained bounded; current gate/architecture acceptance pending, no tests run. |
++| P6 connection-worker parent death kernel controls | ROOTp8 successor / authorp6_parent_failure_cleanup / win-naji | CURRENT actual532111c4 repaired4PASS EACH x8630f2e2b6/ARMae9ec6c8, original269 ARM4FAIL889f8a54 retained HISTORICAL. Independent actualsource/native reviewb2b5dda1 CLOSED bounded0, strict native waitpid mustraiseECHILD; zero/liveunknown or returnedpositive FAIL. Fullgoal357ALLtracked vs actuale3de93; helpersourcecd242 unchanged269→532. Currentmain helper1e00 lacks _worker_identity/_worker_shutdown, so genuineproducerdependency/currentinput integration OPEN before any rerun; unknownpre-reportchild cleanup remains actualfailure-path debt. No Rootbirth/UIDdrop/installedfactory/P0/full6 acceptance. SuccessorRoot delegated p6_parent_failure_cleanup / win-naji BEFOREedits: continue SAMEparentkernelcontrolgoal, cache-onlyproposal lease tests/unit/deploy/test_brain_worker_parent_death.py existing325line module on codex/p6-worker-parent-death/current3db. Original4bodyassertions/UID1000/fork/prctl/original native deadlines MUSTbe read/preserved; helpercd242 productionUNCHANGED. Concreteknownfailure-path debt: unavailableproc census +unknownunreportedlive adoptedchild yieldsstrictECHILDfailure butcannotidentify/kill/reapchild. Investigate REUSE existingowned-process/group/subreaper testharness first; propose bounded genuineOS cleanup for exclusivelyowned descendants while preservingoriginalfailure/nonzero, no numericPID/groupidentityguess/unrelatedchildrenkill/empty-success andno passingfakeRoot/P0claim. No nativeexecution/router/production edits untilRootreviews scopes/size, no newbranch/memory/checkout. Actualwholegoal alltracked325+coord+newcode/tests <=400 orhonestSIZE_HELD; neverminify/droporiginalasserts orartificialpartition. Existing4nativePASS each/reviewb2b5 remain onoldsourceonly; newchanged/failed/uncollected scope later. Currentmain genuinehelperdependency is publishedPR48@4c1386f1; preserve newer9b703ownerfixture ifintegratingparentbranch later. Rootnewauthor sourceproposal only, criticalindependentreview/gates/currentinput/factory/Rootbirth/UIDdrop/P0/release/full6 stayOPEN. Proposal3462/IRa320 bounded0/staticGREEN but375+34=409 SIZE_HELD/nativeUNRUN; entireproc-afterforkstillHELD/outercontainmentrequired beforefaulttarget. No adoption/P0/full6. |
++>>>>>>> .their
+ 
+ | P5 E17 async financial publication ownership | Root01a187fc / E11 author / win-naji | ACTUAL firstB7 nativeX86B TERMINAL RED6PASS1FAIL/logfc2a0e1a2c55c077911e9719c993602f0b5ffd2f52f30061079b7e27fb74a10f; full2050source/ZIP66e4d3d5/imageheld/sourceidentitybeforeafterempty; CORRECTIONbeforeafterareSOURCEhashlists, notseparateCIDcleanupreceipt, strictfailure preserved. Nativeconflict-fill fixturebad.quantity+1 but event.original_quantityold triggersactualValueErrorE2_QUANTITY_MISMATCH BEFOREOMS storedsnapshot conflict; no producer/environmentcause inferred. Root/E11 author CLAIMED existingGoalB WHOLEfixture-only siblingv2: validnativeevidence matchingbadorder, keepexpectedOmsConflictError andalloldassertions/budgets/noeffect/ownership; NOexceptioninjection/sourceguardweakening. RootnonauthorreviewthenFAILED1only, no6replay. ProductionB54ff remainsEXACT/IR74a reusable. PR95exact5d9315 full2047+PR92 aa965+twoBfiles=3declared overlays, all_git_blobs_match=false/originalmappingretained, no bootstrapomission; staticinput71c2c9/manifestda4910f6. ActualEngine/appAsyncExitStack composition +retainedphysicalpoolreapBEFOREStoredisposal/OMS10/nativecurrentgates/review/merges/fullE17/full5/6remainOPEN; preservewholefinancialtransaction/zeroargpostcommitfence/lockorder/noLIVE authority. WHOLEfixturev2 READY75d631/FREEZE61880/teste18c25 independentIR66e628 CLOSED0SOURCE; original25asserts+production54ff exact. Rootnonauthor driverIR validates194217 exactone param-id extension; original367ed untouched. FIRSTFAILED1ONLY scheduled P5-FINANCIAL-B-FAILED1-CONFLICT-X86 on2050 explicitprototype, newmanifest/ZIP native-preparation/FAILED1-VALID-EVIDENCE-20261106; no6replay/whole7GREEN inferred. FAILED1ONLY remedy nowACTUAL1PASS/logb9d7f422477e04f3a1d823d36eec23d17f7ee49272d72bdd7dc44335e9d52d10 on2050 explicitprototype/sourceZIP/imageheld/strict0other; actualOMS nativeconflict reached. Original6PASS1FAILfc2a retained; prior6 not replayed, no fresh7run/fullgate/ARM/actualcommittedBsource/phaseapproval. NEXT actualclaimedGoalBsourcebranch+currentparents/target/fullgate, thenactualEngine/lifecycleproducerbinding. |
+ | P6 actual Brain + Core safety owner integration | ROOT01a187fc / win-naji | ActualE3+fixture9b703 alreadypublishedPR48@4c1386f1, sourceapp/server/owneroriginals retained; changed2PASS each previouslyqualified. Continuityaudit9fd confirms11roleproductpins/native73abowninput. Currentmain dependencies/106837stackSCOPE_DEPENDENCY_HELD/currentgates/actualfactory/P0/release/full6 OPEN. |
+merged
+  result 100644 8598bb51989f2649380a9fe00500b69a8fb5e082 docs/evidence/step-1b/config-deferred-keys-and-bounds.md
+  our    100644 56841084f27450ea385f4d7221f45fd2a47a1822 docs/evidence/step-1b/config-deferred-keys-and-bounds.md
+@@ -35,15 +35,7 @@
+ 
+ | Key | Owner phase | Default | Answer | Source |
+ |---|---|---|---|---|
+-| `exec.intent.max_revisions` | 5 | 3 |  | EX section 13, GL 2.11 |
+-| `exec.report_wait_ms` | 5 | 8000 |  | EX section 13, EX-03 (the report wait stays below the shim deadline) |
+ | `exec.http.write_timeout_ms` | 5 | 10000 |  | EX section 13, BX-CFG-02 |
+-| `exec.settle_window_ms` | 5 | 5000 |  | EX section 13, BX-CFG-04 |
+-| `exec.indeterminate.recheck_ms` | 5 | 1000 |  | EX section 13, BX-CFG-04 |
+-| `exec.indeterminate.max_wait_s` | 5 | 60 |  | EX section 13, BX-CFG-04 |
+-| `exec.retry.entry_attempts` | 5 | 0 |  | EX section 13, BX-CFG-06, BX-CFG-07 |
+-| `exec.retry.reduce_only_attempts` | 5 | 3 |  | EX section 13, BX-CFG-06, BX-CFG-07 |
+-| `exec.retry.backoff_ms` | 5 | [200, 400, 800] |  | EX section 13, BX-CFG-06, BX-CFG-07 |
+ | `exec.resp_type.market_ioc_fok` | 5 | "RESULT" |  | EX section 13, BX-CFG-06, BX-CFG-07 |
+ | `deadman.enabled` | 5 | false |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |
+ | `deadman.countdown_ms` | 5 | 120000 |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |
+merged
+  result 100644 ba8975021da95d56692191d30372471197c41abf src/trader/config/consistency.py
+  our    100644 cd994ef8e7a232840454c3cc87559c1229fb4b65 src/trader/config/consistency.py
+@@ -98,6 +98,7 @@
+     issues += _history_pace(values)
+     issues += _hard_limits(values)
+     issues += _settlement(values)
++    issues += _execution_windows(values)
+     return issues
+ 
+ 
+@@ -443,3 +444,18 @@
+                 )
+             )
+     return issues
++
++
++def _execution_windows(values: Mapping[str, object]) -> list[ConfigIssue]:
++    """P5 section 13: stream settlement cannot outlive the protection verification budget."""
++    settle = values.get(keys.EXEC_SETTLE_WINDOW_MS.name)
++    protect = values.get(keys.PROTECT_VERIFY_DEADLINE_MS.name)
++    if type(settle) is int and type(protect) is int and settle > protect:
++        return [
++            ConfigIssue(
++                IssueKind.CONTRADICTION,
++                keys.EXEC_SETTLE_WINDOW_MS.name,
++                "exec.settle_window_ms must not exceed protect.verify_deadline_ms",
++            )
++        ]
++    return []
+merged
+  result 100644 75f57ee4dc1f0ddc9622991f0438bef1f43ad068 src/trader/config/deferred.py
+  our    100644 3c777a132deca39e56dcc5d0fbdb3235965556db src/trader/config/deferred.py
+@@ -84,30 +84,10 @@
+     # --- EXECUTION.md section 13 (class H, AI reach NEVER) ---------------------------------
+     # Phase 4 (task R1) registered exec.intent.ttl_s (60) and exec.risk.max_verdict_age_ms (5000)
+     # with these defaults and removed their rows (GL 4.1).
+-    *_rows(
+-        _PHASE_EXEC,
+-        f"{_EX13}, GL 2.11",
+-        ("exec.intent.max_revisions", 3),
+-    ),
+-    *_rows(
+-        _PHASE_EXEC,
+-        f"{_EX13}, EX-03 (the report wait stays below the shim deadline)",
+-        ("exec.report_wait_ms", 8000),
+-    ),
+     *_rows(_PHASE_EXEC, f"{_EX13}, BX-CFG-02", ("exec.http.write_timeout_ms", 10_000)),
+     *_rows(
+         _PHASE_EXEC,
+-        f"{_EX13}, BX-CFG-04",
+-        ("exec.settle_window_ms", 5000),
+-        ("exec.indeterminate.recheck_ms", 1000),
+-        ("exec.indeterminate.max_wait_s", 60),
+-    ),
+-    *_rows(
+-        _PHASE_EXEC,
+         f"{_EX13}, BX-CFG-06, BX-CFG-07",
+-        ("exec.retry.entry_attempts", 0),
+-        ("exec.retry.reduce_only_attempts", 3),
+-        ("exec.retry.backoff_ms", (200, 400, 800)),
+         ("exec.resp_type.market_ioc_fok", "RESULT"),
+     ),
+     # P5 E12 registered exec.stop.loosen_policy, exec.tp.kind, exec.close.* and protect.*
+merged
+  result 100644 4317997fcf01094bfd3f7ba2c97d0debf0c71a6e src/trader/config/keys.py
+  our    100644 d48cd720b4cccae82d58fd30e87640a10dbfbd14 src/trader/config/keys.py
+@@ -2536,6 +2536,78 @@
+ )
+ """The entry policy keys registered by E2; no duplicate defaults remain deferred."""
+ 
++# E11 promotes the existing EX-03 wait; native publication may finish after a caller timeout.
++EXEC_REPORT_WAIT_MS: Final = int_key(
++    "exec.report_wait_ms",
++    default=8000,
++    source=(
++        "EXECUTION EX-03; P5 E11: report caller wait below shim deadline, not transaction rollback"
++    ),
++)
++PHASE_5_REPORT_KEYS: Final[tuple[AnyKey, ...]] = (EXEC_REPORT_WAIT_MS,)
++
++
++# E11/N3-N4: registration alone never authorizes a retry or dispatch.
++_E11: Final = "P5 E11: proposed default, to be calibrated by evidence"
++EXEC_INTENT_MAX_REVISIONS: Final = int_key(
++    "exec.intent.max_revisions", default=3, ge=0, source=f"GL 2.11; {_E11}"
++)
++EXEC_SETTLE_WINDOW_MS: Final = int_key(
++    "exec.settle_window_ms", default=5000, source=f"EXECUTION section 13 BX-CFG-04; {_E11}"
++)
++EXEC_INDETERMINATE_RECHECK_MS: Final = int_key(
++    "exec.indeterminate.recheck_ms", default=1000, source=f"EXECUTION EX-44; {_E11}"
++)
++EXEC_INDETERMINATE_MAX_WAIT_S: Final = int_key(
++    "exec.indeterminate.max_wait_s", default=60, source=f"EXECUTION EX-44; {_E11}"
++)
++EXEC_RETRY_ENTRY_ATTEMPTS: Final = int_key(
++    "exec.retry.entry_attempts",
++    default=0,
++    ge=0,
++    le=0,
++    source="P5 E11/N3: entries never retry automatically; a new entry is a new decision",
++)
++EXEC_RETRY_REDUCE_ONLY_ATTEMPTS: Final = int_key(
++    "exec.retry.reduce_only_attempts",
++    default=3,
++    ge=0,
++    le=99,  # AMEND4 physical client-id attempt is exactly two decimal digits.
++    source=f"EXECUTION EX-42; {_E11}",
++)
++EXEC_RETRY_BACKOFF_MS: Final[Key[tuple[int, ...]]] = Key(
++    name="exec.retry.backoff_ms",
++    cls=KeyClass.H,
++    annotation=Annotated[
++        tuple[Annotated[int, Field(strict=True, ge=1, le=MAX_SAFE_INT)], ...], Field(strict=True)
++    ],
++    type_name="list[int]",
++    default=with_default((200, 400, 800)),
++    source=f"EXECUTION EX-42; {_E11}",
++)
++EXEC_FAULT_UNKNOWN_TRIP_COUNT: Final = int_key(
++    "exec.fault.unknown_trip_count", default=3, source=f"{_E11}; section 8.2(f)"
++)
++EXEC_FAULT_UNKNOWN_TRIP_WINDOW_S: Final = int_key(
++    "exec.fault.unknown_trip_window_s", default=3600, source=f"{_E11}; section 8.2(f)"
++)
++EXEC_MANUAL_SYMBOL_LOCK: Final = bool_key(
++    "exec.manual.symbol_lock", default=True, source="P5 E11: HUMAN rows only, AI reach NEVER"
++)
++PHASE_5_CONTROL_KEYS: Final[tuple[AnyKey, ...]] = (
++    EXEC_INTENT_MAX_REVISIONS,
++    EXEC_SETTLE_WINDOW_MS,
++    EXEC_INDETERMINATE_RECHECK_MS,
++    EXEC_INDETERMINATE_MAX_WAIT_S,
++    EXEC_RETRY_ENTRY_ATTEMPTS,
++    EXEC_RETRY_REDUCE_ONLY_ATTEMPTS,
++    EXEC_RETRY_BACKOFF_MS,
++    EXEC_FAULT_UNKNOWN_TRIP_COUNT,
++    EXEC_FAULT_UNKNOWN_TRIP_WINDOW_S,
++    EXEC_MANUAL_SYMBOL_LOCK,
++)
++
++
+ # E5 promotes existing EX-15/16/18 defaults; values remain H, AI reach NEVER.
+ PHASE_5_JOURNAL_KEYS: Final[tuple[AnyKey, ...]] = (
+     int_key(
+@@ -2851,6 +2923,8 @@
+     *PHASE_3_HISTORY_KEYS,
+     *PHASE_4_KEYS,
+     *PHASE_5_ENTRY_KEYS,
++    *PHASE_5_REPORT_KEYS,
++    *PHASE_5_CONTROL_KEYS,
+     *PHASE_5_JOURNAL_KEYS,
+     *PHASE_5_PROTECTION_KEYS,
+     *PHASE_5_TOOL_KEYS,
+merged
+  result 100644 408e7b89955f22f538b1bae8c8368b6eb61e1fe4 src/trader/config/registry.py
+  our    100644 0cdb2e666ffe91afaa30b30b5a422291eb35a3a2 src/trader/config/registry.py
+@@ -181,6 +181,13 @@
+ # AR-P-00 says the exit keys are "class H, never AI-reachable" and DP section 6 calls the
+ # ``setup.*`` keys class H. ``test_documented_names.py`` compares this table with GL 2.14.
+ NAMESPACE_RULES: Final[tuple[NamespaceRule, ...]] = (
++    NamespaceRule(
++        "exec.manual.symbol_lock",
++        KeyClass.H,
++        AiReach.NEVER,
++        "EXECUTION",
++        human_rows_only=True,
++    ),
+     *_h_never("SECURITY", "sec.", "privacy."),
+     *_h_never(
+         "EXECUTION",
+merged
+  result 100644 df8dfcf5517603bafe24fa489b361dd40df6c716 tests/unit/config/test_defaults.py
+  our    100644 541a82581cd2806a30300f3fa79e3110941eb2bd tests/unit/config/test_defaults.py
+@@ -10,6 +10,7 @@
+ import pytest
+ 
+ from tests.unit.config.support import valid_bootstrap
++from tests.unit.config.test_e11_control_keys import DEFAULTS as PHASE_5_CONTROL_DEFAULTS
+ from tests.unit.config.test_execution_keys import DEFAULTS as PHASE_5_ENTRY_DEFAULTS
+ from tests.unit.config.test_journal_keys import EXPECTED as PHASE_5_JOURNAL_DEFAULTS
+ from tests.unit.config.test_kraken_keys import KR1_DEFAULTS
+@@ -49,6 +50,7 @@
+ 
+ # name -> (expected default, decision it comes from)
+ USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
++    "exec.report_wait_ms": (8000, "P5 E11, EX-03"),
+     # RD-Q-17/18/19 resolution: GO LIVE at the lowest level, L1
+     "sec.isolation.level": (IsolationLevel.L1, "RD-Q-17/18/19 resolution, SC-14.2"),
+     # "Key model 2026-10-10": ONE key that keeps all its trading permissions (departure from SC-D03)
+@@ -295,6 +297,7 @@
+     # Phase 5 tasks E2 and E5 (P5 plan: "move from deferred", EX-15/16/18/32/34, RD-Q-33): typed
+     # in from the plan in test_execution_keys.py and test_journal_keys.py
+     covered |= set(PHASE_5_ENTRY_DEFAULTS)
++    covered |= set(PHASE_5_CONTROL_DEFAULTS)  # P5 E11: independently typed original plan defaults.
+     covered |= set(PHASE_5_JOURNAL_DEFAULTS)
+     covered |= set(PHASE_5_PROTECTION_DEFAULTS)  # P5 E12: typed in in test_protection_keys.py
+     covered |= set(PHASE_5_TOOL_DEFAULTS)  # P5 E14 (C-26): typed in in test_tool_keys.py
+merged
+  result 100644 4ed87536b13a7c929fa8930263b409ecea6b9922 tests/unit/config/test_deferred_keys.py
+  our    100644 8cb873250c0fc97ec06311aa3dab3f8df91366f4 tests/unit/config/test_deferred_keys.py
+@@ -48,7 +48,7 @@
+ # --- the table itself ----------------------------------------------------------------------------
+ def test_the_table_is_not_empty_and_has_no_duplicate_name() -> None:
+     names = [row.name for row in DEFERRED_KEYS]
+-    assert len(names) > 50
++    assert len(names) == 44  # Original 52 rows minus the eight rows promoted by P5 E11.
+     assert len(set(names)) == len(names)
+ 
+ 
+added in remote
+  their  100644 fc4dd14641ff035ccd4dcbe992755c29db1e4ee4 tests/unit/config/test_e11_control_keys.py
+@@ -0,0 +1,152 @@
++"""Actual E11 registry/schema custody; all row values are DATA, no execution authority."""
++
++from __future__ import annotations
++
++from typing import TYPE_CHECKING, Final
++
++import pytest
++
++from tests.unit.config.support import GOVERNOR, SYSTEM, row, valid_bootstrap
++from trader.config import ConfigError, build_settings, default_registry
++from trader.config.deferred import DEFERRED_KEYS
++from trader.config.keys import (
++    EXEC_REPORT_WAIT_MS,
++    PHASE_5_CONTROL_KEYS,
++    PHASE_5_REPORT_KEYS,
++)
++from trader.config.vocab import AiReach, KeyClass
++
++if TYPE_CHECKING:
++    from trader.config.rows import ActorRef
++
++DEFAULTS: Final[dict[str, object]] = {
++    "exec.intent.max_revisions": 3,
++    "exec.settle_window_ms": 5000,
++    "exec.indeterminate.recheck_ms": 1000,
++    "exec.indeterminate.max_wait_s": 60,
++    "exec.retry.entry_attempts": 0,
++    "exec.retry.reduce_only_attempts": 3,
++    "exec.retry.backoff_ms": (200, 400, 800),
++    "exec.fault.unknown_trip_count": 3,
++    "exec.fault.unknown_trip_window_s": 3600,
++    "exec.manual.symbol_lock": True,
++}
++
++
++def test_existing_report_default_and_tuple_are_preserved_and_e11_is_single_definition() -> None:
++    assert PHASE_5_REPORT_KEYS == (EXEC_REPORT_WAIT_MS,)
++    registry = default_registry()
++    assert registry.parse_value(registry.resolve("exec.retry.reduce_only_attempts"), "99") == 99
++    assert EXEC_REPORT_WAIT_MS.default.value == 8000
++    assert {key.name: key.default.value for key in PHASE_5_CONTROL_KEYS} == DEFAULTS
++    assert not DEFAULTS.keys() & {key.name for key in DEFERRED_KEYS}
++    deferred = {key.name: key.default for key in DEFERRED_KEYS}
++    assert deferred["exec.http.write_timeout_ms"] == 10_000  # Separate E7/C-03 migration.
++
++
++@pytest.mark.parametrize("name", tuple(DEFAULTS))
++def test_original_documented_defaults_are_strictly_typed_h_never_ai(name: str) -> None:
++    registry = default_registry()
++    key = registry.resolve(name)
++    value = DEFAULTS[name]
++    assert sum(item.name == name for item in registry.keys) == 1
++    assert key.cls is KeyClass.H
++    assert type(key.default.value) is type(value)
++    assert build_settings(valid_bootstrap(), []).get(key) == value
++    rule = registry.rule_for(name)
++    assert rule is not None
++    assert rule.ai_reach is AiReach.NEVER
++    with pytest.raises(ConfigError):
++        registry.check_ai_read(name)
++    with pytest.raises(ConfigError):
++        registry.check_ai_write(name, tool="set_config", role="RISK_GOVERNOR")
++
++
++@pytest.mark.parametrize(
++    ("name", "wire", "expected"),
++    [
++        ("exec.intent.max_revisions", "0", 0),
++        ("exec.settle_window_ms", "4000", 4000),
++        ("exec.indeterminate.recheck_ms", "2000", 2000),
++        ("exec.indeterminate.max_wait_s", "120", 120),
++        ("exec.retry.entry_attempts", "0", 0),
++        ("exec.retry.reduce_only_attempts", "0", 0),
++        ("exec.retry.backoff_ms", "[100,200,300]", (100, 200, 300)),
++        ("exec.fault.unknown_trip_count", "5", 5),
++        ("exec.fault.unknown_trip_window_s", "7200", 7200),
++        ("exec.manual.symbol_lock", "false", False),
++    ],
++)
++def test_allowed_human_overrides_reach_actual_settings_without_coercion(
++    name: str,
++    wire: str,
++    expected: object,
++) -> None:
++    key = default_registry().resolve(name)
++    settings = build_settings(valid_bootstrap(), [row(key, wire)])
++    assert settings.get(key) == expected
++    assert type(settings.get(key)) is type(expected)
++
++
++@pytest.mark.parametrize(
++    ("name", "wire"),
++    [
++        ("exec.intent.max_revisions", "-1"),
++        ("exec.intent.max_revisions", "true"),
++        ("exec.settle_window_ms", "0"),
++        ("exec.indeterminate.recheck_ms", '"1000"'),
++        ("exec.indeterminate.max_wait_s", "1.0"),
++        ("exec.retry.entry_attempts", "1"),
++        ("exec.retry.entry_attempts", "false"),
++        ("exec.retry.reduce_only_attempts", "-1"),
++        ("exec.retry.reduce_only_attempts", "100"),
++        ("exec.fault.unknown_trip_count", "0"),
++        ("exec.fault.unknown_trip_window_s", "9007199254740992"),
++        ("exec.manual.symbol_lock", "1"),
++        ("exec.retry.backoff_ms", "[true,400,800]"),
++        ("exec.retry.backoff_ms", "[200,1.0,800]"),
++        ("exec.retry.backoff_ms", '[200,"400",800]'),
++        ("exec.retry.backoff_ms", "[0,400,800]"),
++        ("exec.retry.backoff_ms", "[-1,400,800]"),
++        ("exec.retry.backoff_ms", "[200,400,9007199254740992]"),
++        ("exec.retry.backoff_ms", "200"),
++        ("exec.retry.backoff_ms", "null"),
++    ],
++)
++def test_wrong_kinds_bounds_and_any_automatic_entry_retry_are_refused(name: str, wire: str) -> None:
++    registry = default_registry()
++    with pytest.raises(ConfigError):
++        registry.parse_value(registry.resolve(name), wire)
++
++
++@pytest.mark.parametrize("actor", [SYSTEM, GOVERNOR])
++def test_manual_switch_accepts_only_human_rows_including_refusal_of_system(actor: ActorRef) -> None:
++    key = default_registry().resolve("exec.manual.symbol_lock")
++    rule = default_registry().rule_for(key.name)
++    assert rule is not None
++    assert rule.human_rows_only
++    with pytest.raises(ConfigError):
++        build_settings(valid_bootstrap(), [row(key, "false", actor=actor)])
++
++
++@pytest.mark.parametrize(
++    ("settle", "protect", "allowed"), [(5000, 5000, True), (5001, 5000, False), (6000, 6000, True)]
++)
++def test_settlement_window_cannot_outlive_actual_configured_protection_deadline(
++    settle: int,
++    protect: int,
++    *,
++    allowed: bool,
++) -> None:
++    registry = default_registry()
++    rows = [
++        row(registry.resolve("exec.settle_window_ms"), str(settle)),
++        row(registry.resolve("protect.verify_deadline_ms"), str(protect)),
++    ]
++    if allowed:
++        settings = build_settings(valid_bootstrap(), rows)
++        assert settings.values["exec.settle_window_ms"] == settle
++        assert settings.values["protect.verify_deadline_ms"] == protect
++    else:
++        with pytest.raises(ConfigError):
++            build_settings(valid_bootstrap(), rows)
+merged
+  result 100644 001e0801a0e879e7570ff418ef0bfd85d76bc421 tests/unit/config/test_properties.py
+  our    100644 9c31135617bc1bb509c76df4d666d2c9991841e8 tests/unit/config/test_properties.py
+@@ -76,6 +76,7 @@
+     "trigger.session_filter.enabled",
+     "stream.compression",  # Phase 3 hub (task T11), decision D5
+     "exec.entry.resting_allowed",  # P5 E2: EXECUTION EX-34, RD-Q-33 (a switch)
++    "exec.manual.symbol_lock",  # P5 E11: HUMAN boolean switch
+ )
+ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, DP section 6)
+     "phase.live_requires",
+@@ -147,6 +148,15 @@
+     "intel.history.concurrency",
+     "exec.entry.gtd_s",  # P5 E2: EXECUTION EX-34 (seconds)
+     "exec.entry.gtx_ttl_s",  # P5 E2, C-12/C-13 (seconds)
++    "exec.report_wait_ms",  # P5 E11: existing EX-03 caller report wait (milliseconds)
++    "exec.intent.max_revisions",
++    "exec.settle_window_ms",
++    "exec.indeterminate.recheck_ms",
++    "exec.indeterminate.max_wait_s",
++    "exec.retry.entry_attempts",
++    "exec.retry.reduce_only_attempts",
++    "exec.fault.unknown_trip_count",
++    "exec.fault.unknown_trip_window_s",
+     "exec.journal.db_timeout_ms",  # P5 E5: EXECUTION EX-16 (milliseconds)
+     "exec.journal.db_retry_s",  # P5 E5: EXECUTION EX-16 (seconds)
+     "exec.ejournal.prealloc_mb",  # P5 E5: EXECUTION EX-15 (megabytes)
+@@ -206,6 +216,7 @@
+         **dict.fromkeys(_FLOAT_KEYS, float),
+         **dict.fromkeys(_STR_KEYS, str),
+         **dict.fromkeys(_LIST_KEYS, tuple),
++        "exec.retry.backoff_ms": tuple,  # E11 integer array, not a _LIST_KEYS string array
+         **_ENUM_KEYS,
+         **_PHASE_4_TYPES,
+         **{name: type(value) for name, value in MAP_DEFAULTS.items()},  # task MV2
+merged
+  result 100644 8a11ed6503d9f2a722c86f8700441164a58ea0da tests/unit/config/test_protection_keys.py
+  our    100644 a95dc01f257c37079cf17c6bd02710e0fba087e2 tests/unit/config/test_protection_keys.py
+@@ -87,10 +87,11 @@
+         valid_bootstrap(),
+         [
+             row(PROTECT_VERIFY_DEADLINE_MS, "4000", actor=HUMAN),
++            row(default_registry().resolve("exec.settle_window_ms"), "4000", actor=HUMAN),
+             row(PROTECT_REPLACE_MAX_GAP_MS, "1500", actor=HUMAN),
+         ],
+     )
+-    keys = ProtectionKeys.from_settings(settings, settle_window_ms=5000, handoff_ms=1000)
++    keys = ProtectionKeys.from_settings(settings, settle_window_ms=4000, handoff_ms=1000)
+     assert keys.verify_deadline_ms == 4000
+     assert keys.replace_max_gap_ms == 1500
+     assert keys.trigger_stall_ms == 3000
+merged
+  result 100644 5f61f373a7abd558de6a933f60a0aa5ce6ec90c9 tests/unit/config/test_registry.py
+  our    100644 1324ade37e8a4fda994f7633b3cd01c94af4b72f tests/unit/config/test_registry.py
+@@ -503,9 +503,10 @@
+ def test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai() -> None:
+     human_only = [rule for rule in NAMESPACE_RULES if rule.human_rows_only]
+     assert "promo." in {rule.prefix for rule in human_only}
+-    # The union of both plans, exactly (merge of 2026-10-16: one mechanism, one table).
+-    assert {rule.prefix for rule in human_only} == set(HUMAN_ROWS_ONLY_NAMESPACES)
+-    assert len(human_only) == len(HUMAN_ROWS_ONLY_NAMESPACES)
++    # The original families plus the exact P5 E11 manual switch (not another prefix family).
++    expected = set(HUMAN_ROWS_ONLY_NAMESPACES) | {"exec.manual.symbol_lock"}
++    assert {rule.prefix for rule in human_only} == expected
++    assert len(human_only) == len(expected)
+     for rule in human_only:
+         assert (rule.cls, rule.ai_reach, rule.write_tool) == (H, NEVER, None), rule.prefix
+         assert not rule.write_roles, rule.prefix
+added in remote
+  their  100644 600a47706c0b3fd6bfa9de31cf20e606a367cabf tests/unit/config/test_report_wait_key.py
+@@ -0,0 +1,38 @@
++"""The existing E11 report wait is a HUMAN setting, never a transaction deadline."""
++
++import pytest
++
++from trader.config import ConfigError, default_registry
++from trader.config.deferred import DEFERRED_KEYS
++from trader.config.keys import EXEC_REPORT_WAIT_MS
++from trader.config.vocab import AiReach, KeyClass
++
++
++def test_original_wait_is_registered_once_and_remains_human_only() -> None:
++    registry = default_registry()
++    key = registry.resolve("exec.report_wait_ms")
++    assert key is EXEC_REPORT_WAIT_MS
++    assert key.default.value == 8000
++    assert key.cls is KeyClass.H
++    assert "EX-03" in key.source
++    assert "P5 E11" in key.source
++    assert key.name not in {row.name for row in DEFERRED_KEYS}
++    rule = registry.rule_for(key.name)
++    assert rule is not None
++    assert rule.ai_reach is AiReach.NEVER
++    with pytest.raises(ConfigError):
++        registry.check_ai_read(key.name)
++    with pytest.raises(ConfigError):
++        registry.check_ai_write(key.name, tool="set_config", role="RISK_GOVERNOR")
++
++
++@pytest.mark.parametrize("wire", ["true", "1.0", '"1"', "0", "-1", "null"])
++def test_wait_refuses_wrong_kinds_and_nonpositive_values(wire: str) -> None:
++    registry = default_registry()
++    with pytest.raises(ConfigError):
++        registry.parse_value(EXEC_REPORT_WAIT_MS, wire)
++
++
++@pytest.mark.parametrize("value", [1, 8000, 40_000])
++def test_positive_human_override_is_not_silently_replaced_by_default(value: int) -> None:
++    assert default_registry().parse_value(EXEC_REPORT_WAIT_MS, str(value)) == value
+merged
+  result 100644 6e397f186af9f9d3a835da0d230eec3a75feddb0 tests/unit/config/test_risk_keys.py
+  our    100644 8d4dc7394e38316be3ae4c9baf368480d91b2ca0 tests/unit/config/test_risk_keys.py
+@@ -975,7 +975,10 @@
+ 
+ def test_k9_their_deferred_neighbours_stay_deferred() -> None:
+     names = {row.name for row in DEFERRED_KEYS}
+-    assert {"exec.intent.max_revisions", "exec.report_wait_ms", "paper.fee.*"} <= names
++    assert {"paper.fee.*"} <= names
++    for name, expected in (("exec.intent.max_revisions", 3), ("exec.report_wait_ms", 8000)):
++        assert name not in names
++        assert REGISTRY.resolve(name).default.value == expected
+ 
+ 
+ # --- K12: the exchange account setup is still never configuration --------------------------------

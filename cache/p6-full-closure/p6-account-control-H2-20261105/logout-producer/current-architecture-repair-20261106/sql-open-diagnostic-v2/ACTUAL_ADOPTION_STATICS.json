@@ -1,0 +1,44 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "tests/unit/service/test_admin_composition.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "tests/unit/service/test_admin_composition.py"
+    ],
+    "exit": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\current-architecture-repair-20261106\\sql-open-diagnostic-v2\\actual-mypy-cache",
+      "tests/unit/service/test_admin_composition.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 1 source file\r\n"
+  }
+]

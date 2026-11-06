@@ -1,0 +1,40 @@
+{
+  "status": "FROZEN_SOURCE_READY_FOR_NONAUTHOR_REVIEW_NATIVE_UNRUN",
+  "scope": "ONE bad DATA literal4->8 only in WHOLE UID test; no anti-noopassert added, all old assertions exact",
+  "file": "tests/safebox/attestd/test_account_execution.py",
+  "sha256": "d24c6ce9f668f33f0e4ef1f224f658fb559faaeaa4b02492ea8b424d57be286b",
+  "freeze_sha256": "9ce9cdcf1f476ad456c9ec4b87bd47b034179d0429addb1e32d83fff6c617ef5",
+  "source_basis": "Exact frozenUIDv3/actualGit7b556 whole test50d167 predecessor; productionf313/3dba unchanged",
+  "claim": "9b139d7257f3a3f9b65d9e1969c96d4780432222",
+  "statics": {
+    "Ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "tests/safebox/attestd/test_account_execution.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format_file_check": {
+      "exit": 0,
+      "output": "1 file already formatted\n"
+    },
+    "mypy": {
+      "exit": 0,
+      "output": "Success: no issues found in 1 source file\n"
+    }
+  },
+  "preserved_static_failure": "stdin Ruff format--check returned1 emptydiagnostic; actual file format--check0 alreadyformatted preserved independently, not falsely upgradedstdin result",
+  "literal_selector": "tests/safebox/attestd/test_account_execution.py::test_retained_root_data_refuses_borrowed_or_mutated_terminal[core_dispatch_claim_sha256-8888888888888888888888888888888888888888888888888888888888888888]",
+  "native": "UNRUN; Root combines this failed1 with separately corrected Core7, no112replay",
+  "no_selfclosure_or_actual_tree_edits": true
+}

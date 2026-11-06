@@ -1,0 +1,10 @@
+{
+  "inverse_delta_AST_exact_to_frozen_V1": true,
+  "all67_original_asserts_unchanged": true,
+  "overflow_records_only_allowlisted_events": true,
+  "events_max": 32,
+  "overflow_completeness": "overflow=true/TRUNCATED_UNKNOWN; no negative cause inference when truncated",
+  "delta": "bool state+nonlocal; once matching eligible event exceeds32 markoverflow without appending; finalsafeJSON envelope reports events+overflow+completeness",
+  "no_IO_inside_trace": true,
+  "selector": "tests/unit/service/test_admin_composition.py::test_real_sqlite_failure_in_safety_factory_keeps_held_health_without_healing_or_ipc[open]"
+}

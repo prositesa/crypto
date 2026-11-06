@@ -1,0 +1,76 @@
+--- a/tests/unit/brain/test_account_operation_current_rpc.py
++++ b/tests/unit/brain/test_account_operation_current_rpc.py
+@@ -858,6 +858,8 @@
+ ) -> None:
+     with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+         owner, history = recovered_lookup_data(files, clock, journal, runtime)
++        # Recovery already retired the old operation; bind STATUS before any new session.
++        runtime.detach(runtime.runner_session(history.request.provider_id))
+         runtime.bind_status_contexts(owner.contexts)
+         endpoint = account_rpc.StatusCurrentRpc(
+             runtime,
+--- a/tests/unit/brain/test_admin.py
++++ b/tests/unit/brain/test_admin.py
+@@ -1083,7 +1083,11 @@
+     from trader.agent.brain.accounts import AccountBook  # noqa: PLC0415 -- Local DATA-only cross-owner witness.
+     from trader_domain.brain_wire import AccountOperationLookupControlV1  # noqa: PLC0415 -- Local DATA-only cross-owner witness.
+ 
+-    with owners(tmp_path) as (base, clock, journal, runtime, settings_file, first_controller):
++    base = build_settings(
++        valid_bootstrap(),
++        (row(MODEL_KEYS[(P, "forecaster")], '"' + old.MODEL + '"', actor=HUMAN),),
++    )
++    with owners(tmp_path, base) as (base, clock, journal, runtime, settings_file, first_controller):
+         # Real public HUMAN add/activate/enabled history, before any operation debt exists.
+         current_account = enable_through_admin(first_controller, settings_file)
+         owner, pending, _context, _current = lifecycle_files_data(
+--- a/tests/unit/brain/test_admin_accounts.py
++++ b/tests/unit/brain/test_admin_accounts.py
+@@ -1126,7 +1126,14 @@
+ def test_abortable_book_preserves_default_projection_digest_and_all_account_fields(
+     tmp_path: Path,
+ ) -> None:
+-    with owners(tmp_path) as (_base, clock, journal, _runtime, settings_file, controller):
++    with owners(tmp_path, model_base()) as (
++        _base,
++        clock,
++        journal,
++        _runtime,
++        settings_file,
++        controller,
++    ):
+         current = enable_through_admin(controller, settings_file)
+         default = accounts.AccountBook.of(journal)
+         called: list[None] = []
+@@ -1152,7 +1159,14 @@
+ def test_abortable_book_propagates_same_error_at_true_record_decode_frontier(
+     error_type: type[ValueError], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+-    with owners(tmp_path) as (_base, _clock, journal, _runtime, settings_file, controller):
++    with owners(tmp_path, model_base()) as (
++        _base,
++        _clock,
++        journal,
++        _runtime,
++        settings_file,
++        controller,
++    ):
+         enable_through_admin(controller, settings_file)
+         before = tuple(entry.line() for entry in journal.replay())
+         actual_read = read_entry
+@@ -1259,7 +1273,14 @@
+ def test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+-    with owners(tmp_path) as (_base, _clock, journal, _runtime, settings_file, controller):
++    with owners(tmp_path, model_base()) as (
++        _base,
++        _clock,
++        journal,
++        _runtime,
++        settings_file,
++        controller,
++    ):
+         enable_through_admin(controller, settings_file)
+         book = accounts.AccountBook.of(journal)
+         original = book.digest()

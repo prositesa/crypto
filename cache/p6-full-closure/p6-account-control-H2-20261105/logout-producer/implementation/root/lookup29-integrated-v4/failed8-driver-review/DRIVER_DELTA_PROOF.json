@@ -1,0 +1,44 @@
+{
+  "status": "FROZEN_DRIVER_DELTA_ONLY_NATIVE_UNRUN",
+  "original_sha256": "367ed6085bece8d8a01c89fabc2280d7f437d56a7c3cc57e2dea4b0bf1d05f7b",
+  "driver_sha256": "9540558844e614ae268412330cc58a04f420f2430f2e918210a2948a13b1414a",
+  "whole_byte_inverse_exact": true,
+  "only_original_function_changed": "preflight",
+  "old_signal9_branch_bytes_exact_when_unwrapped": true,
+  "all_other_functions_module_run_image_source_ZIP_strictsummary_cleanup_bytes_exact": true,
+  "allowed_selector": "tests/safebox/attestd/test_account_execution.py::test_retained_root_data_refuses_borrowed_or_mutated_terminal[core_dispatch_claim_sha256-8888888888888888888888888888888888888888888888888888888888888888]",
+  "safe_AST_only": "str8/int64 exact literal multiply, unique closed field row, sole pytest.mark.parametrize exact tuple names/defaultautoids/no keywords; no eval/project/main imports",
+  "negativeprobes": [
+    {
+      "probe": "actual_v4_AST",
+      "accepted": true
+    },
+    {
+      "probe": "wrong-id",
+      "accepted": false
+    },
+    {
+      "probe": "wrong-function",
+      "accepted": false
+    },
+    {
+      "probe": "wrong-row",
+      "accepted": false
+    },
+    {
+      "probe": "wrong-names",
+      "accepted": false
+    },
+    {
+      "probe": "explicit-kwargs",
+      "accepted": false
+    },
+    {
+      "probe": "wrong-file",
+      "accepted": false
+    }
+  ],
+  "scope": "5 wholeCorefunctionselectors expand7 existingfailedcases +ONEclosedUIDID; no112replay/wholeUIDparamfunction rerun/no-k",
+  "native": "UNRUN",
+  "fixed_test_path_required": true
+}

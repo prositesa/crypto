@@ -1,0 +1,31 @@
+{
+  "status": "OPEN1_DIAGNOSTIC_COMPLETENESS_SOURCE_ONLY_NATIVE_UNRUN",
+  "reviewer": "p6_parent_failure_cleanup NONAUTHOR SQLdiag1fixture",
+  "ready_sha256": "6de240cfb9c90eb61232acc4bd7a632c93f5681d7fa22683048723588f901610",
+  "freeze_sha256": "5b43efd92c694848b178c265c014ab3ee11c91cf2475989ebcbd1cf44578d2ce",
+  "wholefile_sha256": "092a4b8ebab4d2e6a73298978bd68588af1bf43fe1f168c563b3f1a3b3a16210",
+  "original_sha256": "74c8579a6b59f72397e270e6274b05a8f0389c4bdaf1672b37d8ab6c3bea8740",
+  "independent_AST_inverse_exact": true,
+  "all67_asserts_exact": true,
+  "original_actual_factory_call_AST_exact": true,
+  "findings": [
+    {
+      "id": "SQLDIAG-OVERFLOW-01",
+      "severity": "P2 diagnostic completeness only",
+      "path": "tests/unit/service/test_admin_composition.py",
+      "location": "diagnostic_trace len(diagnostic_events)<32 append guard",
+      "fact": "At32 saved call/return/exception events, subsequent allowed events are silently omitted; no DIAGNOSTIC_TRUNCATED/dropped flag is emitted. Existing-trace-unavailable marker is present but event overflow marker is absent.",
+      "impact": "Output cannot distinguish complete absence of targetexception from unobserved truncatedtail; broad call/return event set can exhaust cap before refusal. No claim nativecap actuallyhit or productcause.",
+      "minimal_remedy": "Within same diagnostic lease reserve one of32 slots for explicit overflow sentinel OR separate bounded capture completeness flag; keep32 safeeventcap/currenttrace ownership/factory call/budgets/assertions unchanged. Truncated/unavailable output must remain UNKNOWN/UNQUALIFIED, never negative cause evidence."
+    }
+  ],
+  "other_checks": [
+    "Only current-thread sys.settrace, no threading.settrace or worker hooks. Existing currenttrace is never replaced; previousNone restored in finally; no eventloop exceptionhandler change.",
+    "Captured fields limited to bounded fixedmatching file/function/line/stage/nativeThreadID and safeexception class or OTHER, integerSQLitecode. No locals/exceptionmessages/args/SQL text or rawaccount data. stdout JSON fixedprefix captured as fixturediagnostic; not production report authority.",
+    "Trace necessarily adds observational overhead; no explicit timers/budgets/scheduling/actualfactoryargs/health/lifetime/oracle change. Source snapshot/replay qualification stays DIAGNOSTIC_UNQUALIFIED evenifnativepasses.",
+    "Existingtrace unavailable correctly labeled. Event overflow is sole source finding; arbitrarykernel hangs/error subclasses not claimed cured/proven."
+  ],
+  "next": "Root source disposition/author narrowoverflow fix then isolated officialARM [open] once on exactcommitteddiagnostic source. Preserveactual51P1F; anypass NONREPRODUCTION_CONTEXT_UNKNOWN only, not wholeGreen/causeclosed.",
+  "limits": "No tests/import/native/code/branch/HANDOFF writes, no selfreview ownCoreUIDfixtures. Existingreported static evidence reused only for exactsource, no acceptance.",
+  "before_after_pins_held": true
+}

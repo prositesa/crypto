@@ -1,0 +1,187 @@
+{
+  "status": "READONLY_ACTUAL_GOAL_B_ORDINARY_INTEGRATION_MAP_NO_BRANCH_CREATED",
+  "heads": {
+    "main": "8c0b1e3d465c4b26f0cb55594979ecdb5c36e535",
+    "PR95": "5d9315c6e6742d91eff6cbb47a960c54353cc5f8",
+    "PR92": "86e9487688acef9a0971248eebff12d4d32c67a7"
+  },
+  "existing_branch_refs": {
+    "PR95": "origin/codex/p5-report-wait-key",
+    "PR92": "origin/codex/p5-retained-native-job",
+    "proposed_only_not_created": "codex/p5-financial-owner-facade"
+  },
+  "source_pins": {
+    "86e9487688acef9a0971248eebff12d4d32c67a7": {
+      "src/trader/sys/service/retained_job.py": "aa9653dcb5e4003dc6490f8412e1d76f06e120b3f767a143e45d72a094a00cfb",
+      "tests/unit/service/test_retained_job.py": "b5bcf26016619fbf74ca573d76c45940aa47e85f5e8b1afe7799a90d18fb6c1f"
+    },
+    "5d9315c6e6742d91eff6cbb47a960c54353cc5f8": {
+      "src/trader/config/keys.py": "91c2d2e8907025a976299581762ba3261231483515dbfff95a1bfded05d74c7f",
+      "src/trader/config/deferred.py": "83630e2cff6434b286195e524f7a1566d34fe5fa34787efd57094742e8bdd6a2",
+      "src/trader/config/settings.py": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+      "src/trader/config/registry.py": "45eb3e047f21dc7930af4834e0e12b893f207fb1797fbc0bec89155ef25c3ec6",
+      "config/settings/defaults.export.toml": "a5ae7eca976b1a067f0cc50101e180533c3e0e4df5e70f30577a02643d0ea536"
+    }
+  },
+  "GoalB": {
+    "source": "src/trader/sys/service/financial_owner.py",
+    "source_sha256": "54ff2169eb24281ffe9a5d9afbfe111e8f06f9a0a9ac46a0b62abe298ba0da24",
+    "wholefixture": "tests/unit/service/test_financial_owner.py",
+    "wholefixture_sha256": "e18c25ac3c976b16948d5d25343532c924205a062222d3da5488743184074ea0",
+    "review": "IR74a production+IR66e628 fixture source reused unchanged",
+    "native_evidence": "Original2050 explicitprototype X86 6PASS1FAIL fc2a +solecorrectedfailed1PASS b9d7; NOTfresh7GREEN/currentcommittedB/ARM/fullgate",
+    "scope": "two-file actualfinancial facade, not duplicate genericA/Engine/Stack productionbinding"
+  },
+  "readonly_merge_analysis": {
+    "method": "git merge-tree <actualmergebase> <capturedmain> <actualparenthead>; no branch/index/worktree edits; raw outputs retained",
+    "PR95_base": "dd9ca13f7c814dbecb8a90a1796a2fbe2e0c6130",
+    "PR92_base": "1d23afaa780a112635979677239fb0388968a56d",
+    "conflicts": {
+      "PR95": [
+        "docs/HANDOFF.md"
+      ],
+      "PR92": [
+        "docs/HANDOFF.md"
+      ]
+    },
+    "product_conflicts_detected": [],
+    "config5": {
+      "src/trader/config/keys.py": {
+        "prospective_ordinary_merge_sha256": "91c2d2e8907025a976299581762ba3261231483515dbfff95a1bfded05d74c7f",
+        "PR95_sha256": "91c2d2e8907025a976299581762ba3261231483515dbfff95a1bfded05d74c7f",
+        "same_as_B7prototype": true,
+        "merge_result_object": "4317997fcf01094bfd3f7ba2c97d0debf0c71a6e"
+      },
+      "src/trader/config/deferred.py": {
+        "prospective_ordinary_merge_sha256": "83630e2cff6434b286195e524f7a1566d34fe5fa34787efd57094742e8bdd6a2",
+        "PR95_sha256": "83630e2cff6434b286195e524f7a1566d34fe5fa34787efd57094742e8bdd6a2",
+        "same_as_B7prototype": true,
+        "merge_result_object": "75f57ee4dc1f0ddc9622991f0438bef1f43ad068"
+      },
+      "src/trader/config/settings.py": {
+        "prospective_ordinary_merge_sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+        "PR95_sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+        "same_as_B7prototype": true,
+        "merge_result_object": null
+      },
+      "src/trader/config/registry.py": {
+        "prospective_ordinary_merge_sha256": "45eb3e047f21dc7930af4834e0e12b893f207fb1797fbc0bec89155ef25c3ec6",
+        "PR95_sha256": "45eb3e047f21dc7930af4834e0e12b893f207fb1797fbc0bec89155ef25c3ec6",
+        "same_as_B7prototype": true,
+        "merge_result_object": "408e7b89955f22f538b1bae8c8368b6eb61e1fe4"
+      },
+      "config/settings/defaults.export.toml": {
+        "prospective_ordinary_merge_sha256": "a5ae7eca976b1a067f0cc50101e180533c3e0e4df5e70f30577a02643d0ea536",
+        "PR95_sha256": "a5ae7eca976b1a067f0cc50101e180533c3e0e4df5e70f30577a02643d0ea536",
+        "same_as_B7prototype": true,
+        "merge_result_object": "8e330d182c7dc6298eed82c87837e68b8fc36507"
+      }
+    },
+    "config_result": "Allfive prospective mergedSettings inputs exactly match currentPR95/B7prototype at this main. No stalefiles copied or guessedregistry required. PR92 adds its2exactfiles, productpathsdisjointPR95. Only HANDOFF conflict requires Root preserve all3stages/currentNow+rows in ordinary merge."
+  },
+  "preferred_sequence": [
+    "First qualify existing PR95 currentinputs/gates/integratedreview/expectedhead, ordinarymergeit into actualmain when complete; preserve its retry99/control/defaults/tests, not only reportkey.",
+    "Likewise qualify existingPR92 allcurrentinputs/gates/integratedreview/expectedhead then ordinarymerge it into main preserving aa965+b5bc WHOLEA8/history; no duplicate genericgoal. OrderPR95 thenPR92 keeps explicit settings dependency ready; productpaths disjoint, HANDOFFserialized.",
+    "Root preclaims SAMEGoalB two exactfiles+coordination AFTER actualacceptedparents/currentmain pins. Create claimedtemporaryreviewbranch codex/p5-financial-owner-facade from that realmain; adopt exactB54ff+WHOLEv2fixturee18c. No newworktree/branch created by this audit.",
+    "If Root authors B before parentacceptance, use ordinary dependencymerges PR95 thenPR92 onto actualmain-basedBbranch and mark DEPENDENCY_HELD; itsPRdiff is NOTgenuine2filefinalscope until parents land. Never mergeunfinishedparents merelyto makeB2file claim.",
+    "After parentlanding remerge realmain ordinarily, preserve allnewchanges and currentclaim. Resolve HANDOFF manually from actual3stages, no ours/theirs/reset/rebase/forcepush. Verify actualtwoBfiles relativeacceptedmain plusrequiredcoordination and expectedGitHubhead."
+  ],
+  "actual_inputs_differ_from_prototype": {
+    "src/trader/execution/oms.py": {
+      "B7prototypePR95_sha256": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+      "currentmain_sha256": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+      "same": true
+    },
+    "src/trader/sys/service/oms_publication.py": {
+      "B7prototypePR95_sha256": "cf5b4abfbe6ea7dd966e201868c8cdade1f5f28e50825e3476989f2d84cdacf2",
+      "currentmain_sha256": "cf5b4abfbe6ea7dd966e201868c8cdade1f5f28e50825e3476989f2d84cdacf2",
+      "same": true
+    },
+    "src/trader/sys/service/risk_wiring.py": {
+      "B7prototypePR95_sha256": "e5299b766c87f9f2dc87b4e604a522e9ac08fdca61c4d8567e52956a26e5aa0f",
+      "currentmain_sha256": "e5299b766c87f9f2dc87b4e604a522e9ac08fdca61c4d8567e52956a26e5aa0f",
+      "same": true
+    },
+    "src/trader/store/runtime.py": {
+      "B7prototypePR95_sha256": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "currentmain_sha256": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "same": true
+    },
+    "src/trader/store/writer_thread.py": {
+      "B7prototypePR95_sha256": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "currentmain_sha256": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "same": true
+    },
+    "src/trader/store/repos/risk_publication.py": {
+      "B7prototypePR95_sha256": "07dd87807ec5b2d1746642cb785467bcccdda1e2a3a22b90ea1f457ac7448f05",
+      "currentmain_sha256": "07dd87807ec5b2d1746642cb785467bcccdda1e2a3a22b90ea1f457ac7448f05",
+      "same": true
+    },
+    "src/trader/risk/durable_repository.py": {
+      "B7prototypePR95_sha256": "73c663c37792ef4124ac7740c95fb8a86e28e87a797566b4d0d9c2f44344567b",
+      "currentmain_sha256": "73c663c37792ef4124ac7740c95fb8a86e28e87a797566b4d0d9c2f44344567b",
+      "same": true
+    },
+    "src/trader/risk/durable_state.py": {
+      "B7prototypePR95_sha256": "496c273d3c1b7a8b31bef904e0d19e7379f17f6759adcd65a059d20ef490aef3",
+      "currentmain_sha256": "c0cf16e043e3246d29f79d2f5cf9906e1f2490fb7e6d9c201647c89a25ad5e6c",
+      "same": false
+    },
+    "src/trader/risk/reservations.py": {
+      "B7prototypePR95_sha256": "ad25c67a4dfda868c12fb76a3ebca4f4375cf1f0bc4466dd503fd46a972f979a",
+      "currentmain_sha256": "b251723f62455c28b7da0d16260e713ebdf016fbec4e80a78e0a861d5a813e97",
+      "same": false
+    },
+    "src/trader/risk/cash.py": {
+      "B7prototypePR95_sha256": "a1c83d2b48be4c037a21923ae192a96c41d521acdf716b813b70d329ea7bae83",
+      "currentmain_sha256": "db93a1113465d70378e3702892a42813b1cae7700466b0ade4cfd01c140339a5",
+      "same": false
+    },
+    "src/trader_domain/risk_replay.py": {
+      "B7prototypePR95_sha256": "40de2eead5873b3bc49b05a6ac98020c5d64e002cbac58afb2532febedee26aa",
+      "currentmain_sha256": "3cffb1f3904ef73c745a129d7ac586edeeae78a0dcd489e19336ea65d89e87f9",
+      "same": false
+    },
+    "tests/unit/execution/test_native_oms_outcome.py": {
+      "B7prototypePR95_sha256": "09df673329a000e47966d783b3fe6b05c90b222c300b529d39e02d88854721b5",
+      "currentmain_sha256": "09df673329a000e47966d783b3fe6b05c90b222c300b529d39e02d88854721b5",
+      "same": true
+    },
+    "tests/unit/service/test_app.py": {
+      "B7prototypePR95_sha256": "9b4fbf089be1811596b134d9bbb71fb56454d5db35fbfff03534f0b30055b1bc",
+      "currentmain_sha256": "9b4fbf089be1811596b134d9bbb71fb56454d5db35fbfff03534f0b30055b1bc",
+      "same": true
+    },
+    "pyproject.toml": {
+      "B7prototypePR95_sha256": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+      "currentmain_sha256": "6fd99b224dc7cb64886a485b7beaa912754ee7809caae7ae9cf33024fec13efa",
+      "same": false
+    },
+    "requirements.lock": {
+      "B7prototypePR95_sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "currentmain_sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "same": true
+    },
+    "requirements-dev.lock": {
+      "B7prototypePR95_sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "currentmain_sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "same": true
+    }
+  },
+  "new_input_concern": "Currentmain adds pure replay optimization changes in riskcash/durable_state/reservations and trader_domain/risk_replay plus pyprojectinputs. They are realfinancialcall dependencies despite B/A unchangedAST. Therefore no sourceidentity transfer of7GREEN; native actualcurrentB7+affectedarchitecture/fullgate required. Config5 currentlyexact does not erase these changes.",
+  "minimum_checks_before_ARM7": [
+    "Finalcommitted dependencygraph+allfilepins/sourceZIP compare vs2050proto, exactB54ff/e18c/Aaa965+b5bc/config5 retained; no overlay mislabeledpureGit.",
+    "Ruff/format/strictmypy on B2 using actualmergedpyproject and realdependencyimports. Originalstaticcomponentgreen reused only inputqualified.",
+    "Literal3functionselectors expand7, reservedrequest check against finalfrozenAST, all25oldasserts+validnativeeventcopy fixture preserved.",
+    "Actualcurrent importcontract/processboundary/scope-source checks qualify package/grant/config/replay dependencyinputs before authoritativefullgate. Choose exactchanged/affectedselectors; do not replay A8/62 or standaloneparent GREEN without newconcern.",
+    "Root schedules actualARM B7 first native target on samecommittedBsource; preserve exact currentordinarynative/sourceZIP/pack/strictcleanup proof. Original6+1evidence remains historicalboundedX86, never renamedfresh7."
+  ],
+  "ownership_minimum": {
+    "Root/E17": "Before sourcebranch record sameGoalBowner/session/machine/base+dependencyheads/twofilepins/reviewevidence/remaining native/fullgate/Enginebindingdebt in currentNow+existingrow+summary; commit/sync claim.",
+    "E11 existingGoalBauthor": "Only financial_owner.py +WHOLE test_financial_owner.py exactadoption/currentAPI correction ifactualnecessary; no keys/retainedA/riskwriter modifications withoutadditionallease.",
+    "existingPR95owner": "keys/registry/deferred/defaults/controltests until actualverifiedmerge; do not concurrentlyedit theseonB.",
+    "existingPR92owner": "retained_job.py +WHOLEA tests/gates; do not replaceorcopygenericproducer intoB.",
+    "Rootserializedcoord": "HANDOFF ordinarymerge conflicts +finalcurrentPRscope/gates/merges; app/Engine/physicalreap extension separate genuinecompletegoal afterB, no inflatedBacceptance."
+  },
+  "acceptance": "No new branch/source/native/PR/gate/HANDOFF edits; openGoalBPR absence suppliedbyRoot. Allreadiness/fullphaseconditions remain."
+}

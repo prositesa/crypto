@@ -1,0 +1,97 @@
+{
+  "head": "0722d7b17191e6cb0c993f752fbda8408cbe2b99",
+  "archive_sha256": "79886849e2bf0a2fb8b1e73d121ddb7dee7a67f1ce65f8ca32ecd7f52c88bb5f",
+  "file_count": 2309,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "label": "P6-LOOKUP-ROOT29-0722-X86",
+  "case": "retained-lookup-rootfs",
+  "state": "QUALIFIED_SUPPLEMENTAL_ROOT_ONLY",
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "scope": "SUPPLEMENTAL_NATIVE_X86_ROOT_ONLY; no Router or phase/full-loader acceptance",
+  "command": [
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import runpy,sys,tarfile,pathlib,json\nsys.dont_write_bytecode=True\nsys.path.insert(0,'/work')\nmodule,flag=sys.argv[1:3]\nassert module == 'tests.unit.deploy.test_brain_account_operation_lifecycle' and flag == '--root-lookup29'\ncontrols=[]\ntry:\n    for selected, names in [('--root-lookup', ['absent', 'absent-race', 'none', 'partial', 'orphan', 'gap', 'hardlink', 'mode', 'terminal', 'trailing', 'swap', 'directory-swap']), ('--root-lookup-relation', ['start-one', 'start-two', 'started-one', 'finished-empty', 'finished-two', 'finished-verdict', 'verify-empty', 'finished-one', 'verify-one', 'verify-two', 'capture-clean', 'capture-repeat', 'capture-sticky', 'claim-bool-version', 'claim-bool-issued']), ('--root-lookup-before-start', ['COMPLETE', 'UNCONFIRMED'])]:\n        sys.argv=[module,selected]\n        try:\n            runpy.run_module(module,run_name='__main__')\n        except SystemExit as outcome:\n            if type(outcome.code) is not int or outcome.code != 0:\n                raise\n        controls.extend(selected+':'+name for name in names)\n    assert controls == ['--root-lookup:absent', '--root-lookup:absent-race', '--root-lookup:none', '--root-lookup:partial', '--root-lookup:orphan', '--root-lookup:gap', '--root-lookup:hardlink', '--root-lookup:mode', '--root-lookup:terminal', '--root-lookup:trailing', '--root-lookup:swap', '--root-lookup:directory-swap', '--root-lookup-relation:start-one', '--root-lookup-relation:start-two', '--root-lookup-relation:started-one', '--root-lookup-relation:finished-empty', '--root-lookup-relation:finished-two', '--root-lookup-relation:finished-verdict', '--root-lookup-relation:verify-empty', '--root-lookup-relation:finished-one', '--root-lookup-relation:verify-one', '--root-lookup-relation:verify-two', '--root-lookup-relation:capture-clean', '--root-lookup-relation:capture-repeat', '--root-lookup-relation:capture-sticky', '--root-lookup-relation:claim-bool-version', '--root-lookup-relation:claim-bool-issued', '--root-lookup-before-start:COMPLETE', '--root-lookup-before-start:UNCONFIRMED'] and len(controls) == len(set(controls)) == 29\n    print(json.dumps({'status':'ROOT_RETAINED_LOOKUP_FS_ONLY_PASS','controls':controls,\n                      'account_or_release_accepted':False,'clock_or_factory_accepted':False,\n                      'uid1120_or_arm_accepted':False}),flush=True)\nfinally:\n    roots=[]\n    for prefix in ('trader-brain-release-recovery-','brain-image-fixture-','brain-root-policy-','trader-runner-release-access-','trader-policy-projection-','helper-no-start-','brain-operation-storage-','brain-operation-replay-','brain-operation-lookup-'):\n        roots.extend(pathlib.Path('/run').glob(prefix+'*'))\n    with tarfile.open('/evidence/retained-fixtures.tar','w',format=tarfile.PAX_FORMAT) as archive:\n        for fixture in sorted(roots):\n            archive.add(fixture,arcname=fixture.name,recursive=True)\n",
+    "tests.unit.deploy.test_brain_account_operation_lifecycle",
+    "--root-lookup29"
+  ],
+  "runner_script_sha256": "0d797cd4ee8ca8985919b18c41e457601b41e2b4cbaf7c47dd76f85aef074ad7",
+  "exit": 0,
+  "timed_out": false,
+  "seconds": 40.48805310006719,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "native": {
+    "started_utc": "2026-11-06T01:44:08.525365+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 52164,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 29.9,
+        "tail": "{\"files\": 2309, \"directories\": 188, \"skipped\": 0}",
+        "files": 2309,
+        "directories": 188,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.9,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 3.5,
+        "tail": ""
+      }
+    }
+  },
+  "report": {
+    "status": "ROOT_RETAINED_LOOKUP_FS_ONLY_PASS",
+    "controls": [
+      "--root-lookup:absent",
+      "--root-lookup:absent-race",
+      "--root-lookup:none",
+      "--root-lookup:partial",
+      "--root-lookup:orphan",
+      "--root-lookup:gap",
+      "--root-lookup:hardlink",
+      "--root-lookup:mode",
+      "--root-lookup:terminal",
+      "--root-lookup:trailing",
+      "--root-lookup:swap",
+      "--root-lookup:directory-swap",
+      "--root-lookup-relation:start-one",
+      "--root-lookup-relation:start-two",
+      "--root-lookup-relation:started-one",
+      "--root-lookup-relation:finished-empty",
+      "--root-lookup-relation:finished-two",
+      "--root-lookup-relation:finished-verdict",
+      "--root-lookup-relation:verify-empty",
+      "--root-lookup-relation:finished-one",
+      "--root-lookup-relation:verify-one",
+      "--root-lookup-relation:verify-two",
+      "--root-lookup-relation:capture-clean",
+      "--root-lookup-relation:capture-repeat",
+      "--root-lookup-relation:capture-sticky",
+      "--root-lookup-relation:claim-bool-version",
+      "--root-lookup-relation:claim-bool-issued",
+      "--root-lookup-before-start:COMPLETE",
+      "--root-lookup-before-start:UNCONFIRMED"
+    ],
+    "account_or_release_accepted": false,
+    "clock_or_factory_accepted": false,
+    "uid1120_or_arm_accepted": false
+  },
+  "qualified": true,
+  "log_sha256": "403636d65998849a45070a2905474dabf8b723941d2906262a27e84f48fff1ea",
+  "retained": {
+    "retained-fixtures.tar": "84ff92691f909a05b224e1c56abb4864f01b4f8e3c854e4bb4c7baf1d3f6d652"
+  }
+}

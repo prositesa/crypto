@@ -1,0 +1,118 @@
+{
+  "status": "READONLY_ACTUAL_RESIDUAL_PREFLIGHT_NO_SOURCE_OR_TEST_EXECUTION",
+  "currentPR48": "6215c30dee3dfced6385225d4baec10c94b953e9",
+  "PR125": "0b07be7908cae8c55cd89003badc326c6a8bb0f6",
+  "PR125_goalbase": "defa168ffc327bd79f5fb27503e0261021c208ef",
+  "PR125_actual_2file_scope": [
+    "deploy/router/supervisor.py",
+    "tests/unit/deploy/test_supervisor.py"
+  ],
+  "PR125_kernel_sha256": "df4448cc8f63444eb7af00ab07ed6db423c8f5602d7fc8451957e6a9e594beca",
+  "current_pins": {
+    "deploy/router/supervisor_image.py": "5a606e3356aac209e4ae000025f5923aadd6cf814faa0de1d448fe02ab32b860",
+    "deploy/router/entrypoint.sh": "2222c22cfae5cbe4fbc89dcc5e50584079b9db98201efc0e22d75ea0931a186d",
+    "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+    "tests/unit/deploy/test_image_supervisor.py": "1394e24d5ec80df4de33f7a4a18b047cfe3e3d308b08dacf858f1081911c5243",
+    "tests/unit/deploy/test_entrypoint_static.py": "d9bb417fec406cc5ef4d4e531fa887e09e96e4c51d54e121e7bf2374d9733e1f",
+    "tests/unit/deploy/test_supervisor.py": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "aca9af0d5eda204bb87674dc92bfa11e11df75628e121ddccb0fb471897d3d1f"
+  },
+  "primary_pins": {
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    ".cache/brain-design/PLAN.md": "c588a63edf99ea01bb27a813451f146785e800fd7e0fbd63a33059612b22cbdc",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "review33_sha256": "4cbfce077eaedd41909cd655a7bd7fccf4a020d92c9fe19013ed8d576cd89945",
+  "original_review_anchors": [
+    {
+      "original_review_ordinal": 27,
+      "title": "Supervisor startup and running state depend on Core-writable /data/state; a bad clock.mark or managed-path symlink keeps SSH down across restarts",
+      "file": "deploy/router/supervisor.py",
+      "line": 1880,
+      "plan_ref": "linux-design PLAN L9 Clock gate (mark persisted under /data/state) and C5 (container and sshd stay up); supervisor_image.main comment"
+    },
+    {
+      "original_review_ordinal": 28,
+      "title": "Any log/status/mark write error (for example a full /data disk) crashes the supervisor and takes sshd down",
+      "file": "deploy/router/supervisor.py",
+      "line": 2692,
+      "plan_ref": "linux-design PLAN L9 (sshd always; Logs to /data/logs) and Must-not-change (0.1.2 PID1 behaviour)"
+    }
+  ],
+  "index_note": "Rootcurrent residual26/27 aliases arecurrentboard labels; originalreview confirmedordinal27(clockmark/symlink),28(writeIO). Originalordinal26 runnerreleaseaccess separatealreadyowned evidence; doNOT reopenfromstaleordinal.",
+  "primary_contracts": [
+    {
+      "ref": ".cache/linux-design/PLAN.md:428-470",
+      "facts": "L9 supervisor ownsSSHalways withcleanenv/restartinplace; Core/portal onlydeclaredverifiedrelease; stopportal/core25s thenSSH3s; C5 missing/malformed/wrongvaultkey keepcontainer+sshd alive; control/status/liveness strictfactproof remains.",
+      "quote": "sshd: always, clean explicit environment, restarted in place"
+    },
+    {
+      "ref": ".cache/brain-design/PLAN.md:157-162",
+      "facts": "Brain PID1sh reusesL9supervisor; sshdAllowUsersdeploy/ForceCommandtrader-release. No Coreorhelperfailuremay silentlybroadenlogin/Rootprivilege."
+    },
+    {
+      "ref": ".cache/si-design/PLAN.md:343-350,379-389,1590-1595",
+      "facts": "HostileCore/shareddata nevertrustedcodeanchor; SF1 nofollowownership/custody andtrustedimage/kernel pins remain. Unsafe mount/Roottrust infrastructure failclosed isnotpermission torepair/dereference/mintdummyhealth. PreGOLIVEleadflow no acceptancewaiver."
+    }
+  ],
+  "actual_confirmed_holes": [
+    {
+      "path": "deploy/router/supervisor_image.py::run_services",
+      "trace": "Verifiedkernel/take_root_key ->SafeDirectory RUN0/LOGS0/STATE1001/CORE_RUN1001 ->ensureTLSoptional ->_procself ->run.write(supervisor.pid) ->Supervisorctor/listen/serve. AnySafeDirectory orpidwrite exception occursBEFOREnewPR125kernelloop/errorhandling; maincatchesgeneric andreturns78 ->PID1containerexit.",
+      "qualification": "Confirmedsource path, not new nativefailure attribution. PR125kernel log/status/clock fixes cannotcoverwrapperpreconstructor."
+    },
+    {
+      "path": "deploy/router/entrypoint.sh:307-311",
+      "trace": "Core-owned/data/state letsCore replace core/core-logs withsymlink; entrypoint managedcorepath check callsfailbeforeSSH; directorymkdir/chownfailure similarlyset-e abort. No handler/SSHsupervision reached.",
+      "qualification": "Core-controlledleafdatafault deniesmanagement, contraryL9SSHalways. Mustrefuseproduct/useofleaf, notfollowsymlink, chownthroughit/deleteit orpretendhealthy."
+    }
+  ],
+  "fault_disposition": {
+    "MUST_KEEP_SSH_WITH_PRODUCT_HELD": [
+      "Missing/malformed/wrongvaultkey payload values boundedbyexistingtransport andvalidatedbyCore (C5); neverecho/credentialread.",
+      "BadCoreclock.mark/damagedCore-ownedleaf underotherwisevalidRootinfrastructure; PR125 handlesmarkread/tick/persist butentrypointmanagedleafstillopen.",
+      "Storagewritefailure ENOSPC/EIO onvalidRootrun/log/status/clock paths: keepexistingverifiedSSH/processowner/reaping; no successfulhealth/PIDreceipt claimedifwritefailed.",
+      "Refusedrelease/CLI/profile/accountpolicy: existingSSHalways/HELD products, nofallbackexec."
+    ],
+    "MUST_FAIL_CLOSED_NO_NEW_SSH_FALLBACK": [
+      "Untrusted/mismatchedrootimagekernel bytes/owner/mode/symlink intrustedlibrarypath; doNOTexecuteuntrustedkernel orskipKERNEL_SHAforSSH.",
+      "UnsafeSSHhostkeys/authconfig/authorizedkeysparent; retainexistingStrictModes/sshd-t/uidmap/nativeownershipguards, no newauthfallback.",
+      "RootRUN/LOGS directorycustody violation/rootprivatecontrolendpoint unverifiable: no existingapprovedalternatetrustedowner inthispreflight; primarySSHalwaysdoesnotlicenseforeignpath/guessedtempdir/unverifiedSupervisor. MustreportinfrastructureHELD+RouterOSrepair ifgenuineboundaryunavailable.",
+      "Invalidkeytransport FDkind/oversize/Root hardening/nativeuid/procidentity: distinguishescustodyfailurefromwellboundedmalformedvaultkeyVALUE, no fakeKeyPayload/proof."
+    ]
+  },
+  "API_constraint": "CurrentSupervisorrequiresactualnativeSafeDirectory state withuidCore1001 forVPS; heartbeatNoneallowedonlyifnoCore, butstatecannotNone/fake/rootRUNborrow (_state_owner/custody). Therefore fullSSHoninvalidSTATEdirectory cannotbeimplementedbycallerDTO/alternateuid facade inimage. NeedRoot explicitgenuineSSH-only owner contract+supervisor.py lease IFthatfaultclass ischosen; doNOTauthorunclaimedkernelchangesorclobberClaudePR125. Forconfirmedleafsymlinks existingparentSTATEcanremainvalid; refuseleaf/productbeforeuse withouttakingcontainerdown.",
+  "minimum_cohesive_lease": {
+    "goal": "FinishactualSSHmanagementcontinuity aroundL9preconstructor/entrypointproduct-data faults while preservingnativecustody/trustedcodefailure refusals",
+    "definite_production": [
+      "deploy/router/supervisor_image.py",
+      "deploy/router/entrypoint.sh"
+    ],
+    "whole_tests": [
+      "tests/unit/deploy/test_image_supervisor.py",
+      "tests/unit/deploy/test_entrypoint_static.py"
+    ],
+    "Root_serialized_pin_test": [
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py"
+    ],
+    "conditional_extra": [
+      "deploy/router/supervisor.py",
+      "tests/unit/deploy/test_supervisor.py"
+    ],
+    "conditions": "Rootpreclaimbeforecode; firstgenuinelyintegratePR1252reviewedfiles+sourcequalification, then exactimageKERNEL_SHA+relay_KERNSHA updatedtogetherdf4448. ConditionalkernelAPI onlyifactualrequiredcontract cannotuseexistingnativeSSHSupervisor; coordinateownershipbeforeedits, no fakefallback ornewpolicy."
+  },
+  "causal_check_plan_only": [
+    "Ordinarypublicimage.run_services witness withrealoldinputphase ordering: controlledNativeSafeDirectory/write failure beforeSupervisor marksservicenotstarted onoldactualsource; ordinarystub isDATA only no nativeSSHclaim. Preserveoriginalsuite/sourcefault receipts.",
+    "Actualdashharness ownedtemporaryDATA_DIR/state/core orcore-logs plantednative symlink, proveoriginalexitbeforeSSHatoldentrypoint. Outercontainment mandatory; useexistingflags/helperfixtures, no userhostkey/credentialpaths.",
+    "NativeRootFS actualread-onlydirectorycustody/realatomicpidwritefailure/realclockmark/hardlink/symlink, failedrecordsnothealed; verifySSHaliveorproductHELD onlywithgenuineverifiedprocessowner. Ephemeralper-runtestSSHkeyandtrustedimagefixture, no actualvendorCLI orproductcontainer.",
+    "PositiveSSH/stop/reap/livenesscontrols muststillgenuine; badKERNELSHA/nativeRootownership/SSHconfig negativesremainrefused. Rootnative/newhead source/archivebeforeafter+cleanup required.",
+    "PR125reported570P4F retained:1kernelidentitypin failure +3basefailures notnewPASS; repinKERNELdf4448/relaytest onlyafterverifiedintegration thenrerunpreviouslyblockedkernelrelay/actualnewfailurechangedscopes, notblind570."
+  ],
+  "limits": [
+    "Sourcepathdiagnosis only no importedcode/tests/native/RouterOS/credentialread.",
+    "No fallbackdesign/defaultauthority orimplementation chosen; fullinvalidSTATEdirectorysupport needsRootcontractdecision ifinsidegoal.",
+    "ActualcontainerSSH/persistentmount/stopandkernelreceipts, currentwholegates/integratedreview/verifiedmerge/deploy/full5/6 OPEN."
+  ],
+  "SI11_disposition": "028f/96da/18files retainedCACHEONLYdeferred, not5/6initialreleaseblocker/closure; SI12roadmapafterP17. No branch/adoption triggered."
+}

@@ -1,0 +1,32 @@
+{
+  "status": "CONFIRMED_NEGATIVE_DATA_NOOP_SOURCE_DIAGNOSIS_NO_EDITS",
+  "actual_source": "7b556bdb76c3df944caf4adb5061fd8951b02677",
+  "pins": {
+    "tests/safebox/attestd/test_account_execution.py": "50d167d5144cde74f637cbb0c0d047b196b737e7fcd13ab000fb10ee387ed2e9",
+    "src/trader_safebox/attestd/account_protocol.py": "3dba1982d2f7e759cd4b55ebbd15b9fd557a70b7b2786db12fbb161b691a9646",
+    "src/trader_safebox/attestd/account_execution.py": "f313c995a3ffdcd49b5bfb6e37c5dfa0968c1837ecf1387a05c709963e3104cd"
+  },
+  "log_sha256": "4bfada138ca449e5b6dcd44a076fede13f297fc9023ac62bbf1fe022bd83ffe9",
+  "actual_scope": "new120 actual112PASS8FAIL; this report ONLY UIDone DIDNOTRAISE case. Original112 boundedpasses untouched.",
+  "AST_constant_proof": {
+    "root_terminal_core_claim": "4444444444444444444444444444444444444444444444444444444444444444",
+    "bad_param_core_claim": "4444444444444444444444444444444444444444444444444444444444444444",
+    "exact_equal": true,
+    "evaluation": "AST literal str multiplication only; no project/test import/function execution"
+  },
+  "call_trace": [
+    "root_terminal sets core_dispatch_claim_sha256=4*64.",
+    "_lookup_root_data copies that exact root claim into outer lookup reply.",
+    "Test captures claim=str(row[core_dispatch_claim_sha256]), then overwrites row[field] with bad_value4*64. This is byte-identical original reply, not a corrupted or borrowed claim.",
+    "Production root_lookup_reply strictclosedfields then require outerrowclaim ==digest(originalclaim); succeeds correctly on unchanged4*64. FOUND additionally validates SAME original terminal against claim and SHA/rootclaim correspondence. No absent equality guard or productcodec defect established."
+  ],
+  "minimal_followup_lease": {
+    "whole_file": "tests/safebox/attestd/test_account_execution.py",
+    "production": "NONE; account_execution f313 and account_protocol3dba preserved exact",
+    "proposed_after_Root_claim": "Change sole bad DATA literal4*64 to a genuine different validhash (e.g.8*64). Preserve expected AccountProtocolError and all original payload/assert/budget/production schema. Optional exact guard asserting chosen mutation differs from original beforeoverwrite makes no-op oracle impossible; if added qualify its common6case scope explicitly.",
+    "causal": "Original actual native DIDNOTRAISE is fully explained by identical DATA; no need re-run oldcase. New strict mismatch shouldfail original production equality; Root freezes revisedwholefile and executes corrected UIDfailed1 only under precise selectorAST/ID preflight. Original4*64 ID preserved historical mapping to newdifferenthash ID; no -k broadening/112replay.",
+    "native": "UNRUN; read-only until Root publishes lease/releaseSHA"
+  },
+  "limitations": "This explains UIDone only, not other7 Core failures or wholemetadataacceptance. No productioncode weakening/favorable auth facts/hiddenbudget/credential operations.",
+  "actions": "Hash/AST/raw source only, no source/native/tests/branch/HANDOFF edits."
+}

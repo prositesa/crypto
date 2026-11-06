@@ -1,0 +1,159 @@
+{
+  "status": "SOURCE_COMPATIBILITY_BOUNDED_QUALIFIED_NATIVE_COUNTS_VERIFIED_EXACT_RUN_SOURCE_BINDING_OPEN",
+  "base_defa": "defa168ffc327bd79f5fb27503e0261021c208ef",
+  "Root_production": "7b556bdb76c3df944caf4adb5061fd8951b02677",
+  "Root_fixture_head": "0722d7b17191e6cb0c993f752fbda8408cbe2b99",
+  "PRs": [
+    {
+      "PR": 121,
+      "actual_GH": {
+        "autoMergeRequest": null,
+        "baseRefName": "claude/p6-attestd-runkinds",
+        "baseRefOid": "f32470978c839e2dc3ec0c548294e58fe0cbd9ea",
+        "headRefOid": "9e95168840b8fdb960a4097e1159d1c74e4cec2d",
+        "isDraft": false
+      },
+      "source_diff_vs_defa": {
+        "src/trader_safebox/attestd/signin.py": "b858d92202f6c8a575391fc1d91a63367a2d7de39dc71766a7b15d430be538e4",
+        "tests/safebox/attestd/test_signin.py": "b97152af7c34e0fd8914db549bf42c0528de39141b80b33a47e7713d849157d2"
+      },
+      "native_receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-p6r-signin\\.cache\\linux-gate\\p6signin-arm\\run-0073",
+      "raw_receipt_pins": {
+        "failures.json": "1499e5f3dd0ab3867599ab23bd7cd1086d60d9eea86dc83462cd248c702cd8e3",
+        "observed-results.json": "465180810e0e95eabde60fd5077e0ee16aa5acfe750e2e632551b4b83758c573",
+        "router-pytest-B.log": "462e2583a68475e53d25bf09171e60a902776b5474f93b0571d212acbba099f2",
+        "router-result.json": "738c61e87a7653e5637affcfafe9ec163376ea0961dc8fb0f75f97d4640925be",
+        "summary.json": "2ea6f13edd16c4f0f0b0c4c388a4403514475a5b05e326903919e0d25dfe5ee5"
+      },
+      "native_qualification": {
+        "count": 174,
+        "platform": "aarch64",
+        "python": "3.14.8",
+        "strict_findings": 0,
+        "skips": 0,
+        "pack_files": 2283,
+        "pack_refused_opaque_secret_name": {
+          "secret name": 1
+        },
+        "removed": true
+      },
+      "source_identity_gap": {
+        "summary_head": "unknown",
+        "pack_manifest_archive_before_after_not_present_in_run_dir": true,
+        "qualification": "Nativecount/platform/cleanup genuine; exactGithead+sourcebytes not cryptographically bound by these retained receipts alone. GHcomment is metadata assertion, not archivedpack proof. Need existingClaude sourcebefore/after/manifest/archive pins; doNOTrerunpassedscopes as substitute."
+      }
+    },
+    {
+      "PR": 122,
+      "actual_GH": {
+        "autoMergeRequest": null,
+        "baseRefName": "claude/p6-attestd-runkinds",
+        "baseRefOid": "f32470978c839e2dc3ec0c548294e58fe0cbd9ea",
+        "headRefOid": "98c21e3b20c369277825d2a550f2dd9a98148f73",
+        "isDraft": false
+      },
+      "source_diff_vs_defa": {
+        "src/trader_harness/supervisor/attest_result.py": "8f99e734e9f7655801d23100f47232f584dfe4cc4babf5f0568dc0c3f878bcd4",
+        "tests/unit/brain/test_attest_result.py": "06ba03ef5d2df6a8b2f8c4fe7d2d585d2562a4ef4486757195a65051c2a056a9"
+      },
+      "native_receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-p6r-attest\\.cache\\linux-gate\\p6attest-arm\\run-0005",
+      "raw_receipt_pins": {
+        "failures.json": "f0634fe5393cfec1ece6d9ba8af3c55e54e9ccd79d380dccdcbe222c63a8a232",
+        "observed-results.json": "ef72e5ae0144b4a31b022d15570624e1df424262de1ef43cf12f0d802ae02a0c",
+        "router-pytest-B.log": "85622ef8c5ac933583b113aebbdc4fc300054a8adc117187b4052da1078d189e",
+        "router-result.json": "154badf9d483db677fb3322fc007e90c17f839035e04cd3870e000b0b10a226f",
+        "summary.json": "6719591be45d8f0db8eb407acb79c3556f3408e3fa5eed74e51334f2dba18e1d"
+      },
+      "native_qualification": {
+        "count": 112,
+        "platform": "aarch64",
+        "python": "3.14.8",
+        "strict_findings": 0,
+        "skips": 0,
+        "pack_files": 2283,
+        "pack_refused_opaque_secret_name": {
+          "secret name": 1
+        },
+        "removed": true
+      },
+      "source_identity_gap": {
+        "summary_head": "unknown",
+        "pack_manifest_archive_before_after_not_present_in_run_dir": true,
+        "qualification": "Nativecount/platform/cleanup genuine; exactGithead+sourcebytes not cryptographically bound by these retained receipts alone. GHcomment is metadata assertion, not archivedpack proof. Need existingClaude sourcebefore/after/manifest/archive pins; doNOTrerunpassedscopes as substitute."
+      }
+    }
+  ],
+  "current_input_pins": {
+    "pyproject.toml": {
+      "base": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+      "current": "6fd99b224dc7cb64886a485b7beaa912754ee7809caae7ae9cf33024fec13efa"
+    },
+    "requirements.lock": {
+      "base": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "current": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+    },
+    "src/trader_domain/brain_wire.py": {
+      "base": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682",
+      "current": "eed3d25ee38421991e07c4805ccdf03774aa5ed2a4e870a212942fa09ef09748"
+    },
+    "src/trader_safebox/attestd/server.py": {
+      "base": "df80425e06245bad73edb3899acf0170a31f7c7af5419ad5c488e94843820d85",
+      "current": "20b6cffcdc430a70aaad5e271cb70b5bb808866367234c2f69ba7ba2b3e6c1ed"
+    },
+    "src/trader_safebox/attestd/protocol.py": {
+      "base": "7ec3a7be956cf4d08043f1951d363506262e83d0ce3966cff54b343d13113f78",
+      "current": "7a2aa60ac2362fe988c0c6b16d47b873262a7d14a628967d84932b35e0dc22d5"
+    },
+    "src/trader_safebox/attestd/helper_client.py": {
+      "base": "5cd4ca5c7a9ed577341cfbb48daea824f927ed675ffdec71506b764dea3f68dc",
+      "current": "85214fc68855d80139e79b368e5e786cc07af6c3a15c7580e47aa55b2cb2eb4d"
+    },
+    "tests/architecture/rules/scope_brain.py": {
+      "base": "1563e4c2c28c414b909f7744248fca4d5b23a1e96831764bb245c3e808b59a4b",
+      "current": "4ea3f8d8bbb130640a45bb0f4aa05b6e612fb1134624d161863aa020a7d36138"
+    },
+    "tests/architecture/rules/scope_sb.py": {
+      "base": "f53135b25e916bb37b48677092f320cb5b682e6debd926a804adb8e8a0fc0023",
+      "current": "1233ee676f12ccf19c9654ddb1fb99d775aa871f2c226cb300e982a8e69fe1e8"
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "base": "1b7775a751a5414667ef23cf64883959a39600ceb86c84f78a5b6f937c0e0bcf",
+      "current": "65bb7d25be3a6dbd9274bd082e4cb0d10f09568f5d648f05a6987ea275adb7a0"
+    }
+  },
+  "direct_and_normal_dependencies_byteheld": {
+    "src/trader_safebox/attestd/slots.py": "d9c1f585d8fc2f206ba5d9ac1f98306af9ec941c261b4f7a0eb1e2c9c01c9252",
+    "src/trader_safebox/attestd/spawn_profile.py": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956",
+    "src/trader_safebox/attestd/signin.py": "7d8d92793c1a76d065c216c03ee9132c21b6b24d7f674fc55f3df535e9d82d50",
+    "src/trader_safebox/attestd/execution.py": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
+    "src/trader_safebox/attestd/answer.py": "312c3d865dac238956496d533103e1942d4d06702171bc23f97c99c1282c0e8f",
+    "src/trader_harness/supervisor/attest_result.py": "a1922f0bcdbad9fa4e44d98884fae39eb527d17a8f9ecbf5421cf2b4d669a39f",
+    "src/trader_harness/supervisor/attest_output.py": "31e1d3bcceb24c70b6a4272d0db5dd5236c653723244ff43f8713103189b3640",
+    "src/trader_harness/supervisor/invocation.py": "dc42f192eca29f696c0812e40481bf1c241c340318694b10e404d5ac05369928",
+    "src/trader_harness/supervisor/attest_client.py": "f95e1007c9d9ae8d5ad490f12e4eb858e4924cb812565d91bcf9dafcd7cb8877",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+  },
+  "newmetadata_integration_proof": {
+    "protocol_old_decode_AST_except_newclosed_LOOKUP_branch": true,
+    "server_old_authenticated_AST_except_lookup_dispatch": true,
+    "helper_client_ctor_AST_except_empty_private_lookup_registry": true,
+    "oldHelperClient normalmethods_AST_held": true,
+    "harnessnormalAttestOutput_invocation_attestClient_byteheld": true,
+    "qualification": "Primarynormalpaths unchanged but changedpackage importclosure/Domainnewmodels/Scope/config/MANIFEST require finalactualcombinedarchitecture+fullgate; no blanket headGate transfer."
+  },
+  "fallback_critical_note": "PR122 refuses otherwiseOK classified attested CallKind when output.attestedFalse ->ABSTAIN INVALID_OUTPUT/unattested_answer/noanswer; truthful failure, not provider readiness. CurrentSafeBoxanswer.py supportsClaude/AGY/Codex only; Grok/Copilot/Kimi attestedkinds yield no attestedanswer andmust remainABSTAIN/fallback/HELD until genuine approved extractor+corpus/parity producer. DoNOT ignore this note or weaken output.attested/digest check. STATUS/VERSION nondecisionprobe unchanged.",
+  "integration_conditions": [
+    "OrdinarymergePR121+122 ONLYintoexistingPR48 notmain; preservecurrentmetadata/Corefixtures/oldtests; no source conflict semantic edits withoutowner.",
+    "Refresh exacttwo signin source/test MANIFEST rows usingactualwholebytes in SAMEcommit; no kind/grant/policy changes. PR122harness/source-tests notSafeBoxmembers.",
+    "Sourceown2fileseach+bothcurrentnormaldependencyinputs held; preservewholeoldtestoracles/newtests andClaudeIR, no independentwholeproducerreview repeated.",
+    "DoNOTrepeat174/112 unchanged. First recover existingreceipt sourcepack pins if available; if unavailable labelnativeexactsourcebindingUNQUALIFIED honestly. Currentcombinedsource acceptance stillnew meaningfulaffectedarchitecture+authoritativewholegate beforefinalmerge, not nativecomponentupgrade.",
+    "CurrentGHPRbase=f324/DRAFTfalse notedseparately fromlocalRootcurrent0722; Root willkeepintegrationPR48DRAFT/noautoqueue untilactualcomplete."
+  ],
+  "not_accepted": [
+    "Realprovider/CLI credentials/paidcalls",
+    "UID1120/nativefactory/crosscontainer topology",
+    "PR48wholegate/currentexactassembly",
+    "mainmerge/release/full5/6"
+  ],
+  "source_tests_native_branch_handoff_edits": false
+}

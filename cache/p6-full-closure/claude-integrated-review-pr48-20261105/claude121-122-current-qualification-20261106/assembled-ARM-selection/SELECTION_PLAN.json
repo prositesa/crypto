@@ -1,0 +1,427 @@
+{
+  "status": "CACHE_AST_SELECTION_READY_FINAL_ASSEMBLED_CAS_PENDING_NATIVE_UNRUN",
+  "baseline_commit": "0722d7b17191e6cb0c993f752fbda8408cbe2b99",
+  "baseline_scope": "0722 exactcommitted current metadata correctedfixture source; NOT assembled121/122 acceptance",
+  "groups": {
+    "metadata53": [
+      "tests/unit/brain/test_account_operation_control.py::test_real_worker_lookup_report_does_not_replace_unrelated_owned_run_or_its_cleanup",
+      "tests/unit/brain/test_account_operation_control.py::test_real_worker_foreign_lookup_is_nonfatal_and_cannot_displace_current_metadata",
+      "tests/unit/brain/test_account_operation_control.py::test_real_worker_retains_metadata_task_after_cleanup_timeout_until_actual_release",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_public_history_after_recovery_reads_original_expired_request_without_pending_or_permit",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_native_wrong_uid_cannot_append_lookup_metadata",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_metadata_append_and_identical_lost_ack_remain_unknown_and_provider_held",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_metadata_rejects_foreign_correlations_without_journal_effect",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_append_failure_does_not_ack_or_make_unknown_provider_ready",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_budget_checks_the_actual_decode_frontier_not_after_eager_whole_prefix",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_deadline_after_actual_append_withholds_ack_and_exact_old_cas_is_retained",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_closed_journal_reopen_and_fresh_core_owner_reconstruct_original_unknown_history",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_notification_reuses_original_core_deadline_and_does_not_close_current_session",
+      "tests/unit/brain/test_account_operation_journal.py::test_lookup_history_requires_actual_full_operation_links_not_only_valid_global_hashes",
+      "tests/unit/brain/test_account_operation_journal.py::test_lookup_stale_cas_cannot_overwrite_newer_actual_unknown_history",
+      "tests/unit/brain/test_account_operation_journal.py::test_remove_late_not_started_metadata_never_grants_a_tombstone_retry",
+      "tests/unit/brain/test_account_operation_wire.py::test_lookup_closed_control_and_metadata_report_roundtrip_separate_from_run",
+      "tests/unit/brain/test_account_operation_wire.py::test_lookup_control_refuses_invalid_or_effect_deadline_fields",
+      "tests/unit/brain/test_account_operation_wire.py::test_lookup_report_cannot_claim_effect_or_terminal_stage",
+      "tests/unit/brain/test_account_operation_wire.py::test_unsafe_lookup_control_extra_fields_are_not_silently_lost_by_encoder",
+      "tests/unit/brain/test_admin.py::test_identical_human_replay_queues_distinct_lookup_without_new_human_or_effect",
+      "tests/unit/brain/test_admin.py::test_identical_human_unknown_lookup_without_current_runner_is_held_without_queue",
+      "tests/unit/brain/test_admin.py::test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged",
+      "tests/unit/brain/test_admin.py::test_known_late_unknown_human_replay_emits_no_lookup_or_run_and_keeps_debt",
+      "tests/unit/brain/test_admin.py::test_actual_runtime_drops_queued_lookup_at_captured_core_frame_deadline_without_send",
+      "tests/unit/brain/test_admin.py::test_actual_human_lookup_replay_aborts_at_first_decode_before_any_success_or_queued_read",
+      "tests/unit/brain/test_admin.py::test_actual_admin_retained_known_result_requires_full_sealed_operation_lineage",
+      "tests/unit/brain/test_admin.py::test_actual_prepare_failure_early_unknown_replay_is_deferred_without_dispatch_or_lookup",
+      "tests/unit/brain/test_admin_accounts.py::test_abortable_book_preserves_default_projection_digest_and_all_account_fields",
+      "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier",
+      "tests/unit/brain/test_admin_accounts.py::test_duplicate_remove_chain_budget_abort_is_never_converted_to_none_or_eligibility",
+      "tests/unit/brain/test_admin_accounts.py::test_abort_callback_return_never_relaxes_existing_duplicate_remove_refusal",
+      "tests/unit/brain/test_admin_accounts.py::test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest",
+      "tests/unit/service/test_server.py::test_real_brain_socket_dispatches_lookup_metadata_only_after_native_journal_persistence",
+      "tests/safebox/attestd/test_account_execution.py::test_retained_lookup_data_keeps_original_deadline_and_does_not_grant_clean_custody",
+      "tests/safebox/attestd/test_account_execution.py::test_retained_history_data_refuses_mismatched_closed_fields",
+      "tests/safebox/attestd/test_account_execution.py::test_retained_root_data_refuses_borrowed_or_mutated_terminal",
+      "tests/safebox/attestd/test_account_execution.py::test_retained_nonfound_data_never_fabricates_terminal",
+      "tests/safebox/attestd/test_account_execution.py::test_lookup_data_history_cannot_borrow_foreign_profile_or_account",
+      "tests/safebox/attestd/test_account_execution.py::test_lookup_data_cancellation_contains_only_owned_metadata_and_clears_no_physical_hold",
+      "tests/safebox/attestd/test_account_execution.py::test_lookup_data_one_frame_deadline_late_complete_is_unknown_and_never_clears_newer_state",
+      "tests/safebox/attestd/test_account_execution.py::test_actual_wrong_native_uid_cannot_obtain_a_lookup_history_receipt",
+      "tests/safebox/attestd/test_helper_client.py::test_lookup_native_wrong_uid_remains_refused_without_touching_physical_debt",
+      "tests/safebox/attestd/test_helper_client.py::test_lookup_actual_socket_frame_has_its_own_closed_8kib_bound",
+      "tests/safebox/attestd/test_helper_client.py::test_lookup_actual_socket_rejects_trailing_data",
+      "tests/safebox/attestd/test_helper_client.py::test_lookup_reuses_full_clock_reply_data_guards_without_borrowing_a_cached_proof",
+      "tests/safebox/attestd/test_helper_client.py::test_lookup_historical_data_uses_fresh_current_domain_without_reviving_effect_authority",
+      "tests/safebox/attestd/test_helper_client.py::test_lookup_clock_spent_connect_keeps_original_timer_during_real_blocked_socket_send",
+      "tests/safebox/attestd/test_helper_client.py::test_lookup_clock_refuses_expired_or_rolled_back_connect_before_request_write",
+      "tests/safebox/attestd/test_protocol.py::test_lookup_has_distinct_closed_metadata_ingress",
+      "tests/safebox/attestd/test_server.py::test_metadata_actual_stream_frame_uses_closed_separate_parser",
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_wire_keeps_original_expired_request_data_distinct_from_effect_authority",
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_dispatch_refuses_caller_policy_before_any_read_or_effect"
+    ],
+    "signin4_whole": [
+      "tests/safebox/attestd/test_signin.py",
+      "tests/safebox/attestd/test_signin_server.py",
+      "tests/safebox/attestd/test_signin_protocol.py",
+      "tests/safebox/attestd/test_execution.py"
+    ],
+    "attest3_whole": [
+      "tests/unit/brain/test_attest_result.py",
+      "tests/unit/brain/test_attest_client.py",
+      "tests/unit/brain/test_invocation_session.py"
+    ],
+    "manifest_boundary_whole": [
+      "tests/safebox/frozen/test_boundary.py"
+    ],
+    "architecture4": [
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_process_boundaries.py::test_the_safe_box_closure_is_its_four_packages_and_nothing_else"
+    ]
+  },
+  "deduplicated_selectors": [
+    "tests/unit/brain/test_account_operation_control.py::test_real_worker_lookup_report_does_not_replace_unrelated_owned_run_or_its_cleanup",
+    "tests/unit/brain/test_account_operation_control.py::test_real_worker_foreign_lookup_is_nonfatal_and_cannot_displace_current_metadata",
+    "tests/unit/brain/test_account_operation_control.py::test_real_worker_retains_metadata_task_after_cleanup_timeout_until_actual_release",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_public_history_after_recovery_reads_original_expired_request_without_pending_or_permit",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_native_wrong_uid_cannot_append_lookup_metadata",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_metadata_append_and_identical_lost_ack_remain_unknown_and_provider_held",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_metadata_rejects_foreign_correlations_without_journal_effect",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_append_failure_does_not_ack_or_make_unknown_provider_ready",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_budget_checks_the_actual_decode_frontier_not_after_eager_whole_prefix",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_deadline_after_actual_append_withholds_ack_and_exact_old_cas_is_retained",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_closed_journal_reopen_and_fresh_core_owner_reconstruct_original_unknown_history",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_notification_reuses_original_core_deadline_and_does_not_close_current_session",
+    "tests/unit/brain/test_account_operation_journal.py::test_lookup_history_requires_actual_full_operation_links_not_only_valid_global_hashes",
+    "tests/unit/brain/test_account_operation_journal.py::test_lookup_stale_cas_cannot_overwrite_newer_actual_unknown_history",
+    "tests/unit/brain/test_account_operation_journal.py::test_remove_late_not_started_metadata_never_grants_a_tombstone_retry",
+    "tests/unit/brain/test_account_operation_wire.py::test_lookup_closed_control_and_metadata_report_roundtrip_separate_from_run",
+    "tests/unit/brain/test_account_operation_wire.py::test_lookup_control_refuses_invalid_or_effect_deadline_fields",
+    "tests/unit/brain/test_account_operation_wire.py::test_lookup_report_cannot_claim_effect_or_terminal_stage",
+    "tests/unit/brain/test_account_operation_wire.py::test_unsafe_lookup_control_extra_fields_are_not_silently_lost_by_encoder",
+    "tests/unit/brain/test_admin.py::test_identical_human_replay_queues_distinct_lookup_without_new_human_or_effect",
+    "tests/unit/brain/test_admin.py::test_identical_human_unknown_lookup_without_current_runner_is_held_without_queue",
+    "tests/unit/brain/test_admin.py::test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged",
+    "tests/unit/brain/test_admin.py::test_known_late_unknown_human_replay_emits_no_lookup_or_run_and_keeps_debt",
+    "tests/unit/brain/test_admin.py::test_actual_runtime_drops_queued_lookup_at_captured_core_frame_deadline_without_send",
+    "tests/unit/brain/test_admin.py::test_actual_human_lookup_replay_aborts_at_first_decode_before_any_success_or_queued_read",
+    "tests/unit/brain/test_admin.py::test_actual_admin_retained_known_result_requires_full_sealed_operation_lineage",
+    "tests/unit/brain/test_admin.py::test_actual_prepare_failure_early_unknown_replay_is_deferred_without_dispatch_or_lookup",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_book_preserves_default_projection_digest_and_all_account_fields",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier",
+    "tests/unit/brain/test_admin_accounts.py::test_duplicate_remove_chain_budget_abort_is_never_converted_to_none_or_eligibility",
+    "tests/unit/brain/test_admin_accounts.py::test_abort_callback_return_never_relaxes_existing_duplicate_remove_refusal",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest",
+    "tests/unit/service/test_server.py::test_real_brain_socket_dispatches_lookup_metadata_only_after_native_journal_persistence",
+    "tests/safebox/attestd/test_account_execution.py::test_retained_lookup_data_keeps_original_deadline_and_does_not_grant_clean_custody",
+    "tests/safebox/attestd/test_account_execution.py::test_retained_history_data_refuses_mismatched_closed_fields",
+    "tests/safebox/attestd/test_account_execution.py::test_retained_root_data_refuses_borrowed_or_mutated_terminal",
+    "tests/safebox/attestd/test_account_execution.py::test_retained_nonfound_data_never_fabricates_terminal",
+    "tests/safebox/attestd/test_account_execution.py::test_lookup_data_history_cannot_borrow_foreign_profile_or_account",
+    "tests/safebox/attestd/test_account_execution.py::test_lookup_data_cancellation_contains_only_owned_metadata_and_clears_no_physical_hold",
+    "tests/safebox/attestd/test_account_execution.py::test_lookup_data_one_frame_deadline_late_complete_is_unknown_and_never_clears_newer_state",
+    "tests/safebox/attestd/test_account_execution.py::test_actual_wrong_native_uid_cannot_obtain_a_lookup_history_receipt",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_native_wrong_uid_remains_refused_without_touching_physical_debt",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_actual_socket_frame_has_its_own_closed_8kib_bound",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_actual_socket_rejects_trailing_data",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_reuses_full_clock_reply_data_guards_without_borrowing_a_cached_proof",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_historical_data_uses_fresh_current_domain_without_reviving_effect_authority",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_clock_spent_connect_keeps_original_timer_during_real_blocked_socket_send",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_clock_refuses_expired_or_rolled_back_connect_before_request_write",
+    "tests/safebox/attestd/test_protocol.py::test_lookup_has_distinct_closed_metadata_ingress",
+    "tests/safebox/attestd/test_server.py::test_metadata_actual_stream_frame_uses_closed_separate_parser",
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_wire_keeps_original_expired_request_data_distinct_from_effect_authority",
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_dispatch_refuses_caller_policy_before_any_read_or_effect",
+    "tests/safebox/attestd/test_signin.py",
+    "tests/safebox/attestd/test_signin_server.py",
+    "tests/safebox/attestd/test_signin_protocol.py",
+    "tests/safebox/attestd/test_execution.py",
+    "tests/unit/brain/test_attest_result.py",
+    "tests/unit/brain/test_attest_client.py",
+    "tests/unit/brain/test_invocation_session.py",
+    "tests/safebox/frozen/test_boundary.py",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_process_boundaries.py::test_the_safe_box_closure_is_its_four_packages_and_nothing_else"
+  ],
+  "dedup_map": [],
+  "selector_count": 65,
+  "metadata_literal_AST_counts": [
+    {
+      "selector": "tests/unit/brain/test_account_operation_control.py::test_real_worker_lookup_report_does_not_replace_unrelated_owned_run_or_its_cleanup",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_control.py::test_real_worker_foreign_lookup_is_nonfatal_and_cannot_displace_current_metadata",
+      "literal_AST_cases": 2
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_control.py::test_real_worker_retains_metadata_task_after_cleanup_timeout_until_actual_release",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_public_history_after_recovery_reads_original_expired_request_without_pending_or_permit",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_native_wrong_uid_cannot_append_lookup_metadata",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_metadata_append_and_identical_lost_ack_remain_unknown_and_provider_held",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_metadata_rejects_foreign_correlations_without_journal_effect",
+      "literal_AST_cases": 4
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_append_failure_does_not_ack_or_make_unknown_provider_ready",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics",
+      "literal_AST_cases": 2
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_budget_checks_the_actual_decode_frontier_not_after_eager_whole_prefix",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_deadline_after_actual_append_withholds_ack_and_exact_old_cas_is_retained",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_closed_journal_reopen_and_fresh_core_owner_reconstruct_original_unknown_history",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_notification_reuses_original_core_deadline_and_does_not_close_current_session",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_journal.py::test_lookup_history_requires_actual_full_operation_links_not_only_valid_global_hashes",
+      "literal_AST_cases": 2
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_journal.py::test_lookup_stale_cas_cannot_overwrite_newer_actual_unknown_history",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_journal.py::test_remove_late_not_started_metadata_never_grants_a_tombstone_retry",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_wire.py::test_lookup_closed_control_and_metadata_report_roundtrip_separate_from_run",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_wire.py::test_lookup_control_refuses_invalid_or_effect_deadline_fields",
+      "literal_AST_cases": 6
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_wire.py::test_lookup_report_cannot_claim_effect_or_terminal_stage",
+      "literal_AST_cases": 3
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_wire.py::test_unsafe_lookup_control_extra_fields_are_not_silently_lost_by_encoder",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_identical_human_replay_queues_distinct_lookup_without_new_human_or_effect",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_identical_human_unknown_lookup_without_current_runner_is_held_without_queue",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_known_late_unknown_human_replay_emits_no_lookup_or_run_and_keeps_debt",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_actual_runtime_drops_queued_lookup_at_captured_core_frame_deadline_without_send",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_actual_human_lookup_replay_aborts_at_first_decode_before_any_success_or_queued_read",
+      "literal_AST_cases": 2
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_actual_admin_retained_known_result_requires_full_sealed_operation_lineage",
+      "literal_AST_cases": 6
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_actual_prepare_failure_early_unknown_replay_is_deferred_without_dispatch_or_lookup",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_abortable_book_preserves_default_projection_digest_and_all_account_fields",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier",
+      "literal_AST_cases": 2
+    },
+    {
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_duplicate_remove_chain_budget_abort_is_never_converted_to_none_or_eligibility",
+      "literal_AST_cases": 2
+    },
+    {
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_abort_callback_return_never_relaxes_existing_duplicate_remove_refusal",
+      "literal_AST_cases": 3
+    },
+    {
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_server.py::test_real_brain_socket_dispatches_lookup_metadata_only_after_native_journal_persistence",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/safebox/attestd/test_account_execution.py::test_retained_lookup_data_keeps_original_deadline_and_does_not_grant_clean_custody",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/safebox/attestd/test_account_execution.py::test_retained_history_data_refuses_mismatched_closed_fields",
+      "literal_AST_cases": 6
+    },
+    {
+      "selector": "tests/safebox/attestd/test_account_execution.py::test_retained_root_data_refuses_borrowed_or_mutated_terminal",
+      "literal_AST_cases": 6
+    },
+    {
+      "selector": "tests/safebox/attestd/test_account_execution.py::test_retained_nonfound_data_never_fabricates_terminal",
+      "literal_AST_cases": 2
+    },
+    {
+      "selector": "tests/safebox/attestd/test_account_execution.py::test_lookup_data_history_cannot_borrow_foreign_profile_or_account",
+      "literal_AST_cases": 3
+    },
+    {
+      "selector": "tests/safebox/attestd/test_account_execution.py::test_lookup_data_cancellation_contains_only_owned_metadata_and_clears_no_physical_hold",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/safebox/attestd/test_account_execution.py::test_lookup_data_one_frame_deadline_late_complete_is_unknown_and_never_clears_newer_state",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/safebox/attestd/test_account_execution.py::test_actual_wrong_native_uid_cannot_obtain_a_lookup_history_receipt",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_native_wrong_uid_remains_refused_without_touching_physical_debt",
+      "literal_AST_cases": 2
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_actual_socket_frame_has_its_own_closed_8kib_bound",
+      "literal_AST_cases": 3
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_actual_socket_rejects_trailing_data",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_reuses_full_clock_reply_data_guards_without_borrowing_a_cached_proof",
+      "literal_AST_cases": 12
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_historical_data_uses_fresh_current_domain_without_reviving_effect_authority",
+      "literal_AST_cases": 6
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_clock_spent_connect_keeps_original_timer_during_real_blocked_socket_send",
+      "literal_AST_cases": 1
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_clock_refuses_expired_or_rolled_back_connect_before_request_write",
+      "literal_AST_cases": 2
+    },
+    {
+      "selector": "tests/safebox/attestd/test_protocol.py::test_lookup_has_distinct_closed_metadata_ingress",
+      "literal_AST_cases": 5
+    },
+    {
+      "selector": "tests/safebox/attestd/test_server.py::test_metadata_actual_stream_frame_uses_closed_separate_parser",
+      "literal_AST_cases": 2
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_wire_keeps_original_expired_request_data_distinct_from_effect_authority",
+      "literal_AST_cases": 7
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_dispatch_refuses_caller_policy_before_any_read_or_effect",
+      "literal_AST_cases": 1
+    }
+  ],
+  "metadata_count": 120,
+  "whole_file_counts": "NOT CLAIMED; no test collection or guessed count from raw174/112. Whole modules preserved and native runner reports actual collection.",
+  "baseline_file_pins": {
+    "tests/unit/brain/test_account_operation_control.py": "e1b30976caf98894e9f03160784efd42cd34b447abbffd295d95c31f6992521c",
+    "tests/unit/brain/test_account_operation_current_rpc.py": "069762fe5b71a0c78ddcb7f2cac2f8c2f43d92dc133fde41c0a3d0dceb5f0d75",
+    "tests/unit/brain/test_account_operation_journal.py": "45f2cc69a11d1f06aae26e6a6ccfe4633661dc6dc0fa1a21955dd4269f52a09d",
+    "tests/unit/brain/test_account_operation_wire.py": "1dfafe18684d1fed5f5ab2d3c6fee967a3226bfffae5f36baee3048e24b824e8",
+    "tests/unit/brain/test_admin.py": "625eb6c8806ab01f8df5d67b4f93649d66ae28632647c017c145aad53f8b195f",
+    "tests/unit/brain/test_admin_accounts.py": "32203f3b3f5451430064115917b3c510bdc9239b0031fc880c38298cece83376",
+    "tests/unit/service/test_server.py": "bdd170b277ef06fd1cda3758a9cc1487adf193510a28ff2d3437488f7181023f",
+    "tests/safebox/attestd/test_account_execution.py": "d24c6ce9f668f33f0e4ef1f224f658fb559faaeaa4b02492ea8b424d57be286b",
+    "tests/safebox/attestd/test_helper_client.py": "db68d90f7ee4e7d0da058c248b23528af254b269d8da177de7b23ef3d4fb7c3a",
+    "tests/safebox/attestd/test_protocol.py": "34dd198ea5c1c91bfa166c29090c719a579c37f943ef9d793675216046f5fab0",
+    "tests/safebox/attestd/test_server.py": "383ac2368a6b8d31284c6ce72d74b4135d15f92e8df2138d2cda2ecc8aa02855",
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": "18277a814ceecf279acbc24d93c77c9167dd1c1338a667bc6f3dbca3ffae9159",
+    "tests/safebox/attestd/test_signin.py": "1efe43a764ebef9749c807cb80319c0855a30619660a1c0a9ae3a10d8584dd49",
+    "tests/safebox/attestd/test_signin_server.py": "31109ad2a5d4e1ac0e2c111d04a739adbe310937695618bc3004a7b6d1337d7e",
+    "tests/safebox/attestd/test_signin_protocol.py": "d38d725b0380b7d9a6a50501c3ca47a88b82f23822d51436ee1de1ad5aa5d738",
+    "tests/safebox/attestd/test_execution.py": "e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6",
+    "tests/unit/brain/test_attest_result.py": "6026a39fff1b92bbeb6a801f9fee4e4c598ce574e2e86579467ba18fb033516b",
+    "tests/unit/brain/test_attest_client.py": "26506658bb6958922eca83466bfe84d033b094064a84dac21125462bd662468e",
+    "tests/unit/brain/test_invocation_session.py": "c4bd86da4db17072df82daef80fe95472937180fa298ca3e6d6887d5cb2fc5d9",
+    "tests/safebox/frozen/test_boundary.py": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+    "tests/architecture/test_import_contracts.py": "1f221c90a7da29ec58845f028b97ddf1a02a8053fb68662ae291a2fbaa7d090a",
+    "tests/architecture/test_process_boundaries.py": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef",
+    "tests/architecture/test_tripwires.py": "35a8b582b953e878629058895cf5e9b37b22e91d1e84ce41afb97668711775df"
+  },
+  "forthcoming_component_changed_test_AST": {
+    "tests/safebox/attestd/test_signin.py": {
+      "component_ref": "9e95168840b8fdb960a4097e1159d1c74e4cec2d",
+      "sha256": "b97152af7c34e0fd8914db549bf42c0528de39141b80b33a47e7713d849157d2",
+      "baseline0722_sha256": "1efe43a764ebef9749c807cb80319c0855a30619660a1c0a9ae3a10d8584dd49",
+      "final_assembled_CAS": "PENDING"
+    },
+    "tests/unit/brain/test_attest_result.py": {
+      "component_ref": "98c21e3b20c369277825d2a550f2dd9a98148f73",
+      "sha256": "06ba03ef5d2df6a8b2f8c4fe7d2d585d2562a4ef4486757195a65051c2a056a9",
+      "baseline0722_sha256": "6026a39fff1b92bbeb6a801f9fee4e4c598ce574e2e86579467ba18fb033516b",
+      "final_assembled_CAS": "PENDING"
+    }
+  },
+  "reserved_request_absent": true,
+  "Root_manual_in_ordinary": false,
+  "four_architecture_justification": {
+    "test_the_real_tree_keeps_every_contract": "Actual composed graph importcontracts all; newmetadata+signin/attest imports inputs changed",
+    "test_every_import_respects_the_process_boundaries": "Actual lock/process boundaries current load graph",
+    "test_step_1b_scope_law_holds_in_src": "Actual ScopeBrain/SB permission scans including preserved615 nativeSocket row/current purpose companions",
+    "test_the_safe_box_closure_is_its_four_packages_and_nothing_else": "Actual SafeBox package/lock closure after signin+metadata, no classifier/permission waiver"
+  },
+  "MF": "Whole unchanged frozen boundary validates actualnew2signin MANIFEST SHA rows +existing metadata10, exact set/kinds/PIN/deps/AR-SB; no frozenoracle edits.",
+  "native_plan": {
+    "runner": "official scripts/linux_gate.py router-pytest --leg B -- <literalselectors> through Rootclaimedtemporaryreviewcopy AFTER exactactualassembledcommit/sourcearchive freeze",
+    "execution": "UNRUN byauthor. Root original guard before/after, nativeaarch64/Py3.14.8/strict outcome/same sourceZIP/image/pack/cleanup, actualartifactsourceidentity required. No P0/Root4/policy7/Root29ordinary/x86old112 rerun.",
+    "reason_not_blind_replay": "Originalmetadata FIRST120 X86112P8F plus correctedfailed8, no ARMwholemetadata qualified. Claude ARM174/112 raw assertionpasses have unknownhead/no retainedpackbinding perfd8f; newmetadata deps+MF2rows changed. Current assembled ARM source qualification resolves concrete identity/input gaps, not upgrading oldraw."
+  },
+  "final_before_launch_required": [
+    "Root actual ordinary121/122 assembledhead +4sourcepins+MF2hashes preserved",
+    "ExactfinalfileCAS/AST/requestpreflight against finalfrozen archive, baselinepinsalone insufficient",
+    "Recordactualwholefilecollection counts not assumed174/112 or summed406",
+    "Dedup structural overlap final archive; retain originalraws/failures and no auto retry"
+  ],
+  "actions": "Read committedGit blobs/AST only, no imports/tests/Docker/router/source/HANDOFF/branch changes."
+}

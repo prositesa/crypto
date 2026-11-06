@@ -1,0 +1,74 @@
+{
+  "status": "READONLY_SI9_ROOT_ONLY_BOOTSTRAP_SCOPE_PREFLIGHT_NOT_IMPLEMENTED",
+  "basis": "0a7a9ae59934d2be5e384f1c70e8f005c1b6f3e3",
+  "source_pins": {
+    "src/trader_safebox/sbx.py": "252595e88e05d42d0337ff044b204fc22dfeeafdb7795c237ce2e772ea4879c7",
+    "src/trader_safebox/gate/server.py": "0b7251ff624e58a19226e861956b52b92320bac38cc8675b2faf8efd71b004be",
+    "src/trader_safebox/gate/rootsock.py": "f0e6779de131316ae9adfc27c09b71f5d6a9dfd5d62badf0df24d931ed98d0fc",
+    "src/trader_safebox/gate/admission.py": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+    "src/trader_safebox/ledger.py": "c727638145c476131ea6d1270a3fe9be3e65bf5d353a6fc3ba9f19860c797829",
+    "src/trader_safebox/data/peers.toml": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2"
+  },
+  "current_plan_pins": {
+    ".cache\\si-design\\PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "effective_owner": "SI9 SF-P PC2-02/PC2-10 init/import/restore andbinding; SI5 native roottransport admission reused. Separate ROLE=sbox/uid1010/FDcustody IMAGE/P0 later actualdeploy dependency; no Corevaultcrossimport.",
+  "plan_lines": {
+    "369": "WhileSTUCKempty state onlyroot.sock import-legacy/init/restore; no vault/db/pins/STATEautocreation, separate/data/sb mount andvaultAEADbinding required.",
+    "531": "root0700 socket uid0positivePID ownnamespace, U26targethumanflow",
+    "2100": "SI9private mount/start rule/init/restore/import, AEADcheckedimport/mutations",
+    "2110": "V4humanimporttheninit sequence"
+  },
+  "retained_preflights": {
+    "PREFLIGHT.json": "43080916bedc81c99fb5ea1633ec469f5b78b4fb1db89f4477b8b66b1bb642a7",
+    "IMPLEMENTATION_LEASE_PROPOSAL.json": "a44fc1fd07f0a924306c2f26f8816a885a1f316f784bd8ca2e30ed520cd1a54c",
+    "AUTHENTICATED_BINDING_LEASE_PROPOSAL.json": "bc9979a23edbca76c8f8381cb9d5059ee781af416bca9ad5cf6d35bb3530fc3d"
+  },
+  "actual_gap": [
+    "sbx.main observe_existing_ledger failure exits78 BEFORE limits/signals/seams/serve, so no rootlistener canexist on missing/tamperedledger.",
+    "serve successful path selftest/journalmkdir/Ledgerconstructor/start_run/Journal/compose_consent/IO/protect/ALLlisteners. Cannot callthispath onSTUCK withoutcreatingstate/startingforbiddenservices.",
+    "production_seams.root_handlers empty; actualinit/restore/vault.import_legacy rootimplementations absent. ExistingRootActs consenthandlers cannotbeused asmaintenanceboot authority.",
+    "Listener.start insists exactProtected; protect requires actualJournal/restore-reconcile-cover-B2. MintingProtected orfakeemptyJournal forunrestoredroot maintenance would bypass actualguard. Need distinct auditedrootonly startupAPI; do not weaken existing start for gates.",
+    "Listener events requirerecord sink. Ledgerunavailable/tampered cannot beopenedmutably. A real boundedmaintenance diagnostic sink mustbenonauthoritative/no persistentstatehealing; logging/urgentmail custody explicitnotinvented.",
+    "Rootverbs table allows moreverbs normally; STUCKhandler map must restrict exact3 init/restore/vault.import_legacy, withmissingproducerunregisteredclosingrefusal, no mail/phrase/pair/livesign."
+  ],
+  "minimum_first_complete_goal": {
+    "name": "Native root-only STUCK listener lifecycle with explicit unavailable initialization handlers",
+    "boundary": "UsefulSI9transport/boot prerequisite, nottrader-safeboxinit implementation or vaultbindingcomplete. Doesnotclaimimports/restoreworkuntiltheiractualownedhandlersland.",
+    "flow": [
+      "Mainclassifies readonlyledgerobservationfailure\u2192UNRESTORED maintenance branch withoutserve/selftest/Ledger/Journal/IO/consent/GuardShell.",
+      "Reuse existing rootmatrix/admission/serve_root framing anduid0positivePIDnamespace guard, socketmode0700; dedicated rootonlyListener entry must hardcheckROOT_SOCKET+fixedrootpolicy andmaynotreturnProtected orauthorizeotherlisteners.",
+      "Run onlylimitedrootmaintenance table; existingmissinginit/import/restoreremainunavailable. KeepstatusUNRESTORED, realstop/signals/reap/socketcleanup; no sign/gate/web/attest/sbgk listener or network.",
+      "Normalvalidstate existingstartup/protect/IO/listener path unchanged; no readonlyobserverrelaxation."
+    ]
+  },
+  "proposed_exact_lease_after_Rootclaim": [
+    "src/trader_safebox/sbx.py",
+    "src/trader_safebox/gate/server.py (strictlynewrootonly lifecycle entry, existingstart/protect ASTheld)",
+    "NEW tests/safebox/test_unrestored_root_runtime.py WHOLE",
+    "src/trader_safebox/data/MANIFEST.toml deterministic TW1 hash/member refresh"
+  ],
+  "not_yet_justified_paths": [
+    "ledger.py readonlyobservation checks shouldremainexact",
+    "gate/rootsock.py currentclosedtable+framing/admission sufficient; only extendif actualAPI proofrequires",
+    "startupCLI/rootinit/restore/import production handlers separategenuineSI9statebindinggoal, no fakehandlerorconstructorready"
+  ],
+  "causal_tests": [
+    "Realchild empty/absent/corruptledger: oldsourceexit78/no rootlistener; remedy rootonlybind remainsUNRESTORED and private statecensusbytesunchanged.",
+    "NativeAF_UNIX uid0positivePID admission through realkernel, unauthorizeduidrefusal existingbrokerfixture; no fabricatedpeerUID/processfacts; outsideprivilegedsupportedroute labelDATA/UNRUN.",
+    "Onlyrootpathbound; allgate/web/attest/sbgk absent, nosigner/KeySource/IOconstruction; forbiddenverbclose andmissinginitproducerrefusal, no favourableinitack.",
+    "Stop/signal/startfailure closesownedFD/thread/unlinkssocket; wrongsocket maintenanceAPI cannotstart, existingnormalListener.start stillrejectsnonProtected.",
+    "Validexistingledgernormalpath retainsoldalllisteners/protect/selftest authorityandbudgets; no oldfailure/testweaken.",
+    "FullsourceTW1manifestfixturehash/currentarchitecture/gates independentreview/nativeandactualdeployseparate."
+  ],
+  "conflicts_ownership": "RootPR106owns sbxstartup/readonlyobserver; ClaudeSI8 waitingcomposition mustcoordinate sbx.py+MANIFEST beforeclaim; do notedit activation/consent/keyswaporreleasedimagefiles. Actualfileclaim needed beforeauthoring.",
+  "size": "Estimate notguarantee: source2+wholemeaningfulnativechildtests+TW1 may exceed400; measurewholeactualdiff andmarkHELD ifso, no artificialsplit/unusedfactoryacceptance.",
+  "outstanding_full_SI9": [
+    "Authenticated separateprivate mount+vault/dbgenesis/pins/stateid binding",
+    "Rootinit/import/restore actualownedstateproducer withAEADnotcopytrust",
+    "ROLE=sboxuid1010nativeFD3/lifecycleandP0rootpeerpositivePIDtargetroute",
+    "urgentmailavailability onunrestored cannotbefabricated orblockedbyunavailablevault"
+  ],
+  "executed": "Readonlygitblob/plan/filehash only; no source/tests/native/HANDOFF/branches."
+}

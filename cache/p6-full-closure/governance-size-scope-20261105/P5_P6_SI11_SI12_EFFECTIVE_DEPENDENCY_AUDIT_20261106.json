@@ -1,0 +1,187 @@
+{
+  "status": "CONFIRMED_SCOPE_CORRECTION_SI12_NOT_P5P6_INITIAL_CLOSURE_DEPENDENCY",
+  "audit": "Independent primary-plan effectiveownership review, not priorHANDOFF/cache assumption repetition; no userclarification needed",
+  "source_pins": {
+    ".cache/ROADMAP.md": "5104665d84ed8d37d0b6d2203c255e0cc32790b96833f70d69618fff2ece943d",
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    ".cache/brain-design/PLAN.md": "c588a63edf99ea01bb27a813451f146785e800fd7e0fbd63a33059612b22cbdc",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    "docs/spec/master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+    "docs/spec/readme-answers.md": "238c8e8acbb3f83c91fd21a306d87fb58ebf0616055cbb1af9cc60f20f4e5f8d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "AGENTS.md": "0b31c166925d62683f9f22c2a3539a49d34887db1f310707db3c3a0bc9a3c873"
+  },
+  "primary_evidence": [
+    {
+      "path": ".cache/ROADMAP.md",
+      "line": 247,
+      "quote": "| 11+4 | SI11 | SI | SI L0 vocabulary (gate a) | M | SI0 (done) | worktree-eligible, merged by the lead before SI12 |  |"
+    },
+    {
+      "path": ".cache/ROADMAP.md",
+      "line": 465,
+      "quote": "| 163+1 | SI12 | SI | Classifier, tripwires, ratchet and policy (gate a); the safe box keeps its own copies of SI11's enums | M | SI11 | main tree |  |"
+    },
+    {
+      "path": ".cache/ROADMAP.md",
+      "line": 467,
+      "quote": "| 163+3 | SI14 | SI | The workshop container and the bench (gates a, b, c; IMAGE) | L | SI10, SI12, SI13, P17 FN30 (image 0.3.0); his RouterOS act (visit 2); the P0 result (E24) | main tree |  |"
+    },
+    {
+      "path": ".cache/ROADMAP.md",
+      "line": 470,
+      "quote": "| 163+6 | SI17 | SI | sictl, the SI controller (gates a, b) | L | SI11, SI12, BR-B7 (#47, budgets), P5-E17 (#89, core.sock) | main tree |  |"
+    },
+    {
+      "path": ".cache/ROADMAP.md",
+      "line": 475,
+      "quote": "| 163+11 | SI22 | SI | Release integration (gates a, c; IMAGE part) | L | P17 FN31 and FN25, SI16, SI9 | main tree |  |"
+    },
+    {
+      "path": ".cache/ROADMAP.md",
+      "line": 481,
+      "quote": "| 163+17 | SI28 | SI | Dress rehearsal and router drills, SI28-F and SI28-R (gates a, b, c, r) | M | SI0-SI27; together with or right after P17 FN35; before the hardening round and GO LIVE | main tree |  |"
+    },
+    {
+      "path": ".cache/ROADMAP.md",
+      "line": 360,
+      "quote": "| 89+1 | SI9 | SI | The trader-sbox container and the switch-over (gates a, b, c; IMAGE); does not wait for P17 FN18 | L | P5-E17 (#89), LX-L6 (#34), LX-L9 (#37), LX-L10 (#38), SI6A; before MV21, MV22 and P5-E19 (#92); his RouterOS act; the P0 result (BR-O1, E24) | main tree |  |"
+    },
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "line": 2128,
+      "quote": "- Order: safe-box tasks SI0-SI5 of that plan land before E7 (SI5 needs E6), SI6 before E8, SI7 and SI8 around E16 (SI8 needs the E16 GO LIVE package). SI9 (the switch-over) comes after E17 and before E19; it does not wait for P17 FN18, which adds sbox's seccomp later."
+    },
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "line": 1682,
+      "quote": "E17  AdminApi on core.sock, service composition, portal wiring, manual intake, minimal ctl (size L; arm64; container)"
+    },
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "line": 2282,
+      "quote": "- **E17:**"
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 1594,
+      "quote": "   - Before GO LIVE, safe-box files follow the normal lead flow. After GO LIVE they change only through the SAFE_BOX path."
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 2195,
+      "quote": "**SI11 SI L0 vocabulary (M; gate a).** Slot: after SI0; worktree-eligible."
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 2216,
+      "quote": "**SI12 Classifier, tripwires, ratchet and policy (M; gate a).** Slot: after SI11. The safe box keeps its own copies of SI11's enums, with a parity test."
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 2271,
+      "quote": "**SI14 The workshop container and the bench (L; gate a, b, c; IMAGE).** Slot: after SI10, SI12, SI13 and P17 FN30 (image 0.3.0). Needs his RouterOS act and the P0 result (E24)."
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 2439,
+      "quote": "**SI22 Release integration (L; gate a, c; IMAGE part).** Slot: after P17 FN31 and FN25, SI16 and SI9."
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 1063,
+      "quote": "- reads the bundle with SF-1 into its own scratch, re-classifies those bytes in its classify child and checks the cert signature. The classifier also needs the BASE release bytes; sbgk takes them from its own retained copy of the last activated bundle (for the GO LIVE baseline, from the bundle the lead installs) (PLAT-06);"
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 2501,
+      "quote": "  - repo-receive: a laptop git bundle signed by his laptop key is dropped into a workshop inbox; the bench verifies the laptop key before applying it, and it enters as HUMAN_LEAD through the same pipeline;"
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 958,
+      "quote": "**Who classifies.** The classifier runs ONLY on the final bundle bytes. sbgk runs it authoritatively before any token, inside its classify child (SI12: python -I, RLIMIT 128 MiB, one file at a time, only import edges kept; a file over 256 KiB or 60,000 tokens, or a child failure, gives UNCLASSIFIABLE and no token). The bench runs it early. The class the proposal claims is advisory only, and an under-claim is recorded against the proposer."
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 955,
+      "quote": "| SIZE | more than 800 changed lines or 40 files (CORE: more than 400 lines; SAFE_BOX: more than 200 lines). Such a change must be split |"
+    },
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "line": 1567,
+      "quote": "- **Brain AMENDMENT 6 (2026-10-16, SAFE BOX and SI).**"
+    },
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "line": 1579,
+      "quote": "  - New call kinds ENGINEERING and CODE_REVIEW, both in lockdown with no tools; their schemas are append-only extensions of the B2 output module, made by SI18 and SI20 in the main tree."
+    },
+    {
+      "path": ".cache/linux-design/PLAN.md",
+      "line": 482,
+      "quote": "L10 - Release channel: bundles, trader-release, deploy client (size M)"
+    },
+    {
+      "path": ".cache/linux-design/PLAN.md",
+      "line": 872,
+      "quote": "L10 ENGINEERING CONTRACT V1 ACCEPTED BY ROOT 2026-10-26"
+    },
+    {
+      "path": ".cache/linux-design/PLAN.md",
+      "line": 913,
+      "quote": "  \"auth_limits\": \"Manifest hashes/content identity do not authenticate producer, establish releaseauthority/READY or activate services. Compatibility needs explicitcallerimage/schema facts.\""
+    },
+    {
+      "path": "docs/spec/master-prompt.md",
+      "line": 255,
+      "quote": "## 84. DEVELOPMENT METHODOLOGY"
+    },
+    {
+      "path": "docs/spec/master-prompt.md",
+      "line": 258,
+      "quote": "## 85. DEVELOPMENT RULE"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "line": 191,
+      "quote": "| SAFE BOX: the bot deploys its own changes to the Risk Engine and order execution automatically (2026-10-16) | \"Yes, reduce my involvement\" (answering the proposal to make Risk Engine and execution changes automatic and keep his tap only for a small safe box) | Adopted. The self-improvement pipeline deploys changes to EVERY part of the program automatically, including the Risk Engine's working logic, sizing, order execution, reconciliation and protective orders. Core parts pass stricter rules: the full test suite plus the core property and mutation suites, a shadow run, an independent AI reviewer that must approve the diff, then a CANARY at small size on one exchange before the full rollout, and automatic rollback on any regression; an e-mail tells him after each core deployment (what changed and why, the test, shadow and canary results, and a one-tap rollback). His tap stays ONLY for the SAFE BOX, a few small modules kept separate and minimal so they rarely need to change: (1) the key vault and the signing of requests; (2) the CEILING GUARD, an independent check at the signing gate that enforces, whatever the Risk Engine or any other code decided: his ceilings (risk per trade, daily loss, drawdown, total-loss stop, leverage, fast-path loss, open positions), an allow-list of exchange endpoints (futures only, never spot, never transfer or withdraw) and the rule that nothing opens or adds without a valid brain authority; (3) the withdrawal lock and the rule that secrets never reach any AI; (4) the self-improvement pipeline's own change classifier, tripwires, sandbox and the tests that guard the safe box, so the bot can never widen its own permissions. A new package (dependency) is automatic outside the safe box (pinned and hashed, from the pinned mirror, reviewed by the independent AI reviewer) and needs his tap only if a safe-box module would import it. Unchanged: his ceilings are his to edit (the bot may propose by e-mail), core charter safety rules change only with his e-mail approval, withdrawals stay disabled on every key. Design: .cache/si-design; hand-offs to the Risk Engine and order plans as P4 AMENDMENT 8 and P5 AMENDMENT 5 |"
+    }
+  ],
+  "conclusions": {
+    "SI11": "ROADMAP11+4 is early worktree-eligible afterSI0 and predecessor ofSI12, NOT an expressed blocker ofP5E17/Phase6. Early eligibility is not closure dependency. Pure vocabulary may be preserved for its rightfulSI task; actual currentP5/6 owners do not import it.",
+    "SI12": "ROADMAP163+1 belongs to later SI pipeline sequence; SI14 additionally requires P17FN30, SI22 P17FN31/FN25/SI16/SI9, SI17 consumes E17 (direction SIdependsE17, not E17dependsSI17). No reverse dependency on SI12 appears in P5a370 AM5 or Brainc588 AM6.",
+    "actual_P5P6_dependencies": "P5AM5 explicitly SI0-SI5 beforeE7, SI6 beforeE8, SI7/SI8 aroundE16, SI9 afterE17 beforeE19; BrainAM6 actualattestd/root helper/table/currentrelease/authority and SI6A/SI9 realnative custody remain mandatory. These actualproducers still block where unimplemented; SI12absence cannot replace them as blocker.",
+    "initial_baseline_vs_update": "SIplan1594 expressly normalleadflow beforeGO LIVE vsSAFE_BOXpath after. F10 takes initialGO LIVE BASE from lead-installedbundle, then later classifier compares candidate with retainedactiveBASE. L10 initialmanifest/bundle/image acceptance exists independently of SI12/bench/SI-CERT. HUMAN_LEAD SI25 signedbundle enters SAMEpipeline when that implementedpipeline is actually used, not every developmentPR or pre-GO-LIVE lead baseline by assertion.",
+    "full_product_GO_LIVE": "SI28 requires SI0-SI27 and precedes finalhardening/GO LIVE. Thus SI11/12 remain genuine later wholeproduct selfimprovement/beforeGOLIVE obligations; NOT cancelled or claimedaccepted by this audit. FinishingPhases5/6 does not authorize LIVE or skip later phases."
+  },
+  "wrong_scope_prior_assumption": {
+    "withdraw": "Prior statements including our2ab0/earlier cached maps listing realreleaseclassifier/SI11-SI12 as necessary FULL5/6 initialrelease prerequisite lacked an explicit reverse dependency. Correct that priority/closure blocker.",
+    "preserve": "Keep .cache/si-impl/SI11/current-integration-20261106 READY028f/IRaeff/source/proofs unchanged; they remain SOURCE_ONLY and UNQUALIFIED_FOR_P5P6_BLOCKER/PRIORITY claim, not lost/deleted or madefalsecode. Root reconciles ownclaim/queue BEFORE anyactualSI11adoption. No new SI12 coding now.",
+    "not_waiver": "No change to genuine runtimeSI4.9 SIZE200/400/800/40 thresholds, LOCKED/approval/PIN/TW1/native/phasegates. They retain their realclassifiedfinalupdatebundle scope. Do not manufactureproduction-only tests/docs exclusion or fake classifierreceipt for initialbaseline."
+  },
+  "what_can_be_done_NOW_existing_tools": {
+    "exact_current_tool_pins": {
+      "scripts/deploy/build_bundle.py": "53c923551c07b6023d519de8b6ccfc033a08b04f8fcc1963570fe7c41a9d0c6d",
+      "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+      "scripts/deploy/build_image_context.py": "e945514adbaefa844f1170345eae04d52bffa38d28cdb396446acf03955f53a8",
+      "scripts/container_checks.py": "53ec803fc41919b10d4641a36da8aa159eca8908836cd91e33ecd1a16a539250",
+      "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107"
+    },
+    "SOURCE_acceptance": [
+      "Actualcommitted trackedGitarchive+allblob/sourceSHA mapping, everydeclaredoverlay explicit/notpureGit; finalcurrent sourceidentity before/after native checks.",
+      "Current authoritative Tools+A+B, nativeARM actualchanged/affected scopes, whole requiredphase/container/mutation gates and integratedindependentreview/verifiedmerge. No projection/oracle/nativeidentity relaxation.",
+      "Existing architecture contracts/scope grants/pinned kind/closure/AR-SB/wheel/TW1 MANIFEST exactset+SHA onactualassembledsource; these currenttests are real independentof futureSI12autonomousclassifier.",
+      "IMAGE/build context/wheel source+finalbaked alias/hash/source identity, nativeinstalledreceipt/UID/Clock/currentrelease andrequiredpermission/RouterOSlead acts; SafeBox baselinecustody/SI9 acceptance remains genuine."
+    ],
+    "SIZE_and_bundle_acceptance": [
+      "Record honestGitdelta/wholeproduction/test/doc counts separately as reviewfacts, no universaldevelopment400 hold.",
+      "L10 build_bundle offline build/pack +release_manifest strictarchive/member/source/wheel/lock/ABI/target/image_min/schema caps, reproducibility/doublebuild and nativeinstall/activation/rollback acceptance onrealcurrentproducer. Actualexisting caps512MiB bundle/128MiB member/256members/source10000files/256MiB remain binding, no hostguessedfacts.",
+      "Actualpackage/member manifests/source-WHEEL/targetlock checks can be performed by existingtools now afterRootclaim/scheduling; no SI-CERT or authoritativeSI12classification claim. Future realupdatebundle classifier remains laterphase acceptance."
+    ],
+    "build_CLI_AST": "scripts/deploy/build_bundle.py build --source-dir <snapshot> --source-manifest <manifest> --source-date-epoch <actualepoch> --target-platform <approvedaarch64tag> --output-directory <owncache>; pack additionallyrequiresactualprojectwheel/wheelhouse/lock/output/image-min/core/market schema min/max. ASTverifiedonly; no command executed, no inventedvalues.",
+    "missing_receipt_truth": "Do not fabricate CLASSIFIED/SAFE_BOXtoken/SI-CERT as source orinitialrelease evidence. Mark laterSIproducerunimplemented in itsownphase, not silentlywaived/complete."
+  },
+  "actions": "Readprimaryfiles/line/hash/toolAST only; no source/native/tests/branch/HANDOFF edits, no newclaim/taskownership."
+}

@@ -1,0 +1,343 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_account_operation_control.py::test_real_worker_lookup_report_does_not_replace_unrelated_owned_run_or_its_cleanup tests/unit/brain/test_account_operation_control.py::test_real_worker_foreign_lookup_is_nonfatal_and_cannot_displace_current_metadata tests/unit/brain/test_account_operation_control.py::test_real_worker_retains_metadata_task_after_cleanup_timeout_until_actual_release tests/unit/brain/test_account_operation_current_rpc.py::test_public_history_after_recovery_reads_original_expired_request_without_pending_or_permit tests/unit/brain/test_account_operation_current_rpc.py::test_native_wrong_uid_cannot_append_lookup_metadata tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_metadata_append_and_identical_lost_ack_remain_unknown_and_provider_held tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_metadata_rejects_foreign_correlations_without_journal_effect tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_append_failure_does_not_ack_or_make_unknown_provider_ready tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_budget_checks_the_actual_decode_frontier_not_after_eager_whole_prefix tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_deadline_after_actual_append_withholds_ack_and_exact_old_cas_is_retained tests/unit/brain/test_account_operation_current_rpc.py::test_actual_closed_journal_reopen_and_fresh_core_owner_reconstruct_original_unknown_history tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_notification_reuses_original_core_deadline_and_does_not_close_current_session tests/unit/brain/test_account_operation_journal.py::test_lookup_history_requires_actual_full_operation_links_not_only_valid_global_hashes tests/unit/brain/test_account_operation_journal.py::test_lookup_stale_cas_cannot_overwrite_newer_actual_unknown_history tests/unit/brain/test_account_operation_journal.py::test_remove_late_not_started_metadata_never_grants_a_tombstone_retry tests/unit/brain/test_account_operation_wire.py::test_lookup_closed_control_and_metadata_report_roundtrip_separate_from_run tests/unit/brain/test_account_operation_wire.py::test_lookup_control_refuses_invalid_or_effect_deadline_fields tests/unit/brain/test_account_operation_wire.py::test_lookup_report_cannot_claim_effect_or_terminal_stage tests/unit/brain/test_account_operation_wire.py::test_unsafe_lookup_control_extra_fields_are_not_silently_lost_by_encoder tests/unit/brain/test_admin.py::test_identical_human_replay_queues_distinct_lookup_without_new_human_or_effect tests/unit/brain/test_admin.py::test_identical_human_unknown_lookup_without_current_runner_is_held_without_queue tests/unit/brain/test_admin.py::test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged tests/unit/brain/test_admin.py::test_known_late_unknown_human_replay_emits_no_lookup_or_run_and_keeps_debt tests/unit/brain/test_admin.py::test_actual_runtime_drops_queued_lookup_at_captured_core_frame_deadline_without_send tests/unit/brain/test_admin.py::test_actual_human_lookup_replay_aborts_at_first_decode_before_any_success_or_queued_read tests/unit/brain/test_admin.py::test_actual_admin_retained_known_result_requires_full_sealed_operation_lineage tests/unit/brain/test_admin.py::test_actual_prepare_failure_early_unknown_replay_is_deferred_without_dispatch_or_lookup tests/unit/brain/test_admin_accounts.py::test_abortable_book_preserves_default_projection_digest_and_all_account_fields tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier tests/unit/brain/test_admin_accounts.py::test_duplicate_remove_chain_budget_abort_is_never_converted_to_none_or_eligibility tests/unit/brain/test_admin_accounts.py::test_abort_callback_return_never_relaxes_existing_duplicate_remove_refusal tests/unit/brain/test_admin_accounts.py::test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest tests/unit/service/test_server.py::test_real_brain_socket_dispatches_lookup_metadata_only_after_native_journal_persistence tests/safebox/attestd/test_account_execution.py::test_retained_lookup_data_keeps_original_deadline_and_does_not_grant_clean_custody tests/safebox/attestd/test_account_execution.py::test_retained_history_data_refuses_mismatched_closed_fields tests/safebox/attestd/test_account_execution.py::test_retained_root_data_refuses_borrowed_or_mutated_terminal tests/safebox/attestd/test_account_execution.py::test_retained_nonfound_data_never_fabricates_terminal tests/safebox/attestd/test_account_execution.py::test_lookup_data_history_cannot_borrow_foreign_profile_or_account tests/safebox/attestd/test_account_execution.py::test_lookup_data_cancellation_contains_only_owned_metadata_and_clears_no_physical_hold tests/safebox/attestd/test_account_execution.py::test_lookup_data_one_frame_deadline_late_complete_is_unknown_and_never_clears_newer_state tests/safebox/attestd/test_account_execution.py::test_actual_wrong_native_uid_cannot_obtain_a_lookup_history_receipt tests/safebox/attestd/test_helper_client.py::test_lookup_native_wrong_uid_remains_refused_without_touching_physical_debt tests/safebox/attestd/test_helper_client.py::test_lookup_actual_socket_frame_has_its_own_closed_8kib_bound tests/safebox/attestd/test_helper_client.py::test_lookup_actual_socket_rejects_trailing_data tests/safebox/attestd/test_helper_client.py::test_lookup_reuses_full_clock_reply_data_guards_without_borrowing_a_cached_proof tests/safebox/attestd/test_helper_client.py::test_lookup_historical_data_uses_fresh_current_domain_without_reviving_effect_authority tests/safebox/attestd/test_helper_client.py::test_lookup_clock_spent_connect_keeps_original_timer_during_real_blocked_socket_send tests/safebox/attestd/test_helper_client.py::test_lookup_clock_refuses_expired_or_rolled_back_connect_before_request_write tests/safebox/attestd/test_protocol.py::test_lookup_has_distinct_closed_metadata_ingress tests/safebox/attestd/test_server.py::test_metadata_actual_stream_frame_uses_closed_separate_parser tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_wire_keeps_original_expired_request_data_distinct_from_effect_authority tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_dispatch_refuses_caller_policy_before_any_read_or_effect
+............FF.....................F...........FFF.....F..........F..... [ 60%]
+................................................                         [100%]
+=================================== FAILURES ===================================
+_ test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics[False] _
+
+allow_data_uid = False
+files = PosixPath('/scratch/basetemp/test_actual_core_rpc_closed_lo0/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_actual_core_rpc_closed_lo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7712d2ee6d50>
+
+    @pytest.mark.parametrize("allow_data_uid", [False, True])
+    def test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics(
+        allow_data_uid: bool, files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+            owner, history = recovered_lookup_data(files, clock, journal, runtime)
+>           runtime.bind_status_contexts(owner.contexts)
+
+tests/unit/brain/test_account_operation_current_rpc.py:861: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.runtime.BrainRuntime object at 0x7712d2f770e0>
+owner = <trader.sys.service.brain_account_context.AccountContextPublisher object at 0x7712d2a67a50>
+
+    def bind_status_contexts(self, owner: StatusContextOwner) -> None:
+        """Bind one genuine same-journal/Clock owner before any native session."""
+        if (
+            owner.clock is not self.clock
+            or owner.journal is not self.journal
+            or self._status_contexts is not None
+            or self._sessions
+            or self._queue
+            or self._task is not None
+            or self._closed
+        ):
+>           raise RuntimeRefusedError("CORE_STATUS_CONTEXT_OWNER_REQUIRED")
+E           trader.agent.brain.runtime.RuntimeRefusedError: CORE_STATUS_CONTEXT_OWNER_REQUIRED
+
+src/trader/agent/brain/runtime.py:818: RuntimeRefusedError
+_ test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics[True] _
+
+allow_data_uid = True
+files = PosixPath('/scratch/basetemp/test_actual_core_rpc_closed_lo1/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_actual_core_rpc_closed_lo1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7712d2a7c350>
+
+    @pytest.mark.parametrize("allow_data_uid", [False, True])
+    def test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics(
+        allow_data_uid: bool, files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+            owner, history = recovered_lookup_data(files, clock, journal, runtime)
+>           runtime.bind_status_contexts(owner.contexts)
+
+tests/unit/brain/test_account_operation_current_rpc.py:861: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.runtime.BrainRuntime object at 0x7712d7afc1a0>
+owner = <trader.sys.service.brain_account_context.AccountContextPublisher object at 0x7712d29d9850>
+
+    def bind_status_contexts(self, owner: StatusContextOwner) -> None:
+        """Bind one genuine same-journal/Clock owner before any native session."""
+        if (
+            owner.clock is not self.clock
+            or owner.journal is not self.journal
+            or self._status_contexts is not None
+            or self._sessions
+            or self._queue
+            or self._task is not None
+            or self._closed
+        ):
+>           raise RuntimeRefusedError("CORE_STATUS_CONTEXT_OWNER_REQUIRED")
+E           trader.agent.brain.runtime.RuntimeRefusedError: CORE_STATUS_CONTEXT_OWNER_REQUIRED
+
+src/trader/agent/brain/runtime.py:818: RuntimeRefusedError
+_ test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged _
+
+account_context_files = PosixPath('/tmp/br-w3ulgyg0/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-w3ulgyg0')
+
+    def test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged(
+        account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
+        tmp_path: Path,
+    ) -> None:
+        from tests.unit.brain.test_account_operation_current_rpc import lifecycle_files_data  # noqa: PLC0415 -- Existing helper import cycle.
+        from trader.agent.brain.accounts import AccountBook  # noqa: PLC0415 -- Local DATA-only cross-owner witness.
+        from trader_domain.brain_wire import AccountOperationLookupControlV1  # noqa: PLC0415 -- Local DATA-only cross-owner witness.
+    
+        with owners(tmp_path) as (base, clock, journal, runtime, settings_file, first_controller):
+            # Real public HUMAN add/activate/enabled history, before any operation debt exists.
+>           current_account = enable_through_admin(first_controller, settings_file)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin.py:1088: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+controller = <trader.sys.service.brain_admin.BrainAdmin object at 0x7712d2b9b550>
+files = <trader.sys.service.brain_admin.SettingsFile object at 0x7712d2a7ca10>
+plan = <VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'>
+
+    def enable_through_admin(
+        controller: admin.BrainAdmin,
+        files: admin.SettingsFile,
+        plan: VendorPlan = VendorPlan.CLAUDE_TEAM,
+    ) -> str:
+        """Synthetic account; the three replies are the actual B7 HUMAN verbs, journal first."""
+        added = controller.handle(action(AdminVerb.ACCOUNT_ADD, plan=plan))
+        assert type(added) is aw.AdminActionStateV2
+        assert added.account_id is not None
+        account = added.account_id
+        first = controller.handle(
+            action(AdminVerb.ACCOUNT_ACTIVATE, account=account, reason=SwitchReason.OTHER)
+        )
+        assert type(first) is aw.AdminActionStateV2
+        assert first.state == "APPLIED"
+        enabled_reply = controller.handle(
+            request(files, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+        )
+>       assert type(enabled_reply) is aw.AdminStateV2, enabled_reply
+E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')
+E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>
+E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))
+E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2
+
+tests/unit/brain/test_admin.py:166: AssertionError
+_ test_abortable_book_preserves_default_projection_digest_and_all_account_fields _
+
+tmp_path = PosixPath('/scratch/basetemp/test_abortable_book_preserves_0')
+
+    def test_abortable_book_preserves_default_projection_digest_and_all_account_fields(
+        tmp_path: Path,
+    ) -> None:
+        with owners(tmp_path) as (_base, clock, journal, _runtime, settings_file, controller):
+>           current = enable_through_admin(controller, settings_file)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:1130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+controller = <trader.sys.service.brain_admin.BrainAdmin object at 0x7712d3396970>
+files = <trader.sys.service.brain_admin.SettingsFile object at 0x7712d2a7c890>
+plan = <VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'>
+
+    def enable_through_admin(
+        controller: admin.BrainAdmin,
+        files: admin.SettingsFile,
+        plan: VendorPlan = VendorPlan.CLAUDE_TEAM,
+    ) -> str:
+        """Synthetic account; the three replies are the actual B7 HUMAN verbs, journal first."""
+        added = controller.handle(action(AdminVerb.ACCOUNT_ADD, plan=plan))
+        assert type(added) is aw.AdminActionStateV2
+        assert added.account_id is not None
+        account = added.account_id
+        first = controller.handle(
+            action(AdminVerb.ACCOUNT_ACTIVATE, account=account, reason=SwitchReason.OTHER)
+        )
+        assert type(first) is aw.AdminActionStateV2
+        assert first.state == "APPLIED"
+        enabled_reply = controller.handle(
+            request(files, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+        )
+>       assert type(enabled_reply) is aw.AdminStateV2, enabled_reply
+E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')
+E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>
+E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))
+E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2
+
+tests/unit/brain/test_admin.py:166: AssertionError
+_ test_abortable_book_propagates_same_error_at_true_record_decode_frontier[ValueError] _
+
+error_type = <class 'ValueError'>
+tmp_path = PosixPath('/scratch/basetemp/test_abortable_book_propagates0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7712d312d080>
+
+    @pytest.mark.parametrize("error_type", [ValueError, RuntimeRefusedError])
+    def test_abortable_book_propagates_same_error_at_true_record_decode_frontier(
+        error_type: type[ValueError], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        with owners(tmp_path) as (_base, _clock, journal, _runtime, settings_file, controller):
+>           enable_through_admin(controller, settings_file)
+
+tests/unit/brain/test_admin_accounts.py:1156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+controller = <trader.sys.service.brain_admin.BrainAdmin object at 0x7712d31e01a0>
+files = <trader.sys.service.brain_admin.SettingsFile object at 0x7712d33681d0>
+plan = <VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'>
+
+    def enable_through_admin(
+        controller: admin.BrainAdmin,
+        files: admin.SettingsFile,
+        plan: VendorPlan = VendorPlan.CLAUDE_TEAM,
+    ) -> str:
+        """Synthetic account; the three replies are the actual B7 HUMAN verbs, journal first."""
+        added = controller.handle(action(AdminVerb.ACCOUNT_ADD, plan=plan))
+        assert type(added) is aw.AdminActionStateV2
+        assert added.account_id is not None
+        account = added.account_id
+        first = controller.handle(
+            action(AdminVerb.ACCOUNT_ACTIVATE, account=account, reason=SwitchReason.OTHER)
+        )
+        assert type(first) is aw.AdminActionStateV2
+        assert first.state == "APPLIED"
+        enabled_reply = controller.handle(
+            request(files, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+        )
+>       assert type(enabled_reply) is aw.AdminStateV2, enabled_reply
+E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')
+E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>
+E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))
+E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2
+
+tests/unit/brain/test_admin.py:166: AssertionError
+_ test_abortable_book_propagates_same_error_at_true_record_decode_frontier[RuntimeRefusedError] _
+
+error_type = <class 'trader.agent.brain.runtime.RuntimeRefusedError'>
+tmp_path = PosixPath('/scratch/basetemp/test_abortable_book_propagates1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7712d31e0750>
+
+    @pytest.mark.parametrize("error_type", [ValueError, RuntimeRefusedError])
+    def test_abortable_book_propagates_same_error_at_true_record_decode_frontier(
+        error_type: type[ValueError], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        with owners(tmp_path) as (_base, _clock, journal, _runtime, settings_file, controller):
+>           enable_through_admin(controller, settings_file)
+
+tests/unit/brain/test_admin_accounts.py:1156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+controller = <trader.sys.service.brain_admin.BrainAdmin object at 0x7712d3349710>
+files = <trader.sys.service.brain_admin.SettingsFile object at 0x7712d2a7c890>
+plan = <VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'>
+
+    def enable_through_admin(
+        controller: admin.BrainAdmin,
+        files: admin.SettingsFile,
+        plan: VendorPlan = VendorPlan.CLAUDE_TEAM,
+    ) -> str:
+        """Synthetic account; the three replies are the actual B7 HUMAN verbs, journal first."""
+        added = controller.handle(action(AdminVerb.ACCOUNT_ADD, plan=plan))
+        assert type(added) is aw.AdminActionStateV2
+        assert added.account_id is not None
+        account = added.account_id
+        first = controller.handle(
+            action(AdminVerb.ACCOUNT_ACTIVATE, account=account, reason=SwitchReason.OTHER)
+        )
+        assert type(first) is aw.AdminActionStateV2
+        assert first.state == "APPLIED"
+        enabled_reply = controller.handle(
+            request(files, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+        )
+>       assert type(enabled_reply) is aw.AdminStateV2, enabled_reply
+E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')
+E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>
+E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))
+E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2
+
+tests/unit/brain/test_admin.py:166: AssertionError
+_ test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest _
+
+tmp_path = PosixPath('/scratch/basetemp/test_abortable_account_digest_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7712d316fa80>
+
+    def test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        with owners(tmp_path) as (_base, _clock, journal, _runtime, settings_file, controller):
+>           enable_through_admin(controller, settings_file)
+
+tests/unit/brain/test_admin_accounts.py:1263: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+controller = <trader.sys.service.brain_admin.BrainAdmin object at 0x7712d316ed60>
+files = <trader.sys.service.brain_admin.SettingsFile object at 0x7712d2a7fa10>
+plan = <VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'>
+
+    def enable_through_admin(
+        controller: admin.BrainAdmin,
+        files: admin.SettingsFile,
+        plan: VendorPlan = VendorPlan.CLAUDE_TEAM,
+    ) -> str:
+        """Synthetic account; the three replies are the actual B7 HUMAN verbs, journal first."""
+        added = controller.handle(action(AdminVerb.ACCOUNT_ADD, plan=plan))
+        assert type(added) is aw.AdminActionStateV2
+        assert added.account_id is not None
+        account = added.account_id
+        first = controller.handle(
+            action(AdminVerb.ACCOUNT_ACTIVATE, account=account, reason=SwitchReason.OTHER)
+        )
+        assert type(first) is aw.AdminActionStateV2
+        assert first.state == "APPLIED"
+        enabled_reply = controller.handle(
+            request(files, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+        )
+>       assert type(enabled_reply) is aw.AdminStateV2, enabled_reply
+E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')
+E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>
+E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))
+E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2
+
+tests/unit/brain/test_admin.py:166: AssertionError
+_ test_retained_root_data_refuses_borrowed_or_mutated_terminal[core_dispatch_claim_sha256-4444444444444444444444444444444444444444444444444444444444444444] _
+
+field = 'core_dispatch_claim_sha256'
+bad_value = '4444444444444444444444444444444444444444444444444444444444444444'
+
+    @pytest.mark.parametrize(
+        ("field", "bad_value"),
+        [
+            ("nonce", "1" * 32),
+            ("request_sha256", "3" * 64),
+            ("core_dispatch_claim_sha256", "4" * 64),
+            ("terminal_sha256", "5" * 64),
+            ("root_claim_sha256", None),
+            ("extra", True),
+        ],
+    )
+    def test_retained_root_data_refuses_borrowed_or_mutated_terminal(
+        field: str, bad_value: object
+    ) -> None:
+        row = _lookup_root_data()
+        claim = str(row["core_dispatch_claim_sha256"])
+        row[field] = bad_value
+>       with pytest.raises(wire.AccountProtocolError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AccountProtocolError
+
+tests/safebox/attestd/test_account_execution.py:1160: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics[False]
+FAILED tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics[True]
+FAILED tests/unit/brain/test_admin.py::test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged
+FAILED tests/unit/brain/test_admin_accounts.py::test_abortable_book_preserves_default_projection_digest_and_all_account_fields
+FAILED tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier[ValueError]
+FAILED tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier[RuntimeRefusedError]
+FAILED tests/unit/brain/test_admin_accounts.py::test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest
+FAILED tests/safebox/attestd/test_account_execution.py::test_retained_root_data_refuses_borrowed_or_mutated_terminal[core_dispatch_claim_sha256-4444444444444444444444444444444444444444444444444444444444444444]
+8 failed, 112 passed in 35.54s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T01:02:07.771848+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 184912, "steps": {"snapshot": {"exit": 0, "seconds": 39.1, "tail": "{\"files\": 2309, \"directories\": 188, \"skipped\": 0}", "files": 2309, "directories": 188, "skipped": 0}, "install": {"exit": 0, "seconds": 4.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 38.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 8, "passed": 112}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics[False]", "kind": "failed", "fingerprint": "71f59600232f1b3adc1157004498b44f9fc55a4fe20f2b3b9070d060e8abbe57", "lines": ["E           trader.agent.brain.runtime.RuntimeRefusedError: CORE_STATUS_CONTEXT_OWNER_REQUIRED"]}, {"id": "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics[True]", "kind": "failed", "fingerprint": "71f59600232f1b3adc1157004498b44f9fc55a4fe20f2b3b9070d060e8abbe57", "lines": ["E           trader.agent.brain.runtime.RuntimeRefusedError: CORE_STATUS_CONTEXT_OWNER_REQUIRED"]}, {"id": "tests/unit/brain/test_admin.py::test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged", "kind": "failed", "fingerprint": "2f6283d1777c3d23770e2b51866c2737656ebc16d049ac215bbac15a93ed01e7", "lines": ["E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')", "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>", "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))", "E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_abortable_book_preserves_default_projection_digest_and_all_account_fields", "kind": "failed", "fingerprint": "2f6283d1777c3d23770e2b51866c2737656ebc16d049ac215bbac15a93ed01e7", "lines": ["E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')", "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>", "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))", "E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier[ValueError]", "kind": "failed", "fingerprint": "2f6283d1777c3d23770e2b51866c2737656ebc16d049ac215bbac15a93ed01e7", "lines": ["E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')", "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>", "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))", "E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier[RuntimeRefusedError]", "kind": "failed", "fingerprint": "2f6283d1777c3d23770e2b51866c2737656ebc16d049ac215bbac15a93ed01e7", "lines": ["E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')", "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>", "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))", "E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest", "kind": "failed", "fingerprint": "2f6283d1777c3d23770e2b51866c2737656ebc16d049ac215bbac15a93ed01e7", "lines": ["E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')", "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>", "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))", "E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"]}, {"id": "tests/safebox/attestd/test_account_execution.py::test_retained_root_data_refuses_borrowed_or_mutated_terminal[core_dispatch_claim_sha256-4444444444444444444444444444444444444444444444444444444444444444]", "kind": "failed", "fingerprint": "dae2f7c2e39a3d91085a6718e89cf0fc99a67f4dfb347a1554599d4b68dda904", "lines": ["E       Failed: DID NOT RAISE AccountProtocolError"]}], "skips": {}, "skip_ids": {}}}}}

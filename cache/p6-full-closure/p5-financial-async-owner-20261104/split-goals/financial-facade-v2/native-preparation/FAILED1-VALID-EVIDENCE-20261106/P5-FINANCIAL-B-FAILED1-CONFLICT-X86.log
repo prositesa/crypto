@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_financial_owner.py::test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics[native_conflict-fill]
+.                                                                        [100%]
+1 passed in 9.81s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T01:26:38.627584+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 151296, "steps": {"snapshot": {"exit": 0, "seconds": 26.2, "tail": "{\"files\": 2050, \"directories\": 183, \"skipped\": 0}", "files": 2050, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 12.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P5-FINANCIAL-B-FAILED1-CONFLICT-X86: pytest-B

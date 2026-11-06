@@ -1,0 +1,57 @@
+{
+  "status": "READONLY_ENGINEERING_DESIGN_FOR_ROOT_DISPOSITION_NOT_IMPLEMENTATION_OR_ACCEPTANCE",
+  "source_basis": "6215c30dee3dfced6385225d4baec10c94b953e9",
+  "Claude125_source": "0b07be7908cae8c55cd89003badc326c6a8bb0f6",
+  "preflight_parent_sha256": "70549e486db449483574b41450124391aebe65511aeab8b98948b4683c7b0af6",
+  "current_handoff_sha256": "2bd6c56d05fc17fe30bd8be889ae1c797116518e393ea477d1804761bc9ac1da",
+  "primary": {
+    "Linux": "L9 PLAN428-470; services SSHalways446, Coreonlyverifieddeclaration447; C5boundedmissing/malformed/wrongkey467; freshnativePID/status/SSH liveness459; orderedstop454.",
+    "Brain": "PLAN157-162 reusesL9PID1/supervisor andonlydeploySSH; nativeuid/groups/custody unchanged.",
+    "SI": "SF1 343-350/trust379-389; hostileCoredata nevertrustedcode, Roottrustedimage/load_kernel ownership/SHA cannotbebypassed. No newrootSSHforwarding/mount/key/UIDcap."
+  },
+  "decision": "A legitimate primary trusted maintenance mode can retainSSH forCore-owneddata faults; cannot guaranteeSSH when the trustedRootcontrol/SSHDimage/authinfrastructure itself is unsafe. That distinction is required beforecode. No fallback to alternateuncheckedkernel/rawspawn/defaultUID/NoneState.",
+  "concrete_minimum_contract": {
+    "root_control_first": "Entrypoint establishes currentRoot-owned WORK_DIR /run/trader-vps with existingnativeowner/mode/nofollowrules BEFORECoredata preparation. IMAGE loads onlyhash-pinnedRootkernel and takesboundedownedkeyFIFO; nativeRootControl directory+processbirth/sshdargv remainactualfixed trustedinputs. No alternatepath fromcaller. Rootdircreationfailure staysINFRA_HELD, not guessedtmpfallback.",
+    "kernel_real_interface": "Add one explicit SSH-maintenance constructor/factory in supervisor.py (proposed publicname Supervisor.for_maintenance), taking actual KeyPayload, NativeClock, actualRoot SafeDirectory run/control and actualprotected LogSink. Its graph is EXACT one permittedVPSorBrainSSHServiceSpec, fixedargv, noCore/portal/helper/attestd/runners. It owns the same reaping/restart/stop loop, createsnativecontrolIPC onlyiftrustvalid; state is actualRootcontrolstate, NEVERCore1001-labelledRUN orNone passedintooldSupervisor. ExternallyinvokableDTO/boolean cannotadmitproductservices.",
+    "normal_product_interface": "Keep ordinary Supervisor(... state=actualCoreSafeDirectory, heartbeat=actualCoreRun ...) for validVPS data. IMAGE firstattempts fullactualCoreData tuple; anydatarefusal chooses newgenuineSSH-only mode, neverconstructsnormalcoregraphwithpartialhandles. No dynamicadmit/retry/lateattach required\u2014restart afterrealrepair can re-evaluate; currentinstance cannotturnHELD intoproductREADY bymutablebool.",
+    "control_state_separation": "Maintenance factory must explicitly implement root-state owner rules and noCoreclock floor; oldSupervisor._state_owner currently demandsCore1001 forVPS and cannotbe fooled byrootRUN. This is realkernel code/testextension, not caller-onlypatch. MissingCore clock.mark doesNOTmeanfloor0 forproductclock; productdoesnotexistmaintenancegraph. ExistingnormalFNclockfloor stillCore persisted mark; PR125refused/unwritten holds remain unchanged.",
+    "logs": "ValidateRootLOGS independently. On validdirectory butwriteIOerror PR125LogSink existingredaction/whole-record/fixedepisode reporting stays. IfLOGSdirectorycustody itselfunsafe, no existinglegitimateLogSink canbe fabricated: minimum optional genuinekernel output-only log sink API withsame KeyPayloadredaction/boundedwhole-recordstdout andexplicitunpersistedstate, no disk path writes; proposedname LogSink.for_unpersisted_output. Fixedtrustedstdout is alreadyL9rootoutput boundary, not newcredentialdestination. No silentfallbackwrites tofakeLOGS orCoredata. Root must explicitly ACK this smallsinkcontract beforecode; otherwiseunsafeLOGScustody remainsINFRA_HELD outsideavailabilitypromise.",
+    "pid_write": "ExistingRootrun.supervisor.pid atomicwrite stillattempted andall nativebirthfields preserved. On actualIO failure, fixedheldreport/noPIDsuccess; SSH-maintenance maycontinue but liveness/ctl thatrequiresfreshpidreceiptmustrefuse, nevertruststale/partialpid. No swallowingtohealthy. UnsafeRootRUN/canonicalfd cannot be tolerated withouta genuinecontrolowner andremainsfailclosed.",
+    "entrypoint_core_paths": "ForCore-controlledstate/core andstate/core-logs symlink/ownership/mkdir failures: doNOTfollow/repair/chown/deleteleaf; markonlyproductpreparation unavailable andproceedtrustedSSHDpreflight/maintenanceSupervisor. Forward onlyfixedclosednonsecret holdselection ifneeded; IMAGE independentlyrereadsactualCorepaths beforeanyproductgraph (entrypointflag neverpermission). DoNOTgloballyset+e, broadenfailhandler, weakenexisting0.1.2authhelpers/StrictModes guards.",
+    "fault_table": {
+      "CoreSTATEorCORE_RUNread/custody/leafrefusal": "maintenanceSSH+productHELD, nofakeCoreData; normalconstructornevercalled",
+      "supervisor.pidIOerror": "maintenanceSSH withhealth/controlidentityUNCONFIRMED, nativeownerlooponly",
+      "validLOGSwriteIO": "PR125protectedredactedstdout/wholelogepisode, productheldascurrentPR125",
+      "unsafeLOGScustody": "onlynewACKedactualoutput-onlysink ORexplicitINFRA_HELD, neverfakeDirectory",
+      "unsafeRootRUN/load_kernel/sshdkeys-config": "failclosedINFRA_HELD; RouterOSrootrepair, noalternatekernel/unsafeauthfallback",
+      "boundedmalformedvaultkeyVALUE": "existingC5keepsSSH; keyvalidationCoreHELD, no credentialread/echo",
+      "invalidFDkind/oversize/nativehardenfailure": "nativecustodyrefusal distinctfrommalformedvalue; no fabricatedKeyPayload"
+    }
+  },
+  "why_minimal": "No newservicebus/dynamicserviceinjection/statecache/mount/secretstore/UIDgrant. OneexactSSH-onlymaintenancegraph plusnativeRootstate/output handling; originalnormalSupervisor path unchanged. Kernelextension isunavoidableifCoreSTATEunavailable mustretainVPSsshd: oldAPI cannotlegitimatelyborrowRootstate. Output-onlysink optionalcontract onlyforgenuineunsafeLOGSrequirement, not hiddenfallback.",
+  "exact_candidate_lease_for_Root_claim": [
+    "deploy/router/supervisor.py",
+    "tests/unit/deploy/test_supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "tests/unit/deploy/test_image_supervisor.py",
+    "deploy/router/entrypoint.sh",
+    "tests/unit/deploy/test_entrypoint_static.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py"
+  ],
+  "ownership_and_serialization": "Claude owns PR125supervisor.py+WHOLEtest_supervisor currentlyfrozen0b07; RootNow says125kernel/entrypoint/PID next, not freefiletakeover. Root mustfirstcoordinate genuinePR125integration/currentinputqualification or explicitdisjointlease handoff beforekernelchanges; thisagentdoesnotclaim/edit. Rootsolekernelhash+image+relaypinserialization. ExistingKimi/H3/SafetySQL/P0/sourceowners untouched.",
+  "pin_order": "ActualPR125kernel df4448cc8f63444eb7af00ab07ed6db423c8f5602d7fc8451957e6a9e594beca integratedfirst; Rootupdates supervisor_image.KERNEL_SHA andtest_brain_clock_daemon_relay._KERNEL_SHA together. Ifnewmaintenancekernel changesbytesafterdf4448, finalbothpinsmustbeactualnewSHA (neverleaveintermediate df4448 dishonestlycurrent). Source/kernel/testsamecommit andnative sourceidentityclosure required.",
+  "causal_acceptance_plan_ONLY": [
+    "Existingordinaryimage.run_services failure injection atrealSafeDirectory/state/pidwrite frontier mustproveoldoriginaldoesnotreachSSHsupervisor andremedyconstructsgenuineSSH-onlygraph. Ordinarynativepeer/DATAfixtures not actualSSHproof. Preservealloldbody/assert/oracle; no fake Directory uid mutation.",
+    "Actualdash DATA_DIR/Corecontrolledleafsymlink/mkdirrefusal witnessoldentrypoint exitsbeforeSSH thennewpath retainsfixedmaintenancecontrol; unsafeauth/RootRUNnegative remainsfailclosed. Sameunchangedownedtesthostkeyfixtures only, nocredentials.",
+    "NativeRootFS realownership/mode/nofollow/hardlink/pidwriteerror+wholelog redaction/recordepisode/stop/reap; newfactory rejectsproductspec orforeigncontrolstate. ProveoldnormalAPI stillrequiresCorestate andexistingtestsunchanged.",
+    "Actualnativeimage SSHephemeralkey connection +productnotstarted +TERM orderedreap+noPIDhealthreceipt onIO failure; mayneedexistingcontainercheckfixtureRootextension laterexactpreclaim, no testinproductcontainer/no new RouterOSact/probe here.",
+    "570P4F remainsRED (kernelpin+3basefailures); exactrepin/maintenancechangedscopes+meaningfulnegativeguards thenintegratedreview/currentfullgates. No blind570replay/no passinference."
+  ],
+  "open_engineering_ACK": [
+    "Root mustfreezemaintenancefactory state/controlIPC/pidwrite-held semantics beforeimplementation.",
+    "Root mustchoose whetherunsafeLOGS directorycustody isinsideavailabilityscope; ifyes explicitoutput-onlyLogSink source/testproducer asabove required.",
+    "No broadKeepSSH guarantee foruntrustedRootkernel/control/authfilesystem; productprimarydoesnotauthorizecounterfeittrust."
+  ],
+  "no_code_tests_native_branches_handoff": true,
+  "phase5_6": "ActualL9/P6initialrelease prerequisite, stillOPEN. SI11/12deferred notworked."
+}

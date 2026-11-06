@@ -1,0 +1,33 @@
+{
+  "status": "READONLY_ACTUAL_SQL6_ARM_FAILURE_DIAGNOSIS_CAUSE_NOT_YET_OBSERVED",
+  "log_sha256": "24c1f7a154d6eff454ea95bafa76fd2f56a32947a2f2569cd47a8549d58ab0d8",
+  "actual": "51PASS1FAIL, aarch64Python3.14.8; strict earlier2architecture cases passed; do not replay51",
+  "failed_selector": "tests/unit/service/test_admin_composition.py::test_real_sqlite_failure_in_safety_factory_keeps_held_health_without_healing_or_ipc[open]",
+  "source_pins": {
+    "tests/unit/service/test_admin_composition.py": "74c8579a6b59f72397e270e6274b05a8f0389c4bdaf1672b37d8ab6c3bea8740",
+    "src/trader/sys/service/admin_composition.py": "5b7f484d384668c73cae7f936aeb23436609a49f79d27693cf80fc898cde26e5",
+    "src/trader/sys/service/safety_boot.py": "1af2abbedd03619815c4963c3f7adbaf554a6cd06b636abc71711d942dba886a",
+    "src/trader/sys/service/safety_runtime.py": "5d9001cdd6e824d1d5429f431b1ef9c1e86b603fe34f9afc541202ace96737d1",
+    "src/trader/store/runtime.py": "781df4b83e49565ce980ce8ac239b3ae2d4236c2a0d7b92e3c24e9381861976c"
+  },
+  "proven": [
+    "Real provision_fresh(...).close() returned; Store/corewriter created; target SafetyRuntime.open_existing classmethod monkeypatch installed.",
+    "AdminServerFactory returned CoreServer without reaching target open_failure: entered==[]; therefore intended malformed SELECT was never executed in this case and no SQL normalization claim is qualified by its result.",
+    "Factory executes actual prepare_existing BEFORE patched open_existing inside Store.startup_refusals. A caught OSError/ValueError/SinkFailureError/StoreError/MigrationError before target open explains held return, but actual exception not logged.",
+    "Factory except branch substitutes public health preflight_state SAFETY_HELD and composes admin with authority=None/before=None. This is source behavior; later fixture assertions on actualhealth/noheal/noIPC were blocked by entered assertion and were NOT observed for failedcase.",
+    "prepare_existing includes additional actual _bound/registered limits/native kernelboot/companion file identity+flock+codec/full history SQL+JournalCustody/replay/prepare_current/boot and owner checks beyond provision_fresh. Successful provisioning alone does not prove every preparation prerequisite.",
+    "phase prepare passed separately by replacing prepare_existing, so does not qualify real prepare_existing success in open phase."
+  ],
+  "unknown": [
+    "Which prerequisite/exception failed inside actual prepare_existing or its boundary; original exception swallowed by deliberate factory failclosed branch.",
+    "No evidence establishes fixture-only, timeout/load/environment, productguard defect, actualIPCstartup, healing or foreignStore violation.",
+    "Native router cleanup removed receipt still pending Root qualification; do not infer."
+  ],
+  "minimal_next_evidence_proposal": {
+    "purpose": "Observe original pretarget exception without changing product guards or 777ms budget.",
+    "preferred": "Reuse passive198c context plugin extended exactcode exception tracing for prepare_existing/AdminServerFactory/startup_refusals: safe exception class/fixedsqlite code plus exact stage; caught factory exception requires trace, final pytest exceptionchain alone cannot recover it. No locals/messages/SQL/data.",
+    "alternative_test_fixture_probe": "Under new WHOLEfixture lease add explicit original prepare_existing(settings,store,directory) call after provision and before installing target open patch, retaining actual native algorithm/cleanup; if fails original exception is exposed. This changes setup work/repeats preparation and must be reviewed for mutation/noheal oracle timing, so NOT authorized or implemented now.",
+    "do_not": "Do not skip/replace real prepare_existing as presumed fix, loosen held assertion, change clock/budget, accept enteredempty or relabel originalfailureenvironment."
+  },
+  "source_edits_tests_native": "NONE"
+}

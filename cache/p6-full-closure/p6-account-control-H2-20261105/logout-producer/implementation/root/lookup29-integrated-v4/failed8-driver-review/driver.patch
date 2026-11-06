@@ -1,0 +1,49 @@
+--- frozen_native.py
++++ lookup_failed8_native_20261106.py
+@@ -69,16 +69,36 @@
+             matches = [n for n in scope if isinstance(n,(ast.ClassDef,ast.FunctionDef,ast.AsyncFunctionDef)) and n.name==name]
+             assert len(matches)==1,selector
+             if selected:
+-                # The sole parameter-id use is bound to the original actual
+-                # Linux failure [9] and the repaired literal int(SIGKILL).
+-                assert selected[2]=='9' and name=='test_v1_exit_preserves_raw_status_and_requires_complete_cleanup'
+-                assert any(
+-                    isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id=='int'
+-                    and len(n.args)==1 and isinstance(n.args[0],ast.Attribute)
+-                    and isinstance(n.args[0].value,ast.Name) and n.args[0].value.id=='signal'
+-                    and n.args[0].attr=='SIGKILL'
+-                    for n in ast.walk(matches[0])
+-                ),selector
++                if name == 'test_retained_root_data_refuses_borrowed_or_mutated_terminal':
++                    assert selector.split("::", 1)[0] == "tests/safebox/attestd/test_account_execution.py", selector
++                    assert selected[2] == 'core_dispatch_claim_sha256-8888888888888888888888888888888888888888888888888888888888888888', selector
++                    decorators = matches[0].decorator_list
++                    assert len(decorators) == 1, selector
++                    decorator = decorators[0]
++                    assert isinstance(decorator, ast.Call), selector
++                    assert ast.unparse(decorator.func) == "pytest.mark.parametrize", selector
++                    assert len(decorator.args) == 2 and not decorator.keywords, selector
++                    assert ast.literal_eval(decorator.args[0]) == ("field", "bad_value"), selector
++                    rows = decorator.args[1]
++                    assert isinstance(rows, ast.List), selector
++                    claim_rows = [row for row in rows.elts if isinstance(row, ast.Tuple) and len(row.elts) == 2 and isinstance(row.elts[0], ast.Constant) and row.elts[0].value == "core_dispatch_claim_sha256"]
++                    assert len(claim_rows) == 1, selector
++                    value = claim_rows[0].elts[1]
++                    assert isinstance(value, ast.BinOp) and isinstance(value.op, ast.Mult), selector
++                    assert isinstance(value.left, ast.Constant) and type(value.left.value) is str and value.left.value == "8", selector
++                    assert isinstance(value.right, ast.Constant) and type(value.right.value) is int and value.right.value == 64, selector
++                    assert "core_dispatch_claim_sha256-" + value.left.value * value.right.value == selected[2], selector
++                else:
++                    # The sole parameter-id use is bound to the original actual
++                    # Linux failure [9] and the repaired literal int(SIGKILL).
++                    assert selected[2]=='9' and name=='test_v1_exit_preserves_raw_status_and_requires_complete_cleanup'
++                    assert any(
++                        isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id=='int'
++                        and len(n.args)==1 and isinstance(n.args[0],ast.Attribute)
++                        and isinstance(n.args[0].value,ast.Name) and n.args[0].value.id=='signal'
++                        and n.args[0].attr=='SIGKILL'
++                        for n in ast.walk(matches[0])
++                    ),selector
+             scope=matches[0].body
+         for node in ast.walk(parsed):
+             if isinstance(node,ast.Call) and isinstance(node.func,ast.Attribute) and node.func.attr=='parametrize':

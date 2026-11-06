@@ -1,0 +1,37 @@
+{
+  "status": "PLAN_ONLY_AWAITING_EXACT_ONE_FILE_OVERLAY_CLAIM",
+  "source_test_path": "tests/unit/service/test_admin_composition.py",
+  "source_test_sha256": "74c8579a6b59f72397e270e6274b05a8f0389c4bdaf1672b37d8ab6c3bea8740",
+  "source_basis": "immutable60ab/c188 SQL6 source; Root confirms final realGit/freeze before dispatch",
+  "minimum_lease": [
+    "tests/unit/service/test_admin_composition.py"
+  ],
+  "selector": "tests/unit/service/test_admin_composition.py::test_real_sqlite_failure_in_safety_factory_keeps_held_health_without_healing_or_ipc[open]",
+  "selector_ast_literal_proof": {
+    "function_present": true,
+    "parametrize": "phase=[prepare,open]",
+    "reserved_request": false
+  },
+  "implementation_plan": [
+    "Preserve whole originalfile bytes and old51pass evidence; add standardlib diagnostic imports only and function-local bounded eventbuffer/tracer+safe serializer inside ONLYfailed new function.",
+    "Activate sys.settrace ONLY immediately around exact AdminServerFactory(...)(...) call, restoring previous trace in finally. If existing trace present emit DIAGNOSTIC_UNAVAILABLE and do not replace it. Do not use threading.settrace: original swallowed prepare exception propagates through factory callerthread, and workeroriginal exception chaining is not required to identify boundaryfailure first.",
+    "Allowlist exact immutable Python code filename suffixes and qualnames for AdminServerFactory.__call__,prepare_existing,_bound,_read_companions,ExecutionStoreRuntime.startup_refusals and directly involved JournalArchive.prepare_current only if needed; trace exception events and fixedstage call/return only. No frame.f_locals or source line text. Filename in output is fixed allowlisted repository-relative literal, never frameinputpath.",
+    "Collect max32events in memory. Emit class module/name from type allowlist builtins/sqlite3/trader./trader_domain. or OTHER_EXCEPTION; sqlite_errorcode only exactnativeint on actualsqlite3.Error. No exceptionstr/repr/args/sqlite message or names if not fixedallowedidentifier. Each event static codequalname/file/lineno +native thread ident+fixedstage.",
+    "Finally restore exact prior tracer BEFORE emitting one fixed prefix JSON line via print(...,flush=True); diagnostic failures emit fixed DIAGNOSTIC_CAPTURE_FAILED only. Never catch/replace original factoryexception; original assert entered==[phase] and every original followingassert/finally remain identical.",
+    "Because assertion currently fails after factoryreturns, pytest standard capturedstdout includes diagnosticline in ordinary failure report; officialrunner already archives it. No custom -p/conftest/plugin/SSH needed."
+  ],
+  "proof_before_execution": [
+    "Exact wholefile original hash/CAS and wholeoldfunction/assert AST preserved after removing ONLYnewdiagnostic wrappernodes/imports/helpers; original factorycall AST exact once, same order/arguments, original exception handlers exact.",
+    "No added sleeps/await/locks/queue/timeout/clock/DBcalls/sourceguardchanges. Tracecallback only fieldreads andboundedlist; JSON/print after restoration, no I/O insidetrace.",
+    "Rootcommits diagnostic overlay or produces explicit nonpureGit overlay freeze underofficialrunner sourceidentity rules; cannot labeloverlay as original60ab. Validateallsource pins and precise testselector before/after.",
+    "No generatedbytecode inside source; invocation/freeze uses existing approved no-bytecode method, exactcensus remains enforced; never introducepycignore.",
+    "Use ONLY scripts/linux_gate.py router-pytest --leg B -- tests/unit/service/test_admin_composition.py::test_real_sqlite_failure_in_safety_factory_keeps_held_health_without_healing_or_ipc[open] throughexistingpinnedofficialorchestration, notrawSSH or -p customplugin. Rootownsrouterrelease/cleanupreceipt."
+  ],
+  "result_interpretation": [
+    "Originalfailure remainsRED; tracing changes observeroverhead and isolatedrunisdiagnosticUNQUALIFIED.",
+    "If failing capture gives exactclass/line, infer only reachedboundary/stage; no messageorlocals needed.",
+    "If isolatedpasses labelNONREPRODUCTION ONLY, preserve original51P1F; no whole-gateupgrade or environmentalcause.",
+    "If tracerunavailable/insufficient preserve and reportmissingcause; never relaxassertions/budget toforceevidence."
+  ],
+  "executed": "READONLY AST/design only; no overlayimplementation/native/source/HANDOFF."
+}

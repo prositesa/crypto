@@ -1,0 +1,23 @@
+unused-method-argument: Unused method argument: `kind`
+   --> src\trader_safebox\sbx.py:686:22
+    |
+684 |         self.observed = 0
+685 |
+686 |     def record(self, kind: str, fields: Mapping[str, str | int]) -> None:
+    |                      ^^^^
+687 |         # Neither peer fields nor arbitrary handler data are retained.
+688 |         self.observed = min(self.observed + 1, 32)
+    |
+
+unused-method-argument: Unused method argument: `fields`
+   --> src\trader_safebox\sbx.py:686:33
+    |
+684 |         self.observed = 0
+685 |
+686 |     def record(self, kind: str, fields: Mapping[str, str | int]) -> None:
+    |                                 ^^^^^^
+687 |         # Neither peer fields nor arbitrary handler data are retained.
+688 |         self.observed = min(self.observed + 1, 32)
+    |
+
+Found 2 errors.

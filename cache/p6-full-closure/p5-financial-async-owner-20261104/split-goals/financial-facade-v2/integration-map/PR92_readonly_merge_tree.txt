@@ -1,0 +1,353 @@
+changed in both
+  base   100644 53b077491a6a384be4a084b28d65224d5d541e8b docs/HANDOFF.md
+  our    100644 3716678d4cc6b3d8b1f8b8636f19d6897d982bb3 docs/HANDOFF.md
+  their  100644 588e81dcd0f35618efe6723f4a00a813b2bc6540 docs/HANDOFF.md
+@@ -6,6 +6,7 @@
+ 
+ ## ملخص للمستخدم (Arabic summary for the user)
+ 
++<<<<<<< .our
+ - ROOT وُزعت سعتنا المتاحة على عائقين فعليين لإغلاق٥/٦: دمج نماذجSI11 المحفوظة مع حماية منطق التفعيل الحالي، وتشخيص إخفاقSQL المفتوح دون تغيير المهل أو الحراس. لا نسخ فوق عملKimi ولا إعادة للفحوص الناجحة.
+ 
+ - ROOT تحقق GitHub من دمج121/122 داخل PR48 فقط، والفحص الساكن المجمع ناجح. جُهّز تثبيت المصدر6215 لفحصه الفعلي على الراوتر وإغلاق فجوة بصمة الإيصالات السابقة؛ لا دمج إلىmain أو قبول للمرحلتين بعد.
+@@ -36,6 +37,12 @@
+ 
+ 
+ 
++=======
++- ROOT متطلبات ربط المهمة المحفوظة اجتازت62 حالة على الراوتر بالمصدر16dd وتنظيف التنفيذ. الثمانية السابقة محفوظة بلا إعادة؛ البوابة الكاملة القديمة حمراء وسبب إخفاقها مجهول، والمتطلبات الباقية للربط والقبول مستمرة.
++
++- E11 PR92: دُمج main المثبّت في الفرع نفسه مع حفظ المصدر والاختبار وكل مراحل تعارض HANDOFF. نجاح8 على الجهازين محفوظ؛ الإخفاق الشامل القديم ما زال أحمر وسببه مجهول، والفحوص الحالية لم تبدأ.
++- ROOT المصدر44 محفوظ على GitHub كـWIP وفحصه الساكن المجمّع ناجح؛ التحقق الفعلي لم يكتمل. توزيع كلاودي محفوظ بلا تداخل. استأنفت خطوة PR92 المحفوظة بتأهيل التحديثات؛ اختباراته الثمانية ناجحة أصلًا على الجهازين ولن نعيدها. إغلاق٥/٦ لم يتحقق قبل نهاية اليوم، والعمل مستمر على نفس المتبقي والأدلة.
++>>>>>>> .their
+ 
+ 
+ 
+@@ -323,7 +330,12 @@
+ | P5 E11 execution configuration integration | Rootp8 / integratione11_integrated_review / win-naji; SAMEPR95 | ActualSAMEPR95 ordinarymainintegration5d9315c6 afterBEFOREclaim6176/currentmainDD9ca: ONLYHANDOFFconflict/all3stagespreserved, all15ownsource/config/test/docpins exactd164; source→current onlycoord/readmepriority, package/grants/locksheld. ActualGitHub16files375ALLtracked/DRAFT/nullautoMerge verified8d462ead. Originalretry2PASS EACHb217/760e +prior4629 +oldarchitecture77673 remainOWNboundedinputs; le99newinput requirescurrentaffectedarchitecture beforefullgate. Oldfull77673CANCELLED neverrevived. New8literalASTselectors preflightonly, no tests/Docker/router. Currentfullgate/finalreview/source/size/expectedhead/verifiedmerge/runtimebackofflistdebt/full5/6 OPEN. |
+ | P6 connection-worker parent death kernel controls | ROOTp8 successor / authorp6_parent_failure_cleanup / win-naji | CURRENT actual532111c4 repaired4PASS EACH x8630f2e2b6/ARMae9ec6c8, original269 ARM4FAIL889f8a54 retained HISTORICAL. Independent actualsource/native reviewb2b5dda1 CLOSED bounded0, strict native waitpid mustraiseECHILD; zero/liveunknown or returnedpositive FAIL. Fullgoal357ALLtracked vs actuale3de93; helpersourcecd242 unchanged269→532. Currentmain helper1e00 lacks _worker_identity/_worker_shutdown, so genuineproducerdependency/currentinput integration OPEN before any rerun; unknownpre-reportchild cleanup remains actualfailure-path debt. No Rootbirth/UIDdrop/installedfactory/P0/full6 acceptance. SuccessorRoot delegated p6_parent_failure_cleanup / win-naji BEFOREedits: continue SAMEparentkernelcontrolgoal, cache-onlyproposal lease tests/unit/deploy/test_brain_worker_parent_death.py existing325line module on codex/p6-worker-parent-death/current3db. Original4bodyassertions/UID1000/fork/prctl/original native deadlines MUSTbe read/preserved; helpercd242 productionUNCHANGED. Concreteknownfailure-path debt: unavailableproc census +unknownunreportedlive adoptedchild yieldsstrictECHILDfailure butcannotidentify/kill/reapchild. Investigate REUSE existingowned-process/group/subreaper testharness first; propose bounded genuineOS cleanup for exclusivelyowned descendants while preservingoriginalfailure/nonzero, no numericPID/groupidentityguess/unrelatedchildrenkill/empty-success andno passingfakeRoot/P0claim. No nativeexecution/router/production edits untilRootreviews scopes/size, no newbranch/memory/checkout. Actualwholegoal alltracked325+coord+newcode/tests must be accounted as the actual coherent goal, without a numeric development cap; neverminify/droporiginalasserts orartificialpartition. Existing4nativePASS each/reviewb2b5 remain onoldsourceonly; newchanged/failed/uncollected scope later. Currentmain genuinehelperdependency is publishedPR48@4c1386f1; preserve newer9b703ownerfixture ifintegratingparentbranch later. Rootnewauthor sourceproposal only, criticalindependentreview/gates/currentinput/factory/Rootbirth/UIDdrop/P0/release/full6 stayOPEN. Proposal3462/IRa320 bounded0/staticGREEN but375+34=409 preserved; cap-only hold SUPERSEDED_WRONG_SCOPE/nativeUNRUN; entireproc-afterforkstillHELD/outercontainmentrequired beforefaulttarget. No adoption/P0/full6. |
+ 
++<<<<<<< .our
+ | P5 E17 async financial publication ownership | Root01a187fc / E11 author / win-naji | ACTUAL firstB7 nativeX86B TERMINAL RED6PASS1FAIL/logfc2a0e1a2c55c077911e9719c993602f0b5ffd2f52f30061079b7e27fb74a10f; full2050source/ZIP66e4d3d5/imageheld/sourceidentitybeforeafterempty; CORRECTIONbeforeafterareSOURCEhashlists, notseparateCIDcleanupreceipt, strictfailure preserved. Nativeconflict-fill fixturebad.quantity+1 but event.original_quantityold triggersactualValueErrorE2_QUANTITY_MISMATCH BEFOREOMS storedsnapshot conflict; no producer/environmentcause inferred. Root/E11 author CLAIMED existingGoalB WHOLEfixture-only siblingv2: validnativeevidence matchingbadorder, keepexpectedOmsConflictError andalloldassertions/budgets/noeffect/ownership; NOexceptioninjection/sourceguardweakening. RootnonauthorreviewthenFAILED1only, no6replay. ProductionB54ff remainsEXACT/IR74a reusable. PR95exact5d9315 full2047+PR92 aa965+twoBfiles=3declared overlays, all_git_blobs_match=false/originalmappingretained, no bootstrapomission; staticinput71c2c9/manifestda4910f6. ActualEngine/appAsyncExitStack composition +retainedphysicalpoolreapBEFOREStoredisposal/OMS10/nativecurrentgates/review/merges/fullE17/full5/6remainOPEN; preservewholefinancialtransaction/zeroargpostcommitfence/lockorder/noLIVE authority. WHOLEfixturev2 READY75d631/FREEZE61880/teste18c25 independentIR66e628 CLOSED0SOURCE; original25asserts+production54ff exact. Rootnonauthor driverIR validates194217 exactone param-id extension; original367ed untouched. FIRSTFAILED1ONLY scheduled P5-FINANCIAL-B-FAILED1-CONFLICT-X86 on2050 explicitprototype, newmanifest/ZIP native-preparation/FAILED1-VALID-EVIDENCE-20261106; no6replay/whole7GREEN inferred. FAILED1ONLY remedy nowACTUAL1PASS/logb9d7f422477e04f3a1d823d36eec23d17f7ee49272d72bdd7dc44335e9d52d10 on2050 explicitprototype/sourceZIP/imageheld/strict0other; actualOMS nativeconflict reached. Original6PASS1FAILfc2a retained; prior6 not replayed, no fresh7run/fullgate/ARM/actualcommittedBsource/phaseapproval. NEXT actualclaimedGoalBsourcebranch+currentparents/target/fullgate, thenactualEngine/lifecycleproducerbinding. |
++=======
++| P5 E17 retained native-job owner | Root01a187fc / E11 successor / win-naji; SAME PR92 | Ordinary exact main1d23afaa integration COMPLETE in this merge commit after preclaimc9c87932; onlyHANDOFFconflict/all3stages preserved canonicalqualification cache. Every accepted main file and own sourceaa965/testb5bc exact. Reuse native8EACH13dc4866/d192ddd2 and IR74a bounded; historicalfullRED1e168/isolated1PASS7bf remains causeUNKNOWN, not upgraded. Qualification8df/changedPure4+pyproject/grants/UID/L0/obs/power inputs held; 24literal functions/6architecture files preflight only, no run. Next Root freeze/pinned affectedarchitecture then required actual currentfullgate/finalinputs/review/verifiedmerge; actual financial facade/shim/Engine/Stack/runtime/full5/6 OPEN. No newtests/gates/review or merge into main. |
++| P5 E17 async financial publication ownership | ROOT01a187fc / native_ej_existing / win-naji | Original546HELD; genuineGoalA retained_job owner+8realcallbackcases, GoalB SAMEfinancialfacade+old3/bindingcases claimedBEFOREedits. Each complete goal retains all source/tests/coord and its required acceptance; oracles/lifetime/lease/native/review/gatesOPEN. |
++>>>>>>> .their
+ | P6 actual Brain + Core safety owner integration | ROOT01a187fc / win-naji | ActualE3+fixture9b703 alreadypublishedPR48@4c1386f1, sourceapp/server/owneroriginals retained; changed2PASS each previouslyqualified. Continuityaudit9fd confirms11roleproductpins/native73abowninput. Currentmain dependencies/106837stackSCOPE_DEPENDENCY_HELD/currentgates/actualfactory/P0/release/full6 OPEN. |
+ | Generated obsolete caches local + GitHub | ROOT01a187fc / win-naji | Firstboundedbatchesverified:6387localfiles475709300B;6052remotepaths98475663B/e9fed+9189f ordinaryhistory. ExactoldGitZIPs/uniqueevidenceheld; broaderunclassifiedlegacycacheOPEN;5/6continue. |
+ | P5 Bybit/OKX definite write refusals | ROOT01a187fc / native_ej_existing / win-naji | Productoutcomes2files+NEWfocusedunit tests cache-only; ClaudeMV16testlease separate; officialcodeverification/causalregression/Rootnative/SAMEreview/gatesOPEN. |
+added in remote
+  their  100644 a608cd313ee199202fd36b955842add056804ecc src/trader/sys/service/retained_job.py
+@@ -0,0 +1,128 @@
++"""One same-loop native job: finite caller waits, retained work, explicit quiescence.
++
++Timeout/cancellation retains the job; no rollback, retry or Store disposal is
++implied. The callback owns its complete synchronous transaction/lock path.
++quiesce has no inner deadline: a retained outer cleanup task can await the real
++callback before disposing its borrowed resources. Pool exit is separate; close
++requests shutdown only after the callback has returned. No physical reap claim.
++Absolute deadlines are trusted caller DATA in the supplied Clock domain.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from concurrent.futures import Future, ThreadPoolExecutor
++from typing import TYPE_CHECKING
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++
++    from trader_domain.clock import Clock
++
++
++def _observe[T](future: asyncio.Future[T]) -> None:
++    if not future.cancelled():
++        future.exception()
++
++
++class RetainedJob[T]:
++    def __init__(self, clock: Clock, *, wait_ms: int) -> None:
++        if type(wait_ms) is not int or wait_ms <= 0:
++            raise ValueError("RETAINED_POSITIVE_WAIT_REQUIRED")
++        self._clock, self._wait_ms = clock, wait_ms
++        self._loop, self._collect_lock = asyncio.get_running_loop(), asyncio.Lock()
++        self._native: Future[T] | None = None
++        self._bridge: asyncio.Future[T] | None = None
++        self._closed = self._pool_closed = False
++        self._last_error: str | None = None
++        self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="retained-job")
++
++    def _same_loop(self) -> None:
++        if asyncio.get_running_loop() is not self._loop:
++            raise RuntimeError("RETAINED_LOOP_CHANGED")
++
++    def _seconds(self, deadline_ns: int) -> float:
++        now = self._clock.monotonic_ns()
++        if type(deadline_ns) is not int or type(now) is not int or now < 0:
++            raise ValueError("RETAINED_NATIVE_DEADLINE_REQUIRED")
++        remaining = deadline_ns - now
++        if remaining <= 0:
++            raise TimeoutError("RETAINED_DEADLINE_EXPIRED")
++        return min(self._wait_ms * 1_000_000, remaining) / 1_000_000_000
++
++    def _run(self, operation: Callable[[], T], deadline_ns: int) -> T:
++        self._seconds(deadline_ns)
++        return operation()
++
++    def start(self, operation: Callable[[], T], *, deadline_ns: int) -> None:
++        """Retain exactly one callback; no future/cancel handle escapes this owner."""
++        self._same_loop()
++        if self._closed or self._last_error is not None:
++            raise RuntimeError("RETAINED_CLOSED_OR_FAILED")
++        if self._native is not None:
++            raise RuntimeError("RETAINED_COMPLETION_UNCOLLECTED")
++        self._seconds(deadline_ns)
++        self._native = self._pool.submit(self._run, operation, deadline_ns)
++        self._bridge = asyncio.wrap_future(self._native, loop=self._loop)
++        self._bridge.add_done_callback(_observe)
++
++    def _forget(self) -> None:
++        self._native = self._bridge = None
++        if self._closed and not self._pool_closed:
++            self._pool.shutdown(wait=False, cancel_futures=False)
++            self._pool_closed = True
++
++    async def _collect(self) -> T | None:
++        async with self._collect_lock:
++            if self._native is None:
++                self._forget()
++                return None
++            bridge = self._bridge
++            if bridge is None:
++                raise RuntimeError("RETAINED_JOB_BRIDGE_MISSING")
++            try:
++                result = await asyncio.shield(bridge)
++            except Exception as failure:
++                self._last_error = type(failure).__name__
++                self._forget()
++                raise
++            else:
++                self._forget()
++                return result
++
++    async def collect(self, *, deadline_ns: int) -> T | None:
++        """Observe once; caller timeout/cancellation retains the job and resources."""
++        self._same_loop()
++        async with asyncio.timeout(self._seconds(deadline_ns)):
++            return await self._collect()
++
++    async def close(self, *, deadline_ns: int) -> T | None:
++        self._same_loop()
++        self._closed = True
++        if self._native is None:
++            self._forget()
++            return None
++        return await self.collect(deadline_ns=deadline_ns)
++
++    async def quiesce(self) -> T | None:
++        """Stop admission; await actual completion without an inner cleanup timeout."""
++        self._same_loop()
++        self._closed = True
++        return await self._collect()
++
++    @property
++    def pending(self) -> bool:
++        return self._native is not None and not self._native.done()
++
++    @property
++    def uncollected(self) -> bool:
++        return self._native is not None
++
++    @property
++    def last_error(self) -> str | None:
++        return self._last_error
++
++    @property
++    def release_ready(self) -> bool:
++        """Callback drained and shutdown requested; not success, rollback or pool reap."""
++        return self._closed and self._native is None and self._pool_closed
+added in remote
+  their  100644 6acb9ac3c550dfc277a85034c98be3911a5a1130 tests/unit/service/test_retained_job.py
+@@ -0,0 +1,181 @@
++"""Reusable retained-job owner over ORIGINAL native financial callbacks, facts DATA.
++
++No new financial facade is imported. Actual FULL SQL/RAM/outbox oracles and
++physical pool join precede disposal of the real native Store fixture.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from concurrent.futures import ThreadPoolExecutor
++from decimal import Decimal
++from threading import Event
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.unit.execution.test_native_oms_outcome import (
++    assert_current,
++    financial_count,
++    native_fill_rig,
++    partial,
++)
++from tests.unit.execution.test_oms import outbox
++from tests.unit.execution.test_oms_fills import fill_count
++from tests.unit.execution.test_order_table import native
++from trader.execution.oms import FillTransition, OrderOutcomeTransition
++from trader.sys.service.retained_job import RetainedJob
++from trader_domain.exchange_models import OrderStatus
++from trader_domain.exec_machine import OrderState
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from tests.unit.execution.test_native_oms_outcome import NativeFillRig
++    from trader.store.connection import WriterConnection
++    from trader_domain.exec_machine import OrderEvidence
++
++
++def native_directory(tmp_path: Path) -> Path:
++    directory = tmp_path / "native"
++    directory.mkdir(mode=0o700)
++    return directory
++
++
++def assert_retained(
++    owner: RetainedJob[FillTransition | OrderOutcomeTransition], *, running: bool
++) -> None:
++    assert owner.pending is running
++    assert owner.uncollected
++    assert owner.last_error is None
++    assert not owner.release_ready
++
++
++async def leave_and_collect(
++    owner: RetainedJob[FillTransition | OrderOutcomeTransition],
++    current: NativeFillRig,
++    evidence: OrderEvidence,
++    action: str,
++    stop: str,
++    deadline_ms: int,
++    release: Event,
++) -> FillTransition | OrderOutcomeTransition:
++    store = current.risk.runtime
++    original_root = current.risk.durable.repository._root
++    deadline = store.clock.monotonic_ns() + deadline_ms * 1_000_000
++    operation = current.publisher.fill if action == "fill" else current.publisher.outcome
++
++    async def method() -> FillTransition | OrderOutcomeTransition | None:
++        owner.start(
++            lambda: operation(current.fill.dispatch.key, current.fill.order, evidence),
++            deadline_ns=deadline,
++        )
++        return await owner.collect(deadline_ns=deadline)
++
++    progress: list[str] = []
++    pending = asyncio.create_task(method())
++    asyncio.get_running_loop().call_soon(progress.append, "control yielded")
++    try:
++        if stop == "cancel":
++            await asyncio.sleep(0)
++            pending.cancel()
++            with pytest.raises(asyncio.CancelledError):
++                await pending
++        else:
++            async with asyncio.timeout(1):
++                with pytest.raises(TimeoutError):
++                    await pending
++        assert progress == ["control yielded"]
++        assert_retained(owner, running=True)
++        assert not store._closed
++        assert current.risk.durable.repository._root is original_root
++        held = owner._native
++        assert held is not None
++        with pytest.raises(RuntimeError, match="UNCOLLECTED"):
++            await method()
++        async with asyncio.timeout(1):
++            with pytest.raises(TimeoutError):
++                await owner.close(deadline_ns=deadline)
++        assert owner._native is held
++        assert not store._closed
++        async with owner._collect_lock:
++            cleanup = asyncio.create_task(owner.quiesce())
++            await asyncio.sleep(0.06)
++            assert not cleanup.done()
++            release.set()
++            await asyncio.wrap_future(held)
++            assert_retained(owner, running=False)
++        result = await cleanup
++        assert isinstance(result, (FillTransition, OrderOutcomeTransition))
++        assert owner.release_ready
++        assert await owner.close(deadline_ns=deadline) is None
++        return result
++    finally:
++        release.set()
++        held = owner._native
++        if held is not None:
++            await asyncio.wrap_future(held)
++        await owner.close(deadline_ns=deadline)
++
++
++@pytest.mark.parametrize("action", ["fill", "outcome"])
++@pytest.mark.parametrize("stop", ["deadline", "cancel"])
++@pytest.mark.parametrize(("report_ms", "deadline_ms"), [(25, 10_000), (40_000, 25)])
++def test_held_real_writer_keeps_one_original_job_after_caller_leaves_and_drains_before_release(
++    tmp_path: Path,
++    action: str,
++    stop: str,
++    report_ms: int,
++    deadline_ms: int,
++) -> None:
++    with native_fill_rig(native_directory(tmp_path)) as current:
++        store = current.risk.runtime
++        writer = current.fill.journal.owner
++        before, events = financial_count(current), outbox(current.fill)
++        evidence = (
++            partial(current)
++            if action == "fill"
++            else native(current.fill.order, OrderStatus.CANCELED, Decimal(0), exchange_ms=1200)
++        )
++        entered, release = Event(), Event()
++
++        def hold(_writer: WriterConnection) -> None:
++            entered.set()
++            assert release.wait(15), "test must release actual held writer"
++
++        with ThreadPoolExecutor(max_workers=1) as blocker:
++            blocked = blocker.submit(writer.call, hold)
++            assert entered.wait(5)
++            owners: list[RetainedJob[FillTransition | OrderOutcomeTransition]] = []
++
++            async def case() -> FillTransition | OrderOutcomeTransition:
++                owner = RetainedJob[FillTransition | OrderOutcomeTransition](
++                    store.clock, wait_ms=report_ms
++                )
++                owners.append(owner)
++                return await leave_and_collect(
++                    owner,
++                    current,
++                    evidence,
++                    action,
++                    stop,
++                    deadline_ms,
++                    release,
++                )
++
++            try:
++                result = asyncio.run(case())
++            finally:
++                release.set()
++                blocked.result(timeout=10)
++                for owner in owners:
++                    owner._pool.shutdown(wait=True, cancel_futures=False)  # Actual physical reap.
++        assert not result.duplicate
++        assert result.order.state is (
++            OrderState.PARTIALLY_FILLED if action == "fill" else OrderState.CANCELED
++        )
++        assert financial_count(current) == before + 1
++        assert len(outbox(current.fill)) == len(events) + 1
++        assert fill_count(current.fill) == int(action == "fill")
++        assert_current(current)
++        assert not store._closed

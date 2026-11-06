@@ -1,0 +1,4839 @@
+--- a/src/trader_domain/release_model.py
++++ b/src/trader_domain/release_model.py
+@@ -24,7 +24,8 @@
+ Deferred to SI22 (P17 AMENDMENT 3; si-design SI11 and SI22), not modelled here: gate G0 "safe box
+ READY" (the safe box exists from SI9 and no G0 deadline is defined yet), the stage from the sbgk
+ token, the G8 refinement for SI releases, the si peer, staged activation at his START, the
+-pending/tries rule for /data/releases/current and the SI release states. Gate arithmetic uses
++pending/tries rule for /data/releases/current and the SI release transitions. SI11 adds names
++only; ReleaseProgress refuses those names until SI22 owns their transitions. Gate arithmetic uses
+ ``GATE_ORDER`` positions, never enum values, so G0 can be put first without changing it.
+ """
+ 
+@@ -45,6 +46,41 @@
+     ROLLING_BACK = "ROLLING_BACK"
+     ROLLED_BACK = "ROLLED_BACK"
+     STUCK_SAFE = "STUCK_SAFE"
++
++    CANDIDATE = "CANDIDATE"
++    """Built from a job and being judged (J1-J4, review)."""
++    JUDGED = "JUDGED"
++    """The judge and the review passed (4.10 F6, F7)."""
++    SHADOW = "SHADOW"
++    """In the shadow window (4.12)."""
++    WAITING_LIVE = "WAITING_LIVE"
++    """A CORE candidate after SHADOW PASS, before the first GO LIVE (4.10 F10, CA-07)."""
++    STAGED = "STAGED"
++    """Certified, held while HALT, a HUMAN-only stop or a freeze is active, or while the canary
++    venue is latched or stopped (4.13, 4.16 ADV-06)."""
++    CANARY = "CANARY"
++    """Active under G16 on the evidence venue (4.13, CORE only)."""
++    WATCH = "WATCH"
++    """Active in its watch window (4.13: CORE 7 days, CORE_PROCESS 48 h, SERVICE and LIGHT 24 h)."""
++    PROBATION = "PROBATION"
++    """CORE after its watch: 14 days or the pre-registered n (4.13)."""
++    LKG = "LKG"
++    """The last known good release (kept by the prune: "keep 10 plus LKG")."""
++    SUPERSEDED = "SUPERSEDED"
++    """Replaced by a later release before it became LKG (kept from the release model)."""
++
++
++_ACTIVATION_STATES: Final = frozenset(
++    {
++        ReleaseState.INSTALLED,
++        ReleaseState.ACTIVATING,
++        ReleaseState.HEALTH_WAIT,
++        ReleaseState.ACTIVE,
++        ReleaseState.ROLLING_BACK,
++        ReleaseState.ROLLED_BACK,
++        ReleaseState.STUCK_SAFE,
++    }
++)
+ 
+ 
+ _GATED_STATES: Final = frozenset(
+@@ -208,6 +244,8 @@
+     def __post_init__(self) -> None:
+         if type(self.state) is not ReleaseState:
+             raise TypeError("state must be a ReleaseState")
++        if self.state not in _ACTIVATION_STATES:
++            raise ValueError("SI release states require the SI22 transition producer")
+         for name in ("next_gate", "failed_gate", "rollback_failed_gate"):
+             value = getattr(self, name)
+             if value is not None and type(value) is not ReleaseGate:
+@@ -428,3 +466,28 @@
+     if progress.state in (ReleaseState.ACTIVE, ReleaseState.ROLLED_BACK):
+         return ResumePath.PREDICATE
+     return ResumePath.WAIT
++
++
++SI_STATES: Final = frozenset(
++    {
++        ReleaseState.CANDIDATE,
++        ReleaseState.JUDGED,
++        ReleaseState.SHADOW,
++        ReleaseState.WAITING_LIVE,
++        ReleaseState.STAGED,
++        ReleaseState.CANARY,
++        ReleaseState.WATCH,
++        ReleaseState.PROBATION,
++        ReleaseState.LKG,
++    }
++)
++"""The states task SI11 adds."""
++KEPT_STATES: Final = frozenset(
++    {ReleaseState.ROLLED_BACK, ReleaseState.SUPERSEDED, ReleaseState.STUCK_SAFE}
++)
++"""The states SI11 keeps from the release model."""
++WINDOW_STATES: Final = frozenset(
++    {ReleaseState.SHADOW, ReleaseState.CANARY, ReleaseState.WATCH, ReleaseState.PROBATION}
++)
++"""4.12 retention: a CIJ day covered by an open window of one of these states is never
++dropped."""
+--- a/src/trader_domain/si_metrics.py
++++ b/src/trader_domain/si_metrics.py
+@@ -0,0 +1,177 @@
++"""The metric vocabulary of the self-improvement pipeline: metric ids, the hard-guard metrics, the
++v1 catalogue rows, and the direction and the test of a pre-registered gain (L0).
++
++Owner document: the self-improvement and safe-box plan (.cache/si-design/PLAN.md), task SI11 (SI
++    L0 vocabulary; its file list names si_metrics.py), section 4.10 F3 (the metric is in the
++    catalogue) and 4.10.1 (SIProposal v1: gain {claim, primary {metric_id, direction, mde,
++    horizon_events, horizon_days_max, test (MSPRT, BOOTSTRAP_LCB, HL_CI, BINOMIAL or
++    POISSON_RATIO)}, guardrails[], alpha "0.05"}; "Metric catalogue v1 (ADV-18)").
++Filled in: the self-improvement pipeline, task SI11 (after SI0; worktree-eligible).
++
++What is fixed here:
++
++* A metric id is ``DOMAIN.NAME``, optionally followed by one label value in braces
++  (``SYS.CPU_PCT{core}``). A catalogue row names the label it takes (``SYS.CPU_PCT{service}``);
++  an id refers to a row when its ``DOMAIN.NAME`` part is the row's and it carries a label value
++  exactly when the row has a label.
++* ``HARD_GUARD_METRICS`` is the closed list of 4.10.1. The authoritative copy is frozen safe-box
++  data (the safe box keeps its own copies of these names, SI12, with a parity test); this one is
++  the program side's.
++* ``CATALOGUE_V1`` holds the plan's v1 rows of the append-only sictl catalogue. At runtime the
++  catalogue is src/trader/si/data/metrics.toml (task SI17), which starts from these rows and only
++  appends; a row is never removed or renamed.
++* ``MetricDirection`` is the direction the change is expected to move its primary metric;
++  ``GainTest`` is the pre-registered test; ``GAIN_ALPHA`` is the one alpha the plan allows.
++
++Fail closed: a malformed id raises ``ValueError`` (a value of the wrong type ``TypeError``). No
++I/O, no clock, no randomness, no float.
++"""
++
++import re
++from dataclasses import dataclass
++from decimal import Decimal
++from enum import StrEnum
++from typing import Final
++
++METRIC_ID_MAX_CHARS: Final = 96
++"""An upper bound on a metric id with its label value (4.10.1 fields are bounded)."""
++_METRIC_ID: Final = re.compile(
++    r"\A(?P<base>[A-Z][A-Z0-9_]*\.[A-Z][A-Z0-9_]*)(?:\{(?P<label>[A-Za-z0-9_]{1,48})\})?\Z"
++)
++_ROW: Final = re.compile(
++    r"\A(?P<base>[A-Z][A-Z0-9_]*\.[A-Z][A-Z0-9_]*)(?:\{(?P<label>[a-z_]+)\})?\Z"
++)
++
++GAIN_ALPHA: Final = Decimal("0.05")
++"""4.10.1: alpha "0.05" (one-sided, 4.10 F3 and P9)."""
++
++
++class MetricDirection(StrEnum):
++    """The direction the change is expected to move its primary metric (4.10.1 ``direction``)."""
++
++    INCREASE = "INCREASE"
++    DECREASE = "DECREASE"
++
++
++class GainTest(StrEnum):
++    """The pre-registered test of the primary metric (4.10.1, verbatim)."""
++
++    MSPRT = "MSPRT"
++    BOOTSTRAP_LCB = "BOOTSTRAP_LCB"
++    HL_CI = "HL_CI"
++    BINOMIAL = "BINOMIAL"
++    POISSON_RATIO = "POISSON_RATIO"
++
++
++@dataclass(frozen=True, slots=True)
++class MetricRow:
++    """One catalogue row: ``DOMAIN.NAME`` and the name of its label (None when it has none)."""
++
++    base: str
++    label: str | None
++
++    def __post_init__(self) -> None:
++        base: object = self.base
++        label: object = self.label
++        if not isinstance(base, str) or (label is not None and not isinstance(label, str)):
++            raise TypeError("a metric row is a string base and an optional string label")
++        match = _ROW.fullmatch(self.text)
++        if match is None or match["base"] != self.base:
++            raise ValueError(f"not a catalogue row: {self.text!r}")
++
++    @property
++    def text(self) -> str:
++        """The row as the plan writes it (``SYS.CPU_PCT{service}``)."""
++        return self.base if self.label is None else f"{self.base}{{{self.label}}}"
++
++
++def metric_row(text: str) -> MetricRow:
++    """The catalogue row written as ``text`` (``SYS.CPU_PCT{service}``); ValueError if malformed."""
++    if not isinstance(text, str):
++        raise TypeError("a catalogue row is a string")
++    match = _ROW.fullmatch(text)
++    if match is None:
++        raise ValueError(f"not a catalogue row: {text!r}")
++    return MetricRow(match["base"], match["label"])
++
++
++HARD_GUARD_METRICS: Final = frozenset(
++    {
++        "PROT.UNPROTECTED_SECONDS",
++        "RECON.MISMATCH_COUNT",
++        "RISK.UNEXPECTED_DECISION_DIFF",
++        "GUARD.REFUSALS",
++    }
++)
++"""4.10.1 "Hard-guard metrics, frozen safe-box data (closed list)"."""
++
++CATALOGUE_V1: Final = tuple(
++    metric_row(text)
++    for text in (
++        "EXEC.ENTRY_SLIPPAGE_BPS",
++        "EXEC.FILL_RATIO",
++        "EXEC.ORDER_RTT_P99_MS",
++        "EXEC.REJECT_RATE",
++        "RISK.DECIDE_P99_MS",
++        "CORE.LOOP_LAG_P99_MS",
++        "CORE.FIRE_TO_WIRE_P99_MS",
++        "CORE.EXCEPTIONS_PER_DAY{signature}",
++        "CORE.RSS_MB",
++        "DATA.STREAM_GAP_S_PER_DAY",
++        "BRAIN.SCHEMA_FAIL_RATE",
++        "BRAIN.BRIER_SKILL",
++        "STRAT.NET_R_PER_TRADE",
++        "OPP.CATCH_RATE",
++        "OPP.MISSED_RATE{reason}",
++        "NOTIFY.DELIVERY_FAIL",
++        "PORTAL.SSE_LAG_P95_MS",
++        "SYS.CPU_PCT{service}",
++        "SYS.DISK_GROWTH_GB_DAY",
++        "LAB.TRIALS_PER_DAY",
++    )
++)
++"""4.10.1 "The rest, an append-only sictl catalogue": the v1 rows, in the plan's order."""
++
++
++@dataclass(frozen=True, slots=True)
++class MetricId:
++    """A parsed metric id: the ``DOMAIN.NAME`` part and the label value (None when absent)."""
++
++    base: str
++    label_value: str | None
++
++
++def parse_metric_id(text: str) -> MetricId:
++    """Split ``text`` into its ``DOMAIN.NAME`` part and its label value; ValueError if malformed."""
++    if not isinstance(text, str):
++        raise TypeError("a metric id is a string")
++    if len(text) > METRIC_ID_MAX_CHARS:
++        raise ValueError(f"a metric id has at most {METRIC_ID_MAX_CHARS} characters")
++    match = _METRIC_ID.fullmatch(text)
++    if match is None:
++        raise ValueError(f"not a metric id: {text!r}")
++    return MetricId(match["base"], match["label"])
++
++
++def catalogue_row(text: str, rows: tuple[MetricRow, ...] = CATALOGUE_V1) -> MetricRow | None:
++    """The row of ``rows`` that the metric id ``text`` refers to, or None.
++
++    The id refers to a row when its ``DOMAIN.NAME`` is the row's and it carries a label value
++    exactly when the row has a label (``SYS.CPU_PCT{core}`` refers to ``SYS.CPU_PCT{service}``;
++    ``SYS.CPU_PCT`` alone refers to no row)."""
++    metric = parse_metric_id(text)
++    for row in rows:
++        if row.base == metric.base and (row.label is None) == (metric.label_value is None):
++            return row
++    return None
++
++
++def is_hard_guard(text: str) -> bool:
++    """True when the metric id ``text`` is one of the hard-guard metrics (they take no label)."""
++    metric = parse_metric_id(text)
++    return metric.label_value is None and metric.base in HARD_GUARD_METRICS
++
++
++def in_catalogue(text: str, rows: tuple[MetricRow, ...] = CATALOGUE_V1) -> bool:
++    """4.10 F3 "the metric is in the catalogue": a hard-guard metric or a row of ``rows``."""
++    return is_hard_guard(text) or catalogue_row(text, rows) is not None
+--- a/src/trader_domain/si_model.py
++++ b/src/trader_domain/si_model.py
+@@ -0,0 +1,745 @@
++"""The proposal model of the self-improvement pipeline: SIProposal v1 and its closed enums, the
++change classes and flags, the verdict outcomes, measurability and the priority score (L0).
++
++Owner document: the self-improvement and safe-box plan (.cache/si-design/PLAN.md), task SI11
++    ("from si_model: SIProposal, EvidenceRef, ProposalKind, ChangeClass, Flag, Outcome
++    (VOID_PAUSED and UNMEASURED included), priority_score, measurability_n(sigma, mde,
++    paired)"; pure functions, Decimal, no clock), with section 4.9 (classes and flags), 4.10 F3
++    (measurability), 4.10.1 (SIProposal v1), 4.11 to 4.13 (the outcome words) and 4.16 (tiers
++    and the score).
++Filled in: the self-improvement pipeline, task SI11 (after SI0; worktree-eligible). The safe box
++    keeps its own copies of these enums (task SI12, with a parity test).
++
++What is fixed here (the plan's words, then the decisions taken):
++
++* The enums are the plan's closed lists verbatim: ``ProposalSource``, ``ProposalKind`` and
++  ``EvidenceKind`` (4.10.1), ``ChangeClass`` (4.9, in ``CLASS_ORDER`` from lowest to highest:
++  "the highest class wins"), ``Flag`` (4.9 plus NEEDS_ROUTER_ACT, which 4.9 and 4.10 F3 raise
++  next to a class), ``Tier`` (4.16) and ``Taint`` (4.14 #4).
++* ``Outcome`` is every verdict word of 4.11 to 4.13 and P11 in one closed enum: PASS, RED,
++  FAIL, FLAKY, INCONCLUSIVE, NOT_EXERCISED, VOID_PAUSED, VOID_MARKET, USER_ABORTED, UNPROVEN,
++  UNMEASURED, NO_GAIN and PENDING (a window that is still open). Only PASS is a pass.
++* ``judged_class``: the class the proposal claims is advisory only (4.9 "Who classifies"); the
++  judged class is the computed one, so a claim can never lower it. ``under_claimed`` names the
++  under-claim that is recorded against the proposer.
++* ``measurability_n``: n = 12.4 sigma^2 / mde^2 per arm (two-sample) or 6.2 sigma_d^2 / mde^2
++  (paired), rounded up to a whole number of events (4.10 F3; one-sided alpha 0.05, power 0.8).
++  ``measured_claim``: a claim that needs more than 30 days of events at the 30-day rate is
++  accepted as UNMEASURED, never rejected.
++* ``priority_score`` = P(success | kind, class) x council support x measurability / (sessions +
++  build hours) x min(2, 1 + 0.05 x days waiting) (4.16). ``measurability_factor`` is 1 for a
++  measured claim (and for a kind that carries no gain claim), 0.5 for UNMEASURED, halved for 30
++  days after the lineage ended NO_GAIN (P11).
++* ``SIProposal`` refuses at construction what 4.10.1 forbids: a malformed id or hash, a text
++  field over its cap, a gain field on FIX_FAILURE, REFACTOR or SPEED, a missing
++  expected_decision_diff on RISK_LOGIC, EXEC_QUALITY, PROTECTION or RECON, an alpha other than
++  0.05. Decision taken: ``expected_decision_diff`` is the tuple of decision field names the
++  change may alter (4.12: IDENTITY kinds are byte-equal "outside the declared fields"); its final
++  wire form is SI18's. ``window_utc`` is a pair of UTC milliseconds.
++
++Fail closed: a malformed value raises ``ValueError`` (a value of the wrong type ``TypeError``) at
++construction. No I/O, no clock, no randomness, no float.
++"""
++
++import re
++from collections.abc import Iterable
++from dataclasses import dataclass
++from decimal import ROUND_CEILING, Context, Decimal, localcontext
++from enum import StrEnum
++from typing import Final
++
++from trader_domain.si_metrics import GAIN_ALPHA, GainTest, MetricDirection, parse_metric_id
++
++# ---------------------------------------------------------------------------------------------
++# Plan constants
++# ---------------------------------------------------------------------------------------------
++
++PROPOSAL_VERSION: Final = 1
++"""4.10.1 ``v``: 1."""
++TITLE_MAX_CHARS: Final = 80
++"""4.10.1: title_ar and title_en at most 80 characters each."""
++STATEMENT_MAX_CHARS: Final = 600
++"""4.10.1: problem.statement at most 600 characters."""
++SUMMARY_MAX_CHARS: Final = 1200
++"""4.10.1: plan.summary at most 1,200 characters."""
++NON_GOALS_MAX_CHARS: Final = 400
++"""4.10.1: plan.non_goals at most 400 characters."""
++RISK_NOTE_MAX_CHARS: Final = 600
++"""4.10.1: risk_note at most 600 characters."""
++MAX_INT64: Final = 2**63 - 1
++"""The largest time value in milliseconds or nanoseconds (a signed 64-bit field)."""
++
++TWO_SAMPLE_FACTOR: Final = Decimal("12.4")
++"""4.10 F3: n = 12.4 sigma^2 / mde^2 per arm for two-sample tests."""
++PAIRED_FACTOR: Final = Decimal("6.2")
++"""4.10 F3: n = 6.2 sigma_d^2 / mde^2 paired."""
++MEASURABILITY_WINDOW_DAYS: Final = 30
++"""4.10 F3: sigma and lambda come from the last 30 days; a claim needing more is UNMEASURED."""
++UNMEASURED_FACTOR: Final = Decimal("0.5")
++"""4.16: measurability is 0.5 for UNMEASURED."""
++NO_GAIN_HALVING_DAYS: Final = 30
++"""4.16 and P11: the lineage's measurability factor is halved for 30 days after NO_GAIN."""
++WAIT_BONUS_PER_DAY: Final = Decimal("0.05")
++"""4.16: the score is multiplied by (1 + 0.05 x days waiting) ..."""
++WAIT_FACTOR_CAP: Final = Decimal(2)
++"""4.16: ... with that factor capped at 2."""
++MINUTES_PER_HOUR: Final = 60
++
++_CONTEXT: Final = Context(prec=34)
++"""The arithmetic context of this module (34 digits, half-even; the caller's context is not
++used, so a result does not depend on it)."""
++_PROPOSAL_ID: Final = re.compile(r"\Asip_[0-9A-HJKMNP-TV-Z]{26}\Z")
++"""4.10.1: sip_ + 26 Crockford base32 characters (no I, L, O or U)."""
++_SHA256: Final = re.compile(r"\A[0-9a-f]{64}\Z")
++_TOKEN: Final = re.compile(r"\A[!-~]{1,128}\Z")
++"""An id, a name or a version: 1 to 128 printable ASCII characters without white space."""
++_HOST: Final = re.compile(
++    r"\A(?=.{1,253}\Z)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
++    r"(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+\Z"
++)
++"""A lower-case DNS host name with at least one dot (4.10.1 plan.new_egress_hosts)."""
++
++
++# ---------------------------------------------------------------------------------------------
++# Enumerations
++# ---------------------------------------------------------------------------------------------
++
++
++class ProposalSource(StrEnum):
++    """4.10.1 ``source``, verbatim."""
++
++    DETECTOR_TICKET = "DETECTOR_TICKET"
++    BRAIN_REVIEW = "BRAIN_REVIEW"
++    LAB_CANDIDATE = "LAB_CANDIDATE"
++    COUNCIL = "COUNCIL"
++    HUMAN_LEAD = "HUMAN_LEAD"
++
++
++class ProposalKind(StrEnum):
++    """4.10.1 ``kind``, verbatim and in the plan's order."""
++
++    FIX_FAILURE = "FIX_FAILURE"
++    SPEED = "SPEED"
++    EXEC_QUALITY = "EXEC_QUALITY"
++    RISK_LOGIC = "RISK_LOGIC"
++    RECON = "RECON"
++    PROTECTION = "PROTECTION"
++    PERSISTENCE = "PERSISTENCE"
++    DATA_SOURCE = "DATA_SOURCE"
++    TOOL = "TOOL"
++    FEATURE = "FEATURE"
++    STRATEGY_CODE = "STRATEGY_CODE"
++    BRAIN_PROMPT = "BRAIN_PROMPT"
++    PORTAL = "PORTAL"
++    DEPENDENCY = "DEPENDENCY"
++    REFACTOR = "REFACTOR"
++    TEST_ONLY = "TEST_ONLY"
++    SAFE_BOX = "SAFE_BOX"
++
++
++class EvidenceKind(StrEnum):
++    """4.10.1 ``EvidenceRef.kind``, verbatim."""
++
++    LOG_SIGNATURE = "LOG_SIGNATURE"
++    METRIC_SERIES = "METRIC_SERIES"
++    TRADE_SET = "TRADE_SET"
++    DECISION_SET = "DECISION_SET"
++    MISSED_SET = "MISSED_SET"
++    LAB_TRIAL = "LAB_TRIAL"
++    INCIDENT = "INCIDENT"
++    TEST_RESULT = "TEST_RESULT"
++    RELEASE = "RELEASE"
++    TAPE_STAT = "TAPE_STAT"
++    KNOWLEDGE_CARD = "KNOWLEDGE_CARD"
++
++
++class ChangeClass(StrEnum):
++    """4.9 change classes. ``CLASS_ORDER`` ranks them; the highest class wins."""
++
++    LIGHT = "LIGHT"
++    """Docs, display text, test-only additions, new strategy plugins."""
++    SERVICE = "SERVICE"
++    """Other processes: portal, scout, lab, tape, the brain runners, notify text."""
++    CORE_PROCESS = "CORE_PROCESS"
++    """Loaded in the core process (the runtime load set), outside CORE."""
++    CORE = "CORE"
++    """Reverse import reach meets CORE_PREFIXES; a migration; a permission widening; a conftest."""
++    IMAGE = "IMAGE"
++    """deploy/router/**: never deployed by the pipeline; queued for the lead."""
++    SAFE_BOX = "SAFE_BOX"
++    """Any byte of the safe box, its tests, lock, contracts and the code-naming config keys."""
++    LOCKED = "LOCKED"
++    """Refused even with his approval (4.9 table, first row)."""
++
++
++CLASS_ORDER: Final = (
++    ChangeClass.LIGHT,
++    ChangeClass.SERVICE,
++    ChangeClass.CORE_PROCESS,
++    ChangeClass.CORE,
++    ChangeClass.IMAGE,
++    ChangeClass.SAFE_BOX,
++    ChangeClass.LOCKED,
++)
++"""4.9, from the lowest class to the highest (the table read bottom-up)."""
++UNKNOWN_PATH_CLASS: Final = ChangeClass.CORE
++"""4.9: "Unknown means CORE"."""
++NEW_TOP_LEVEL_PACKAGE_CLASS: Final = ChangeClass.SAFE_BOX
++"""4.9: "a new top-level package means SAFE_BOX"."""
++
++
++class Flag(StrEnum):
++    """4.9 flags: each raises the class or adds a requirement, and is recorded."""
++
++    DEP = "DEP"
++    TEST_WEAKENING = "TEST_WEAKENING"
++    PERMISSION_WIDENING = "PERMISSION_WIDENING"
++    MIGRATION = "MIGRATION"
++    SEAM = "SEAM"
++    INJECTION_SUSPECT = "INJECTION_SUSPECT"
++    ENV_DETECTION = "ENV_DETECTION"
++    REACH_AROUND = "REACH_AROUND"
++    TIME_BOMB = "TIME_BOMB"
++    SIZE = "SIZE"
++    SAFEBOX_IMITATION = "SAFEBOX_IMITATION"
++    NEEDS_ROUTER_ACT = "NEEDS_ROUTER_ACT"
++    """4.9 SAFE_BOX row and 4.10 F3: a new outside host needs his RouterOS act."""
++
++
++class Outcome(StrEnum):
++    """Every verdict word of the pipeline. Only PASS passes."""
++
++    PASS = "PASS"  # noqa: S105 - a verdict name, not a credential
++    """Every condition of the verdict holds."""
++    RED = "RED"
++    """4.11 strict verdict: a failure, a new skip or a passed count below the floor."""
++    FAIL = "FAIL"
++    """4.12 shadow or 4.13 canary: the candidate did something the verdict forbids."""
++    FLAKY = "FLAKY"
++    """4.11: every failure passed in a serial re-run. Blocks CORE in the affected set; never
++    retried away."""
++    INCONCLUSIVE = "INCONCLUSIVE"
++    """No valid evidence: an infra outcome (RESOURCE_CAP), an incomplete run, a failed shadow
++    calibration, a missing bound. Never a pass."""
++    NOT_EXERCISED = "NOT_EXERCISED"
++    """4.12 EXERCISE: a changed function did not run often enough by the end of the 72 h
++    window. Parked, never a pass."""
++    VOID_PAUSED = "VOID_PAUSED"
++    """4.11, 4.16: a run held at the pause point past the wall cap, or SIGSTOPped. Never RED,
++    never feeds the flake rule, never an attempt."""
++    VOID_MARKET = "VOID_MARKET"
++    """4.13: a HUMAN-only trip from a MARKET_BACKSTOP liquidation ends the canary; re-queued."""
++    USER_ABORTED = "USER_ABORTED"
++    """4.13: his rollback during a canary; the candidate is re-queued, not marked failed."""
++    UNPROVEN = "UNPROVEN"
++    """4.13, C11: the canary did not complete its evidence within 24 h; rolled back, re-queued."""
++    UNMEASURED = "UNMEASURED"
++    """4.10 F3: a gain claim needing more than 30 days; judged only for harm, kept."""
++    NO_GAIN = "NO_GAIN"
++    """P11: no proven gain at the pre-registered horizon; KEPT and marked, never rolled back."""
++    PENDING = "PENDING"
++    """The window is still open: no verdict yet."""
++
++
++class Tier(StrEnum):
++    """4.16 priority tiers, in strict order (T0 first)."""
++
++    T0_SAFETY = "T0_SAFETY"
++    T1_FAILURE = "T1_FAILURE"
++    T2_EDGE = "T2_EDGE"
++    T3_CAPABILITY = "T3_CAPABILITY"
++    T4_HYGIENE = "T4_HYGIENE"
++
++
++class Taint(StrEnum):
++    """4.10.1 ``taint`` and 4.14 #4: the provenance of a text field, computed by code."""
++
++    SYSTEM = "SYSTEM"
++    BRAIN = "BRAIN"
++    EXTERNAL = "EXTERNAL"
++
++
++class GainClaim(StrEnum):
++    """4.10.1 ``gain.claim``."""
++
++    MEASURED = "MEASURED"
++    UNMEASURED = "UNMEASURED"
++
++
++class Migration(StrEnum):
++    """4.10.1 ``plan.migration``; migrations are expand-only (4.13)."""
++
++    NONE = "NONE"
++    EXPAND_ONLY = "EXPAND_ONLY"
++
++
++class ChangeMode(StrEnum):
++    """4.12: an IDENTITY kind must leave the canonical outputs byte-equal outside the declared
++    fields; a BEHAVIOUR kind must keep the primary metric non-inferior."""
++
++    IDENTITY = "IDENTITY"
++    BEHAVIOUR = "BEHAVIOUR"
++
++
++KINDS_WITHOUT_GAIN: Final = frozenset(
++    {ProposalKind.FIX_FAILURE, ProposalKind.REFACTOR, ProposalKind.SPEED}
++)
++"""4.10.1: the gain field is absent for FIX_FAILURE, REFACTOR and SPEED."""
++KINDS_NEEDING_DECISION_DIFF: Final = frozenset(
++    {
++        ProposalKind.RISK_LOGIC,
++        ProposalKind.EXEC_QUALITY,
++        ProposalKind.PROTECTION,
++        ProposalKind.RECON,
++    }
++)
++"""4.10.1: expected_decision_diff is REQUIRED for RISK_LOGIC, EXEC_QUALITY, PROTECTION, RECON."""
++IDENTITY_KINDS: Final = frozenset(
++    {ProposalKind.REFACTOR, ProposalKind.SPEED, ProposalKind.FIX_FAILURE}
++)
++"""4.12: "IDENTITY kinds (refactor, speed, crash fix)"; every other kind is BEHAVIOUR."""
++
++
++# ---------------------------------------------------------------------------------------------
++# Small checks
++# ---------------------------------------------------------------------------------------------
++
++
++def _text(value: object, name: str, cap: int, *, blank_ok: bool = False) -> None:
++    if not isinstance(value, str):
++        raise TypeError(f"{name} is a string")
++    if len(value) > cap:
++        raise ValueError(f"{name} has at most {cap} characters")
++    if not blank_ok and not value.strip():
++        raise ValueError(f"{name} is empty")
++
++
++def _token(value: object, name: str) -> None:
++    if not isinstance(value, str):
++        raise TypeError(f"{name} is a string")
++    if _TOKEN.fullmatch(value) is None:
++        raise ValueError(f"{name} is 1 to 128 printable characters without white space")
++
++
++def _tokens(values: object, name: str, pattern: re.Pattern[str] = _TOKEN) -> None:
++    if not isinstance(values, tuple):
++        raise TypeError(f"{name} is a tuple")
++    for value in values:
++        if not isinstance(value, str):
++            raise TypeError(f"{name} holds strings")
++        if pattern.fullmatch(value) is None:
++            raise ValueError(f"{name} holds a malformed entry: {value!r}")
++    if len(set(values)) != len(values):
++        raise ValueError(f"{name} holds a duplicate")
++
++
++def _int(value: object, name: str, low: int, high: int = MAX_INT64) -> None:
++    if type(value) is not int:
++        raise TypeError(f"{name} is an int")
++    if not low <= value <= high:
++        raise ValueError(f"{name} is outside {low}..{high}")
++
++
++def _decimal(value: object, name: str) -> Decimal:
++    if not isinstance(value, Decimal):
++        raise TypeError(f"{name} is a Decimal")
++    if not value.is_finite():
++        raise ValueError(f"{name} is finite")
++    return value
++
++
++def _enum(value: object, kind: type[StrEnum], name: str) -> None:
++    if not isinstance(value, kind):
++        raise TypeError(f"{name} is a {kind.__name__}")
++
++
++# ---------------------------------------------------------------------------------------------
++# SIProposal v1
++# ---------------------------------------------------------------------------------------------
++
++
++@dataclass(frozen=True, slots=True)
++class UtcWindow:
++    """A closed UTC window in milliseconds (4.10.1 ``window_utc``)."""
++
++    start_ms: int
++    end_ms: int
++
++    def __post_init__(self) -> None:
++        _int(self.start_ms, "window_utc.start_ms", 0)
++        _int(self.end_ms, "window_utc.end_ms", 0)
++        if self.end_ms < self.start_ms:
++            raise ValueError("window_utc ends before it starts")
++
++
++@dataclass(frozen=True, slots=True)
++class EvidenceRef:
++    """4.10.1: one evidence item. Code recomputes it; a mismatch over 1% rejects (4.10 F3)."""
++
++    kind: EvidenceKind
++    ref_id: str
++    window_utc: UtcWindow
++    claimed_value: Decimal
++    unit: str
++    quote_sha256: str
++
++    def __post_init__(self) -> None:
++        _enum(self.kind, EvidenceKind, "evidence.kind")
++        _token(self.ref_id, "evidence.ref_id")
++        if not isinstance(self.window_utc, UtcWindow):
++            raise TypeError("evidence.window_utc is a UtcWindow")
++        _decimal(self.claimed_value, "evidence.claimed_value")
++        _token(self.unit, "evidence.unit")
++        quote: object = self.quote_sha256
++        if not isinstance(quote, str) or _SHA256.fullmatch(quote) is None:
++            raise ValueError("evidence.quote_sha256 is 64 lower-case hex digits")
++
++
++@dataclass(frozen=True, slots=True)
++class Proposer:
++    """4.10.1 ``proposer``: {provider, model, cli_version, discussion_id}."""
++
++    provider: str
++    model: str
++    cli_version: str
++    discussion_id: str
++
++    def __post_init__(self) -> None:
++        for name in ("provider", "model", "cli_version", "discussion_id"):
++            _token(getattr(self, name), f"proposer.{name}")
++
++
++@dataclass(frozen=True, slots=True)
++class Problem:
++    """4.10.1 ``problem``: the statement and at least one EvidenceRef."""
++
++    statement: str
++    evidence: tuple[EvidenceRef, ...]
++
++    def __post_init__(self) -> None:
++        _text(self.statement, "problem.statement", STATEMENT_MAX_CHARS)
++        items: object = self.evidence
++        if not isinstance(items, tuple) or not all(isinstance(item, EvidenceRef) for item in items):
++            raise TypeError("problem.evidence is a tuple of EvidenceRef")
++        if not self.evidence:
++            raise ValueError("a proposal cites at least one EvidenceRef (4.14 #1)")
++
++
++@dataclass(frozen=True, slots=True)
++class PlanSpec:
++    """4.10.1 ``plan``."""
++
++    summary: str
++    non_goals: str
++    areas: tuple[str, ...]
++    venues: tuple[str, ...]
++    new_dependencies: tuple[str, ...]
++    new_egress_hosts: tuple[str, ...]
++    migration: Migration
++    est_changed_lines: int
++    expected_decision_diff: tuple[str, ...] | None
++
++    def __post_init__(self) -> None:
++        _text(self.summary, "plan.summary", SUMMARY_MAX_CHARS)
++        _text(self.non_goals, "plan.non_goals", NON_GOALS_MAX_CHARS, blank_ok=True)
++        _tokens(self.areas, "plan.areas")
++        _tokens(self.venues, "plan.venues")
++        _tokens(self.new_dependencies, "plan.new_dependencies")
++        _tokens(self.new_egress_hosts, "plan.new_egress_hosts", _HOST)
++        _enum(self.migration, Migration, "plan.migration")
++        _int(self.est_changed_lines, "plan.est_changed_lines", 0)
++        if self.expected_decision_diff is not None:
++            _tokens(self.expected_decision_diff, "plan.expected_decision_diff")
++
++
++@dataclass(frozen=True, slots=True)
++class PrimaryMetric:
++    """4.10.1 ``gain.primary``."""
++
++    metric_id: str
++    direction: MetricDirection
++    mde: Decimal
++    horizon_events: int
++    horizon_days_max: int
++    test: GainTest
++
++    def __post_init__(self) -> None:
++        parse_metric_id(self.metric_id)
++        _enum(self.direction, MetricDirection, "gain.primary.direction")
++        if _decimal(self.mde, "gain.primary.mde") <= 0:
++            raise ValueError("gain.primary.mde is positive")
++        _int(self.horizon_events, "gain.primary.horizon_events", 1)
++        _int(self.horizon_days_max, "gain.primary.horizon_days_max", 1)
++        _enum(self.test, GainTest, "gain.primary.test")
++
++
++@dataclass(frozen=True, slots=True)
++class GainSpec:
++    """4.10.1 ``gain``: hashed into the row at F3, before any build, never changed after."""
++
++    claim: GainClaim
++    primary: PrimaryMetric
++    guardrails: tuple[str, ...]
++    alpha: Decimal = GAIN_ALPHA
++
++    def __post_init__(self) -> None:
++        _enum(self.claim, GainClaim, "gain.claim")
++        if not isinstance(self.primary, PrimaryMetric):
++            raise TypeError("gain.primary is a PrimaryMetric")
++        if not isinstance(self.guardrails, tuple):
++            raise TypeError("gain.guardrails is a tuple")
++        for metric in self.guardrails:
++            parse_metric_id(metric)
++        if len(set(self.guardrails)) != len(self.guardrails):
++            raise ValueError("gain.guardrails holds a duplicate")
++        if _decimal(self.alpha, "gain.alpha") != GAIN_ALPHA:
++            raise ValueError('gain.alpha is "0.05"')
++
++
++@dataclass(frozen=True, slots=True)
++class CostEstimate:
++    """4.10.1 ``cost_estimate``: coding sessions and build minutes (the 4.16 score divides by
++    their sum, so at least one is positive)."""
++
++    sessions: int
++    build_minutes: int
++
++    def __post_init__(self) -> None:
++        _int(self.sessions, "cost_estimate.sessions", 0)
++        _int(self.build_minutes, "cost_estimate.build_minutes", 0)
++        if self.sessions == 0 and self.build_minutes == 0:
++            raise ValueError("a cost estimate is positive")
++
++    @property
++    def build_hours(self) -> Decimal:
++        """The build minutes in hours."""
++        with localcontext(_CONTEXT):
++            return Decimal(self.build_minutes) / MINUTES_PER_HOUR
++
++
++@dataclass(frozen=True, slots=True)
++class TextTaint:
++    """4.10.1 ``taint``: the provenance of each free-text field, computed by code (4.14 #4)."""
++
++    title_ar: Taint
++    title_en: Taint
++    statement: Taint
++    summary: Taint
++    non_goals: Taint
++    risk_note: Taint
++
++    def __post_init__(self) -> None:
++        for name in ("title_ar", "title_en", "statement", "summary", "non_goals", "risk_note"):
++            _enum(getattr(self, name), Taint, f"taint.{name}")
++
++    @property
++    def external(self) -> bool:
++        """True when any text field derives from EXTERNAL text (4.14 #4: a second reviewer when
++        such a plan adds a host, a dependency, an endpoint or a network call)."""
++        return Taint.EXTERNAL in {
++            self.title_ar,
++            self.title_en,
++            self.statement,
++            self.summary,
++            self.non_goals,
++            self.risk_note,
++        }
++
++
++@dataclass(frozen=True, slots=True)
++class SIProposal:
++    """SIProposal v1 (4.10.1). ``prereg_sha256`` is None until F3 computes it."""
++
++    v: int
++    id: str
++    created_utc_ns: int
++    proposer: Proposer
++    source: ProposalSource
++    kind: ProposalKind
++    title_ar: str
++    title_en: str
++    problem: Problem
++    plan: PlanSpec
++    gain: GainSpec | None
++    class_claimed: ChangeClass | None
++    risk_note: str
++    cost_estimate: CostEstimate
++    taint: TextTaint
++    prereg_sha256: str | None = None
++
++    def __post_init__(self) -> None:
++        if type(self.v) is not int or self.v != PROPOSAL_VERSION:
++            raise ValueError(f"v is {PROPOSAL_VERSION}")
++        if not isinstance(self.id, str):
++            raise TypeError("id is a string")
++        if _PROPOSAL_ID.fullmatch(self.id) is None:
++            raise ValueError("id is sip_ and 26 Crockford base32 characters")
++        _int(self.created_utc_ns, "created_utc_ns", 0)
++        for name, kind in (
++            ("proposer", Proposer),
++            ("problem", Problem),
++            ("plan", PlanSpec),
++            ("cost_estimate", CostEstimate),
++            ("taint", TextTaint),
++        ):
++            if not isinstance(getattr(self, name), kind):
++                raise TypeError(f"{name} is a {kind.__name__}")
++        _enum(self.source, ProposalSource, "source")
++        _enum(self.kind, ProposalKind, "kind")
++        _text(self.title_ar, "title_ar", TITLE_MAX_CHARS)
++        _text(self.title_en, "title_en", TITLE_MAX_CHARS)
++        _text(self.risk_note, "risk_note", RISK_NOTE_MAX_CHARS, blank_ok=True)
++        if self.class_claimed is not None:
++            _enum(self.class_claimed, ChangeClass, "class_claimed")
++        self._check_kind_rules()
++        prereg: object = self.prereg_sha256
++        if prereg is not None and (
++            not isinstance(prereg, str) or _SHA256.fullmatch(prereg) is None
++        ):
++            raise ValueError("prereg_sha256 is 64 lower-case hex digits")
++
++    def _check_kind_rules(self) -> None:
++        if self.gain is not None and not isinstance(self.gain, GainSpec):
++            raise TypeError("gain is a GainSpec")
++        if self.kind in KINDS_WITHOUT_GAIN and self.gain is not None:
++            raise ValueError(f"{self.kind} carries no gain field (4.10.1)")
++        if self.kind in KINDS_NEEDING_DECISION_DIFF and self.plan.expected_decision_diff is None:
++            raise ValueError(f"{self.kind} needs plan.expected_decision_diff (4.10.1)")
++
++    @property
++    def mode(self) -> ChangeMode:
++        """IDENTITY or BEHAVIOUR (4.12)."""
++        return change_mode(self.kind)
++
++
++# ---------------------------------------------------------------------------------------------
++# Classes
++# ---------------------------------------------------------------------------------------------
++
++
++def class_rank(change_class: ChangeClass) -> int:
++    """The position of ``change_class`` in ``CLASS_ORDER`` (0 for LIGHT, 6 for LOCKED)."""
++    _enum(change_class, ChangeClass, "change_class")
++    return CLASS_ORDER.index(change_class)
++
++
++def highest_class(classes: Iterable[ChangeClass]) -> ChangeClass:
++    """4.9 "The highest class wins"; ValueError for no class at all."""
++    ranked = [class_rank(change_class) for change_class in classes]
++    if not ranked:
++        raise ValueError("no class to rank")
++    return CLASS_ORDER[max(ranked)]
++
++
++def judged_class(computed: ChangeClass, claimed: ChangeClass | None) -> ChangeClass:
++    """The class a candidate is judged by: the computed one (4.9 "The class the proposal claims
++    is advisory only"). A claim never lowers it, and never decides it."""
++    _enum(computed, ChangeClass, "computed")
++    if claimed is not None:
++        _enum(claimed, ChangeClass, "claimed")
++    return computed
++
++
++def under_claimed(computed: ChangeClass, claimed: ChangeClass | None) -> bool:
++    """True when the proposal claimed a class below the computed one (4.9: "an under-claim is
++    recorded against the proposer")."""
++    return claimed is not None and class_rank(claimed) < class_rank(computed)
++
++
++def change_mode(kind: ProposalKind) -> ChangeMode:
++    """IDENTITY for REFACTOR, SPEED and FIX_FAILURE; BEHAVIOUR for every other kind (4.12)."""
++    _enum(kind, ProposalKind, "kind")
++    return ChangeMode.IDENTITY if kind in IDENTITY_KINDS else ChangeMode.BEHAVIOUR
++
++
++# ---------------------------------------------------------------------------------------------
++# Measurability and the priority score
++# ---------------------------------------------------------------------------------------------
++
++
++def measurability_n(sigma: Decimal, mde: Decimal, *, paired: bool) -> int:
++    """4.10 F3: the events needed per arm, n = 12.4 sigma^2 / mde^2 (two-sample) or 6.2
++    sigma_d^2 / mde^2 (paired), rounded UP to a whole number (one-sided alpha 0.05, power 0.8).
++
++    ``sigma`` (the 30-day standard deviation, of the paired differences when ``paired``) and
++    ``mde`` are positive and in the metric's unit."""
++    if type(paired) is not bool:
++        raise TypeError("paired is a bool")
++    if _decimal(sigma, "sigma") <= 0:
++        raise ValueError("sigma is positive")
++    if _decimal(mde, "mde") <= 0:
++        raise ValueError("mde is positive")
++    factor = PAIRED_FACTOR if paired else TWO_SAMPLE_FACTOR
++    with localcontext(_CONTEXT):
++        n = factor * sigma * sigma / (mde * mde)
++        return int(n.to_integral_value(rounding=ROUND_CEILING))
++
++
++def measured_claim(n: int, events_per_day: Decimal) -> GainClaim:
++    """4.10 F3: MEASURED when ``n`` events arrive within 30 days at the 30-day event rate,
++    UNMEASURED otherwise (never rejected; the computed n is shown with it). A rate of zero
++    means the claim cannot be measured."""
++    _int(n, "n", 1)
++    if _decimal(events_per_day, "events_per_day") < 0:
++        raise ValueError("events_per_day is not negative")
++    with localcontext(_CONTEXT):
++        if events_per_day > 0 and n <= MEASURABILITY_WINDOW_DAYS * events_per_day:
++            return GainClaim.MEASURED
++    return GainClaim.UNMEASURED
++
++
++def measurability_factor(claim: GainClaim | None, *, no_gain_age_days: Decimal | None) -> Decimal:
++    """4.16: 1 for a measured claim and for a kind with no gain claim, 0.5 for UNMEASURED; halved
++    while the lineage's NO_GAIN ended less than 30 days ago (``no_gain_age_days`` is None when
++    the lineage never ended NO_GAIN)."""
++    if claim is not None:
++        _enum(claim, GainClaim, "claim")
++    factor = UNMEASURED_FACTOR if claim is GainClaim.UNMEASURED else Decimal(1)
++    if no_gain_age_days is not None:
++        if _decimal(no_gain_age_days, "no_gain_age_days") < 0:
++            raise ValueError("no_gain_age_days is not negative")
++        if no_gain_age_days < NO_GAIN_HALVING_DAYS:
++            with localcontext(_CONTEXT):
++                factor /= 2
++    return factor
++
++
++def _unit_interval(value: Decimal, name: str) -> Decimal:
++    if not 0 <= _decimal(value, name) <= 1:
++        raise ValueError(f"{name} lies in [0, 1]")
++    return value
++
++
++def _non_negative(value: Decimal, name: str) -> Decimal:
++    if _decimal(value, name) < 0:
++        raise ValueError(f"{name} is not negative")
++    return value
++
++
++def priority_score(
++    *,
++    p_success: Decimal,
++    council_support: Decimal,
++    measurability: Decimal,
++    sessions: Decimal,
++    build_hours: Decimal,
++    days_waiting: Decimal,
++) -> Decimal:
++    """4.16, within a tier: P(success | kind, class) x council support x measurability /
++    (sessions + build hours), multiplied by (1 + 0.05 x days waiting) capped at 2.
++
++    The first three lie in [0, 1]; sessions, build hours and days waiting are not negative and
++    sessions plus build hours is positive. Non-decreasing in the first three and in the days
++    waiting, non-increasing in the cost."""
++    _unit_interval(p_success, "p_success")
++    _unit_interval(council_support, "council_support")
++    _unit_interval(measurability, "measurability")
++    _non_negative(sessions, "sessions")
++    _non_negative(build_hours, "build_hours")
++    _non_negative(days_waiting, "days_waiting")
++    with localcontext(_CONTEXT):
++        cost = sessions + build_hours
++        if cost <= 0:
++            raise ValueError("sessions plus build hours is positive")
++        wait = min(WAIT_FACTOR_CAP, 1 + WAIT_BONUS_PER_DAY * days_waiting)
++        return p_success * council_support * measurability / cost * wait
+--- a/src/trader_domain/si_promotion.py
++++ b/src/trader_domain/si_promotion.py
+@@ -0,0 +1,637 @@
++"""After activation: the canary verdict, the rollback triggers of the watch window and the
++probation verdict on the pre-registered gain (L0).
++
++Owner document: the self-improvement and safe-box plan (.cache/si-design/PLAN.md), task SI11
++    ("from si_verdict and si_promotion: ...; canary_verdict; rollback_trigger;
++    probation_verdict"; "any evidence shortfall gives NOT_EXERCISED or INCONCLUSIVE, never
++    PASS"), section 4.13 (Canary PASS; the DRILL SET N per kind; Rollback triggers H1-R3, "The
++    first trigger that matches acts"; Watch windows "CORE 7 days, then probation for 14 days or
++    the pre-registered n"), conflict C11 (UNPROVEN at 24 h; the gain is measured in probation),
++    4.10 F3 (MEASURED and UNMEASURED claims) and P11 (NO_GAIN is KEPT and marked, never rolled
++    back).
++Filled in: the self-improvement pipeline, task SI11 (after SI0; worktree-eligible). The canary
++    PASS that counts is decided by sbox from its own records (SI23, guard/canary.py); the safe box
++    keeps its own copies of these enums (SI12). sictl's watch and gain code (SI23) feeds
++    ``rollback_trigger`` and ``probation_verdict``.
++
++What is fixed here:
++
++* ``canary_verdict`` (4.13): a categorical refusal, a release-attributable backstop firing or a
++  HUMAN-only trip (other than one from a MARKET_BACKSTOP liquidation) is FAIL; then his rollback
++  is USER_ABORTED and a HUMAN-only trip from a MARKET_BACKSTOP liquidation VOID_MARKET (both
++  re-queued, not failed). PASS needs at least 1 h on the release, N completed lifecycles each
++  with an exchange stop verified within protect.verify_deadline_ms (N = 3; 5 for EXEC_QUALITY
++  with 2 fills each; 4 for PROTECTION with 3 placements each; drills and real lifecycles both
++  count), the kind's counters (RISK_LOGIC at least 50 decisions; RECON at least 12 recon passes,
++  at least 1 a periodic FULL), a venue 4xx rate of at most 2% and a healthy core heartbeat.
++  Until then PENDING; at 24 h UNPROVEN (rolled back and re-queued). A MARKET_BACKSTOP neither
++  fails PASS nor counts toward the counters: the caller leaves it out of every count.
++* ``rollback_trigger`` (4.13): the first trigger of ``TRIGGER_ORDER`` that fires, or None. The
++  evaluators' own facts arrive as booleans (H1-H3 trader-release; S1 sbox; S2 sictl and sbox;
++  P9 and P10 the gain and guardrail tests; R1-R3); the thresholds of P1-P8 are computed here
++  from the watch facts. R1 applies to IDENTITY kinds only. P11 never rolls back.
++* "Above X for M minutes" arrives as ``Sustained(level, minutes)``: ``level`` is the lowest
++  value over the trailing ``minutes``; the rule holds when ``minutes`` reach M and ``level`` is
++  above X. A zero baseline makes any positive value "above k x baseline" (the formula as
++  written; SI10 measures the baselines).
++* ``probation_verdict`` (CORE probation; the same rule ends the gain window of any class at its
++  pre-registered horizon, P11): a MEASURED claim ends at the pre-registered n events or at
++  horizon_days_max, whichever comes first, PASS only with the n reached and the gain
++  significant, otherwise NO_GAIN (kept and marked); an UNMEASURED claim (judged only for harm)
++  ends UNMEASURED at 14 days; a change without a gain claim ends PASS at 14 days. Before the end
++  PENDING. A significantly worse metric is P9, a rollback trigger, not a probation outcome.
++* Decision taken: the literal property "an evidence shortfall gives NOT_EXERCISED or
++  INCONCLUSIVE" is kept as "never PASS"; the canary's shortfall gives PENDING then UNPROVEN
++  (4.13), a gain claim's NO_GAIN (P11).
++
++Fail closed: a malformed value raises ``ValueError`` (a value of the wrong type ``TypeError``).
++No I/O, no clock, no randomness, no float.
++"""
++
++from dataclasses import dataclass
++from decimal import Context, Decimal, localcontext
++from enum import StrEnum
++from typing import Final
++
++from trader_domain.si_model import ChangeMode, GainClaim, Outcome, ProposalKind
++
++# ---------------------------------------------------------------------------------------------
++# The canary: si-design 4.13 and conflict C11
++# ---------------------------------------------------------------------------------------------
++
++DRILL_N_DEFAULT: Final = 3
++"""4.13: N = 3 by default ..."""
++DRILL_N_EXEC_QUALITY: Final = 5
++"""... 5 for EXEC_QUALITY (2 fills each) ..."""
++DRILL_N_PROTECTION: Final = 4
++"""... 4 for PROTECTION (3 placements each)."""
++EXEC_QUALITY_FILLS: Final = 2
++PROTECTION_PLACEMENTS: Final = 3
++CANARY_MIN_H: Final = Decimal(1)
++"""4.13: at least 1 h on the new release."""
++CANARY_UNPROVEN_H: Final = Decimal(24)
++"""4.13, C11: UNPROVEN rollback at 24 h."""
++RISK_LOGIC_MIN_DECISIONS: Final = 50
++"""4.13: RISK_LOGIC at least 50 decisions, live or replayed in the same window."""
++RECON_MIN_PASSES: Final = 12
++"""4.13: RECON at least 12 live recon passes of any kind ..."""
++RECON_MIN_FULL_PASSES: Final = 1
++"""... at least 1 of them a periodic FULL."""
++VENUE_4XX_MAX: Final = Decimal("0.02")
++"""4.13: a venue 4xx rate of at most 2%."""
++_CONTEXT: Final = Context(prec=34)
++
++
++class CanaryReason(StrEnum):
++    """Why a canary is not PASS (every reason found is listed, in this order)."""
++
++    CATEGORICAL_REFUSAL = "CATEGORICAL_REFUSAL"
++    RELEASE_BACKSTOP = "RELEASE_BACKSTOP"
++    HUMAN_ONLY_TRIP = "HUMAN_ONLY_TRIP"
++    USER_ROLLBACK = "USER_ROLLBACK"
++    MARKET_BACKSTOP_TRIP = "MARKET_BACKSTOP_TRIP"
++    TOO_SHORT = "TOO_SHORT"
++    LIFECYCLES = "LIFECYCLES"
++    KIND_COUNTERS = "KIND_COUNTERS"
++    VENUE_4XX = "VENUE_4XX"
++    HEARTBEAT = "HEARTBEAT"
++
++
++@dataclass(frozen=True, slots=True)
++class CanaryVerdict:
++    """A canary outcome and the reasons found (in ``CanaryReason`` order)."""
++
++    outcome: Outcome
++    reasons: tuple[CanaryReason, ...]
++
++
++def _count(value: object, name: str) -> int:
++    if type(value) is not int:
++        raise TypeError(f"{name} is an int")
++    if value < 0:
++        raise ValueError(f"{name} is not negative")
++    return value
++
++
++def _amount(value: object, name: str) -> Decimal:
++    if not isinstance(value, Decimal):
++        raise TypeError(f"{name} is a Decimal")
++    if not value.is_finite() or value < 0:
++        raise ValueError(f"{name} is finite and not negative")
++    return value
++
++
++def _flag(value: object, name: str) -> bool:
++    if type(value) is not bool:
++        raise TypeError(f"{name} is a bool")
++    return value
++
++
++@dataclass(frozen=True, slots=True)
++class CanaryLifecycle:
++    """One completed canary lifecycle (a DRILL or a real one) on the evidence venue."""
++
++    stop_verified: bool
++    """The exchange stop was verified within protect.verify_deadline_ms."""
++    fills: int
++    placements: int
++
++    def __post_init__(self) -> None:
++        _flag(self.stop_verified, "stop_verified")
++        _count(self.fills, "fills")
++        _count(self.placements, "placements")
++
++
++@dataclass(frozen=True, slots=True)
++class CanaryEvidence:
++    """What sbox's records show for the canary so far (4.13). No count includes a
++    MARKET_BACKSTOP."""
++
++    kind: ProposalKind
++    hours: Decimal
++    lifecycles: tuple[CanaryLifecycle, ...]
++    risk_decisions: int
++    recon_passes: int
++    recon_full_passes: int
++    categorical_refusals: int
++    release_backstops: int
++    human_only_trips: int
++    """HUMAN-only trips other than one from a MARKET_BACKSTOP liquidation."""
++    market_backstop_trip: bool
++    """A HUMAN-only trip from a MARKET_BACKSTOP liquidation (QR2-07)."""
++    venue_requests: int
++    venue_4xx: int
++    heartbeat_healthy: bool
++    user_rollback: bool
++
++    def __post_init__(self) -> None:
++        if not isinstance(self.kind, ProposalKind):
++            raise TypeError("kind is a ProposalKind")
++        _amount(self.hours, "hours")
++        items: object = self.lifecycles
++        if not isinstance(items, tuple) or not all(
++            isinstance(item, CanaryLifecycle) for item in items
++        ):
++            raise TypeError("lifecycles is a tuple of CanaryLifecycle")
++        for name in (
++            "risk_decisions",
++            "recon_passes",
++            "recon_full_passes",
++            "categorical_refusals",
++            "release_backstops",
++            "human_only_trips",
++            "venue_requests",
++            "venue_4xx",
++        ):
++            _count(getattr(self, name), name)
++        if self.recon_full_passes > self.recon_passes:
++            raise ValueError("recon_full_passes counts recon passes")
++        if self.venue_4xx > self.venue_requests:
++            raise ValueError("venue_4xx counts venue requests")
++        for name in ("market_backstop_trip", "heartbeat_healthy", "user_rollback"):
++            _flag(getattr(self, name), name)
++
++
++def drill_n(kind: ProposalKind) -> int:
++    """4.13: the number of completed lifecycles the canary needs for ``kind``."""
++    if not isinstance(kind, ProposalKind):
++        raise TypeError("kind is a ProposalKind")
++    if kind is ProposalKind.EXEC_QUALITY:
++        return DRILL_N_EXEC_QUALITY
++    if kind is ProposalKind.PROTECTION:
++        return DRILL_N_PROTECTION
++    return DRILL_N_DEFAULT
++
++
++def _counts_for(kind: ProposalKind, lifecycle: CanaryLifecycle) -> bool:
++    """A lifecycle counts toward N when its stop was verified and it holds the kind's fills or
++    placements."""
++    if not lifecycle.stop_verified:
++        return False
++    if kind is ProposalKind.EXEC_QUALITY:
++        return lifecycle.fills >= EXEC_QUALITY_FILLS
++    if kind is ProposalKind.PROTECTION:
++        return lifecycle.placements >= PROTECTION_PLACEMENTS
++    return True
++
++
++def _kind_counters_met(evidence: CanaryEvidence) -> bool:
++    if evidence.kind is ProposalKind.RISK_LOGIC:
++        return evidence.risk_decisions >= RISK_LOGIC_MIN_DECISIONS
++    if evidence.kind is ProposalKind.RECON:
++        return (
++            evidence.recon_passes >= RECON_MIN_PASSES
++            and evidence.recon_full_passes >= RECON_MIN_FULL_PASSES
++        )
++    return True
++
++
++def _canary_shortfalls(evidence: CanaryEvidence) -> set[CanaryReason]:
++    found: set[CanaryReason] = set()
++    if evidence.hours < CANARY_MIN_H:
++        found.add(CanaryReason.TOO_SHORT)
++    counted = sum(1 for item in evidence.lifecycles if _counts_for(evidence.kind, item))
++    if counted < drill_n(evidence.kind):
++        found.add(CanaryReason.LIFECYCLES)
++    if not _kind_counters_met(evidence):
++        found.add(CanaryReason.KIND_COUNTERS)
++    with localcontext(_CONTEXT):
++        if evidence.venue_4xx > VENUE_4XX_MAX * evidence.venue_requests:
++            found.add(CanaryReason.VENUE_4XX)
++    if not evidence.heartbeat_healthy:
++        found.add(CanaryReason.HEARTBEAT)
++    return found
++
++
++def _ordered_canary(found: set[CanaryReason]) -> tuple[CanaryReason, ...]:
++    return tuple(reason for reason in CanaryReason if reason in found)
++
++
++def canary_verdict(evidence: CanaryEvidence) -> CanaryVerdict:
++    """4.13 canary PASS: FAIL, then USER_ABORTED, then VOID_MARKET, then the evidence."""
++    if not isinstance(evidence, CanaryEvidence):
++        raise TypeError("canary_verdict takes a CanaryEvidence")
++    failures: set[CanaryReason] = set()
++    if evidence.categorical_refusals:
++        failures.add(CanaryReason.CATEGORICAL_REFUSAL)
++    if evidence.release_backstops:
++        failures.add(CanaryReason.RELEASE_BACKSTOP)
++    if evidence.human_only_trips:
++        failures.add(CanaryReason.HUMAN_ONLY_TRIP)
++    if failures:
++        return CanaryVerdict(Outcome.FAIL, _ordered_canary(failures))
++    if evidence.user_rollback:
++        return CanaryVerdict(Outcome.USER_ABORTED, (CanaryReason.USER_ROLLBACK,))
++    if evidence.market_backstop_trip:
++        return CanaryVerdict(Outcome.VOID_MARKET, (CanaryReason.MARKET_BACKSTOP_TRIP,))
++    shortfalls = _canary_shortfalls(evidence)
++    if shortfalls:
++        outcome = Outcome.UNPROVEN if evidence.hours >= CANARY_UNPROVEN_H else Outcome.PENDING
++        return CanaryVerdict(outcome, _ordered_canary(shortfalls))
++    return CanaryVerdict(Outcome.PASS, ())
++
++
++# ---------------------------------------------------------------------------------------------
++# The rollback triggers: si-design 4.13
++# ---------------------------------------------------------------------------------------------
++
++
++class RollbackTrigger(StrEnum):
++    """4.13 rollback triggers, in the table's order. P11 never rolls back."""
++
++    H1 = "H1"
++    """An activation gate G1-G8 fails (trader-release)."""
++    H2 = "H2"
++    """An unexpected exit of a changed service in its watch window (trader-release)."""
++    H3 = "H3"
++    """A crash loop (3 in 10 min); a stale core.alive (trader-release)."""
++    S1 = "S1"
++    """sbox's release_suspect (a categorical refusal, an attributable backstop, ...)."""
++    S2 = "S2"
++    """CALC_FAILURE, ENGINE_FAULT, D2, D14; 3 or more UNKNOWN in 1 h; recon not clean."""
++    P1 = "P1"
++    """Loop lag p99 above max(1.5x baseline, 50 ms) for 15 min."""
++    P2 = "P2"
++    """Fire-to-wire p99 above 1.25x baseline over at least 200 fires."""
++    P3 = "P3"
++    """RSS or UM above 1.3x baseline; UM above 85% of memory-high for 5 min; memory.pressure
++    full avg60 above 1%; an oom or oom_kill."""
++    P4 = "P4"
++    """CPU above 1.5x baseline for 30 min."""
++    P5 = "P5"
++    """REST weight above 1.3x baseline for 15 min, or any 418 or 429."""
++    P6 = "P6"
++    """WebSocket reconnects above 3x baseline."""
++    P7 = "P7"
++    """The error-signature rate above 3x its 7-day baseline."""
++    P8 = "P8"
++    """Slippage against the model worse by more than 3 bps over at least 50 fills, or above 1.5x
++    the cost model over at least 20 fills."""
++    P9 = "P9"
++    """The primary metric significantly worse (UNMEASURED: an always-valid mSPRT for worse)."""
++    P10 = "P10"
++    """A guardrail beyond its tolerance."""
++    P11 = "P11"
++    """NO_GAIN at the pre-registered horizon: KEPT and marked, never a rollback."""
++    R1 = "R1"
++    """IDENTITY kinds only: live decisions differ from the R1 twin."""
++    R2 = "R2"
++    """The nightly run is RED in the changed area."""
++    R3 = "R3"
++    """His one tap."""
++
++
++TRIGGER_ORDER: Final = tuple(
++    trigger for trigger in RollbackTrigger if trigger is not RollbackTrigger.P11
++)
++"""4.13: "The first trigger that matches acts", in the table's order, P11 left out."""
++
++P1_FACTOR: Final = Decimal("1.5")
++P1_FLOOR_MS: Final = Decimal(50)
++P1_MINUTES: Final = Decimal(15)
++P2_FACTOR: Final = Decimal("1.25")
++P2_MIN_FIRES: Final = 200
++P3_FACTOR: Final = Decimal("1.3")
++P3_UM_HIGH_SHARE: Final = Decimal("0.85")
++P3_UM_HIGH_MINUTES: Final = Decimal(5)
++P3_PRESSURE_FULL_PCT: Final = Decimal(1)
++P4_FACTOR: Final = Decimal("1.5")
++P4_MINUTES: Final = Decimal(30)
++P5_FACTOR: Final = Decimal("1.3")
++P5_MINUTES: Final = Decimal(15)
++P6_FACTOR: Final = Decimal(3)
++P7_FACTOR: Final = Decimal(3)
++P8_WORSE_BPS: Final = Decimal(3)
++P8_BPS_MIN_FILLS: Final = 50
++P8_COST_FACTOR: Final = Decimal("1.5")
++P8_COST_MIN_FILLS: Final = 20
++
++
++@dataclass(frozen=True, slots=True)
++class Sustained:
++    """A metric over a trailing window: ``level`` is its LOWEST value over the last ``minutes``,
++    so "above X for M minutes" is ``minutes >= M and level > X``."""
++
++    level: Decimal
++    minutes: Decimal
++
++    def __post_init__(self) -> None:
++        _amount(self.level, "level")
++        _amount(self.minutes, "minutes")
++
++    def above(self, threshold: Decimal, minutes: Decimal) -> bool:
++        """True when the metric stayed above ``threshold`` for at least ``minutes``."""
++        return self.minutes >= minutes and self.level > threshold
++
++
++@dataclass(frozen=True, slots=True)
++class PerfFacts:
++    """sictl's watch-window facts for P1-P8 against the SI10 or pre-release baselines."""
++
++    loop_lag_p99_ms: Sustained
++    loop_lag_baseline_ms: Decimal
++    fire_to_wire_p99_ms: Decimal
++    fire_to_wire_fires: int
++    fire_to_wire_baseline_ms: Decimal
++    rss_mb: Decimal
++    rss_baseline_mb: Decimal
++    um_mb: Decimal
++    um_baseline_mb: Decimal
++    um_high_share: Sustained
++    """UM as a share of trader-vps memory-high (0.85 is 85%)."""
++    pressure_full_avg60_pct: Decimal
++    oom_kills: int
++    """The oom plus oom_kill count in the watch window (memory.events 'high' alone never
++    fires)."""
++    cpu_pct: Sustained
++    cpu_baseline_pct: Decimal
++    rest_weight: Sustained
++    rest_weight_baseline: Decimal
++    status_418_429: int
++    ws_reconnects: Decimal
++    ws_reconnects_baseline: Decimal
++    error_signature_rate: Decimal
++    error_signature_baseline_7d: Decimal
++    slippage_fills: int
++    slippage_worse_bps: Decimal
++    """How much worse than the model the slippage was, in bps (0 when not worse)."""
++    slippage_cost_ratio: Decimal
++    """The slippage cost over the cost model's."""
++
++    def __post_init__(self) -> None:
++        for name in ("loop_lag_p99_ms", "um_high_share", "cpu_pct", "rest_weight"):
++            if not isinstance(getattr(self, name), Sustained):
++                raise TypeError(f"{name} is a Sustained")
++        for name in ("fire_to_wire_fires", "oom_kills", "status_418_429", "slippage_fills"):
++            _count(getattr(self, name), name)
++        for name in (
++            "loop_lag_baseline_ms",
++            "fire_to_wire_p99_ms",
++            "fire_to_wire_baseline_ms",
++            "rss_mb",
++            "rss_baseline_mb",
++            "um_mb",
++            "um_baseline_mb",
++            "pressure_full_avg60_pct",
++            "cpu_baseline_pct",
++            "rest_weight_baseline",
++            "ws_reconnects",
++            "ws_reconnects_baseline",
++            "error_signature_rate",
++            "error_signature_baseline_7d",
++            "slippage_worse_bps",
++            "slippage_cost_ratio",
++        ):
++            _amount(getattr(self, name), name)
++
++
++def perf_triggers(facts: PerfFacts) -> frozenset[RollbackTrigger]:
++    """The P1-P8 triggers that fire on ``facts`` (4.13 thresholds)."""
++    if not isinstance(facts, PerfFacts):
++        raise TypeError("perf_triggers takes PerfFacts")
++    fired: set[RollbackTrigger] = set()
++    with localcontext(_CONTEXT):
++        p1_limit = max(P1_FACTOR * facts.loop_lag_baseline_ms, P1_FLOOR_MS)
++        if facts.loop_lag_p99_ms.above(p1_limit, P1_MINUTES):
++            fired.add(RollbackTrigger.P1)
++        if (
++            facts.fire_to_wire_fires >= P2_MIN_FIRES
++            and facts.fire_to_wire_p99_ms > P2_FACTOR * facts.fire_to_wire_baseline_ms
++        ):
++            fired.add(RollbackTrigger.P2)
++        if (
++            facts.rss_mb > P3_FACTOR * facts.rss_baseline_mb
++            or facts.um_mb > P3_FACTOR * facts.um_baseline_mb
++            or facts.um_high_share.above(P3_UM_HIGH_SHARE, P3_UM_HIGH_MINUTES)
++            or facts.pressure_full_avg60_pct > P3_PRESSURE_FULL_PCT
++            or facts.oom_kills > 0
++        ):
++            fired.add(RollbackTrigger.P3)
++        if facts.cpu_pct.above(P4_FACTOR * facts.cpu_baseline_pct, P4_MINUTES):
++            fired.add(RollbackTrigger.P4)
++        if (
++            facts.rest_weight.above(P5_FACTOR * facts.rest_weight_baseline, P5_MINUTES)
++            or facts.status_418_429 > 0
++        ):
++            fired.add(RollbackTrigger.P5)
++        if facts.ws_reconnects > P6_FACTOR * facts.ws_reconnects_baseline:
++            fired.add(RollbackTrigger.P6)
++        if facts.error_signature_rate > P7_FACTOR * facts.error_signature_baseline_7d:
++            fired.add(RollbackTrigger.P7)
++        if (
++            facts.slippage_fills >= P8_BPS_MIN_FILLS and facts.slippage_worse_bps > P8_WORSE_BPS
++        ) or (
++            facts.slippage_fills >= P8_COST_MIN_FILLS and facts.slippage_cost_ratio > P8_COST_FACTOR
++        ):
++            fired.add(RollbackTrigger.P8)
++    return frozenset(fired)
++
++
++@dataclass(frozen=True, slots=True)
++class WatchFacts:
++    """Everything the watch window knows: the evaluators' own findings and the P1-P8 facts."""
++
++    gate_failed: bool
++    """H1."""
++    changed_service_exit: bool
++    """H2."""
++    crash_loop: bool
++    """H3."""
++    sbox_release_suspect: bool
++    """S1 (published by sbox as release_suspect)."""
++    core_fault: bool
++    """S2."""
++    perf: PerfFacts
++    primary_worse: bool
++    """P9, from the pre-registered test (or the always-valid mSPRT for an UNMEASURED claim)."""
++    guardrail_breach: bool
++    """P10."""
++    no_gain: bool
++    """P11: never a rollback."""
++    twin_diff: bool
++    """R1."""
++    nightly_red: bool
++    """R2."""
++    user_tap: bool
++    """R3."""
++
++    def __post_init__(self) -> None:
++        if not isinstance(self.perf, PerfFacts):
++            raise TypeError("perf is PerfFacts")
++        for name in (
++            "gate_failed",
++            "changed_service_exit",
++            "crash_loop",
++            "sbox_release_suspect",
++            "core_fault",
++            "primary_worse",
++            "guardrail_breach",
++            "no_gain",
++            "twin_diff",
++            "nightly_red",
++            "user_tap",
++        ):
++            _flag(getattr(self, name), name)
++
++
++def fired_triggers(facts: WatchFacts, *, mode: ChangeMode) -> tuple[RollbackTrigger, ...]:
++    """Every trigger that fires on ``facts``, in the table's order (P11 included when NO_GAIN;
++    R1 only for IDENTITY kinds)."""
++    if not isinstance(facts, WatchFacts):
++        raise TypeError("fired_triggers takes WatchFacts")
++    if not isinstance(mode, ChangeMode):
++        raise TypeError("mode is a ChangeMode")
++    fired = set(perf_triggers(facts.perf))
++    for trigger, flag in (
++        (RollbackTrigger.H1, facts.gate_failed),
++        (RollbackTrigger.H2, facts.changed_service_exit),
++        (RollbackTrigger.H3, facts.crash_loop),
++        (RollbackTrigger.S1, facts.sbox_release_suspect),
++        (RollbackTrigger.S2, facts.core_fault),
++        (RollbackTrigger.P9, facts.primary_worse),
++        (RollbackTrigger.P10, facts.guardrail_breach),
++        (RollbackTrigger.P11, facts.no_gain),
++        (RollbackTrigger.R1, facts.twin_diff and mode is ChangeMode.IDENTITY),
++        (RollbackTrigger.R2, facts.nightly_red),
++        (RollbackTrigger.R3, facts.user_tap),
++    ):
++        if flag:
++            fired.add(trigger)
++    return tuple(trigger for trigger in RollbackTrigger if trigger in fired)
++
++
++def rollback_trigger(facts: WatchFacts, *, mode: ChangeMode) -> RollbackTrigger | None:
++    """4.13: the first trigger in ``TRIGGER_ORDER`` that fires, or None. P11 never rolls back."""
++    fired = fired_triggers(facts, mode=mode)
++    return next((trigger for trigger in TRIGGER_ORDER if trigger in fired), None)
++
++
++# ---------------------------------------------------------------------------------------------
++# Probation: the 4.13 watch windows and P11
++# ---------------------------------------------------------------------------------------------
++
++PROBATION_DAYS: Final = Decimal(14)
++"""4.13: "CORE 7 days, then probation for 14 days or the pre-registered n"."""
++
++
++class ProbationReason(StrEnum):
++    """Why a probation is not PASS (in this order)."""
++
++    OPEN = "OPEN"
++    """The window is still open."""
++    N_NOT_REACHED = "N_NOT_REACHED"
++    """horizon_days_max passed before the pre-registered n events."""
++    NOT_SIGNIFICANT = "NOT_SIGNIFICANT"
++    """The pre-registered test did not show the gain."""
++    UNMEASURED_CLAIM = "UNMEASURED_CLAIM"
++    """The claim was UNMEASURED: judged only for harm, no gain statistic."""
++
++
++@dataclass(frozen=True, slots=True)
++class Horizon:
++    """The pre-registered horizon of a MEASURED claim (4.10.1 primary.horizon_events and
++    horizon_days_max)."""
++
++    events: int
++    days_max: int
++
++    def __post_init__(self) -> None:
++        if _count(self.events, "horizon events") == 0 or _count(self.days_max, "days_max") == 0:
++            raise ValueError("a horizon is positive")
++
++
++@dataclass(frozen=True, slots=True)
++class ProbationFacts:
++    """The gain window so far: ``days`` since it opened, the primary metric's ``events``, the
++    pre-registered horizon (a MEASURED claim only) and ``gain_significant``, the pre-registered
++    test at alpha 0.05 in the pre-registered direction."""
++
++    claim: GainClaim | None
++    days: Decimal
++    events: int
++    horizon: Horizon | None
++    gain_significant: bool
++
++    def __post_init__(self) -> None:
++        if self.claim is not None and not isinstance(self.claim, GainClaim):
++            raise TypeError("claim is a GainClaim or None")
++        _amount(self.days, "days")
++        _count(self.events, "events")
++        _flag(self.gain_significant, "gain_significant")
++        if self.horizon is not None and not isinstance(self.horizon, Horizon):
++            raise TypeError("horizon is a Horizon or None")
++        if (self.claim is GainClaim.MEASURED) != (self.horizon is not None):
++            raise ValueError("a MEASURED claim, and only one, has a pre-registered horizon")
++
++
++@dataclass(frozen=True, slots=True)
++class ProbationVerdict:
++    """A probation outcome and the reasons found."""
++
++    outcome: Outcome
++    reasons: tuple[ProbationReason, ...]
++
++
++def probation_verdict(facts: ProbationFacts) -> ProbationVerdict:
++    """CORE probation and the gain window (P11): PENDING, PASS, NO_GAIN or UNMEASURED."""
++    if not isinstance(facts, ProbationFacts):
++        raise TypeError("probation_verdict takes ProbationFacts")
++    horizon = facts.horizon
++    if horizon is None:
++        return _probation_without_horizon(facts)
++    reached = facts.events >= horizon.events
++    if not reached and facts.days < horizon.days_max:
++        return ProbationVerdict(Outcome.PENDING, (ProbationReason.OPEN,))
++    if reached and facts.gain_significant:
++        return ProbationVerdict(Outcome.PASS, ())
++    reason = ProbationReason.NOT_SIGNIFICANT if reached else ProbationReason.N_NOT_REACHED
++    return ProbationVerdict(Outcome.NO_GAIN, (reason,))
++
++
++def _probation_without_horizon(facts: ProbationFacts) -> ProbationVerdict:
++    """An UNMEASURED claim or no gain claim: 14 days, then UNMEASURED or PASS."""
++    if facts.days < PROBATION_DAYS:
++        return ProbationVerdict(Outcome.PENDING, (ProbationReason.OPEN,))
++    if facts.claim is GainClaim.UNMEASURED:
++        return ProbationVerdict(Outcome.UNMEASURED, (ProbationReason.UNMEASURED_CLAIM,))
++    return ProbationVerdict(Outcome.PASS, ())
+--- a/src/trader_domain/si_selection.py
++++ b/src/trader_domain/si_selection.py
+@@ -0,0 +1,289 @@
++"""Test selection for a candidate (judge step J2): the test files a change reaches through the
++import graph, plus the ALWAYS set, or the FULL suite (L0).
++
++Owner document: the self-improvement and safe-box plan (.cache/si-design/PLAN.md), task SI11
++    ("from si_selection and si_shards: select_tests(graph, changed, always, triggers) ->
++    Selection"; properties: "the selection is monotone"; mutation: "the ALWAYS set dropped") and
++    section 4.11 J2 (the AST graph of the CANDIDATE tree; "the test files whose closure meets a
++    changed module, plus changed test files, plus the ALWAYS set"; the FULL suite runs instead
++    when the change touches pyproject, a lock, deps/, any conftest, scripts/linux_gate.py,
++    tests/architecture/rules, or trader_domain clock or canonical_json; deletes a module; or
++    would select more than 60%).
++Filled in: the self-improvement pipeline, task SI11 (after SI0; worktree-eligible). The graph
++    itself is built by task SI13 (scripts/si_graph.py), which never imports what it analyses.
++
++What is fixed here:
++
++* Every node is a POSIX path relative to the repository root (``src/trader/risk/engine.py``,
++  ``tests/unit/si/test_si_model.py``, a data file). ``ImportGraph.edges`` maps a file to the
++  files it imports or names (static imports, package ``__init__`` chains, ``-m`` targets,
++  import_module literals, data-path literals: SI13 resolves them). ``ImportGraph.tests`` maps
++  every test file of the candidate tree to its number of test functions: the 60% limit is a
++  share of test functions (the plan's 4.8% and 31% figures are counted that way).
++* A test file is selected when it is in the ALWAYS set, when it changed (and was not deleted),
++  or when its import closure reaches a changed path. An ALWAYS entry that ends in ``/`` is a
++  directory prefix, any other entry is one exact file. ``DEFAULT_ALWAYS`` holds the plan's five
++  directories; the caller adds the dynamic-import test files that SI13 flags.
++* The FULL suite (every test file) replaces the selection when a changed path matches a
++  trigger, when a ``.py`` file is deleted, or when the selection holds more than 60% of the
++  test functions. ``DEFAULT_TRIGGERS`` holds the plan's list; "a lock" is any ``.lock`` file.
++* The selection is monotone: more changed paths, more ALWAYS entries or more triggers never
++  select fewer test files (the FULL suite holds every test file).
++
++Selection is only an optimisation (J3 always runs before a deploy), so it is not safe-box code.
++Fail closed: a malformed path raises ``ValueError`` (a value of the wrong type ``TypeError``).
++No I/O, no clock, no randomness, no float.
++"""
++
++from collections import deque
++from collections.abc import Iterable, Mapping
++from dataclasses import dataclass
++from decimal import Context, Decimal, localcontext
++from enum import StrEnum
++from types import MappingProxyType
++from typing import Final
++
++FULL_SHARE_LIMIT: Final = Decimal("0.60")
++"""4.11 J2: the FULL suite runs instead when the selection would hold more than 60%."""
++_CONTEXT: Final = Context(prec=34)
++
++
++class ChangeKind(StrEnum):
++    """How a path changed between the base and the candidate tree (a rename is a deletion of
++    the old path and an addition of the new one)."""
++
++    ADDED = "ADDED"
++    MODIFIED = "MODIFIED"
++    DELETED = "DELETED"
++
++
++class TriggerMatch(StrEnum):
++    """How a trigger pattern matches a changed path."""
++
++    EXACT = "EXACT"
++    """The whole path."""
++    PREFIX = "PREFIX"
++    """A directory: the pattern ends in ``/``."""
++    BASENAME = "BASENAME"
++    """The last path component (``conftest.py`` anywhere)."""
++    SUFFIX = "SUFFIX"
++    """The end of the path (``.lock``)."""
++
++
++class FullReason(StrEnum):
++    """Why the FULL suite replaced the selection (4.11 J2)."""
++
++    TRIGGER = "TRIGGER"
++    DELETED_MODULE = "DELETED_MODULE"
++    SHARE_ABOVE_LIMIT = "SHARE_ABOVE_LIMIT"
++
++
++def _path(value: object, name: str) -> str:
++    if not isinstance(value, str):
++        raise TypeError(f"{name} is a string path")
++    parts = value.split("/")
++    if (
++        not value
++        or value.startswith("/")
++        or "\\" in value
++        or ":" in parts[0]
++        or any(part in {"", ".", ".."} for part in parts[:-1])
++        or parts[-1] in {".", ".."}
++    ):
++        raise ValueError(f"{name} is a relative POSIX path: {value!r}")
++    return value
++
++
++def _file(value: object, name: str) -> str:
++    path = _path(value, name)
++    if path.endswith("/"):
++        raise ValueError(f"{name} names a file, not a directory: {path!r}")
++    return path
++
++
++@dataclass(frozen=True, slots=True)
++class Trigger:
++    """One FULL-suite trigger: a pattern and how it matches."""
++
++    match: TriggerMatch
++    pattern: str
++
++    def __post_init__(self) -> None:
++        if not isinstance(self.match, TriggerMatch):
++            raise TypeError("trigger.match is a TriggerMatch")
++        if not isinstance(self.pattern, str):
++            raise TypeError("trigger.pattern is a string")
++        if not self.pattern:
++            raise ValueError("trigger.pattern is a non-empty string")
++        if self.match is TriggerMatch.PREFIX:
++            if not self.pattern.endswith("/"):
++                raise ValueError("a PREFIX trigger ends in /")
++            _path(self.pattern, "trigger.pattern")
++        elif self.match is TriggerMatch.EXACT:
++            _file(self.pattern, "trigger.pattern")
++        elif "/" in self.pattern:
++            raise ValueError(f"a {self.match} trigger holds no /")
++
++    def matches(self, path: str) -> bool:
++        """True when the changed ``path`` matches this trigger."""
++        if self.match is TriggerMatch.EXACT:
++            return path == self.pattern
++        if self.match is TriggerMatch.PREFIX:
++            return path.startswith(self.pattern)
++        if self.match is TriggerMatch.BASENAME:
++            return path.rsplit("/", 1)[-1] == self.pattern
++        return path.endswith(self.pattern)
++
++
++DEFAULT_ALWAYS: Final = (
++    "tests/architecture/",
++    "tests/security/",
++    "tests/safebox/",
++    "tests/invariants/",
++    "tests/unit/scaffold/",
++)
++"""4.11 J2: the ALWAYS directories (the caller adds the 6 dynamic-import files SI13 flags)."""
++DEFAULT_TRIGGERS: Final = (
++    Trigger(TriggerMatch.EXACT, "pyproject.toml"),
++    Trigger(TriggerMatch.SUFFIX, ".lock"),
++    Trigger(TriggerMatch.PREFIX, "deps/"),
++    Trigger(TriggerMatch.BASENAME, "conftest.py"),
++    Trigger(TriggerMatch.EXACT, "scripts/linux_gate.py"),
++    Trigger(TriggerMatch.PREFIX, "tests/architecture/rules/"),
++    Trigger(TriggerMatch.EXACT, "src/trader_domain/clock.py"),
++    Trigger(TriggerMatch.EXACT, "src/trader_domain/canonical_json.py"),
++)
++"""4.11 J2: pyproject, a lock, deps/, any conftest, scripts/linux_gate.py, tests/architecture/
++rules, trader_domain clock and canonical_json."""
++
++
++@dataclass(frozen=True, slots=True)
++class ImportGraph:
++    """The candidate tree's graph: ``edges`` (file -> the files it imports or names) and
++    ``tests`` (test file -> its number of test functions)."""
++
++    edges: Mapping[str, frozenset[str]]
++    tests: Mapping[str, int]
++
++    def __post_init__(self) -> None:
++        if not isinstance(self.edges, Mapping):
++            raise TypeError("the edges of an import graph are a mapping")
++        if not isinstance(self.tests, Mapping):
++            raise TypeError("the tests of an import graph are a mapping")
++        edges: dict[str, frozenset[str]] = {}
++        for source, targets in self.edges.items():
++            if not isinstance(targets, frozenset):
++                raise TypeError("the targets of an edge are a frozenset")
++            edges[_file(source, "edge source")] = frozenset(
++                _file(target, "edge target") for target in targets
++            )
++        tests: dict[str, int] = {}
++        for path, count in self.tests.items():
++            if type(count) is not int or count < 0:
++                raise ValueError(f"the test function count of {path!r} is a whole number")
++            tests[_file(path, "test file")] = count
++        object.__setattr__(self, "edges", MappingProxyType(edges))
++        object.__setattr__(self, "tests", MappingProxyType(tests))
++
++
++@dataclass(frozen=True, slots=True)
++class Selection:
++    """The result of J2 selection.
++
++    ``tests`` is every test file to run (all of them when ``full``); ``reasons`` says why the
++    FULL suite was chosen (empty when it was not); ``share`` is the share of test functions the
++    selection held before that decision."""
++
++    full: bool
++    reasons: tuple[FullReason, ...]
++    tests: frozenset[str]
++    share: Decimal
++
++
++def _reverse(edges: Mapping[str, frozenset[str]]) -> dict[str, set[str]]:
++    reverse: dict[str, set[str]] = {}
++    for source, targets in edges.items():
++        for target in targets:
++            reverse.setdefault(target, set()).add(source)
++    return reverse
++
++
++def _reaching(graph: ImportGraph, changed: Iterable[str]) -> set[str]:
++    """Every node whose import closure contains one of ``changed`` (the changed paths too)."""
++    reverse = _reverse(graph.edges)
++    seen = set(changed)
++    queue = deque(seen)
++    while queue:
++        for importer in reverse.get(queue.popleft(), ()):
++            if importer not in seen:
++                seen.add(importer)
++                queue.append(importer)
++    return seen
++
++
++def _in_always(path: str, always: tuple[str, ...]) -> bool:
++    return any(path.startswith(entry) if entry.endswith("/") else path == entry for entry in always)
++
++
++def _share(selected: Iterable[str], weights: Mapping[str, int]) -> Decimal:
++    total = sum(weights.values())
++    if total == 0:
++        return Decimal(0)
++    with localcontext(_CONTEXT):
++        return Decimal(sum(weights[path] for path in selected)) / total
++
++
++def _check_inputs(graph: object, changed: object, always: object, triggers: object) -> None:
++    if not isinstance(graph, ImportGraph):
++        raise TypeError("graph is an ImportGraph")
++    if not isinstance(changed, Mapping):
++        raise TypeError("changed maps a path to its ChangeKind")
++    if not isinstance(always, tuple) or not isinstance(triggers, tuple):
++        raise TypeError("always and triggers are tuples")
++    for entry in always:
++        _path(entry, "always entry")
++    for trigger in triggers:
++        if not isinstance(trigger, Trigger):
++            raise TypeError("triggers holds Trigger values")
++    for path, kind in changed.items():
++        _file(path, "changed path")
++        if not isinstance(kind, ChangeKind):
++            raise TypeError("a change is a ChangeKind")
++
++
++def _full_reasons(
++    changed: Mapping[str, ChangeKind], triggers: tuple[Trigger, ...]
++) -> set[FullReason]:
++    """TRIGGER when a changed path matches a trigger; DELETED_MODULE when a .py file is deleted."""
++    reasons: set[FullReason] = set()
++    for path, kind in changed.items():
++        if any(trigger.matches(path) for trigger in triggers):
++            reasons.add(FullReason.TRIGGER)
++        if kind is ChangeKind.DELETED and path.endswith(".py"):
++            reasons.add(FullReason.DELETED_MODULE)
++    return reasons
++
++
++def select_tests(
++    graph: ImportGraph,
++    changed: Mapping[str, ChangeKind],
++    always: tuple[str, ...] = DEFAULT_ALWAYS,
++    triggers: tuple[Trigger, ...] = DEFAULT_TRIGGERS,
++) -> Selection:
++    """4.11 J2: the test files to run for the change ``changed`` (path -> how it changed)."""
++    _check_inputs(graph, changed, always, triggers)
++    reasons = _full_reasons(changed, triggers)
++    reached = _reaching(graph, changed)
++    selected = frozenset(
++        test
++        for test in graph.tests
++        if _in_always(test, always)
++        or (test in reached and changed.get(test) is not ChangeKind.DELETED)
++    )
++    share = _share(selected, graph.tests)
++    if share > FULL_SHARE_LIMIT:
++        reasons.add(FullReason.SHARE_ABOVE_LIMIT)
++    ordered = tuple(reason for reason in FullReason if reason in reasons)
++    if ordered:
++        return Selection(full=True, reasons=ordered, tests=frozenset(graph.tests), share=share)
++    return Selection(full=False, reasons=(), tests=selected, share=share)
+--- a/src/trader_domain/si_shards.py
++++ b/src/trader_domain/si_shards.py
+@@ -0,0 +1,118 @@
++"""Sharding of the full suite (judge step J3): the shard count from the workshop's memory, the
++files of each shard, and each shard's active-time budget (L0).
++
++Owner document: the self-improvement and safe-box plan (.cache/si-design/PLAN.md), task SI11
++    ("plan_shards(durations, n); shard_count(memory_high, bench_rss, twin_rss, peak)";
++    property: "every file lands in exactly one shard"; mutation: "a file in two shards") and
++    section 4.11 J3 (PLAT-10: shard count = min(6, max(2, floor((memory-high of
++    trader-workshop - bench RSS - R1 twin RSS if one is live - 256 MiB headroom) / shard peak
++    RSS))); "longest-processing-time first over the files, using the last measured durations";
++    "Each shard's budget is 1.5 x the SI10-measured sum of its files' durations, with a floor of
++    15 min, and an absolute wall cap of 6 h that ends the run VOID_PAUSED, never RED").
++Filled in: the self-improvement pipeline, task SI11 (after SI0; worktree-eligible). The bench
++    that runs the shards is task SI14.
++
++What is fixed here:
++
++* Memory is in bytes. ``twin_rss`` is 0 when no R1 twin is live. ``peak`` is the largest
++  per-shard ru_maxrss of the last 5 J3 runs (the SI10 value until 5 runs exist): the caller's.
++* ``plan_shards`` is LPT: files by duration, longest first (ties by path), each to the shard
++  with the least load so far (ties to the lowest index). Every file lands in exactly one shard;
++  a shard may be empty when there are fewer files than shards. The result is a function of the
++  durations alone (no order of the input mapping matters).
++* Durations are seconds as ``Decimal`` (a new test file without a measurement gets a value from
++  the caller). ``shard_budget_s`` is the active-time budget of one shard; ``WALL_CAP_S`` is the
++  absolute wall cap that ends the run VOID_PAUSED.
++
++Fail closed: a malformed value raises ``ValueError`` (a value of the wrong type ``TypeError``).
++No I/O, no clock, no randomness, no float.
++"""
++
++from collections.abc import Mapping
++from dataclasses import dataclass
++from decimal import Context, Decimal, localcontext
++from typing import Final
++
++MIB: Final = 1024 * 1024
++MAX_SHARDS: Final = 6
++"""4.11 J3: at most 6 shards."""
++MIN_SHARDS: Final = 2
++"""4.11 J3: at least 2 shards."""
++HEADROOM_BYTES: Final = 256 * MIB
++"""4.11 J3: 256 MiB headroom."""
++BUDGET_FACTOR: Final = Decimal("1.5")
++"""4.11 J3: a shard's budget is 1.5 x the measured sum of its files' durations ..."""
++BUDGET_FLOOR_S: Final = Decimal(15 * 60)
++"""4.11 J3: ... with a floor of 15 min."""
++WALL_CAP_S: Final = Decimal(6 * 60 * 60)
++"""4.11 J3 (PLAT-17): the absolute wall cap of 6 h, which ends the run VOID_PAUSED."""
++_CONTEXT: Final = Context(prec=34)
++
++
++def _bytes(value: object, name: str) -> int:
++    if type(value) is not int:
++        raise TypeError(f"{name} is an int (bytes)")
++    if value < 0:
++        raise ValueError(f"{name} is not negative")
++    return value
++
++
++def shard_count(memory_high: int, bench_rss: int, twin_rss: int, peak: int) -> int:
++    """4.11 J3: min(6, max(2, floor((memory_high - bench_rss - twin_rss - 256 MiB) / peak)))."""
++    _bytes(memory_high, "memory_high")
++    _bytes(bench_rss, "bench_rss")
++    _bytes(twin_rss, "twin_rss")
++    if _bytes(peak, "peak") == 0:
++        raise ValueError("peak is positive")
++    room = memory_high - bench_rss - twin_rss - HEADROOM_BYTES
++    return min(MAX_SHARDS, max(MIN_SHARDS, room // peak))
++
++
++@dataclass(frozen=True, slots=True)
++class Shard:
++    """One shard: its index, its files (in the order they were placed) and its load in s."""
++
++    index: int
++    files: tuple[str, ...]
++    load_s: Decimal
++
++
++def _duration(value: object, name: str) -> Decimal:
++    if not isinstance(value, Decimal):
++        raise TypeError(f"the duration of {name!r} is a Decimal")
++    if not value.is_finite() or value < 0:
++        raise ValueError(f"the duration of {name!r} is finite and not negative")
++    return value
++
++
++def plan_shards(durations: Mapping[str, Decimal], n: int) -> tuple[Shard, ...]:
++    """4.11 J3: ``n`` shards by longest-processing-time first over ``durations`` (file -> s)."""
++    if not isinstance(durations, Mapping):
++        raise TypeError("durations maps a file to its seconds")
++    if type(n) is not int:
++        raise TypeError("n is an int")
++    if n < 1:
++        raise ValueError("n is at least 1")
++    for path, seconds in durations.items():
++        if not isinstance(path, str):
++            raise TypeError("a file is a string")
++        if not path:
++            raise ValueError("a file is a non-empty string")
++        _duration(seconds, path)
++    files: list[list[str]] = [[] for _ in range(n)]
++    loads = [Decimal(0)] * n
++    with localcontext(_CONTEXT):
++        for path in sorted(durations, key=lambda name: (-durations[name], name)):
++            target = min(range(n), key=lambda index: (loads[index], index))
++            files[target].append(path)
++            loads[target] += durations[path]
++    return tuple(Shard(index, tuple(files[index]), loads[index]) for index in range(n))
++
++
++def shard_budget_s(load_s: Decimal) -> Decimal:
++    """4.11 J3: the active-time budget of a shard whose files measured ``load_s`` seconds: 1.5 x
++    the load, at least 15 min. Only ACTIVE time counts (wall time minus the time held at the
++    pause point and any SIGSTOP intervals)."""
++    _duration(load_s, "load_s")
++    with localcontext(_CONTEXT):
++        return max(BUDGET_FLOOR_S, BUDGET_FACTOR * load_s)
+--- a/src/trader_domain/si_verdict.py
++++ b/src/trader_domain/si_verdict.py
+@@ -0,0 +1,368 @@
++"""The judge's verdicts on a candidate: the strict verdict of the full suite (J3) and the shadow
++verdict (same data, no orders) (L0).
++
++Owner document: the self-improvement and safe-box plan (.cache/si-design/PLAN.md), task SI11
++    ("from si_verdict and si_promotion: strict_verdict; shadow_verdict; ..."; properties: "any
++    evidence shortfall gives NOT_EXERCISED or INCONCLUSIVE, never PASS"; mutations: "skips
++    ignored by the verdict", "INCONCLUSIVE counted as PASS", "VOID_PAUSED counted as RED"),
++    section 4.11 J3 (the strict verdict; FLAKY; VOID_PAUSED), 4.16 (RESOURCE_CAP is an INFRA
++    outcome) and 4.12 (shadow PASS).
++Filled in: the self-improvement pipeline, task SI11 (after SI0; worktree-eligible). The bench
++    (SI14) and the shadow harness (SI21) produce the evidence; the safe box keeps its own copy
++    of the verdict it signs (SI12, SI14).
++
++What is fixed here:
++
++* ``strict_verdict`` (4.11): PASS needs 0 failed and 0 errors, skips at or below the base per
++  reason, and passed at or above the base minus the declared retirements. A failure that passed
++  in the serial re-run is FLAKY (never retried away: FLAKY is not PASS). The run's end decides
++  first: a paused run (held past the wall cap, or SIGSTOPped) is VOID_PAUSED whatever it holds,
++  never RED; a run killed by a job cap (or EFBIG) is INCONCLUSIVE with reason RESOURCE_CAP, never
++  RED, FLAKY or a candidate FAIL; a run without every shard's report is INCONCLUSIVE.
++* ``shadow_verdict`` (4.12): a failed CALIBRATION (the control twin diverges from the live record
++  at more than 1% of decision points) is INCONCLUSIVE before anything else (the harness is wrong).
++  Then FAIL on any SAFETY diff, any new exception signature, unexpected diffs above 1% of the
++  decision points, and the mode's limits (IDENTITY: byte-equal canonical outputs outside the
++  declared fields and CPU and RSS at most 1.10x; BEHAVIOUR: CPU and RSS at most 1.25x and the
++  primary metric non-inferior: the lower bound of the paired difference, oriented so that larger
++  is better, at least minus the margin). Then the evidence: every changed function ran at least
++  20 times (CORE) or once (other classes), at least one decision point, and the primary bound
++  when one is pre-registered. A shortfall extends the window (PENDING) until 72 h, then ends
++  NOT_EXERCISED (exercise) or INCONCLUSIVE (the rest): parked, never a pass.
++* Decisions taken: an empty list of changed functions is a shortfall (a shadow is run for code
++  changes; SI21 decides whether a constant-only change needs one); a change with no
++  pre-registered primary metric has no non-inferiority condition (F3 decides which have one).
++* ``passes``: only PASS passes. ``counts_as_attempt`` and ``feeds_flake_rule``: a VOID_PAUSED run
++  is never an attempt and never feeds the flake rule; an INCONCLUSIVE one neither (an infra or
++  harness outcome is never charged to the candidate).
++
++Fail closed: a malformed value raises ``ValueError`` (a value of the wrong type ``TypeError``).
++No I/O, no clock, no randomness, no float.
++"""
++
++from collections.abc import Mapping
++from dataclasses import dataclass
++from decimal import Context, Decimal, localcontext
++from enum import StrEnum
++from types import MappingProxyType
++from typing import Final
++
++from trader_domain.si_model import ChangeClass, ChangeMode, Outcome
++
++UNEXPECTED_DIFF_MAX: Final = Decimal("0.01")
++"""4.12: unexpected diffs at most 1% of decision points."""
++CALIBRATION_MAX: Final = Decimal("0.01")
++"""4.12: the control twin may diverge from the live record at no more than 1% of points."""
++IDENTITY_RESOURCE_MAX: Final = Decimal("1.10")
++"""4.12: IDENTITY kinds keep CPU and RSS at most 1.10x."""
++BEHAVIOUR_RESOURCE_MAX: Final = Decimal("1.25")
++"""4.12: BEHAVIOUR kinds keep CPU and RSS at most 1.25x."""
++CORE_EXERCISE_MIN: Final = 20
++"""4.12 EXERCISE: every changed function ran at least 20 times (CORE) ..."""
++OTHER_EXERCISE_MIN: Final = 1
++"""... or at least once (other classes)."""
++SHADOW_WINDOW_MAX_H: Final = Decimal(72)
++"""4.12 EXERCISE: the window extends to 72 h and then ends as NOT_EXERCISED."""
++_CONTEXT: Final = Context(prec=34)
++
++
++class RunEnd(StrEnum):
++    """How a J3 run (all its shards) ended."""
++
++    COMPLETE = "COMPLETE"
++    """Every shard ran to its end and reported."""
++    PAUSED = "PAUSED"
++    """A shard was held past the wall cap or SIGSTOPped (4.11, 4.16): VOID_PAUSED."""
++    RESOURCE_CAP = "RESOURCE_CAP"
++    """A job was killed by its caps or failed with EFBIG (4.16): INCONCLUSIVE."""
++    INCOMPLETE = "INCOMPLETE"
++    """A shard's report is missing: INCONCLUSIVE."""
++
++
++class VerdictReason(StrEnum):
++    """Why a verdict is not PASS (every reason found is listed, in this order)."""
++
++    PAUSED = "PAUSED"
++    RESOURCE_CAP = "RESOURCE_CAP"
++    INCOMPLETE = "INCOMPLETE"
++    FAILED = "FAILED"
++    FLAKY = "FLAKY"
++    SKIPS_ABOVE_BASE = "SKIPS_ABOVE_BASE"
++    PASSED_BELOW_FLOOR = "PASSED_BELOW_FLOOR"
++    CALIBRATION = "CALIBRATION"
++    SAFETY_DIFF = "SAFETY_DIFF"
++    NEW_EXCEPTION = "NEW_EXCEPTION"
++    UNEXPECTED_DIFFS = "UNEXPECTED_DIFFS"
++    NOT_BYTE_EQUAL = "NOT_BYTE_EQUAL"
++    CPU = "CPU"
++    RSS = "RSS"
++    PRIMARY_INFERIOR = "PRIMARY_INFERIOR"
++    NO_DECISIONS = "NO_DECISIONS"
++    NO_CHANGED_FUNCTIONS = "NO_CHANGED_FUNCTIONS"
++    EXERCISE = "EXERCISE"
++    NO_PRIMARY_BOUND = "NO_PRIMARY_BOUND"
++
++
++@dataclass(frozen=True, slots=True)
++class Verdict:
++    """An outcome, the reasons found (in ``VerdictReason`` order) and the test ids it names (the
++    failing ids of a RED, the flaky ids of a FLAKY; empty otherwise)."""
++
++    outcome: Outcome
++    reasons: tuple[VerdictReason, ...]
++    test_ids: frozenset[str] = frozenset()
++
++
++def _ordered(found: set[VerdictReason]) -> tuple[VerdictReason, ...]:
++    return tuple(reason for reason in VerdictReason if reason in found)
++
++
++def _count(value: object, name: str) -> int:
++    if type(value) is not int:
++        raise TypeError(f"{name} is an int")
++    if value < 0:
++        raise ValueError(f"{name} is not negative")
++    return value
++
++
++def _ids(value: object, name: str) -> frozenset[str]:
++    if not isinstance(value, frozenset) or not all(isinstance(item, str) for item in value):
++        raise TypeError(f"{name} is a frozenset of test ids")
++    return value
++
++
++def _counts(value: object, name: str) -> Mapping[str, int]:
++    if not isinstance(value, Mapping):
++        raise TypeError(f"{name} maps a reason to a count")
++    for key, count in value.items():
++        if not isinstance(key, str):
++            raise TypeError(f"{name} is keyed by strings")
++        _count(count, f"{name}[{key!r}]")
++    return MappingProxyType(dict(value))
++
++
++def _ratio(value: object, name: str) -> Decimal:
++    if not isinstance(value, Decimal):
++        raise TypeError(f"{name} is a Decimal")
++    if not value.is_finite() or value < 0:
++        raise ValueError(f"{name} is finite and not negative")
++    return value
++
++
++@dataclass(frozen=True, slots=True)
++class SuiteRun:
++    """A J3 run of the candidate, all shards merged (the bench's report)."""
++
++    end: RunEnd
++    passed: int
++    failed: frozenset[str]
++    errors: frozenset[str]
++    skipped: Mapping[str, int]
++    serial_passed: frozenset[str] = frozenset()
++    """The failing ids that passed when re-run serially (4.11: FLAKY)."""
++
++    def __post_init__(self) -> None:
++        if not isinstance(self.end, RunEnd):
++            raise TypeError("end is a RunEnd")
++        _count(self.passed, "passed")
++        _ids(self.failed, "failed")
++        _ids(self.errors, "errors")
++        _ids(self.serial_passed, "serial_passed")
++        if not self.serial_passed <= self.failed | self.errors:
++            raise ValueError("serial_passed names only failing ids")
++        object.__setattr__(self, "skipped", _counts(self.skipped, "skipped"))
++
++
++@dataclass(frozen=True, slots=True)
++class SuiteBase:
++    """The base release's counts the strict verdict compares with."""
++
++    passed: int
++    skipped: Mapping[str, int]
++
++    def __post_init__(self) -> None:
++        _count(self.passed, "base passed")
++        object.__setattr__(self, "skipped", _counts(self.skipped, "base skipped"))
++
++
++def strict_verdict(run: SuiteRun, base: SuiteBase, *, retirements: int) -> Verdict:
++    """4.11 J3, the strict verdict. ``retirements`` is the number of declared test retirements
++    (the dynamic floor is the base's passed count minus them)."""
++    if not isinstance(run, SuiteRun):
++        raise TypeError("strict_verdict takes a SuiteRun")
++    if not isinstance(base, SuiteBase):
++        raise TypeError("strict_verdict takes a SuiteBase")
++    _count(retirements, "retirements")
++    if run.end is RunEnd.PAUSED:
++        return Verdict(Outcome.VOID_PAUSED, (VerdictReason.PAUSED,))
++    if run.end is RunEnd.RESOURCE_CAP:
++        return Verdict(Outcome.INCONCLUSIVE, (VerdictReason.RESOURCE_CAP,))
++    if run.end is RunEnd.INCOMPLETE:
++        return Verdict(Outcome.INCONCLUSIVE, (VerdictReason.INCOMPLETE,))
++    found: set[VerdictReason] = set()
++    failing = run.failed | run.errors
++    hard = failing - run.serial_passed
++    if hard:
++        found.add(VerdictReason.FAILED)
++    elif failing:
++        found.add(VerdictReason.FLAKY)
++    if any(count > base.skipped.get(reason, 0) for reason, count in run.skipped.items()):
++        found.add(VerdictReason.SKIPS_ABOVE_BASE)
++    if run.passed < base.passed - retirements:
++        found.add(VerdictReason.PASSED_BELOW_FLOOR)
++    red = found - {VerdictReason.FLAKY}
++    if red:
++        return Verdict(Outcome.RED, _ordered(found), hard)
++    if found:
++        return Verdict(Outcome.FLAKY, _ordered(found), failing)
++    return Verdict(Outcome.PASS, ())
++
++
++@dataclass(frozen=True, slots=True)
++class PrimaryBound:
++    """The pre-registered primary metric in the shadow: the non-inferiority ``margin`` and the
++    lower bound of the paired difference (candidate minus control, oriented so that larger is
++    better), None while it cannot be computed."""
++
++    margin: Decimal
++    lcb: Decimal | None
++
++    def __post_init__(self) -> None:
++        _ratio(self.margin, "margin")
++        lcb: object = self.lcb
++        if lcb is not None and (not isinstance(lcb, Decimal) or not lcb.is_finite()):
++            raise TypeError("lcb is a finite Decimal or None")
++
++
++@dataclass(frozen=True, slots=True)
++class ShadowEvidence:
++    """What SHADOW-R and SHADOW-L observed for one candidate (4.12)."""
++
++    mode: ChangeMode
++    change_class: ChangeClass
++    window_h: Decimal
++    """Hours of shadow window covered so far (the window EXERCISE extends up to 72 h)."""
++    decision_points: int
++    calibration_divergent: int
++    """Decision points where the CONTROL twin diverged from the live record."""
++    safety_diffs: int
++    unexpected_diffs: int
++    new_exception_signatures: int
++    canonical_equal: bool
++    """IDENTITY: the canonical outputs are byte-equal outside the declared fields."""
++    cpu_ratio: Decimal
++    rss_ratio: Decimal
++    primary: PrimaryBound | None
++    exercise: Mapping[str, int]
++    """Every changed function and how often it ran (sys.monitoring)."""
++
++    def __post_init__(self) -> None:
++        if not isinstance(self.mode, ChangeMode):
++            raise TypeError("mode is a ChangeMode")
++        if not isinstance(self.change_class, ChangeClass):
++            raise TypeError("change_class is a ChangeClass")
++        _ratio(self.window_h, "window_h")
++        for name in (
++            "decision_points",
++            "calibration_divergent",
++            "safety_diffs",
++            "unexpected_diffs",
++            "new_exception_signatures",
++        ):
++            _count(getattr(self, name), name)
++        if self.calibration_divergent > self.decision_points:
++            raise ValueError("calibration_divergent counts decision points")
++        if type(self.canonical_equal) is not bool:
++            raise TypeError("canonical_equal is a bool")
++        _ratio(self.cpu_ratio, "cpu_ratio")
++        _ratio(self.rss_ratio, "rss_ratio")
++        if self.primary is not None and not isinstance(self.primary, PrimaryBound):
++            raise TypeError("primary is a PrimaryBound or None")
++        object.__setattr__(self, "exercise", _counts(self.exercise, "exercise"))
++
++
++def _above_share(part: int, whole: int, limit: Decimal) -> bool:
++    """``part / whole > limit``, exact (no division)."""
++    return part > limit * whole
++
++
++def _shadow_failures(evidence: ShadowEvidence) -> set[VerdictReason]:
++    found: set[VerdictReason] = set()
++    if evidence.safety_diffs:
++        found.add(VerdictReason.SAFETY_DIFF)
++    if evidence.new_exception_signatures:
++        found.add(VerdictReason.NEW_EXCEPTION)
++    if _above_share(evidence.unexpected_diffs, evidence.decision_points, UNEXPECTED_DIFF_MAX):
++        found.add(VerdictReason.UNEXPECTED_DIFFS)
++    identity = evidence.mode is ChangeMode.IDENTITY
++    limit = IDENTITY_RESOURCE_MAX if identity else BEHAVIOUR_RESOURCE_MAX
++    if identity and not evidence.canonical_equal:
++        found.add(VerdictReason.NOT_BYTE_EQUAL)
++    if evidence.cpu_ratio > limit:
++        found.add(VerdictReason.CPU)
++    if evidence.rss_ratio > limit:
++        found.add(VerdictReason.RSS)
++    primary = evidence.primary
++    if not identity and primary is not None and primary.lcb is not None:
++        with localcontext(_CONTEXT):
++            if primary.lcb < -primary.margin:
++                found.add(VerdictReason.PRIMARY_INFERIOR)
++    return found
++
++
++def _shadow_shortfalls(evidence: ShadowEvidence) -> set[VerdictReason]:
++    found: set[VerdictReason] = set()
++    if evidence.decision_points == 0:
++        found.add(VerdictReason.NO_DECISIONS)
++    if not evidence.exercise:
++        found.add(VerdictReason.NO_CHANGED_FUNCTIONS)
++    floor = CORE_EXERCISE_MIN if evidence.change_class is ChangeClass.CORE else OTHER_EXERCISE_MIN
++    if any(count < floor for count in evidence.exercise.values()):
++        found.add(VerdictReason.EXERCISE)
++    primary = evidence.primary
++    if evidence.mode is ChangeMode.BEHAVIOUR and primary is not None and primary.lcb is None:
++        found.add(VerdictReason.NO_PRIMARY_BOUND)
++    return found
++
++
++def shadow_verdict(evidence: ShadowEvidence) -> Verdict:
++    """4.12 shadow PASS, in this order: CALIBRATION, the failures, the evidence."""
++    if not isinstance(evidence, ShadowEvidence):
++        raise TypeError("shadow_verdict takes a ShadowEvidence")
++    failures = _shadow_failures(evidence)
++    shortfalls = _shadow_shortfalls(evidence)
++    if _above_share(evidence.calibration_divergent, evidence.decision_points, CALIBRATION_MAX):
++        found = {VerdictReason.CALIBRATION} | failures | shortfalls
++        return Verdict(Outcome.INCONCLUSIVE, _ordered(found))
++    if failures:
++        return Verdict(Outcome.FAIL, _ordered(failures | shortfalls))
++    if shortfalls:
++        if evidence.window_h < SHADOW_WINDOW_MAX_H:
++            return Verdict(Outcome.PENDING, _ordered(shortfalls))
++        if VerdictReason.EXERCISE in shortfalls:
++            return Verdict(Outcome.NOT_EXERCISED, _ordered(shortfalls))
++        return Verdict(Outcome.INCONCLUSIVE, _ordered(shortfalls))
++    return Verdict(Outcome.PASS, ())
++
++
++def passes(outcome: Outcome) -> bool:
++    """Only PASS passes: INCONCLUSIVE, NOT_EXERCISED, FLAKY, PENDING and the rest never do."""
++    if not isinstance(outcome, Outcome):
++        raise TypeError("outcome is an Outcome")
++    return outcome is Outcome.PASS
++
++
++def counts_as_attempt(outcome: Outcome) -> bool:
++    """4.11 and 4.16: a VOID_PAUSED run never counts as one of the 3 attempts; an INCONCLUSIVE
++    one (an infra or harness outcome) is never charged to the candidate either."""
++    if not isinstance(outcome, Outcome):
++        raise TypeError("outcome is an Outcome")
++    return outcome not in {Outcome.VOID_PAUSED, Outcome.INCONCLUSIVE}
++
++
++def feeds_flake_rule(outcome: Outcome) -> bool:
++    """4.11: only a run that really ran to its end (PASS, RED or FLAKY) feeds the flake rule; a
++    VOID_PAUSED run never does, nor an INCONCLUSIVE one."""
++    if not isinstance(outcome, Outcome):
++        raise TypeError("outcome is an Outcome")
++    return outcome in {Outcome.PASS, Outcome.RED, Outcome.FLAKY}
+--- a/tests/unit/si/__init__.py
++++ b/tests/unit/si/__init__.py
+@@ -0,0 +1 @@
++"""Unit and property tests of the self-improvement L0 vocabulary (si-design PLAN task SI11)."""
+--- a/tests/unit/si/si_builders.py
++++ b/tests/unit/si/si_builders.py
+@@ -0,0 +1,225 @@
++"""Builders of valid SI11 values; each test changes only what it is about.
++
++The defaults are the calm case: a proposal that passes every construction check, shadow
++evidence that is a PASS, canary evidence that is a PASS, watch facts that fire no trigger.
++"""
++
++import dataclasses
++from decimal import Decimal
++from typing import Any, Final
++
++from trader_domain.si_metrics import GainTest, MetricDirection
++from trader_domain.si_model import (
++    ChangeClass,
++    ChangeMode,
++    CostEstimate,
++    EvidenceKind,
++    EvidenceRef,
++    GainClaim,
++    GainSpec,
++    Migration,
++    PlanSpec,
++    PrimaryMetric,
++    Problem,
++    ProposalKind,
++    ProposalSource,
++    Proposer,
++    SIProposal,
++    Taint,
++    TextTaint,
++    UtcWindow,
++)
++from trader_domain.si_promotion import (
++    CanaryEvidence,
++    CanaryLifecycle,
++    PerfFacts,
++    Sustained,
++    WatchFacts,
++)
++from trader_domain.si_verdict import PrimaryBound, RunEnd, ShadowEvidence, SuiteBase, SuiteRun
++
++PROPOSAL_ID: Final = "sip_0123456789ABCDEFGHJKMNPQRS"
++SHA: Final = "ab" * 32
++D = Decimal
++
++
++def evidence(**changes: Any) -> EvidenceRef:
++    base = EvidenceRef(
++        kind=EvidenceKind.LOG_SIGNATURE,
++        ref_id="sig_7f3a",
++        window_utc=UtcWindow(1_700_000_000_000, 1_700_086_400_000),
++        claimed_value=D("42"),
++        unit="count",
++        quote_sha256=SHA,
++    )
++    return dataclasses.replace(base, **changes)
++
++
++def plan(**changes: Any) -> PlanSpec:
++    base = PlanSpec(
++        summary="Retry the funding read once on a timeout.",
++        non_goals="",
++        areas=("marketdata",),
++        venues=("BINANCE_USDM",),
++        new_dependencies=(),
++        new_egress_hosts=(),
++        migration=Migration.NONE,
++        est_changed_lines=40,
++        expected_decision_diff=None,
++    )
++    return dataclasses.replace(base, **changes)
++
++
++def primary(**changes: Any) -> PrimaryMetric:
++    base = PrimaryMetric(
++        metric_id="EXEC.ENTRY_SLIPPAGE_BPS",
++        direction=MetricDirection.DECREASE,
++        mde=D("0.5"),
++        horizon_events=200,
++        horizon_days_max=21,
++        test=GainTest.HL_CI,
++    )
++    return dataclasses.replace(base, **changes)
++
++
++def gain(**changes: Any) -> GainSpec:
++    base = GainSpec(claim=GainClaim.MEASURED, primary=primary(), guardrails=("EXEC.REJECT_RATE",))
++    return dataclasses.replace(base, **changes)
++
++
++def taint(value: Taint = Taint.BRAIN, **changes: Taint) -> TextTaint:
++    base = TextTaint(value, value, value, value, value, value)
++    return dataclasses.replace(base, **changes)
++
++
++def proposal(**changes: Any) -> SIProposal:
++    base = SIProposal(
++        v=1,
++        id=PROPOSAL_ID,
++        created_utc_ns=1_700_000_000_000_000_000,
++        proposer=Proposer("CLAUDE_CLI", "claude-opus", "2.1.0", "dis_01"),
++        source=ProposalSource.BRAIN_REVIEW,
++        kind=ProposalKind.FEATURE,
++        title_ar="إعادة قراءة التمويل",
++        title_en="Retry the funding read",
++        problem=Problem("Funding reads time out twice a day.", (evidence(),)),
++        plan=plan(),
++        gain=gain(),
++        class_claimed=None,
++        risk_note="",
++        cost_estimate=CostEstimate(sessions=1, build_minutes=30),
++        taint=taint(),
++    )
++    return dataclasses.replace(base, **changes)
++
++
++def shadow(**changes: Any) -> ShadowEvidence:
++    base = ShadowEvidence(
++        mode=ChangeMode.BEHAVIOUR,
++        change_class=ChangeClass.CORE,
++        window_h=D(74),
++        decision_points=1000,
++        calibration_divergent=0,
++        safety_diffs=0,
++        unexpected_diffs=0,
++        new_exception_signatures=0,
++        canonical_equal=True,
++        cpu_ratio=D("1.00"),
++        rss_ratio=D("1.00"),
++        primary=PrimaryBound(margin=D("0.2"), lcb=D("-0.1")),
++        exercise={"trader.risk.engine:evaluate": 25},
++    )
++    return dataclasses.replace(base, **changes)
++
++
++def suite(**changes: Any) -> SuiteRun:
++    base = SuiteRun(
++        end=RunEnd.COMPLETE,
++        passed=1000,
++        failed=frozenset(),
++        errors=frozenset(),
++        skipped={"windows only": 3},
++    )
++    return dataclasses.replace(base, **changes)
++
++
++def suite_base(**changes: Any) -> SuiteBase:
++    base = SuiteBase(passed=1000, skipped={"windows only": 3})
++    return dataclasses.replace(base, **changes)
++
++
++def lifecycle(**changes: Any) -> CanaryLifecycle:
++    base = CanaryLifecycle(stop_verified=True, fills=2, placements=3)
++    return dataclasses.replace(base, **changes)
++
++
++def canary(**changes: Any) -> CanaryEvidence:
++    base = CanaryEvidence(
++        kind=ProposalKind.FEATURE,
++        hours=D(2),
++        lifecycles=(lifecycle(), lifecycle(), lifecycle()),
++        risk_decisions=0,
++        recon_passes=0,
++        recon_full_passes=0,
++        categorical_refusals=0,
++        release_backstops=0,
++        human_only_trips=0,
++        market_backstop_trip=False,
++        venue_requests=100,
++        venue_4xx=0,
++        heartbeat_healthy=True,
++        user_rollback=False,
++    )
++    return dataclasses.replace(base, **changes)
++
++
++def calm(level: str = "0", minutes: str = "60") -> Sustained:
++    return Sustained(D(level), D(minutes))
++
++
++def perf(**changes: Any) -> PerfFacts:
++    base = PerfFacts(
++        loop_lag_p99_ms=calm("10"),
++        loop_lag_baseline_ms=D(10),
++        fire_to_wire_p99_ms=D(20),
++        fire_to_wire_fires=500,
++        fire_to_wire_baseline_ms=D(20),
++        rss_mb=D(300),
++        rss_baseline_mb=D(300),
++        um_mb=D(900),
++        um_baseline_mb=D(900),
++        um_high_share=calm("0.5"),
++        pressure_full_avg60_pct=D(0),
++        oom_kills=0,
++        cpu_pct=calm("20"),
++        cpu_baseline_pct=D(20),
++        rest_weight=calm("100"),
++        rest_weight_baseline=D(100),
++        status_418_429=0,
++        ws_reconnects=D(1),
++        ws_reconnects_baseline=D(1),
++        error_signature_rate=D(2),
++        error_signature_baseline_7d=D(2),
++        slippage_fills=100,
++        slippage_worse_bps=D(0),
++        slippage_cost_ratio=D(1),
++    )
++    return dataclasses.replace(base, **changes)
++
++
++def watch(**changes: Any) -> WatchFacts:
++    base = WatchFacts(
++        gate_failed=False,
++        changed_service_exit=False,
++        crash_loop=False,
++        sbox_release_suspect=False,
++        core_fault=False,
++        perf=perf(),
++        primary_worse=False,
++        guardrail_breach=False,
++        no_gain=False,
++        twin_diff=False,
++        nightly_red=False,
++        user_tap=False,
++    )
++    return dataclasses.replace(base, **changes)
+--- a/tests/unit/si/test_release_model.py
++++ b/tests/unit/si/test_release_model.py
+@@ -0,0 +1,29 @@
++"""The release states (si-design SI11 "release_model.py additions"; P17 FN31; 4.12 retention)."""
++
++from trader_domain.release_model import KEPT_STATES, SI_STATES, WINDOW_STATES, ReleaseState
++
++
++def test_the_states_are_the_plans_and_pinned() -> None:
++    assert [state.value for state in ReleaseState] == [
++        "INSTALLED", "ACTIVATING", "HEALTH_WAIT", "ACTIVE", "ROLLING_BACK", "ROLLED_BACK",
++        "STUCK_SAFE", "CANDIDATE", "JUDGED", "SHADOW", "WAITING_LIVE", "STAGED", "CANARY",
++        "WATCH", "PROBATION", "LKG", "SUPERSEDED",
++    ]  # fmt: skip
++
++
++def test_si11_adds_nine_states_and_keeps_three() -> None:
++    assert len(SI_STATES) == 9
++    assert {state.value for state in KEPT_STATES} == {"ROLLED_BACK", "SUPERSEDED", "STUCK_SAFE"}
++    assert set(ReleaseState) == SI_STATES | KEPT_STATES | {
++        ReleaseState.INSTALLED,
++        ReleaseState.ACTIVATING,
++        ReleaseState.HEALTH_WAIT,
++        ReleaseState.ACTIVE,
++        ReleaseState.ROLLING_BACK,
++    }
++    assert not SI_STATES & KEPT_STATES
++
++
++def test_the_window_states_keep_cij_days() -> None:
++    assert {state.value for state in WINDOW_STATES} == {"SHADOW", "CANARY", "WATCH", "PROBATION"}
++    assert WINDOW_STATES <= SI_STATES
+--- a/tests/unit/si/test_si_metrics.py
++++ b/tests/unit/si/test_si_metrics.py
+@@ -0,0 +1,142 @@
++"""The metric vocabulary: ids, the hard-guard list, the v1 catalogue (si-design 4.10.1, SI11)."""
++
++from decimal import Decimal
++
++import pytest
++
++from trader_domain.si_metrics import (
++    CATALOGUE_V1,
++    GAIN_ALPHA,
++    HARD_GUARD_METRICS,
++    METRIC_ID_MAX_CHARS,
++    GainTest,
++    MetricDirection,
++    MetricRow,
++    catalogue_row,
++    in_catalogue,
++    is_hard_guard,
++    metric_row,
++    parse_metric_id,
++)
++
++
++def test_the_closed_lists_are_the_plans_words() -> None:
++    assert [test.value for test in GainTest] == [
++        "MSPRT",
++        "BOOTSTRAP_LCB",
++        "HL_CI",
++        "BINOMIAL",
++        "POISSON_RATIO",
++    ]
++    assert [direction.value for direction in MetricDirection] == ["INCREASE", "DECREASE"]
++    assert Decimal("0.05") == GAIN_ALPHA
++    assert (
++        frozenset(
++            {
++                "PROT.UNPROTECTED_SECONDS",
++                "RECON.MISMATCH_COUNT",
++                "RISK.UNEXPECTED_DECISION_DIFF",
++                "GUARD.REFUSALS",
++            }
++        )
++        == HARD_GUARD_METRICS
++    )
++
++
++def test_the_v1_catalogue_holds_the_plans_rows_in_order() -> None:
++    assert [row.text for row in CATALOGUE_V1] == [
++        "EXEC.ENTRY_SLIPPAGE_BPS",
++        "EXEC.FILL_RATIO",
++        "EXEC.ORDER_RTT_P99_MS",
++        "EXEC.REJECT_RATE",
++        "RISK.DECIDE_P99_MS",
++        "CORE.LOOP_LAG_P99_MS",
++        "CORE.FIRE_TO_WIRE_P99_MS",
++        "CORE.EXCEPTIONS_PER_DAY{signature}",
++        "CORE.RSS_MB",
++        "DATA.STREAM_GAP_S_PER_DAY",
++        "BRAIN.SCHEMA_FAIL_RATE",
++        "BRAIN.BRIER_SKILL",
++        "STRAT.NET_R_PER_TRADE",
++        "OPP.CATCH_RATE",
++        "OPP.MISSED_RATE{reason}",
++        "NOTIFY.DELIVERY_FAIL",
++        "PORTAL.SSE_LAG_P95_MS",
++        "SYS.CPU_PCT{service}",
++        "SYS.DISK_GROWTH_GB_DAY",
++        "LAB.TRIALS_PER_DAY",
++    ]
++    assert not {row.base for row in CATALOGUE_V1} & HARD_GUARD_METRICS
++
++
++def test_a_metric_id_splits_into_its_base_and_label_value() -> None:
++    assert parse_metric_id("SYS.CPU_PCT{core}").base == "SYS.CPU_PCT"
++    assert parse_metric_id("SYS.CPU_PCT{core}").label_value == "core"
++    assert parse_metric_id("CORE.RSS_MB").label_value is None
++
++
++@pytest.mark.parametrize(
++    "text",
++    [
++        "",
++        "CORE",
++        "core.rss_mb",
++        "CORE.RSS_MB{}",
++        "CORE.RSS_MB{a b}",
++        "CORE.RSS_MB{x}{y}",
++        ".RSS_MB",
++        "CORE.RSS_MB ",
++        "CORE." + "X" * METRIC_ID_MAX_CHARS,
++    ],
++)
++def test_a_malformed_metric_id_is_refused(text: str) -> None:
++    with pytest.raises(ValueError, match="metric id"):
++        parse_metric_id(text)
++
++
++def test_a_metric_id_is_a_string() -> None:
++    with pytest.raises(TypeError):
++        parse_metric_id(b"CORE.RSS_MB")  # type: ignore[arg-type]
++
++
++def test_an_id_refers_to_a_row_only_with_a_label_exactly_when_the_row_has_one() -> None:
++    row = catalogue_row("SYS.CPU_PCT{core}")
++    assert row is not None
++    assert row.text == "SYS.CPU_PCT{service}"
++    assert catalogue_row("SYS.CPU_PCT") is None
++    assert catalogue_row("CORE.RSS_MB{core}") is None
++    assert catalogue_row("CORE.RSS_MB") == metric_row("CORE.RSS_MB")
++    assert catalogue_row("CORE.UNKNOWN_MS") is None
++
++
++def test_the_hard_guard_metrics_are_in_the_catalogue_and_take_no_label() -> None:
++    for name in HARD_GUARD_METRICS:
++        assert is_hard_guard(name)
++        assert in_catalogue(name)
++        assert not is_hard_guard(f"{name}{{x}}")
++    assert not is_hard_guard("CORE.RSS_MB")
++    assert in_catalogue("OPP.MISSED_RATE{STALE_DATA}")
++    assert not in_catalogue("OPP.MISSED_RATE")
++
++
++def test_a_longer_catalogue_is_searched_when_given() -> None:
++    rows = (*CATALOGUE_V1, metric_row("EXEC.QUEUE_MS"))
++    assert in_catalogue("EXEC.QUEUE_MS", rows)
++    assert not in_catalogue("EXEC.QUEUE_MS")
++
++
++@pytest.mark.parametrize("text", ["sys.cpu", "SYS.CPU_PCT{Service}", "SYS.CPU_PCT{}", "SYS"])
++def test_a_malformed_row_is_refused(text: str) -> None:
++    with pytest.raises(ValueError, match="catalogue row"):
++        metric_row(text)
++
++
++def test_a_row_checks_its_parts() -> None:
++    with pytest.raises(ValueError, match="catalogue row"):
++        MetricRow("SYS.CPU_PCT", "Service")
++    with pytest.raises(ValueError, match="catalogue row"):
++        MetricRow("SYS.CPU_PCT{service}", None)
++    with pytest.raises(TypeError):
++        MetricRow("SYS.CPU_PCT", 3)  # type: ignore[arg-type]
++    with pytest.raises(TypeError):
++        metric_row(3)  # type: ignore[arg-type]
+--- a/tests/unit/si/test_si_model.py
++++ b/tests/unit/si/test_si_model.py
+@@ -0,0 +1,509 @@
++"""SIProposal v1, the classes and outcomes, measurability and the priority score (si-design
++4.9, 4.10 F3, 4.10.1, 4.16; task SI11).
++
++The measurability goldens are worked by hand from the plan's formula (n = 12.4 sigma^2 / mde^2
++per arm, 6.2 sigma_d^2 / mde^2 paired, rounded up); the score goldens from 4.16's formula.
++"""
++
++import dataclasses
++from decimal import Decimal
++
++import pytest
++
++from tests.unit.si.si_builders import evidence, gain, plan, primary, proposal, taint
++from trader_domain.si_model import (
++    CLASS_ORDER,
++    IDENTITY_KINDS,
++    KINDS_NEEDING_DECISION_DIFF,
++    KINDS_WITHOUT_GAIN,
++    NEW_TOP_LEVEL_PACKAGE_CLASS,
++    NON_GOALS_MAX_CHARS,
++    RISK_NOTE_MAX_CHARS,
++    STATEMENT_MAX_CHARS,
++    SUMMARY_MAX_CHARS,
++    TITLE_MAX_CHARS,
++    UNKNOWN_PATH_CLASS,
++    ChangeClass,
++    ChangeMode,
++    CostEstimate,
++    EvidenceKind,
++    Flag,
++    GainClaim,
++    Outcome,
++    Problem,
++    ProposalKind,
++    ProposalSource,
++    Proposer,
++    Taint,
++    Tier,
++    UtcWindow,
++    change_mode,
++    class_rank,
++    highest_class,
++    judged_class,
++    measurability_factor,
++    measurability_n,
++    measured_claim,
++    priority_score,
++    under_claimed,
++)
++
++D = Decimal
++
++
++# ---------------------------------------------------------------------------------------------
++# The closed lists
++# ---------------------------------------------------------------------------------------------
++
++
++def test_the_proposal_enums_are_the_plans_lists_verbatim() -> None:
++    assert [kind.value for kind in ProposalKind] == [
++        "FIX_FAILURE", "SPEED", "EXEC_QUALITY", "RISK_LOGIC", "RECON", "PROTECTION",
++        "PERSISTENCE", "DATA_SOURCE", "TOOL", "FEATURE", "STRATEGY_CODE", "BRAIN_PROMPT",
++        "PORTAL", "DEPENDENCY", "REFACTOR", "TEST_ONLY", "SAFE_BOX",
++    ]  # fmt: skip
++    assert [source.value for source in ProposalSource] == [
++        "DETECTOR_TICKET", "BRAIN_REVIEW", "LAB_CANDIDATE", "COUNCIL", "HUMAN_LEAD",
++    ]  # fmt: skip
++    assert [kind.value for kind in EvidenceKind] == [
++        "LOG_SIGNATURE", "METRIC_SERIES", "TRADE_SET", "DECISION_SET", "MISSED_SET",
++        "LAB_TRIAL", "INCIDENT", "TEST_RESULT", "RELEASE", "TAPE_STAT", "KNOWLEDGE_CARD",
++    ]  # fmt: skip
++    assert [taint_.value for taint_ in Taint] == ["SYSTEM", "BRAIN", "EXTERNAL"]
++    assert [claim.value for claim in GainClaim] == ["MEASURED", "UNMEASURED"]
++    assert [tier.value for tier in Tier] == [
++        "T0_SAFETY", "T1_FAILURE", "T2_EDGE", "T3_CAPABILITY", "T4_HYGIENE",
++    ]  # fmt: skip
++
++
++def test_the_classes_rank_as_the_plans_table_read_bottom_up() -> None:
++    assert [change_class.value for change_class in CLASS_ORDER] == [
++        "LIGHT", "SERVICE", "CORE_PROCESS", "CORE", "IMAGE", "SAFE_BOX", "LOCKED",
++    ]  # fmt: skip
++    assert set(CLASS_ORDER) == set(ChangeClass)
++    assert [class_rank(change_class) for change_class in CLASS_ORDER] == list(range(7))
++    assert UNKNOWN_PATH_CLASS is ChangeClass.CORE
++    assert NEW_TOP_LEVEL_PACKAGE_CLASS is ChangeClass.SAFE_BOX
++
++
++def test_the_flags_are_the_plans_list_and_the_router_act() -> None:
++    assert [flag.value for flag in Flag] == [
++        "DEP", "TEST_WEAKENING", "PERMISSION_WIDENING", "MIGRATION", "SEAM",
++        "INJECTION_SUSPECT", "ENV_DETECTION", "REACH_AROUND", "TIME_BOMB", "SIZE",
++        "SAFEBOX_IMITATION", "NEEDS_ROUTER_ACT",
++    ]  # fmt: skip
++
++
++def test_the_outcomes_hold_void_paused_and_unmeasured() -> None:
++    assert [outcome.value for outcome in Outcome] == [
++        "PASS", "RED", "FAIL", "FLAKY", "INCONCLUSIVE", "NOT_EXERCISED", "VOID_PAUSED",
++        "VOID_MARKET", "USER_ABORTED", "UNPROVEN", "UNMEASURED", "NO_GAIN", "PENDING",
++    ]  # fmt: skip
++
++
++def test_the_kind_rule_sets_are_the_plans() -> None:
++    assert (
++        frozenset({ProposalKind.FIX_FAILURE, ProposalKind.REFACTOR, ProposalKind.SPEED})
++        == KINDS_WITHOUT_GAIN
++    )
++    assert (
++        frozenset(
++            {
++                ProposalKind.RISK_LOGIC,
++                ProposalKind.EXEC_QUALITY,
++                ProposalKind.PROTECTION,
++                ProposalKind.RECON,
++            }
++        )
++        == KINDS_NEEDING_DECISION_DIFF
++    )
++    assert IDENTITY_KINDS == KINDS_WITHOUT_GAIN
++
++
++# ---------------------------------------------------------------------------------------------
++# Classes
++# ---------------------------------------------------------------------------------------------
++
++
++def test_the_highest_class_wins() -> None:
++    assert highest_class([ChangeClass.LIGHT, ChangeClass.CORE, ChangeClass.SERVICE]) is (
++        ChangeClass.CORE
++    )
++    assert highest_class([ChangeClass.IMAGE, ChangeClass.CORE]) is ChangeClass.IMAGE
++    assert highest_class([ChangeClass.SAFE_BOX, ChangeClass.LOCKED]) is ChangeClass.LOCKED
++    with pytest.raises(ValueError, match="no class"):
++        highest_class([])
++
++
++@pytest.mark.parametrize("claimed", [None, *ChangeClass])
++def test_the_judged_class_is_the_computed_one_whatever_the_claim(
++    claimed: ChangeClass | None,
++) -> None:
++    assert judged_class(ChangeClass.CORE, claimed) is ChangeClass.CORE
++
++
++def test_an_under_claim_is_named_and_an_over_claim_is_not() -> None:
++    assert under_claimed(ChangeClass.CORE, ChangeClass.LIGHT)
++    assert not under_claimed(ChangeClass.CORE, ChangeClass.CORE)
++    assert not under_claimed(ChangeClass.CORE, ChangeClass.SAFE_BOX)
++    assert not under_claimed(ChangeClass.CORE, None)
++
++
++def test_a_class_is_a_change_class() -> None:
++    with pytest.raises(TypeError):
++        class_rank("CORE")  # type: ignore[arg-type]
++    with pytest.raises(TypeError):
++        judged_class(ChangeClass.CORE, "LIGHT")  # type: ignore[arg-type]
++
++
++@pytest.mark.parametrize("kind", list(ProposalKind))
++def test_identity_kinds_are_refactor_speed_and_crash_fix(kind: ProposalKind) -> None:
++    expected = ChangeMode.IDENTITY if kind in IDENTITY_KINDS else ChangeMode.BEHAVIOUR
++    assert change_mode(kind) is expected
++
++
++# ---------------------------------------------------------------------------------------------
++# SIProposal v1
++# ---------------------------------------------------------------------------------------------
++
++
++def test_a_valid_proposal_is_built_and_knows_its_mode() -> None:
++    built = proposal()
++    assert built.mode is ChangeMode.BEHAVIOUR
++    assert proposal(kind=ProposalKind.REFACTOR, gain=None).mode is ChangeMode.IDENTITY
++    assert built.cost_estimate.build_hours == D("0.5")
++
++
++@pytest.mark.parametrize(
++    "changes",
++    [
++        {"v": 2},
++        {"v": True},
++        {"id": "sip_0123456789ABCDEFGHJKMNPQR"},
++        {"id": "sip_0123456789ABCDEFGHJKMNPQRI"},
++        {"id": "sip_0123456789abcdefghjkmnpqrs"},
++        {"id": "pid_0123456789ABCDEFGHJKMNPQRS"},
++        {"created_utc_ns": -1},
++        {"title_en": "x" * (TITLE_MAX_CHARS + 1)},
++        {"title_ar": "ع" * (TITLE_MAX_CHARS + 1)},
++        {"title_en": "   "},
++        {"risk_note": "x" * (RISK_NOTE_MAX_CHARS + 1)},
++        {"prereg_sha256": "AB" * 32},
++        {"prereg_sha256": "ab" * 31},
++    ],
++)
++def test_a_malformed_proposal_field_is_refused(changes: dict[str, object]) -> None:
++    with pytest.raises(ValueError):  # noqa: PT011 - each case names a different field
++        proposal(**changes)
++
++
++@pytest.mark.parametrize(
++    "changes",
++    [
++        {"id": 7},
++        {"created_utc_ns": "1"},
++        {"source": "COUNCIL"},
++        {"kind": "FEATURE"},
++        {"class_claimed": "CORE"},
++        {"title_en": None},
++        {"proposer": ("CLAUDE_CLI", "m", "1", "d")},
++        {"gain": {"claim": "MEASURED"}},
++        {"taint": "BRAIN"},
++    ],
++)
++def test_a_wrongly_typed_proposal_field_is_refused(changes: dict[str, object]) -> None:
++    with pytest.raises(TypeError):
++        proposal(**changes)
++
++
++@pytest.mark.parametrize("kind", sorted(KINDS_WITHOUT_GAIN))
++def test_fix_failure_refactor_and_speed_carry_no_gain_field(kind: ProposalKind) -> None:
++    assert proposal(kind=kind, gain=None).gain is None
++    with pytest.raises(ValueError, match="no gain field"):
++        proposal(kind=kind)
++
++
++@pytest.mark.parametrize("kind", sorted(KINDS_NEEDING_DECISION_DIFF))
++def test_the_four_decision_kinds_need_an_expected_decision_diff(kind: ProposalKind) -> None:
++    with pytest.raises(ValueError, match="expected_decision_diff"):
++        proposal(kind=kind)
++    built = proposal(kind=kind, plan=plan(expected_decision_diff=("decision.code",)))
++    assert built.plan.expected_decision_diff == ("decision.code",)
++
++
++def test_other_kinds_may_have_no_gain_and_no_decision_diff() -> None:
++    assert proposal(kind=ProposalKind.TEST_ONLY, gain=None).gain is None
++    assert proposal(kind=ProposalKind.PORTAL).plan.expected_decision_diff is None
++
++
++def test_the_problem_cites_evidence_and_caps_its_statement() -> None:
++    with pytest.raises(ValueError, match="EvidenceRef"):
++        Problem("A statement.", ())
++    with pytest.raises(ValueError, match="statement"):
++        Problem("x" * (STATEMENT_MAX_CHARS + 1), (evidence(),))
++    with pytest.raises(TypeError):
++        Problem("A statement.", [evidence()])  # type: ignore[arg-type]
++
++
++@pytest.mark.parametrize(
++    "changes",
++    [
++        {"ref_id": ""},
++        {"ref_id": "a b"},
++        {"unit": "x" * 129},
++        {"quote_sha256": "zz" * 32},
++        {"claimed_value": D("NaN")},
++    ],
++)
++def test_a_malformed_evidence_ref_is_refused(changes: dict[str, object]) -> None:
++    with pytest.raises(ValueError):  # noqa: PT011 - each case names a different field
++        evidence(**changes)
++
++
++def test_an_evidence_ref_is_typed() -> None:
++    with pytest.raises(TypeError):
++        evidence(kind="INCIDENT")
++    with pytest.raises(TypeError):
++        evidence(claimed_value=1.5)
++    with pytest.raises(TypeError):
++        evidence(window_utc=(1, 2))
++
++
++def test_a_utc_window_does_not_end_before_it_starts() -> None:
++    assert UtcWindow(5, 5).end_ms == 5
++    with pytest.raises(ValueError, match="ends before"):
++        UtcWindow(6, 5)
++    with pytest.raises(ValueError, match="outside"):
++        UtcWindow(-1, 5)
++
++
++@pytest.mark.parametrize(
++    "changes",
++    [
++        {"summary": ""},
++        {"summary": "x" * (SUMMARY_MAX_CHARS + 1)},
++        {"non_goals": "x" * (NON_GOALS_MAX_CHARS + 1)},
++        {"areas": ("risk", "risk")},
++        {"venues": ("",)},
++        {"new_egress_hosts": ("API.example.com",)},
++        {"new_egress_hosts": ("localhost",)},
++        {"new_dependencies": ("httpx 1",)},
++        {"est_changed_lines": -1},
++        {"expected_decision_diff": ("a", "a")},
++    ],
++)
++def test_a_malformed_plan_is_refused(changes: dict[str, object]) -> None:
++    with pytest.raises(ValueError):  # noqa: PT011 - each case names a different field
++        plan(**changes)
++
++
++def test_a_plan_is_typed() -> None:
++    with pytest.raises(TypeError):
++        plan(areas=["risk"])
++    with pytest.raises(TypeError):
++        plan(migration="NONE")
++    with pytest.raises(TypeError):
++        plan(venues=(3,))
++    assert plan(new_egress_hosts=("api.example.com",)).new_egress_hosts == ("api.example.com",)
++
++
++@pytest.mark.parametrize(
++    "changes",
++    [
++        {"mde": D(0)},
++        {"mde": D(-1)},
++        {"horizon_events": 0},
++        {"horizon_days_max": 0},
++        {"metric_id": "slippage"},
++    ],
++)
++def test_a_malformed_primary_metric_is_refused(changes: dict[str, object]) -> None:
++    with pytest.raises(ValueError):  # noqa: PT011 - each case names a different field
++        primary(**changes)
++
++
++def test_the_gain_alpha_is_fixed_and_guardrails_are_metric_ids() -> None:
++    with pytest.raises(ValueError, match=r"0\.05"):
++        gain(alpha=D("0.10"))
++    with pytest.raises(ValueError, match="metric id"):
++        gain(guardrails=("reject rate",))
++    with pytest.raises(ValueError, match="duplicate"):
++        gain(guardrails=("EXEC.REJECT_RATE", "EXEC.REJECT_RATE"))
++    with pytest.raises(TypeError):
++        gain(guardrails=["EXEC.REJECT_RATE"])
++    with pytest.raises(TypeError):
++        gain(primary="EXEC.FILL_RATIO")
++
++
++def test_the_proposer_fields_are_tokens() -> None:
++    with pytest.raises(ValueError, match=r"proposer\.model"):
++        Proposer("CLAUDE_CLI", "", "2.1.0", "dis_01")
++    with pytest.raises(TypeError):
++        Proposer("CLAUDE_CLI", "m", 2, "dis_01")  # type: ignore[arg-type]
++
++
++def test_a_cost_estimate_is_positive() -> None:
++    with pytest.raises(ValueError, match="positive"):
++        CostEstimate(0, 0)
++    with pytest.raises(ValueError, match="outside"):
++        CostEstimate(-1, 10)
++    assert CostEstimate(0, 90).build_hours == D("1.5")
++
++
++def test_taint_covers_every_text_field_and_names_external_text() -> None:
++    assert not taint().external
++    assert taint(non_goals=Taint.EXTERNAL).external
++    with pytest.raises(TypeError):
++        taint(summary="BRAIN")  # type: ignore[arg-type]
++
++
++# ---------------------------------------------------------------------------------------------
++# Measurability (4.10 F3)
++# ---------------------------------------------------------------------------------------------
++
++
++@pytest.mark.parametrize(
++    ("sigma", "mde", "paired", "n"),
++    [
++        ("1", "0.5", False, 50),  # 12.4 x 1 / 0.25 = 49.6
++        ("1", "0.5", True, 25),  # 6.2 x 1 / 0.25 = 24.8
++        ("5", "1", False, 310),  # 12.4 x 25 = 310 exactly: no rounding up
++        ("10", "1", True, 620),  # 6.2 x 100 = 620 exactly
++        ("4", "1", False, 199),  # 12.4 x 16 = 198.4
++        ("4", "1", True, 100),  # 6.2 x 16 = 99.2
++        ("0.1", "0.01", False, 1240),  # 12.4 x 0.01 / 0.0001
++        ("1", "3", False, 2),  # 12.4 / 9 = 1.377...
++        ("0.001", "1", True, 1),  # 6.2E-6, rounded up to one event
++    ],
++)
++def test_measurability_goldens(sigma: str, mde: str, *, paired: bool, n: int) -> None:
++    assert measurability_n(D(sigma), D(mde), paired=paired) == n
++
++
++def test_measurability_inputs_are_positive_decimals() -> None:
++    with pytest.raises(ValueError, match="sigma"):
++        measurability_n(D(0), D(1), paired=False)
++    with pytest.raises(ValueError, match="mde"):
++        measurability_n(D(1), D(-1), paired=False)
++    with pytest.raises(TypeError):
++        measurability_n(1.0, D(1), paired=False)  # type: ignore[arg-type]
++    with pytest.raises(TypeError):
++        measurability_n(D(1), D(1), paired=1)  # type: ignore[arg-type]
++    with pytest.raises(ValueError, match="finite"):
++        measurability_n(D("Infinity"), D(1), paired=False)
++
++
++@pytest.mark.parametrize(
++    ("n", "rate", "claim"),
++    [
++        (50, "2", GainClaim.MEASURED),  # 25 days
++        (60, "2", GainClaim.MEASURED),  # exactly 30 days
++        (61, "2", GainClaim.UNMEASURED),  # 30.5 days: "more than 30 days"
++        (50, "1", GainClaim.UNMEASURED),  # 50 days
++        (1, "0", GainClaim.UNMEASURED),  # no events at all
++        (3, "0.1", GainClaim.MEASURED),  # exactly 30 days at a slow rate
++    ],
++)
++def test_a_claim_needing_more_than_30_days_is_unmeasured(
++    n: int, rate: str, claim: GainClaim
++) -> None:
++    assert measured_claim(n, D(rate)) is claim
++
++
++def test_measured_claim_inputs() -> None:
++    with pytest.raises(ValueError, match="outside"):
++        measured_claim(0, D(1))
++    with pytest.raises(ValueError, match="negative"):
++        measured_claim(5, D(-1))
++
++
++@pytest.mark.parametrize(
++    ("claim", "age", "factor"),
++    [
++        (GainClaim.MEASURED, None, "1"),
++        (None, None, "1"),
++        (GainClaim.UNMEASURED, None, "0.5"),
++        (GainClaim.MEASURED, "10", "0.5"),
++        (GainClaim.UNMEASURED, "0", "0.25"),
++        (GainClaim.MEASURED, "29.99", "0.5"),
++        (GainClaim.MEASURED, "30", "1"),
++    ],
++)
++def test_measurability_factor(claim: GainClaim | None, age: str | None, factor: str) -> None:
++    days = None if age is None else D(age)
++    assert measurability_factor(claim, no_gain_age_days=days) == D(factor)
++
++
++def test_measurability_factor_inputs() -> None:
++    with pytest.raises(ValueError, match="negative"):
++        measurability_factor(None, no_gain_age_days=D(-1))
++    with pytest.raises(TypeError):
++        measurability_factor("MEASURED", no_gain_age_days=None)  # type: ignore[arg-type]
++
++
++# ---------------------------------------------------------------------------------------------
++# The priority score (4.16)
++# ---------------------------------------------------------------------------------------------
++
++
++@pytest.mark.parametrize(
++    ("days", "score"),
++    [("0", "0.24"), ("10", "0.36"), ("20", "0.48"), ("100", "0.48")],
++)
++def test_priority_score_goldens(days: str, score: str) -> None:
++    value = priority_score(
++        p_success=D("0.6"),
++        council_support=D("0.8"),
++        measurability=D(1),
++        sessions=D(1),
++        build_hours=D(1),
++        days_waiting=D(days),
++    )
++    assert value == D(score)
++
++
++def test_an_unmeasured_claim_halves_the_score() -> None:
++    def score(measurability: Decimal) -> Decimal:
++        return priority_score(
++            p_success=D("0.5"),
++            council_support=D(1),
++            measurability=measurability,
++            sessions=D(2),
++            build_hours=D("0.5"),
++            days_waiting=D(0),
++        )
++
++    assert score(D(1)) == D("0.2")
++    assert score(measurability_factor(GainClaim.UNMEASURED, no_gain_age_days=None)) == D("0.1")
++
++
++@pytest.mark.parametrize(
++    "changes",
++    [
++        {"p_success": D("1.01")},
++        {"council_support": D(-1)},
++        {"measurability": D(2)},
++        {"sessions": D(-1)},
++        {"build_hours": D(-1)},
++        {"days_waiting": D(-1)},
++        {"sessions": D(0), "build_hours": D(0)},
++    ],
++)
++def test_priority_score_inputs_are_checked(changes: dict[str, Decimal]) -> None:
++    arguments = {
++        "p_success": D("0.5"),
++        "council_support": D("0.5"),
++        "measurability": D(1),
++        "sessions": D(1),
++        "build_hours": D(1),
++        "days_waiting": D(0),
++    }
++    arguments.update(changes)
++    with pytest.raises(ValueError):  # noqa: PT011 - each case names a different input
++        priority_score(**arguments)
++
++
++def test_dataclass_replace_keeps_the_checks() -> None:
++    built = proposal()
++    with pytest.raises(ValueError, match="title_en"):
++        dataclasses.replace(built, title_en="")
+--- a/tests/unit/si/test_si_promotion.py
++++ b/tests/unit/si/test_si_promotion.py
+@@ -0,0 +1,378 @@
++"""The canary verdict, the rollback triggers and the probation verdict (si-design 4.13, C11,
++4.10 F3, P11; task SI11)."""
++
++from decimal import Decimal
++
++import pytest
++
++from tests.unit.si.si_builders import canary, lifecycle, perf, watch
++from trader_domain.si_model import ChangeMode, GainClaim, Outcome, ProposalKind
++from trader_domain.si_promotion import (
++    TRIGGER_ORDER,
++    CanaryReason,
++    CanaryVerdict,
++    Horizon,
++    ProbationFacts,
++    ProbationReason,
++    ProbationVerdict,
++    RollbackTrigger,
++    Sustained,
++    canary_verdict,
++    drill_n,
++    fired_triggers,
++    perf_triggers,
++    probation_verdict,
++    rollback_trigger,
++)
++
++D = Decimal
++BEHAVIOUR = ChangeMode.BEHAVIOUR
++IDENTITY = ChangeMode.IDENTITY
++
++
++# ---------------------------------------------------------------------------------------------
++# The canary: si-design 4.13
++# ---------------------------------------------------------------------------------------------
++
++
++def test_a_complete_canary_passes() -> None:
++    assert canary_verdict(canary()) == CanaryVerdict(Outcome.PASS, ())
++
++
++def test_the_drill_set_size_per_kind() -> None:
++    assert drill_n(ProposalKind.EXEC_QUALITY) == 5
++    assert drill_n(ProposalKind.PROTECTION) == 4
++    assert {drill_n(kind) for kind in ProposalKind} == {3, 4, 5}
++    with pytest.raises(TypeError):
++        drill_n("PROTECTION")  # type: ignore[arg-type]
++
++
++@pytest.mark.parametrize(
++    ("changes", "reason"),
++    [
++        ({"categorical_refusals": 1}, CanaryReason.CATEGORICAL_REFUSAL),
++        ({"release_backstops": 1}, CanaryReason.RELEASE_BACKSTOP),
++        ({"human_only_trips": 1}, CanaryReason.HUMAN_ONLY_TRIP),
++    ],
++)
++def test_a_refusal_a_backstop_or_a_human_only_trip_fails_the_canary(
++    changes: dict[str, object], reason: CanaryReason
++) -> None:
++    assert canary_verdict(canary(**changes)) == CanaryVerdict(Outcome.FAIL, (reason,))
++    both = canary(**changes, user_rollback=True, market_backstop_trip=True)
++    assert canary_verdict(both).outcome is Outcome.FAIL
++
++
++def test_his_rollback_aborts_and_a_market_backstop_trip_voids() -> None:
++    aborted = canary_verdict(canary(user_rollback=True, market_backstop_trip=True, hours=D(0)))
++    assert aborted == CanaryVerdict(Outcome.USER_ABORTED, (CanaryReason.USER_ROLLBACK,))
++    voided = canary_verdict(canary(market_backstop_trip=True))
++    assert voided == CanaryVerdict(Outcome.VOID_MARKET, (CanaryReason.MARKET_BACKSTOP_TRIP,))
++
++
++def test_a_short_canary_waits_and_is_unproven_at_24_hours() -> None:
++    assert canary_verdict(canary(hours=D("0.5"))) == CanaryVerdict(
++        Outcome.PENDING, (CanaryReason.TOO_SHORT,)
++    )
++    two = canary(lifecycles=(lifecycle(), lifecycle()))
++    assert canary_verdict(two) == CanaryVerdict(Outcome.PENDING, (CanaryReason.LIFECYCLES,))
++    late = canary(lifecycles=(lifecycle(), lifecycle()), hours=D(24))
++    assert canary_verdict(late) == CanaryVerdict(Outcome.UNPROVEN, (CanaryReason.LIFECYCLES,))
++    nearly = canary(lifecycles=(lifecycle(), lifecycle()), hours=D("23.9"))
++    assert canary_verdict(nearly).outcome is Outcome.PENDING
++
++
++def test_a_lifecycle_without_a_verified_stop_does_not_count() -> None:
++    unverified = canary(lifecycles=(lifecycle(), lifecycle(), lifecycle(stop_verified=False)))
++    assert canary_verdict(unverified).reasons == (CanaryReason.LIFECYCLES,)
++
++
++def test_exec_quality_needs_five_lifecycles_of_two_fills() -> None:
++    five = tuple(lifecycle() for _ in range(5))
++    assert canary_verdict(canary(kind=ProposalKind.EXEC_QUALITY, lifecycles=five)).outcome is (
++        Outcome.PASS
++    )
++    thin = (*five[:4], lifecycle(fills=1))
++    assert canary_verdict(canary(kind=ProposalKind.EXEC_QUALITY, lifecycles=thin)).reasons == (
++        CanaryReason.LIFECYCLES,
++    )
++    four = canary(kind=ProposalKind.EXEC_QUALITY, lifecycles=five[:4])
++    assert canary_verdict(four).outcome is Outcome.PENDING
++
++
++def test_protection_needs_four_lifecycles_of_three_placements() -> None:
++    four = tuple(lifecycle() for _ in range(4))
++    assert canary_verdict(canary(kind=ProposalKind.PROTECTION, lifecycles=four)).outcome is (
++        Outcome.PASS
++    )
++    thin = (*four[:3], lifecycle(placements=2))
++    assert canary_verdict(canary(kind=ProposalKind.PROTECTION, lifecycles=thin)).outcome is (
++        Outcome.PENDING
++    )
++
++
++def test_risk_logic_and_recon_need_their_counters() -> None:
++    assert canary_verdict(canary(kind=ProposalKind.RISK_LOGIC, risk_decisions=50)).outcome is (
++        Outcome.PASS
++    )
++    assert canary_verdict(canary(kind=ProposalKind.RISK_LOGIC, risk_decisions=49)).reasons == (
++        CanaryReason.KIND_COUNTERS,
++    )
++    recon = {"kind": ProposalKind.RECON}
++    assert canary_verdict(canary(**recon, recon_passes=12, recon_full_passes=1)).outcome is (
++        Outcome.PASS
++    )
++    assert canary_verdict(canary(**recon, recon_passes=11, recon_full_passes=1)).reasons == (
++        CanaryReason.KIND_COUNTERS,
++    )
++    assert canary_verdict(canary(**recon, recon_passes=12, recon_full_passes=0)).reasons == (
++        CanaryReason.KIND_COUNTERS,
++    )
++
++
++def test_the_venue_4xx_rate_and_the_heartbeat_are_conditions() -> None:
++    assert canary_verdict(canary(venue_4xx=2)).outcome is Outcome.PASS
++    assert canary_verdict(canary(venue_4xx=3)).reasons == (CanaryReason.VENUE_4XX,)
++    assert canary_verdict(canary(venue_requests=0, venue_4xx=0)).outcome is Outcome.PASS
++    assert canary_verdict(canary(heartbeat_healthy=False)).reasons == (CanaryReason.HEARTBEAT,)
++    late = canary(heartbeat_healthy=False, venue_4xx=50, hours=D(30))
++    assert canary_verdict(late) == CanaryVerdict(
++        Outcome.UNPROVEN, (CanaryReason.VENUE_4XX, CanaryReason.HEARTBEAT)
++    )
++
++
++def test_canary_inputs() -> None:
++    with pytest.raises(ValueError, match="recon_full_passes"):
++        canary(recon_passes=1, recon_full_passes=2)
++    with pytest.raises(ValueError, match="venue_4xx"):
++        canary(venue_requests=1, venue_4xx=2)
++    with pytest.raises(TypeError):
++        canary(kind="FEATURE")
++    with pytest.raises(TypeError):
++        canary(lifecycles=[lifecycle()])
++    with pytest.raises(TypeError):
++        canary(user_rollback=0)
++    with pytest.raises(ValueError, match="negative"):
++        canary(hours=D(-1))
++    with pytest.raises(TypeError):
++        lifecycle(fills=1.0)
++    with pytest.raises(TypeError):
++        canary_verdict(watch())  # type: ignore[arg-type]
++
++
++# ---------------------------------------------------------------------------------------------
++# The rollback triggers: si-design 4.13
++# ---------------------------------------------------------------------------------------------
++
++
++def test_the_trigger_order_is_the_tables_without_p11() -> None:
++    assert [trigger.value for trigger in TRIGGER_ORDER] == [
++        "H1", "H2", "H3", "S1", "S2", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9",
++        "P10", "R1", "R2", "R3",
++    ]  # fmt: skip
++
++
++def test_a_calm_watch_fires_nothing() -> None:
++    assert fired_triggers(watch(), mode=BEHAVIOUR) == ()
++    assert rollback_trigger(watch(), mode=BEHAVIOUR) is None
++
++
++@pytest.mark.parametrize(
++    ("field", "trigger"),
++    [
++        ("gate_failed", RollbackTrigger.H1),
++        ("changed_service_exit", RollbackTrigger.H2),
++        ("crash_loop", RollbackTrigger.H3),
++        ("sbox_release_suspect", RollbackTrigger.S1),
++        ("core_fault", RollbackTrigger.S2),
++        ("primary_worse", RollbackTrigger.P9),
++        ("guardrail_breach", RollbackTrigger.P10),
++        ("nightly_red", RollbackTrigger.R2),
++        ("user_tap", RollbackTrigger.R3),
++    ],
++)
++def test_each_reported_trigger_rolls_back(field: str, trigger: RollbackTrigger) -> None:
++    assert rollback_trigger(watch(**{field: True}), mode=BEHAVIOUR) is trigger
++
++
++def test_the_first_trigger_in_the_table_acts() -> None:
++    lag = perf(loop_lag_p99_ms=Sustained(D(80), D(20)))
++    assert rollback_trigger(watch(gate_failed=True, perf=lag), mode=BEHAVIOUR) is (
++        RollbackTrigger.H1
++    )
++    assert rollback_trigger(watch(sbox_release_suspect=True, user_tap=True), mode=BEHAVIOUR) is (
++        RollbackTrigger.S1
++    )
++    both = watch(primary_worse=True, guardrail_breach=True)
++    assert rollback_trigger(both, mode=BEHAVIOUR) is RollbackTrigger.P9
++    assert fired_triggers(both, mode=BEHAVIOUR) == (RollbackTrigger.P9, RollbackTrigger.P10)
++
++
++def test_no_gain_is_kept_never_rolled_back() -> None:
++    kept = watch(no_gain=True)
++    assert rollback_trigger(kept, mode=BEHAVIOUR) is None
++    assert fired_triggers(kept, mode=BEHAVIOUR) == (RollbackTrigger.P11,)
++    assert rollback_trigger(watch(no_gain=True, user_tap=True), mode=BEHAVIOUR) is (
++        RollbackTrigger.R3
++    )
++
++
++def test_the_twin_diff_rolls_back_identity_kinds_only() -> None:
++    assert rollback_trigger(watch(twin_diff=True), mode=IDENTITY) is RollbackTrigger.R1
++    assert rollback_trigger(watch(twin_diff=True), mode=BEHAVIOUR) is None
++
++
++def fires(**changes: object) -> frozenset[RollbackTrigger]:
++    return perf_triggers(perf(**changes))
++
++
++def test_p1_loop_lag_above_max_of_one_and_a_half_baseline_and_50_ms_for_15_minutes() -> None:
++    assert fires(loop_lag_p99_ms=Sustained(D(51), D(15))) == {RollbackTrigger.P1}
++    assert fires(loop_lag_p99_ms=Sustained(D(50), D(15))) == frozenset()
++    assert fires(loop_lag_p99_ms=Sustained(D(51), D("14.9"))) == frozenset()
++    slow = {"loop_lag_baseline_ms": D(40)}
++    assert fires(**slow, loop_lag_p99_ms=Sustained(D(59), D(20))) == frozenset()
++    assert fires(**slow, loop_lag_p99_ms=Sustained(D(61), D(20))) == {RollbackTrigger.P1}
++
++
++def test_p2_fire_to_wire_over_at_least_200_fires() -> None:
++    assert fires(fire_to_wire_p99_ms=D("25.1"), fire_to_wire_fires=200) == {RollbackTrigger.P2}
++    assert fires(fire_to_wire_p99_ms=D("25.1"), fire_to_wire_fires=199) == frozenset()
++    assert fires(fire_to_wire_p99_ms=D(25), fire_to_wire_fires=500) == frozenset()
++
++
++@pytest.mark.parametrize(
++    "changes",
++    [
++        {"rss_mb": D(391)},
++        {"um_mb": D(1171)},
++        {"um_high_share": Sustained(D("0.86"), D(5))},
++        {"pressure_full_avg60_pct": D("1.01")},
++        {"oom_kills": 1},
++    ],
++)
++def test_p3_memory(changes: dict[str, object]) -> None:
++    assert fires(**changes) == {RollbackTrigger.P3}
++
++
++@pytest.mark.parametrize(
++    "changes",
++    [
++        {"rss_mb": D(390)},
++        {"um_mb": D(1170)},
++        {"um_high_share": Sustained(D("0.86"), D(4))},
++        {"um_high_share": Sustained(D("0.85"), D(60))},
++        {"pressure_full_avg60_pct": D(1)},
++    ],
++)
++def test_p3_near_misses(changes: dict[str, object]) -> None:
++    assert fires(**changes) == frozenset()
++
++
++def test_p4_cpu_and_p5_rest_weight() -> None:
++    assert fires(cpu_pct=Sustained(D(31), D(30))) == {RollbackTrigger.P4}
++    assert fires(cpu_pct=Sustained(D(31), D(29))) == frozenset()
++    assert fires(rest_weight=Sustained(D(131), D(15))) == {RollbackTrigger.P5}
++    assert fires(rest_weight=Sustained(D(130), D(15))) == frozenset()
++    assert fires(status_418_429=1) == {RollbackTrigger.P5}
++
++
++def test_p6_reconnects_and_p7_error_signatures() -> None:
++    assert fires(ws_reconnects=D(4)) == {RollbackTrigger.P6}
++    assert fires(ws_reconnects=D(3)) == frozenset()
++    assert fires(ws_reconnects=D(1), ws_reconnects_baseline=D(0)) == {RollbackTrigger.P6}
++    assert fires(error_signature_rate=D("6.01")) == {RollbackTrigger.P7}
++    assert fires(error_signature_rate=D(6)) == frozenset()
++
++
++def test_p8_slippage() -> None:
++    assert fires(slippage_fills=50, slippage_worse_bps=D("3.01")) == {RollbackTrigger.P8}
++    assert fires(slippage_fills=49, slippage_worse_bps=D("3.01")) == frozenset()
++    assert fires(slippage_fills=50, slippage_worse_bps=D(3)) == frozenset()
++    assert fires(slippage_fills=20, slippage_cost_ratio=D("1.51")) == {RollbackTrigger.P8}
++    assert fires(slippage_fills=19, slippage_cost_ratio=D("1.51")) == frozenset()
++
++
++def test_a_perf_trigger_reaches_rollback_trigger() -> None:
++    hot = watch(perf=perf(oom_kills=2))
++    assert rollback_trigger(hot, mode=BEHAVIOUR) is RollbackTrigger.P3
++
++
++def test_watch_inputs() -> None:
++    with pytest.raises(TypeError):
++        watch(user_tap=1)
++    with pytest.raises(TypeError):
++        watch(perf=None)
++    with pytest.raises(TypeError):
++        perf(loop_lag_p99_ms=D(1))
++    with pytest.raises(ValueError, match="negative"):
++        perf(rss_mb=D(-1))
++    with pytest.raises(ValueError, match="negative"):
++        Sustained(D(1), D(-1))
++    with pytest.raises(TypeError):
++        fired_triggers(watch(), mode="BEHAVIOUR")  # type: ignore[arg-type]
++    with pytest.raises(TypeError):
++        perf_triggers(watch())  # type: ignore[arg-type]
++
++
++# ---------------------------------------------------------------------------------------------
++# Probation: si-design 4.13 and P11
++# ---------------------------------------------------------------------------------------------
++
++HORIZON = Horizon(events=200, days_max=21)
++
++
++def measured(days: str, events: int, *, significant: bool) -> ProbationVerdict:
++    return probation_verdict(
++        ProbationFacts(GainClaim.MEASURED, D(days), events, HORIZON, significant)
++    )
++
++
++def test_a_measured_claim_passes_only_at_n_with_a_significant_gain() -> None:
++    assert measured("10", 100, significant=True) == ProbationVerdict(
++        Outcome.PENDING, (ProbationReason.OPEN,)
++    )
++    assert measured("10", 200, significant=True) == ProbationVerdict(Outcome.PASS, ())
++    assert measured("10", 200, significant=False) == ProbationVerdict(
++        Outcome.NO_GAIN, (ProbationReason.NOT_SIGNIFICANT,)
++    )
++    assert measured("21", 150, significant=True) == ProbationVerdict(
++        Outcome.NO_GAIN, (ProbationReason.N_NOT_REACHED,)
++    )
++    assert measured("20.9", 150, significant=True).outcome is Outcome.PENDING
++
++
++def test_an_unmeasured_claim_ends_unmeasured_at_14_days() -> None:
++    def verdict(days: str) -> ProbationVerdict:
++        return probation_verdict(
++            ProbationFacts(GainClaim.UNMEASURED, D(days), 5, None, gain_significant=True)
++        )
++
++    assert verdict("13.9").outcome is Outcome.PENDING
++    assert verdict("14") == ProbationVerdict(
++        Outcome.UNMEASURED, (ProbationReason.UNMEASURED_CLAIM,)
++    )
++
++
++def test_a_change_without_a_gain_claim_passes_at_14_days() -> None:
++    def verdict(days: str) -> Outcome:
++        facts = ProbationFacts(None, D(days), 0, None, gain_significant=False)
++        return probation_verdict(facts).outcome
++
++    assert verdict("13") is Outcome.PENDING
++    assert verdict("14") is Outcome.PASS
++
++
++def test_probation_inputs() -> None:
++    with pytest.raises(ValueError, match="horizon"):
++        ProbationFacts(GainClaim.MEASURED, D(1), 0, None, gain_significant=False)
++    with pytest.raises(ValueError, match="horizon"):
++        ProbationFacts(GainClaim.UNMEASURED, D(1), 0, HORIZON, gain_significant=False)
++    with pytest.raises(ValueError, match="positive"):
++        Horizon(0, 5)
++    with pytest.raises(TypeError):
++        ProbationFacts("MEASURED", D(1), 0, HORIZON, gain_significant=False)  # type: ignore[arg-type]
++    with pytest.raises(TypeError):
++        ProbationFacts(GainClaim.MEASURED, D(1), 0, (200, 21), gain_significant=False)  # type: ignore[arg-type]
++    with pytest.raises(TypeError):
++        probation_verdict(HORIZON)  # type: ignore[arg-type]
+--- a/tests/unit/si/test_si_properties.py
++++ b/tests/unit/si/test_si_properties.py
+@@ -0,0 +1,395 @@
++"""Properties of the SI11 vocabulary (si-design task SI11, "Tests: properties").
++
++* The selection is monotone (more changed paths, ALWAYS entries or triggers never select fewer
++  test files) and agrees with an oracle written here: a forward closure from each test file.
++* Every file lands in exactly one shard, the loads add up, and LPT stays within the classic
++  bound (max load <= total / n + the longest file); the shard count lies in 2..6 and moves the
++  right way with each input.
++* Any evidence shortfall gives NOT_EXERCISED or INCONCLUSIVE (or, while the window is open,
++  PENDING; for the canary UNPROVEN at 24 h; for a gain claim NO_GAIN), never PASS; and PASS is
++  exactly "every condition holds" (oracles restate the plan's conditions independently).
++* The claimed class never lowers the computed class.
++* The priority score is monotone; measurability n grows with sigma and shrinks with the mde.
++
++Inputs are built by construction; no ``max_examples``.
++"""
++
++from decimal import Decimal
++from typing import Final
++
++from hypothesis import given
++from hypothesis import strategies as st
++
++from tests.unit.si.si_builders import canary, lifecycle, shadow
++from trader_domain.si_model import (
++    ChangeClass,
++    ChangeMode,
++    GainClaim,
++    Outcome,
++    ProposalKind,
++    class_rank,
++    judged_class,
++    measurability_n,
++    priority_score,
++)
++from trader_domain.si_promotion import (
++    CANARY_UNPROVEN_H,
++    Horizon,
++    ProbationFacts,
++    canary_verdict,
++    drill_n,
++    probation_verdict,
++)
++from trader_domain.si_selection import (
++    DEFAULT_TRIGGERS,
++    ChangeKind,
++    ImportGraph,
++    select_tests,
++)
++from trader_domain.si_shards import MAX_SHARDS, MIB, MIN_SHARDS, plan_shards, shard_count
++from trader_domain.si_verdict import (
++    PrimaryBound,
++    RunEnd,
++    SuiteBase,
++    SuiteRun,
++    shadow_verdict,
++    strict_verdict,
++)
++
++D = Decimal
++SOURCES: Final = (
++    *(f"src/trader/m{index}.py" for index in range(6)),
++    "src/trader/data/t.toml",
++    "pyproject.toml",
++    "tests/unit/conftest.py",
++)
++TESTS: Final = (
++    *(f"tests/unit/test_{index}.py" for index in range(5)),
++    "tests/architecture/test_a.py",
++)
++NODES: Final = (*SOURCES, *TESTS)
++ALWAYS_POOL: Final = ("tests/architecture/", "tests/unit/test_0.py", "tests/unit/test_4.py")
++
++# ---------------------------------------------------------------------------------------------
++# Selection
++# ---------------------------------------------------------------------------------------------
++
++
++@st.composite
++def graphs(draw: st.DrawFn) -> ImportGraph:
++    edges = {
++        node: frozenset(draw(st.sets(st.sampled_from(NODES), max_size=3)) - {node})
++        for node in NODES
++    }
++    weights = {test: draw(st.integers(0, 20)) for test in TESTS}
++    return ImportGraph(edges=edges, tests=weights)
++
++
++changes = st.dictionaries(st.sampled_from(NODES), st.sampled_from(ChangeKind), max_size=5)
++
++
++def forward_closure(graph: ImportGraph, start: str) -> set[str]:
++    seen = {start}
++    stack = [start]
++    while stack:
++        for target in graph.edges.get(stack.pop(), frozenset()):
++            if target not in seen:
++                seen.add(target)
++                stack.append(target)
++    return seen
++
++
++@given(
++    graphs(),
++    changes,
++    changes,
++    st.sets(st.sampled_from(ALWAYS_POOL)),
++    st.sets(st.sampled_from(ALWAYS_POOL)),
++    st.sets(st.sampled_from(DEFAULT_TRIGGERS)),
++    st.sets(st.sampled_from(DEFAULT_TRIGGERS)),
++)
++def test_the_selection_is_monotone(
++    graph: ImportGraph,
++    first: dict[str, ChangeKind],
++    extra: dict[str, ChangeKind],
++    always: set[str],
++    more_always: set[str],
++    triggers: set[object],
++    more_triggers: set[object],
++) -> None:
++    bigger = extra | first
++    small = select_tests(
++        graph, first, tuple(sorted(always)), tuple(t for t in DEFAULT_TRIGGERS if t in triggers)
++    )
++    large = select_tests(
++        graph,
++        bigger,
++        tuple(sorted(always | more_always)),
++        tuple(t for t in DEFAULT_TRIGGERS if t in triggers | more_triggers),
++    )
++    assert small.tests <= large.tests
++    assert small.full <= large.full
++
++
++@given(graphs(), changes, st.sets(st.sampled_from(ALWAYS_POOL)))
++def test_the_selection_agrees_with_a_forward_closure_oracle(
++    graph: ImportGraph, changed: dict[str, ChangeKind], always: set[str]
++) -> None:
++    selection = select_tests(graph, changed, tuple(sorted(always)), triggers=())
++    expected = {
++        test
++        for test in graph.tests
++        if any(test.startswith(entry) if entry.endswith("/") else test == entry for entry in always)
++        or (forward_closure(graph, test) & set(changed) and changed.get(test) != ChangeKind.DELETED)
++    }
++    deleted = any(
++        kind is ChangeKind.DELETED and path.endswith(".py") for path, kind in changed.items()
++    )
++    total = sum(graph.tests.values())
++    share = Decimal(sum(graph.tests[test] for test in expected))
++    above = total > 0 and share > Decimal("0.60") * total
++    assert selection.full == (deleted or above)
++    assert selection.tests == (frozenset(graph.tests) if selection.full else expected)
++
++
++# ---------------------------------------------------------------------------------------------
++# Shards
++# ---------------------------------------------------------------------------------------------
++
++durations_maps = st.dictionaries(
++    st.text(alphabet="abcdefgh/._", min_size=1, max_size=6),
++    st.decimals(min_value=0, max_value=1000, places=2),
++    max_size=30,
++)
++
++
++@given(durations_maps, st.integers(1, 8))
++def test_every_file_lands_in_exactly_one_shard(durations: dict[str, Decimal], n: int) -> None:
++    shards = plan_shards(durations, n)
++    placed = [path for shard in shards for path in shard.files]
++    assert sorted(placed) == sorted(durations)
++    assert len(placed) == len(set(placed))
++    assert [shard.index for shard in shards] == list(range(n))
++    for shard in shards:
++        assert shard.load_s == sum((durations[path] for path in shard.files), D(0))
++    if durations:
++        total = sum(durations.values(), D(0))
++        assert max(shard.load_s for shard in shards) * n <= total + n * max(durations.values())
++    reordered = dict(sorted(durations.items(), reverse=True))
++    assert plan_shards(reordered, n) == shards
++
++
++mib = st.integers(0, 4096)
++
++
++@given(mib, mib, mib, st.integers(1, 2048), st.integers(0, 512))
++def test_the_shard_count_stays_in_range_and_moves_the_right_way(
++    memory_high: int, bench: int, twin: int, peak: int, more: int
++) -> None:
++    count = shard_count(memory_high * MIB, bench * MIB, twin * MIB, peak * MIB)
++    assert MIN_SHARDS <= count <= MAX_SHARDS
++    assert shard_count((memory_high + more) * MIB, bench * MIB, twin * MIB, peak * MIB) >= count
++    assert shard_count(memory_high * MIB, (bench + more) * MIB, twin * MIB, peak * MIB) <= count
++    assert shard_count(memory_high * MIB, bench * MIB, (twin + more) * MIB, peak * MIB) <= count
++    assert shard_count(memory_high * MIB, bench * MIB, twin * MIB, (peak + more) * MIB) <= count
++
++
++# ---------------------------------------------------------------------------------------------
++# Evidence shortfalls never pass
++# ---------------------------------------------------------------------------------------------
++
++ids = st.frozensets(st.sampled_from(["t::a", "t::b", "t::c"]))
++skips = st.dictionaries(st.sampled_from(["win", "net", "slow"]), st.integers(0, 4), max_size=3)
++
++
++@st.composite
++def suite_runs(draw: st.DrawFn) -> SuiteRun:
++    failed = draw(ids)
++    errors = draw(ids)
++    flaky = draw(st.frozensets(st.sampled_from(sorted(failed | errors) or ["-"])))
++    return SuiteRun(
++        end=draw(st.sampled_from(RunEnd)),
++        passed=draw(st.integers(0, 120)),
++        failed=failed,
++        errors=errors,
++        skipped=draw(skips),
++        serial_passed=flaky & (failed | errors),
++    )
++
++
++@given(suite_runs(), st.integers(0, 120), skips, st.integers(0, 10))
++def test_the_strict_verdict_passes_exactly_when_every_condition_holds(
++    run: SuiteRun, base_passed: int, base_skipped: dict[str, int], retirements: int
++) -> None:
++    verdict = strict_verdict(run, SuiteBase(base_passed, base_skipped), retirements=retirements)
++    end, failed, errors, skipped, passed = (
++        run.end,
++        run.failed,
++        run.errors,
++        run.skipped,
++        run.passed,
++    )
++    every_condition = (
++        end is RunEnd.COMPLETE
++        and not failed
++        and not errors
++        and all(count <= base_skipped.get(reason, 0) for reason, count in skipped.items())
++        and passed >= base_passed - retirements
++    )
++    assert (verdict.outcome is Outcome.PASS) == every_condition
++    if end is RunEnd.PAUSED:
++        assert verdict.outcome is Outcome.VOID_PAUSED
++    elif end is not RunEnd.COMPLETE:
++        assert verdict.outcome is Outcome.INCONCLUSIVE
++
++
++@given(
++    st.integers(0, 40),
++    st.sampled_from([ChangeClass.CORE, ChangeClass.CORE_PROCESS, ChangeClass.SERVICE]),
++    st.decimals(min_value=0, max_value=100, places=1, allow_nan=False, allow_infinity=False),
++    st.integers(0, 2000),
++    st.booleans(),
++    st.booleans(),
++)
++def test_an_exercise_or_evidence_shortfall_never_passes(
++    runs: int,
++    change_class: ChangeClass,
++    window_h: Decimal,
++    decision_points: int,
++    no_bound: bool,
++    no_functions: bool,
++) -> None:
++    exercise = {} if no_functions else {"f": runs, "g": 40}
++    primary = PrimaryBound(D("0.2"), None if no_bound else D(0))
++    evidence = shadow(
++        change_class=change_class,
++        window_h=window_h,
++        decision_points=decision_points,
++        primary=primary,
++        exercise=exercise,
++    )
++    floor = 20 if change_class is ChangeClass.CORE else 1
++    shortfall = no_functions or no_bound or decision_points == 0 or runs < floor
++    outcome = shadow_verdict(evidence).outcome
++    if shortfall:
++        assert outcome is not Outcome.PASS
++        if window_h >= 72:
++            assert outcome in {Outcome.NOT_EXERCISED, Outcome.INCONCLUSIVE}
++        else:
++            assert outcome is Outcome.PENDING
++    else:
++        assert outcome is Outcome.PASS
++
++
++@given(
++    st.sampled_from(ProposalKind),
++    st.decimals(min_value=0, max_value=48, places=1),
++    st.integers(0, 6),
++    st.integers(0, 60),
++    st.integers(0, 14),
++    st.integers(0, 3),
++)
++def test_a_canary_shortfall_never_passes(
++    kind: ProposalKind,
++    hours: Decimal,
++    count: int,
++    decisions: int,
++    recon: int,
++    full: int,
++) -> None:
++    evidence = canary(
++        kind=kind,
++        hours=hours,
++        lifecycles=tuple(lifecycle() for _ in range(count)),
++        risk_decisions=decisions,
++        recon_passes=recon,
++        recon_full_passes=min(full, recon),
++    )
++    counters = (kind is not ProposalKind.RISK_LOGIC or decisions >= 50) and (
++        kind is not ProposalKind.RECON or (recon >= 12 and min(full, recon) >= 1)
++    )
++    complete = hours >= 1 and count >= drill_n(kind) and counters
++    outcome = canary_verdict(evidence).outcome
++    if complete:
++        assert outcome is Outcome.PASS
++    else:
++        assert outcome is (Outcome.UNPROVEN if hours >= CANARY_UNPROVEN_H else Outcome.PENDING)
++
++
++@given(st.integers(0, 400), st.decimals(min_value=0, max_value=40, places=1), st.booleans())
++def test_a_gain_claim_short_of_its_n_never_passes(
++    events: int, days: Decimal, significant: bool
++) -> None:
++    facts = ProbationFacts(GainClaim.MEASURED, days, events, Horizon(200, 21), significant)
++    outcome = probation_verdict(facts).outcome
++    if events < 200:
++        assert outcome is not Outcome.PASS
++        assert outcome in {Outcome.PENDING, Outcome.NO_GAIN}
++    else:
++        assert outcome is (Outcome.PASS if significant else Outcome.NO_GAIN)
++
++
++# ---------------------------------------------------------------------------------------------
++# Classes, score, measurability
++# ---------------------------------------------------------------------------------------------
++
++
++@given(st.sampled_from(ChangeClass), st.one_of(st.none(), st.sampled_from(ChangeClass)))
++def test_the_claimed_class_never_lowers_the_computed_class(
++    computed: ChangeClass, claimed: ChangeClass | None
++) -> None:
++    judged = judged_class(computed, claimed)
++    assert class_rank(judged) >= class_rank(computed)
++    assert judged is computed
++
++
++unit = st.decimals(min_value=0, max_value=1, places=3)
++cost = st.decimals(min_value=0, max_value=20, places=2)
++days = st.decimals(min_value=0, max_value=60, places=1)
++bump = st.decimals(min_value=0, max_value=5, places=2)
++
++
++@given(unit, unit, unit, cost, cost, days, st.data())
++def test_the_priority_score_is_monotone(
++    p: Decimal,
++    support: Decimal,
++    measurability: Decimal,
++    sessions: Decimal,
++    build_hours: Decimal,
++    waiting: Decimal,
++    data: st.DataObject,
++) -> None:
++    sessions += D("0.01")
++    base = {
++        "p_success": p,
++        "council_support": support,
++        "measurability": measurability,
++        "sessions": sessions,
++        "build_hours": build_hours,
++        "days_waiting": waiting,
++    }
++    score = priority_score(**base)
++    for name in ("p_success", "council_support", "measurability"):
++        raised = min(D(1), base[name] + data.draw(bump))
++        assert priority_score(**base | {name: raised}) >= score
++    assert priority_score(**base | {"days_waiting": waiting + data.draw(bump)}) >= score
++    for name in ("sessions", "build_hours"):
++        assert priority_score(**base | {name: base[name] + data.draw(bump)}) <= score
++
++
++sigmas = st.decimals(min_value=D("0.001"), max_value=100, places=3)
++
++
++@given(sigmas, sigmas, sigmas, st.booleans())
++def test_measurability_grows_with_sigma_and_shrinks_with_the_mde(
++    sigma: Decimal, mde: Decimal, more: Decimal, paired: bool
++) -> None:
++    n = measurability_n(sigma, mde, paired=paired)
++    assert n >= 1
++    assert measurability_n(sigma + more, mde, paired=paired) >= n
++    assert measurability_n(sigma, mde + more, paired=paired) <= n
++    assert measurability_n(sigma, mde, paired=True) <= measurability_n(sigma, mde, paired=False)
++
++
++def test_the_modes_cover_every_kind() -> None:
++    assert {ChangeMode.IDENTITY, ChangeMode.BEHAVIOUR} == set(ChangeMode)
+--- a/tests/unit/si/test_si_selection.py
++++ b/tests/unit/si/test_si_selection.py
+@@ -0,0 +1,239 @@
++"""J2 test selection on a fixture graph (si-design 4.11 J2; task SI11, mutation "the ALWAYS set
++dropped")."""
++
++from decimal import Context, Decimal, localcontext
++from typing import Final
++
++import pytest
++
++from trader_domain.si_selection import (
++    DEFAULT_ALWAYS,
++    DEFAULT_TRIGGERS,
++    FULL_SHARE_LIMIT,
++    ChangeKind,
++    FullReason,
++    ImportGraph,
++    Trigger,
++    TriggerMatch,
++    select_tests,
++)
++
++A: Final = "src/trader_domain/a.py"
++B: Final = "src/trader_domain/b.py"
++C: Final = "src/trader_domain/c.py"
++X: Final = "src/trader/x.py"
++BIG: Final = "src/trader/big.py"
++TABLE: Final = "src/trader/data/table.toml"
++HELPERS: Final = "tests/unit/t_helpers.py"
++TEST_X: Final = "tests/unit/test_x.py"
++TEST_B: Final = "tests/unit/test_b.py"
++TEST_C: Final = "tests/unit/test_c.py"
++TEST_BIG: Final = "tests/unit/test_big.py"
++TEST_ARCH: Final = "tests/architecture/test_arch.py"
++TEST_SCAFFOLD: Final = "tests/unit/scaffold/test_scaffold.py"
++ALWAYS_FILES: Final = frozenset({TEST_ARCH, TEST_SCAFFOLD})
++
++GRAPH: Final = ImportGraph(
++    edges={
++        B: frozenset({A}),
++        X: frozenset({B, TABLE}),
++        HELPERS: frozenset({X}),
++        TEST_X: frozenset({HELPERS}),
++        TEST_B: frozenset({B}),
++        TEST_C: frozenset({C}),
++        TEST_BIG: frozenset({BIG}),
++    },
++    tests={TEST_X: 4, TEST_B: 3, TEST_C: 2, TEST_ARCH: 1, TEST_SCAFFOLD: 1, TEST_BIG: 30},
++)
++EVERY_TEST: Final = frozenset(GRAPH.tests)
++
++
++def share_of(numerator: int, denominator: int) -> Decimal:
++    """The share as select_tests computes it (34 significant digits)."""
++    with localcontext(Context(prec=34)):
++        return Decimal(numerator) / denominator
++
++
++def chosen(changes: dict[str, ChangeKind]) -> frozenset[str]:
++    selection = select_tests(GRAPH, changes)
++    assert not selection.full
++    return selection.tests
++
++
++def test_the_defaults_are_the_plans_lists() -> None:
++    assert DEFAULT_ALWAYS == (
++        "tests/architecture/",
++        "tests/security/",
++        "tests/safebox/",
++        "tests/invariants/",
++        "tests/unit/scaffold/",
++    )
++    assert Decimal("0.60") == FULL_SHARE_LIMIT
++    assert len(DEFAULT_TRIGGERS) == 8
++
++
++def test_no_change_still_selects_the_always_set() -> None:
++    selection = select_tests(GRAPH, {})
++    assert selection.tests == ALWAYS_FILES
++    assert not selection.full
++    assert selection.reasons == ()
++    assert selection.share == share_of(2, 41)
++
++
++def test_a_change_selects_every_test_whose_closure_reaches_it() -> None:
++    assert chosen({A: ChangeKind.MODIFIED}) == ALWAYS_FILES | {TEST_X, TEST_B}
++    assert chosen({X: ChangeKind.MODIFIED}) == ALWAYS_FILES | {TEST_X}
++    assert chosen({C: ChangeKind.MODIFIED}) == ALWAYS_FILES | {TEST_C}
++
++
++def test_a_data_path_and_a_test_helper_are_followed() -> None:
++    assert chosen({TABLE: ChangeKind.MODIFIED}) == ALWAYS_FILES | {TEST_X}
++    assert chosen({HELPERS: ChangeKind.MODIFIED}) == ALWAYS_FILES | {TEST_X}
++
++
++def test_a_changed_test_file_is_selected() -> None:
++    assert chosen({TEST_C: ChangeKind.MODIFIED}) == ALWAYS_FILES | {TEST_C}
++    assert chosen({TEST_C: ChangeKind.ADDED}) == ALWAYS_FILES | {TEST_C}
++
++
++def test_an_unknown_path_selects_only_the_always_set() -> None:
++    assert chosen({"docs/notes.md": ChangeKind.MODIFIED}) == ALWAYS_FILES
++    assert chosen({"src/trader/new_module.py": ChangeKind.ADDED}) == ALWAYS_FILES
++
++
++def test_an_exact_always_entry_is_one_file() -> None:
++    selection = select_tests(GRAPH, {}, always=(TEST_C,))
++    assert selection.tests == frozenset({TEST_C})
++    assert select_tests(GRAPH, {}, always=()).tests == frozenset()
++
++
++@pytest.mark.parametrize(
++    "path",
++    [
++        "pyproject.toml",
++        "requirements.lock",
++        "deps/locks/safebox.lock",
++        "deps/README.md",
++        "conftest.py",
++        "tests/unit/conftest.py",
++        "scripts/linux_gate.py",
++        "tests/architecture/rules/scope.py",
++        "src/trader_domain/clock.py",
++        "src/trader_domain/canonical_json.py",
++    ],
++)
++def test_each_trigger_runs_the_full_suite(path: str) -> None:
++    selection = select_tests(GRAPH, {path: ChangeKind.MODIFIED})
++    assert selection.full
++    assert selection.reasons == (FullReason.TRIGGER,)
++    assert selection.tests == EVERY_TEST
++
++
++@pytest.mark.parametrize(
++    "path",
++    [
++        "pyproject.toml.bak",
++        "src/trader_domain/clock_plan.py",
++        "tests/architecture/test_tripwires.py",
++        "scripts/linux_gate.py.orig",
++        "src/deps/x.py",
++        "tests/unit/my_conftest.py",
++    ],
++)
++def test_a_near_miss_is_no_trigger(path: str) -> None:
++    assert not select_tests(GRAPH, {path: ChangeKind.MODIFIED}).full
++
++
++def test_without_triggers_pyproject_is_an_ordinary_path() -> None:
++    selection = select_tests(GRAPH, {"pyproject.toml": ChangeKind.MODIFIED}, triggers=())
++    assert not selection.full
++
++
++def test_deleting_a_module_runs_the_full_suite_and_deleting_data_does_not() -> None:
++    selection = select_tests(GRAPH, {C: ChangeKind.DELETED})
++    assert selection.full
++    assert selection.reasons == (FullReason.DELETED_MODULE,)
++    assert selection.tests == EVERY_TEST
++    data = select_tests(GRAPH, {TABLE: ChangeKind.DELETED})
++    assert not data.full
++    assert data.tests == ALWAYS_FILES | {TEST_X}
++
++
++def test_a_selection_above_60_percent_runs_the_full_suite() -> None:
++    selection = select_tests(GRAPH, {BIG: ChangeKind.MODIFIED})
++    assert selection.full
++    assert selection.reasons == (FullReason.SHARE_ABOVE_LIMIT,)
++    assert selection.share == share_of(32, 41)
++    assert selection.tests == EVERY_TEST
++
++
++def test_exactly_60_percent_is_not_above_the_limit() -> None:
++    graph = ImportGraph(
++        edges={"tests/test_p.py": frozenset({"src/p.py"})},
++        tests={"tests/test_p.py": 3, "tests/test_q.py": 2},
++    )
++    selection = select_tests(graph, {"src/p.py": ChangeKind.MODIFIED}, always=())
++    assert selection.share == Decimal("0.6")
++    assert not selection.full
++    heavier = ImportGraph(edges=graph.edges, tests={"tests/test_p.py": 61, "tests/test_q.py": 39})
++    assert select_tests(heavier, {"src/p.py": ChangeKind.MODIFIED}, always=()).full
++
++
++def test_every_reason_is_listed_in_order() -> None:
++    selection = select_tests(GRAPH, {C: ChangeKind.DELETED, "pyproject.toml": ChangeKind.MODIFIED})
++    assert selection.reasons == (FullReason.TRIGGER, FullReason.DELETED_MODULE)
++
++
++def test_an_empty_graph_selects_nothing() -> None:
++    selection = select_tests(ImportGraph(edges={}, tests={}), {A: ChangeKind.MODIFIED})
++    assert selection.tests == frozenset()
++    assert selection.share == 0
++    assert not selection.full
++
++
++def test_the_graph_is_copied_at_construction() -> None:
++    tests = {TEST_X: 1}
++    graph = ImportGraph(edges={}, tests=tests)
++    tests[TEST_B] = 1
++    assert set(graph.tests) == {TEST_X}
++
++
++@pytest.mark.parametrize(
++    "path",
++    ["", "/abs/x.py", "a\\b.py", "a/../b.py", "./a.py", "C:/x.py", "a//b.py", "a/b/", ".."],
++)
++def test_a_malformed_changed_path_is_refused(path: str) -> None:
++    with pytest.raises(ValueError, match=r"path|names a file"):
++        select_tests(GRAPH, {path: ChangeKind.MODIFIED})
++
++
++def test_inputs_are_typed() -> None:
++    with pytest.raises(TypeError):
++        select_tests(GRAPH, {A: "MODIFIED"})  # type: ignore[dict-item]
++    with pytest.raises(TypeError):
++        select_tests(GRAPH, {A: ChangeKind.MODIFIED}, always=["tests/"])  # type: ignore[arg-type]
++    with pytest.raises(TypeError):
++        select_tests(GRAPH, {A: ChangeKind.MODIFIED}, triggers=("pyproject.toml",))  # type: ignore[arg-type]
++    with pytest.raises(TypeError):
++        select_tests({}, {})  # type: ignore[arg-type]
++    with pytest.raises(TypeError):
++        ImportGraph(edges={A: {B}}, tests={})  # type: ignore[dict-item]
++    with pytest.raises(ValueError, match="whole number"):
++        ImportGraph(edges={}, tests={TEST_X: -1})
++    with pytest.raises(ValueError, match="path"):
++        select_tests(GRAPH, {}, always=("/tests/",))
++
++
++@pytest.mark.parametrize(
++    ("match", "pattern"),
++    [
++        (TriggerMatch.PREFIX, "deps"),
++        (TriggerMatch.BASENAME, "tests/conftest.py"),
++        (TriggerMatch.SUFFIX, "a/.lock"),
++        (TriggerMatch.EXACT, "deps/"),
++        (TriggerMatch.EXACT, ""),
++    ],
++)
++def test_a_malformed_trigger_is_refused(match: TriggerMatch, pattern: str) -> None:
++    with pytest.raises(ValueError):  # noqa: PT011 - each case breaks a different rule
++        Trigger(match, pattern)
+--- a/tests/unit/si/test_si_shards.py
++++ b/tests/unit/si/test_si_shards.py
+@@ -0,0 +1,130 @@
++"""J3 sharding: the shard count formula, LPT placement and the active-time budget (si-design
++4.11 J3, PLAT-10, PLAT-17; task SI11, mutation "a file in two shards").
++
++The count goldens use the plan's own estimates: memory-high 1.875 GiB and 0.35-0.6 GB per shard
++give 2-4 shards.
++"""
++
++from decimal import Decimal
++from typing import Final
++
++import pytest
++
++from trader_domain.si_shards import (
++    BUDGET_FLOOR_S,
++    HEADROOM_BYTES,
++    MAX_SHARDS,
++    MIB,
++    MIN_SHARDS,
++    WALL_CAP_S,
++    plan_shards,
++    shard_budget_s,
++    shard_count,
++)
++
++D = Decimal
++MEMORY_HIGH: Final = 1920 * MIB  # 1.875 GiB
++
++
++def test_the_constants_are_the_plans() -> None:
++    assert (MIN_SHARDS, MAX_SHARDS) == (2, 6)
++    assert HEADROOM_BYTES == 256 * 1024 * 1024
++    assert D(900) == BUDGET_FLOOR_S
++    assert D(21_600) == WALL_CAP_S
++
++
++@pytest.mark.parametrize(
++    ("bench", "twin", "peak", "count"),
++    [
++        (200, 0, 350, 4),  # 1464 / 350 = 4.18
++        (200, 0, 450, 3),  # 1464 / 450 = 3.25
++        (200, 0, 600, 2),  # 1464 / 600 = 2.44
++        (200, 800, 350, 2),  # 664 / 350 = 1.9, raised to the minimum
++        (0, 0, 1, 6),  # capped at 6
++        (1664, 0, 1, 2),  # room 1920 - 1664 - 256 = 0: floor 0, raised to the minimum
++    ],
++)
++def test_shard_count_goldens(bench: int, twin: int, peak: int, count: int) -> None:
++    assert shard_count(MEMORY_HIGH, bench * MIB, twin * MIB, peak * MIB) == count
++
++
++def test_shard_count_at_the_edges() -> None:
++    room = 5 * 100 * MIB
++    assert shard_count(room + HEADROOM_BYTES, 0, 0, 100 * MIB) == 5
++    assert shard_count(room + HEADROOM_BYTES - 1, 0, 0, 100 * MIB) == 4
++    assert shard_count(10 * MIB, 0, 0, 100 * MIB) == MIN_SHARDS  # negative room
++    assert shard_count(7 * 100 * MIB + HEADROOM_BYTES, 0, 0, 100 * MIB) == MAX_SHARDS
++
++
++def test_shard_count_inputs() -> None:
++    with pytest.raises(ValueError, match="peak"):
++        shard_count(MEMORY_HIGH, 0, 0, 0)
++    with pytest.raises(ValueError, match="negative"):
++        shard_count(MEMORY_HIGH, -1, 0, MIB)
++    with pytest.raises(TypeError):
++        shard_count(MEMORY_HIGH, 0, 0, 1.5)  # type: ignore[arg-type]
++    with pytest.raises(TypeError):
++        shard_count(MEMORY_HIGH, True, 0, MIB)  # noqa: FBT003
++
++
++def test_lpt_places_the_longest_file_on_the_least_loaded_shard() -> None:
++    durations = {"a": D(10), "b": D(9), "c": D(8), "d": D(7), "e": D(6), "f": D(5)}
++    first, second = plan_shards(durations, 2)
++    assert (first.index, first.files, first.load_s) == (0, ("a", "d", "e"), D(23))
++    assert (second.index, second.files, second.load_s) == (1, ("b", "c", "f"), D(22))
++
++
++def test_ties_go_by_path_and_then_by_shard_index() -> None:
++    shards = plan_shards({"y": D(5), "x": D(5)}, 2)
++    assert [shard.files for shard in shards] == [("x",), ("y",)]
++
++
++def test_the_order_of_the_mapping_does_not_matter() -> None:
++    forward = {f"t{index}.py": D(index % 7) for index in range(40)}
++    backward = dict(reversed(list(forward.items())))
++    assert plan_shards(forward, 4) == plan_shards(backward, 4)
++
++
++def test_every_file_is_in_exactly_one_shard_and_spare_shards_are_empty() -> None:
++    shards = plan_shards({"a": D(1), "b": D(2), "c": D(3)}, 5)
++    assert len(shards) == 5
++    placed = [path for shard in shards for path in shard.files]
++    assert sorted(placed) == ["a", "b", "c"]
++    assert [shard.files for shard in shards[3:]] == [(), ()]
++    assert plan_shards({}, 3) == tuple(plan_shards({}, 3))
++    assert all(shard.files == () for shard in plan_shards({}, 3))
++
++
++def test_one_shard_holds_everything() -> None:
++    (only,) = plan_shards({"a": D(1), "b": D(2)}, 1)
++    assert only.files == ("b", "a")
++    assert only.load_s == D(3)
++
++
++def test_plan_shards_inputs() -> None:
++    with pytest.raises(ValueError, match="at least 1"):
++        plan_shards({"a": D(1)}, 0)
++    with pytest.raises(ValueError, match="not negative"):
++        plan_shards({"a": D(-1)}, 2)
++    with pytest.raises(ValueError, match="finite"):
++        plan_shards({"a": D("NaN")}, 2)
++    with pytest.raises(TypeError):
++        plan_shards({"a": 1.0}, 2)  # type: ignore[dict-item]
++    with pytest.raises(TypeError):
++        plan_shards({"a": D(1)}, 2.0)  # type: ignore[arg-type]
++    with pytest.raises(ValueError, match="non-empty"):
++        plan_shards({"": D(1)}, 2)
++
++
++@pytest.mark.parametrize(
++    ("load", "budget"), [("0", "900"), ("100", "900"), ("600", "900"), ("1000", "1500")]
++)
++def test_the_shard_budget_is_one_and_a_half_times_the_load_with_a_15_minute_floor(
++    load: str, budget: str
++) -> None:
++    assert shard_budget_s(D(load)) == D(budget)
++
++
++def test_the_shard_budget_input() -> None:
++    with pytest.raises(ValueError, match="not negative"):
++        shard_budget_s(D(-1))
+--- a/tests/unit/si/test_si_verdict.py
++++ b/tests/unit/si/test_si_verdict.py
+@@ -0,0 +1,266 @@
++"""The strict verdict of J3 and the shadow verdict (si-design 4.11, 4.12, 4.16; task SI11,
++mutations "skips ignored by the verdict", "INCONCLUSIVE counted as PASS", "VOID_PAUSED counted as
++RED")."""
++
++from decimal import Decimal
++
++import pytest
++
++from tests.unit.si.si_builders import shadow, suite, suite_base
++from trader_domain.si_model import ChangeClass, ChangeMode, Outcome
++from trader_domain.si_verdict import (
++    PrimaryBound,
++    RunEnd,
++    SuiteBase,
++    Verdict,
++    VerdictReason,
++    counts_as_attempt,
++    feeds_flake_rule,
++    passes,
++    shadow_verdict,
++    strict_verdict,
++)
++
++D = Decimal
++F = frozenset
++
++
++def strict(retirements: int = 0, **changes: object) -> Verdict:
++    return strict_verdict(suite(**changes), suite_base(), retirements=retirements)
++
++
++# ---------------------------------------------------------------------------------------------
++# The strict verdict (4.11 J3)
++# ---------------------------------------------------------------------------------------------
++
++
++def test_a_clean_run_passes() -> None:
++    assert strict() == Verdict(Outcome.PASS, ())
++
++
++def test_a_failure_or_an_error_is_red_and_named() -> None:
++    assert strict(failed=F({"t::a"})) == Verdict(Outcome.RED, (VerdictReason.FAILED,), F({"t::a"}))
++    assert strict(errors=F({"t::b"})).outcome is Outcome.RED
++
++
++def test_a_failure_that_passes_serially_is_flaky_never_a_pass() -> None:
++    verdict = strict(failed=F({"t::a"}), serial_passed=F({"t::a"}))
++    assert verdict == Verdict(Outcome.FLAKY, (VerdictReason.FLAKY,), F({"t::a"}))
++    assert not passes(verdict.outcome)
++
++
++def test_one_hard_failure_makes_the_run_red_and_names_only_it() -> None:
++    verdict = strict(failed=F({"t::a", "t::b"}), serial_passed=F({"t::a"}))
++    assert verdict == Verdict(Outcome.RED, (VerdictReason.FAILED,), F({"t::b"}))
++
++
++def test_skips_above_the_base_are_red_per_reason() -> None:
++    assert strict(skipped={"windows only": 4}).reasons == (VerdictReason.SKIPS_ABOVE_BASE,)
++    assert strict(skipped={"windows only": 4}).outcome is Outcome.RED
++    assert strict(skipped={"windows only": 3, "new": 1}).outcome is Outcome.RED
++    assert strict(skipped={"windows only": 2}).outcome is Outcome.PASS
++    assert strict(skipped={}).outcome is Outcome.PASS
++
++
++def test_a_flaky_run_with_a_new_skip_is_red() -> None:
++    verdict = strict(failed=F({"t::a"}), serial_passed=F({"t::a"}), skipped={"windows only": 4})
++    assert verdict.outcome is Outcome.RED
++    assert verdict.reasons == (VerdictReason.FLAKY, VerdictReason.SKIPS_ABOVE_BASE)
++
++
++def test_passed_below_the_dynamic_floor_is_red() -> None:
++    assert strict(retirements=5, passed=995).outcome is Outcome.PASS
++    verdict = strict(retirements=4, passed=995)
++    assert verdict == Verdict(Outcome.RED, (VerdictReason.PASSED_BELOW_FLOOR,))
++    assert strict(passed=0).outcome is Outcome.RED
++
++
++def test_a_paused_run_is_void_paused_whatever_it_holds() -> None:
++    verdict = strict(end=RunEnd.PAUSED, failed=F({"t::a"}), passed=0, skipped={"windows only": 9})
++    assert verdict == Verdict(Outcome.VOID_PAUSED, (VerdictReason.PAUSED,))
++
++
++def test_a_cap_kill_or_a_missing_report_is_inconclusive_never_red() -> None:
++    capped = strict(end=RunEnd.RESOURCE_CAP, failed=F({"t::a"}))
++    assert capped == Verdict(Outcome.INCONCLUSIVE, (VerdictReason.RESOURCE_CAP,))
++    missing = strict(end=RunEnd.INCOMPLETE)
++    assert missing == Verdict(Outcome.INCONCLUSIVE, (VerdictReason.INCOMPLETE,))
++
++
++def test_strict_verdict_inputs() -> None:
++    with pytest.raises(ValueError, match="serial_passed"):
++        suite(serial_passed=F({"t::z"}))
++    with pytest.raises(ValueError, match="negative"):
++        strict(retirements=-1)
++    with pytest.raises(TypeError):
++        suite(failed={"t::a"})
++    with pytest.raises(TypeError):
++        suite(end="COMPLETE")
++    with pytest.raises(ValueError, match="negative"):
++        suite(skipped={"x": -1})
++    with pytest.raises(TypeError):
++        SuiteBase(passed=1, skipped={3: 1})  # type: ignore[dict-item]
++    with pytest.raises(TypeError):
++        strict_verdict(suite(), suite(), retirements=0)  # type: ignore[arg-type]
++
++
++def test_the_skip_mapping_is_copied() -> None:
++    skipped = {"windows only": 3}
++    run = suite(skipped=skipped)
++    skipped["windows only"] = 99
++    assert strict_verdict(run, suite_base(), retirements=0).outcome is Outcome.PASS
++
++
++# ---------------------------------------------------------------------------------------------
++# Outcome helpers
++# ---------------------------------------------------------------------------------------------
++
++
++@pytest.mark.parametrize("outcome", list(Outcome))
++def test_only_pass_passes(outcome: Outcome) -> None:
++    assert passes(outcome) is (outcome is Outcome.PASS)
++
++
++def test_void_paused_and_inconclusive_are_never_attempts_nor_flake_evidence() -> None:
++    for outcome in (Outcome.VOID_PAUSED, Outcome.INCONCLUSIVE):
++        assert not counts_as_attempt(outcome)
++        assert not feeds_flake_rule(outcome)
++    for outcome in (Outcome.PASS, Outcome.RED, Outcome.FLAKY):
++        assert counts_as_attempt(outcome)
++        assert feeds_flake_rule(outcome)
++    assert counts_as_attempt(Outcome.FAIL)
++    assert not feeds_flake_rule(Outcome.FAIL)
++
++
++def test_the_outcome_helpers_take_outcomes() -> None:
++    for helper in (passes, counts_as_attempt, feeds_flake_rule):
++        with pytest.raises(TypeError):
++            helper("PASS")  # type: ignore[arg-type]
++
++
++# ---------------------------------------------------------------------------------------------
++# The shadow verdict (4.12)
++# ---------------------------------------------------------------------------------------------
++
++
++def test_a_calm_shadow_passes() -> None:
++    assert shadow_verdict(shadow()) == Verdict(Outcome.PASS, ())
++
++
++def test_a_failed_calibration_is_inconclusive_before_anything_else() -> None:
++    verdict = shadow_verdict(shadow(calibration_divergent=11, safety_diffs=2))
++    assert verdict.outcome is Outcome.INCONCLUSIVE
++    assert verdict.reasons == (VerdictReason.CALIBRATION, VerdictReason.SAFETY_DIFF)
++    assert shadow_verdict(shadow(calibration_divergent=10)).outcome is Outcome.PASS
++
++
++@pytest.mark.parametrize(
++    ("changes", "reason"),
++    [
++        ({"safety_diffs": 1}, VerdictReason.SAFETY_DIFF),
++        ({"new_exception_signatures": 1}, VerdictReason.NEW_EXCEPTION),
++        ({"unexpected_diffs": 11}, VerdictReason.UNEXPECTED_DIFFS),
++        ({"cpu_ratio": D("1.26")}, VerdictReason.CPU),
++        ({"rss_ratio": D("1.26")}, VerdictReason.RSS),
++        ({"primary": PrimaryBound(D("0.2"), D("-0.21"))}, VerdictReason.PRIMARY_INFERIOR),
++    ],
++)
++def test_each_behaviour_failure_fails_the_shadow(
++    changes: dict[str, object], reason: VerdictReason
++) -> None:
++    assert shadow_verdict(shadow(**changes)) == Verdict(Outcome.FAIL, (reason,))
++
++
++@pytest.mark.parametrize(
++    "changes",
++    [
++        {"unexpected_diffs": 10},
++        {"cpu_ratio": D("1.25"), "rss_ratio": D("1.25")},
++        {"primary": PrimaryBound(D("0.2"), D("-0.2"))},
++        {"primary": None},
++        {"canonical_equal": False},
++    ],
++)
++def test_behaviour_limits_are_inclusive_and_byte_equality_is_not_asked(
++    changes: dict[str, object],
++) -> None:
++    assert shadow_verdict(shadow(**changes)).outcome is Outcome.PASS
++
++
++def test_identity_kinds_are_byte_equal_and_within_ten_percent() -> None:
++    identity = {"mode": ChangeMode.IDENTITY, "primary": None}
++    assert shadow_verdict(shadow(**identity)).outcome is Outcome.PASS
++    assert shadow_verdict(shadow(**identity, canonical_equal=False)) == Verdict(
++        Outcome.FAIL, (VerdictReason.NOT_BYTE_EQUAL,)
++    )
++    assert shadow_verdict(shadow(**identity, cpu_ratio=D("1.11"))).reasons == (VerdictReason.CPU,)
++    assert shadow_verdict(shadow(**identity, rss_ratio=D("1.10"))).outcome is Outcome.PASS
++    inferior = PrimaryBound(D("0.2"), D("-5"))
++    assert shadow_verdict(shadow(**identity | {"primary": inferior})).outcome is Outcome.PASS
++
++
++def test_too_little_exercise_extends_the_window_then_ends_not_exercised() -> None:
++    short = {"exercise": {"trader.risk.engine:evaluate": 19}}
++    assert shadow_verdict(shadow(**short, window_h=D(30))) == Verdict(
++        Outcome.PENDING, (VerdictReason.EXERCISE,)
++    )
++    assert shadow_verdict(shadow(**short, window_h=D("71.9"))).outcome is Outcome.PENDING
++    assert shadow_verdict(shadow(**short, window_h=D(72))) == Verdict(
++        Outcome.NOT_EXERCISED, (VerdictReason.EXERCISE,)
++    )
++
++
++def test_core_needs_20_runs_and_other_classes_one() -> None:
++    once = {"exercise": {"f": 1}}
++    assert shadow_verdict(shadow(**once)).outcome is Outcome.NOT_EXERCISED
++    service = shadow(**once, change_class=ChangeClass.CORE_PROCESS)
++    assert shadow_verdict(service).outcome is Outcome.PASS
++    never = shadow(exercise={"f": 0, "g": 3}, change_class=ChangeClass.CORE_PROCESS)
++    assert shadow_verdict(never).outcome is Outcome.NOT_EXERCISED
++    assert shadow_verdict(shadow(exercise={"f": 20})).outcome is Outcome.PASS
++
++
++@pytest.mark.parametrize(
++    ("changes", "reason"),
++    [
++        ({"decision_points": 0}, VerdictReason.NO_DECISIONS),
++        ({"exercise": {}}, VerdictReason.NO_CHANGED_FUNCTIONS),
++        ({"primary": PrimaryBound(D("0.2"), None)}, VerdictReason.NO_PRIMARY_BOUND),
++    ],
++)
++def test_other_shortfalls_end_inconclusive(
++    changes: dict[str, object], reason: VerdictReason
++) -> None:
++    assert shadow_verdict(shadow(**changes)) == Verdict(Outcome.INCONCLUSIVE, (reason,))
++    early = shadow_verdict(shadow(**changes, window_h=D(1)))
++    assert early == Verdict(Outcome.PENDING, (reason,))
++
++
++def test_a_failure_wins_over_a_shortfall_and_lists_it() -> None:
++    verdict = shadow_verdict(shadow(safety_diffs=1, exercise={"f": 0}, window_h=D(1)))
++    assert verdict.outcome is Outcome.FAIL
++    assert verdict.reasons == (VerdictReason.SAFETY_DIFF, VerdictReason.EXERCISE)
++
++
++def test_unexpected_diffs_without_decision_points_fail() -> None:
++    verdict = shadow_verdict(shadow(decision_points=0, unexpected_diffs=1))
++    assert verdict.outcome is Outcome.FAIL
++
++
++def test_shadow_inputs() -> None:
++    with pytest.raises(ValueError, match="calibration_divergent"):
++        shadow(calibration_divergent=1001)
++    with pytest.raises(TypeError):
++        shadow(mode="BEHAVIOUR")
++    with pytest.raises(TypeError):
++        shadow(canonical_equal=1)
++    with pytest.raises(ValueError, match="negative"):
++        shadow(cpu_ratio=D(-1))
++    with pytest.raises(TypeError):
++        shadow(primary=(D(1), D(1)))
++    with pytest.raises(TypeError):
++        PrimaryBound(D(1), 0.5)  # type: ignore[arg-type]
++    with pytest.raises(ValueError, match="negative"):
++        shadow(exercise={"f": -1})
++    with pytest.raises(TypeError):
++        shadow_verdict(suite())  # type: ignore[arg-type]
+--- a/tests/unit/domain/test_release_model.py
++++ b/tests/unit/domain/test_release_model.py
+@@ -774,3 +774,48 @@
+         isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "open"
+         for node in ast.walk(tree)
+     )
++
++
++@pytest.mark.parametrize(
++    "state",
++    [
++        "CANDIDATE",
++        "JUDGED",
++        "SHADOW",
++        "WAITING_LIVE",
++        "STAGED",
++        "CANARY",
++        "WATCH",
++        "PROBATION",
++        "LKG",
++        "SUPERSEDED",
++    ],
++)
++def test_si_vocabulary_never_constructs_fn31_activation_progress(state: str) -> None:
++    with pytest.raises(ValueError, match="SI22 transition producer"):
++        _progress(ReleaseState(state))
++
++
++@pytest.mark.parametrize(
++    "state",
++    [
++        "CANDIDATE",
++        "JUDGED",
++        "SHADOW",
++        "WAITING_LIVE",
++        "STAGED",
++        "CANARY",
++        "WATCH",
++        "PROBATION",
++        "LKG",
++        "SUPERSEDED",
++    ],
++)
++def test_si_vocabulary_cannot_replace_actual_activated_or_rollback_progress(state: str) -> None:
++    active = _pass(_live(), len(GATE_ORDER))
++    assert active.state is ReleaseState.ACTIVE
++    with pytest.raises(ValueError, match="SI22 transition producer"):
++        replace(active, state=ReleaseState(state), next_gate=None)
++    assert active.state is ReleaseState.ACTIVE
++    assert active.lva_kept
++    assert resume_path(active) is ResumePath.PREDICATE

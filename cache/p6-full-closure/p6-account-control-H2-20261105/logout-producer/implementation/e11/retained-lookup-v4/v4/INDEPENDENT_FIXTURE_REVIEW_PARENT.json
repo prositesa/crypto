@@ -1,0 +1,52 @@
+{
+  "status": "CLOSED0_INDEPENDENT_CORE3_FIXTURE_V4_SOURCE_ONLY_NATIVE_UNRUN",
+  "reviewer": "p6_parent_failure_cleanup NONAUTHOR E11fixtures; no ownUIDv4 review",
+  "ready_sha256": "7916d222b9054562a474020516d223f4071a0822bfaf0b91f0b85d7f5e20a5f4",
+  "freeze_sha256": "453ba83e69c20c552b9a4ad59f5aaae04de3285a45bfa5d860c38cb64ecfd185",
+  "files": {
+    "tests/unit/brain/test_account_operation_current_rpc.py": {
+      "sha256": "069762fe5b71a0c78ddcb7f2cac2f8c2f43d92dc133fde41c0a3d0dceb5f0d75",
+      "changed_functions": [
+        "test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics"
+      ],
+      "whole_module_inverse_AST_exact": true
+    },
+    "tests/unit/brain/test_admin.py": {
+      "sha256": "625eb6c8806ab01f8df5d67b4f93649d66ae28632647c017c145aad53f8b195f",
+      "changed_functions": [
+        "test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged"
+      ],
+      "whole_module_inverse_AST_exact": true
+    },
+    "tests/unit/brain/test_admin_accounts.py": {
+      "sha256": "32203f3b3f5451430064115917b3c510bdc9239b0031fc880c38298cece83376",
+      "changed_functions": [
+        "test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest",
+        "test_abortable_book_preserves_default_projection_digest_and_all_account_fields",
+        "test_abortable_book_propagates_same_error_at_true_record_decode_frontier"
+      ],
+      "whole_module_inverse_AST_exact": true
+    }
+  },
+  "all_old_asserts_exact": 604,
+  "other_testfunctions_exact": 86,
+  "other_named_functions_including_helpers_exact": 113,
+  "findings": [],
+  "assessment": [
+    "RPC2 recovered_lookup_data genuinely recovers/retires old operation/context/current but leaves runner Session. New PUBLIC runtime.detach(actual runner_session) precedes strict bind SAME contextowner with SAMEClock/journal. No private guard/auth/UID bypass or invented session. Actual detach retains failclosed provider retirement semantics. Original endpoint nativepeer False/True and lateUNKNOWN assertions remain exact.",
+    "ThreeBook targetfunctions and historical current-account target previously fail PROVIDER_ENABLE MODEL_REQUIRED before intended behavior. Existing model_base() or exact local HUMAN forecaster row supplies real prerequisite configuration to public enable_through_admin. No global defaults/helper/model oracle relaxation.",
+    "Historical current account remains genuinely HUMAN-enabled and distinct from old operation account; original journal/book/current-account/newer-session assertions retained, actual target now structurally reachable. Existing nativeidentity substitutions still DATA only, not actualRoot/Core1001/1120 approval."
+  ],
+  "original_actual_RED": {
+    "outcomes": "112PASS8FAIL",
+    "log_sha256": "4bfada138ca449e5b6dcd44a076fede13f297fc9023ac62bbf1fe022bd83ffe9",
+    "source_files": 2309,
+    "source_image_zip_held": true,
+    "own_failed": 7,
+    "UID_failed_separate_owner": 1
+  },
+  "static_evidence": "Exactreported Ruff/format/strictmypy3 GREEN reused, no rerun.",
+  "scope": "Only5functions expand7 failedcases. All604asserts/86other tests and helper AST exact after narrowfixtureinverse. NativeUNRUN/no112replay/wholeacceptance.",
+  "review_tooling_note": "Initial checker counted all named helper functions as tests (113); corrected explicit test_ count86, no source/test failure or changes.",
+  "actions": "CacheIR/read/hash/AST only; no native/import/tests/branch/HANDOFF/source edits."
+}

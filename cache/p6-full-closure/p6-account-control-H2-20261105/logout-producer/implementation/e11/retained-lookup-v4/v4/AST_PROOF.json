@@ -1,0 +1,35 @@
+{
+  "status": "STATIC_AST_CAS_PASS_NATIVE_UNRUN",
+  "pins": {
+    "tests/unit/brain/test_account_operation_current_rpc.py": {
+      "actual7b556_original": "d04935a4da4b18bb2bba48182f4b5c8d750ffae9c92dfd24880850f97c600742",
+      "candidate": "069762fe5b71a0c78ddcb7f2cac2f8c2f43d92dc133fde41c0a3d0dceb5f0d75"
+    },
+    "tests/unit/brain/test_admin.py": {
+      "actual7b556_original": "a86caacf6d7434da747afb705e593271e2a94e07ca518ca2ccb8cca8fe54bd8e",
+      "candidate": "625eb6c8806ab01f8df5d67b4f93649d66ae28632647c017c145aad53f8b195f"
+    },
+    "tests/unit/brain/test_admin_accounts.py": {
+      "actual7b556_original": "6d269e321ad082b829cebe321d4e1191e4424d37f66053452b1fe686bf4b636e",
+      "candidate": "32203f3b3f5451430064115917b3c510bdc9239b0031fc880c38298cece83376"
+    }
+  },
+  "all_original_assert_nodes_exact": 604,
+  "unchanged_other_test_functions": 86,
+  "whole_original3moduleAST_exact_after_only_fixture_normalization": true,
+  "normalization": [
+    "RPCtest remove public detach(actualoldsession)",
+    "historicalaccounttest remove local HUMAN modelbase and owners basearg",
+    "three AccountBook tests remove existing model_base() ownersarg"
+  ],
+  "globalhelpers_and_productionguards_unchanged": true,
+  "reserved_parametrize_preflight": "PASS",
+  "changed_functions": [
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics",
+    "tests/unit/brain/test_admin.py::test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_book_preserves_default_projection_digest_and_all_account_fields",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest"
+  ],
+  "failed_cases": 7
+}

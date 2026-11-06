@@ -1,0 +1,32 @@
+{
+  "status": "READ_ONLY_CONFIRMED_DATA_FIXTURE_PORT_GAP",
+  "current_pr48": "163bab73401e73542a60495acad3c8a82901a545",
+  "current_pins": {
+    "tests/unit/deploy/test_brain_installation_owner.py": "6604594c7cf7f793bf5c45a8229ad3ad6d354ea70e093e931bc6a253c1c1d2b6",
+    "deploy/router/supervisor_image.py": "a106345c25ea79f7ffe7edcf237ae5a98d8eb0b880c177d9c6abd97339e648bf"
+  },
+  "actual_failure_evidence": {
+    "summary": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_831003ae-5f3-2\\.cache\\linux-gate\\P6SSH-0b07be790\\run-0001\\summary.json",
+    "raw": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_831003ae-5f3-2\\.cache\\linux-gate\\P6SSH-0b07be790\\run-0001\\pytest-A.log",
+    "raw_sha256": "b414d92ea494a4915fa01dd0267dc86a037db7f3a55cdf7f563ea800b9b9a5bc",
+    "scope": "actual two absence/generation_changed cases: require_root fails IMAGE root required inside newly invoked withdrawal before original oracle; present case exits at independent absence and is unaffected"
+  },
+  "source_contract": "accept1315 common -> expectedNone -> independent coordinator absence1318 -> _withdraw_account_operation_policy1319 -> final common1320 -> empty lease. Real withdrawal1497 requiresRoot/native locked parent/double absence/generation checks; must not relax/patch require_root or nativeFs ownership.",
+  "original_fixture_contract": "Whole fixture lines301-302 explicitly closed authority port DATA, native Root mechanics separate. It constructs owner via object.__new__, fake generation pid7 and SimpleNamespace coordinator, mocks only _common/absence. New withdrawal actual Root boundary is not a valid native target for this DATA harness.",
+  "minimal_source_lease": [
+    "tests/unit/deploy/test_brain_installation_owner.py"
+  ],
+  "no_production_change": true,
+  "proposal": "Inside the one parameterized function, add exact-signature closed withdrawal stub checking self identity and SAME actual generation then append withdraw ordering evidence; monkeypatch ONLY BrainInstallationOwner._withdraw_account_operation_policy alongside existing _common. Do not mock global require_root, remove production withdrawal, fake Root UID or replace accept.",
+  "assert_preservation_choices": "Preferred preserve ALL existing Assert AST exactly: use separate withdrawal evidence list of immutable snapshots tuple(events) at closed withdrawal call, plus new asserts expected snapshot(common,absence) for absent/generation_changed and empty for present. Original events remain common/absence/common and original lease/SupervisorError oracles byteexact; withdrawal snapshot plus original final common count proves ordered absence\u2192withdraw\u2192final common. No event removal/filtering or fabricated successful native mechanics. Alternatively inserting withdraw in existing events requires explicit exact expected-list disposition; not necessary.",
+  "selectors": [
+    "tests/unit/deploy/test_brain_installation_owner.py::test_empty_operation_requires_independent_absence_and_same_generation[absent]",
+    "tests/unit/deploy/test_brain_installation_owner.py::test_empty_operation_requires_independent_absence_and_same_generation[generation_changed]"
+  ],
+  "additional_affected_control": "tests/unit/deploy/test_brain_installation_owner.py::test_empty_operation_requires_independent_absence_and_same_generation[present]",
+  "why_control": "Shared stub must NOT be reached when independent absence refuses; new empty withdrawal evidence assertion directly qualifies this negative, not broad old replay.",
+  "new_debt_test_optional": "A separate withdrawal-stub ImageError control can verify accept refusal, but requires claim expansion within WHOLEfile/new selector; nativeFs failure remains explicitRoot controls, not theseDATAfacades.",
+  "whole_test_retention": "All original functions/Assert AST/budgets/Root manual controls/source pins unchanged except additions within sole existing parameterized fixture. Save original bytes/CAS before edits; new assert snapshot evidence is DATA only.",
+  "no_runs": true,
+  "root_claim_needed_before_cache_code": true
+}

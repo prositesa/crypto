@@ -1,0 +1,12 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `0o700` with a constant variable
+   --> src\trader_safebox\gate\server.py:885:30
+    |
+883 |         if (
+884 |             self._name != "root.sock"
+885 |             or self._mode != 0o700
+    |                              ^^^^^
+886 |             or self._admission.mode != "uid"
+887 |             or not Path(self._address).is_absolute()
+    |
+
+Found 1 error.

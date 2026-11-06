@@ -1,0 +1,124 @@
+{
+  "status": "SOURCE_PROPOSAL_READY_CACHE_ONLY_PENDING_INDEPENDENT_REVIEW_NATIVE_GATES",
+  "claim_base": "8c0b1e3d465c4b26f0cb55594979ecdb5c36e535",
+  "plan_pins": {
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    ".cache/p17-design/PLAN.md": "6f25a24fc8e9dfef7d652a90448b9c76d9f3d37456fa4ecfd5d3ae17746a7f06",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "historical_packet_sha256": "27915e87fbedf52185d2d32760a885083f53059cae98aae82f77642e6aedda40",
+  "original_inputs_sha256": "e392018346fe695b3d1caa6a03fcd7d149689eb6b6304f9a70c15e2103beaf62",
+  "pins": {
+    "src/trader_domain/release_model.py": {
+      "original": "5cb70bcf0dd7077363b7abd599a42093e73d597825355d07322ce98b59434624",
+      "candidate": "29b88ef0f2beada648dd577f02ebbc06447e88dc36eeb656e7904aa7b7590921"
+    },
+    "src/trader_domain/si_metrics.py": {
+      "original": "ABSENT",
+      "candidate": "809966aa349e2e3e7aff7d38736b1190460ec63d373ad01518993179eec58819"
+    },
+    "src/trader_domain/si_model.py": {
+      "original": "ABSENT",
+      "candidate": "dbcf64752d85781d46033f90c8971217cd7f8dbe43fc56c45ac58d5020ff59a0"
+    },
+    "src/trader_domain/si_promotion.py": {
+      "original": "ABSENT",
+      "candidate": "4a157f7f12f37c8c7d860cbea90ddd6b6ca23fc5dc8bf317eecb504abaf2a33b"
+    },
+    "src/trader_domain/si_selection.py": {
+      "original": "ABSENT",
+      "candidate": "fd2811732a14af954bf57d15d0e3c3e7d42accf1a6e4aa3c7a1471b062b5e05b"
+    },
+    "src/trader_domain/si_shards.py": {
+      "original": "ABSENT",
+      "candidate": "9ea11b5a14713d1c88f18b4fdd4bfed86d1cd67c052d811c074e0fc28ab33511"
+    },
+    "src/trader_domain/si_verdict.py": {
+      "original": "ABSENT",
+      "candidate": "4a2831349ae7aec6c6fb036e970e48a29ef15b4ba0bae9703595699962a46aad"
+    },
+    "tests/unit/si/__init__.py": {
+      "original": "ABSENT",
+      "candidate": "a238f020df6accd14e7306cae3f177e9674469e04dde81caa2b46c14f3b8d73c"
+    },
+    "tests/unit/si/si_builders.py": {
+      "original": "ABSENT",
+      "candidate": "9a0a4b9a5a0da23a397224987083445a79b76d76820a53cfe1d5f61d9de78314"
+    },
+    "tests/unit/si/test_release_model.py": {
+      "original": "ABSENT",
+      "candidate": "7c673b3b3344841102e2e2c3fe948205715e81d6cd15d4c5ad63a0f56691a8e7"
+    },
+    "tests/unit/si/test_si_metrics.py": {
+      "original": "ABSENT",
+      "candidate": "323c48505cd6b043ebc96f0b3fae2e2c9061fb70728f92435c79208c559cc783"
+    },
+    "tests/unit/si/test_si_model.py": {
+      "original": "ABSENT",
+      "candidate": "4b6d5457d7c02627fd766755d8d856d81dcbeb2265600f9e4955ffa8d15cd419"
+    },
+    "tests/unit/si/test_si_promotion.py": {
+      "original": "ABSENT",
+      "candidate": "9fbb94ab951c104826f8d2022075b60228f0e7d445ee90acfcd1558e06ec9719"
+    },
+    "tests/unit/si/test_si_properties.py": {
+      "original": "ABSENT",
+      "candidate": "ed6119cb23e556b8fac304444349d53ee4e661ba73ec6fddd56ff581b703ffca"
+    },
+    "tests/unit/si/test_si_selection.py": {
+      "original": "ABSENT",
+      "candidate": "efe3e81d364c559e32f4cf66016ab55dbab1801e1cecb5b3a2a6dc65898c92c1"
+    },
+    "tests/unit/si/test_si_shards.py": {
+      "original": "ABSENT",
+      "candidate": "ff8aa61c00d2afb89040c0fd2ff6edcd44794cb9c3777f05825aa92e2dfd60c3"
+    },
+    "tests/unit/si/test_si_verdict.py": {
+      "original": "ABSENT",
+      "candidate": "1eb4cf3394fc7a4a37d05a313978ff12ed2b2536de454b2c03a47493c2ad018d"
+    },
+    "tests/unit/domain/test_release_model.py": {
+      "original": "071897eab2c349322927acc4322144166b3eae4b783745f59147d10226513b86",
+      "candidate": "009c63b1cc68453e6265faa56c986f1f7a4b9c8d0e6d474361dae343ba6851d8"
+    }
+  },
+  "scope": {
+    "paths": 18,
+    "added": 4757,
+    "deleted": 1,
+    "whole_changed_lines": 4758,
+    "global_PR400": "NOT_APPLICABLE; genuineproductSIZEclassifiercaps unchanged"
+  },
+  "design": [
+    "15originalSI11files byteexact; no rewrite ofsixpuremodules+9wholeSItests/builders.",
+    "CurrentFN31release_model5cb70 preserved; append9SIstates+SUPERSEDED toold7enum prefix; SI_STATES9/KEPT3/WINDOW4 copied exacthistoricaldefinitions.",
+    "NewprivateACTIVATION_STATES exactold7 only; ReleaseProgress refuses anynewSIstate afteroriginalnativeenumtypecheck. No newfacts/fields/gates/transitions/activation/resumeauthority; SI22later.",
+    "AlloldFN31methodsAST exactexceptnewguard; alloldcurrentFN31wholemodule tests/oldasserts retained. WholeSIrelease3oracles adapted totrue17superset, not weakenedtohideincompatibility."
+  ],
+  "checks": {
+    "Ruff18": "GREEN",
+    "format18": "GREEN",
+    "mypy18strict": "GREEN",
+    "artifacts": "STATIC_SECOND_FINAL_0..2",
+    "proof_sha256": "82f2cfc6b08e7cc1d9f46ece0ddd2931cced74a2f9ddff4b07bd7af1e232cd72",
+    "new_constructor_and_active_replacement_controls": 20,
+    "new_controls_native": "UNRUN",
+    "adapted_SIrelease3": "UNRUN",
+    "historical327_layout72_mutations": "retained historical; NOTreplayed/currentaccepted",
+    "format_failure": "STATIC_FINAL_1 formattingafterdocnewline preserved; finalstaticfixedpureformat, nooraclechanges"
+  },
+  "new_meaningful_scope": [
+    "tests/unit/domain/test_release_model.py::test_si_vocabulary_never_constructs_fn31_activation_progress",
+    "tests/unit/domain/test_release_model.py::test_si_vocabulary_cannot_replace_actual_activated_or_rollback_progress",
+    "tests/unit/si/test_release_model.py"
+  ],
+  "causal_scope": "Pureoldactual5cb70 lacksnewvocabulary, so missingnewenum is not causalguardproof. Meaningfulcomposedcounterfactual ONLY new17enumcohort withnewguardremoved/wholecurrentFN31testmodule unchanged wouldallowSIstates inactualpublicReleaseProgress/replace; mustlabelnotpureGit andRootfreeze beforefuturecontrols. Noexecutionhere.",
+  "context": "Exactactual8c0b gitarchive actual-base.zip plus18candidateoverlay static-only; no branch/currenttree edits.",
+  "limits": [
+    "No native/tests/importexecution orwholegate/independentreview/merge acceptance.",
+    "Currentpackage/contracts/wholearchitecture finalinputs needqualification onadoption; no SafeBox/grants/locks/pyproject/MANIFEST/runtime changes authorized.",
+    "ActualPhase20/Kimi sourceownership untouched; inheritedcurrentFN31original APIs/old7behavior kept; newvocabulary cannotclaimSI22transitionproducer.",
+    "SI12ownenumparity/token/child/bundleaccounting/trustedBASE/native1011/whole5/6 remainOPEN."
+  ],
+  "next": "Rootnonauthor integratedsource review, actualcurrentbaseCAS/adoption+meaningfulnew20/adapted3/affectedFN31+currentarchitecture/fullgates; no blind327/72replay."
+}

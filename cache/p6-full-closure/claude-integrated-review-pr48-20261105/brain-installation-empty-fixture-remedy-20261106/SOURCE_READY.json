@@ -1,0 +1,32 @@
+{
+  "status": "FROZEN_SOURCE_READY_NATIVE_UNRUN",
+  "claim": "66dbed174cfdf3e415fdbf3328d15f3c40f6ef49",
+  "base": "163bab73401e73542a60495acad3c8a82901a545",
+  "files": {
+    "tests/unit/deploy/test_brain_installation_owner.py": "3046a8d4144c65d620663bafbcf1ec680f66a7b5b88433d544471af368b4b9b5"
+  },
+  "original": {
+    "tests/unit/deploy/test_brain_installation_owner.py": "6604594c7cf7f793bf5c45a8229ad3ad6d354ea70e093e931bc6a253c1c1d2b6"
+  },
+  "production_untouched": true,
+  "old_asserts": 67,
+  "all_old_assert_AST_held": true,
+  "native_unrun": true,
+  "static": "Ruff check/format and strict mypy WHOLE1 GREEN; real PR48 imports type-only follow-imports silent, not native acceptance",
+  "selectors": [
+    "tests/unit/deploy/test_brain_installation_owner.py::test_empty_operation_requires_independent_absence_and_same_generation"
+  ],
+  "literal_cases": [
+    "absent",
+    "present",
+    "generation_changed"
+  ],
+  "actual_failed2_only": [
+    "absent",
+    "generation_changed"
+  ],
+  "additional_affected_control": "present proves new withdrawal stub is not invoked after absence refuses",
+  "baseline": "Use actualold production+WHOLEoldfixture before repair; existing570sourceunknown receipt remains raw/unqualified until new Root causal baseline; no fixture native Root authority",
+  "boundary": "Closed DATA withdrawal port only. All existing real Root/DAC/publication FS controls unchanged. No require_root/UID/source/budget changes. No native/test execution.",
+  "author_stopped": true
+}

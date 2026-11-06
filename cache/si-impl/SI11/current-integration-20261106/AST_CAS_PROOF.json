@@ -1,0 +1,132 @@
+{
+  "status": "STATIC_AST_CAS_PASS_NATIVE_UNRUN",
+  "exact15_reused": [
+    "src/trader_domain/si_metrics.py",
+    "src/trader_domain/si_model.py",
+    "src/trader_domain/si_promotion.py",
+    "src/trader_domain/si_selection.py",
+    "src/trader_domain/si_shards.py",
+    "src/trader_domain/si_verdict.py",
+    "tests/unit/si/__init__.py",
+    "tests/unit/si/si_builders.py",
+    "tests/unit/si/test_si_metrics.py",
+    "tests/unit/si/test_si_model.py",
+    "tests/unit/si/test_si_promotion.py",
+    "tests/unit/si/test_si_properties.py",
+    "tests/unit/si/test_si_selection.py",
+    "tests/unit/si/test_si_shards.py",
+    "tests/unit/si/test_si_verdict.py"
+  ],
+  "all_FN31_existing_methods_AST_exact_except_one_new_domain_guard": true,
+  "guard_removed_restores_exact_old_ReleaseProgress_postinit_AST": true,
+  "original7enum_prefix_AST_exact": [
+    "INSTALLED",
+    "ACTIVATING",
+    "HEALTH_WAIT",
+    "ACTIVE",
+    "ROLLING_BACK",
+    "ROLLED_BACK",
+    "STUCK_SAFE"
+  ],
+  "combined17states": [
+    "INSTALLED",
+    "ACTIVATING",
+    "HEALTH_WAIT",
+    "ACTIVE",
+    "ROLLING_BACK",
+    "ROLLED_BACK",
+    "STUCK_SAFE",
+    "CANDIDATE",
+    "JUDGED",
+    "SHADOW",
+    "WAITING_LIVE",
+    "STAGED",
+    "CANARY",
+    "WATCH",
+    "PROBATION",
+    "LKG",
+    "SUPERSEDED"
+  ],
+  "whole_original_FN31_test_module_AST_exact_prefix": true,
+  "all_original_FN31_asserts_exact": 130,
+  "SI3wholeoracles": "All3namedfunctions/assertcounts retained; statefullenumgolden adapted to17superset inactualold7prefix+new10; fullpartition oracle includes5FN31exclusive states; SI9/KEPT3/disjoint/windowset checks retained. Historical12-onlyfile preserved, nevercopied overactualmodel.",
+  "new20cases_UNRUN": [
+    "tests/unit/domain/test_release_model.py::test_si_vocabulary_never_constructs_fn31_activation_progress",
+    "tests/unit/domain/test_release_model.py::test_si_vocabulary_cannot_replace_actual_activated_or_rollback_progress"
+  ],
+  "reserved_parametrize_preflight": "PASS",
+  "pins": {
+    "src/trader_domain/release_model.py": {
+      "original": "5cb70bcf0dd7077363b7abd599a42093e73d597825355d07322ce98b59434624",
+      "candidate": "29b88ef0f2beada648dd577f02ebbc06447e88dc36eeb656e7904aa7b7590921"
+    },
+    "src/trader_domain/si_metrics.py": {
+      "original": "ABSENT",
+      "candidate": "809966aa349e2e3e7aff7d38736b1190460ec63d373ad01518993179eec58819"
+    },
+    "src/trader_domain/si_model.py": {
+      "original": "ABSENT",
+      "candidate": "dbcf64752d85781d46033f90c8971217cd7f8dbe43fc56c45ac58d5020ff59a0"
+    },
+    "src/trader_domain/si_promotion.py": {
+      "original": "ABSENT",
+      "candidate": "4a157f7f12f37c8c7d860cbea90ddd6b6ca23fc5dc8bf317eecb504abaf2a33b"
+    },
+    "src/trader_domain/si_selection.py": {
+      "original": "ABSENT",
+      "candidate": "fd2811732a14af954bf57d15d0e3c3e7d42accf1a6e4aa3c7a1471b062b5e05b"
+    },
+    "src/trader_domain/si_shards.py": {
+      "original": "ABSENT",
+      "candidate": "9ea11b5a14713d1c88f18b4fdd4bfed86d1cd67c052d811c074e0fc28ab33511"
+    },
+    "src/trader_domain/si_verdict.py": {
+      "original": "ABSENT",
+      "candidate": "4a2831349ae7aec6c6fb036e970e48a29ef15b4ba0bae9703595699962a46aad"
+    },
+    "tests/unit/si/__init__.py": {
+      "original": "ABSENT",
+      "candidate": "a238f020df6accd14e7306cae3f177e9674469e04dde81caa2b46c14f3b8d73c"
+    },
+    "tests/unit/si/si_builders.py": {
+      "original": "ABSENT",
+      "candidate": "9a0a4b9a5a0da23a397224987083445a79b76d76820a53cfe1d5f61d9de78314"
+    },
+    "tests/unit/si/test_release_model.py": {
+      "original": "ABSENT",
+      "candidate": "7c673b3b3344841102e2e2c3fe948205715e81d6cd15d4c5ad63a0f56691a8e7"
+    },
+    "tests/unit/si/test_si_metrics.py": {
+      "original": "ABSENT",
+      "candidate": "323c48505cd6b043ebc96f0b3fae2e2c9061fb70728f92435c79208c559cc783"
+    },
+    "tests/unit/si/test_si_model.py": {
+      "original": "ABSENT",
+      "candidate": "4b6d5457d7c02627fd766755d8d856d81dcbeb2265600f9e4955ffa8d15cd419"
+    },
+    "tests/unit/si/test_si_promotion.py": {
+      "original": "ABSENT",
+      "candidate": "9fbb94ab951c104826f8d2022075b60228f0e7d445ee90acfcd1558e06ec9719"
+    },
+    "tests/unit/si/test_si_properties.py": {
+      "original": "ABSENT",
+      "candidate": "ed6119cb23e556b8fac304444349d53ee4e661ba73ec6fddd56ff581b703ffca"
+    },
+    "tests/unit/si/test_si_selection.py": {
+      "original": "ABSENT",
+      "candidate": "efe3e81d364c559e32f4cf66016ab55dbab1801e1cecb5b3a2a6dc65898c92c1"
+    },
+    "tests/unit/si/test_si_shards.py": {
+      "original": "ABSENT",
+      "candidate": "ff8aa61c00d2afb89040c0fd2ff6edcd44794cb9c3777f05825aa92e2dfd60c3"
+    },
+    "tests/unit/si/test_si_verdict.py": {
+      "original": "ABSENT",
+      "candidate": "1eb4cf3394fc7a4a37d05a313978ff12ed2b2536de454b2c03a47493c2ad018d"
+    },
+    "tests/unit/domain/test_release_model.py": {
+      "original": "071897eab2c349322927acc4322144166b3eae4b783745f59147d10226513b86",
+      "candidate": "009c63b1cc68453e6265faa56c986f1f7a4b9c8d0e6d474361dae343ba6851d8"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "status": "CLOSED0_SOURCE_DELTA_SQLDIAG_OVERFLOW01_NATIVE_UNRUN",
+  "ready_sha256": "9a1918ded325d4cf36f33005ca610015bce7f4736ffbc870988b8dc7732c2203",
+  "freeze_sha256": "3dfe16b89e86fb32db6d2e2c113498dc31456fe57e04eacf0cdc79dd11fe4dce",
+  "wholefile_sha256": "4584be6795435e7282e7270ff83a4dad4bfe2d4bda028dacfeb049846eaccf75",
+  "prior_V1_whole_sha256": "092a4b8ebab4d2e6a73298978bd68588af1bf43fe1f168c563b3f1a3b3a16210",
+  "reused_prior_review_sha256": "c3076f4c185dae4ff23c90b876668ee1657c2bb3f014b2a716b2dd7eff5706dd",
+  "finding_disposition": {
+    "SQLDIAG-OVERFLOW-01": "SOURCE_REMEDIED_CLOSED0; diagnostic execution remains UNQUALIFIED"
+  },
+  "delta_assessment": [
+    "Same eligible3event and fixed3file suffix filtering. Once32 eligible records exist, nexteligible event sets single boolean diagnostic_overflow and appends nothing. Recordlist remains<=32; no unbounded droppedcounter/list or I/O inside callback.",
+    "Outer stdout JSON after originalfactory try/finally includes events/overflow/completeness; overflowtrue =>exact TRUNCATED_UNKNOWN. This explicitly forbids inference from absent tail rather than silently implying tracecomplete. BOUNDED_OBSERVED is only observedsubset, not full execution proof.",
+    "Existing-trace marker still explicit DIAGNOSTIC_UNAVAILABLE_EXISTING_TRACE with no override; any unavailable/truncated result remains UNKNOWN for cause. Tracing stopped/restored in original finally before safe stdout emission.",
+    "Original V1 privacy/current-thread/no-workerhook/no-exceptionhandler/factorycall/budget/lifetime guards reused unchanged; all67assertAST exact and allothermodulefunctions/imports exact. No new messages/locals/SQL/exceptionargs disclosure."
+  ],
+  "findings": [],
+  "meaning_of_future_result": "Exactlyone official ARM[open] diagnostic only on Rootcommittedsource. Failure may revealbounded events; overflow/unavailable cannot establish negative cause. Pass=NONREPRODUCTION_CONTEXT_UNKNOWN, never original51P1F upgraded/fullGreen.",
+  "static": "Existingauthor wholefile Ruff/format/strictmypyGREEN reused exactpin; no statics/native/test rerun.",
+  "actions": "Read/hash/AST/cache deltaIR only; no source/native/HANDOFF/branch writes."
+}

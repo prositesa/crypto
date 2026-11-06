@@ -1,0 +1,24 @@
+{
+ "label": "P6-SQL-OPEN-DIAG-ONLY-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/unit/service/test_admin_composition.py::test_real_sqlite_failure_in_safety_factory_keeps_held_health_without_healing_or_ipc[open]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "eb832bbf27c6db1deabd5b0de8cbef94024e2881ed19697a86b97489edf68620",
+   "lines": [
+    "E           AssertionError: assert [] == ['open']",
+    "E",
+    "E             Right contains one more item: 'open'",
+    "E",
+    "E             Full diff:",
+    "E             + []",
+    "E             - [",
+    "E             -     'open',",
+    "E             - ]"
+   ]
+  }
+ ]
+}

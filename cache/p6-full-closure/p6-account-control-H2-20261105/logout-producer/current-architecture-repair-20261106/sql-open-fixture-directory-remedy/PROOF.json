@@ -1,0 +1,9 @@
+{
+  "entire_module_AST_exact_except_single_pin_helper": true,
+  "all67asserts_exact": true,
+  "target_function_whole_AST_exact": true,
+  "cause": "prepare_existing actual JournalArchive creates archive directory. Patchedopen invokes fail_sql\u2192_safety_file_pins before entered.append; oldhelper.open(rb) onarchive raises IsADirectoryError at factorycall line71. Native trace therefore proves preparationreturned and patchedopen callraised, not that patchedopen unentered.",
+  "remedy": "Pin directories dev/inode/mode/size plus DIRECTORY marker and recursively pin every descendantfile bytes with relativepath keys. No skippedarchive/no safety bypass; genuine realprepare stays unchanged and malformedSQL remains same actual query aftersuccessfulpin.",
+  "native_status": "UNRUN; patchedopen reachesSQL by sourcecontrolflow only, pendingactualnative qualification.",
+  "original_failures": "Original51P1F/V2overflow/V3boundedIsADirectoryError preserved; noGREENupgrade."
+}

@@ -1,0 +1,70 @@
+{
+  "status": "READONLY_PRECLAIM_DIAGNOSTIC_DESIGN_NO_IMPLEMENTATION",
+  "source_head": "0a7a9ae59934d2be5e384f1c70e8f005c1b6f3e3",
+  "full_gate": "OriginalA48075P1F/Bkilled remainsRED/UNJUDGED; no nonrepro upgrade or environmentalcause",
+  "plugin": {
+    "existing_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-GATE-TIMEOUT-LEG-B-CONTEXT-DIAGNOSTIC-V2\\source\\scripts\\uid_failure_context_diag.py",
+    "sha256": "198cda68aad6905b2c08cdea512a8e28a79def595b0dd97840a5e5f66576476e",
+    "only_proposed_overlay_path": "scripts/uid_failure_context_diag.py"
+  },
+  "selector": "tests/unit/execution/test_dispatch_runtime.py::test_all_seven_native_verbs_handoff_only_after_actual_tx2[MARGIN_TYPE]",
+  "pins": {
+    "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+    "src/trader/store/journal_db.py": "b830f34faf0b43bcb6e16a703e7bbf667ec3931bd746fad2d643dd29b2008226",
+    "tests/unit/execution/test_dispatch.py": "52263c3f64a3bd08be40f4f1aff4d2e80bad40c1c2c49e27d9e015e4bf89bbd7",
+    "tests/unit/execution/test_dispatch_runtime.py": "1cb2140992781a0114cb21dc12db82460b1a570dc63764122e8e470f3bfc9ff1"
+  },
+  "actual_contract": [
+    "WriterThread.call: submit(self._work,operation),thenFuture.result(timeout500ms); timeout onlycaller nofuturecancel; possiblelatecommit.",
+    "Worker_work require_full before operation; claimcallback transaction/loadrow/mark_sent_pending; _io normalizes originalcategories fromNone.",
+    "Existing plugin suppressed __context__ already can expose actualnormalized errorclass andcausechain. First minimalextension should retainthat and safe exactsqlite_errorcode, noworkerhook needed to identify calleroriginalclass."
+  ],
+  "thread_trace_assessment": {
+    "current_sys_settrace": "Cannot observe distinct actualwriterthread execution; canobserve_call/_io/Future.result submit stage and exception returnedcaller. If workererror transferredthroughFuture, hiddencontext often retains sameerror; timeout whileworkercontinues gives no workerreason.",
+    "threading_settrace": "Legitimate public API for threads created AFTERregistration. Attach via selectedtest pytest_runtest_protocol hook BEFOREsetup/fixture createsWriterThread, notonlycallphase. It doesnot retroactivelyattach existingthreads. In this exactfixture context_rig createsExecutor/worker insidetestbody; source confirmsnewworker afterhook.",
+    "observation_race": "Global futurethread default affectsunrelatednewthreads duringselectedscope. Use fixedsource/functionallowlist, bounded perrunbuffer, activegeneration token andscopeflag; no threadname authority. Prior existing sys/thread trace => explicitunavailable, nooverride. Restoreexactprior hooks finally. Childthreads mayretaintrace afterrestoration; callback must checkinactivegeneration andreturnNone beforeanycapture. This is observed lifecycle notcontrol/safetyapproval.",
+    "limitations": "No publicperjob event hooks inoriginalWriterThread; ThreadPoolExecutor.submit/Future expose no passive full queue/worker correlation without wrappers/callbacks/private locals. Do not claim exact queued/start/finish relation from timestamps. add_done_callback or wrapping submit/work changes scheduling and is OUT of this minimalpassive proposal."
+  },
+  "minimal_stage_schema": {
+    "bounded_events": 64,
+    "overflow": "explicitTRUNCATED_UNKNOWN; no negativeinference",
+    "allowed_fields": [
+      "sequence",
+      "monotonic_ns",
+      "native_thread_ident",
+      "fixedstage",
+      "fixedrelativefile",
+      "staticqualname",
+      "line",
+      "safeexceptionclass",
+      "actualsqlite_errorcode onlynativeint"
+    ],
+    "forbidden": [
+      "locals/args/SQL/messages/repr/payload/pathsfromdata",
+      "operation/futureinspection or datahashes",
+      "callbackregistration/locks/sleeps/budgets/clockreplacement/cancel/queuechanges",
+      "I/Oinsidetrace or fromworker"
+    ],
+    "allowlist_stages": [
+      "CALL_ENTER/RETURN/EXCEPTION for exactWriterThread.call",
+      "SUBMIT_RETURN marker only iffixedstdlibThreadPoolExecutor.submit traced; confirmsreturnedsubmission, NOTjobidentity",
+      "WORKER_ENTER/EXCEPTION/RETURN raw events for exactWriterThread._work",
+      "CLAIM_CALLBACK_ENTER/EXCEPTION/RETURN forfixedDbJournal.claim_sent.<locals>.claim",
+      "FUTURE_RESULT_ENTER/EXCEPTION/RETURN forfixedstdlibFuture.result; callerTimeoutError distinguishableclassonly",
+      "IO_NORMALIZATION_EXCEPTION andexistingpytesthiddencontextchain"
+    ],
+    "meaning": [
+      "Returnevent alone may accompanyexceptionunwind: never labelsuccessfulfinished/commit without explicit supportedfunction evidence.",
+      "Queued=submitreturned only; started=_workcall observed only; finished=rawreturn/exception observed only. Cross-threadsamejob remainsUNPROVENwithoutactualidentityhook.",
+      "Ifexactjobcorrelationrequired, need separatelyclaimed narrowproduction-neutral observer API reviewedforsemantics; no suchAPI currentlyexists. Prefer firstclass-onlydiagnostic beforeexpansion."
+    ]
+  },
+  "minimum_test_only_lease": "ONE existing scripts/uid_failure_context_diag.py; no newmodule/conftest/prodpaths. Existingpluginhookwrapper +scopedprotocolwrapper only.",
+  "proof_plan": [
+    "Preserveplugin198c exact; newwholepluginstaticAST allowed-delta inventory, exactproduction/testblobs unchanged.",
+    "Use officialx86focusedrunner with explicitplugin sourceoverlayqualified/nonpureGit, exactASTselector/preflight, no newdirectSSH/routerinvocation.",
+    "Native actualexception diagnosticsperformanceUNQUALIFIED; sourceidentitybeforeafter+cleanup receipts; isolatedPASS=NONREPROONLY.",
+    "Alloriginaltimeouts/transactions/exceptionhandling/latecommitsemantics exact; boundedcapturefailure mustnotreplaceproductexception."
+  ],
+  "native": "UNRUN; no source/plugin/runner/HANDOFF/branchchanges."
+}

@@ -1,0 +1,35 @@
+{
+  "returncode": 0,
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-E11-CURRENT-7E933-ARCH8-A-V2",
+    "--",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls"
+  ],
+  "before": {
+    "head": "881ed1aff17b214e2f3a75041f1381d7af3414e2",
+    "archive_sha256": "21ac91b610694b270c7b554ed7db5b6af883106333b066b71c231352a66fbe87",
+    "files": 2071,
+    "status": "HELD"
+  },
+  "after": {
+    "head": "881ed1aff17b214e2f3a75041f1381d7af3414e2",
+    "archive_sha256": "21ac91b610694b270c7b554ed7db5b6af883106333b066b71c231352a66fbe87",
+    "files": 2071,
+    "status": "HELD"
+  },
+  "raw_sha256": "772baa1a636205e2caae2b7681bc112ba688271bf6bae88bc553ace37e80dcfe"
+}

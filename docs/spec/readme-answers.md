@@ -1682,3 +1682,7 @@ The user to Claude 85437152: «لازم انت وكوديكس تتناوبون �
 ## 2026-11-06 — DB_WRITE_FAILED whole-gate failures move from Codex to Claude
 
 Told that one failure class (DB_WRITE_FAILED from the Core journal, cause hidden) turns every full gate RED for both assistants and that Codex owned its diagnosis without a result, the user said to Claude 85437152: «اي خذها منه وعلمه وتاكد انه مو شغال عليها الحين». Decision: Claude owns the diagnosis and the repair of that class from now on, after checking that Codex is not working on it at that moment, and tells Codex in HANDOFF. Ownership of the files other branches have open stays as it is; no gate, review or assertion rule is waived.
+
+## 2026-11-06 — Codex writes plainly: colloquial Arabic to the user, readable HANDOFF
+
+Reading a Codex progress message (formal, compressed, internal terms), the user asked Claude 85437152 «وليش كاتب كذا كوديكس», and when offered to tell Codex to write plainly he said «ايوه علمه». Decision: Codex's messages to the user are short, plain, colloquial Arabic that say in everyday words what is done, what is left and what is next, without internal jargon, hashes or run ids unless the user asks; Codex's HANDOFF entries are readable English with normal spaces and short sentences, keeping only the ids a successor needs. This changes how things are written, not what must be proved.

@@ -1,0 +1,14 @@
+{
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "src/trader/store/journal_db.py",
+    "src/trader/store/repos/order_machine.py",
+    "src/trader/execution/oms.py",
+    "src/trader/adapters/base/gate_face.py",
+    "src/trader/adapters/binance/trade_face.py"
+  ],
+  "exit": 1,
+  "stdout": "complex-structure: `publish_financial_fill` is too complex (13 > 12)\n   --> src\\trader\\execution\\oms.py:494:9\n    |\n492 |         return _issue_prepared_fill(original_writer, data)\n493 |\n494 |     def publish_financial_fill(\n    |         ^^^^^^^^^^^^^^^^^^^^^^\n495 |         self,\n496 |         original_writer: object,\n    |\n\nrepeated-equality-comparison: Consider merging multiple comparisons: `current not in (original, after)`. Use a `set` if the elements are hashable.\n   --> src\\trader\\store\\repos\\order_machine.py:610:12\n    |\n608 |         after, _effects = apply_evidence(original, evidence)\n609 |         after = copy_order(after)\n610 |         if current != original and current != after:\n    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n611 |             raise OrderMachineError(\"ORDER_MACHINE_NATIVE_PREDECESSOR_CHANGED\")\n612 |         self._order_row(load_row(writer, OrderRow, (row.client_id,), self.clock), after)\n    |\nhelp: Merge multiple comparisons\n\nFound 2 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+  "stderr": ""
+}

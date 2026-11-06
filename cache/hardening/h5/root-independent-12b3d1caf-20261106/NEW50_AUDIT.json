@@ -1,0 +1,857 @@
+[
+  {
+    "id": "NEW-M5-26-CF01",
+    "fault": "NEW for M5-26: VolatileJournal.claim_sent no longer refuses a record that is not a safety exit (breaks PLAN.md:1280 'then VolatileJournal (reduce-only and protective only)')",
+    "note": "Explicitly NEW E5 contract fault for the unnamed slot M5-26 (recon precedent for M5-41..44; E1/E2 clarification PLAN.md:1106/1170); never claimed equivalent to, a recovery of or a kill of the original M5-26. Killing node: the E5 test of the volatile sink's safety-only claim; its last pytest.raises expects VOLATILE_SAFETY_RECORD_REQUIRED for a non-safety record and the mutant answers JOURNAL_UNRESERVED_KEY (pytest's regex mismatch is an AssertionError).",
+    "producer": "src/trader/execution/volatile.py",
+    "line": 50,
+    "anchor": "        \"\"\"Exclusive in-memory CAS; this boot only (a volatile sink survives no restart).\"\"\"\n        record = copied(record)\n        if record.journal_source != self.name or not safety_record(record):\n",
+    "replacement": "        \"\"\"Exclusive in-memory CAS; this boot only (a volatile sink survives no restart).\"\"\"\n        record = copied(record)\n        if record.journal_source != self.name:\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_ejournal.py::test_volatile_claim_is_exclusive_and_safety_only",
+        "line": 579,
+        "source": "def test_volatile_claim_is_exclusive_and_safety_only() -> None:\n    volatile = VolatileJournal()\n    record = safety_record(journal_source=\"VOLATILE\")\n    with pytest.raises(JournalConflictError, match=\"UNRESERVED\"):\n        volatile.claim_sent(record)\n    volatile.reserve(record)\n    assert volatile.claim_sent(record) is True\n    assert volatile.claim_sent(record) is False\n    assert volatile.handed(record.key) is True\n    with pytest.raises(JournalConflictError, match=\"VOLATILE_SAFETY_RECORD_REQUIRED\"):\n        volatile.claim_sent(safety_record(1, journal_source=\"VOLATILE\", safety_exit=False))"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-82-CF01",
+    "fault": "NEW for M5-82: the state directory accepts an emergency file whose mode is not 0600 (breaks PLAN.md:1282 'Emergency configuration slots A/B: ...; mode 0600' and 392 'mode 0600 under core 0700')",
+    "note": "Explicitly NEW E5 contract fault for the unnamed slot M5-82 (recon precedent for M5-41..44; E1/E2 clarification PLAN.md:1106/1170); never claimed equivalent to, a recovery of or a kill of the original M5-82. Killing node: the E5 emergency-configuration test that turns slot A to 0644 and expects the load to refuse (SinkFailureError); the mutant loads it (DID NOT RAISE).",
+    "producer": "src/trader/execution/ejournal.py",
+    "line": 202,
+    "anchor": "            or stat.S_IMODE(info.st_mode) != FILE_MODE\n",
+    "replacement": "            or False  # H5 NEW-M5-82-CF01: the 0600 file-mode check removed\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_emergency_config.py::test_wrong_mode_or_link_does_not_become_a_torn_slot_waiver",
+        "line": 187,
+        "source": "def test_wrong_mode_or_link_does_not_become_a_torn_slot_waiver(tmp_path: Path) -> None:\n    directory = private_directory(tmp_path)\n    store = EmergencyConfigStore(directory, ManualClock(1_000_000_000), owner_uid=os.geteuid())\n    try:\n        store.save(snapshot())\n        target = directory / \"emergency.a.json\"\n        target.chmod(0o644)\n        with pytest.raises(SinkFailureError):\n            store.load()\n    finally:\n        store.close()"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-86-CF01",
+    "fault": "NEW for M5-86: the emergency state directory is accepted when its mode is not 0700 (breaks PLAN.md:392 'mode 0600 under core 0700')",
+    "note": "Explicitly NEW E5 contract fault for the unnamed slot M5-86 (recon precedent for M5-41..44; E1/E2 clarification PLAN.md:1106/1170); never claimed equivalent to, a recovery of or a kill of the original M5-86. Killing node: the E5 file-modes test, its directory_mode case (the directory turned 0755 must refuse the EmergencyJournal with SinkFailureError); the mutant opens it (DID NOT RAISE).",
+    "producer": "src/trader/execution/ejournal.py",
+    "line": 179,
+    "anchor": "            or stat.S_IMODE(held.st_mode) != DIRECTORY_MODE\n",
+    "replacement": "            or False  # H5 NEW-M5-86-CF01: the 0700 directory-mode check removed\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_ejournal.py::test_unsafe_file_or_directory_refuses_without_following_or_blocking[directory_mode]",
+        "line": 286,
+        "source": "def test_unsafe_file_or_directory_refuses_without_following_or_blocking(\n    tmp_path: Path, kind: str\n) -> None:\n    directory = private_directory(tmp_path)\n    target = directory / \"boot-one.ejl\"\n    if kind == \"directory_mode\":\n        directory.chmod(0o755)\n    elif kind == \"symlink\":\n        outside = tmp_path / \"outside\"\n        outside.write_bytes(b\"held\")\n        target.symlink_to(outside)\n    elif kind == \"fifo\":\n        os.mkfifo(target, 0o600)\n    else:\n        target.write_bytes(b\"held\")\n        target.chmod(0o644 if kind == \"file_mode\" else 0o600)\n        if kind == \"hardlink\":\n            os.link(target, directory / \"other\")\n    with pytest.raises(SinkFailureError):\n        physical(directory)\n    if kind == \"symlink\":\n        assert (tmp_path / \"outside\").read_bytes() == b\"held\""
+      }
+    ]
+  },
+  {
+    "id": "NEW-E1-CF-01-BOOK-HASH-DOMAIN",
+    "fault": "Visible book letters conceal a collapsed LIVE-only CID digest domain. (PLAN.md:1097)",
+    "note": "E1 clarification (PLAN.md:1079-1127, ROOT-adopted 2026-10-25): payload is the adopted catalogue fragment (catalogue-proposed8.json, source 15f21350), anchor re-checked once on this tree; killing node is the oracle the adopted table designates. Earlier ROOT causal kill (8/8 at 4d91c8c9, re-qualified 40e5dc02) is a receipt only. The ROOT native release of the E1 campaign stays Codex's (01a187fc): this in-suite H5 run is not that release. The plan spells this id 'NEW E1-CF-01-BOOK-HASH-DOMAIN'; the catalogue id format needs the hyphen.",
+    "producer": "src/trader_domain/exec_ids.py",
+    "line": 160,
+    "anchor": "            \"book\": book.value,\n",
+    "replacement": "            \"book\": BookLetter.LIVE.value,\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_oms_properties.py::test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes",
+        "line": 176,
+        "source": "def test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes(\n    intent_suffix: str,\n    role: str,\n    purpose: DispatchPurpose,\n    venue: ContractVenue,\n    attempt: int,\n    slice_index: int,\n    revision: int,\n) -> None:\n    \"\"\"The book must affect the hash, beyond the visible book prefix (PLAN89).\"\"\"\n    key = DispatchKey(\n        intent_id=\"ti_\" + intent_suffix,\n        purpose=purpose,\n        attempt=attempt,\n        slice=slice_index,\n    )\n    client_ids = [\n        client_id(key, ClientIdRole(role), BookLetter(book), venue, revision)\n        for book in (\"L\", \"P\", \"S\", \"B\")\n    ]\n    assert len(set(client_ids)) == 4\n    # AMEND4 has exactly role3 + book1 + attempt2 before its 26-character suffix.\n    assert len({value[6:] for value in client_ids}) == 4"
+      }
+    ]
+  },
+  {
+    "id": "NEW-E1-CF-02-SCOPE-ACCOUNT-SEGMENT",
+    "fault": "After-validator admits a typed scope attached to another venue account. (PLAN.md:1098)",
+    "note": "E1 clarification (PLAN.md:1079-1127, ROOT-adopted 2026-10-25): payload is the adopted catalogue fragment (catalogue-proposed8.json, source 15f21350), anchor re-checked once on this tree; killing node is the oracle the adopted table designates. Earlier ROOT causal kill (8/8 at 4d91c8c9, re-qualified 40e5dc02) is a receipt only. The ROOT native release of the E1 campaign stays Codex's (01a187fc): this in-suite H5 run is not that release. The plan spells this id 'NEW E1-CF-02-SCOPE-ACCOUNT-SEGMENT'; the catalogue id format needs the hyphen.",
+    "producer": "src/trader_domain/venue_models.py",
+    "line": 202,
+    "anchor": "        if self.venue_id is not venue_of(self.segment):\n",
+    "replacement": "        if False and self.venue_id is not venue_of(self.segment):\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_venue_models.py::test_scope_never_coerces_or_mixes_an_account_with_another_segment",
+        "line": 224,
+        "source": "def test_scope_never_coerces_or_mixes_an_account_with_another_segment(\n    field: str, value: object\n) -> None:\n    data = {\"book\": RiskBook.LIVE, \"venue_id\": VenueId.BINANCE, \"segment\": ContractVenue.USD_M}\n    with pytest.raises(ValidationError):\n        vm.VenueScope.model_validate({**data, field: value})"
+      }
+    ]
+  },
+  {
+    "id": "NEW-E1-CF-03-STRICT-DECIMAL-QUANTITY",
+    "fault": "One quantity field overrides strict Decimal handling; no global schema/default changes. (PLAN.md:1099)",
+    "note": "E1 clarification (PLAN.md:1079-1127, ROOT-adopted 2026-10-25): payload is the adopted catalogue fragment (catalogue-proposed8.json, source 15f21350), anchor re-checked once on this tree; killing node is the oracle the adopted table designates. Earlier ROOT causal kill (8/8 at 4d91c8c9, re-qualified 40e5dc02) is a receipt only. The ROOT native release of the E1 campaign stays Codex's (01a187fc): this in-suite H5 run is not that release. The plan spells this id 'NEW E1-CF-03-STRICT-DECIMAL-QUANTITY'; the catalogue id format needs the hyphen.",
+    "producer": "src/trader_domain/venue_models.py",
+    "line": 292,
+    "anchor": "    quantity: Positive\n    price: Positive | None\n",
+    "replacement": "    quantity: Annotated[Decimal, Field(strict=False, gt=0, allow_inf_nan=False)]\n    price: Positive | None\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_venue_models.py::test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity",
+        "line": 250,
+        "source": "def test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity(value: object) -> None:\n    with pytest.raises(ValidationError):\n        order(quantity=value)"
+      }
+    ]
+  },
+  {
+    "id": "NEW-E1-CF-04-UNTRUSTED-SNAPSHOT",
+    "fault": "Untrusted rejection/unknown results can carry native facts. (PLAN.md:1100)",
+    "note": "E1 clarification (PLAN.md:1079-1127, ROOT-adopted 2026-10-25): payload is the adopted catalogue fragment (catalogue-proposed8.json, source 15f21350), anchor re-checked once on this tree; killing node is the oracle the adopted table designates. Earlier ROOT causal kill (8/8 at 4d91c8c9, re-qualified 40e5dc02) is a receipt only. The ROOT native release of the E1 campaign stays Codex's (01a187fc): this in-suite H5 run is not that release. The plan spells this id 'NEW E1-CF-04-UNTRUSTED-SNAPSHOT'; the catalogue id format needs the hyphen.",
+    "producer": "src/trader_domain/venue_models.py",
+    "line": 719,
+    "anchor": "        if not outcome.data_trustworthy and self.snapshot is not None:\n",
+    "replacement": "        if False and not outcome.data_trustworthy and self.snapshot is not None:\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts",
+        "line": 783,
+        "source": "def test_only_an_accepted_result_can_carry_native_facts(kind: OutcomeClass) -> None:\n    outcome = ClassifiedOutcome(\n        kind, \"test:explicit\", 200 if kind is OutcomeClass.ACCEPTED else None\n    )\n    if kind is OutcomeClass.ACCEPTED:\n        assert vm.VenueResult(outcome, position()).snapshot == position()\n    else:\n        with pytest.raises(ValueError, match=\"only an ACCEPTED\"):\n            vm.VenueResult(outcome, position())"
+      }
+    ]
+  },
+  {
+    "id": "NEW-E2-CF-01-TERMINAL-REGRESSION",
+    "fault": "Matching later native NEW evidence with cumulative0 regresses a previously CANCELED or EXPIRED normal order whose cumulative quantity is also0. (PLAN.md:1172)",
+    "note": "E2 clarification (PLAN.md:1169-1179, ROOT-adopted 2026-10-26): explicit fault replacing the seven UNKNOWN E2 labels for the >=8 requirement, never their alias. Payload is the final catalogue fragment (P5-E2-CAUSAL8-269904-01/final-catalogue.json, source 269904b0), anchor re-checked once on this tree; killing node is its designated primary oracle. The earlier ROOT causal acceptance is a receipt only; exact catalogue review and the ROOT native release stay Codex's (01a187fc): this in-suite H5 run is not that release.",
+    "producer": "src/trader_domain/exec_machine.py",
+    "line": 576,
+    "anchor": "    if order.state not in TERMINAL:\n        return None\n",
+    "replacement": "    if order.state in {OrderState.CANCELED, OrderState.EXPIRED}:\n        return _remember(order, evidence, native, candidate, quantity), effects\n    if order.state not in TERMINAL:\n        return None\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill",
+        "line": 873,
+        "source": "def test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill(\n    status: OrderStatus, expected_terminal: str\n) -> None:\n    own = order()\n    terminal, _ = machine.apply_evidence(\n        own,\n        native(own, status, D(0), source=R.QUERY, observed=NOW, exchange_ms=EXCHANGE_MS),\n    )\n    assert terminal.state is not None\n    assert terminal.state.value == expected_terminal\n    assert terminal.cumulative_quantity == D(0)\n    changed, effects = machine.apply_evidence(\n        terminal,\n        native(\n            terminal,\n            OrderStatus.NEW,\n            D(0),\n            source=R.QUERY,\n            observed=NOW + 1,\n            exchange_ms=EXCHANGE_MS + 1,\n        ),\n    )\n    assert changed.state is not None\n    assert changed.state.value == expected_terminal\n    assert changed.cumulative_quantity == D(0)\n    assert E.INCIDENT in kinds(effects)\n    assert E.PROTECT_FILL not in kinds(effects)"
+      }
+    ]
+  },
+  {
+    "id": "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+    "fault": "A later native observation overwrites confirmed cumulative quantity2 with lower1. (PLAN.md:1173)",
+    "note": "E2 clarification (PLAN.md:1169-1179, ROOT-adopted 2026-10-26): explicit fault replacing the seven UNKNOWN E2 labels for the >=8 requirement, never their alias. Payload is the final catalogue fragment (P5-E2-CAUSAL8-269904-01/final-catalogue.json, source 269904b0), anchor re-checked once on this tree; killing node is its designated primary oracle. The earlier ROOT causal acceptance is a receipt only; exact catalogue review and the ROOT native release stay Codex's (01a187fc): this in-suite H5 run is not that release.",
+    "producer": "src/trader_domain/exec_machine.py",
+    "line": 511,
+    "anchor": "    if native.quantity is not None and native.quantity > quantity:\n",
+    "replacement": "    if native.quantity is not None and native.quantity != quantity:\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_order_table.py::test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one",
+        "line": 902,
+        "source": "def test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one() -> None:\n    own = order()\n    confirmed, first_effects = machine.apply_evidence(\n        own,\n        native(\n            own,\n            OrderStatus.PARTIALLY_FILLED,\n            D(2),\n            source=R.QUERY,\n            observed=NOW,\n            exchange_ms=EXCHANGE_MS,\n        ),\n    )\n    assert confirmed.state is S.PARTIALLY_FILLED\n    assert confirmed.cumulative_quantity == D(2)\n    assert machine.OrderEffect(E.PROTECT_FILL, D(2)) in first_effects\n    changed, effects = machine.apply_evidence(\n        confirmed,\n        native(\n            confirmed,\n            OrderStatus.PARTIALLY_FILLED,\n            D(1),\n            source=R.QUERY,\n            observed=NOW + 1,\n            exchange_ms=EXCHANGE_MS + 1,\n        ),\n    )\n    assert changed.state is S.PARTIALLY_FILLED\n    assert changed.cumulative_quantity == D(2)\n    assert E.PROTECT_FILL not in kinds(effects)\n    assert E.VERIFY_ORDER in kinds(effects)"
+      }
+    ]
+  },
+  {
+    "id": "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+    "fault": "At equal actual native exchange time, lower-priority STREAM contradicts and supersedes the already accepted QUERY state. (PLAN.md:1174)",
+    "note": "E2 clarification (PLAN.md:1169-1179, ROOT-adopted 2026-10-26): explicit fault replacing the seven UNKNOWN E2 labels for the >=8 requirement, never their alias. Payload is the final catalogue fragment (P5-E2-CAUSAL8-269904-01/final-catalogue.json, source 269904b0), anchor re-checked once on this tree; killing node is its designated primary oracle. The earlier ROOT causal acceptance is a receipt only; exact catalogue review and the ROOT native release stay Codex's (01a187fc): this in-suite H5 run is not that release.",
+    "producer": "src/trader_domain/exec_machine.py",
+    "line": 524,
+    "anchor": "            return _PRIORITY[evidence.source] < _PRIORITY[order.last_source]\n",
+    "replacement": "            return _PRIORITY[evidence.source] > _PRIORITY[order.last_source]\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time",
+        "line": 369,
+        "source": "def test_q_r_s_priority_applies_at_equal_native_order_time(\n    strong: machine.EvidenceSource, weak: machine.EvidenceSource\n) -> None:\n    own = order()\n    stronger, _ = machine.apply_evidence(own, native(own, source=strong))\n    changed, _ = machine.apply_evidence(\n        stronger, native(stronger, OrderStatus.CANCELED, D(0), source=weak)\n    )\n    assert changed.state is S.ACKED"
+      }
+    ]
+  },
+  {
+    "id": "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+    "fault": "An actual unknown native enum is adopted as ACKED/normal accepted state instead of UNKNOWN. (PLAN.md:1175)",
+    "note": "E2 clarification (PLAN.md:1169-1179, ROOT-adopted 2026-10-26): explicit fault replacing the seven UNKNOWN E2 labels for the >=8 requirement, never their alias. Payload is the final catalogue fragment (P5-E2-CAUSAL8-269904-01/final-catalogue.json, source 269904b0), anchor re-checked once on this tree; killing node is its designated primary oracle. The earlier ROOT causal acceptance is a receipt only; exact catalogue review and the ROOT native release stay Codex's (01a187fc): this in-suite H5 run is not that release.",
+    "producer": "src/trader_domain/exec_machine.py",
+    "line": 484,
+    "anchor": "    OrderStatus.UNKNOWN: OrderState.UNKNOWN,\n",
+    "replacement": "    OrderStatus.UNKNOWN: OrderState.ACKED,\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_order_table.py::test_o15_unknown_native_enum_is_unknown_not_success",
+        "line": 278,
+        "source": "def test_o15_unknown_native_enum_is_unknown_not_success() -> None:\n    own = order(S.ACKED)\n    changed, effects = machine.apply_evidence(own, native(own, OrderStatus.UNKNOWN, D(0)))\n    assert changed.state is S.UNKNOWN\n    assert E.FREEZE_ENTRY in kinds(effects)"
+      }
+    ]
+  },
+  {
+    "id": "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+    "fault": "UNKNOWN becomes ABSENT despite a required allOrders cross-check still containing the same native client/order identity. (PLAN.md:1176)",
+    "note": "E2 clarification (PLAN.md:1169-1179, ROOT-adopted 2026-10-26): explicit fault replacing the seven UNKNOWN E2 labels for the >=8 requirement, never their alias. Payload is the final catalogue fragment (P5-E2-CAUSAL8-269904-01/final-catalogue.json, source 269904b0), anchor re-checked once on this tree; killing node is its designated primary oracle. The earlier ROOT causal acceptance is a receipt only; exact catalogue review and the ROOT native release stay Codex's (01a187fc): this in-suite H5 run is not that release.",
+    "producer": "src/trader_domain/exec_machine.py",
+    "line": 851,
+    "anchor": "        and _clear_orders(order, all_rows)\n",
+    "replacement": "",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_order_table.py::test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence",
+        "line": 935,
+        "source": "def test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence() -> None:\n    own = order(S.UNKNOWN)\n    facts = absence(own)\n    absent, _ = machine.apply_evidence(own, facts)\n    assert absent.state is S.ABSENT\n    matched = VenueOrder.model_validate(snapshot(own), strict=True)\n    assert matched.client_id == own.client_id\n    assert matched.order_id == ORDER_ID\n    assert matched.ownership is Ownership.OWN\n    present = replace(\n        facts.all_orders,\n        result=VenueResult(classify_read_outcome(http_status=200), (matched,)),\n    )\n    with_order = replace(facts, all_orders=present)\n    # All other native read/context facts are byte-for-byte values from the same bundle.\n    assert replace(with_order, all_orders=facts.all_orders) == facts\n    changed, effects = machine.apply_evidence(own, with_order)\n    assert changed.state is S.UNKNOWN\n    assert changed.cumulative_quantity == D(0)\n    assert kinds(effects) == (E.VERIFY_ORDER,)"
+      }
+    ]
+  },
+  {
+    "id": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+    "fault": "A permitted intent transition rewrites the already APPROVED immutable payload, such as approved quantity, from a later supplied body. (PLAN.md:1177)",
+    "note": "E2 clarification (PLAN.md:1169-1179, ROOT-adopted 2026-10-26): explicit fault replacing the seven UNKNOWN E2 labels for the >=8 requirement, never their alias. Payload is the final catalogue fragment (P5-E2-CAUSAL8-269904-01/final-catalogue.json, source 269904b0), anchor re-checked once on this tree; killing node is its designated primary oracle. The earlier ROOT causal acceptance is a receipt only; exact catalogue review and the ROOT native release stay Codex's (01a187fc): this in-suite H5 run is not that release.",
+    "producer": "src/trader_domain/exec_machine.py",
+    "line": 2302,
+    "anchor": "    if record.state is not IntentState.RECEIVED:\n",
+    "replacement": "    if record.state not in {IntentState.RECEIVED, IntentState.APPROVED}:\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+        "line": 88,
+        "source": "def test_approved_and_dispatched_never_accept_a_revised_payload() -> None:\n    own = approved()\n    native = approval().model_copy(update={\"quantity\": Decimal(\"0.001\")}).sealed()\n    changed, effects = m.intent_step(\n        own, m.IntentDecisionEvidence(own.created_utc_ns, make_verdict(), native)\n    )\n    assert changed == own\n    assert effects == (RiskCode.DUPLICATE_INTENT,)"
+      }
+    ]
+  },
+  {
+    "id": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+    "fault": "A second non-idempotent dispatch authorization/send effect is admitted for the exact same native DispatchKey, including its slice and attempt. (PLAN.md:1178)",
+    "note": "E2 clarification (PLAN.md:1169-1179, ROOT-adopted 2026-10-26): explicit fault replacing the seven UNKNOWN E2 labels for the >=8 requirement, never their alias. Payload is the final catalogue fragment (P5-E2-CAUSAL8-269904-01/final-catalogue.json, source 269904b0), anchor re-checked once on this tree; killing node is its designated primary oracle. The earlier ROOT causal acceptance is a receipt only; exact catalogue review and the ROOT native release stay Codex's (01a187fc): this in-suite H5 run is not that release.",
+    "producer": "src/trader_domain/exec_machine.py",
+    "line": 2249,
+    "anchor": "        if record.state is IntentState.DISPATCHED or record.state in _INTENT_TERMINAL:\n            return record, (RiskCode.DUPLICATE_INTENT,)\n",
+    "replacement": "        if record.state is IntentState.DISPATCHED and record.request == evidence.request:\n            return record, (IntentEffectKind.DISPATCH_RECORDED,)\n        if record.state is IntentState.DISPATCHED or record.state in _INTENT_TERMINAL:\n            return record, (RiskCode.DUPLICATE_INTENT,)\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+        "line": 73,
+        "source": "def test_received_approval_is_native_and_dispatched_once_after_tx1() -> None:\n    own = approved()\n    assert own.approval is not None\n    before = own.approval.model_dump()\n    sent, effects = m.intent_step(own, tx(own))\n    assert sent.state is m.IntentState.DISPATCHED\n    assert effects == (m.IntentEffectKind.DISPATCH_RECORDED,)\n    assert sent.approval is not None\n    assert sent.approval.model_dump() == before\n    assert len(sent.dispatch_keys) == 1\n    duplicate, effects = m.intent_step(sent, tx(own))\n    assert duplicate == sent\n    assert effects == (RiskCode.DUPLICATE_INTENT,)"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-01-CF01",
+    "fault": "NEW for M5-01: after a 418 the PROTECT lane still admits orders (the ban check comes after the PROTECT bypass) (breaks PLAN.md:1487)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-01 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-01. Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'on 418 everything stops until the ban ends'.",
+    "producer": "src/trader/execution/rate.py",
+    "line": 103,
+    "anchor": "        if weight.banned_until_mono_ns is not None:\n            raise BudgetRefusal(RefusalReason.BAN_ACTIVE, weight.banned_until_mono_ns - now)\n        if lane is Lane.PROTECT:\n            return\n",
+    "replacement": "        if lane is Lane.PROTECT:\n            return\n        if weight.banned_until_mono_ns is not None:\n            raise BudgetRefusal(RefusalReason.BAN_ACTIVE, weight.banned_until_mono_ns - now)\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_rate_governor.py::test_429_protects_only_and_418_stops_everything",
+        "line": 122,
+        "source": "def test_429_protects_only_and_418_stops_everything() -> None:\n    governor, clock = make_governor((VenueId.BINANCE,))\n    governor.record_throttle(VenueId.BINANCE, 429, 30)\n    with pytest.raises(BudgetRefusal) as refused:\n        governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)\n    assert refused.value.reason is RefusalReason.THROTTLE_ACTIVE\n    governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=True)\n    governor.admit(VenueId.BINANCE, Lane.PROTECT, 0, counts_as_order=True)\n    snapshot = governor.snapshot(VenueId.BINANCE)\n    assert snapshot.weight.own_in_window == 1\n    assert snapshot.orders_used_estimate == 2\n    assert snapshot.open_tickets == 2\n    governor.record_throttle(VenueId.BINANCE, 418, 120)\n    with pytest.raises(BudgetRefusal) as refused:\n        governor.admit(VenueId.BINANCE, Lane.PROTECT, 0, counts_as_order=True)\n    assert refused.value.reason is RefusalReason.BAN_ACTIVE\n    with pytest.raises(BudgetRefusal):\n        governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)\n    clock.advance_ns(120 * NS_PER_S)\n    governor.admit(VenueId.BINANCE, Lane.PROTECT, 0, counts_as_order=True)\n    assert governor.snapshot(VenueId.BINANCE).weight.own_in_window == 0\n    assert governor.snapshot(VenueId.BINANCE).open_tickets == 3"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-02-CF01",
+    "fault": "NEW for M5-02: the venue's ORDER-COUNT header is ignored (only local charges count against the order cap) (breaks PLAN.md:1487)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-02 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-02. Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'reads X-MBX-USED-WEIGHT-1M and the ORDER-COUNT headers'.",
+    "producer": "src/trader/execution/rate.py",
+    "line": 144,
+    "anchor": "        return max(own, observation.value + newer)\n",
+    "replacement": "        return own\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_rate_governor.py::test_exchange_order_counter_is_bounded_and_expires",
+        "line": 174,
+        "source": "def test_exchange_order_counter_is_bounded_and_expires() -> None:\n    governor, clock = make_governor((VenueId.BINANCE,))\n    ticket = governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=True)\n    governor.record_response(ticket, headers(orders=3))\n    snapshot = governor.snapshot(VenueId.BINANCE)\n    assert snapshot.orders_used_estimate == 3\n    assert snapshot.orders_observed_used == 3\n    with pytest.raises(BudgetRefusal):\n        governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=True)\n    clock.advance_ns(60 * NS_PER_S)\n    governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=True)\n    snapshot = governor.snapshot(VenueId.BINANCE)\n    assert snapshot.orders_observed_used is None\n    assert snapshot.orders_used_estimate == 1\n    assert snapshot.open_tickets == 1"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-03-CF01",
+    "fault": "NEW for M5-03: the restart scan leaves a CREATED (CP-1) entry row unsettled: no NOT_SENT, its reservation never released (breaks PLAN.md:801)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-03 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-03. Killing node: the strongest existing real test of the broken plan line (no plan designation). Slot named by E11 and E19 ('re-run against the kill tests', PLAN.md:1763); the E19 SIGKILL tests are absent from train-3, so the in-process crash-point test (E11, CP-1) is the strongest real test.",
+    "producer": "src/trader/execution/engine.py",
+    "line": 923,
+    "anchor": "                if state == \"CREATED\":\n                    reports.append(self._never_sent(record))\n                elif state == \"SENT\":\n",
+    "replacement": "                if state == \"SENT\":\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation",
+        "line": 193,
+        "source": "def test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation(\n    tmp_path: Path, point: CrashPoint, *, reboot: bool\n) -> None:\n    posts, after_crash, order_after_crash, resumed_status, after_resume, order_after, released = (\n        EXPECTED[point]\n    )\n    with handoff_rig(tmp_path, requested_leverage=1) as risk:\n        journal = risk.runtime.journal\n        clock = cast(\"ManualClock\", journal.clock)\n        clock.advance_ns(START_MONO)\n        clock.step_utc_ns(-START_MONO)  # monotonic only: the world's exchange time is unchanged\n        intent = risk.world.intents[0]\n        key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)\n        scope = VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue)\n        orders = RowOrders(journal)\n        venue = AnsweringWrites(\n            scope,\n            OutcomeClass.ACCEPTED,\n            snapshot_of(orders, OrderStatus.NEW),  # type: ignore[arg-type]\n        )\n        crash = Crash(point)\n        first = engine_of(risk, venue, crash, \"boot-1\", answered(risk, intent))\n        with pytest.raises(SimulatedCrash):\n            asyncio.run(first.submit(intent, deadline_ns=DEADLINE))\n        assert crash.fired == [point]\n        record = journal.record(key)\n        assert record is not None\n        cid = record.client_id\n        assert cid is not None\n        assert record.quantity is not None\n\n        def order_state() -> str:\n            row = journal.owner.call(lambda writer: load_row(writer, OrderRow, (cid,), clock))\n            assert row is not None\n            return row.state\n\n        def reservation() -> tuple[ReservationPhase, Fraction]:\n            financial = risk.durable.repository.read(RiskBook.LIVE)\n            assert financial is not None\n            item = financial.ledger.items[0]\n            return item.phase, item.retained_units\n\n        assert len(venue.calls) == posts\n        assert (journal.dispatch_state(key), order_state()) == (after_crash, order_after_crash)\n        # Before the restart the exposure is still counted whole at every point.\n        assert reservation()[1] == Fraction(record.quantity)\n\n        # A process restart keeps the kernel boot id; only a host reboot changes it.\n        assert record.tx2_boot_id == \"boot-1\"\n        restarted = engine_of(risk, venue, Crash(), \"boot-2\" if reboot else \"boot-1\")\n        resumed = asyncio.run(restarted.resume())\n        assert [(item.status, item.client_id) for item in resumed] == [(resumed_status, cid)]\n        # A second scan before the first submit is idempotent: no second O2, no send.\n        again_resumed = asyncio.run(restarted.resume())\n        assert all(item.status is ExecStatus.UNKNOWN_OUTCOME for item in again_resumed)\n        assert len(again_resumed) == (0 if released else 1)\n        again = asyncio.run(restarted.submit(intent, deadline_ns=DEADLINE))\n        assert (again.status, again.code) == (ExecStatus.DUPLICATE, RiskCode.DUPLICATE_INTENT)\n        assert len(venue.calls) == posts  # no duplicate order after the restart\n        assert (journal.dispatch_state(key), order_state()) == (after_resume, order_after)\n        phase, retained = reservation()\n        assert (phase is ReservationPhase.RELEASED) is released\n        assert retained == (0 if released else Fraction(record.quantity))\n        # After its first submit the instance never scans again (M5-04).\n        with pytest.raises(ExecEngineError, match=\"EXEC_RESUME_AFTER_SUBMIT\"):\n            asyncio.run(restarted.resume())\n        assert len(venue.calls) == posts"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-05-CF01",
+    "fault": "NEW for M5-05: an order-cap refusal keeps the request's weight admission (no rollback of the weight pool) (breaks PLAN.md:1487)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-05 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-05. Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'uses rate.ip_weight_fraction and rate.order_fraction' (two independent budgets).",
+    "producer": "src/trader/execution/rate.py",
+    "line": 270,
+    "anchor": "            except BudgetRefusal:\n                if ticket.weight:\n                    route.weight.refund(ticket)\n                raise\n",
+    "replacement": "            except BudgetRefusal:\n                raise\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_rate_governor.py::test_order_cap_rolls_back_weight_admission",
+        "line": 104,
+        "source": "def test_order_cap_rolls_back_weight_admission() -> None:\n    governor, _ = make_governor((VenueId.BINANCE,))\n    first = governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=True)\n    with pytest.raises(BudgetRefusal) as refused:\n        governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=True)\n    assert refused.value.reason is RefusalReason.WEIGHT_CAP\n    snapshot = governor.snapshot(VenueId.BINANCE)\n    assert snapshot.weight.own_in_window == 1\n    assert snapshot.orders_used_estimate == 1\n    assert snapshot.open_tickets == 1\n    governor.refund(first)\n    governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=True)\n    snapshot = governor.snapshot(VenueId.BINANCE)\n    assert snapshot.weight.own_in_window == 1\n    assert snapshot.orders_used_estimate == 1\n    assert snapshot.open_tickets == 1"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-06-CF01",
+    "fault": "NEW for M5-06: the restart scan forgets an in-flight SENT entry row: no UNKNOWN_OUTCOME with its cid for reconciliation (breaks PLAN.md:801)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-06 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-06. Killing node: the strongest existing real test of the broken plan line (no plan designation). Slot named by E11 and E19 (PLAN.md:1763); E19 SIGKILL tests absent from train-3, so the in-process crash-point test (CP-2a/2b/3/C) is the strongest real test.",
+    "producer": "src/trader/execution/engine.py",
+    "line": 925,
+    "anchor": "                elif state == \"SENT\":\n                    reports.append(self._unknown(record))\n",
+    "replacement": "",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation",
+        "line": 193,
+        "source": "def test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation(\n    tmp_path: Path, point: CrashPoint, *, reboot: bool\n) -> None:\n    posts, after_crash, order_after_crash, resumed_status, after_resume, order_after, released = (\n        EXPECTED[point]\n    )\n    with handoff_rig(tmp_path, requested_leverage=1) as risk:\n        journal = risk.runtime.journal\n        clock = cast(\"ManualClock\", journal.clock)\n        clock.advance_ns(START_MONO)\n        clock.step_utc_ns(-START_MONO)  # monotonic only: the world's exchange time is unchanged\n        intent = risk.world.intents[0]\n        key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)\n        scope = VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue)\n        orders = RowOrders(journal)\n        venue = AnsweringWrites(\n            scope,\n            OutcomeClass.ACCEPTED,\n            snapshot_of(orders, OrderStatus.NEW),  # type: ignore[arg-type]\n        )\n        crash = Crash(point)\n        first = engine_of(risk, venue, crash, \"boot-1\", answered(risk, intent))\n        with pytest.raises(SimulatedCrash):\n            asyncio.run(first.submit(intent, deadline_ns=DEADLINE))\n        assert crash.fired == [point]\n        record = journal.record(key)\n        assert record is not None\n        cid = record.client_id\n        assert cid is not None\n        assert record.quantity is not None\n\n        def order_state() -> str:\n            row = journal.owner.call(lambda writer: load_row(writer, OrderRow, (cid,), clock))\n            assert row is not None\n            return row.state\n\n        def reservation() -> tuple[ReservationPhase, Fraction]:\n            financial = risk.durable.repository.read(RiskBook.LIVE)\n            assert financial is not None\n            item = financial.ledger.items[0]\n            return item.phase, item.retained_units\n\n        assert len(venue.calls) == posts\n        assert (journal.dispatch_state(key), order_state()) == (after_crash, order_after_crash)\n        # Before the restart the exposure is still counted whole at every point.\n        assert reservation()[1] == Fraction(record.quantity)\n\n        # A process restart keeps the kernel boot id; only a host reboot changes it.\n        assert record.tx2_boot_id == \"boot-1\"\n        restarted = engine_of(risk, venue, Crash(), \"boot-2\" if reboot else \"boot-1\")\n        resumed = asyncio.run(restarted.resume())\n        assert [(item.status, item.client_id) for item in resumed] == [(resumed_status, cid)]\n        # A second scan before the first submit is idempotent: no second O2, no send.\n        again_resumed = asyncio.run(restarted.resume())\n        assert all(item.status is ExecStatus.UNKNOWN_OUTCOME for item in again_resumed)\n        assert len(again_resumed) == (0 if released else 1)\n        again = asyncio.run(restarted.submit(intent, deadline_ns=DEADLINE))\n        assert (again.status, again.code) == (ExecStatus.DUPLICATE, RiskCode.DUPLICATE_INTENT)\n        assert len(venue.calls) == posts  # no duplicate order after the restart\n        assert (journal.dispatch_state(key), order_state()) == (after_resume, order_after)\n        phase, retained = reservation()\n        assert (phase is ReservationPhase.RELEASED) is released\n        assert retained == (0 if released else Fraction(record.quantity))\n        # After its first submit the instance never scans again (M5-04).\n        with pytest.raises(ExecEngineError, match=\"EXEC_RESUME_AFTER_SUBMIT\"):\n            asyncio.run(restarted.resume())\n        assert len(venue.calls) == posts"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-09-CF01",
+    "fault": "NEW for M5-09: K3 lets an entry be stored while the clock uncertainty exceeds its bounded cap (breaks PLAN.md:820)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-09 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-09. Killing node: the strongest existing real test of the broken plan line (no plan designation).",
+    "producer": "src/trader/execution/engine.py",
+    "line": 794,
+    "anchor": "            or uncertainty > bounds.clock_uncertainty_ns\n",
+    "replacement": "",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_engine.py::test_refusals_before_tx1_store_and_send_nothing",
+        "line": 572,
+        "source": "def test_refusals_before_tx1_store_and_send_nothing(tmp_path: Path, fault: str) -> None:\n    with engine_rig(tmp_path) as current:\n        if fault == \"risk\":\n            current.admission.approved = None\n            current.admission.refusal_code = RiskCode.LIMIT_LEVERAGE\n            expected = RiskCode.LIMIT_LEVERAGE\n        elif fault == \"untrusted_clock\":\n            current.uncertainty.value = None\n            expected = RiskCode.CLOCK_SKEW\n        else:\n            current.uncertainty.value = BOUNDS.clock_uncertainty_ns + 1\n            expected = RiskCode.CLOCK_SKEW\n        report = asyncio.run(current.engine().submit(current.intent, deadline_ns=DEADLINE))\n        assert report.status is ExecStatus.REFUSED\n        assert report.code is expected\n        assert current.stored() is None\n        assert current.gate.calls == []\n        assert current.admission.committed == []"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-11-CF01",
+    "fault": "NEW for M5-11: the H5-02 RiskGate recheck is skipped: the intake's first answer is dispatched as it was (breaks PLAN.md:1485)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-11 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-11. Killing node: the strongest existing real test of the broken plan line (no plan designation).",
+    "producer": "src/trader/execution/engine.py",
+    "line": 732,
+    "anchor": "        if prior.answer is not None:\n            prior = await self._intake.recheck(prior, occupancy)\n",
+    "replacement": "",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_engine_preconditions.py::test_an_answered_intent_is_rechecked_and_dispatched_when_nothing_moved",
+        "line": 188,
+        "source": "def test_an_answered_intent_is_rechecked_and_dispatched_when_nothing_moved() -> None:\n    current, gate, intent = recheck_rig()\n    report = current.submit(current.engine(), intent)\n    assert [item[0] for item in gate.rechecked] == [intent]\n    assert gate.rechecked[0][1] == sim_entry(0)[2]  # the intake's latest prior answer\n    assert report.status is not ExecStatus.REFUSED\n    assert posts(current) == 1"
+      },
+      {
+        "selector": "tests/unit/execution/test_engine_preconditions.py::test_a_recheck_that_refuses_ends_before_tx1_with_its_code",
+        "line": 197,
+        "source": "def test_a_recheck_that_refuses_ends_before_tx1_with_its_code() -> None:\n    current, gate, intent = recheck_rig()\n    gate.next = rejected(intent)\n    report = current.submit(current.engine(), intent)\n    assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.LIMIT_LEVERAGE)\n    assert current.admission is not None\n    assert current.admission.admits == []\n    assert current.sink.dispatch_state(key_of(intent)) is None\n    assert posts(current) == 0"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-12-CF01",
+    "fault": "NEW for M5-12: an approval other than the one the recheck answered reaches TX1 (approval-hash binding dropped) (breaks PLAN.md:1485)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-12 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-12. Killing node: the strongest existing real test of the broken plan line (no plan designation).",
+    "producer": "src/trader/execution/engine.py",
+    "line": 571,
+    "anchor": "                if approved.approval_hash != rechecked.approval_hash:\n",
+    "replacement": "                if False:\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_engine_preconditions.py::test_only_the_rechecked_approval_may_reach_tx1",
+        "line": 208,
+        "source": "def test_only_the_rechecked_approval_may_reach_tx1() -> None:\n    \"\"\"A recheck that moved answers a replacement approval; an admission holding another one\n    is refused CALC_FAILURE before TX1 (never the stale approval on the wire).\"\"\"\n    current, gate, intent = recheck_rig()\n    original = sim_entry(0)[1]\n    replacement = ApprovedOrderIntent.model_validate(\n        original.model_copy(\n            update={\"quantity\": Decimal(\"0.020\"), \"approval_hash\": UNSEALED}\n        ).model_dump()\n    ).sealed()\n    verdict = make_verdict(\n        intent_id=intent.intent_id,\n        book=intent.book,\n        venue=intent.venue,\n        approved_quantity=Decimal(\"0.020\"),\n    )\n    replacement = ApprovedOrderIntent.model_validate(\n        replacement.model_copy(\n            update={\"verdict_hash\": verdict.verdict_hash, \"approval_hash\": UNSEALED}\n        ).model_dump()\n    ).sealed()\n    gate.next = GateAnswer(verdict=verdict, approval=replacement)\n    engine = current.engine()\n    report = current.submit(engine, intent)\n    assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.CALC_FAILURE)\n    assert current.sink.dispatch_state(key_of(intent)) is None\n    assert posts(current) == 0\n    # The admission that holds the rechecked approval itself dispatches it.\n    assert current.admission is not None\n    current.admission.override[intent.intent_id] = replacement\n    assert current.submit(engine, intent).status is not ExecStatus.REFUSED\n    assert posts(current) == 1"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-16-CF01",
+    "fault": "NEW for M5-16: an UNKNOWN_OUTCOME report drops the client id reconciliation must look up (breaks PLAN.md:1479)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-16 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-16. Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'UNKNOWN_OUTCOME status with the cid'.",
+    "producer": "src/trader/execution/engine.py",
+    "line": 1133,
+    "anchor": "ExecStatus.UNKNOWN_OUTCOME, client_id=record.client_id",
+    "replacement": "ExecStatus.UNKNOWN_OUTCOME, client_id=None",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_engine.py::test_indeterminate_answer_stays_unknown_with_the_cid",
+        "line": 558,
+        "source": "def test_indeterminate_answer_stays_unknown_with_the_cid(tmp_path: Path) -> None:\n    with engine_rig(tmp_path) as current:\n        writes = AnsweringWrites(scope_of(current.approved), OutcomeClass.INDETERMINATE)\n        report = asyncio.run(\n            current.engine(writes=cast(\"VenueWrites\", writes), order_state=OrderState.SENT).submit(\n                current.intent, deadline_ns=DEADLINE\n            )\n        )\n        assert report.status is ExecStatus.UNKNOWN_OUTCOME\n        assert report.order_state is None\n        assert report.client_id == current.admission.committed[0].client_id"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-19-CF01",
+    "fault": "NEW for M5-19: a second entry of the owner's own origin passes intake (one-way POSITION_CONFLICT dropped) (breaks PLAN.md:1484)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-19 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-19. Killing node: the strongest existing real test of the broken plan line (no plan designation).",
+    "producer": "src/trader/execution/intake.py",
+    "line": 180,
+    "anchor": "    if intent.action in NEW_TRADE_ACTIONS:\n        return RiskCode.POSITION_CONFLICT\n",
+    "replacement": "",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_intake.py::test_ownership_and_second_entry_refusals_precede_risk",
+        "line": 131,
+        "source": "def test_ownership_and_second_entry_refusals_precede_risk(\n    intent_origin: IntentOrigin,\n    occupied_origin: IntentOrigin,\n    expected: RiskCode,\n) -> None:\n    async def run() -> None:\n        gate = SpyRiskGate()\n        intake = IntentIntake(gate)\n        intent = make_intent()\n        if intent_origin is IntentOrigin.MANUAL:\n            intent = manual(intent)\n        occupancy = OccupiedInstruments({intent.instrument_key: occupied_origin})\n        result = await intake.evaluate(intent, occupancy)\n        assert result.refusal is expected\n        assert result.answer is None\n        assert not result.replayed\n        assert gate.evaluated == []\n\n    asyncio.run(run())"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-20-CF01",
+    "fault": "NEW for M5-20: a MANUAL intent of any action passes on an AI-owned symbol (POSITION_CONFLICT dropped) (breaks PLAN.md:1490)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-20 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-20. Killing node: the strongest existing real test of the broken plan line (no plan designation). Distinct from the plan's own 'manual lock ignored' (AI on a MANUAL symbol), which is not used here.",
+    "producer": "src/trader/execution/intake.py",
+    "line": 179,
+    "anchor": "        return None if intent.action in MANUAL_ON_AI_ACTIONS else RiskCode.POSITION_CONFLICT\n",
+    "replacement": "        return None\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_intake.py::test_ownership_and_second_entry_refusals_precede_risk",
+        "line": 131,
+        "source": "def test_ownership_and_second_entry_refusals_precede_risk(\n    intent_origin: IntentOrigin,\n    occupied_origin: IntentOrigin,\n    expected: RiskCode,\n) -> None:\n    async def run() -> None:\n        gate = SpyRiskGate()\n        intake = IntentIntake(gate)\n        intent = make_intent()\n        if intent_origin is IntentOrigin.MANUAL:\n            intent = manual(intent)\n        occupancy = OccupiedInstruments({intent.instrument_key: occupied_origin})\n        result = await intake.evaluate(intent, occupancy)\n        assert result.refusal is expected\n        assert result.answer is None\n        assert not result.replayed\n        assert gate.evaluated == []\n\n    asyncio.run(run())"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-68-CF01",
+    "fault": "NEW for M5-68: the same ti_ with a changed payload replays the first answer instead of DUPLICATE_INTENT (breaks PLAN.md:803)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-68 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-68. Killing node: the strongest existing real test of the broken plan line (no plan designation).",
+    "producer": "src/trader/execution/intake.py",
+    "line": 78,
+    "anchor": "        if record is not None and record.intent != intent:\n            return IntakeResult(intent, refusal=RiskCode.DUPLICATE_INTENT, replayed=True)\n",
+    "replacement": "",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_intake.py::test_same_intent_id_with_changed_payload_is_refused_without_reevaluation",
+        "line": 103,
+        "source": "def test_same_intent_id_with_changed_payload_is_refused_without_reevaluation() -> None:\n    async def run() -> None:\n        gate = SpyRiskGate()\n        intake = IntentIntake(gate)\n        intent = make_intent()\n        first = await intake.evaluate(intent, empty_occupancy())\n        changed = make_intent(entry_price=\"82760.10\")\n        assert changed.intent_id == intent.intent_id\n        replay = await intake.evaluate(changed, empty_occupancy())\n        assert replay.refusal is RiskCode.DUPLICATE_INTENT\n        assert replay.replayed\n        assert replay.answer is None\n        unchanged = await intake.evaluate(intent, empty_occupancy())\n        assert unchanged.answer is first.answer\n        assert unchanged.replayed\n        assert gate.evaluated == [intent]\n\n    asyncio.run(run())"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-69-CF01",
+    "fault": "NEW for M5-69: a refunded never-sent CORE_REDUCE admission keeps its weight in the 300/min CORE_REDUCE lane (breaks PLAN.md:2254)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-69 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-69. Killing node: the strongest existing real test of the broken plan line (no plan designation). AMENDMENT 5 E11 row (CORE_REDUCE lane of 300 weight a minute).",
+    "producer": "src/trader/execution/rate.py",
+    "line": 293,
+    "anchor": "            if ticket.core_reduce:\n                route.reduce.refund(ticket.budget_ticket.number)\n",
+    "replacement": "",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_rate_governor.py::test_core_reduce_refuses_locally_above_its_frozen_cap_and_is_retryable",
+        "line": 277,
+        "source": "def test_core_reduce_refuses_locally_above_its_frozen_cap_and_is_retryable() -> None:\n    governor, clock = make_governor((VenueId.BINANCE,))\n    assert CORE_REDUCE_WEIGHT_PER_MINUTE == 300\n    first = governor.admit(\n        VenueId.BINANCE, Lane.PROTECT, 100, counts_as_order=False, core_reduce=True\n    )\n    assert first.core_reduce\n    clock.advance_ns(NS_PER_S)\n    governor.admit(VenueId.BINANCE, Lane.PROTECT, 150, counts_as_order=False, core_reduce=True)\n    sent = governor.admit(\n        VenueId.BINANCE, Lane.PROTECT, 50, counts_as_order=False, core_reduce=True\n    )\n    governor.record_response(sent, headers())\n    snapshot = governor.snapshot(VenueId.BINANCE)\n    assert snapshot.core_reduce_used == 300\n    with pytest.raises(BudgetRefusal) as refused:\n        governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)\n    assert refused.value.reason is RefusalReason.WEIGHT_CAP\n    assert refused.value.retry_after_ns == 59 * NS_PER_S\n    after = governor.snapshot(VenueId.BINANCE)\n    assert after.weight.own_in_window == snapshot.weight.own_in_window\n    assert after.open_tickets == snapshot.open_tickets\n    # Other protective writes are never held by CORE_REDUCE.\n    governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=True)\n    governor.admit(VenueId.BINANCE, Lane.PROTECT, 0, counts_as_order=True)\n    # A never-sent admission gives its CORE_REDUCE weight back once.\n    governor.refund(first)\n    assert governor.snapshot(VenueId.BINANCE).core_reduce_used == 200\n    governor.admit(VenueId.BINANCE, Lane.PROTECT, 100, counts_as_order=False, core_reduce=True)\n    with pytest.raises(BudgetRefusal):\n        governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=False, core_reduce=True)\n    clock.advance_ns(60 * NS_PER_S)\n    assert governor.snapshot(VenueId.BINANCE).core_reduce_used == 0\n    governor.admit(VenueId.BINANCE, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-79-CF01",
+    "fault": "NEW for M5-79: a re-armed timer's stale earlier deadline still fires (stale heap entry taken as live) (breaks PLAN.md:340)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-79 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-79. Killing node: the strongest existing real test of the broken plan line (no plan designation). E11 owns src/trader/bus/timers.py (PLAN.md:1474).",
+    "producer": "src/trader/bus/timers.py",
+    "line": 84,
+    "anchor": "            if self._live.get(name) == (deadline, sequence):\n                return\n",
+    "replacement": "            if name in self._live:\n                return\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/bus/test_timers.py::test_rearm_replaces_and_cancel_disarms_without_an_early_or_stale_fire",
+        "line": 42,
+        "source": "def test_rearm_replaces_and_cancel_disarms_without_an_early_or_stale_fire() -> None:\n    heap, clock = timers()\n    heap.schedule(\"report\", START + 10)\n    heap.schedule(\"report\", START + 50)  # re-armed later: the first deadline is gone\n    heap.schedule(\"settle\", START + 20)\n    assert heap.deadline_ns(\"report\") == START + 50\n    assert heap.cancel(\"settle\") is True\n    assert heap.cancel(\"settle\") is False\n    assert heap.deadline_ns(\"settle\") is None\n    clock.advance_ns(49)\n    assert heap.pop_due() == ()\n    assert heap.next_deadline_ns() == START + 50\n    clock.advance_ns(1)\n    assert heap.pop_due() == (Due(\"report\", START + 50),)\n    assert heap.cancel(\"report\") is False"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-80-CF01",
+    "fault": "NEW for M5-80: a deadline equal to the clock is not due (every timer fires one poll late) (breaks PLAN.md:340)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-80 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-80. Killing node: the strongest existing real test of the broken plan line (no plan designation). E11 owns src/trader/bus/timers.py (PLAN.md:1474).",
+    "producer": "src/trader/bus/timers.py",
+    "line": 100,
+    "anchor": "            if not heap or heap[0][0] > now:\n",
+    "replacement": "            if not heap or heap[0][0] >= now:\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/bus/test_timers.py::test_due_timers_come_out_in_deadline_then_arm_order_exactly_once",
+        "line": 20,
+        "source": "def test_due_timers_come_out_in_deadline_then_arm_order_exactly_once() -> None:\n    heap, clock = timers()\n    heap.schedule(\"late\", START + 30)\n    heap.schedule(\"tie-first\", START + 10)\n    heap.schedule(\"tie-second\", START + 10)\n    heap.schedule(\"early\", START + 5)\n    assert heap.next_deadline_ns() == START + 5\n    assert heap.pop_due() == ()\n    clock.advance_ns(10)\n    assert heap.pop_due() == (\n        Due(\"early\", START + 5),\n        Due(\"tie-first\", START + 10),\n        Due(\"tie-second\", START + 10),\n    )\n    assert heap.pop_due() == ()\n    assert len(heap) == 1\n    clock.advance_ns(20)\n    assert heap.pop_due() == (Due(\"late\", START + 30),)\n    assert heap.next_deadline_ns() is None\n    assert len(heap) == 0"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-90-CF01",
+    "fault": "NEW for M5-90: the outbox cursor is acknowledged before the consumer commits (a failed consumer loses the event) (breaks PLAN.md:1489)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-90 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-90. Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'at-least-once delivery; consumers idempotent by event_id'.",
+    "producer": "src/trader/bus/outbox.py",
+    "line": 52,
+    "anchor": "                consume(event)\n                after, revision = self._outbox.acknowledge(\n                    self._consumer_id, through=sequence, expected_revision=revision\n                )\n",
+    "replacement": "                after, revision = self._outbox.acknowledge(\n                    self._consumer_id, through=sequence, expected_revision=revision\n                )\n                consume(event)\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/bus/test_outbox.py::test_consumer_failure_stops_before_ack_and_later_events",
+        "line": 47,
+        "source": "def test_consumer_failure_stops_before_ack_and_later_events(\n    runtime: ExecutionStoreRuntime,\n) -> None:\n    events = runtime.outbox.read(after=0, limit=10)\n    seen: list[str] = []\n\n    def consume(event: OutboxEvent) -> None:\n        seen.append(event.event_id)\n        raise RuntimeError(\"SIMULATED_CONSUMER_FAILURE\")\n\n    bus = Bus(runtime.outbox, \"failed\")\n    with pytest.raises(RuntimeError, match=\"SIMULATED_CONSUMER_FAILURE\"):\n        bus.deliver(consume, limit=10)\n    assert runtime.outbox.cursor(\"failed\") is None\n    assert seen == [events[0].event_id]\n    replayed: list[OutboxEvent] = []\n    assert bus.deliver(replayed.append, limit=10) == tuple(event.event_id for event in events)\n    assert replayed == list(events)"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-71-CF01",
+    "fault": "NEW for M5-71: a missing or stale measured REST RTT falls back to zero latency (breaks PLAN.md:967)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-71 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-71. Killing node: the strongest existing real test of the broken plan line (no plan designation). E15 key paper.latency.source MEASURED_REST_RTT (PLAN.md:1615).",
+    "producer": "src/trader/adapters/paper/wire.py",
+    "line": 68,
+    "anchor": "            raise ValueError(\"measured REST RTT is missing or stale; no zero latency fallback\")\n",
+    "replacement": "            median = 0.0\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/paper/test_wire.py::test_rtt_is_actual_per_host_median_and_missing_stale_never_become_zero",
+        "line": 51,
+        "source": "def test_rtt_is_actual_per_host_median_and_missing_stale_never_become_zero() -> None:\n    samples = RestRttWindow()\n    wire = PaperWire(samples, HashFaultSource())\n    with pytest.raises(ValueError, match=\"missing or stale\"):\n        wire.plan(host=\"fapi\", mono_ns=100, max_age_ns=50, seed=1, counter=0, rate=Decimal(0))\n    assert samples.add(\"fapi\", 100, 23.0)\n    assert samples.add(\"dapi\", 100, 47.0)\n    assert (\n        wire.plan(\n            host=\"fapi\", mono_ns=100, max_age_ns=50, seed=1, counter=0, rate=Decimal(0)\n        ).rtt_ns\n        == 23_000_000\n    )\n    assert (\n        wire.plan(\n            host=\"dapi\", mono_ns=100, max_age_ns=50, seed=1, counter=0, rate=Decimal(0)\n        ).event_delay_ns\n        == 23_500_000\n    )\n    with pytest.raises(ValueError, match=\"missing or stale\"):\n        wire.plan(host=\"fapi\", mono_ns=151, max_age_ns=50, seed=1, counter=0, rate=Decimal(0))"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-72-CF01",
+    "fault": "NEW for M5-72: PaperVenue accepts and executes a LIVE-enveloped request (breaks PLAN.md:1620)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-72 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-72. Killing node: the strongest existing real test of the broken plan line (no plan designation).",
+    "producer": "src/trader/adapters/paper/venue.py",
+    "line": 786,
+    "anchor": "            raise ValueError(\"Paper cannot accept a LIVE envelope\")\n",
+    "replacement": "            pass\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/paper/test_venue.py::test_live_envelope_or_live_scope_never_reaches_the_paper_core",
+        "line": 312,
+        "source": "def test_live_envelope_or_live_scope_never_reaches_the_paper_core(tmp_path: Path) -> None:\n    async def scenario() -> None:\n        with rig(tmp_path / \"paper\") as r:\n            p = r.settings.profiles[0]\n            envelope = _live_envelope(p.key.symbol)\n            req = order(p, price=\"99\")\n            enveloped = OrderRequest.model_validate(\n                {**dict(req), \"envelope\": envelope}, strict=True\n            )\n            with pytest.raises(ValueError, match=\"LIVE envelope\"):\n                await r.venue.submit_order(\n                    DispatchToken(req.dispatch_key), enveloped, deadline_ns=DEADLINE\n                )\n            dispatch = DispatchKey(\"ti_\" + \"0\" * 25 + \"2\", DispatchPurpose.PROTECT_STOP, 0, 0)\n            stop = AlgoRequest(\n                scope=req.scope,\n                key=req.key,\n                dispatch_key=dispatch,\n                envelope=envelope,\n                client_id=client_id(dispatch, ClientIdRole.STP, BookLetter.PAPER, p.key.segment, 0),\n                side=Side.SELL,\n                stp=StpMode.NONE,\n                resp_type=RespType.RESULT,\n                algo_type=AlgoType.STOP_MARKET,\n                quantity=None,\n                trigger_price=Decimal(90),\n                limit_price=None,\n                tif=None,\n                good_till_date_ms=None,\n                working_type=WorkingType.MARK_PRICE,\n                reduce_only=False,\n                close_position=True,\n                price_protect=False,\n                callback_rate=None,\n                activation_price=None,\n            )\n            with pytest.raises(ValueError, match=\"LIVE envelope\"):\n                await r.venue.submit_algo(DispatchToken(dispatch), stop, deadline_ns=DEADLINE)\n            amend_key = DispatchKey(\"ti_\" + \"0\" * 25 + \"3\", DispatchPurpose.AMEND, 0, 0)\n            amend = AmendRequest(\n                scope=req.scope,\n                key=req.key,\n                dispatch_key=amend_key,\n                envelope=envelope,\n                client_id=req.client_id,\n                venue_order_id=None,\n                quantity=Decimal(2),\n                price=Decimal(98),\n            )\n            with pytest.raises(ValueError, match=\"LIVE envelope\"):\n                await r.venue.amend_order(DispatchToken(amend_key), amend, deadline_ns=DEADLINE)\n            live_scope = VenueScope(\n                book=RiskBook.LIVE, venue_id=req.scope.venue_id, segment=req.scope.segment\n            )\n            live = OrderRequest.model_validate(\n                {\n                    **dict(req),\n                    \"scope\": live_scope,\n                    \"client_id\": client_id(\n                        req.dispatch_key, ClientIdRole.ENT, BookLetter.LIVE, p.key.segment, 0\n                    ),\n                },\n                strict=True,\n            )\n            with pytest.raises(ValueError, match=\"PAPER scope required\"):\n                await r.venue.submit_order(\n                    DispatchToken(live.dispatch_key), live, deadline_ns=DEADLINE\n                )\n            # Nothing reached the Core, the Store or the native order table.\n            assert r.repo.latest(r.settings.scope) is None\n            assert r.owner.call(\n                lambda writer: writer.query(\"SELECT COUNT(*) FROM paper_order\")\n            ) == [(0,)]\n            plain = await r.venue.submit_order(\n                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE\n            )\n            assert plain.outcome.outcome_class is OutcomeClass.ACCEPTED\n\n    asyncio.run(scenario())"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-73-CF01",
+    "fault": "NEW for M5-73: a paper reply produced exactly at the caller's deadline is returned as ACCEPTED instead of a lost reply (breaks PLAN.md:985)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-73 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-73. Killing node: the strongest existing real test of the broken plan line (no plan designation). Same ports as LIVE (PLAN.md:956): at the deadline the reply is the LIVE ambiguity.",
+    "producer": "src/trader/adapters/paper/venue.py",
+    "line": 875,
+    "anchor": "        if plan.fault == \"AFTER_LOST_REPLY\" or self.market.clock.monotonic_ns() >= deadline_ns:\n",
+    "replacement": "        if plan.fault == \"AFTER_LOST_REPLY\" or self.market.clock.monotonic_ns() > deadline_ns:\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/paper/test_venue.py::test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit",
+        "line": 262,
+        "source": "def test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit(\n    tmp_path: Path, deadline_ns: int, expected: OutcomeClass\n) -> None:\n    async def scenario() -> None:\n        with rig(tmp_path / \"paper\") as r:\n            req = order(r.settings.profiles[0])\n            token = DispatchToken(req.dispatch_key)\n            assert r.clock.monotonic_ns() < deadline_ns\n            result = await r.venue.submit_order(token, req, deadline_ns=deadline_ns)\n            # The measured 20 ms round trip elapsed after the original FULL commit.\n            assert r.clock.monotonic_ns() == 20_000_000\n            assert result.outcome.outcome_class is expected\n            committed = r.repo.latest(r.settings.scope)\n            assert committed is not None\n            assert committed.transition.operation == \"SUBMIT_ORDER\"\n            assert committed.transition.wire_fault == \"NONE\"\n            if expected is OutcomeClass.INDETERMINATE:\n                assert result.snapshot is None\n                assert result.outcome.rule.endswith(\":paper:committed_reply_lost\")\n            else:\n                assert result.snapshot is not None\n            # The resend answers from the original commit; nothing executes twice.\n            again = await r.venue.submit_order(token, req, deadline_ns=DEADLINE)\n            assert again.outcome.outcome_class is OutcomeClass.ACCEPTED\n            assert again.snapshot is not None\n            assert again.snapshot.client_id == req.client_id\n            assert r.repo.latest(r.settings.scope) == committed\n\n    asyncio.run(scenario())"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-76-CF01",
+    "fault": "NEW for M5-76: a changed request under a dispatch identity that already has a durable paper outcome is answered as its duplicate (breaks PLAN.md:795)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-76 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-76. Killing node: the strongest existing real test of the broken plan line (no plan designation). PaperVenue uses the same ports and identity rules as LIVE (PLAN.md:956).",
+    "producer": "src/trader/adapters/paper/venue.py",
+    "line": 800,
+    "anchor": "                    if prior.transition.input_digest != digest:\n",
+    "replacement": "                    if False:\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/paper/test_venue.py::test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution",
+        "line": 99,
+        "source": "def test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution(tmp_path: Path) -> None:\n    async def scenario() -> None:\n        with rig(tmp_path / \"paper\") as r:\n            p = r.settings.profiles[0]\n            req = order(p)\n            first = await r.venue.submit_order(\n                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE\n            )\n            same = await r.venue.submit_order(\n                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE\n            )\n            assert same.snapshot == first.snapshot\n            changed = order(p, quantity=\"2\")\n            refused = await r.venue.submit_order(\n                DispatchToken(changed.dispatch_key), changed, deadline_ns=DEADLINE\n            )\n            assert refused.outcome.outcome_class is OutcomeClass.STATE_CONFLICT\n            cancel = CancelRequest(\n                scope=req.scope,\n                key=req.key,\n                dispatch_key=req.dispatch_key,\n                client_id=req.client_id,\n                venue_order_id=None,\n                store=OrderStore.ORDER,\n            )\n            cross_verb = await r.venue.cancel_order(\n                DispatchToken(req.dispatch_key), cancel, deadline_ns=DEADLINE\n            )\n            assert cross_verb.outcome.outcome_class is OutcomeClass.STATE_CONFLICT\n            assert r.owner.call(\n                lambda writer: writer.query(\"SELECT COUNT(*) FROM paper_order\")\n            ) == [(1,)]\n            latest = r.repo.latest(r.settings.scope)\n            assert latest is not None\n            assert latest.revision == 2\n\n    asyncio.run(scenario())"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-77-CF01",
+    "fault": "NEW for M5-77: the paper latency uses the fapi RTT for every host (dapi's own measurement ignored) (breaks PLAN.md:967)",
+    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-77 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-77. Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'fapi and dapi separately'.",
+    "producer": "src/trader/adapters/paper/wire.py",
+    "line": 66,
+    "anchor": "        median = self.samples.median_ms(host, mono_ns, max_age_ns)\n",
+    "replacement": "        median = self.samples.median_ms(\"fapi\", mono_ns, max_age_ns)\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/paper/test_wire.py::test_rtt_is_actual_per_host_median_and_missing_stale_never_become_zero",
+        "line": 51,
+        "source": "def test_rtt_is_actual_per_host_median_and_missing_stale_never_become_zero() -> None:\n    samples = RestRttWindow()\n    wire = PaperWire(samples, HashFaultSource())\n    with pytest.raises(ValueError, match=\"missing or stale\"):\n        wire.plan(host=\"fapi\", mono_ns=100, max_age_ns=50, seed=1, counter=0, rate=Decimal(0))\n    assert samples.add(\"fapi\", 100, 23.0)\n    assert samples.add(\"dapi\", 100, 47.0)\n    assert (\n        wire.plan(\n            host=\"fapi\", mono_ns=100, max_age_ns=50, seed=1, counter=0, rate=Decimal(0)\n        ).rtt_ns\n        == 23_000_000\n    )\n    assert (\n        wire.plan(\n            host=\"dapi\", mono_ns=100, max_age_ns=50, seed=1, counter=0, rate=Decimal(0)\n        ).event_delay_ns\n        == 23_500_000\n    )\n    with pytest.raises(ValueError, match=\"missing or stale\"):\n        wire.plan(host=\"fapi\", mono_ns=151, max_age_ns=50, seed=1, counter=0, rate=Decimal(0))"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-56-CF01",
+    "fault": "breaks PLAN.md:1644 (LiveGate 4.2 (2)): the AUTHORIZED condition no longer needs GuardFacts.live_on",
+    "note": "NEW contract fault replacing the undocumented slot M5-56 (E1/E2 clarification precedent, PLAN.md:1079-1127, 1169): not a recovered definition, alias or equivalent of M5-56. Payload taken from the independent E16 review mutant L1_guard_live_on_dropped (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required.",
+    "producer": "src/trader/sys/control/live_gate.py",
+    "line": 102,
+    "anchor": "self.live_authorized and self.venue_authorized and self.guard_live_on",
+    "replacement": "self.live_authorized and self.venue_authorized",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/control/test_live_gate.py::test_each_part_of_a_composite_condition_is_required",
+        "line": 110,
+        "source": "def test_each_part_of_a_composite_condition_is_required(\n    changes: dict[str, object], condition: LiveCondition\n) -> None:\n    verdict = evaluate(\n        book=RiskBook.LIVE, effect=IntentEffect.RISK_INCREASING, facts=_good(**changes)\n    )\n    assert not verdict.licensed\n    assert verdict.failed == (condition,)"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-57-CF01",
+    "fault": "breaks PLAN.md:1652 (the lva_ binds the package hash): a press with a stale package hash is accepted",
+    "note": "NEW contract fault replacing the undocumented slot M5-57 (E1/E2 clarification precedent, PLAN.md:1079-1127, 1169): not a recovered definition, alias or equivalent of M5-57. Payload taken from the independent E16 review mutant A1_package_freshness_unchecked (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required.",
+    "producer": "src/trader/sys/control/authority.py",
+    "line": 366,
+    "anchor": "        if consent.package_sha256 != package.sha256:\n            raise AuthorityRefusedError(\"PACKAGE_NOT_FRESH\")\n",
+    "replacement": "",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/control/test_authority.py::test_a_press_needs_the_fresh_package_hash_and_the_bound_ceilings",
+        "line": 110,
+        "source": "def test_a_press_needs_the_fresh_package_hash_and_the_bound_ceilings() -> None:\n    state = authority()\n    built = package()\n    stale = consent(package(ceiling_sha=OTHER_SHA))\n    with pytest.raises(AuthorityRefusedError, match=\"PACKAGE_NOT_FRESH\"):\n        state.go_live(consent=stale, package=built, actor=\"HUMAN\")\n    with pytest.raises(AuthorityRefusedError, match=\"CEILING_SET_MISMATCH\"):\n        state.go_live(consent=consent(built, ceiling_sha=OTHER_SHA), package=built, actor=\"HUMAN\")\n    assert state.live_authorized is False"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-58-CF01",
+    "fault": "breaks PLAN.md:1652 (the audit row is written first): GO LIVE grants before its audit row",
+    "note": "NEW contract fault replacing the undocumented slot M5-58 (E1/E2 clarification precedent, PLAN.md:1079-1127, 1169): not a recovered definition, alias or equivalent of M5-58. Payload taken from the independent E16 review mutant A2_grant_before_audit (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required.",
+    "producer": "src/trader/sys/control/authority.py",
+    "line": 377,
+    "anchor": "        self._grant(ControlAction.GO_LIVE, record.payload(), actor)\n        self._lva = record\n        self._live_authorized = True\n",
+    "replacement": "        self._lva = record\n        self._live_authorized = True\n        self._grant(ControlAction.GO_LIVE, record.payload(), actor)\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/control/test_authority.py::test_an_unwritable_audit_grants_nothing",
+        "line": 77,
+        "source": "def test_an_unwritable_audit_grants_nothing() -> None:\n    audit = RecordingAudit(down=True)\n    state = authority(audit)\n    built = package()\n    with pytest.raises(AuthorityRefusedError) as refused:\n        state.go_live(consent=consent(built), package=built, actor=\"HUMAN\")\n    assert refused.value.reason == \"AUDIT_FAILED\"\n    assert state.live_authorized is False"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-59-CF01",
+    "fault": "breaks PLAN.md:1653 (voided by an account or key change): a venue void keeps that venue's vau_",
+    "note": "NEW contract fault replacing the undocumented slot M5-59 (E1/E2 clarification precedent, PLAN.md:1079-1127, 1169): not a recovered definition, alias or equivalent of M5-59. Payload taken from the independent E16 review mutant A4_venue_void_keeps_vau (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required.",
+    "producer": "src/trader/sys/control/authority.py",
+    "line": 506,
+    "anchor": "            dropped = self._vau.pop(venue, None)",
+    "replacement": "            dropped = self._vau.get(venue)",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/control/test_authority.py::test_c12_an_account_or_key_change_voids_only_that_venue",
+        "line": 137,
+        "source": "def test_c12_an_account_or_key_change_voids_only_that_venue(reason: VoidReason) -> None:\n    state, _record = _authorized()\n    identity = VenueIdentity(\n        venue=VenueId.BYBIT,\n        account_fingerprint=ACCOUNT_SHA,\n        key_fingerprint=KEY_SHA,\n        baseline_sha256=BASELINE_SHA,\n    )\n    vau = state.mint_venue(identity)\n    assert vau.vau_id.startswith(\"vau_\")\n    assert state.venue_authorized(VenueId.BYBIT)\n    receipt = state.void(reason, actor=\"SYSTEM\", venue=VenueId.BYBIT)\n    assert receipt.vau_id == vau.vau_id\n    assert not state.venue_authorized(VenueId.BYBIT)\n    assert state.live_authorized is True\n    with pytest.raises(AuthorityError, match=\"venue\"):\n        state.void(reason, actor=\"SYSTEM\")"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-61-CF01",
+    "fault": "breaks PLAN.md:1650 (withdrawal permission from a FRESH apiRestrictions read): a read older than the page is trusted",
+    "note": "NEW contract fault replacing the undocumented slot M5-61 (E1/E2 clarification precedent, PLAN.md:1079-1127, 1169): not a recovered definition, alias or equivalent of M5-61. Payload taken from the independent E16 review mutant G1_stale_permission_read_trusted (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required.",
+    "producer": "src/trader/sys/control/golive_package.py",
+    "line": 300,
+    "anchor": "    if row.permission_read_utc_ns < page_opened_utc_ns:\n        return PermissionRead.UNKNOWN\n",
+    "replacement": "",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/control/test_golive_package.py::test_a_permission_read_older_than_the_page_is_not_fresh",
+        "line": 110,
+        "source": "def test_a_permission_read_older_than_the_page_is_not_fresh() -> None:\n    stale = venue_figures(read_ns=START_NS - 10)\n    built = package(venues=(stale,), opened_ns=START_NS - 1)\n    assert built.withdrawal_permissions == ((VenueId.BINANCE, PermissionRead.UNKNOWN),)\n    assert PressBlocker.WITHDRAWAL_PERMISSION_NOT_OFF in press_blockers(built)"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-62-CF01",
+    "fault": "breaks PLAN.md:1659 (if core holds the lock, emergency mode refuses and points to core.sock): it runs anyway",
+    "note": "NEW contract fault replacing the undocumented slot M5-62 (E1/E2 clarification precedent, PLAN.md:1079-1127, 1169): not a recovered definition, alias or equivalent of M5-62. Payload taken from the independent E16 review mutant E3_runs_while_core_holds_lock (its old anchor moved: the lock is now read once into 'acquired') (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required.",
+    "producer": "src/trader/sys/control/emergency_mode.py",
+    "line": 191,
+    "anchor": "    if not acquired:\n",
+    "replacement": "    if not acquired and False:\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/control/test_emergency_mode.py::test_core_holding_the_lock_is_refused_with_a_pointer_to_core_sock",
+        "line": 142,
+        "source": "def test_core_holding_the_lock_is_refused_with_a_pointer_to_core_sock() -> None:\n    account = _account()\n    lock = Lock(held_by_core=True)\n    ports, reporter = _ports(account, lock=lock)\n    report = asyncio.run(\n        run_emergency_mode(EmergencyCommand.CLOSE_ALL, ports, run=RUN, deadline_ns=DEADLINE)\n    )\n    assert report.result is ModeResult.REFUSED_CORE_RUNNING\n    assert report.hint == CORE_RUNNING_HINT\n    assert \"core.sock\" in CORE_RUNNING_HINT\n    assert report.exit_state == EXIT_STATE == \"HALTED\"\n    assert (account.calls, account.listings, lock.released) == ([], 0, 0)\n    assert reporter.rows[0][0] == \"REFUSED_CORE_RUNNING\""
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-63-CF01",
+    "fault": "breaks PLAN.md:1655 (STOP LIVE: immediate): STOP LIVE voids for another reason and sets no stop flag",
+    "note": "NEW contract fault replacing the undocumented slot M5-63 (E1/E2 clarification precedent, PLAN.md:1079-1127, 1169): not a recovered definition, alias or equivalent of M5-63. Payload taken from the independent E16 review mutant C2_stop_live_sets_no_stop_flag (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required. The review's member VoidReason.TOTAL_LOSS no longer exists (renamed TOTAL_LOSS_STOP): run 1 with the old text was ZERO_CREDIT:other (AttributeError), so the current member is used.",
+    "producer": "src/trader/sys/control/actions.py",
+    "line": 170,
+    "anchor": "            VoidReason.STOP_LIVE, ControlAction.STOP_LIVE, actor=actor, deadline_ns=deadline_ns",
+    "replacement": "            VoidReason.TOTAL_LOSS_STOP, ControlAction.STOP_LIVE, actor=actor, deadline_ns=deadline_ns",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/control/test_actions.py::test_stop_live_is_immediate_cancels_live_entries_halts_sbox_and_audits",
+        "line": 86,
+        "source": "def test_stop_live_is_immediate_cancels_live_entries_halts_sbox_and_audits() -> None:\n    audit, fallback = RecordingAudit(), RecordingFallback()\n    state = _live(audit, fallback)\n    account = FakeAccount(orders=[order(ClientIdRole.STP, 1)])\n    gate, box = EntryGate(), SafeBox()\n    receipt = asyncio.run(\n        _desk(state, account, gate, box).stop_live(actor=\"HUMAN\", deadline_ns=DEADLINE)\n    )\n    assert state.live_authorized is False\n    assert state.stop_live_active is True\n    assert gate.books == [RiskBook.LIVE]\n    assert box.halts == [\"STOP_LIVE\"]\n    assert (receipt.entry_gate_cancelled, receipt.sbox_halted, receipt.audit.audited) == (\n        True,\n        True,\n        True,\n    )\n    assert audit.actions()[-2:] == [ControlAction.LVA_VOID.value, ControlAction.STOP_LIVE.value]\n    assert account.calls == []  # protection stays: STOP LIVE sends nothing itself\n    assert len(account.orders) == 1"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-31-CF01",
+    "fault": "a missing required store read emits no UNKNOWN verdict (breaks PLAN.md:1208 RP-4 and 1215 'decide nothing with a default when a read is missing')",
+    "note": "Explicitly NEW E3 contract fault replacing the undocumented E3 slot M5-31 (E1/E2 clarification precedent); never claimed equivalent to any old M5-31 definition. Killing test docstring-designated RP-4.",
+    "producer": "src/trader_domain/recon_model.py",
+    "line": 2221,
+    "anchor": "        if rows is None:\n            c.emit(rule, view.scope, None, ReconKind.UNKNOWN, \"RC-02:required-read\")\n",
+    "replacement": "        if False:\n            c.emit(rule, view.scope, None, ReconKind.UNKNOWN, \"RC-02:required-read\")\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/recon/test_compare.py::test_missing_required_read_is_unknown_on_an_account_without_tracked_keys",
+        "line": 201,
+        "source": "def test_missing_required_read_is_unknown_on_an_account_without_tracked_keys(missing: str) -> None:\n    \"\"\"RP-4: no tracked key hides a failed required store read behind an empty loop.\"\"\"\n    p = without(packet(), missing)\n    result = recon.compare(\n        local(), read(segments=(p, packet(scope=native.scope(ContractVenue.COIN_M))))\n    )\n    assert not result.consistent\n    assert RiskCode.RECONCILIATION_PENDING in result.ntc\n    assert result.account_entry_hold\n    unknown = [v for v in result.verdicts if v.kind is recon.ReconKind.UNKNOWN]\n    assert [v.table_row for v in unknown] == [\"RC-02:required-read\"]\n    assert unknown[0].scope == native.scope()\n    assert unknown[0].key is None\n    assert result.actions == ()"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-45-CF01",
+    "fault": "build_account_state labels an unreconciled account reconciled (breaks PLAN.md:1194 'build_account_state() (P4 H5-04: reconciled=True, durable=True)' for a consistent read only)",
+    "note": "Explicitly NEW E3 contract fault replacing the undocumented E3 slot M5-45; never claimed equivalent. Killing test: the strongest E3 test of the reconciled flag (asserts an unexplained position leaves the account unreconciled).",
+    "producer": "src/trader_domain/recon_model.py",
+    "line": 3450,
+    "anchor": "        reconciled=c.verdicts.consistent,\n",
+    "replacement": "        reconciled=True,\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_foreign_position_is_in_account_risk_without_fabricated_wallet_or_trade",
+        "line": 397,
+        "source": "def test_foreign_position_is_in_account_risk_without_fabricated_wallet_or_trade() -> None:\n    read = protected_read()\n    local = f.local()\n    decisions = recon.compare(local, read)\n    missing = recon.build_account_state(local, read, projection(read), decisions)\n    assert missing.account is None\n    assert missing.missing\n    result = recon.build_account_state(\n        local, read, projection(read, positions=(projection_fact(),)), decisions\n    )\n    assert result.account is not None\n    assert result.account.positions[0].quantity == 1\n    assert result.account.positions[0].isolated_wallet == 25\n    assert result.account.positions[0].stop_price is None\n    assert result.account.positions[0].trade_ref is None\n    # PLAN 7.5 D3 (H4-D5): on a symbol we neither trade nor hold the foreign position is\n    # recorded only (D3 MATCH), so the account is reconciled and still counts it; on a symbol\n    # we trade it is unexplained (D2) and the account is not reconciled.\n    assert result.account.reconciled\n    assert any(\n        v.rule is recon.DriftRule.D3 and v.kind is recon.ReconKind.MATCH and v.key == f.KEY\n        for v in decisions.verdicts\n    )\n    assert result.account.durable\n    traded = f.local(tracked_keys=frozenset({f.KEY}))\n    on_ours = recon.build_account_state(\n        traded,\n        read,\n        projection(read, positions=(projection_fact(),)),\n        recon.compare(traded, read),\n    )\n    assert on_ours.account is not None\n    assert on_ours.account.positions[0].quantity == 1\n    assert on_ours.account.positions[0].trade_ref is None\n    assert not on_ours.account.reconciled\n    assert on_ours.account.durable"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-46-CF01",
+    "fault": "build_account_state labels a process-local account durable (breaks PLAN.md:1194 'durable=True' only for a durable lifetime)",
+    "note": "Explicitly NEW E3 contract fault replacing the undocumented E3 slot M5-46; never claimed equivalent. Killing test: the E3 durable-lifetime test.",
+    "producer": "src/trader_domain/recon_model.py",
+    "line": 3449,
+    "anchor": "        durable=c.facts.lifetime is not AccountLifetime.PROCESS_LOCAL,\n",
+    "replacement": "        durable=True,\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_durable_requires_explicit_lifetime_and_same_observation",
+        "line": 435,
+        "source": "def test_durable_requires_explicit_lifetime_and_same_observation() -> None:\n    read = f.read()\n    facts = projection(read, lifetime=recon.AccountLifetime.PROCESS_LOCAL)\n    built = recon.build_account_state(f.local(), read, facts, recon.compare(f.local(), read))\n    assert built.account is not None\n    assert not built.account.durable\n    with pytest.raises(ValueError, match=\"PROJECTION_WINDOW\"):\n        recon.build_account_state(\n            f.local(), read, replace(facts, observed_mono_ns=0), recon.compare(f.local(), read)\n        )"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-47-CF01",
+    "fault": "a ReconReport carries an empty positions array for an unread or incomplete positions read (breaks PLAN.md:1194 'ReconReport (null when unknown)')",
+    "note": "Explicitly NEW E3 contract fault replacing the undocumented E3 slot M5-47; never claimed equivalent. Killing test: the E3 report test.",
+    "producer": "src/trader_domain/recon_model.py",
+    "line": 3585,
+    "anchor": "        if position_known and complete_segments\n        else None,\n",
+    "replacement": "        if True\n        else None,\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_report_keeps_unknown_arrays_null_and_never_labels_proposals_repaired",
+        "line": 464,
+        "source": "def test_report_keeps_unknown_arrays_null_and_never_labels_proposals_repaired() -> None:\n    read = f.read(segments=(f.packet(positions=None),))\n    report = recon.recon_report(\n        recon.ReportIdentity(\"recon-report-1\", \"BOOT\", \"ACCOUNT\"),\n        f.local(),\n        read,\n        recon.compare(f.local(), read),\n    )\n    assert report.actual_positions is None\n    assert report.actual_orders is None\n    assert report.balance_change_fractions is None\n    assert report.result is recon.ReconResult.FROZEN"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-41-CF01",
+    "fault": "AccountReader serves an account older than recon.account_max_age_ms (breaks PLAN.md:1547 'Staleness beyond recon.account_max_age_ms gives CALC_FAILURE upstream')",
+    "note": "Explicitly NEW E13 contract fault for the unnamed slot M5-41; never claimed equivalent. Killing test: the E13 AccountReader staleness test.",
+    "producer": "src/trader/recon/account.py",
+    "line": 78,
+    "anchor": "            return None  # stale beyond recon.account_max_age_ms: CALC_FAILURE upstream\n",
+    "replacement": "            pass  # stale beyond recon.account_max_age_ms: CALC_FAILURE upstream\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/recon/test_account_reader.py::test_the_reconciled_account_is_served_and_goes_stale_after_its_age",
+        "line": 103,
+        "source": "def test_the_reconciled_account_is_served_and_goes_stale_after_its_age() -> None:\n    rig = recon_rig()\n    rig.local.trade_id = \"trd_\" + \"0\" * 26  # a journal trade id (the E12 rig's is a label)\n    projected(rig)\n    rig.full(boot=True)\n    account = rig.account.account(RiskBook.SIMULATION, VenueId.BINANCE)\n    assert account is not None, (\n        rig.recon.incidents,\n        rig.account.missing(RiskBook.SIMULATION, VenueId.BINANCE),\n    )\n    assert any(p.symbol == \"BTCUSDT\" and p.quantity == D(\"0.030\") for p in account.positions)\n    rig.advance_s(9)\n    assert rig.account.account(RiskBook.SIMULATION, VenueId.BINANCE) is not None\n    rig.advance_s(2)\n    # older than recon.account_max_age_ms (10 s): CALC_FAILURE upstream, never an old account\n    assert rig.account.account(RiskBook.SIMULATION, VenueId.BINANCE) is None\n    rig.full()\n    assert rig.account.account(RiskBook.SIMULATION, VenueId.BINANCE) is not None"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-42-CF01",
+    "fault": "a leftover stop is cancelled after one flat read (breaks PLAN.md:1552 'recon.flat_reads 2')",
+    "note": "Explicitly NEW E13 contract fault for the unnamed slot M5-42; never claimed equivalent. Killing test: FT19 e2 (the leftover stop is cancelled only after recon.flat_reads flat reads).",
+    "producer": "src/trader_domain/recon_model.py",
+    "line": 1750,
+    "anchor": "    return len(previous) + 1 == policy.flat_reads_required and all(flat)\n",
+    "replacement": "    return flat[-1]\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/recon/test_recon.py::test_rc_ft19_full_adl_is_classified_and_a_liquidation_is_an_exchange_fault_input",
+        "line": 331,
+        "source": "def test_rc_ft19_full_adl_is_classified_and_a_liquidation_is_an_exchange_fault_input() -> None:\n    \"\"\"RC-FT19 e1, e2, e3 (M5-55): a full ADL closes the trade as ADL; the leftover stop is\n    cancelled by its own id only after recon.flat_reads flat reads, never in bulk; a\n    LIQUIDATION closure is an EXCHANGE_FAULT trip input.\"\"\"\n    rig = recon_rig()\n    settled(rig)\n    stop_cid = rig.local._algos()[0].request.client_id\n    rig.venue.inject_adl(rig.key, D(\"0.030\"), D(\"82760.00\"), D(\"0.1\"))\n    rig.advance_s(1)\n    first = rig.full()\n    assert first.closures == ((TRADE_ID, \"ADL\"),)\n    assert \"BELIEF_CORRECTED\" in first.changes\n    assert (\"cancel_algo\", stop_cid) not in rig.writes()\n    rig.advance_s(1)\n    rig.full()\n    cancels = [w for w in rig.writes() if w[0].startswith(\"cancel\")]\n    assert all(cid == stop_cid for _, cid in cancels)\n    liquidated = replace(first, closures=((TRADE_ID, \"LIQUIDATION\"),))\n    assert liquidated.exchange_fault\n    assert not replace(first, verdicts=replace(first.verdicts, exchange_fault=False)).exchange_fault"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-43-CF01",
+    "fault": "a durable book's entry is not refused RISK.STATE_NOT_RESTORED before S9 (breaks PLAN.md:1558 'RISK.STATE_NOT_RESTORED until S9')",
+    "note": "Explicitly NEW E13 contract fault for the unnamed slot M5-43; never claimed equivalent. Killing test: the E13 test named for the plan line.",
+    "producer": "src/trader/recon/recovery.py",
+    "line": 448,
+    "anchor": "        ):\n            return RiskCode.STATE_NOT_RESTORED\n",
+    "replacement": "        ):\n            pass\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/recon/test_recovery.py::test_risk_state_not_restored_until_s9",
+        "line": 208,
+        "source": "def test_risk_state_not_restored_until_s9() -> None:\n    \"\"\"A durable book answers RISK.STATE_NOT_RESTORED at every step before S9.\"\"\"\n    rig = recon_rig(restart=True)\n    started = boot(rig)\n    sequence = started.sequence()\n    assert sequence.entry_refusal(RiskBook.SIMULATION, VenueId.BINANCE) is (\n        RiskCode.STATE_NOT_RESTORED\n    )\n    report = asyncio.run(sequence.run())\n    assert report.state is StartState.RUNNING, (report.reasons, not_match(rig.recon.last))\n    assert set(started.restore.seen) == {RiskCode.STATE_NOT_RESTORED}\n    assert started.restore.reconciled[-1] is True\n    assert report.restored == {RiskBook.SIMULATION: StateStatus.RESTORED}\n    assert sequence.done(StartStep.S9)"
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-44-CF01",
+    "fault": "an unresolved hold never halts at recon.max_resolve_s (breaks PLAN.md:1552 'recon.max_resolve_s 120' and the FT21 v2 test of PLAN.md:1555)",
+    "note": "Explicitly NEW E13 contract fault for the unnamed slot M5-44; never claimed equivalent. Killing test: RC-FT21 v2.",
+    "producer": "src/trader_domain/recon_model.py",
+    "line": 3090,
+    "anchor": "        if c.read.observed_mono_ns - c.local.unresolved_since_mono_ns >= c.policy.max_resolve_ns:\n",
+    "replacement": "        if False:\n",
+    "ast_changed": true,
+    "oracles": [
+      {
+        "selector": "tests/unit/recon/test_recon.py::test_rc_ft21_unexplained_drift_is_inconsistent_then_halted_after_max_resolve",
+        "line": 429,
+        "source": "def test_rc_ft21_unexplained_drift_is_inconsistent_then_halted_after_max_resolve() -> None:\n    \"\"\"RC-FT21 v2: beyond max(0.0005 x equity, 0.01) with nothing explaining it.\"\"\"\n    rig = recon_rig()\n    rig.local.expected_pools = (_pool(_wallet(rig) - D(100)),)\n    first = rig.full(boot=True)\n    assert RiskCode.EXCHANGE_INCONSISTENT in first.verdicts.ntc\n    assert not first.verdicts.halted\n    rig.advance_s(121)\n    later = rig.full()\n    assert later.verdicts.halted\n    assert rig.recon.state() is LinkState.HALTED"
+      }
+    ]
+  }
+]

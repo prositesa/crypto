@@ -1,0 +1,50 @@
+{
+  "monitor_core.py": {
+    "changed": [
+      "Monitor.__init__",
+      "Monitor.start",
+      "Monitor.report"
+    ],
+    "added": [],
+    "old_exact": [
+      "_name",
+      "_exception_class",
+      "_refuse",
+      "Monitor._owned",
+      "Monitor.close",
+      "Monitor._start",
+      "Monitor._returned",
+      "Monitor._unwind",
+      "Monitor._line",
+      "Monitor._call",
+      "Monitor._new",
+      "Monitor._worker",
+      "Monitor._observe"
+    ]
+  },
+  "uid_writer_monitor.py": {
+    "changed": [
+      "pytest_runtest_protocol"
+    ],
+    "added": [
+      "_classification"
+    ],
+    "old_exact": [
+      "_refuse",
+      "pytest_runtest_makereport"
+    ]
+  },
+  "selftest_monitor.py": {
+    "changed": [
+      "audit_failure",
+      "run"
+    ],
+    "added": [],
+    "old_exact": [
+      "DataWriter.__init__",
+      "DataWriter.call",
+      "DataWriter._work",
+      "DataWriter.close"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+    "--strict",
+    "src/trader/store/repos/models.py",
+    "src/trader/store/migrate.py",
+    "src/trader/store/repos/order_machine.py"
+  ],
+  "returncode": 1,
+  "stdout": "src\\trader\\store\\repos\\order_machine.py:163: error: \"object\" has no attribute \"_machine\"  [attr-defined]\nsrc\\trader\\store\\repos\\order_machine.py:182: error: \"object\" has no attribute \"clock\"  [attr-defined]\nsrc\\trader\\store\\repos\\order_machine.py:185: error: \"object\" has no attribute \"clock\"  [attr-defined]\nsrc\\trader\\store\\repos\\order_machine.py:216: error: \"object\" has no attribute \"_machine\"  [attr-defined]\nFound 4 errors in 1 file (checked 3 source files)\n",
+  "stderr": "",
+  "qualification": "AUTHORING incomplete integration, notREADY"
+}

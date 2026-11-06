@@ -1,0 +1,103 @@
+{
+ "label": "P6-SBOX-ROLE-CURRENT-ARCH26-X86-20261106",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+  "failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+  "failed: tests/unit/store/test_single_writer.py::test_only_the_store_opens_databases"
+ ],
+ "started_utc": "2026-11-06T09:55:48.097281+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 134484,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 28.3,
+   "tail": "{\"files\": 2354, \"directories\": 192, \"skipped\": 0}",
+   "files": 2354,
+   "directories": 192,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 119.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 23
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "kind": "failed",
+      "fingerprint": "b368898c089b8aa6b89fbfb1ed8a03758f20fa5293520ec43734b5d609a512f9",
+      "lines": [
+       "E       AssertionError: assert ['scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the host clock', 'scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the host clock', 'scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the host clock', 'scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the host clock'] == []",
+       "E",
+       "E         Left contains 4 more items, first extra item: 'scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the host clock'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the '",
+       "E         +     'host clock',",
+       "E         +     'scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the '",
+       "E         +     'host clock',",
+       "E         +     'scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the '",
+       "E         +     'host clock',",
+       "E         +     'scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the '",
+       "E         +     'host clock',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "kind": "failed",
+      "fingerprint": "0c648c95d5d6df9f696f19b25f6e0b350fe7c0c653e70827fe52782aa7cb9681",
+      "lines": [
+       "E       AssertionError: assert ['tests/unit/deploy/test_safebox_role.py:N [ENC-4] subprocess.run(text=True) without encoding'] == []",
+       "E",
+       "E         Left contains one more item: 'tests/unit/deploy/test_safebox_role.py:N [ENC-4] subprocess.run(text=True) without encoding'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'tests/unit/deploy/test_safebox_role.py:N [ENC-4] '",
+       "E         +     'subprocess.run(text=True) without encoding',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_single_writer.py::test_only_the_store_opens_databases",
+      "kind": "failed",
+      "fingerprint": "a943b4e55e7e39668201ce7422ed11fa09bfff9393b5d74460d6ead15ee08f0e",
+      "lines": [
+       "E       AssertionError: assert ['src/trader_safebox/gate/attest.py:N sqlite3.connect'] == []",
+       "E",
+       "E         Left contains one more item: 'src/trader_safebox/gate/attest.py:N sqlite3.connect'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader_safebox/gate/attest.py:N sqlite3.connect',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

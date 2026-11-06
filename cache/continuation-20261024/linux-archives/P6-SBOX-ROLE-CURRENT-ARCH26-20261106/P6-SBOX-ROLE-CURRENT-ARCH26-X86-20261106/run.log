@@ -1,0 +1,96 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_import_contracts.py::test_session_options_cover_every_project_package_and_external_imports tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree tests/architecture/test_import_contracts_sb.py::test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container tests/architecture/test_import_contracts_sb.py::test_the_own_modules_of_the_containers_import_no_signing_or_mail_library tests/architecture/test_process_boundaries.py::test_every_source_file_belongs_to_a_known_process tests/architecture/test_process_boundaries.py::test_the_safe_box_closure_is_its_four_packages_and_nothing_else tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page tests/architecture/test_tripwires.py::test_the_scans_look_at_real_files tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 tests/architecture/test_tripwires.py::test_no_float_in_a_money_field tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses tests/architecture/test_tripwires.py::test_the_safe_box_grants_name_a_file_that_exists_and_the_plan tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants tests/architecture/test_tripwires.py::test_the_safe_box_package_is_new_exists_and_names_the_plan tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures tests/architecture/test_plans_static.py::test_actual_present_l0_sources_are_part_of_the_declared_scan tests/unit/store/test_single_writer.py::test_only_the_store_opens_databases tests/unit/store/test_single_writer.py::test_the_safe_box_opens_exactly_its_pinned_own_databases tests/unit/store/test_single_writer.py::test_the_existing_ledger_observer_pins_native_read_only_controls
+..........FF...........F..                                               [100%]
+=================================== FAILURES ===================================
+_______________ test_no_host_clock_read_outside_the_clock_module _______________
+
+    def test_no_host_clock_read_outside_the_clock_module() -> None:
+        findings = scan_files(scan_host_clock, ALL_CODE, exempt=frozenset({CLOCK_MODULE}))
+        # SI3 owns an independent clock inside its isolated package; only these two
+        # native reads are allowed. The scanner, sleeps and naive-time rules stay intact.
+        safe_box_clock = "src/trader_safebox/vault/clock.py"
+        native_reads = [finding for finding in findings if finding.path == safe_box_clock]
+        assert [(finding.rule, finding.detail) for finding in native_reads] == [
+            ("CLK-1", "time.time_ns reads the host clock"),
+            ("CLK-1", "time.monotonic_ns reads the host clock"),
+        ]
+>       assert _render([finding for finding in findings if finding.path != safe_box_clock]) == []
+E       AssertionError: assert ['scripts/linux_si9_root_control.py:128 [CLK-1] time.monotonic reads the host clock', 'scripts/linux_si9_root_control.py:159 [CLK-1] time.monotonic reads the host clock', 'scripts/linux_si9_root_control.py:173 [CLK-1] time.monotonic reads the host clock', 'scripts/linux_si9_root_control.py:195 [CLK-1] time.monotonic reads the host clock'] == []
+E         
+E         Left contains 4 more items, first extra item: 'scripts/linux_si9_root_control.py:128 [CLK-1] time.monotonic reads the host clock'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'scripts/linux_si9_root_control.py:128 [CLK-1] time.monotonic reads the '
+E         +     'host clock',
+E         +     'scripts/linux_si9_root_control.py:159 [CLK-1] time.monotonic reads the '
+E         +     'host clock',
+E         +     'scripts/linux_si9_root_control.py:173 [CLK-1] time.monotonic reads the '
+E         +     'host clock',
+E         +     'scripts/linux_si9_root_control.py:195 [CLK-1] time.monotonic reads the '
+E         +     'host clock',
+E         + ]
+
+tests/architecture/test_tripwires.py:298: AssertionError
+__________________ test_every_text_open_and_decode_names_utf8 __________________
+
+    def test_every_text_open_and_decode_names_utf8() -> None:
+>       assert _render(scan_files(scan_encodings, ALL_CODE)) == []
+E       AssertionError: assert ['tests/unit/deploy/test_safebox_role.py:292 [ENC-4] subprocess.run(text=True) without encoding'] == []
+E         
+E         Left contains one more item: 'tests/unit/deploy/test_safebox_role.py:292 [ENC-4] subprocess.run(text=True) without encoding'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'tests/unit/deploy/test_safebox_role.py:292 [ENC-4] '
+E         +     'subprocess.run(text=True) without encoding',
+E         + ]
+
+tests/architecture/test_tripwires.py:314: AssertionError
+_____________________ test_only_the_store_opens_databases ______________________
+
+    def test_only_the_store_opens_databases() -> None:
+        """SW-1 / SW-3: no database opener outside ``trader/store`` (dash: only if read-only)."""
+        violations: list[str] = []
+        for path in python_files(SRC):
+            if STORE_PACKAGE in path.parents:
+                continue
+            source = path.read_text(encoding="utf-8")
+            openers = find_openers(source)
+            if not openers:
+                continue
+            in_read_only_package = any(package in path.parents for package in READ_ONLY_OPENER_PACKAGES)
+            if in_read_only_package and is_read_only_opener_file(source):
+                continue
+            if is_safe_box_own_database_file(path, source, len(openers)):
+                continue
+            violations.extend(
+                f"{path.relative_to(PROJECT_ROOT)}:{item.line} {item.what}" for item in openers
+            )
+>       assert violations == []
+E       AssertionError: assert ['src/trader_safebox/gate/attest.py:259 sqlite3.connect'] == []
+E         
+E         Left contains one more item: 'src/trader_safebox/gate/attest.py:259 sqlite3.connect'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_safebox/gate/attest.py:259 sqlite3.connect',
+E         + ]
+
+tests/unit/store/test_single_writer.py:100: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module
+FAILED tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+FAILED tests/unit/store/test_single_writer.py::test_only_the_store_opens_databases
+3 failed, 23 passed in 117.29s (0:01:57)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T09:55:48.097281+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 134484, "steps": {"snapshot": {"exit": 0, "seconds": 28.3, "tail": "{\"files\": 2354, \"directories\": 192, \"skipped\": 0}", "files": 2354, "directories": 192, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 119.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 23}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module", "kind": "failed", "fingerprint": "b368898c089b8aa6b89fbfb1ed8a03758f20fa5293520ec43734b5d609a512f9", "lines": ["E       AssertionError: assert ['scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the host clock', 'scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the host clock', 'scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the host clock', 'scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the host clock'] == []", "E", "E         Left contains 4 more items, first extra item: 'scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the host clock'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the '", "E         +     'host clock',", "E         +     'scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the '", "E         +     'host clock',", "E         +     'scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the '", "E         +     'host clock',", "E         +     'scripts/linux_si9_root_control.py:N [CLK-1] time.monotonic reads the '", "E         +     'host clock',", "E         + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8", "kind": "failed", "fingerprint": "0c648c95d5d6df9f696f19b25f6e0b350fe7c0c653e70827fe52782aa7cb9681", "lines": ["E       AssertionError: assert ['tests/unit/deploy/test_safebox_role.py:N [ENC-4] subprocess.run(text=True) without encoding'] == []", "E", "E         Left contains one more item: 'tests/unit/deploy/test_safebox_role.py:N [ENC-4] subprocess.run(text=True) without encoding'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'tests/unit/deploy/test_safebox_role.py:N [ENC-4] '", "E         +     'subprocess.run(text=True) without encoding',", "E         + ]"]}, {"id": "tests/unit/store/test_single_writer.py::test_only_the_store_opens_databases", "kind": "failed", "fingerprint": "a943b4e55e7e39668201ce7422ed11fa09bfff9393b5d74460d6ead15ee08f0e", "lines": ["E       AssertionError: assert ['src/trader_safebox/gate/attest.py:N sqlite3.connect'] == []", "E", "E         Left contains one more item: 'src/trader_safebox/gate/attest.py:N sqlite3.connect'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_safebox/gate/attest.py:N sqlite3.connect',", "E         + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module
+  - failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+  - failed: tests/unit/store/test_single_writer.py::test_only_the_store_opens_databases
+RED P6-SBOX-ROLE-CURRENT-ARCH26-X86-20261106: pytest-B: 4 finding(s)

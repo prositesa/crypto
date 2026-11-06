@@ -1,0 +1,31 @@
+{
+ "header": {
+  "source_url": "https://api.bybit.com/v5/market/time",
+  "params": {},
+  "captured_utc": "2026-10-15T23:06:49.358Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Content-Type": "application/json; charset=utf-8",
+   "Content-Length": "134",
+   "Connection": "close",
+   "Date": "Thu, 15 Oct 2026 23:06:48 GMT",
+   "x-cld-src": "Loc-A",
+   "Traceid": "7db3dec0cb1728d51b500a84adb1c90a",
+   "Timenow": "1792105608482",
+   "Server": "Openresty",
+   "X-Cache": "Miss from cloudfront",
+   "X-Amz-Cf-Pop": "JED50-P4"
+  },
+  "trimmed": false,
+  "note": "GET /v5/market/time: timeSecond/timeNano strings plus top-level time (int ms); the Timenow header carries the server ms too.",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105609358,
+  "local_recv_ms": 1792105609757,
+  "rtt_ms": 399.0,
+  "original_body_bytes": 134,
+  "body_vs_wire": "byte-identical",
+  "server_minus_local_mid_ms": -1075.5
+ },
+ "body": {"retCode":0,"retMsg":"OK","result":{"timeSecond":"1792105608","timeNano":"1792105608482621603"},"retExtInfo":{},"time":1792105608482}
+}

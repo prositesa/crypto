@@ -1,0 +1,72 @@
+[
+  {
+    "cmd": [
+      "ruff",
+      "check",
+      "deploy/router/supervisor.py",
+      "deploy/router/supervisor_image.py",
+      "scripts/deploy/build_image_context.py",
+      "scripts/deploy/build_sbox_bootstrap.py",
+      "src/trader_safebox/bootstrap.py",
+      "src/trader_safebox/sbx.py",
+      "tests/safebox/test_unrestored_root_runtime.py",
+      "tests/unit/deploy/test_image_context.py",
+      "tests/unit/deploy/test_image_supervisor.py",
+      "tests/unit/deploy/test_safebox_bootstrap_context.py",
+      "tests/unit/deploy/test_safebox_role.py",
+      "src/trader_safebox/ledger.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "format",
+      "--check",
+      "deploy/router/supervisor.py",
+      "deploy/router/supervisor_image.py",
+      "scripts/deploy/build_image_context.py",
+      "scripts/deploy/build_sbox_bootstrap.py",
+      "src/trader_safebox/bootstrap.py",
+      "src/trader_safebox/sbx.py",
+      "tests/safebox/test_unrestored_root_runtime.py",
+      "tests/unit/deploy/test_image_context.py",
+      "tests/unit/deploy/test_image_supervisor.py",
+      "tests/unit/deploy/test_safebox_bootstrap_context.py",
+      "tests/unit/deploy/test_safebox_role.py",
+      "src/trader_safebox/ledger.py"
+    ],
+    "exit": 0,
+    "output": "12 files already formatted\n"
+  },
+  {
+    "cmd": [
+      "mypy",
+      "--strict",
+      "deploy/router/supervisor.py",
+      "deploy/router/supervisor_image.py",
+      "scripts/deploy/build_image_context.py",
+      "scripts/deploy/build_sbox_bootstrap.py",
+      "src/trader_safebox/bootstrap.py",
+      "src/trader_safebox/sbx.py",
+      "tests/safebox/test_unrestored_root_runtime.py",
+      "tests/unit/deploy/test_image_context.py",
+      "tests/unit/deploy/test_image_supervisor.py",
+      "tests/unit/deploy/test_safebox_bootstrap_context.py",
+      "tests/unit/deploy/test_safebox_role.py",
+      "src/trader_safebox/ledger.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 12 source files\r\n"
+  },
+  {
+    "cmd": [
+      "bash",
+      "-n",
+      "entrypoint.sh"
+    ],
+    "exit": 0,
+    "output": ""
+  }
+]

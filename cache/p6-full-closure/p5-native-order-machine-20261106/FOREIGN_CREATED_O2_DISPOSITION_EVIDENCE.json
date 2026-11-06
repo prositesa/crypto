@@ -1,0 +1,48 @@
+{
+  "mode": "READ_ONLY_REQUESTED_DISPOSITION_EVIDENCE",
+  "plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "primary": [
+    {
+      "line": 677,
+      "clause": "O2: CREATED + local/refusal or restart finds no tx2 -> REJECTED/NOT_SENT, reservationreleased"
+    },
+    {
+      "line": 801,
+      "clause": "N7: every SENT withoutterminal ->UNKNOWN/query; every CREATED withouttx2 ->NOT_SENT"
+    },
+    {
+      "line": 897,
+      "clause": "S3 journal scan CREATED withouttx2 becomesNOT_SENT"
+    },
+    {
+      "line": 2179,
+      "clause": "AM5 afterhostreboot N7/S3/S6 stay; SENT resolvesvenuequery, no pre-reboot NEVER_SENT actedon"
+    }
+  ],
+  "existing_source": [
+    {
+      "path": "src/trader/execution/engine.py",
+      "start": 984,
+      "predicate": "beforefirstsubmit _submitted false; actualjournal loadkeys PRIMARY only, exactDispatchRecord/key, kindORDER, notreduceonly/notsafetyexit, journal_sourceDB; perinstrumentlock; actualdispatch_state CREATED calls_settle_never_sent, SENT only_unknown. Kernelboot isexplicitlynot oneinstance identity."
+    },
+    {
+      "path": "src/trader_domain/exec_machine.py",
+      "start": 350,
+      "predicate": "LocalAction.NOT_SENT|RESTART_NO_TX2 on actualCREATED ->REJECTED+INTENT_FAILED+RELEASE_RESERVATION; no sendclockmath"
+    }
+  ],
+  "proposed_exception_predicates": [
+    "InsideactualFULLwritertransaction, canonical/audit/financial/baseline/key/request/nativeimmutablefields verified",
+    "actual audited DispatchRow.stateCREATED AND OrderRow.stateCREATED AND snapshot.stageCREATED AND snapshot.current==baselineCREATED",
+    "snapshot.claim_mono/claim_utc/signed_ts/horizon allNone; completeOrderRecord sent_mono/sentexchange/horizon allNone, cumulative0,pendingNONE; native0004monotonicSENTguard/audit intact",
+    "read-only DATA mayfeedexisting O2 ONLY; neverallowforeignbootclaim_sent, handoff, signing, resend, absenceornewhorizon. EveryforeignSENT/CLAIMED/signknown staysHELD/recon",
+    "original native startup/recovery precondition remains: no live priorinstance and EJ/fallback recovery settledbeforeS3; no introduced boolean claim can substitute it. CurrentAsyncRuntime onlybindsDbJournal, broaderJournalChain/E17service recoveryfactory stillOPEN"
+  ],
+  "implementation_status": "NOT APPLIED pendingRootdisposition; currentnewrepositorystrictforeignbootHELD; other24implementationcontinues",
+  "pins": {
+    "src/trader/execution/engine.py": "32c6c9ef42baf8f1c251a7b9e5e7e1cc4cf283b5fa5732c657287673e5cb71bb",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+    "src/trader/store/journal_db.py": "b830f34faf0b43bcb6e16a703e7bbf667ec3931bd746fad2d643dd29b2008226",
+    "src/trader/store/migrations/0004_dispatch_order_guards.sql": "54b4fb1c8a9be8917fc0facbbb16f4179a7f95cd5baa9ff4241e1ba62dd12139"
+  }
+}

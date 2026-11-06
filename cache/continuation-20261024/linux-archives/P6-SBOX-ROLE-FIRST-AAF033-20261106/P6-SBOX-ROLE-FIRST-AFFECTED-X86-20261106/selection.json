@@ -1,0 +1,23 @@
+{
+  "head": "aaf03383ab394381e0fb2f1e4ab24ba37b36f9ba",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SBOX-ROLE-FIRST-AAF033-20261106\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-SBOX-ROLE-FIRST-AFFECTED-X86-20261106",
+    "--",
+    "tests/unit/deploy/test_safebox_role.py",
+    "tests/unit/deploy/test_safebox_bootstrap_context.py",
+    "tests/unit/deploy/test_image_context.py",
+    "tests/unit/deploy/test_image_supervisor.py",
+    "tests/safebox/gate/test_ledger_sbx.py",
+    "tests/safebox/test_existing_state_startup.py",
+    "tests/safebox/test_charter.py",
+    "tests/safebox/test_unrestored_root_runtime.py::test_bootstrap_entry_always_uses_unrestored_path_even_when_private_files_exist"
+  ],
+  "literal_node_names_preflighted": true
+}

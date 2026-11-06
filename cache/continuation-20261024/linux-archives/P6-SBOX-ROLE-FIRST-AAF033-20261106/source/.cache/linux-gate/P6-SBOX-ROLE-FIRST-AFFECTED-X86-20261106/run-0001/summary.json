@@ -1,0 +1,56 @@
+{
+ "label": "P6-SBOX-ROLE-FIRST-AFFECTED-X86-20261106",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "collect: tests/unit/deploy/test_image_supervisor.py"
+ ],
+ "started_utc": "2026-11-06T09:28:42.694328+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 94692,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.9,
+   "tail": "{\"files\": 2354, \"directories\": 192, \"skipped\": 0}",
+   "files": 2354,
+   "directories": 192,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 26.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "collect": 1,
+     "passed": 178
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_image_supervisor.py",
+      "kind": "collect",
+      "fingerprint": "14d0faee9457df1369bb91efab03ee39ae3f9547d85eb710bb3740db35da6e32",
+      "lines": [
+       "E     File \"/work/deploy/router/supervisor_image.py\", line N",
+       "E       return 78",
+       "E       ^^^^^^^^^",
+       "E   SyntaxError: 'return' in a 'finally' block"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

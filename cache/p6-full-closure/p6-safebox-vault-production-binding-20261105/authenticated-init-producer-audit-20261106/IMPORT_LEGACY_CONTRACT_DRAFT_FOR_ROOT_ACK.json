@@ -1,0 +1,89 @@
+{
+  "status": "DRAFT_LITERAL_IMPORT_CONTRACT_FOR_ROOT_ACK_READONLY_NO_CODE",
+  "claim": "mainb5cac5b09 audit; source lease still Root final ACK",
+  "historical": "INIT_IMPORT_BINDING_PREFLIGHT83b784 retained; this refines actual primary V4 layout, not a userdecision/newvault design",
+  "effective_SI_sha256": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+  "primary_lines": {
+    "369": "- Start rule: the supervisor checks /proc/self/mountinfo before anything else. If /data/sb is not a separate mount, sbox goes STUCK with health word UNRESTORED and an URGENT e-mail. sbox never creates a vault, sbox.db, pins.json or STATE by itself: the first and only initialisation is the root wrapper `trader-safebox init` in the SI9 session, which imports the moved vault (SI9 step V4) and writes into the vault, under tvk1, a binding record {sbox_db_genesis_sha256, pins_sha256, state_id}. On every start these are STUCK, never a re-initialisation: TRADER_VAULT_KEY present and /data/sb/state empty; the vault missing; sbox.db missing or its genesis not matching the binding; pins.json not matching the binding. While STUCK on an empty state, sbox signs nothing and serves only root.sock's `trader-vault import-legacy`, `trader-safebox init` and `trader-safebox restore`. The same rule holds for the workshop: an empty /data/si while sbox holds a bench-key pin gives SI FROZEN, never a new key.",
+    "374": "- The vault FILE moves too: the kit mounts the old /data/vault read-only into trader-sbox once (list sbox-import), `trader-vault import-legacy` copies it under the vault flock, verifies every record with tvk1 and prints only key ids; the one-time mount is then removed. The trader-vps copy is retired only after the SI9 acceptance (recon MATCH through the gate) by the image command `trader-vps-retire-vault`.",
+    "375": "- The sbox entrypoint copies and unsets it exactly as LX L9 does, and the sbox supervisor passes it on fd 3 to sbox only.",
+    "531": "The root wrappers at /container/shell trader-sbox (`trader-safebox pair list|approve|reject`, `trader-safebox phrase`, `trader-safebox mail set`, `trader-safebox trust-repin`, `trader-safebox init`, `trader-safebox restore`, `trader-vault ...`, `trader-vault import-legacy`) reach sbox over a second private socket, /run/sbox-local/root.sock (root 0700; uid 0 and pid \u2260 0 only). Whether /container/shell processes run inside the container's PID namespace is U26: SI9 acceptance compares `readlink /proc/self/ns/pid` with /proc/1/ns/pid from /container/shell and logs the SO_PEERCRED pid seen on root.sock (PC2-17).",
+    "2109": "    - V3: add trader-sbox from the new tar with mountlists=sbox,sbox-import; sbox-import holds one mount, src = the nvme1 source of trader-vps's /data plus /vault (from the V0 print), dst=/mnt/oldvault, mode ro. Start trader-sbox;",
+    "2110": "    - V4: at /container/shell trader-sbox: `trader-vault import-legacy /mnt/oldvault` (reads with SF-1 into staging, copies under the vault flock into /data/sb/state, opens it with tvk1 and AEAD-verifies every record, prints only key ids and counts; refuses if /data/sb/state already holds a different vault; idempotent on the same content), then `trader-safebox init`;",
+    "2770": "- **Files.** /data/vault moves to /data/sb/state (sbox 0700) on trader-sbox's private data mount nvme1/sbox/data (si-design 4.1 SF-P): the SI9 kit mounts the old folder read-only into trader-sbox once, `trader-vault import-legacy` copies and AEAD-verifies it, and the trader-vps copy is retired only after the SI9 acceptance (si-design SI9 V0-V8)."
+  },
+  "literal_cli": {
+    "accepted": [
+      "trader-vault",
+      "import-legacy",
+      "/mnt/oldvault"
+    ],
+    "source": "/mnt/oldvault",
+    "primary": "vault.tv1",
+    "target": "/data/sb/state",
+    "target_primary": "/data/sb/state/vault.tv1",
+    "namespace": "trader",
+    "reject": "any different/relative/alias/traversal source or target argument; target never caller configurable"
+  },
+  "prerequisites": [
+    "real current Root0 positivePID/samePIDnamespace operator connection; realdaemon1010 receives retained genuineFD3 intake from RootRole",
+    "Root actual first native mountinfo proof: /data/sb separate private mount; /mnt/oldvault actual one-time readonly mount; filesystem and path metadata held/rechecked; no real mount/credential operation by agent",
+    "source legacy1001:1001/0700 directory and600 owned regularprimary; no assumption directoryFD bypasses1010search permission",
+    "target explicit-import-owned1010/0700 native state directory, no accidental DB/pins/STATE initialization; do not require slot/pins/state_id to import ciphertext"
+  ],
+  "native_source_capture": [
+    "Root opens fixed ancestors/source using nofollow held directory FDs and existing primary O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC; sourcefile<=actualMAX_FILE_BYTES1MiB; fstat/identity/flags/owner/mode and readonly mount before read",
+    "Root opens EXISTING source vault.lock readonly, zero-byte600/nlink1 and acquires real cooperative sharedflock with original bounded lock handling, no mkdir/create/write in ro source. UID1010 may retain duplicate OFD+take same real flock, never rely on a JSON locked=true",
+    "Root captures primary metadata/hash using heldFD, no plaintext/key source read; source primary may have legitimate managed backup hardlinks: existing FileVault._link_current_backup proves nlink>1 valid. Do not add unjustifiednlink1 on primary. Targetstage starts singlelink; original managed backup semantics preserved",
+    "Root keeps held roots/lock/primary through reply/final check. No general caller path/fd import API. Source lock missing/unsafe/source drift fails closed; no fallbackcopy without lock"
+  ],
+  "closed_transport_proposal_ROOT_ACK_REQUIRED": {
+    "outer": "existing canonical {v:1,verb:vault.import_legacy,payload:closedrequest} and original64KiB/1s frame/300sidle policy; no purpose borrowed from unrelatedRPC",
+    "payload_fields_proposed": {
+      "format": "sbox.vault.import-legacy.v1",
+      "source": "/mnt/oldvault",
+      "import_id": "Root-generated exact operation correlation DATA"
+    },
+    "rights": "exact3 readonlySCM_RIGHTS in first frame: source primary, existing source lock, Root durable import-intent record. Fixedroles/type/owner/mode/access/identity/readonly mount; no keys in SCM/frame/argv/files",
+    "receiver": "purpose-specific admitted lease read in admission.py+conn.py; use recvmsg for first+remaining chunks to reject extra/late/truncatedancillary and close all obtainedFDs on every failure. RootHandler payload-only is insufficient. Do not expose _raw or a generic arbitraryFD public method. Existing nonimport verbs/framing/oracles unchanged",
+    "deadline": "preserve one original frame deadline across firstprefix/ancillary/body, never reset at partialread. Existing5s vaultflock budget is lock handling only, not invented wholeoperationbudget; 1MiBcopy/AEAD/fsync remains native kernelIO with honest uncertainty. Root must pin exact command/cleanup envelope before code; no guessed timeout/default",
+    "Root_response": "same actual owned native1010peer/opid/source/targetreceipt correlation; ordinary decoded JSON cannot mint nativeRoot/current approval"
+  },
+  "durable_intent_proposal_ROOT_ACK_REQUIRED": {
+    "location": "Root must pin new root-only metadata path under /data/sb OUTSIDE owned state/db, not ephemeral role marker; example path is not authorized by this draft",
+    "format": "closed root-owned import-intent v1, rawfields to be Root-frozen",
+    "minimum_fields": [
+      "import_id",
+      "fixedsource/target",
+      "held source mount/file/lock identities+opaque primarySHA/length",
+      "native Root process generation and admitted daemon/session correlation",
+      "phase PREPARED/COMMITTED-or-UNKNOWN truth",
+      "actual target cipheridentity/generation/count only after verified owner publication"
+    ],
+    "native_file_policy": "Root-only directory, regular readonly transferred metadata descriptor, fixed mode/nlink/nofollow/inode checks; atomic temp/fsync/rename/parentfsync. No imported=true/approved=true caller fact or rolemarker-as-slot authority",
+    "recovery": "lostACK never implies no effect. Only exact same durable intent+native source/target relation may reconcile; unresolved after visibility staysUNKNOWN until verified identical physical state. No replace/delete to get green."
+  },
+  "owned_import_algorithm": [
+    "Actual UID1010 receives only ciphertext/protectedmetadata+nativelease. Copy bounded heldprimary bytes into own0700 private stage/600file via exclusivecreation, no sourcePath traversal/search and no plaintext passed viaRoot. Keep allFDs/lifetimes owned.",
+    "Retained actualFD3intake -> derive_intake -> original FileVault.open(stage,expected_uid=1010,namespace=trader,clock=actualSBclock) AND FileVault.check to decrypt/verify EVERYentry then wipe secrets. FileVault.open alone insufficient. Do not FileVault.create/reinitialize/reseal/renamespace/refreshgeneration.",
+    "Acquire genuine target vault.lock using same ownership/fence/flock discipline as existing FileVault; do not treat readonlyFD or typed DTO as held/authentication proof. Parentimport intent lock and targetvault lock are distinct; avoid cross-owner deadlock.",
+    "Under lock if target exists: authenticate fulltarget andcompare exact original ciphertextbytes/hash/length and namespace/generation; same authenticated image returns no-write IDENTICAL, different/invalid target refuses without overwrite. Exact byte identity is proposed conservative content definition for Root ACK, no plaintext-only equality that hidesgeneration/key differences.",
+    "If target absent: use existing fully-owned authenticated FileVault exclusive no-replace publisher mechanics (_create_complete_at) or exact native no-replace held-stage publication; no unchecked private helper/callerFD as permission. Preserve its possible-visible/cleanup-failed/uncertain distinctions; never overwrite concurrent target. Any source helper exposure requires explicit Root source lease.",
+    "Fsync publication/cleanup and re-open original FileVault target +check allentries; Root independently rechecks held source/target/intent before durable completion. CLI prints ONLY key ids/counts allowed by primary, never values/keys/ciphertext/errorlocals. Source stays untouched, Core copy never retired.",
+    "Even successful imported ciphertext leaves maintenance UNRESTORED until explicit subsequent init binding+real pins/genesis/state identity producer; no normalserve/STATEconfirmed/BrainRelease/GO_LIVE."
+  ],
+  "idempotence_scope_requires_ROOT_ack": [
+    "Before laterbinding/mutation: authenticate source and existingtarget; exactsamecipherimage returns IDENTICAL with no writes, differingvalidtarget refuses.",
+    "After later init/batch legitimately changes targetciphertext, do NOT use old importreceipt alone to overwrite or claim currentidentity. Define later authenticated receipt relation or safely refuse new import; this follow-on semantic must be frozen by Root, not guessed."
+  ],
+  "whole_causal_tests": [
+    "Actual current oldsource root vault.import_legacy request unavailable baseline (missing producer), not newAPI-only error; true nativeUIDRoot/1010 acceptance separate.",
+    "publicKAT realprimary copy into actualstate/tempfilesystem; FileVault.open+check everyrecord/corruption/namespace/keyrole; no monkeypatch auth/UID acceptance",
+    "differentvalidtarget refuse byte-for-byte unchanged; identicalauthenticatedsource/target repeat no entropy/write/reseal/generationchange; wrongsourcearg refused",
+    "Root source directory0700 cannotbe traversed1010 yet genuineSCMprimary works; wrong type/owner/mode/mount/symlink/replacement/late-extraFD/truncation/disconnect closes safely",
+    "source legitimate backup hardlink does not cause invented refusal; source mutation/lock absence or wrongnative namespace refuses",
+    "crash every pre/postpublication/fsync/ACK frontier retains honest UNKNOWN/COMMITTED state and exactly owned cleanup; no target overwrite or Root importedflag approval"
+  ],
+  "lease_refinement": "Reuse prior exact12prod+5WHOLEtest proposal but Root may add FileVault writer API+wholeowner tests if actual original _create_complete_at cannot safely be reused by new owned importer; no source changes by this draft. No slot/pins/state_id required to authorize import itself.",
+  "executed": "Only tracked source/primary plan/publicfixture metadata read and cacheJSON writing. No actual /data/vault,/mnt/oldvault,/data/sb/environment/credentials/sourcebodyprivate read, mount/copy/import/RootCLI/native/test/source edit."
+}

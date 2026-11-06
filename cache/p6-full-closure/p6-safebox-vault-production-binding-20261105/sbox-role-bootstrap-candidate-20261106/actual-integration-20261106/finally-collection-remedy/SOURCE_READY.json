@@ -1,0 +1,13 @@
+{
+  "status": "SOURCE_REMEDY_STATIC_GREEN_NATIVE_UNRUN",
+  "source_head_before": "0d2501a54",
+  "failure": "aaf033 x86 178PASS+collection1 raw16fba2b1",
+  "pins": {
+    "deploy/router/supervisor_image.py": "7464e62b4d1e5b0d3888cdd4838052d6638b2db577bb3c484e2942ccc100c892",
+    "tests/unit/deploy/test_image_supervisor.py": "ebf720e155ebc1073649001d82ac6a508e35f3532dd5aea4e151dfe0d750765f"
+  },
+  "proof": "all old IMAGE nodes exact except main; old inner dispatch/handlers/else ASTexact; finally raises fixed ImageError and new outer catches to78; all old WHOLEtest nodes exact+4DATA cases",
+  "static": "Ruff/format/mypy2 GREEN",
+  "reuse178": "no imports of IMAGE module among other7selected scopes; changed main not invoked by source-only role tests; kernel/builder/SB/Domain/grants/config/plans/MF unchanged; no178replay",
+  "next": "only previously uncollected whole tests/unit/deploy/test_image_supervisor.py +new4; native Role remainsUNRUN"
+}

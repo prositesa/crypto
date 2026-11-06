@@ -1,0 +1,15 @@
+{
+  "status": "SOURCE_READY_DELTA_REVIEW_PENDING_NATIVE_UNRUN",
+  "predecessor_ready": "0678b8cffd66db9c49e0b444529c4e1eb5d809a4bbae04d83628c03948cc459d",
+  "finding": "Root31a641e2 OPEN1P2, preservev2 exact",
+  "files": {
+    "monitor_core.py": "f6cf32642c6e84f428c83feca3254af78738a1f58a976f0647b95d887d053d42",
+    "uid_writer_monitor.py": "8c259949aed73e6d4bbdc0ec0842e0f62aec3f7f7d50f2115f0cd5207438f6e6",
+    "selftest_monitor.py": "62f68cb4790bce7c9da5f103ec9e790e5f08427f6e45c9f24c00bfe67d490dce"
+  },
+  "fix": "Monitor.startedFalse until ALLsetup and globalmask succeed. reportUNKNOWN ifnotstarted. Failed unavailable ORnoevents =>FAILED_CONTEXT_UNKNOWN; partialevents retained unchanged. Successfulfailedcontextwithactualevents mayOBSERVED, neveracceptance.",
+  "tests": "Original11cases retained with busy/partialstart successful_startFalse/completenessUNKNOWN/events[] assertions, plus actualpureclassifierAST 5boundariescase. Twelve isolatedstdlibcases3.14.6 PASS; no actualpytest/project/native.",
+  "static": "Ruff/check/format+strictmypy2 GREEN exactintended scripts projection",
+  "unchanged_regions": "Exactcodeidentity/privacy/two-code local masks/globalunwindfilter/nativeFuture/operation correlation/restorecallbackmasks/toolownership/no restart unchanged except newstartedflag/UNKNOWNreport. Runtimeadapter actualhook UNRUN.",
+  "remaining": "RootdeltaIR then separate immutable2113overlay+checkedrunner proposal before native. Whole95/127 RED preserved; DIAGNOSTIC_UNQUALIFIED always."
+}

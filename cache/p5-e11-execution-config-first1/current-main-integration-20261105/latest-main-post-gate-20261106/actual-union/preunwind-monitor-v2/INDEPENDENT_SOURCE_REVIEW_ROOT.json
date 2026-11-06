@@ -1,0 +1,26 @@
+{
+  "status": "OPEN_SOURCE_REVIEW_NATIVE_UNRUN",
+  "reviewer": "Root01a187fc",
+  "source_ready_sha256": "0678b8cffd66db9c49e0b444529c4e1eb5d809a4bbae04d83628c03948cc459d",
+  "findings": [
+    {
+      "id": "MONITOR-UNAVAILABLE-COMPLETENESS-01",
+      "severity": "P2",
+      "paths": [
+        "monitor_core.py:Monitor.report",
+        "uid_writer_monitor.py:pytest_runtest_protocol"
+      ],
+      "scenario": "Tool4 is busy, or start refuses before callback activation. Adapter retains a Monitor, marks unavailable=true, then actual selected test fails. Monitor.report has no dropped/capture/cleanup/open-span flags and currently returns completeness=BOUNDED_EVENTS despite start never succeeding; adapter labels FAILED_CONTEXT_OBSERVED even with no events. This contradicts explicit unavailable/uncertainty=>UNKNOWN diagnostic contract. No native project executed; deterministic source path only.",
+      "required": "Retain actual successful-start observation separately and require it for bounded completeness; failed/unavailable/no-event context must report UNKNOWN rather than observed context. Preserve actual partial events and all originals; add meaningful assertions to existing isolated busy/partial-start controls, no project/budget/Clock/source patch."
+    }
+  ],
+  "closed_regions": [
+    "exact two code-object identity filter before frameinspection; global PY_UNWIND not locallyregistered",
+    "nonblocking bounded buffer/weakrefsameowner+operation correlation no FIFOguess",
+    "no operation args/SQL/closure/return values/messages emitted; exceptionclass whitelist",
+    "local+global masks/callbacks restoreonly owned tool, no restartother events",
+    "originalnativeFuturestate/timestamps observational only/callbackreturn notCOMMIT",
+    "protocol begins beforefixture setup; exact3IDs/no imports/methodwraps/budget changes"
+  ],
+  "limitations": "Diagnostic only and perturbing. Original wholeREDs unchanged; no root-cause/load/COMMIT inference. Additional immutable overlay/checked runner still requires separate review before project/native."
+}

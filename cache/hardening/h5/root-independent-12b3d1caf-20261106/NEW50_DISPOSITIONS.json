@@ -1,0 +1,1156 @@
+[
+  {
+    "id": "NEW-M5-26-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/execution/volatile.py",
+    "line": 50,
+    "plan_cites": [
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 1280,
+        "text": "- Sink chain for safety exits only (stops, re-placement, backstop, emergency, KILL_FLATTEN, LIQ_REDUCE, EXCESS_CLOSE, entry cancels at a gate close): DbJournal (wait at most exec.journal.db_timeout_ms), then EmergencyJournal, then VolatileJournal (reduce-only and protective only)."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_ejournal.py::test_volatile_claim_is_exclusive_and_safety_only",
+        "line": 579
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-82-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/execution/ejournal.py",
+    "line": 202,
+    "plan_cites": [
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 1282,
+        "text": "- Emergency configuration slots A/B: written atomically by core whenever a relevant setting changes; names and settings only; mode 0600."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_emergency_config.py::test_wrong_mode_or_link_does_not_become_a_torn_slot_waiver",
+        "line": 187
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-86-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/execution/ejournal.py",
+    "line": 179,
+    "plan_cites": [
+      {
+        "line": 392,
+        "text": "  - /data/state/emergency/ec.a.json and ec.b.json (the emergency configuration: names and settings only, never a secret; mode 0600 under core 0700);"
+      },
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_ejournal.py::test_unsafe_file_or_directory_refuses_without_following_or_blocking[directory_mode]",
+        "line": 286
+      }
+    ]
+  },
+  {
+    "id": "NEW-E1-CF-01-BOOK-HASH-DOMAIN",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader_domain/exec_ids.py",
+    "line": 160,
+    "plan_cites": [
+      {
+        "line": 1079,
+        "text": "E1 VERIFICATION-PLAN CLARIFICATION (ADOPTED by ROOT 2026-10-25 after"
+      },
+      {
+        "line": 1097,
+        "text": "| NEW E1-CF-01-BOOK-HASH-DOMAIN | Visible book letters conceal a collapsed LIVE-only CID digest domain. | tests/unit/execution/test_oms_properties.py::test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes |"
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_oms_properties.py::test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes",
+        "line": 176
+      }
+    ]
+  },
+  {
+    "id": "NEW-E1-CF-02-SCOPE-ACCOUNT-SEGMENT",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader_domain/venue_models.py",
+    "line": 202,
+    "plan_cites": [
+      {
+        "line": 1079,
+        "text": "E1 VERIFICATION-PLAN CLARIFICATION (ADOPTED by ROOT 2026-10-25 after"
+      },
+      {
+        "line": 1098,
+        "text": "| NEW E1-CF-02-SCOPE-ACCOUNT-SEGMENT | After-validator admits a typed scope attached to another venue account. | tests/unit/execution/test_venue_models.py::test_scope_never_coerces_or_mixes_an_account_with_another_segment |"
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_venue_models.py::test_scope_never_coerces_or_mixes_an_account_with_another_segment",
+        "line": 224
+      }
+    ]
+  },
+  {
+    "id": "NEW-E1-CF-03-STRICT-DECIMAL-QUANTITY",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader_domain/venue_models.py",
+    "line": 292,
+    "plan_cites": [
+      {
+        "line": 1079,
+        "text": "E1 VERIFICATION-PLAN CLARIFICATION (ADOPTED by ROOT 2026-10-25 after"
+      },
+      {
+        "line": 1099,
+        "text": "| NEW E1-CF-03-STRICT-DECIMAL-QUANTITY | One quantity field overrides strict Decimal handling; no global schema/default changes. | tests/unit/execution/test_venue_models.py::test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity |"
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_venue_models.py::test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity",
+        "line": 250
+      }
+    ]
+  },
+  {
+    "id": "NEW-E1-CF-04-UNTRUSTED-SNAPSHOT",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader_domain/venue_models.py",
+    "line": 719,
+    "plan_cites": [
+      {
+        "line": 1079,
+        "text": "E1 VERIFICATION-PLAN CLARIFICATION (ADOPTED by ROOT 2026-10-25 after"
+      },
+      {
+        "line": 1100,
+        "text": "| NEW E1-CF-04-UNTRUSTED-SNAPSHOT | Untrusted rejection/unknown results can carry native facts. | tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts |"
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts",
+        "line": 783
+      }
+    ]
+  },
+  {
+    "id": "NEW-E2-CF-01-TERMINAL-REGRESSION",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader_domain/exec_machine.py",
+    "line": 576,
+    "plan_cites": [
+      {
+        "line": 1169,
+        "text": "E2 VERIFICATION CLARIFICATION (ROOT adopted 2026-10-26; independent proposal bddb4a57, ROOT reviewed source-validity correction):"
+      },
+      {
+        "line": 1172,
+        "text": "- NEW-E2-CF-01-TERMINAL-REGRESSION: Matching later native NEW evidence with cumulative0 regresses a previously CANCELED or EXPIRED normal order whose cumulative quantity is also0."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill",
+        "line": 873
+      }
+    ]
+  },
+  {
+    "id": "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader_domain/exec_machine.py",
+    "line": 511,
+    "plan_cites": [
+      {
+        "line": 1169,
+        "text": "E2 VERIFICATION CLARIFICATION (ROOT adopted 2026-10-26; independent proposal bddb4a57, ROOT reviewed source-validity correction):"
+      },
+      {
+        "line": 1173,
+        "text": "- NEW-E2-CF-02-CUMULATIVE-DECREASE: A later native observation overwrites confirmed cumulative quantity2 with lower1."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_order_table.py::test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one",
+        "line": 902
+      }
+    ]
+  },
+  {
+    "id": "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader_domain/exec_machine.py",
+    "line": 524,
+    "plan_cites": [
+      {
+        "line": 1169,
+        "text": "E2 VERIFICATION CLARIFICATION (ROOT adopted 2026-10-26; independent proposal bddb4a57, ROOT reviewed source-validity correction):"
+      },
+      {
+        "line": 1174,
+        "text": "- NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE: At equal actual native exchange time, lower-priority STREAM contradicts and supersedes the already accepted QUERY state."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time",
+        "line": 369
+      }
+    ]
+  },
+  {
+    "id": "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader_domain/exec_machine.py",
+    "line": 484,
+    "plan_cites": [
+      {
+        "line": 1169,
+        "text": "E2 VERIFICATION CLARIFICATION (ROOT adopted 2026-10-26; independent proposal bddb4a57, ROOT reviewed source-validity correction):"
+      },
+      {
+        "line": 1175,
+        "text": "- NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED: An actual unknown native enum is adopted as ACKED/normal accepted state instead of UNKNOWN."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_order_table.py::test_o15_unknown_native_enum_is_unknown_not_success",
+        "line": 278
+      }
+    ]
+  },
+  {
+    "id": "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader_domain/exec_machine.py",
+    "line": 851,
+    "plan_cites": [
+      {
+        "line": 1169,
+        "text": "E2 VERIFICATION CLARIFICATION (ROOT adopted 2026-10-26; independent proposal bddb4a57, ROOT reviewed source-validity correction):"
+      },
+      {
+        "line": 1176,
+        "text": "- NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK: UNKNOWN becomes ABSENT despite a required allOrders cross-check still containing the same native client/order identity."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_order_table.py::test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence",
+        "line": 935
+      }
+    ]
+  },
+  {
+    "id": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader_domain/exec_machine.py",
+    "line": 2302,
+    "plan_cites": [
+      {
+        "line": 1169,
+        "text": "E2 VERIFICATION CLARIFICATION (ROOT adopted 2026-10-26; independent proposal bddb4a57, ROOT reviewed source-validity correction):"
+      },
+      {
+        "line": 1177,
+        "text": "- NEW-E2-CF-06-APPROVED-BODY-REWRITE: A permitted intent transition rewrites the already APPROVED immutable payload, such as approved quantity, from a later supplied body."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+        "line": 88
+      }
+    ]
+  },
+  {
+    "id": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader_domain/exec_machine.py",
+    "line": 2249,
+    "plan_cites": [
+      {
+        "line": 1169,
+        "text": "E2 VERIFICATION CLARIFICATION (ROOT adopted 2026-10-26; independent proposal bddb4a57, ROOT reviewed source-validity correction):"
+      },
+      {
+        "line": 1178,
+        "text": "- NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION: A second non-idempotent dispatch authorization/send effect is admitted for the exact same native DispatchKey, including its slice and attempt."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+        "line": 73
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-01-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/execution/rate.py",
+    "line": 103,
+    "plan_cites": [
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 1487,
+        "text": "- Rate governor: one per account across fapi and dapi; the PROTECT lane is never throttled locally; uses rate.ip_weight_fraction and rate.order_fraction; reads X-MBX-USED-WEIGHT-1M and the ORDER-COUNT headers; on 429 only the PROTECT lane continues; on 418 everything stops until the ban ends."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_rate_governor.py::test_429_protects_only_and_418_stops_everything",
+        "line": 122
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-02-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/execution/rate.py",
+    "line": 144,
+    "plan_cites": [
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 1487,
+        "text": "- Rate governor: one per account across fapi and dapi; the PROTECT lane is never throttled locally; uses rate.ip_weight_fraction and rate.order_fraction; reads X-MBX-USED-WEIGHT-1M and the ORDER-COUNT headers; on 429 only the PROTECT lane continues; on 418 everything stops until the ban ends."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_rate_governor.py::test_exchange_order_counter_is_bounded_and_expires",
+        "line": 174
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-03-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/execution/engine.py",
+    "line": 923,
+    "plan_cites": [
+      {
+        "line": 801,
+        "text": "- N7: at restart, every SENT row without terminal evidence becomes UNKNOWN and is resolved before any new intent on that symbol. Every CREATED row without tx2 becomes NOT_SENT."
+      },
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 1763,
+        "text": "Mutations: M5-03 and M5-06 re-run against the kill tests; the golden changed by a reordering."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation",
+        "line": 193
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-05-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/execution/rate.py",
+    "line": 270,
+    "plan_cites": [
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 1487,
+        "text": "- Rate governor: one per account across fapi and dapi; the PROTECT lane is never throttled locally; uses rate.ip_weight_fraction and rate.order_fraction; reads X-MBX-USED-WEIGHT-1M and the ORDER-COUNT headers; on 429 only the PROTECT lane continues; on 418 everything stops until the ban ends."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_rate_governor.py::test_order_cap_rolls_back_weight_admission",
+        "line": 104
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-06-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/execution/engine.py",
+    "line": 925,
+    "plan_cites": [
+      {
+        "line": 801,
+        "text": "- N7: at restart, every SENT row without terminal evidence becomes UNKNOWN and is resolved before any new intent on that symbol. Every CREATED row without tx2 becomes NOT_SENT."
+      },
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 1763,
+        "text": "Mutations: M5-03 and M5-06 re-run against the kill tests; the golden changed by a reordering."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation",
+        "line": 193
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-09-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/execution/engine.py",
+    "line": 794,
+    "plan_cites": [
+      {
+        "line": 820,
+        "text": "  - |offset| + uncertainty > time.offset_alarm_ms gives NTC.CLOCK_SKEW: entries blocked, reads and protective writes continue;"
+      },
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_engine.py::test_refusals_before_tx1_store_and_send_nothing",
+        "line": 572
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-11-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/execution/engine.py",
+    "line": 732,
+    "plan_cites": [
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 1485,
+        "text": "- RiskGate.recheck when valid_until has passed or the limit hash, kill state or position changed (H5-02)."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_engine_preconditions.py::test_an_answered_intent_is_rechecked_and_dispatched_when_nothing_moved",
+        "line": 188
+      },
+      {
+        "selector": "tests/unit/execution/test_engine_preconditions.py::test_a_recheck_that_refuses_ends_before_tx1_with_its_code",
+        "line": 197
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-12-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/execution/engine.py",
+    "line": 571,
+    "plan_cites": [
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 1485,
+        "text": "- RiskGate.recheck when valid_until has passed or the limit hash, kill state or position changed (H5-02)."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_engine_preconditions.py::test_only_the_rechecked_approval_may_reach_tx1",
+        "line": 208
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-16-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/execution/engine.py",
+    "line": 1133,
+    "plan_cites": [
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 1479,
+        "text": "Public names: class ExecEngine (submit(approved | system_intent) -> ExecutionReport); dispatch(); class OMS; class RateGovernor (lanes PROTECT, EXEC, RECON, DATA); class IntentIntake (origins AI, MANUAL, SYSTEM; book; the manual symbol lock); class Bus; class Timers; ExecutionReport (verified state only; null when unknown; EXCH codes, never raw text or HTTP codes); UNKNOWN_OUTCOME status with the cid."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_engine.py::test_indeterminate_answer_stays_unknown_with_the_cid",
+        "line": 558
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-19-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/execution/intake.py",
+    "line": 180,
+    "plan_cites": [
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 1484,
+        "text": "- RISK.POSITION_CONFLICT (one-way: no second ENTER while a trade, a working entry or a reservation exists on the symbol)."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_intake.py::test_ownership_and_second_entry_refusals_precede_risk",
+        "line": 131
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-20-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/execution/intake.py",
+    "line": 179,
+    "plan_cites": [
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 1490,
+        "text": "- Manual lock: an AI-origin intent on a symbol with a MANUAL trade or working order is refused with RISK.SYMBOL_LOCKED_MANUAL. A MANUAL intent on an AI-owned symbol is refused with RISK.POSITION_CONFLICT (one-way netting)."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_intake.py::test_ownership_and_second_entry_refusals_precede_risk",
+        "line": 131
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-68-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/execution/intake.py",
+    "line": 78,
+    "plan_cites": [
+      {
+        "line": 803,
+        "text": "- N9: the same ti_ resubmitted returns the stored intent (RISK.DUPLICATE_INTENT)."
+      },
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_intake.py::test_same_intent_id_with_changed_payload_is_refused_without_reevaluation",
+        "line": 103
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-69-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/execution/rate.py",
+    "line": 293,
+    "plan_cites": [
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 2254,
+        "text": "- **E11:** dispatch follows section 2. The RateGovernor stays in core, reads the rate headers the gate returns, and sits below the gate's caps (G13 order buckets with core's 50% share; G18's CORE lane at rate.ip_weight_fraction 0.5 and its CORE_REDUCE lane of 300 weight a minute for core's weight-bearing cancels, fapi and dapi counted as one pool). A GUARD.WEIGHT or GUARD.CANCEL_TERMINAL refusal of a cancel is never retried as the same cancel; after a 429 core keeps sending its weight-0 reduce-only placements. A categorical GUARD refusal is never retried; a GUARD.RATE refusal of a PROTECT, CLOSE, REDUCE or emergency close is retried once as above; NOT_READY is retried. The kill-test crash points gain CP-SBX (sbox killed after the send and before the reply)."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/execution/test_rate_governor.py::test_core_reduce_refuses_locally_above_its_frozen_cap_and_is_retryable",
+        "line": 277
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-79-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/bus/timers.py",
+    "line": 84,
+    "plan_cites": [
+      {
+        "line": 340,
+        "text": "- trader.bus: outbox.py (class Bus) and timers.py (class Timers, one monotonic deadline heap, AR-E-01)."
+      },
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 1474,
+        "text": "- src/trader/bus/outbox.py, timers.py;"
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/bus/test_timers.py::test_rearm_replaces_and_cancel_disarms_without_an_early_or_stale_fire",
+        "line": 42
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-80-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/bus/timers.py",
+    "line": 100,
+    "plan_cites": [
+      {
+        "line": 340,
+        "text": "- trader.bus: outbox.py (class Bus) and timers.py (class Timers, one monotonic deadline heap, AR-E-01)."
+      },
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 1474,
+        "text": "- src/trader/bus/outbox.py, timers.py;"
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/bus/test_timers.py::test_due_timers_come_out_in_deadline_then_arm_order_exactly_once",
+        "line": 20
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-90-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/bus/outbox.py",
+    "line": 52,
+    "plan_cites": [
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 1489,
+        "text": "- Outbox events in the same transaction (M\u00a761 names: ORDER_SUBMITTED, ORDER_PARTIAL_FILL, ORDER_FILLED, ORDER_CANCELED, ORDER_REJECTED, ORDER_EXPIRED, ORDER_OUTCOME_UNKNOWN, PROTECTION_*, POSITION_*, TRADE_COMPLETED, RECONCILIATION_*, SYMBOL_FROZEN/UNFROZEN, LIVE_AUTHORIZED/LIVE_STOPPED, EMERGENCY_TRIGGERED, ACCOUNT_ALERT); at-least-once delivery; consumers idempotent by event_id; exchange-derived events never replayed from the outbox (AR-E-04)."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/bus/test_outbox.py::test_consumer_failure_stops_before_ack_and_later_events",
+        "line": 47
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-71-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/adapters/paper/wire.py",
+    "line": 68,
+    "plan_cites": [
+      {
+        "line": 967,
+        "text": "- Latency: submit-to-match delay sampled from the hub's measured REST round trips per host (RestRttWindow, fapi and dapi separately); ack at one round trip, events at half."
+      },
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 1615,
+        "text": "Keys (class H, AI NEVER; move from deferred owner 13): paper.latency.source MEASURED_REST_RTT; paper.impact.coefficient 0 (pure walk); paper.queue.ahead_factor 1.0; paper.fault.rate 0.002; paper.seed 1. paper.fee.* stay as Phase 4 registered them."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/paper/test_wire.py::test_rtt_is_actual_per_host_median_and_missing_stale_never_become_zero",
+        "line": 51
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-72-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/adapters/paper/venue.py",
+    "line": 786,
+    "plan_cites": [
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      },
+      {
+        "line": 1620,
+        "text": "- a LIVE-book object never fills on the paper venue;"
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/paper/test_venue.py::test_live_envelope_or_live_scope_never_reaches_the_paper_core",
+        "line": 312
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-73-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/adapters/paper/venue.py",
+    "line": 875,
+    "plan_cites": [
+      {
+        "line": 956,
+        "text": "8. THE PAPER VENUE (PaperVenue v1; same ports as LIVE; LIVE differs only by the venue instance, the signer and LiveGate)"
+      },
+      {
+        "line": 985,
+        "text": "- Durability: paper.db is committed BEFORE the venue emits the reply. A core crash therefore produces exactly the LIVE ambiguity, and the restart resolves it by query against PaperVenue."
+      },
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/paper/test_venue.py::test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit",
+        "line": 262
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-76-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/adapters/paper/venue.py",
+    "line": 800,
+    "plan_cites": [
+      {
+        "line": 795,
+        "text": "- N1: one dispatch key gives one cid (UNIQUE). One attempt in flight per (intent, purpose)."
+      },
+      {
+        "line": 956,
+        "text": "8. THE PAPER VENUE (PaperVenue v1; same ports as LIVE; LIVE differs only by the venue instance, the signer and LiveGate)"
+      },
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/paper/test_venue.py::test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution",
+        "line": 99
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-77-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/adapters/paper/wire.py",
+    "line": 66,
+    "plan_cites": [
+      {
+        "line": 967,
+        "text": "- Latency: submit-to-match delay sampled from the hub's measured REST round trips per host (RestRttWindow, fapi and dapi separately); ack at one round trip, events at half."
+      },
+      {
+        "line": 1106,
+        "text": "After explicit adoption the four NEW IDs replace the four undocumented E1 verification"
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/paper/test_wire.py::test_rtt_is_actual_per_host_median_and_missing_stale_never_become_zero",
+        "line": 51
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-56-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/sys/control/live_gate.py",
+    "line": 102,
+    "plan_cites": [
+      {
+        "line": 1079,
+        "text": "E1 VERIFICATION-PLAN CLARIFICATION (ADOPTED by ROOT 2026-10-25 after"
+      },
+      {
+        "line": 1644,
+        "text": "- LiveGate: 4.2."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/control/test_live_gate.py::test_each_part_of_a_composite_condition_is_required",
+        "line": 110
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-57-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/sys/control/authority.py",
+    "line": 366,
+    "plan_cites": [
+      {
+        "line": 1079,
+        "text": "E1 VERIFICATION-PLAN CLARIFICATION (ADOPTED by ROOT 2026-10-25 after"
+      },
+      {
+        "line": 1652,
+        "text": "- A LiveAuthorization (lva_) binds the package hash, the LIVE_CONFIRMED limit-set hash, the account fingerprint, the key fingerprint and the boot id. The audit row is written first."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/control/test_authority.py::test_a_press_needs_the_fresh_package_hash_and_the_bound_ceilings",
+        "line": 110
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-58-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/sys/control/authority.py",
+    "line": 377,
+    "plan_cites": [
+      {
+        "line": 1079,
+        "text": "E1 VERIFICATION-PLAN CLARIFICATION (ADOPTED by ROOT 2026-10-25 after"
+      },
+      {
+        "line": 1652,
+        "text": "- A LiveAuthorization (lva_) binds the package hash, the LIVE_CONFIRMED limit-set hash, the account fingerprint, the key fingerprint and the boot id. The audit row is written first."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/control/test_authority.py::test_an_unwritable_audit_grants_nothing",
+        "line": 77
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-59-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/sys/control/authority.py",
+    "line": 506,
+    "plan_cites": [
+      {
+        "line": 1079,
+        "text": "E1 VERIFICATION-PLAN CLARIFICATION (ADOPTED by ROOT 2026-10-25 after"
+      },
+      {
+        "line": 1653,
+        "text": "- Voided by: STOP LIVE, restart (memory only), an account or key change, a WITHDRAW event, enableWithdrawals, a DB or audit failure, or limit loosening."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/control/test_authority.py::test_c12_an_account_or_key_change_voids_only_that_venue",
+        "line": 137
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-61-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/sys/control/golive_package.py",
+    "line": 300,
+    "plan_cites": [
+      {
+        "line": 1079,
+        "text": "E1 VERIFICATION-PLAN CLARIFICATION (ADOPTED by ROOT 2026-10-25 after"
+      },
+      {
+        "line": 1650,
+        "text": "  - withdrawal permission from a FRESH GET apiRestrictions."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/control/test_golive_package.py::test_a_permission_read_older_than_the_page_is_not_fresh",
+        "line": 110
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-62-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/sys/control/emergency_mode.py",
+    "line": 191,
+    "plan_cites": [
+      {
+        "line": 1079,
+        "text": "E1 VERIFICATION-PLAN CLARIFICATION (ADOPTED by ROOT 2026-10-25 after"
+      },
+      {
+        "line": 1659,
+        "text": "  - if core holds the lock, it refuses and points to core.sock;"
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/control/test_emergency_mode.py::test_core_holding_the_lock_is_refused_with_a_pointer_to_core_sock",
+        "line": 142
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-63-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/sys/control/actions.py",
+    "line": 170,
+    "plan_cites": [
+      {
+        "line": 1079,
+        "text": "E1 VERIFICATION-PLAN CLARIFICATION (ADOPTED by ROOT 2026-10-25 after"
+      },
+      {
+        "line": 1655,
+        "text": "- STOP LIVE: immediate; ENTRY_GATE_CANCEL on LIVE; protection stays; works with core.db unwritable (safety exit)."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/control/test_actions.py::test_stop_live_is_immediate_cancels_live_entries_halts_sbox_and_audits",
+        "line": 86
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-31-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader_domain/recon_model.py",
+    "line": 2221,
+    "plan_cites": [
+      {
+        "line": 1208,
+        "text": "- RP-4 fail closed (a failed read gives UNKNOWN and places nothing);"
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/recon/test_compare.py::test_missing_required_read_is_unknown_on_an_account_without_tracked_keys",
+        "line": 201
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-45-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader_domain/recon_model.py",
+    "line": 3450,
+    "plan_cites": [
+      {
+        "line": 1194,
+        "text": "Public names: ReadSet, compare(local, read) -> ReconVerdicts, protection_join(), DriftRule D1..D16, repair_plan(), ReconReport (null when unknown), build_account_state() (P4 H5-04: reconciled=True, durable=True), normalize_event() -> UserEvent {OrderEvent, AlgoEvent, AccountEvent, ConfigEvent, MarginCallEvent, TradeLiteHint, ListenKeyExpired, StreamState}."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_foreign_position_is_in_account_risk_without_fabricated_wallet_or_trade",
+        "line": 397
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-46-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader_domain/recon_model.py",
+    "line": 3449,
+    "plan_cites": [
+      {
+        "line": 1194,
+        "text": "Public names: ReadSet, compare(local, read) -> ReconVerdicts, protection_join(), DriftRule D1..D16, repair_plan(), ReconReport (null when unknown), build_account_state() (P4 H5-04: reconciled=True, durable=True), normalize_event() -> UserEvent {OrderEvent, AlgoEvent, AccountEvent, ConfigEvent, MarginCallEvent, TradeLiteHint, ListenKeyExpired, StreamState}."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_durable_requires_explicit_lifetime_and_same_observation",
+        "line": 435
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-47-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader_domain/recon_model.py",
+    "line": 3585,
+    "plan_cites": [
+      {
+        "line": 1194,
+        "text": "Public names: ReadSet, compare(local, read) -> ReconVerdicts, protection_join(), DriftRule D1..D16, repair_plan(), ReconReport (null when unknown), build_account_state() (P4 H5-04: reconciled=True, durable=True), normalize_event() -> UserEvent {OrderEvent, AlgoEvent, AccountEvent, ConfigEvent, MarginCallEvent, TradeLiteHint, ListenKeyExpired, StreamState}."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_report_keeps_unknown_arrays_null_and_never_labels_proposals_repaired",
+        "line": 464
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-41-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/recon/account.py",
+    "line": 78,
+    "plan_cites": [
+      {
+        "line": 1547,
+        "text": "- AccountReader (H5-04) from reconciled state. Staleness beyond recon.account_max_age_ms gives CALC_FAILURE upstream."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/recon/test_account_reader.py::test_the_reconciled_account_is_served_and_goes_stale_after_its_age",
+        "line": 103
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-42-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader_domain/recon_model.py",
+    "line": 1750,
+    "plan_cites": [
+      {
+        "line": 1552,
+        "text": "Keys (class H, AI NEVER; new unless noted): recon.max_resolve_s 120; recon.stable_reads_required 2; recon.flat_reads 2; recon.absent.quarantine_s 60; recon.absent.recheck_s 10; recon.periodic_full_s 900; recon.poll_s.positions 30; recon.poll_s.working_orders 30; recon.poll_s.algo_orders 30; recon.poll_s.balance 60; recon.poll_s.symbol_config 600; recon.poll_s.mode_flags 900; recon.poll_s.api_trading_status 300; recon.poll_s.api_permissions 900 (deferred); recon.net.recover_hold_s 30; recon.tol.qty_steps 0; recon.tol.price_ticks 1; recon.tol.balance_fraction 0.0005; recon.tol.balance_min_units \"0.01\"; recon.tol.liq_price_fraction 0.005; recon.account_max_age_ms 10000; recon.unfiltered_reads_above_symbols 8 (beyond 8 held symbols one unfiltered read of weight 40 is cheaper than per-symbol reads); exec.perm.poll_enabled true and exec.perm.unknown_alert_s 3600 (deferred)."
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/recon/test_recon.py::test_rc_ft19_full_adl_is_classified_and_a_liquidation_is_an_exchange_fault_input",
+        "line": 331
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-43-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader/recon/recovery.py",
+    "line": 448,
+    "plan_cites": [
+      {
+        "line": 1558,
+        "text": "- RISK.STATE_NOT_RESTORED until S9;"
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/recon/test_recovery.py::test_risk_state_not_restored_until_s9",
+        "line": 208
+      }
+    ]
+  },
+  {
+    "id": "NEW-M5-44-CF01",
+    "disposition": "SOURCE_FAULT_AND_DESIGNATED_ORACLE_COHERENT",
+    "producer": "src/trader_domain/recon_model.py",
+    "line": 3090,
+    "plan_cites": [
+      {
+        "line": 1552,
+        "text": "Keys (class H, AI NEVER; new unless noted): recon.max_resolve_s 120; recon.stable_reads_required 2; recon.flat_reads 2; recon.absent.quarantine_s 60; recon.absent.recheck_s 10; recon.periodic_full_s 900; recon.poll_s.positions 30; recon.poll_s.working_orders 30; recon.poll_s.algo_orders 30; recon.poll_s.balance 60; recon.poll_s.symbol_config 600; recon.poll_s.mode_flags 900; recon.poll_s.api_trading_status 300; recon.poll_s.api_permissions 900 (deferred); recon.net.recover_hold_s 30; recon.tol.qty_steps 0; recon.tol.price_ticks 1; recon.tol.balance_fraction 0.0005; recon.tol.balance_min_units \"0.01\"; recon.tol.liq_price_fraction 0.005; recon.account_max_age_ms 10000; recon.unfiltered_reads_above_symbols 8 (beyond 8 held symbols one unfiltered read of weight 40 is cheaper than per-symbol reads); exec.perm.poll_enabled true and exec.perm.unknown_alert_s 3600 (deferred)."
+      },
+      {
+        "line": 1555,
+        "text": "- RC-FT11, FT12, FT13, FT14, FT18, FT19, FT21, FT28, FT30 (including the 90 s variant as an example), FT31;"
+      }
+    ],
+    "meaningful_causal_link": "Exact unique replacement changes the stated branch/value/order, and designated public API case retains constructor-valid inputs and asserts its refusal, unchanged state, identity, boundary or ordered effects. Full before/after and complete oracle body retained in NEW50_AUDIT. No mutation execution by reviewer.",
+    "oracles": [
+      {
+        "selector": "tests/unit/recon/test_recon.py::test_rc_ft21_unexplained_drift_is_inconsistent_then_halted_after_max_resolve",
+        "line": 429
+      }
+    ]
+  }
+]

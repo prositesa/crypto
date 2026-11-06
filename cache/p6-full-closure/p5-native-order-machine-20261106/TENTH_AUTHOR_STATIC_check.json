@@ -1,0 +1,14 @@
+{
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "src/trader/store/journal_db.py",
+    "src/trader/store/repos/order_machine.py",
+    "src/trader/execution/oms.py",
+    "src/trader/adapters/base/gate_face.py",
+    "src/trader/adapters/binance/trade_face.py"
+  ],
+  "exit": 1,
+  "stdout": "private-member-access: Private member accessed: `_current`\n   --> src\\trader\\execution\\oms.py:526:28\n    |\n524 |                 if current is None or current.sha256 != before:\n525 |                     raise AuditWriteError(\"DB_FINANCIAL_OMS_CAS_LOST\")\n526 |                 previous = bound._current(writer, data.key, data.before)\n    |                            ^^^^^^^^^^^^^^\n527 |                 if effect_hash(previous) != data.order_sha256:\n528 |                     raise OmsConflictError(\"OMS_NATIVE_PREPARED_ORDER_CHANGED\")\n    |\n\nprivate-member-access: Private member accessed: `_fill_pending`\n   --> src\\trader\\execution\\oms.py:543:26\n    |\n541 |                 updated, effects = apply_evidence(data.before, data.evidence)\n542 |                 request = _FillRequest(data.key, data.before, updated, data.evidence, effects)\n543 |                 result = bound._fill_pending(writer, request)\n    |                          ^^^^^^^^^^^^^^^^^^^\n544 |                 if (\n545 |                     result.order != data.after\n    |\n\nprivate-member-access: Private member accessed: `_advance_machine`\n   --> src\\trader\\execution\\oms.py:553:17\n    |\n551 |                     raise OmsConflictError(\"OMS_NATIVE_PREPARED_OUTCOME_CHANGED\")\n552 |                 financial.complete_fill_pending(writer, before, candidates, data)\n553 |                 bound._advance_machine(writer, data.key, data.before, data.evidence)\n    |                 ^^^^^^^^^^^^^^^^^^^^^^\n554 |                 return result\n    |\n\nprivate-member-access: Private member accessed: `_order_outcome_pending`\n   --> src\\trader\\execution\\oms.py:756:26\n    |\n754 |                 if current is None or current.sha256 != before:\n755 |                     raise AuditWriteError(\"DB_FINANCIAL_OMS_ORDER_OUTCOME_CAS_LOST\")\n756 |                 result = bound._order_outcome_pending(writer, data)\n    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n757 |                 if (\n758 |                     result.order != data.after\n    |\n\nprivate-member-access: Private member accessed: `_advance_machine`\n   --> src\\trader\\execution\\oms.py:765:17\n    |\n763 |                     raise OmsConflictError(\"OMS_NATIVE_PREPARED_ORDER_OUTCOME_CHANGED\")\n764 |                 financial.complete_order_outcome_pending(writer, before, candidates, data)\n765 |                 bound._advance_machine(writer, data.key, data.before, data.evidence)\n    |                 ^^^^^^^^^^^^^^^^^^^^^^\n766 |                 return result\n    |\n\nFound 5 errors.\n",
+  "stderr": ""
+}

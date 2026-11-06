@@ -1,0 +1,25 @@
+{
+  "status": "SOURCE_READY_NATIVE_UNRUN_ROOT_REVIEW_PENDING",
+  "claim": "2bb940595 (pushed before edits), existing4-path Root timerfd ACK",
+  "files": {
+    "scripts/linux_gate.py": "4cf03430f40d582f289270ebec281fad7d23b823905416c2f3b9979b29581fd8",
+    "scripts/linux_si9_root_control.py": "51bcbfa5999d883dbde6de870e5b2e2c0f5a99ab31f89e3730c769c0e4acf6c2",
+    "tests/unit/scaffold/test_linux_gate_router.py": "0e889df5caa762e219c114af54831c57a0d6680b80aabe87e258f49ce9bb3ada",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "4418de9db6c10f2c2a1e67bc8230229339b83aab64fddee560664cb84d2dc680"
+  },
+  "ast_proof": "a55efa0d5040b8c601ccbcb4fb3ad3ce3fe64eed123544d3e7a8fc1fabcd460e",
+  "numstat": "61\t13\tscripts/linux_si9_root_control.py\n148\t1\ttests/unit/scaffold/test_linux_si9_root_control.py\n",
+  "static": "Ruff check+format, strict mypy2 GREEN; no project imports/tests/native run",
+  "semantics": "One relative CLOCK_MONOTONIC timer10s at original start retained unread across report/pidfd wait; expiry wins. Separate existing2s cleanup timer; no hostclock read/renewal/exemption. Child closes inheritedtimer. AllFD attempts+ownedkillreap independent; final nonblockingreap on timerfailure.",
+  "native_plan": {
+    "ordinary": "6new functions/7literal cases plus changed oldclosefault test; exact selectors in AST_PROOF",
+    "architecture": "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module on actual integrated Role source",
+    "manual": "Original fixed router-pytest --leg A --root-control si9-fd3 after Root IR only"
+  },
+  "limits": [
+    "Target actual3.14.8 timerfd/pidfd availability remains UNRUN; absence failclosed beforefork",
+    "No hardwall for uninterruptible kernel IO",
+    "No numeric ABSTIME timestamp; kernel-owned one-shot expiration",
+    "Prior mechanical PASS historical, no Role/vault/init/factory/phase acceptance"
+  ]
+}

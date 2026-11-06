@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+    "check",
+    "src/trader/store/repos/models.py",
+    "src/trader/store/migrate.py",
+    "src/trader/store/repos/order_machine.py"
+  ],
+  "returncode": 1,
+  "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n   --> src\\trader\\store\\repos\\order_machine.py:423:9\n    |\n421 |           self, writer: WriterConnection, journal: DbJournal, record: DispatchRecord\n422 |       ) -> bool:\n423 | /         from trader.store.journal_db import DbJournal  # noqa: PLC0415 -- This fixed operation owns the native transition.\n424 | |         from trader.risk.durable_repository import native_method_matches  # noqa: PLC0415\n    | |________________________________________________________________________^\n425 |\n426 |           self._writer(writer)\n    |\nhelp: Organize imports\n    |\n422 |     ) -> bool:\n423 +         from trader.risk.durable_repository import native_method_matches  # noqa: PLC0415\n424 |         from trader.store.journal_db import DbJournal  # noqa: PLC0415 -- This fixed operation owns the native transition.\n    -         from trader.risk.durable_repository import native_method_matches  # noqa: PLC0415\n425 |\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+  "stderr": "",
+  "qualification": "AUTHORING incomplete integration, notREADY"
+}

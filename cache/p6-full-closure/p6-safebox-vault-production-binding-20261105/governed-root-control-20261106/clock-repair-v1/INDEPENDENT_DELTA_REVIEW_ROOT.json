@@ -1,0 +1,23 @@
+{
+  "status": "INDEPENDENT_DELTA_SOURCE_REVIEW_CLOSED",
+  "reviewer": "Root01a187fc",
+  "head": "b164416020c93e85fa15eccf4a31dc02c29c380f",
+  "source_ready_sha256": "a3e0838ded26b520ab361050a9e66ba94fb9177df441d3b5c3985dfe0d2e05ae",
+  "findings": [],
+  "files": {
+    "scripts/linux_gate.py": "4cf03430f40d582f289270ebec281fad7d23b823905416c2f3b9979b29581fd8",
+    "scripts/linux_si9_root_control.py": "51bcbfa5999d883dbde6de870e5b2e2c0f5a99ab31f89e3730c769c0e4acf6c2",
+    "tests/unit/scaffold/test_linux_gate_router.py": "0e889df5caa762e219c114af54831c57a0d6680b80aabe87e258f49ce9bb3ada",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "4418de9db6c10f2c2a1e67bc8230229339b83aab64fddee560664cb84d2dc680"
+  },
+  "reviewed": [
+    "timerfd created nonblocking/CLOEXEC and armed once original10-second start; kernel expiration not consumed/rearmed; expires before simultaneous payload/pidfd",
+    "same timer object for report and waitpid, no direct/hidden hostclock or architecture waiver",
+    "owned child closes inherited timer before fixed publicFIFO lifetime; failure allocation beforefork",
+    "cleanup retains existing separate2s allowance, independent FDclose/owned kill/reap, no numericPID kill after failedownership wait",
+    "pidfd lifetime closes even waiterror, conservative cleanupfailure refuses acceptance",
+    "gate and old router WHOLEtest bytes exact;13old test nodes12exact/1acknowledged observerextension; originalnativeasserts held;7 newcases realLinux+declaredDATAfaults"
+  ],
+  "official_api": "https://docs.python.org/3.14/library/os.html#os.timerfd_settime_ns",
+  "limits": "Source review only. Actual3.14.8/kernel API, affected8ordinary cases and fixed official.3mechanicalcase/currentRolefailedCLOCK still UNRUN; oldmechanicalPASS historical only. No Role/vault/init/factory/release acceptance."
+}

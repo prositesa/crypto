@@ -1,0 +1,29 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_safebox_role.py tests/unit/deploy/test_safebox_bootstrap_context.py tests/unit/deploy/test_image_context.py tests/unit/deploy/test_image_supervisor.py tests/safebox/gate/test_ledger_sbx.py tests/safebox/test_existing_state_startup.py tests/safebox/test_charter.py tests/safebox/test_unrestored_root_runtime.py::test_bootstrap_entry_always_uses_unrestored_path_even_when_private_files_exist
+........................................................................ [ 40%]
+........................................................................ [ 80%]
+..................................                                       [100%]
+==================================== ERRORS ====================================
+_________ ERROR collecting tests/unit/deploy/test_image_supervisor.py __________
+/opt/venv/lib/python3.14/site-packages/_pytest/python.py:508: in importtestmodule
+    mod = import_path(
+/opt/venv/lib/python3.14/site-packages/_pytest/pathlib.py:572: in import_path
+    mod = _import_module_using_spec(module_name, path, insert_modules=True)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/pathlib.py:716: in _import_module_using_spec
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/unit/deploy/test_image_supervisor.py:18: in <module>
+    from deploy.router import supervisor_image as image
+E     File "/work/deploy/router/supervisor_image.py", line 2641
+E       return 78
+E       ^^^^^^^^^
+E   SyntaxError: 'return' in a 'finally' block
+=========================== short test summary info ============================
+ERROR tests/unit/deploy/test_image_supervisor.py
+178 passed, 1 error in 24.72s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T09:28:42.694328+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 94692, "steps": {"snapshot": {"exit": 0, "seconds": 26.9, "tail": "{\"files\": 2354, \"directories\": 192, \"skipped\": 0}", "files": 2354, "directories": 192, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 26.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"collect": 1, "passed": 178}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_image_supervisor.py", "kind": "collect", "fingerprint": "14d0faee9457df1369bb91efab03ee39ae3f9547d85eb710bb3740db35da6e32", "lines": ["E     File \"/work/deploy/router/supervisor_image.py\", line N", "E       return 78", "E       ^^^^^^^^^", "E   SyntaxError: 'return' in a 'finally' block"]}], "skips": {}, "skip_ids": {}}}}}

@@ -1,0 +1,208 @@
+{
+  "status": "READONLY_SOURCE_AUDIT_NOT_IMPLEMENTATION_OR_ACCEPTANCE",
+  "claim": "mainb5cac5b09",
+  "head": "294fd7b6ec2a9e2ed33b04c08930da1ee2752299",
+  "product_source": "db3fa28259eef70e5006fbcf24b7b0b637eaab77",
+  "pins": {
+    "src/trader_safebox/bootstrap.py": "01597ef0f2e0362175befdb59461f15842e14ebb61d4eac38ad24569855de635",
+    "src/trader_safebox/sbx.py": "edbab3354224ebb99d0484cc00fe0698480f03d10873447b48e27dfd10eba3d9",
+    "src/trader_safebox/gate/rootsock.py": "f0e6779de131316ae9adfc27c09b71f5d6a9dfd5d62badf0df24d931ed98d0fc",
+    "src/trader_safebox/gate/conn.py": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b",
+    "src/trader_safebox/gate/admission.py": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+    "src/trader_safebox/gate/peerauth.py": "6cf092f7e4fa00f03f5d60c9562a5c2224ab1018f530714f838e9d46e6056d11",
+    "src/trader_safebox/vault/filevault.py": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+    "src/trader_safebox/vault/filekeys.py": "4511c89259be5d3c5bf60957a4b17f10ee88683e0e2b1a77e3bbdce6f956ae7d",
+    "src/trader_safebox/ledger.py": "77581af382992f9c49a090c26f93446ac83ba3134e996cc54f2ffb1587ac7ef7",
+    "src/trader_safebox/data/MANIFEST.toml": "4b141591c9cf18ce7081fbb614a0c43887f509ef8e4cd42252b1c0b95a240233",
+    "src/trader/admin/vault/production.py": "ac283366f6c002396249a2f0eabfe7cf4b2fe274d98985cf856461e0edec036c",
+    "src/trader/admin/vault/vault.py": "04fd47406983ad57d35058dc75bfa6a8c6a837ebe393edbbf2e5cc7eb23be39d",
+    "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+    "deploy/router/brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+    "deploy/router/bootstrap.toml": "eea4bf545dc8d9ef757c031d79cd400b40441e2b9b0eb9fd401bef283094a625",
+    "deploy/router/supervisor_image.py": "7464e62b4d1e5b0d3888cdd4838052d6638b2db577bb3c484e2942ccc100c892",
+    "deploy/router/Dockerfile": "a1f45e624aa9edc7c65f02921ab9cd84f56a2823d33878413a3d61256b03557c",
+    "tests/safebox/vault/test_shared_kat.py": "b9a3e1519d8685f4ad58f90572aeaaaf329adb6c5998caebdda6b1386128c9b6",
+    "tests/fixtures/vault/linux_vault_v1.json": "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447"
+  },
+  "API_locations": {
+    "src/trader_safebox/bootstrap.py": [
+      {
+        "name": "main",
+        "line": 58
+      }
+    ],
+    "src/trader_safebox/sbx.py": [
+      {
+        "name": "serve_unrestored",
+        "line": 691
+      },
+      {
+        "name": "bootstrap_maintenance",
+        "line": 739
+      },
+      {
+        "name": "main",
+        "line": 744
+      }
+    ],
+    "src/trader_safebox/gate/rootsock.py": [
+      {
+        "name": "serve_root",
+        "line": 55
+      }
+    ],
+    "src/trader_safebox/gate/conn.py": [
+      {
+        "name": "_read_body",
+        "line": 110
+      }
+    ],
+    "src/trader_safebox/gate/admission.py": [
+      {
+        "name": "receive",
+        "line": 106
+      }
+    ],
+    "src/trader_safebox/gate/peerauth.py": [
+      {
+        "name": "write_offer",
+        "line": 172
+      },
+      {
+        "name": "pin_offers",
+        "line": 310
+      }
+    ],
+    "src/trader_safebox/vault/filevault.py": [
+      {
+        "name": "FileVault",
+        "line": 1905
+      },
+      {
+        "name": "open",
+        "line": 1975
+      },
+      {
+        "name": "batch",
+        "line": 2019
+      },
+      {
+        "name": "check",
+        "line": 2067
+      },
+      {
+        "name": "restore",
+        "line": 2086
+      }
+    ],
+    "src/trader_safebox/vault/filekeys.py": [
+      {
+        "name": "derive_intake",
+        "line": 49
+      }
+    ],
+    "src/trader_safebox/ledger.py": [
+      {
+        "name": "observe_existing_ledger",
+        "line": 271
+      }
+    ],
+    "src/trader/admin/vault/production.py": [],
+    "src/trader/admin/vault/vault.py": [],
+    "deploy/router/trader_release.py": [
+      {
+        "name": "main",
+        "line": 861
+      },
+      {
+        "name": "check",
+        "line": 271
+      }
+    ],
+    "deploy/router/brain_release.py": [],
+    "deploy/router/supervisor_image.py": [
+      {
+        "name": "main",
+        "line": 2571
+      },
+      {
+        "name": "check",
+        "line": 1248
+      }
+    ],
+    "tests/safebox/vault/test_shared_kat.py": []
+  },
+  "effective_inputs": {
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "d9751582eec643501703f22757f5f1dbfc5585ed9a9d23f6f3c001ff8d10b769"
+  },
+  "actual_facts": [
+    "Role bootstrap retains parsed key holders but calls maintenance with no holder/derived runtime; no initialized binding owner exists. It always remains maintenance.",
+    "serve_unrestored calls serve_root({},clock): init/import/restore are unavailable, correctly no ACK. RootHandler receives only payload; actual AcceptedConnection has no descriptor receive API (only recv/send), so a native descriptor protocol requires admission.py too. Do not bypass using private _raw.",
+    "FileVault.open authenticates existing index, does NOT create. FileVault.check iterates every encrypted entry, opens/wipes Secret, hence required for full imported-copy authentication; open alone insufficient. generation+batch CAS are exact reusable APIs and conflict causes no publication/entropy.",
+    "Legacy production namespace literal is trader, actual existing Core path /data/vault; use same wire format/public shared KAT without Core import or opening real vault now. Namespace must remain original authenticated one on import.",
+    "ExistingLedger.genesis_sha256 is first real verified row hash, not GENESIS zero link seed. Ledger constructor creates schema and accepts empty chain; it cannot be used as initialization permission.",
+    "Existing image write_offer creates per-peer public offer bytes; pin_offers can establish pins with actual PEER_PINNED records but is not wired as native Root-owned0400 pins producer in this bootstrap. Missing load_pins returns empty DATA; this is not init approval.",
+    "MANIFEST format1 has file kinds/hashes/locks; no sv/state_id/initial selected release. bootstrap wheel version0 is packaging identity, NEVER initial release version.",
+    "No actual SBox release STATE producer, authenticated initial slot/bundle authority, immutable state_id producer, legacy import or coherent whole-state restore handler exists in inspected actual source. Core trader_release/BrainRelease are other owners/schemas, cannot borrow."
+  ],
+  "minimum_real_first_effectful_goal": {
+    "name": "Explicit native Root import-legacy -> authenticated existing-vault publication, then init binding transaction; NOT automatic normal startup",
+    "ordering": "Import is a real missing prerequisite. Do not author a binding API that trusts a caller imported=True receipt or always remains unavailable. Complete native Root wrapper/UID1010 import verification and atomic non-overwriting target publication first, with Root durable intent. Follow immediately with binding once pins/state identity contract is Root-approved.",
+    "contract_needed_before_code": [
+      "fixed once-only read-only legacy mount source path and exact source custody; absent source HELD, no real credentials read by agent",
+      "fixed Root-controlled target/staging layout permissions derived SI private mount, actual1010 vault directory/file ownership600/700; no guessed0750 or chmod original",
+      "closed native Root init/import message+ancillary envelope and frame lifetime from actual peers policy; metadata FDs readonly, fixed count, no general caller FD/path API",
+      "Root durable immutable init/state identity path+format separate from unchanged4field releases/STATE; role marker is not this identity",
+      "actual image pins offer provenance and Root0400 pins publication; no hash from JSON as authority",
+      "literal first ledger event semantics and crash/recovery ordering before exact3 AEAD binding; append new init enum only if Root approves, do not label initialization SBOX_START or invent genesis",
+      "first selected-release provenance and initial unconfirmed slot contract absent; do not fabricate confirmed/current version from package0"
+    ],
+    "proposed_source_lease_first_import": [
+      "NEW deploy/router/safebox_state.py",
+      "deploy/router/wrappers.sh",
+      "deploy/router/supervisor_image.py",
+      "deploy/router/Dockerfile",
+      "scripts/deploy/build_image_context.py",
+      "src/trader_safebox/bootstrap.py",
+      "src/trader_safebox/sbx.py",
+      "src/trader_safebox/gate/rootsock.py",
+      "src/trader_safebox/gate/conn.py",
+      "src/trader_safebox/gate/admission.py",
+      "NEW src/trader_safebox/vault/import_legacy.py",
+      "src/trader_safebox/data/MANIFEST.toml"
+    ],
+    "whole_tests": [
+      "NEW tests/unit/deploy/test_safebox_initialization.py native RootFS/FD/import command cases",
+      "NEW tests/safebox/vault/test_import_legacy.py real public-KAT FileVault open+check/corrupt/nonempty/CAS/atomic failures",
+      "NEW tests/safebox/test_root_initialization_transport.py real UID0/1010 SCM custody/framing/EOF/cancel",
+      "WHOLE tests/safebox/test_unrestored_root_runtime.py only new registered import behavior",
+      "WHOLE tests/unit/deploy/test_image_context.py exact added source member/oracle; all old pins/target/wheels preserved"
+    ],
+    "not_lease": "Root SourceScope23 ACK+precise claims before source, including ownership with Claude SI8 sbx/MF."
+  },
+  "binding_follow_on": {
+    "paths": [
+      "NEW src/trader_safebox/bootstrap_init.py",
+      "NEW src/trader_safebox/vault/state_binding.py",
+      "src/trader_safebox/bootstrap.py",
+      "src/trader_safebox/sbx.py",
+      "src/trader_safebox/gate/rootsock.py",
+      "src/trader_safebox/ledger.py only explicit first-row API if required",
+      "deploy/router/safebox_state.py",
+      "MF + WHOLE actual init/binding/crash/startup tests"
+    ],
+    "algorithm": "Root independently observes mount/imported target/pins/immutable state identity and publishes durable exact intent; actual UID1010 owner uses retained genuine FD3 keys -> derive_intake -> FileVault.open/check, genuine ledger first-row hash and held Root metadata. Canonical exact3 binding is stored using Secret + generation/batch CAS, fsync/read-back/full chain validation. Root rechecks all retained identities and publishes completion. Crash/ACKloss leaves STUCK; explicit identical intent recovery only, no overwrites or alternate genesis. Ordinary start revalidates same authenticated binding BEFORE mutable serve.",
+    "normal_start": "Separate real selected-slot/local-health/confirm producer required; binding complete is not STATE.confirmed, healthy socket readiness, signing/activation or SI9 acceptance. Keep maintenance until whole prerequisites actually hold."
+  },
+  "restore": "Existing FileVault.restore restores authenticated vault backup ONLY. It cannot certify matching ledger/pins/state_id or whole safe-box backup. A coherent authenticated snapshot/Root restore transaction is separate; do not register fake success by calling vault.restore alone.",
+  "tests_required": [
+    "real public-KAT vault source/target; verify EVERY record via .check; corruption, foreign namespace, nonempty target, symlink/hardlink/owner/replacement and losingCAS refuse without source mutation",
+    "native Root0 positivePID/sameNS and genuine1010 descriptor custody, no monkeypatched UID for acceptance",
+    "foreign valid chain DB, changed pins or state identity refuse before mutable normal startup",
+    "crash each cross-owner publication frontier leaves STUCK and original files recoverable; no new confirmed slot",
+    "all original protocol/old tests/bytes/KAT held, no real vault/env/credential access or cross-import"
+  ],
+  "executed": "Source/plan/fixture hashes and AST only; no real vault, environment, credential, CLI, key, mount, native import, restore or source mutation."
+}

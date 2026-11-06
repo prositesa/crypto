@@ -1,0 +1,47 @@
+{
+  "status": "HOST_STATIC_2_GREEN",
+  "projection": "Byteexact intended scripts filenames; empty __init__ package resolution only, explicit current config; no product import/pytest run",
+  "checks": [
+    {
+      "argv": [
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--no-respect-gitignore",
+        "scripts/uid_writer_monitor_core.py",
+        "scripts/uid_writer_monitor.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--check",
+        "scripts/uid_writer_monitor_core.py",
+        "scripts/uid_writer_monitor.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "scripts/uid_writer_monitor_core.py",
+        "scripts/uid_writer_monitor.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ]
+}

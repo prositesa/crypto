@@ -1,0 +1,13 @@
+{
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+    "--strict",
+    "src/trader/store/repos/order_machine.py",
+    "src/trader/sys/service/order_records.py",
+    "src/trader/execution/engine.py",
+    "src/trader/sys/service/oms_runtime.py"
+  ],
+  "exit": 1,
+  "stdout": "src\\trader\\execution\\engine.py:552: error: Non-overlapping identity check (left operand type: \"OrderRecords\", right operand type: \"NativeOrderMachinePort\")  [comparison-overlap]\nsrc\\trader\\execution\\engine.py:554: error: Statement is unreachable  [unreachable]\nsrc\\trader\\sys\\service\\order_records.py:78: error: \"VenueWrites\" has no attribute \"_core\"  [attr-defined]\nsrc\\trader\\sys\\service\\order_records.py:107: error: \"VenueWrites\" has no attribute \"_core\"  [attr-defined]\nsrc\\trader\\sys\\service\\order_records.py:159: error: \"EntryAdmission\" has no attribute \"_repository\"  [attr-defined]\nFound 5 errors in 2 files (checked 4 source files)\n",
+  "stderr": ""
+}

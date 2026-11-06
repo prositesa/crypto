@@ -1,0 +1,78 @@
+{
+  "head": "d7bb97288d3ce2ee99ef48775310144a3fbbae8b",
+  "archive_sha256": "7003fae4ddbdcae4c02a8f02291f32b7b46418cd245b9acee9c35522afbd479e",
+  "file_count": 2345,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "label": "P6-CLAIMED-PREFIX10-ROOT",
+  "case": "claimed-unknown-rootfs",
+  "state": "QUALIFIED_SUPPLEMENTAL_ROOT_ONLY",
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "scope": "SUPPLEMENTAL_NATIVE_X86_ROOT_ONLY; no Router or phase/full-loader acceptance",
+  "command": [
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import runpy,sys,tarfile,pathlib,json\nsys.dont_write_bytecode=True\nsys.path.insert(0,'/work')\nmodule,flag=sys.argv[1:3]\nassert module == 'tests.unit.deploy.test_brain_account_operation_lifecycle' and flag == '--driver-root-claimed-prefix10'\nsys.argv=[module,flag]\ntry:\n    namespace=runpy.run_module(module,run_name='root_prefix10_driver')\n    case_function=namespace['_root_claimed_not_started_case']\n    controls=[]\n    for purpose in ('LOGOUT','REMOVE'):\n        for stage in ('START','LOGOUT_STARTED'):\n            case_function(purpose,stage,'none')\n            controls.append(purpose+':'+stage+':none')\n    for damage in ('home','reason','effect','claim','phase','partial'):\n        case_function('LOGOUT','START',damage)\n        controls.append('LOGOUT:START:'+damage)\n    assert controls == ['LOGOUT:START:none', 'LOGOUT:LOGOUT_STARTED:none', 'REMOVE:START:none', 'REMOVE:LOGOUT_STARTED:none', 'LOGOUT:START:home', 'LOGOUT:START:reason', 'LOGOUT:START:effect', 'LOGOUT:START:claim', 'LOGOUT:START:phase', 'LOGOUT:START:partial'] and len(set(controls)) == 10\n    print(json.dumps({'status':'ROOT_CLAIMED_UNKNOWN_FS_ONLY_PASS','controls':['LOGOUT:START:none', 'LOGOUT:LOGOUT_STARTED:none', 'REMOVE:START:none', 'REMOVE:LOGOUT_STARTED:none', 'LOGOUT:START:home', 'LOGOUT:START:reason', 'LOGOUT:START:effect', 'LOGOUT:START:claim', 'LOGOUT:START:phase', 'LOGOUT:START:partial'],\n                      'account_or_release_accepted':False,'clock_or_factory_accepted':False,\n                      'uid1120_or_arm_accepted':False}),flush=True)\nfinally:\n    roots=list(pathlib.Path('/run').glob('brain-operation-lookup-*'))\n    with tarfile.open('/evidence/retained-fixtures.tar','w',format=tarfile.PAX_FORMAT) as archive:\n        for fixture in sorted(roots):\n            archive.add(fixture,arcname=fixture.name,recursive=True)\n",
+    "tests.unit.deploy.test_brain_account_operation_lifecycle",
+    "--driver-root-claimed-prefix10"
+  ],
+  "runner_script_sha256": "81c8079107659d4ee4cb6805eea3c0a63d329a691622c907cec0136f90c37499",
+  "exit": 0,
+  "timed_out": false,
+  "seconds": 44.07972569996491,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "native": {
+    "started_utc": "2026-11-06T10:27:43.051739+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 52384,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 31.5,
+        "tail": "{\"files\": 2345, \"directories\": 192, \"skipped\": 0}",
+        "files": 2345,
+        "directories": 192,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.6,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 0.8,
+        "tail": ""
+      }
+    }
+  },
+  "report": {
+    "status": "ROOT_CLAIMED_UNKNOWN_FS_ONLY_PASS",
+    "controls": [
+      "LOGOUT:START:none",
+      "LOGOUT:LOGOUT_STARTED:none",
+      "REMOVE:START:none",
+      "REMOVE:LOGOUT_STARTED:none",
+      "LOGOUT:START:home",
+      "LOGOUT:START:reason",
+      "LOGOUT:START:effect",
+      "LOGOUT:START:claim",
+      "LOGOUT:START:phase",
+      "LOGOUT:START:partial"
+    ],
+    "account_or_release_accepted": false,
+    "clock_or_factory_accepted": false,
+    "uid1120_or_arm_accepted": false
+  },
+  "qualified": true,
+  "log_sha256": "d27bbc62e35a2bd7711f24360e6558d765d2996ef95e2bf6bcd47018cd517616",
+  "retained": {
+    "retained-fixtures.tar": "84ff92691f909a05b224e1c56abb4864f01b4f8e3c854e4bb4c7baf1d3f6d652"
+  }
+}

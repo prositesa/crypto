@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "cmd": [
+        "ruff",
+        "check",
+        "tests/unit/deploy/test_safebox_role.py"
+      ],
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "cmd": [
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/deploy/test_safebox_role.py"
+      ],
+      "exit": 0,
+      "output": "1 file already formatted\n"
+    },
+    {
+      "cmd": [
+        "mypy",
+        "--strict",
+        "tests/unit/deploy/test_safebox_role.py"
+      ],
+      "exit": 0,
+      "output": "Success: no issues found in 1 source file\r\n"
+    }
+  ],
+  "inverse_whole_AST_exact": true,
+  "all_asserts_payloads_budgets_unchanged": true,
+  "sha256": "a18a2a2d2428611d5b5499cc948c6c42642b162d353cfaec621df714b54a68df",
+  "native": "UNRUN; failedENC+affected sentinel to run with finalcohort only"
+}

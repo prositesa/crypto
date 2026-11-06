@@ -1,0 +1,111 @@
+{
+  "status": "CLOSED0_BOUNDED_CATALOGUE_AND_NEW50_SOURCE_REVIEW_ONLY",
+  "reviewer": "p6_parent_failure_cleanup NONAUTHOR, part of ONE Root integrated batch",
+  "source": "12b3d1cafb4c615013a668b6ffe2c4959a75a1d6",
+  "source_pins": {
+    "tests/hardening/h5/__init__.py": "1e79cb02274679f3165ebd1d6e1efcca0fb46dda5db0d26005f73d5dc037a2e2",
+    "tests/hardening/h5/catalogue.py": "1baebb14baa3d37ac8e196967d71e3bb3e885dc5476c922e5a9090e836bf3d3a",
+    "tests/hardening/h5/fixtures/__init__.py": "f4236bea63dc158411b2f61dd12c80749a06545a3a9e3eebe80961326f2ef29b",
+    "tests/hardening/h5/fixtures/rows/self.json": "01072d915daa27da04b9114481436e9aa60bc8f4e10995826c4f977285470a58",
+    "tests/hardening/h5/fixtures/target.py": "a1de1b20d8fc0df14f7ec715441fca764f348393dbca55a4f8715de9f2a821f0",
+    "tests/hardening/h5/fixtures/test_target.py": "31ba09c3c43ed1f76a16b5636796aff745d7fd4066f77f8eeecd2fd22e0e3666",
+    "tests/hardening/h5/plugin.py": "252b2983d323d0f1bb2b9acf61bc8e04148c17102f053598759facdd26ebe642",
+    "tests/hardening/h5/rows/assembly.json": "173d9d5a9af55ab9a2b8758ca0d6fd7f8fbf1df80f724681cf044188be89270f",
+    "tests/hardening/h5/rows/exec.json": "5431ef53b3edf42479062d792b654f3aefd1df05e218b651dccb21648b6a4205",
+    "tests/hardening/h5/rows/gate.json": "e1921a1dbfb4b6edf7227c9e365db869a1e63baaf451c42e23da9fb4ffd80bbe",
+    "tests/hardening/h5/rows/h1.json": "73ff3763c518300860137abca05114e3dfb04aaeb3deeab30d92375a033ff118",
+    "tests/hardening/h5/rows/hsuites.json": "cb021fffd07f90c15d6afdb934ce18b468ce84bc6bfbcdce8c164e3290907433",
+    "tests/hardening/h5/rows/m5.json": "558c8b59e86122accf334f4cbf8e48d23a46b92838fce2b2227bc409058a8cd5",
+    "tests/hardening/h5/rows/protect.json": "c43e73950bd713c567d39555311e8c6c65efa83268570d55e36012ce41f76952",
+    "tests/hardening/h5/rows/recon.json": "910f7de449b0e346a19be56b196a738aed5115a7df9d74c58dd5b8ef05c4f7e8",
+    "tests/hardening/h5/runner.py": "b3c950c562d5df300ad5ca06405cedd502d7bb7362c4a69e13d75a4d3727c5ab",
+    "tests/hardening/h5/test_exec_kills.py": "f4dfccd6a2239de7f7211638a86ee66decf219989109bc42f39040bac989d500",
+    "tests/hardening/h5/test_gate_kills.py": "ec7aaea699ea8cf19befd4b0291202b744fb4da70c8a33a9a814371bad2514f0",
+    "tests/hardening/h5/test_harness_self.py": "ae388478777c04fe111117219b06fc9bfdab6fbc0905eaf8982e4c5f772a192b",
+    "tests/hardening/h5/test_hsuites_kills.py": "f2abb3ed1bc0b58ea398fb21babaf62f3c04163d1a2f41f8e2b831d4f820fcb0",
+    "tests/hardening/h5/test_mutation_round.py": "bae1e53095f7f1fb33d6208f0a9cf8ccce6c47b3459c2cec37dab2e960d6898c",
+    "tests/hardening/h5/test_protect_kills.py": "e8f8a7650d6e83574e4d217460243e819ce2df03a56d36f8cf481286d37d7681",
+    "tests/hardening/h5/test_recon_kills.py": "ebeda0bf6bb9e4a14cb6f8a5e5fac8d76e4b1c86c9cb5b9380b67787e7e5c9f4"
+  },
+  "effective_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "primary_H5": "1815-1817: every M5-01..94, F01..07, H1-H4 >=25 new",
+    "amendment5": "2300 adds gate mutations;2290-2296 retains E19 realkill/CP-PWR/egress/CSB separately",
+    "method_adoption": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\hardening\\h5\\ROOT_METHOD_ADOPTION_20261106.json",
+    "E1_E2": "1079-1109 and1169-1179 currentfault verification clarifications; originalundefined numberedlabels stayUNKNOWN; separate Root native releases still required"
+  },
+  "findings": [],
+  "catalogue": {
+    "rows": 406,
+    "RUN": 220,
+    "IN_SUITE": 78,
+    "UNKNOWN": 108,
+    "numbered_M5": 95,
+    "numbered_unknown": 45,
+    "numbered_split": "M5-91a/b (two retained distinct cap producers), not duplicate95th semantic requirement",
+    "F": 7,
+    "H1_H4": 75,
+    "newfaults": 50,
+    "unknown_partition": "45 numbered originals +5 role UNKNOWN with NEW links +56 informative HSI7 +2 no-target obsolete/deferred =108. Original E1 four +E2 seven roles preserved, no recovered equivalence."
+  },
+  "complete_static_census": "ALL406_STATIC_CENSUS verifies all220 RUN uniqueanchors/mutantASTchanges, literal designated oracle definitions;78IN_SUITE literalnames;108UNKNOWN notes/no payload. No import/execution. Nine harness-self rows outside rows/*.json intentionally excluded.",
+  "new50_review": "All50 independently read producer replacements and designated complete oracle functions; source-valid meaningful fault currentcontract links; per-row primarycites/anchors/oracles retained NEW50_AUDIT+NEW50_DISPOSITIONS. 39slot-named NEW IDs cosmetic deviation from method actualtask naming, actualtask stated in fault/note; no false originalkill equivalence. Root may normalize naming without changing fault semantics.",
+  "causal_examples": [
+    {
+      "id": "NEW-E2-CF-01",
+      "producer": "exec_machine.py:576",
+      "reason": "CANCELED/EXPIRED z0 then nativeNEW z0 remains constructor-valid; regression would change state and designated assertion, not fail constructor/setup."
+    },
+    {
+      "id": "NEW-M5-58-CF01",
+      "producer": "authority.py:377",
+      "reason": "Moves actual lva/live flag before fallibleaudit. Test expects same AUDIT_FAILED then asserts live_authorizedFalse, detecting effect-beforeaudit rather than accepting generic exception."
+    },
+    {
+      "id": "NEW-M5-90-CF01",
+      "producer": "outbox.py:52",
+      "reason": "ACK-beforeconsumer mutant retains same original RuntimeError; postcall cursorNone and laterreplay assertions expose lostevent; not unrelated exceptionkill."
+    },
+    {
+      "id": "NEW-M5-03/06",
+      "producer": "engine.py:923/925",
+      "reason": "Distinct CREATEDsettlement vsSENTunknown restart branches and actualreservation/state/send-count oracles. These are in-process resume faults; explicitly NOT E19SIGKILL acceptance."
+    },
+    {
+      "id": "NEW-M5-77-CF01",
+      "producer": "paper/wire.py:66",
+      "reason": "fapi23ms/dapi47ms measured separately; hardcodingfapi changes dapi eventdelay asserted23.5ms, no favorablezero fallback."
+    }
+  ],
+  "inventory_reconciliation": {
+    "original_sha256": "e97825417013ccf8d9a1285ca04142a150bfdf1f33bc1ec5a1447bb5ab99833b",
+    "equation": "325 +20 renames(net0) +M5-91split(net1) -H3-G3(regression-only1) +81additional rows =406",
+    "unexplained_old_missing": 0,
+    "proof": "INVENTORY_RECONCILIATION.json",
+    "old_UNKNOWN70": "47 retainUNKNOWN by sameID;23 were known review-survivor fault meanings lacking verified oracle/campaign, now explicit currentanchors/oracles; this does not recover absent original bytepayload or historicalkill. Keep oldinventory immutable.",
+    "critic349": "Original critic349inventory/payload not retained in supplied bounded canonical evidence; count+24 UNKNOWN; no fabricated reconstruction."
+  },
+  "scope_disposition": {
+    "unnumbered": "H5-TABLE57-63 discloses unnumbered E4/E5/E7/E11/E18/E19 with no H5row. PrimaryH5 exactenumeration does not byitself demand allunnumbered tasklabels as additionalrows; not sourcefinding. Underlying task mutation acceptance remains with owners; cannot callwholeP5complete.",
+    "E18": "Primary1720-1742 conditional U3 tool.sock task; not superseded by catalogue or absentproducer. Required task acceptance must follow effective U3/phase6 handoff and actualowner.",
+    "E19": "1752-1765 +AM5 CP-PWR nativekill/golden campaign remainsOPEN whenabsent; NEWinprocess03/06 not substitution.",
+    "HSI7": "56informativeSI6/SI7/SI8 rows remainUNKNOWN not claimedH5kills; separate SIHSI7 owns them. AM5H5 gate rows included separately.",
+    "E16_E17": "Typedphrase removedbylateruserdecision therefore no target valid; coreportalCSRF deferred under currentdeclaredphase17, no inventedkill."
+  },
+  "receipt_limits": {
+    "raws": "RAW729_RECEIPTS.json exactA/B logs729pass each/0skip/fail/deselect; no re-run",
+    "identity_gap": "12b3 Git2154 tracked; rawsnapshot2156 with no outer map/ZIP/imagebeforeafter proof available in citedrawlogs. Do NOT fabricate2file explanation or infer exactGit qualification; parent must inspect retained originalworking manifest/sourcebasis.",
+    "IN_SUITE": "Catalogue729 run proves collection, NOT execution/kill of78 named tests. Hsuite area/trainingfullgate evidence needed on actualsourceinputs.",
+    "source_review_not_acceptance": "No native/campaign execution by reviewer. Root E1/E2 releases, currentarm64, authoritativefullgate, finalV/container/release/verifiedmerge remain separate. 729focused passes are not wholeH5/P5 acceptance."
+  },
+  "artifacts": [
+    "SOURCE_PINS.json",
+    "NEW50_AUDIT.json",
+    "NEW50_DISPOSITIONS.json",
+    "ALL406_STATIC_CENSUS.json",
+    "INVENTORY_RECONCILIATION.json",
+    "RAW729_RECEIPTS.json"
+  ],
+  "no_mutation": "No projectsource/HANDOFF/native/test imports/runs/branch edits"
+}

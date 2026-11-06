@@ -1,0 +1,13 @@
+{
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "src/trader/store/repos/order_machine.py",
+    "src/trader/sys/service/order_records.py",
+    "src/trader/execution/engine.py",
+    "src/trader/sys/service/oms_runtime.py"
+  ],
+  "exit": 1,
+  "stdout": "magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\n   --> src\\trader\\store\\repos\\order_machine.py:748:41\n    |\n746 |                 or current.state is not OrderState.CREATED\n747 |                 or dispatch.state != \"NOT_SENT\"\n748 |                 or dispatch.revision != 2\n    |                                         ^\n749 |                 or dispatch.sent_utc_ns is not None\n750 |             ):\n    |\n\nFound 1 error.\n",
+  "stderr": ""
+}

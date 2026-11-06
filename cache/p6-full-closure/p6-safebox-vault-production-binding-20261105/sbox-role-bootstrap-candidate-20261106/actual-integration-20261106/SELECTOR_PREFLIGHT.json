@@ -1,0 +1,44 @@
+{
+  "tests/unit/deploy/test_safebox_role.py": {
+    "literal_cases": 13,
+    "dynamic": []
+  },
+  "tests/unit/deploy/test_safebox_bootstrap_context.py": {
+    "literal_cases": 12,
+    "dynamic": []
+  },
+  "tests/unit/deploy/test_image_context.py": {
+    "literal_cases": null,
+    "dynamic": [
+      "test_source_identity_is_explicit_and_closed",
+      "test_missing_required_tracked_input_is_refused"
+    ]
+  },
+  "tests/unit/deploy/test_image_supervisor.py": {
+    "literal_cases": null,
+    "dynamic": [
+      "test_malformed_transport_is_fixed_bounded_and_never_echoes_value"
+    ]
+  },
+  "tests/safebox/gate/test_ledger_sbx.py": {
+    "literal_cases": null,
+    "dynamic": [
+      "test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop"
+    ]
+  },
+  "tests/safebox/test_existing_state_startup.py": {
+    "literal_cases": 15,
+    "dynamic": []
+  },
+  "tests/safebox/test_charter.py": {
+    "literal_cases": null,
+    "dynamic": [
+      "test_swapped_or_noncanonical_decision_is_refused",
+      "test_proposal_bytes_respect_exact_utf8_and_explicit_human_budget"
+    ]
+  },
+  "tests/safebox/test_unrestored_root_runtime.py::test_bootstrap_entry_always_uses_unrestored_path_even_when_private_files_exist": {
+    "literal_cases": 1,
+    "dynamic": []
+  }
+}

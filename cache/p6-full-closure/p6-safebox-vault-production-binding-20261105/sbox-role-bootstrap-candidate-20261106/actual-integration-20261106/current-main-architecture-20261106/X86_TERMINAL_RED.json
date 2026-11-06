@@ -1,0 +1,25 @@
+{
+  "status": "ACTUAL_RED",
+  "result": {
+    "head": "2d8a0e6418e0516a17e9d9f63b41aa381a9bc3d0",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "258bdb4109353754b8ab8a985620f98f8a06d805cff39779f5fb80e0291b5d95",
+    "acceptance_exit": 1
+  },
+  "passed": 23,
+  "failed": 3,
+  "skips": 0,
+  "source_head_index_status": "",
+  "image_before_after": {
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "owned_label_absent": true,
+  "ARM": "NOT_STARTED_AFTER_X86_RED; .3unused/released Root",
+  "causes": [
+    "PR128script4unregistered direct hostclockreads",
+    "ownedRole sentinel subprocess text no explicitencoding",
+    "inheritedPR48 AttestStore actual ownDB opener omitted in wholeSWfixture"
+  ],
+  "no_replay": "178+57+23 retain originalresults, only failed/actuallyaffected later"
+}

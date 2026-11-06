@@ -1,0 +1,112 @@
+--- v2/monitor_core.py
++++ v3/monitor_core.py
+@@ -73,6 +73,7 @@
+         self.cleanup_failed = False
+         self.claimed = False
+         self.active = False
++        self.started = False
+         self.saved_callbacks: dict[int, Callable[..., object] | None] = {}
+         self.saved_local: dict[CodeType, int] = {}
+         self.saved_global = 0
+@@ -111,6 +112,7 @@
+             # PY_UNWIND is NOT a local event. Do not pass it to set_local_events.
+             self.active = True
+             sys.monitoring.set_events(TOOL, ev.PY_UNWIND)
++            self.started = True
+         except BaseException:
+             self.close()
+             raise
+@@ -298,8 +300,10 @@
+             "ambiguous_identity": self.ambiguous,
+             "cleanup_failed": self.cleanup_failed,
+             "tool_released": not self.claimed,
++            "successful_start": self.started,
+             "completeness": "UNKNOWN"
+-            if any(
++            if not self.started
++            or any(
+                 (self.dropped, self.capture_failed, self.ambiguous, self.cleanup_failed, open_spans)
+             )
+             else "BOUNDED_EVENTS",
+--- v2/uid_writer_monitor.py
++++ v3/uid_writer_monitor.py
+@@ -28,6 +28,14 @@
+ 
+ def _refuse(code: str) -> NoReturn:
+     raise MonitoringUnavailableError(code)
++
++
++def _classification(*, failed: bool, unavailable: bool, events: object) -> str:
++    if not failed:
++        return "NONREPRODUCTION_CONTEXT_UNKNOWN"
++    if unavailable or not events:
++        return "FAILED_CONTEXT_UNKNOWN"
++    return "FAILED_CONTEXT_OBSERVED"
+ 
+ 
+ @pytest.hookimpl(hookwrapper=True, tryfirst=True)
+@@ -75,9 +83,9 @@
+         value = {
+             "format": "writer-preunwind-monitor.v2",
+             "nodeid": item.nodeid,
+-            "classification": "FAILED_CONTEXT_OBSERVED"
+-            if failed
+-            else "NONREPRODUCTION_CONTEXT_UNKNOWN",
++            "classification": _classification(
++                failed=failed, unavailable=state["unavailable"], events=report.get("events")
++            ),
+             "unavailable": state["unavailable"],
+             "observation": report,
+             "limits": (
+--- v2/selftest_monitor.py
++++ v3/selftest_monitor.py
+@@ -1,5 +1,6 @@
+ """Isolated stdlib DATA only. Never imports project code, pytest or native fixtures."""
+ 
++import ast
+ import importlib.util
+ import json
+ import subprocess
+@@ -51,6 +52,9 @@
+     assert seen[0] >= 3
+     assert sys.monitoring.get_tool(core.TOOL) is None
+     assert monitor.claimed is False
++    assert monitor.report()["successful_start"] is False
++    assert monitor.report()["completeness"] == "UNKNOWN"
++    assert monitor.report()["events"] == []
+     print(json.dumps({"audit_partial_setup_cleanup": True}))
+ 
+ 
+@@ -212,6 +216,9 @@
+         else:
+             raise AssertionError("busy tool stolen")
+         refused.close()
++        assert refused.report()["successful_start"] is False
++        assert refused.report()["completeness"] == "UNKNOWN"
++        assert refused.report()["events"] == []
+         assert sys.monitoring.get_tool(core.TOOL) == "owned-by-data-other"
+     finally:
+         sys.monitoring.free_tool_id(core.TOOL)
+@@ -287,6 +294,22 @@
+     assert not any(e["lane"] == "WORKER" for e in monitor.report()["events"])
+     completed.append("concurrent-identical-operation-never-guessed-by-queue-order")
+ 
++    # Execute only the actual pure classifier AST in stdlib DATA, no pytest/project imports.
++    adapter = ast.parse(Path(__file__).with_name("uid_writer_monitor.py").read_text(encoding="utf-8"))
++    classifier = next(node for node in adapter.body
++                      if isinstance(node, ast.FunctionDef) and node.name == "_classification")
++    namespace = {}
++    exec(compile(ast.Module(body=[classifier], type_ignores=[]), "actual-diagnostic-classifier", "exec"), namespace)
++    classify = namespace["_classification"]
++    assert classify(failed=True, unavailable=True, events=[]) == "FAILED_CONTEXT_UNKNOWN"
++    assert classify(failed=True, unavailable=False, events=[]) == "FAILED_CONTEXT_UNKNOWN"
++    partial = [{"event": "START"}]
++    assert classify(failed=True, unavailable=True, events=partial) == "FAILED_CONTEXT_UNKNOWN"
++    assert partial == [{"event": "START"}]
++    assert classify(failed=True, unavailable=False, events=partial) == "FAILED_CONTEXT_OBSERVED"
++    assert classify(failed=False, unavailable=False, events=partial) == "NONREPRODUCTION_CONTEXT_UNKNOWN"
++    completed.append("actual-classifier-empty-unavailable-partial-never-observed-complete")
++
+     # Native tool ownership changed by an independent DATA actor: do not free it.
+     monitor = core.Monitor(DataWriter)
+     monitor.start()

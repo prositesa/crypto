@@ -1,0 +1,88 @@
+{
+  "head": "b164416020c93e85fa15eccf4a31dc02c29c380f",
+  "archive_sha256": "9dbe902d86828d1a5c99d760ccc463b86d42761387ae0e9f129048b0a729861d",
+  "file_count": 2107,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-ROOT-CLOCK-B164-NEW8-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_kernel_expiration_wins_even_with_ready_payload",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_one_kernel_deadline_spans_report_then_real_child_reap",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_failed_timer_arm_closes_real_descriptor",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_expired_operation_still_stops_and_reaps_owned_child",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_timer_failure_still_attempts_owned_reap",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_allocation_refusal_precedes_any_fork",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_close_failure_still_retires_other_real_fds_and_reaps_owned_child"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-safebox-vault-production-binding-20261105\\governed-root-control-20261106\\clock-repair-v1\\native-x86\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-ROOT-CLOCK-B164-NEW8-X86",
+    "--",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_kernel_expiration_wins_even_with_ready_payload",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_one_kernel_deadline_spans_report_then_real_child_reap",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_failed_timer_arm_closes_real_descriptor",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_expired_operation_still_stops_and_reaps_owned_child",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_timer_failure_still_attempts_owned_reap",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_allocation_refusal_precedes_any_fork",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_close_failure_still_retires_other_real_fds_and_reaps_owned_child"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 49.39250699989498,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-ROOT-CLOCK-B164-NEW8-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T10:22:40.022074+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 62396,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 36.4,
+        "tail": "{\"files\": 2107, \"directories\": 191, \"skipped\": 0}",
+        "files": 2107,
+        "directories": 191,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.8,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 5.0,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 8
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "1cb29eb2bfffce723b4aa671fdbdbadbe0ec4f99f007ae28097926c892975213"
+}

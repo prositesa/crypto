@@ -1,0 +1,119 @@
+--- a/deploy/router/entrypoint.sh
++++ b/deploy/router/entrypoint.sh
+@@ -13,13 +13,13 @@
+     done < /proc/self/mountinfo
+     # This observation never grants normal mode; the Root supervisor independently remeasures.
+     unset _sbox_mounts _sbox_id _sbox_parent _sbox_dev _sbox_root _sbox_path _sbox_rest
+-    env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/ \
+-        /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py \
+-        --prepare-role sbox 3<&- || exit 78
+     unset _trader_current _trader_next
+     _trader_current=${TRADER_VAULT_KEY-}
+     _trader_next=${TRADER_VAULT_KEY_NEXT-}
+     unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT
++    env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/ \
++        /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py \
++        --prepare-role sbox 3<&- || exit 78
+     _sbox_nl='
+ '
+     _sbox_cr=$(printf '\r')
+--- a/scripts/deploy/build_sbox_bootstrap.py
++++ b/scripts/deploy/build_sbox_bootstrap.py
+@@ -7,6 +7,7 @@
+ from __future__ import annotations
+ 
+ import base64
++import csv
+ import hashlib
+ import io
+ import json
+@@ -71,14 +72,15 @@
+         ),
+         _DIST + "bootstrap-source.json": census,
+     }
+-    records = []
++    records = io.StringIO(newline="")
++    writer = csv.writer(records, lineterminator="\n")
+     for name, data in sorted(members.items()):
+         digest = (
+             base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode("ascii")
+         )
+-        records.append(f"{name},sha256={digest},{len(data)}\n")
+-    records.append(_DIST + "RECORD,,\n")
+-    members[_DIST + "RECORD"] = "".join(records).encode("ascii")
++        writer.writerow((name, "sha256=" + digest, str(len(data))))
++    writer.writerow((_DIST + "RECORD", "", ""))
++    members[_DIST + "RECORD"] = records.getvalue().encode("utf-8")
+     result = io.BytesIO()
+     with zipfile.ZipFile(result, "w", compression=zipfile.ZIP_DEFLATED) as wheel:
+         for name, data in sorted(members.items()):
+--- a/tests/unit/deploy/test_safebox_bootstrap_context.py
++++ b/tests/unit/deploy/test_safebox_bootstrap_context.py
+@@ -10,7 +10,8 @@
+ import zipfile
+ 
+ import pytest
+-from scripts.deploy.build_sbox_bootstrap import BootstrapBuildError, distribution
++from deploy.router import release_manifest as rm
++from scripts.deploy.build_sbox_bootstrap import WHEEL_NAME, BootstrapBuildError, distribution
+ 
+ 
+ def source() -> dict[str, bytes]:
+@@ -79,3 +80,14 @@
+     with zipfile.ZipFile(io.BytesIO(wheel)) as archive:
+         assert not any(name.startswith("trader/") for name in archive.namelist())
+         assert not any("STATE" in name or "confirmed" in name for name in archive.namelist())
++
++
++@pytest.mark.parametrize("member", ["data/comma,name.json", 'data/quote"name.json'])
++def test_record_csv_names_pass_the_existing_strict_wheel_verifier(member: str) -> None:
++    values = source()
++    values["src/trader_safebox/" + member] = b"public package DATA"
++    wheel, census = distribution(values)
++    assert distribution(values) == (wheel, census)
++    observed = rm.inspect_wheel(WHEEL_NAME, wheel, rm.Target("cp314", "manylinux_2_41_aarch64"))
++    assert observed == rm.wheel_name(WHEEL_NAME)
++    assert rm.wheel_contents(wheel)["trader_safebox/" + member] == b"public package DATA"
+--- a/tests/unit/deploy/test_safebox_role.py
++++ b/tests/unit/deploy/test_safebox_role.py
+@@ -274,3 +274,40 @@
+ if __name__ == "__main__":
+     assert sys.argv[1:] == ["--root-sbox-role"]
+     _root_sbox_role()
++
++
++def test_first_external_sbox_boundary_cannot_inherit_public_key_sentinels(tmp_path: Path) -> None:
++    text = (ROOT / "deploy/router/entrypoint.sh").read_text(encoding="utf-8")
++    prefix = text.split("    _sbox_nl=", 1)[0] + "fi\n"
++    sentinel = tmp_path / "env"
++    sentinel.write_text(
++        "#!" + sys.executable + "\n"
++        "import json, os\n"
++        "print(json.dumps({name: name in os.environ for name in "
++        "('TRADER_VAULT_KEY','TRADER_VAULT_KEY_NEXT','_trader_current','_trader_next')}))\n"
++        "raise SystemExit(73)\n",
++        encoding="utf-8",
++    )
++    sentinel.chmod(0o700)
++    result = subprocess.run(
++        ["/bin/sh", "-c", prefix],
++        env={
++            "PATH": str(tmp_path),
++            "ROLE": "sbox",
++            "TRADER_VAULT_KEY": "PUBLIC_CURRENT",
++            "TRADER_VAULT_KEY_NEXT": "PUBLIC_NEXT",
++            "_trader_current": "PUBLIC_OLD_EXPORT",
++            "_trader_next": "PUBLIC_OLD_EXPORT",
++        },
++        capture_output=True,
++        text=True,
++        check=False,
++    )
++    assert result.returncode == 78
++    assert json.loads(result.stdout) == {
++        "TRADER_VAULT_KEY": False,
++        "TRADER_VAULT_KEY_NEXT": False,
++        "_trader_current": False,
++        "_trader_next": False,
++    }
++    assert result.stderr == ""

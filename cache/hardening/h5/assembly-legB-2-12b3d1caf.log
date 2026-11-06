@@ -1,0 +1,19 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/hardening/h5
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+........................................................................ [ 49%]
+........................................................................ [ 59%]
+........................................................................ [ 69%]
+........................................................................ [ 79%]
+........................................................................ [ 88%]
+........................................................................ [ 98%]
+.........                                                                [100%]
+729 passed in 1782.03s (0:29:42)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T09:28:23.091524+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 247600, "steps": {"snapshot": {"exit": 0, "seconds": 64.7, "tail": "{\"files\": 2156, \"directories\": 198, \"skipped\": 0}", "files": 2156, "directories": 198, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 1784.5, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 729}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN H5-ASSEMBLY-B: pytest-B
+exit 0

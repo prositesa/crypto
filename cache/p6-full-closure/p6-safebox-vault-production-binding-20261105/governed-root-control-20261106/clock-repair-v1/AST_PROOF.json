@@ -1,0 +1,24 @@
+{
+  "old_functions": 13,
+  "old_unchanged": 12,
+  "changed_observer_only": [
+    "test_close_failure_still_retires_other_real_fds_and_reaps_owned_child"
+  ],
+  "added_functions": [
+    "test_kernel_expiration_wins_even_with_ready_payload",
+    "test_one_kernel_deadline_spans_report_then_real_child_reap",
+    "test_failed_timer_arm_closes_real_descriptor",
+    "test_expired_operation_still_stops_and_reaps_owned_child",
+    "test_timer_failure_still_attempts_owned_reap",
+    "test_allocation_refusal_precedes_any_fork"
+  ],
+  "added_literal_cases": 7,
+  "hostclock_calls": [],
+  "reserved_request": false,
+  "unchanged_inputs": [
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "original_native_assertions": "All fd/reaped/error guards retained. calls equality observer extended to originalFDprefix +2new ownedpidfd/timer retirements; acknowledged by Root.",
+  "native": "UNRUN"
+}

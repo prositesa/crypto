@@ -1,0 +1,40 @@
+{
+  "status": "PROPOSAL_ONLY_PENDING_ROOT_DISPOSITION_NO_NATIVE",
+  "head": "f086850e8138184a50594163953d9a73ddba3bcd",
+  "pins": {
+    "scripts/linux_gate.py": "4cf03430f40d582f289270ebec281fad7d23b823905416c2f3b9979b29581fd8",
+    "scripts/linux_si9_root_control.py": "3aaaadfa24996e23ce53bef1a87d002a2114b31b75f7084e381dbb9bfd64d820",
+    "tests/unit/scaffold/test_linux_gate_router.py": "0e889df5caa762e219c114af54831c57a0d6680b80aabe87e258f49ce9bb3ada",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "af9b6195ad4a1a918a9d2cf94611cfe199a29bb93753f866a8839d3816793fca"
+  },
+  "confirmed_failure": "CLK architecture scans ALL_CODE including scripts; four time.monotonic reads violate existing rule. No exemption proposed.",
+  "mechanism": {
+    "operation": "One os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC|os.TFD_NONBLOCK), os.timerfd_settime_ns(initial=10_000_000_000, interval=0) at unchanged original operation budget start. No gettime/read current clock and no rearm.",
+    "report": "select report_read and same timerfd; expiration wins simultaneous readiness; leave expiration unread so readiness remains latched.",
+    "child": "Retain native pidfd for owned fork child. select pidfd and same operation timerfd; expiry refuses even if child simultaneously ready; only actual waitpid confirms reaping.",
+    "failure_containment": "After ownership-confirmed SIGKILL, one separate existing2-second timerfd bounds containment; never renew operation deadline. Attempt every owned FD retirement and child stop/reap even if one close fails.",
+    "unsupported": "Missing timerfd/pidfd API or syscall failure before fork refuses. No host-clock fallback.",
+    "meaning": "Relative one-shot timer establishes kernel-held fixed expiration. Not a supplied numeric absolute timestamp and not TFD_TIMER_ABSTIME."
+  },
+  "tests_proposed": [
+    "actual Linux timerfd expiration latched across waits, no rearm",
+    "simultaneous report/expiry fails closed",
+    "owned child pidfd exit followed by real waitpid",
+    "deadline expiration still all FD cleanup and owned child kill/reap",
+    "timer construction/arming/pidfd/close failure controls preserve retirement uncertainty",
+    "AST guard forbids host-clock call and unchanged budget/constants/ordinary router and broker nodes"
+  ],
+  "runtime_support": {
+    "primary": "https://docs.python.org/3.14/library/os.html#timer-file-descriptors",
+    "documented": "Added Python3.13; Linux>=2.6.27 glibc>=2.8. timerfd selectable. pidfd_open already used by existing linux_gate._wait_gone.",
+    "actual_target": "UNRUN; prior actual target Python3.14.8 is retained evidence, not proof timerfd syscall works. First governed native run must qualify it."
+  },
+  "boundaries": [
+    "No product Clock change or script exemption",
+    "No budgets, wire schema, UID broker or ordinary legs change",
+    "Prior mechanical PASS remains historical source only",
+    "No native execution before Root review",
+    "No hard wall for uninterruptible kernel IO"
+  ],
+  "next": "Root disposition of mechanism, then exact existing4-path implementation and source/static review before privileged run."
+}

@@ -1,0 +1,230 @@
+[
+  {
+    "cmd": [
+      "ruff",
+      "check",
+      "deploy/router/supervisor.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "format",
+      "--check",
+      "deploy/router/supervisor.py"
+    ],
+    "exit": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "check",
+      "deploy/router/supervisor_image.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "format",
+      "--check",
+      "deploy/router/supervisor_image.py"
+    ],
+    "exit": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "check",
+      "scripts/deploy/build_image_context.py"
+    ],
+    "exit": 1,
+    "output": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> scripts\\deploy\\build_image_context.py:30:1\n   |\n28 |       sys.path.insert(0, str(Path(__file__).resolve(strict=True).parents[2]))\n29 |\n30 | / from deploy.router import release_manifest as rm\n31 | | from scripts.deploy.build_sbox_bootstrap import WHEEL_NAME, distribution\n   | |________________________________________________________________________^\n32 |\n33 |   SAFEBOX_LOCK: Final = \"deps/locks/safebox.lock\"\n   |\nhelp: Organize imports\n   |\n30 | from deploy.router import release_manifest as rm\n31 +\n32 | from scripts.deploy.build_sbox_bootstrap import WHEEL_NAME, distribution\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "format",
+      "--check",
+      "scripts/deploy/build_image_context.py"
+    ],
+    "exit": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "check",
+      "scripts/deploy/build_sbox_bootstrap.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "format",
+      "--check",
+      "scripts/deploy/build_sbox_bootstrap.py"
+    ],
+    "exit": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "check",
+      "src/trader_safebox/bootstrap.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "format",
+      "--check",
+      "src/trader_safebox/bootstrap.py"
+    ],
+    "exit": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "check",
+      "src/trader_safebox/sbx.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "format",
+      "--check",
+      "src/trader_safebox/sbx.py"
+    ],
+    "exit": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "check",
+      "tests/safebox/test_unrestored_root_runtime.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "format",
+      "--check",
+      "tests/safebox/test_unrestored_root_runtime.py"
+    ],
+    "exit": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "check",
+      "tests/unit/deploy/test_image_context.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "format",
+      "--check",
+      "tests/unit/deploy/test_image_context.py"
+    ],
+    "exit": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "check",
+      "tests/unit/deploy/test_image_supervisor.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "format",
+      "--check",
+      "tests/unit/deploy/test_image_supervisor.py"
+    ],
+    "exit": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "check",
+      "tests/unit/deploy/test_safebox_bootstrap_context.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "format",
+      "--check",
+      "tests/unit/deploy/test_safebox_bootstrap_context.py"
+    ],
+    "exit": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "check",
+      "tests/unit/deploy/test_safebox_role.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "format",
+      "--check",
+      "tests/unit/deploy/test_safebox_role.py"
+    ],
+    "exit": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "check",
+      "src/trader_safebox/ledger.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "cmd": [
+      "ruff",
+      "format",
+      "--check",
+      "src/trader_safebox/ledger.py"
+    ],
+    "exit": 1,
+    "output": "unformatted: File would be reformatted\n   --> src\\trader_safebox\\ledger.py:226:1\n    |\n225 |         return self._ledger.append_in(self, kind, fields)\n226 +\n227 +\n228 | @dataclass(frozen=True, slots=True)\n    |\n\n1 file would be reformatted\n"
+  }
+]

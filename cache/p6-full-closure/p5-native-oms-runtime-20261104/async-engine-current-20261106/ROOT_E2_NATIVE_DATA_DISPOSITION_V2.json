@@ -1,0 +1,43 @@
+{
+  "status": "ROOT_FINAL_NATIVE_DATA_SOURCE_SCOPE22_AUTHORIZED_BEFORE_CODE",
+  "supersedes": "1d01e33123017ae045c7aca08e81d4b1724b8f9514cace4cab443eb53cd9c3ea",
+  "why": "Narrower existing Domain model already represents SENT/signunknown. AM5 requires native audited MARK_SENT before signing; explicit closed Store materialization can preserve old pure TX2 full-timing behavior and avoid changing Domain API. No source had been authored under prior23-path proposal.",
+  "owner": "Root01a187fc / E11 / win-naji",
+  "source_basis": "currentPR130b603; new claimed codex/p5-native-order-machine temporaryreviewtree after ownclaim+push, latestmain docs/input qualification ordinary; sharedcache+memory canonical",
+  "source_paths": [
+    "NEW src/trader/store/migrations/0005_order_machine.sql",
+    "src/trader/store/migrate.py",
+    "src/trader/store/repos/models.py",
+    "NEW src/trader/store/repos/order_machine.py",
+    "src/trader/risk/durable_repository.py",
+    "src/trader/store/repos/risk_publication.py",
+    "src/trader/sys/service/entry_publication.py",
+    "src/trader/sys/service/entry_admission.py",
+    "src/trader/store/journal_db.py",
+    "src/trader/execution/dispatch.py",
+    "src/trader/execution/oms.py",
+    "NEW src/trader/sys/service/order_records.py",
+    "src/trader/sys/service/oms_runtime.py",
+    "src/trader/execution/engine.py",
+    "src/trader/adapters/base/gate_face.py",
+    "src/trader/sys/service/oms_publication.py",
+    "NEW tests/unit/store/test_order_machine.py",
+    "NEW tests/unit/service/test_order_records.py",
+    "tests/unit/service/test_oms_runtime.py",
+    "tests/unit/execution/test_engine.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/adapters/test_gate_face_send_window.py"
+  ],
+  "contract": [
+    "Domain exec_machine.py and old TX2_COMMITTED checks/wholeorder_table stay BYTEEXACT. No new local enum/event or Domain wire/version changes.",
+    "Only fixed native OrderMachine Store validator materializes CLAIMED snapshot from genuinely committed audited native DbJournal SENT transition, in SAME tx2 transaction, with exact previous fullCREATED snapshot/key/requesthash/book/venue/client/rowrevision/nativeboot/actualsameClock mono/horizon and unchanged other state/math. Constructor stateSENT is DATA, NEVER transition proof by itself; no caller-submitted DTO/flag/import/replay can stand in for actual native SQL/audit predecessor.",
+    "Claimed/signunknown sent_exchange_ms stays None; nativeSENT means handed-to-gate per AM5, no exchange acceptance, ABSENT proof, success, resend or clearedreservation. Missing nativebaseline/row after lookup refuses INSIDE original writer transaction (bind actualmachineowner into OMS/oms_publication; no legacy fallback in native mode).",
+    "Actual correlated GateOutcome.sent.sign_ts captured before classification via fixedpre-use typedDATA observation port, with genuine actualface/client/context/SAMEowner/key/requesthash/boot validation. Originalmono/boot preserved; actualsigned data only tightens original conservative horizon using qualified original clock bounds, never extends or guesses UTC/currenttime/0.",
+    "Receipt held in ownedmemory then persisted WITH existing original ACK/fill/O2 transaction. Exactly2pre-sendfsync unchanged; no separate signed-receipt fsync. Lost receipt/crash remains claimed/signunknown+UNKNOWN/write.status/recon. Signedmetadata cannot change state/quantity/reservation or UNKNOWN/terminal to success; exactduplicate idempotent/conflictHELD.",
+    "Actualinitialfullmachine SAMEtx1beforefinancialcheckpoint through fixed NativeEntryPublication/EntryAdmission/DurableRiskRepository/NativeFinancialStore/RiskPublicationRepository, bothfresh/knowncases; no generictransactioncallbacks/posthocinitialization/duplicaterepair.",
+    "Actual verifiedOrderRecords consumed by AsyncRuntime/Engine. Reader verifies canonical/audit/row/financial/nativeboot/Clock bindings; missing/corrupt/foreignbootHELD/recon, no renewedhorizon/resend. Existingoldlegacy APIs preserved explicitly but not silently used when nativeowner active.",
+    "Captured actual registered exec.settle_window_ms only, missingcursor/prepositionNone never zero/absenceproof. Reuse actualRiskCollector/financialrestore/StoreOccupiedInstruments/StoreDispatchContexts. No SafeBoximports/keys/newCoreexchangewrites/Guard/wire changes or fakeproductiondefaults.",
+    "All other prior AM5 transaction/budget/authority/ownership/no-replay/fullgate/review/verifiedmerge constraints retained. No oldREDupgrade or operational factory claim from bounded producer. Sourceoutsideexact22 requires precise extra claim beforeedit; no userhandover needed."
+  ],
+  "phase_closed": false
+}

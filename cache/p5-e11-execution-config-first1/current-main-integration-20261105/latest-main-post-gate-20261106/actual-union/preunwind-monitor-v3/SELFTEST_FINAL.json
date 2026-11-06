@@ -1,0 +1,29 @@
+{
+  "exit": 0,
+  "stdout": {
+    "cases": [
+      "frame-local-binding-future-native-return-privacy-sequential-token",
+      "global-unwind-before-join-running-callback-not-commit",
+      "pending-at-timeout-later-worker-start-identity",
+      "callback-unwind-versus-return-original-error-identity-privacy",
+      "bounded-overflow-unknown",
+      "nonblocking-buffer-contention-does-not-block-producer",
+      "busy-tool-refused-no-steal",
+      "other-tool-disabled-location-and-mask-preserved",
+      "concurrent-identical-operation-never-guessed-by-queue-order",
+      "actual-classifier-empty-unavailable-partial-never-observed-complete",
+      "lost-tool-ownership-does-not-free-replacement",
+      "partial-registration-audit-refusal-always-cleans-owned-state"
+    ],
+    "local_unwind_probe": "REJECTED",
+    "project_or_native_gate_accepted": false,
+    "python": "3.14.6",
+    "status": "ISOLATED_STDLIB_DATA_SELFTEST_ONLY"
+  },
+  "pins": {
+    "monitor_core.py": "f6cf32642c6e84f428c83feca3254af78738a1f58a976f0647b95d887d053d42",
+    "uid_writer_monitor.py": "8c259949aed73e6d4bbdc0ec0842e0f62aec3f7f7d50f2115f0cd5207438f6e6",
+    "selftest_monitor.py": "62f68cb4790bce7c9da5f103ec9e790e5f08427f6e45c9f24c00bfe67d490dce"
+  },
+  "scope": "Original11 stdlibcases plus actualclassifierAST DATA case; reportpredicate affects all so wholeisolatedsuite rerun. No pytest/project/native imports."
+}

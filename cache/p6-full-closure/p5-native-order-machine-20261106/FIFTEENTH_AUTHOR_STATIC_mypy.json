@@ -1,0 +1,13 @@
+{
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+    "--strict",
+    "src/trader/store/repos/order_machine.py",
+    "src/trader/sys/service/order_records.py",
+    "src/trader/execution/engine.py",
+    "src/trader/sys/service/oms_runtime.py"
+  ],
+  "exit": 1,
+  "stdout": "src\\trader\\sys\\service\\order_records.py:82: error: Redundant cast to \"BinanceTradeFace\"  [redundant-cast]\nsrc\\trader\\sys\\service\\order_records.py:97: error: Argument 1 to \"NativeGateData\" has incompatible type \"GateWriter | None\"; expected \"SignedVenueClient\"  [arg-type]\nFound 2 errors in 1 file (checked 4 source files)\n",
+  "stderr": ""
+}

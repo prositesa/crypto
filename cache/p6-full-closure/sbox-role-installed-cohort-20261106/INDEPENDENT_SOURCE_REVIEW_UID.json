@@ -1,0 +1,26 @@
+{
+  "status": "OPEN_SOURCE_ONLY",
+  "author": "UID independent nonauthor review",
+  "source_sha256": "1826d03a4cfdb7382f9efa8bfd4909f2839e0a35f0eed0a30d86d8bded08d038",
+  "native_or_artifact_execution": "NONE",
+  "scope": "ONLY Root authored cache preparer; no self-review of production Role packager",
+  "findings": [
+    {
+      "id": "COHORT-PROVENANCE-01",
+      "severity": "P2",
+      "location": "prepare lines52-64 / load lines34-41",
+      "scenario": "A mixed/modified archive can carry a source inventory and a different frozen.zip/head, all_git_blobs_match=true and the matching digest of that other ZIP. Current code checks source against its manifest and ZIP against a self-declared digest, but never compares ZIP members/bytes to source inventory or derives/validates the claimed Git identity. It also reads names before validating contained paths or rejecting symlinks, and reopens mutable builder/verifier paths for exec after captured contents were checked. Thus the packet can attribute artifacts to a different source closure, and the executed producer need not be the captured verified producer under replacement. No actual malicious archive executed by reviewer.",
+      "required": "Before reading/loading, validate exact safe relative inventory names/type/census/regular non-symlink single-link/ancestor containment and source count; compare ZIP exact member inventory+bytes to manifest/source. The separately closed driver must pin and qualify actual Git HEAD/inventory/ZIP proof, not treat manifest boolean as authority. Execute the captured hashed builder/verifier bytes rather than reopening mutable source paths, or use an equally exact native immutable-exec binding. Preserve failure/no packet on mismatch.",
+      "boundary": "Cache provenance/reproducibility finding before artifact/native use, not a product credential/slot breach claim."
+    }
+  ],
+  "closed_regions": [
+    "native exact4names/hash/size plus lockSHA3543 and original parse_lock identity checks",
+    "actual wheel_name/wheel_contents/_wheel_record APIs exist; platform_tags actual WheelInfo property",
+    "production Target/officialARMbuilder not changed or spoofed; x86 compatibility explicitly pending nativepip",
+    "actual pure project package census/bytes checked and no source-path SB runtime import",
+    "output new-path requirement and no native/install/container/build performed by preparer itself"
+  ],
+  "nonblocking_improvement": "Use existing strict _wheel_record for generated bootstrap too (current code only checks row membership/count); actual known production builder supplies hashes, but independent assertion would strengthen packet closure. Not declared a separate product finding.",
+  "review_limit": "No tests/imports/prepare/build/native/install executed; old images/source/leases untouched; actual source still requires original reviewed closed driver and native IMAGE/component qualification."
+}

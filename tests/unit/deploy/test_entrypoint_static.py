@@ -328,3 +328,27 @@ def test_strict_modes_fallback_guards_both_written_key_paths_and_all_ancestors()
     assert 'auth_fallback_element "$ap_path" "$2" "$ap_kind" || return 1' in guard
     assert '[ "$ap_path" != / ] || return 0' in guard
     assert 'path_up "$ap_path"; ap_path=$UP; ap_kind=dir' in guard
+
+
+def test_product_path_refusals_do_not_call_the_container_failure_handler() -> None:
+    text = source("entrypoint.sh")
+    body = text.split("for name in state vault backups; do", 1)[1].split(
+        "if [ -L /run/trader-core ]; then", 1
+    )[0]
+    assert "fail " not in body
+    assert 'if [ -L "$path" ]' in body
+    assert "product stays HELD" in body
+    assert "continue" in body
+    assert text.index('set_owner_mode "$WORK_DIR" 0:1005 750') < text.index(
+        "for name in state vault backups; do"
+    )
+    assert 'set_owner_mode "$path" 1001:1001 700' in body
+    assert 'fail "supervisor control path is a symbolic link"' in text
+
+
+def test_ssh_configuration_and_root_key_boundaries_are_not_product_fallbacks() -> None:
+    text = source("entrypoint.sh")
+    assert 'fail "the sshd configuration test failed"' in text
+    assert 'fail "managed data path is a symbolic link"' in text
+    assert "StrictModes stays on" in text
+    assert "persistent logs refused; supervisor output remains unpersisted" in text

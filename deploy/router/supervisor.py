@@ -509,6 +509,31 @@ class SafeDirectory:
         finally:
             os.close(descriptor)
 
+    def retire_supervisor_pid(self) -> None:
+        """Fsync retirement of this validated owned PID leaf, never an arbitrary path."""
+        name = "supervisor.pid"
+        self.target(name, mode=0o600)
+        try:
+            descriptor = os.open(
+                name,
+                os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+                dir_fd=self.fd,
+            )
+        except FileNotFoundError:
+            os.fsync(self.fd)
+            return
+        try:
+            opened = os.fstat(descriptor)
+            self.target(name, mode=0o600)
+            current = os.stat(name, dir_fd=self.fd, follow_symlinks=False)
+            if (opened.st_dev, opened.st_ino) != (current.st_dev, current.st_ino):
+                raise SupervisorError("PID retirement identity changed")
+            self.check()
+            os.unlink(name, dir_fd=self.fd)
+            os.fsync(self.fd)
+        finally:
+            os.close(descriptor)
+
     def write(self, name: str, value: bytes, *, mode: int = 0o600) -> None:
         self.target(name, mode=mode)
         self._sequence += 1
@@ -626,7 +651,12 @@ class LogSink:
     """Eight total files; sanitized complete records and 20 stdout lines/min/service."""
 
     def __init__(self, directory: SafeDirectory, keys: KeyPayload, stdout: TextIO) -> None:
-        self.directory, self.stdout = directory, stdout
+        self.directory = directory
+        self._unpersisted = False
+        self.stdout = stdout
+        self._initialize(keys)
+
+    def _initialize(self, keys: KeyPayload) -> None:
         self._patterns = tuple(
             sorted(
                 {_CONTROL.sub("", value) for value in keys.patterns() if value},
@@ -637,6 +667,22 @@ class LogSink:
         self._raw_patterns = keys.byte_patterns()
         self._window: dict[str, tuple[int, int]] = {}
         self._episodes: dict[tuple[str, str], _Episode] = {}
+
+    @classmethod
+    def for_unpersisted_output(
+        cls, control: SafeDirectory, keys: KeyPayload, stdout: TextIO
+    ) -> LogSink:
+        """Root-owned redacted stdout only; no directory or successful disk receipt."""
+        if type(control) is not SafeDirectory or control.uid != 0:
+            raise SupervisorError("unpersisted output requires native Root control")
+        control.check()
+        sink = cls(control, keys, stdout)
+        sink._unpersisted = True
+        return sink
+
+    @property
+    def persistence_confirmed(self) -> bool:
+        return not self._unpersisted
 
     def clean(self, text: str) -> str:
         text = _CONTROL.sub("", text)
@@ -660,16 +706,17 @@ class LogSink:
         return combined[:-held] if held else combined
 
     def _rotate(self, name: str) -> None:
+        directory = self.directory
         for index in range(LOG_COPIES - 1, 0, -1):
             older = f"{name}.{index - 1}" if index > 1 else name
             newer = f"{name}.{index}"
-            self.directory.target(older, mode=0o600)
-            self.directory.target(newer, mode=0o600)
+            directory.target(older, mode=0o600)
+            directory.target(newer, mode=0o600)
             if index == LOG_COPIES - 1:
                 with suppress(FileNotFoundError):
-                    os.unlink(newer, dir_fd=self.directory.fd)
+                    os.unlink(newer, dir_fd=directory.fd)
             with suppress(FileNotFoundError):
-                os.rename(older, newer, src_dir_fd=self.directory.fd, dst_dir_fd=self.directory.fd)
+                os.rename(older, newer, src_dir_fd=directory.fd, dst_dir_fd=directory.fd)
 
     def emit(self, name: _Name, text: str, now: int, *, transition: bool = False) -> None:
         cleaned = self.clean(text)
@@ -727,9 +774,12 @@ class LogSink:
                 del self._episodes[key]
 
     def _append(self, filename: str, line: bytes) -> None:
-        self.directory.target(filename, mode=0o600)
+        if self._unpersisted:
+            raise SupervisorError("persistent log directory unavailable")
+        directory = self.directory
+        directory.target(filename, mode=0o600)
         try:
-            size = os.stat(filename, dir_fd=self.directory.fd, follow_symlinks=False).st_size
+            size = os.stat(filename, dir_fd=directory.fd, follow_symlinks=False).st_size
         except FileNotFoundError:
             size = 0
         if size + len(line) > LOG_BYTES:
@@ -738,7 +788,7 @@ class LogSink:
             filename,
             os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC,
             0o600,
-            dir_fd=self.directory.fd,
+            dir_fd=directory.fd,
         )
         try:
             start = os.fstat(descriptor).st_size
@@ -1909,7 +1959,7 @@ class _InstallationRun:
 class Supervisor:
     """Single-threaded real process owner; IMAGE supplies verified release declarations."""
 
-    def __init__(  # noqa: PLR0913 -- Explicit integration inputs are never ambient defaults.
+    def __init__(  # noqa: PLR0913, PLR0915 -- Explicit native graph and lifetime inputs; no passing defaults.
         self,
         services: Sequence[ServiceSpec],
         *,
@@ -1924,6 +1974,7 @@ class Supervisor:
         jitter: Callable[[], float] | None = None,
         helper_cleanup_timeout_ms: int | None = None,
         installation_owner: InstallationOwner | None = None,
+        _maintenance: bool = False,
     ) -> None:
         if (
             not services
@@ -1963,12 +2014,20 @@ class Supervisor:
                 or installation_owner.helper_cleanup_timeout_ms != helper_cleanup_timeout_ms
             ):
                 raise SupervisorError("installation policy composition refused")
+        if type(_maintenance) is not bool:
+            raise SupervisorError("maintenance mode refused")
+        if _maintenance:
+            self._maintenance_inputs(services, run, state, heartbeat, watchdog_poll_s)
+        elif not logs.persistence_confirmed:
+            raise SupervisorError("ordinary supervisor requires persistent logs")
+        self._maintenance = _maintenance
+        self._pid_receipt_confirmed = True
         self.services = {spec.name: Runtime(spec) for spec in services}
         self.clock, self.keys, self.run_dir = clock, keys, run
         self.logs, self.state_dir, self.heartbeat = logs, state, heartbeat
         self.poll_ns = None if watchdog_poll_s is None else watchdog_poll_s * NS
         self.jitter = random.SystemRandom().random if jitter is None else jitter
-        persisted = _persisted_mark(state)
+        persisted = 0 if _maintenance else _persisted_mark(state)
         # A refused Core-writable mark holds product starts for this supervisor's
         # lifetime and is never rewritten; a failed mark write holds them until a
         # later write succeeds. Neither stops sshd nor touches a running child.
@@ -2002,6 +2061,65 @@ class Supervisor:
         self._installation_retry_at = now
         self._installation_held = False
 
+    @staticmethod
+    def _maintenance_inputs(
+        services: Sequence[ServiceSpec],
+        run: SafeDirectory,
+        state: SafeDirectory,
+        heartbeat: SafeDirectory | None,
+        poll: int | None,
+    ) -> None:
+        allowed = {
+            _BRAIN_SSH_ARGV,
+            ("/usr/sbin/sshd", "-D", "-e"),
+            ("/usr/sbin/sshd", "-D", "-e", "-o", "StrictModes=no"),
+        }
+        if (
+            len(services) != 1
+            or type(services[0]) is not ServiceSpec
+            or services[0].name != "sshd"
+            or services[0].argv not in allowed
+            or services[0].cwd != Path("/")
+            or services[0].supplementary_groups
+            or services[0].listener_fd is not None
+            or type(run) is not SafeDirectory
+            or run is not state
+            or run.uid != 0
+            or heartbeat is not None
+            or poll is not None
+        ):
+            raise SupervisorError("maintenance requires native Root control and SSH only")
+        services[0].__post_init__()
+        run.check()
+
+    @classmethod
+    def for_maintenance(
+        cls,
+        ssh: ServiceSpec,
+        *,
+        clock: Clock,
+        keys: KeyPayload,
+        run: SafeDirectory,
+        logs: LogSink,
+    ) -> Supervisor:
+        """One actual Root-owned maintenance graph; never a product admission API."""
+        return cls(
+            (ssh,),
+            clock=clock,
+            keys=keys,
+            run=run,
+            logs=logs,
+            state=run,
+            heartbeat=None,
+            build_utc_ns=0,
+            watchdog_poll_s=None,
+            _maintenance=True,
+        )
+
+    def refuse_pid_receipt(self) -> None:
+        """A denial only: a failed IMAGE write cannot become a successful liveness receipt."""
+        self._pid_receipt_confirmed = False
+
     def _start_helper(
         self, argv: tuple[str, ...], cwd: Path, env: Mapping[str, str], incoming: int | None
     ) -> Child:
@@ -2022,6 +2140,16 @@ class Supervisor:
             raise SupervisorError("service launch root required")
         if not hasattr(self, "services") or not hasattr(self, "helper_timeout_ns"):
             raise SupervisorError("initialized supervisor required")
+        if self._maintenance:
+            self._maintenance_inputs(
+                tuple(row.spec for row in self.services.values()),
+                self.run_dir,
+                self.state_dir,
+                self.heartbeat,
+                self.poll_ns,
+            )
+            if runtime is not self.services["sshd"]:
+                raise SupervisorError("maintenance cannot launch a product runtime")
         barrier_enabled = self.helper_timeout_ns is not None
         self._require_helper_generation(runtime.spec.name, now)
         self._require_installation(runtime.spec.name, now)
@@ -2490,8 +2618,17 @@ class Supervisor:
             "schema": 1,
             "ts_mono_ns": now,
             "clock_timeout": self.gate.timed_out,
+            "maintenance": self._maintenance,
+            "log_persistence": "AVAILABLE" if self.logs.persistence_confirmed else "UNCONFIRMED",
+            "pid_receipt": "CONFIRMED" if self._pid_receipt_confirmed else "UNCONFIRMED",
             "clock_mark": (
-                "REFUSED" if self._mark_refused else "UNWRITTEN" if self._mark_unwritten else "OK"
+                "UNAVAILABLE"
+                if self._maintenance
+                else "REFUSED"
+                if self._mark_refused
+                else "UNWRITTEN"
+                if self._mark_unwritten
+                else "OK"
             ),
             "stopping": self.stopping_at is not None,
             "services": {
@@ -2767,6 +2904,14 @@ class Supervisor:
             self.logs.emit("core", "WARNING stale heartbeat", now)
 
     def tick(self) -> None:
+        if self._maintenance:
+            self._maintenance_inputs(
+                tuple(row.spec for row in self.services.values()),
+                self.run_dir,
+                self.state_dir,
+                self.heartbeat,
+                self.poll_ns,
+            )
         now, wall = self.clock.mono_ns(), self.clock.wall_ns()
         ready = self.gate.ready(wall, now)
         self._reap(now)
@@ -2796,7 +2941,7 @@ class Supervisor:
         The mark is written first so the same tick's status names its hold; each failed
         status or log write episode is named once on stdout (LogSink.report).
         """
-        if now >= self.next_mark and not self._mark_refused:
+        if now >= self.next_mark and not self._mark_refused and not self._maintenance:
             self.next_mark = now + MINUTE * NS
             self.mark = max(self.mark, wall)
             try:
@@ -2883,6 +3028,8 @@ class Supervisor:
             self._installation_run = None
 
     def _state_owner(self) -> int:
+        if self._maintenance:
+            return 0
         if (
             self.heartbeat is None
             and self.poll_ns is None

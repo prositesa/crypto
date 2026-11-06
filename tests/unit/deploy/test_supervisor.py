@@ -23,11 +23,11 @@ import stat
 import struct
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
-    from pathlib import Path
 
 import pytest
 from deploy.router import supervisor as sup
@@ -1225,3 +1225,253 @@ def test_status_names_clock_mark_hold(
             for row in owner.services.values():
                 row.child = None
             owner.close()
+
+
+@pytest.mark.parametrize("product", ["core", "portal"])
+def test_maintenance_factory_never_accepts_a_product_graph(
+    runtime: sup.Supervisor,
+    product: str,
+) -> None:
+    spec = sup.ServiceSpec(product, ("/fixture/python",), runtime.run_dir.path)
+    with pytest.raises(sup.SupervisorError, match="maintenance requires"):
+        sup.Supervisor.for_maintenance(
+            spec,
+            clock=runtime.clock,
+            keys=runtime.keys,
+            run=runtime.run_dir,
+            logs=runtime.logs,
+        )
+    assert set(runtime.services) == {"sshd", "core", "portal"}
+
+
+def test_output_only_sink_does_not_relabel_an_ordinary_native_directory(
+    runtime: sup.Supervisor,
+) -> None:
+    assert runtime.run_dir.uid == os.geteuid()
+    if os.geteuid() != 0:
+        with pytest.raises(sup.SupervisorError, match="native Root control"):
+            sup.LogSink.for_unpersisted_output(runtime.run_dir, runtime.keys, io.StringIO())
+    assert not runtime.logs._unpersisted
+
+
+def _root_maintenance_native_case(directory: Path) -> None:  # noqa: PLR0915 -- Whole owned Root FS/cleanup control.
+    """Actual Root FS/factory custody; no actual sshd/CLI or release acceptance."""
+    from deploy.router import supervisor_image as image  # noqa: PLC0415 -- Root-only filesystem reader witness.
+
+    assert os.geteuid() == 0
+    directory.mkdir(mode=0o700)
+    control = sup.SafeDirectory(directory, 0)
+    keys = sup.KeyPayload(bytearray(PAYLOAD))
+    output = io.StringIO()
+    owner = None
+    try:
+        sink = sup.LogSink.for_unpersisted_output(control, keys, output)
+        owner = sup.Supervisor.for_maintenance(
+            sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), Path("/")),
+            clock=sup.NativeClock(),
+            keys=keys,
+            run=control,
+            logs=sink,
+        )
+        assert set(owner.services) == {"sshd"}
+        for refused in (
+            sup.ServiceSpec("sshd", ("/fixture/sshd", "-D"), Path("/")),
+            sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), directory),
+            sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), Path("/"), (1001,)),
+        ):
+            with pytest.raises(sup.SupervisorError, match="SSH only"):
+                sup.Supervisor.for_maintenance(
+                    refused,
+                    clock=sup.NativeClock(),
+                    keys=keys,
+                    run=control,
+                    logs=sink,
+                )
+        foreign_runtime = sup.Runtime(sup.ServiceSpec("core", ("/fixture/python",), Path("/")))
+        with pytest.raises(sup.SupervisorError, match="cannot launch"):
+            owner.start(foreign_runtime, 0)
+        owner.services["core"] = foreign_runtime
+        try:
+            with pytest.raises(sup.SupervisorError, match="SSH only"):
+                owner.tick()
+        finally:
+            del owner.services["core"]
+        assert owner.state_dir is control
+        assert owner._state_owner() == 0
+        assert owner.status(0)["maintenance"] is True
+        assert owner.status(0)["clock_mark"] == "UNAVAILABLE"
+        assert owner.status(0)["log_persistence"] == "UNCONFIRMED"
+        owner.refuse_pid_receipt()
+        assert owner.status(0)["pid_receipt"] == "UNCONFIRMED"
+        _, _, ticks = image._proc(os.getpid())
+        control.write(
+            "supervisor.pid", json.dumps({"pid": os.getpid(), "start_ticks": ticks}).encode()
+        )
+        stale_status = json.dumps(
+            {"ts_mono_ns": sup.NativeClock.mono_ns(), "stopping": False}
+        ).encode()
+        control.write("status.json", stale_status)
+        control.retire_supervisor_pid()
+        assert control.read("supervisor.pid", 1024) is None
+        assert control.read("status.json", 1024) == stale_status
+        with pytest.MonkeyPatch.context() as paths:
+            paths.setattr(image, "RUN", directory)
+            with pytest.raises(image.ImageError, match="liveness metadata absent"):
+                image.liveness(cast("image.Kernel", sup))
+        sink.emit("sshd", "WARNING " + SYNTHETIC_TEXT, 0)
+        sink.report(0)
+        assert SYNTHETIC_TEXT not in output.getvalue()
+        assert "***" in output.getvalue()
+        assert not (directory / "sshd.log").exists()
+        assert not (directory / "clock.mark").exists()
+        control.write("supervisor.pid", b"foreign-owned-DATA")
+        os.chown(directory / "supervisor.pid", 1, -1)
+        with pytest.raises(sup.SupervisorError, match="ownership"):
+            control.retire_supervisor_pid()
+        assert (directory / "supervisor.pid").stat().st_uid == 1
+    finally:
+        if owner is not None:
+            owner.close()
+        keys.close()
+        control.close()
+
+
+def test_owned_pid_retirement_refuses_hostile_targets_without_healing(
+    runtime: sup.Supervisor,
+) -> None:
+    run = runtime.run_dir
+    run.write("supervisor.pid", b"actual-owned-DATA")
+    run.retire_supervisor_pid()
+    assert run.read("supervisor.pid", 1024) is None
+    target = run.path / "untouched"
+    target.write_bytes(b"untouched")
+    target.chmod(0o600)
+    link = run.path / "supervisor.pid"
+    link.symlink_to(target)
+    with pytest.raises(sup.SupervisorError):
+        run.retire_supervisor_pid()
+    assert link.is_symlink()
+    assert target.read_bytes() == b"untouched"
+    link.unlink()
+    os.link(target, link)
+    with pytest.raises(sup.SupervisorError):
+        run.retire_supervisor_pid()
+    assert link.exists()
+    assert target.stat().st_nlink == 2
+
+
+def _root_pid_write_fault_case(directory: Path, fault: str) -> None:  # noqa: PLR0915, C901 -- Whole real-filesystem fault and cleanup witness.
+    """Actual Root PID path and syscalls; serve/TLS are observations, not SSH proof."""
+    from deploy.router import supervisor_image as image  # noqa: PLC0415 -- Explicit Root-only IMAGE path.
+
+    assert os.geteuid() == 0
+    directory.mkdir(mode=0o700)
+    run, logs, state, heartbeat = (
+        directory / name for name in ("run", "logs", "state", "heartbeat")
+    )
+    for path in (run, logs, state, heartbeat, state / "core", state / "core-logs"):
+        path.mkdir(mode=0o700)
+        if path in (state, heartbeat, state / "core", state / "core-logs"):
+            os.chown(path, image.CORE_UID, -1)
+    pid_path, status_path = run / "supervisor.pid", run / "status.json"
+    _, _, ticks = image._proc(os.getpid())
+    old_pid = json.dumps({"pid": os.getpid(), "start_ticks": ticks}).encode()
+    old_status = json.dumps({"ts_mono_ns": sup.NativeClock.mono_ns(), "stopping": False}).encode()
+    initial = sup.SafeDirectory(run, 0)
+    try:
+        initial.write("supervisor.pid", old_pid)
+        initial.write("status.json", old_status)
+    finally:
+        initial.close()
+    identity = run.stat().st_dev, run.stat().st_ino
+    actual_fsync, actual_open = os.fsync, os.open
+    directory_syncs = 0
+    observed_visible: list[bytes] = []
+    served: list[bool] = []
+
+    def injected_fsync(descriptor: int) -> None:
+        nonlocal directory_syncs
+        info = os.fstat(descriptor)
+        if (info.st_dev, info.st_ino) == identity:
+            directory_syncs += 1
+            if fault in {"postcommit", "retirement"} and directory_syncs == 2:
+                # This is the actual path after SafeDirectory.write's real os.replace.
+                assert pid_path.is_file()
+                assert stat.S_IMODE(pid_path.stat().st_mode) == 0o600
+                observed_visible.append(pid_path.read_bytes())
+                assert json.loads(observed_visible[-1]) == {
+                    "pid": os.getpid(),
+                    "start_ticks": ticks,
+                }
+                raise OSError("DATA directory fsync after PID replacement")
+            if fault == "retirement" and directory_syncs == 3:
+                assert not pid_path.exists()
+                raise OSError("DATA retirement fsync unconfirmed")
+        actual_fsync(descriptor)
+
+    def injected_open(
+        path: str | bytes | os.PathLike[str] | os.PathLike[bytes],
+        flags: int,
+        mode: int = 0o777,
+        *,
+        dir_fd: int | None = None,
+    ) -> int:
+        if fault == "prewrite" and flags & os.O_CREAT and flags & os.O_EXCL and dir_fd is not None:
+            info = os.fstat(dir_fd)
+            if (info.st_dev, info.st_ino) == identity:
+                assert os.fsdecode(path).startswith(".supervisor-")
+                assert not pid_path.exists()
+                raise OSError("DATA PID temporary write not started")
+        return actual_open(path, flags, mode, dir_fd=dir_fd)
+
+    def observe_serve(owner: sup.Supervisor) -> None:
+        assert not pid_path.exists()
+        assert set(owner.services) == {"sshd"}
+        assert owner.status(0)["maintenance"] is True
+        assert owner.status(0)["pid_receipt"] == "UNCONFIRMED"
+        served.append(True)
+
+    reader, writer = os.pipe()
+    os.write(writer, PAYLOAD)
+    os.close(writer)
+    with pytest.MonkeyPatch.context() as paths:
+        for name, value in {
+            "RUN": run,
+            "LOGS": logs,
+            "STATE": state,
+            "CORE_RUN": heartbeat,
+        }.items():
+            paths.setattr(image, name, value)
+        paths.setattr(image, "FD3", reader)  # Actual owned FIFO, not a fake Root key grant.
+        paths.setattr(image, "ensure_tls", lambda _kernel: "ROOT_FS_ONLY_DATA")
+        paths.setattr(sup.Supervisor, "serve", observe_serve)
+        paths.setattr(os, "fsync", injected_fsync)
+        paths.setattr(os, "open", injected_open)
+        if fault == "retirement":
+            with pytest.raises(OSError, match="retirement fsync"):
+                image.run_services(cast("image.Kernel", sup), None, strict_modes_no=False)
+            assert served == []
+        else:
+            image.run_services(cast("image.Kernel", sup), None, strict_modes_no=False)
+            assert served == [True]
+        assert not pid_path.exists()
+        assert status_path.read_bytes() == old_status
+        with pytest.raises(image.ImageError, match="liveness metadata absent"):
+            image.liveness(cast("image.Kernel", sup))
+    assert (len(observed_visible) == 1) == (fault in {"postcommit", "retirement"})
+    assert directory_syncs >= 2
+
+
+if __name__ == "__main__":
+    import tempfile
+
+    if sys.argv[1:] != ["--root-maintenance"]:
+        raise SystemExit("explicit isolated Root maintenance selector required")
+    with tempfile.TemporaryDirectory(prefix="supervisor-maintenance-") as temporary:
+        _root_maintenance_native_case(Path(temporary) / "control")
+        for fault in ("prewrite", "postcommit", "retirement"):
+            _root_pid_write_fault_case(Path(temporary) / fault, fault)
+    sys.stdout.write(
+        json.dumps({"status": "ROOT_MAINTENANCE_FS_ONLY_PASS", "ssh_or_release_accepted": False})
+        + "\n"
+    )

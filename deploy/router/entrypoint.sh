@@ -296,30 +296,27 @@ set_owner_mode "$KEYS_DIR" 0:0 700 || fail "$REASON"
 # 700, not 750: the AI command-line tools keep their logins in the home
 set_owner_mode "$HOME_DIR" "$TRADER_UID:$TRADER_UID" 700 || fail "$REASON"
 set_owner_mode "$DATA_DIR" 0:0 755 || fail "$REASON"
+# Refuse an unsafe Root control pathname before preparing any product data.
+[ ! -L "$WORK_DIR" ] || fail "supervisor control path is a symbolic link"
 # L9 persistent paths: nonrecursive owner repair, never copy existing user files.
 if [ "$ROLE" = vps ]; then
-for name in state vault backups; do
-    path=$DATA_DIR/$name
-    [ ! -L "$path" ] || fail "managed data path is a symbolic link"
-    mkdir -p "$path"
-    set_owner_mode "$path" 1001:1001 700 || fail "$REASON"
-done
-for name in core core-logs; do
-    path=$DATA_DIR/state/$name
-    [ ! -L "$path" ] || fail "managed core path is a symbolic link"
-    mkdir -p "$path"
-    set_owner_mode "$path" 1001:1001 700 || fail "$REASON"
-done
 for item in logs:0:1003:750 portal:1002:1002:700 releases:1003:1004:755 inbox:1003:1003:700; do
     old_ifs=$IFS; IFS=:; set -- $item; IFS=$old_ifs
     path=$DATA_DIR/$1
+    if [ "$1" = logs ] && [ -L "$path" ]; then
+        warn "persistent logs refused; supervisor output remains unpersisted"
+        continue
+    fi
     [ ! -L "$path" ] || fail "managed data path is a symbolic link"
-    mkdir -p "$path"
-    set_owner_mode "$path" "$2:$3" "$4" || fail "$REASON"
+    if [ "$1" = logs ]; then
+        if ! mkdir -p "$path" || ! set_owner_mode "$path" "$2:$3" "$4"; then
+            warn "persistent logs unavailable; supervisor output remains unpersisted"
+        fi
+    else
+        mkdir -p "$path"
+        set_owner_mode "$path" "$2:$3" "$4" || fail "$REASON"
+    fi
 done
-[ ! -L /run/trader-core ] || fail "core run path is a symbolic link"
-mkdir -p /run/trader-core
-set_owner_mode /run/trader-core 1001:1004 750 || fail "$REASON"
 if [ -d /run/trader-brain ]; then
     [ ! -L /run/trader-brain ] || fail "brain link path is a symbolic link"
     set_owner_mode /run/trader-brain 1001:1110 710 || fail "$REASON"
@@ -616,6 +613,34 @@ fi
 ulimit -p "$MAX_PROCESSES"
 mkdir -m 750 "$WORK_DIR"
 set_owner_mode "$WORK_DIR" 0:1005 750 || fail "$REASON"
+# Product preparation is best-effort only after the actual Root control exists.
+if [ "$ROLE" = vps ]; then
+for name in state vault backups; do
+    path=$DATA_DIR/$name
+    if [ -L "$path" ]; then
+        warn "product data path refused; product stays HELD"
+        continue
+    fi
+    if ! mkdir -p "$path" || ! set_owner_mode "$path" 1001:1001 700; then
+        warn "product data preparation unavailable; product stays HELD"
+    fi
+done
+for name in core core-logs; do
+    path=$DATA_DIR/state/$name
+    if [ -L "$DATA_DIR/state" ] || [ -L "$path" ]; then
+        warn "managed core path refused; product stays HELD"
+        continue
+    fi
+    if ! mkdir -p "$path" || ! set_owner_mode "$path" 1001:1001 700; then
+        warn "managed core preparation unavailable; product stays HELD"
+    fi
+done
+if [ -L /run/trader-core ]; then
+    warn "core run path refused; product stays HELD"
+elif ! mkdir -p /run/trader-core || ! set_owner_mode /run/trader-core 1001:1004 750; then
+    warn "core run preparation unavailable; product stays HELD"
+fi
+fi
 if [ "$ROLE" = brain ]; then
     printf '%s\n' brain > /run/brain/role
     chmod 0600 /run/brain/role

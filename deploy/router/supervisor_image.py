@@ -42,7 +42,7 @@ if TYPE_CHECKING:
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "df4448cc8f63444eb7af00ab07ed6db423c8f5602d7fc8451957e6a9e594beca"
+KERNEL_SHA: Final = "c799874b734d84b96604ac82fa98d6e9b66acc3aba2d7ef13571edea938818f7"
 RUN: Final = Path("/run/trader-vps")
 CORE_RUN: Final = Path("/run/trader-core")
 STATE: Final = Path("/data/state")
@@ -376,6 +376,8 @@ def liveness(k: Kernel, *, brain: bool = False) -> tuple[int, int]:
         if identity_bytes is None or status_bytes is None:
             raise ImageError("IMAGE liveness metadata absent")
         identity, status = _object(identity_bytes), _object(status_bytes)
+        if status.get("pid_receipt") == "UNCONFIRMED":
+            raise ImageError("IMAGE supervisor PID receipt unconfirmed")
         pid, ticks = identity.get("pid"), identity.get("start_ticks")
         stamp = status.get("ts_mono_ns")
         if type(pid) is not int or type(ticks) is not int or type(stamp) is not int:
@@ -2002,6 +2004,83 @@ def release_services(k: Kernel, *, strict_modes_no: bool) -> Services | None:
     )
 
 
+def _vps_directory_inputs(
+    k: Kernel,
+    handles: list[kernel_types.SafeDirectory],
+    keys: kernel_types.KeyPayload,
+) -> tuple[
+    kernel_types.SafeDirectory,
+    kernel_types.LogSink,
+    kernel_types.SafeDirectory | None,
+    kernel_types.SafeDirectory | None,
+    bool,
+]:
+    """Root control is mandatory; product/log data may select only maintenance."""
+    run = k.SafeDirectory(RUN, 0)
+    handles.append(run)
+    maintenance = False
+    try:
+        logs = k.SafeDirectory(LOGS, 0)
+    except (OSError, ValueError):
+        sink = k.LogSink.for_unpersisted_output(run, keys, sys.stdout)
+        maintenance = True
+    else:
+        handles.append(logs)
+        sink = k.LogSink(logs, keys, sys.stdout)
+    state = heartbeat = None
+    try:
+        state = k.SafeDirectory(STATE, CORE_UID)
+        handles.append(state)
+        heartbeat = k.SafeDirectory(CORE_RUN, CORE_UID)
+        handles.append(heartbeat)
+        for leaf in (STATE / "core", STATE / "core-logs"):
+            checked = k.SafeDirectory(leaf, CORE_UID)
+            checked.close()
+    except (OSError, ValueError):
+        maintenance = True
+    return run, sink, state, heartbeat, maintenance
+
+
+def _vps_supervisor(
+    k: Kernel,
+    specs: tuple[kernel_types.ServiceSpec, ...],
+    keys: kernel_types.KeyPayload,
+    *,
+    directories: tuple[
+        kernel_types.SafeDirectory,
+        kernel_types.LogSink,
+        kernel_types.SafeDirectory | None,
+        kernel_types.SafeDirectory | None,
+    ],
+    build: int,
+    poll: int | None,
+    maintenance: bool,
+) -> kernel_types.Supervisor:
+    run, sink, state, heartbeat = directories
+    if maintenance:
+        sink.emit("sshd", "WARNING product data HELD; SSH maintenance only", 0, transition=True)
+        return k.Supervisor.for_maintenance(
+            k.ServiceSpec("sshd", specs[0].argv, Path("/")),
+            clock=k.NativeClock(),
+            keys=keys,
+            run=run,
+            logs=sink,
+        )
+    if state is None or heartbeat is None:
+        raise ImageError("IMAGE product directory custody unavailable")
+    return k.Supervisor(
+        specs,
+        clock=k.NativeClock(),
+        keys=keys,
+        run=run,
+        logs=sink,
+        state=state,
+        heartbeat=heartbeat,
+        build_utc_ns=build,
+        watchdog_poll_s=poll,
+    )
+
+
 def run_services(
     k: Kernel,
     declarations: Services | None,
@@ -2016,13 +2095,11 @@ def run_services(
     handles: list[kernel_types.SafeDirectory] = []
     instance: kernel_types.Supervisor | None = None
     try:
-        for path, uid in ((RUN, 0), (LOGS, 0), (STATE, CORE_UID), (CORE_RUN, CORE_UID)):
-            handles.append(k.SafeDirectory(path, uid))
-        run, logs, state, heartbeat = handles
+        run, sink, state, heartbeat, maintenance = _vps_directory_inputs(k, handles, keys)
         argv = _ssh_argv(strict_modes_no=strict_modes_no)
         specs: tuple[kernel_types.ServiceSpec, ...] = (k.ServiceSpec("sshd", argv, Path("/")),)
         build, poll = (0, None)
-        if declarations is not None:
+        if declarations is not None and not maintenance:
             specs, build, poll = (
                 declarations.specs,
                 declarations.built_utc_ns,
@@ -2030,7 +2107,7 @@ def run_services(
             )
             if specs[0].name != "sshd" or specs[0].argv != argv:
                 raise ImageError("IMAGE SSH declaration refused")
-        else:
+        elif not maintenance:
             sys.stdout.write('{"event":"image","state":"' + held + '"}\n')
             sys.stdout.flush()
         try:
@@ -2040,18 +2117,30 @@ def run_services(
         else:
             sys.stdout.write("trader-vps: TLS SHA256 fingerprint " + fingerprint + "\n")
         _, _, ticks = _proc(os.getpid())
-        run.write("supervisor.pid", json.dumps({"pid": os.getpid(), "start_ticks": ticks}).encode())
-        instance = k.Supervisor(
+        # A failed retirement means the Root control store itself is unavailable.
+        run.retire_supervisor_pid()
+        pid_confirmed = True
+        try:
+            run.write(
+                "supervisor.pid", json.dumps({"pid": os.getpid(), "start_ticks": ticks}).encode()
+            )
+        except (OSError, ValueError):
+            # Atomic replacement may already be visible when its directory fsync fails.
+            # Revoke that exact owned receipt too; an unconfirmed retirement is fatal.
+            run.retire_supervisor_pid()
+            pid_confirmed = False
+            maintenance = True
+        instance = _vps_supervisor(
+            k,
             specs,
-            clock=k.NativeClock(),
-            keys=keys,
-            run=run,
-            logs=k.LogSink(logs, keys, sys.stdout),
-            state=state,
-            heartbeat=heartbeat,
-            build_utc_ns=build,
-            watchdog_poll_s=poll,
+            keys,
+            directories=(run, sink, state, heartbeat),
+            build=build,
+            poll=poll,
+            maintenance=maintenance,
         )
+        if not pid_confirmed:
+            instance.refuse_pid_receipt()
         instance.listen(SUPCTL_GID)
         instance.serve()
     finally:

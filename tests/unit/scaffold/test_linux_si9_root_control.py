@@ -4,6 +4,7 @@ import copy
 import errno
 import hashlib
 import os
+import select
 import signal
 from contextlib import suppress
 from pathlib import Path
@@ -214,7 +215,8 @@ def test_close_failure_still_retires_other_real_fds_and_reaps_owned_child(
         with pytest.raises(control.ControlError, match="SI9_ROOT_RETIREMENT_UNCONFIRMED") as held:
             control._retire(fds, pid, reaped=False)
         assert isinstance(held.value.__cause__, OSError)
-        assert calls == list(fds)
+        assert calls[: len(fds)] == list(fds)
+        assert len(calls) == len(fds) + 2  # Owned pidfd and containment timer retire too.
         for fd in fds[1:]:
             with pytest.raises(OSError, match="Bad file descriptor") as closed:
                 os.fstat(fd)
@@ -234,3 +236,148 @@ def test_close_failure_still_retires_other_real_fds_and_reaps_owned_child(
             if found == 0:
                 os.kill(pid, signal.SIGKILL)
                 os.waitpid(pid, 0)
+
+
+@pytest.mark.parametrize("simultaneous", [False, True])
+def test_kernel_expiration_wins_even_with_ready_payload(simultaneous: bool) -> None:
+    """Actual Linux timer descriptor; same-UID mechanics, no Root authority."""
+    timer = control._timer(1)
+    read_fd, write_fd = os.pipe()
+    try:
+        if simultaneous:
+            assert os.write(write_fd, b"public") == 6
+        assert select.select([timer], [], [], 2)[0] == [timer]
+        with pytest.raises(control.ControlError):
+            control._ready(read_fd, timer)
+        # Expiration was not consumed or renewed by the rejected wait.
+        assert select.select([timer], [], [], 0)[0] == [timer]
+    finally:
+        control._retire((read_fd, write_fd, timer), 0, reaped=True)
+
+
+def test_one_kernel_deadline_spans_report_then_real_child_reap(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    arms: list[tuple[int, int, int]] = []
+    real_arm = os.timerfd_settime_ns
+
+    def arm(fd: int, *, initial: int, interval: int) -> tuple[int, int]:
+        arms.append((fd, initial, interval))
+        return real_arm(fd, initial=initial, interval=interval)
+
+    monkeypatch.setattr("scripts.linux_si9_root_control.os.timerfd_settime_ns", arm)
+    timer = control._timer(2)
+    read_fd, write_fd = os.pipe()
+    pid = os.fork()
+    if pid == 0:
+        os.close(timer)
+        os.close(read_fd)
+        os.write(write_fd, b"public")
+        os.close(write_fd)
+        os._exit(0)
+    reaped = False
+    try:
+        control._ready(read_fd, timer)
+        assert os.read(read_fd, 6) == b"public"
+        assert control._wait(pid, timer) == 0
+        reaped = True
+        assert arms == [(timer, 2_000_000_000, 0)]
+        with pytest.raises(ChildProcessError):
+            os.waitpid(pid, os.WNOHANG)
+    finally:
+        control._retire((timer, read_fd, write_fd), pid, reaped=reaped)
+
+
+def test_failed_timer_arm_closes_real_descriptor(monkeypatch: pytest.MonkeyPatch) -> None:
+    real_create = os.timerfd_create
+    made: list[int] = []
+    failure = OSError(errno.EIO, "declared timer-arm DATA fault")
+
+    def create(clockid: int, *, flags: int = 0) -> int:
+        fd = real_create(clockid, flags=flags)
+        made.append(fd)
+        return fd
+
+    def arm(fd: int, *, initial: int, interval: int) -> None:
+        assert fd == made[0]
+        assert initial == 10_000_000_000
+        assert interval == 0
+        raise failure
+
+    monkeypatch.setattr("scripts.linux_si9_root_control.os.timerfd_create", create)
+    monkeypatch.setattr("scripts.linux_si9_root_control.os.timerfd_settime_ns", arm)
+    with pytest.raises(OSError, match="declared timer-arm DATA fault") as observed:
+        control._timer(10)
+    assert observed.value is failure
+    assert len(made) == 1
+    with pytest.raises(OSError, match="Bad file descriptor") as closed:
+        os.fstat(made[0])
+    assert closed.value.errno == errno.EBADF
+
+
+def test_expired_operation_still_stops_and_reaps_owned_child() -> None:
+    """Actual expired timer and stopped direct child; independent of Root credentials."""
+    timer = control._timer(1)
+    pid = os.fork()
+    if pid == 0:
+        os.close(timer)
+        os.kill(os.getpid(), signal.SIGSTOP)
+        os._exit(7)
+    try:
+        stopped, status = os.waitpid(pid, os.WUNTRACED)
+        assert stopped == pid
+        assert os.WIFSTOPPED(status)
+        assert select.select([timer], [], [], 2)[0] == [timer]
+        with pytest.raises(control.ControlError):
+            control._wait(pid, timer)
+    finally:
+        control._retire((timer,), pid, reaped=False)
+    with pytest.raises(ChildProcessError):
+        os.waitpid(pid, os.WNOHANG)
+
+
+def test_timer_failure_still_attempts_owned_reap(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Fault seam checks cleanup orchestration, not native timer availability."""
+    calls: list[tuple[int, int]] = []
+    failure = OSError(errno.EMFILE, "declared timer allocation failure")
+
+    def timer(seconds: int) -> int:
+        assert seconds == 2
+        raise failure
+
+    def wait(pid: int, options: int) -> tuple[int, int]:
+        calls.append((pid, options))
+        return 0, 0
+
+    monkeypatch.setattr(control, "_timer", timer)
+    monkeypatch.setattr("scripts.linux_si9_root_control.os.waitpid", wait)
+    with pytest.raises(OSError, match="declared timer allocation failure") as observed:
+        control._contain(1234)
+    assert observed.value is failure
+    assert calls == [(1234, os.WNOHANG)]
+
+
+def test_allocation_refusal_precedes_any_fork(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Declared entry guards DATA: no Root, release, or version acceptance proof."""
+    calls: list[str] = []
+    failure = OSError(errno.EMFILE, "declared pre-fork allocation failure")
+
+    def timer(seconds: int) -> int:
+        calls.append("timer")
+        assert seconds == 10
+        raise failure
+
+    def fork() -> int:
+        calls.append("fork")
+        raise AssertionError("must refuse before fork")
+
+    monkeypatch.setattr("scripts.linux_si9_root_control.sys.platform", "linux")
+    monkeypatch.setattr("scripts.linux_si9_root_control.sys.version_info", (3, 14, 8))
+    monkeypatch.setattr("scripts.linux_si9_root_control.os.getresuid", lambda: (0, 0, 0))
+    monkeypatch.setattr(control, "protected_hash", lambda _path: "DATA-only")
+    monkeypatch.setattr(control, "_timer", timer)
+    monkeypatch.setattr("scripts.linux_si9_root_control.os.fork", fork)
+    with pytest.raises(OSError, match="declared pre-fork allocation failure") as observed:
+        control.run()
+    assert observed.value is failure
+    assert calls == ["timer"]

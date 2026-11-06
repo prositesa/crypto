@@ -12,7 +12,7 @@ product.
 Mutations (ids for the H5 table; the killing check in brackets):
     H2-M01 ExecEngine.resume forgets a SENT row (no UNKNOWN_OUTCOME for it) [kill loop]
     H2-M02 BootClockGate.state ignores the persisted wall-clock mark (K1) [power cut]
-    H2-M03 Recon._run reads during a 418 ban [418 at boot]
+    H2-M03 Recon._run_pass reads during a 418 ban [418 at boot]
     H2-M04 RecoverySequence.retry_restore takes the day from the host clock (K3) [midnight]
     H2-M05 day_start_equity drops an income row booked at exactly 00:00 [midnight]
     H2-M06 _compare_ownership judges an orphan of ours MATCH (D14 silenced) [lying flush]
@@ -94,10 +94,12 @@ def test_h2_m02_a_boot_clock_gate_without_the_wall_mark_is_caught(
 
 def test_h2_m03_reading_during_a_418_ban_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
     test_power_cut.check_ban_at_boot()
+    # The ban guard opens the pass body, which the Recon H4-D6 fix (PLAN 7.3 UNKNOWN, M66) moved
+    # from _run into _run_pass; _run now only wraps it to reset the stable count on a raise.
     install(
         monkeypatch,
         Recon,
-        "_run",
+        "_run_pass",
         "if self._rate is not None and self._rate.banned():",
         "if False:",
     )

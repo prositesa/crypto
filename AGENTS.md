@@ -280,6 +280,13 @@ they stay where Claude Code keeps them and on claude.ai.
 - Talk to the user in Arabic, plainly and briefly. Record every decision he makes in
   `docs/spec/readme-answers.md` in the same commit as the work it changes.
 
+- Test authoring, three mistakes not to repeat (user 2026-11-06, «علمه ماعاد يعيد نفس الخطا»): (1) a functional test that commits
+  through the Core writer imports `FUNCTIONAL_JOURNAL_WAIT_MS` from `tests/support/journal_wait.py`; the product's 500 ms wait stays
+  only where the timeout itself is the subject, with a deterministic block (a 500 ms wait on a FULL-sync COMMIT turns gates RED under
+  load: the DB_WRITE_FAILED class); (2) before moving, renaming or splitting product code, run `tests/hardening` (h1-h5 pin exact
+  source text) and fix or report what breaks in the same PR; (3) test a read path with a real clock at production-sized data, not
+  only ManualClock and a few hundred rows, so it stays within its product budget.
+
 - Test authoring: pytest reserves the parameter name `request`; never use it in
   `@pytest.mark.parametrize`. Check new literal parametrize names before the first native run. On a
   collection error, preserve the result and passing files, fix only the offending variable without

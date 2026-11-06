@@ -6,7 +6,7 @@ historical entries are removed, user 2026-10-31).
 
 ## Now: native reconciliation runtime
 
-P6 author / p6_parent_failure_cleanup / win-naji is RUNNING the E13/E17 native reconciliation producer on codex/p5-native-reconciliation-runtime, based on preserved PR134 dbba81ff. Root claim 7fa212b6 and its exact lease precede implementation. This branch owns native Store adoption and Recon lifecycle. UID owns app and restored runtime inputs. The constructor and lifecycle ABI is being agreed directly before source changes. The original query-to-ACK failure remains RED; no native checks have run for this goal.
+P6 author / p6_parent_failure_cleanup / win-naji is RUNNING the E13/E17 native reconciliation producer on codex/p5-native-reconciliation-runtime, based on preserved PR134 dbba81ff. Root claim 7fa212b6 and its exact lease precede implementation. This branch owns native Store adoption and Recon lifecycle. UID owns app and restored runtime inputs. The constructor and lifecycle ABI is being agreed directly before source changes. The original query-to-ACK failure remains RED; no native checks have run for this goal. Exact MV21 registry dependency 0d453ce3 is merged for source development only. All three HANDOFF conflict stages are preserved in canonical cache; registry acceptance is not transferred.
 
 Next: implement the full native LocalStateSource and audited owned-pass adoption, then bind the agreed lifecycle to UID's actual production consumer. Keep all unresolved read, account, protection and restoration prerequisites fail closed.
 

@@ -14,6 +14,8 @@ Next: qualify the new native local binding control and implement owned-pass adop
 | --- | --- | --- |
 | E13/E17 native reconciliation runtime | P6 author / p6_parent_failure_cleanup / win-naji | RUNNING. Native inventory and strict full-state codec checkpoint; Ruff/format/mypy pass. FIRST inventory/codec 3 PASS on 57b3da6d4 and checkpoint 1 PASS on fbd0c131b. Local binding control UNRUN. Adoption and production integration unfinished. |
 
+Supplemental producer lease, claimed before edits: src/trader/execution/protection.py and the whole test_protection.py / test_protection_closes.py modules if affected. Root explicitly assigned this missing complete-record checkpoint hook to the same owner. Current canonical claims confirm Claude MV23 owns two_leg.py, not protection.py. The hook must bind the actual desk, original trade binding and native Store lineage; it cannot accept a caller seed or imply restoration from memory. Precise original pins and boundaries are preserved in PROTECTION_HOOK_SUPPLEMENT.json. No changes to these additional files have been made yet.
+
 ## ملخص للمستخدم (Arabic summary for the user)
 
 - Native inventory/codec three checks and audited checkpoint one check passed. The native local source is implemented in progress; adoption and production integration remain pending. The previous adoption failure is preserved.

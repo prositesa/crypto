@@ -8,28 +8,62 @@ no submitted transaction is cancelled or claimed rolled back by a timeout.
 from __future__ import annotations
 
 from concurrent.futures import Future, ThreadPoolExecutor, wait
+from contextlib import contextmanager
+from dataclasses import replace
 from threading import Event
 from typing import TYPE_CHECKING, cast
 
 import pytest
 
 from tests.unit.execution.test_native_oms_outcome import (
+    NativeFillRig,
     assert_current,
     financial_count,
-    native_created_rig,
-    native_fill_rig,
     partial,
+)
+from tests.unit.execution.test_native_oms_outcome import (
+    native_created_rig as patient_created_rig,
+)
+from tests.unit.execution.test_native_oms_outcome import (
+    native_fill_rig as patient_fill_rig,
 )
 from tests.unit.execution.test_oms import audit_head, outbox, stored_order
 from trader.execution.oms import OMS, OmsConflictError
+from trader.store.journal_db import DbJournal
+from trader.sys.service.oms_publication import NativeOmsPublication
 from trader_domain.exec_machine import LocalAction, LocalEvidence
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
     from pathlib import Path
 
     from trader.store.connection import WriterConnection
     from trader.store.writer_thread import WriterThread
+
+
+@contextmanager
+def _read_subject(current: NativeFillRig) -> Iterator[NativeFillRig]:
+    """Patient native setup is complete; this actual reader's subject is 500ms.
+
+    Build the real OMS with its own original budget capture. No private-field
+    seed, shared fixture change, write budget increase or oracle change occurs.
+    """
+    journal = DbJournal(current.fill.journal.owner, timeout_ms=500)
+    oms = OMS(journal)
+    fill = replace(current.fill, journal=journal, oms=oms)
+    yield NativeFillRig(current.risk, fill, NativeOmsPublication(oms, current.risk.durable))
+
+
+@contextmanager
+def native_fill_rig(tmp_path: Path) -> Iterator[NativeFillRig]:
+    with patient_fill_rig(tmp_path) as current, _read_subject(current) as subject:
+        yield subject
+
+
+@contextmanager
+def native_created_rig(tmp_path: Path) -> Iterator[NativeFillRig]:
+    with patient_created_rig(tmp_path) as current, _read_subject(current) as subject:
+        yield subject
 
 
 def blocked_read_must_timeout(owner: WriterThread, operation: Callable[[], object]) -> None:
@@ -249,3 +283,36 @@ def test_constructor_budget_capture_does_not_add_zero_argument_write_fence_value
         assert not result.duplicate
         assert financial_count(current) == count + 1
         assert_current(current)
+
+
+@pytest.mark.parametrize("kind", ["fill", "outcome"])
+def test_native_publication_reaches_bounded_prepare_before_any_commit_fence(
+    tmp_path: Path, kind: str
+) -> None:
+    fixture = native_fill_rig if kind == "fill" else native_created_rig
+    with fixture(tmp_path) as current:
+        assert current.fill.journal.timeout_ms == 500
+        previous = stored_order(current.fill), audit_head(current.fill), outbox(current.fill)
+        financial = current.risk.durable.repository.financial_snapshot()
+
+        def publish() -> object:
+            if kind == "fill":
+                return current.publisher.fill(
+                    current.fill.dispatch.key, current.fill.order, partial(current)
+                )
+            return current.publisher.outcome(
+                current.fill.dispatch.key,
+                current.fill.order,
+                LocalEvidence(LocalAction.NOT_SENT, 0),
+            )
+
+        try:
+            blocked_read_must_timeout(current.fill.journal.owner, publish)
+        finally:
+            assert (
+                stored_order(current.fill),
+                audit_head(current.fill),
+                outbox(current.fill),
+            ) == previous
+            assert current.risk.durable.repository.financial_snapshot() == financial
+            assert_current(current)

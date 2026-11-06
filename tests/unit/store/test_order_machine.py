@@ -164,7 +164,7 @@ def machine_rig(tmp_path: Path) -> Iterator[MachineRig]:
         machine = OrderMachineRepository(
             journal.owner,
             boot_id=actual_boot,
-            timeout_ms=journal.timeout_ms,
+            timeout_ms=500,
             settle_window_ns=SETTLE_NS,
         )
         # Explicit original-engine test DATA bounds, not a registered timing producer.
@@ -371,7 +371,7 @@ def test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpr
             foreign = OrderMachineRepository(
                 later.core_writer,
                 boot_id="different-kernel-DATA",
-                timeout_ms=later.journal_timeout_ms,
+                timeout_ms=500,
                 settle_window_ns=SETTLE_NS,
             )
             source = RiskPublicationRepository(later.core_writer)
@@ -413,7 +413,7 @@ def test_bound_writer_does_not_backfill_or_fall_back_for_a_real_legacy_tx1_witho
         machine = OrderMachineRepository(
             journal.owner,
             boot_id=current.fill.dispatch.tx2_boot_id,
-            timeout_ms=journal.timeout_ms,
+            timeout_ms=500,
             settle_window_ns=SETTLE_NS,
         )
         current.risk.durable._store.bind_order_machine(machine)

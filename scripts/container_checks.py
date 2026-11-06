@@ -1,7 +1,7 @@
 """Local, synthetic IMAGE controls C1/C3/C4, Linux PLAN L9 and scoped C3 amendment.
 
 Never run against a user container or real credentials. The image must already
-exist by immutable ID; ten build-context files and supplied build artifacts must
+exist by immutable ID; all router context sources and supplied build artifacts must
 be pinned. New labelled resources only, same-image SSH client/internal network,
 no host mounts/ports/socket, no pull/build or capability relaxation. SSH private
 fixture keys stay in the client's tmpfs, never exported or written to evidence.
@@ -48,6 +48,13 @@ SOURCE_FILES: Final = (
     "deploy/router/brain_spawn_helper.py",
     "deploy/router/brain_root_policy.py",
     "deploy/router/brain_release.py",
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/brain_account_operations.py",
+    "deploy/router/brain_clock_probe.py",
+    "deploy/router/brain_runtime_policy.py",
+    "deploy/router/brain_startup.py",
+    "deploy/router/brain_startup_coordinator.py",
+    "deploy/router/release_manifest.py",
 )
 BAKED_FILES: Final = {
     "/usr/local/sbin/trader-vps-entrypoint": "deploy/router/entrypoint.sh",
@@ -62,6 +69,18 @@ BAKED_FILES: Final = {
     "/usr/local/lib/trader-vps/brain_spawn_helper.py": "deploy/router/brain_spawn_helper.py",
     "/usr/local/lib/trader-vps/brain_root_policy.py": "deploy/router/brain_root_policy.py",
     "/usr/local/lib/trader-vps/brain_release.py": "deploy/router/brain_release.py",
+    "/usr/local/lib/trader-vps/brain_account_homes.py": "deploy/router/brain_account_homes.py",
+    "/usr/local/lib/trader-vps/brain_account_operations.py": (
+        "deploy/router/brain_account_operations.py"
+    ),
+    "/usr/local/lib/trader-vps/brain_clock_probe.py": "deploy/router/brain_clock_probe.py",
+    "/usr/local/lib/trader-vps/brain_runtime_policy.py": "deploy/router/brain_runtime_policy.py",
+    "/usr/local/lib/trader-vps/brain_startup.py": "deploy/router/brain_startup.py",
+    "/usr/local/lib/trader-vps/brain_startup_coordinator.py": (
+        "deploy/router/brain_startup_coordinator.py"
+    ),
+    "/usr/local/sbin/trader-brain": "deploy/router/wrappers.sh",
+    "/usr/local/sbin/trader-release": "deploy/router/supervisor_image.py",
 }
 RUN_LABEL: Final = "crypto.image-controls.run"
 OWNER_LABEL: Final = "crypto.image-controls.source"

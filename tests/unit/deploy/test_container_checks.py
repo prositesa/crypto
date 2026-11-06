@@ -9,6 +9,7 @@ import gzip
 import hashlib
 import io
 import json
+import shlex
 import subprocess
 import tarfile
 import threading
@@ -18,6 +19,7 @@ from typing import Any
 
 import pytest
 from scripts import container_checks as checks
+from scripts.deploy.build_image_context import ROUTER_FILES
 
 RUN = "1" * 16
 SOURCE = "2" * 64
@@ -240,7 +242,7 @@ def test_manifest_detects_changed_source_and_changed_build_artifact(
 ) -> None:
     path = pinned_manifest(tmp_path, monkeypatch)
     files, artifacts = checks.manifest(path, IMAGE)
-    assert len(files) == 13
+    assert len(files) == 20
     assert artifacts[0][2] == "BUILD_LOG"
     artifacts[0][0].write_text("changed", encoding="utf-8")
     with pytest.raises(checks.ControlError, match="ARTIFACT_CHANGED"):
@@ -1206,3 +1208,24 @@ def test_oci_attestation_subject_bound_inline_data_remains_valid(
     image, _inspection = oci_archive_fixture(path)
     observed = checks.scan_image_archive(path, image, checks.variants(KEYS))
     assert observed == {"complete": True, "config_bound": True, "no_key_in_image": True}
+
+
+def test_source_identity_covers_every_actual_router_context_input() -> None:
+    assert set(checks.SOURCE_FILES) == {"deploy/router/" + name for name in ROUTER_FILES}
+
+
+def test_baked_source_identity_covers_actual_docker_copy_destinations_and_aliases() -> None:
+    dockerfile = Path(__file__).resolve().parents[3] / "deploy/router/Dockerfile"
+    destinations = {}
+    for line in dockerfile.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("COPY "):
+            continue
+        words = [word for word in shlex.split(line)[1:] if not word.startswith("--")]
+        sources, target = words[:-1], words[-1]
+        if sources[0].startswith(("safe-box-wheels/", "sbox-bootstrap/")):
+            continue  # Binary/context artifacts need their separate typed provenance controls.
+        for source in sources:
+            path = target + source if target.endswith("/") else target
+            assert path not in destinations
+            destinations[path] = "deploy/router/" + source
+    assert destinations == checks.BAKED_FILES

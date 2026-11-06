@@ -20,7 +20,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Final, Literal, Protocol, TextIO
 
 from trader.adapters.base.transport import PatternScrubber
-from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
 from trader.admin.ctl.market_wiring import MarketWiring
 from trader.config.errors import ConfigError
 from trader.config.keys import (
@@ -35,7 +34,9 @@ from trader.store.migrate import SchemaFact
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.control.emergency_mode import FLAG as EMERGENCY_FLAG
 from trader.sys.service.admin_composition import AdminServerFactory
+from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionFactory
+from trader.sys.service.runtime_inputs import RuntimeInputsUnavailableError
 from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.clock import Clock, SystemClock
 from trader_domain.health_wire import CoreHealth
@@ -178,6 +179,7 @@ class ServicePorts:
     # No exchange account is composed in this L8 service yet: both heartbeat facts are unknown.
     protection: ProtectionHeartbeat | None = None
     execution: ExecutionFactory | None = None
+    bootstrap: ProductionExecutionBootstrap | None = None
 
 
 def _journal_timeout_ms(settings: Settings) -> int:
@@ -195,14 +197,18 @@ def production_ports(settings: Settings, descriptor: KeyDescriptor, log: JsonLog
     timeout_ms = _journal_timeout_ms(settings)
     clock = SystemClock()
     store = ExecutionStoreRuntime(clock, journal_timeout_ms=timeout_ms)
+    bootstrap = ProductionExecutionBootstrap(settings, store)
     return ServicePorts(
         clock=clock,
         store=store,
-        wiring=BinanceMarketWiring.production(settings),
+        wiring=bootstrap,
         vault=NativeVault(clock, descriptor, log),
         socket_gid=grp.getgrnam("coresock").gr_gid,
         log=log,
         server_factory=AdminServerFactory(store),
+        execution=bootstrap.factory,
+        protection=bootstrap,
+        bootstrap=bootstrap,
     )
 
 
@@ -373,6 +379,7 @@ class _ResourceClose:
     def __init__(self, ports: ServicePorts) -> None:
         self._ports = ports
         self.execution: AsyncOmsRuntime | None = None
+        self.market = AsyncExitStack()
         self._task: asyncio.Task[None] | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self._supervision: asyncio.TimerHandle | None = None
@@ -399,8 +406,16 @@ class _ResourceClose:
             self._supervision.cancel()
             self._supervision = None
 
-    async def _run(self) -> None:
+    async def _run(self) -> None:  # noqa: C901, PLR0912 -- One explicit borrower-before-Store/vault retirement chain.
         failure: BaseException | None = None
+        bootstrap = self._ports.bootstrap
+        if bootstrap is not None:
+            if (
+                type(bootstrap) is not ProductionExecutionBootstrap
+                or bootstrap._store is not self._ports.store  # noqa: SLF001 -- Exact native borrowed Store.
+            ):
+                raise TypeError("ACTUAL_INPUT_CLEANUP_OWNER_REQUIRED")
+            bootstrap.revoke()
         if self.execution is not None:
             if (
                 type(self.execution) is not AsyncOmsRuntime
@@ -418,6 +433,23 @@ class _ResourceClose:
         # Once borrower retirement is genuine, independent resource cleanup must
         # still run if either close fails; failure never proves a resource closed.
         failures = [] if failure is None else [failure]
+        if bootstrap is not None:
+            try:
+                await bootstrap.reap()
+            except BaseException as error:
+                if not bootstrap.workers_retired:
+                    raise
+                failures.append(error)
+        try:
+            await self.market.aclose()
+        except BaseException as error:
+            # Original public-only wiring borrows no native Store. Native wiring
+            # must prove its exact worker/transport retirement before disposal.
+            if bootstrap is not None and not bootstrap.disposal_ready:
+                raise
+            failures.append(error)
+        if bootstrap is not None and not bootstrap.disposal_ready:
+            raise RuntimeError("NATIVE_MARKET_CLEANUP_UNCONFIRMED")
         resources_closed = True
         try:
             await asyncio.to_thread(self._ports.store.close)
@@ -469,8 +501,17 @@ async def _start_execution(
         # Transfer lifetime ownership before the first native startup await.
         execution = inputs.create(settings, ports.store)
         resources.execution = execution
-        await execution.start()
-        inputs.bind(execution)
+        try:
+            await execution.start()
+            inputs.bind(execution)
+        except RuntimeInputsUnavailableError:
+            if ports.bootstrap is None:
+                raise
+            ports.log.emit(
+                "execution",
+                state="UNAVAILABLE",
+                reason="NATIVE_RESTORED_ACCOUNT_READ_PIN_INPUTS_REQUIRED",
+            )
 
 
 async def run_service(
@@ -519,9 +560,9 @@ async def run_service(
             raise RuntimeError("SQLite grade refused")
         if halted.is_set():
             return EXIT_OK
-        await _start_execution(settings, ports, resources)
-        runtime = await owned.enter_async_context(ports.wiring.runtime(ports.clock))
+        runtime = await resources.market.enter_async_context(ports.wiring.runtime(ports.clock))
         await runtime.hub.start()
+        await _start_execution(settings, ports, resources)
         ports.log.emit("clock", state=runtime.hub.diagnostics().clock_estimate.state.value)
         server = ports.server_factory(
             runtime.hub,

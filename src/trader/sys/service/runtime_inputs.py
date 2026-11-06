@@ -1,0 +1,392 @@
+"""Service-owned restored risk and market planning inputs; values grant no authority.
+
+The actual native bundle owns the FULL financial root and fresh time/market
+producer. Missing read/account/Guard/registry collaborators stay unavailable.
+No key, Core signer, caller readiness flag or replacement financial state exists.
+"""
+
+from __future__ import annotations
+
+# ruff: noqa: SLF001 -- Pin actual native owners; no caller-created replacement receipts.
+from types import MappingProxyType
+from typing import TYPE_CHECKING
+
+from trader.admin.ctl.clock_service import DurableBinanceClockBundle
+from trader.admin.ctl.market_source import BinanceMarketSource
+from trader.admin.ctl.virtual_account import policy_terms_from_settings, risk_release_sha256
+from trader.config.keys import (
+    EXEC_ENTRY_GTD_S,
+    EXEC_ENTRY_GTX_TTL_S,
+    EXEC_ENTRY_REMAINDER_POLICY,
+    EXEC_ENTRY_RESTING_ALLOWED,
+    PROTECT_VERIFY_DEADLINE_MS,
+    REGISTERED_KEYS,
+)
+from trader.config.settings import Settings
+from trader.execution.engine import ExecEngine, ExecTiming, PlanInputs
+from trader.execution.intake import IntentIntake
+from trader.risk.engine import RiskEngine
+from trader.risk.inputs import (
+    GuardSources,
+    OperatingReader,
+    OwnedInstruments,
+    PolicyTerms,
+    RepositoryClock,
+    RiskCollector,
+    VenueSources,
+    read_guard,
+)
+from trader.store.repos.execution import IntentRepository
+from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.power.boot import read_boot_id
+from trader.sys.service.entry_admission import NativeEntryAdmission
+from trader.sys.service.entry_publication import NativeEntryPublication
+from trader.sys.service.oms_runtime import ExecutionInputs, OmsRuntime
+from trader.sys.service.order_records import NativeOrderRecords
+from trader.sys.service.trade_wiring import StoreOccupiedInstruments
+from trader.sys.venues.registry import VenueRegistry
+from trader.sys.venues.start import VenueStart
+from trader_domain.clock import NS_PER_MS
+from trader_domain.exchange_models import Side
+from trader_domain.exec_ids import ClientIdRole
+from trader_domain.exec_plan import PlanFacts, RemainderPolicy
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_limits import LIMIT_KEYS, LimitSetStatus, RiskLimitSet
+from trader_domain.venue_models import VenueScope
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from trader.marketdata.session import MarketHub
+    from trader.risk.inputs import LiveAuthorizationSource
+    from trader_domain.exec_ids import DispatchKey
+    from trader_domain.risk_inputs import GlobalQuality, InstrumentRiskSpec, OperatingFacts
+    from trader_domain.risk_verdict import ApprovedOrderIntent
+    from trader_domain.venue_models import VenueCapabilities
+    from trader_domain.venue_ports import VenueWrites
+    from trader_domain.venues import VenueId
+
+
+class RuntimeInputsUnavailableError(RuntimeError):
+    """An actual prerequisite is absent; neither retry nor entry is authorized."""
+
+
+class _UnobservedOperating:
+    """No operating/health producer has reported a fact; never default healthy."""
+
+    def operating(self) -> OperatingFacts | None:
+        return None
+
+    def global_quality(self) -> GlobalQuality | None:
+        return None
+
+
+class NativeMarketPlans(PlanInputs):
+    """Fresh immutable hub observations plus original native listings and Guard caps.
+
+    PlanFacts are DATA, not signed-read/account/entry/phase evidence. Native TX1,
+    risk preparation and the face independently enforce their existing bindings.
+    """
+
+    def __init__(  # noqa: PLR0913 -- Each native producer input remains explicit.
+        self,
+        settings: Settings,
+        bundle: DurableBinanceClockBundle,
+        source: BinanceMarketSource,
+        hub: MarketHub,
+        *,
+        scope: VenueScope,
+        capabilities: VenueCapabilities,
+        guards: GuardSources,
+        terms: PolicyTerms,
+    ) -> None:
+        if (
+            type(source) is not BinanceMarketSource
+            or type(bundle) is not DurableBinanceClockBundle
+            or type(scope) is not VenueScope
+        ):
+            raise TypeError("NATIVE_MARKET_PLAN_OWNERS_REQUIRED")
+        self._settings, self._bundle, self._source, self._hub = settings, bundle, source, hub
+        self._scope, self._capabilities, self._guards, self._terms = (
+            scope,
+            capabilities,
+            guards,
+            terms,
+        )
+        self._clock = bundle.financial._store.owner.clock
+        self._corrected = RepositoryClock(bundle.repository)
+        self._instruments = OwnedInstruments(bundle.repository.market_source())
+        self._last_mono = -1
+
+    async def inputs(  # noqa: PLR0911 -- Independent unknown/stale source refusals.
+        self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int
+    ) -> tuple[InstrumentRiskSpec, PlanFacts] | None:
+        approved.verify()
+        before = self._clock.monotonic_ns()
+        if type(deadline_ns) is not int or before < self._last_mono or before >= deadline_ns:
+            return None
+        self._last_mono = before
+        if (approved.book, approved.venue, key.intent_id) != (
+            self._scope.book,
+            self._scope.segment,
+            approved.intent_id,
+        ):
+            return None
+        spec = self._instruments.instrument(approved.key)
+        snapshot = self._hub.view.symbol(approved.symbol)
+        now = self._corrected.now_utc_ns()
+        if (
+            spec is None
+            or snapshot is None
+            or snapshot.record.venue is not approved.venue
+            or now is None
+        ):
+            return None
+        mark, top = snapshot.mark, snapshot.top
+        mark_at, top_at = snapshot.mark_received_mono_ns, snapshot.top_received_mono_ns
+        if mark is None or top is None or mark_at is None or top_at is None:
+            return None
+        quality = self._hub._policy
+        top_age = (
+            quality.max_age_book_top_throttled_ms
+            if snapshot.top_throttled
+            else quality.max_age_book_top_ms
+        )
+        if not (
+            0 <= before - mark_at <= quality.max_age_mark_ms * NS_PER_MS
+            and 0 <= before - top_at <= top_age * NS_PER_MS
+        ):
+            return None
+        selected = read_guard(
+            approved.book,
+            live_ceilings=self._guards.live_ceilings,
+            live_facts=self._guards.live_facts,
+            live_leverage=self._guards.live_leverage,
+            virtual_guard=None,
+        ).select(now_utc_ns=now, max_age_ns=self._terms.max_guard_age_ns)
+        cap = selected.entry_cap_bps(approved.family)
+        if selected.guard is None or cap is None or now >= approved.valid_until_utc_ns:
+            return None
+        end = self._clock.monotonic_ns()
+        if end < before or end >= deadline_ns:
+            return None
+        self._last_mono = end
+        # This is a planned bounded protection deadline, never a first-fill receipt.
+        facts = PlanFacts(
+            scope=self._scope,
+            capabilities=self._capabilities,
+            dispatch_key=key,
+            role=ClientIdRole.ENT,
+            revision=0,
+            reference_price=mark.mark,
+            mark_price=mark.mark,
+            liquidation_price=None,
+            best_opposite=top.ask if approved.side is Side.BUY else top.bid,
+            max_slippage_bps=cap,
+            now_utc_ns=now,
+            now_mono_ns=end,
+            gtd_s=self._settings.get(EXEC_ENTRY_GTD_S),
+            gtx_ttl_s=self._settings.get(EXEC_ENTRY_GTX_TTL_S),
+            resting_allowed=self._settings.get(EXEC_ENTRY_RESTING_ALLOWED),
+            remainder_policy=RemainderPolicy(self._settings.get(EXEC_ENTRY_REMAINDER_POLICY)),
+            protection_deadline_mono_ns=end
+            + self._settings.get(PROTECT_VERIFY_DEADLINE_MS) * NS_PER_MS,
+        )
+        return spec, facts
+
+
+class RuntimeInputs:
+    """One service session's real restored owners, never a readiness DTO.
+
+    Registry/read/Guard inputs are borrowed from their actual service producers.
+    The default constructor has none while those producers are absent. The real
+    default factory still calls this owner and receives an explicit unavailable
+    result; it cannot replace missing inputs with an empty/healthy account.
+    """
+
+    def __init__(  # noqa: PLR0913 -- Explicit service-owned read/registry/Guard collaborators.
+        self,
+        settings: Settings,
+        store: ExecutionStoreRuntime,
+        bundle: DurableBinanceClockBundle,
+        source: BinanceMarketSource,
+        hub: MarketHub,
+        *,
+        registry: VenueRegistry | None = None,
+        venues: Mapping[VenueId, VenueSources] | None = None,
+        guards: GuardSources | None = None,
+        operating: OperatingReader | None = None,
+        authorization: LiveAuthorizationSource | None = None,
+        startup: VenueStart | None = None,
+    ) -> None:
+        if (
+            type(settings) is not Settings
+            or type(store) is not ExecutionStoreRuntime
+            or type(bundle) is not DurableBinanceClockBundle
+        ):
+            raise TypeError("NATIVE_RUNTIME_INPUT_OWNERS_REQUIRED")
+        if (
+            bundle.financial._store.owner is not store.core_writer
+            or source._bundle is not bundle
+            or source._hub is not hub
+            or hub._clock is not store.clock
+        ):
+            raise ValueError("NATIVE_RUNTIME_INPUT_WORLD_CHANGED")
+        if registry is not None and type(registry) is not VenueRegistry:
+            raise TypeError("NATIVE_VENUE_REGISTRY_REQUIRED")
+        self.settings, self.store, self.bundle, self.source, self.hub = (
+            settings,
+            store,
+            bundle,
+            source,
+            hub,
+        )
+        self.financial, self.registry = bundle.financial, registry
+        self._startup = startup
+        self._admissions: list[NativeEntryAdmission] = []
+        self._venues = MappingProxyType(dict(venues or {}))
+        for venue, ports in self._venues.items():
+            if (
+                registry is None
+                or not registry.is_connected(venue)
+                or ports.account is not registry.account_port(venue)
+            ):
+                raise ValueError("NATIVE_ACCOUNT_REGISTRY_OWNER_CHANGED")
+        self._guards = GuardSources() if guards is None else guards
+        self._terms = policy_terms_from_settings(settings)
+        limit_status = (
+            LimitSetStatus.USER_SET
+            if any(settings.versions.get(name, 0) for name in LIMIT_KEYS)
+            else LimitSetStatus.REGISTRY_DEFAULT
+        )
+        collector = RiskCollector(
+            self.financial.repository,
+            venues=self._venues,
+            operating=_UnobservedOperating() if operating is None else operating,
+            clock=RepositoryClock(self.financial.repository),
+            terms=self._terms,
+            offline_limits=RiskLimitSet.from_values(settings.values, status=limit_status),
+            guards=self._guards,
+            stage_a=source.collect_stage_a,
+            authorization=authorization,
+        )
+        self.risk = RiskEngine(
+            self.financial.repository, collector, release_sha256=risk_release_sha256()
+        )
+        self.intake = IntentIntake(self.risk)
+        self._closed = False
+
+    def execution_inputs(
+        self,
+        *,
+        scope: VenueScope | None = None,
+        writes: VenueWrites | None = None,
+        capabilities: VenueCapabilities | None = None,
+    ) -> ExecutionInputs:
+        """Construct the real per-scope ports in the existing native startup worker.
+
+        The service selects these from its actual connected registry/read owner;
+        values here are construction inputs, not account/pin/phase authority.
+        """
+        if self._closed:
+            raise RuntimeInputsUnavailableError("RUNTIME_INPUT_OWNER_CLOSED")
+        registry, startup = self.registry, self._startup
+        if registry is None or not self._venues or type(startup) is not VenueStart:
+            raise RuntimeInputsUnavailableError(
+                "NATIVE_ACCOUNT_READ_GUARD_REGISTRY_BINDINGS_REQUIRED"
+            )
+        if scope is not None and type(scope) is not VenueScope:
+            raise TypeError("NATIVE_EXECUTION_SCOPE_REQUIRED")
+        if scope is None or writes is None or capabilities is None:
+            raise RuntimeInputsUnavailableError("NATIVE_PER_LANE_EXECUTION_BINDING_REQUIRED")
+        if (
+            scope.book is not RiskBook.LIVE
+            or writes.scope != scope
+            or not registry.is_connected(scope.venue_id)
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_SCOPE_CHANGED")
+        if startup.entry_refusal(scope.book, scope.venue_id) is not None:
+            raise RuntimeInputsUnavailableError("NATIVE_RECONCILIATION_NOT_RESTORED")
+        boot = read_boot_id()
+        records = NativeOrderRecords(
+            self.settings, self.store, self.financial, writes, boot_id=boot
+        )
+        intents = IntentRepository(self.store.core_writer, timeout_ms=self.store.journal_timeout_ms)
+        publication = NativeEntryPublication(self.risk, self.financial, intents)
+        admission = NativeEntryAdmission(self.store, self.risk, publication)
+        self._admissions.append(admission)
+        occupancy = StoreOccupiedInstruments(
+            intents, self.financial, book_terms=self._terms.book_terms
+        )
+        plans = NativeMarketPlans(
+            self.settings,
+            self.bundle,
+            self.source,
+            self.hub,
+            scope=scope,
+            capabilities=capabilities,
+            guards=self._guards,
+            terms=self._terms,
+        )
+        timing = ExecTiming(
+            recv_window_write_ms=_registered_int(self.settings, "exec.recv_window_write_ms"),
+            acceptance_margin_ms=_registered_int(self.settings, "exec.acceptance_margin_ms"),
+            gate_write_timeout_ms=_registered_int(self.settings, "exec.gate.write_timeout_ms"),
+            max_clock_uncertainty_ms=_registered_int(self.settings, "time.max_uncertainty_ms"),
+        )
+        rows = records._face._rows
+        if type(rows) is not tuple:
+            raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_ROWS_REQUIRED")
+
+        def build(native: OmsRuntime) -> ExecEngine:
+            if (
+                self._closed
+                or native._store is not self.store
+                or native._financial is not self.financial
+            ):
+                raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_OWNER_CHANGED")
+            return ExecEngine(
+                clock=self.store.clock,
+                journal=native._journal,
+                writes=writes,
+                rows=rows,
+                admission=admission,
+                plans=plans,
+                uncertainty=NativeClockUncertainty(self.bundle),
+                orders=records,
+                oms=native._oms,
+                outcomes=native._publication,
+                occupancy=occupancy,
+                intake=self.intake,
+                timing=timing,
+                boot_id=boot,
+                system=self.store.journal,
+            )
+
+        return ExecutionInputs(self.financial, build)
+
+    def revoke(self) -> None:
+        self._closed = True
+        for admission in self._admissions:
+            admission.close()
+
+
+class NativeClockUncertainty:
+    """Only the same restored owner's actual current measurement, never a donation."""
+
+    def __init__(self, bundle: DurableBinanceClockBundle) -> None:
+        self._bundle = bundle
+
+    def uncertainty_ns(self) -> int | None:
+        estimate = self._bundle.exchange_time.estimate()
+        return estimate.uncertainty_ns if estimate.usable_for_signing else None
+
+
+def _registered_int(settings: Settings, name: str) -> int:
+    keys = tuple(key for key in REGISTERED_KEYS if key.name == name)
+    if len(keys) != 1:
+        raise RuntimeInputsUnavailableError("NATIVE_REGISTERED_EXECUTION_INPUT_REQUIRED")
+    value = settings.get(keys[0])
+    if type(value) is not int or value < 0:
+        raise RuntimeInputsUnavailableError("NATIVE_REGISTERED_EXECUTION_INPUT_REFUSED")
+    return value

@@ -567,6 +567,10 @@ class BinanceClockBundle:
         )
 
 
+class NativeFinancialUnavailableError(ValueError):
+    """No native publication exists; not permission to initialize or ignore corruption."""
+
+
 class DurableBinanceClockBundle:
     """Restore an existing native FULL publication and build its fresh public readers.
 
@@ -616,19 +620,23 @@ class DurableBinanceClockBundle:
             on_clock_refused=handler,
         )
 
+        writer_owner = store.core_writer
+
         def restore(writer: "WriterConnection") -> DurableRiskPublication:
-            if writer is not store.core_writer._writer or store.core_writer.clock is not clock:  # noqa: SLF001 -- Original same-thread native handle identity.
+            if writer is not writer_owner._writer or writer_owner.clock is not clock:  # noqa: SLF001 -- Original same-thread native handle identity.
                 raise ValueError("NATIVE_CLOCK_WRITER_CHANGED")
             with writer.transaction():
-                current = RiskPublicationRepository(store.core_writer).load_snapshot()
+                current = RiskPublicationRepository(writer_owner).load_snapshot()
                 if current is None:
-                    raise ValueError("NATIVE_FINANCIAL_PUBLICATION_UNAVAILABLE")
+                    raise NativeFinancialUnavailableError(
+                        "NATIVE_FINANCIAL_PUBLICATION_UNAVAILABLE"
+                    )
                 restored = decode_state(current)
                 if len(restored.books) != 1:
                     raise ValueError("NATIVE_FINANCIAL_BOOK_REQUIRED")
                 book = restored.books[0]
                 financial = DurableRiskPublication(
-                    store.core_writer,
+                    writer_owner,
                     states=book.states,
                     ledgers=(book.ledger,),
                     clock_config=OwnedClockConfig(
@@ -642,7 +650,9 @@ class DurableBinanceClockBundle:
                     raise ValueError("NATIVE_FINANCIAL_RESTORE_CHANGED")
                 return financial
 
-        self._financial = store.core_writer.call(restore, wait_timeout_ms=store.journal_timeout_ms)
+        # Startup owns this one full-history callback to physical completion.
+        # The outer retained job bounds observation, not native restoration.
+        self._financial = writer_owner.call(restore)
         repository = self._financial.repository
         owner = repository.clock_source()
         if type(owner) is not OwnedClockController or owner is not repository.clock_source():

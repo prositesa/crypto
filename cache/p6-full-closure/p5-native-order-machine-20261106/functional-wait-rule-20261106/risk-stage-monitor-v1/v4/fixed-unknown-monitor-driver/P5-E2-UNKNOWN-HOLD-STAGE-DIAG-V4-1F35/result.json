@@ -1,0 +1,116 @@
+{
+  "state": "DIAGNOSTIC_ONLY_MONITORED_CONTEXT",
+  "head": "1f35cda8a4ecdd81943141e9da17eb79f711cd4f",
+  "source_files": 2149,
+  "source_zip_sha256": "a786f718094be90b4186ce8593ae08327a50dc4d6a65dba2d8fcbb92c60dab31",
+  "manifest_sha256": "c8f1e6738e75829a2ef9562e87dc52b02baebeb32961103959601f82f84e0779",
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "driver_sha256": "4dfea880cf3bdb1d1c1859d44826892e2d2df12fca069732f9c35d7ee5a792cc",
+  "inner_sha256": "25dffb9e8140e077f1e5256a06db9a9e64d6f3c63a56fe8e51df94cb876b26b0",
+  "all_git_blobs_match": true,
+  "accepted": false,
+  "arm_accepted": false,
+  "phase_accepted": false,
+  "qualified": false,
+  "diagnostic_observation_qualified": true,
+  "observations": [
+    {
+      "case": "unknown_hold",
+      "decision": "REJECTED",
+      "reason_codes": [
+        "RISK.CALC_FAILURE"
+      ]
+    }
+  ],
+  "final_failures": [
+    {
+      "status": "UNKNOWN_HOLD_DIAGNOSTIC_FINAL_FAILURE",
+      "class": "AssertionError",
+      "owned_assertion": true,
+      "has_cause": false,
+      "has_context": false,
+      "is_group": false
+    }
+  ],
+  "monitor_reports": [
+    {
+      "status": "UNKNOWN_HOLD_RISK_STAGE_DIAGNOSTIC_ONLY",
+      "events": [
+        {
+          "event": "RAISE",
+          "function": "_increase_view",
+          "exception_class": "ValueError"
+        },
+        {
+          "event": "UNWIND",
+          "function": "_increase_view",
+          "exception_class": "ValueError"
+        },
+        {
+          "event": "RAISE",
+          "function": "_judge",
+          "exception_class": "ValueError"
+        },
+        {
+          "event": "FAULT_STAGE",
+          "function": "_evaluate_fault",
+          "stage": "increasing-view"
+        }
+      ],
+      "started": true,
+      "unavailable": false,
+      "overflow": false,
+      "cleanup_confirmed": true,
+      "accepted": false,
+      "phase_accepted": false
+    }
+  ],
+  "cause_proven": false,
+  "seconds": 49.781040200032294,
+  "native": {
+    "started_utc": "2026-11-06T20:32:11.336989+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 142460,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 30.6,
+        "tail": "{\"files\": 2149, \"directories\": 195, \"skipped\": 0}",
+        "files": 2149,
+        "directories": 195,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 7.7,
+        "tail": ""
+      }
+    }
+  },
+  "reports": [
+    {
+      "status": "UNKNOWN_HOLD_DIAGNOSTIC_RETIREMENT_ONLY",
+      "test_sha256": "0d3934900ffb063137db2bba1d4ca644654c18b8962adc5ec04b24df6103ddb8",
+      "scratch_removed": true,
+      "accepted": false,
+      "arm_accepted": false,
+      "image_accepted": false,
+      "phase_accepted": false
+    }
+  ],
+  "failures": [],
+  "checks": {
+    "source_after": true,
+    "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "owned_containers_after": ""
+  },
+  "exit": 1,
+  "timed_out": false,
+  "raw_sha256": "6ea622560e91abf9fb81c20f10dff2364f7cd06fac2ade648e3735fedaf231f0"
+}

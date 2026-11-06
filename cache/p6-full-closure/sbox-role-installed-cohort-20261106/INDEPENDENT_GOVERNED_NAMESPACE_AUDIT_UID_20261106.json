@@ -1,0 +1,48 @@
+{
+  "status": "READ_ONLY_AUDIT_COMPLETE_NO_RECOVERY_AUTHORIZATION",
+  "source": "adbd532870e8fbaf88617b1a6ae45f988c8f63e9",
+  "gate_sha256": "40dcfa39c9cb892644499796711bcdc65f56dadf88cea3a8fe9203cc6370cb79",
+  "courier_process_calls": [
+    "os.execve"
+  ],
+  "inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\P6-ROLE-INSTALLED-ADBD-ARM\\run-0001\\root-role.log": "c31e21c0817be3e3e2758b6335c866036f8ecc9882f21fc75b41c76e52dc5635",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\P6-ROLE-INSTALLED-ADBD-ARM\\run-0001\\root-role-cleanup.log": "2e506b2ae5260ac51c6beaf02a14ba77482d9b660fca29cf68a71125fb1ee7ff",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\P6-ROLE-INSTALLED-ADBD-ARM\\run-0001\\creation.json": "09cadbdf6390d3a5c5ba52881d2d9f0e464e0c43cc722efa2175eaf08c09ed8b",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\sbox-role-installed-cohort-20261106\\ROOT_NAMESPACE_SOURCE_AUDIT_20261106.json": "fdf4ef5a31d9fd720c70b41edf6f79346b043ec81f5ef7cc196b8fb74813e3f0"
+  },
+  "proven": "Saved traceback fails constructing owner namespaces at /proc/self/ns/time, before owner publication/binding/unpack/candidate exec. Cleaner genuinely refuses missing bootstrap-owner. Only late execve appears in courier process-call AST. This is exact source frontier evidence, not waitpid/reap or all-interpreter process-history proof.",
+  "time_contract": {
+    "observed": "Only time ENOENT; time_for_children/configuration/capability unknown.",
+    "required": "Keep Root0, positive PID/start/boot, pid/user/mnt native identity, timerfd and clock checks. Supported time/time_for_children require real device/inode observations and before/after cross-stage equality; partial absence, permission errors or change refuse.",
+    "both_absent": "Availability DATA only. Masked proc entries remain possible; neither CONFIG_TIME_NS-disabled nor kernel-global can be inferred. A fallback needs separately claimed actual native capability/configuration evidence and masked-proc negative controls; no fake inode, default, or caller configuration.",
+    "sources": [
+      "https://man7.org/linux/man-pages/man7/time_namespaces.7.html",
+      "https://man7.org/linux/man-pages/man7/namespaces.7.html"
+    ]
+  },
+  "separate_historical_recovery": {
+    "possible": "Artifact-only historical disposition in principle, never normal namespace/process retirement.",
+    "requirements": [
+      "Bind authenticated exact foreground request/terminal failure, captured courier, original upload/source hashes and run dev27/ino23073093.",
+      "Separately claim fresh native Root read-only held-FD census: original protected parent/run, owner/mode/nlink/type/path identity, staging record and exact upload-only bytes; no candidate/owner/fence/lock/endpoint or unexpected entry. Revalidate before any conditional cleanup.",
+      "A later explicitly governed fixed-purpose recovery may remove only proven exact held staging/upload artifacts and publish a distinct durable historical artifact receipt. Do not synthesize bootstrap-owner/candidate census, adopt or signal PID, clear unrelated lock/uncertainty, or waive current cleaner.",
+      "Any later-execution evidence or uncertain census refuses this path. Native namespace-prefix absence or process retirement, if required, needs its own genuine evidence."
+    ],
+    "gaps": [
+      "No fresh target census or FD measurement authorized/performed.",
+      "SSH exit1 plus source order is not native waitpid/reap or current namespace/process absence proof.",
+      "-I -B is not -S; source no-fork is not a standalone guarantee about every interpreter startup hook. Qualified fixed interpreter/transport closure is needed for any no-child argument."
+    ],
+    "availability": "Future unique runs can be qualified after supported-clock admission repair without relabeling this old run. Artifact cleanup is independently bounded; old retirement remains UNCONFIRMED."
+  },
+  "review_scope": "Disjoint namespace/bootstrap/cleaner regions only; no self-review of authored Windows reader.",
+  "actions": {
+    "target": false,
+    "source_edit": false,
+    "tests": false,
+    "cleanup": false
+  },
+  "retirement": "UNCONFIRMED",
+  "phase_accepted": false
+}

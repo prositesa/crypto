@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "task": "Phase8 B10 deterministic agy CLI bundle builder",
+  "owner": "KimiCode session_bf64e024 / win-naji",
+  "branch": "kimi/p8-cli-bundle",
+  "pull_request": 143,
+  "base_pr": 53,
+  "base_branch": "codex/p8-gemini-provider",
+  "claim_commits": ["5f23ab649", "f1f9721fc"],
+  "result_commit": "91a7399e99d63a267de0f3f2c655573777bc2e3e",
+  "pr_base_verified": "codex/p8-gemini-provider",
+  "pr_head_verified": "91a7399e99d63a267de0f3f2c655573777bc2e3e",
+  "actual_manifest_replay": ".cache/phase8-kimi-assignment-20261106/cli-bundle/actual-manifest-check.json",
+  "plan": ".cache/brain-design/PLAN.md B10 CLI bundles; AMENDMENT6 ownership retained",
+  "exclusive_files": [
+    "scripts/deploy/__init__.py",
+    "scripts/deploy/build_cli_bundle.py",
+    "tests/unit/deploy/test_build_cli_bundle.py",
+    "docs/evidence/phase-8/report.md",
+    "docs/HANDOFF.md"
+  ],
+  "source_sha256": {
+    "scripts/deploy/__init__.py": "6daecb85f4ef5bf946c0e3e2d01c7b6223c221cde53a3c2ed517202b2a128798",
+    "scripts/deploy/build_cli_bundle.py": "a2cce3424cf0f4cf0b5bb1136de45cbb59c84a11fac91d64509282cb94bb6fe5",
+    "tests/unit/deploy/test_build_cli_bundle.py": "72e3295be519b6395d8e5ca6abd9685d287bc03cd6797297013b372c70da415e"
+  },
+  "contract": {
+    "reused_producer": "scripts.qualify_agy_artifact.qualify",
+    "bundle_format": "trader.cli-bundle.v1",
+    "tree_format": "trader.cli-tree.v1",
+    "tree_digest": "SHA256 of sorted canonical ASCII JSON file rows + LF; every path/bytes/mode/content SHA256 is bound",
+    "bundle_members": ["artifact/cli_linux_arm64.tar.gz", "manifest.json"],
+    "determinism": "USTAR regular files, mode0644, uid/gid0, empty names, mtime0; gzip mtime0 and no filename",
+    "output_policy": "exclusive create; existing output is never overwritten; write is flushed and fsynced",
+    "input_policy": "one bounded fixed snapshot, requalified through existing producer, no ABA path authority"
+  },
+  "preserved_initial_failures": [
+    "Host first: 3FAIL+1PASS. BytesIO was closed before getvalue; a test mutation used invalid mode instead of another valid mode; existing-output case reached the same buffer defect.",
+    "Initial Ruff: 7 findings for namespace/import order/composite asserts/long lines; package markers were claimed before creation.",
+    "Initial strict mypy: 2 findings for the sort key's object type; key now converts the already validated path to str.",
+    "After adding tests/unit/deploy/__init__.py, the existing Phase6 test_brain_spawn_helper.py had an unused INP001 noqa. The new initializer was removed and the new test uses the existing namespace waiver instead; no foreign file was edited.",
+    "Final format check initially requested parentheses around canonical JSON plus LF; corrected without behavior change."
+  ],
+  "host": {
+    "pytest_repair": "4 passed in 1.07s; real main() CLI call plus direct API, two byte-identical synthetic builds, vendor-hash refusal, output no-overwrite and tree digest mutation checks",
+    "logs": ["host-first.log", "host-repair.log"],
+    "ruff": "All checks passed on scripts/deploy and tests/unit/deploy after final changes",
+    "ruff_format": "4 files already formatted",
+    "mypy_strict": "Success: no issues found in 2 source files",
+    "ast_preflight": "Changed source parsed; build_bundle present; no reserved pytest request parameter"
+  },
+  "actual_official_input": {
+    "manifest": "linux_arm64.vendor-manifest.json",
+    "artifact": "agy-1.4.10-linux-arm64.vendor.tar.gz",
+    "source_directory": ".cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/",
+    "network": false,
+    "cli_executed": false,
+    "installed": false,
+    "builds": 2,
+    "byte_identical": true,
+    "bundle_bytes": 62403262,
+    "bundle_sha256": "f21b5944f916091fdd7a0505990e0463b71f7521d37ef4f4621a6c03068f16e2",
+    "tree_sha256": "1fc73adc88e97543342e053b8de1ec984e3eb1cda4e62f59f3ca977e1cca7534",
+    "reports": ["actual-first.json", "actual-second.json"],
+    "large_outputs": "Canonical-local cache only; existing sync suffix/size filters remain unchanged"
+  },
+  "native_x86": {
+    "status": "GREEN for the bounded builder only",
+    "A": "187 passed in 112.86s; snapshot 1640 files; zero failures/skips/deselected; Python3.14.8 x86_64",
+    "A_summary": ".cache/phase8-kimi-assignment-20261106/cli-bundle/native/A-summary.json",
+    "A_summary_sha256": "e4f512b1d3ced8a365f05ce163d3dd977290bb4c7e50453aca741010adea6b74",
+    "B": "187 passed in 119.12s; snapshot 1640 files; zero failures/skips/deselected; Python3.14.8 x86_64",
+    "B_summary": ".cache/phase8-kimi-assignment-20261106/cli-bundle/native/B-summary.json",
+    "B_summary_sha256": "7929e1706d41d71710277a602687ad2c948ed7e16d2e91bce1422898157b3fbf",
+    "runner_log": ".cache/phase8-kimi-assignment-20261106/cli-bundle/native/runner.log",
+    "labels": ["P8-CLI-BUNDLE-A", "P8-CLI-BUNDLE-B"],
+    "selectors": ["tests/unit/deploy/test_build_cli_bundle.py", "tests/unit/scaffold/test_layout.py", "tests/architecture/test_tripwires.py"],
+    "reason": "New changed source and static-scan/layout inputs; no retained gate921/B53/ARM51 replay",
+    "source_hashes_before_after": "Builder/test/package marker SHA256 unchanged"
+  },
+  "remaining": [
+    "Update HANDOFF, phase8 report, PR143 and shared memory; keep DRAFT and do not merge.",
+    "Run ordinary final sync without overriding its lock; installer/activation/IMAGE/Root/runner/P6 integration and full changed-input B10/P8 gates/review/release remain open."
+  ],
+  "safety": "No Phase5/6/shared-tool edits, runtime, router, LIVE, paid calls, sign-in, secrets, deployment or new schedule."
+}

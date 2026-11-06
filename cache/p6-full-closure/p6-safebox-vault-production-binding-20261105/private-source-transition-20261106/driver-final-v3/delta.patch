@@ -1,0 +1,59 @@
+--- reviewed-v2
++++ final-v3
+@@ -20,7 +20,7 @@
+ FREEZE_SHA = "65b047c939b2fde368ec1af497c708b62fdcea7a66cec42826db57b9e00cc2b5"
+ ZIP_SHA = "5fe281f4bfee17d5dac4783f6d3ff1b0745af6078e41b23e450f5c5b9ed8a61c"
+ REPO = Path("C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-private-vault-migration-source")
+-EXECUTION_AUTHORIZED = False
++EXECUTION_AUTHORIZED = True
+ SELECTOR_PINS = {'ordinary50': 'b7e6edfdd30483c8800c2e7bbf5e4978cc252b8a1d10903cca2f75ce4f849af9', 'affected10': '36b7057e489281703f8eb7f337408756a7aa3643986568877403a781e08d6727'}
+ IMAGE = "trader-linux-test:c4c2f8cdce5c"
+ IMAGE_ID = "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+@@ -111,7 +111,8 @@
+     captured = path.read_bytes()
+     assert hashlib.sha256(captured).hexdigest() == frozen["manifest"]["scripts/linux_gate.py"]
+     name = "private_source_exact_captured_gate"
+-    previous = sys.modules.get(name)
++    absent = object()
++    previous = sys.modules.get(name, absent)
+     previous_bytecode = sys.dont_write_bytecode
+     module = types.ModuleType(name)
+     module.__file__ = str(path)
+@@ -124,7 +125,7 @@
+         yield module
+     finally:
+         sys.dont_write_bytecode = previous_bytecode
+-        if previous is None:
++        if previous is absent:
+             sys.modules.pop(name, None)
+         else:
+             sys.modules[name] = previous
+@@ -209,7 +210,7 @@
+ def execute(case, frozen, source, output):
+     if not EXECUTION_AUTHORIZED:
+         raise RuntimeError("EXECUTION_DISABLED: Root mechanism/source disposition required")
+-    assert case in {*ROOT_CASES, "ordinary50", "affected10"}
++    assert case in ROOT_CASES
+     label = "P6-PRIVATE-SOURCE-" + case.upper() + "-" + HEAD[:9]
+     before = source_identity(frozen, source)
+     assert not before and not own_containers(label) and image_id() == IMAGE_ID
+@@ -263,9 +264,16 @@
+ 
+ def main():
+     parser = argparse.ArgumentParser()
+-    parser.add_argument("case", choices=(*ROOT_CASES, "ordinary50", "affected10"))
+-    parser.parse_args()
+-    raise SystemExit("PROPOSAL_ONLY: execution disabled; inverse source review and exact final selector/output rebind required")
++    parser.add_argument("case", choices=tuple(ROOT_CASES))
++    args = parser.parse_args()
++    frozen = load_basis()
++    output = BASE / "root-native-4fed" / args.case
++    output.parent.mkdir(exist_ok=True)
++    output.mkdir(exist_ok=False)
++    source = output / "source"
++    project(frozen, source)
++    execute(args.case, frozen, source, output)
++
+ 
+ if __name__ == "__main__":
+     main()

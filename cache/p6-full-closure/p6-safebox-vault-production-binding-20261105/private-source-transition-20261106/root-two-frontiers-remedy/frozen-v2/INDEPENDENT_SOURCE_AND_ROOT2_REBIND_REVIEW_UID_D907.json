@@ -1,0 +1,41 @@
+{
+  "status": "CLOSED_SOURCE_AND_FAILED_ROOT2_DRIVER_REBIND_NATIVE_UNRUN",
+  "reviewer": "UID nonauthor",
+  "batch": "Same integrated PR142 batch; reuse full33e1 plus4fed lifecycle andda998 failed5 reviews.",
+  "source": "d9076e52b5c8afdc5ee9e99b603bd80dc1d7355a",
+  "source_ready_sha256": "64fb630d25409a51ba60ad6cdd682db9bdc56aa0b3b24dfc07ea11cd62fc45ed",
+  "freeze_sha256": "a8c6c09e03d2d3dd5f103c282e2a4c9844d74871e3957fd595ffc5625a69fd10",
+  "zip_sha256": "1d161af49424384b9cc7d5503d97526e273107b389d02ce6f67762c4dd60d769",
+  "files": 2387,
+  "explicit_directories": 194,
+  "driver_sha256": "f00afeba3592b18fc2f031d560b6eaf7631ad61a7cde3c4aa2b62fd07582aee7",
+  "approved_driver_base_sha256": "761f9dcb863ec9135f6fcade31e9fe18a6de6cf7ee503d052d1b9d18b0d998ea",
+  "source_findings_remaining": [],
+  "source_relation": {
+    "actual_ABI": "image_role_identity returns boot,pid,start_ticks,parentPID,namespace; unchanged _role_owner_live compares fourth field to parent_pid. Prior new begin incorrectly called it UID.",
+    "remedy": "Begin now freshly observes actual proc stat/status through existing guarded _ProcCensus/_source_process. All four real/effective/saved/fs UIDs must equal0, parent and start must match the original actual IMAGE observation. No caller tuple/flag/default or UID permission was introduced.",
+    "Root_nonPID1": "Root with positive parent PID now satisfies native UID0 instead of being falsely rejected. Manual helpers assert positive parent and actual fourth-field relation. This is supplemental process proof, not PID1/factory acceptance.",
+    "PID1": "A genuine UID0 PID1 with parent0 is not rejected merely for parent0; fresh native UID/parent/start guards still apply. No PID1 run or acceptance inferred.",
+    "native_guards_held": "Boot/namespace/process identity/native procfs/openat/own namespace and all cleanup checks remain in unchanged actual observer closures. Missing/changed evidence stays UNKNOWN held. New proc view is closed before intent publication.",
+    "only_changed_product_method": "_SourceMigration.begin. Kernel hash pairs are refreshed; all other named kernel code and IMAGE observer exact.",
+    "manual_DATA": "Only public-probe\u2192public_probe plus real nonPID1/parent observations; crypto, count, keys, namespace, ciphertext/history and cleanup oracles unchanged."
+  },
+  "borrower_PASS_reuse": {
+    "reuse": true,
+    "proof": "Borrower helper and all its peer/proc/directory/lifetime callees are exact. Its fresh prepare request has preparation=None and returns False at the existing pre-identity guard, before changed begin native identity block. Its restored-intent begin returns True from the first latched branch before that block. Actual positive Root SO_PEERCRED/pidfd registration, no-cleanup-before-exit and physical exit/FD retirement assertions therefore did not depend on the erroneous parent-as-UID condition.",
+    "bounded_scope": "Reuse only actual borrower/peer/pidfd/closed-unavailable/retained-intent behavior; no positive full begin/quiescence/CLI acceptance from that pass."
+  },
+  "other_passes": "Ordinary55 plus failed5 separatePASS retained. Changed native begin block is not reached by those ordinary selector paths; their original source, functions, inputs and fixed guards remain. No fresh60 or Root2 pass inferred.",
+  "driver_inverse": "Whole approved761f AST reconstructs exactly after normalizing only fixed READY/FREEZE/ZIP/head/path, BASE depth, failed2 literal subset and fresh output literal. No mechanism, budget, native command, mount, Root purpose, slot, image, source or cleanup guard change.",
+  "artifact_correction": "Original files-only freeze/d3ba prelaunch mismatch preserved UNQUALIFIED. Final same2387 Git blobs plus194 explicit directories meet the unchanged approved exact ZIP set, SHA1 Git blobs and SHA256 manifest. No product source byte or guard waiver.",
+  "reviewer_native_execution": false,
+  "native": "Only failed unknown-work and complete are eligible for next fixed reviewed driver run after Root conditional release. They remain UNRUN on this source. Do not repeat borrower PASS or ordinary55+5.",
+  "historical_review_limit": "Prior source review missed the IMAGE fourth-field ABI mismatch. Actual Root2 failure remains retained; this source disposition does not retrospectively turn it into a native pass.",
+  "remaining": [
+    "Actual failed2 native Root checks with source/image/own-CID closure",
+    "Current-input architecture and authoritative gates/integrated dependency train disposition",
+    "Actual eligible Root storage/deployment and separate import/init/genesis/pins/slot/normal-start/final keyless acceptance"
+  ],
+  "phase_accepted": false,
+  "merge_ACK": false
+}

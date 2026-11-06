@@ -1,0 +1,26 @@
+{
+  "changes": {
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": [],
+    "tests/unit/deploy/test_supervisor.py": [
+      "_root_source_unknown_work_native_case",
+      "_root_source_complete_native_case"
+    ],
+    "deploy/router/supervisor.py": [
+      "_SourceMigration"
+    ],
+    "deploy/router/supervisor_image.py": []
+  },
+  "only_production_method_changed": "_SourceMigration.begin",
+  "original_IMAGE_identity_and_all_other_named_nodes_exact": true,
+  "whole_four_statics": "format/Ruff/mypy GREEN",
+  "paired_kernel_sha": "4e24047be2d30058bbf75a9cf7c053ae8699cef2c0d38e3ae1fcb3a0bc96f5e7",
+  "pins": {
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "aac066df7cec03f001ac4b9432f267d6f48e9aa27abe898db7014d287c7add42",
+    "tests/unit/deploy/test_supervisor.py": "17920908302dd03995089a066ae3bfeff2c4b391d5160165a2b3541b53a7fb1f",
+    "deploy/router/supervisor.py": "4e24047be2d30058bbf75a9cf7c053ae8699cef2c0d38e3ae1fcb3a0bc96f5e7",
+    "deploy/router/supervisor_image.py": "b5bbb1edc54b0b280ed0453583e3a010f241330c17977887daf2b2700c6ca8f3"
+  },
+  "native_unrun": true,
+  "previous_borrower_pass_not_replayed": true,
+  "old216_assertion_and_named_node_evidence_reused": true
+}

@@ -1,0 +1,42 @@
+{
+  "classification": "ISOLATED_STDLIB_DATA_NOT_PROJECT_OR_NATIVE",
+  "python": [
+    3,
+    14,
+    6
+  ],
+  "controls": [
+    "actual_stage_frame",
+    "actual_raise_and_unwind",
+    "privacy_no_error_message",
+    "foreign_owner_ignored",
+    "unknown_stage_unavailable",
+    "bounded32_overflow",
+    "busy_tool_no_takeover",
+    "own_tool_freed",
+    "actual_audit_partial_start_retired",
+    "same_owner_equal_distinct_code_ignored"
+  ],
+  "sample_events": [
+    {
+      "event": "RAISE",
+      "function": "_judge",
+      "exception_class": "ValueError"
+    },
+    {
+      "event": "FAULT_STAGE",
+      "function": "_evaluate_fault",
+      "stage": "record"
+    },
+    {
+      "event": "RAISE",
+      "function": "_unit",
+      "exception_class": "TypeError"
+    },
+    {
+      "event": "UNWIND",
+      "function": "_unit",
+      "exception_class": "TypeError"
+    }
+  ]
+}

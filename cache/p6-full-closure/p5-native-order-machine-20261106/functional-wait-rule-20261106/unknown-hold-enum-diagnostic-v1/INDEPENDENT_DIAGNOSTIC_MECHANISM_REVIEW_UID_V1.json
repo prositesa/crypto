@@ -1,0 +1,38 @@
+{
+  "status": "OPEN_ONE_DIAGNOSTIC_JUDGE_FINDING_NO_NATIVE_EXECUTION",
+  "reviewer": "UID nonauthor",
+  "head": "1f35cda8a4ecdd81943141e9da17eb79f711cd4f",
+  "ready_sha256": "259b0654142650d143604929c720c82afa4e9f4fed7bdf785253aa7a4b0ca6ad",
+  "source_freeze_sha256": "0aacb507472611111cc47a03554436e946b6102537a73deb25a107aa21801f03",
+  "driver_sha256": "66ca36fe6f77dd27679fe71d5b3081a34ec251f66c692d266de227afcaf53777",
+  "inner_sha256": "4631c6c4df6a4e7862002ed5f60252caf3cfc90141e91b20a5204981b743a583",
+  "source_disposition": "No blocking issue found in enum-only source delta; original whole AST exactly reconstructed after removing one json import and approvalNone-only fixed enum print, all136 asserts exact. Original failure assertion remains.",
+  "reused_reviews": [
+    "peer-trigger-data-v1/INDEPENDENT_TRIGGER_DATA_DRIVER_REVIEW_ROOT.json",
+    "peer-loop-composition-v1/INDEPENDENT_COMPOSITION_DRIVER_REVIEW_ROOT.json"
+  ],
+  "verified_helpers_AST_exact": [
+    "sha",
+    "docker",
+    "capture_source",
+    "identities"
+  ],
+  "risk_code_catalog_AST_matches_actual_116_values": true,
+  "finding": {
+    "id": "ENUM-DIAGNOSTIC-PRIMARY-FAILURE-01",
+    "severity": "MEDIUM",
+    "location": "unknown-hold-diagnostic-driver/run_unknown_hold_checked.py: final qualified raw substring checks; peer_inner.py outer finally",
+    "scenario": "The actual approval assertion raises after printing the safe enum. A later case/native_machine_risk cleanup error or ExceptionGroup replaces it as final propagated failure. The chained traceback still contains original assertion source and an AssertionError line. Outer finally may still retire scratch and emit its report. snapshot0/install0/run1, one valid enum, report and source/image/CID checks therefore all pass the current judge, although final error/fixture cleanup is not the original expected assertion.",
+    "required_fix": "Bind the final propagated exception to actual expected original AssertionError and its owned assertion location using only safe class/static location metadata, preserve actual rethrow and independent cleanup, refuse chained secondary failures. Add negative DATA judgment for original assertion followed by a different cleanup failure, including another AssertionError at a different location. No messages, locals, values or arbitrary caller proof.",
+    "native_counterexample": "NOT executed; reachable exception chaining and judge predicates suffice for mechanism finding."
+  },
+  "other_checked": [
+    "Fixed no-argument driver and unknown_hold-only exact async call using original synchronous native risk context before asyncio.run",
+    "Original captured stdlib-only gate loader and run_container180/MAX6 semaphore; no arbitrary Root pytest/targets/paths or current source overlay",
+    "Fixed allGit2149/ZIP/normal inventory/image/source physical before-after and actual owned-label cleanup",
+    "snapshot/install0 and original run1 only; ordinary qualified alwaysFalse; all effect/ARM/image/phase acceptance flagsFalse",
+    "Print contains fixed case and actual typed decision/reason code enum values only, no payload/messages/SQL/authority/grants",
+    "Cleanup report is explicitly retirement-only, not successful case or product approval"
+  ],
+  "native": "UNRUN; reviewer did not import tests, run judge tests, containers, native sources or UI."
+}

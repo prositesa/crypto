@@ -1,0 +1,73 @@
+{
+  "status": "CLOSED_FIXED_MONITOR_DIAGNOSTIC_MECHANISM_NATIVE_UNRUN",
+  "reviewer": "UID independent of P6 author",
+  "scope": "Same fixed unknown_hold diagnostic review batch. Original enum source/final-primary/SDK review reused; no second project-source review.",
+  "source_head": "1f35cda8a4ecdd81943141e9da17eb79f711cd4f",
+  "files": 2149,
+  "source_zip_sha256": "a786f718094be90b4186ce8593ae08327a50dc4d6a65dba2d8fcbb92c60dab31",
+  "ready_sha256": "598604bed8ec37c0150d885b7ce06c50df3c711dc15612bdb473d8a5ef80703e",
+  "freeze_sha256": "d5f1492b5b43f08a9b99665eaa93a8e154ae14af3090efaaa1916dec6fdf9663",
+  "driver_sha256": "4dfea880cf3bdb1d1c1859d44826892e2d2df12fca069732f9c35d7ee5a792cc",
+  "inner_sha256": "25dffb9e8140e077f1e5256a06db9a9e64d6f3c63a56fe8e51df94cb876b26b0",
+  "component_sha256": "462e19c4c4d238874715f3de473df1092abc7087e76e4c722ff4a897a368f7be",
+  "findings_disposition": [
+    {
+      "id": "MONITOR-LIFETIME-01",
+      "status": "SOURCE_MECHANISM_REMEDIED_PENDING_NATIVE",
+      "original": "Startup outside try/finally skipped stop on BaseException after Tool4 allocation; teardown Exception-only loop could skip independent remaining cleanup on audit BaseException.",
+      "remedy": "Start is now inside the existing always-stop lifetime. Stop attempts every own disable/local-clear/unregister/free operation once even if an operation raises BaseException, retains unavailable and class-only cleanup debt, then rethrows the first non-Exception object unchanged. Cleanup failures cannot qualify as clean or replace the expected primary assertion with a favorable diagnostic result."
+    },
+    {
+      "id": "MONITOR-CODE-IDENTITY-02",
+      "status": "SOURCE_MECHANISM_REMEDIED_PENDING_NATIVE",
+      "original": "CodeType dict/set membership uses structural equality and could accept equal but distinct cloned code, even with same receiver.",
+      "remedy": "Eleven actual captured code references are retained in bounded tuples. Exception lookup and method classification use is comparisons; actual callback frame code identity and same actual RiskEngine receiver remain checked. PY_START already used identity and is unchanged."
+    }
+  ],
+  "mechanism_checks": [
+    "One exact unknown_hold case, actual synchronous risk fixture before asyncio.run, unchanged project code and all136 assertions",
+    "Only unused fixed Tool4 is claimed; busy tool is not taken over, observed ownership mismatch is unavailable, no restart_events/other tool mutation",
+    "PY_START only on actual fault method; global RAISE/UNWIND filtered to exact eleven captured code objects. Methods additionally require actual owner identity. Four pure helper functions are code-scoped, not a separate native ownership claim.",
+    "Only self identity and literal whitelisted stage are inspected from actual producer frame. Nothing serializes locals, intent/account/financial data, exception message, SQL or authority. Output is static function label and bounded safe class or literal stage.",
+    "Maximum32 stored event rows with explicit overflow/unavailable/cleanup flags; those flags force unqualified. No callback I/O or product deadline, budget, sleep, queue or scheduling control is added.",
+    "Outer strict final original AssertionError/code+line361/no cause/context/group qualification remains exact. Scratch retirement and source/image/own-CID before-after remain required.",
+    "Fixed imageb04f/Root public DATA/180s/originalMAX6 and no arbitrary command/path/case interface remain. Every effect/ARM/image/phase acceptance remainsFalse; ordinary qualified remainsFalse and cause_provenFalse."
+  ],
+  "preservation": {
+    "guard_primary_judge_functions_AST_exact": [
+      "sha",
+      "docker",
+      "capture_source",
+      "identities",
+      "report_valid",
+      "observation_valid",
+      "failure_valid"
+    ],
+    "inline_component_AST_matches_hashed_component": true,
+    "unchanged_original_component_methods_AST_exact": [
+      "append",
+      "start_event",
+      "raise_event",
+      "unwind_event",
+      "start",
+      "report"
+    ],
+    "project_source_and_assertions": "Exact1f35/all136, previous inverse proof reused"
+  },
+  "host_controls": "Author actual stdlib frame/stage/exception/foreign owner/busy tool/overflow and equal-code/startup+teardown audit interruption controls are hostPython3.14.6 only; reviewed as DATA and not rerun. TargetPython3.14.8 remainsUNRUN.",
+  "documentation_sources": [
+    "https://docs.python.org/3.14/library/sys.monitoring.html",
+    "https://raw.githubusercontent.com/python/cpython/v3.14.8/Objects/codeobject.c"
+  ],
+  "source_reference_facts": "Python3.14 monitoring IDs are independent; free_tool_id clears associated events/callbacks. CPython3.14.8 code rich comparison is value-based, hence strict is selectors are required here.",
+  "findings_remaining": [],
+  "limitations": [
+    "Empty event list or omitted producer events never prove absence or cause; cause_proven staysFalse",
+    "Instrumentation has overhead; unchanged budgets do not make the monitored run proof of an uninstrumented failure cause",
+    "No native/source/container execution by reviewer",
+    "Not product Root authority, actual Guard/Core1001/Clock/factory/ARM/full-gate/merge/deployment/phase acceptance"
+  ],
+  "next": "Root may release exactly ONE fixed V4 monitored diagnostic with these pins. Preserve original unmonitored failures and any unavailable/truncated/cleanup-uncertain result.",
+  "merge_ACK": false,
+  "phase_accepted": false
+}

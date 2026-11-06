@@ -1,0 +1,37 @@
+--- 
++++ 
+@@ -13,18 +13,18 @@
+ import types
+ import zipfile
+ 
+-BASE = Path(__file__).parent.parent
+-FROZEN = BASE / "source-remedy-v2/frozen"
+-HEAD = "4fed850bab88ee512f2ea013b32821a5801f3cfb"
+-READY_SHA = "bee805dd2c6c0c93a6c6e85ca76e147584ec80e166bfc8246daca9e5f5d19f9c"
+-FREEZE_SHA = "65b047c939b2fde368ec1af497c708b62fdcea7a66cec42826db57b9e00cc2b5"
+-ZIP_SHA = "5fe281f4bfee17d5dac4783f6d3ff1b0745af6078e41b23e450f5c5b9ed8a61c"
++BASE = Path(__file__).parent.parent.parent
++FROZEN = BASE / "root-two-frontiers-remedy/frozen"
++HEAD = "d9076e52b5c8afdc5ee9e99b603bd80dc1d7355a"
++READY_SHA = "7c406efc15d7c03234be3ec0e90d767c021c909c4c6fce8b1790f662edeec30d"
++FREEZE_SHA = "6851f2dab44d8bb1fff4735f1e2cee7c07cc34dbce76a4a14027095f3105f05d"
++ZIP_SHA = "0ad6414588d018fbcf44a299a7897e6cb4b7f6366e8e4e4db8d62e9cb34b3dba"
+ REPO = Path("C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-private-vault-migration-source")
+ EXECUTION_AUTHORIZED = True
+ SELECTOR_PINS = {'ordinary50': 'b7e6edfdd30483c8800c2e7bbf5e4978cc252b8a1d10903cca2f75ce4f849af9', 'affected10': '36b7057e489281703f8eb7f337408756a7aa3643986568877403a781e08d6727'}
+ IMAGE = "trader-linux-test:c4c2f8cdce5c"
+ IMAGE_ID = "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+-ROOT_CASES = {"borrower": "_root_source_borrower_native_case", "unknown-work": "_root_source_unknown_work_native_case", "complete": "_root_source_complete_native_case"}
++ROOT_CASES = {"unknown-work": "_root_source_unknown_work_native_case", "complete": "_root_source_complete_native_case"}
+ DENIALS = {"pid1_or_installed_factory_accepted": False, "router_or_arm_accepted": False, "private_core_source_producer_accepted": False, "sbox_import_init_slot_accepted": False, "deployment_or_phase_accepted": False}
+ MARKER_KEYS = {"status", "helper", "native_root_uid", "pid", *DENIALS}
+ 
+@@ -267,7 +267,7 @@
+     parser.add_argument("case", choices=tuple(ROOT_CASES))
+     args = parser.parse_args()
+     frozen = load_basis()
+-    output = BASE / "root-native-4fed" / args.case
++    output = BASE / "root-native-d907" / args.case
+     output.parent.mkdir(exist_ok=True)
+     output.mkdir(exist_ok=False)
+     source = output / "source"

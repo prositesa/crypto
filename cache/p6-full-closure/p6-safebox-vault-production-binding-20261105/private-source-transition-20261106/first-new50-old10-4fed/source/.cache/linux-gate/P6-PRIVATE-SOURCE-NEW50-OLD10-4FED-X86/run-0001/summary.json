@@ -1,0 +1,89 @@
+{
+ "label": "P6-PRIVATE-SOURCE-NEW50-OLD10-4FED-X86",
+ "head": "4fed850bab88ee512f2ea013b32821a5801f3cfb",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/vault/test_file_vault_io.py::test_later_native_backup_relinks_source_without_receipt_grant",
+  "failed: tests/unit/vault/test_file_vault_io.py::test_private_source_full_cardinality_near_byte_cap_uses_real_clock[False]",
+  "failed: tests/unit/vault/test_file_vault_io.py::test_private_source_full_cardinality_near_byte_cap_uses_real_clock[True]",
+  "failed: tests/unit/deploy/test_supervisor.py::test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick[drain]",
+  "failed: tests/unit/deploy/test_supervisor.py::test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick[log-close]"
+ ],
+ "started_utc": "2026-11-06T19:49:46.707097+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 158884,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 27.6,
+   "tail": "{\"files\": 2387, \"directories\": 195, \"skipped\": 0}",
+   "files": 2387,
+   "directories": 195,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 14.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5,
+     "passed": 55
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/vault/test_file_vault_io.py::test_later_native_backup_relinks_source_without_receipt_grant",
+      "kind": "failed",
+      "fingerprint": "74685eebe18318723884a8f38b227e61d39794d124af037ad82cd9f64b2779a2",
+      "lines": [
+       "E           trader.admin.vault.errors.VaultFileCorruptError: FILE_CORRUPT"
+      ]
+     },
+     {
+      "id": "tests/unit/vault/test_file_vault_io.py::test_private_source_full_cardinality_near_byte_cap_uses_real_clock[False]",
+      "kind": "failed",
+      "fingerprint": "e841a4aae4e533e89eac783d7c943f74710a488ee22062b8b56a22df23016095",
+      "lines": [
+       "E           trader.admin.vault.errors.InvalidNameError: vault name or namespace refused"
+      ]
+     },
+     {
+      "id": "tests/unit/vault/test_file_vault_io.py::test_private_source_full_cardinality_near_byte_cap_uses_real_clock[True]",
+      "kind": "failed",
+      "fingerprint": "e841a4aae4e533e89eac783d7c943f74710a488ee22062b8b56a22df23016095",
+      "lines": [
+       "E           trader.admin.vault.errors.InvalidNameError: vault name or namespace refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_supervisor.py::test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick[drain]",
+      "kind": "failed",
+      "fingerprint": "b0bd1608749880c21aba23ddc17b7de3ba96fcac5a573b142a990ed362bce21f",
+      "lines": [
+       "E           deploy.router.supervisor.SupervisorError: service launch root required"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_supervisor.py::test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick[log-close]",
+      "kind": "failed",
+      "fingerprint": "b0bd1608749880c21aba23ddc17b7de3ba96fcac5a573b142a990ed362bce21f",
+      "lines": [
+       "E           deploy.router.supervisor.SupervisorError: service launch root required"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,50 @@
+{
+  "classification": "ISOLATED_STDLIB_DATA_NOT_NATIVE",
+  "original_assertion_positive": true,
+  "negative_actual_exceptions": [
+    {
+      "kind": "secondary_runtime",
+      "metadata": {
+        "status": "UNKNOWN_HOLD_DIAGNOSTIC_FINAL_FAILURE",
+        "class": "RuntimeError",
+        "owned_assertion": false,
+        "has_cause": false,
+        "has_context": true,
+        "is_group": false
+      }
+    },
+    {
+      "kind": "secondary_assertion",
+      "metadata": {
+        "status": "UNKNOWN_HOLD_DIAGNOSTIC_FINAL_FAILURE",
+        "class": "AssertionError",
+        "owned_assertion": false,
+        "has_cause": false,
+        "has_context": true,
+        "is_group": false
+      }
+    },
+    {
+      "kind": "exception_group",
+      "metadata": {
+        "status": "UNKNOWN_HOLD_DIAGNOSTIC_FINAL_FAILURE",
+        "class": "ExceptionGroup",
+        "owned_assertion": false,
+        "has_cause": false,
+        "has_context": true,
+        "is_group": true
+      }
+    },
+    {
+      "kind": "wrong_location",
+      "metadata": {
+        "status": "UNKNOWN_HOLD_DIAGNOSTIC_FINAL_FAILURE",
+        "class": "AssertionError",
+        "owned_assertion": false,
+        "has_cause": false,
+        "has_context": false,
+        "is_group": false
+      }
+    }
+  ]
+}

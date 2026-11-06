@@ -1,0 +1,46 @@
+{
+  "status": "CLOSED_DIAGNOSTIC_MECHANISM_DELTA_NO_BLOCKING_FINDINGS_NATIVE_UNRUN",
+  "reviewer": "UID nonauthor",
+  "batch": "Same diagnostic source/driver review; reuse completed source/SDK/closed-scope regions from V1 report d8307496.",
+  "source_head": "1f35cda8a4ecdd81943141e9da17eb79f711cd4f",
+  "ready_sha256": "efece3ea51dc830b8d79c6848c7e5be3fe4b6ba92d2cd64f531482b0ecd514bf",
+  "freeze_sha256": "490286f9f3fa6303fc21e10e504aa4e0160f1a318fd950253bee6c2d3c65e10b",
+  "driver_sha256": "0fdfe0420fb7f5a8d970a6c1cedc1b6ab5c3ff9d35290fa1a22ae22b9989a91f",
+  "inner_sha256": "42e734b62e33944df9f017307528640a93bb21826d087fa9c3e12810fe953781",
+  "finding_disposition": {
+    "id": "ENUM-DIAGNOSTIC-PRIMARY-FAILURE-01",
+    "status": "SOURCE_MECHANISM_REMEDIED_PENDING_NATIVE",
+    "evidence": "Final exception handler is outside the entire run_owned lifetime, including actual synchronous native risk context, async unknown_hold case, TemporaryDirectory and scratch finalizer. It observes final propagated error class, actual last traceback code-object identity and pinned original assertion line361, cause/context/group booleans only, then bare rethrows the same error. No message, value, locals, SQL, account or authority is emitted.",
+    "judge": "Requires exactly one strict final event: AssertionError, actual owned assertion true, cause/context/group false. Original raw substring checks are removed. Chained cleanup RuntimeError, secondary AssertionError, group or wrong assertion location cannot qualify. A finalizer failure after prior report is itself observed and rejected."
+  },
+  "preservation": {
+    "source_enum_delta_and_all136assertions": "unchanged1f35, previous whole inverse proof reused",
+    "original_V1_packet_driver": "unchanged preserved",
+    "exact_AST_functions": [
+      "sha",
+      "docker",
+      "capture_source",
+      "identities",
+      "report_valid",
+      "observation_valid"
+    ],
+    "source_fullGit_files": 2149,
+    "zip_sha256": "a786f718094be90b4186ce8593ae08327a50dc4d6a65dba2d8fcbb92c60dab31",
+    "normal_inventory_sha256": "c8f1e6738e75829a2ef9562e87dc52b02baebeb32961103959601f82f84e0779",
+    "new_only_literals": "fresh V2 output path/label and inner pin",
+    "actual_assertion_line_AST_proved": 361
+  },
+  "reviewed_limits": [
+    "One fixed unknown_hold call only, original synchronous fixture created before asyncio.run; no case/path/command/FD arguments or monkeypatch",
+    "Original gate captured-byte stdlib loader, source/ZIP/Git blob and physical identity guards reused unchanged",
+    "Fixed imageb04f, Root0 public DATA context, original run_container180 and max6 semaphore, source/image/CID before-after",
+    "Strict native snapshot/install0 and run1 plus one enum and one retirement report; no successful case/approval/Root Guard inference",
+    "All product/ARM/image/phase acceptance flags false; ordinary qualified remainsFalse, diagnostic_observation_qualified is separate metadata only"
+  ],
+  "selftest_evidence": "Author isolated stdlib DATA actual-exception positive and secondary runtime/assertion/group/wrong-location negatives reviewed as DATA, not native proof; not rerun by reviewer.",
+  "findings_remaining": [],
+  "native": "UNRUN. Reviewer executed no source/test modules, judge tests, containers or Root program.",
+  "release_scope": "Root may use its existing conditional release for ONE fixed diagnostic. This review does not authorize any general Root pytest, target, case or full source/gate acceptance.",
+  "phase_accepted": false,
+  "merge_ACK": false
+}

@@ -1,0 +1,52 @@
+{
+  "state": "RED_OR_UNQUALIFIED",
+  "head": "7ec07d45b24fea316722260db7d08e783cdb35cc",
+  "source_files": 2149,
+  "source_zip_sha256": "660ea9e3471a75e36eec8622dfc4a544bb1fdc90d5ae8ec07a0cc6862941c060",
+  "manifest_sha256": "a487c64b9ff1fe43651504f77a76008131929ad0b337f9afce2cdd00a94c6dfa",
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "driver_sha256": "13cb98530dfb19673c6eb323202d1e0962eed993312eb135aa4cf78929ddd625",
+  "inner_sha256": "3895400511d4867a064b2f69ebc89096dd96fa0f7373e56723f339ed2f03ed3b",
+  "all_git_blobs_match": true,
+  "accepted": false,
+  "arm_accepted": false,
+  "phase_accepted": false,
+  "qualified": false,
+  "seconds": 46.034238499822095,
+  "native": {
+    "started_utc": "2026-11-06T19:46:25.672909+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 143680,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 22.3,
+        "tail": "{\"files\": 2149, \"directories\": 195, \"skipped\": 0}",
+        "files": 2149,
+        "directories": 195,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.8,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 15.6,
+        "tail": ""
+      }
+    }
+  },
+  "reports": [],
+  "failures": [],
+  "checks": {
+    "source_after": true,
+    "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "owned_containers_after": ""
+  },
+  "exit": 1,
+  "timed_out": false,
+  "raw_sha256": "b226f94ee38ea7bebe205534f99073fc976d0a36249d067fb924c296658c5afd"
+}

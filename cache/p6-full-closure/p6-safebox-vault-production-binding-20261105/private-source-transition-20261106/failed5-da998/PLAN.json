@@ -1,0 +1,27 @@
+{
+  "source_head": "da998b45d734918cdb74ba72f49fe70e31fb90d0",
+  "outer_docs_only_head": "768fb51cbb51be180886d99ac07a5d8cfb3b4840",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-safebox-vault-production-binding-20261105\\private-source-transition-20261106\\failed5-da998\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-PRIVATE-SOURCE-FAILED5-DA998-X86",
+    "--",
+    "tests/unit/vault/test_file_vault_io.py::test_later_native_backup_refuses_preserved_generation_inode",
+    "tests/unit/vault/test_file_vault_io.py::test_private_source_full_cardinality_near_byte_cap_uses_real_clock",
+    "tests/unit/deploy/test_supervisor.py::test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick"
+  ],
+  "literal_cases": 5,
+  "previous_failed": 5,
+  "retained_not_replayed": 55,
+  "projection": "minimal .git/HEAD exact actualGit SHA; extra non-Git metadata excluded by original snapshot",
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "source_zip": "a72ab2decba87d402d22096fa618224989dedf1fda2ba53f9634a7ed588141aa",
+  "before": [],
+  "no_Root_privileged_execution": true
+}

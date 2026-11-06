@@ -1,0 +1,11 @@
+{
+  "inverse_whole_module_AST_exact": true,
+  "only_changes": [
+    "json local import",
+    "if actual approvalNone: fixedcase+actual decision.value/reasoncodes.value stdout"
+  ],
+  "all136_asserts_exact": true,
+  "logging_condition": "answered.answer.approval is None",
+  "statics": "Ruff/format/strictmypy GREEN",
+  "native": "UNRUN; diagnostic only"
+}

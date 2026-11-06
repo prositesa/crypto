@@ -1,0 +1,23 @@
+{
+  "changed_named_nodes_only": {
+    "tests/unit/vault/test_file_vault_io.py": [
+      "test_later_native_backup_relinks_source_without_receipt_grant",
+      "test_private_source_full_cardinality_near_byte_cap_uses_real_clock"
+    ],
+    "tests/unit/deploy/test_supervisor.py": [
+      "test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick"
+    ]
+  },
+  "all_other_named_nodes_AST_exact": true,
+  "all_production_bytes_unchanged": true,
+  "current_pins": {
+    "tests/unit/vault/test_file_vault_io.py": "2843038b594b4046650e4eb90ad2e265ca84421e8b02d20e1625f6fd06f5ec2f",
+    "tests/unit/deploy/test_supervisor.py": "92af50f204a0a0ee1943287eab5e8a76b67e1a6b162947ecd0b303f3f04614b4"
+  },
+  "native_cases": 5,
+  "native_unrun": true,
+  "scope": "Only first failed five; retain prior55 without replay",
+  "source_before": "4fed850bab88ee512f2ea013b32821a5801f3cfb",
+  "statics": "Ruff format/check and mypy whole two files GREEN",
+  "later_mutation": "Original update computes next generation and publishes/link history, but no later-mutation/relink behavior is claimed or tested in this remedy."
+}

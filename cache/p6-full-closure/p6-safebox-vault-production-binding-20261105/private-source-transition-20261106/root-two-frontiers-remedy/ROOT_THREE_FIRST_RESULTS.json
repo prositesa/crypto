@@ -1,0 +1,39 @@
+{
+  "source_head": "4fed850bab88ee512f2ea013b32821a5801f3cfb",
+  "native_x86_Root_public_fixtures": {
+    "borrower": {
+      "raw_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-safebox-vault-production-binding-20261105\\private-source-transition-20261106\\root-native-4fed\\borrower\\result.json",
+      "result_sha256": "46ae545c79c8a23462e736c0419d7e8318f2a83796034ee15514ba010f5c4f46",
+      "qualified_pass": true,
+      "source_checks": [],
+      "own_containers": "",
+      "check_failures": [],
+      "log_sha256": "1db79d2b1a715d8d3e71c0720cdde484d7f4b4c66b45f15dcda46d349a4f1ca5"
+    },
+    "unknown-work": {
+      "raw_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-safebox-vault-production-binding-20261105\\private-source-transition-20261106\\root-native-4fed\\unknown-work\\result.json",
+      "result_sha256": "ea9582070976bb35366785529330d87591500ef9ae796481f4692738d5feed1c",
+      "qualified_pass": false,
+      "source_checks": [],
+      "own_containers": "",
+      "check_failures": [],
+      "log_sha256": "396a85d5f2e7a9a2c762f62e70a377ffb0abd5e583c24f497dbcbf16106ffe31"
+    },
+    "complete": {
+      "raw_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-safebox-vault-production-binding-20261105\\private-source-transition-20261106\\root-native-4fed\\complete\\result.json",
+      "result_sha256": "c1f326b4a926d8de1699e059cc3130e16c57435c8e54f3a1a2023409071888b5",
+      "qualified_pass": false,
+      "source_checks": [],
+      "own_containers": "",
+      "check_failures": [],
+      "log_sha256": "3f98aaaceece22251b03e162f4619d6cd85e4400d8fae393e8c4829d43c373e3"
+    }
+  },
+  "counts": "1PASS2FAIL; not pytest count",
+  "failure_frontiers": {
+    "unknown-work": "new begin consumer misinterprets existing parentPID tuple field asUID",
+    "complete": "invalid public-probe DATA entry name before transition"
+  },
+  "no_repeat_borrower": true,
+  "all_phase_deployment_privatefactory_flags": false
+}

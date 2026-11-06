@@ -1,0 +1,17 @@
+{
+  "status": "GOVERNED_READ_ONLY_NAMESPACE_AND_RETIREMENT_AUDIT_CLAIM_BEFORE_REMEDY",
+  "owner": "Root01a187fc / win-naji",
+  "source": "adbd532870e8fbaf88617b1a6ae45f988c8f63e9",
+  "problem": "Native router bootstrap unconditionally stats absent /proc/self/ns/time before publishing owner record. Metadata retirement then cannot authenticate an owner; namespace retirement remains unconfirmed.",
+  "read_scope": [
+    "scripts/linux_gate.py Root bootstrap/marker/retirement/host-verifier callgraph",
+    "scripts/linux_si9_root_control.py original closed interface",
+    "exact local native raw/summary and pinned source/archive/packet receipts",
+    "authoritative Linux namespace documentation"
+  ],
+  "mutations_authorized_in_this_claim": false,
+  "target_actions": "NONE: no .3 cleanup/read/retry/adoption/marker reset and no product .2 action. Any later target metadata preflight must be separately concrete and governed.",
+  "next": "Determine actual effect ordering and required identity contracts, then specify smallest supported-kernel observation and genuine no-child/reap proof without inventing namespace identity or weakening Root0/PID/birth/namespace guards. Claim exact remedy source paths before edits.",
+  "other_owner": "P6 successor keeps CALC_FAILURE diagnosis/repair; Root owns this namespace audit, no concurrent edits to Gate/control source.",
+  "whole_phase_accepted": false
+}

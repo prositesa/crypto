@@ -1,0 +1,26 @@
+{
+  "source_head": "4fed850bab88ee512f2ea013b32821a5801f3cfb",
+  "failure_record_commit": "7834191e1",
+  "native_result": "55PASS5FAIL",
+  "log_sha256": "10b7fbf0eb1a6e2da0fd12c49fed6b4a0ba630b81c677912678518b198c6d40a",
+  "source_checks": [],
+  "image_held": true,
+  "own_containers_absent": true,
+  "findings": [
+    {
+      "cases": 2,
+      "cause": "New near-cap DATA names contain hyphen; actual unchanged ENTRY_NAME_PATTERN permits underscores only. Fails before target authentication."
+    },
+    {
+      "cases": 2,
+      "cause": "Actual post-reap tick correctly refuses unprivileged unrelated SSH startup. Defer only unrelated SSH DATA schedule, preserve kill-branch observation."
+    },
+    {
+      "cases": 1,
+      "cause": "Existing unchanged _link_current_backup refuses same-generation backup inode differing from newly detached primary. Original backups were deliberately preserved; new positive relink expectation is invalid. Await Root disposition of new-test oracle."
+    }
+  ],
+  "production_changed": false,
+  "passed_scope_replay_required": false,
+  "phase_accepted": false
+}

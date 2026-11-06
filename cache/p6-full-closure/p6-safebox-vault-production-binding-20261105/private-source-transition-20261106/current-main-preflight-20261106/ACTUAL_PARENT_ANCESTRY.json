@@ -1,0 +1,78 @@
+{
+  "own": "51f2c2c2db94c4430494eb4a1d134c9967bb4de4",
+  "main": "34fa564068f8842604eb95869131cbb5bd8d1bbd",
+  "parents": [
+    {
+      "pr": 48,
+      "head": "a5c2f3793177a56d5b2d36e69041fbdf35578960",
+      "branch": "claude/p6-attestd-runkinds",
+      "current_head_is_ancestor_of_own": true,
+      "own_is_ancestor_of_current_head": false,
+      "merge_base_with_own": "a5c2f3793177a56d5b2d36e69041fbdf35578960",
+      "new_paths_on_parent_since_common_base": [],
+      "current_state": "OPEN"
+    },
+    {
+      "pr": 106,
+      "head": "943ba460c1f5b9e4dea921a0b73dd13faf692cf1",
+      "branch": "codex/p6-existing-ledger-startup",
+      "current_head_is_ancestor_of_own": true,
+      "own_is_ancestor_of_current_head": false,
+      "merge_base_with_own": "943ba460c1f5b9e4dea921a0b73dd13faf692cf1",
+      "new_paths_on_parent_since_common_base": [],
+      "current_state": "OPEN"
+    },
+    {
+      "pr": 131,
+      "head": "db228d82d6cb3bd5900e782565c3baec5ee21de2",
+      "branch": "codex/p6-sbox-role-bootstrap",
+      "current_head_is_ancestor_of_own": true,
+      "own_is_ancestor_of_current_head": false,
+      "merge_base_with_own": "db228d82d6cb3bd5900e782565c3baec5ee21de2",
+      "new_paths_on_parent_since_common_base": [],
+      "current_state": "OPEN"
+    },
+    {
+      "pr": 135,
+      "head": "2650c4837b646cf6c2272746574eea9891d9eebf",
+      "branch": "codex/p6-sbox-import-legacy",
+      "current_head_is_ancestor_of_own": true,
+      "own_is_ancestor_of_current_head": false,
+      "merge_base_with_own": "2650c4837b646cf6c2272746574eea9891d9eebf",
+      "new_paths_on_parent_since_common_base": [],
+      "current_state": "OPEN"
+    }
+  ],
+  "cross_parent_ancestry": [
+    {
+      "from": 48,
+      "to": 106,
+      "current_head_is_ancestor": false
+    },
+    {
+      "from": 48,
+      "to": 131,
+      "current_head_is_ancestor": true
+    },
+    {
+      "from": 48,
+      "to": 135,
+      "current_head_is_ancestor": true
+    },
+    {
+      "from": 106,
+      "to": 131,
+      "current_head_is_ancestor": true
+    },
+    {
+      "from": 106,
+      "to": 135,
+      "current_head_is_ancestor": true
+    },
+    {
+      "from": 131,
+      "to": 135,
+      "current_head_is_ancestor": true
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "<string>", line 152, in <module>
+    require_retired_owner(base)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "<string>", line 65, in require_retired_owner
+    raw = read_file(parent, "bootstrap-owner.json", 4096)
+  File "<string>", line 42, in read_file
+    fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+                 dir_fd=parent)
+FileNotFoundError: [Errno 2] No such file or directory: 'bootstrap-owner.json'

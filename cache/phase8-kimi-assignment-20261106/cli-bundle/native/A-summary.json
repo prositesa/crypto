@@ -1,0 +1,39 @@
+{
+ "label": "P8-CLI-BUNDLE-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-06T19:53:28.026881+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 103432,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 47.3,
+   "tail": "{\"files\": 1640, \"directories\": 167, \"skipped\": 0}",
+   "files": 1640,
+   "directories": 167,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 115.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 187
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

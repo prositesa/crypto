@@ -1,0 +1,5 @@
+Adds the explicit Root-owned `trader-vault import-legacy /mnt/oldvault` producer for the UID1010 SafeBox maintenance runtime. The 21-path change transfers exactly three readonly descriptors, authenticates every vault entry through the existing FileVault, preserves no-replace publication and exact-image idempotence, and retains uncertainty on failed cleanup or acknowledgement. Source head: d33b1098d5d18a409e8f5f1acfbaaade187c4a2e.
+
+Validation: scoped format, Ruff and strict mypy pass on all 18 Python paths; all 301 MANIFEST rows match. Existing assertions and normal startup/protection bodies are preserved with documented source-normalization proof. The 24 new/changed ordinary function scopes represent 60 literal cases, all UNRUN.
+
+Draft only. Independent integrated source review, actual native Root import and affected/native acceptance remain pending. This does not initialize sbox.db, genesis, pins, STATE/state_id or an active slot, authorize normal startup, retire the Core vault, or close Phases 5/6. Authoritative gates, dependency disposition and release/deployment remain open. Auto-merge must remain disabled.

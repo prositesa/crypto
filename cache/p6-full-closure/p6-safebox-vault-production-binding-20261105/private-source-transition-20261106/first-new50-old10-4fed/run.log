@@ -1,0 +1,444 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/vault/test_file_vault_io.py::test_private_source_preparation_preserves_ciphertext_generation_and_history tests/unit/vault/test_file_vault_io.py::test_private_source_preparation_single_link_retry_is_no_write_or_entropy tests/unit/vault/test_file_vault_io.py::test_later_native_backup_relinks_source_without_receipt_grant tests/unit/vault/test_file_vault_io.py::test_source_preparation_retains_uncertain_native_publication tests/unit/vault/test_file_vault_io.py::test_private_preparation_authenticates_records_inside_a_valid_index tests/unit/vault/test_file_vault_io.py::test_private_source_preparation_uses_original_native_writer_lock tests/unit/vault/test_file_vault_io.py::test_private_source_full_cardinality_near_byte_cap_uses_real_clock tests/unit/vault/test_vault_commands.py::test_real_cli_private_source_preparation_reuses_seven_verbs_and_ciphertext tests/unit/vault/test_vault_commands.py::test_private_source_preparation_option_refuses_ambiguous_extra_arguments tests/unit/vault/test_linux_cli.py::test_private_source_cli_uses_actual_guard_fifo_and_filevault_in_child tests/unit/deploy/test_supervisor.py::test_source_transport_refuses_and_closes_received_rights tests/unit/deploy/test_supervisor.py::test_source_transport_preserves_closed_plain_frame tests/unit/deploy/test_supervisor.py::test_source_root_peer_rejects_actual_ordinary_native_uid tests/unit/deploy/test_supervisor.py::test_source_process_reads_actual_self_birth_and_uid_without_foreign_ns_link tests/unit/deploy/test_supervisor.py::test_source_unknown_retires_owned_native_group_data_but_does_not_assert_reaped tests/unit/deploy/test_supervisor.py::test_source_consumed_close_failure_preserves_reap_truth_and_runtime_callback_data tests/unit/deploy/test_supervisor.py::test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick tests/unit/deploy/test_image_supervisor.py::test_source_response_unknown_is_metadata_not_prepared_success tests/unit/deploy/test_image_supervisor.py::test_source_response_closed_data_rejects_wrong_types_and_authority_fields tests/unit/deploy/test_image_supervisor.py::test_source_response_all_fields_are_required tests/unit/deploy/test_sbox_source_preparation_kit.py::test_interim_kit_keeps_readonly_v0_and_prepare_between_brain_and_vps_stop tests/unit/deploy/test_sbox_source_preparation_kit.py::test_wrapper_routes_only_closed_transition_and_does_not_claim_held_success tests/unit/deploy/test_sbox_source_preparation_kit.py::test_transition_wrapper_rejects_caller_authority_before_kernel_load tests/unit/deploy/test_sbox_source_preparation_kit.py::test_kit_keeps_actual_storage_layout_as_deployment_hold_not_runtime_repair tests/unit/deploy/test_image_supervisor.py::test_wrapper_owned_fifo_survives_native_exec_when_fd3_is_free_or_occupied tests/unit/deploy/test_image_supervisor.py::test_product_data_or_pid_io_refusal_selects_only_maintenance tests/unit/deploy/test_image_supervisor.py::test_unavailable_root_control_never_uses_a_maintenance_fallback[retire] tests/unit/deploy/test_supervisor.py::test_real_exited_child_is_reaped_once_and_applies_exit78_policy
+..F.....FF..........FF......................................             [100%]
+=================================== FAILURES ===================================
+________ test_later_native_backup_relinks_source_without_receipt_grant _________
+
+world = World(directory=PosixPath('/scratch/basetemp/test_later_native_backup_relin0/owner'), keys=***, clock=<trader_domain.clock.ManualClock object at 0x7d6911f09e50>, vault=<FileVault>)
+
+    def test_later_native_backup_relinks_source_without_receipt_grant(world: World) -> None:
+        prepared = world.vault.prepare_sbox_source()
+        primary = world.directory / "vault.tv1"
+        image = primary.read_bytes()
+        assert prepared.generation == 1
+        assert primary.stat().st_nlink == 1
+>       world.vault.backup()
+
+tests/unit/vault/test_file_vault_io.py:1488: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/admin/vault/filevault.py:2078: in backup
+    result = _finish_owner(result)
+             ^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/vault/filevault.py:1816: in _finish_owner
+    _raise_owner(result.reason)
+src/trader/admin/vault/filevault.py:843: in _raise_owner
+    _refuse_read(reason)
+src/trader/admin/vault/filevault.py:328: in _refuse_read
+    _refuse(reason)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = 'CORRUPT'
+
+    def _refuse(reason: str) -> NoReturn:
+        closed = {
+            "CORRUPT": VaultFileCorruptError,
+            "FORMAT": VaultFormatError,
+            "MISSING": VaultKeyMissingError,
+            "WRONG": VaultKeyWrongError,
+        }.get(reason)
+        if closed is not None:
+>           raise closed
+E           trader.admin.vault.errors.VaultFileCorruptError: FILE_CORRUPT
+
+src/trader/admin/vault/fileformat.py:1000: VaultFileCorruptError
+__ test_private_source_full_cardinality_near_byte_cap_uses_real_clock[False] ___
+
+world = World(directory=PosixPath('/scratch/basetemp/test_private_source_full_cardi0/owner'), keys=***, clock=<trader_domain.clock.ManualClock object at 0x7d690f881750>, vault=<FileVault>)
+record_property = <function record_property.<locals>.append_property at 0x7d690f80dd20>
+damage_last = False
+
+    @pytest.mark.parametrize("damage_last", [False, True])
+    def test_private_source_full_cardinality_near_byte_cap_uses_real_clock(
+        world: World,
+        record_property: Callable[[str, object], None],
+        damage_last: bool,
+    ) -> None:
+        """Public production-codec DATA:512 entries near1MiB, not private migration proof.
+    
+        The real Source read/authentication/publication owns its original real Clock.
+        The five-second product bound is lock acquisition, not a claimed kernel-IO wall.
+        """
+        assert world.keys.current is not None
+        clock = SystemClock()
+        stamp = clock.now_utc_ns()
+        value = b"PUBLIC-SOURCE-PRODUCTION-SIZED-DATA" * 40
+        value = value[:1312]
+        records = []
+        for index in range(512):
+            with Secret(value) as secret:
+                records.append(
+>                   seal_entry_record(
+                        world.keys.current,
+                        NAMESPACE,
+                        f"source-{index:03d}",
+                        secret,
+                        os.urandom,
+                        created_utc_ns=stamp,
+                        updated_utc_ns=stamp,
+                    )
+                )
+
+tests/unit/vault/test_file_vault_io.py:1595: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/admin/vault/fileformat.py:1125: in seal_entry_record
+    _refuse(reason)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = 'NAME'
+
+    def _refuse(reason: str) -> NoReturn:
+        closed = {
+            "CORRUPT": VaultFileCorruptError,
+            "FORMAT": VaultFormatError,
+            "MISSING": VaultKeyMissingError,
+            "WRONG": VaultKeyWrongError,
+        }.get(reason)
+        if closed is not None:
+            raise closed
+        if reason == "NAME":
+>           raise InvalidNameError("vault name or namespace refused")
+E           trader.admin.vault.errors.InvalidNameError: vault name or namespace refused
+
+src/trader/admin/vault/fileformat.py:1002: InvalidNameError
+___ test_private_source_full_cardinality_near_byte_cap_uses_real_clock[True] ___
+
+world = World(directory=PosixPath('/scratch/basetemp/test_private_source_full_cardi1/owner'), keys=***, clock=<trader_domain.clock.ManualClock object at 0x7d690f882c50>, vault=<FileVault>)
+record_property = <function record_property.<locals>.append_property at 0x7d690f80e770>
+damage_last = True
+
+    @pytest.mark.parametrize("damage_last", [False, True])
+    def test_private_source_full_cardinality_near_byte_cap_uses_real_clock(
+        world: World,
+        record_property: Callable[[str, object], None],
+        damage_last: bool,
+    ) -> None:
+        """Public production-codec DATA:512 entries near1MiB, not private migration proof.
+    
+        The real Source read/authentication/publication owns its original real Clock.
+        The five-second product bound is lock acquisition, not a claimed kernel-IO wall.
+        """
+        assert world.keys.current is not None
+        clock = SystemClock()
+        stamp = clock.now_utc_ns()
+        value = b"PUBLIC-SOURCE-PRODUCTION-SIZED-DATA" * 40
+        value = value[:1312]
+        records = []
+        for index in range(512):
+            with Secret(value) as secret:
+                records.append(
+>                   seal_entry_record(
+                        world.keys.current,
+                        NAMESPACE,
+                        f"source-{index:03d}",
+                        secret,
+                        os.urandom,
+                        created_utc_ns=stamp,
+                        updated_utc_ns=stamp,
+                    )
+                )
+
+tests/unit/vault/test_file_vault_io.py:1595: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/admin/vault/fileformat.py:1125: in seal_entry_record
+    _refuse(reason)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = 'NAME'
+
+    def _refuse(reason: str) -> NoReturn:
+        closed = {
+            "CORRUPT": VaultFileCorruptError,
+            "FORMAT": VaultFormatError,
+            "MISSING": VaultKeyMissingError,
+            "WRONG": VaultKeyWrongError,
+        }.get(reason)
+        if closed is not None:
+            raise closed
+        if reason == "NAME":
+>           raise InvalidNameError("vault name or namespace refused")
+E           trader.admin.vault.errors.InvalidNameError: vault name or namespace refused
+
+src/trader/admin/vault/fileformat.py:1002: InvalidNameError
+_ test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick[drain] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_source_reap_cleanup_failu0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d690f7cc210>
+fault = 'drain'
+
+    @pytest.mark.parametrize("fault", ["drain", "log-close"])
+    def test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick(  # noqa: C901, PLR0915 -- Whole actual waitpid/FD-fault/next-tick schedule.
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        fault: str,
+    ) -> None:
+        """Real ordinary process and FD fault; DATA owner is not Root/uid1001 admission."""
+        group = sup._HelperGroup()
+        child = None
+        reaped = False
+        attempts: list[int] = []
+        original_read, original_close = os.read, os.close
+        with ExitStack() as resources:
+            handles = []
+            for name in ("run", "logs", "state", "heartbeat"):
+                path = tmp_path / name
+                path.mkdir(mode=0o700)
+                handle = sup.SafeDirectory(path, os.geteuid())
+                resources.callback(handle.close)
+                handles.append(handle)
+            run, logs, state, heartbeat = handles
+            keys = sup.KeyPayload(bytearray(PAYLOAD))
+            resources.callback(keys.close)
+            sink = sup.LogSink(logs, keys, io.StringIO())
+            resources.callback(sink.close)
+            owner = sup.Supervisor(
+                (
+                    sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), tmp_path),
+                    sup.core_service(tmp_path, tmp_path / "bootstrap.toml", (1004,)),
+                ),
+                clock=sup.NativeClock(),
+                keys=keys,
+                run=run,
+                logs=sink,
+                state=state,
+                heartbeat=heartbeat,
+                build_utc_ns=0,
+                watchdog_poll_s=2,
+            )
+            resources.callback(owner.selector.close)
+            source_data = object.__new__(sup._SourceMigration)
+            source_data.owner = owner
+            source_data.directory = run
+            source_data.preparation = None
+            source_data.groups = {"core": group}
+            source_data.borrowers = {}
+            source_data.run = None
+            source_data.operation = None
+            source_data.generation = None
+            source_data.stage = "QUIESCING"
+            source_data.latched = True
+            source_data.admitted = False
+            source_data.borrower_cleanup_unconfirmed = False
+            source_data.group_cleanup_unconfirmed = False
+            owner._source_migration = source_data
+            row = owner.services["core"]
+            try:
+                child = sup._fork_exec(
+                    (sys.executable, "-I", "-c", "print('PUBLIC_CHILD')"),
+                    tmp_path,
+                    {"PATH": "/usr/bin:/bin"},
+                    None,
+                    helper_group=group,
+                    track_pidfd=True,
+                )
+                row.child = child
+                row.kill_at = owner.clock.mono_ns()
+                owner.selector.register(child.log_fd, selectors.EVENT_READ, row)
+                assert group.pidfd is not None
+                assert select.select([group.pidfd], [], [], 3)[0] == [group.pidfd]
+                old_pid, log_fd = child.pid, child.log_fd
+                witness_fd = os.dup(group.pidfd)
+                resources.callback(original_close, witness_fd)
+    
+                def fail_read(descriptor: int, count: int) -> bytes:
+                    if descriptor == log_fd and fault == "drain":
+                        raise OSError(errno.EIO, "synthetic retired log read")
+                    return original_read(descriptor, count)
+    
+                def fail_close(descriptor: int) -> None:
+                    if descriptor == log_fd and fault == "log-close":
+                        attempts.append(descriptor)
+                        raise OSError(errno.EIO, "synthetic retired log close")
+                    original_close(descriptor)
+    
+                with monkeypatch.context() as failure:
+                    failure.setattr(os, "read", fail_read)
+                    failure.setattr(os, "close", fail_close)
+                    source_data.reap(owner.clock.mono_ns())
+                with pytest.raises(ChildProcessError):
+                    os.waitid(os.P_PIDFD, witness_fd, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                reaped = True
+                active, kill_at = _observed_runtime_authority_data(row)
+                assert active is None  # First old-source failure: actual stale numeric authority.
+                assert kill_at is None
+                assert row.cleanup_unconfirmed
+                assert row.retiring_io is not None
+                assert not hasattr(row.retiring_io, "pid")
+                assert row.retiring_io.log_fd == -1
+                assert row.retiring_io.ready_fd is None
+                assert row.retiring_io.pid_fd is None
+                assert source_data.stage == "UNKNOWN_HELD"
+                assert source_data.group_cleanup_unconfirmed
+                assert source_data.groups == {}
+                signals: list[int] = []
+                with monkeypatch.context() as observation:
+                    observation.setattr(sup, "_signal_group", lambda pid, _signal: signals.append(pid))
+>                   owner.tick()
+
+tests/unit/deploy/test_supervisor.py:2181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/router/supervisor.py:3730: in tick
+    self._start_tick(row, now)
+deploy/router/supervisor.py:3227: in _start_tick
+    self.start(row, now)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <deploy.router.supervisor.Supervisor object at 0x7d690f845400>
+runtime = Runtime(spec=ServiceSpec(name='sshd', argv=('/usr/sbin/sshd', '-D', '-e'), cwd=PosixPath('/scratch/basetemp/test_sourc... state=<State.WAITING: 'WAITING'>, started=0, retry_at=0, kill_at=None, dropping_line=False, cleanup_unconfirmed=False)
+now = 136989931621653
+
+    def start(self, runtime: Runtime, now: int) -> None:
+        if os.geteuid() != 0:
+>           raise SupervisorError("service launch root required")
+E           deploy.router.supervisor.SupervisorError: service launch root required
+
+deploy/router/supervisor.py:2795: SupervisorError
+_ test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick[log-close] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_source_reap_cleanup_failu1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d690f53ec90>
+fault = 'log-close'
+
+    @pytest.mark.parametrize("fault", ["drain", "log-close"])
+    def test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick(  # noqa: C901, PLR0915 -- Whole actual waitpid/FD-fault/next-tick schedule.
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        fault: str,
+    ) -> None:
+        """Real ordinary process and FD fault; DATA owner is not Root/uid1001 admission."""
+        group = sup._HelperGroup()
+        child = None
+        reaped = False
+        attempts: list[int] = []
+        original_read, original_close = os.read, os.close
+        with ExitStack() as resources:
+            handles = []
+            for name in ("run", "logs", "state", "heartbeat"):
+                path = tmp_path / name
+                path.mkdir(mode=0o700)
+                handle = sup.SafeDirectory(path, os.geteuid())
+                resources.callback(handle.close)
+                handles.append(handle)
+            run, logs, state, heartbeat = handles
+            keys = sup.KeyPayload(bytearray(PAYLOAD))
+            resources.callback(keys.close)
+            sink = sup.LogSink(logs, keys, io.StringIO())
+            resources.callback(sink.close)
+            owner = sup.Supervisor(
+                (
+                    sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), tmp_path),
+                    sup.core_service(tmp_path, tmp_path / "bootstrap.toml", (1004,)),
+                ),
+                clock=sup.NativeClock(),
+                keys=keys,
+                run=run,
+                logs=sink,
+                state=state,
+                heartbeat=heartbeat,
+                build_utc_ns=0,
+                watchdog_poll_s=2,
+            )
+            resources.callback(owner.selector.close)
+            source_data = object.__new__(sup._SourceMigration)
+            source_data.owner = owner
+            source_data.directory = run
+            source_data.preparation = None
+            source_data.groups = {"core": group}
+            source_data.borrowers = {}
+            source_data.run = None
+            source_data.operation = None
+            source_data.generation = None
+            source_data.stage = "QUIESCING"
+            source_data.latched = True
+            source_data.admitted = False
+            source_data.borrower_cleanup_unconfirmed = False
+            source_data.group_cleanup_unconfirmed = False
+            owner._source_migration = source_data
+            row = owner.services["core"]
+            try:
+                child = sup._fork_exec(
+                    (sys.executable, "-I", "-c", "print('PUBLIC_CHILD')"),
+                    tmp_path,
+                    {"PATH": "/usr/bin:/bin"},
+                    None,
+                    helper_group=group,
+                    track_pidfd=True,
+                )
+                row.child = child
+                row.kill_at = owner.clock.mono_ns()
+                owner.selector.register(child.log_fd, selectors.EVENT_READ, row)
+                assert group.pidfd is not None
+                assert select.select([group.pidfd], [], [], 3)[0] == [group.pidfd]
+                old_pid, log_fd = child.pid, child.log_fd
+                witness_fd = os.dup(group.pidfd)
+                resources.callback(original_close, witness_fd)
+    
+                def fail_read(descriptor: int, count: int) -> bytes:
+                    if descriptor == log_fd and fault == "drain":
+                        raise OSError(errno.EIO, "synthetic retired log read")
+                    return original_read(descriptor, count)
+    
+                def fail_close(descriptor: int) -> None:
+                    if descriptor == log_fd and fault == "log-close":
+                        attempts.append(descriptor)
+                        raise OSError(errno.EIO, "synthetic retired log close")
+                    original_close(descriptor)
+    
+                with monkeypatch.context() as failure:
+                    failure.setattr(os, "read", fail_read)
+                    failure.setattr(os, "close", fail_close)
+                    source_data.reap(owner.clock.mono_ns())
+                with pytest.raises(ChildProcessError):
+                    os.waitid(os.P_PIDFD, witness_fd, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                reaped = True
+                active, kill_at = _observed_runtime_authority_data(row)
+                assert active is None  # First old-source failure: actual stale numeric authority.
+                assert kill_at is None
+                assert row.cleanup_unconfirmed
+                assert row.retiring_io is not None
+                assert not hasattr(row.retiring_io, "pid")
+                assert row.retiring_io.log_fd == -1
+                assert row.retiring_io.ready_fd is None
+                assert row.retiring_io.pid_fd is None
+                assert source_data.stage == "UNKNOWN_HELD"
+                assert source_data.group_cleanup_unconfirmed
+                assert source_data.groups == {}
+                signals: list[int] = []
+                with monkeypatch.context() as observation:
+                    observation.setattr(sup, "_signal_group", lambda pid, _signal: signals.append(pid))
+>                   owner.tick()
+
+tests/unit/deploy/test_supervisor.py:2181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/router/supervisor.py:3730: in tick
+    self._start_tick(row, now)
+deploy/router/supervisor.py:3227: in _start_tick
+    self.start(row, now)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <deploy.router.supervisor.Supervisor object at 0x7d690f845be0>
+runtime = Runtime(spec=ServiceSpec(name='sshd', argv=('/usr/sbin/sshd', '-D', '-e'), cwd=PosixPath('/scratch/basetemp/test_sourc... state=<State.WAITING: 'WAITING'>, started=0, retry_at=0, kill_at=None, dropping_line=False, cleanup_unconfirmed=False)
+now = 136990209638669
+
+    def start(self, runtime: Runtime, now: int) -> None:
+        if os.geteuid() != 0:
+>           raise SupervisorError("service launch root required")
+E           deploy.router.supervisor.SupervisorError: service launch root required
+
+deploy/router/supervisor.py:2795: SupervisorError
+=========================== short test summary info ============================
+FAILED tests/unit/vault/test_file_vault_io.py::test_later_native_backup_relinks_source_without_receipt_grant
+FAILED tests/unit/vault/test_file_vault_io.py::test_private_source_full_cardinality_near_byte_cap_uses_real_clock[False]
+FAILED tests/unit/vault/test_file_vault_io.py::test_private_source_full_cardinality_near_byte_cap_uses_real_clock[True]
+FAILED tests/unit/deploy/test_supervisor.py::test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick[drain]
+FAILED tests/unit/deploy/test_supervisor.py::test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick[log-close]
+5 failed, 55 passed in 11.12s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T19:49:46.707097+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 158884, "steps": {"snapshot": {"exit": 0, "seconds": 27.6, "tail": "{\"files\": 2387, \"directories\": 195, \"skipped\": 0}", "files": 2387, "directories": 195, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 14.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 55}, "deselected": 0, "failures": [{"id": "tests/unit/vault/test_file_vault_io.py::test_later_native_backup_relinks_source_without_receipt_grant", "kind": "failed", "fingerprint": "74685eebe18318723884a8f38b227e61d39794d124af037ad82cd9f64b2779a2", "lines": ["E           trader.admin.vault.errors.VaultFileCorruptError: FILE_CORRUPT"]}, {"id": "tests/unit/vault/test_file_vault_io.py::test_private_source_full_cardinality_near_byte_cap_uses_real_clock[False]", "kind": "failed", "fingerprint": "e841a4aae4e533e89eac783d7c943f74710a488ee22062b8b56a22df23016095", "lines": ["E           trader.admin.vault.errors.InvalidNameError: vault name or namespace refused"]}, {"id": "tests/unit/vault/test_file_vault_io.py::test_private_source_full_cardinality_near_byte_cap_uses_real_clock[True]", "kind": "failed", "fingerprint": "e841a4aae4e533e89eac783d7c943f74710a488ee22062b8b56a22df23016095", "lines": ["E           trader.admin.vault.errors.InvalidNameError: vault name or namespace refused"]}, {"id": "tests/unit/deploy/test_supervisor.py::test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick[drain]", "kind": "failed", "fingerprint": "b0bd1608749880c21aba23ddc17b7de3ba96fcac5a573b142a990ed362bce21f", "lines": ["E           deploy.router.supervisor.SupervisorError: service launch root required"]}, {"id": "tests/unit/deploy/test_supervisor.py::test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick[log-close]", "kind": "failed", "fingerprint": "b0bd1608749880c21aba23ddc17b7de3ba96fcac5a573b142a990ed362bce21f", "lines": ["E           deploy.router.supervisor.SupervisorError: service launch root required"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/vault/test_file_vault_io.py::test_later_native_backup_relinks_source_without_receipt_grant
+  - failed: tests/unit/vault/test_file_vault_io.py::test_private_source_full_cardinality_near_byte_cap_uses_real_clock[False]
+  - failed: tests/unit/vault/test_file_vault_io.py::test_private_source_full_cardinality_near_byte_cap_uses_real_clock[True]
+  - failed: tests/unit/deploy/test_supervisor.py::test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick[drain]
+  - failed: tests/unit/deploy/test_supervisor.py::test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick[log-close]
+RED P6-PRIVATE-SOURCE-NEW50-OLD10-4FED-X86: pytest-A: 6 finding(s)

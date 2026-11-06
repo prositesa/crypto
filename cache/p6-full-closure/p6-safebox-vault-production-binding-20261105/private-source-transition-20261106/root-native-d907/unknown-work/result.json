@@ -1,0 +1,63 @@
+{
+  "source_head": "d9076e52b5c8afdc5ee9e99b603bd80dc1d7355a",
+  "case": "unknown-work",
+  "qualified": true,
+  "before": [],
+  "after": {
+    "source": [],
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "containers": "",
+    "basis": "PINNED_GIT_ZIP_EXACT_SET_VERIFIED"
+  },
+  "check_failures": [],
+  "failure_type": null,
+  "qualification": {
+    "native": {
+      "started_utc": "2026-11-06T20:17:49.447328+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 52508,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 30.2,
+          "tail": "{\"files\": 2387, \"directories\": 195, \"skipped\": 0}",
+          "files": 2387,
+          "directories": 195,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 1.9,
+          "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+        },
+        "run": {
+          "exit": 0,
+          "seconds": 0.6,
+          "tail": ""
+        }
+      }
+    },
+    "marker": {
+      "status": "PRIVATE_SOURCE_ROOT_HELPER_ONLY_PASS",
+      "helper": "_root_source_unknown_work_native_case",
+      "native_root_uid": [
+        0,
+        0,
+        0
+      ],
+      "pid": 14,
+      "pid1_or_installed_factory_accepted": false,
+      "router_or_arm_accepted": false,
+      "private_core_source_producer_accepted": false,
+      "sbox_import_init_slot_accepted": false,
+      "deployment_or_phase_accepted": false
+    }
+  },
+  "log_sha256": "e4255c74173763a26098b03e3d6fa3feaa2621c3d089f07852e1533205764208",
+  "pid1_or_installed_factory_accepted": false,
+  "router_or_arm_accepted": false,
+  "private_core_source_producer_accepted": false,
+  "sbox_import_init_slot_accepted": false,
+  "deployment_or_phase_accepted": false
+}

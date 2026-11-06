@@ -1,0 +1,23 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+    getattr(owned,helper)(Path('/data/public-source-fixture'))
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/unit/deploy/test_supervisor.py", line 1838, in _root_source_complete_native_case
+    fixture.store("public-probe", value)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/admin/vault/filevault.py", line 2042, in store
+    _finish_owner(result)
+    ~~~~~~~~~~~~~^^^^^^^^
+  File "/work/src/trader/admin/vault/filevault.py", line 1816, in _finish_owner
+    _raise_owner(result.reason)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/work/src/trader/admin/vault/filevault.py", line 819, in _raise_owner
+    raise InvalidNameError(
+    ...<2 lines>...
+    )
+trader.admin.vault.errors.InvalidNameError: invalid entry name: use 2 to 41 characters, a-z 0-9 and underscore, starting with a letter
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T20:04:33.664532+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 72132, "steps": {"snapshot": {"exit": 0, "seconds": 30.3, "tail": "{\"files\": 2387, \"directories\": 195, \"skipped\": 0}", "files": 2387, "directories": 195, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 1, "seconds": 1.0, "tail": ""}}}

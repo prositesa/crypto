@@ -1,0 +1,29 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+NATIVE_PEER_RISK_ENUM {"case": "unknown_hold", "decision": "REJECTED", "reason_codes": ["RISK.CALC_FAILURE"]}
+{"status": "UNKNOWN_HOLD_DIAGNOSTIC_RETIREMENT_ONLY", "test_sha256": "0d3934900ffb063137db2bba1d4ca644654c18b8962adc5ec04b24df6103ddb8", "scratch_removed": true, "accepted": false, "arm_accepted": false, "image_accepted": false, "phase_accepted": false}
+{"status": "UNKNOWN_HOLD_RISK_STAGE_DIAGNOSTIC_ONLY", "events": [{"event": "RAISE", "function": "_increase_view", "exception_class": "ValueError"}, {"event": "UNWIND", "function": "_increase_view", "exception_class": "ValueError"}, {"event": "RAISE", "function": "_judge", "exception_class": "ValueError"}, {"event": "FAULT_STAGE", "function": "_evaluate_fault", "stage": "increasing-view"}], "started": true, "unavailable": false, "overflow": false, "cleanup_confirmed": true, "accepted": false, "phase_accepted": false}
+{"status": "UNKNOWN_HOLD_DIAGNOSTIC_FINAL_FAILURE", "class": "AssertionError", "owned_assertion": true, "has_cause": false, "has_context": false, "is_group": false}
+Traceback (most recent call last):
+  File "<string>", line 207, in <module>
+    run_owned()
+    ~~~~~~~~~^^
+  File "<string>", line 189, in run_owned
+    asyncio.run(_root_native_gate_data_case(scratch, "unknown_hold", directory, risk))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/work/tests/unit/adapters/test_gate_face_send_window.py", line 361, in _root_native_gate_data_case
+    assert answered.answer.approval is not None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T20:32:11.336989+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142460, "steps": {"snapshot": {"exit": 0, "seconds": 30.6, "tail": "{\"files\": 2149, \"directories\": 195, \"skipped\": 0}", "files": 2149, "directories": 195, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 1, "seconds": 7.7, "tail": ""}}}

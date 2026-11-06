@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<string>", line 216, in <module>
+    "namespaces": {name: os.stat("/proc/self/ns/" + name).st_ino
+                         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/proc/self/ns/time'

@@ -1,0 +1,27 @@
+{
+  "source_basis": "d9076e52b5c8afdc5ee9e99b603bd80dc1d7355a",
+  "main": "34fa564068f8842604eb95869131cbb5bd8d1bbd",
+  "roots": [
+    "deploy.router.supervisor",
+    "deploy.router.supervisor_image",
+    "trader.admin.vault.__main__",
+    "trader.admin.vault.filevault",
+    "tests.unit.deploy.test_brain_clock_daemon_relay",
+    "tests.unit.deploy.test_image_supervisor",
+    "tests.unit.deploy.test_sbox_source_preparation_kit",
+    "tests.unit.deploy.test_supervisor",
+    "tests.unit.vault.test_file_vault_io",
+    "tests.unit.vault.test_linux_cli",
+    "tests.unit.vault.test_vault_commands",
+    "trader.admin.vault.vault_commands"
+  ],
+  "literal_transitive_module_count": 304,
+  "reachable_main_changed_paths": [],
+  "limitations": [
+    "Static imports include lazy function imports and package ancestors; dynamic strings and external dependency behavior require explicit qualification. No imports executed.",
+    "This is input analysis, not architecture/gate acceptance."
+  ],
+  "hardening_current_main_literal_owned_target_hits": [],
+  "hardening_native_UNRUN": true,
+  "entry_path_correction": "Actual owned path is src/trader/admin/vault/vault_commands.py. It was already transitively included through commands._commands literal lazy import; explicitly named as root now. Closure/results unchanged."
+}

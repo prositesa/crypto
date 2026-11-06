@@ -1,0 +1,34 @@
+Phase 6, slice P6-S3 (p6_map.md P6-R4; P78-2 design R1, R2, R3, R4, R8). SAFE_BOX files under
+`src/trader_safebox/attestd/**` and `tests/safebox/attestd/**`, with their MANIFEST rows in the same
+commit. Outside SAFE_BOX only the two pin lines of `DECIDERS_PROFILE_SHA256`
+(`src/trader_domain/brain_specs.py`, `tests/unit/brain/test_specs.py`) change. `trader_safebox`
+imports no `trader*` package (AR-SB-01); the parity tests import L0 from `tests/` only.
+
+Part 1 (R1, R3, R4):
+- R1: non-attested run kinds FORECASTER, ADVISOR (PORTFOLIO), PROBE, STATUS, VERSION in `call.run`.
+  `wire.CallKind` is unchanged. An attested kind still submits exactly one frame; a run kind
+  submits none; an unknown kind refuses. The old test case `kind = "PROBE"` (refused) now refuses
+  the case variants `probe`/`Probe`; the exact name is pinned as a non-attested RunKind.
+- R3: per-profile rows in `deciders.toml` (status/version argv, sign-in and sign-out rows, account
+  entries, sign_in_prompts, the 256 KiB stderr cap) and the S2 schema table (allowed schema ids per
+  kind; the body carries schema id + ASCII bytes). Codex and grok sign-in rows stay fail-closed.
+  Parity tests against `brain_specs` and the prep-module account constants.
+- R4: the five B5 forbidden prefixes, with the stricter `_TOKEN` and upper-case rules kept; one-way
+  parity test against `trader_domain.brain_specs.env_name_forbidden`.
+
+Part 2 (R2, R8):
+- R2: `CallOutput` v1 reply plus a memfd sealed WRITE/GROW/SHRINK/SEAL, reopened read-only, passed
+  by SCM_RIGHTS; sha256 of stdout and stderr in the reply; the 4 MiB / 256 KiB caps hold through the
+  handoff. Closed `call.refused` codes for pre-spawn refusals; PROFILE_HELD and SLOT_BUSY go to a
+  listed runner before its call is read; an unlisted peer still gets no body. CallFault v1 unchanged.
+- R8: concurrent owned-pipe drainer (no deadlock with 10 MB stderr), pinned answer extractor for
+  claude/agy/codex (parity with `brain_cli` on the S01-S26 corpus and refusal cells; one pinned
+  safe-direction divergence), final rendered-prompt count (PC2-14) and prompt+schema digest binding.
+
+Not in this PR: R7 sign-in relay, the concrete IMAGE-helper ExecutionPort, the sbox charter fetch,
+the runner side (R12), the live sign-in-prompt stop in the drainer.
+
+Draft: SAFE_BOX class, needs two reviewers from other vendors plus the user's approval
+(si-design 4.9).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

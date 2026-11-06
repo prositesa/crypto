@@ -1,0 +1,60 @@
+{
+  "status": "KIMI_ASSIGNMENT_ACK_AND_ACTUAL_COMMITTED_PROGRESS_VERIFIED",
+  "observed_utc": "2026-11-06T19:52:24.069843+00:00",
+  "owner": "KimiCode session_bf64e024 / win-naji",
+  "assignment_sha256": "730d3e0b044fde6b47fee48efc1ec9e71e3995b9c24a87650d2943577eec415f",
+  "existing_session": "session_bf64e024-0103-4fc4-8e5a-23450d8276af",
+  "project": "C:\\Users\\NSDAA\\.codex\\worktrees\\p8-gemini\\CRYPTO",
+  "claim_commit": "bde6645ef7939fb9f2a8f7f03c985ce09e24bf04",
+  "result_commit": "add652385818848c83cc6afe71665bde556ad943",
+  "remote_PR53": {
+    "autoMergeRequest": null,
+    "headRefName": "codex/p8-gemini-provider",
+    "headRefOid": "add652385818848c83cc6afe71665bde556ad943",
+    "isDraft": true,
+    "number": 53,
+    "url": "https://github.com/prositesa/crypto/pull/53"
+  },
+  "worktree_clean": true,
+  "post_assignment_changed_paths": [
+    "docs/HANDOFF.md",
+    "docs/spec/readme-answers.md"
+  ],
+  "unchanged_script_test_report_pins": {
+    "scripts/qualify_agy_artifact.py": "324cd2abea2c91030b6bcaebabff4210608dda4792f38aa8ac968d968fef676d",
+    "tests/unit/scaffold/test_qualify_agy_artifact.py": "c2348355fc534d83bde613d672662285fdfba80072006d44b011a8154ac7212d",
+    "docs/evidence/phase-8/report.md": "ea29e3a46985e6cdb55944213241d6c226535a0926ec043167ec7c6723bdee7b"
+  },
+  "actual_progress": "Published own Phase8 claim and corrected PR53 body to retained terminal921 evidence; HANDOFF records next independent Gemini goal. No test replay.",
+  "ack_basis": "Explicit Kimi session-owned published claim/HANDOFF plus committed reconciliation and matching GitHub PR body/head, not a successful UI-send inference.",
+  "ui_send_receipt_verified": false,
+  "assignment_received_verified": true,
+  "source_started_verified": true,
+  "UI": "Same Kimi frontend remains black/native frame only. No resend, no process restart/kill, no account/settings/auth change. Task Manager UI inspection hit higher-integrity observation limit; no barrier bypass or EndTask. Further app inputs stopped on Root instruction.",
+  "active_process_metadata_only": "Exact Kimi main179668 retained; a new child bash210028 was observed at19:49:05UTC then exited. This alone is not task attribution; commits/receipt establish actual task progress.",
+  "retained_gate": {
+    "head": "921eef3db0e2a0bd03dbb6ed30765680ac6648de",
+    "zip": "dc5d5cc5866e34b80671e34b40ddb257380daa730d629a824d1e6f060330b9d3",
+    "files": 1636,
+    "counts": {
+      "pytest-B": {
+        "passed": 41100
+      },
+      "pytest-A": {
+        "passed": 41100
+      }
+    },
+    "qualified": true,
+    "raw_log_sha256": "c94e04c283b493b795f5512281cdaafc1573709f787ef892adad566f4f86acb1",
+    "before_after_held": true,
+    "inner_summary_head": "unknown, external pinned wrapper supplies source identity"
+  },
+  "gate_to_current_changes_only_docs": [
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-8/report.md",
+    "docs/spec/readme-answers.md"
+  ],
+  "qualification_limit": "Report is postgate terminal documentation, intentionally not byte-identical to gate-time report. Script/test are exact. Retained gate is bounded artifact evidence; current-input/merge/fullPhase8/runtime/deployment remain open.",
+  "no_screenshots_or_transcripts_saved": true,
+  "no_new_native_or_containers": true
+}

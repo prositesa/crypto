@@ -1126,7 +1126,14 @@ def test_a_canary_of_a_removed_or_unknown_account_is_refused(tmp_path: Path) -> 
 def test_abortable_book_preserves_default_projection_digest_and_all_account_fields(
     tmp_path: Path,
 ) -> None:
-    with owners(tmp_path) as (_base, clock, journal, _runtime, settings_file, controller):
+    with owners(tmp_path, model_base()) as (
+        _base,
+        clock,
+        journal,
+        _runtime,
+        settings_file,
+        controller,
+    ):
         current = enable_through_admin(controller, settings_file)
         default = accounts.AccountBook.of(journal)
         called: list[None] = []
@@ -1152,7 +1159,14 @@ def test_abortable_book_preserves_default_projection_digest_and_all_account_fiel
 def test_abortable_book_propagates_same_error_at_true_record_decode_frontier(
     error_type: type[ValueError], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    with owners(tmp_path) as (_base, _clock, journal, _runtime, settings_file, controller):
+    with owners(tmp_path, model_base()) as (
+        _base,
+        _clock,
+        journal,
+        _runtime,
+        settings_file,
+        controller,
+    ):
         enable_through_admin(controller, settings_file)
         before = tuple(entry.line() for entry in journal.replay())
         actual_read = read_entry
@@ -1259,7 +1273,14 @@ def test_abort_callback_return_never_relaxes_existing_duplicate_remove_refusal(
 def test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    with owners(tmp_path) as (_base, _clock, journal, _runtime, settings_file, controller):
+    with owners(tmp_path, model_base()) as (
+        _base,
+        _clock,
+        journal,
+        _runtime,
+        settings_file,
+        controller,
+    ):
         enable_through_admin(controller, settings_file)
         book = accounts.AccountBook.of(journal)
         original = book.digest()

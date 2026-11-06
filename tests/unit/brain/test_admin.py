@@ -1083,7 +1083,11 @@ def test_historical_lookup_keeps_different_actual_current_account_and_newer_sess
     from trader.agent.brain.accounts import AccountBook  # noqa: PLC0415 -- Local DATA-only cross-owner witness.
     from trader_domain.brain_wire import AccountOperationLookupControlV1  # noqa: PLC0415 -- Local DATA-only cross-owner witness.
 
-    with owners(tmp_path) as (base, clock, journal, runtime, settings_file, first_controller):
+    base = build_settings(
+        valid_bootstrap(),
+        (row(MODEL_KEYS[(P, "forecaster")], '"' + old.MODEL + '"', actor=HUMAN),),
+    )
+    with owners(tmp_path, base) as (base, clock, journal, runtime, settings_file, first_controller):
         # Real public HUMAN add/activate/enabled history, before any operation debt exists.
         current_account = enable_through_admin(first_controller, settings_file)
         owner, pending, _context, _current = lifecycle_files_data(

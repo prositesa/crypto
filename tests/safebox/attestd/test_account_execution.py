@@ -1145,7 +1145,7 @@ def test_retained_history_data_refuses_mismatched_closed_fields(
     [
         ("nonce", "1" * 32),
         ("request_sha256", "3" * 64),
-        ("core_dispatch_claim_sha256", "4" * 64),
+        ("core_dispatch_claim_sha256", "8" * 64),
         ("terminal_sha256", "5" * 64),
         ("root_claim_sha256", None),
         ("extra", True),

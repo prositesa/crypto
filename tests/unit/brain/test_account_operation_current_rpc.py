@@ -858,6 +858,8 @@ def test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unkno
 ) -> None:
     with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
         owner, history = recovered_lookup_data(files, clock, journal, runtime)
+        # Recovery already retired the old operation; bind STATUS before any new session.
+        runtime.detach(runtime.runner_session(history.request.provider_id))
         runtime.bind_status_contexts(owner.contexts)
         endpoint = account_rpc.StatusCurrentRpc(
             runtime,

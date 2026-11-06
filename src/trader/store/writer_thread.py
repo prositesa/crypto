@@ -8,18 +8,22 @@ thread; asyncio callers use run(), synchronous P4/Journal ports use call().
 from __future__ import annotations
 
 import asyncio
+import sqlite3
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING
 
 from trader.store import Store
-from trader.store.audit_db import AuditLog as Audit
+from trader.store.audit_db import AuditIntegrityError, NativeAuditPrefix
 from trader.store.database_file import resolve_database_file
-from trader.store.migrate import SchemaFact, migrate, observe_schema, require_full
+from trader.store.errors import StoreError
+from trader.store.migrate import MigrationError, SchemaFact, migrate, observe_schema, require_full
 from trader.store.reader_thread import ReaderThread
+from trader_domain.clock import NS_PER_S
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from concurrent.futures import Future
 
     from trader.store.connection import ReaderConnection, WriterConnection
     from trader.store.settings import DatabaseSettings
@@ -46,6 +50,9 @@ class WriterThread:
         self._writer: WriterConnection | None = None
         self._owner: int | None = None
         self._closed = False
+        self._audit_metadata_lock = threading.Lock()
+        self._audit_future: Future[object | None] | None = None
+        self._audit_started: threading.Event | None = None
         try:
             self.schema = self._executor.submit(self._open).result()
             self._reader = self._make_reader()
@@ -78,7 +85,9 @@ class WriterThread:
                 and not writer.closed
             )
 
-        return ReaderThread(settings, clock, schema, database, same_owner)
+        return ReaderThread(
+            settings, clock, schema, database, same_owner, audit_prefix=self._audit_prefix
+        )
 
     def _open(self) -> SchemaFact:
         self._owner = threading.get_ident()
@@ -86,8 +95,9 @@ class WriterThread:
         try:
             writer = store.open_writer(self.settings, wait_for_dead_holder=True)
             observed = migrate(writer, self.clock)
-            Audit(writer, self.clock).verify()
             self._database = resolve_database_file(self.settings.path, create=False)
+            self._store, self._writer = store, writer
+            self._audit_prefix = NativeAuditPrefix(writer, self)
         except BaseException:
             store.close()
             raise
@@ -98,7 +108,66 @@ class WriterThread:
         if self._writer is None or threading.get_ident() != self._owner:
             raise WriterClosedError("WRITER_NOT_OWNED")
         require_full(self._writer)
-        return operation(self._writer)
+        try:
+            return operation(self._writer)
+        finally:
+            self._audit_prefix.publish()
+
+    @property
+    def closed(self) -> bool:
+        return self._closed
+
+    def audit_connection_is_owned(self, writer: WriterConnection) -> bool:
+        return not self._closed and self._writer is writer and threading.get_ident() == self._owner
+
+    def _observe_audit_prefix(self, started: threading.Event) -> object | None:
+        with self._audit_metadata_lock:
+            started.set()
+        writer = self._writer
+        if writer is None or not self.audit_connection_is_owned(writer):
+            return None
+        try:
+            require_full(writer)
+            return self._audit_prefix.observe()
+        except (AuditIntegrityError, MigrationError, StoreError, sqlite3.Error):
+            self._audit_prefix.invalidate()
+            return None  # No proof; the original reader verifier/checks still decide.
+
+    def observe_audit_prefix(self, deadline_ns: int, *, not_before_ns: int) -> object | None:
+        """One fixed coalesced metadata job, requested AFTER the reader's snapshot read.
+
+        A queued job starts after all snapshots that coalesced onto it. A job
+        already running cannot attest freshness for a newer caller. No history
+        scan, admin operation or unbounded callback queue reaches this executor.
+        """
+        with self._audit_metadata_lock:
+            if self._closed:
+                return None
+            now = self.clock.monotonic_ns()
+            if (
+                type(now) is not int
+                or type(deadline_ns) is not int
+                or type(not_before_ns) is not int
+                or not_before_ns < 0
+                or now < not_before_ns
+                or now < 0
+                or now >= deadline_ns
+            ):
+                return None
+            if self._audit_future is None or self._audit_future.done():
+                started = threading.Event()
+                self._audit_future = self._executor.submit(self._observe_audit_prefix, started)
+                self._audit_started = started
+            elif self._audit_started is None or self._audit_started.is_set():
+                return None
+            future = self._audit_future
+        current = self.clock.monotonic_ns()
+        if type(current) is not int or current < now or current >= deadline_ns:
+            return None
+        try:
+            return future.result(timeout=(deadline_ns - current) / NS_PER_S)
+        except TimeoutError:
+            return None  # The one owned metadata job is retained, never canceled.
 
     def call[T](
         self, operation: Callable[[WriterConnection], T], *, wait_timeout_ms: int | None = None

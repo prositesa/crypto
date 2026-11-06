@@ -261,6 +261,25 @@ def _writer_refusals(sql: str) -> Iterator[None]:
         raise
 
 
+_AUDIT_SCHEMA_ACTIONS = frozenset(
+    getattr(sqlite3, name)
+    for name in (
+        "SQLITE_CREATE_INDEX",
+        "SQLITE_CREATE_TABLE",
+        "SQLITE_CREATE_TRIGGER",
+        "SQLITE_CREATE_VIEW",
+        "SQLITE_CREATE_VTABLE",
+        "SQLITE_DROP_INDEX",
+        "SQLITE_DROP_TABLE",
+        "SQLITE_DROP_TRIGGER",
+        "SQLITE_DROP_VIEW",
+        "SQLITE_DROP_VTABLE",
+        "SQLITE_ALTER_TABLE",
+        "SQLITE_REINDEX",
+    )
+)
+
+
 class WriterConnection:
     """The single read-write connection of one database file, bound to its writer lock."""
 
@@ -279,6 +298,47 @@ class WriterConnection:
         self._acquisition = acquisition
         self._authorizer = authorizer
         self._in_transaction = False
+        self._schema_epoch = 0
+        self.audit_prefix_owner: object | None = None
+        self._audit_observer: Callable[..., int] | None = None
+
+    def _observe_authorization(
+        self,
+        action: int,
+        arg1: str | None,
+        arg2: str | None,
+        dbname: str | None,
+        source: str | None,
+    ) -> int:
+        decision = self._authorizer(action, arg1, arg2, dbname, source)
+        if decision == sqlite3.SQLITE_OK and (
+            action in _AUDIT_SCHEMA_ACTIONS
+            or (
+                action == sqlite3.SQLITE_PRAGMA
+                and arg2 is not None
+                and arg1 is not None
+                and arg1.casefold() in {"schema_version", "writable_schema", "recursive_triggers"}
+            )
+        ):
+            self._schema_epoch += 1
+        return decision
+
+    @property
+    def audit_observer_owned(self) -> bool:
+        observer = self._audit_observer
+        return (
+            getattr(observer, "__self__", None) is self
+            and getattr(observer, "__func__", None) is WriterConnection._observe_authorization
+        )
+
+    @property
+    def audit_schema_epoch(self) -> int:
+        """Native accepted schema operations; diagnostic continuity, never permission."""
+        return self._schema_epoch
+
+    @property
+    def transaction_active(self) -> bool:
+        return self._connection().in_transaction
 
     @classmethod
     def open(
@@ -305,7 +365,16 @@ class WriterConnection:
         except BaseException:
             conn.close()
             raise
-        return cls(settings, conn, lock, acquisition, authorizer)
+        try:
+            handle = cls(settings, conn, lock, acquisition, authorizer)
+            observer = handle._observe_authorization
+            conn.set_authorizer(observer)
+            handle._audit_observer = observer
+        except BaseException:
+            conn.close()
+            raise
+        else:
+            return handle
 
     @property
     def settings(self) -> DatabaseSettings:
@@ -447,6 +516,7 @@ class ReaderConnection:
         self._conn: sqlite3.Connection | None = conn
         self._abort: Callable[[], None] | None = None
         self._progress_error: Exception | None = None
+        self.audit_prefix_owner: object | None = None
 
     @classmethod
     def open(cls, settings: DatabaseSettings) -> Self:
@@ -474,6 +544,10 @@ class ReaderConnection:
             conn.close()
             raise
         return cls(settings, conn)
+
+    @property
+    def snapshot_active(self) -> bool:
+        return self._abort is not None and self._connection().in_transaction
 
     @property
     def settings(self) -> DatabaseSettings:

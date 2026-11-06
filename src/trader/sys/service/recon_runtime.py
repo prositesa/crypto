@@ -11,7 +11,7 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from hashlib import sha256
-from threading import RLock, get_ident
+from threading import Lock, RLock, get_ident
 from typing import TYPE_CHECKING
 
 from pydantic import TypeAdapter
@@ -23,6 +23,7 @@ from trader.execution.protection import Cover, ProtectionDesk
 from trader.recon.recon import Recon, ReconKeys
 from trader.recon.repairs import RepairExecutor
 from trader.risk.durable_repository import DurableRiskRepository, native_method_matches
+from trader.risk.memory_store import EvaluationRequest
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.recon_runtime import NativeProtectionImage, NativeReconRepository
 from trader.store.repos.reconciliation import ReconciliationRepository
@@ -44,7 +45,8 @@ from trader_domain.recon_model import (
     ReconVerdicts,
 )
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import RiskBook, parse_intent_json
+from trader_domain.risk_replay import decode_decision_context
 from trader_domain.venue_models import VenueAlgo, VenuePosition, VenueScope
 from trader_domain.venues import InstrumentKey, VenueId
 
@@ -103,6 +105,7 @@ class NativeLocalStateSource:
         ):
             raise TypeError("RECON_ACTUAL_NATIVE_OWNERS_REQUIRED")
         self._lock = RLock()
+        self._time_lock = Lock()
         self._store, self._financial = store, financial
         self._writer, self._clock = store.core_writer, store.clock
         self._repository, self._financial_store = financial.repository, financial._store
@@ -305,12 +308,70 @@ class NativeLocalStateSource:
 
     def _sample_now(self) -> int:
         self._check()
-        with self._lock:
+        with self._time_lock:
             now = self._clock.monotonic_ns()
             if type(now) is not int or now < 0 or now < self._last_now:
                 raise NativeReconHeldError("RECON_NATIVE_CLOCK_ROLLBACK")
             self._last_now = now
             return now
+
+    def _check_original_protection_plan(self, cover: Cover) -> None:
+        """Bind the original stop/filters to the actual committed decision context.
+
+        Replay checks historical DATA only: it neither renews the original TTL
+        nor creates an approval. Current protection adjustments remain subject
+        to the original desk/trade/guard checks and actual venue verification.
+        """
+        inventory = self._native._inventory_owned(self._book, self._venue, self._repository._digest)
+        row = next(
+            (
+                item
+                for item in inventory.ownership.intents
+                if item.intent_id == cover.binding.intent_id
+            ),
+            None,
+        )
+        if row is None:
+            raise NativeReconHeldError("RECON_PROTECTION_ORIGINAL_INTENT_REQUIRED")
+        intent = parse_intent_json(row.intent_json)
+        receipt = self._repository.lookup(EvaluationRequest(intent))
+        if receipt is None or receipt.context is None or receipt.answer.approval is None:
+            raise NativeReconHeldError("RECON_PROTECTION_ORIGINAL_PLAN_REQUIRED")
+        binding, approval = receipt.context, receipt.answer.approval
+        anchored = self._repository.load_context(binding.record_hash)
+        if (
+            anchored is None
+            or anchored.context_hash != binding.context_hash
+            or anchored.release_sha256 != binding.release_sha256
+            or anchored.context_bytes != binding.context_bytes
+        ):
+            raise NativeReconHeldError("RECON_PROTECTION_PLAN_ANCHOR_CHANGED")
+        context = decode_decision_context(
+            anchored.context_bytes, expected_context_hash=anchored.context_hash
+        )
+        replayed = context.replay(
+            expected_context_hash=anchored.context_hash,
+            expected_release_sha256=anchored.release_sha256,
+            expected_record_bytes=anchored.record_bytes,
+        )
+        original = context.payload.decision
+        trade = cover.binding.trade
+        if (
+            original.intent != intent
+            or replayed.answer.approval != approval
+            or approval.intent_id != intent.intent_id
+            or (approval.book, approval.venue, approval.symbol, approval.family, approval.side)
+            != (
+                trade.scope.book,
+                trade.key.segment,
+                trade.key.symbol,
+                trade.family,
+                trade.entry_side,
+            )
+            or trade.stop != approval.stop
+            or original.inputs.instrument(trade.key) != cover.binding.spec
+        ):
+            raise NativeReconHeldError("RECON_PROTECTION_ORIGINAL_PLAN_CHANGED")
 
     async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
         """Capture the actual owning cover, never caller-provided snapshot data."""
@@ -343,15 +404,22 @@ class NativeLocalStateSource:
         if jobs is None or lock is None:
             raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_NOT_STARTED")
 
+        def abort_checkpoint() -> None:
+            self._check()
+            self._check_desk(bound=True)
+            if self._sample_now() >= deadline:
+                raise TimeoutError("RECON_CHECKPOINT_DEADLINE_EXPIRED")
+            if desk.cover(trade_id) is not cover or _cover_bytes(cover) != encoded:
+                raise NativeReconHeldError("RECON_NATIVE_COVER_CHANGED_DURING_CHECKPOINT")
+
         def write() -> str:
             with self._lock, self._repository._publication:
-                self._check()
-                self._check_desk(bound=True)
-                if self._sample_now() >= deadline:
-                    raise TimeoutError("RECON_CHECKPOINT_DEADLINE_EXPIRED_BEFORE_WORK")
-                if desk.cover(trade_id) is not cover or _cover_bytes(cover) != encoded:
-                    raise NativeReconHeldError("RECON_NATIVE_COVER_CHANGED_DURING_CHECKPOINT")
-                return self._native._protection_checkpoint_owned(image, self._repository._digest)
+                abort_checkpoint()
+                self._check_original_protection_plan(cover)
+                abort_checkpoint()
+                return self._native._protection_checkpoint_owned(
+                    image, self._repository._digest, abort_check=abort_checkpoint
+                )
 
         try:
             remaining = deadline - self._sample_now()

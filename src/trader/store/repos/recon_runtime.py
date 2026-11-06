@@ -26,6 +26,8 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from trader.store.connection import WriterConnection
     from trader.store.writer_thread import WriterThread
     from trader_domain.exec_machine import OrderRecord
@@ -218,7 +220,11 @@ class NativeReconRepository:
             )
 
     def _protection_checkpoint_owned(
-        self, image: NativeProtectionImage, expected_financial: str
+        self,
+        image: NativeProtectionImage,
+        expected_financial: str,
+        *,
+        abort_check: Callable[[], None],
     ) -> str:
         """Durably retain the owning protection producer; no financial state changes.
 
@@ -248,6 +254,7 @@ class NativeReconRepository:
 
         def write(writer: WriterConnection) -> str:
             self._check()
+            abort_check()  # Restrictive owned-service cancellation/deadline fence, not approval.
             ownership = self._intents.ownership_snapshot(image.book, expected_financial)
             with writer.transaction():
                 intent = load_row(writer, TradeIntentRow, (image.intent_id,), self._clock)
@@ -293,6 +300,7 @@ class NativeReconRepository:
                     or binding.get("intent_id") != image.intent_id
                 ):
                     raise RepositoryConflictError("RECON_PROTECTION_IMAGE_BINDING_CHANGED")
+                abort_check()
                 digest = sha256(image.image).hexdigest()
                 AuditLog(writer, self._clock).append_pending(
                     "protection.native.cover",
@@ -311,6 +319,7 @@ class NativeReconRepository:
                     AuditContext("SYSTEM", "protection.checkpoint", image.book),
                 )
                 self._check()
+                abort_check()  # An uncertain source exit rolls this metadata transaction back.
                 return digest
 
         result = self._owner.call(write)

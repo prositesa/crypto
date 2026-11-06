@@ -813,6 +813,47 @@ class Journal:
         last = self._by_key(key)
         return last is not None and last.state in _UNKNOWN_OUTCOME
 
+    def placement_used(self, client_id: str) -> bool:
+        """True when a placement of ``client_id`` (any venue, segment or symbol) last stands in
+        any state but NOT_SENT: the id may have left, so it is never placed again (H1-D1; 4.4 no
+        automatic retry). Memory rows are newer than any folded row of the same key."""
+        with self._lock:
+            keys = self._recent_client.get(client_id, set())
+            recent = {key: self._recent[key].state for key in keys}
+        if any(state is not WriteState.NOT_SENT for state in recent.values()):
+            return True
+        rows = self._query(
+            f"SELECT {_COLUMNS} FROM placement "  # noqa: S608 - fixed column list
+            "WHERE client_id = ? AND state != ?",
+            (client_id, WriteState.NOT_SENT.value),
+        )
+        return any(placement.key not in recent for placement in rows)
+
+    def placement_refused(self, key: WriteKey, *, status: int, body: str) -> bool:
+        """True when the last placement row of ``key`` is SENT with exactly this venue answer
+        (``status`` and ``body``) and no other placement of its client id stands in any state but
+        NOT_SENT. gate.replace_stop asks it before it places its new_stop once more after the
+        venue refused that very placement with its pinned two-stops refusal (G14 (6)): a refused
+        placement left nothing standing. An unreadable body raises JournalError (unproven)."""
+        with self._lock:
+            keys = self._recent_client.get(key.client_id, set())
+            recent = {each: self._recent[each] for each in keys}
+        rows = {
+            placement.key: placement
+            for placement in self._query(
+                f"SELECT {_COLUMNS} FROM placement "  # noqa: S608 - fixed column list
+                "WHERE client_id = ?",
+                (key.client_id,),
+            )
+        }
+        rows.update(recent)  # memory rows are newer than any folded row of the same key
+        last = rows.get(key)
+        if last is None or last.state is not WriteState.SENT or last.status != status:
+            return False
+        if any(row.state is not WriteState.NOT_SENT for each, row in rows.items() if each != key):
+            return False
+        return self._body(last) == body
+
     def placement_symbols(self, venue: str, segment: str, client_id: str) -> frozenset[str]:
         """The symbols of every placement of ``client_id`` on (venue, segment): a row without a
         symbol (Kraken's edit and cancel) takes its key from the placement it acts on."""

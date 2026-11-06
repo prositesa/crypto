@@ -139,23 +139,21 @@ def serve_root_import(
         raise ServerError("root import verb unavailable")
 
     def handle(lease: AcceptedConnection) -> None:
-        while True:
-            owned: tuple[int, ...] = ()
-            try:
-                request, owned = read_import_request(lease, clock=clock)
-                if request.verb != "vault.import_legacy":
-                    return
-                answer = importer(lease, request.payload, owned)
+        owned: tuple[int, ...] = ()
+        try:
+            request, owned = read_import_request(lease, clock=clock)
+            if request.verb != "vault.import_legacy":
+                return
+            answer = importer(lease, request.payload, owned)
+            closing, owned = owned, ()
+            close_import_descriptors(closing)
+            send_answer(lease, request.verb, answer)
+        except (OSError, ValueError):
+            return
+        finally:
+            if owned:
                 closing, owned = owned, ()
                 close_import_descriptors(closing)
-                send_answer(lease, request.verb, answer)
-                return
-            except (OSError, ValueError):
-                return
-            finally:
-                if owned:
-                    closing, owned = owned, ()
-                    close_import_descriptors(closing)
-        # Lease/socket itself remains the listener's owner, as in serve_root.
+        # The listener closes the lease/socket after this ONE import exchange.
 
     return handle

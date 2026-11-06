@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 
 from tests.safebox.vault.writer_support import ManualClock
-from trader_safebox.vault.errors import VaultExistsError, VaultUnavailableError
+from trader_safebox.vault import filevault as storage
+from trader_safebox.vault.errors import VaultExistsError, VaultStorageError, VaultUnavailableError
 from trader_safebox.vault.filekeys import FileKeys
 from trader_safebox.vault.filevault import FileVault
 from trader_safebox.vault.secret import Secret
@@ -122,3 +123,31 @@ def test_invalid_ciphertext_cannot_publish_a_primary(tmp_path: Path, damage: str
     with pytest.raises(VaultUnavailableError):
         target.import_image(image)
     assert tuple(directory.iterdir()) == ()
+
+
+def test_native_close_uncertainty_cannot_become_a_clean_different_target_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Original native close still runs; injected failure metadata is DATA only."""
+    material = keys()
+    image = source(tmp_path / "source", material)
+    directory = tmp_path / "target"
+    target = owner(directory, material, create=True)
+    before = (directory / "vault.tv1").read_bytes()
+    native_close = storage._close_once
+    calls = 0
+
+    def uncertain_close(descriptors: list[int], *, unwinding: bool = False) -> bool:
+        nonlocal calls
+        calls += 1
+        native_close(descriptors, unwinding=unwinding)
+        return True
+
+    with monkeypatch.context() as patch:
+        patch.setattr(storage, "_close_once", uncertain_close)
+        with pytest.raises(VaultStorageError):
+            target.import_image(image)
+    assert calls == 1
+    assert (directory / "vault.tv1").read_bytes() == before
+    assert target.generation() == 1
+    assert target.names() == ()

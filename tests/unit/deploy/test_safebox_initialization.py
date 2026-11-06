@@ -3,8 +3,10 @@
 """Wire/storage DATA controls using real local descriptors, not Root admission."""
 
 import array
+import errno
 import os
 import socket
+import stat
 from pathlib import Path
 
 import pytest
@@ -83,3 +85,58 @@ def test_process_namespace_rejects_incomplete_or_foreign_view(damage: str) -> No
         data += b"NSpid: " + str(pid).encode("ascii") + b"\n"
     with pytest.raises(state.ImportControlError, match="namespace"):
         state._process_namespace(data, pid)
+
+
+def test_native_directory_publication_never_replaces_existing_target(tmp_path: Path) -> None:
+    """Actual Linux helper on test UID-owned DATA, not a Root role observation."""
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        state._publish_directory(parent, "created", os.getuid())
+        target = tmp_path / "created"
+        before = target.stat()
+        (target / "retained").write_bytes(b"public DATA")
+        state._publish_directory(parent, "created", os.getuid())
+        assert target.stat().st_ino == before.st_ino
+        assert target.stat().st_uid == os.getuid()
+        assert stat.S_IMODE(target.stat().st_mode) == 0o700
+        assert (target / "retained").read_bytes() == b"public DATA"
+        assert sorted(item.name for item in tmp_path.iterdir()) == ["created"]
+    finally:
+        os.close(parent)
+
+
+@pytest.mark.parametrize("stage", ["before-publication", "after-publication"])
+def test_directory_fsync_failure_preserves_honest_native_recovery(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stage: str
+) -> None:
+    original = os.fsync
+    calls = 0
+    selected = 1 if stage == "before-publication" else 2
+
+    def failure(descriptor: int) -> None:
+        nonlocal calls
+        calls += 1
+        if calls == selected:
+            raise OSError(errno.EIO, "public DATA injected fsync refusal")
+        original(descriptor)
+
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(state.os, "fsync", failure)
+            with pytest.raises(OSError, match="public DATA injected fsync refusal"):
+                state._publish_directory(parent, "created", os.getuid())
+        if stage == "before-publication":
+            assert tuple(tmp_path.iterdir()) == ()
+        else:
+            before = (tmp_path / "created").stat()
+            recovered = state._child_directory(parent, "created", os.getuid())
+            try:
+                assert os.fstat(recovered).st_ino == before.st_ino
+                assert os.fstat(recovered).st_uid == os.getuid()
+                assert stat.S_IMODE(os.fstat(recovered).st_mode) == 0o700
+            finally:
+                os.close(recovered)
+            assert sorted(item.name for item in tmp_path.iterdir()) == ["created"]
+    finally:
+        os.close(parent)

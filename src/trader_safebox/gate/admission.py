@@ -126,7 +126,9 @@ class AcceptedConnection:
             raise AdmissionError("root import transport unavailable")
         self._raw.settimeout(timeout_s)
         data, controls, flags, _address = self._raw.recvmsg(
-            count, socket.CMSG_SPACE(_ROOT_IMPORT_DESCRIPTORS * array.array("i").itemsize), socket.MSG_CMSG_CLOEXEC
+            count,
+            socket.CMSG_SPACE(_ROOT_IMPORT_DESCRIPTORS * array.array("i").itemsize),
+            socket.MSG_CMSG_CLOEXEC,
         )
         descriptors: list[int] = []
         invalid = bool(flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC))
@@ -140,8 +142,12 @@ class AcceptedConnection:
                 rights.frombytes(value[:usable])
                 descriptors.extend(rights)
                 invalid |= usable != len(value)
-            if invalid or len(descriptors) > _ROOT_IMPORT_DESCRIPTORS or len(set(descriptors)) != len(descriptors):
-                raise AdmissionError("root import control refused")
+            if (
+                invalid
+                or len(descriptors) > _ROOT_IMPORT_DESCRIPTORS
+                or len(set(descriptors)) != len(descriptors)
+            ):
+                raise AdmissionError("root import control refused")  # noqa: TRY301 -- Close all received native descriptors before propagating refusal.
             for descriptor in descriptors:
                 os.set_inheritable(descriptor, False)  # noqa: FBT003 -- Native API is positional-only; never inherit received custody.
             return data, tuple(descriptors)

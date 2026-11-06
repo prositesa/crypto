@@ -646,6 +646,48 @@ SB_GRANTS: tuple[Grant, ...] = (
         SB_PLAN + " SI7 mail; C13 the safe-box page on 844; 4.17 sanitizer",
         "A pattern that matches the safe-box page link in a mail; nothing is opened here.",
     ),
+    Grant(
+        "src/trader_safebox/approve/web.py",
+        "SCOPE-NET",
+        "imports socket",
+        SB_PLAN + " 4.8 sbweb; SI8 the safe-box page on tcp/844 (PC2-05)",
+        "Adopts only the root-bound listening socket passed as fd 4; opens no outbound socket.",
+    ),
+    Grant(
+        "src/trader_safebox/approve/web.py",
+        "SCOPE-NET",
+        "imports ssl",
+        SB_PLAN + " 4.8 sbweb; SI8 the safe-box page on tcp/844 (PC2-05)",
+        "The server-side TLS context of sbweb's own leaf; TLS 1.2 or later; no client context.",
+    ),
+    Grant(
+        "src/trader_safebox/approve/web.py",
+        "SCOPE-NET",
+        "calls start_server",
+        SB_PLAN + " 4.8 sbweb; SI8 the safe-box page on tcp/844 (PC2-05)",
+        "asyncio TLS server on the passed fd only: 5 s handshake off accept, 16 connections.",
+    ),
+    Grant(
+        "src/trader_safebox/approve/web.py",
+        "SCOPE-NET",
+        "calls open_unix_connection",
+        SB_PLAN + " 4.4 web.sock; SI8 sbweb forwards to sbox only over /run/sbox-local",
+        "One AF_UNIX web.sock connection per call, inside trader-sbox; never the vps link folder.",
+    ),
+    Grant(
+        "src/trader_safebox/approve/web.py",
+        "SCOPE-URL",
+        "literal 'https://172.31.2.2:844'",
+        SB_PLAN + " 4.8 sbweb; SI8 the page origin checked on every POST",
+        "The page's own origin, compared with the Origin header; nothing is fetched from it.",
+    ),
+    Grant(
+        "src/trader_safebox/approve/web.py",
+        "SCOPE-STREAM",
+        "identifier POST",
+        SB_PLAN + " 4.8 every state-changing request is a POST; SI8 sbweb (inbound only)",
+        "The one inbound method sbweb accepts for his acts; sbweb sends nothing to any venue.",
+    ),
 )
 """Exact owned rows: SI6A local transport and SI3 isolated vault."""
 
@@ -720,6 +762,7 @@ PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ),
     ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
     ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+    ("src/trader_safebox/approve/web.py", "SCOPE-STREAM", "identifier POST"),
 )
 """Restricted rows (path, rule, detail); SI3 adds four vault rows after SI0."""
 
@@ -843,4 +886,25 @@ def pinned_safe_box_guard_stream_grants(
         if any(grant is owned for owned in SB_GRANTS)
         and grant.rule == "SCOPE-STREAM"
         and (grant.path, grant.rule, grant.detail) in PINNED_SB_GUARD_STREAM
+    )
+
+
+PINNED_SB_PAGE_STREAM: tuple[tuple[str, str, str], ...] = (
+    ("src/trader_safebox/approve/web.py", "SCOPE-STREAM", "identifier POST"),
+)
+"""The SI8 page row: sbweb's inbound state-changing method (4.8), named once in approve/web.py and
+pinned with its occurrence count in tests/architecture/test_tripwires.py. sbweb reaches no venue."""
+
+
+def pinned_safe_box_page_stream_grants(
+    table: tuple[Grant, ...] | None = None,
+) -> tuple[Grant, ...]:
+    """Only the identity-owned, exactly pinned SI8 page row may exempt a raw stream finding."""
+    rows = SB_GRANTS if table is None else table
+    return tuple(
+        grant
+        for grant in rows
+        if any(grant is owned for owned in SB_GRANTS)
+        and grant.rule == "SCOPE-STREAM"
+        and (grant.path, grant.rule, grant.detail) in PINNED_SB_PAGE_STREAM
     )

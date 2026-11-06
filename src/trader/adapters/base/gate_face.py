@@ -30,11 +30,13 @@ records below are DATA, never authentication, commit or permission proofs by the
 """
 
 import asyncio
+import hashlib
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import StrEnum
+from queue import Queue
 from types import MethodType
 from typing import Final, Protocol
 
@@ -135,6 +137,9 @@ class NativeGateData:
             raise GateFaceRefusedError("TRADE_NATIVE_CHANNEL_REQUIRED")
         self._gate, self.clock = gate, clock
         self._face: object | None = None
+        self._signed_slot: Queue[tuple[object, DispatchKey, str, int, str]] | None = None
+        self._original_slot: Queue[tuple[object, DispatchKey, str, int, str]] | None = None
+        self._signed_token: object | None = None
         self._profile = gate._profile_source  # noqa: SLF001 -- Bind the actual original channel producers.
         self._lock = gate._live_lock  # noqa: SLF001 -- Bind the actual original channel producers.
         self._active: tuple[object, asyncio.Task[object], DispatchKey, bytes] | None = None
@@ -146,6 +151,8 @@ class NativeGateData:
         if (
             type(self) is not NativeGateData
             or type(gate) is not SignedVenueClient
+            or self._signed_slot is not self._original_slot
+            or (self._signed_slot is not None and self._signed_slot.maxsize != 1)
             or gate._clock is not self.clock  # noqa: SLF001 -- SAME native channel Clock.
             or gate._profile_source is not self._profile  # noqa: SLF001 -- Actual producer identity.
             or gate._live_lock is not self._lock  # noqa: SLF001 -- Actual producer identity.
@@ -162,6 +169,21 @@ class NativeGateData:
             ):
                 raise GateFaceRefusedError("TRADE_NATIVE_CHANNEL_CHANGED")
 
+    def bind_signed_channel(
+        self, slot: Queue[tuple[object, DispatchKey, str, int, str]], token: object
+    ) -> None:
+        self._check()
+        if (
+            type(slot) is not Queue
+            or slot.maxsize != 1
+            or self._face is not None
+            or self._signed_slot is not None
+            or self._signed_token is not None
+        ):
+            raise GateFaceRefusedError("TRADE_NATIVE_CHANNEL_BINDING_REFUSED")
+        self._signed_slot = self._original_slot = slot
+        self._signed_token = token
+
     def _begin(self, face: object, key: DispatchKey, wire: WriteRequest) -> None:
         self._check()
         task = asyncio.current_task()
@@ -169,10 +191,12 @@ class NativeGateData:
             face is not self._face
             or self._active is not None
             or self._reply is not None
+            or (self._signed_slot is not None and not self._signed_slot.empty())
             or task is None
         ):
             raise GateFaceRefusedError("TRADE_NATIVE_DATA_STILL_OWNED")
-        self._active = (face, task, key, encode(decode(WriteRequest, encode(wire))))
+        captured_key = DispatchKey(key.intent_id, key.purpose, key.attempt, key.slice)
+        self._active = (face, task, captured_key, encode(decode(WriteRequest, encode(wire))))
 
     def _finish(
         self, face: object, key: DispatchKey, wire: WriteRequest, reply: GateOutcome | None
@@ -184,7 +208,23 @@ class NativeGateData:
         encoded = None if reply is None else encode(decode(GateOutcome, encode(reply)))
         if reply is not None and reply.request_id != wire.request_id:
             raise GateFaceRefusedError("TRADE_NATIVE_REPLY_CHANGED")
-        self._reply = (key, encode(wire), encoded)
+        captured_key = DispatchKey(key.intent_id, key.purpose, key.attempt, key.slice)
+        self._reply = (captured_key, encode(wire), encoded)
+        if (
+            reply is not None
+            and reply.outcome is GateOutcomeKind.SENT
+            and reply.sent is not None
+            and self._signed_slot is not None
+        ):
+            self._signed_slot.put_nowait(
+                (
+                    self._signed_token,
+                    captured_key,
+                    frame_sha256(wire),
+                    reply.sent.sign_ts,
+                    hashlib.sha256(encode(reply)).hexdigest(),
+                )
+            )
         self._active = None
 
     async def _write(

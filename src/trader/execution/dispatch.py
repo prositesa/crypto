@@ -40,6 +40,14 @@ class DispatchBindingError(ValueError):
     """Local immutable handoff data did not match; no request text is exposed."""
 
 
+class DispatchClaimPendingError(TimeoutError):
+    """The real native claim may still commit; no handoff or retry is permitted."""
+
+
+class AsyncDispatchClaim(Protocol):
+    async def claim_sent_async(self, record: DispatchRecord, *, deadline_ns: int) -> bool: ...
+
+
 class DispatchJournal(Protocol):
     """Actual durable CREATED-only TX2 CAS, not the idempotent replay operation.
 
@@ -246,6 +254,7 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     boot_id: str,
     deadline_ns: int,
     bounds: AcceptanceBounds,
+    claim_owner: AsyncDispatchClaim | None = None,
 ) -> DispatchObservation:
     """Claim actual TX2 once, then invoke exactly one native token-first write.
 
@@ -269,7 +278,11 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     deadline = min(deadline_ns, latest_sign)
     if started >= cutoff or deadline <= started:
         return _not_sent(record)
-    claimed = journal.claim_sent(record)
+    claimed = (
+        journal.claim_sent(record)
+        if claim_owner is None
+        else await claim_owner.claim_sent_async(record, deadline_ns=cutoff)
+    )
     if type(claimed) is not bool:
         raise DispatchBindingError("DISPATCH_NATIVE_CLAIM_REFUSED")
     if not claimed:

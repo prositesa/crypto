@@ -51,6 +51,7 @@ from trader_domain.exec_publication import (
     _issue_prepared_order_outcome,
 )
 from trader_domain.outcomes import OutcomeClass
+from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_ports import AuditWriteError
 from trader_domain.risk_records import content_hash, plain, plain_object
 from trader_domain.risk_reservations import (
@@ -158,8 +159,8 @@ class OMS:
             raise TypeError("an actual DbJournal and its single writer are required")
         self._journal = journal
         self._owner = journal.owner
-        self._machine: OrderMachineRepository | None = None
-        self._original_machine: OrderMachineRepository | None = None
+        self._machine: OrderMachineRepository | None = journal._machine  # noqa: SLF001 -- Construction DATA; PRIMARY checks the retained writer marker.
+        self._original_machine: OrderMachineRepository | None = self._machine
 
     def bind_order_machine(self, machine: OrderMachineRepository) -> None:
         """One native PRIMARY snapshot owner, retained for the OMS lifetime."""
@@ -191,9 +192,13 @@ class OMS:
             raise OmsConflictError("OMS_NATIVE_MACHINE_BINDING_CHANGED")
         return machine
 
-    def _bound_oms(self, writer: WriterThread) -> OMS:
+    def _bound_oms(self, writer: WriterThread, key: DispatchKey, book: RiskBook) -> OMS:
         bound = OMS(DbJournal(writer, timeout_ms=self._journal.timeout_ms))
-        machine = self._machine_owner()
+        machine = (
+            self._machine_owner()
+            if key.purpose is DispatchPurpose.PRIMARY and book is RiskBook.LIVE
+            else None
+        )
         if machine is not None:
             bound.bind_order_machine(machine)
         return bound
@@ -205,8 +210,12 @@ class OMS:
         before: OrderRecord,
         evidence: OrderEvidence | LocalEvidence,
     ) -> None:
-        machine = self._machine_owner()
-        if machine is not None and key.purpose is DispatchPurpose.PRIMARY:
+        machine = (
+            self._machine_owner()
+            if key.purpose is DispatchPurpose.PRIMARY and before.scope.book is RiskBook.LIVE
+            else None
+        )
+        if machine is not None:
             machine._advance_pending(writer, key, before, evidence)  # noqa: SLF001 -- Same original OMS/financial transaction.
 
     def acknowledge(
@@ -229,6 +238,7 @@ class OMS:
                 if self._journal.note_pending(writer, key, evidence):
                     if not _matches(previous, updated, key):
                         raise OmsConflictError("OMS_DUPLICATE_STATE_CONFLICT")
+                    self._advance_machine(writer, key, order, evidence)
                     return OrderTransition(updated, effects, duplicate=True)
                 if not _matches(previous, order, key):
                     raise OmsConflictError("OMS_STALE_OR_FOREIGN_ORDER")
@@ -406,7 +416,6 @@ class OMS:
             or self._owner.schema.database_name != "core.db"
         ):
             raise OmsConflictError("OMS_NATIVE_ORIGINAL_OWNER_REQUIRED")
-        self._machine_owner()
         operation = self._owner.call
         if (
             type(operation) is not MethodType
@@ -511,7 +520,7 @@ class OMS:
         self.verify_native_owner()
         prepared.check(original_writer)
         data = prepared.data
-        bound = self._bound_oms(original_writer)
+        bound = self._bound_oms(original_writer, data.key, data.before.scope.book)
         operation = original_writer.call
 
         def write(writer: WriterConnection) -> FillTransition:
@@ -742,7 +751,7 @@ class OMS:
         self.verify_native_owner()
         prepared.check(original_writer)
         data = prepared.data
-        bound = self._bound_oms(original_writer)
+        bound = self._bound_oms(original_writer, data.key, data.before.scope.book)
 
         def write(writer: WriterConnection) -> OrderOutcomeTransition:
             require_full(writer)
@@ -768,8 +777,12 @@ class OMS:
         return original_writer.call(write)
 
     def _current(self, writer: WriterConnection, key: DispatchKey, order: OrderRecord) -> OrderRow:
-        machine = self._machine_owner()
-        if machine is not None and key.purpose is DispatchPurpose.PRIMARY:
+        machine = (
+            self._machine_owner()
+            if key.purpose is DispatchPurpose.PRIMARY and order.scope.book is RiskBook.LIVE
+            else None
+        )
+        if machine is not None:
             machine.current_pending(writer, key)
         row = load_row(writer, OrderRow, (order.client_id,), self._owner.clock)
         if row is None or not _identity(row, order, key):

@@ -733,3 +733,113 @@ def test_actual_store_close_failure_still_retires_vault_and_preserves_all_failur
     finally:
         original_close(store)
         app._RETAINED_RESOURCE_CLOSES.discard(resources)
+
+
+def test_actual_service_factory_binds_native_primary_data_before_exposure_and_retires_it(  # noqa: PLR0915 -- Whole service startup/physical-retirement witness; no readiness claim.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from trader.adapters.base.sbox_client import SignedVenueClient  # noqa: PLC0415 -- Actual closed native client, no fake peer/admission.
+    from trader.adapters.binance.trade_face import BinanceTradeFace  # noqa: PLC0415
+    from trader.store.repos.order_machine import OrderMachineError, registered_machine  # noqa: PLC0415
+    from trader.sys.power.boot import read_boot_id  # noqa: PLC0415
+    from trader.sys.service.order_records import NativeOrderRecords  # noqa: PLC0415
+    from trader.sys.service.production_ports import StoreDispatchContexts  # noqa: PLC0415
+    from tests.unit.execution.test_engine import BOUNDS  # noqa: PLC0415
+
+    config = settings_at(tmp_path)
+    world = live_world()
+    clock = ManualClock(world.inputs.now_utc_ns)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    sources: list[NativeOrderRecords] = []
+    engines: list[ExecEngine] = []
+    worker_ids: list[int] = []
+    main_thread = get_ident()
+
+    def open_inputs(settings: Settings, actual: ExecutionStoreRuntime) -> ExecutionInputs:
+        assert settings is config
+        assert actual is store
+        worker_ids.append(get_ident())
+        financial = DurableRiskPublication(
+            actual.core_writer,
+            states=(world.state,),
+            ledgers=(empty_ledger(RiskBook.LIVE),),
+            clock_config=clock_config(world),
+        )
+        risk = RiskEngine(
+            financial.repository, HandoffSource(world, financial.repository), release_sha256=RELEASE
+        )
+        admission = NativeEntryAdmission(
+            actual, risk, NativeEntryPublication(risk, financial, actual.intents)
+        )
+        intent = world.intents[0]
+        scope = VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue)
+        boot = read_boot_id()
+        face = BinanceTradeFace(
+            scope,
+            clock,
+            rows=WRITE_TABLE,
+            gate=SignedVenueClient(clock, profile_source=None, live_lock=None),
+            registry=None,
+            contexts=StoreDispatchContexts(actual.journal, boot_id=boot, bounds=BOUNDS),
+            rates=None,
+        )
+        source = NativeOrderRecords(settings, actual, financial, face, boot_id=boot)
+        sources.append(source)
+        fixture = HandoffRig(actual, financial, risk, world)
+
+        def build(native: OmsRuntime) -> ExecEngine:
+            engine = ExecEngine(
+                clock=clock,
+                journal=actual.journal,
+                writes=face,
+                rows=WRITE_TABLE,
+                admission=admission,
+                plans=NativePlans(fixture),
+                uncertainty=Uncertainty(),
+                orders=source,
+                oms=native._oms,
+                outcomes=native._publication,
+                occupancy=Vacant(),
+                intake=IntentIntake(risk),
+                timing=TIMING,
+                boot_id=boot,
+            )
+            engines.append(engine)
+            return engine
+
+        return ExecutionInputs(financial, build)
+
+    ports = replace(make_ports([], clock=clock), store=store, execution=ExecutionFactory(open_inputs))
+    stop = asyncio.Event()
+    original = app.Heartbeat.write
+
+    def stop_after_actual_heartbeat(beat: app.Heartbeat, sample: CoreHealth) -> None:
+        original(beat, sample)
+        assert len(sources) == len(engines) == 1
+        assert engines[0]._orders is sources[0]
+        assert engines[0]._machine_port is sources[0]
+        from trader.store.journal_db import DbJournal  # noqa: PLC0415
+        from trader.execution.oms import OMS  # noqa: PLC0415
+
+        assert type(engines[0]._journal) is DbJournal
+        assert type(engines[0]._oms) is OMS
+        assert engines[0]._journal._machine_owner() is sources[0]._machine
+        assert engines[0]._oms._machine_owner() is sources[0]._machine
+        assert not engines[0]._submitted
+        stop.set()
+
+    monkeypatch.setattr(app.Heartbeat, "write", stop_after_actual_heartbeat)
+    assert asyncio.run(app.run_service(config, ports, stop=stop)) == 0
+    assert worker_ids
+    assert all(thread != main_thread for thread in worker_ids)
+    assert len(sources) == len(engines) == 1
+    runtime = engines[0]._settlement
+    assert type(runtime) is AsyncOmsRuntime
+    assert runtime.physical_reaped
+    assert runtime.disposal_ready
+    assert store._closed
+    with pytest.raises(OrderMachineError, match="ORDER_MACHINE_NATIVE_OWNER_RETIRED"):
+        registered_machine(sources[0]._writer)
+    # Actual App/API wiring is exercised, but the registry/rates/profile/live
+    # admission deliberately remain missing and never become default-ready.
+    assert not engines[0]._submitted

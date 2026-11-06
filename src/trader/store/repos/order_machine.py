@@ -8,9 +8,14 @@ The typed owner never starts a transaction or repairs a missing historical row.
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import dataclass, fields, replace
+from fractions import Fraction
+from pathlib import Path
+from queue import Queue
 from threading import Lock, get_ident
 from typing import TYPE_CHECKING
+from weakref import ReferenceType, WeakKeyDictionary, ref
 
 from pydantic import TypeAdapter
 
@@ -30,6 +35,8 @@ from trader_domain.clock import ClockOffsetPolicy, ClockOffsetSnapshot, OffsetSa
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import (
+    TERMINAL,
+    LocalAction,
     LocalEvidence,
     OrderEvidence,
     OrderRecord,
@@ -39,13 +46,112 @@ from trader_domain.exec_machine import (
 )
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import canonical_json, content_hash, plain_object
-from trader_domain.risk_reservations import ReservationEventKind
+from trader_domain.risk_reservations import ReservationEventKind, ReservationPhase
 from trader_domain.venue_models import VenuePosition, VenueScope
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
     from trader.store.journal_db import DbJournal
 
+
+_KERNEL_BOOT_ID_PATH = Path("/proc/sys/kernel/random/boot_id")
+_MAX_BOOT_ID_BYTES = 128
+_KERNEL_BOOT_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
+def _valid_native_boot_id(value: object) -> str:
+    if type(value) is not str or _KERNEL_BOOT_ID.fullmatch(value) is None:
+        raise ValueError("boot id must be a canonical lowercase Linux boot UUID")
+    return value
+
+
+def read_boot_id() -> str:
+    """Fixed native node only; same bounded contract as sys.power.boot.
+
+    Kept below the service layer to avoid Store -> sys -> Store. No caller
+    pathname, Clock epoch, callback, default-ready or restart-cause inference.
+    """
+    with _KERNEL_BOOT_ID_PATH.open("rb") as stream:
+        payload = stream.read(_MAX_BOOT_ID_BYTES + 1)
+    if len(payload) > _MAX_BOOT_ID_BYTES:
+        raise ValueError("boot id exceeds the size bound")
+    try:
+        text = payload.decode("ascii")
+    except UnicodeDecodeError as error:
+        raise ValueError("boot id must be ASCII") from error
+    return _valid_native_boot_id(text.removesuffix("\n"))
+
+
+@dataclass(slots=True)
+class _MachineBinding:
+    machine: ReferenceType[OrderMachineRepository]
+    retired: bool = False
+
+
+_MACHINE_LOCK = Lock()
+_MACHINES: WeakKeyDictionary[WriterThread, _MachineBinding] = WeakKeyDictionary()
+
+
+def peek_machine(owner: WriterThread) -> OrderMachineRepository | None:
+    """Construction DATA only. PRIMARY must separately check the retained marker.
+
+    A dead weak value never removes its binding entry for the still-live writer.
+    It is not permission to restore the legacy PRIMARY path.
+    """
+    with _MACHINE_LOCK:
+        binding = _MACHINES.get(owner)
+        return None if binding is None else binding.machine()
+
+
+def registered_machine(owner: WriterThread) -> OrderMachineRepository | None:
+    """Native writer identity, never a row-existence or caller-purpose fallback."""
+    with _MACHINE_LOCK:
+        binding = _MACHINES.get(owner)
+        if binding is None:
+            return None
+        machine = binding.machine()
+        retired = binding.retired
+    if retired or machine is None:
+        raise OrderMachineError("ORDER_MACHINE_NATIVE_OWNER_RETIRED")
+    if type(machine) is not OrderMachineRepository or machine.owner is not owner:
+        raise OrderMachineError("ORDER_MACHINE_NATIVE_OWNER_CHANGED")
+    return machine
+
+
+def _bind_machine(owner: WriterThread, machine: OrderMachineRepository) -> None:
+    """Fixed native financial source publishes one same-writer lifetime binding."""
+    if (
+        type(owner) is not WriterThread
+        or type(machine) is not OrderMachineRepository
+        or machine.owner is not owner
+        or machine.clock is not owner.clock
+        or owner._closed
+    ):
+        raise OrderMachineError("ORDER_MACHINE_NATIVE_OWNER_REQUIRED")
+    with _MACHINE_LOCK:
+        previous = _MACHINES.get(owner)
+        if previous is not None:
+            if previous.retired or previous.machine() is None:
+                raise OrderMachineError("ORDER_MACHINE_NATIVE_OWNER_RETIRED")
+            if previous.machine() is not machine:
+                raise OrderMachineError("ORDER_MACHINE_NATIVE_OWNER_ALREADY_BOUND")
+        else:
+            _MACHINES[owner] = _MachineBinding(ref(machine))
+
+
+def _retire_machine(owner: WriterThread, machine: OrderMachineRepository) -> None:
+    """After actual service physical reap, retain the writer's PRIMARY tombstone."""
+    with _MACHINE_LOCK:
+        binding = _MACHINES.get(owner)
+        if binding is None or binding.machine() is not machine or machine.owner is not owner:
+            raise OrderMachineError("ORDER_MACHINE_NATIVE_OWNER_CHANGED")
+        binding.retired = True
+
+
+_HASH_LENGTH = hashlib.sha256().digest_size * 2
+_ORIGINAL_TX1_REVISION = 1
+_FIRST_CLOSE_REVISION = _ORIGINAL_TX1_REVISION + 1
+_GATE_ENTRY_FIELDS = 5
 _BOUND_COUNT = 3
 _ORDER = TypeAdapter(OrderRecord)
 _FIELDS = frozenset(field.name for field in fields(OrderRecord))
@@ -190,6 +296,14 @@ class _Primary:
     root: object
 
 
+@dataclass(frozen=True, slots=True)
+class _Sign:
+    key: DispatchKey
+    request_hash: str
+    signed_ts_ms: int
+    reply_hash: str
+
+
 class OrderMachineRepository:
     """One actual writer/Clock/boot binding; no generic write callback or flag."""
 
@@ -204,11 +318,210 @@ class OrderMachineRepository:
             raise OrderMachineError("ORDER_MACHINE_REGISTERED_SETTLE_WINDOW_REQUIRED")
         self.owner, self.clock, self.boot_id = owner, owner.clock, boot_id
         self._claiming: DbJournal | None = None
+        self._reader: object | None = None
+        self._reader_token: object | None = None
+        self._gate_slot: Queue[tuple[object, DispatchKey, str, int, str]] = Queue(maxsize=1)
+        self._gate_token = object()
+        self._sign: _Sign | None = None
+        self._sign_lock = Lock()
+        self._recovery_token: object | None = None
+        self._recovery_proof: tuple[DispatchKey, str] | None = None
         self._timeout_ms = timeout_ms
         self._settle_window_ns = settle_window_ns
         self._primary: _Primary | None = None
         self._primary_fingerprint: str | None = None
         self._bounds: tuple[int, int, int] | None = None
+
+    def _bind_reader(self, reader: object) -> object:
+        """Private service ownership, never a caller-supplied acceptance DTO."""
+        if self._reader is not None or self._reader_token is not None:
+            raise OrderMachineError("ORDER_MACHINE_READER_ALREADY_BOUND")
+        self._reader, self._reader_token = reader, object()
+        return self._reader_token
+
+    def _gate_channel(
+        self, token: object
+    ) -> tuple[Queue[tuple[object, DispatchKey, str, int, str]], object]:
+        if token is not self._reader_token or self._reader_token is None:
+            raise OrderMachineError("ORDER_MACHINE_ACTUAL_READER_REQUIRED")
+        return self._gate_slot, self._gate_token
+
+    def _terminal_before_sign(
+        self, writer: WriterConnection, row: OrderMachineRow, current: OrderRecord, key: DispatchKey
+    ) -> bool:
+        """Retire optional late DATA only, never exposure/worker/cleanup authority."""
+        if current.state not in TERMINAL:
+            return False
+        dispatch, record = self._dispatch(writer, key)
+        self._order_row(load_row(writer, OrderRow, (row.client_id,), self.clock), current)
+        if (
+            row.stage != "SETTLED"
+            or row.boot_id != self.boot_id
+            or row.claim_mono_ns is None
+            or row.claim_utc_ns is None
+            or dispatch.state != "OUTCOME"
+            or dispatch.sent_utc_ns is None
+            or row.signed_ts_ms is not None
+            or current.sent_exchange_ms is not None
+            or current.pending_op is not PendingOp.NONE
+            or current.cumulative_quantity not in (0, current.quantity)
+        ):
+            raise OrderMachineError("ORDER_MACHINE_LATE_TERMINAL_DATA_HELD")
+        steps = writer.query(
+            "SELECT snapshot_json FROM risk_publication WHERE snapshot_sha256=?",
+            (row.financial_head,),
+        )
+        if len(steps) != 1 or type(steps[0][0]) is not str:
+            raise OrderMachineError("ORDER_MACHINE_LATE_TERMINAL_ANCHOR_REQUIRED")
+        step = decode_step(steps[0][0].encode("ascii"))
+        items = [
+            item
+            for _index, item in step.ledger_items
+            if item.spec.original.reservation_id == row.reservation_id
+        ]
+        if len(items) != 1:
+            raise OrderMachineError("ORDER_MACHINE_LATE_TERMINAL_ANCHOR_REQUIRED")
+        item = items[0]
+        if (
+            item.conflicts
+            or item.binding is None
+            or item.binding.book is not record.scope.book
+            or item.binding.key != record.instrument
+            or item.binding.client_order_id != record.client_id
+            or item.spec.original.intent_id != record.key.intent_id
+            or item.spec.original.quantity != record.quantity
+            or item.phase
+            not in {ReservationPhase.RELEASED, ReservationPhase.TERMINAL_PENDING_RECONCILIATION}
+            or item.known_filled_units != Fraction(current.cumulative_quantity)
+            or not item.events
+            or item.events[-1].kind is not ReservationEventKind.TERMINAL
+            or item.events[-1].units != Fraction(current.cumulative_quantity)
+        ):
+            raise OrderMachineError("ORDER_MACHINE_LATE_TERMINAL_ANCHOR_REQUIRED")
+        # No SQL mutation. sent_exchange_ms remains honestly unknown; the
+        # reservation/exposure, physical worker and all permissions stay as-is.
+        return True
+
+    def _drain_sign_pending(self, writer: WriterConnection) -> None:
+        """Consume one owned native observation, never a permission/absence proof.
+
+        The channel is bound once by the actual service owner. Its opaque token
+        is not wire DATA. Only the original authenticated client completion puts
+        a compact observation there, before the face classifies away sign_ts.
+        The native writer independently checks the exact audited request/claim.
+        """
+        self._native_writer(writer)
+        slot = self._gate_slot
+        if type(slot) is not Queue or slot.maxsize != 1:
+            raise OrderMachineError("ORDER_MACHINE_NATIVE_GATE_CHANNEL_CHANGED")
+        with slot.mutex:
+            entry = slot.queue[0] if slot.queue else None
+        if entry is None:
+            return
+        if (
+            type(entry) is not tuple
+            or len(entry) != _GATE_ENTRY_FIELDS
+            or entry[0] is not self._gate_token
+            or type(entry[1]) is not DispatchKey
+            or type(entry[3]) is not int
+            or entry[3] < 0
+            or any(
+                type(value) is not str
+                or len(value) != _HASH_LENGTH
+                or any(c not in "0123456789abcdef" for c in value)
+                for value in (entry[2], entry[4])
+            )
+        ):
+            raise OrderMachineError("ORDER_MACHINE_OWNED_GATE_DATA_REQUIRED")
+        _token, key, request_hash, signed_ts, reply_hash = entry
+        row, _baseline, current = self._stored(writer, key)
+        dispatch, record = self._dispatch(writer, key)
+        if (
+            row.request_hash != request_hash
+            or record.request_hash != request_hash
+            or dispatch.state not in {"SENT", "OUTCOME"}
+            or dispatch.sent_utc_ns is None
+            or row.claim_mono_ns is None
+            or row.stage not in {"CLAIMED", "SIGNED", "SETTLED"}
+            or (row.signed_ts_ms is not None and row.signed_ts_ms != signed_ts)
+        ):
+            raise OrderMachineError("ORDER_MACHINE_NATIVE_SIGN_BINDING_CHANGED")
+        late_terminal = self._terminal_before_sign(writer, row, current, key)
+        retained = None if late_terminal else _Sign(key, request_hash, signed_ts, reply_hash)
+        with self._sign_lock:
+            previous = self._sign
+        if not late_terminal and previous is not None and previous != retained:
+            old, _baseline, old_current = self._stored(writer, previous.key)
+            self._order_row(load_row(writer, OrderRow, (old.client_id,), self.clock), old_current)
+            if old.signed_ts_ms != previous.signed_ts_ms:
+                raise OrderMachineError("ORDER_MACHINE_GATE_DATA_STILL_OWNED")
+        with slot.mutex:
+            if not slot.queue or slot.queue[0] is not entry or slot.unfinished_tasks != 1:
+                raise OrderMachineError("ORDER_MACHINE_GATE_DATA_MOVED")
+            with self._sign_lock:
+                if self._sign is not previous:
+                    raise OrderMachineError("ORDER_MACHINE_GATE_DATA_MOVED")
+                self._sign = previous if late_terminal else retained
+            slot._get()
+            slot.unfinished_tasks = 0
+            slot.all_tasks_done.notify_all()
+            slot.not_full.notify()
+
+    def _with_sign(self, row: OrderMachineRow, current: OrderRecord) -> OrderRecord:
+        with self._sign_lock:
+            sign = self._sign
+        if sign is None or _key(sign.key) != row.dk:
+            return copy_order(current)
+        if (
+            sign.request_hash != row.request_hash
+            or row.claim_mono_ns is None
+            or row.boot_id != self.boot_id
+            or (row.signed_ts_ms is not None and row.signed_ts_ms != sign.signed_ts_ms)
+        ):
+            raise OrderMachineError("ORDER_MACHINE_NATIVE_SIGN_BINDING_CHANGED")
+        # Retain the immutable handoff horizon; its genuine timing producer is
+        # still a prerequisite. sign_ts alone proves no UTC/mono conversion,
+        # tightening, absence, permission or renewed deadline.
+        return replace(current, sent_exchange_ms=sign.signed_ts_ms)
+
+    def _begin_recovery(self, token: object) -> None:
+        if (
+            self._reader_token is None
+            or token is not self._reader_token
+            or self._recovery_token is not None
+        ):
+            raise OrderMachineError("ORDER_MACHINE_ACTUAL_STARTUP_REQUIRED")
+        self._recovery_token = token
+
+    def _end_recovery(self, token: object) -> None:
+        if token is not self._recovery_token or self._recovery_token is None:
+            raise OrderMachineError("ORDER_MACHINE_ACTUAL_STARTUP_REQUIRED")
+        self._recovery_token = self._recovery_proof = None
+
+    def _current_for_owner(
+        self, writer: WriterConnection, key: DispatchKey
+    ) -> tuple[OrderMachineRow, OrderRecord]:
+        self._drain_sign_pending(writer)
+        row, _baseline, current = self._stored_history(writer, key)
+        if row.boot_id == self.boot_id:
+            return row, current
+        if self._recovery_token is None or self._recovery_token is not self._reader_token:
+            raise OrderMachineError("ORDER_MACHINE_FOREIGN_BOOT_HELD")
+        row, current = self._created_recovery_pending(writer, key)
+        self._recovery_proof = key, effect_hash(row)
+        return row, current
+
+    def _read_owned(self, token: object, key: DispatchKey) -> OrderRecord:
+        if token is not self._reader_token or self._reader_token is None:
+            raise OrderMachineError("ORDER_MACHINE_ACTUAL_READER_REQUIRED")
+
+        def read(writer: WriterConnection) -> OrderRecord:
+            with writer.transaction():
+                row, current = self._current_for_owner(writer, key)
+                self._order_row(load_row(writer, OrderRow, (row.client_id,), self.clock), current)
+                return self._with_sign(row, current)
+
+        return self.owner.call(read)
 
     def bind_bounds(self, uncertainty_ns: int, margin_ns: int, gate_ns: int) -> None:
         values = uncertainty_ns, margin_ns, gate_ns
@@ -218,17 +531,29 @@ class OrderMachineRepository:
             raise OrderMachineError("ORDER_MACHINE_ORIGINAL_BOUNDS_CHANGED")
         self._bounds = values
 
-    def _writer(self, writer: WriterConnection) -> None:
+    def _native_writer(self, writer: WriterConnection) -> None:
         if (
             type(writer) is not WriterConnection
             or self.owner._writer is not writer
             or self.owner.clock is not self.clock
             or self.owner._closed
+            or registered_machine(self.owner) is not self
             or get_ident() != self.owner._owner
-            or not writer._in_transaction
         ):
             raise OrderMachineError("ORDER_MACHINE_ORIGINAL_TRANSACTION_REQUIRED")
         require_full(writer)
+
+    def _writer(self, writer: WriterConnection) -> None:
+        self._native_writer(writer)
+        if not writer._in_transaction:
+            raise OrderMachineError("ORDER_MACHINE_ORIGINAL_TRANSACTION_REQUIRED")
+
+    def _native_boot(self, record: DispatchRecord) -> None:
+        # The existing fixed observer reads the kernel node; caller strings and
+        # row labels alone never establish the current kernel boot.
+        actual = read_boot_id()
+        if actual != self.boot_id or actual != record.tx2_boot_id:
+            raise OrderMachineError("ORDER_MACHINE_NATIVE_KERNEL_BOOT_CHANGED")
 
     def prepare_primary(
         self, prepared: PreparedEntry, record: DispatchRecord, order: OrderRecord | None
@@ -425,7 +750,7 @@ class OrderMachineRepository:
     def _stored_history(
         self, writer: WriterConnection, key: DispatchKey
     ) -> tuple[OrderMachineRow, OrderRecord, OrderRecord]:
-        self._writer(writer)
+        self._native_writer(writer)
         AuditLog(writer, self.clock).verify_new()
         row = load_row(writer, OrderMachineRow, (_key(key),), self.clock)
         if row is None:
@@ -577,7 +902,7 @@ class OrderMachineRepository:
             raise OrderMachineError("ORDER_MACHINE_SQL_STATE_CHANGED")
 
     def current_pending(self, writer: WriterConnection, key: DispatchKey) -> OrderRecord:
-        row, _baseline, current = self._stored(writer, key)
+        row, current = self._current_for_owner(writer, key)
         self._order_row(load_row(writer, OrderRow, (row.client_id,), self.clock), current)
         return copy_order(current)
 
@@ -603,18 +928,34 @@ class OrderMachineRepository:
         """
         from trader.store.repos.risk_publication import RiskPublicationRepository  # noqa: PLC0415 -- Actual same-writer financial head only.
 
-        row, _baseline, current = self._stored(writer, key)
+        self._writer(writer)
+        row, _baseline, current = self._stored_history(writer, key)
+        if row.boot_id != self.boot_id:
+            dispatch, _record = self._dispatch(writer, key)
+            if (
+                self._recovery_token is None
+                or self._recovery_token is not self._reader_token
+                or self._recovery_proof != (key, effect_hash(row))
+                or type(evidence) is not LocalEvidence
+                or evidence.action is not LocalAction.NOT_SENT
+                or current.state is not OrderState.CREATED
+                or dispatch.state != "NOT_SENT"
+                or dispatch.revision != _FIRST_CLOSE_REVISION
+                or dispatch.sent_utc_ns is not None
+            ):
+                raise OrderMachineError("ORDER_MACHINE_FOREIGN_BOOT_HELD")
         original = copy_order(before)
+        visible = self._with_sign(row, current)
         after, _effects = apply_evidence(original, evidence)
         after = copy_order(after)
-        if current not in (original, after):
+        if visible not in (original, after):
             raise OrderMachineError("ORDER_MACHINE_NATIVE_PREDECESSOR_CHANGED")
         self._order_row(load_row(writer, OrderRow, (row.client_id,), self.clock), after)
         if current == after:
             return
         if (
             after.sent_mono_ns != row.claim_mono_ns
-            or after.sent_exchange_ms != row.signed_ts_ms
+            or after.sent_exchange_ms != visible.sent_exchange_ms
             or after.acceptance_horizon_mono_ns != row.horizon_mono_ns
         ):
             raise OrderMachineError("ORDER_MACHINE_OWNED_SIGN_DATA_REQUIRED")
@@ -625,6 +966,7 @@ class OrderMachineRepository:
         updated = row.model_copy(
             update={
                 "stage": "SETTLED",
+                "signed_ts_ms": after.sent_exchange_ms,
                 "current_json": document,
                 "current_hash": _hash(document),
                 "financial_head": verified.row.sha256,
@@ -641,6 +983,7 @@ class OrderMachineRepository:
             AuditContext(record.origin.value, "execution.order_machine", record.scope.book),
             "ORDER_MACHINE_NATIVE_EVIDENCE",
         )
+        self._recovery_proof = None
 
     def create_pending(
         self, writer: WriterConnection, command: _Primary, financial_head: str
@@ -650,6 +993,7 @@ class OrderMachineRepository:
         if command.baseline is None:
             raise OrderMachineError("ORDER_MACHINE_INITIAL_BASELINE_REQUIRED")
         record = command.record
+        self._native_boot(record)
         dispatch, actual = self._dispatch(writer, record.key)
         if (
             actual != record
@@ -724,6 +1068,7 @@ class OrderMachineRepository:
         dispatch, actual = self._dispatch(writer, record.key)
         if actual != record:
             raise OrderMachineError("ORDER_MACHINE_ORIGINAL_REQUEST_CHANGED")
+        self._native_boot(actual)
         self._order_row(load_row(writer, OrderRow, (row.client_id,), self.clock), current)
         if dispatch.state != "CREATED":
             return False

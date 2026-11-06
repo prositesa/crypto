@@ -60,7 +60,9 @@ from typing import Final, Protocol
 
 from trader.execution.dispatch import (
     AcceptanceBounds,
+    AsyncDispatchClaim,
     DispatchBindingError,
+    DispatchClaimPendingError,
     DispatchJournal,
     DispatchObservation,
     DispatchStage,
@@ -249,6 +251,14 @@ class Occupancy(Protocol):
 
 class OrderRecords(Protocol):
     def order(self, key: DispatchKey) -> OrderRecord | None: ...
+
+
+class NativeOrderMachinePort(OrderRecords, AsyncDispatchClaim, Protocol):
+    """Explicit service-owned TX1 DATA path; no admission or effect authority."""
+
+    def commit(self, admitted: AdmittedEntry, record: DispatchRecord) -> RiskCode | None: ...
+    def begin_recovery(self, engine: "ExecEngine") -> None: ...
+    def end_recovery(self, engine: "ExecEngine") -> None: ...
 
 
 class OrderAcknowledger(Protocol):
@@ -521,6 +531,7 @@ class ExecEngine:
         self._oms = oms
         self._outcomes = outcomes
         self._settlement = settlement
+        self._machine_port: NativeOrderMachinePort | None = None
         self._occupancy = occupancy
         self._intake = intake
         self._timing = timing
@@ -539,6 +550,12 @@ class ExecEngine:
     def _check_settlement(self) -> None:
         if self._settlement is not None:
             self._settlement.check_available()
+
+    def bind_order_machine(self, port: NativeOrderMachinePort) -> None:
+        """Pre-use named native composition; legacy synchronous oracles stay intact."""
+        if self._submitted or self._machine_port is not None or self._orders is not port:
+            raise ExecEngineError("EXEC_NATIVE_MACHINE_BINDING_REFUSED")
+        self._machine_port = port
 
     def bind_async_settlement(self, settlement: AsyncSettlement) -> None:
         """Service composition only, before any submit/restart activity."""
@@ -667,7 +684,8 @@ class ExecEngine:
         """TX1 under the admission, and a TWAP schedule's opening on the ledger; the report
         that ends the submit, or None when the stored row may be handed off."""
         record = stored.record
-        code = admitted.commit(record)
+        port = self._machine_port
+        code = admitted.commit(record) if port is None else port.commit(admitted, record)
         if code is not None:
             return ExecutionReport(record.key.intent_id, ExecStatus.REFUSED, code=code)
         if not stored.slices:
@@ -939,7 +957,7 @@ class ExecEngine:
         )
         return _Stored(request, record, bounds, slices)
 
-    async def _handoff(self, stored: _Stored) -> ExecutionReport:
+    async def _handoff(self, stored: _Stored) -> ExecutionReport:  # noqa: PLR0911 -- Pending native claim cannot run the legacy synchronous writer query.
         record = stored.record
         # The reply deadline is the last signing time; the frame-write cutoff (= the caller's
         # handoff deadline) reaches the face through its durable context (send_by_ns).
@@ -956,7 +974,12 @@ class ExecEngine:
                 boot_id=self._boot_id,
                 deadline_ns=latest_sign,
                 bounds=stored.bounds,
+                claim_owner=self._machine_port,
             )
+        except DispatchClaimPendingError:
+            # The whole native callback remains owned. Do not query the busy
+            # writer on the event loop or reinterpret late commit as no-send.
+            return self._unknown(record)
         except DispatchBindingError:
             # Refused before the venue. O2 applies only while the row never left CREATED.
             if self._journal.dispatch_state(record.key) == "CREATED":
@@ -974,11 +997,20 @@ class ExecEngine:
 
     async def resume(self) -> tuple[ExecutionReport, ...]:
         """Run the original operation in this Task, with actual borrowed-resource ownership."""
+        if self._submitted:
+            raise ExecEngineError("EXEC_RESUME_AFTER_SUBMIT")
         settlement = self._settlement
         if settlement is not None:
             settlement.enter_primary(self)
         try:
-            return await self._resume()
+            port = self._machine_port
+            if port is None:
+                return await self._resume()
+            port.begin_recovery(self)
+            try:
+                return await self._resume()
+            finally:
+                port.end_recovery(self)
         finally:
             if settlement is not None:
                 settlement.leave(self)

@@ -26,6 +26,10 @@ from trader.adapters.base.sbox_client import (
     PeerMode,
 )
 from trader.adapters.base.sbox_verbs import FRAME_CAP_BYTES, StreamLink, VerbRefusedError
+from trader.config.keys import EXEC_GATE_READ_TIMEOUT_MS
+from trader.config.settings import Settings
+from trader.sys.service.gate_timeouts import GateTimeouts
+from trader.sys.service.retained_job import RetainedJob
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 
 if TYPE_CHECKING:
@@ -44,6 +48,186 @@ def _identity(value: os.stat_result) -> tuple[int, ...]:
 def _observe_close(task: asyncio.Task[None]) -> None:
     if not task.cancelled():
         task.exception()
+
+
+_POLICY_DIRECTORY: Final = "trader-sbox-channel"
+_POLICY_FILE: Final = "policy.json"
+_POLICY_CAP: Final = 4096
+_CORE_UID: Final = 1001
+_POLICY_DIRECTORY_MODE: Final = 0o750
+_POLICY_FILE_MODE: Final = 0o440
+
+
+def _policy_body() -> dict[str, object]:
+    return {
+        "format": "trader.sbox-channel.policy.v1",
+        "peer_mode": "uid",
+        "peer_uid": 1010,
+        "socket_path": str(_SOCKET),
+        "frame_deadline_ms": 1000,
+        "max_frame_bytes": FRAME_CAP_BYTES,
+        "core_connections": 6,
+        "purposes": ["gate.read", "stream.attach"],
+    }
+
+
+def _policy_bytes(raw: bytes) -> bool:
+    # Exact canonical bytes also refuse bool/int aliases and every extra field.
+    return type(raw) is bytes and raw == canonical_bytes(_policy_body()) + b"\n"
+
+
+def _fixed_policy_read() -> bytes | None:  # noqa: C901, PLR0912, PLR0915 -- One fixed native FD lifetime with independent cleanup.
+    """Native Core reads one protected Root publication; no arbitrary path or effect."""
+    if sys.platform != "linux" or os.geteuid() != _CORE_UID:
+        return None
+    descriptors: list[int] = []
+    failure: BaseException | None = None
+    result = None
+    try:
+        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+        root = os.open("/", flags)
+        descriptors.append(root)
+        run = os.open("run", flags, dir_fd=root)
+        descriptors.append(run)
+        for descriptor in (root, run):
+            current = os.fstat(descriptor)
+            if current.st_uid != 0 or not stat.S_ISDIR(current.st_mode) or current.st_mode & 0o022:
+                raise VerbRefusedError("SBOX_POLICY_ANCESTRY_REFUSED")  # noqa: TRY301 -- Same held FD cleanup.
+        directory = os.open(_POLICY_DIRECTORY, flags, dir_fd=run)
+        descriptors.append(directory)
+        parent = os.fstat(directory)
+        if (
+            parent.st_uid != 0
+            or parent.st_gid != _CORE_UID
+            or stat.S_IMODE(parent.st_mode) != _POLICY_DIRECTORY_MODE
+        ):
+            raise VerbRefusedError("SBOX_POLICY_DIRECTORY_REFUSED")  # noqa: TRY301 -- Same held FD cleanup.
+        descriptor = os.open(
+            _POLICY_FILE,
+            os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK,
+            dir_fd=directory,
+        )
+        descriptors.append(descriptor)
+        before = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_uid != 0
+            or before.st_gid != _CORE_UID
+            or stat.S_IMODE(before.st_mode) != _POLICY_FILE_MODE
+            or before.st_nlink != 1
+            or not 0 < before.st_size <= _POLICY_CAP
+        ):
+            raise VerbRefusedError("SBOX_POLICY_FILE_REFUSED")  # noqa: TRY301 -- Same held FD cleanup.
+        chunks: list[bytes] = []
+        remaining = before.st_size + 1
+        while remaining:
+            chunk = os.read(descriptor, remaining)
+            if not chunk:
+                break
+            chunks.append(chunk)
+            remaining -= len(chunk)
+        raw = b"".join(chunks)
+        after = os.fstat(descriptor)
+        named = os.stat(_POLICY_FILE, dir_fd=directory, follow_symlinks=False)
+        if (
+            len(raw) != before.st_size
+            or _identity(before) != _identity(after)
+            or before.st_size != after.st_size
+            or before.st_mtime_ns != after.st_mtime_ns
+            or before.st_ctime_ns != after.st_ctime_ns
+            or _identity(after) != _identity(named)
+            or named.st_size != after.st_size
+            or named.st_mtime_ns != after.st_mtime_ns
+            or named.st_ctime_ns != after.st_ctime_ns
+            or _identity(os.fstat(directory)) != _identity(parent)
+            or _identity(os.stat(_POLICY_DIRECTORY, dir_fd=run, follow_symlinks=False))
+            != _identity(parent)
+            or _identity(os.stat("run", dir_fd=root, follow_symlinks=False))
+            != _identity(os.fstat(run))
+            or not _policy_bytes(raw)
+        ):
+            raise VerbRefusedError("SBOX_POLICY_CHANGED_OR_REFUSED")  # noqa: TRY301 -- Same held FD cleanup.
+        result = raw
+    except (OSError, ValueError):
+        # Missing/unsafe publication is unavailable, never a default profile.
+        result = None
+    except BaseException as error:  # noqa: BLE001 -- Preserve original failure after every FD attempt.
+        failure = error
+    cleanup: list[BaseException] = []
+    for descriptor in reversed(descriptors):
+        try:
+            os.close(descriptor)
+        except BaseException as error:  # noqa: BLE001 -- Every exact FD is consumed once.
+            cleanup.append(error)
+    if cleanup:
+        raise BaseExceptionGroup(
+            "SBOX_POLICY_FD_RETIREMENT_UNCONFIRMED",
+            ([] if failure is None else [failure]) + cleanup,
+        )
+    if failure is not None:
+        raise failure
+    return result
+
+
+class NativeImageChannelProfile:
+    """Protected IMAGE transport policy, never active-slot/consent authority."""
+
+    def __init__(self, settings: Settings, clock: Clock) -> None:
+        if type(settings) is not Settings:
+            raise TypeError("SBOX_NATIVE_PROFILE_SETTINGS_REQUIRED")
+        self._settings, self._clock = settings, clock
+        self._timeouts = GateTimeouts.from_settings(settings, clock)
+        self._job: RetainedJob[bytes | None] | None = None
+        self._lock: asyncio.Lock | None = None
+        self._closed = False
+
+    def closed_now(self) -> bool:
+        return self._closed
+
+    async def channel_profile(self, *, deadline_ns: int) -> ChannelProfile | None:
+        if type(deadline_ns) is not int or deadline_ns <= 0:
+            raise VerbRefusedError("SBOX_PROFILE_DEADLINE_REFUSED")
+        if self.closed_now():
+            return None
+        duration = self._settings.get(EXEC_GATE_READ_TIMEOUT_MS)
+        end = min(deadline_ns, self._timeouts.read_deadline_ns())
+        if self._lock is None:
+            self._lock = asyncio.Lock()
+        async with asyncio.timeout((end - self._clock.monotonic_ns()) / 1_000_000_000):
+            async with self._lock:
+                if self.closed_now():
+                    return None
+                if self._job is None:
+                    self._job = RetainedJob(self._clock, wait_ms=duration)
+                job = self._job
+                if job.uncollected:
+                    if job.pending:
+                        return None
+                    # A late prior read is drained, never donated to this operation.
+                    await job.collect(deadline_ns=end)
+                job.start(_fixed_policy_read, deadline_ns=end)
+                raw = await job.collect(deadline_ns=end)
+                if self.closed_now() or raw is None or not _policy_bytes(raw):
+                    return None
+                return ChannelProfile(
+                    ImagePeerPin(PeerMode.UID, 1010), ChannelLimits(duration, 1000, FRAME_CAP_BYTES)
+                )
+
+    async def close(self) -> None:
+        self._closed = True
+        if self._job is not None:
+            await self._job.reap()
+
+    @property
+    def release_ready(self) -> bool:
+        return self._closed and (
+            self._job is None
+            or (
+                self._job.physical_reaped
+                and self._job.last_error is None
+                and not self._job.uncollected
+            )
+        )
 
 
 class _Endpoint:

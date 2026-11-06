@@ -9,6 +9,7 @@ from threading import Event
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_key, make_record
 from trader.execution.dispatch import AcceptanceBounds, send_window
 from trader.store import core_database_settings
@@ -45,7 +46,7 @@ class ContextRig:
 @contextmanager
 def context_rig(tmp_path: Path, *, wrong_gate_hash: bool = False) -> Iterator[ContextRig]:
     clock = ManualClock(0, 0)
-    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         runtime.open_writer(
             core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
@@ -231,7 +232,7 @@ def test_committed_data_survives_reopen_but_a_new_boot_cannot_reuse_old_tx2(tmp_
         current.journal.reserve(current.record)
         current.journal.mark_sent(current.record.key)
         current.runtime.close()
-        later = ExecutionStoreRuntime(current.clock, journal_timeout_ms=500)
+        later = ExecutionStoreRuntime(current.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
         try:
             later.open_writer(
                 core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True

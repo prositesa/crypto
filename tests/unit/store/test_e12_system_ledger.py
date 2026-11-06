@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - pytest fixture registration
 from trader.store.journal_db import DbJournal
@@ -21,7 +22,7 @@ if TYPE_CHECKING:
 def test_db_journal_is_the_system_ledger_and_settles_a_created_row_never_sent(
     owner: WriterThread,
 ) -> None:
-    journal = DbJournal(owner, timeout_ms=500)
+    journal = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     ledger: SystemLedger = journal
     record = make_record()
     ledger.reserve(record)
@@ -35,7 +36,7 @@ def test_db_journal_is_the_system_ledger_and_settles_a_created_row_never_sent(
 
 
 def test_never_sent_refuses_a_sent_row_and_an_unreserved_key(owner: WriterThread) -> None:
-    journal = DbJournal(owner, timeout_ms=500)
+    journal = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     record = make_record()
     journal.reserve(record)
     assert journal.claim_sent(record) is True

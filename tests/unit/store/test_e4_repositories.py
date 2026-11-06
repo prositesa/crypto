@@ -7,6 +7,7 @@ from decimal import Decimal
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.execution.test_venue_models import scope
 from tests.unit.recon.test_compare import fill, local, read
@@ -172,7 +173,7 @@ def test_cursor_ack_is_gap_bounded_cas_and_never_regresses(owner: WriterThread) 
 
 def owned_row(owner: WriterThread, kind: str) -> Record:
     """Valid native rows of tables that keep their own (state-machine or authority) writer."""
-    journal = DbJournal(owner, timeout_ms=500)
+    journal = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     record = make_record()
     rows: dict[str, Record] = {
         "config": ConfigRow(

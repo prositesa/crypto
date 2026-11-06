@@ -7,6 +7,7 @@ from typing import NamedTuple
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.risk.input_support import make_reservation
 from tests.unit.risk.support import make_approval, make_intent, make_verdict
@@ -91,7 +92,7 @@ def inputs(now_ns: int) -> Inputs:
 
 
 def prepare(owner: WriterThread, values: Inputs) -> IntentRepository:
-    repository = IntentRepository(owner, timeout_ms=500)
+    repository = IntentRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     repository.receive(values.intent)
     repository.record_verdict(
         check_record(values.intent, values.verdict, prev_hash=GENESIS_HASH, at_utc_ns=1)
@@ -154,7 +155,7 @@ def test_tx1_late_effect_failure_rolls_back_intent_reservation_and_audit(
 
 def test_tx1_requires_actual_durable_approval_and_current_ledger(owner: WriterThread) -> None:
     values = inputs(owner.clock.now_utc_ns())
-    repository = IntentRepository(owner, timeout_ms=500)
+    repository = IntentRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     repository.receive(values.intent)
     with pytest.raises(RepositoryConflictError, match="INTENT_NOT_APPROVED"):
         repository.tx1(**values._asdict())
@@ -172,7 +173,7 @@ def test_tx1_refuses_self_consistent_verdict_that_was_never_durably_recorded(
     unrecorded = inputs(now_ns + 1)
     assert unrecorded.intent == recorded.intent
     assert unrecorded.verdict.verdict_hash != recorded.verdict.verdict_hash
-    repository = IntentRepository(owner, timeout_ms=500)
+    repository = IntentRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     repository.receive(recorded.intent)
     repository.record_verdict(
         check_record(recorded.intent, recorded.verdict, prev_hash=GENESIS_HASH, at_utc_ns=1)
@@ -240,7 +241,7 @@ def test_native_intent_bad_kinds_cannot_normalize_through_wire(
 ) -> None:
     malformed = inputs(owner.clock.now_utc_ns()).intent.model_copy(update={field: value})
     with pytest.raises(ValueError, match="native"):
-        IntentRepository(owner, timeout_ms=500).receive(malformed)
+        IntentRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).receive(malformed)
     assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM trade_intent")) == [(0,)]
 
 
@@ -251,5 +252,5 @@ def test_native_intent_nested_decimal_string_is_refused_before_wire(owner: Write
         update={"sizing": intent.sizing.model_copy(update={"value": "0.005"})}
     )
     with pytest.raises(ValueError, match="native Decimal"):
-        IntentRepository(owner, timeout_ms=500).receive(malformed)
+        IntentRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).receive(malformed)
     assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log")) == [(0,)]

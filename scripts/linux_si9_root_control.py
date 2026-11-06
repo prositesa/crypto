@@ -247,6 +247,168 @@ def _role_file_bytes(directory_fd: int, name: str, limit: int) -> bytes:
         os.close(fd)
 
 
+class _OwnedPrefix:
+    """One freshly created directory, never adoption of an existing global prefix.
+
+    The closed Root entry verifies its native ancestors first. Same-UID tests may
+    exercise this private resource primitive; that is not a Root authority fact.
+    """
+
+    def __init__(self, parent_fd: int, name: str) -> None:
+        require(name not in {"", ".", ".."} and "/" not in name and "\\" not in name)
+        self.parent_fd = os.dup(parent_fd)
+        self.name = name
+        self.fd = -1
+        self.created = False
+        self.root_attributes: tuple[int, int, int] | None = None
+        self.identity: tuple[int, int] | None = None
+        self.entries: dict[str, tuple[tuple[int, ...], str | None]] | None = None
+
+    def create(self) -> None:
+        require(not self.created and self.fd < 0)
+        os.mkdir(self.name, mode=0o700, dir_fd=self.parent_fd)
+        self.created = True
+        info = os.stat(self.name, dir_fd=self.parent_fd, follow_symlinks=False)
+        self.identity = (info.st_dev, info.st_ino)
+        self.fd = os.open(
+            self.name,
+            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=self.parent_fd,
+        )
+        self._check_root()
+
+    def _check_root(self) -> None:
+        require(self.created and self.fd >= 0 and self.identity is not None)
+        actual = os.fstat(self.fd)
+        current = os.stat(self.name, dir_fd=self.parent_fd, follow_symlinks=False)
+        require(stat.S_ISDIR(actual.st_mode) and stat.S_ISDIR(current.st_mode))
+        require((actual.st_dev, actual.st_ino) == self.identity)
+        require((current.st_dev, current.st_ino) == self.identity)
+        if self.root_attributes is not None:
+            require((actual.st_mode, actual.st_uid, actual.st_gid) == self.root_attributes)
+            require((current.st_mode, current.st_uid, current.st_gid) == self.root_attributes)
+
+    @staticmethod
+    def _identity(info: os.stat_result) -> tuple[int, ...]:
+        return (
+            info.st_dev,
+            info.st_ino,
+            info.st_mode,
+            info.st_uid,
+            info.st_gid,
+            info.st_nlink,
+            info.st_size,
+            info.st_mtime_ns,
+            info.st_ctime_ns,
+        )
+
+    def _walk(
+        self, directory: int, prefix: str = ""
+    ) -> dict[str, tuple[tuple[int, ...], str | None]]:
+        result: dict[str, tuple[tuple[int, ...], str | None]] = {}
+        for name in sorted(os.listdir(directory)):
+            require(name not in {"", ".", ".."} and "/" not in name)
+            relative = prefix + name
+            before = os.stat(name, dir_fd=directory, follow_symlinks=False)
+            identity = self._identity(before)
+            digest: str | None = None
+            if stat.S_ISDIR(before.st_mode):
+                fd = os.open(
+                    name,
+                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                    dir_fd=directory,
+                )
+                try:
+                    require(self._identity(os.fstat(fd)) == identity)
+                    result.update(self._walk(fd, relative + "/"))
+                finally:
+                    os.close(fd)
+            elif stat.S_ISREG(before.st_mode):
+                require(before.st_nlink == 1 and before.st_size <= ROLE_ARTIFACT_LIMIT)
+                fd = os.open(
+                    name,
+                    os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+                    dir_fd=directory,
+                )
+                try:
+                    require(self._identity(os.fstat(fd)) == identity)
+                    checksum = hashlib.sha256()
+                    while block := os.read(fd, 65536):
+                        checksum.update(block)
+                    require(self._identity(os.fstat(fd)) == identity)
+                    digest = checksum.hexdigest()
+                finally:
+                    os.close(fd)
+            elif stat.S_ISLNK(before.st_mode):
+                require(before.st_nlink == 1)
+                digest = os.readlink(name, dir_fd=directory)
+            else:
+                raise ControlError("SBOX_ROLE_UNEXPECTED_PREFIX_ENTRY")
+            require(
+                self._identity(os.stat(name, dir_fd=directory, follow_symlinks=False)) == identity
+            )
+            result[relative] = (identity, digest)
+            require(len(result) <= ROLE_FILE_COUNT_LIMIT)
+        return result
+
+    def seal(self) -> None:
+        """Only after the closed, trusted owning installer/Role child has been reaped."""
+        self._check_root()
+        require(self.entries is None)
+        self.entries = self._walk(self.fd)
+        info = os.fstat(self.fd)
+        self.root_attributes = (info.st_mode, info.st_uid, info.st_gid)
+
+    def remove(self) -> None:
+        """Precheck the whole census; a foreign replacement/entry is left untouched."""
+        self._check_root()
+        entries = self.entries
+        if entries is None:
+            raise ControlError("SBOX_ROLE_PREFIX_NOT_SEALED")
+        require(self._walk(self.fd) == entries)
+        for relative in sorted(entries, key=lambda value: (-value.count("/"), value)):
+            parts = relative.split("/")
+            parent = os.dup(self.fd)
+            try:
+                for part in parts[:-1]:
+                    child = os.open(
+                        part,
+                        os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                        dir_fd=parent,
+                    )
+                    os.close(parent)
+                    parent = child
+                expected = entries[relative][0]
+                actual = self._identity(os.stat(parts[-1], dir_fd=parent, follow_symlinks=False))
+                # Removing our children changes directory timestamps/link counts.
+                if stat.S_ISDIR(expected[2]):
+                    require(actual[:5] == expected[:5])
+                    os.rmdir(parts[-1], dir_fd=parent)
+                else:
+                    require(actual == expected)
+                    os.unlink(parts[-1], dir_fd=parent)
+                os.fsync(parent)
+            finally:
+                os.close(parent)
+        self._check_root()
+        os.rmdir(self.name, dir_fd=self.parent_fd)
+        os.fsync(self.parent_fd)
+        self.created = False
+
+    def close(self) -> None:
+        failure: OSError | None = None
+        for field in ("fd", "parent_fd"):
+            fd = getattr(self, field)
+            setattr(self, field, -1)  # Never retry an ambiguous numeric close.
+            if fd >= 0:
+                try:
+                    os.close(fd)
+                except OSError as error:
+                    failure = failure or error
+        if failure is not None:
+            raise ControlError("SBOX_ROLE_PREFIX_FD_RETIREMENT_UNCONFIRMED") from failure
+
+
 def _child(read_fd: int, report_fd: int) -> None:
     """Only a fork of this fixed control enters here; neither FD comes from a caller."""
     fifo = os.dup(read_fd)

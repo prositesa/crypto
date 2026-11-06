@@ -503,3 +503,110 @@ def test_role_file_capture_refuses_actual_symlink_without_following(tmp_path: Pa
         assert target.read_bytes() == b"public DATA"
     finally:
         os.close(parent)
+
+
+def test_owned_prefix_existing_foreign_directory_is_never_adopted(tmp_path: Path) -> None:
+    """Actual same-UID filesystem DATA; never Root authority or a global path."""
+    foreign = tmp_path / "prefix"
+    foreign.mkdir()
+    (foreign / "foreign").write_bytes(b"held")
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    owned = control._OwnedPrefix(parent, "prefix")
+    try:
+        with pytest.raises(FileExistsError):
+            owned.create()
+        assert owned.created is False
+        assert (foreign / "foreign").read_bytes() == b"held"
+    finally:
+        owned.close()
+        os.close(parent)
+
+
+def test_owned_prefix_retires_its_sealed_actual_tree_without_following_links(
+    tmp_path: Path,
+) -> None:
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    owned = control._OwnedPrefix(parent, "prefix")
+    try:
+        owned.create()
+        root = tmp_path / "prefix"
+        (root / "nested").mkdir()
+        (root / "nested/data").write_bytes(b"public DATA")
+        outside = tmp_path / "outside"
+        outside.write_bytes(b"outside held")
+        (root / "alias").symlink_to(outside)
+        owned.seal()
+        owned.remove()
+        assert not root.exists()
+        assert outside.read_bytes() == b"outside held"
+        assert owned.created is False
+    finally:
+        owned.close()
+        os.close(parent)
+
+
+@pytest.mark.parametrize("change", ["extra", "bytes", "replace", "root-mode", "hardlink"])
+def test_owned_prefix_foreign_or_changed_census_is_not_deleted(tmp_path: Path, change: str) -> None:
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    owned = control._OwnedPrefix(parent, "prefix")
+    root = tmp_path / "prefix"
+    try:
+        owned.create()
+        (root / "data").write_bytes(b"public DATA")
+        owned.seal()
+        if change == "extra":
+            (root / "foreign").write_bytes(b"foreign held")
+        elif change == "bytes":
+            (root / "data").write_bytes(b"changed held")
+        elif change == "replace":
+            root.rename(tmp_path / "old-prefix")
+            root.mkdir()
+            (root / "foreign").write_bytes(b"foreign held")
+        elif change == "root-mode":
+            root.chmod(0o755)
+        else:
+            os.link(root / "data", tmp_path / "foreign-link")
+        with pytest.raises(control.ControlError):
+            owned.remove()
+        assert root.is_dir()
+        assert (tmp_path / "old-prefix/data" if change == "replace" else root / "data").exists()
+        if change in {"extra", "replace"}:
+            assert (root / "foreign").read_bytes() == b"foreign held"
+    finally:
+        owned.close()
+        os.close(parent)
+
+
+def test_owned_prefix_close_failure_still_attempts_every_owned_fd(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    owned = control._OwnedPrefix(parent, "prefix")
+    owned.create()
+    fds = (owned.fd, owned.parent_fd)
+    real_close = os.close
+    calls: list[int] = []
+
+    def close(fd: int) -> None:
+        calls.append(fd)
+        if fd == fds[0]:
+            raise OSError(errno.EIO, "declared DATA close error")
+        real_close(fd)
+
+    monkeypatch.setattr("scripts.linux_si9_root_control.os.close", close)
+    try:
+        with pytest.raises(
+            control.ControlError, match="SBOX_ROLE_PREFIX_FD_RETIREMENT_UNCONFIRMED"
+        ):
+            owned.close()
+        assert calls == list(fds)
+        assert owned.fd == owned.parent_fd == -1
+        with pytest.raises(OSError, match="Bad file descriptor"):
+            os.fstat(fds[1])
+        assert (tmp_path / "prefix").is_dir()
+    finally:
+        monkeypatch.setattr("scripts.linux_si9_root_control.os.close", real_close)
+        for fd in (fds[0], parent):
+            with suppress(OSError):
+                real_close(fd)

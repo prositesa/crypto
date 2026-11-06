@@ -672,6 +672,17 @@ def validate_run(run: str) -> str:
     return run
 
 
+ROOT_ROLE_RUNS: Final = "/scratch/linux-gate-installed-role"
+_ROOT_ROLE_RUN_RE: Final = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}$")
+
+
+def validate_root_role_run(run: str) -> str:
+    """Only the closed installed-role courier uses a nonce-named protected directory."""
+    if _ROOT_ROLE_RUN_RE.fullmatch(run) is None:
+        raise UsageError("invalid installed-role run name")
+    return run
+
+
 def validate_venv_key(key: str) -> str:
     """A cached venv is named by 64 hex digits (``venv_key``)."""
     if _VENV_KEY_RE.fullmatch(key) is None:

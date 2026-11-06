@@ -1698,3 +1698,57 @@ def test_closed_root_job_preserves_outer_router_envelope_and_result_lifetime(
     assert gate.root_control_findings(
         result
     )  # Successful DATA orchestration is not native evidence.
+
+
+@pytest.mark.parametrize("suffix", ["", "a" * 31, "A" * 32, "a" * 33, "../" + "a" * 32])
+def test_installed_role_run_names_are_closed(suffix: str) -> None:
+    with pytest.raises(UsageError):
+        gate.validate_root_role_run("L1--role-" + suffix)
+
+
+def test_dead_installed_role_record_never_adopts_or_purges_protected_result(tmp_path: Path) -> None:
+    """DATA filesystem/lock mechanics: a released lock is not Root source authority."""
+    root_run = gate.validate_root_role_run("L1--role-" + "a" * 32)
+    runs = tmp_path / "runs"
+    scratch = tmp_path / "scratch"
+    private = tmp_path / "private"
+    runs.mkdir()
+    protected = scratch / "linux-gate-installed-role" / root_run
+    protected.mkdir(parents=True)
+    result = protected / "result.json"
+    result.write_bytes(b"retained-result")
+    (runs / gate.ROUTER_LOCK_NAME).write_text(
+        json.dumps({"run": root_run, "pid": 2**22}), encoding="utf-8"
+    )
+    lock = RouterLock.acquire(runs, RUN)
+    try:
+        assert lock.stale == root_run
+        assert not gate.remove_stale_run(runs, lock.stale, RUN)
+        assert gate.sweep_runs(runs, RUN) == []
+        assert result.read_bytes() == b"retained-result"
+    finally:
+        lock.release()
+    # The inner has released the shared lock, but the host has not fetched yet.
+    private.mkdir()
+    control = scratch / gate.ROUTER_CONTROL
+    control.mkdir()
+    assert gate.clean_scratch(runs, scratch, private, RUN) == [str(private), str(control)]
+    assert result.read_bytes() == b"retained-result"
+    assert not private.exists()
+    assert not control.exists()
+
+
+def test_live_installed_role_record_keeps_ordinary_queue_busy(tmp_path: Path) -> None:
+    root_run = gate.validate_root_role_run("L1--role-" + "b" * 32)
+    sleeper = _sleeper()
+    try:
+        start = gate.process_start(sleeper.pid)
+        assert start is not None
+        record = {"run": root_run, "pid": 2**22, "pgid": sleeper.pid, "leader_start": start}
+        (tmp_path / gate.ROUTER_LOCK_NAME).write_text(json.dumps(record), encoding="utf-8")
+        with pytest.raises(RouterBusyError) as caught:
+            RouterLock.acquire(tmp_path, RUN)
+        assert caught.value.holder["run"] == root_run
+    finally:
+        sleeper.kill()
+        sleeper.wait()

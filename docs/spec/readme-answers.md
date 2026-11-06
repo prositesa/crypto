@@ -1678,3 +1678,7 @@ The user to Claude 85437152: «لازم انت وكوديكس تتناوبون �
 ## 2026-11-06 — توضيح تشغيل الراوتر واللابتوب
 
 المستخدم: «لاتطفي اللابتوب» ثم أكد استمرار العمل. لا يطفئ المساعد اللابتوب ولا ينفذ اختبارًا بإطفائه. المقصود باستقلال المنتج أن خادمه وحاوياته تعمل على الراوتر ولا تعتمد على اللابتوب كخادم؛ التحقق من ذلك لا يفوض أي تغيير في طاقة جهاز المستخدم. يستمر العمل على إغلاق المرحلتين٥ و٦ بالتوزيع القائم مع كلاودي، دون إعادة العمل المنتهي.
+
+## 2026-11-06 — DB_WRITE_FAILED whole-gate failures move from Codex to Claude
+
+Told that one failure class (DB_WRITE_FAILED from the Core journal, cause hidden) turns every full gate RED for both assistants and that Codex owned its diagnosis without a result, the user said to Claude 85437152: «اي خذها منه وعلمه وتاكد انه مو شغال عليها الحين». Decision: Claude owns the diagnosis and the repair of that class from now on, after checking that Codex is not working on it at that moment, and tells Codex in HANDOFF. Ownership of the files other branches have open stays as it is; no gate, review or assertion rule is waived.

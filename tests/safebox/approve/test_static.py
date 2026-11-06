@@ -7,6 +7,7 @@ forwards to sbox only over web.sock) and 4.13 step 2.
 """
 
 import ast
+import fnmatch
 import re
 from pathlib import Path
 
@@ -31,8 +32,19 @@ def test_no_file_under_approve_names_the_vps_link_folder() -> None:
 
 
 def test_the_static_assets_load_nothing_from_anywhere_else() -> None:
-    assets = sorted(STATIC.iterdir())
-    assert [path.name for path in assets] == ["app.css", "app.js", "index.html", "pair.html"]
+    # static/ is a regular package like every data directory under src (tests/unit/scaffold/
+    # test_layout.py): its __init__.py is a docstring and nothing else, and it is held to every
+    # check below as well. Its bytecode cache (written when tests/safebox/frozen imports every
+    # safe-box module) is not a shipped file.
+    assets = sorted(path for path in STATIC.iterdir() if path.name != "__pycache__")
+    assert [path.name for path in assets] == [
+        "__init__.py", "app.css", "app.js", "index.html", "pair.html",
+    ]  # fmt: skip
+    marker = ast.parse((STATIC / "__init__.py").read_text(encoding="utf-8"))
+    assert len(marker.body) == 1
+    assert isinstance(marker.body[0], ast.Expr)
+    assert isinstance(marker.body[0].value, ast.Constant)
+    assert isinstance(marker.body[0].value.value, str)
     for path in assets:
         text = path.read_text(encoding="utf-8")
         assert EXTERNAL.search(text) is None, path.name
@@ -110,13 +122,23 @@ def test_the_renderer_names_no_ai_prose_field() -> None:
 def test_every_static_asset_ships_in_the_package_data() -> None:
     """Page() reads its frozen assets at construction, so a wheel or image build that leaves one
     out would stop sbweb at start (SI8 review): each file under approve/static is listed by name
-    in pyproject's [tool.setuptools.package-data] for trader_safebox."""
+    in pyproject's [tool.setuptools.package-data] for trader_safebox. The package marker
+    __init__.py is no asset: it ships as the module of the package trader_safebox.approve.static,
+    which [tool.setuptools.packages.find] includes."""
     import tomllib  # noqa: PLC0415 - only this test reads the project file
 
     root = Path(__file__).resolve().parents[3]
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     listed = set(project["tool"]["setuptools"]["package-data"]["trader_safebox"])
     static = root / "src" / "trader_safebox" / "approve" / "static"
-    shipped = {f"approve/static/{path.name}" for path in static.iterdir() if path.is_file()}
+    files = [path for path in static.iterdir() if path.is_file()]
+    shipped = {f"approve/static/{path.name}" for path in files if path.name != "__init__.py"}
     assert shipped
     assert shipped <= listed, sorted(shipped - listed)
+    assert "__init__.py" in {path.name for path in files}
+    found = project["tool"]["setuptools"]["packages"]["find"]
+    assert found["where"] == ["src"]
+    assert any(
+        fnmatch.fnmatchcase("trader_safebox.approve.static", pattern)
+        for pattern in found["include"]
+    )

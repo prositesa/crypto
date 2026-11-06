@@ -18,6 +18,7 @@ from trader.store.journal_db import key_text
 from trader.store.repos.base import RepositoryConflictError, load_row
 from trader.store.repos.execution import IntentRepository, OwnershipSnapshot
 from trader.store.repos.models import (
+    DispatchRow,
     FillRow,
     OrderEventRow,
     OrderMachineRow,
@@ -30,7 +31,8 @@ from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord, note_payload
 from trader_domain.exec_machine import EvidenceSource, OrderEvidence
 from trader_domain.recon_model import ReconLocalState
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import NEW_TRADE, RiskBook, parse_intent_json
+from trader_domain.risk_records import content_hash
 from trader_domain.user_events import OrderEvent
 from trader_domain.venues import VenueId
 
@@ -277,8 +279,8 @@ class NativeReconRepository:
                 observed: dict[str, OrderEvidence] = {}
                 for (identity,) in writer.query(
                     "SELECT event_id FROM order_event WHERE dispatch_key=? "
-                    "AND source='STREAM' AND event_kind='OrderEvidence' ORDER BY event_id",
-                    (key_text(key),),
+                    "AND source=? AND event_kind='OrderEvidence' ORDER BY event_id",
+                    (key_text(key), EvidenceSource.STREAM.value),
                 ):
                     row = load_row(writer, OrderEventRow, (identity,), self._clock)
                     if row is None:
@@ -319,6 +321,145 @@ class NativeReconRepository:
                 return NativeFillObservation(record, order, first, fills)
 
         result = self._owner.call(read)
+        self._check()
+        return result
+
+    def _trade_associations_pending(self, writer: WriterConnection) -> dict[str, str]:
+        """Validate the one-shot identity index against its actual native originals."""
+        audit = AuditLog(writer, self._clock)
+        audit.verify()
+        found: dict[str, str] = {}
+        fields = {
+            "format",
+            "book",
+            "venue_id",
+            "intent_id",
+            "intent_sha256",
+            "trade_id",
+            "original_trade_ref",
+            "dispatch_key",
+            "request_sha256",
+            "association_event_id",
+        }
+        for action, payload in audit.rows_with_prefix("execution.native.trade."):
+            if (
+                action != "execution.native.trade.associate"
+                or set(payload) != fields
+                or any(type(value) is not str for value in payload.values())
+                or payload["format"] != "trader.native-execution-trade.v1"
+            ):
+                raise RepositoryConflictError("RECON_TRADE_ASSOCIATION_PREFIX_DAMAGED")
+            intent_id = payload["intent_id"]
+            if not isinstance(intent_id, str) or intent_id in found:
+                raise RepositoryConflictError("RECON_TRADE_ASSOCIATION_REPEATED")
+            dispatch_key, event_id = payload["dispatch_key"], payload["association_event_id"]
+            if not isinstance(dispatch_key, str) or not isinstance(event_id, str):
+                raise RepositoryConflictError("RECON_TRADE_ASSOCIATION_FIELDS_CHANGED")
+            intent_row = load_row(writer, TradeIntentRow, (intent_id,), self._clock)
+            dispatch = load_row(writer, DispatchRow, (dispatch_key,), self._clock)
+            event = load_row(writer, OrderEventRow, (event_id,), self._clock)
+            if intent_row is None or dispatch is None or event is None:
+                raise RepositoryConflictError("RECON_TRADE_ASSOCIATION_ORIGINALS_REQUIRED")
+            original = parse_intent_json(intent_row.intent_json)
+            record = DispatchRecord.from_body(loads_strict(dispatch.record_json.encode("ascii")))
+            evidence = _original_fill_evidence(event, record.key)
+            native_event = evidence.event
+            if (
+                payload["trade_id"] != _native_trade_identity(intent_row)
+                or payload["book"] != intent_row.book.value
+                or payload["venue_id"] != intent_row.venue_id.value
+                or payload["intent_sha256"]
+                != sha256(intent_row.intent_json.encode("ascii")).hexdigest()
+                or payload["original_trade_ref"] != original.trade_ref
+                or record.key.intent_id != intent_id
+                or record.key.purpose is not DispatchPurpose.PRIMARY
+                or payload["request_sha256"] != record.request_hash
+                or event.dispatch_key != key_text(record.key)
+                or event.client_id != record.client_id
+                or event.source != EvidenceSource.STREAM.value
+                or evidence.source is not EvidenceSource.STREAM
+                or type(native_event) is not OrderEvent
+                or type(native_event.trade_id) is not str
+                or native_event.last_quantity is None
+                or native_event.last_quantity <= 0
+            ):
+                raise RepositoryConflictError("RECON_TRADE_ASSOCIATION_BINDING_CHANGED")
+            fill = load_row(
+                writer,
+                FillRow,
+                (
+                    record.scope.venue_id.value,
+                    record.instrument.segment.value,
+                    record.instrument.symbol,
+                    native_event.trade_id,
+                ),
+                self._clock,
+            )
+            if (
+                fill is None
+                or fill.client_id != record.client_id
+                or fill.order_id != native_event.order_id
+            ):
+                raise RepositoryConflictError("RECON_TRADE_ASSOCIATION_FILL_REQUIRED")
+            trade_id = payload["trade_id"]
+            if not isinstance(trade_id, str):
+                raise RepositoryConflictError("RECON_TRADE_ASSOCIATION_BINDING_CHANGED")
+            found[intent_id] = trade_id
+        return found
+
+    def _associate_trade_owned(
+        self, key: DispatchKey, expected_financial: str, *, abort_check: Callable[[], None]
+    ) -> str:
+        """Atomic durable intent-to-execution identity DATA, never financial authority.
+
+        NEW uses the original canonical ti_ suffix with the existing trd_ grammar.
+        ADD retains its original trade reference and requires a native association.
+        Neither a retry nor another fill creates a fresh identity or renews time.
+        """
+        self._check()
+
+        def write(writer: WriterConnection) -> str:
+            abort_check()
+            observation = self._fill_observation_owned(key, expected_financial)
+            with writer.transaction():
+                associations = self._trade_associations_pending(writer)
+                row = load_row(writer, TradeIntentRow, (key.intent_id,), self._clock)
+                if row is None:
+                    raise RepositoryConflictError("RECON_TRADE_ASSOCIATION_INTENT_REQUIRED")
+                identity = _native_trade_identity(row)
+                retained = associations.get(key.intent_id)
+                if retained is not None:
+                    if retained != identity:
+                        raise RepositoryConflictError("RECON_TRADE_ASSOCIATION_CHANGED")
+                    abort_check()
+                    return retained
+                original = parse_intent_json(row.intent_json)
+                if original.trade_ref != NEW_TRADE and identity not in associations.values():
+                    raise RepositoryConflictError("RECON_ADD_NATIVE_TRADE_HISTORY_REQUIRED")
+                encoded = note_payload(key, observation.first_evidence)
+                event_id = content_hash({"dk": key_text(key), "evidence": loads_strict(encoded)})
+                abort_check()
+                AuditLog(writer, self._clock).append_pending(
+                    "execution.native.trade.associate",
+                    {
+                        "format": "trader.native-execution-trade.v1",
+                        "book": row.book.value,
+                        "venue_id": row.venue_id.value,
+                        "intent_id": row.intent_id,
+                        "intent_sha256": sha256(row.intent_json.encode("ascii")).hexdigest(),
+                        "trade_id": identity,
+                        "original_trade_ref": original.trade_ref,
+                        "dispatch_key": key_text(key),
+                        "request_sha256": observation.record.request_hash,
+                        "association_event_id": event_id,
+                    },
+                    AuditContext("SYSTEM", "execution.recon.trade", row.book),
+                )
+                self._check()
+                abort_check()
+                return identity
+
+        result = self._owner.call(write)
         self._check()
         return result
 
@@ -675,3 +816,15 @@ def _original_fill_evidence(row: OrderEventRow, key: DispatchKey) -> OrderEviden
     if note_payload(key, evidence) != encoded:
         raise RepositoryConflictError("RECON_NATIVE_FILL_EVENT_BINDING_CHANGED")
     return evidence
+
+
+def _native_trade_identity(row: TradeIntentRow) -> str:
+    """Deterministic identity bookkeeping over the actual canonical native intent."""
+    original = parse_intent_json(row.intent_json)
+    if original.intent_id != row.intent_id:
+        raise RepositoryConflictError("RECON_TRADE_ASSOCIATION_INTENT_CHANGED")
+    return (
+        "trd_" + original.intent_id.removeprefix("ti_")
+        if original.trade_ref == NEW_TRADE
+        else original.trade_ref
+    )

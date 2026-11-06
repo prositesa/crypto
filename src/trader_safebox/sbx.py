@@ -713,7 +713,10 @@ def serve_unrestored(
         mode=ROOT_MODE,
     )
     try:
-        listener.start_root_maintenance(clock, import_owner=import_owner)
+        if import_owner is None:
+            listener.start_root_maintenance(clock)
+        else:
+            listener.start_root_maintenance(clock, import_owner=import_owner)
         _write_status(layout, "UNRESTORED", clock)
         while not stop.wait(FLUSH_EVERY_S):
             listener.refusals.flush()
@@ -737,6 +740,8 @@ def _unrestored_main(
     previous_term = signal.signal(signal.SIGTERM, terminate)
     previous_int = signal.signal(signal.SIGINT, terminate)
     try:
+        if import_owner is None:
+            return serve_unrestored(layout, clock=clock, stop=stop)
         return serve_unrestored(layout, clock=clock, stop=stop, import_owner=import_owner)
     finally:
         signal.signal(signal.SIGTERM, previous_term)
@@ -745,6 +750,8 @@ def _unrestored_main(
 
 def bootstrap_maintenance(*, import_owner: ImportOwner | None = None) -> int:
     """IMAGE bootstrap always takes the existing root-only path, never normal serve."""
+    if import_owner is None:
+        return _unrestored_main(production_layout(), SystemClock())
     return _unrestored_main(production_layout(), SystemClock(), import_owner=import_owner)
 
 

@@ -2194,7 +2194,9 @@ def _import_legacy(arguments: Sequence[str]) -> int:
 
 def _wrapper(kind: Literal["vault", "ctl"], arguments: Sequence[str]) -> int:
     """Root wrapper coupling: only the activated, receipt-consistent release is executed."""
-    if kind == "vault" and tuple(arguments) == ("import-legacy", "/mnt/oldvault"):
+    if kind == "vault" and arguments and arguments[0] == "import-legacy":
+        if tuple(arguments) != ("import-legacy", "/mnt/oldvault"):
+            raise ImageError("IMAGE sbox import command refused")
         return _import_legacy(arguments)
     # Without an activation, never read PID1 credentials or load the kernel.
     k = load_kernel() if release_declared() else None

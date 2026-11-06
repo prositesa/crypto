@@ -141,7 +141,7 @@ class AcceptedConnection:
                 descriptors.extend(rights)
                 invalid |= usable != len(value)
             if invalid or len(descriptors) > _ROOT_IMPORT_DESCRIPTORS or len(set(descriptors)) != len(descriptors):
-                raise AdmissionError("root import control refused")
+                raise AdmissionError("root import control refused")  # noqa: TRY301 -- Close all received native descriptors before propagating refusal.
             for descriptor in descriptors:
                 os.set_inheritable(descriptor, False)  # noqa: FBT003 -- Native API is positional-only; never inherit received custody.
             return data, tuple(descriptors)

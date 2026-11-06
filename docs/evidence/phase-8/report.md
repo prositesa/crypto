@@ -131,3 +131,44 @@ No new feature change, merge, runtime pin, install or provider call is authorize
 this result. Full Phase 8, including real runtime/Core/portal/target/release acceptance,
 remains OPEN. After phases 6 and 7, qualify their actual dependency changes and exact
 PR source before merge; this retained source gate does not qualify future changed inputs.
+
+### Current independent B10 CLI bundle builder, 2026-11-06
+
+The user/Root assigned Kimi Code the independent Phase 8 continuation. PR53's status was
+reconciled with the terminal evidence above without changing its executable/test inputs. The
+narrow stacked follow-up is **PR143 DRAFT**, branch `kimi/p8-cli-bundle`, based on PR53
+`add652385818848c83cc6afe71665bde556ad943`; its exclusive claim was published before source
+creation in `5f23ab649` and `f1f9721fc`.
+
+The new `scripts/deploy/build_cli_bundle.py` reuses the existing `qualify()` on one fixed
+bounded snapshot. It packs only the original artifact and a deterministic manifest, with
+provider/version, official source manifest hash, vendor SHA512, archive bytes/SHA256 and a
+post-unpack tree digest. `trader.cli-tree.v1` hashes sorted canonical JSON rows containing each
+file's path, bytes, mode and content SHA256. The tar members use fixed metadata and gzip mtime0;
+an existing output is never overwritten. No product-path extraction, installation, CLI
+execution, network, production pin or activation is performed.
+
+Host qualification: **4 passed**, including a real `main()` call, two byte-identical synthetic
+builds, vendor-hash refusal, no-overwrite and tree-field mutations. Ruff, format and strict mypy
+are GREEN. Initial functional/static failures are retained in
+`.cache/phase8-kimi-assignment-20261106/cli-bundle/host.json`; the buffer lifetime, valid-mode
+mutation, typing, package/style and format causes were repaired without assertion weakening.
+The existing Phase 6 deploy test was not edited when a proposed test initializer made its old
+namespace waiver unused; that initializer was removed instead.
+
+Focused native x86 `P8-CLI-BUNDLE-A/B` each passed **187**, with zero failures, errors, skips or
+deselections, on Python 3.14.8 and 1640-file snapshots. A/B summary SHA256:
+`e4f512b1d3ced8a365f05ce163d3dd977290bb4c7e50453aca741010adea6b74` and
+`7929e1706d41d71710277a602687ad2c948ed7e16d2e91bce1422898157b3fbf`.
+
+Two offline builds from the retained official agy 1.4.10 input produced identical 62,403,262-byte
+bundles, SHA256 `f21b5944f916091fdd7a0505990e0463b71f7521d37ef4f4621a6c03068f16e2`,
+and tree SHA256 `1fc73adc88e97543342e053b8de1ec984e3eb1cda4e62f59f3ca977e1cca7534`.
+The manifest replay confirms the original 63,116,831-byte artifact, archive SHA256
+`107b7499ca90018ab2b6c1b636cdec4251dfd836656526845e354be1bfe05eba`, and the one
+`bin/agy` entry with its previously qualified content hash. Large outputs stay canonical-local
+under existing sync filters; no filter override.
+
+This is bounded builder qualification only. Installer, activation, actual IMAGE/Root/runner/P6
+integration, full changed-input B10/P8 gates, integrated independent review, verified merge and
+release/deployment remain OPEN. No LIVE, paid call, sign-in, RouterOS or phase acceptance.

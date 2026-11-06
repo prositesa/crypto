@@ -1,3 +1,5 @@
+# IMAGE standalone namespace; no Core or SafeBox package import.
+# ruff: noqa: INP001
 """Root-only SI9 import custody; ciphertext only, never vault keys or slot approval.
 
 This IMAGE module has no Core/SafeBox package import. Its only operation is the
@@ -7,6 +9,7 @@ fixed explicit operator command. Ordinary startup never calls its preparation.
 from __future__ import annotations
 
 import array
+import ctypes
 import fcntl
 import hashlib
 import json
@@ -17,6 +20,7 @@ import stat
 import struct
 import sys
 import threading
+from contextlib import suppress
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
@@ -42,6 +46,12 @@ MODE_RECORD = 0o400
 _INTENT = "trader.sbox.vault-import-intent.v1"
 _ATTEMPT = "trader.sbox.vault-import-attempt.v1"
 _RESULT = "trader.sbox.vault-import-result.v1"
+_PROC_MAGIC = 0x9FA0
+_PROC_STAT_FIELDS = 20
+_MOUNT_PREFIX_FIELDS = 6
+_IDENTITY_FIELDS = 9
+_MOUNT_IDENTITY_FIELDS = 4
+
 _HEX32 = re.compile(r"[0-9a-f]{32}\Z")
 _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 
@@ -124,20 +134,38 @@ def _flock(fd: int, operation: int, clock: Clock) -> None:
 
 
 def _mounts() -> dict[str, object]:
-    with Path("/proc/self/mountinfo").open("rb") as stream:
-        data = stream.read(1024 * 1024 + 1)
+    descriptor = os.open(
+        "/proc/self/mountinfo", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
+    )
+    try:
+        _native_proc(descriptor)
+        before = os.fstat(descriptor)
+        observed = bytearray()
+        while len(observed) <= LIMIT:
+            chunk = os.read(descriptor, min(65536, LIMIT + 1 - len(observed)))
+            if not chunk:
+                break
+            observed.extend(chunk)
+        data = bytes(observed)
+        after = os.fstat(descriptor)
+        if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
+            raise ImportControlError("import mount observation changed")
+    finally:
+        os.close(descriptor)
     if len(data) > 1024 * 1024:
         raise ImportControlError("import mounts unavailable")
     entries: dict[str, list[bytes]] = {}
     for line in data.splitlines():
         fields = line.split()
-        if len(fields) >= 6 and fields[4] in (b"/data/sb", b"/mnt/oldvault"):
+        if len(fields) >= _MOUNT_PREFIX_FIELDS and fields[4] in (b"/data/sb", b"/mnt/oldvault"):
             name = fields[4].decode("ascii")
             if name in entries:
                 raise ImportControlError("import mount ambiguous")
             entries[name] = fields
-    if set(entries) != {str(MOUNT), str(SOURCE)} or b"ro" not in entries[str(SOURCE)][5].split(
-        b","
+    if (
+        set(entries) != {str(MOUNT), str(SOURCE)}
+        or b"ro" not in entries[str(SOURCE)][5].split(b",")
+        or b"rw" not in entries[str(MOUNT)][5].split(b",")
     ):
         raise ImportControlError("import private readonly mount unavailable")
     return {
@@ -266,19 +294,146 @@ def _record(parent: int, name: str, value: Mapping[str, object]) -> bytes:
     return raw
 
 
+def _native_proc(fd: int) -> None:
+    # Linux statfs has a leading native long f_type. Oversized native storage
+    # retains the entire platform structure without assuming its tail layout.
+    storage = (ctypes.c_long * 32)()
+    library = ctypes.CDLL(None, use_errno=True)
+    library.fstatfs.argtypes = [ctypes.c_int, ctypes.c_void_p]
+    library.fstatfs.restype = ctypes.c_int
+    if library.fstatfs(fd, ctypes.byref(storage)) != 0 or storage[0] != _PROC_MAGIC:
+        raise ImportControlError("import native procfs unavailable")
+
+
+def _process_bytes(directory: int, name: str) -> bytes:
+    descriptor = os.open(
+        name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=directory
+    )
+    try:
+        _native_proc(descriptor)
+        data = os.read(descriptor, FRAME_LIMIT + 1)
+        if len(data) > FRAME_LIMIT:
+            raise ImportControlError("import native process oversized")
+        return data
+    finally:
+        os.close(descriptor)
+
+
+def _process_namespace(data: bytes, pid: int) -> None:
+    # Same exact native namespace relation as supervisor._proc_namespace.
+    required = {b"Pid", b"Tgid", b"NSpid", b"NStgid"}
+    values: dict[bytes, bytes] = {}
+    for line in data.splitlines():
+        key, separator, value = line.partition(b":")
+        if key in required:
+            if not separator or key in values:
+                raise ImportControlError("import process namespace ambiguous")
+            values[key] = value.strip()
+    if values != dict.fromkeys(required, str(pid).encode("ascii")):
+        raise ImportControlError("import process namespace differs")
+
+
+def _process_generation(data: bytes, pid: int) -> tuple[int, int, int, int]:
+    if not data.startswith(str(pid).encode("ascii") + b" (") or b") " not in data:
+        raise ImportControlError("import native process refused")
+    parts = data.rsplit(b") ", 1)[1].split()
+    if len(parts) < _PROC_STAT_FIELDS or parts[0] in (b"Z", b"X"):
+        raise ImportControlError("import native process refused")
+    selected = (parts[1], parts[2], parts[3], parts[19])
+    if any(not field.isdigit() for field in selected):
+        raise ImportControlError("import native process refused")
+    parent, group, session, birth = (int(field) for field in selected)
+    if birth <= 0:
+        raise ImportControlError("import native process refused")
+    return parent, group, session, birth
+
+
+def _boot_identity(root: int) -> str:
+    owned: list[int] = []
+    parent = root
+    try:
+        for component in ("sys", "kernel", "random"):
+            descriptor = os.open(
+                component, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                dir_fd=parent,
+            )
+            owned.append(descriptor)
+            _native_proc(descriptor)
+            info = os.fstat(descriptor)
+            named = os.stat(component, dir_fd=parent, follow_symlinks=False)
+            if info.st_uid != 0 or (info.st_dev, info.st_ino) != (named.st_dev, named.st_ino):
+                raise ImportControlError("import boot ancestry changed")
+            parent = descriptor
+        data = _process_bytes(parent, "boot_id")
+        if re.fullmatch(rb"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\n", data) is None:
+            raise ImportControlError("import boot identity refused")
+        return data[:-1].decode("ascii")
+    finally:
+        failed = False
+        for descriptor in reversed(owned):
+            try:
+                os.close(descriptor)
+            except OSError:
+                failed = True
+        if failed:
+            raise ImportControlError("import native proc cleanup unconfirmed")
+
+
 def _stamp(pid: int, uid: int) -> dict[str, object]:
-    if type(pid) is not int or pid <= 0 or Path(f"/proc/{pid}").stat().st_uid != uid:
+    if type(pid) is not int or pid <= 0:
         raise ImportControlError("import native process refused")
-    with Path(f"/proc/{pid}/stat").open("rb") as stream:
-        data = stream.read(FRAME_LIMIT + 1)
-    if len(data) > FRAME_LIMIT:
-        raise ImportControlError("import native process refused")
-    parts = data.rsplit(b")", 1)[1].split()
-    if parts[0] in (b"Z", b"X"):
-        raise ImportControlError("import native process refused")
-    boot = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip()
-    namespace = Path(f"/proc/{pid}/ns/pid").readlink().as_posix()
-    return {"pid": pid, "start_ticks": int(parts[19]), "boot_id": boot, "namespace": namespace}
+    root = process = -1
+    try:
+        root = os.open("/proc", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        _native_proc(root)
+        if os.fstat(root).st_uid != 0:
+            raise ImportControlError("import native proc owner refused")
+        own = os.open(
+            str(os.getpid()), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=root,
+        )
+        try:
+            _native_proc(own)
+            if os.fstat(own).st_uid != ROOT_UID:
+                raise ImportControlError("import own process refused")
+            _process_namespace(_process_bytes(own, "status"), os.getpid())
+        finally:
+            os.close(own)
+        process = os.open(
+            str(pid), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=root
+        )
+        _native_proc(process)
+        identity = os.fstat(process)
+        if identity.st_uid != uid:
+            raise ImportControlError("import native process owner refused")
+        _process_namespace(_process_bytes(process, "status"), pid)
+        first = _process_bytes(process, "stat")
+        generation = _process_generation(first, pid)
+        boot = _boot_identity(root)
+        namespace = Path("/proc/self/ns/pid").readlink().as_posix()
+        if (
+            re.fullmatch(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", boot) is None
+            or re.fullmatch(r"pid:\[[0-9]+\]", namespace) is None
+            or _process_generation(_process_bytes(process, "stat"), pid) != generation
+        ):
+            raise ImportControlError("import native process changed")
+        _process_namespace(_process_bytes(process, "status"), pid)
+        named = os.stat(str(pid), dir_fd=root, follow_symlinks=False)
+        after = os.fstat(process)
+        if (identity.st_dev, identity.st_ino, identity.st_uid) != (
+            named.st_dev, named.st_ino, named.st_uid
+        ) or (identity.st_dev, identity.st_ino, identity.st_uid) != (
+            after.st_dev, after.st_ino, after.st_uid
+        ):
+            raise ImportControlError("import native process changed")
+        return {"pid": pid, "start_ticks": generation[3], "boot_id": boot, "namespace": namespace}
+    finally:
+        try:
+            if process >= 0:
+                os.close(process)
+        finally:
+            if root >= 0:
+                os.close(root)
 
 
 def _peer(channel: socket.socket, role: Mapping[str, object]) -> dict[str, object]:
@@ -289,10 +444,13 @@ def _peer(channel: socket.socket, role: Mapping[str, object]) -> dict[str, objec
         raise ImportControlError("import native daemon refused")
     stamp = _stamp(pid, SBOX_UID)
     with Path(f"/proc/{pid}/stat").open("rb") as stream:
-        fields = stream.read(FRAME_LIMIT).rsplit(b")", 1)[1].split()
-    if int(fields[1]) != role["pid"]:
+        data = stream.read(FRAME_LIMIT + 1)
+    if len(data) > FRAME_LIMIT or _process_generation(data, pid)[0] != role["pid"]:
         raise ImportControlError("import daemon owner differs")
-    if stamp["namespace"] != Path("/proc/self/ns/pid").readlink().as_posix():
+    if (
+        stamp["namespace"] != Path("/proc/self/ns/pid").readlink().as_posix()
+        or _stamp(pid, SBOX_UID) != stamp
+    ):
         raise ImportControlError("import daemon namespace differs")
     return stamp
 
@@ -300,8 +458,20 @@ def _peer(channel: socket.socket, role: Mapping[str, object]) -> dict[str, objec
 def _identity_data(value: object) -> bool:
     return (
         type(value) is list
-        and len(value) == 9
+        and len(value) == _IDENTITY_FIELDS
         and all(type(number) is int and number >= 0 for number in value)
+    )
+
+
+def _source_identity_data(value: object, size: int, *, single: bool) -> bool:
+    if type(value) is not list or not _identity_data(value):
+        return False
+    return (
+        stat.S_ISREG(value[2])
+        and stat.S_IMODE(value[2]) == MODE_FILE
+        and value[3] == LEGACY_UID and value[4] == LEGACY_UID
+        and value[5] >= 1 and (not single or value[5] == 1)
+        and value[6] == size
     )
 
 
@@ -309,10 +479,13 @@ def _process_data(value: object) -> bool:
     if type(value) is not dict or set(value) != {"pid", "start_ticks", "boot_id", "namespace"}:
         return False
     return (
-        type(value["pid"]) is int and value["pid"] > 0
-        and type(value["start_ticks"]) is int and value["start_ticks"] > 0
+        type(value["pid"]) is int
+        and value["pid"] > 0
+        and type(value["start_ticks"]) is int
+        and value["start_ticks"] > 0
         and type(value["boot_id"]) is str
-        and re.fullmatch(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", value["boot_id"]) is not None
+        and re.fullmatch(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", value["boot_id"])
+        is not None
         and type(value["namespace"]) is str
         and re.fullmatch(r"pid:\[[0-9]+\]", value["namespace"]) is not None
     )
@@ -320,21 +493,38 @@ def _process_data(value: object) -> bool:
 
 def _original_intent(raw: bytes, import_id: str, digest: str, size: int) -> dict[str, object]:
     value = parse(raw)
-    fields = {"format", "import_id", "source", "target", "cipher_sha256", "cipher_size",
-              "mounts", "primary", "lock", "root", "daemon"}
+    fields = {
+        "format",
+        "import_id",
+        "source",
+        "target",
+        "cipher_sha256",
+        "cipher_size",
+        "mounts",
+        "primary",
+        "lock",
+        "root",
+        "daemon",
+    }
     if (
-        set(value) != fields or value["format"] != _INTENT
-        or value["import_id"] != import_id or value["source"] != str(SOURCE)
-        or value["target"] != str(TARGET) or value["cipher_sha256"] != digest
-        or type(value["cipher_size"]) is not int or value["cipher_size"] != size
-        or not _identity_data(value["primary"]) or not _identity_data(value["lock"])
-        or not _process_data(value["root"]) or not _process_data(value["daemon"])
+        set(value) != fields
+        or value["format"] != _INTENT
+        or value["import_id"] != import_id
+        or value["source"] != str(SOURCE)
+        or value["target"] != str(TARGET)
+        or value["cipher_sha256"] != digest
+        or type(value["cipher_size"]) is not int
+        or value["cipher_size"] != size
+        or not _source_identity_data(value["primary"], size, single=False)
+        or not _source_identity_data(value["lock"], 0, single=True)
+        or not _process_data(value["root"])
+        or not _process_data(value["daemon"])
         or type(value["mounts"]) is not dict
         or set(value["mounts"]) != {str(MOUNT), str(SOURCE)}
     ):
         raise ImportControlError("import original identity differs")
     for row in value["mounts"].values():
-        if type(row) is not list or len(row) != 4 or any(type(item) is not str for item in row):
+        if type(row) is not list or len(row) != _MOUNT_IDENTITY_FIELDS or any(type(item) is not str for item in row):
             raise ImportControlError("import original mount identity refused")
     return value
 
@@ -364,6 +554,46 @@ def _reply_piece(channel: socket.socket, size: int) -> bytes:
                 close_failed = True
         if close_failed:
             raise ImportControlError("import reply custody unconfirmed")
+
+
+class _ReplyReader:
+    """One captured reply-frame deadline across prefix, body and mandatory EOF."""
+
+    def __init__(self, channel: socket.socket, clock: Clock, first_byte_ns: int) -> None:
+        self._channel = channel
+        self._clock = clock
+        self._previous = first_byte_ns
+        self._deadline = first_byte_ns + FRAME_NS
+
+    def _remaining(self) -> int:
+        now = _now(self._clock, self._previous)
+        if now >= self._deadline:
+            raise ImportControlError("import reply deadline")
+        self._previous = now
+        return self._deadline - now
+
+    def _finished(self) -> None:
+        now = _now(self._clock, self._previous)
+        if now >= self._deadline:
+            raise ImportControlError("import reply deadline")
+        self._previous = now
+
+    def exact(self, size: int) -> bytes:
+        data = bytearray()
+        while len(data) < size:
+            self._channel.settimeout(self._remaining() / 1_000_000_000)
+            chunk = _reply_piece(self._channel, size - len(data))
+            self._finished()
+            if not chunk:
+                raise ImportControlError("import reply incomplete")
+            data.extend(chunk)
+        return bytes(data)
+
+    def eof(self) -> None:
+        self._channel.settimeout(self._remaining() / 1_000_000_000)
+        if _reply_piece(self._channel, 1):
+            raise ImportControlError("import trailing bytes")
+        self._finished()
 
 
 def _exchange(
@@ -397,45 +627,18 @@ def _exchange(
     if not first:
         raise ImportControlError("import outcome unknown")
     previous = _now(clock)
-    reply_deadline = previous + FRAME_NS
-
-    def exact(size: int) -> bytes:
-        nonlocal previous
-        data = bytearray()
-        while len(data) < size:
-            now = _now(clock, previous)
-            if now >= reply_deadline:
-                raise ImportControlError("import reply deadline")
-            previous = now
-            channel.settimeout((reply_deadline - now) / 1_000_000_000)
-            chunk = _reply_piece(channel, size - len(data))
-            finished = _now(clock, previous)
-            if finished >= reply_deadline or not chunk:
-                raise ImportControlError("import reply incomplete")
-            previous = finished
-            data.extend(chunk)
-        return bytes(data)
-
-    size = int.from_bytes(first + exact(3), "big")
+    reader = _ReplyReader(channel, clock, previous)
+    size = int.from_bytes(first + reader.exact(3), "big")
     if not 0 < size <= FRAME_LIMIT:
         raise ImportControlError("import reply refused")
-    value = parse(exact(size) + b"\n")
+    value = parse(reader.exact(size) + b"\n")
     if (
         set(value) != {"v", "verb", "payload"}
-        or type(value["v"]) is not int
-        or value["v"] != 1
-        or value["verb"] != "vault.import_legacy"
-        or type(value["payload"]) is not dict
+        or type(value["v"]) is not int or value["v"] != 1
+        or value["verb"] != "vault.import_legacy" or type(value["payload"]) is not dict
     ):
         raise ImportControlError("import reply refused")
-    now = _now(clock, previous)
-    if now >= reply_deadline:
-        raise ImportControlError("import reply deadline")
-    channel.settimeout((reply_deadline - now) / 1_000_000_000)
-    if _reply_piece(channel, 1):
-        raise ImportControlError("import trailing bytes")
-    if _now(clock, now) >= reply_deadline:
-        raise ImportControlError("import reply deadline")
+    reader.eof()
     return value["payload"]
 
 
@@ -480,19 +683,24 @@ def run(
         descriptors.append(store)
         control_lock = os.open(
             "control.lock",
-            os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC,
+            os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
             MODE_FILE,
             dir_fd=store,
         )
         descriptors.append(control_lock)
         info = os.fstat(control_lock)
-        if not stat.S_ISREG(info.st_mode) or (
-            info.st_uid,
-            info.st_gid,
-            info.st_nlink,
-            info.st_size,
-            stat.S_IMODE(info.st_mode),
-        ) != (0, 0, 1, 0, MODE_FILE):
+        if (
+            snapshot(info) != snapshot(os.stat("control.lock", dir_fd=store, follow_symlinks=False))
+            or not stat.S_ISREG(info.st_mode)
+            or (
+                info.st_uid,
+                info.st_gid,
+                info.st_nlink,
+                info.st_size,
+                stat.S_IMODE(info.st_mode),
+            )
+            != (0, 0, 1, 0, MODE_FILE)
+        ):
             raise ImportControlError("import control lock refused")
         _flock(control_lock, fcntl.LOCK_EX, clock)
         try:
@@ -593,11 +801,17 @@ def run(
             ):
                 raise ImportControlError("import custody changed")
             live_role()
-            _record(operation, attempt_id + ".refused.json", {
-                "format": _RESULT, "status": "REFUSED_DIFFERENT",
-                "attempt_id": attempt_id, "intent_sha256": intent_hash,
-                "control_cleanup": "NOT_ASSERTED",
-            })
+            _record(
+                operation,
+                attempt_id + ".refused.json",
+                {
+                    "format": _RESULT,
+                    "status": "REFUSED_DIFFERENT",
+                    "attempt_id": attempt_id,
+                    "intent_sha256": intent_hash,
+                    "control_cleanup": "NOT_ASSERTED",
+                },
+            )
             return 78
         fields = {
             "format",
@@ -649,11 +863,11 @@ def run(
                 "answer": answer,
             },
         )
-        print("entries: " + str(answer["entry_count"]))
+        sys.stdout.write("entries: " + str(answer["entry_count"]) + "\n")
         return 0
     except (OSError, ValueError, RuntimeError):
         if operation is not None and attempt_id is not None and intent_hash is not None:
-            try:
+            with suppress(OSError, ValueError):
                 _record(
                     operation,
                     attempt_id + ".unknown.json",
@@ -664,8 +878,6 @@ def run(
                         "intent_sha256": intent_hash,
                     },
                 )
-            except (OSError, ValueError):
-                pass
         raise ImportControlError("legacy import unconfirmed") from None
     finally:
         failed = False

@@ -26,6 +26,7 @@ SPARES_PER_WRITE_HOST: Final = 2
 """The frozen spare count per write host (4.4 "The sender", PLAT-12): one GENERAL and one
 PROTECT pre-opened connection that never carried a request (gate/senders.py)."""
 _PREFIX_BYTES: Final = 4
+_ROOT_IMPORT_DESCRIPTORS: Final = 3
 _WRITE_PREFIX: Final = b'{"payload":'
 _WRITE_SUFFIX: Final = b',"v":1,"verb":"gate.write"}'
 _VERB_TEXT: Final = re.compile(r"[a-z][a-z0-9_]{0,31}(?:\.[a-z][a-z0-9_]{0,31}){0,3}", re.ASCII)
@@ -353,7 +354,7 @@ def read_import_request(
         request = decode_request(exact(size))
         connection.require_verb(request.verb)
         if request.verb == "vault.import_legacy":
-            if len(descriptors) != 3:
+            if len(descriptors) != _ROOT_IMPORT_DESCRIPTORS:
                 raise FrameError("root import needs three descriptors")
         elif descriptors:
             raise FrameError("root import control verb refused")

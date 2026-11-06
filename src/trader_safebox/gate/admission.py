@@ -19,6 +19,7 @@ import select
 import socket
 import struct
 import threading
+from contextlib import suppress
 from typing import TYPE_CHECKING, Self
 
 if TYPE_CHECKING:
@@ -39,6 +40,9 @@ from trader_safebox.gate.peers import PeerPolicy, SocketPolicy, socket_policy
 _CREDENTIALS = struct.Struct("3i")
 _NS_PER_MS = 1_000_000
 _NS_PER_S = 1_000_000_000
+
+
+_ROOT_IMPORT_DESCRIPTORS = 3
 
 
 class AdmissionError(ValueError):
@@ -122,7 +126,7 @@ class AcceptedConnection:
             raise AdmissionError("root import transport unavailable")
         self._raw.settimeout(timeout_s)
         data, controls, flags, _address = self._raw.recvmsg(
-            count, socket.CMSG_SPACE(3 * array.array("i").itemsize), socket.MSG_CMSG_CLOEXEC
+            count, socket.CMSG_SPACE(_ROOT_IMPORT_DESCRIPTORS * array.array("i").itemsize), socket.MSG_CMSG_CLOEXEC
         )
         descriptors: list[int] = []
         invalid = bool(flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC))
@@ -136,17 +140,15 @@ class AcceptedConnection:
                 rights.frombytes(value[:usable])
                 descriptors.extend(rights)
                 invalid |= usable != len(value)
-            if invalid or len(descriptors) > 3 or len(set(descriptors)) != len(descriptors):
+            if invalid or len(descriptors) > _ROOT_IMPORT_DESCRIPTORS or len(set(descriptors)) != len(descriptors):
                 raise AdmissionError("root import control refused")
             for descriptor in descriptors:
-                os.set_inheritable(descriptor, False)
+                os.set_inheritable(descriptor, False)  # noqa: FBT003 -- Native API is positional-only; never inherit received custody.
             return data, tuple(descriptors)
         except BaseException:
             for descriptor in descriptors:
-                try:
+                with suppress(OSError):
                     os.close(descriptor)
-                except OSError:
-                    pass
             raise
 
     def send(self, data: bytes, timeout_s: float) -> None:

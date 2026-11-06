@@ -26,6 +26,7 @@ import pytest
 
 from trader_safebox import bootstrap
 from trader_safebox import sbx as sbox
+from trader_safebox.vault.import_legacy import ImportOwner
 from trader_safebox.vault.vaultkey import KeyIntake, VaultKey
 
 if TYPE_CHECKING:
@@ -190,7 +191,7 @@ def test_data_key_holder_wipes_when_maintenance_fails(monkeypatch: pytest.Monkey
     monkeypatch.setattr(sys, "argv", ["bootstrap.py"])
 
     def failed(*, import_owner: object) -> int:
-        assert type(import_owner) is bootstrap.ImportOwner
+        assert type(import_owner) is ImportOwner
         raise RuntimeError("public data maintenance failure")
 
     monkeypatch.setattr(sbox, "bootstrap_maintenance", failed)

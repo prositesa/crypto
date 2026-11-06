@@ -54,7 +54,7 @@ def test_import_preserves_exact_ciphertext_generation_and_all_entries(tmp_path: 
 
 
 def census(directory: Path) -> dict[str, tuple[tuple[int, ...], bytes]]:
-    result = {}
+    result: dict[str, tuple[tuple[int, ...], bytes]] = {}
     for item in directory.iterdir():
         info = item.stat()
         result[item.name] = (

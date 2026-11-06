@@ -704,23 +704,16 @@ def serve_unrestored(
         return 78
     if import_owner is not None and type(import_owner) is not ImportOwner:
         return 78
-    from trader_safebox.gate.rootsock import serve_root_import
-
-    handler = (
-        serve_root({}, clock)
-        if import_owner is None
-        else serve_root_import(import_owner.handle, clock)
-    )
     listener = Listener(
         ROOT_SOCKET,
         layout.root_address,
-        handler=handler,
+        handler=serve_root({}, clock),
         events=_MaintenanceEvents(),
         clock=clock,
         mode=ROOT_MODE,
     )
     try:
-        listener.start_root_maintenance(clock)
+        listener.start_root_maintenance(clock, import_owner=import_owner)
         _write_status(layout, "UNRESTORED", clock)
         while not stop.wait(FLUSH_EVERY_S):
             listener.refusals.flush()

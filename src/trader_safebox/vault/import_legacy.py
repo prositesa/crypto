@@ -14,6 +14,7 @@ import os
 import re
 import stat
 import threading
+from contextlib import contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -25,7 +26,8 @@ from trader_safebox.vault.filevault import FileVault
 from trader_safebox.vault.vaultkey import KeyIntake
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Iterator, Mapping
+
     from trader_safebox.vault.clock import Clock
 
 SOURCE = "/mnt/oldvault"
@@ -259,6 +261,88 @@ def _proof(
     return value, data
 
 
+def _retire_stage(
+    parent: int,
+    directory: int,
+    stage: str,
+    file_identity: os.stat_result | None,
+    stage_identity: os.stat_result | None,
+) -> None:
+    """Remove only the exact native entries created by this operation."""
+    if file_identity is not None and directory >= 0:
+        named = os.stat("vault.tv1", dir_fd=directory, follow_symlinks=False)
+        if (named.st_dev, named.st_ino) != (file_identity.st_dev, file_identity.st_ino):
+            raise ImportRefusedError("import stage changed")
+        os.unlink("vault.tv1", dir_fd=directory)
+        os.fsync(directory)
+    if stage_identity is not None:
+        named_dir = os.stat(stage, dir_fd=parent, follow_symlinks=False)
+        if (named_dir.st_dev, named_dir.st_ino) != (
+            stage_identity.st_dev,
+            stage_identity.st_ino,
+        ):
+            raise ImportRefusedError("import stage changed")
+        os.rmdir(stage, dir_fd=parent)
+        os.fsync(parent)
+
+
+@contextmanager
+def _stage_ciphertext(proof: Mapping[str, object], image: bytes) -> Iterator[str]:
+    """Own the native private stage until all validation/publication leaves it."""
+    target_info = TARGET.lstat()
+    if (
+        not stat.S_ISDIR(target_info.st_mode)
+        or TARGET.is_symlink()
+        or TARGET.resolve(strict=True) != TARGET
+        or (target_info.st_uid, target_info.st_gid) != (1010, 1010)
+        or stat.S_IMODE(target_info.st_mode) != _DIRECTORY_MODE
+    ):
+        raise ImportRefusedError("import target refused")
+    parent = os.open(TARGET, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    stage = ".import-" + str(proof["attempt_id"])
+    directory = file = -1
+    stage_identity = file_identity = None
+    cleanup_failed = False
+    try:
+        if snapshot(os.fstat(parent)) != snapshot(target_info):
+            raise ImportRefusedError("import target changed")
+        os.mkdir(stage, 0o700, dir_fd=parent)
+        directory = os.open(
+            stage, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent
+        )
+        stage_identity = os.fstat(directory)
+        file = os.open(
+            "vault.tv1",
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+            0o600,
+            dir_fd=directory,
+        )
+        file_identity = os.fstat(file)
+        offset = 0
+        while offset < len(image):
+            count = os.write(file, image[offset:])
+            if count <= 0:
+                raise ImportRefusedError("import stage write failed")
+            offset += count
+        os.fsync(file)
+        os.fsync(directory)
+        yield str(TARGET / stage)
+    finally:
+        # Never recursive cleanup or deletion of a replacement/foreign file.
+        try:
+            _retire_stage(parent, directory, stage, file_identity, stage_identity)
+        except (OSError, ValueError):
+            cleanup_failed = True
+        for fd in (file, directory, parent):
+            if fd >= 0:
+                try:
+                    os.close(fd)
+                except OSError:
+                    cleanup_failed = True
+        if cleanup_failed:
+            raise ImportRefusedError("import stage cleanup unconfirmed")
+
+
 class ImportOwner:
     """Own actual retained intake and jobs; construction is never native authority.
 
@@ -307,80 +391,43 @@ class ImportOwner:
                 self._state.notify_all()
 
     def _import(self, proof: dict[str, object], image: bytes, keys: object) -> Mapping[str, object]:
-        # FileKeys are original opaque native owners, not a caller approval graph.
-
         if type(keys) is not FileKeys:
             raise ImportRefusedError("import derived keys refused")
-        target_info = TARGET.lstat()
-        if (
-            not stat.S_ISDIR(target_info.st_mode)
-            or TARGET.is_symlink()
-            or TARGET.resolve(strict=True) != TARGET
-            or (target_info.st_uid, target_info.st_gid) != (1010, 1010)
-            or stat.S_IMODE(target_info.st_mode) != 0o700
-        ):
-            raise ImportRefusedError("import target refused")
-        parent = os.open(TARGET, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
-        stage = ".import-" + str(proof["attempt_id"])
-        directory = file = -1
-        stage_identity = file_identity = None
         answer = None
-        cleanup_failed = False
         try:
-            if snapshot(os.fstat(parent)) != snapshot(target_info):
-                raise ImportRefusedError("import target changed")
-            os.mkdir(stage, 0o700, dir_fd=parent)
-            directory = os.open(
-                stage, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent
-            )
-            stage_identity = os.fstat(directory)
-            file = os.open(
-                "vault.tv1",
-                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
-                0o600,
-                dir_fd=directory,
-            )
-            file_identity = os.fstat(file)
-            offset = 0
-            while offset < len(image):
-                count = os.write(file, image[offset:])
-                if count <= 0:
-                    raise ImportRefusedError("import stage write failed")
-                offset += count
-            os.fsync(file)
-            os.fsync(directory)
-            path = str(TARGET / stage)
-            staged = FileVault.open(
-                path, keys, expected_uid=1010, namespace="trader", clock=self._clock
-            )
-            staged.check()  # ALL source entries, not merely its authenticated index.
-            owner = FileVault(
-                str(TARGET), keys, expected_uid=1010, namespace="trader", clock=self._clock
-            )
-            result = owner.import_image(image)
-            checked = FileVault.open(
-                str(TARGET), keys, expected_uid=1010, namespace="trader", clock=self._clock
-            )
-            count = checked.check().entry_count
-            target = os.open("vault.tv1", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent)
-            try:
-                current = _read(target, MAX_FILE_BYTES)
-                if current != image:
-                    raise ImportRefusedError("import target changed")
-                target_identity = snapshot(os.fstat(target))
-            finally:
-                os.close(target)
-            answer = {
-                "format": "sbox.vault.import-legacy.result.v1",
-                "import_id": proof["import_id"],
-                "attempt_id": proof["attempt_id"],
-                "intent_sha256": proof["intent_sha256"],
-                "status": "IMPORTED" if result.committed else "IDENTICAL",
-                "generation": result.generation,
-                "entry_count": count,
-                "cipher_sha256": hashlib.sha256(image).hexdigest(),
-                "target": target_identity,
-            }
+            with _stage_ciphertext(proof, image) as path:
+                staged = FileVault.open(
+                    path, keys, expected_uid=1010, namespace="trader", clock=self._clock
+                )
+                staged.check()  # ALL source entries, not merely its authenticated index.
+                owner = FileVault(
+                    str(TARGET), keys, expected_uid=1010, namespace="trader", clock=self._clock
+                )
+                result = owner.import_image(image)
+                checked = FileVault.open(
+                    str(TARGET), keys, expected_uid=1010, namespace="trader", clock=self._clock
+                )
+                count = checked.check().entry_count
+                target = os.open(TARGET / "vault.tv1", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+                try:
+                    _readonly(target, 1010, 0o600, single=False)
+                    current = _read(target, MAX_FILE_BYTES)
+                    if current != image:
+                        raise ImportRefusedError("import target changed")
+                    target_identity = snapshot(os.fstat(target))
+                finally:
+                    os.close(target)
+                answer = {
+                    "format": "sbox.vault.import-legacy.result.v1",
+                    "import_id": proof["import_id"],
+                    "attempt_id": proof["attempt_id"],
+                    "intent_sha256": proof["intent_sha256"],
+                    "status": "IMPORTED" if result.committed else "IDENTICAL",
+                    "generation": result.generation,
+                    "entry_count": count,
+                    "cipher_sha256": hashlib.sha256(image).hexdigest(),
+                    "target": target_identity,
+                }
         except VaultExistsError:
             answer = {
                 "format": "sbox.vault.import-legacy.result.v1",
@@ -389,32 +436,6 @@ class ImportOwner:
                 "intent_sha256": proof["intent_sha256"],
                 "status": "REFUSED_DIFFERENT",
             }
-        finally:
-            # Never recursive cleanup or deletion of a replacement/foreign file.
-            try:
-                if file_identity is not None and directory >= 0:
-                    named = os.stat("vault.tv1", dir_fd=directory, follow_symlinks=False)
-                    if (named.st_dev, named.st_ino) != (file_identity.st_dev, file_identity.st_ino):
-                        raise ImportRefusedError("import stage changed")
-                    os.unlink("vault.tv1", dir_fd=directory)
-                    os.fsync(directory)
-                if stage_identity is not None:
-                    named_dir = os.stat(stage, dir_fd=parent, follow_symlinks=False)
-                    if (named_dir.st_dev, named_dir.st_ino) != (
-                        stage_identity.st_dev,
-                        stage_identity.st_ino,
-                    ):
-                        raise ImportRefusedError("import stage changed")
-                    os.rmdir(stage, dir_fd=parent)
-                    os.fsync(parent)
-            except (OSError, ValueError):
-                cleanup_failed = True
-            for fd in (file, directory, parent):
-                if fd >= 0:
-                    try:
-                        os.close(fd)
-                    except OSError:
-                        cleanup_failed = True
-        if cleanup_failed or answer is None:
+        if answer is None:
             raise ImportRefusedError("import completion unconfirmed")
         return answer

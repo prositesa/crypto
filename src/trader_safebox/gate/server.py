@@ -53,6 +53,7 @@ from trader_safebox.gate.weight import (
 )
 from trader_safebox.guard.rules import Lane
 from trader_safebox.vault.clock import Clock
+from trader_safebox.vault.import_legacy import ImportOwner
 from trader_safebox.venues.common import ParamType
 from trader_safebox.wire import FaultPhase, GateEffect, GateOutcomeKind, NotReadyReason, Venue
 
@@ -1075,10 +1076,19 @@ class Listener:
         )
         self._thread.start()
 
-    def start_root_maintenance(self, clock: Clock) -> None:
+    def start_root_maintenance(
+        self, clock: Clock, *, import_owner: ImportOwner | None = None
+    ) -> None:
         """SI9 STUCK root-only ownership, never a protected gate capability."""
-        from trader_safebox.gate.rootsock import ROOT_MODE, ROOT_SOCKET, serve_root  # noqa: PLC0415 -- Avoid the existing rootsock/server type cycle.
+        from trader_safebox.gate.rootsock import (  # noqa: PLC0415 -- Avoid the existing rootsock/server type cycle.
+            ROOT_MODE,
+            ROOT_SOCKET,
+            serve_root,
+            serve_root_import,
+        )
 
+        if import_owner is not None and type(import_owner) is not ImportOwner:
+            raise ServerError("maintenance import owner refused")
         if self._socket is not None:
             raise ServerError("already listening")
         owner = _MaintenanceRootOwner(self._address)
@@ -1092,7 +1102,11 @@ class Listener:
             or self._stopping.is_set()
         ):
             raise ServerError("maintenance is root.sock only")
-        self._handler = serve_root({}, clock)
+        self._handler = (
+            serve_root({}, clock)
+            if import_owner is None
+            else serve_root_import(import_owner.handle, clock)
+        )
         try:
             self._socket = owner.open()
             self._thread = threading.Thread(

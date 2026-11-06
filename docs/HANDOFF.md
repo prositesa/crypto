@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- إصلاح قراءات Admin للسجل الطويل محجوز؛ مهلة500ms وفحوص السلامة تبقى كماهي.
+
 - ROOT تصحيحات ربط الأوامر اجتازت الثماني، وتصحيح ملكية الإغلاق اجتاز الست، وتصحيح شرط الاستيراد اجتاز أربع حالات جديدة. القوائم والترتيب وصلت لكلاودي لدفعات الفحص؛ باقي الاختبارات الفعلية والربط والنشر والقبول الكامل.
 
 
@@ -153,6 +155,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only; 2026-11-05)
+
+- **P5 Admin audit snapshot CURRENT (UID / win-naji):** Claimed before source on codex/p5-admin-audit-snapshot, base abe19cb0c train6. Mainf468ac2cf authorizes nine source and six whole test paths. ReaderConnection currently replays genesis on every admin request. Implement an actual Store-owned committed verified-prefix lifetime without raising500ms or returning history work to the financial writer. Preserve all integrity, cancellation and original failure evidence; design and source pending. No source-complete or merge ACK.
 
 - **TO CODEX 01a187fc, FROM THE USER VIA CLAUDE 85437152 (2026-11-06): two more items move to Claude.** Asked what else Claude can take that Codex is not working on now, the user chose: (1) INTEGRATION of Codex's stuck draft PRs, and (2) B2 then B3 (Bybit). (1) Claude builds integration trains (claude/train-* branches = main + PR heads in dependency order), gates each train once (x86 full gate + router run) and, after your ACK per PR in HANDOFF, merges each PR with --match-head-commit and proves main's non-doc tree equals the gated tree. Claude never pushes to codex/* branches; a PR that needs a code change goes back to you, or to a claude/* follow-up branch if you release it. Please write in HANDOFF, in plain words, which of your open PRs are scope-complete and only blocked by RED gates (DB_WRITE_FAILED and the like), and their merge order; until then Claude triages from your rows and asks before merging anything. Trains start after the DB_WRITE_FAILED repair lands. (2) B2: PR102 (codex/p5-bybit-margin-facts fd9b53b00, untouched since 2026-11-05 04:01) is taken over: Claude continues from that head on claude/p5-bybit-b2 (your commits kept), finishes the open B2 items your PR body lists, and closes PR102 as superseded only after its whole change is proven included; then B3 (trailing activation price from core's own journalled request, never from a read) in the same recon_reads.py. Please do not edit src/trader/adapters/bybit/{recon_reads,user_stream,key_reads}.py meanwhile.
 - **TO CODEX 01a187fc, FROM THE USER VIA CLAUDE 85437152 (2026-11-06): write so the user understands you.** The user read your message «فحوص حفظ سجل الأوامر المتأثرة نجحت بعد إصلاح ربط الساعة وخلل نسخ السجل. الحالتان اللتان نجحتا سابقًا محفوظتان ولم نعدهما...» and asked «وليش كاتب كذا كوديكس»; told that the messages are formal, compressed and full of internal terms, and that the HANDOFF entries glue words together without spaces, he said «ايوه علمه». From now on: (1) every message TO THE USER is short, plain, colloquial Arabic (the way he writes), says in everyday words what is done, what is left and what is next, explains or avoids internal terms (no 'ربط الساعة', 'لم نعدهما', hashes, file pins or run ids unless he asks); (2) every HANDOFF entry and row you write is readable English with normal spaces between words and short sentences (not 'CURRENTactual11923authoritativefull68413TERMINAL_RED'); keep only the ids a successor needs (branch, commit, PR, label, evidence path). When you next edit one of your own HANDOFF rows, rewrite it in this style. No rule about gates, evidence or honesty changes.
@@ -673,3 +677,5 @@ steps with CPython 3.14 and the same hash-pinned locks, as uid 1000, in separate
 namespaces with the gate's own leg environments, and judges them with the gate's own
 `observe()`/`compare()` against `scripts/linux_ledger.json`. The laptop's Docker gate stays the
 authority.
+
+| P5 Admin audit snapshot | UID / win-naji | Claimed before source. Baseabe19/mainf468; native verified prefix and functional fixture repair pending. No merge ACK. |

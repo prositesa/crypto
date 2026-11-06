@@ -95,9 +95,15 @@ def test_actual_snapshot_does_not_occupy_dbjournal_500_or_queue_other_reads(
             await gate.started()
             with pytest.raises(TimeoutError, match="ADMIN_READER_UNAVAILABLE"):
                 await owner.read_snapshot(one, timeout_ms=500)
-            journal, record = DbJournal(owner, timeout_ms=500), make_record(7)
+            # Patient functional writer wait: on a loaded volume one FULL COMMIT alone can
+            # outlast 500 ms. The reserve still completes while the snapshot is held, which a
+            # snapshot owning the writer could never allow (it waits for the gate release).
+            journal = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+            record = make_record(7)
             await asyncio.to_thread(journal.reserve, record)
             assert tuple(journal.load_keys()) == (record.key,)
+            assert not gate.release.is_set()
+            assert not pending.done()
         finally:
             gate.release.set()
         assert await pending == [(0,)]

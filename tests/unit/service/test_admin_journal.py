@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service.test_admin_reads import changes, read
 from tests.unit.store.conftest import clock as clock  # noqa: PLC0414 -- Actual Store fixtures.
 from tests.unit.store.conftest import data_dir as data_dir  # noqa: PLC0414 -- Actual Store fixtures.
@@ -58,7 +59,7 @@ def test_actual_sequence_head_bound_and_metadata_only_projection_never_write(
         append(owner, "THIRD", book=RiskBook.PAPER),
     ]
     before = changes(owner)
-    result = read(service.StoreAdminReads(owner, timeout_ms=500), journal(2))
+    result = read(service.StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), journal(2))
     assert result is not None
     assert result.as_of_utc_ns == owner.clock.now_utc_ns()
     rows = [dict(row) for row in result.rows]
@@ -86,7 +87,7 @@ def test_actual_sequence_head_bound_and_metadata_only_projection_never_write(
 
 
 def test_empty_audit_is_empty_data_and_later_real_append_is_current(owner: WriterThread) -> None:
-    adapter = service.StoreAdminReads(owner, timeout_ms=500)
+    adapter = service.StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     before = changes(owner)
     empty = read(adapter, journal())
     assert empty is not None
@@ -107,7 +108,7 @@ def test_actual_newest_row_corruption_before_first_read_is_never_exported(
 ) -> None:
     append(owner, "ONE")
     append(owner, "TWO")
-    adapter = service.StoreAdminReads(owner, timeout_ms=500)
+    adapter = service.StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     # Existing E4 owned-file corruption recipe; never change Store authorization.
     raw = sqlite3.connect(owner.settings.path, timeout=1, autocommit=True)
     try:
@@ -134,7 +135,10 @@ def test_valid_chain_with_unsafe_metadata_stays_unavailable(
     )
     assert owner.call(lambda writer: AuditLog(writer, owner.clock).verify().sequence) == 1
     before = changes(owner)
-    assert read(service.StoreAdminReads(owner, timeout_ms=500), journal()) is None
+    assert (
+        read(service.StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), journal())
+        is None
+    )
     assert changes(owner) == before
 
 
@@ -165,7 +169,9 @@ def test_full_frame_cap_never_truncates_actual_large_safe_metadata(owner: Writer
     for _index in range(500):
         append(owner, "A" * 512, component="B" * 512)
     before = changes(owner)
-    snapshot = asyncio.run(AdminReadRepository(owner, timeout_ms=500).journal(500))
+    snapshot = asyncio.run(
+        AdminReadRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).journal(500)
+    )
     assert len(snapshot.rows) == 500
     with pytest.raises(WireError):
         encode_reply(

@@ -74,9 +74,14 @@ def test_real_admin_snapshot_does_not_occupy_execution_writer_after_admission(
         pending = asyncio.create_task(api.handle(1002, orders()))
         try:
             assert await asyncio.to_thread(entered.wait, timeout_s())
-            # Same causal scenario on old source: actual admin read owns WriterThread,
-            # so this unchanged real500ms reserve fails before release. No fake result.
-            await asyncio.to_thread(runtime.journal.reserve, make_record(1))
+            # Same causal scenario on old source: actual admin read owns WriterThread, so
+            # this reserve cannot finish before release (the gate times out and the read
+            # fails on WriterConnection). Patient functional wait: one loaded FULL COMMIT
+            # alone can outlast the product's 500 ms, which is not this test's subject.
+            await asyncio.to_thread(
+                DbJournal(runtime.core_writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve,
+                make_record(1),
+            )
             assert not release.is_set()
             assert handles == [ReaderConnection]
         finally:

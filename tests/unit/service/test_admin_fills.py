@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.recon.test_compare import fill
 from tests.unit.service.test_admin_reads import changes, read
 from tests.unit.service.test_admin_wire import REQUESTS
@@ -60,7 +61,7 @@ def test_fills_order_by_event_and_full_native_key_without_write(owner: WriterThr
             )
         )
     before = changes(owner)
-    result = read(service.StoreAdminReads(owner, timeout_ms=500), fills(5))
+    result = read(service.StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), fills(5))
     assert result is not None
     assert result.as_of_utc_ns == owner.clock.now_utc_ns()
     rows = [dict(row) for row in result.rows]
@@ -87,7 +88,7 @@ def test_safe_projection_excludes_internal_reference_and_keeps_unknown_money(
         private, event_kind=None
     )
     before = changes(owner)
-    result = read(service.StoreAdminReads(owner, timeout_ms=500), fills(1))
+    result = read(service.StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), fills(1))
     assert result is not None
     row = dict(result.rows[0])
     assert set(row) == {
@@ -142,8 +143,14 @@ def test_corrupt_or_unsafe_actual_fill_refuses_without_further_write(
     before = changes(owner)
     if fault == "sql":
         with pytest.raises(AdminReadError, match=r"^ADMIN_READ_DATABASE_UNAVAILABLE$"):
-            asyncio.run(AdminReadRepository(owner, timeout_ms=500).fills(RiskBook.LIVE, 1))
-    assert read(service.StoreAdminReads(owner, timeout_ms=500), fills()) is None
+            asyncio.run(
+                AdminReadRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).fills(
+                    RiskBook.LIVE, 1
+                )
+            )
+    assert (
+        read(service.StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), fills()) is None
+    )
     assert changes(owner) == before
 
 
@@ -171,7 +178,7 @@ def test_other_book_is_not_redirected_to_core_or_paper_store(
     owner: WriterThread, book: RiskBook
 ) -> None:
     PortfolioRepository(owner).fill(fill())
-    adapter = service.StoreAdminReads(owner, timeout_ms=500)
+    adapter = service.StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     before = changes(owner)
     with pytest.raises(AdminReadError, match="BOOK_REFUSED"):
         asyncio.run(AdminReadRepository(owner, timeout_ms=500).fills(book, 1))
@@ -183,7 +190,7 @@ def test_other_book_is_not_redirected_to_core_or_paper_store(
 
 
 def test_other_read_producers_and_closed_owner_stay_unavailable(owner: WriterThread) -> None:
-    adapter = service.StoreAdminReads(owner, timeout_ms=500)
+    adapter = service.StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     before = changes(owner)
     for item in REQUESTS[:10]:
         if item.verb == "journal.tail":
@@ -227,7 +234,9 @@ def test_fill_timeout_and_cancellation_leave_single_writer_read_without_effect(
         # No old worker or admission may lend BUSY to the next actual read.
         started.clear()
         release.clear()
-        pending = asyncio.create_task(service.StoreAdminReads(owner, timeout_ms=500).read(fills()))
+        pending = asyncio.create_task(
+            service.StoreAdminReads(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).read(fills())
+        )
         try:
             assert await asyncio.to_thread(started.wait, timeout_s())
             assert not pending.done()
@@ -255,7 +264,9 @@ def test_full_frame_cap_refuses_real_large_safe_fills_without_truncation(
             fill(trade_id=f"f{index:03d}" + "A" * 508, order_id="B" * 512)
         )
     before = changes(owner)
-    snapshot = asyncio.run(AdminReadRepository(owner, timeout_ms=500).fills(RiskBook.LIVE, 500))
+    snapshot = asyncio.run(
+        AdminReadRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).fills(RiskBook.LIVE, 500)
+    )
     assert len(snapshot.rows) == 500
     with pytest.raises(WireError):
         encode_reply(

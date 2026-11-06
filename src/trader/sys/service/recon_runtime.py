@@ -20,7 +20,6 @@ from trader.config.keys import REGISTERED_KEYS
 from trader.config.settings import Settings
 from trader.execution.engine import ExecEngine
 from trader.execution.protection import Cover, ProtectionDesk
-from trader.recon.account import ReconAccountReader
 from trader.recon.recon import Recon, ReconKeys
 from trader.recon.repairs import RepairExecutor
 from trader.risk.durable_repository import DurableRiskRepository, native_method_matches
@@ -32,6 +31,7 @@ from trader.sys.service.oms_runtime import AsyncOmsRuntime
 from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
+from trader.sys.venues.registry import RetainedAccountReader
 from trader.sys.venues.start import ReconStartLane
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
@@ -484,6 +484,7 @@ class NativeReconRuntime:
         boot_id: str,
         desk: ProtectionDesk,
         repairs: RepairExecutor,
+        account: RetainedAccountReader,
         sent_status: GuardSentStatus | None = None,
         permissions: PermissionSource | None = None,
         streams: Mapping[ContractVenue, StreamControl] | None = None,
@@ -512,7 +513,14 @@ class NativeReconRuntime:
             indeterminate_recheck_ms=_registered_int(settings, "exec.indeterminate.recheck_ms"),
             reduce_only_attempts=_registered_int(settings, "exec.retry.reduce_only_attempts"),
         )
-        self.account = ReconAccountReader(clock=store.clock, max_age_ms=keys.account_max_age_ms)
+        if (
+            type(account) is not RetainedAccountReader
+            or account._clock is not store.clock
+            or account._max_age_ns != keys.account_max_age_ms * 1_000_000
+            or account.venue is not venue_id
+        ):
+            raise NativeReconHeldError("RECON_REGISTRY_ACCOUNT_BINDING_REFUSED")
+        self.account = account
         self.recon = Recon(
             book=book,
             venue_id=venue_id,

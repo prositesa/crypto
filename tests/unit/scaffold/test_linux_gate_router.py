@@ -1706,9 +1706,20 @@ def test_installed_role_run_names_are_closed(suffix: str) -> None:
         gate.validate_root_role_run("L1--role-" + suffix)
 
 
-def test_dead_installed_role_record_never_adopts_or_purges_protected_result(tmp_path: Path) -> None:
+def test_dead_installed_role_record_never_adopts_or_purges_protected_result(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """DATA filesystem/lock mechanics: a released lock is not Root source authority."""
     root_run = gate.validate_root_role_run("L1--role-" + "a" * 32)
+    # DATA seam: this same-UID fixture is not a native Root namespace qualification.
+    checked: list[str] = []
+
+    def absent(record: Mapping[str, Any]) -> bool:
+        checked.append(str(record.get("run", "")))
+        return False
+
+    monkeypatch.setattr(gate, "_root_role_uncertain", absent)
     runs = tmp_path / "runs"
     scratch = tmp_path / "scratch"
     private = tmp_path / "private"
@@ -1723,6 +1734,7 @@ def test_dead_installed_role_record_never_adopts_or_purges_protected_result(tmp_
     lock = RouterLock.acquire(runs, RUN)
     try:
         assert lock.stale == root_run
+        assert checked == [root_run]
         assert not gate.remove_stale_run(runs, lock.stale, RUN)
         assert gate.sweep_runs(runs, RUN) == []
         assert result.read_bytes() == b"retained-result"
@@ -1935,3 +1947,60 @@ def test_installed_role_courier_refuses_duplicate_source_rows(tmp_path: Path) ->
             archive.addfile(item, io.BytesIO(b"x"))
     with pytest.raises(gate.InfraError):
         gate._role_pack_inputs(pack)
+
+
+def test_installed_role_uncertainty_lookup_never_opens_for_an_ordinary_record(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def unexpected(*_args: object, **_kwargs: object) -> int:
+        raise AssertionError("ordinary record must not inspect the Root namespace")
+
+    monkeypatch.setattr("scripts.linux_gate.os.open", unexpected)
+    assert not gate._root_role_uncertain({"run": RUN})
+    assert not gate._root_role_uncertain({"run": "../escape"})
+    assert not gate._root_role_uncertain({"run": None})
+
+
+@pytest.mark.parametrize(
+    "fault", [PermissionError("DATA"), OSError("DATA"), gate.InfraError("DATA")]
+)
+def test_installed_role_uncertainty_never_converts_unreadable_ancestors_into_absence(
+    monkeypatch: pytest.MonkeyPatch,
+    fault: Exception,
+) -> None:
+    def unavailable(_run: str) -> None:
+        raise fault
+
+    monkeypatch.setattr(gate, "_RootRoleScope", unavailable)
+    assert gate._root_role_uncertain({"run": "L1--role-" + "d" * 32})
+
+
+def test_installed_role_uncertainty_keeps_a_free_lock_busy_with_an_actual_other_session(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Actual own child/session; the private Root marker is a declared UNKNOWN DATA seam."""
+    sleeper = _sleeper()
+    run = gate.validate_root_role_run("L1--role-" + "e" * 32)
+    record = {"run": run, "pid": 2**22, "pgid": 2**22, "leader_start": 1}
+    raw = json.dumps(record).encode("ascii")
+    (tmp_path / gate.ROUTER_LOCK_NAME).write_bytes(raw)
+    checked: list[str] = []
+
+    def unknown(observed: Mapping[str, Any]) -> bool:
+        checked.append(str(observed["run"]))
+        return True
+
+    monkeypatch.setattr(gate, "_root_role_uncertain", unknown)
+    try:
+        assert os.getpgid(sleeper.pid) == sleeper.pid
+        assert not gate.group_alive(record)
+        with pytest.raises(RouterBusyError) as caught:
+            RouterLock.acquire(tmp_path, RUN)
+        assert caught.value.holder == record
+        assert checked == [run]
+        assert (tmp_path / gate.ROUTER_LOCK_NAME).read_bytes() == raw
+        assert sleeper.poll() is None
+    finally:
+        sleeper.kill()
+        sleeper.wait()

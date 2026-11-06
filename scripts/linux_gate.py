@@ -2161,6 +2161,110 @@ def stop_group(record: Mapping[str, Any], grace_s: int = ROUTER_STOP_GRACE_S) ->
     return True
 
 
+ROOT_ROLE_FENCE: Final = "uncertainty.json"
+ROOT_ROLE_MODE: Final = 0o700
+
+
+class _RootRoleScope:
+    """Read-only native custody of the fixed protected nonce namespace."""
+
+    def __init__(self, run: str) -> None:
+        validate_root_role_run(run)
+        self.run = run
+        self.fds: list[int] = []
+        self.edges: list[tuple[int, str, int]] = []
+        self.directory: int | None = None
+        try:
+            current = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+            self.fds.append(current)
+            for name in (None, "scratch", "linux-gate-installed-role", run):
+                if name is not None:
+                    try:
+                        child = os.open(
+                            name,
+                            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                            dir_fd=current,
+                        )
+                    except FileNotFoundError:
+                        if name == "scratch":
+                            raise InfraError("installed-role native ancestor is absent") from None
+                        self.verify()
+                        return  # Genuine absence under already verified, held Root ancestors.
+                    self.fds.append(child)
+                    self.edges.append((current, name, child))
+                    current = child
+                self.check_directory(current, private=name in ("linux-gate-installed-role", run))
+            self.directory = current
+            self.verify()
+        except BaseException:
+            self.close()
+            raise
+
+    @staticmethod
+    def check_directory(fd: int, *, private: bool) -> None:
+        meta = os.fstat(fd)
+        if (
+            not stat.S_ISDIR(meta.st_mode)
+            or (meta.st_uid, meta.st_gid) != (0, 0)
+            or meta.st_mode & 0o022
+        ):
+            raise InfraError("installed-role native ancestor is unsafe")
+        if private and stat.S_IMODE(meta.st_mode) != ROOT_ROLE_MODE:
+            raise InfraError("installed-role private ancestor mode is unsafe")
+
+    def verify(self) -> None:
+        if not self.fds:
+            raise InfraError("installed-role ancestor scope is retired")
+        self.check_directory(self.fds[0], private=False)
+        for parent, name, child in self.edges:
+            self.check_directory(child, private=name in ("linux-gate-installed-role", self.run))
+            before = os.fstat(child)
+            after = os.stat(name, dir_fd=parent, follow_symlinks=False)
+            fields = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid")
+            if any(getattr(before, key) != getattr(after, key) for key in fields):
+                raise InfraError("installed-role native ancestor changed")
+
+    def close(self) -> None:
+        closing, self.fds = self.fds, []
+        self.directory = None
+        failure: OSError | None = None
+        for fd in reversed(closing):
+            try:
+                os.close(fd)
+            except OSError as error:
+                failure = failure or error
+        if failure is not None:
+            raise InfraError("installed-role ancestor retirement is unconfirmed") from failure
+
+
+def _root_role_uncertain(record: Mapping[str, Any]) -> bool:
+    """The closed nonce fence never treats unsafe or unreadable state as absence."""
+    run = record.get("run")
+    if type(run) is not str or _ROOT_ROLE_RUN_RE.fullmatch(run) is None:
+        return False
+    scope: _RootRoleScope | None = None
+    uncertain = False
+    try:
+        scope = _RootRoleScope(run)
+        if scope.directory is not None:
+            try:
+                os.stat(ROOT_ROLE_FENCE, dir_fd=scope.directory, follow_symlinks=False)
+            except FileNotFoundError:
+                pass
+            else:
+                uncertain = True  # Present markers, valid OR malformed, always remain BUSY.
+        scope.verify()
+    except (OSError, InfraError):
+        uncertain = True
+    finally:
+        if scope is not None:
+            try:
+                scope.close()
+            except (OSError, InfraError):
+                uncertain = True
+    return uncertain
+
+
 @dataclass(frozen=True, slots=True)
 class RouterLock:
     """One run at a time on the router: a flock on ``ROUTER_LOCK_NAME`` under the runs directory,
@@ -2187,7 +2291,7 @@ class RouterLock:
             os.close(fd)
             raise RouterBusyError(holder) from None
         previous = _lock_record(fd)
-        if group_alive(previous):
+        if _root_role_uncertain(previous) or group_alive(previous):
             os.close(fd)  # drops the flock again
             raise RouterBusyError(previous)
         os.ftruncate(fd, 0)

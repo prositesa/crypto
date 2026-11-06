@@ -338,8 +338,10 @@ class RetainedAccountReader(ReconAccountReader):
     whatever its age. ``seed`` is the service's durable copy of the last one (it survives a
     restart) and ``persist`` receives every newer one, so the service can keep it durable.
     ``persist`` is called synchronously from the E13 projection on core's loop: it must only hand
-    the account off (to the store's writer), never write in place. That durable store is an open
-    MV21 item: until it exists, a venue UNKNOWN at boot has no seed and its port answers None."""
+    the account off (to the store's writer), never write in place. The durable store is
+    ``trader.store.repos.account_seed.AccountSeedStore``: its ``load`` gives ``seed`` at start and
+    its ``persist`` is this port (the service wires both, E17). Without a seed, a venue UNKNOWN at
+    boot has no reconciled account yet and its port answers None."""
 
     def __init__(
         self,
@@ -465,7 +467,8 @@ class VenueSpec:
     """What the service supplies for ONE connected venue: its rate policy and budget, its time
     endpoint, its private stream, and the factories of its reconciliation lanes (one per book)
     and Guard jobs, which receive the venue's ``VenueParts``. ``seed`` and ``persist`` carry the
-    venue's last reconciled account across a restart (MV-0)."""
+    venue's last reconciled account across a restart (MV-0): ``AccountSeedStore.load`` and
+    ``AccountSeedStore.persist`` of ``trader.store.repos.account_seed``."""
 
     venue: VenueId
     rate_policy: VenueRatePolicy

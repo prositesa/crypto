@@ -14,8 +14,11 @@ request log is the oracle of "one protection per position, never a second".
 set (the stuck venue), ``hook`` is told "PLACED" and "CANCELLED" after each write (the kill
 points inside S7 and S8). ``reconcile`` feeds the registry's ``RetainedAccountReader`` the
 venue's reconciled account (the E13 projection's place), whose ``persist`` writes it next to the
-ledger, so a restart is seeded with it (MV-0; a test-only stand-in for the durable store that is
-an open MV21 item). A ``hung`` venue's time endpoint and private stream never answer until its
+ledger, so a restart is seeded with it (MV-0; a test-only stand-in where no Core Store is opened,
+the start kill tests). A world given ``persist`` (a factory of each venue's port) hands it to the
+product store instead (``trader.store.repos.account_seed.AccountSeedStore``, test_seed_kill.py),
+over a directory of ledgers only (``ledger_directory``). A ``hung`` venue's time endpoint and
+private stream never answer until its
 ``holds`` event is set (the usual way a venue is down). No host clock is read: one
 ``ManualClock``.
 """
@@ -406,6 +409,17 @@ def seed_directory(directory: Path) -> None:
         persist_account(directory, venue, account_of(venue, ledger, NOW_UTC_NS))
 
 
+def ledger_directory(directory: Path) -> None:
+    """Four venues as a crash left them (as ``seed_directory``) with NO account file: the seed
+    of a restart comes from the product store only."""
+    for venue in VENUES:
+        Ledger.fresh(venue, directory)
+
+
+type PersistFactory = Callable[[VenueId], Callable[[RiskBook, AccountState], None]]
+"""Each venue's ``VenueSpec.persist`` port (the product store's ``persist`` in the seed tests)."""
+
+
 @dataclass
 class World:
     """Everything one start needs: the clock, the ledgers and the recorders."""
@@ -431,6 +445,16 @@ class World:
     lanes: dict[VenueId, Callable[[VenueParts], Mapping[RiskBook, StartLane]]] = field(
         default_factory=dict
     )
+    persist: PersistFactory | None = None
+    """When given, each venue's persist port (the file stand-in is not used)."""
+
+    def _persist(self, venue: VenueId) -> Callable[[RiskBook, AccountState], None] | None:
+        if self.persist is not None:
+            return self.persist(venue)
+        directory = self.directory
+        if directory is None:
+            return None
+        return lambda _book, account: persist_account(directory, venue, account)
 
     def specs(self) -> list[VenueSpec]:
         return [self._spec(venue) for venue in VENUES]
@@ -452,7 +476,6 @@ class World:
             )
             return {self.book: lane}
 
-        directory = self.directory
         seed = self.seed.get(venue)
         return VenueSpec(
             venue=venue,
@@ -463,9 +486,7 @@ class World:
             lanes=self.lanes.get(venue, lanes),
             guard=lambda parts: FakeGuard(parts.venue),
             seed={} if seed is None else {self.book: seed},
-            persist=None
-            if directory is None
-            else (lambda _book, account: persist_account(directory, venue, account)),
+            persist=self._persist(venue),
         )
 
     def registry(self) -> VenueRegistry:
@@ -524,10 +545,12 @@ def make_world(  # noqa: PLR0913 - each variation of the four venues is its own 
     seed: Mapping[VenueId, AccountState] | None = None,
     clock: ManualClock | None = None,
     book: RiskBook = BOOK,
+    persist: PersistFactory | None = None,
 ) -> World:
     """Four venues (from ``directory`` when given, else fresh in memory) with a settled K1
     clock; ``stuck`` venues hold their S5 read until their gate is set; ``hung`` venues hold
-    their time endpoint and their stream open until their hold is set."""
+    their time endpoint and their stream open until their hold is set; ``persist`` replaces the
+    file stand-in of the persist port."""
     clock = clock or ManualClock(NOW_UTC_NS, START_MONO_NS)
     ledgers = {
         venue: Ledger.fresh(venue) if directory is None else Ledger.load(venue, directory)
@@ -565,6 +588,7 @@ def make_world(  # noqa: PLR0913 - each variation of the four venues is its own 
         hook=hook,
         seed=seeds,
         book=book,
+        persist=persist,
     )
 
 

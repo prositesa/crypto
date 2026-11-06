@@ -21,20 +21,35 @@ the real product, then must FAIL with an AssertionError in the call phase on the
           [check_hung_venue_does_not_delay_the_others: the hung time endpoint holds the others]
     M21-K1 ``VenueStart._signable`` lets a venue without a USABLE round go on to its stream login
           [check_venue_without_a_usable_round_sends_nothing: its stream is never opened]
+
+The durable seed of MV-0 (trader.store.repos.account_seed; .cache/mv-impl/MV21/SEED-DESIGN.md)
+adds four, each against the real Store:
+
+    M21-3S-P ``AccountSeedStore.persist`` drops the reconciled account it is handed
+          [check_store_seed_counts_unknown_exposure: no seed after the restart]
+    M21-3S-L ``AccountSeedStore.load`` drops the stored seed it read
+          [check_store_seed_counts_unknown_exposure: the UNKNOWN venue counts nothing]
+    M21-3 (the port mutant above) against the store-backed restart
+          [check_store_seed_counts_unknown_exposure]
+    M21-BL ``AccountSeedStore.persist`` writes in place on the Store's writer (``owner.call``)
+          [check_persist_never_blocks_the_loop: persist and core's loop wait for the writer]
 """
 
 import pytest
 
 from tests.hardening.h2.mutants import MutantNotAppliedError, assert_bites, install, mutant
+from tests.unit.store.test_account_seed import check_persist_never_blocks_the_loop
 from tests.unit.sys.venues.test_registry import (
     check_governors_are_per_venue,
     check_unknown_venue_keeps_its_exposure,
 )
+from tests.unit.sys.venues.test_seed_kill import check_store_seed_counts_unknown_exposure
 from tests.unit.sys.venues.test_start import (
     check_hung_venue_does_not_delay_the_others,
     check_stuck_venue_does_not_hold_the_others,
     check_venue_without_a_usable_round_sends_nothing,
 )
+from trader.store.repos.account_seed import AccountSeedStore
 from trader.sys.venues import registry
 from trader.sys.venues.registry import VenueAccountPort
 from trader.sys.venues.start import VenueStart
@@ -59,6 +74,13 @@ BARRIER = (
 )
 """Every venue's S0 round as one global barrier before any lane starts (the pre-review design)."""
 K1_ANCHOR = "return False"
+KEEP_ANCHOR = "self._pending[key] = account"
+"""``AccountSeedStore.persist`` puts the account in the pending seeds."""
+LOAD_ANCHOR = "found.setdefault(venue, {})[book] = account"
+"""``AccountSeedStore.load`` returns the seed it read."""
+HAND_OFF_ANCHOR = "self._task = loop.create_task(self._drain(), name=DRAIN_TASK)"
+IN_PLACE = "self._owner.call(lambda writer: write_seed(writer, self._owner.clock, book, account))"
+"""The seed written in place, on the Store's writer, before persist returns."""
 
 
 def test_a_missing_anchor_never_passes_for_a_bite() -> None:
@@ -108,3 +130,31 @@ def test_m21_k1_a_stream_login_without_a_usable_round_is_caught(
     check_venue_without_a_usable_round_sends_nothing()
     install(monkeypatch, VenueStart, "_signable", K1_ANCHOR, "return True")
     assert_bites(check_venue_without_a_usable_round_sends_nothing)
+
+
+def test_m21_3s_p_a_persist_that_drops_the_account_is_caught(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    check_store_seed_counts_unknown_exposure()
+    install(monkeypatch, AccountSeedStore, "persist", KEEP_ANCHOR, "return")
+    assert_bites(check_store_seed_counts_unknown_exposure)
+
+
+def test_m21_3s_l_a_load_that_drops_the_seed_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
+    check_store_seed_counts_unknown_exposure()
+    install(monkeypatch, AccountSeedStore, "load", LOAD_ANCHOR, "continue")
+    assert_bites(check_store_seed_counts_unknown_exposure)
+
+
+def test_m21_3_the_dropped_exposure_is_caught_over_the_store(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    check_store_seed_counts_unknown_exposure()
+    install(monkeypatch, VenueAccountPort, "account", KEPT_ANCHOR, "return None")
+    assert_bites(check_store_seed_counts_unknown_exposure)
+
+
+def test_m21_bl_a_persist_that_blocks_the_loop_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
+    check_persist_never_blocks_the_loop()
+    install(monkeypatch, AccountSeedStore, "persist", HAND_OFF_ANCHOR, IN_PLACE)
+    assert_bites(check_persist_never_blocks_the_loop)

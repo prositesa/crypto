@@ -825,7 +825,7 @@ def _root_claimed_not_started_case(purpose: str, stage: str, damage: str) -> Non
             descriptor = os.open(leaf, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=parent)
             try:
                 os.write(descriptor, b"{")
-                os.fchmod(descriptor, 0o400)
+                os.fchmod(descriptor, 0o444)
                 os.fsync(descriptor)
             finally:
                 os.close(descriptor)

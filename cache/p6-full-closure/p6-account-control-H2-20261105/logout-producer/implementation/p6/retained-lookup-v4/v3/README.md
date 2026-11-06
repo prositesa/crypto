@@ -1,0 +1,3 @@
+V3 narrow residual ROOT-LOOKUP-PREFIX-01 remedy. V1 and V2 immutable. START plus zero terminal phases is always HELD for COMPLETE or UNCONFIRMED, while nonempty impossible START phases retain prior refusal. Initialclaim-only still UNRESOLVED. No producer/RUN/helper/schema/clock/budget changes. All old test functions exact; two new actual RootFS terminal-DATA negative controls UNRUN.
+
+Claimed UNKNOWN/NOT_STARTED actual pre-start producer mismatch is separately documented, not normalized into fabricated cleanup truth and not accepted by this reader. A later explicitly claimed multi-consumer contract repair is required; no retry/debt-clear or nativefactory approval follows.

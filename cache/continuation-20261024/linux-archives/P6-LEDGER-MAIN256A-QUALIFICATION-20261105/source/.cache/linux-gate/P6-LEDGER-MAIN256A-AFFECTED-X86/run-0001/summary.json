@@ -1,0 +1,40 @@
+{
+ "label": "P6-LEDGER-MAIN256A-AFFECTED-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-05T19:02:26.179551+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 212692,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 76.3,
+   "tail": "{\"files\": 2061, \"directories\": 184, \"skipped\": 0}",
+   "files": 2061,
+   "directories": 184,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 639.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1443
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

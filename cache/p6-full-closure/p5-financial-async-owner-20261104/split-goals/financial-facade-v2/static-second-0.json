@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "--config",
+    "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+    "--stdin-filename",
+    "tests/unit/service/test_financial_owner.py",
+    "-"
+  ],
+  "exit": 1,
+  "stdout": "too-many-statements: Too many statements (51 > 50)\n  --> tests\\unit\\service\\test_financial_owner.py:60:5\n   |\n58 |     [(\"native_conflict\", \"fill\"), (\"expired_deadline\", \"fill\"), (\"expired_deadline\", \"outcome\")],\n59 | )\n60 | def test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics(\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n61 |     tmp_path: Path,\n62 |     fault: str,\n   |\n\nFound 1 error.\n",
+  "stderr": ""
+}

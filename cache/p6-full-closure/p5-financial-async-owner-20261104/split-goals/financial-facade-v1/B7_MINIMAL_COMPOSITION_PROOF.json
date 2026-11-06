@@ -1,0 +1,367 @@
+{
+  "status": "STATIC_COMPOSITION_QUALIFIED_NOT_NATIVE_RUN",
+  "input_matrix": {
+    "origin/main": {
+      "head": "783094326ca71aae7dfecf168921e6a657dd6286",
+      "files": {
+        "src/trader/config/keys.py": "53811d7de2f3dc5a01963ebaee32f4e70d2a4e2c3e8ede093c48594a122bafa1",
+        "src/trader/config/deferred.py": "7386492eaac4368d693cc49b1f957de2bd2c4687db4a16582f0c1933747933da",
+        "src/trader/config/settings.py": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+        "src/trader/config/registry.py": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+        "config/settings/defaults.export.toml": "3d5510a01e15f0d87bdf0719e8417d5814d26ef234dc6afa2ad5d63b2175b94e",
+        "src/trader/sys/service/retained_job.py": null,
+        "src/trader/sys/service/financial_owner.py": null,
+        "tests/unit/service/test_financial_owner.py": null
+      }
+    },
+    "origin/codex/p5-report-wait-key": {
+      "head": "5d9315c6e6742d91eff6cbb47a960c54353cc5f8",
+      "files": {
+        "src/trader/config/keys.py": "91c2d2e8907025a976299581762ba3261231483515dbfff95a1bfded05d74c7f",
+        "src/trader/config/deferred.py": "83630e2cff6434b286195e524f7a1566d34fe5fa34787efd57094742e8bdd6a2",
+        "src/trader/config/settings.py": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+        "src/trader/config/registry.py": "45eb3e047f21dc7930af4834e0e12b893f207fb1797fbc0bec89155ef25c3ec6",
+        "config/settings/defaults.export.toml": "a5ae7eca976b1a067f0cc50101e180533c3e0e4df5e70f30577a02643d0ea536",
+        "src/trader/sys/service/retained_job.py": null,
+        "src/trader/sys/service/financial_owner.py": null,
+        "tests/unit/service/test_financial_owner.py": null
+      }
+    },
+    "origin/codex/p5-retained-native-job": {
+      "head": "86e9487688acef9a0971248eebff12d4d32c67a7",
+      "files": {
+        "src/trader/config/keys.py": "53811d7de2f3dc5a01963ebaee32f4e70d2a4e2c3e8ede093c48594a122bafa1",
+        "src/trader/config/deferred.py": "7386492eaac4368d693cc49b1f957de2bd2c4687db4a16582f0c1933747933da",
+        "src/trader/config/settings.py": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+        "src/trader/config/registry.py": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+        "config/settings/defaults.export.toml": "3d5510a01e15f0d87bdf0719e8417d5814d26ef234dc6afa2ad5d63b2175b94e",
+        "src/trader/sys/service/retained_job.py": "aa9653dcb5e4003dc6490f8412e1d76f06e120b3f767a143e45d72a094a00cfb",
+        "src/trader/sys/service/financial_owner.py": null,
+        "tests/unit/service/test_financial_owner.py": null
+      }
+    }
+  },
+  "current_compatible_PR95": {
+    "ref": "origin/codex/p5-report-wait-key",
+    "head": "5d9315c6e6742d91eff6cbb47a960c54353cc5f8",
+    "lease": "Root SAME PR95 preclaimed6176 then ordinarymain integration5d9315; current docs/HANDOFF E11 row; no new ownership taken",
+    "use": "Use ALL five committed PR95 settings inputs together, retain current E11 retry/control fixes. Do not replace whole files with stale44ae/a84/117 or first cache53c.",
+    "current_MAIN_vs_PR95": {
+      "src/trader/config/keys.py": {
+        "same": false,
+        "main": "53811d7de2f3dc5a01963ebaee32f4e70d2a4e2c3e8ede093c48594a122bafa1",
+        "PR95": "91c2d2e8907025a976299581762ba3261231483515dbfff95a1bfded05d74c7f"
+      },
+      "src/trader/config/deferred.py": {
+        "same": false,
+        "main": "7386492eaac4368d693cc49b1f957de2bd2c4687db4a16582f0c1933747933da",
+        "PR95": "83630e2cff6434b286195e524f7a1566d34fe5fa34787efd57094742e8bdd6a2"
+      },
+      "src/trader/config/settings.py": {
+        "same": true,
+        "main": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+        "PR95": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163"
+      },
+      "src/trader/config/registry.py": {
+        "same": false,
+        "main": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+        "PR95": "45eb3e047f21dc7930af4834e0e12b893f207fb1797fbc0bec89155ef25c3ec6"
+      },
+      "config/settings/defaults.export.toml": {
+        "same": false,
+        "main": "3d5510a01e15f0d87bdf0719e8417d5814d26ef234dc6afa2ad5d63b2175b94e",
+        "PR95": "a5ae7eca976b1a067f0cc50101e180533c3e0e4df5e70f30577a02643d0ea536"
+      }
+    },
+    "report_key_AST": "AnnAssign(target=Name(id='EXEC_REPORT_WAIT_MS', ctx=Store()), annotation=Name(id='Final', ctx=Load()), value=Call(func=Name(id='int_key', ctx=Load()), args=[Constant(value='exec.report_wait_ms')], keywords=[keyword(arg='default', value=Constant(value=8000)), keyword(arg='source', value=Constant(value='EXECUTION EX-03; P5 E11: report caller wait below shim deadline, not transaction rollback'))]), simple=1)",
+    "key_AST_sha256": "a082c498461039fdc11ccfe2470e37cfb5beae2025b8de5f2d75498cb9305938"
+  },
+  "PR92_actual": {
+    "ref": "origin/codex/p5-retained-native-job",
+    "head": "86e9487688acef9a0971248eebff12d4d32c67a7",
+    "source_sha256": "aa9653dcb5e4003dc6490f8412e1d76f06e120b3f767a143e45d72a094a00cfb",
+    "expected_aa965_preserved": true
+  },
+  "B_actual": {
+    "source_sha256": "54ff2169eb24281ffe9a5d9afbfe111e8f06f9a0a9ac46a0b62abe298ba0da24",
+    "whole_test_sha256": "372c2e248ec83e99a3465b2a30dd4a0513060257780bb5dd5a0811b926f9e2c8",
+    "review": "74a exactsource reused; seven native UNRUN"
+  },
+  "literal_AST_selectors": [
+    {
+      "selector": "tests/unit/service/test_financial_owner.py::test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_financial_owner.py::test_job_expiring_before_worker_start_never_calls_original_publication",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_financial_owner.py::test_facade_refuses_actual_foreign_native_owner_without_any_financial_effect",
+      "cases": 3
+    }
+  ],
+  "reserved_request": false,
+  "direct_import_symbol_preflight": [
+    {
+      "module": "trader.config.keys",
+      "source_path": "src/trader/config/keys.py",
+      "sha256": "91c2d2e8907025a976299581762ba3261231483515dbfff95a1bfded05d74c7f",
+      "requested": [
+        "REGISTERED_KEYS"
+      ],
+      "declared_found": {
+        "REGISTERED_KEYS": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    },
+    {
+      "module": "trader.config.settings",
+      "source_path": "src/trader/config/settings.py",
+      "sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+      "requested": [
+        "Settings"
+      ],
+      "declared_found": {
+        "Settings": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    },
+    {
+      "module": "trader.execution.oms",
+      "source_path": "src/trader/execution/oms.py",
+      "sha256": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+      "requested": [
+        "FillTransition",
+        "OrderOutcomeTransition"
+      ],
+      "declared_found": {
+        "FillTransition": true,
+        "OrderOutcomeTransition": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    },
+    {
+      "module": "trader.risk.durable_repository",
+      "source_path": "src/trader/risk/durable_repository.py",
+      "sha256": "73c663c37792ef4124ac7740c95fb8a86e28e87a797566b4d0d9c2f44344567b",
+      "requested": [
+        "DurableRiskRepository",
+        "NativeFinancialStore",
+        "native_method_matches"
+      ],
+      "declared_found": {
+        "DurableRiskRepository": true,
+        "NativeFinancialStore": true,
+        "native_method_matches": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    },
+    {
+      "module": "trader.store.repos.risk_publication",
+      "source_path": "src/trader/store/repos/risk_publication.py",
+      "sha256": "07dd87807ec5b2d1746642cb785467bcccdda1e2a3a22b90ea1f457ac7448f05",
+      "requested": [
+        "RiskPublicationRepository"
+      ],
+      "declared_found": {
+        "RiskPublicationRepository": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    },
+    {
+      "module": "trader.store.runtime",
+      "source_path": "src/trader/store/runtime.py",
+      "sha256": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "requested": [
+        "ExecutionStoreRuntime"
+      ],
+      "declared_found": {
+        "ExecutionStoreRuntime": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    },
+    {
+      "module": "trader.store.writer_thread",
+      "source_path": "src/trader/store/writer_thread.py",
+      "sha256": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "requested": [
+        "WriterThread"
+      ],
+      "declared_found": {
+        "WriterThread": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    },
+    {
+      "module": "trader.sys.service.oms_publication",
+      "source_path": "src/trader/sys/service/oms_publication.py",
+      "sha256": "cf5b4abfbe6ea7dd966e201868c8cdade1f5f28e50825e3476989f2d84cdacf2",
+      "requested": [
+        "NativeOmsPublication"
+      ],
+      "declared_found": {
+        "NativeOmsPublication": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    },
+    {
+      "module": "trader.sys.service.retained_job",
+      "source_path": "src/trader/sys/service/retained_job.py",
+      "sha256": "aa9653dcb5e4003dc6490f8412e1d76f06e120b3f767a143e45d72a094a00cfb",
+      "requested": [
+        "RetainedJob"
+      ],
+      "declared_found": {
+        "RetainedJob": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    },
+    {
+      "module": "trader.sys.service.risk_wiring",
+      "source_path": "src/trader/sys/service/risk_wiring.py",
+      "sha256": "e5299b766c87f9f2dc87b4e604a522e9ac08fdca61c4d8567e52956a26e5aa0f",
+      "requested": [
+        "DurableRiskPublication"
+      ],
+      "declared_found": {
+        "DurableRiskPublication": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    },
+    {
+      "module": "tests.unit.execution.test_native_oms_outcome",
+      "source_path": "tests/unit/execution/test_native_oms_outcome.py",
+      "sha256": "09df673329a000e47966d783b3fe6b05c90b222c300b529d39e02d88854721b5",
+      "requested": [
+        "assert_current",
+        "financial_count",
+        "native_fill_rig",
+        "partial"
+      ],
+      "declared_found": {
+        "assert_current": true,
+        "financial_count": true,
+        "native_fill_rig": true,
+        "partial": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    },
+    {
+      "module": "tests.unit.execution.test_oms",
+      "source_path": "tests/unit/execution/test_oms.py",
+      "sha256": "ee4d3fd4509580f2048a6734a567f5845504f0d591511015f49254e523f79a0d",
+      "requested": [
+        "outbox"
+      ],
+      "declared_found": {
+        "outbox": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    },
+    {
+      "module": "tests.unit.execution.test_oms_fills",
+      "source_path": "tests/unit/execution/test_oms_fills.py",
+      "sha256": "80724d1791a147eebf5e37977e0ba657ee9d41108f7bb91ffbdde12efedb08ba",
+      "requested": [
+        "fill_count"
+      ],
+      "declared_found": {
+        "fill_count": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    },
+    {
+      "module": "tests.unit.execution.test_order_table",
+      "source_path": "tests/unit/execution/test_order_table.py",
+      "sha256": "2cd9d4d24391f64f5758ebdd23ba6cd6b7b43f89211bdb849383503d2cebd7ec",
+      "requested": [
+        "native"
+      ],
+      "declared_found": {
+        "native": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval",
+      "reexport_proof": {
+        "imported_from": "tests.unit.execution.oms_normal_inputs",
+        "actual_def_native": true,
+        "path": "tests/unit/execution/oms_normal_inputs.py",
+        "sha256": "ec21b0b5c79f3fdbc45277bd302c5623067981f662b9279fa7f155c13f2178e9"
+      }
+    },
+    {
+      "module": "tests.unit.service.test_app",
+      "source_path": "tests/unit/service/test_app.py",
+      "sha256": "9b4fbf089be1811596b134d9bbb71fb56454d5db35fbfff03534f0b30055b1bc",
+      "requested": [
+        "settings_at"
+      ],
+      "declared_found": {
+        "settings_at": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    },
+    {
+      "module": "trader.execution.oms",
+      "source_path": "src/trader/execution/oms.py",
+      "sha256": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+      "requested": [
+        "OmsConflictError"
+      ],
+      "declared_found": {
+        "OmsConflictError": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    },
+    {
+      "module": "trader_domain.clock",
+      "source_path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "requested": [
+        "ManualClock"
+      ],
+      "declared_found": {
+        "ManualClock": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    },
+    {
+      "module": "trader_domain.exchange_models",
+      "source_path": "src/trader_domain/exchange_models.py",
+      "sha256": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+      "requested": [
+        "OrderStatus"
+      ],
+      "declared_found": {
+        "OrderStatus": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    },
+    {
+      "module": "trader_domain.exec_machine",
+      "source_path": "src/trader_domain/exec_machine.py",
+      "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+      "requested": [
+        "OrderState"
+      ],
+      "declared_found": {
+        "OrderState": true
+      },
+      "note": "AST declared names only; no module execution/transitive behavioral approval"
+    }
+  ],
+  "can_use_pure_existing_committed_tree": false,
+  "reason": "No actual inspected main/PR95/PR92 commit contains FinancialOwnerB source or whole test; PR95 lacks RetainedJob, PR92 lacks report-key registration. Thus no single pureGit existing source runs B7 as-is.",
+  "can_prepare_immutable_prototype_without_new_authored_source": true,
+  "precise_basis": {
+    "base": "Exact committed PR95 5d9315 full tracked source snapshot",
+    "overlays": [
+      "ONE exact committed PR92 aa965 RetainedJob file, no other stalePR92/config overlay",
+      "TWO exact frozen B files54ff/372c"
+    ],
+    "qualifier": "Three declared overlays; all other PR95 bytes exact; all_git_blobs_match=false/composedprototype, not pureGit or mergedparent approval. Parent Root builds/freezes snapshot only after current ownership/sourcebasis disposition."
+  },
+  "remaining": "Native runtime behavior/fixture compatibility/SQL timing not established by AST. Full independent input qualification and source/archive/image proof Root-owned; only existingB7 meaningful next, no new sourcework indicated by direct API/settings preflight.",
+  "actions": "No source/adoption/native/tests/imports/branches/HANDOFF changes; cache proofs only.",
+  "direct_import_gap_count": 0
+}

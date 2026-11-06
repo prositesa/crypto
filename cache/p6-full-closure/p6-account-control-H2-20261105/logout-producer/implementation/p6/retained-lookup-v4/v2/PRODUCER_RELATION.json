@@ -1,0 +1,38 @@
+{
+  "actual_unchanged_producer": "run/_capture/_receipt/verify_signed_out in predecessor f789 and V1 ba7f exactAST",
+  "stage_phase_counts": {
+    "START": [
+      0
+    ],
+    "LOGOUT_STARTED": [
+      0
+    ],
+    "LOGOUT_FINISHED": [
+      1
+    ],
+    "VERIFY_STARTED": [
+      1,
+      2
+    ],
+    "VERIFIED_SIGNED_OUT": [
+      2
+    ],
+    "DELETE_STARTED": [
+      2
+    ],
+    "HOME_REMOVED": [
+      2
+    ],
+    "FAILED_LOGOUT": [
+      0
+    ],
+    "FAILED_STATUS": [
+      1
+    ]
+  },
+  "write_failure": "Prepublication failure does not advance RootAccountClaim index; UNKNOWN can occupy same next index. Postpublication/check failure leaves occupiedindex and UNKNOWN retry EEXIST, so no persisted terminal invented.",
+  "verifier": "Actual successful status capture has no separate FINISHED row; negative verification or failed VERIFIED publication leaves status UNKNOWN receipt in terminal at VERIFY_STARTED.",
+  "cleanup": "Persisted incomplete native cleanup UNCONFIRMED is sticky through retained terminal; FAILED cannot emit another FINISHED row.",
+  "claim": "Strict existing request decoder validates all stored nested RUN keys/types/caps before canonical WIRE bytes equality; no Python bool==int identity acceptance. All remaining persisted numeric fields inspected: native rawstatus/RSS/outputcounts exact type(int), native exit version exact type(int), home_identity members exact type(int); phase index is exact filename sequence not coercive numeric JSON.",
+  "no_native_reproduction": true
+}

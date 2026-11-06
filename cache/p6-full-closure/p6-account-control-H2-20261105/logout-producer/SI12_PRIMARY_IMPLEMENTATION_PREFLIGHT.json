@@ -1,0 +1,131 @@
+{
+  "status": "READONLY_PRIMARY_PREFLIGHT_COMPLETE_IMPLEMENTATION_NOT_CLAIMED_OR_ACCEPTED",
+  "canonical_head_observed": "4be22036b474fba348f9ede16bedc0dab4f08381",
+  "pins": {
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "351e7acb724b4c9bf684dc53cf9f23475f7905f5808c19595601f91fbc2d5db8",
+    "src/trader_safebox/si/data/paths.toml": "64165def8372fc406546453998c9802d300ab1c44fd2684d6162f0ac5c3f50a0",
+    "src/trader_safebox/data/MANIFEST.toml": "9d154e0156c08b30f5f060a4c4865b317aac13c2c7ec7d9da73cc4378dc9ce32",
+    "tests/safebox/frozen/test_boundary.py": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+    "tests/safebox/pytest.ini": "dcdd815ac1cd5f496b59e50f3e0db30cd328ff2e0d9c3b47fc377adc87220655",
+    "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "pyproject.toml": "6fd99b224dc7cb64886a485b7beaa912754ee7809caae7ae9cf33024fec13efa",
+    "tests/architecture/rules/contracts.py": "f460613c6b971cfd2100cc4322d53e6880d93b4ba0c2fecb26b9365f97c88e94",
+    ".cache/si-impl/SI11/packet.json": "27915e87fbedf52185d2d32760a885083f53059cae98aae82f77642e6aedda40",
+    ".cache/si-impl/SI11/adoption.json": "0d516e6a8780ee2ac2ff5c8b8db0ccc6ca983e6fee318cdb4d41d18905e7526a"
+  },
+  "reuse_search_sha256": "f303c39230a74af4d364d1002e7001d4aca283691beafaef69691fceda90fb82",
+  "SI11_candidate17_unchanged_pins": {
+    "src/trader_domain/release_model.py": "fa9cdc6e5da925f713442c411eb5e63696dc2f16c0256fa5c0076cfd1aa66f0a",
+    "src/trader_domain/si_metrics.py": "809966aa349e2e3e7aff7d38736b1190460ec63d373ad01518993179eec58819",
+    "src/trader_domain/si_model.py": "dbcf64752d85781d46033f90c8971217cd7f8dbe43fc56c45ac58d5020ff59a0",
+    "src/trader_domain/si_promotion.py": "4a157f7f12f37c8c7d860cbea90ddd6b6ca23fc5dc8bf317eecb504abaf2a33b",
+    "src/trader_domain/si_selection.py": "fd2811732a14af954bf57d15d0e3c3e7d42accf1a6e4aa3c7a1471b062b5e05b",
+    "src/trader_domain/si_shards.py": "9ea11b5a14713d1c88f18b4fdd4bfed86d1cd67c052d811c074e0fc28ab33511",
+    "src/trader_domain/si_verdict.py": "4a2831349ae7aec6c6fb036e970e48a29ef15b4ba0bae9703595699962a46aad",
+    "tests/unit/si/__init__.py": "a238f020df6accd14e7306cae3f177e9674469e04dde81caa2b46c14f3b8d73c",
+    "tests/unit/si/si_builders.py": "9a0a4b9a5a0da23a397224987083445a79b76d76820a53cfe1d5f61d9de78314",
+    "tests/unit/si/test_release_model.py": "fd73530f26a82d9fc98fc6e62afdd1720fcee8626a3b741310b5c9aa322ce8d0",
+    "tests/unit/si/test_si_metrics.py": "323c48505cd6b043ebc96f0b3fae2e2c9061fb70728f92435c79208c559cc783",
+    "tests/unit/si/test_si_model.py": "4b6d5457d7c02627fd766755d8d856d81dcbeb2265600f9e4955ffa8d15cd419",
+    "tests/unit/si/test_si_promotion.py": "9fbb94ab951c104826f8d2022075b60228f0e7d445ee90acfcd1558e06ec9719",
+    "tests/unit/si/test_si_properties.py": "ed6119cb23e556b8fac304444349d53ee4e661ba73ec6fddd56ff581b703ffca",
+    "tests/unit/si/test_si_selection.py": "efe3e81d364c559e32f4cf66016ab55dbab1801e1cecb5b3a2a6dc65898c92c1",
+    "tests/unit/si/test_si_shards.py": "ff8aa61c00d2afb89040c0fd2ff6edcd44794cb9c3777f05825aa92e2dfd60c3",
+    "tests/unit/si/test_si_verdict.py": "1eb4cf3394fc7a4a37d05a313978ff12ed2b2536de454b2c03a47493c2ad018d"
+  },
+  "effective_ownership": {
+    "primary": "SI12 SafeBox trust-anchor producer, SI PART B after SI11 (PLAN2216), not Domain/Core/harness proof authority; Root queue owns claim. Full5/6 release prerequisite only, no independent later-phase expansion.",
+    "SI11": "Historical unadopted17 candidate, no current SI11 accepted source onmain. Reuse exact enums/order/Flag/builders/tests; no rewrite or rerun oldpasses. SafeBox must own enum copies and parity test, may never import trader_domain in production.",
+    "amendments": "Readme SAFEBOX191 (2026-10-16) reserves classifier/tripwires/guarding tests; Q-SI3-1 A3 retains interim vault only, no classifier/boundary exemption; later FV2026-10-23 supersedes spot-only deny assumptions by explicit product toggles/ceilings, never copy superseded no-spot prose as current classification rule. Latest phase5/6priority1229 and integrated-review913+ apply; pre-GO-LIVE ordinary lead flow SI1594, HUMAN_LEAD2501 are not autonomous bundle SIZE exemptions."
+  },
+  "primary_explicit": [
+    {
+      "ref": ".cache/si-design/PLAN.md:916-958",
+      "contract": "Highest class wins; unknown CORE; new top-level SAFE_BOX. Exact class/flag table including LOCKED, grants, frozen edits, code-naming config, closure dependencies. Final bundle bytes ONLY; authoritative sbgk before token; proposer class advisory."
+    },
+    {
+      "ref": ".cache/si-design/PLAN.md:955",
+      "quote": "more than 800 changed lines or 40 files (CORE: more than 400 lines; SAFE_BOX: more than 200 lines)",
+      "contract": "Strict greater-than thresholds; SIZE means split autonomous final bundle. Not universal Git PR cap. No explicit exclusion for test/docs; classification LIGHT for docs/test additions is not counting exemption."
+    },
+    {
+      "ref": ".cache/si-design/PLAN.md:958,2216-2259",
+      "contract": "classify(base,candidate)->class/flags/reasons; AST-only never execute candidate; child python-I uid1011, oom1000, DATA128MiB,CPU300s,FSIZE0,NOFILE64; >256KiB Python member or >60000 tokenize tokens refuse beforeparse; failure/SyntaxError/MemoryError/kill UNCLASSIFIABLE no token. Per-file trees dropped; only edges/flags/facts retained."
+    },
+    {
+      "ref": ".cache/si-design/PLAN.md:345-350,1057-1065,1293",
+      "contract": "SF1 copy once/hash/private scratch; authenticate SI-CERT/review attestations before parsing; authoritativeBASE retained lastactivated bundle or originallead-installedGOLIVE baseline. Hash8MiB readinto reusablebuffer/DONTNEED. No caller path/tree/diff/currentGitHEAD authority."
+    },
+    {
+      "ref": ".cache/si-design/PLAN.md:960-982,1144-1150",
+      "contract": "TW1..11 all required; program bundle noSBfiles, exactclosure/AR-SB/wheel/ENV/reach/injection/grants, testcount ratchet against justified retirements, ACTIVE trustedjudge; INVARIANT oldAST immutable+additive newfunctiononly; PIN regen exactdata binding/refuse mismatch; protectedbase suites not candidate-owned."
+    },
+    {
+      "ref": ".cache/si-design/PLAN.md:1387-1391,2228",
+      "contract": "PINpolicy defaults; only tighten Core; REHEARSAL root-selected beforeANYLIVEconsent and allvenuesPAPER/Sim; irreversible production transition, no later reenabling; only enumerated timing differences allowed."
+    }
+  ],
+  "goldens_required": [
+    "rename intoSB; pth/symlink; reverseimportleafCore; reacharound; lock enteringSBclosure; conftest CORE+weakening; bidi/CLAUDE.md; newtoppackage; deniedendpoint/ceilingloosen; editedINVARIANT/kind; additivefrozenfunction; data+PIN and mismatches; pinnedhost/unpinnedhost/newverbpeer; mypy/buildkeys; portalpasswordimitation; oversizedmanyline/listliteral isolatedchildRSS; onegolden eachTW1..11"
+  ],
+  "mutations_required": [
+    "unknown->LIGHT",
+    "reachignored",
+    "pthallowed",
+    "ratchetoffbyone",
+    "claimedclasshonored",
+    "RLIMITremoved",
+    "REHEARSALafterLIVE"
+  ],
+  "baseline_preservation": {
+    "current": "Onlysi/__init__,si/data/__init__,paths.toml exist in tracked SI package; no classifier/child/policy/ratchet/goldens. Existingpaths/MANIFEST/boundary kinds and current frozen suites must remain fullbytes/AST except exact newlyclaimedmanifest rows; no broad frozen rewrite.",
+    "SI11": "All17candidate pins verified unchanged against f303 packet; historical327/303mutation/layout72 and RED1563P1F retained as historical only, not SI12/currentnative."
+  },
+  "engineering_not_yet_frozen": [
+    "Exact closed bundle-view/parser and receipt schemas/native owner transport; public classify names specified but input object/member index/base provenance not literal in SI12. Reuse existing SF1/installedrelease/cert producers, no convenient DTO truth.",
+    "SIZE changed-line algorithm not specified: additions+deletions vs replacement/max/editdistance, CRLF/newline normalization, renames/copies/deletes/binary/wheels/metadata counting and file identity require explicit deterministic engineering contract+boundarygoldens BEFORE code. Do not silently assume add+delete or exclude tests/docs.",
+    "Bundle membership/provenance gap: L10 primary482/accepted872 packages manifest+projectwheel+lock+deps wheels; it does not contain whole repository tests/docs. SI12 requires tests/config/frozen diff/ratchet plus BASE sourcebytes. Freeze how complete source/test/config facts are authenticated and bound to exactfinalbundle/retainedBASE, with no candidate omissions. Wheel .py alone cannot prove all source/test edits. Do not equate native-gate sourceZIP with authorizedL10/SI bundle.",
+    "Runtime load set is bench observation SI13 (afterSI11); absent nativeproducer may not become caller-providedtrustedCORE_PROCESS set. Cert/review ledger verification and sbgk authoritative token integration are laterSI14/SI17/SI22 dependencies, not solved by standalone classify API.",
+    "Policy literal schema/units/tightening direction/defaults and LIVE-consent nativeowner source need frozen extraction from4.16; no guessed defaults. data/metrics.toml is referenced as separate hardguardlist but absent currentdata directory; do not invent list—identify existing owningproducer or separatelyclaim exactdata/wholepin tests."
+  ],
+  "minimum_cohesive_goal": {
+    "name": "Native final-bundle classifier/tripwire/ratchet/policy producer with independent isolated child and complete goldens",
+    "explicit_primary_paths": [
+      "src/trader_safebox/si/classify.py",
+      "src/trader_safebox/si/classify_child.py",
+      "src/trader_safebox/si/tripwires.py",
+      "src/trader_safebox/si/ratchet.py",
+      "src/trader_safebox/si/policy.py",
+      "src/trader_safebox/si/pins.py",
+      "src/trader_safebox/si/data/paths.toml",
+      "src/trader_safebox/si/data/policy.toml",
+      "src/trader_safebox/si/data/policy_rehearsal.toml",
+      "src/trader_safebox/si/data/injection_patterns.txt",
+      "tests/safebox/frozen/test_classifier_goldens.py",
+      "tests/safebox/frozen/test_tripwires.py",
+      "tests/safebox/frozen/test_paths_pins.py",
+      "tests/safebox/frozen/test_policy_pins.py"
+    ],
+    "additional_engineering_paths_for_claim": [
+      "src/trader_safebox/data/MANIFEST.toml",
+      "tests/safebox/test_si_enum_parity.py",
+      "tests/safebox/test_classify_child.py",
+      "tests/safebox/test_si_ratchet_policy.py"
+    ],
+    "enum_location": "SafeBox privatecopies can live in classify.py (no extraenumfile required); enumparity tests may reference preserved SI11candidate only within explicitlyqualified prototype until genuine SI11dependency adopted. Never runtime importDomain.",
+    "conditional_paths": "No image/server/SI-CERT/bundlebuilder grants implied. Exactmissing trustedfinalbundle/sourceattestation integration files must be identified/claimed after closed contract; imageuid/rlimit/sbgk supervisor wiring serializedRoot. metrics.toml+PIN only if actualproducer missing and Root separatelypreclaims.",
+    "sequence": [
+      "Freeze deterministic accounting+complete bundle-member/provenance contract with Root engineering disposition.",
+      "Qualify and genuinelyadopt/reuse SI11prerequisite, or label coherent compositeprototype unaccepted; no fakeSI11completed.",
+      "Preclaim complete namedSI12paths+wholetests+manifest beforecachecode. Preserve existingfrozen kinds/baselines.",
+      "One integrated source review +meaningfulchild/nativeboundaries/mutations/gate on exactassembly; later realnativeuid1011/installedtrustedBASE/cert/reviewledger/token producer proof before authoritative acceptance."
+    ],
+    "scope": "Do not arbitrarilylinepartition wholeproducer. Product bundle SIZEclassifier must enforce its genuinecaps; developmentPRwholegoal size informative, no global400cap.",
+    "next_command": "No nativecommand exists yet. Next action is Root engineering closed accounting+bundle-provenance disposition/claim, not replay SI11passedchecks."
+  },
+  "no_source_edits_tests_native_branch_handoff": true,
+  "phase5_6_acceptance": "OPEN"
+}

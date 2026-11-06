@@ -1,0 +1,21 @@
+{
+  "status": "ALL_UNRUN",
+  "baseline": "Exact V1 helper plus sole WHOLE V2 test overlay, same parent dependencies. Old public APIs, no newclass/API witness.",
+  "new_selector": [
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_public_call_login_local_context_mismatch_is_not_generic_cleanup_proof",
+      "cases": 12
+    }
+  ],
+  "causal_selectors": [
+    "tests/safebox/attestd/test_helper_client.py::test_public_call_login_local_context_mismatch_is_not_generic_cleanup_proof[False-mismatch-call]",
+    "tests/safebox/attestd/test_helper_client.py::test_public_call_login_local_context_mismatch_is_not_generic_cleanup_proof[False-mismatch-login]",
+    "tests/safebox/attestd/test_helper_client.py::test_public_call_login_local_context_mismatch_is_not_generic_cleanup_proof[True-mismatch-call]",
+    "tests/safebox/attestd/test_helper_client.py::test_public_call_login_local_context_mismatch_is_not_generic_cleanup_proof[True-mismatch-login]"
+  ],
+  "dynamic_param_ids": "Expected literal stacked decorator IDs; AST validates names/case payloads, pytest collection still must confirm generated IDs. Parent may use whole new12scope to avoid ID assumptions.",
+  "baseline_expected": "4 mismatch cases fail original no-global-HOLD/caller CancelledError expectation;8generic/OSError controls remain conservative.",
+  "remedy_whole_cases": 51,
+  "retained_manual_Root": "Unchanged --root-no-start invokes original2nativeRoot schedules only; native x86 Docker Root containment, not UID1120 or officialCLI approval. UNRUN.",
+  "remaining": "Independent review+native source matching and consumer-specific debt qualification before any finding3/fullP6 closure."
+}

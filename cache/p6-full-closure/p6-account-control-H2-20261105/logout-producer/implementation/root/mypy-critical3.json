@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "mypy",
+    "--config-file",
+    "pyproject.toml",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\root\\mypy-cache",
+    "--shadow-file",
+    "deploy/router/supervisor_image.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\root\\files\\deploy\\router\\supervisor_image.py",
+    "--shadow-file",
+    "scripts/deploy/build_image_context.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\root\\files\\scripts\\deploy\\build_image_context.py",
+    "deploy/router/supervisor_image.py",
+    "scripts/deploy/build_image_context.py"
+  ],
+  "exit": 1,
+  "output": "deploy\\router\\supervisor_image.py:1557: error: Incompatible types in assignment (expression has type \"None\", variable has type \"stat_result\")  [assignment]\nFound 1 error in 1 file (checked 2 source files)\n"
+}

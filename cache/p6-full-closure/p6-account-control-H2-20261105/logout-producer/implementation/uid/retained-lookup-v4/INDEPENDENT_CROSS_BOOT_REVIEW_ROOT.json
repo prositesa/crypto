@@ -1,0 +1,11 @@
+{
+  "status": "CONFIRMED_P2_SOURCE_INTEROP_MISMATCH_NOT_NATIVE_PROOF",
+  "reviewer": "Root nonauthor UID12",
+  "packet_ready": "d2dd92c447de4c31da0b8b71dee5bbcf9ae08d1e84847c98370c6512a0e9361e",
+  "helper_source_sha256": "4a49bbc78ca6dba75faf6b22ebae039625b7edfa93ec47639aa916bdd6fffd5d",
+  "offending_guard": "account_wire.require(condition=(first.boot_id, first.time_namespace) == (request.boot_id, request.time_namespace))",
+  "contract": "V4 oldboot/time fields historical DATA; current transport separately authenticated by _LocalClockView/_clock_reply, same current native domain beforeafter and fixedIOdeadline",
+  "remedy": "Remove historical-current equality only; retain fresh native local/root domain/peer/birth/rollback/framebudget/ownership and beforeafter current-domain checks. Old RUN/STATUS/CLOCK closure unchanged. Nativehistorical-compatibility is testrequired, no manufactured actual reboot/authority claim.",
+  "native": "UNRUN; oldpacketFROZENpreserved; narrowv2 author after Root disposition",
+  "phase_closed": false
+}

@@ -1,0 +1,20 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+    runpy.run_module(module,run_name='__main__')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 234, in run_module
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/tests/unit/deploy/test_account_operation_policy_projection.py", line 388, in <module>
+    print(json.dumps(native_filesystem_witness(), sort_keys=True))  # noqa: T201 -- Explicit native receipt.
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/tests/unit/deploy/test_account_operation_policy_projection.py", line 367, in native_filesystem_witness
+    controls = _native_publish_controls(generation, data)
+  File "/work/tests/unit/deploy/test_account_operation_policy_projection.py", line 292, in _native_publish_controls
+    assert coordinator.lock_observations == [True, True]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T22:28:05.807854+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 52184, "steps": {"snapshot": {"exit": 0, "seconds": 101.5, "tail": "{\"files\": 2272, \"directories\": 184, \"skipped\": 0}", "files": 2272, "directories": 184, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 1, "seconds": 0.9, "tail": ""}}}

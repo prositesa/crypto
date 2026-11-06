@@ -1,0 +1,27 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+    runpy.run_module(module,run_name='__main__')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 234, in run_module
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/tests/unit/deploy/test_account_operation_policy_projection.py", line 386, in <module>
+    print(json.dumps(native_filesystem_witness(), sort_keys=True))  # noqa: T201 -- Explicit native receipt.
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/tests/unit/deploy/test_account_operation_policy_projection.py", line 365, in native_filesystem_witness
+    controls = _native_publish_controls(generation, data)
+  File "/work/tests/unit/deploy/test_account_operation_policy_projection.py", line 282, in _native_publish_controls
+    owner = native_owner(patch, coordinator)
+  File "/work/tests/unit/deploy/test_account_operation_policy_projection.py", line 273, in native_owner
+    owner = owner_data(patch, PolicyData(None))
+  File "/work/tests/unit/deploy/test_account_operation_policy_projection.py", line 114, in owner_data
+    owner._release = image.BrainRelease(Path("/fixture-DATA"), "1.0.0-data", 1, "b" * 64, "c" * 64)
+                     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 8, in __init__
+  File "/work/deploy/router/supervisor_image.py", line 803, in __post_init__
+    raise ImageError("IMAGE brain release identity refused")
+deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T19:39:07.531044+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 52228, "steps": {"snapshot": {"exit": 0, "seconds": 46.2, "tail": "{\"files\": 2272, \"directories\": 184, \"skipped\": 0}", "files": 2272, "directories": 184, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 1, "seconds": 0.6, "tail": ""}}}

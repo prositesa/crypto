@@ -1,0 +1,37 @@
+{
+  "status": "CORRECTED_IMMUTABLE_SOURCE_IDENTITY_SOURCE_ONLY",
+  "original_report": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\ROOT_IMAGE_FACTORY_BINDING_AUDIT_UID_20261106.json",
+  "original_sha256": "6005285aeaf2db6d799d9809e89305b5e3239dd52321236a4c79f634366e8b61",
+  "original_identity_status": "HISTORICAL_UNQUALIFIED: HEAD60ab plus dirty metadata adoption; not committed60ab inventory",
+  "corrected_source_commit": "7b556bdb76c3df944caf4adb5061fd8951b02677",
+  "git_show_only": true,
+  "recorded_pin_count": 19,
+  "corrected_source_pins": {
+    "deploy/router/.dockerignore": "5db703916bd6afa6b9c2fdc865b4428adeb63a0d14afa669b5205015f8b19187",
+    "deploy/router/Dockerfile": "828184a650f4d289e6a1288a697dde22fbf1db3f54f5ca9c1c3c62b22e10d109",
+    "deploy/router/bootstrap.toml": "eea4bf545dc8d9ef757c031d79cd400b40441e2b9b0eb9fd401bef283094a625",
+    "deploy/router/brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+    "deploy/router/brain_root_policy.py": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33",
+    "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+    "deploy/router/entrypoint.sh": "2222c22cfae5cbe4fbc89dcc5e50584079b9db98201efc0e22d75ea0931a186d",
+    "deploy/router/health.sh": "7796ffffae17fbf81d2de21e8f785b861bd2c332cb332eae3375e037cb11f369",
+    "deploy/router/profile.sh": "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0",
+    "deploy/router/sshd_config": "74227a44821d7eaa6816e9f3337bba0594ff308b989458612ac3502d558c1e5e",
+    "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+    "deploy/router/supervisor_image.py": "5a606e3356aac209e4ae000025f5923aadd6cf814faa0de1d448fe02ab32b860",
+    "deploy/router/wrappers.sh": "990e780fd11f0586e69410567ca8e2ed125a8300e7f14b852c09a19ec385631c",
+    "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "scripts/container_checks.py": "53ec803fc41919b10d4641a36da8aa159eca8908836cd91e33ecd1a16a539250",
+    "scripts/deploy/build_image_context.py": "e945514adbaefa844f1170345eae04d52bffa38d28cdb396446acf03955f53a8",
+    "src/trader_safebox/data/MANIFEST.toml": "0d4cc07006492e111109b3c460717385abe6ce98e395ac6b5c60df76f5c47b1c",
+    "tests/unit/deploy/test_container_checks.py": "9a46385602d9e444135fd8fdd8c90170a00e2b642d22c88968d28e85fda1edd6",
+    "tests/unit/deploy/test_image_context.py": "c6524bda48e40e73c74be84a9e69eee3522c15e152dec1a9f976b302504e7a35"
+  },
+  "recorded_vs_immutable_mismatches": {},
+  "actual_committed_60ab_pins": {
+    "deploy/router/brain_spawn_helper.py": "2035db352067b59015cbd6d20b7ff9f69576a7e3a708416e8c0efa92e6de7884",
+    "src/trader_safebox/data/MANIFEST.toml": "1b7775a751a5414667ef23cf64883959a39600ceb86c84f78a5b6f937c0e0bcf"
+  },
+  "unchanged_findings": "Seven SOURCE_FILES misses/eight baked paths+aliases and wheel binding gap unchanged; Docker8281/builder e945/containerchecker53ec exact; owner findings reused as source-only. No test/native/factory acceptance.",
+  "frozen_manifest_qualification": "Root freeze82483 pending; git blobs qualified here, no mutable tree read or claim manifest compared."
+}

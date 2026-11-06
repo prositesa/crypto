@@ -1,0 +1,2884 @@
+--- a/src/trader/agent/brain/accounts.py
++++ b/src/trader/agent/brain/accounts.py
+@@ -38,6 +38,8 @@
+ from trader_domain.clock import NS_PER_S
+ 
+ if TYPE_CHECKING:
++    from collections.abc import Callable, Iterable, Iterator
++
+     from trader_domain.brain_catalog import ProviderId, TermsStatus, VendorPlan
+ 
+ type _Admin = BrainAdminRecord | BrainAdminRecordV2
+@@ -182,22 +184,77 @@
+             self.waiting[provider] = (len(history) - 1, old.account_id)
+ 
+ 
++def _abort_if_requested(abort: Callable[[], None] | None) -> None:
++    if abort is not None:
++        abort()  # Return values confer no proof and never skip a validation.
++
++
++def _checked_rows[T](rows: Iterable[T], abort: Callable[[], None] | None) -> Iterator[T]:
++    if abort is None:
++        return iter(rows)
++    return _aborting_rows(rows, abort)
++
++
++def _aborting_rows[T](rows: Iterable[T], abort: Callable[[], None]) -> Iterator[T]:
++    for row in rows:
++        abort()
++        yield row
++        abort()
++
++
++def _retry_native_prefix(
++    entries: tuple[JournalEntry, ...], abort: Callable[[], None]
++) -> tuple[JournalEntry, ...] | None:
++    """Same full chain validation with aborts OUTSIDE parse-error handling."""
++    native: list[JournalEntry] = []
++    expected = GENESIS_HASH
++    _abort_if_requested(abort)
++    for position, source in enumerate(_checked_rows(entries, abort)):
++        try:
++            raw = source.line()
++        except (ValueError, TypeError):
++            return None
++        _abort_if_requested(abort)
++        try:
++            entry = read_entry(raw, position=position)
++        except (ValueError, TypeError):
++            return None
++        _abort_if_requested(abort)
++        if entry.prev_hash != expected:
++            return None
++        native.append(entry)
++        expected = entry.record_hash
++    _abort_if_requested(abort)
++    return tuple(native)
++
++
+ def _remove_retry_completion(  # noqa: C901, PLR0911, PLR0912 -- Complete ordered prefix/lineage refusal, no supplied approval flag.
+     entries: tuple[JournalEntry, ...],
+     provider: ProviderId,
+     account: str,
+     added_hash: str,
++    *,
++    abort: Callable[[], None] | None = None,
+ ) -> JournalEntry | None:
+     """Pure prefix-derived eligibility, never a supplied ready/result DTO.
+ 
+     The live writer calls fresh AccountBook.of(actualJournal). A retry is consumed
+     by its new HUMAN record; another needs that attempt's own native completion.
+     """
+-    try:
+-        native = verify_chain(tuple(entry.line() for entry in entries))
+-    except (ValueError, TypeError):
+-        return None
+-    by_hash = {entry.record_hash: (index, entry) for index, entry in enumerate(native)}
++    if abort is None:
++        try:
++            native = verify_chain(tuple(entry.line() for entry in entries))
++        except (ValueError, TypeError):
++            return None
++    else:
++        checked = _retry_native_prefix(entries, abort)
++        if checked is None:
++            return None
++        native = checked
++    by_hash = {
++        entry.record_hash: (index, entry)
++        for index, entry in enumerate(_checked_rows(native, abort))
++    }
+     additions = by_hash.get(added_hash)
+     if additions is None:
+         return None
+@@ -212,7 +269,7 @@
+         return None
+     humans = [
+         (index, entry)
+-        for index, entry in enumerate(native)
++        for index, entry in enumerate(_checked_rows(native, abort))
+         if isinstance(entry.record, _ADMIN_TYPES)
+         and type(entry.record) in _ADMIN_TYPES
+         and (entry.record.provider_id, entry.record.account_id) == (provider, account)
+@@ -226,7 +283,7 @@
+         return None
+     operations = [
+         (index, entry)
+-        for index, entry in enumerate(native)
++        for index, entry in enumerate(_checked_rows(native, abort))
+         if isinstance(entry.record, AccountOperationRecordV1)
+         and type(entry.record) is AccountOperationRecordV1
+         and (entry.record.provider_id, entry.record.account_id) == (provider, account)
+@@ -238,7 +295,10 @@
+     record = terminal.record
+     if not isinstance(record, AccountOperationRecordV1):
+         return None
+-    if tuple(cast("AccountOperationRecordV1", entry.record).stage for _, entry in operations) != (
++    if tuple(
++        cast("AccountOperationRecordV1", entry.record).stage
++        for _, entry in _checked_rows(operations, abort)
++    ) != (
+         "INTENT",
+         "PUBLISHED",
+         "DISPATCH_CLAIMED",
+@@ -248,7 +308,7 @@
+     if any(
+         cast("AccountOperationRecordV1", entry.record).operation_id != record.operation_id
+         or cast("AccountOperationRecordV1", entry.record).admin_record_hash != human.record_hash
+-        for _, entry in operations
++        for _, entry in _checked_rows(operations, abort)
+     ):
+         return None
+     result, request = record.result, record.request
+@@ -339,6 +399,7 @@
+         return None
+     # Full result/request correlation is also enforced by the native record codec;
+     # revalidate above through verify_chain instead of trusting model instances.
++    _abort_if_requested(abort)
+     return terminal
+ 
+ 
+@@ -347,12 +408,17 @@
+ 
+     __slots__ = ("_accounts", "_activations", "_entries")
+ 
+-    def __init__(self, entries: tuple[JournalEntry, ...]) -> None:
+-        if type(entries) is not tuple or any(type(e) is not JournalEntry for e in entries):
++    def __init__(
++        self, entries: tuple[JournalEntry, ...], *, abort: Callable[[], None] | None = None
++    ) -> None:
++        _abort_if_requested(abort)
++        if type(entries) is not tuple or any(
++            type(e) is not JournalEntry for e in _checked_rows(entries, abort)
++        ):
+             raise JournalBrokenError
+         self._entries = entries
+         projection = _Projection()
+-        for index, entry in enumerate(entries):
++        for index, entry in enumerate(_checked_rows(entries, abort)):
+             record = entry.record
+             if isinstance(record, ProviderStateRecord):
+                 projection.state(record)
+@@ -372,6 +438,7 @@
+                             record.provider_id,
+                             existing.account_id,
+                             existing.added_hash,
++                            abort=abort,
+                         )
+                         is not None
+                     ):
+@@ -381,18 +448,39 @@
+                 elif record.verb is AdminVerb.ACCOUNT_ACTIVATE:
+                     projection.activate(entry, record, record.provider_id)
+         self._accounts = dict(
+-            sorted(projection.accounts.items(), key=lambda kv: (kv[0][0].value, kv[0][1]))
++            sorted(
++                _checked_rows(projection.accounts.items(), abort),
++                key=lambda kv: (kv[0][0].value, kv[0][1]),
++            )
+         )
+         self._activations = {
+-            provider: tuple(rows) for provider, rows in projection.activations.items()
++            provider: tuple(_checked_rows(rows, abort))
++            for provider, rows in _checked_rows(projection.activations.items(), abort)
+         }
++        _abort_if_requested(abort)
+ 
+     @classmethod
+-    def of(cls, journal: BrainJournal) -> AccountBook:
+-        """Fresh native validation of the actual owner's replay (class dispatch only)."""
++    def of(cls, journal: BrainJournal, *, abort: Callable[[], None] | None = None) -> AccountBook:
++        """Fresh full native replay; callbacks only abort, never replace any check."""
++        if abort is None:
++            if type(journal) is not BrainJournal:
++                raise JournalBrokenError
++            return cls(tuple(read_entry(entry.line()) for entry in BrainJournal.replay(journal)))
++        _abort_if_requested(abort)
+         if type(journal) is not BrainJournal:
+             raise JournalBrokenError
+-        return cls(tuple(read_entry(entry.line()) for entry in BrainJournal.replay(journal)))
++        snapshot = BrainJournal.replay(journal)
++        _abort_if_requested(abort)
++        entries: list[JournalEntry] = []
++        for source in _checked_rows(snapshot, abort):
++            raw = source.line()
++            _abort_if_requested(abort)
++            entry = read_entry(raw)
++            _abort_if_requested(abort)
++            entries.append(entry)
++        result = cls(tuple(entries), abort=abort)
++        _abort_if_requested(abort)
++        return result
+ 
+     def with_record(self, record: BrainAdminRecord | BrainAdminRecordV2) -> AccountBook:
+         """The projection after appending ``record`` (pure; nothing is written)."""
+@@ -452,9 +540,10 @@
+             return pending, None
+         return active, pending
+ 
+-    def digest(self) -> str:
++    def digest(self, *, abort: Callable[[], None] | None = None) -> str:
+         """Canonical SHA-256 of accounts and activations; journal hashes stay out."""
+-        return canonical_sha256(
++        _abort_if_requested(abort)
++        result = canonical_sha256(
+             {
+                 "accounts": tuple(
+                     (
+@@ -465,7 +554,7 @@
+                         row.added_utc_ns,
+                         row.removed_utc_ns,
+                     )
+-                    for row in self._accounts.values()
++                    for row in _checked_rows(self._accounts.values(), abort)
+                 ),
+                 "activations": tuple(
+                     (
+@@ -476,11 +565,15 @@
+                         a.generation,
+                         a.effective_utc_ns,
+                     )
+-                    for provider in sorted(self._activations, key=lambda p: p.value)
+-                    for a in self._activations[provider]
++                    for provider in _checked_rows(
++                        sorted(self._activations, key=lambda p: p.value), abort
++                    )
++                    for a in _checked_rows(self._activations[provider], abort)
+                 ),
+             }
+         )
++        _abort_if_requested(abort)
++        return result
+ 
+ 
+ def _account(record: _Admin) -> str:
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -19,7 +19,7 @@
+ from dataclasses import dataclass, replace
+ from enum import StrEnum
+ from types import MappingProxyType
+-from typing import TYPE_CHECKING, Final, Protocol
++from typing import TYPE_CHECKING, Final, Protocol, cast
+ from urllib.parse import urlsplit
+ 
+ from trader.agent.brain.accounts import AccountBook
+@@ -64,6 +64,8 @@
+ from trader_domain.brain_specs import ProviderSpec, model_accepted, paste_code_accepted
+ from trader_domain.brain_wire import (
+     SIGNIN_FINAL_STATES,
++    AccountOperationLookupControlV1,
++    AccountOperationLookupReportV1,
+     AccountOperationReportV1,
+     AccountStatusCheckV1,
+     AccountStatusReportV1,
+@@ -1572,16 +1574,34 @@
+                 raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
+             check(provider)
+ 
+-    def account_operation_report(self, session: Session, report: AccountOperationReportV1) -> None:
+-        if (
+-            self.runner_session(session.provider_id) is not session
+-            or type(report) is not AccountOperationReportV1
+-        ):
++    def _discard_lookup_control(
++        self, session: Session, control: AccountOperationLookupControlV1
++    ) -> None:
++        self._outbox = deque(
++            (owner, frame)
++            for owner, frame in self._outbox
++            if not (owner is session and frame.body is control)
++        )
++
++    def account_operation_report(
++        self, session: Session, report: AccountOperationReportV1 | AccountOperationLookupReportV1
++    ) -> None:
++        if self.runner_session(session.provider_id) is not session or type(report) not in {
++            AccountOperationReportV1,
++            AccountOperationLookupReportV1,
++            AccountOperationLookupControlV1,
++        }:
+             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+         owner = self._account_operation_retirement
+         if owner is None:
+             raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
+-        owner.observe_runner_report(session, report)
++        if type(report) is AccountOperationLookupReportV1:
++            observer = getattr(owner, "observe_lookup_report", None)
++            if not callable(observer):
++                raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
++            observer(session, report)
++        else:
++            owner.observe_runner_report(session, cast("AccountOperationReportV1", report))
+ 
+     def account_operation_signed_out(self, session: Session, account: str) -> None:
+         """Local projection only, called by the fsynced native completion owner."""
+@@ -1887,7 +1907,19 @@
+                 return
+             self._signin_delivery.add(view.session_id)
+         try:
+-            await self._send(session, frame)
++            if type(frame.body) is AccountOperationLookupControlV1:
++                remaining = getattr(
++                    self._account_operation_retirement, "lookup_control_remaining", None
++                )
++                if not callable(remaining):
++                    raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
++                duration = remaining(session, frame.body)
++                if type(duration) is not int or duration <= 0:
++                    return
++                async with asyncio.timeout(duration / NS_PER_S):
++                    await self._send(session, frame)
++            else:
++                await self._send(session, frame)
+         except (OSError, RuntimeError, TimeoutError):
+             target = getattr(frame.body, "session_id", None)
+             view = None if target is None else self._signins.get(target)
+--- a/src/trader/sys/service/brain_account_operation.py
++++ b/src/trader/sys/service/brain_account_operation.py
+@@ -8,10 +8,12 @@
+ 
+ import hashlib
+ import itertools
++import secrets
+ import socket
+ import struct
++from contextlib import contextmanager
+ from dataclasses import dataclass
+-from typing import cast
++from typing import TYPE_CHECKING, Literal, cast
+ 
+ from trader.agent.brain.accounts import AccountBook
+ from trader.agent.brain.journal import BrainJournal
+@@ -27,6 +29,7 @@
+ from trader_domain.brain_catalog import UID_OF, ProviderId
+ from trader_domain.brain_ids import MAX_INT64
+ from trader_domain.brain_records import (
++    GENESIS_HASH,
+     AccountOperationRecordV1,
+     AdminVerb,
+     BrainAdminRecord,
+@@ -39,6 +42,11 @@
+     AccountOperationClaimV1,
+     AccountOperationCompletionAckV1,
+     AccountOperationCurrentV1,
++    AccountOperationHistoryV1,
++    AccountOperationLookupAckV1,
++    AccountOperationLookupCompleteV1,
++    AccountOperationLookupControlV1,
++    AccountOperationLookupReportV1,
+     AccountOperationReportV1,
+     AccountOperationRequestV1,
+     AccountOperationResultV1,
+@@ -46,6 +54,10 @@
+     LinkVerb,
+ )
+ from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
++
++if TYPE_CHECKING:
++    from collections.abc import Callable, Iterable, Iterator
++
+ 
+ _ATTESTD_UID = 1120
+ 
+@@ -113,6 +125,9 @@
+         self._installation = runtime._installation_owner  # noqa: SLF001 -- Captured actual factory-bound owner, never a desired spec.
+         self.budgets = AccountOperationBudgetOwner(runtime)
+         self._pending: dict[str, _PendingOperation] = {}
++        self._lookups: dict[
++            ProviderId, tuple[Session, AccountOperationLookupControlV1, int, int]
++        ] = {}
+         self._closed = False
+         self._recovered = False
+ 
+@@ -377,6 +392,283 @@
+         self.contexts.check_operation_retired(request)
+         return related[-1]
+ 
++    def _lookup_check(self, started: int, deadline: int) -> Callable[[], None]:
++        last = started
++
++        def check() -> None:
++            nonlocal last
++            self._inputs()
++            _need(not self._closed and self._recovered)
++            now = self._clock.monotonic_ns()
++            _need(type(now) is int and last <= now < deadline)
++            last = now
++
++        check()
++        return check
++
++    def _lookup_budget(self) -> tuple[Callable[[], None], int, int]:
++        """One actual Core frame budget; no per-stage renewal or effect expiry reuse."""
++        self._inputs()
++        frame_ms = self.runtime.settings.frame_timeout_ms
++        started = self._clock.monotonic_ns()
++        _need(type(frame_ms) is int and frame_ms > 0 and type(started) is int and started >= 0)
++        deadline = started + frame_ms * 1_000_000
++        return self._lookup_check(started, deadline), started, deadline
++
++    @contextmanager
++    def _lookup_entry(self, provider: ProviderId) -> Iterator[tuple[Callable[[], None], int, int]]:
++        check, started, deadline = self._lookup_budget()
++        before = self._lookups.get(provider)
++        try:
++            yield check, started, deadline
++            check()
++        except BaseException:
++            current = self._lookups.get(provider)
++            if current is not None and current is not before:
++                del self._lookups[provider]
++                self.runtime._discard_lookup_control(current[0], current[1])  # noqa: SLF001 -- Exact newly queued metadata only.
++            raise
++
++    @staticmethod
++    def _lookup_rows(
++        entries: Iterable[JournalEntry], check: Callable[[], None]
++    ) -> Iterator[JournalEntry]:
++        for entry in entries:
++            check()
++            yield entry
++            check()
++
++    def _lookup_entries(self, check: Callable[[], None]) -> tuple[JournalEntry, ...]:
++        # replay() snapshots already recovered native objects; it does no read/decode.
++        # Never use eager _entries()/verify_chain() before the budgeted parse frontier.
++        check()
++        snapshot = BrainJournal.replay(self._journal)
++        check()
++        expected = GENESIS_HASH
++        entries: list[JournalEntry] = []
++        for position, source in enumerate(self._lookup_rows(snapshot, check)):
++            raw = source.line()
++            check()
++            entry = read_entry(raw, position=position)
++            check()
++            _need(entry.prev_hash == expected)
++            entries.append(entry)
++            expected = entry.record_hash
++            check()
++        _need(self._journal.tip == expected)
++        check()
++        return tuple(entries)
++
++    def _lookup_human_anchors(
++        self,
++        entries: tuple[JournalEntry, ...],
++        related: list[JournalEntry],
++        request: AccountOperationRequestV1,
++        check: Callable[[], None],
++    ) -> None:
++        """Budgeted original HUMAN/addition identity, not current account permission."""
++        positions = {
++            entry.record_hash: index
++            for index, entry in enumerate(self._lookup_rows(entries, check))
++        }
++        ancestor = next(
++            (
++                entry
++                for entry in self._lookup_rows(entries, check)
++                if entry.record_hash == request.admin_record_hash
++            ),
++            None,
++        )
++        _need(
++            ancestor is not None
++            and type(ancestor.record) is BrainAdminRecord
++            and cast("object", ancestor.record.actor) == "HUMAN"
++            and ancestor.record.provider_id is request.provider_id
++            and ancestor.record.account_id == request.account_id
++            and ancestor.record.verb
++            is (
++                AdminVerb.ACCOUNT_REMOVE
++                if request.purpose == "REMOVE"
++                else AdminVerb.ACCOUNT_SIGNOUT
++            )
++        )
++        _need(
++            ancestor is not None
++            and positions[ancestor.record_hash] < positions[related[0].record_hash]
++        )
++        first = cast("AccountOperationRecordV1", related[0].record)
++        _need(
++            all(
++                cast("AccountOperationRecordV1", e.record).account_add_record_hash
++                == first.account_add_record_hash
++                for e in self._lookup_rows(related, check)
++            )
++        )
++        addition = next(
++            (
++                entry
++                for entry in self._lookup_rows(entries, check)
++                if entry.record_hash == first.account_add_record_hash
++            ),
++            None,
++        )
++        _need(
++            addition is not None
++            and isinstance(addition.record, (BrainAdminRecord, BrainAdminRecordV2))
++            and addition.record.verb is AdminVerb.ACCOUNT_ADD
++            and addition.record.provider_id is request.provider_id
++            and addition.record.account_id == request.account_id
++        )
++        _need(
++            addition is not None
++            and ancestor is not None
++            and positions[addition.record_hash] < positions[ancestor.record_hash]
++        )
++        _need(
++            request.operation_id
++            == canonical_sha256(
++                {
++                    "format": "brain.account-operation.id.v1",
++                    "purpose": request.purpose,
++                    "provider_id": request.provider_id.value,
++                    "account_id": request.account_id,
++                    "request_id": request.request_id,
++                    "admin_record_hash": request.admin_record_hash,
++                    "account_add_record_hash": first.account_add_record_hash,
++                }
++            )
++        )
++
++    def _lookup_history(
++        self,
++        operation_id: str,
++        check: Callable[[], None],
++        entries: tuple[JournalEntry, ...] | None = None,
++    ) -> tuple[AccountOperationRequestV1, JournalEntry, JournalEntry]:
++        """Reconstruct historical identity from this journal, never a caller pending DTO."""
++        _need(not self._closed and self._recovered)
++        check()
++        entries = self._lookup_entries(check) if entries is None else entries
++        related = [
++            entry
++            for entry in self._lookup_rows(entries, check)
++            if isinstance(entry.record, AccountOperationRecordV1)
++            and entry.record.operation_id == operation_id
++        ]
++        minimum_records = 4
++        _need(len(related) >= minimum_records)
++        claim_record = cast("AccountOperationRecordV1", related[2].record)
++        _need(claim_record.stage == "DISPATCH_CLAIMED" and claim_record.request is not None)
++        if claim_record.request is None:
++            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++        request = AccountOperationRequestV1.model_validate_json(
++            canonical_bytes(claim_record.request.model_dump(mode="json"))
++        )
++        check()
++        stages = [
++            cast("AccountOperationRecordV1", e.record).stage
++            for e in self._lookup_rows(related, check)
++        ]
++        _need(stages[:3] == ["INTENT", "PUBLISHED", "DISPATCH_CLAIMED"])
++        tail = stages[3:]
++        if tail and tail[0] == "REVOKED":
++            tail = tail[1:]
++        _need(tail == ["TERMINAL"] or (bool(tail) and all(x == "UNKNOWN" for x in tail)))
++        _need(
++            all(
++                cast("AccountOperationRecordV1", entry.record).result is None
++                for entry in self._lookup_rows(related[3:-1], check)
++            )
++        )
++        for previous, current in itertools.pairwise(self._lookup_rows(related, check)):
++            _need(
++                cast("AccountOperationRecordV1", current.record).previous_operation_record_hash
++                == previous.record_hash
++            )
++        _need(
++            related[0].record_hash == request.intent_record_hash
++            and related[1].record_hash == request.publication_record_hash
++        )
++        for entry in self._lookup_rows(related, check):
++            record = cast("AccountOperationRecordV1", entry.record)
++            _need(
++                all(
++                    getattr(record, key) == getattr(request, key)
++                    for key in (
++                        "provider_id",
++                        "account_id",
++                        "purpose",
++                        "request_id",
++                        "operation_id",
++                        "admin_record_hash",
++                    )
++                )
++            )
++            _need(record.stage == "INTENT" or record.start_nonce == request.start_nonce)
++        publication = cast("AccountOperationRecordV1", related[1].record)
++        _need(publication.context_sha256 == request.context_sha256)
++        _need(
++            all(
++                cast("AccountOperationRecordV1", entry.record).context_sha256
++                == request.context_sha256
++                for entry in self._lookup_rows(related[1:], check)
++            )
++        )
++        _need(
++            all(
++                (
++                    cast("AccountOperationRecordV1", entry.record).budget_policy_sha256,
++                    cast("AccountOperationRecordV1", entry.record).installation_sha256,
++                )
++                == (publication.budget_policy_sha256, publication.installation_sha256)
++                for entry in self._lookup_rows(related[1:], check)
++            )
++        )
++        claim = cast("AccountOperationRecordV1", related[2].record)
++        terminal = cast("AccountOperationRecordV1", related[-1].record)
++        _need(claim.request == request and terminal.request == request)
++        if terminal.result is not None:
++            _need(terminal.result.core_dispatch_claim_sha256 == related[2].record_hash)
++            for key in (
++                "provider_id",
++                "account_id",
++                "purpose",
++                "request_id",
++                "operation_id",
++                "admin_record_hash",
++                "intent_record_hash",
++                "publication_record_hash",
++                "context_sha256",
++                "start_nonce",
++            ):
++                _need(getattr(terminal.result, key) == getattr(request, key))
++        _need(terminal.stage != "TERMINAL" or terminal.result is not None)
++        self._lookup_human_anchors(entries, related, request, check)
++        for entry in self._lookup_rows(related[2:], check):
++            row = cast("AccountOperationRecordV1", entry.record)
++            _need(row.request == request)
++            if row.result is not None:
++                _need(row.result.core_dispatch_claim_sha256 == related[2].record_hash)
++                for key in (
++                    "provider_id",
++                    "account_id",
++                    "purpose",
++                    "request_id",
++                    "operation_id",
++                    "admin_record_hash",
++                    "intent_record_hash",
++                    "publication_record_hash",
++                    "context_sha256",
++                    "start_nonce",
++                ):
++                    _need(getattr(row.result, key) == getattr(request, key))
++        check()
++        self.contexts.check_operation_retired(request)
++        check()
++        _need(bool(entries) and self._journal.tip == entries[-1].record_hash)
++        check()
++        return request, related[2], related[-1]
++
+     def preflight(self, action: AdminActionV2) -> None:
+         """Pure admission before HUMAN metadata effect; repeat mutable fences afterward."""
+         self._inputs()
+@@ -402,6 +694,306 @@
+                 for row in latest.values()
+             )
+         )
++
++    def history(self, operation_id: str, nonce: str) -> AccountOperationHistoryV1:
++        check, _started, _deadline = self._lookup_budget()
++        request, claim, last = self._lookup_history(operation_id, check)
++        record = cast("AccountOperationRecordV1", last.record)
++        reply = AccountOperationHistoryV1(
++            format="brain.account-operation.history.reply.v1",
++            nonce=nonce,
++            operation_id=request.operation_id,
++            request=request,
++            request_sha256=canonical_sha256(request.model_dump(mode="json")),
++            core_dispatch_claim_sha256=claim.record_hash,
++            record_hash=last.record_hash,
++            stage=cast("Literal['UNKNOWN', 'TERMINAL']", record.stage),
++            result=record.result,
++            result_sha256=None
++            if record.result is None
++            else canonical_sha256(record.result.model_dump(mode="json")),
++        )
++        check()
++        return reply
++
++    def complete_lookup(
++        self, peer: socket.socket, value: AccountOperationLookupCompleteV1, nonce: str
++    ) -> AccountOperationLookupAckV1:
++        check, _started, _deadline = self._lookup_budget()
++        # Only the endpoint's actual UID1120 socket may submit native Root metadata.
++        _need(type(peer) is socket.socket and peer.family == socket.AF_UNIX)
++        _need(peer.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE) == socket.SOCK_STREAM)
++        native = peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
++        _need(struct.unpack("3i", native)[1] == _ATTESTD_UID)
++        value = AccountOperationLookupCompleteV1.model_validate_json(
++            canonical_bytes(value.model_dump(mode="json"))
++        )
++        check()
++        _need(value.nonce == nonce)
++        request, claim, last = self._lookup_history(value.request.operation_id, check)
++        _need(request == value.request and claim.record_hash == value.core_dispatch_claim_sha256)
++        record = cast("AccountOperationRecordV1", last.record)
++        _need(record.stage == "UNKNOWN")
++        retained = last.record_hash != value.expected_record_hash
++        if retained:
++            _need(
++                record.previous_operation_record_hash == value.expected_record_hash
++                and record.result == value.result
++            )
++            previous = value.expected_record_hash
++        else:
++            _need(record.result is None)
++            previous = last.record_hash
++        # Re-read the whole prefix/native absence immediately before the synchronous append.
++        fresh_request, fresh_claim, fresh = self._lookup_history(request.operation_id, check)
++        _need(
++            (fresh_request, fresh_claim.record_hash, fresh.record_hash)
++            == (request, claim.record_hash, last.record_hash)
++        )
++        _need(
++            peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i")) == native
++        )
++        check()
++        if not retained:
++            last = self._journal.append(
++                AccountOperationRecordV1.model_validate(
++                    {
++                        **record.body(),
++                        "at_utc_ns": self._clock.now_utc_ns(),
++                        "previous_operation_record_hash": previous,
++                        "result": value.result,
++                    },
++                    strict=True,
++                )
++            )
++        check()
++        reply = AccountOperationLookupAckV1(
++            format="brain.account-operation.lookup-complete.reply.v1",
++            nonce=nonce,
++            operation_id=request.operation_id,
++            request_sha256=canonical_sha256(request.model_dump(mode="json")),
++            core_dispatch_claim_sha256=claim.record_hash,
++            root_claim_sha256=value.root_claim_sha256,
++            root_terminal_sha256=value.root_terminal_sha256,
++            result_sha256=canonical_sha256(value.result.model_dump(mode="json")),
++            previous_record_hash=previous,
++            record_hash=last.record_hash,
++            stage="UNKNOWN",
++            state="RETAINED_IDENTICAL" if retained else "COMMITTED",
++        )
++        check()
++        return reply
++
++    def _retained_lookup_action(
++        self,
++        action: AdminActionV2,
++        *,
++        check: Callable[[], None],
++        started: int,
++        deadline: int,
++    ) -> tuple[JournalEntry, bool] | None:
++        """One budgeted HUMAN replay; absence is never inferred from a partial prefix."""
++        _need(type(action) is AdminActionV2)
++        action = AdminActionV2.model_validate_json(canonical_bytes(action.model_dump(mode="json")))
++        check()
++        entries = self._lookup_entries(check)
++        records = [
++            entry
++            for entry in self._lookup_rows(entries, check)
++            if isinstance(entry.record, AccountOperationRecordV1)
++            and entry.record.request_id == action.request_id
++        ]
++        check()
++        if not records:
++            return None
++        first = cast("AccountOperationRecordV1", records[0].record)
++        ancestor = next(
++            (
++                entry
++                for entry in self._lookup_rows(entries, check)
++                if entry.record_hash == first.admin_record_hash
++            ),
++            None,
++        )
++        _need(ancestor is not None and type(ancestor.record) is BrainAdminRecord)
++        if ancestor is None:
++            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++        _need(cast("BrainAdminRecord", ancestor.record).actor == "HUMAN")
++        _need(
++            all(
++                getattr(ancestor.record, key) == getattr(action, key)
++                for key in ("verb", "provider_id", "account_id", "device_id")
++            )
++        )
++        _need(action.verb in {AdminVerb.ACCOUNT_SIGNOUT, AdminVerb.ACCOUNT_REMOVE})
++        _need(
++            all(
++                cast("AccountOperationRecordV1", entry.record).operation_id == first.operation_id
++                for entry in self._lookup_rows(records, check)
++            )
++        )
++        latest = cast("AccountOperationRecordV1", records[-1].record)
++        if latest.stage == "UNKNOWN" and latest.result is None:
++            self._schedule_lookup(action, entries, check, started, deadline)
++        applied = (
++            latest.stage == "TERMINAL"
++            and latest.result is not None
++            and latest.result.disposition == "COMPLETED"
++        )
++        check()
++        return records[-1], applied
++
++    def request_lookup(self, action: AdminActionV2) -> None:
++        """Explicit metadata-only request; no per-stage budget or queued abort escape."""
++        _need(type(action) is AdminActionV2)
++        with self._lookup_entry(action.provider_id) as (check, started, deadline):
++            entries = self._lookup_entries(check)
++            self._schedule_lookup(action, entries, check, started, deadline)
++            check()
++
++    def _schedule_lookup(
++        self,
++        action: AdminActionV2,
++        entries: tuple[JournalEntry, ...],
++        check: Callable[[], None],
++        started: int,
++        deadline: int,
++    ) -> None:
++        _need(type(action) is AdminActionV2)
++        action = AdminActionV2.model_validate_json(canonical_bytes(action.model_dump(mode="json")))
++        check()
++        related = [
++            entry
++            for entry in self._lookup_rows(entries, check)
++            if isinstance(entry.record, AccountOperationRecordV1)
++            and entry.record.request_id == action.request_id
++        ]
++        _need(bool(related))
++        record = cast("AccountOperationRecordV1", related[-1].record)
++        _need(
++            all(
++                cast("AccountOperationRecordV1", entry.record).operation_id == record.operation_id
++                for entry in self._lookup_rows(related, check)
++            )
++        )
++        request, _claim, last = self._lookup_history(record.operation_id, check, entries)
++        _need(record.stage == "UNKNOWN" and record.result is None and last == related[-1])
++        ancestor = next(
++            (
++                entry
++                for entry in self._lookup_rows(entries, check)
++                if entry.record_hash == request.admin_record_hash
++            ),
++            None,
++        )
++        _need(ancestor is not None and type(ancestor.record) is BrainAdminRecord)
++        if ancestor is None:
++            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++        _need(
++            all(
++                getattr(ancestor.record, key) == getattr(action, key)
++                for key in ("verb", "provider_id", "account_id", "device_id")
++            )
++        )
++        session = self.runtime.runner_session(request.provider_id)
++        _need(session.provider_id is request.provider_id)
++        now = self._clock.monotonic_ns()
++        _need(
++            not any(
++                queued.provider_id is session.provider_id
++                and type(frame.body) is AccountOperationLookupControlV1
++                for queued, frame in self.runtime._outbox  # noqa: SLF001 -- Same Core owned relay.
++            )
++        )
++        old = self._lookups.get(session.provider_id)
++        if old is not None:
++            _need(now >= old[2] and now >= old[3])
++            del self._lookups[session.provider_id]
++        control = AccountOperationLookupControlV1(
++            account_operation_version=1,
++            action="LOOKUP",
++            operation_id=record.operation_id,
++            provider_id=session.provider_id,
++            account_id=request.account_id,
++            session_start_nonce=session.hello.start_nonce,
++            lookup_nonce=secrets.token_hex(16),
++        )
++        self._lookups[session.provider_id] = (session, control, started, deadline)
++        try:
++            check()
++            self.runtime._relay(session, LinkFrame(LinkVerb.SIGNOUT, control))  # noqa: SLF001
++            check()
++        except BaseException:
++            current = self._lookups.get(session.provider_id)
++            if current is not None and current[1] is control:
++                del self._lookups[session.provider_id]
++            self.runtime._discard_lookup_control(session, control)  # noqa: SLF001 -- Exact metadata queue rollback, never physical C.
++            raise
++
++    def lookup_control_remaining(
++        self, session: Session, control: AccountOperationLookupControlV1
++    ) -> int:
++        row = self._lookups.get(control.provider_id)
++        if row is None or row[0] is not session or row[1] != control:
++            return 0
++        now = self._clock.monotonic_ns()
++        _need(row[2] <= now)
++        if now >= row[3]:
++            del self._lookups[control.provider_id]
++            return 0
++        return row[3] - now
++
++    def observe_lookup_report(
++        self, session: Session, report: AccountOperationLookupReportV1
++    ) -> None:
++        _need(type(report) is AccountOperationLookupReportV1)
++        report = AccountOperationLookupReportV1.model_validate_json(
++            canonical_bytes(report.model_dump(mode="json"))
++        )
++        row = self._lookups.get(report.provider_id)
++        if row is None:
++            return  # Late/foreign metadata never tears down unrelated current work.
++        owner, control, started, deadline = row
++        if owner is not session or self.runtime.runner_session(report.provider_id) is not session:
++            return
++        if any(
++            getattr(control, key) != getattr(report, key)
++            for key in (
++                "operation_id",
++                "provider_id",
++                "account_id",
++                "session_start_nonce",
++                "lookup_nonce",
++            )
++        ):
++            return
++        now = self._clock.monotonic_ns()
++        _need(started <= now)  # Clock rollback is a real refusal, not a renewed deadline.
++        if now >= deadline:
++            del self._lookups[report.provider_id]
++            return
++        try:
++            check = self._lookup_check(started, deadline)
++            _request, _claim, last = self._lookup_history(report.operation_id, check)
++            record = cast("AccountOperationRecordV1", last.record)
++            result_hash = (
++                None
++                if record.result is None
++                else canonical_sha256(record.result.model_dump(mode="json"))
++            )
++            check()
++        except RuntimeRefusedError:
++            # Expected metadata admission refusal gives no success or debt retirement;
++            # keep unrelated RUN/session work intact. Unexpected errors still propagate.
++            return
++        if (record.stage, last.record_hash, result_hash) != (
++            "UNKNOWN",
++            report.record_hash,
++            report.result_sha256,
++        ):
++            return
++        # Only this metadata notification is retired. No physical/Core admission debt changes.
++        del self._lookups[report.provider_id]
+ 
+     def retained_action(self, action: AdminActionV2) -> tuple[JournalEntry, bool] | None:
+         """An identical HUMAN request may read durable outcome, never reexecute it."""
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -405,6 +405,11 @@
+         offset += written
+ 
+ 
++def _abort_check(abort: Callable[[], None] | None) -> None:
++    if abort is not None:
++        abort()  # Abort only; callback return values never validate any state.
++
++
+ class SettingsFile:
+     """One actual FD/flock owner; file acknowledgement follows file+directory fsync.
+ 
+@@ -557,17 +562,26 @@
+         finally:
+             os.close(opened)
+ 
+-    def check(self) -> None:
++    def check(self, *, abort: Callable[[], None] | None = None) -> None:
++        _abort_check(abort)
+         self._parent()
++        _abort_check(abort)
+         if self._read() != (self._body, self._identity):
+             raise SettingsRefusedError
++        _abort_check(abort)
+         last = None
+         count = 0
+         previous = (
+             self._legacy_base_digest if self._journal_base_revision == 1 else self._base_digest
+         )
+-        for entry in BrainJournal.replay(self._journal):
+-            native = read_entry(entry.line())
++        entries = BrainJournal.replay(self._journal)
++        _abort_check(abort)
++        for entry in entries:
++            _abort_check(abort)
++            raw = entry.line()
++            _abort_check(abort)
++            native = read_entry(raw)
++            _abort_check(abort)
+             record = native.record
+             if type(record) is BrainAdminRecord and record.verb in _SUPPORTED:
+                 if record.before_sha256 != previous:
+@@ -586,6 +600,7 @@
+             != (last.record_hash, count, previous)
+         ):
+             raise SettingsRefusedError
++        _abort_check(abort)
+ 
+     def publish(
+         self, values: tuple[aw.SettingChange | aw.SettingChangeV2, ...], record_hash: str
+@@ -821,6 +836,54 @@
+         if register is None:
+             raise ActionRefusedError("TERMS_RECORD_REQUIRED")
+         return row.account_id, register.status
++
++    def _lookup_accounts_digest(self, abort: Callable[[], None]) -> str:
++        abort()
++        book = AccountBook.of(self._runtime.journal, abort=abort)
++        value = book.digest(abort=abort)
++        abort()
++        return value
++
++    def _lookup_action_reply(
++        self,
++        native: aw.AdminActionV2,
++        terminal: JournalEntry,
++        *,
++        applied: bool,
++        abort: Callable[[], None],
++    ) -> aw.AdminActionStateV2:
++        reply = aw.AdminActionStateV2(
++            v=2,
++            request_id=native.request_id,
++            verb="brain.action",
++            action=native.verb,
++            state="APPLIED" if applied else "DEFERRED",
++            journal_hash=terminal.record_hash,
++            accounts_sha256=self._lookup_accounts_digest(abort),
++            provider_id=native.provider_id,
++            account_id=native.account_id,
++            session_id=None,
++            effective_utc_ns=terminal.record.at_utc_ns if applied else None,
++        )
++        abort()
++        return reply
++
++    def _lookup_replay(self, native: aw.AdminActionV2) -> aw.AdminActionStateV2 | None:
++        owner = self._account_operations
++        if owner is None:
++            raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
++        with owner._lookup_entry(native.provider_id) as (check, started, deadline):  # noqa: SLF001 -- Same bound Core purpose owner, not a caller proof.
++            self._files.check(abort=check)
++            retained = owner._retained_lookup_action(  # noqa: SLF001 -- Same one captured budget through full native prefix.
++                native, check=check, started=started, deadline=deadline
++            )
++            check()
++            if retained is None:
++                return None
++            terminal, applied = retained
++            reply = self._lookup_action_reply(native, terminal, applied=applied, abort=check)
++            check()
++            return reply
+ 
+     def _action_reply(
+         self,
+@@ -948,24 +1011,15 @@
+             return self._activate(native)
+         if native.verb not in _GENERIC_ACTIONS:
+             raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+-        self._files.check()
+         runtime, provider = self._runtime, native.provider_id
+         physical = native.verb in {AdminVerb.ACCOUNT_SIGNOUT, AdminVerb.ACCOUNT_REMOVE}
++        if physical and self._account_operations is not None:
++            reply = self._lookup_replay(native)
++            if reply is not None:
++                return reply
++        self._files.check()
+         if physical and self._account_operations is None:
+             raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+-        if physical and self._account_operations is not None:
+-            retained = self._account_operations.retained_action(native)
+-            if retained is not None:
+-                terminal, applied = retained
+-                return self._action_reply(
+-                    native,
+-                    native.verb,
+-                    terminal.record_hash,
+-                    account=native.account_id,
+-                    session_id=None,
+-                    effective=terminal.record.at_utc_ns if applied else None,
+-                    deferred=not applied,
+-                )
+         if physical and self._account_operations is not None:
+             self._account_operations.preflight(native)
+         now = runtime.clock.now_utc_ns()
+--- a/src/trader/sys/service/brain_status_rpc.py
++++ b/src/trader/sys/service/brain_status_rpc.py
+@@ -18,6 +18,7 @@
+ from trader.sys.service.server import REQUEST_TIMEOUT_S
+ from trader_domain.brain_wire import (
+     AccountOperationCancelAckV1,
++    AccountOperationLookupCompleteV1,
+     AccountOperationRequestV1,
+     AccountOperationResultV1,
+     WireModel,
+@@ -138,7 +139,15 @@
+         nonce = cast("str", nonce)
+         reply: WireModel
+         fmt = value.get("format")
+-        if fmt == "brain.account-operation.complete.request.v1":
++        if fmt == "brain.account-operation.history.request.v1":
++            _require(condition=set(value) == {"format", "nonce", "operation_id"})
++            operation_id = value["operation_id"]
++            _require(condition=type(operation_id) is str)
++            reply = owner.history(cast("str", operation_id), nonce)
++        elif fmt == "brain.account-operation.lookup-complete.request.v1":
++            complete = AccountOperationLookupCompleteV1.model_validate_json(data)
++            reply = owner.complete_lookup(peer, complete, nonce)
++        elif fmt == "brain.account-operation.complete.request.v1":
+             _require(condition=set(value) == {"format", "nonce", "result"})
+             result = AccountOperationResultV1.model_validate_json(canonical_bytes(value["result"]))
+             reply = owner.complete(peer, result, nonce)
+--- a/src/trader/sys/service/server.py
++++ b/src/trader/sys/service/server.py
+@@ -894,8 +894,11 @@
+     def _application(self, session: Session, body: object) -> None:
+         if type(body) is bw.BrainCallResult:
+             self.runtime.receive(session, body)
+-        elif type(body) is bw.AccountOperationReportV1:
+-            self.runtime.account_operation_report(session, body)
++        elif type(body) in {bw.AccountOperationReportV1, bw.AccountOperationLookupReportV1}:
++            self.runtime.account_operation_report(
++                session,
++                cast("bw.AccountOperationReportV1 | bw.AccountOperationLookupReportV1", body),
++            )
+         elif type(body) is bw.AccountStatusReportV1:
+             self.runtime.account_status(session, body)
+         elif type(body) is bw.ProviderStatusReport:
+--- a/src/trader_domain/brain_wire.py
++++ b/src/trader_domain/brain_wire.py
+@@ -1069,6 +1069,132 @@
+     result: AccountOperationResultV1
+ 
+ 
++class AccountOperationLookupControlV1(WireModel):
++    """Read-only metadata request, not an effect dispatch or renewed operation permit."""
++
++    account_operation_version: Annotated[Literal[1], BeforeValidator(_status_operation_version)]
++    action: Literal["LOOKUP"]
++    operation_id: Sha256Hex
++    provider_id: ProviderId
++    account_id: AccountId
++    session_start_nonce: _OperationNonce
++    lookup_nonce: _OperationNonce
++
++
++class AccountOperationLookupReportV1(WireModel):
++    account_operation_version: Annotated[Literal[1], BeforeValidator(_status_operation_version)]
++    action: Literal["LOOKUP_RESULT"]
++    operation_id: Sha256Hex
++    provider_id: ProviderId
++    account_id: AccountId
++    session_start_nonce: _OperationNonce
++    lookup_nonce: _OperationNonce
++    record_hash: Sha256Hex
++    stage: Literal["UNKNOWN"]
++    result_sha256: Sha256Hex
++
++
++class AccountOperationHistoryV1(WireModel):
++    format: Literal["brain.account-operation.history.reply.v1"]
++    nonce: _OperationNonce
++    operation_id: Sha256Hex
++    request: AccountOperationRequestV1
++    request_sha256: Sha256Hex
++    core_dispatch_claim_sha256: Sha256Hex
++    record_hash: Sha256Hex
++    stage: Literal["UNKNOWN", "TERMINAL"]
++    result: AccountOperationResultV1 | None
++    result_sha256: Sha256Hex | None
++
++    @model_validator(mode="after")
++    def _history_binding(self) -> Self:
++        if (
++            self.operation_id != self.request.operation_id
++            or self.request_sha256 != canonical_sha256(self.request.model_dump(mode="json"))
++        ):
++            raise ValueError("history request correlation required")
++        if (self.result is None) != (self.result_sha256 is None):
++            raise ValueError("history result correlation required")
++        if self.stage == "TERMINAL" and self.result is None:
++            raise ValueError("terminal result required")
++        if self.result is not None and (
++            self.result.operation_id != self.operation_id
++            or self.result.core_dispatch_claim_sha256 != self.core_dispatch_claim_sha256
++            or canonical_sha256(self.result.model_dump(mode="json")) != self.result_sha256
++        ):
++            raise ValueError("history result digest required")
++        if self.result is not None:
++            for key in (
++                "provider_id",
++                "account_id",
++                "purpose",
++                "request_id",
++                "admin_record_hash",
++                "intent_record_hash",
++                "publication_record_hash",
++                "context_sha256",
++                "start_nonce",
++            ):
++                if getattr(self.result, key) != getattr(self.request, key):
++                    raise ValueError("history original identity required")
++        return self
++
++
++class AccountOperationLookupCompleteV1(WireModel):
++    format: Literal["brain.account-operation.lookup-complete.request.v1"]
++    nonce: _OperationNonce
++    request: AccountOperationRequestV1
++    core_dispatch_claim_sha256: Sha256Hex
++    expected_record_hash: Sha256Hex
++    root_claim_sha256: Sha256Hex | None
++    root_terminal_sha256: Sha256Hex
++    result: AccountOperationResultV1
++
++    @model_validator(mode="after")
++    def _lookup_result_binding(self) -> Self:
++        if (
++            self.result.operation_id != self.request.operation_id
++            or self.result.core_dispatch_claim_sha256 != self.core_dispatch_claim_sha256
++            or self.result.root_claim_sha256 != self.root_claim_sha256
++            or self.result.root_terminal_sha256 != self.root_terminal_sha256
++        ):
++            raise ValueError("lookup terminal correlation required")
++        for key in (
++            "provider_id",
++            "account_id",
++            "purpose",
++            "request_id",
++            "admin_record_hash",
++            "intent_record_hash",
++            "publication_record_hash",
++            "context_sha256",
++            "start_nonce",
++        ):
++            if getattr(self.result, key) != getattr(self.request, key):
++                raise ValueError("lookup original request required")
++        terminal = self.result.model_dump(mode="json")
++        terminal.pop("root_terminal_sha256")
++        terminal["format"] = "helper.account-operation.exit.v1"
++        if canonical_sha256(terminal) != self.root_terminal_sha256:
++            raise ValueError("lookup original terminal digest required")
++        return self
++
++
++class AccountOperationLookupAckV1(WireModel):
++    format: Literal["brain.account-operation.lookup-complete.reply.v1"]
++    nonce: _OperationNonce
++    operation_id: Sha256Hex
++    request_sha256: Sha256Hex
++    core_dispatch_claim_sha256: Sha256Hex
++    root_claim_sha256: Sha256Hex | None
++    root_terminal_sha256: Sha256Hex
++    result_sha256: Sha256Hex
++    previous_record_hash: Sha256Hex
++    record_hash: Sha256Hex
++    stage: Literal["UNKNOWN"]
++    state: Literal["COMMITTED", "RETAINED_IDENTICAL"]
++
++
+ class AccountOperationCurrentV1(WireModel):
+     format: Literal["brain.account-operation.current.reply.v1"]
+     nonce: _OperationNonce
+@@ -1215,9 +1341,17 @@
+             and type(self.body) is not _ACCOUNT_STATUS_BODY_MODELS.get(verb)
+             and not (
+                 verb is LinkVerb.SIGNOUT
+-                and type(self.body) in {AccountOperationRequestV1, AccountOperationCancelV1}
++                and type(self.body)
++                in {
++                    AccountOperationRequestV1,
++                    AccountOperationCancelV1,
++                    AccountOperationLookupControlV1,
++                }
+             )
+-            and not (verb is LinkVerb.STATUS_REPORT and type(self.body) is AccountOperationReportV1)
++            and not (
++                verb is LinkVerb.STATUS_REPORT
++                and type(self.body) in {AccountOperationReportV1, AccountOperationLookupReportV1}
++            )
+         ):
+             raise FrameError(FrameFault.BAD_BODY, "the body is not the model of the verb")
+         purpose = _PURPOSE_OF_VERB.get(verb)
+@@ -1252,6 +1386,8 @@
+         AccountOperationRequestV1,
+         AccountOperationCancelV1,
+         AccountOperationReportV1,
++        AccountOperationLookupControlV1,
++        AccountOperationLookupReportV1,
+         AccountOperationResultV1,
+         AccountOperationPhaseReceiptV1,
+         AccountOperationHelperTerminalV1,
+@@ -1294,6 +1430,8 @@
+         AccountOperationRequestV1,
+         AccountOperationCancelV1,
+         AccountOperationReportV1,
++        AccountOperationLookupControlV1,
++        AccountOperationLookupReportV1,
+     }:
+         LinkFrame.__post_init__(frame)
+         body = _account_operation_encode(frame.body)
+@@ -1357,6 +1495,8 @@
+         operation_models: dict[tuple[LinkVerb, object], type[WireModel]] = {
+             (LinkVerb.SIGNOUT, "RUN"): AccountOperationRequestV1,
+             (LinkVerb.SIGNOUT, "CANCEL"): AccountOperationCancelV1,
++            (LinkVerb.SIGNOUT, "LOOKUP"): AccountOperationLookupControlV1,
++            (LinkVerb.STATUS_REPORT, "LOOKUP_RESULT"): AccountOperationLookupReportV1,
+             (LinkVerb.STATUS_REPORT, "RESULT"): AccountOperationReportV1,
+         }
+         action = body.get("action")
+--- a/tests/unit/brain/test_account_operation_control.py
++++ b/tests/unit/brain/test_account_operation_control.py
+@@ -23,6 +23,8 @@
+ from trader_domain.brain_catalog import UID_OF
+ from trader_domain.brain_wire import (
+     AccountOperationCancelV1,
++    AccountOperationLookupControlV1,
++    AccountOperationLookupReportV1,
+     AccountOperationReportV1,
+     AccountOperationRequestV1,
+     AccountOperationResultV1,
+@@ -355,3 +357,199 @@
+         cancel_timeout_ms=6000,
+     )
+     assert connection._active is None  # Constructing metadata mints no native permission.
++
++
++class LookupOperationData(OperationData):
++    """Independent metadata and operation barriers, no native authority or Core receipt."""
++
++    def __init__(self) -> None:
++        super().__init__()
++        self.lookup_entered, self.lookup_release = asyncio.Event(), asyncio.Event()
++        self.lookups: list[AccountOperationLookupControlV1] = []
++
++    async def lookup_metadata(
++        self, control: AccountOperationLookupControlV1
++    ) -> AccountOperationLookupReportV1:
++        self.lookups.append(control)
++        self.lookup_entered.set()
++        await self.lookup_release.wait()
++        return AccountOperationLookupReportV1.model_validate(
++            {
++                **control.model_dump(mode="python"),
++                "action": "LOOKUP_RESULT",
++                "record_hash": "a" * 64,
++                "stage": "UNKNOWN",
++                "result_sha256": "b" * 64,
++            },
++            strict=True,
++        )
++
++
++def lookup_rig(
++    monkeypatch: pytest.MonkeyPatch,
++) -> tuple[owner.ControlWorker, SyntheticCore, LookupOperationData]:
++    native, core, transport = session(), SyntheticCore(), LookupOperationData()
++    core.incoming = cast("asyncio.Queue[LinkFrame]", native._controls)
++    monkeypatch.setattr(native, "send_control", core.send_control)
++    monkeypatch.setattr(native, "aclose", core.aclose)
++    worker = owner.ControlWorker(
++        native,
++        dataclasses.replace(PINNED, tree_sha256=TREE),
++        frame_timeout_ms=1000,
++        cancel_timeout_ms=1000,
++        transport=SyntheticTransport(),
++        operation_transport=transport,
++    )
++    return worker, core, transport
++
++
++def lookup_for(
++    worker: owner.ControlWorker, *, operation_id: str = "c" * 64
++) -> AccountOperationLookupControlV1:
++    value = selected(worker)
++    return AccountOperationLookupControlV1(
++        account_operation_version=1,
++        action="LOOKUP",
++        operation_id=operation_id,
++        provider_id=value.provider_id,
++        account_id=value.account_id,
++        session_start_nonce=worker._operation_start_nonce,
++        lookup_nonce="d" * 32,
++    )
++
++
++def test_real_worker_lookup_report_does_not_replace_unrelated_owned_run_or_its_cleanup(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def exercise() -> None:
++        worker, core, transport = lookup_rig(monkeypatch)
++        operation = selected(worker)
++        lookup = lookup_for(worker)
++        task = asyncio.create_task(worker.run())
++        try:
++            core.incoming.put_nowait(LinkFrame(LinkVerb.SIGNOUT, operation))
++            await transport.entered.wait()
++            original = worker._operation
++            core.incoming.put_nowait(LinkFrame(LinkVerb.SIGNOUT, lookup))
++            await transport.lookup_entered.wait()
++            assert worker._operation is original
++            assert len(transport.started) == 1
++            assert transport.cancels == []
++            transport.lookup_release.set()
++            metadata = await core.next()
++            assert type(metadata.body) is AccountOperationLookupReportV1
++            assert metadata.body.operation_id == lookup.operation_id
++            assert metadata.body.stage == "UNKNOWN"
++            assert worker._operation is original
++            assert not task.done()
++            assert transport.cancels == []
++            transport.release.set()
++            completed = await core.next()
++            assert type(completed.body) is AccountOperationReportV1
++            assert completed.body.result.operation_id == operation.operation_id
++            assert len(transport.started) == 1
++        finally:
++            transport.lookup_release.set()
++            transport.release.set()
++            worker.request_stop()
++            await task
++
++    run_unit(exercise())
++
++
++@pytest.mark.parametrize("field", ["provider_id", "session_start_nonce"])
++def test_real_worker_foreign_lookup_is_nonfatal_and_cannot_displace_current_metadata(
++    field: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    from trader_domain.brain_catalog import ProviderId  # noqa: PLC0415 -- New DATA-only branch witness.
++
++    async def exercise() -> None:
++        worker, core, transport = lookup_rig(monkeypatch)
++        selected_lookup = lookup_for(worker)
++        foreign = selected_lookup.model_copy(
++            update={field: (ProviderId.CODEX_CLI if field == "provider_id" else "f" * 32)}
++        )
++        task = asyncio.create_task(worker.run())
++        try:
++            core.incoming.put_nowait(LinkFrame(LinkVerb.SIGNOUT, foreign))
++            core.incoming.put_nowait(LinkFrame(LinkVerb.SIGNOUT, selected_lookup))
++            await transport.lookup_entered.wait()
++            assert transport.lookups == [selected_lookup]
++            transport.lookup_release.set()
++            report = await core.next()
++            assert type(report.body) is AccountOperationLookupReportV1
++            assert report.body.lookup_nonce == selected_lookup.lookup_nonce
++            assert not task.done()
++            assert transport.started == []
++            assert transport.cancels == []
++        finally:
++            transport.lookup_release.set()
++            transport.release.set()
++            worker.request_stop()
++            await task
++
++    run_unit(exercise())
++
++
++def test_real_worker_retains_metadata_task_after_cleanup_timeout_until_actual_release(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def exercise() -> None:
++        worker, core, transport = lookup_rig(monkeypatch)
++        cancellation_seen = asyncio.Event()
++        actual = transport.lookup_metadata
++
++        async def ignores_first_cancel(
++            control: AccountOperationLookupControlV1,
++        ) -> AccountOperationLookupReportV1:
++            try:
++                return await actual(control)
++            except asyncio.CancelledError:
++                cancellation_seen.set()
++                await transport.lookup_release.wait()
++                return AccountOperationLookupReportV1.model_validate(
++                    {
++                        **control.model_dump(mode="python"),
++                        "action": "LOOKUP_RESULT",
++                        "record_hash": "a" * 64,
++                        "stage": "UNKNOWN",
++                        "result_sha256": "b" * 64,
++                    },
++                    strict=True,
++                )
++
++        monkeypatch.setattr(transport, "lookup_metadata", ignores_first_cancel)
++        task = asyncio.create_task(worker.run())
++        try:
++            core.incoming.put_nowait(LinkFrame(LinkVerb.SIGNOUT, lookup_for(worker)))
++            await transport.lookup_entered.wait()
++            retained = worker._lookup
++            assert retained is not None
++            worker.request_stop()
++            await cancellation_seen.wait()
++            with pytest.raises(
++                owner.ControlWorkerError, match="account_metadata_cleanup_unconfirmed"
++            ):
++                await task
++            assert worker.last_refusal == "account_metadata_cleanup_unconfirmed"
++            assert worker._lookup is retained
++            assert not retained.task.done()
++            assert not worker._closed
++            assert worker._operation is None
++            assert not worker._operation_debt
++            assert not worker._status_debt
++            assert transport.cancels == []
++            transport.lookup_release.set()
++            await retained.task
++            await worker.aclose()
++            assert vars(worker)["_lookup"] is None
++            assert vars(worker)["_closed"] is True
++            assert transport.cancels == []
++        finally:
++            transport.lookup_release.set()
++            transport.release.set()
++            worker.request_stop()
++            await asyncio.gather(task, return_exceptions=True)
++            await worker.aclose()
++
++    run_unit(exercise())
+--- a/tests/unit/brain/test_account_operation_current_rpc.py
++++ b/tests/unit/brain/test_account_operation_current_rpc.py
+@@ -26,9 +26,11 @@
+ from tests.unit.service.test_brain_installation import _projection
+ from trader.agent.brain.accounts import AccountBook
+ from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.providers_state import provider_state_digest
+ from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
+ from trader.sys.service import brain_account_context as native_files
+ from trader.sys.service import brain_account_operation as operations
++from trader.sys.service import brain_status_rpc as account_rpc
+ from trader.sys.service.brain import _CoreContextIdentityReader
+ from trader.sys.service.brain_account_context import AccountContextPublisher
+ from trader.sys.service.brain_account_operation import AccountOperationOwner
+@@ -39,6 +41,7 @@
+     decode_account_operation_policy,
+     decode_specs,
+ )
++from trader.sys.service.brain_status_current import CoreStatusCurrentProducer
+ from trader.sys.service.server import BrainServer
+ from trader_domain.brain_catalog import ProviderId
+ from trader_domain.brain_records import (
+@@ -47,8 +50,15 @@
+     AdminVerb,
+     BrainAdminRecord,
+     JournalEntry,
++    JournalRecord,
++    RecordKind,
++    read_entry,
+ )
+ from trader_domain.brain_wire import (
++    FRAME_HEADER_BYTES,
++    AccountOperationHistoryV1,
++    AccountOperationLookupCompleteV1,
++    AccountOperationLookupReportV1,
+     AccountOperationReportV1,
+     AccountOperationRequestV1,
+     AccountOperationResultV1,
+@@ -666,3 +676,378 @@
+         assert not context_path.exists()
+         assert not current_path.exists()
+         assert tuple(entry.line() for entry in journal.replay()) == before
++
++
++def recovered_lookup_data(
++    files: Path, clock: ManualClock, journal: BrainJournal, runtime: BrainRuntime
++) -> tuple[AccountOperationOwner, AccountOperationHistoryV1]:
++    """Actual journal/recovery/files, synthetic custody only; no native1120/Root proof."""
++    old, pending, context, current = lifecycle_files_data(files, clock, journal, runtime)
++    assert pending.request is not None
++    original = pending.request
++    old.recover()
++    assert not context.exists()
++    assert not current.exists()
++    restarted = AccountOperationOwner(runtime, old.contexts)
++    restarted.recover()
++    assert restarted._pending == {}
++    return restarted, restarted.history(original.operation_id, "8" * 32)
++
++
++def lookup_completion_data(history: AccountOperationHistoryV1) -> AccountOperationLookupCompleteV1:
++    """Root-like DATA, never a native Root result ownership receipt."""
++    value = result_data()
++    for key in (
++        "provider_id",
++        "account_id",
++        "purpose",
++        "request_id",
++        "operation_id",
++        "admin_record_hash",
++        "intent_record_hash",
++        "publication_record_hash",
++        "context_sha256",
++        "start_nonce",
++    ):
++        value[key] = getattr(history.request, key)
++    value.update(core_dispatch_claim_sha256=history.core_dispatch_claim_sha256)
++    terminal = {key: item for key, item in value.items() if key != "root_terminal_sha256"}
++    terminal["format"] = "helper.account-operation.exit.v1"
++    terminal_hash = canonical_sha256(terminal)
++    value["root_terminal_sha256"] = terminal_hash
++    result = AccountOperationResultV1.model_validate(value, strict=True)
++    return AccountOperationLookupCompleteV1(
++        format="brain.account-operation.lookup-complete.request.v1",
++        nonce="9" * 32,
++        request=history.request,
++        core_dispatch_claim_sha256=history.core_dispatch_claim_sha256,
++        expected_record_hash=history.record_hash,
++        root_claim_sha256=result.root_claim_sha256,
++        root_terminal_sha256=terminal_hash,
++        result=result,
++    )
++
++
++def test_public_history_after_recovery_reads_original_expired_request_without_pending_or_permit(
++    files: Path, tmp_path: Path
++) -> None:
++    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
++        owner, history = recovered_lookup_data(files, clock, journal, runtime)
++        before = tuple(entry.line() for entry in journal.replay())
++        clock.advance_ns(history.request.expires_mono_ns + 1)
++        actual = owner.history(history.operation_id, "b" * 32)
++        assert actual.request == history.request
++        assert actual.record_hash == history.record_hash
++        assert actual.stage == "UNKNOWN"
++        assert actual.result is None
++        assert actual.request.expires_mono_ns < clock.monotonic_ns()
++        assert owner._pending == {}
++        assert tuple(entry.line() for entry in journal.replay()) == before
++        with pytest.raises(RuntimeRefusedError):
++            owner.check_provider_idle(actual.request.provider_id)
++
++
++def test_native_wrong_uid_cannot_append_lookup_metadata(files: Path, tmp_path: Path) -> None:
++    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
++        owner, history = recovered_lookup_data(files, clock, journal, runtime)
++        value = lookup_completion_data(history)
++        before = tuple(entry.line() for entry in journal.replay())
++        left, right = socket.socketpair()
++        try:
++            assert os.geteuid() != 1120
++            with pytest.raises(RuntimeRefusedError):
++                owner.complete_lookup(left, value, value.nonce)
++        finally:
++            left.close()
++            right.close()
++        assert tuple(entry.line() for entry in journal.replay()) == before
++
++
++def test_lookup_metadata_append_and_identical_lost_ack_remain_unknown_and_provider_held(
++    files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    # Matching actual ordinary UID is a declared test seam, not native UID1120 acceptance.
++    monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
++    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
++        owner, history = recovered_lookup_data(files, clock, journal, runtime)
++        value = lookup_completion_data(history)
++        before = tuple(entry.line() for entry in journal.replay())
++        left, right = socket.socketpair()
++        try:
++            first = owner.complete_lookup(left, value, value.nonce)
++            second = owner.complete_lookup(left, value, value.nonce)
++        finally:
++            left.close()
++            right.close()
++        after = tuple(entry.line() for entry in journal.replay())
++        assert after[:-1] == before
++        assert len(after) == len(before) + 1
++        assert first.stage == second.stage == "UNKNOWN"
++        assert first.state == "COMMITTED"
++        assert second.state == "RETAINED_IDENTICAL"
++        assert first.record_hash == second.record_hash
++        assert first.previous_record_hash == history.record_hash
++        assert first.result_sha256 == canonical_sha256(value.result.model_dump(mode="json"))
++        assert owner._pending == {}
++        assert owner.history(history.operation_id, "c" * 32).result == value.result
++        with pytest.raises(RuntimeRefusedError):
++            owner.check_provider_idle(history.request.provider_id)
++        with pytest.raises(RuntimeRefusedError):
++            owner.cancel_request(history.request, "CANCELLED")
++
++
++@pytest.mark.parametrize("damage", ["anchor", "claim", "request", "terminal-digest"])
++def test_lookup_metadata_rejects_foreign_correlations_without_journal_effect(
++    damage: str, files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
++    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
++        owner, history = recovered_lookup_data(files, clock, journal, runtime)
++        value = lookup_completion_data(history)
++        change: dict[str, object] = (
++            {"expected_record_hash": "d" * 64}
++            if damage == "anchor"
++            else {"core_dispatch_claim_sha256": "d" * 64}
++            if damage == "claim"
++            else {"request": history.request.model_copy(update={"request_id": "foreign"})}
++            if damage == "request"
++            else {"root_terminal_sha256": "d" * 64}
++        )
++        damaged = value.model_copy(update=change)
++        before = tuple(entry.line() for entry in journal.replay())
++        left, right = socket.socketpair()
++        try:
++            with pytest.raises((RuntimeRefusedError, ValueError)):
++                owner.complete_lookup(left, damaged, value.nonce)
++        finally:
++            left.close()
++            right.close()
++        assert tuple(entry.line() for entry in journal.replay()) == before
++        assert owner._pending == {}
++
++
++def test_lookup_append_failure_does_not_ack_or_make_unknown_provider_ready(
++    files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
++    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
++        owner, history = recovered_lookup_data(files, clock, journal, runtime)
++        value = lookup_completion_data(history)
++        before = tuple(entry.line() for entry in journal.replay())
++
++        def broken_append(_journal: BrainJournal, _record: object) -> NoReturn:
++            raise OSError("declared lookup journal refusal")
++
++        monkeypatch.setattr(BrainJournal, "append", broken_append)
++        left, right = socket.socketpair()
++        try:
++            with pytest.raises(OSError, match="declared lookup journal refusal"):
++                owner.complete_lookup(left, value, value.nonce)
++        finally:
++            left.close()
++            right.close()
++        assert tuple(entry.line() for entry in journal.replay()) == before
++        assert owner._pending == {}
++        with pytest.raises(RuntimeRefusedError):
++            owner.check_provider_idle(history.request.provider_id)
++
++
++@pytest.mark.parametrize("allow_data_uid", [False, True])
++def test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics(
++    allow_data_uid: bool, files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
++        owner, history = recovered_lookup_data(files, clock, journal, runtime)
++        runtime.bind_status_contexts(owner.contexts)
++        endpoint = account_rpc.StatusCurrentRpc(
++            runtime,
++            CoreStatusCurrentProducer(runtime, owner.contexts),
++            timeout_ms=runtime.settings.frame_timeout_ms,
++        )
++        endpoint.bind_account_operations(owner)
++        left, right = socket.socketpair()
++        before = tuple(entry.line() for entry in journal.replay())
++        query = canonical_bytes(
++            {
++                "format": "brain.account-operation.history.request.v1",
++                "nonce": "d" * 32,
++                "operation_id": history.operation_id,
++            }
++        )
++        try:
++            assert os.geteuid() != 1120
++            if not allow_data_uid:
++                with pytest.raises(ValueError, match="STATUS_CURRENT_RPC_REFUSED"):
++                    endpoint._query(query, left)
++                assert tuple(entry.line() for entry in journal.replay()) == before
++                return
++            # Actual AF_UNIX credential is the ordinary tester; no native1120/Core1001 proof.
++            monkeypatch.setattr(account_rpc, "_ATTESTD_UID", os.geteuid())
++            monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
++            reply = AccountOperationHistoryV1.model_validate_json(
++                endpoint._query(query, left)[FRAME_HEADER_BYTES:]
++            )
++            assert reply.request == history.request
++            assert reply.stage == "UNKNOWN"
++            assert reply.record_hash == history.record_hash
++            assert tuple(entry.line() for entry in journal.replay()) == before
++            value = lookup_completion_data(reply)
++            received = endpoint._query(canonical_bytes(value.model_dump(mode="json")), left)
++            assert b'"stage":"UNKNOWN"' in received
++            actual = journal.replay()[-1].record
++            assert isinstance(actual, AccountOperationRecordV1)
++            assert actual.kind == RecordKind.ACCOUNT_OPERATION
++            assert actual.stage == "UNKNOWN"
++            assert owner._pending == {}
++            with pytest.raises(RuntimeRefusedError):
++                owner.check_provider_idle(history.request.provider_id)
++        finally:
++            left.close()
++            right.close()
++
++
++def test_lookup_budget_checks_the_actual_decode_frontier_not_after_eager_whole_prefix(
++    files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
++        owner, history = recovered_lookup_data(files, clock, journal, runtime)
++        before = tuple(entry.line() for entry in journal.replay())
++        actual_read = read_entry
++        decoded: list[int] = []
++
++        def expires_after_actual_decode(line: bytes, *, position: int = 0) -> JournalEntry:
++            entry = actual_read(line, position=position)
++            decoded.append(position)
++            clock.advance_ns(runtime.settings.frame_timeout_ms * 1000000)
++            return entry
++
++        monkeypatch.setattr(operations, "read_entry", expires_after_actual_decode)
++        with pytest.raises(RuntimeRefusedError, match="ACCOUNT_CONTEXT_UNAVAILABLE"):
++            owner.history(history.operation_id, "a" * 32)
++        assert decoded == [0]
++        assert len(before) > len(decoded)
++        assert tuple(entry.line() for entry in journal.replay()) == before
++        assert owner._pending == {}
++
++
++def test_lookup_deadline_after_actual_append_withholds_ack_and_exact_old_cas_is_retained(
++    files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
++    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
++        owner, history = recovered_lookup_data(files, clock, journal, runtime)
++        value = lookup_completion_data(history)
++        before = tuple(entry.line() for entry in journal.replay())
++        actual_append = BrainJournal.append
++
++        def expires_after_actual_fsync(native: BrainJournal, record: JournalRecord) -> JournalEntry:
++            added = actual_append(native, record)
++            clock.advance_ns(runtime.settings.frame_timeout_ms * 1000000)
++            return added
++
++        left, right = socket.socketpair()
++        try:
++            with monkeypatch.context() as patch:
++                patch.setattr(BrainJournal, "append", expires_after_actual_fsync)
++                with pytest.raises(RuntimeRefusedError, match="ACCOUNT_CONTEXT_UNAVAILABLE"):
++                    owner.complete_lookup(left, value, value.nonce)
++            persisted = tuple(entry.line() for entry in journal.replay())
++            assert persisted[:-1] == before
++            assert len(persisted) == len(before) + 1
++            ack = owner.complete_lookup(left, value, value.nonce)
++        finally:
++            left.close()
++            right.close()
++        assert ack.state == "RETAINED_IDENTICAL"
++        assert ack.stage == "UNKNOWN"
++        assert tuple(entry.line() for entry in journal.replay()) == persisted
++        assert owner._pending == {}
++        with pytest.raises(RuntimeRefusedError):
++            owner.check_provider_idle(history.request.provider_id)
++
++
++def test_actual_closed_journal_reopen_and_fresh_core_owner_reconstruct_original_unknown_history(
++    files: Path, tmp_path: Path
++) -> None:
++    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
++        _old, history = recovered_lookup_data(files, clock, journal, runtime)
++        expected = tuple(entry.line() for entry in journal.replay())
++        settings, specs, models = runtime.settings, dict(runtime._specs), dict(runtime._models)
++    # New actual journal, runtime and operation owner; the original request is only on disk.
++    clock.advance_ns(history.request.expires_mono_ns + 1)
++    with BrainJournal.open(
++        tmp_path / "journal", clock, state_digest=provider_state_digest
++    ) as reopened:
++        fresh_runtime = BrainRuntime(
++            reopened,
++            clock,
++            settings,
++            specs,
++            models,
++            prompt_guard=lambda _text: False,
++            charter_hash=None,
++        )
++        contexts = AccountContextPublisher(reopened, clock, _CoreContextIdentityReader())
++        fresh = AccountOperationOwner(fresh_runtime, contexts)
++        fresh.recover()
++        actual = fresh.history(history.operation_id, "f" * 32)
++        assert actual.request == history.request
++        assert actual.core_dispatch_claim_sha256 == history.core_dispatch_claim_sha256
++        assert actual.record_hash == history.record_hash
++        assert actual.stage == "UNKNOWN"
++        assert actual.result is None
++        assert fresh._pending == {}
++        assert fresh._lookups == {}
++        assert tuple(entry.line() for entry in reopened.replay()) == expected
++        with pytest.raises(RuntimeRefusedError, match="RUNNER_UNAVAILABLE"):
++            fresh_runtime.runner_session(history.request.provider_id)
++
++
++def test_lookup_notification_reuses_original_core_deadline_and_does_not_close_current_session(
++    files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
++    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
++        owner, history = recovered_lookup_data(files, clock, journal, runtime)
++        runtime.bind_account_operation_retirement(owner)
++        native = action(AdminVerb.ACCOUNT_SIGNOUT, account=history.request.account_id)
++        native = native.model_copy(update={"request_id": history.request.request_id})
++        owner.request_lookup(native)
++        session, control, started, deadline = owner._lookups[history.request.provider_id]
++        captured = owner._lookups[history.request.provider_id]
++        value = lookup_completion_data(history)
++        left, right = socket.socketpair()
++        try:
++            ack = owner.complete_lookup(left, value, value.nonce)
++        finally:
++            left.close()
++            right.close()
++        report = AccountOperationLookupReportV1.model_validate(
++            {
++                **control.model_dump(mode="python"),
++                "action": "LOOKUP_RESULT",
++                "record_hash": ack.record_hash,
++                "stage": "UNKNOWN",
++                "result_sha256": ack.result_sha256,
++            },
++            strict=True,
++        )
++        before = tuple(entry.line() for entry in journal.replay())
++        allowance = deadline - started
++        clock.advance_ns(allowance * 3 // 4)
++        actual_read = read_entry
++        decoded: list[int] = []
++
++        def expires_inside_actual_decode(line: bytes, *, position: int = 0) -> JournalEntry:
++            parsed = actual_read(line, position=position)
++            decoded.append(position)
++            clock.advance_ns(allowance // 2)
++            return parsed
++
++        monkeypatch.setattr(operations, "read_entry", expires_inside_actual_decode)
++        runtime.account_operation_report(session, report)
++        assert decoded == [0]
++        assert owner._lookups[history.request.provider_id] is captured
++        assert runtime.runner_session(history.request.provider_id) is session
++        assert owner._pending == {}
++        assert tuple(entry.line() for entry in journal.replay()) == before
+--- a/tests/unit/brain/test_account_operation_journal.py
++++ b/tests/unit/brain/test_account_operation_journal.py
+@@ -2,6 +2,8 @@
+ 
+ from __future__ import annotations
+ 
++import os
++import socket
+ from typing import TYPE_CHECKING
+ 
+ if TYPE_CHECKING:
+@@ -10,7 +12,11 @@
+ import pytest
+ from pydantic import ValidationError
+ 
+-from tests.unit.brain.test_account_operation_current_rpc import lifecycle_files_data
++from tests.unit.brain.test_account_operation_current_rpc import (
++    lifecycle_files_data,
++    lookup_completion_data,
++    recovered_lookup_data,
++)
+ from tests.unit.brain.test_account_operation_wire import request_data, result_data
+ from tests.unit.brain.test_admin import action, owners
+ from tests.unit.brain.test_journal import START_NS, admin, state_digest
+@@ -18,6 +24,7 @@
+ from trader.agent.brain.accounts import AccountBook
+ from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+ from trader.agent.brain.runtime import RuntimeRefusedError
++from trader.sys.service import brain_account_operation as operations
+ from trader.sys.service.brain_admin import BrainAdmin
+ from trader_domain.brain_adminwire import AdminActionStateV2
+ from trader_domain.brain_catalog import VendorPlan
+@@ -466,3 +473,164 @@
+         assert tuple(entry.line() for entry in journal.replay()) == before
+         assert owner._pending == {}
+         assert list(runtime._outbox) == []
++
++
++@pytest.mark.parametrize("damage", ["predecessor", "account-add"])
++def test_lookup_history_requires_actual_full_operation_links_not_only_valid_global_hashes(
++    damage: str, files: Path, tmp_path: Path
++) -> None:
++    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
++        owner, history = recovered_lookup_data(files, clock, journal, runtime)
++        previous = journal.replay()[-1]
++        assert isinstance(previous.record, AccountOperationRecordV1)
++        value = {**previous.record.body(), "previous_operation_record_hash": previous.record_hash}
++        value[
++            "previous_operation_record_hash"
++            if damage == "predecessor"
++            else "account_add_record_hash"
++        ] = "e" * 64
++        added = journal.append(AccountOperationRecordV1.model_validate(value, strict=True))
++        # Real public append/replay accepts a canonical chain; lifecycle identity still refuses.
++        assert read_entry(added.line()) == added
++        before = tuple(entry.line() for entry in journal.replay())
++        with pytest.raises(RuntimeRefusedError):
++            owner.history(history.operation_id, "f" * 32)
++        assert tuple(entry.line() for entry in journal.replay()) == before
++        assert owner._pending == {}
++
++
++def test_lookup_stale_cas_cannot_overwrite_newer_actual_unknown_history(
++    files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
++    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
++        owner, history = recovered_lookup_data(files, clock, journal, runtime)
++        value = lookup_completion_data(history)
++        previous = journal.replay()[-1]
++        assert isinstance(previous.record, AccountOperationRecordV1)
++        newer = journal.append(
++            AccountOperationRecordV1.model_validate(
++                {**previous.record.body(), "previous_operation_record_hash": previous.record_hash},
++                strict=True,
++            )
++        )
++        before = tuple(entry.line() for entry in journal.replay())
++        left, right = socket.socketpair()
++        try:
++            with pytest.raises(RuntimeRefusedError):
++                owner.complete_lookup(left, value, value.nonce)
++        finally:
++            left.close()
++            right.close()
++        assert owner.history(history.operation_id, "d" * 32).record_hash == newer.record_hash
++        assert tuple(entry.line() for entry in journal.replay()) == before
++        assert owner._pending == {}
++
++
++def test_remove_late_not_started_metadata_never_grants_a_tombstone_retry(
++    files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    from trader.sys.service.brain import _CoreContextIdentityReader  # noqa: PLC0415 -- Same native-file DATA fixture.
++    from trader.sys.service.brain_account_context import AccountContextPublisher  # noqa: PLC0415 -- Same native-file DATA fixture.
++    from trader.sys.service.brain_account_operation import AccountOperationOwner  # noqa: PLC0415 -- Actual public journal reader.
++
++    monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
++    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
++        category = files / "operations"
++        category.mkdir(mode=0o755)
++        category.chmod(0o755)
++        addition = journal.append(
++            BrainAdminRecord.model_validate(
++                {**admin(clock).body(), "verb": AdminVerb.ACCOUNT_ADD}, strict=True
++            )
++        )
++        human = journal.append(
++            BrainAdminRecord.model_validate(
++                {**admin(clock).body(), "verb": AdminVerb.ACCOUNT_REMOVE}, strict=True
++            )
++        )
++        value = request_data()
++        value.update(purpose="REMOVE", admin_record_hash=human.record_hash)
++        value["operation_id"] = canonical_sha256(
++            {
++                "format": "brain.account-operation.id.v1",
++                "purpose": "REMOVE",
++                "provider_id": value["provider_id"],
++                "account_id": value["account_id"],
++                "request_id": value["request_id"],
++                "admin_record_hash": human.record_hash,
++                "account_add_record_hash": addition.record_hash,
++            }
++        )
++        intent = journal.append(
++            AccountOperationRecordV1.model_validate(
++                {
++                    "at_utc_ns": clock.now_utc_ns(),
++                    "stage": "INTENT",
++                    "provider_id": value["provider_id"],
++                    "account_id": value["account_id"],
++                    "purpose": "REMOVE",
++                    "request_id": value["request_id"],
++                    "operation_id": value["operation_id"],
++                    "admin_record_hash": human.record_hash,
++                    "account_add_record_hash": addition.record_hash,
++                    "previous_operation_record_hash": None,
++                    "context_sha256": None,
++                    "start_nonce": None,
++                    "request": None,
++                    "result": None,
++                },
++                strict=True,
++            )
++        )
++        value["intent_record_hash"] = intent.record_hash
++        publication = journal.append(
++            AccountOperationRecordV1.model_validate(
++                {
++                    **intent.record.body(),
++                    "stage": "PUBLISHED",
++                    "previous_operation_record_hash": intent.record_hash,
++                    "context_sha256": value["context_sha256"],
++                    "start_nonce": value["start_nonce"],
++                    "budget_policy_sha256": "c" * 64,
++                    "installation_sha256": "d" * 64,
++                },
++                strict=True,
++            )
++        )
++        value["publication_record_hash"] = publication.record_hash
++        request = AccountOperationRequestV1.model_validate(value, strict=True)
++        journal.append(
++            AccountOperationRecordV1.model_validate(
++                {
++                    **publication.record.body(),
++                    "stage": "DISPATCH_CLAIMED",
++                    "previous_operation_record_hash": publication.record_hash,
++                    "request": request,
++                },
++                strict=True,
++            )
++        )
++        owner = AccountOperationOwner(
++            runtime, AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
++        )
++        owner.recover()
++        history = owner.history(request.operation_id, "f" * 32)
++        completion = lookup_completion_data(history)
++        before = tuple(entry.line() for entry in journal.replay())
++        left, right = socket.socketpair()
++        try:
++            ack = owner.complete_lookup(left, completion, completion.nonce)
++        finally:
++            left.close()
++            right.close()
++        assert ack.stage == "UNKNOWN"
++        assert tuple(entry.line() for entry in journal.replay())[:-1] == before
++        book = AccountBook.of(journal)
++        row = book.account(request.provider_id, request.account_id)
++        assert row is not None
++        assert row.removed_utc_ns is not None
++        assert book.remove_retry_completion(request.provider_id, request.account_id) is None
++        assert owner._pending == {}
++        with pytest.raises(RuntimeRefusedError):
++            owner.check_provider_idle(request.provider_id)
+--- a/tests/unit/brain/test_account_operation_wire.py
++++ b/tests/unit/brain/test_account_operation_wire.py
+@@ -10,10 +10,13 @@
+ from trader.sys.service.brain_account_operation import AccountOperationOwner
+ from trader_domain.brain_catalog import UID_OF, ProviderId
+ from trader_domain.brain_wire import (
++    LINK_VERBS_TO_CORE,
+     LINK_VERBS_TO_RUNNER,
+     AccountOperationCancelV1,
+     AccountOperationContextV1,
+     AccountOperationCurrentV1,
++    AccountOperationLookupControlV1,
++    AccountOperationLookupReportV1,
+     AccountOperationReportV1,
+     AccountOperationRequestV1,
+     AccountOperationResultV1,
+@@ -378,3 +381,84 @@
+         terminal["wait_status"] = 256
+     result = AccountOperationResultV1.model_validate(value)
+     assert not AccountOperationOwner.clean_terminal(result)
++
++
++def lookup_control_data() -> AccountOperationLookupControlV1:
++    value = request_data()
++    return AccountOperationLookupControlV1.model_validate(
++        {
++            "account_operation_version": 1,
++            "action": "LOOKUP",
++            "operation_id": value["operation_id"],
++            "provider_id": value["provider_id"],
++            "account_id": value["account_id"],
++            "session_start_nonce": "a" * 32,
++            "lookup_nonce": "b" * 32,
++        },
++        strict=True,
++    )
++
++
++def test_lookup_closed_control_and_metadata_report_roundtrip_separate_from_run() -> None:
++    control = lookup_control_data()
++    report = AccountOperationLookupReportV1.model_validate(
++        {
++            **control.model_dump(mode="python"),
++            "action": "LOOKUP_RESULT",
++            "record_hash": "c" * 64,
++            "stage": "UNKNOWN",
++            "result_sha256": "d" * 64,
++        },
++        strict=True,
++    )
++    for verb, body, accept in (
++        (LinkVerb.SIGNOUT, control, LINK_VERBS_TO_RUNNER),
++        (LinkVerb.STATUS_REPORT, report, LINK_VERBS_TO_CORE),
++    ):
++        frame = LinkFrame(verb, body)
++        assert decode_frame(encode_frame(frame), accept=accept) == frame
++    assert "expires_mono_ns" not in type(control).model_fields
++    assert "request" not in type(control).model_fields
++    assert "result" not in type(report).model_fields
++    assert "effect" not in type(report).model_fields
++    assert control.session_start_nonce != request_data()["start_nonce"]
++
++
++@pytest.mark.parametrize(
++    ("key", "invalid"),
++    [
++        ("account_operation_version", True),
++        ("action", "RUN"),
++        ("lookup_nonce", "short"),
++        ("session_start_nonce", ""),
++        ("operation_id", "foreign"),
++        ("expires_mono_ns", 30000),
++    ],
++)
++def test_lookup_control_refuses_invalid_or_effect_deadline_fields(
++    key: str, invalid: object
++) -> None:
++    value = lookup_control_data().model_dump(mode="python")
++    value[key] = invalid
++    with pytest.raises(ValidationError):
++        AccountOperationLookupControlV1.model_validate(value, strict=True)
++
++
++@pytest.mark.parametrize("stage", ["TERMINAL", "APPLIED", "DISPATCH_CLAIMED"])
++def test_lookup_report_cannot_claim_effect_or_terminal_stage(stage: str) -> None:
++    value = {
++        **lookup_control_data().model_dump(mode="python"),
++        "action": "LOOKUP_RESULT",
++        "record_hash": "c" * 64,
++        "result_sha256": "d" * 64,
++        "stage": stage,
++    }
++    with pytest.raises(ValidationError):
++        AccountOperationLookupReportV1.model_validate(value, strict=True)
++
++
++def test_unsafe_lookup_control_extra_fields_are_not_silently_lost_by_encoder() -> None:
++    control = lookup_control_data()
++    object.__setattr__(control, "__dict__", {**control.__dict__, "request": request_data()})
++    with pytest.raises(FrameError):
++        encode_frame(LinkFrame(LinkVerb.SIGNOUT, control))
+--- a/tests/unit/brain/test_admin.py
++++ b/tests/unit/brain/test_admin.py
+@@ -42,6 +42,7 @@
+     AdminVerb,
+     BrainAdminRecord,
+     BrainAdminRecordV2,
++    JournalEntry,
+     SwitchReason,
+ )
+ from trader_domain.brain_specs import CLAUDE_SPEC, SPECS
+@@ -1001,3 +1002,247 @@
+             del scope["ai.early.enabled"]  # type: ignore[attr-defined]
+         assert tuple(scope.items()) == before
+         assert scope["ai.early.enabled"] is key
++
++
++def test_identical_human_replay_queues_distinct_lookup_without_new_human_or_effect(
++    account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
++    tmp_path: Path,
++) -> None:
++    from tests.unit.brain.test_account_operation_current_rpc import lifecycle_files_data  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
++    from trader.agent.brain.accounts import AccountBook  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
++    from trader_domain.brain_wire import AccountOperationLookupControlV1, LinkVerb  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
++
++    with owners(tmp_path) as (base, clock, journal, runtime, settings_file, _controller):
++        owner, pending, _context, _current = lifecycle_files_data(
++            account_context_files, clock, journal, runtime
++        )
++        owner.recover()
++        owner = type(owner)(runtime, owner.contexts)
++        owner.recover()
++        runtime.bind_account_operation_retirement(owner)
++        controller = admin.BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
++        controller.bind_account_operations(owner)
++        before = tuple(entry.line() for entry in journal.replay())
++        book = AccountBook.of(journal).digest()
++        reply = controller.handle(pending.action)
++        assert type(reply) is aw.AdminActionStateV2
++        assert reply.state == "DEFERRED"
++        assert len(runtime._outbox) == 1
++        session, frame = runtime._outbox[0]
++        assert frame.verb is LinkVerb.SIGNOUT
++        assert type(frame.body) is AccountOperationLookupControlV1
++        assert frame.body.action == "LOOKUP"
++        assert frame.body.session_start_nonce == session.hello.start_nonce
++        assert pending.request is not None
++        assert frame.body.operation_id == pending.request.operation_id
++        assert tuple(entry.line() for entry in journal.replay()) == before
++        assert AccountBook.of(journal).digest() == book
++        assert pending.completion is None
++        # Same outstanding metadata request refuses rather than queueing another or renewing it.
++        captured = owner._lookups[session.provider_id]
++        refused = controller.handle(pending.action)
++        assert type(refused) is aw.AdminRefusedV2
++        assert owner._lookups[session.provider_id] is captured
++        assert len(runtime._outbox) == 1
++        assert tuple(entry.line() for entry in journal.replay()) == before
++        with pytest.raises(RuntimeRefusedError):
++            owner.check_provider_idle(session.provider_id)
++
++
++def test_identical_human_unknown_lookup_without_current_runner_is_held_without_queue(
++    account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
++    tmp_path: Path,
++) -> None:
++    from tests.unit.brain.test_account_operation_current_rpc import lifecycle_files_data  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
++
++    with owners(tmp_path) as (base, clock, journal, runtime, settings_file, _controller):
++        owner, pending, _context, _current = lifecycle_files_data(
++            account_context_files, clock, journal, runtime
++        )
++        owner.recover()
++        owner = type(owner)(runtime, owner.contexts)
++        owner.recover()
++        runtime.bind_account_operation_retirement(owner)
++        runtime.detach(runtime.runner_session(pending.action.provider_id))
++        controller = admin.BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
++        controller.bind_account_operations(owner)
++        before = tuple(entry.line() for entry in journal.replay())
++        reply = controller.handle(pending.action)
++        assert type(reply) is aw.AdminRefusedV2
++        assert owner._lookups == {}
++        assert list(runtime._outbox) == []
++        assert tuple(entry.line() for entry in journal.replay()) == before
++
++
++def test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged(
++    account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
++    tmp_path: Path,
++) -> None:
++    from tests.unit.brain.test_account_operation_current_rpc import lifecycle_files_data  # noqa: PLC0415 -- Existing helper import cycle.
++    from trader.agent.brain.accounts import AccountBook  # noqa: PLC0415 -- Local DATA-only cross-owner witness.
++    from trader_domain.brain_wire import AccountOperationLookupControlV1  # noqa: PLC0415 -- Local DATA-only cross-owner witness.
++
++    with owners(tmp_path) as (base, clock, journal, runtime, settings_file, first_controller):
++        # Real public HUMAN add/activate/enabled history, before any operation debt exists.
++        current_account = enable_through_admin(first_controller, settings_file)
++        owner, pending, _context, _current = lifecycle_files_data(
++            account_context_files, clock, journal, runtime
++        )
++        assert pending.action.account_id != current_account
++        owner.recover()
++        owner = type(owner)(runtime, owner.contexts)
++        owner.recover()
++        runtime.bind_account_operation_retirement(owner)
++        controller = admin.BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
++        controller.bind_account_operations(owner)
++        before = tuple(entry.line() for entry in journal.replay())
++        book = AccountBook.of(journal)
++        actual_current = book.current(pending.action.provider_id, clock.now_utc_ns())
++        assert actual_current is not None
++        assert actual_current.account_id == current_account
++        session = runtime.runner_session(pending.action.provider_id)
++        reply = controller.handle(pending.action)
++        assert type(reply) is aw.AdminActionStateV2
++        assert reply.state == "DEFERRED"
++        control = runtime._outbox[-1][1].body
++        assert type(control) is AccountOperationLookupControlV1
++        assert control.account_id == pending.action.account_id
++        assert control.account_id != current_account
++        assert runtime.runner_session(pending.action.provider_id) is session
++        assert (
++            AccountBook.of(journal).current(pending.action.provider_id, clock.now_utc_ns())
++            == actual_current
++        )
++        assert AccountBook.of(journal).digest() == book.digest()
++        assert tuple(entry.line() for entry in journal.replay()) == before
++
++
++def test_known_late_unknown_human_replay_emits_no_lookup_or_run_and_keeps_debt(
++    account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    import socket  # noqa: PLC0415 -- Actual ordinary-UID socket DATA seam.
++
++    from tests.unit.brain.test_account_operation_current_rpc import (  # noqa: PLC0415 -- Existing helper cycle.
++        lifecycle_files_data,
++        lookup_completion_data,
++    )
++    from trader.sys.service import brain_account_operation as operations  # noqa: PLC0415 -- Actual guarded owner; no native role proof.
++
++    monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
++    with owners(tmp_path) as (base, clock, journal, runtime, settings_file, _controller):
++        owner, pending, _context, _current = lifecycle_files_data(
++            account_context_files, clock, journal, runtime
++        )
++        owner.recover()
++        owner = type(owner)(runtime, owner.contexts)
++        owner.recover()
++        assert pending.request is not None
++        history = owner.history(pending.request.operation_id, "e" * 32)
++        completion = lookup_completion_data(history)
++        left, right = socket.socketpair()
++        try:
++            ack = owner.complete_lookup(left, completion, completion.nonce)
++        finally:
++            left.close()
++            right.close()
++        runtime.bind_account_operation_retirement(owner)
++        controller = admin.BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
++        controller.bind_account_operations(owner)
++        before = tuple(entry.line() for entry in journal.replay())
++        reply = controller.handle(pending.action)
++        assert type(reply) is aw.AdminActionStateV2
++        assert reply.state == "DEFERRED"
++        assert reply.journal_hash == ack.record_hash
++        assert list(runtime._outbox) == []
++        assert owner._lookups == {}
++        assert tuple(entry.line() for entry in journal.replay()) == before
++        with pytest.raises(RuntimeRefusedError):
++            owner.check_provider_idle(pending.action.provider_id)
++
++
++def test_actual_runtime_drops_queued_lookup_at_captured_core_frame_deadline_without_send(
++    account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
++    tmp_path: Path,
++) -> None:
++    from tests.unit.brain.test_account_operation_current_rpc import lifecycle_files_data  # noqa: PLC0415 -- Existing helper cycle.
++
++    async def exercise() -> None:
++        with owners(tmp_path) as (base, clock, journal, runtime, settings_file, _controller):
++            owner, pending, _context, _current = lifecycle_files_data(
++                account_context_files, clock, journal, runtime
++            )
++            owner.recover()
++            owner = type(owner)(runtime, owner.contexts)
++            owner.recover()
++            runtime.bind_account_operation_retirement(owner)
++            controller = admin.BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
++            controller.bind_account_operations(owner)
++            session = runtime.runner_session(pending.action.provider_id)
++            assert isinstance(session.channel, Channel)
++            before = tuple(entry.line() for entry in journal.replay())
++            reply = controller.handle(pending.action)
++            assert type(reply) is aw.AdminActionStateV2
++            captured = owner._lookups[session.provider_id]
++            assert captured[3] - captured[2] == runtime.settings.frame_timeout_ms * 1000000
++            clock.advance_ns(runtime.settings.frame_timeout_ms * 1000000)
++            await runtime.start()
++            # Event-loop FIFO barrier follows the already-scheduled real pump; no delay/budget lift.
++            barrier = asyncio.Event()
++            asyncio.get_running_loop().call_soon(barrier.set)
++            try:
++                await barrier.wait()
++                assert session.channel.sent.empty()
++                assert list(runtime._outbox) == []
++                assert owner._lookups == {}
++                assert tuple(entry.line() for entry in journal.replay()) == before
++                assert pending.completion is None
++            finally:
++                await runtime.close()
++
++    asyncio.run(exercise())
++
++
++@pytest.mark.parametrize("frontier", ["settings", "accounts"])
++def test_actual_human_lookup_replay_aborts_at_first_decode_before_any_success_or_queued_read(
++    frontier: str,
++    account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    from tests.unit.brain.test_account_operation_current_rpc import lifecycle_files_data  # noqa: PLC0415 -- Existing helper cycle.
++    from trader.agent.brain import accounts  # noqa: PLC0415 -- Actual required reply projection.
++    from trader_domain.brain_records import read_entry as native_read  # noqa: PLC0415 -- Delegates unchanged native decoder.
++
++    with owners(tmp_path) as (base, clock, journal, runtime, settings_file, _controller):
++        owner, pending, _context, _current = lifecycle_files_data(
++            account_context_files, clock, journal, runtime
++        )
++        owner.recover()
++        owner = type(owner)(runtime, owner.contexts)
++        owner.recover()
++        runtime.bind_account_operation_retirement(owner)
++        controller = admin.BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
++        controller.bind_account_operations(owner)
++        before = tuple(entry.line() for entry in journal.replay())
++        decoded: list[int] = []
++
++        def expires_after_actual_decode(line: bytes, *, position: int = 0) -> JournalEntry:
++            entry = native_read(line, position=position)
++            decoded.append(position)
++            clock.advance_ns(runtime.settings.frame_timeout_ms * 1000000)
++            return entry
++
++        monkeypatch.setattr(
++            admin if frontier == "settings" else accounts, "read_entry", expires_after_actual_decode
++        )
++        reply = controller.handle(pending.action)
++        assert type(reply) is aw.AdminRefusedV2
++        assert decoded == [0]
++        assert len(before) > len(decoded)
++        assert list(runtime._outbox) == []
++        assert owner._lookups == {}
++        assert owner._pending == {}
++        assert pending.completion is None
++        assert tuple(entry.line() for entry in journal.replay()) == before
+--- a/tests/unit/brain/test_admin_accounts.py
++++ b/tests/unit/brain/test_admin_accounts.py
+@@ -8,9 +8,10 @@
+ 
+ import ast
+ import asyncio
+-from collections.abc import Callable, Iterator
++from collections.abc import Callable, Iterable, Iterator
+ from dataclasses import replace
+ from pathlib import Path
++from typing import cast
+ 
+ import pytest
+ 
+@@ -49,11 +50,13 @@
+     AiDispatchRecord,
+     BrainAdminRecord,
+     BrainAdminRecordV2,
++    JournalEntry,
+     ProviderBookState,
+     ProviderStateRecord,
+     SecurityEventKind,
+     SecurityEventRecord,
+     SwitchReason,
++    read_entry,
+ )
+ from trader_domain.brain_wire import (
+     BrainReason,
+@@ -1118,3 +1121,167 @@
+         for account in (spare, accounts.account_id_of(P, "f" * 64)):
+             with pytest.raises(RuntimeRefusedError, match="ACTIVE_ACCOUNT_REQUIRED"):
+                 runtime._probe_context(P, account)
++
++
++def test_abortable_book_preserves_default_projection_digest_and_all_account_fields(
++    tmp_path: Path,
++) -> None:
++    with owners(tmp_path) as (_base, clock, journal, _runtime, settings_file, controller):
++        current = enable_through_admin(controller, settings_file)
++        default = accounts.AccountBook.of(journal)
++        called: list[None] = []
++
++        def abort_only() -> None:
++            called.append(None)
++
++        actual = accounts.AccountBook.of(journal, abort=abort_only)
++        assert actual.digest(abort=abort_only) == default.digest()
++        assert actual.accounts(P) == default.accounts(P)
++        assert actual.activations(P) == default.activations(P)
++        assert actual.current(P, clock.now_utc_ns()) == default.current(P, clock.now_utc_ns())
++        assert actual.account(P, current) == default.account(P, current)
++        assert called
++        false_callback = cast("Callable[[], None]", lambda: False)
++        assert (
++            accounts.AccountBook.of(journal, abort=false_callback).digest(abort=false_callback)
++            == default.digest()
++        )
++
++
++@pytest.mark.parametrize("error_type", [ValueError, RuntimeRefusedError])
++def test_abortable_book_propagates_same_error_at_true_record_decode_frontier(
++    error_type: type[ValueError], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with owners(tmp_path) as (_base, _clock, journal, _runtime, settings_file, controller):
++        enable_through_admin(controller, settings_file)
++        before = tuple(entry.line() for entry in journal.replay())
++        actual_read = read_entry
++        decoded: list[int] = []
++        expired = False
++        refusal = error_type("declared book budget abort")
++
++        def after_actual_decode(line: bytes, *, position: int = 0) -> JournalEntry:
++            nonlocal expired
++            native = actual_read(line, position=position)
++            decoded.append(position)
++            expired = True
++            return native
++
++        def abort_only() -> None:
++            if expired:
++                raise refusal
++
++        monkeypatch.setattr(accounts, "read_entry", after_actual_decode)
++        with pytest.raises(error_type, match="declared book budget abort") as caught:
++            accounts.AccountBook.of(journal, abort=abort_only)
++        assert caught.value is refusal
++        assert decoded == [0]
++        assert len(before) > len(decoded)
++        assert tuple(entry.line() for entry in journal.replay()) == before
++
++
++@pytest.mark.parametrize("error_type", [ValueError, RuntimeRefusedError])
++def test_duplicate_remove_chain_budget_abort_is_never_converted_to_none_or_eligibility(
++    error_type: type[ValueError], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    from tests.unit.brain.test_account_operation_journal import (  # noqa: PLC0415 -- Existing helper cycle; actual public journal data.
++        _human_remove,
++        _known_not_started_remove_prefix,
++    )
++
++    with owners(tmp_path) as (_base, clock, journal, _runtime, _settings, _controller):
++        _known_not_started_remove_prefix(journal, clock)
++        clock.advance_ns(1)
++        journal.append(_human_remove(journal, clock))
++        before = tuple(entry.line() for entry in journal.replay())
++        actual_retry = accounts._retry_native_prefix
++        actual_read = read_entry
++        inside_retry = expired = False
++        decoded: list[int] = []
++        refusal = error_type("declared retry budget abort")
++
++        def retry_with_barrier(
++            entries: tuple[JournalEntry, ...], abort: Callable[[], None]
++        ) -> tuple[JournalEntry, ...] | None:
++            nonlocal inside_retry
++            inside_retry = True
++            try:
++                return actual_retry(entries, abort)
++            finally:
++                inside_retry = False
++
++        def after_actual_decode(line: bytes, *, position: int = 0) -> JournalEntry:
++            nonlocal expired
++            native = actual_read(line, position=position)
++            if inside_retry:
++                decoded.append(position)
++                expired = True
++            return native
++
++        def abort_only() -> None:
++            if expired:
++                raise refusal
++
++        monkeypatch.setattr(accounts, "_retry_native_prefix", retry_with_barrier)
++        monkeypatch.setattr(accounts, "read_entry", after_actual_decode)
++        with pytest.raises(error_type, match="declared retry budget abort") as caught:
++            accounts.AccountBook.of(journal, abort=abort_only)
++        assert caught.value is refusal
++        assert decoded == [0]
++        assert tuple(entry.line() for entry in journal.replay()) == before
++
++
++@pytest.mark.parametrize("damage", ["unknown", "wrong-claim", "wrong-predecessor"])
++def test_abort_callback_return_never_relaxes_existing_duplicate_remove_refusal(
++    damage: str, tmp_path: Path
++) -> None:
++    from tests.unit.brain.test_account_operation_journal import (  # noqa: PLC0415 -- Actual existing negative prefix cases.
++        _known_not_started_remove_prefix,
++    )
++
++    with owners(tmp_path) as (_base, clock, journal, _runtime, _settings, _controller):
++        _known_not_started_remove_prefix(journal, clock, damage)
++        before = tuple(entry.line() for entry in journal.replay())
++        # Construct the same plain HUMAN data without bypassing any ledger rule.
++        latest_remove = next(
++            entry.record
++            for entry in reversed(journal.replay())
++            if isinstance(entry.record, BrainAdminRecord)
++            and entry.record.verb is AdminVerb.ACCOUNT_REMOVE
++        )
++        journal.append(BrainAdminRecord.model_validate(latest_remove.body(), strict=True))
++        false_callback = cast("Callable[[], None]", lambda: False)
++        with pytest.raises(journal_module.JournalBrokenError):
++            accounts.AccountBook.of(journal, abort=false_callback)
++        assert tuple(entry.line() for entry in journal.replay())[: len(before)] == before
++
++
++def test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with owners(tmp_path) as (_base, _clock, journal, _runtime, settings_file, controller):
++        enable_through_admin(controller, settings_file)
++        book = accounts.AccountBook.of(journal)
++        original = book.digest()
++        refusal = ValueError("declared digest row abort")
++        actual_rows = accounts._checked_rows
++        rows_seen: list[object] = []
++        expired = False
++
++        def read_rows(rows: Iterable[object], abort: Callable[[], None] | None) -> Iterator[object]:
++            nonlocal expired
++            for item in actual_rows(rows, abort):
++                rows_seen.append(item)
++                yield item
++                expired = True
++
++        def abort_only() -> None:
++            if expired:
++                raise refusal
++
++        monkeypatch.setattr(accounts, "_checked_rows", read_rows)
++        with pytest.raises(ValueError, match="declared digest row abort") as caught:
++            book.digest(abort=abort_only)
++        assert caught.value is refusal
++        assert rows_seen
++        assert book.digest() == original
+--- a/tests/unit/service/test_server.py
++++ b/tests/unit/service/test_server.py
+@@ -7,11 +7,15 @@
+ import struct
+ from collections.abc import Collection
+ from pathlib import Path
+-from typing import cast
++from typing import TYPE_CHECKING, cast
+ 
+ import pytest
+ 
+ from tests.unit.domain.market_support import make_record
++from tests.unit.service.test_brain_account_context import (
++    files as account_context_files,  # noqa: F401 -- Explicit synthetic native-file fixture.
++)
++from trader.agent.brain.runtime import RuntimeRefusedError
+ from trader.marketdata.events import EventBroker, EventSubscription, MarketEvent, MarketEventKind
+ from trader.marketdata.feeds import FeedPolicy
+ from trader.marketdata.health import HubHealth, StoreCounters
+@@ -41,6 +45,9 @@
+ )
+ from trader_domain.order_book import BookView
+ 
++if TYPE_CHECKING:
++    from trader.agent.brain.runtime import Session
++
+ 
+ class PublicView:
+     def symbol(self, symbol: str) -> SymbolSnapshot | None:
+@@ -567,3 +574,127 @@
+                     path.unlink()
+ 
+     asyncio.run(case())
++
++
++def test_real_brain_socket_dispatches_lookup_metadata_only_after_native_journal_persistence(  # noqa: PLR0915 -- One complete real socket/owner lifecycle.
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
++) -> None:
++    """Actual AF_UNIX/HELLO/pump/Admin/journal; substituted UIDs are DATA, not role proof."""
++    from tests.unit.brain.test_account_operation_current_rpc import (  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
++        lifecycle_files_data,
++        lookup_completion_data,
++    )
++    from tests.unit.brain.test_admin import owners  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
++    from tests.unit.brain.test_link_server import read_frame  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
++    from trader.sys.service import brain_account_operation as operations  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
++    from trader.sys.service.brain_admin import BrainAdmin  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
++    from trader_domain import brain_adminwire as aw  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
++    from trader_domain import brain_wire as bw  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
++    from trader_domain.brain_records import AccountOperationRecordV1  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
++
++    async def exercise() -> None:  # noqa: PLR0915 -- One actual socket ownership lifecycle.
++        with owners(tmp_path) as (base, clock, journal, runtime, settings_file, _old_admin):
++            owner, pending, _context, _current = lifecycle_files_data(
++                account_context_files, clock, journal, runtime
++            )
++            owner.recover()
++            owner = type(owner)(runtime, owner.contexts)
++            owner.recover()
++            runtime.bind_account_operation_retirement(owner)
++            runtime.detach(runtime.runner_session(pending.action.provider_id))
++            controller = BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
++            controller.bind_account_operations(owner)
++            endpoint = tmp_path / "lookup-endpoint"
++            endpoint.mkdir(mode=0o710)
++            path = endpoint / "brain.sock"
++            native_peer = server._brain_peer
++
++            def policy_peer(writer: asyncio.StreamWriter) -> tuple[int, int, int, int, int]:
++                measured = native_peer(writer)
++                return measured[0], 1131, measured[2], measured[3], measured[4]
++
++            monkeypatch.setattr(server, "_brain_peer", policy_peer)
++            monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
++            listener = server.BrainServer(runtime, path=path, socket_gid=os.getegid())
++            await listener.start()
++            await runtime.start()
++            writer: asyncio.StreamWriter | None = None
++            observed = asyncio.Event()
++            actual_observer = owner.observe_lookup_report
++
++            def observe(session: "Session", report: bw.AccountOperationLookupReportV1) -> None:
++                actual_observer(session, report)
++                observed.set()
++
++            monkeypatch.setattr(owner, "observe_lookup_report", observe)
++            try:
++                reader, writer = await asyncio.open_unix_connection(path)
++                # A fresh real wire HELLO may differ from the historical operation nonce.
++                original = pending.session.hello
++                hello = original.model_copy(update={"start_nonce": "f" * 32})
++                hello_frame = bw.encode_frame(bw.LinkFrame(bw.LinkVerb.HELLO, hello))
++                writer.write(hello_frame)
++                await writer.drain()
++                assert await read_frame(reader) == hello_frame
++                before = tuple(entry.line() for entry in journal.replay())
++                reply = controller.handle(pending.action)
++                assert type(reply) is aw.AdminActionStateV2
++                assert reply.state == "DEFERRED"
++                control_frame = bw.decode_frame(
++                    await read_frame(reader), accept=bw.LINK_VERBS_TO_RUNNER
++                )
++                assert type(control_frame.body) is bw.AccountOperationLookupControlV1
++                control = control_frame.body
++                assert control.session_start_nonce == hello.start_nonce
++                assert pending.request is not None
++                assert control.session_start_nonce != pending.request.start_nonce
++                assert tuple(entry.line() for entry in journal.replay()) == before
++                history = owner.history(control.operation_id, control.lookup_nonce)
++                completion = lookup_completion_data(history)
++                left, right = socket.socketpair()
++                try:
++                    ack = owner.complete_lookup(left, completion, completion.nonce)
++                finally:
++                    left.close()
++                    right.close()
++                persisted = tuple(entry.line() for entry in journal.replay())
++                report = bw.AccountOperationLookupReportV1.model_validate(
++                    {
++                        **control.model_dump(mode="python"),
++                        "action": "LOOKUP_RESULT",
++                        "record_hash": ack.record_hash,
++                        "stage": "UNKNOWN",
++                        "result_sha256": ack.result_sha256,
++                    },
++                    strict=True,
++                )
++                # Foreign stale metadata must neither retire this lookup nor close the runner.
++                foreign = report.model_copy(update={"lookup_nonce": "0" * 32})
++                writer.write(bw.encode_frame(bw.LinkFrame(bw.LinkVerb.STATUS_REPORT, foreign)))
++                await writer.drain()
++                await asyncio.wait_for(observed.wait(), 1)
++                assert control.provider_id in owner._lookups
++                observed.clear()
++                writer.write(bw.encode_frame(bw.LinkFrame(bw.LinkVerb.STATUS_REPORT, report)))
++                await writer.drain()
++                await asyncio.wait_for(observed.wait(), 1)
++                assert owner._lookups == {}
++                assert tuple(entry.line() for entry in journal.replay()) == persisted
++                last = journal.replay()[-1].record
++                assert isinstance(last, AccountOperationRecordV1)
++                assert last.stage == "UNKNOWN"
++                assert runtime.runner_session(control.provider_id).hello == hello
++                assert pending.completion is None
++                with pytest.raises(RuntimeRefusedError):
++                    owner.check_provider_idle(control.provider_id)
++            finally:
++                if writer is not None:
++                    writer.close()
++                    await writer.wait_closed()
++                await listener.close()
++                await runtime.close()
++            assert not path.exists()
++
++    asyncio.run(exercise())

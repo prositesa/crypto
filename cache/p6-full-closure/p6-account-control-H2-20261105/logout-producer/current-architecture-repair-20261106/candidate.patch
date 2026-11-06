@@ -1,0 +1,460 @@
+--- a/src/trader/store/runtime.py
++++ b/src/trader/store/runtime.py
+@@ -7,11 +7,14 @@
+ 
+ from __future__ import annotations
+ 
++import sqlite3
++from contextlib import contextmanager
+ from threading import RLock
+ from typing import TYPE_CHECKING
+ 
+ from trader.store import Store
+ from trader.store.audit_db import AuditContext, AuditLog
++from trader.store.errors import StoreError, StoreRefusal
+ from trader.store.journal_db import DbJournal
+ from trader.store.repos.amendments import AmendmentRepository
+ from trader.store.repos.events import Outbox
+@@ -24,6 +27,8 @@
+ from trader_domain.risk_intent import RiskBook
+ 
+ if TYPE_CHECKING:
++    from collections.abc import Iterator
++
+     from trader.store.grade import SqliteGradeRecord
+     from trader.store.migrate import SchemaFact
+     from trader_domain.clock import Clock
+@@ -52,6 +57,19 @@
+     paper file and the unsupported market migration remain None, never version 0.
+     No getter creates a writer, mints a dispatch token or restores LIVE authority.
+     """
++
++    @staticmethod
++    @contextmanager
++    def startup_refusals() -> Iterator[None]:
++        """Keep native SQLite startup/lifetime failures inside the Store boundary.
++
++        The service's existing startup refusal maps consume this fixed StoreError.
++        Other exception families and the general writer/journal contract are unchanged.
++        """
++        try:
++            yield
++        except sqlite3.Error:
++            raise StoreError(StoreRefusal.OPEN_FAILED, "execution Store startup refused") from None
+ 
+     def __init__(self, clock: Clock, *, journal_timeout_ms: int) -> None:
+         if type(journal_timeout_ms) is not int or journal_timeout_ms <= 0:
+--- a/src/trader/sys/service/admin_composition.py
++++ b/src/trader/sys/service/admin_composition.py
+@@ -5,7 +5,6 @@
+ its Store. Absent execution/control/risk/reconciliation producers remain unavailable.
+ """
+ 
+-import sqlite3
+ from collections.abc import Callable
+ from pathlib import Path
+ 
+@@ -67,15 +66,15 @@
+         safety = None
+         if self._settings is not None:
+             try:
+-                prepare_existing(self._settings, self._store, EMERGENCY_DIRECTORY)
+-                safety = SafetyRuntime.open_existing(
+-                    self._settings, self._store, EMERGENCY_DIRECTORY
+-                )
++                with self._store.startup_refusals():
++                    prepare_existing(self._settings, self._store, EMERGENCY_DIRECTORY)
++                    safety = SafetyRuntime.open_existing(
++                        self._settings, self._store, EMERGENCY_DIRECTORY
++                    )
+             except (
+                 OSError,
+                 ValueError,
+                 SinkFailureError,
+-                sqlite3.Error,
+                 StoreError,
+                 MigrationError,
+             ):
+--- a/src/trader/sys/service/app.py
++++ b/src/trader/sys/service/app.py
+@@ -11,7 +11,6 @@
+ import json
+ import os
+ import signal
+-import sqlite3
+ import stat
+ import sys
+ from collections.abc import Callable, Sequence
+@@ -530,7 +529,10 @@
+     try:
+         settings = _load_configuration(parse_arguments(words[1:]))
+         budget = _journal_timeout_ms(settings)
+-        with closing(ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=budget)) as store:
++        with (
++            ExecutionStoreRuntime.startup_refusals(),
++            closing(ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=budget)) as store,
++        ):
+             store.open_writer(
+                 core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+             )
+@@ -540,7 +542,6 @@
+         OSError,
+         ValueError,
+         RuntimeError,
+-        sqlite3.Error,
+         StoreError,
+         MigrationError,
+     ):
+--- a/tests/unit/service/test_admin_composition.py
++++ b/tests/unit/service/test_admin_composition.py
+@@ -6,6 +6,7 @@
+ 
+ import asyncio
+ import grp
++import hashlib
+ import io
+ import os
+ from collections.abc import Callable, Iterator
+@@ -19,6 +20,7 @@
+ from tests.unit.service.test_execution_store import configured
+ from tests.unit.service.test_server import FakePublicHub, health
+ from trader.admin.api.api import AdminApi
++from trader.config.settings import Settings
+ from trader.store import core_database_settings
+ from trader.store.audit_db import AuditLog
+ from trader.store.runtime import ExecutionStoreRuntime
+@@ -292,3 +294,107 @@
+         v=1, request_id="stop", verb="refused", code=RefusalCode.UNAVAILABLE
+     )
+     assert sequence(runtime) == before
++
++
++def _safety_file_pins(directory: Path) -> dict[str, tuple[int, int, int, int, str]]:
++    pins = {}
++    for path in directory.iterdir():
++        stat = path.stat()
++        with path.open("rb") as stream:
++            digest = hashlib.file_digest(stream, "sha256").hexdigest()
++        pins[path.name] = (stat.st_dev, stat.st_ino, stat.st_mode, stat.st_size, digest)
++    return pins
++
++
++def _assert_sql_held_server(server: CoreServer, store: ExecutionStoreRuntime, path: Path) -> None:
++    owner = store.core_writer
++    assert server._health().preflight_state == "SAFETY_HELD"
++    assert server._owned_shutdown is None
++    assert server._before_shutdown is None
++    api = server._admin
++    assert type(api) is AdminApi
++    reads = api._ports.reads
++    assert type(reads) is StoreAdminReads
++    assert reads._authority is None
++    assert api._ports.desk is None
++    assert api._ports.resumer is None
++    assert not path.exists()
++    audit_before = sequence(store)
++    reply = asyncio.run(
++        api.handle(1002, LiveStopRequest(v=1, request_id="sql-held", verb="live.stop"))
++    )
++    assert reply == RefusedReply(
++        v=1, request_id="sql-held", verb="refused", code=RefusalCode.UNAVAILABLE
++    )
++    assert sequence(store) == audit_before
++    assert store.core_writer is owner
++    assert owner.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
++
++
++@pytest.mark.parametrize("phase", ["prepare", "open"])
++def test_real_sqlite_failure_in_safety_factory_keeps_held_health_without_healing_or_ipc(
++    phase: str,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    settings = configured(tmp_path)
++    store = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=777)
++    directory = tmp_path / "safety-SQL-DATA"
++    directory.mkdir(mode=0o700)
++    monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", directory)
++    store.open_writer(
++        core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
++    )
++    server: CoreServer | None = None
++    before: dict[str, tuple[int, int, int, int, str]] | None = None
++    entered: list[str] = []
++
++    def fail_sql(value: ExecutionStoreRuntime, root: Path) -> None:
++        nonlocal before
++        assert value is store
++        assert root == directory
++        before = _safety_file_pins(root)
++        entered.append(phase)
++        value.core_writer.call(lambda writer: writer.query("SELECT FROM held_factory_DATA"))
++        raise AssertionError("native SQLite syntax failure did not occur")
++
++    def prepare_failure(value: Settings, runtime: ExecutionStoreRuntime, root: Path) -> None:
++        assert value is settings
++        fail_sql(runtime, root)
++
++    def open_failure(
++        cls: type[SafetyRuntime],
++        value: Settings,
++        runtime: ExecutionStoreRuntime,
++        root: Path,
++    ) -> SafetyRuntime:
++        assert cls is SafetyRuntime
++        assert value is settings
++        fail_sql(runtime, root)
++        raise AssertionError("unreachable native SQL failure")
++
++    path = tmp_path / "held-SQL.sock"
++    try:
++        SafetyRuntime.provision_fresh(settings, store, directory).close()
++        if phase == "prepare":
++            monkeypatch.setattr(composition, "prepare_existing", prepare_failure)
++        else:
++            monkeypatch.setattr(SafetyRuntime, "open_existing", classmethod(open_failure))
++        owner = store.core_writer
++        server = composition.AdminServerFactory(store, settings=settings)(
++            FakePublicHub(),
++            health,
++            path=path,
++            socket_gid=os.getgid(),
++            allowed_uids=frozenset({0, 1002, 1003}),
++        )
++        assert entered == [phase]
++        assert before is not None
++        assert _safety_file_pins(directory) == before
++        assert store.core_writer is owner
++        _assert_sql_held_server(server, store, path)
++    finally:
++        if server is not None:
++            asyncio.run(server.close())
++        store.close()
++    assert not path.exists()
+--- a/tests/unit/service/test_safety_provision_entry.py
++++ b/tests/unit/service/test_safety_provision_entry.py
+@@ -1,5 +1,6 @@
+ """Actual hardened Core entry subprocess, private fixtures, no vault or network."""
+ 
++import hashlib
+ import json
+ import subprocess
+ import sys
+@@ -10,6 +11,12 @@
+ from tests.conftest import PROJECT_ROOT
+ from tests.unit.service.test_app import settings_at
+ from tests.unit.store.support import timeout_s
++from trader.config.settings import Settings
++from trader.store import DatabaseSettings
++from trader.store.migrate import SchemaFact
++from trader.store.runtime import ExecutionStoreRuntime
++from trader.store.writer_thread import WriterClosedError
++from trader.sys.service import app, safety_boot
+ 
+ 
+ def invoke(bootstrap: Path, *extra: str) -> subprocess.CompletedProcess[str]:
+@@ -66,3 +73,111 @@
+     assert outcome.returncode == 78
+     assert not (settings.bootstrap.data_path() / "emergency").exists()
+     assert not socket_path.exists()
++
++
++def _provision_state_pins(directory: Path) -> dict[str, tuple[int, int, int, int, str]]:
++    if not directory.exists():
++        return {}
++    pins = {}
++    for path in directory.iterdir():
++        stat = path.stat()
++        with path.open("rb") as stream:
++            digest = hashlib.file_digest(stream, "sha256").hexdigest()
++        pins[path.name] = (stat.st_dev, stat.st_ino, stat.st_mode, stat.st_size, digest)
++    return pins
++
++
++def _assert_closed_provision_state(
++    phase: str,
++    directory: Path,
++    before: dict[str, tuple[int, int, int, int, str]],
++    owners: list[ExecutionStoreRuntime],
++    closed: list[ExecutionStoreRuntime],
++) -> None:
++    assert len(owners) == 1
++    assert closed == owners
++    with pytest.raises(WriterClosedError):
++        _ = owners[0].core_writer
++    assert _provision_state_pins(directory) == before
++    if phase == "close":
++        assert {"control-notes.ejc", ".control-notes.head", ".journal.lock"} <= set(before)
++    else:
++        assert before == {}
++        assert not directory.exists()
++
++
++@pytest.mark.parametrize("phase", ["open", "provision", "close"])
++def test_actual_provision_entry_normalizes_real_sqlite_lifetime_failure_and_closes_owner(
++    phase: str,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    capsys: pytest.CaptureFixture[str],
++) -> None:
++    # Direct public entry seam: real Store/SQLite/provision, no daemon/peer/credential approval.
++    settings = settings_at(tmp_path)
++    directory = settings.bootstrap.data_path() / "emergency"
++    ipc = settings.bootstrap.ipc_socket_path()
++    assert ipc is not None
++    real_open = ExecutionStoreRuntime.open_writer
++    real_close = ExecutionStoreRuntime.close
++    real_provision = safety_boot.provision
++    owners: list[ExecutionStoreRuntime] = []
++    closed: list[ExecutionStoreRuntime] = []
++    phases: list[str] = []
++    before: dict[str, tuple[int, int, int, int, str]] = {}
++
++    def fail_sql(store: ExecutionStoreRuntime) -> None:
++        nonlocal before
++        before = _provision_state_pins(directory)
++        store.core_writer.call(lambda writer: writer.query("SELECT FROM provision_boundary_DATA"))
++        raise AssertionError("native SQLite syntax failure did not occur")
++
++    def open_writer(
++        store: ExecutionStoreRuntime,
++        database: DatabaseSettings,
++        *,
++        wait_for_dead_holder: bool,
++    ) -> SchemaFact:
++        owners.append(store)
++        fact = real_open(store, database, wait_for_dead_holder=wait_for_dead_holder)
++        if phase == "open":
++            phases.append("open")
++            fail_sql(store)
++        return fact
++
++    def provision(value: Settings, store: ExecutionStoreRuntime, root: Path) -> None:
++        assert root == directory
++        assert store in owners
++        if phase == "provision":
++            phases.append("provision")
++            fail_sql(store)
++        real_provision(value, store, root)
++
++    def close(store: ExecutionStoreRuntime) -> None:
++        try:
++            if phase == "close":
++                phases.append("close")
++                fail_sql(store)
++        finally:
++            real_close(store)
++            closed.append(store)
++
++    monkeypatch.setattr(ExecutionStoreRuntime, "open_writer", open_writer)
++    monkeypatch.setattr(ExecutionStoreRuntime, "close", close)
++    monkeypatch.setattr(safety_boot, "provision", provision)
++    assert (
++        app._provision_entry(
++            ["--provision-safety", "--bootstrap", str(tmp_path / "bootstrap.toml")]
++        )
++        == 75
++    )
++    assert phases == [phase]
++    _assert_closed_provision_state(phase, directory, before, owners, closed)
++    assert not ipc.exists()
++    output = capsys.readouterr()
++    assert "provision_boundary_DATA" not in output.out
++    assert "provision_boundary_DATA" not in output.err
++    assert any(
++        json.loads(line).get("state") == "SAFETY_PROVISION_REFUSED"
++        for line in output.out.splitlines()
++    )
+--- a/tests/unit/store/test_execution_runtime.py
++++ b/tests/unit/store/test_execution_runtime.py
+@@ -1,6 +1,8 @@
+ """Actual temporary Store consumer/lifetime tests; no service/authority doubles."""
+ 
++import sqlite3
+ from collections.abc import Iterator
++from contextlib import closing
+ from pathlib import Path
+ from typing import cast
+ 
+@@ -10,7 +12,7 @@
+ from tests.unit.risk.support import make_intent
+ from trader.store import DatabaseSettings, core_database_settings, market_database_settings
+ from trader.store.audit_db import AuditLog
+-from trader.store.errors import WriterLockHeldError
++from trader.store.errors import StoreError, StoreRefusal, WriterLockHeldError
+ from trader.store.migrate import SchemaKind, migration, paper_database_settings
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.store.settings import SynchronousMode
+@@ -219,3 +221,72 @@
+     finally:
+         first.close()
+         second.close()
++
++
++def test_startup_boundary_normalizes_real_writer_sqlite_error_without_changing_general_writer(
++    runtime: ExecutionStoreRuntime,
++    core_settings: DatabaseSettings,
++) -> None:
++    runtime.open_writer(core_settings, wait_for_dead_holder=True)
++    owner = runtime.core_writer
++    with pytest.raises(sqlite3.Error):
++        owner.call(lambda writer: writer.query("SELECT FROM startup_boundary_DATA"))
++    with pytest.raises(StoreError) as caught, runtime.startup_refusals():
++        owner.call(lambda writer: writer.query("SELECT FROM startup_boundary_DATA"))
++    assert caught.value.refusal is StoreRefusal.OPEN_FAILED
++    assert str(caught.value) == "OPEN_FAILED: execution Store startup refused"
++    assert caught.value.__cause__ is None
++    assert caught.value.__suppress_context__ is True
++    assert "startup_boundary_DATA" not in str(caught.value)
++    assert runtime.core_writer is owner
++    assert owner.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
++
++
++@pytest.mark.parametrize(
++    "failure",
++    [
++        ValueError("DATA"),
++        RuntimeError("DATA"),
++        OSError("DATA"),
++        StoreError(StoreRefusal.STATEMENT_REFUSED, "DATA"),
++        WriterClosedError("DATA"),
++    ],
++)
++def test_startup_boundary_preserves_non_sqlite_exception_identity(failure: Exception) -> None:
++    with pytest.raises(type(failure)) as caught, ExecutionStoreRuntime.startup_refusals():
++        raise failure
++    assert caught.value is failure
++
++
++def test_startup_boundary_includes_actual_owner_close_and_leaves_writer_closed(
++    runtime: ExecutionStoreRuntime,
++    core_settings: DatabaseSettings,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    runtime.open_writer(core_settings, wait_for_dead_holder=True)
++    owner = runtime.core_writer
++    real_close = runtime.close
++    closed: list[bool] = []
++
++    def close_failure() -> None:
++        try:
++            owner.call(lambda writer: writer.query("SELECT FROM close_boundary_DATA"))
++        finally:
++            real_close()
++            closed.append(True)
++
++    monkeypatch.setattr(runtime, "close", close_failure)
++    try:
++        with (
++            pytest.raises(StoreError, match=r"^OPEN_FAILED: execution Store startup refused$"),
++            runtime.startup_refusals(),
++            closing(runtime),
++        ):
++            assert runtime.core_writer is owner
++        assert closed == [True]
++        with pytest.raises(WriterClosedError):
++            _ = runtime.core_writer
++        with pytest.raises(WriterClosedError):
++            owner.call(lambda writer: writer.query("SELECT 1"))
++    finally:
++        monkeypatch.setattr(runtime, "close", real_close)

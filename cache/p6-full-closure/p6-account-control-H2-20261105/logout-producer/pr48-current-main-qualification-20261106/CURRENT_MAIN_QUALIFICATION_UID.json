@@ -1,0 +1,3292 @@
+{
+  "state": "READONLY_PROSPECTIVE_PR48_CURRENT_MAIN_QUALIFICATION_NO_MERGE_NO_RUN",
+  "refs": {
+    "base": "af6a47350a6559883945c34a1d4b13160a835435",
+    "main": "4f5f03170a27b13e706e382da2ae5fb9b8016ff2",
+    "branch": "76ee875d79e3eb2f529c5eecc1f0ec8f7c6a788c",
+    "PR92": "16dd816b49e5fdcd10caeb260c6a97ed8b3b6217"
+  },
+  "upstream_paths": 51,
+  "upstream_matrix": [
+    {
+      "path": "AGENTS.md",
+      "group": "coordination_decisions",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "92aa81e8ebca474149c46b0c058ae66abec76976",
+        "sha256": "cb48921e9494f68f6d338e9fd116befb79eb50675a18657bd130c9362320564b"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "dfc2b4086deb1d56e0d3c6c56a691cdab001771c",
+        "sha256": "0b31c166925d62683f9f22c2a3539a49d34887db1f310707db3c3a0bc9a3c873"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "92aa81e8ebca474149c46b0c058ae66abec76976",
+        "sha256": "cb48921e9494f68f6d338e9fd116befb79eb50675a18657bd130c9362320564b"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "group": "coordination_decisions",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "16d0649f258e5d125a566bf82bc843b194277933",
+        "sha256": "d8537e5fc880eaaffd4c8e1334500bcf7f31c8b90c1d59676eecc10f093f7078"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f61e3fdef89d9450f75f00dfcb17bd88339cad83",
+        "sha256": "d778d1526a762894d839c3496d0ee22e96d259bd31cd68e2f652091b60761839"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "cf89aaa2b49b771f0a97f9179265fb9b5b231a46",
+        "sha256": "d06e6f214e868cbc10e278708521608d2361f99c8f41d7b38579b646ec0101ef"
+      },
+      "branch_changed_since_base": true,
+      "main_vs_PR92_same_blob_mode_type": false
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "group": "coordination_decisions",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "44e489004546863e96b953aede4779e13bcd2725",
+        "sha256": "1142935e2d9bdd3d36b203e8e5df88b0c2e63d87e5a34074eb945a647387a052"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "51c7ef1e437f0d1a77acb4c50e99715495839f41",
+        "sha256": "351e7acb724b4c9bf684dc53cf9f23475f7905f5808c19595601f91fbc2d5db8"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "44e489004546863e96b953aede4779e13bcd2725",
+        "sha256": "1142935e2d9bdd3d36b203e8e5df88b0c2e63d87e5a34074eb945a647387a052"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "pyproject.toml",
+      "group": "architecture_config",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5d8160dacb07947a6b9a6c752cd06e2572f66b5d",
+        "sha256": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "13e98d2c858410d20bdd81f01d1f380e31470dcc",
+        "sha256": "6fd99b224dc7cb64886a485b7beaa912754ee7809caae7ae9cf33024fec13efa"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5d8160dacb07947a6b9a6c752cd06e2572f66b5d",
+        "sha256": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "scripts/linux_uid_peer_fixture.py",
+      "group": "UID_fixture",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "74acdfbd8ab6ec704b92bf386b998d6318eb6736",
+        "sha256": "0e768e005e9005d82fb34b6a9ec40dbca6dd49310d00bfdcd42e492ccb4cd373"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "fb71679736dae91eee0109f28e54d3fadb10975e",
+        "sha256": "b718e261e559014bdff83b4a0cf3cd88cbdbe5438bb67e78173fd928def4d222"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "74acdfbd8ab6ec704b92bf386b998d6318eb6736",
+        "sha256": "0e768e005e9005d82fb34b6a9ec40dbca6dd49310d00bfdcd42e492ccb4cd373"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "src/trader/adapters/bybit/outcomes.py",
+      "group": "venue_PR110_111",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "18739b0dde4366bb0795268380177cb1e710f0c7",
+        "sha256": "789c85d0d6847b52694c1e496b4b6be03ed8b7b8eb515044822d569062e792bc"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "450107376c063366183056c0181747448a1a9599",
+        "sha256": "5fb8ead6ff65b5e516129bfdb6242a0a2e3673e5824b123a9027b7bb904f284f"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "18739b0dde4366bb0795268380177cb1e710f0c7",
+        "sha256": "789c85d0d6847b52694c1e496b4b6be03ed8b7b8eb515044822d569062e792bc"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "src/trader/adapters/okx/outcomes.py",
+      "group": "venue_PR110_111",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "59fff2647b91b1ba9e7964190ddd8e604510ac0f",
+        "sha256": "a406597955a7fe8dbd6587bd020060cfa0d85ff3ef5c926e77bb49f24443d2a7"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7dd9c329903ae46a3e1f0f71755f8f4754b87f80",
+        "sha256": "3d83c70670b359b91663d57cd38143819cb92a99569fdc3726053dde637912db"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "59fff2647b91b1ba9e7964190ddd8e604510ac0f",
+        "sha256": "a406597955a7fe8dbd6587bd020060cfa0d85ff3ef5c926e77bb49f24443d2a7"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "src/trader/obs/__init__.py",
+      "group": "obs_inputs",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "88db99fd8b81ebfb33ecf720c158f0132c0ac955",
+        "sha256": "291ac57b001cb70c46027b08e6f5c90b6574c601fbd55e1b19fe476cb35036af"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "src/trader/obs/sink_scanner.py",
+      "group": "obs_inputs",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "943ffa7358ba7fa7c17a965bf8b2984ee78e76fe",
+        "sha256": "82c9d289b56289691b2d52df255acc135504f16c36851a33ac7cf5a733fd2607"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "src/trader/risk/cash.py",
+      "group": "accepted_financial4_replay",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7fd844ff292e9808e9280df5782304bfd10b8ab4",
+        "sha256": "a1c83d2b48be4c037a21923ae192a96c41d521acdf716b813b70d329ea7bae83"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "acfb5cd8df9581ab846d658ad1a07e16a6d8eeee",
+        "sha256": "db93a1113465d70378e3702892a42813b1cae7700466b0ade4cfd01c140339a5"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7fd844ff292e9808e9280df5782304bfd10b8ab4",
+        "sha256": "a1c83d2b48be4c037a21923ae192a96c41d521acdf716b813b70d329ea7bae83"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "src/trader/risk/durable_state.py",
+      "group": "accepted_financial4_replay",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "83f6031e2173705efc11fa459fc35e400f4ffa72",
+        "sha256": "496c273d3c1b7a8b31bef904e0d19e7379f17f6759adcd65a059d20ef490aef3"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1627baee27b96b20c9b8e05b4f9bbc55c4bdf0dc",
+        "sha256": "c0cf16e043e3246d29f79d2f5cf9906e1f2490fb7e6d9c201647c89a25ad5e6c"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "83f6031e2173705efc11fa459fc35e400f4ffa72",
+        "sha256": "496c273d3c1b7a8b31bef904e0d19e7379f17f6759adcd65a059d20ef490aef3"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "src/trader/risk/reservations.py",
+      "group": "accepted_financial4_replay",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "97be3bb7356087b6e4e266e36bd7f3baac437f92",
+        "sha256": "ad25c67a4dfda868c12fb76a3ebca4f4375cf1f0bc4466dd503fd46a972f979a"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "341ade87dbb1346830eef97b8fe2f8bc96228a40",
+        "sha256": "b251723f62455c28b7da0d16260e713ebdf016fbec4e80a78e0a861d5a813e97"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "97be3bb7356087b6e4e266e36bd7f3baac437f92",
+        "sha256": "ad25c67a4dfda868c12fb76a3ebca4f4375cf1f0bc4466dd503fd46a972f979a"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "src/trader/sys/power/__init__.py",
+      "group": "power_inputs",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c559bf45b252baad939adf726f7069270cd63475",
+        "sha256": "f69289d746946958f97bba2e202afb97cba3456298c6759b8a318f3e06f1062f"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "src/trader/sys/power/boot.py",
+      "group": "power_inputs",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7ebf5764d1d26491f25f0ed4b6a921e667ac2560",
+        "sha256": "fd199ae768ed03d49d12cdfb75ca21b54b41462b28f4aab4ce736d8745beb875"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "src/trader/sys/power/heartbeat.py",
+      "group": "power_inputs",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b177c961078e63b53d471ec153545699e9616c59",
+        "sha256": "1176ac5a6d4f725aae3c4373a2ae4435ccdb6386fc736fa4c08dddde7a29995d"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "src/trader/sys/power/outage.py",
+      "group": "power_inputs",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5f693fb09a685b5cb2ae663f1d904d6960ae7a13",
+        "sha256": "b9b85cf0b8d88cecf80831c1842b035d617a3375db09e67ce5dbd758ccab7722"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "src/trader_domain/backup_model.py",
+      "group": "domain_models",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ec77be3d6576b7dee6e34aa3bde729e29592010a",
+        "sha256": "84851616f124efe70c101bbe95dd56ec7f9bec0bd8308b78d04fdb1d354dc050"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "src/trader_domain/outage_model.py",
+      "group": "domain_models",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0a683ab9f5310eecba18a0260f296d611a420591",
+        "sha256": "94b12416c487720ea0ed1a9f19ef2865646557dabb38bc3ff0e7603bea01d524"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "src/trader_domain/release_model.py",
+      "group": "domain_models",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5d3fa1cbc989f1d91fe527b55fa921cd42770f47",
+        "sha256": "5cb70bcf0dd7077363b7abd599a42093e73d597825355d07322ce98b59434624"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "src/trader_domain/resume_model.py",
+      "group": "domain_models",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e1c72c71454f3b0c01a1d4cd458cbf361483eb27",
+        "sha256": "3ccafa14bffc5178254281e16c550ade860070e48e9a6d0a999c9d58f6bda393"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "src/trader_domain/risk_replay.py",
+      "group": "accepted_financial4_replay",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7740d246ab14b4e3660e8059a56d9b1e5eb26270",
+        "sha256": "40de2eead5873b3bc49b05a6ac98020c5d64e002cbac58afb2532febedee26aa"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a870bf9935ab321360c6814821f67c08518cb26a",
+        "sha256": "3cffb1f3904ef73c745a129d7ac586edeeae78a0dcd489e19336ea65d89e87f9"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7740d246ab14b4e3660e8059a56d9b1e5eb26270",
+        "sha256": "40de2eead5873b3bc49b05a6ac98020c5d64e002cbac58afb2532febedee26aa"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "src/trader_domain/wizard_model.py",
+      "group": "domain_models",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "325cc20673f7d004e14b1b12f29fb2ef6e18ccb0",
+        "sha256": "25172e6cee2a8496531835ef3b436a5f6e59ae5c7cc7fa477bdb17e8a59e45d2"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "group": "architecture_config",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "3546ce9ffb5efa3d532fefe3a1ac2fa4357990aa",
+        "sha256": "e846f8db8902205a7aed778e0c2c666adbc238aa097dbdae0ff6a37fed083fec"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "8fd637adc54d423b278bf50587808c388edb083d",
+        "sha256": "f460613c6b971cfd2100cc4322d53e6880d93b4ba0c2fecb26b9365f97c88e94"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "3546ce9ffb5efa3d532fefe3a1ac2fa4357990aa",
+        "sha256": "e846f8db8902205a7aed778e0c2c666adbc238aa097dbdae0ff6a37fed083fec"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "group": "architecture_config",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "66e3a734992e0ca9c08bd04b4185b2610286fa5f",
+        "sha256": "6a49c549a3e6abdb615bc3eb349a24bc91fa3eace269a97f624302c7fe3843ab"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b3c40cf3bec597e37d00a8f8367e1901e0141c57",
+        "sha256": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "66e3a734992e0ca9c08bd04b4185b2610286fa5f",
+        "sha256": "6a49c549a3e6abdb615bc3eb349a24bc91fa3eace269a97f624302c7fe3843ab"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "group": "architecture_config",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1685d0d51c04ed74efc9728ca817d0c7010e1671",
+        "sha256": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f0a1d937f561cba524a9a9a296eaad95833217b4",
+        "sha256": "1f221c90a7da29ec58845f028b97ddf1a02a8053fb68662ae291a2fbaa7d090a"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1685d0d51c04ed74efc9728ca817d0c7010e1671",
+        "sha256": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/architecture/test_import_contracts_sb.py",
+      "group": "architecture_config",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "3d7f92d25388718743eeefc91c5b54dc05f9f4e0",
+        "sha256": "f909bb16add7cb9cb8d7077c4574e9add9859088576dcf8b4d3874af4d69fa9d"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "83c4398d2e7069d76f3df855f1c9400078e3cb51",
+        "sha256": "4ffec0fbaec93b730376ece2ac91939e8714abdace0babe56bf2ac173e5e0ee9"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "3d7f92d25388718743eeefc91c5b54dc05f9f4e0",
+        "sha256": "f909bb16add7cb9cb8d7077c4574e9add9859088576dcf8b4d3874af4d69fa9d"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "group": "architecture_config",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e657b64d129d47d3b0585e0376f3adc3a864f8ea",
+        "sha256": "656102216de167c3f6184c9bde62f7ad83f905fb312a8845e3591d61f76b2471"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0256a19b3d0518d9f09652caf4db54b2dc8d7441",
+        "sha256": "d66f5f8a52e25cba6ea9cc12a547ea65d16a7e3fea25b7dd4ee98bcc3d2750f8"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b766d3d9e0924f8c080a17e2b7a1880d1c65bacd",
+        "sha256": "d98fbbebe8701622640ff73d0979dbfdf06a77b11bc3814e835ec97cd7dd70c2"
+      },
+      "branch_changed_since_base": true,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/contract/venue/bybit_server.py",
+      "group": "venue_PR110_111",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "d057f8c2db33d0fbe74bb919173f167b7ef0beb2",
+        "sha256": "61b8ed8691fce38f2675f9fcc23eca420e82fca24688685c3dd03c41a8697a2e"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4a8099bfe10fb1a25f5e284ea4d44c0f607ec8d9",
+        "sha256": "4b8cd45a9b8dca64462b25e9a7a389528b6558ec127cca7719c20cbe228bc449"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "d057f8c2db33d0fbe74bb919173f167b7ef0beb2",
+        "sha256": "61b8ed8691fce38f2675f9fcc23eca420e82fca24688685c3dd03c41a8697a2e"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/contract/venue/bybit_venue.py",
+      "group": "venue_PR110_111",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "8bcccfa974445ff072c35260fea68c8c6af37166",
+        "sha256": "f0f8107082b0db4c32f8ea7a340e2998aa5cb6ebffc91fc9c936910fa1f3e1c0"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "10e5abe1e7caa8d5473b252a210ac69011a1cd39",
+        "sha256": "d87f13d0ae0004bc985b044c1f3be4727555a2b8c00be722431e116b8f84b682"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "8bcccfa974445ff072c35260fea68c8c6af37166",
+        "sha256": "f0f8107082b0db4c32f8ea7a340e2998aa5cb6ebffc91fc9c936910fa1f3e1c0"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/contract/venue/bybit_wire_facts.py",
+      "group": "venue_PR110_111",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4db74412a7218011551bfa102da835f01eb10621",
+        "sha256": "06f234fd9ff86b6ce25b6088541b750de15fa062fb183d268a3eb62fa2251108"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a7eb6155977d41ffc5ce214bfc6803bbb2456ba3",
+        "sha256": "9dcc3a232ef312c92d3b05833912769bc926009426530a20c0c6fb4a8264bbbe"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4db74412a7218011551bfa102da835f01eb10621",
+        "sha256": "06f234fd9ff86b6ce25b6088541b750de15fa062fb183d268a3eb62fa2251108"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/contract/venue/okx_server.py",
+      "group": "venue_PR110_111",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "eca7369c29c314e39a13ec7826851f6661d72566",
+        "sha256": "f341fa2149bef9aae1983d7ee3942ea198150776aac70cd3e055a022570880be"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "8e6d025b0f3ba88dd2947bf9123d4ab51aa3042c",
+        "sha256": "3eec724755fecd8f39e31d1df04cf3cbf5f9effdd05e52b7d1c07c00a0b29d84"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "eca7369c29c314e39a13ec7826851f6661d72566",
+        "sha256": "f341fa2149bef9aae1983d7ee3942ea198150776aac70cd3e055a022570880be"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/contract/venue/okx_venue.py",
+      "group": "venue_PR110_111",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "304744b6f98886425b664107aab5e7b1f2d332d3",
+        "sha256": "e8c7aa7525030321f00f305914cd813f47f91b9f370d02ca5e250f4612d4fdf0"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f74c4d965053b8bf9237aa7bc844530872bfe295",
+        "sha256": "d1f07214b37b5c85e6f1d61859370101963e3ad645de00ac77c8f935ac3d3af8"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "304744b6f98886425b664107aab5e7b1f2d332d3",
+        "sha256": "e8c7aa7525030321f00f305914cd813f47f91b9f370d02ca5e250f4612d4fdf0"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/contract/venue/okx_wire_facts.py",
+      "group": "venue_PR110_111",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c22e10afefb1def056971e667ef32b149f5ff372",
+        "sha256": "fc070823f13e55981eea87d41466d3d4659d5665e38c965d4929b24d4fd81ee9"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "56dfa865933b9c4ed37138251434520465623710",
+        "sha256": "7bf439cd9768456f47bdfcfe92a3049c8482baeec936cab530728ff741312b31"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c22e10afefb1def056971e667ef32b149f5ff372",
+        "sha256": "fc070823f13e55981eea87d41466d3d4659d5665e38c965d4929b24d4fd81ee9"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/contract/venue/test_fake_fidelity_bybit.py",
+      "group": "venue_PR110_111",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "590f8eaa4768a37b9b62131edbbed3ad9c97e729",
+        "sha256": "461025e98b7bed7f513affce853865d151deaf02ddd21bbb1a244ac8cb128ad2"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "3525cc33ecca96fae9b26c1bf37d401de3b2bbed",
+        "sha256": "13583fe335490d519def00f4f624446b33e4e6f7e74742ad9ea4319301051a8b"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "590f8eaa4768a37b9b62131edbbed3ad9c97e729",
+        "sha256": "461025e98b7bed7f513affce853865d151deaf02ddd21bbb1a244ac8cb128ad2"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/contract/venue/test_fake_fidelity_okx.py",
+      "group": "venue_PR110_111",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9572bee7494c70ada3354382e92aafcbd1f2aa4a",
+        "sha256": "68968c4e7659bab4b57ee1d110d959a07140a891cbeea786a0209b25bb2fcb35"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b46479b41477efc51a83e424cea3a79edf37c8c0",
+        "sha256": "be9d946440c09e72517452ba13c0619973ba6db11c345e35ba2d01ab15014109"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9572bee7494c70ada3354382e92aafcbd1f2aa4a",
+        "sha256": "68968c4e7659bab4b57ee1d110d959a07140a891cbeea786a0209b25bb2fcb35"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/contract/venue/test_fake_loopback_bybit.py",
+      "group": "venue_PR110_111",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9e8275a412771b02ce606262deee988872c7f0d7",
+        "sha256": "fecf491ef549bc3152a482dfa068e741aad12359d41f3b2a8edf7eb6c11dd08c"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f756b46dc76d23e943e6858f59aca1a5cbc38513",
+        "sha256": "7288d6a8d25b1b28f22fff5872a8929f73ec4ef66d86832c0d320946084d4627"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9e8275a412771b02ce606262deee988872c7f0d7",
+        "sha256": "fecf491ef549bc3152a482dfa068e741aad12359d41f3b2a8edf7eb6c11dd08c"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/contract/venue/test_fake_loopback_okx.py",
+      "group": "venue_PR110_111",
+      "base": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "19221e1a414b6ba0ad534277dd2b803fb00b323f",
+        "sha256": "4ba07cae83e2204ec60ed6a96ead4e93653805779fd71614ef5dc47ff10c512b"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2bf4dd21e76a865658cf322e8da0ff423f394a02",
+        "sha256": "a50158eb731e98543cddbec3ede494f10ef252e1c37d7da6926c46fe95a11f72"
+      },
+      "branch": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "19221e1a414b6ba0ad534277dd2b803fb00b323f",
+        "sha256": "4ba07cae83e2204ec60ed6a96ead4e93653805779fd71614ef5dc47ff10c512b"
+      },
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/security/test_secret_sinks.py",
+      "group": "obs_inputs",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "94bccdd290e73af05ce11ea163145300ce04d9c1",
+        "sha256": "982be3d259e5db2956b67d60b629723b9e3909e405252ece777f4aceb01042b2"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/unit/adapters/test_write_code_additions.py",
+      "group": "venue_PR110_111",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c95fc1b37d3fc8046d88d27f4ebb6bf6f1076109",
+        "sha256": "e5788dfbf722714755be54947a436b245a5bfde5b2565f10a3acd92875274f4e"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/unit/domain/test_backup_model.py",
+      "group": "domain_models",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "98d2093bb4beb59bb376462f5beed780bad5e9e2",
+        "sha256": "7c1c5b4142b7f9c16797341d43b386df1af4aee8f1fb162d6cba212190c92d40"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/unit/domain/test_outage_model.py",
+      "group": "domain_models",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ea6494b4037c5893a4b49d1158e04e5e7ce2a36c",
+        "sha256": "b0e0509d91bc7acf1884f24b239a1132fc22c6a2ecfcdf97b51d01cccf303717"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/unit/domain/test_release_model.py",
+      "group": "domain_models",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "836dffb80233c4c2f560a1606d63bf28a807cb08",
+        "sha256": "071897eab2c349322927acc4322144166b3eae4b783745f59147d10226513b86"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/unit/domain/test_resume_model.py",
+      "group": "domain_models",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1cf3b5055726c6920757cb138910cf4adc60a9a8",
+        "sha256": "fb68895962cff66210f56f15e9803d7cab06ac5a9a39b05f7f3a4583bedff170"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/unit/domain/test_wizard_model.py",
+      "group": "domain_models",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9076e519ed9a971704bc4a86f7b94909163bf841",
+        "sha256": "5505b474ae184f2f545f3284ad14e191c100a55bddf84619385ebab2f320272f"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/unit/risk/test_fresh_replay_derivation.py",
+      "group": "accepted_financial4_replay",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b4a6f7a2652bec9bd69db69219d32d8a854da4d6",
+        "sha256": "940161dc8c9f0bc40e52a9491c6330f3f1721be4c3f8c7aa0eeb0f43523673dd"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_uid_peer_first_send.py",
+      "group": "UID_fixture",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "6e585f2fa93d01b1d9fc932b022754f8ba520f28",
+        "sha256": "ea6a84f492b6247945bafe0f23d83d9a67016eb115f4c75b55d92f525caf8b9f"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/unit/sys/__init__.py",
+      "group": "domain_models",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2f7266372d387410c7676931722a63b98be6d3f1",
+        "sha256": "e7868a12af7cea6333436902a659db454d3c360a43a3144c0c79ffaa49ac9456"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/unit/sys/power/__init__.py",
+      "group": "power_inputs",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "daeb26585644227cceb4e40d83fc05eb166851d5",
+        "sha256": "8238f1d14d5a64ce56d22f85ebad10d16bf471277717d7bfb7b2b63ef40d817b"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/unit/sys/power/test_boot.py",
+      "group": "power_inputs",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f197d8bf611cc6e50aa9827ec72462d20f5d8509",
+        "sha256": "97b7273825e09a7b504e9a043cf62956a90d1787d70fb44a0dff37e9326d96e5"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/unit/sys/power/test_heartbeat.py",
+      "group": "power_inputs",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "756372d1d1b0dc6c2ecfde1746e6894443b19ea2",
+        "sha256": "b088372486038680aaf44b7c37bb8c1c2cab1d85efede304632edb173ac8776f"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    },
+    {
+      "path": "tests/unit/sys/power/test_outage.py",
+      "group": "power_inputs",
+      "base": null,
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f3566e3cd6ff3421614a65a8050695393695cfab",
+        "sha256": "1ab9b48fba648180b25d5ea80033b277e8cb256ce10e72daf73a20c3fdffffe5"
+      },
+      "branch": null,
+      "branch_changed_since_base": false,
+      "main_vs_PR92_same_blob_mode_type": true
+    }
+  ],
+  "group_counts": {
+    "coordination_decisions": 3,
+    "architecture_config": 6,
+    "UID_fixture": 2,
+    "venue_PR110_111": 13,
+    "obs_inputs": 3,
+    "accepted_financial4_replay": 5,
+    "power_inputs": 8,
+    "domain_models": 11
+  },
+  "reuse_PR92": {
+    "evidence": {
+      "CURRENT_INPUT_QUALIFICATION.json": "8df97c48222a77af9737a7e3aa5fbb024b0e298ef11361e5d3cfe5b2f6622af8",
+      "POST_MERGE_SOURCE_INPUT_QUALIFICATION.json": "0c2f2ede316eab40fae06a5834f522848d877d79a68d6ffd3a90059bfc3d6ea8",
+      "NATIVE_AFFECTED24_ARM_TERMINAL_QUALIFICATION.json": "a77d4895beb23d6cc672123b7e1838356b18aad3e711c17eff0fdb5237c7743c"
+    },
+    "exact_main_vs_PR92_path_differences": [
+      "docs/HANDOFF.md"
+    ],
+    "disposition": "Accepted financial4/frontier/obs/power/UID/venue current inputs reused as precise changedinput facts only. PR92 actual62ARM/own8EACH are not PR48 acceptance and not blanket fullgateGREEN."
+  },
+  "protection": {
+    "own_claimed46_pins": {
+      "deploy/router/Dockerfile": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1d979c65ff437f5fca70cd9139f3b8e2d2fd0639",
+        "sha256": "828184a650f4d289e6a1288a697dde22fbf1db3f54f5ca9c1c3c62b22e10d109"
+      },
+      "deploy/router/brain_account_homes.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b1d234313bff8699f1a765b43be9bac258559d6b",
+        "sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
+      },
+      "deploy/router/brain_account_operations.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "dbe474b97685266bb6948bd75ed7ee1fe16fdd5c",
+        "sha256": "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed"
+      },
+      "deploy/router/brain_root_policy.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "833002d9b3996c739a795481c3198a8348da96a4",
+        "sha256": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33"
+      },
+      "deploy/router/brain_spawn_helper.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "85f74c9cc67427402a23d5e946fa49bd7159c1f6",
+        "sha256": "2035db352067b59015cbd6d20b7ff9f69576a7e3a708416e8c0efa92e6de7884"
+      },
+      "deploy/router/supervisor_image.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "368926d6d7563286ff80cf1ed49d5bfbc497b3eb",
+        "sha256": "5a606e3356aac209e4ae000025f5923aadd6cf814faa0de1d448fe02ab32b860"
+      },
+      "scripts/deploy/build_image_context.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "cfcd062f0183b6cc65cd28a68d61ad168075719c",
+        "sha256": "e945514adbaefa844f1170345eae04d52bffa38d28cdb396446acf03955f53a8"
+      },
+      "src/trader/agent/brain/accounts.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e390dffc3a001d568309c36a91051eae076504cc",
+        "sha256": "911885d035b04485071f918b8a5d9b3c414c6daebaadbb35669e15701aa69931"
+      },
+      "src/trader/agent/brain/runtime.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ef2a1c69cf0149761da98b704a5d3045ce48efea",
+        "sha256": "c5c9b72609f813650f411c5c730fdc7de585f85fbcca213d0fba8b85eadd90a4"
+      },
+      "src/trader/sys/service/brain.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "3b5493572636142160a0d6e41d17c1ebe84cee2a",
+        "sha256": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6"
+      },
+      "src/trader/sys/service/brain_account_context.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "af6570443caadfbe0248779e2e889e276ea28df2",
+        "sha256": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b"
+      },
+      "src/trader/sys/service/brain_account_operation.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a4692ed42ff42d24197bcfce8ae80184d86c9e89",
+        "sha256": "9bfa7e3fb01cbbcdd834f8863f4337039d0a6e43cd70f07997dc2c6852f08389"
+      },
+      "src/trader/sys/service/brain_admin.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "54c1e45ef8604418ef44453e2c039b6fe4bbc113",
+        "sha256": "18b5ae0c0018216502efee2d9045ec3de765d483db321c27f5ac4aa6c46ec43b"
+      },
+      "src/trader/sys/service/brain_installation.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9cadd96f7b5cb014b64e7e306193cd5062daf7a9",
+        "sha256": "08a6e90408da824d850e1678ecb61afa984f9fdfb26254801c451a8314649b58"
+      },
+      "src/trader/sys/service/brain_status_listener.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2ad5eea93caeb2a3b961b655c24b64b58d9a3939",
+        "sha256": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0"
+      },
+      "src/trader/sys/service/brain_status_rpc.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "3e400f124bc16914db19bdbc5f3e65986fbc86eb",
+        "sha256": "87e0c8cc71d2ec28b5fd79a74d51f0f7c5d7aaf001305bd946846302d6536d12"
+      },
+      "src/trader/sys/service/server.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0431f6e67c45e43175f8b06f2fcf783925796ffb",
+        "sha256": "4297dd2921299989fe9c1b53fd31ab3c6701bfa11226e25e8899d519f57117ce"
+      },
+      "src/trader_domain/brain_adminwire.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7ea2f63b07e71e2f0bb6b9029ae67d6f87d8646d",
+        "sha256": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b"
+      },
+      "src/trader_domain/brain_records.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4d0a98f3dc274d6624bbc82e3718628b0ad1278a",
+        "sha256": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99"
+      },
+      "src/trader_domain/brain_wire.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2bd3b0ff4aa8e7f13380df62cbd0b0f06ff7783a",
+        "sha256": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682"
+      },
+      "src/trader_harness/supervisor/account_control.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "fb4e5e98fd774423b80caa8dd20e8c180de4cd30",
+        "sha256": "9629b0f86bc5b20ec59479ef3111920654d3e1a79276d67e022ad261baa22f6c"
+      },
+      "src/trader_harness/supervisor/control_worker.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "36ab9af873f532f7eb20cbc0ffb676e89c84b88e",
+        "sha256": "530ab33e6b91eb5c1b6a6ef3d9e3e98583f722ca5a6405ff045fa2ccfade7da4"
+      },
+      "src/trader_safebox/attestd/account_core_rpc.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "35d8f3df682a5e5ff3589ad9050d5122bdef3f1a",
+        "sha256": "0ee913881dd0e518dc392b2b5f0f9f7e0fb71e4b8133e6bd9d8a826afa8628c2"
+      },
+      "src/trader_safebox/attestd/account_execution.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "8533b46cb98a78da6c5dd69db3746acccf3be2f6",
+        "sha256": "ae65a151abb8672a105ca3c866e86f690045553c15297eb6d1bb57677863cc72"
+      },
+      "src/trader_safebox/attestd/account_protocol.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0e449253d179b9ae27e0f6b10f1bdbd6a2f46429",
+        "sha256": "41ba13dfa42e5725358b1008f3f8c6d3b7574ee9856ef4f0594c7e9290904cd3"
+      },
+      "src/trader_safebox/attestd/data/deciders.toml": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9438e478a067846064c78ef454d93e6cf002ff93",
+        "sha256": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58"
+      },
+      "src/trader_safebox/attestd/helper_client.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "67282f5097d4c176a779d808ac0fcb52ddf34267",
+        "sha256": "5cd4ca5c7a9ed577341cfbb48daea824f927ed675ffdec71506b764dea3f68dc"
+      },
+      "src/trader_safebox/attestd/protocol.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "bb7c657c9087d0838663d8971bedc749a4e1f243",
+        "sha256": "7ec3a7be956cf4d08043f1951d363506262e83d0ce3966cff54b343d13113f78"
+      },
+      "src/trader_safebox/attestd/runtime.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c4afc6a8c20599b935c5cbe3af8ee950f959028a",
+        "sha256": "f53e567ea1f4d51509f07996cc6dc3544f68d86a5dad641837d99a3c8a995929"
+      },
+      "src/trader_safebox/attestd/server.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "bebc94ca4dcc108ed31a245784649c98a9c07f7d",
+        "sha256": "df80425e06245bad73edb3899acf0170a31f7c7af5419ad5c488e94843820d85"
+      },
+      "src/trader_safebox/attestd/spawn_profile.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "534c834053bc715971db255b88d743435eabb84a",
+        "sha256": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956"
+      },
+      "src/trader_safebox/data/MANIFEST.toml": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a251d8fc7a83a91103f73316f4bc5398a4726462",
+        "sha256": "1b7775a751a5414667ef23cf64883959a39600ceb86c84f78a5b6f937c0e0bcf"
+      },
+      "tests/architecture/rules/scope_brain.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4938bfe4881ca72417bcf596cc6500bf3e34c403",
+        "sha256": "1563e4c2c28c414b909f7744248fca4d5b23a1e96831764bb245c3e808b59a4b"
+      },
+      "tests/architecture/rules/scope_sb.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c0322118a90220aeed2a662d4dda7fa698e2db80",
+        "sha256": "f53135b25e916bb37b48677092f320cb5b682e6debd926a804adb8e8a0fc0023"
+      },
+      "tests/safebox/attestd/test_account_execution.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7c7b2ebc515521048f905964bf321e7a55880d4b",
+        "sha256": "f98bf8539161f3e1a964b77b0a9c30a903d198cc950b392ae40be97d8a193046"
+      },
+      "tests/unit/brain/test_account_operation_control.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "825b308ed84d9495585cea1f41ffaffbbece5b89",
+        "sha256": "9376a380297971d58b3945d71db0ad0960426306e350efa1020f1e2b3d9a8f31"
+      },
+      "tests/unit/brain/test_account_operation_current_rpc.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5bc46cb299329def5bcbbaa306a03924dc8439c2",
+        "sha256": "3559b62dda16abdbd6f1138f1e8ba65bd783455d221ddfcdd19f6ab9bde9a555"
+      },
+      "tests/unit/brain/test_account_operation_journal.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c3545d0241a63b5b77191f2ee9ea4f4e6acf38f6",
+        "sha256": "e261eddabcdae82b13d1ac184ceaa14c61977d59fdbd0838ffb5c18032b9c65e"
+      },
+      "tests/unit/brain/test_account_operation_wire.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "6bf978371c4c622dd6742f706534aa2d80e1d888",
+        "sha256": "be51cfd076c8fe95d70166ad9e421227b17ee1d9e2c124473c3949aeeedbbc04"
+      },
+      "tests/unit/deploy/test_account_operation_policy_projection.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "d355d5a4a367acc232930bb856e7aeb7af47dcd9",
+        "sha256": "59b129803bc9c3b2b5d18ab7f2a75e812f0e2bf0b74b16cdb350c5cc5d845220"
+      },
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ea7af631aba2459ba52695d518f93ff6339f496e",
+        "sha256": "9cb9e320b7a5d6b22fa5cffe0eb0fdaac76f18c2af40c204e16594de2854a886"
+      },
+      "tests/unit/deploy/test_brain_account_operation_policy.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "584cb6cfe3899b244ec392c5d3caf0607fcdb0e9",
+        "sha256": "d1365ef8bfc4594647885e4e2393f16390e1a93463c70bab2b14e91ebfb7b4f1"
+      },
+      "tests/unit/deploy/test_image_context.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5eebab544f16b00b4abfaa72df9b2d3bae576bc1",
+        "sha256": "c6524bda48e40e73c74be84a9e69eee3522c15e152dec1a9f976b302504e7a35"
+      },
+      "tests/safebox/attestd/test_helper_client.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0a871d22afddeeab0061386d1335cae220d796b7",
+        "sha256": "d3ad9426545c6fa2a37fe870a096ce8d8e189f9d3308c8723b6acfcb38a3ea33"
+      },
+      "src/trader/agent/brain/journal.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1d9e124fb83ebae80ef0e7b1467d49f9993f5cf5",
+        "sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6"
+      },
+      "tests/unit/brain/test_journal.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f02e298f277c05ed7aa5ae4e8239b80756bff7da",
+        "sha256": "af0057b0008b4b5a7d5178bf7930cca0c45cba5ecd551e27ef78f7483cb6c99e"
+      }
+    },
+    "all_branch_changed_paths307_pins": {
+      ".gitignore": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "42c5e80290fcc1dd0dd75a04ffb5fa0a78f16468",
+        "sha256": "7a82809071afb59ed7fe4957b4dc6f24ef7de7622426477962bf0979d03ea0e5"
+      },
+      "bootstrap.example.toml": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ec490ce8de132c3f04a433c09f28ba621266d30d",
+        "sha256": "249e7b497cf2e6e9c00967ba03a26f2542bd7588fb4ab65b51c8693af1cc3912"
+      },
+      "config/settings/defaults.export.toml": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "34bce83022cbaab5155227e53e35460ebe9e21d7",
+        "sha256": "3e88c3d9dbddee68bb950ee7c876940540bc2ea28681557ec016cc5690e3d081"
+      },
+      "deploy/router/.dockerignore": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9664087cea24b268f57ba0efeca5300391fc39c7",
+        "sha256": "5db703916bd6afa6b9c2fdc865b4428adeb63a0d14afa669b5205015f8b19187"
+      },
+      "deploy/router/Dockerfile": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1d979c65ff437f5fca70cd9139f3b8e2d2fd0639",
+        "sha256": "828184a650f4d289e6a1288a697dde22fbf1db3f54f5ca9c1c3c62b22e10d109"
+      },
+      "deploy/router/README.md": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "21b7c7bbdc535a1311cd631d2931b7973ef497e1",
+        "sha256": "7de2b6cec493f8b73d7609bf159f5b8bf534996df896f1a5963c4c7ace3c1810"
+      },
+      "deploy/router/bootstrap.toml": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+        "sha256": "eea4bf545dc8d9ef757c031d79cd400b40441e2b9b0eb9fd401bef283094a625"
+      },
+      "deploy/router/brain_account_homes.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b1d234313bff8699f1a765b43be9bac258559d6b",
+        "sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
+      },
+      "deploy/router/brain_account_operations.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "dbe474b97685266bb6948bd75ed7ee1fe16fdd5c",
+        "sha256": "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed"
+      },
+      "deploy/router/brain_clock_probe.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "756cd56bfdfbab08f6eac928b59cf66a6e1ddf7d",
+        "sha256": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3"
+      },
+      "deploy/router/brain_release.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2d18e6949002932ea88c03157641e9ac904fb706",
+        "sha256": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb"
+      },
+      "deploy/router/brain_root_policy.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "833002d9b3996c739a795481c3198a8348da96a4",
+        "sha256": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33"
+      },
+      "deploy/router/brain_runtime_policy.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ed3b406a1032ea66c5e865d84705aea2c8e89fdc",
+        "sha256": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59"
+      },
+      "deploy/router/brain_spawn_helper.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "85f74c9cc67427402a23d5e946fa49bd7159c1f6",
+        "sha256": "2035db352067b59015cbd6d20b7ff9f69576a7e3a708416e8c0efa92e6de7884"
+      },
+      "deploy/router/brain_startup.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "8069cf9312e68ac1089e8db0a8a1142887eebfca",
+        "sha256": "7e031c05610546e5cdf60039a04887d46a4248d0bf8aace80aa4fc1d633abe68"
+      },
+      "deploy/router/brain_startup_coordinator.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "09dfaa4e406b211d65f94c96042356ee9cf2bc5f",
+        "sha256": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f"
+      },
+      "deploy/router/entrypoint.sh": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c59f39a452db434c18eee7b8dd40b04297958bb7",
+        "sha256": "2222c22cfae5cbe4fbc89dcc5e50584079b9db98201efc0e22d75ea0931a186d"
+      },
+      "deploy/router/health.sh": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "66d358f72942889725cee42d4924bb4c80aeacad",
+        "sha256": "7796ffffae17fbf81d2de21e8f785b861bd2c332cb332eae3375e037cb11f369"
+      },
+      "deploy/router/p0_probe.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1ec3b9f61c012c9e8b96d647749d873838cc691a",
+        "sha256": "c672ea3f4de80accaaeb23fee9ce77fba18aabddbcdd62e0ff2581d59e466143"
+      },
+      "deploy/router/release_manifest.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ccc43fdf58fa7c5dea31cc39a2ce7f6ce1d310f8",
+        "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+      },
+      "deploy/router/sshd_config": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2e7ad5de460fb8e0a03c663511210a2c32bcf380",
+        "sha256": "74227a44821d7eaa6816e9f3337bba0594ff308b989458612ac3502d558c1e5e"
+      },
+      "deploy/router/supervisor.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "801e9cbf0631527bed545db1e95b57019d757abb",
+        "sha256": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594"
+      },
+      "deploy/router/supervisor_image.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "368926d6d7563286ff80cf1ed49d5bfbc497b3eb",
+        "sha256": "5a606e3356aac209e4ae000025f5923aadd6cf814faa0de1d448fe02ab32b860"
+      },
+      "deploy/router/trader_release.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4286f1cceb78c84c61b0652dfebc62ab147f29c7",
+        "sha256": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26"
+      },
+      "deploy/router/wrappers.sh": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c4a6fde3f16a829f5e15449aefcd248d0cf8c5eb",
+        "sha256": "990e780fd11f0586e69410567ca8e2ed125a8300e7f14b852c09a19ec385631c"
+      },
+      "docs/HANDOFF.md": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "cf89aaa2b49b771f0a97f9179265fb9b5b231a46",
+        "sha256": "d06e6f214e868cbc10e278708521608d2361f99c8f41d7b38579b646ec0101ef"
+      },
+      "scripts/container_checks.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "d546e5723163bac00f358650dfea8373af47eec9",
+        "sha256": "53ec803fc41919b10d4641a36da8aa159eca8908836cd91e33ecd1a16a539250"
+      },
+      "scripts/deploy/__init__.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "de902995848ee07c969108fb5e2b7964d6aff894",
+        "sha256": "892eddaa42539ae499ab91404b3048b823b2a1a1262fbd6ea768072b1c51ad85"
+      },
+      "scripts/deploy/build_bundle.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f54116b531a72d0f3e21f24bb7f5445086d2a338",
+        "sha256": "53c923551c07b6023d519de8b6ccfc033a08b04f8fcc1963570fe7c41a9d0c6d"
+      },
+      "scripts/deploy/build_image_context.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "cfcd062f0183b6cc65cd28a68d61ad168075719c",
+        "sha256": "e945514adbaefa844f1170345eae04d52bffa38d28cdb396446acf03955f53a8"
+      },
+      "scripts/router_p0_image.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1191a29b03f6228d7525622267ffbfb41385468c",
+        "sha256": "0870efdffba4ed87d0f035296ccc75dcfcdf517c21fe529ae8bddf805113df5a"
+      },
+      "src/trader/admin/audit/replay.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "6102b832662d2128a94d0a8f51921589e60ac67d",
+        "sha256": "99cee4df1ddde07ff2c5d4f47abd5e1acdc5f85b259283bce4b5e0ebeb49bff5"
+      },
+      "src/trader/admin/ctl/market_real_wiring.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b6f8a3d571b3e9ffb71d9c7f9d5d7e6886187d1d",
+        "sha256": "7da3d5234c2424afe405b9fa729f4f7e554f0a8315ddd9ffdddf5a70cf82e186"
+      },
+      "src/trader/admin/ctl/market_wiring.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2972f9a48aadb440f5989e5a1f6a4b5a2d894701",
+        "sha256": "0d83500922eb2aac520faf128560ae7c4691a5ae1e029c20d789702b8d46ca4f"
+      },
+      "src/trader/admin/ctl/virtual_account.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "302cc42b882ad5a11ecd9e98696ac3e543712693",
+        "sha256": "7a0f6703801da32f82982b68ec092c97e14c67bca2493783a03179556dbb021e"
+      },
+      "src/trader/agent/brain/accounts.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e390dffc3a001d568309c36a91051eae076504cc",
+        "sha256": "911885d035b04485071f918b8a5d9b3c414c6daebaadbb35669e15701aa69931"
+      },
+      "src/trader/agent/brain/budget.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "d3cc7a46375fc41050876b68ab319cfaf9d21336",
+        "sha256": "b1de589f2cdd830a951d68a0485f82d4ed2a1dbe2505e7a6b3a6d18858584b89"
+      },
+      "src/trader/agent/brain/cycle.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "301e71863d7f6ff4ac2b1086e4a7e5dfdef5cd58",
+        "sha256": "0510dd0f306b3f3ff2dc500a330f9a7d1a29e6f094bb78c89736cbed0ee5c1a0"
+      },
+      "src/trader/agent/brain/journal.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1d9e124fb83ebae80ef0e7b1467d49f9993f5cf5",
+        "sha256": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6"
+      },
+      "src/trader/agent/brain/pack.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2a6eb40d74f44006c2318082a15cb575273d4523",
+        "sha256": "05a2e2fb3191d18786a0a9f9afeb514d8b1158cf7e95d297da0c8dd090968d96"
+      },
+      "src/trader/agent/brain/pool.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "36ae47806a72e308b77c6f2676a06d17e49a9f2b",
+        "sha256": "15299da00efa77d36176aa8ba5badc8c46cbdc687f695a0c850122a12dbfaace"
+      },
+      "src/trader/agent/brain/providers_state.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "be088f3af892a094145e5f66dd56af9d807c94c1",
+        "sha256": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0"
+      },
+      "src/trader/agent/brain/routing.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c6e4dff7f154769811d2656ffbe042cc8b683363",
+        "sha256": "9d8ce9166d380ce646ef11a600324d3de95ecf775283fc40da38cf7d26c7be2f"
+      },
+      "src/trader/agent/brain/runtime.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ef2a1c69cf0149761da98b704a5d3045ce48efea",
+        "sha256": "c5c9b72609f813650f411c5c730fdc7de585f85fbcca213d0fba8b85eadd90a4"
+      },
+      "src/trader/agent/brain/settings.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a1c405d011b902b087be81f57b98a9cdb67bd879",
+        "sha256": "5990fc78d3d08429aefe4b6bd5ba6485b2cf923ef1661c0dd2c85ce75a43f39c"
+      },
+      "src/trader/config/bootstrap.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "61196f606699f6368c09154799c151b0a1ef8713",
+        "sha256": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8"
+      },
+      "src/trader/config/brain_keys.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "29e2c96b7e34ac981daff765417fce080df63f7c",
+        "sha256": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2"
+      },
+      "src/trader/config/keys.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "eb8bfb89be2c791748ce0726c36f32a0a4bdfbf6",
+        "sha256": "9dae1018ec1e456eec7e97f3a3a65885501696bdae059cf4cf5b4ee388e2c18c"
+      },
+      "src/trader/execution/ejournal.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "d205bc97654112cfad00fbc08d391faaa3efee01",
+        "sha256": "f83433b6fe1a4e09375378454942fd0858f803db70e96617e9a116a41515a89e"
+      },
+      "src/trader/sys/control/authority.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "be62cbd7032698abb8bc7776af3695561867f755",
+        "sha256": "eacd730315be85474ffdab712c3f40fb227fbf1ad979dfbe32f77367a224279d"
+      },
+      "src/trader/sys/service/admin_composition.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e4edf2a287627f4096aecafee46a1eb51fddf924",
+        "sha256": "a4ba59e45d7880c067e7891b1265393f56cd15d3e87d9716278e97c36cf9bb93"
+      },
+      "src/trader/sys/service/admin_reads.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "d81c0f5f8dde0d52c2d65f2cfa6c95ee30a65618",
+        "sha256": "32e7b31d5278cc5263e460a0d6486a8c67e2f02bcc967364cf80f71ef87dc58b"
+      },
+      "src/trader/sys/service/app.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4f2473d9b7dcdf43b190dd074868b610c3c118b2",
+        "sha256": "4dc8abef9546d39def330be64e06dfb8599baf1880af649b2f629d056f5d6d33"
+      },
+      "src/trader/sys/service/brain.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "3b5493572636142160a0d6e41d17c1ebe84cee2a",
+        "sha256": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6"
+      },
+      "src/trader/sys/service/brain_account_context.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "af6570443caadfbe0248779e2e889e276ea28df2",
+        "sha256": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b"
+      },
+      "src/trader/sys/service/brain_account_operation.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a4692ed42ff42d24197bcfce8ae80184d86c9e89",
+        "sha256": "9bfa7e3fb01cbbcdd834f8863f4337039d0a6e43cd70f07997dc2c6852f08389"
+      },
+      "src/trader/sys/service/brain_admin.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "54c1e45ef8604418ef44453e2c039b6fe4bbc113",
+        "sha256": "18b5ae0c0018216502efee2d9045ec3de765d483db321c27f5ac4aa6c46ec43b"
+      },
+      "src/trader/sys/service/brain_cycle.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ea21ff4ab144149dd1e13f889cacd2a41fe56a96",
+        "sha256": "3b8d317d286440391f92891f3cfdf571d8ab2242e7c9449f769ee9aa71ab9382"
+      },
+      "src/trader/sys/service/brain_installation.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9cadd96f7b5cb014b64e7e306193cd5062daf7a9",
+        "sha256": "08a6e90408da824d850e1678ecb61afa984f9fdfb26254801c451a8314649b58"
+      },
+      "src/trader/sys/service/brain_market.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "fdd1c9fffe1a1e198db10e2fe7b3a3b676f69cd2",
+        "sha256": "9cfa0a03acb8c06481166f07f423d8cc571a568038fb41ac5cb42b26e04a5e52"
+      },
+      "src/trader/sys/service/brain_packs.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c3be3656dfaaa1308301128718cf6bd6581018bf",
+        "sha256": "b441a0ca6fa3f24f6a8a7286b1d218a3ea913dcf5e118577471138a1e38c7b98"
+      },
+      "src/trader/sys/service/brain_status_current.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "654af197f93b912106f082d7d0e1de0ddc4c6371",
+        "sha256": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9"
+      },
+      "src/trader/sys/service/brain_status_framing.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5061ceba430862dec81d2202ae0bab894ad4b277",
+        "sha256": "fcb29dc8fb3d392641c892a3060f8e2b853897e1027f7e96fa698fa78cae338e"
+      },
+      "src/trader/sys/service/brain_status_listener.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2ad5eea93caeb2a3b961b655c24b64b58d9a3939",
+        "sha256": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0"
+      },
+      "src/trader/sys/service/brain_status_query.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2dc308b161c2109846e37c767d92b2a4bcb7489a",
+        "sha256": "fa7c2e4ce3bc150cc91454a9d0a9cbe632a8e3fd3dd47040a4a5fbc54bac8cc0"
+      },
+      "src/trader/sys/service/brain_status_rpc.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "3e400f124bc16914db19bdbc5f3e65986fbc86eb",
+        "sha256": "87e0c8cc71d2ec28b5fd79a74d51f0f7c5d7aaf001305bd946846302d6536d12"
+      },
+      "src/trader/sys/service/control_fallback.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "335a18bec1a87c7deaefb00baa7ac705d8bf2120",
+        "sha256": "93ab036bb22c31a91f4297683c95bbcdae5d3042ac055eab26f1768569688d64"
+      },
+      "src/trader/sys/service/control_fallback_codec.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0af36ecad5dc0378af86b4aabd3e6a39bf6446e0",
+        "sha256": "6861501a2e1995a7b97347215ff3b196b9af1148f0ac11a8cdf480eaa42760bb"
+      },
+      "src/trader/sys/service/control_fallback_files.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9f2b63f356079129637a55d80f22b0a8efb6adfa",
+        "sha256": "47d411cf8857d218a37fda84bc77deab21393e4ea2c8dcfebe26f87ca1a04848"
+      },
+      "src/trader/sys/service/control_runtime.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0aac1852eba9da665a9343c8f8ec239eca89d775",
+        "sha256": "1508a32d390a98bfb41522a11ab20f622ffd24ef3600c70396512a814c339da9"
+      },
+      "src/trader/sys/service/kernel_boot.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9f0e272ea35771152d8c3c79fd86f5c7febc99af",
+        "sha256": "a8677e727ff617d03a0815b10e4cfc7fab055edf31ff7aaaa4892e8c282e5646"
+      },
+      "src/trader/sys/service/safety_boot.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "dcb8f4414d7c15b47f80bcd442e39cf09b26bc6b",
+        "sha256": "1af2abbedd03619815c4963c3f7adbaf554a6cd06b636abc71711d942dba886a"
+      },
+      "src/trader/sys/service/safety_runtime.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "50dc2e5c9eb189d07c7f640d2e028d71fc506a46",
+        "sha256": "5d9001cdd6e824d1d5429f431b1ef9c1e86b603fe34f9afc541202ace96737d1"
+      },
+      "src/trader/sys/service/server.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0431f6e67c45e43175f8b06f2fcf783925796ffb",
+        "sha256": "4297dd2921299989fe9c1b53fd31ab3c6701bfa11226e25e8899d519f57117ce"
+      },
+      "src/trader_domain/brain_adminwire.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7ea2f63b07e71e2f0bb6b9029ae67d6f87d8646d",
+        "sha256": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b"
+      },
+      "src/trader_domain/brain_calibration_cohort.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b600e9282d8272468a7541d06146ba63b9473b08",
+        "sha256": "d03bc23e4c19dfa189ef31012ba79ade0efbd41ab82dab301d441c54301c3d9b"
+      },
+      "src/trader_domain/brain_invocation.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "941679dbbef275380b9c69ecf2f13a7c0a3bcbbc",
+        "sha256": "eac61084fb07632bdd8762cdeb260ca04de1670c27b4f3489766cc1ac4701fc4"
+      },
+      "src/trader_domain/brain_records.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4d0a98f3dc274d6624bbc82e3718628b0ad1278a",
+        "sha256": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99"
+      },
+      "src/trader_domain/brain_specs.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9b2170e8017c4d0b72e4146a7b71b223d94fa952",
+        "sha256": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659"
+      },
+      "src/trader_domain/brain_wire.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2bd3b0ff4aa8e7f13380df62cbd0b0f06ff7783a",
+        "sha256": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682"
+      },
+      "src/trader_domain/brain_work.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "49c7e5ab60e311c73f8466e023fcd4b08da4c331",
+        "sha256": "6e0967e1a7ac61e2a01f09bfe00201c4a34ff7d7f629e6f623243c9bd140136b"
+      },
+      "src/trader_harness/supervisor/__main__.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ec3a9a78f7a68ecaea36663212f7aea54a34f36f",
+        "sha256": "2e1ceffe2bd3ed44fa337d6d44531f844507457ba4371e67b29bc9b963758f41"
+      },
+      "src/trader_harness/supervisor/account_control.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "fb4e5e98fd774423b80caa8dd20e8c180de4cd30",
+        "sha256": "9629b0f86bc5b20ec59479ef3111920654d3e1a79276d67e022ad261baa22f6c"
+      },
+      "src/trader_harness/supervisor/attest_client.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "3e80cd0fe2b9e3e276428075d9e1cb131efc65be",
+        "sha256": "f95e1007c9d9ae8d5ad490f12e4eb858e4924cb812565d91bcf9dafcd7cb8877"
+      },
+      "src/trader_harness/supervisor/attest_output.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "d29b22371b57ea011da7b249afe6ff91bfb92d58",
+        "sha256": "31e1d3bcceb24c70b6a4272d0db5dd5236c653723244ff43f8713103189b3640"
+      },
+      "src/trader_harness/supervisor/attest_result.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7021c798ec21c940bef76a9f50f8d29b0b5e123c",
+        "sha256": "a1922f0bcdbad9fa4e44d98884fae39eb527d17a8f9ecbf5421cf2b4d669a39f"
+      },
+      "src/trader_harness/supervisor/control_worker.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "36ab9af873f532f7eb20cbc0ffb676e89c84b88e",
+        "sha256": "530ab33e6b91eb5c1b6a6ef3d9e3e98583f722ca5a6405ff045fa2ccfade7da4"
+      },
+      "src/trader_harness/supervisor/invocation.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "cd8ca9b0fef487a8dc8d965ecff6639efb4376b5",
+        "sha256": "dc42f192eca29f696c0812e40481bf1c241c340318694b10e404d5ac05369928"
+      },
+      "src/trader_harness/supervisor/link.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "cffeb0e2b97c3065bd46a84d5415337beeedff91",
+        "sha256": "f75ed58a50b850b68ad7ea9233b7b68bd16c590ae4885ec102358269dda63106"
+      },
+      "src/trader_harness/supervisor/runner.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "26180e8c7f4db13afea431999097eb8c7952724b",
+        "sha256": "08139c6fcbbeb505e4f7902fc2c37f42bb52b1f6a389df5a12085e0519515016"
+      },
+      "src/trader_harness/supervisor/startup.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ce6949d1827f2542e3c41f2bbafc0c5fc2438e0b",
+        "sha256": "11125a321a5f00b724b0de34020e3c866543561775716fcd1418239e4aff78e3"
+      },
+      "src/trader_safebox/attestd/__main__.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "25b78e51e62fb7aac975e7f4026397588c149914",
+        "sha256": "09d9c8364a405b2c91ae0f1a04cae9342043ddb5e3a5a6e3ed35ffc07da67e41"
+      },
+      "src/trader_safebox/attestd/account_core_rpc.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "35d8f3df682a5e5ff3589ad9050d5122bdef3f1a",
+        "sha256": "0ee913881dd0e518dc392b2b5f0f9f7e0fb71e4b8133e6bd9d8a826afa8628c2"
+      },
+      "src/trader_safebox/attestd/account_execution.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "8533b46cb98a78da6c5dd69db3746acccf3be2f6",
+        "sha256": "ae65a151abb8672a105ca3c866e86f690045553c15297eb6d1bb57677863cc72"
+      },
+      "src/trader_safebox/attestd/account_protocol.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0e449253d179b9ae27e0f6b10f1bdbd6a2f46429",
+        "sha256": "41ba13dfa42e5725358b1008f3f8c6d3b7574ee9856ef4f0594c7e9290904cd3"
+      },
+      "src/trader_safebox/attestd/accounts.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7a574e7be1ce7ad1f17d5f855d5efe3c019db5a0",
+        "sha256": "690170e1046337c4801aab254dfdbd0a82776be341fd5dff0e7d35e8fa0d235a"
+      },
+      "src/trader_safebox/attestd/answer.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5aa9572e3b38783f36819163137f2090bb93c7f6",
+        "sha256": "312c3d865dac238956496d533103e1942d4d06702171bc23f97c99c1282c0e8f"
+      },
+      "src/trader_safebox/attestd/data/deciders.toml": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9438e478a067846064c78ef454d93e6cf002ff93",
+        "sha256": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58"
+      },
+      "src/trader_safebox/attestd/drain.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b7c492783ae4901fa04fa0a67ec1725debf01e2f",
+        "sha256": "8804318830069732ad76b92ae7ce205de2cad0cb23bf68693bea2c78099e7727"
+      },
+      "src/trader_safebox/attestd/execution.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4423b218028fa6dfa912a827ac50868570be20e9",
+        "sha256": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520"
+      },
+      "src/trader_safebox/attestd/export.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "90f3b1bad353a056f5881f9e74e33eb768dfaf74",
+        "sha256": "7beb88f06558e3f12fd2b22be4152d071851462748b15d3a9df1580d9447f164"
+      },
+      "src/trader_safebox/attestd/helper_client.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "67282f5097d4c176a779d808ac0fcb52ddf34267",
+        "sha256": "5cd4ca5c7a9ed577341cfbb48daea824f927ed675ffdec71506b764dea3f68dc"
+      },
+      "src/trader_safebox/attestd/identity.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "6022294daaa8ed9ec9725f30755163e31dc67d1a",
+        "sha256": "d95600106fd82011a0b4f2b0cc7d173c24c054699e54c773e3bd4365696b5d07"
+      },
+      "src/trader_safebox/attestd/live_watch.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "bb584c28b036682d24d3b53fa3dcb516ef7eab30",
+        "sha256": "682a01a52aed9005ac63db23389d2835bc61d37c4dae0d205d142e6a950d6332"
+      },
+      "src/trader_safebox/attestd/output.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a80e39dcae9b283dd0b8d82cbb8df043b577ef0c",
+        "sha256": "c9a99ab4611e6469370a4efeb3b0d052f532a7736a72733d9cb598465030228f"
+      },
+      "src/trader_safebox/attestd/protocol.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "bb7c657c9087d0838663d8971bedc749a4e1f243",
+        "sha256": "7ec3a7be956cf4d08043f1951d363506262e83d0ce3966cff54b343d13113f78"
+      },
+      "src/trader_safebox/attestd/render.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "78fb297799bba34c9933125e3b5e911d566662b5",
+        "sha256": "e8ec055d0cb6f58500c829d6de4b17bd151ab5e200b46843bd4a7798d09b7af8"
+      },
+      "src/trader_safebox/attestd/reply.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c512bc61b1cc95a9774acb39d45145b587b0b72c",
+        "sha256": "813a98405c335309272dd3e2617eb35059bc0ed171209ca39761f1ff09ab6e08"
+      },
+      "src/trader_safebox/attestd/runtime.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c4afc6a8c20599b935c5cbe3af8ee950f959028a",
+        "sha256": "f53e567ea1f4d51509f07996cc6dc3544f68d86a5dad641837d99a3c8a995929"
+      },
+      "src/trader_safebox/attestd/sbox_client.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1a80609cfd176a1adbb296fa2e4599797ec35e69",
+        "sha256": "1f93d043416add4de724273ee3cb7ac2479ba7044ecfdbd137d39e2c127e1f9c"
+      },
+      "src/trader_safebox/attestd/server.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "bebc94ca4dcc108ed31a245784649c98a9c07f7d",
+        "sha256": "df80425e06245bad73edb3899acf0170a31f7c7af5419ad5c488e94843820d85"
+      },
+      "src/trader_safebox/attestd/signin.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ae6d96a07a648a731a39493b8d97191f2a7a54d5",
+        "sha256": "7d8d92793c1a76d065c216c03ee9132c21b6b24d7f674fc55f3df535e9d82d50"
+      },
+      "src/trader_safebox/attestd/slots.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e09519f4a177900f3ae5ef119d553ded016eb0f6",
+        "sha256": "d9c1f585d8fc2f206ba5d9ac1f98306af9ec941c261b4f7a0eb1e2c9c01c9252"
+      },
+      "src/trader_safebox/attestd/spawn_profile.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "534c834053bc715971db255b88d743435eabb84a",
+        "sha256": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956"
+      },
+      "src/trader_safebox/attestd/status_core_custody.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "48712c1c38a9165a8441cef7a98c083cce0f41d3",
+        "sha256": "74f618910ce20b20261629d8fd9ebad2fae8883f88e0c6ffc03eb8401a56921e"
+      },
+      "src/trader_safebox/attestd/status_core_rpc.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4068bbc64e463ada732dc771566844f909f74f0b",
+        "sha256": "680f2a5048640e5acc5c1ed3747fe915f40a5f1d2a6cca8b08f79218a013566b"
+      },
+      "src/trader_safebox/attestd/status_current_release.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "650cfd5bc507560937851bc02275a66e778576eb",
+        "sha256": "f6518cdb3dc6428444da27a924f6cbdf3becad4f03113d196721498a281a3f72"
+      },
+      "src/trader_safebox/attestd/status_current_wire.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a4f2adaf2bc043c28676a5cc81cc06121fcaf1b2",
+        "sha256": "e73230ee6685dbb1637bd2395fe3b0c5a209305ccc4816ae21379317366ab7cb"
+      },
+      "src/trader_safebox/attestd/status_execution.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "11effc9afa22fdb798c57506776d63c187706473",
+        "sha256": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a"
+      },
+      "src/trader_safebox/attestd/status_identity_match.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "fec48348df9dc8f951a04b254929568e20879b0b",
+        "sha256": "c1ebe574265e6917d133fc1439c9a693adc228379b714be0d21a1d06a2c4b622"
+      },
+      "src/trader_safebox/attestd/status_identity_rpc.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "8c97dcbb243654f6963acd98898f6ed458ab37b8",
+        "sha256": "1202737bc0a9fa1c943716c00d9be3c3ceda89fee270bc2d8e1a40890446d898"
+      },
+      "src/trader_safebox/attestd/status_protocol.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e5e79fcaedca8b73a288d25c082d57adddc79c82",
+        "sha256": "7fee150d4d7c4c6ae02aa3b9ea41ece364fb7e35b8f96da18e238fad6607b459"
+      },
+      "src/trader_safebox/attestd/transport_policy.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "53052b1e05dee8f64b4c28e9801ab76c5fcea212",
+        "sha256": "6569689054621ee8e5e4731a2253fb6b287de89645b69295f2763c17338a8d15"
+      },
+      "src/trader_safebox/consent/__init__.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "552ccf7094c007f3ce406d4de64cd21bd8aeac57",
+        "sha256": "223a714c8a2c78174b05fdf1ef2e3f4affaa5b53f8c13b8416100fc083953d17"
+      },
+      "src/trader_safebox/consent/charter.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ca0a1dcdede7b4f6d7ce529b7bc7a69e3d13221f",
+        "sha256": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe"
+      },
+      "src/trader_safebox/data/MANIFEST.toml": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a251d8fc7a83a91103f73316f4bc5398a4726462",
+        "sha256": "1b7775a751a5414667ef23cf64883959a39600ceb86c84f78a5b6f937c0e0bcf"
+      },
+      "src/trader_safebox/gate/attest.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "147637c058cdee77c5e035fa40852f7fc4a551de",
+        "sha256": "595954a6c91393c7af5f3b334edda9ddd4054639101c8d51bf602ced06c81024"
+      },
+      "src/trader_safebox/gate/web.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "d7769ce15670eff65a774e9300a68cb0ead60f97",
+        "sha256": "cef491711475dca3aec595ccd0796d38a565b6f9e94b7fea9548f69f4ddf7e9f"
+      },
+      "src/trader_safebox/ledger.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "fa607f3effbe827f48e56c720ac297d28cc707ae",
+        "sha256": "5e3684709ce7055ab2554f897b7a554ce0688aa81f81bdc720b0d02cc1f6d6b0"
+      },
+      "tests/architecture/rules/mojibake.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "515928db5687941dfa9dc195d64a62077fc4e066",
+        "sha256": "93ed1c8715d61299db65ca575e6e2627f2f10d0f7a94a0bd0cff412f1cf31804"
+      },
+      "tests/architecture/rules/scope_brain.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4938bfe4881ca72417bcf596cc6500bf3e34c403",
+        "sha256": "1563e4c2c28c414b909f7744248fca4d5b23a1e96831764bb245c3e808b59a4b"
+      },
+      "tests/architecture/rules/scope_sb.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c0322118a90220aeed2a662d4dda7fa698e2db80",
+        "sha256": "f53135b25e916bb37b48677092f320cb5b682e6debd926a804adb8e8a0fc0023"
+      },
+      "tests/architecture/test_source_text.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9ab1abb7f29ce85f614e9929654b1514191f6ef9",
+        "sha256": "459e7f3358c16c7e0173e017a3dd6c08168edddc55ac682ace1d027191d17a70"
+      },
+      "tests/architecture/test_status_current_scope.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b8b46e6cd9b3a2bb8b406f82c960f92809eaa7b6",
+        "sha256": "c668e5977695ec0dc41768633de466423d08aad785f6790a8efcf9385226d5e3"
+      },
+      "tests/architecture/test_tripwires.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b766d3d9e0924f8c080a17e2b7a1880d1c65bacd",
+        "sha256": "d98fbbebe8701622640ff73d0979dbfdf06a77b11bc3814e835ec97cd7dd70c2"
+      },
+      "tests/integration/brain/test_core_runner_loopback.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "35d5d3f417462db7607ddef5acb76dab24c06fb9",
+        "sha256": "729b8e9c76d99fba2e1096600cfc8479740d02becaa03238ca3e7f0b3462d426"
+      },
+      "tests/probes/test_router_p0.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "19e5b83c59a0aa4a54d7a97c98d18cc3ad3a8d1d",
+        "sha256": "c1e25181efb6e11dc12832ceb171495e53f310cd02cb157db92c8a189eb36748"
+      },
+      "tests/safebox/attestd/test_account_execution.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7c7b2ebc515521048f905964bf321e7a55880d4b",
+        "sha256": "f98bf8539161f3e1a964b77b0a9c30a903d198cc950b392ae40be97d8a193046"
+      },
+      "tests/safebox/attestd/test_account_status_operation.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "581615cafb7d4ac1c50e8b938656226b82eb7059",
+        "sha256": "7f4976fdb3cad041b6e2ffc3b7c82e63e8bd3d281b7e6e83d8c2e65030013514"
+      },
+      "tests/safebox/attestd/test_account_status_protocol.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "761be134fac880a2274b7f3c7a8b434b6c1ea32d",
+        "sha256": "00e33cd511477ddbe951bebaeea4edec906303525825c33f748b97e25c5a8da9"
+      },
+      "tests/safebox/attestd/test_accounts.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7f22f2dcb5be1972f0d0d5ae5d728776c1ccbcfc",
+        "sha256": "d655b2dcb57f2ee8944a25448536b4af29b9663dbe6658467175ac3db1fb8d47"
+      },
+      "tests/safebox/attestd/test_answer.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c1ca0298712b12307d3750c8d3b221859ccd99ad",
+        "sha256": "613b206eecc3036cf826a5084b7639366b06424bda2eb46a1b435238aa4dd99a"
+      },
+      "tests/safebox/attestd/test_backend_profile_held.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c2d2a02295eced3fa91a754083c2739895a993c1",
+        "sha256": "d103c3e9cc829d349a0e3a8604766ba40c14b264f682b05fb06e823f6b03b342"
+      },
+      "tests/safebox/attestd/test_cancel_send_completion.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7b409add6f7880b588d1f2f8106242b4ae439141",
+        "sha256": "d89e7c42eba9e817d20ab46e656f81f9d3915755a55194beefd2a17519916b0e"
+      },
+      "tests/safebox/attestd/test_drain.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ca72cb0f82897672d406073c354f91d912b27415",
+        "sha256": "59f543d94a8f984777f469b1d395565ca22b41f7a9727f4955350aa3e352aa64"
+      },
+      "tests/safebox/attestd/test_execution.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "bf63512576da7f8687df43488819b096427ab6b7",
+        "sha256": "e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6"
+      },
+      "tests/safebox/attestd/test_export.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "12d16f6c6ffa2990f447013dba1309405f638307",
+        "sha256": "9b019955d8592f5a054f99c94fdd66e3b62f25a66012ae6d33ccb96182afccc9"
+      },
+      "tests/safebox/attestd/test_helper_client.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0a871d22afddeeab0061386d1335cae220d796b7",
+        "sha256": "d3ad9426545c6fa2a37fe870a096ce8d8e189f9d3308c8723b6acfcb38a3ea33"
+      },
+      "tests/safebox/attestd/test_helper_terminal_eof.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "89f48808c4c4f14d976f04d27da7659203bc1d84",
+        "sha256": "67145a795e9a11b47d2a2237b6a37704a3c1a77b62cce004196f37e5afb35fc1"
+      },
+      "tests/safebox/attestd/test_live_watch.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2b27af9b7c20cdc801833e9f76a0b61b0894266e",
+        "sha256": "4ae3a4f8b5c62395e5a6ad166ab0c70cd7ee19eb9f0e2862cc60901218925475"
+      },
+      "tests/safebox/attestd/test_nonattested_episode.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "712bf87c98f5a83592b2e51f93ce14c7f01385cb",
+        "sha256": "718c08f9a366e079e83016bdb87a3f24e40ebde4703faf82558fdf905adf32fd"
+      },
+      "tests/safebox/attestd/test_output.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "64dab7a81a95fa0601213c1d51408e8c64b4d2a7",
+        "sha256": "dcf4b0b4ee56b01b9f5ebaef2ffaffbb7b910e7ddcde0954dee2833dd9d31473"
+      },
+      "tests/safebox/attestd/test_production_inputs.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "94f7cde205bad64647ad0e638fb351399af4c6ab",
+        "sha256": "5310a1f611a75e11dcf7d218110b8f5268cafb4f7b987511b3e3e96446c66b91"
+      },
+      "tests/safebox/attestd/test_protocol.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5c477c25a152c2e7c71feb7500c8dfcafedb2b89",
+        "sha256": "01fc5fd642a943e19f0c8ea1cb41a641f125a0df58a3910961e0fd0049e5b0da"
+      },
+      "tests/safebox/attestd/test_render.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "938007a4b5bf45d7355b474e5f820263aa0ec881",
+        "sha256": "021bb14c8cd421a0f3c6b9d46d0c7fe48632ad5d5698e832b351d5548f630b0c"
+      },
+      "tests/safebox/attestd/test_reply.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0857fba81f834e50ebda2b85649ea2b9d6b72591",
+        "sha256": "ade2f01f3cf0308e563a4d3a04baa7ccfb48daf46fbe378291a235741062fe59"
+      },
+      "tests/safebox/attestd/test_runtime.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2aeab189b98be4f1b47c41d87da9ce353ab7f70a",
+        "sha256": "fd8a00a45ed25e552c939da802829c535b87531d0012a9e4761e7e21a4c8f9d1"
+      },
+      "tests/safebox/attestd/test_sbox_client.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "74570a5798765becd118aab2b6b9ff569457d5b0",
+        "sha256": "0294ad31567d72736ef78f158b12981a91faaec89dcb146b3b086df53c32ad94"
+      },
+      "tests/safebox/attestd/test_server.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "030508aa650c123beaf8478bdc6b0f3493b4033b",
+        "sha256": "efd93d98ba2493b927e2f029a181d36f2b8c368c3a1427e02e7c8c708d7bd39b"
+      },
+      "tests/safebox/attestd/test_server_output.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "81a08953a2c0b09e4780ecb4cd4bd832810d61a0",
+        "sha256": "835262707c8c7805fc4614fe0707142a1c041c4389e6dea6b2f19deb2ef1e596"
+      },
+      "tests/safebox/attestd/test_signin.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7e3dbcbe1bbfbc4afbbc8616900e72659ff7dd45",
+        "sha256": "1efe43a764ebef9749c807cb80319c0855a30619660a1c0a9ae3a10d8584dd49"
+      },
+      "tests/safebox/attestd/test_signin_protocol.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4e1327bd61a4d209b60f09a4ac79470429824982",
+        "sha256": "d38d725b0380b7d9a6a50501c3ca47a88b82f23822d51436ee1de1ad5aa5d738"
+      },
+      "tests/safebox/attestd/test_signin_server.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "11f75d8ac9c77d97a3aef2f4cab57e41de933712",
+        "sha256": "31109ad2a5d4e1ac0e2c111d04a739adbe310937695618bc3004a7b6d1337d7e"
+      },
+      "tests/safebox/attestd/test_spawn_profile.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "119b867f53a623ad99d2f289dd6f14f54485e6f9",
+        "sha256": "3d5e2f97bef884f1e77bdcc9beeb5ba34ff768e9781d47af879d283f0c6d5d94"
+      },
+      "tests/safebox/attestd/test_status_core_custody.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a3cd8b4b5260f1f81ef7ad6f8ddf7475780a05ec",
+        "sha256": "e570ae14c370d070b1ddb167711139286f2559030a2a86139ea87c2ea64f918f"
+      },
+      "tests/safebox/attestd/test_status_core_rpc.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "87f45fce2b8e1ff4426b9661267c78d4dacd8007",
+        "sha256": "5ba1dd063eab92cdae204bba17f623af47143ef97c0870727bfbac1f54d2d99a"
+      },
+      "tests/safebox/attestd/test_status_current_release.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b61bd0a3b8a26df6618bcced4e9c271eb9072407",
+        "sha256": "03bb50ba2810a7eee32373fc9157ea2e3758acb84e460bc1aa445dfca85e28e2"
+      },
+      "tests/safebox/attestd/test_status_current_wire.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "3260d6149c63f03c0790e1820dcf5de2e1dec958",
+        "sha256": "7ff77ff88e26919be6dda3658728e83b0a76ff2b48c6df63e1e8dc01572f3ee2"
+      },
+      "tests/safebox/attestd/test_status_identity_match.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "08fa1b095fb93fc8e81b8212be3fb5440b0daf1d",
+        "sha256": "28c5ce21ebbee47483bf38918ddfda48e5c4fa1046b654e92da3f4569855ffd6"
+      },
+      "tests/safebox/attestd/test_status_identity_rpc.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "dff2d8e2041a4f57ff39a264ecac08c63eaf8cb5",
+        "sha256": "efe73837562179aaaeb1a75f75c472395e7f65a83235e77a9ede1a1d0623d087"
+      },
+      "tests/safebox/attestd/test_status_runtime.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e1a41e9a014b625c44ef355c3f749b11899c1bb5",
+        "sha256": "02e5d5a346c6560b6844b3b7758876501c29d04d652b0f0d6922942f05c4f5ae"
+      },
+      "tests/safebox/attestd/test_status_slot_ownership.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "38d0aa3a559990a9d3481d9890e325c064ab4635",
+        "sha256": "f856930eca9f0f6263889630a6b36ed07e491ce2366348853c5bcfe261209f8d"
+      },
+      "tests/safebox/attestd/test_transport_policy.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "dac655d949875fef0b1b84d2e60b53c21b23ea01",
+        "sha256": "91c8a1cb3782dccfeabf4b0d71e1870cbd25f68bdc2dfc25b2e583d79090d293"
+      },
+      "tests/safebox/gate/test_attest.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2c121a1eac304576190254a37689b339bc51475d",
+        "sha256": "b0f310e14fe71250210cb4dad09e40c758531221ca7eec83f6047ffe136efc85"
+      },
+      "tests/safebox/test_charter.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "32ec31a53b8175a357be66c535124a5950bd4e88",
+        "sha256": "4c4a74eb1f2f07034afa49eaa6fa648cc7b1a04eea9ca4581b7ba406052d90a0"
+      },
+      "tests/unit/boundary/test_mojibake_rule.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2f8819d1c7015f7f0fa72f1ac0ca3438c64ce0cb",
+        "sha256": "a2b3cd0169e694798e2b55867fda12ae8b695c554bb24a4ef285eb57211aec2c"
+      },
+      "tests/unit/boundary/test_scope_kr_rule.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ddb55604eefc605920a5fff0d9be6d9e4a66cec8",
+        "sha256": "2636e6bd2ea54cb7519dc6d91e8d9d843bc85c584085b4598f552194e8d4923c"
+      },
+      "tests/unit/brain/record_builders.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "02c38bbb0fbd992ffa7a0075b376539dd797d890",
+        "sha256": "7fbc0c50e65cc3892044cbb25a2ac468d6821efffce656ecf196549f9b7d18a9"
+      },
+      "tests/unit/brain/short_paths.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "413eb72a7c9f9975baaa6ca85c88603f6afc6b63",
+        "sha256": "f465b3e2518d0ced9f0a01e51e5326007971478505f8bed04f934662306641d6"
+      },
+      "tests/unit/brain/test_account_context_cleanup.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b8b6e860f16547296e09ba423883516194b826ba",
+        "sha256": "898a64df84519cdd4312f8c139adbccd5353da1c8d35327b61f60af1f938cbe9"
+      },
+      "tests/unit/brain/test_account_control.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f2541d0e116f5743b9296838d09707bfaac7160c",
+        "sha256": "dcb1db33feb4017d1639434159a7e1ed38759c33d3bbd11ceaabbf5e3d34f3e8"
+      },
+      "tests/unit/brain/test_account_controls_lifecycle_causal.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "8538dc263dcffc60ce76ae2cb7b73bcbb797ff04",
+        "sha256": "39ecdd9e6e580ccebec1b29fed817f8471877d877af0487825cf685adaf753cd"
+      },
+      "tests/unit/brain/test_account_operation_control.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "825b308ed84d9495585cea1f41ffaffbbece5b89",
+        "sha256": "9376a380297971d58b3945d71db0ad0960426306e350efa1020f1e2b3d9a8f31"
+      },
+      "tests/unit/brain/test_account_operation_current_rpc.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5bc46cb299329def5bcbbaa306a03924dc8439c2",
+        "sha256": "3559b62dda16abdbd6f1138f1e8ba65bd783455d221ddfcdd19f6ab9bde9a555"
+      },
+      "tests/unit/brain/test_account_operation_journal.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c3545d0241a63b5b77191f2ee9ea4f4e6acf38f6",
+        "sha256": "e261eddabcdae82b13d1ac184ceaa14c61977d59fdbd0838ffb5c18032b9c65e"
+      },
+      "tests/unit/brain/test_account_operation_wire.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "6bf978371c4c622dd6742f706534aa2d80e1d888",
+        "sha256": "be51cfd076c8fe95d70166ad9e421227b17ee1d9e2c124473c3949aeeedbbc04"
+      },
+      "tests/unit/brain/test_account_status_wire.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b9c84a7443cb5ac39b687743cea9b4bd3e3285b9",
+        "sha256": "218a9c78b6091497b9a365949edd6b8e452382bb5a8644288f6ef9d61a65f30e"
+      },
+      "tests/unit/brain/test_admin.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "de58fc04add742ed1482cec570bf7547175a4d19",
+        "sha256": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd"
+      },
+      "tests/unit/brain/test_admin_account_rules.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "04f69ce6b0b668e7b0aee49b223ddd48b5f3cc6b",
+        "sha256": "dd2254eb45d013be8d44ba369501a7768e1d102d22d429aad478fc741a88c15c"
+      },
+      "tests/unit/brain/test_admin_accounts.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2a1980e55177bcf0e3ecb7c59065b478658b57ae",
+        "sha256": "6fcd6804a827043a2da4949504c032ec42a6901b89693c0ad5e916bd4882e381"
+      },
+      "tests/unit/brain/test_adminwire.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1a9f202f98ef09eebe04561b90265f32e8d54d13",
+        "sha256": "faa3dd11a3465e4f9ba3fd9a8890aa0a5629503a3cd6b2797b8bb70de30def86"
+      },
+      "tests/unit/brain/test_attest_output.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a851a077c937bb39b156421d7876a5ed2d52f3ba",
+        "sha256": "578bb9ca747ebeb54782af3112fa7c04706bce3fe3c759a0bca7173f1b08fc8b"
+      },
+      "tests/unit/brain/test_attest_result.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "76edfdd3bc2fbb852af84852e55062700d3a81aa",
+        "sha256": "6026a39fff1b92bbeb6a801f9fee4e4c598ce574e2e86579467ba18fb033516b"
+      },
+      "tests/unit/brain/test_attest_transport.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "aaafe10374464c9595ae1e20e9094bd2762f68b9",
+        "sha256": "edf71830b94cf81bc652aecee61a4d64efaac4a6731c3b306683c4aeee94dfa6"
+      },
+      "tests/unit/brain/test_brain_context.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c96326591a4fcf5537962fa84c824c6de9e4f55a",
+        "sha256": "a79a3f7ba15976ea5caa6f47d3c51afbda784b2338889442f7c7c69a4055fb94"
+      },
+      "tests/unit/brain/test_budget.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "820f241b2c49aab43af6f4e95f44a21973a33239",
+        "sha256": "d5f6d88d6d93c61814f8e75d895e90dc70c9c6af3c7af17cf557f397a5de3056"
+      },
+      "tests/unit/brain/test_calibration_cohort.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "abcf8943fe7cda47b2702b4e5e87dfb4bdd5a884",
+        "sha256": "0b0211646e0494d5c1dca03375bbcb453281044efaa147b5ec80ffe6c588a6a8"
+      },
+      "tests/unit/brain/test_control_worker.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c3627ccc9859a38e2719c3764046e5dce08977e0",
+        "sha256": "0094c6f97ef31282186e96cd81aa0e4e144d17df53f55780ffc6ecf284a7d01f"
+      },
+      "tests/unit/brain/test_cycle.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0f49cb73437d8401fea6fe054c31f0957c328006",
+        "sha256": "fb2ab687ce0acfdb21698ffbf53c12fb1c56b0a613f1ca039611ba0a6e7592ee"
+      },
+      "tests/unit/brain/test_cycle_repair.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "dd01e1c1af6c789bfa00d0f83fa2c15063171c92",
+        "sha256": "8045646ec1708cdd76ef3d39921b384b591664df0a612df4d7e74ccda4687922"
+      },
+      "tests/unit/brain/test_cycle_runtime.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ec8d92842a9479a3e21963fe4c727c9f1b78f236",
+        "sha256": "20471b7036d347a27643a3f68f79137bb3383f55956519a7a08a8755f0cc1a90"
+      },
+      "tests/unit/brain/test_invocation_runtime.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4476cd301023873bcccf0d3869c977eadce3c7a6",
+        "sha256": "6ad57bdc3dd88be54297d0c54f559a95145512fd7f13cc6d8aa267ea66d7aa34"
+      },
+      "tests/unit/brain/test_invocation_session.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5a77332f4c7e822967496978e5a16dc3a7c4ce51",
+        "sha256": "c4bd86da4db17072df82daef80fe95472937180fa298ca3e6d6887d5cb2fc5d9"
+      },
+      "tests/unit/brain/test_invocation_wire.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b40045f3e87d3791e16fc28959e61cb680c409c8",
+        "sha256": "fd4fe0bb66b3c59ae5fc85214fe9a23d15a880d26d762da7b3292101567917ae"
+      },
+      "tests/unit/brain/test_journal.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f02e298f277c05ed7aa5ae4e8239b80756bff7da",
+        "sha256": "af0057b0008b4b5a7d5178bf7930cca0c45cba5ecd551e27ef78f7483cb6c99e"
+      },
+      "tests/unit/brain/test_link_client.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "727a9c4c9eae404f180e86e2f87ce8663adc77f4",
+        "sha256": "36ba9bce3dea673a5e8c97b21f60b23c86fca6e34610faef37d88915ab258395"
+      },
+      "tests/unit/brain/test_link_server.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f7cefa1d903fe554c7d838945c3da227c85adc05",
+        "sha256": "59db2e9149f59197eef697ea356a0483db1438c34cce56835f325c5808a06a4e"
+      },
+      "tests/unit/brain/test_pack_builder.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "92a976b47854081c52a3965aa6bdea3dbc499c65",
+        "sha256": "0fcb04dc25c5ff8f4724791fc4836f365f5f1dbd0c2d5d9d418b442f4dcf8093"
+      },
+      "tests/unit/brain/test_pack_store.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f04025978ee819bc3d3ee796233b80452882748d",
+        "sha256": "f265c4c237c8d01051dd821490c012c218cc210f75d83c5ea28a1ffaa3b33729"
+      },
+      "tests/unit/brain/test_pool_runtime.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "dfd9f5c2d938c80f90155b4aff9e1ec6f4f6e34b",
+        "sha256": "2b6858c5962ad38fe642891bcfeb4b42176c4819cbf6d893d824de67415155b4"
+      },
+      "tests/unit/brain/test_provider_book.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e0962fcc9f6c1b159f5022dd7e52bd89d4c7c34c",
+        "sha256": "4bf70d9afa440533c6cd42e82cb2dea1232166e60cedb5a444ed5980d1308924"
+      },
+      "tests/unit/brain/test_record_v2.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "09dd93bef7846a994d4f9f2306ab89f6986110e0",
+        "sha256": "9f91fde72fcae40ce855011314dfc6f751d18c98d8b4c6e2dac93abac8ee0bd4"
+      },
+      "tests/unit/brain/test_records.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "74d70cd198cb078beb24d025e67ae944c6834a9a",
+        "sha256": "e0d461c5d94c650e1a7e2fa1fc925509539b32da2d126293dcf1ae521e52a436"
+      },
+      "tests/unit/brain/test_runner_startup.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0de5216d12b8de1a18760d8eac011fdc19f8a928",
+        "sha256": "a4a9e9ee2e93465da85ad0368826b9d5b57ca49f56a04c4e9de1480596b34ada"
+      },
+      "tests/unit/brain/test_runner_startup_controls.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2a516da9443ed0d01a2c2e6ece702b66b60311c8",
+        "sha256": "7d8a2a080038b626a7a95a00126d052adae05b28ea07d8fbc0d9332d85a2be0e"
+      },
+      "tests/unit/brain/test_runtime.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5418973aad572f6d24b28fd772f1af691f1fc231",
+        "sha256": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33"
+      },
+      "tests/unit/brain/test_specs.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "af05f4b34844954b942e96cceb64229d19574ba0",
+        "sha256": "7a49e5afae790cc53af5e5be48ce02101d0a66bcc6e6fdfaf4703d31ca5040e9"
+      },
+      "tests/unit/brain/test_status_cancel_cleanup_lifetime.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "91eedf21a9a09b2dd5be9da3d1c77705b81ec415",
+        "sha256": "828861cf58fdfe2b65ed18100f522f7560399ea98546489a61c24adc40640e38"
+      },
+      "tests/unit/brain/test_wire.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c3487d3898aeeaf3efaaf9778aedbbcbfddf8fa1",
+        "sha256": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88"
+      },
+      "tests/unit/brain/test_work.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f29d2b1f58f564210b5385137443a7ae61fb9a0e",
+        "sha256": "fdac16f8ab4eaf156861352ce19cfae197b9c738e1afab0eaca102f506c83ecd"
+      },
+      "tests/unit/config/test_bootstrap.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7c717b72e86d909336e8d9b01e95eb7d2134691c",
+        "sha256": "5e393847c39fd1021c8f51bf1664c2e66eba92820af84aefecf5992aac50c6f6"
+      },
+      "tests/unit/config/test_brain_keys.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "50c4c0c46ea812e111ec742685950304ed701501",
+        "sha256": "9d5086751b36369fcfe08b2c149ee96a62811d2f8cf9f884706ee9307e0a7909"
+      },
+      "tests/unit/config/test_defaults.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1e8d3b25dde0c6b63958fe5efa38c6475f958c94",
+        "sha256": "b5827300c1951e6e10d7935f06e8b4afc333cd90793151c216bb6dc32d52f953"
+      },
+      "tests/unit/config/test_properties.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "91d80f766381ff02f4db991a5923514b07db128e",
+        "sha256": "32a7f108623a2ba9f34f4a78d81ada9237dd8cacfae161ef091c8f455a6105f5"
+      },
+      "tests/unit/control/test_authority_lifetime.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "d4f0b80159ac8c306adac9b1aa52020e8348b5a8",
+        "sha256": "a603935aed9e8aff8d5f54bf20a0293739ebc3dbf7bfea58b63ca5b30d125a20"
+      },
+      "tests/unit/ctl/market_support.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "dff90814ac3bccb01a1bba645bf5e256593912a1",
+        "sha256": "647898e200f7234dde8b00311ecba30441a51a96ad58531a4724936905c09fa5"
+      },
+      "tests/unit/ctl/test_market_real_wiring.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5b66b71249a3d809eeaaac013cd9b0c7bf8def36",
+        "sha256": "42b66a4ddd5bb5d38370c8f379d4f9e76377bb46fa1e207f6aff320f5e1156b3"
+      },
+      "tests/unit/ctl/test_market_watch.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "3a0244b3402a2fa261af6d8d014d17db27e57ad4",
+        "sha256": "4eca3fec82b97b268edc3408864a67abecb5ff39cf76058d18fa74b462ab2af1"
+      },
+      "tests/unit/ctl/test_virtual_account_wiring.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "6211cfed6391204fef49a3aae1439bb5d6562db5",
+        "sha256": "7bf0ea407c877977af5a3c6d4d7d23ab306ec8f0dd389f5d1f271f390c395b50"
+      },
+      "tests/unit/deploy/test_account_operation_policy_projection.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "d355d5a4a367acc232930bb856e7aeb7af47dcd9",
+        "sha256": "59b129803bc9c3b2b5d18ab7f2a75e812f0e2bf0b74b16cdb350c5cc5d845220"
+      },
+      "tests/unit/deploy/test_brain_account_composition.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7cfdaf682c38f8eabf0560d6d521a9c9a06150f5",
+        "sha256": "496e76fe9c84fcadc265f4941da1549a160b3ac0e080c98d5409feeb2f00700d"
+      },
+      "tests/unit/deploy/test_brain_account_homes.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "413c1dc2c0d816fb02a3918fb021375a38f01ca8",
+        "sha256": "13b2eda1ae0046fe2fc5401f525bc22ba13d5dca3d6fe8576290aa84cbbdc00a"
+      },
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ea7af631aba2459ba52695d518f93ff6339f496e",
+        "sha256": "9cb9e320b7a5d6b22fa5cffe0eb0fdaac76f18c2af40c204e16594de2854a886"
+      },
+      "tests/unit/deploy/test_brain_account_operation_policy.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "584cb6cfe3899b244ec392c5d3caf0607fcdb0e9",
+        "sha256": "d1365ef8bfc4594647885e4e2393f16390e1a93463c70bab2b14e91ebfb7b4f1"
+      },
+      "tests/unit/deploy/test_brain_child_census.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0eed13ff82d026caaf55d25a6eb999248182bd87",
+        "sha256": "7cc8e8d8c919278bb38ea6f08ee5f6c5e2624549f8684764ffa5449b6efb5f05"
+      },
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "60e83e6c1371bdee4b4640cf684c097e61b46dd3",
+        "sha256": "aca9af0d5eda204bb87674dc92bfa11e11df75628e121ddccb0fb471897d3d1f"
+      },
+      "tests/unit/deploy/test_brain_clock_domain.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "972c25f8686997277037a7be723ed8ec1d626429",
+        "sha256": "e7cef4711253934a7faca6c31ba026cf1adb1f92290ecaa3fcce86c446cce02d"
+      },
+      "tests/unit/deploy/test_brain_clock_observer.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a5bc772bf515945ece94f19094f0c52dc063c8ff",
+        "sha256": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519"
+      },
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "dafbbad11dec62194e80b1a5038ee269d739cc48",
+        "sha256": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf"
+      },
+      "tests/unit/deploy/test_brain_clock_probe.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "95965d923a7285aef377deacb82a2ea75566be56",
+        "sha256": "ff3e658aa8cf442977c876ab7d9e052e1b805a9871441ed97d325dae0003de87"
+      },
+      "tests/unit/deploy/test_brain_clock_proc_identity.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ce186f773e37a74183ffec67f15df43dbc223cef",
+        "sha256": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972"
+      },
+      "tests/unit/deploy/test_brain_helper_barrier.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "8d4f86695a51cf6aa41683e886af2e51669eb93c",
+        "sha256": "b2b149fd0b5b3f769ae9549aa724ace908592c45eaba6c7981f28f1d287b955e"
+      },
+      "tests/unit/deploy/test_brain_image.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "282afc12a6fac59eb1e0f728b2cec5522b197afc",
+        "sha256": "14eb123bb302d1778f37d91c199301d9a40f8cca7289ea10dc0eafe7c5661056"
+      },
+      "tests/unit/deploy/test_brain_installation_owner.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e18480eaf45f25a778ed40c6c5971936dbf9f912",
+        "sha256": "6604594c7cf7f793bf5c45a8229ad3ad6d354ea70e093e931bc6a253c1c1d2b6"
+      },
+      "tests/unit/deploy/test_brain_native_census_diagnostic.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e65bdbca510a05087f2693bd0a0c6f2a806a297c",
+        "sha256": "ab493f45eb211667b3d9ac5b91080c427817debf18d66bb1a9966b51263ab3a0"
+      },
+      "tests/unit/deploy/test_brain_offline_release.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b59cb1570101ff65e97a3e87902a3b87e84ca71a",
+        "sha256": "46216f322a056d2d8a744b36cf976ac6e1703cd4608e5bf99540ab110ff38de4"
+      },
+      "tests/unit/deploy/test_brain_release.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "116f4352b0312aba5473fe6b4efdce8bdb1221e4",
+        "sha256": "c23821c5b7b4f0d7d4a1e3265164c695d7e9c43c69c4685523ddae66e02b9b19"
+      },
+      "tests/unit/deploy/test_brain_root_policy.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2c54bcc3c47e4074cb04a2b513670d66f68470e7",
+        "sha256": "c9639fe16460e4b471828efb288ae120d36790d9665d3dd3778ad887f7aa94af"
+      },
+      "tests/unit/deploy/test_brain_runner_release_access.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "612efdbe0e06e4f5dd48995096920711711ebc35",
+        "sha256": "275c16ed286d1e38aeb69ce6931c40405bc47c6f3b69b892037a509ff61dc7cc"
+      },
+      "tests/unit/deploy/test_brain_runtime_policy.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b3cbf0d2b7938910fb7d049ff42db072511a2f81",
+        "sha256": "850037811700f5b743e5aec429d107d36fcd2f4567d5d22f8e9ecca880d56f23"
+      },
+      "tests/unit/deploy/test_brain_spawn_helper.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "888ba1766f1b8ef877ed391b93e666d5255fada0",
+        "sha256": "062e00ef50638895e3b5eabb614a2efdd88ab9ce48c059af73f9dfcd355eb4d3"
+      },
+      "tests/unit/deploy/test_brain_startup.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0d64cfbb263a71e1c7378934ed5b9d91449ebad4",
+        "sha256": "207d1124a01b09f04f2abbe4e66c43faba60e2e6f063883a74e8ff590f7c016c"
+      },
+      "tests/unit/deploy/test_brain_startup_coordinator.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "46a58b5c3375d036684badecba981586536ce45c",
+        "sha256": "bd01e3acf6b58dfc8de1003440d291e448f824dbddf7ca9a280f8a8ae7f55e9d"
+      },
+      "tests/unit/deploy/test_brain_status_cancel_native.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "448d3613324eb324d136d59fbb5c9c417e81b167",
+        "sha256": "4ce2f43ac7946d68fd7b62b518bb86b783687be1c004ceebc29803ea163647f9"
+      },
+      "tests/unit/deploy/test_brain_status_root.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "36baf060a9562354c3db382b4350c8ce70eba6af",
+        "sha256": "85e70812daf34b2b696a98747cd47056b728446c2724883c8522b52df1234e65"
+      },
+      "tests/unit/deploy/test_brain_terminal_control.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f820514bc8ac109beb65ac98d9d793fc5403091b",
+        "sha256": "b6da71b6f93e764af0ff9eac8b1d3bbd46d77f91ad0c70a80c2b724941e889e0"
+      },
+      "tests/unit/deploy/test_brain_version_cold_start.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "68722c5f250c96c4c182b73f7447974d3c1a260c",
+        "sha256": "993c03e34a2df64be45ddbfdb685f6dbb5666e94d13dbff24844a75d39fcd1b9"
+      },
+      "tests/unit/deploy/test_brain_version_startup.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "cd24f6026c8d3a04e783adfb530f5badf0bf2e71",
+        "sha256": "fd362bc61dab4cd38a0881eec18543f3083d4e36d593d22cc8c3066318f2c68c"
+      },
+      "tests/unit/deploy/test_bundle.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1966a52233bb0699f745dbdccded9b2a6bd54609",
+        "sha256": "5fa6dc740b57271ca5ac6a4df57d8f198a92e94dd820a45a20dbb99a81fc6abe"
+      },
+      "tests/unit/deploy/test_container_checks.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f06ccda16e9f572817cdcfb67fb1e2e0f19ff3c0",
+        "sha256": "9a46385602d9e444135fd8fdd8c90170a00e2b642d22c88968d28e85fda1edd6"
+      },
+      "tests/unit/deploy/test_entrypoint_static.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4b7e8fdc90fccd98703d06308b4989d204a2454f",
+        "sha256": "d9bb417fec406cc5ef4d4e531fa887e09e96e4c51d54e121e7bf2374d9733e1f"
+      },
+      "tests/unit/deploy/test_image_context.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5eebab544f16b00b4abfaa72df9b2d3bae576bc1",
+        "sha256": "c6524bda48e40e73c74be84a9e69eee3522c15e152dec1a9f976b302504e7a35"
+      },
+      "tests/unit/deploy/test_image_release_coupling.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "51b48c6a3678a056a25ad6b5ccc4d10d27af274f",
+        "sha256": "f4e9b101fef37f7ae9e0a770d418a90a30ec4f00b57966ab504b50577903b2b7"
+      },
+      "tests/unit/deploy/test_image_supervisor.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9aa997d51c3ea62550cf13040e57e50fd55e2f3a",
+        "sha256": "1394e24d5ec80df4de33f7a4a18b047cfe3e3d308b08dacf858f1081911c5243"
+      },
+      "tests/unit/deploy/test_p0_probe.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "991f44bc620d13737b6c4d468df48010339bcd57",
+        "sha256": "14df63fef66c08d85f0f6995914a42a4ebaba52df584fb12513deff16f2f34ea"
+      },
+      "tests/unit/deploy/test_release_tool.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "87c81fac60e19176bfc4f7871383169d21c76aef",
+        "sha256": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c"
+      },
+      "tests/unit/deploy/test_supervisor.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "93a4ef101486ed27ba1c50fc2959fd7f89b65c73",
+        "sha256": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6"
+      },
+      "tests/unit/deploy/test_wrappers_static.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "542deeebd5b3747048b50e20640e16d681063508",
+        "sha256": "596c300f8589a92fa76163612f0e972815150f29060434d3266a6f29f0b7761a"
+      },
+      "tests/unit/execution/test_ejournal_existing.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "904c79d5a5eb1ec9158daa021062df892ae1f95a",
+        "sha256": "920f37fe6da25cbe0c8fa096d67ba8bdf68277339cff31c0d6aa9e3f71a2bb84"
+      },
+      "tests/unit/service/brain_status_fixture.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5382e2556de104fdd9ce34b6849e6afb37da2786",
+        "sha256": "9f083a19a85878ca125c83234a35e8a3c5b1bf95f3f6f60822be18297587fe6f"
+      },
+      "tests/unit/service/test_admin_composition.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a750776db925720990b80e16508b2e37489c3e5d",
+        "sha256": "15776a80e5afd8fd85f7072df769f528ea57196ab0abed4d2d8821d8ff6e749c"
+      },
+      "tests/unit/service/test_admin_live_status.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "937fdef03289ea4a0ffbd903a8f47e7f92fd5f3b",
+        "sha256": "ae42bf5a217edf48eeda42b36b4c4fcd12e5e428faf93305efb723448b653d75"
+      },
+      "tests/unit/service/test_admin_risk_status.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e9cb14c34caae869b27e8a45c826d85baac0f927",
+        "sha256": "79947fe4d4e2585c7a3928c7704aa7e10be62dde5a686b0ee585714e0fd27047"
+      },
+      "tests/unit/service/test_app.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "deddb239c0b6a602886620a9e3d4edd1150eed0f",
+        "sha256": "76dfa6cb56df3fe20c95287ecfed6afc2dcfb53e97d06ab4e2eed0bd7f126aac"
+      },
+      "tests/unit/service/test_brain_account_context.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "86bb4b2b3cb66b593c0e3aba42ef3fb0cbf014fd",
+        "sha256": "f210b18e7373853cf2a766b70ecb1af917e425ca4efb4a5fe3328821f57f87d9"
+      },
+      "tests/unit/service/test_brain_account_production.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a9639f9e20adf6379e71e8632843eabe77f539b6",
+        "sha256": "b4bf06d4048e0861e3923879bbc14bc1668503cb190ba0fae2edce3e7ae79ebf"
+      },
+      "tests/unit/service/test_brain_account_status.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "07f38ca83cb31a3fb55dbffb4e482b89181c4d54",
+        "sha256": "1a87a584a70640a899e932dce445101fab4893c9ea691e1e740f07ebb1f45133"
+      },
+      "tests/unit/service/test_brain_account_status_transport.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "6bb13d883000773f7be66b5a83b2be622d200f1c",
+        "sha256": "f3e7eec102594d174cc10eb32005ba18623000ea1c84385b93cdb4df71d5c89a"
+      },
+      "tests/unit/service/test_brain_clock_domain.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b812fb4b425a77545481ee842214ad1a89a0a9c6",
+        "sha256": "7360dc18cedbd9f8118b5ede8810c59e954e9947465a0e1d4644164cf11139d9"
+      },
+      "tests/unit/service/test_brain_context_crash.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2672936fe3ed58cdbc07b5895da94b9ba3509572",
+        "sha256": "1872c2e7601941271c3021d420ab983a4b62f271847deb48ff86dbf7354f60a6"
+      },
+      "tests/unit/service/test_brain_context_startup_recovery.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "33fa6d257a26024cc0bc3e3b1fbb8f05d6b90f30",
+        "sha256": "e83ccbae63591da2b61b1a08ff12971abf9d4852377d0006c8222349b4a141af"
+      },
+      "tests/unit/service/test_brain_context_temporary.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a9b37d484af645202339232cde27e1e4916c1ee0",
+        "sha256": "5bc103b7ab7a7e01dd7ca257e05c24acd90ca9b87600c18189e2e5c9645f315e"
+      },
+      "tests/unit/service/test_brain_guarded_clock.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "3d9e2c1765e5b9b41c05572f0ff3d8a4e489137b",
+        "sha256": "34ea79a798c3e1bee77435555f32cf8183b39220ee807bd74990e9d86127702e"
+      },
+      "tests/unit/service/test_brain_installation.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "eb2c5226bc0f763d3a9f871d408001c164ef62cf",
+        "sha256": "7c1684330d1c66d80cab682f2779cf12159df642817c47b28dff2cc3579fdd90"
+      },
+      "tests/unit/service/test_brain_installation_factory.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a503a4cd694183f1f716cd34fadb195435bba1f2",
+        "sha256": "aa47dbd2e497c9ba2fb5e94be41879ca1f1dd29466d115ae34a1414b4ed0e312"
+      },
+      "tests/unit/service/test_brain_installation_refresh.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "824adda6f1f6745f1f1c425aca513a84fc249265",
+        "sha256": "839fc2f146d921d4c68172cdbd0155e971b989d24d5b7aa264d1bb87660290e1"
+      },
+      "tests/unit/service/test_brain_status_current.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "81e27049ff18f96c4f55f868e86d9d53f5683fa6",
+        "sha256": "1a8c343c6b331d4f03ba09e130ed1ede143ad514118afe321b8dd69195a12c5c"
+      },
+      "tests/unit/service/test_brain_status_framing.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "358078993bedfcf7a7fd74cc61db4dba9a628475",
+        "sha256": "4a57f9eea0040aa0febd3c249e05b84bcd74a8bf3cbac15ef2007072c7df1a34"
+      },
+      "tests/unit/service/test_brain_status_listener.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "979d93439651890936576d1d12b64d435bf6c9e9",
+        "sha256": "a8cf5c81a3c2e6716928f75731f36862215ab289aaed90b4b1adbce3eb30fd9a"
+      },
+      "tests/unit/service/test_brain_status_listener_recovery.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5738e80af4f0f2e5be14dad014d8cb8ae6fb11c9",
+        "sha256": "9d63f7277f49683b848ed459ef720e5dea5a866268fc1633fbde0e0ec44a15ee"
+      },
+      "tests/unit/service/test_brain_status_query.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "633c11eb188c8a36d9646c0174b06ef498658c20",
+        "sha256": "4990742de7234ec2aaa3383fb30ad774408ebef81cab45f5f78a1ecebe7acb02"
+      },
+      "tests/unit/service/test_brain_status_rpc.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a35e0fc6c62063e16b30e3909582745d2a6e5838",
+        "sha256": "5048628984ecdb61cec0a1645c2d68ef6cc3a70e52befd401d777cd3a9acb16c"
+      },
+      "tests/unit/service/test_brain_status_rpc_admission.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "3a794428deaaf6aa5c738036d876636945f88c09",
+        "sha256": "2e336826414c28d79a6bf3d6ba2dfd9efc1ca25d3c662fedfdcc94be9c5f2a93"
+      },
+      "tests/unit/service/test_control_fallback.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "261a02d901e64c90e3b0a5506e78bd5a7af6064d",
+        "sha256": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80"
+      },
+      "tests/unit/service/test_control_fallback_codec.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e68c4fc72668c00de2e2cd9b245f2084ba2b1ca7",
+        "sha256": "e5a2d48ad94a00334f550db5ed76455df25d0e72bb4ecbad64d854be5288dd6a"
+      },
+      "tests/unit/service/test_control_fallback_files.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "3386f01b6758a16885ba7c30b1b2523dd1a00665",
+        "sha256": "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe"
+      },
+      "tests/unit/service/test_control_runtime.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "b6d885b7819fd3a2e3e6978d111c01c1dbf04fa8",
+        "sha256": "a3acfe539c5dd81f076f2b7d80eb701593a5e968bec284b49ff9c4b57af3b199"
+      },
+      "tests/unit/service/test_core_shutdown_owner.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a8f4e3942e0b19ca0b956e5122e391bcedb6f365",
+        "sha256": "143af85c5f5af4bd81aa2c44e8811ccf7d277b6ca88163b90f5271190f3fe848"
+      },
+      "tests/unit/service/test_current_safety_owner_integration.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4f599d95c9782f45582c8f6b57f512af1a7f1a9a",
+        "sha256": "3bd983cfcd3afdd9b148a41be4fcc52876b8ac6e979d7890395a9b3ff6f93d2e"
+      },
+      "tests/unit/service/test_kernel_boot.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f4217cffc8fb36865306d2c95fffb440a550d0c2",
+        "sha256": "562f50c0f7d679c31828d7d3bf8072dbc6bd1714fe2bae930d79b6e1cbfefef5"
+      },
+      "tests/unit/service/test_safety_admin_binding.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ad3ef0af2c014b7715ff642fd6852d7f524a5358",
+        "sha256": "ebdf4b14e65a375ca2e5adfb66f4b8969d8ef6dd7f008c10591497d01dee4727"
+      },
+      "tests/unit/service/test_safety_boot.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "84a597af24b591b29494a381bdcb0bf11b9bb1b0",
+        "sha256": "98c07149216bfd93d440f5b29fbaebe0de1861e78c5bbd7eba72c26bdc1448b4"
+      },
+      "tests/unit/service/test_safety_boot_causal.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f8cefbdd9ed703b169e04bcd61be45269f429297",
+        "sha256": "c30f19f5034a9e2b09527f35a0046d752d0e1e5af3a9fd517bc5e14c793c5268"
+      },
+      "tests/unit/service/test_safety_provision_entry.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "d81d14a1b37e4093ca010cb0be2ab8121b78b7a1",
+        "sha256": "b78a001ad4d216a8d9f963c4f70d216e4101819853d3ae39639479eae51e6c23"
+      },
+      "tests/unit/service/test_safety_runtime.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9be772c7b7ad2eeb5374cbfadef9bdcfa5adb034",
+        "sha256": "cbe7a8fc50a94b9097a589b1e0eff1eec905903a4bc8e3d76e707040f2e31d63"
+      },
+      "tests/unit/service/test_safety_shutdown_deadline.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7f9addb7dbe991eb81893c3d0d8dc784ab53bb97",
+        "sha256": "7aad296e74edb78dd224535cf41d46335d24e552e7f82d97d56a75cb0d22fdcf"
+      },
+      "tests/unit/service/test_server_admin.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c45ee1648737437512ed8d6acca051f3a86049be",
+        "sha256": "e88cc40936b615913cac0d3a9551815a5cd3854b0057c4726785bc06dc17eb03"
+      }
+    },
+    "shared_upstream_and_branch": [
+      "docs/HANDOFF.md",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "source_conflict": "Read-only gitmerge-tree+actual3waymerge-file -p: only10HANDOFF conflictmarkers; tripwires auto3way parseable, no code conflict detected at exactrefs. Root preserves all3HANDOFF stages and allcurrentowners. Any unexpected actualsource conflict STOP before semantic resolution.",
+    "tripwires_prospective_sha256": "35a8b582b953e878629058895cf5e9b37b22e91d1e84ce41afb97668711775df",
+    "no_semantic_acceptance": "Auto textmerge is not review/source qualification. Actual mergedsource must re-pin every46path/allnonoverlapbranchpath, preserve upstream51 and compare fullmode/type/blob inventory beforefreeze."
+  },
+  "Scope2_newNET": {
+    "branch_whole_pins": {
+      "tests/architecture/rules/scope_sb.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c0322118a90220aeed2a662d4dda7fa698e2db80",
+        "sha256": "f53135b25e916bb37b48677092f320cb5b682e6debd926a804adb8e8a0fc0023"
+      },
+      "tests/architecture/rules/scope_brain.py": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4938bfe4881ca72417bcf596cc6500bf3e34c403",
+        "sha256": "1563e4c2c28c414b909f7744248fca4d5b23a1e96831764bb245c3e808b59a4b"
+      }
+    },
+    "rows": [
+      [
+        "src/trader_safebox/attestd/account_core_rpc.py",
+        "SCOPE-NET",
+        "calls sock_connect"
+      ],
+      [
+        "src/trader_safebox/attestd/account_core_rpc.py",
+        "SCOPE-NET",
+        "calls sock_sendall"
+      ],
+      [
+        "src/trader_harness/supervisor/account_control.py",
+        "SCOPE-NET",
+        "calls open_unix_connection"
+      ]
+    ],
+    "upstream_no_shared_Scope2_edits": true,
+    "preserve": "WholeScope2 tables remain exactf531/1563, no substitution with oldmain/base. Main scope.py onlyadds empty Phase19grants+power home; contracts/pyproject expands obs/power coverage, not a RootNET approval.",
+    "classification": "PERMISSION_WIDENING at leastCORE/TW7+requiredreceipts, applicableSAFE_BOX/IMAGE/TW1 retained. No UID/endpoint/purpose/crypto/process cap waiver."
+  },
+  "config_locks": {
+    "pyproject": "Onlyobs/power source/forbidden-package/frontier coverage peractualdiff; no newdependency/version/budget defaults inferred.",
+    "locks": {
+      "requirements.lock": {
+        "base": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "787bb6e9c7b97493082bec3f894b3e64fa9553d3",
+          "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+        },
+        "branch": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "787bb6e9c7b97493082bec3f894b3e64fa9553d3",
+          "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+        },
+        "main": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "787bb6e9c7b97493082bec3f894b3e64fa9553d3",
+          "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+        },
+        "held_all3": true
+      },
+      "requirements-dev.lock": {
+        "base": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "b9d15d2b3e85f21edc682e904c0fd47634b9f13d",
+          "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+        },
+        "branch": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "b9d15d2b3e85f21edc682e904c0fd47634b9f13d",
+          "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+        },
+        "main": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "b9d15d2b3e85f21edc682e904c0fd47634b9f13d",
+          "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+        },
+        "held_all3": true
+      },
+      "deps/locks/safebox.lock": {
+        "base": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "b493a833de4fb7b435ce5515c527a50406d8d4aa",
+          "sha256": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d"
+        },
+        "branch": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "b493a833de4fb7b435ce5515c527a50406d8d4aa",
+          "sha256": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d"
+        },
+        "main": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "b493a833de4fb7b435ce5515c527a50406d8d4aa",
+          "sha256": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d"
+        },
+        "held_all3": true
+      }
+    },
+    "TW1": "Upstream51 adds no SafeBox/testsSafebox/invariant/safeboxlock member. Rootbranch actual295membermanifest/helpersourcehash updates protected46; actualpostmergeTW1 must stillqualify fullsource.",
+    "UID": "AcceptednativeUIDfixture source changed vsbase, diagnostic test orchestration input only, not demonstratedcause/fix for historical DB_WRITE_FAILED orwholeRED."
+  },
+  "affected_architecture": {
+    "selectors": 36,
+    "files": 6,
+    "file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\pr48-current-main-qualification-20261106\\AFFECTED_ARCHITECTURE_SELECTORS.txt",
+    "sha256": "8ce9aaccf2676cd1e3440b3c97ba8ad96533dc4345d3dd92d6025164070118d1",
+    "AST_prospective_preflight": {
+      "tests/architecture/test_import_contracts.py": {
+        "sha256": "1f221c90a7da29ec58845f028b97ddf1a02a8053fb68662ae291a2fbaa7d090a",
+        "basis": "main",
+        "reserved_request_absent": true
+      },
+      "tests/architecture/test_import_contracts_sb.py": {
+        "sha256": "4ffec0fbaec93b730376ece2ac91939e8714abdace0babe56bf2ac173e5e0ee9",
+        "basis": "main",
+        "reserved_request_absent": true
+      },
+      "tests/architecture/test_tripwires.py": {
+        "sha256": "35a8b582b953e878629058895cf5e9b37b22e91d1e84ce41afb97668711775df",
+        "basis": "prospective_nonconflicting_threeway_AST_only",
+        "reserved_request_absent": true
+      },
+      "tests/architecture/test_process_boundaries.py": {
+        "sha256": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef",
+        "basis": "branch",
+        "reserved_request_absent": true
+      },
+      "tests/architecture/test_risk_static.py": {
+        "sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+        "basis": "branch",
+        "reserved_request_absent": true
+      },
+      "tests/architecture/test_working_limits_writers.py": {
+        "sha256": "424816bdee13cf6d0808420ba25de266c5e8bb1c1f7a342243f9f0a74b3c33f5",
+        "basis": "branch",
+        "reserved_request_absent": true
+      }
+    },
+    "why": "Start24 actualPR92 currentinput consumers plus12PR48-specific SafeBox/earlyBrain grant ownership/restricted occurrence checks and nativeprocess/lock/satellite closures. GlobalGraph differs307sourcepaths and3NETrows; cannottransferPR9262. Execute exactpostmerge refs first beforeexpensivefullgate.",
+    "not_run": "36function selectors, parametrized counts not inferred. No imports/collection/native/Docker orarchitecture executed.",
+    "scope_note": "This is currentdependency affected scope, not substitute for all required authoritativegate/mutation/phasechecks. Unchanged venue/exec/ctl/plans-specific rule families not blindly replayed; upstreamvenue acceptance retained and currentrisk/contract/sourceinventory checks cover its changedinputs."
+  },
+  "bounded9_reuse": "Actual9PASS3315e890 on76ee remains bounded; reuse after integration only with exactnative/testcriticalinputs and package/grant/config/plan qualification. No source/currentfullgate/phase acceptance inferred. No two earliercontrolpasses or320 replay without actualcause.",
+  "remaining": [
+    "Root actualordinary mainmerge withlatestcoord preserved, exact source46/allupstream inputpostproof, newfreeze/affectedarchitecture",
+    "PERMISSION_WIDENING receipts, actualfactory/category/captures/topology/Rootx86supplements/currentauthoritativefullgates/mutations/integratedreview/verifiedmerge/release/deploy",
+    "FullHIGH2/P5/P6 remainOPEN; Claude10exclusivepaths untouched. MAX6Docker containers unchanged."
+  ],
+  "actions": "Only cache qualification/prospectiveAST/selector evidence. No actualbranch/checkout/source/HANDOFF/merge/tests/native/Docker/credentials/transcripts edits."
+}

@@ -1,0 +1,43 @@
+{
+  "changed_original_functions": [
+    "HelperClient.__init__",
+    "HelperClient._grant",
+    "HelperClient._start",
+    "HelperClient._abandon_start"
+  ],
+  "all_old_test_functions_payload_assert_AST_exact": true,
+  "unchanged_connect_endpoint_authenticate_root": true,
+  "reserved_request_absent": true,
+  "whole_test_cases": 39,
+  "new_literal_cases": 7,
+  "selectors": [
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_owned_local_no_write_refusal_preserves_error_or_caller_cancel_without_hold",
+      "cases": 2
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_no_start_exception_cannot_bypass_unknown_or_written_request_debt",
+      "cases": 4
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_abandon_cannot_borrow_unrecorded_typed_no_start_or_clear_existing_hold",
+      "cases": 1
+    }
+  ],
+  "numstat": {
+    "tests/safebox/attestd/test_helper_client.py": {
+      "sha256": "dcd0dc70daa84cb3dd4141ab050e0fb76668b4b756ef324d3932e3eb897e2ecd",
+      "original_sha256": "a48ff75d02401a15021bed9bfc6edeea400346f091fe4ffece5d9cdff7e3ffb4",
+      "added": 205,
+      "deleted": 0,
+      "whole_lines": 571
+    },
+    "src/trader_safebox/attestd/helper_client.py": {
+      "sha256": "dec352ce6ff9ec7bf444c8c93fe2719d2fab726b3c38936b45a365091a1f3ae8",
+      "original_sha256": "e8aa42aed5082c00d1f8bbc7e3e47081677a8962dd159ef26f1bfa1beae02b61",
+      "added": 38,
+      "deleted": 8,
+      "whole_lines": 1569
+    }
+  }
+}

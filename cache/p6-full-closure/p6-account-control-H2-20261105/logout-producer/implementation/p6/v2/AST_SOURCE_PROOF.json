@@ -1,0 +1,387 @@
+{
+  "head": "7ac30e00636721ca19de660dd564f409535466b9",
+  "files": {
+    "deploy/router/brain_account_homes.py": {
+      "original_sha256": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+      "candidate_sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+      "lines": 1139,
+      "additions": 65,
+      "deletions": 0
+    },
+    "deploy/router/brain_account_operations.py": {
+      "original_sha256": null,
+      "candidate_sha256": "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed",
+      "lines": 1298,
+      "additions": 1298,
+      "deletions": 0
+    },
+    "deploy/router/brain_root_policy.py": {
+      "original_sha256": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+      "candidate_sha256": "20740083e80775746afc456204fe12f31dfaedf7432ea24e29b155d44c0175e5",
+      "lines": 1928,
+      "additions": 341,
+      "deletions": 2
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "original_sha256": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+      "candidate_sha256": "2035db352067b59015cbd6d20b7ff9f69576a7e3a708416e8c0efa92e6de7884",
+      "lines": 3115,
+      "additions": 127,
+      "deletions": 5
+    },
+    "src/trader_safebox/attestd/data/deciders.toml": {
+      "original_sha256": "6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea",
+      "candidate_sha256": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+      "lines": 122,
+      "additions": 4,
+      "deletions": 0
+    },
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": {
+      "original_sha256": null,
+      "candidate_sha256": "9cb9e320b7a5d6b22fa5cffe0eb0fdaac76f18c2af40c204e16594de2854a886",
+      "lines": 338,
+      "additions": 338,
+      "deletions": 0
+    },
+    "tests/unit/deploy/test_brain_account_operation_policy.py": {
+      "original_sha256": null,
+      "candidate_sha256": "7e381b1c5a31a7b9af8a8254764028abf1ef0fa7bd524638716deef83769bdd6",
+      "lines": 414,
+      "additions": 414,
+      "deletions": 0
+    }
+  },
+  "static_projection_matches": true,
+  "original_functions": {
+    "deploy/router/brain_account_homes.py": {
+      "old_function_count": 50,
+      "unchanged_count": 50,
+      "changed_explicit": [],
+      "new": [
+        "_owned_operation_policy",
+        "AccountHomes.resolve_account_operation",
+        "AccountHomes.require_operation_current",
+        "AccountHomes.claim_account_operation"
+      ]
+    },
+    "deploy/router/brain_root_policy.py": {
+      "old_function_count": 72,
+      "unchanged_count": 72,
+      "changed_explicit": [],
+      "new": [
+        "RootPolicy.helper_module",
+        "RootPolicy.accounts_module",
+        "RootPolicy.operation_module",
+        "RootPolicy.account_operation_approved_tree_pin",
+        "RootPolicy.account_operation_profile",
+        "RootPolicy._operation_source_sha256",
+        "RootPolicy.require_account_operation_profile",
+        "RootPolicy.resolve_account_operation",
+        "RootPolicy.account_operation_not_started",
+        "RootPolicy._operation_public_bytes",
+        "RootPolicy.validate_operation_policy"
+      ]
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "old_function_count": 159,
+      "unchanged_count": 157,
+      "changed_explicit": [
+        "_serve_connection",
+        "serve_connection"
+      ],
+      "new": [
+        "_LeasedPolicy.resolve_account_operation",
+        "_LeasedPolicy.account_operation_not_started",
+        "_dispatch_account_operation",
+        "_operation_request",
+        "_send_account_operation_frame"
+      ]
+    }
+  },
+  "test_inventory": {
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": {
+      "functions": [
+        {
+          "name": "test_caller_policy_and_profile_registry_cannot_create_operator",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_decoded_context_cannot_construct_owned_lease_or_root_claim",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_metadata_frame_is_exact_bounded_data_without_descriptor_handoff",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_actual_fd_mount_identity_is_observed_not_supplied",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_actual_run_cleanup_failure_is_not_retired_by_successful_unknown_history",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        }
+      ],
+      "literal_cases": 5,
+      "assert_count": 33,
+      "native_root_manual_functions": [
+        "_root_storage_case",
+        "_root_replay_fence_case"
+      ]
+    },
+    "tests/unit/deploy/test_brain_account_operation_policy.py": {
+      "functions": [
+        {
+          "name": "test_v4_original_deadline_is_required_and_preserved",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_operation_identity_never_coerces_or_borrows_status",
+          "literal_cases": 9,
+          "literal_parameter_names": [
+            "field",
+            "value"
+          ]
+        },
+        {
+          "name": "test_private_json_rejects_duplicate_and_noninteger_values",
+          "literal_cases": 3,
+          "literal_parameter_names": [
+            "raw"
+          ]
+        },
+        {
+          "name": "test_private_budget_has_no_model_or_login_fallback",
+          "literal_cases": 5,
+          "literal_parameter_names": [
+            "budget"
+          ]
+        },
+        {
+          "name": "test_budget_alone_cannot_make_uncaptured_logout_eligible",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_registration_hash_is_canonical_body_without_newline",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_registration_is_provider_stream_and_raw_wait_status_bound",
+          "literal_cases": 3,
+          "literal_parameter_names": [
+            "field",
+            "value"
+          ]
+        },
+        {
+          "name": "test_claude_root_mirror_keeps_actual_domain_auth_precedence",
+          "literal_cases": 6,
+          "literal_parameter_names": [
+            "text"
+          ]
+        },
+        {
+          "name": "test_original_captured_signed_out_status_is_a_parser_fact_only",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_distinct_private_operation_frame_keeps_legacy_requests_unchanged",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_valid_old_capture_holds_only_operation_after_approved_cli_version_change",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_valid_old_verifier_source_pin_holds_only_operation",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_current_valid_registration_retains_readonly_data_control",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_old_capture_cannot_hide_malformed_registration",
+          "literal_cases": 5,
+          "literal_parameter_names": [
+            "defect"
+          ]
+        },
+        {
+          "name": "test_missing_budget_does_not_hide_present_malformed_registration",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_corrupt_protected_table_is_not_an_unsupported_capture",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_valid_registration_without_budget_still_has_no_default",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_literal_uncaptured_argv_is_not_hidden_by_old_version",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        }
+      ],
+      "literal_cases": 43,
+      "assert_count": 37,
+      "native_root_manual_functions": []
+    }
+  },
+  "historical_host_proof_error": "First metadata evaluator used literal_eval on parameter value string multiplication. It failed before readiness; corrected to count literal list/tuple elements. No source/test change and no test execution.",
+  "toml": {
+    "all_original_values_exact": true,
+    "budget_ms": 30000,
+    "providers": [
+      "claude_cli",
+      "agy_cli",
+      "codex_cli",
+      "grok_cli"
+    ],
+    "capture_registrations_added": false
+  },
+  "home_factory_pin": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+  "static_base_inputs": {
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+    "src/trader_domain/__init__.py": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+    "src/trader_domain/admin_wire.py": "a5a0725af3b44477582df70ce4d89619dee6288c72af5691c5be505d0586a542",
+    "src/trader_domain/arming.py": "947f75bdfb52ac2ef07a5f4fd563bc383e292b8d7d673474c1a41285cadb3b8e",
+    "src/trader_domain/binance_keys.py": "ffbbfd1cb789df206695c060dbab8af0e163198fd890430a2cb38ec361767e7b",
+    "src/trader_domain/binance_write.py": "191e33ac6e184fb3cd7d16458ed142df4e6eba8a67721045078cff40ac4daaf9",
+    "src/trader_domain/brain_adminwire.py": "4b6d3597937728e827e859ae2140bc28f476fcb6085907db454e86052077b786",
+    "src/trader_domain/brain_calibration.py": "4ad95a86260125bc19adabf0f557eee8184fb3d66c11ddae754fe9e33af88dc7",
+    "src/trader_domain/brain_calibration_cohort.py": "d03bc23e4c19dfa189ef31012ba79ade0efbd41ab82dab301d441c54301c3d9b",
+    "src/trader_domain/brain_calibration_eval.py": "e89c619af5298643de283b9c1b1a6a98e8720a31027e1bf0b6c3fc98a8ad8c61",
+    "src/trader_domain/brain_canary.py": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+    "src/trader_domain/brain_catalog.py": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661",
+    "src/trader_domain/brain_cli.py": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+    "src/trader_domain/brain_context.py": "e2c231d866113e03e0abab1b3c6520bb2ff8cb83abd5073171145903d781d8af",
+    "src/trader_domain/brain_ensemble.py": "9585dc10f8bae94ede799378556a6fb9f312d1b2a086252701cd00071b1279f5",
+    "src/trader_domain/brain_grounding.py": "d1c1331361f5d56e654429ba7f266d5ff88d91fbad19227db63f900863130e2d",
+    "src/trader_domain/brain_identity.py": "8a019e5333ef2245ebc4eba28b69ba1bcc90449c559d4a22d1d0f6ed51e3ef8a",
+    "src/trader_domain/brain_ids.py": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+    "src/trader_domain/brain_invocation.py": "eac61084fb07632bdd8762cdeb260ca04de1670c27b4f3489766cc1ac4701fc4",
+    "src/trader_domain/brain_outputs.py": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+    "src/trader_domain/brain_pack.py": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+    "src/trader_domain/brain_paired_eval.py": "b5985c6b0e43c25eadc3f032bf417df7cd48f750eacb4db864f0d270af77bc5c",
+    "src/trader_domain/brain_records.py": "34283768c811cabc9ad03709daf808e189b1643e0e83e17a85633aa49803e72e",
+    "src/trader_domain/brain_scoring.py": "855ce7844e62acd0866125ea84093c82624faaecf25206aa91114a9fc14bbea6",
+    "src/trader_domain/brain_specs.py": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659",
+    "src/trader_domain/brain_status.py": "d6dd3700d3b4a8986de132811d7d9fb7090f803ba32c45e776252fe36a5cacd4",
+    "src/trader_domain/brain_targets.py": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc",
+    "src/trader_domain/brain_weights.py": "8d5f8019a02ec413691909ae0342c71ce1d1827dfbfb2b6dfbe58fc4ae6a3663",
+    "src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+    "src/trader_domain/brain_work.py": "6e0967e1a7ac61e2a01f09bfe00201c4a34ff7d7f629e6f623243c9bd140136b",
+    "src/trader_domain/btc_state.py": "f95f85dc141134ac2c6e7d505480209b516a81a71d240d80627cbadb57cf402d",
+    "src/trader_domain/bybit_write.py": "d82b7e9219c8012bee70e0576c1036253aed54f1badb1ed1343738f59010fd66",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader_domain/clock_plan.py": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e",
+    "src/trader_domain/clock_service.py": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f",
+    "src/trader_domain/coin_map.py": "695c6bc3d88e14614b5ca463599834a5379c626bfd1ce1c7d1d8c6be9168f0e7",
+    "src/trader_domain/contract_family.py": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+    "src/trader_domain/exchange_models.py": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+    "src/trader_domain/exec_ids.py": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+    "src/trader_domain/exec_journal.py": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+    "src/trader_domain/exec_plan.py": "231fc50e99011e0a9ade13dc08d8bf6df270f29a1f6d77587fa0a1cbb57851df",
+    "src/trader_domain/exec_publication.py": "5efdbaaab02f3eb2179f17357c2a6022387a2a85156bf76eecdfdd05ab41cde6",
+    "src/trader_domain/funding_history.py": "86bafb45aceaed70e3a843e315244a4d8b9b82b26b88f527baee51e2af8416b0",
+    "src/trader_domain/guard_wire.py": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+    "src/trader_domain/health_wire.py": "dcad0f90306ff1974e58a05b5b514016c6582c9d496f08628d94f7574a2a9eda",
+    "src/trader_domain/key_help_links.py": "b511b1beae650276b26044611f4e9d49cbda4b5b9fb3b67fdc3b7d020640ecaf",
+    "src/trader_domain/key_model.py": "d42dd1b55839c7a866183ed8a4739c6c3f987011df6d1de0dd7531e59ecc6454",
+    "src/trader_domain/linear_write.py": "6b4833026e22447df134023c917a2b015cfad9a75f0d7c69514e24620d6182c9",
+    "src/trader_domain/manage_eval.py": "6f47bfa1832420a8c664a76689c07d9e0e88147618b129b94adcd91838949377",
+    "src/trader_domain/manage_vocab.py": "9b081d51e0d87a3c0873acc166c1d9ff47e32bcbefdf707887244d8df81f7b24",
+    "src/trader_domain/mark_price_klines.py": "ee3868b6831b8ee7308187ceefdec92056127f73730c39abd41fc9b911e24270",
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader_domain/market_ports.py": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader_domain/market_source.py": "347589cf82e35a2c18e75064168a4afdb95fc3d571329e1966d0963376111c6b",
+    "src/trader_domain/okx_write.py": "739072e280bc91b623571e4be512efff4c045fb6a21ede7b9c24958b37acf283",
+    "src/trader_domain/order_book.py": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+    "src/trader_domain/outcomes.py": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+    "src/trader_domain/paper_cash.py": "5d66ea726b29679758fea28af59a84c4d2e4a4cd05aa41dc8b4187bd5d91d296",
+    "src/trader_domain/paper_config.py": "fb14301836ac729dfcd60b1acf05f04fc5b52af7c6295d53181b79244f166456",
+    "src/trader_domain/paper_financial.py": "19e0825e1cd9a62243129a23fa174ad1a0eaacdc0232675df69110a6a70f8748",
+    "src/trader_domain/paper_gap.py": "0727f00d18a798f80f4f40006b7b0509c6b13126a14d5153a9a5a54cd1cf4c2d",
+    "src/trader_domain/paper_money.py": "7eaeb18ff32e14d43d6bf0f25096447c3d6de2eb1907d22523812a752334ae17",
+    "src/trader_domain/paper_ports.py": "f6261865ac29ac55744c2bf2cb464f61aef5533a05f64b09c4cd51543e5143c8",
+    "src/trader_domain/plan_eval.py": "bdc641c8db0b4711747218db299ea9323f101c4dfa9dda8d434f7346cc2ac282",
+    "src/trader_domain/plan_vocab.py": "3611464111aa9aa5cd72c3768aa0cdd94d4c9061ab2bb7808ac08c6c2e95aa3b",
+    "src/trader_domain/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/trader_domain/quality_publication.py": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7",
+    "src/trader_domain/rate_budget.py": "6acc9e9377b2894f63a2443c6901c94980adf8c92ecf19127bb78a2c8ed41fb6",
+    "src/trader_domain/recon_model.py": "02ef7f44d188ace70998a3a96490d2f6e34abdf02e6e1638e9457e54905658c5",
+    "src/trader_domain/regime_v1.py": "c468597fbc758dddad2c6965e475781420b5d7f5b777efdd825ecf7bdf95fe54",
+    "src/trader_domain/risk_aggregate.py": "d334659046ac203aa1ebf8e4f63e52c5a5321533581ff6824fa779e8cbb3b49c",
+    "src/trader_domain/risk_book.py": "5064a6f6c9a4f0d40974eb77b2f2f5b4c772f6d9f983a94f3bf403f8e26bc073",
+    "src/trader_domain/risk_cash.py": "eaaf5e17a995ca5c1df6676789e2c7fa80421042259392369db2579051978f51",
+    "src/trader_domain/risk_ceilings.py": "a701e97ef4185e5e3435e2bf6966976b4a310dc5a7ff9cfa0f4fc88567481ba1",
+    "src/trader_domain/risk_codes.py": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+    "src/trader_domain/risk_evaluate.py": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+    "src/trader_domain/risk_inputs.py": "03f82fff6b2f6ad9fa65f32b5366a05cfd5b7cd8053053f7349a6f545191c4ce",
+    "src/trader_domain/risk_intent.py": "210c46aae85e998d94ce698a9538eba883e4876cfc1feeea54da04a20da020bf",
+    "src/trader_domain/risk_limits.py": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+    "src/trader_domain/risk_money.py": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "src/trader_domain/risk_options.py": "320c6c4fa957b8e3f5b97c64b333d5016c722c8465562143dc0d71007150eab8",
+    "src/trader_domain/risk_ports.py": "ce5bda05916ade3998abcc6bd3c9e841abc062207c9b4c2978f24aa6727ba06d",
+    "src/trader_domain/risk_records.py": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+    "src/trader_domain/risk_replay.py": "40de2eead5873b3bc49b05a6ac98020c5d64e002cbac58afb2532febedee26aa",
+    "src/trader_domain/risk_reservations.py": "4e78293acebfc34be601f9805cd0e916eac3d51e734bdb946eb5ee835690848e",
+    "src/trader_domain/risk_scope.py": "840ef9664164cb1a7d56a47deeafbfb228be7de756727309eb82b3f5e23d5d85",
+    "src/trader_domain/risk_sizing.py": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "src/trader_domain/risk_state.py": "0797ee10ea935f3bb3cb79c9cf009bb296ab557aa5260a82fb5be829f9d9fe1a",
+    "src/trader_domain/risk_stats.py": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "src/trader_domain/risk_verdict.py": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6",
+    "src/trader_domain/risk_verify.py": "3b81dae4d4e96b2e252fe70f77d8aae1156987eab2b9dc1f9b56dcd6d8122f64",
+    "src/trader_domain/scan_features.py": "d975b8b392de72f496ff9394d1a30b5a8dd4ac369b8dcd783d1a5d167887f40c",
+    "src/trader_domain/scan_rank.py": "12280b47272c2fc8cb3e4347f523c10cfe4005cb2829f90595af110484d1d5c0",
+    "src/trader_domain/scan_vocab.py": "ff4009e92ec6f67e0656a65d1d41ffa27cedcd5fb3a1b468e1f9d8ad1b32b7a6",
+    "src/trader_domain/settlement.py": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+    "src/trader_domain/stream_seam.py": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769",
+    "src/trader_domain/surge.py": "c4d8751144cc3578f7dba0f1638153276b3317ab43776a7c4bb45ff4867398ff",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "src/trader_domain/venue_amend.py": "28ccc26c859f095f960bb2ffb8162f7d3a57deafd6b4c786ab4e3b3680968485",
+    "src/trader_domain/venue_core.py": "f33b841a021ae149c3fc77fdf17fcc8b3f2315cb08681907f7f2c0e754794a11",
+    "src/trader_domain/venue_gap.py": "44f6cc665e7019908769c1466548edb57539821e41fa8119f533e05dd24a3e17",
+    "src/trader_domain/venue_keys.py": "1f465c80a276ba070284b5f9f80a0e906253c471bf03e35ade26545d86d21f26",
+    "src/trader_domain/venue_liquidation.py": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f",
+    "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+    "src/trader_domain/venue_ports.py": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+    "src/trader_domain/venue_profile.py": "245cae4d247b379d4ce6905d53d7ee873a4f1ca37bc8c29da82ce54016ecef4f",
+    "src/trader_domain/venue_protection.py": "c53b322b9277f04cbacc138b9aa7e535da8ed5800249723f44d45f7f1109a8b5",
+    "src/trader_domain/venue_state.py": "d29cea7d4d2272d69d9b4845d544ee71b93bd23cb3ba3bd5ae767e4ccd03e645",
+    "src/trader_domain/venue_status.py": "d48f175de8faf3a45d4284bd8af7d66a94d0cca1b88342947569f1384e4cb02f",
+    "src/trader_domain/venue_write_binding.py": "70dd55c605534dc1dc5db1895f23877eda0c46e8d71c0555276f40d8980b7859",
+    "src/trader_domain/venues.py": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+    "src/trader_domain/virtual_account.py": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+    "src/trader_domain/ws_book.py": "315eabd920106815553f30679275ed9c8c201631c4dd4b7ef4c44d54964de0c6"
+  },
+  "numstat_total": {
+    "additions": 2587,
+    "deletions": 7
+  },
+  "whole_goal_changed_lines": 2594,
+  "native_status": "UNRUN; source AST/static only, no project imports/test collection/execution"
+}

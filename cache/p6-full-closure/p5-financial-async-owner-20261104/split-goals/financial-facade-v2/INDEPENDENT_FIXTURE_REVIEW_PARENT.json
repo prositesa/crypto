@@ -1,0 +1,34 @@
+{
+  "status": "CLOSED0_INDEPENDENT_WHOLE_FIXTURE_V2_SOURCE_ONLY_NATIVE_UNRUN",
+  "reviewer": "p6_parent_failure_cleanup non-author E11fixture; does not review own driver",
+  "ready_sha256": "75d631704e313ebf1fb7f595aa25fa4c53bf0c7229e6f17febae93a828957771",
+  "freeze_sha256": "61880f650d0e6e57d78d1d22af06cc08bfb0f42419e003d8949c6bb756cad0ff",
+  "whole_test_sha256": "e18c25ac3c976b16948d5d25343532c924205a062222d3da5488743184074ea0",
+  "production_sha256_unchanged": "54ff2169eb24281ffe9a5d9afbfe111e8f06f9a0a9ac46a0b62abe298ba0da24",
+  "findings": [],
+  "independent_proof": {
+    "all_original_module_AST_exact_after_exact3_statement_import_call_normalization": true,
+    "old_assertions": 25,
+    "candidate_assertions": 26,
+    "all_original_payload_decorators_budgets_close_quiesce_pooljoin_assertions_exact": true,
+    "native_conflict_case_only": true
+  },
+  "semantic_assessment": [
+    "Original bad order retains real stored order mismatch quantity+1, but old partial event.original_quantity still oldquantity caused E2_QUANTITY_MISMATCH before genuine OMS conflict. Actual6PASS1FAIL logfc2a preserved, no environment/production-blame inference.",
+    "Candidate uses SAME partial(current), asserts existing event nonnull, dataclasses.replace evidence and existing strict event_copy to change ONLY original_quantity=bad.quantity. No trade/cumulative/delta/price/commission/native status/source identities changed; no database row mutation or favorable exception injection.",
+    "event_copy is actual OrderEvent.model_validate({...vars(event),...changes},strict=True). Once event/order identity is selfconsistent, genuine original OMS._current loads unchanged stored row and _identity compares row.qty against changed order.quantity, so original OmsConflictError expected. This is source-path reasoning, native remedy remainsUNRUN.",
+    "Expected OmsConflictError unchanged; exact last_error/FAILEDreuse/noeffect/current financial/outbox/fill oracles and close/quiesce/physicaljoin retained. Other six cases AST unchanged; only failed literal selector needs next run."
+  ],
+  "read_context_pins_verified": {
+    "src/trader/execution/oms.py": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+    "tests/unit/execution/test_native_oms_outcome.py": "09df673329a000e47966d783b3fe6b05c90b222c300b529d39e02d88854721b5",
+    "tests/unit/execution/test_oms_fills.py": "80724d1791a147eebf5e37977e0ba657ee9d41108f7bb91ffbdde12efedb08ba",
+    "tests/unit/execution/test_order_table.py": "2cd9d4d24391f64f5758ebdd23ba6cd6b7b43f89211bdb849383503d2cebd7ec",
+    "tests/unit/execution/oms_normal_inputs.py": "ec21b0b5c79f3fdbc45277bd302c5623067981f662b9279fa7f155c13f2178e9"
+  },
+  "static_evidence": "Existing reported Ruff/mypy GREEN reused on exact file. FORMAT_IDEMPOTENCE recorded formatterstdout==wholecandidate with exit0; original stdin--check1 emptydiagnostic remains preserved, not relabelled staticcheckGREEN. No rerun by reviewer.",
+  "affected_selector": "tests/unit/service/test_financial_owner.py::test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics[native_conflict-fill]",
+  "limits": "No production source/API/error/schema/default/budget changes. DATA evidence validfixture, not genuine exchange/root/authority proof. No6PASS replay; sourceonly current gate/phase acceptance not inferred.",
+  "actions": "Read/AST/hash only; no code/native/tests/import/branch/HANDOFF changes."
+}

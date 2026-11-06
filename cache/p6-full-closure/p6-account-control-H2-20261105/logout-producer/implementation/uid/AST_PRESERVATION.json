@@ -1,0 +1,346 @@
+{
+  "src/trader_harness/supervisor/account_control.py": {
+    "unchanged_original_named_nodes": [
+      "AccountControlError",
+      "_canonical",
+      "_pairs",
+      "_no_float",
+      "_count",
+      "encode_status",
+      "decode_status",
+      "_validate_output",
+      "read_output",
+      "_read_status_reply",
+      "AccountStatusClient"
+    ],
+    "changed_original_named_nodes": {}
+  },
+  "src/trader_harness/supervisor/control_worker.py": {
+    "unchanged_original_named_nodes": [
+      "ControlWorkerError",
+      "RelayReason",
+      "_identifier",
+      "_seconds",
+      "_boolean",
+      "RelayEvent",
+      "_canonical",
+      "encode_start",
+      "encode_code",
+      "encode_cancel",
+      "_pairs",
+      "_no_number",
+      "_event_bytes",
+      "decode_relay",
+      "SignInConnection",
+      "StatusTransport",
+      "SignInTransport",
+      "_read",
+      "_send",
+      "AttestSignInClient",
+      "_Connection",
+      "_Pair"
+    ],
+    "changed_original_named_nodes": {
+      "ControlWorker": {
+        "changed_old_methods": [
+          "__init__",
+          "run",
+          "_dispatch",
+          "aclose"
+        ],
+        "unchanged_old_methods": [
+          "request_stop",
+          "shutdown",
+          "_shutdown_owned",
+          "_retire_task",
+          "_retire_failed_pair",
+          "_account_control",
+          "_owned",
+          "_check",
+          "_project",
+          "_retire_status",
+          "_control_ready",
+          "_completed_status",
+          "_advance_status",
+          "_advance",
+          "_cleanup",
+          "_close_pair"
+        ]
+      }
+    }
+  },
+  "src/trader_safebox/attestd/account_core_rpc.py": {
+    "unchanged_original_named_nodes": [],
+    "changed_original_named_nodes": {}
+  },
+  "src/trader_safebox/attestd/account_execution.py": {
+    "unchanged_original_named_nodes": [],
+    "changed_original_named_nodes": {}
+  },
+  "src/trader_safebox/attestd/account_protocol.py": {
+    "unchanged_original_named_nodes": [],
+    "changed_original_named_nodes": {}
+  },
+  "src/trader_safebox/attestd/helper_client.py": {
+    "unchanged_original_named_nodes": [
+      "HelperError",
+      "HelperHeldError",
+      "HelperRefusalError",
+      "HelperFailureError",
+      "HandoffKind",
+      "TerminalReceipt",
+      "now",
+      "_timeout",
+      "_ready",
+      "_close",
+      "_rights",
+      "_message",
+      "_read_exact",
+      "_pairs",
+      "_constant",
+      "_frame",
+      "_header",
+      "_wait_status",
+      "_rss",
+      "_refusal",
+      "decode_terminal",
+      "_pipes",
+      "_pty",
+      "_inherit",
+      "receive_handoff",
+      "_endpoint",
+      "authenticate_root",
+      "_local_inode",
+      "_local_read",
+      "_local_file",
+      "_local_start",
+      "_local_feature",
+      "_LocalSnapshot",
+      "_LocalClockView",
+      "_ClockProof",
+      "_proof_seal",
+      "_clock_reply",
+      "_clock_frame",
+      "validate_account_binding",
+      "_request",
+      "_encode",
+      "_peer_credentials",
+      "_closed",
+      "HelperSession"
+    ],
+    "changed_original_named_nodes": {
+      "HelperClient": {
+        "changed_old_methods": [
+          "__init__"
+        ],
+        "unchanged_old_methods": [
+          "hold",
+          "close_identity",
+          "_discard_identity",
+          "_identity_owner_current",
+          "measure",
+          "measure_cached",
+          "_connect",
+          "_grant",
+          "_start",
+          "_abandon_start",
+          "start_call",
+          "start_login",
+          "start_status"
+        ]
+      }
+    }
+  },
+  "src/trader_safebox/attestd/protocol.py": {
+    "unchanged_original_named_nodes": [
+      "ProtocolError",
+      "is_attested",
+      "validate_episode_id",
+      "_kind",
+      "_check_kind_role",
+      "_nesting_depth",
+      "_schema_json",
+      "_text",
+      "_token",
+      "CallBody",
+      "CallRun",
+      "BoundCall",
+      "_pairs",
+      "_no_number",
+      "_fields",
+      "_body_fields",
+      "_body_value",
+      "encode_call",
+      "decode_call",
+      "bind_call",
+      "CallFaultCode",
+      "CallFault",
+      "_fault_uid",
+      "fault_for_call",
+      "encode_fault",
+      "decode_fault",
+      "SignInStart",
+      "SignInCode",
+      "SignInCancel",
+      "_signin_json",
+      "encode_signin",
+      "_signin_value",
+      "decode_signin",
+      "encode_relay",
+      "decode_relay"
+    ],
+    "changed_original_named_nodes": {
+      "decode_request": "changed owned function"
+    }
+  },
+  "src/trader_safebox/attestd/runtime.py": {
+    "unchanged_original_named_nodes": [
+      "StartupCode",
+      "StartupHeldError",
+      "RuntimeInputs",
+      "ReleaseIdentity",
+      "_RuntimeComposition",
+      "require_identity",
+      "_directory",
+      "_read",
+      "_stat_identity",
+      "_pairs",
+      "_receipt",
+      "_interpreter",
+      "release_identity",
+      "_listener_entry",
+      "adopt_listener",
+      "relisten",
+      "_credentials",
+      "_shutdown_owned",
+      "_join_shutdown",
+      "run",
+      "main"
+    ],
+    "changed_original_named_nodes": {
+      "_production_composition": "changed owned function",
+      "_OwnedServer": {
+        "changed_old_methods": [
+          "__init__",
+          "close_connections"
+        ],
+        "unchanged_old_methods": [
+          "handle_connection"
+        ]
+      }
+    }
+  },
+  "src/trader_safebox/attestd/server.py": {
+    "unchanged_original_named_nodes": [
+      "ServiceRefusedError",
+      "_UnacknowledgedError",
+      "ExecutedCall",
+      "PreSpawnRefusal",
+      "ExecutionPort",
+      "AttestationPort",
+      "_PeerSocket",
+      "_seconds",
+      "peer_uid",
+      "peer_identity",
+      "read_call",
+      "read_request",
+      "_checked_frame",
+      "_frame_payload",
+      "_optional",
+      "_checked_execution",
+      "_check_live",
+      "_close_quietly",
+      "_send_with_descriptor"
+    ],
+    "changed_original_named_nodes": {
+      "AttestServer": {
+        "changed_old_methods": [
+          "__init__",
+          "_authenticated"
+        ],
+        "unchanged_old_methods": [
+          "_ready",
+          "start",
+          "_executed",
+          "_reply",
+          "_produce",
+          "_send",
+          "_admitted_connection",
+          "_refuse_admission",
+          "_close_writer",
+          "_status_connection",
+          "_status_control",
+          "_signin_connection",
+          "handle_connection"
+        ]
+      }
+    }
+  },
+  "src/trader_safebox/attestd/spawn_profile.py": {
+    "unchanged_original_named_nodes": [
+      "RunKind",
+      "LoginKind",
+      "AccountEntryKind",
+      "ProfileError",
+      "ProfileHeldError",
+      "_text",
+      "_token",
+      "_integer",
+      "_pattern",
+      "_mapping",
+      "_strings",
+      "_environment",
+      "env_name_refused",
+      "_check_environment",
+      "_frozen_argv",
+      "_patterns",
+      "LoginRow",
+      "LogoutRow",
+      "AccountEntry",
+      "_check_account",
+      "SettingsRow",
+      "_check_schemas",
+      "_optional_argv",
+      "_login",
+      "_logout",
+      "_account",
+      "_settings",
+      "_schemas",
+      "_no_float",
+      "load_profiles"
+    ],
+    "changed_original_named_nodes": {
+      "LaunchProfile": {
+        "changed_old_methods": [
+          "_check_rows"
+        ],
+        "unchanged_old_methods": [
+          "__post_init__",
+          "require_ready",
+          "check_model",
+          "check_prompt",
+          "frozen_command",
+          "timeout_budget_ms"
+        ]
+      },
+      "ProfileTable": {
+        "changed_old_methods": [],
+        "unchanged_old_methods": [
+          "__post_init__",
+          "listed_peer",
+          "for_peer",
+          "allowed_schemas"
+        ]
+      },
+      "_profile": "changed owned function"
+    }
+  },
+  "tests/safebox/attestd/test_account_execution.py": {
+    "unchanged_original_named_nodes": [],
+    "changed_original_named_nodes": {}
+  },
+  "tests/unit/brain/test_account_operation_control.py": {
+    "unchanged_original_named_nodes": [],
+    "changed_original_named_nodes": {}
+  }
+}

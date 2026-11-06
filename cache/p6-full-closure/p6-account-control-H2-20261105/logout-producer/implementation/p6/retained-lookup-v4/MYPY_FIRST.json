@@ -1,0 +1,18 @@
+{
+  "args": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "mypy",
+    "--strict",
+    "--explicit-package-bases",
+    "--no-incremental",
+    "--config-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\v3\\static-projection\\pyproject.toml",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\retained-lookup-v4\\static-projection\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\retained-lookup-v4\\static-projection\\deploy\\router\\brain_account_operations.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\retained-lookup-v4\\static-projection\\deploy\\router\\brain_spawn_helper.py"
+  ],
+  "exit": 1,
+  "output": "deploy\\router\\brain_spawn_helper.py:3092: error: \"RootPolicy\" has no attribute \"account_homes\"  [attr-defined]\ndeploy\\router\\brain_account_operations.py:1174: error: Argument 1 to \"len\" has incompatible type \"object\"; expected \"Sized\"  [arg-type]\ndeploy\\router\\brain_account_operations.py:1174: error: Value of type \"object\" is not indexable  [index]\ndeploy\\router\\brain_account_operations.py:1212: error: Value of type \"object\" is not indexable  [index]\ndeploy\\router\\brain_account_operations.py:1213: error: Value of type \"object\" is not indexable  [index]\ndeploy\\router\\brain_account_operations.py:1214: error: Value of type \"object\" is not indexable  [index]\ndeploy\\router\\brain_account_operations.py:1314: error: Left operand of \"or\" is always false  [redundant-expr]\ndeploy\\router\\brain_account_operations.py:1349: error: Returning Any from function declared to return \"PeerKernelStamp\"  [no-any-return]\ntests\\unit\\deploy\\test_brain_account_operation_lifecycle.py:489: error: Argument 2 to \"_lookup_terminal_data\" has incompatible type \"dict[str, Collection[str]]\"; expected \"dict[str, object]\"  [arg-type]\ntests\\unit\\deploy\\test_brain_account_operation_lifecycle.py:489: note: \"dict\" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance\ntests\\unit\\deploy\\test_brain_account_operation_lifecycle.py:489: note: Consider using \"Mapping\" instead, which is covariant in the value type\ntests\\unit\\deploy\\test_brain_account_operation_lifecycle.py:534: error: Incompatible types in assignment (expression has type \"dict[str, bytes]\", variable has type \"list[Path]\")  [assignment]\ntests\\unit\\deploy\\test_brain_account_operation_lifecycle.py:571: error: Non-overlapping equality check (left operand type: \"dict[str, bytes]\", right operand type: \"list[Path]\")  [comparison-overlap]\ntests\\unit\\deploy\\test_brain_account_operation_lifecycle.py:572: error: Statement is unreachable  [unreachable]\nFound 12 errors in 3 files (checked 3 source files)\n"
+}

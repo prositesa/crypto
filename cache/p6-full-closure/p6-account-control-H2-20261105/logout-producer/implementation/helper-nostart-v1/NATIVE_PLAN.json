@@ -1,0 +1,43 @@
+{
+  "status": "UNRUN; PARENT_ROOT_SCHEDULING_ONLY",
+  "old_source": "UIDV3 e8aa42ae helper; sole WHOLE new test overlay, genuine old APIs",
+  "causal_baseline_selectors": [
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_owned_local_no_write_refusal_preserves_error_or_caller_cancel_without_hold",
+      "cases": 2
+    }
+  ],
+  "baseline_expected": "2 failures on no-HOLD/caller CancelledError oracle, not missingAPI; subsequent new registry assertion only after old behavior oracle. Preserve raw failure.",
+  "remedy_new_ordinary_selectors": [
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_owned_local_no_write_refusal_preserves_error_or_caller_cancel_without_hold",
+      "cases": 2
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_no_start_exception_cannot_bypass_unknown_or_written_request_debt",
+      "cases": 4
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_abandon_cannot_borrow_unrecorded_typed_no_start_or_clear_existing_hold",
+      "cases": 1
+    }
+  ],
+  "new_cases": 7,
+  "whole_old_and_new_test_cases": 39,
+  "retained_controls": [
+    "tests/safebox/attestd/test_account_status_operation.py",
+    "tests/safebox/attestd/test_status_slot_ownership.py"
+  ],
+  "explicit_native_root": {
+    "argv": [
+      "python",
+      "tests/safebox/attestd/test_helper_client.py",
+      "--root-no-start"
+    ],
+    "schedules": 2,
+    "root_boundary": "Actual Root0 positivePID peer and actual guarded socket custody, unchanged _connect/authenticate_root; client runs Root for isolated proof, not UID1120 production caller. No child/CLI/credentials.",
+    "containment": "Native x86 Docker Root only; random owned /run/helper-no-start-* socket+directory, closes task/socket and removes only owned fixture; root runner must bound process lifetime."
+  },
+  "reserved_request_absent": true,
+  "native": "ALL_UNRUN; no fullphase/source acceptance"
+}

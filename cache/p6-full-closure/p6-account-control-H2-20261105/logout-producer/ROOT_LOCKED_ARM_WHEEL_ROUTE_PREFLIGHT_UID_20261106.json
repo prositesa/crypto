@@ -1,0 +1,30 @@
+{
+  "status": "READONLY_LOCKED_WHEEL_ROUTE_PREFLIGHT_NO_DOWNLOAD",
+  "source_commit": "7b556bdb76c3df944caf4adb5061fd8951b02677",
+  "lock_path": "deps/locks/safebox.lock",
+  "lock_sha256": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+  "target": {
+    "python": "CPython3.14",
+    "implementation": "cp",
+    "abi": "cp314 plus cryptography cp311-abi3 and py3-none-any",
+    "product_platform": "manylinux_2_41_aarch64",
+    "compatible_wheel_platforms": [
+      "manylinux_2_17_aarch64",
+      "manylinux2014_aarch64",
+      "manylinux_2_28_aarch64",
+      "manylinux_2_34_aarch64",
+      "any"
+    ]
+  },
+  "expected_arm_files": {
+    "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+    "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+    "pycparser-3.0-py3-none-any.whl": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+    "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+  },
+  "existing_verifier": "scripts/deploy/build_image_context.py::_locked_wheels checks exact lock SHA, four requirements, Target cp314/manylinux_2_41_aarch64, each wheel native metadata/RECORD/ABI and approved hash; build_context then before/after input identity and exact output census. Offline; does not download.",
+  "existing_lock_script": "scripts/lock.py resolve performs pip install --dry-run --report for native lock regeneration, not existing locked-wheel download; do not regenerate pins to obtain bytes.",
+  "download_script_search": "No pip download invocation in immutable tracked scripts/deploy/deps/router. Bounded known logout-producer and PR48-review cache filenames yielded no dedicated downloader. Retained downloader outside these bounded paths NOT established; request existing path from Root before inventing workflow.",
+  "required_download_contract_if_root_dispatches": "Use unchanged lock --require-hashes --only-binary=:all: --no-deps; explicit cp314 ARM compatible platform set must admit older manylinux tags (single 2_41 platform is not sufficient for these filenames). Verify exact four bytes above via existing offline builder; never install foreign ARM wheels on Windows/x86.",
+  "executed": "git blob/AST/text inspection only; no pip/download/package import/install/native/build."
+}

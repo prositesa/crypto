@@ -1,0 +1,10 @@
+{
+  "format": {
+    "exit": 0,
+    "output": "1 file reformatted, 11 files left unchanged\n"
+  },
+  "ruff": {
+    "exit": 1,
+    "output": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\safebox\\attestd\\test_helper_client.py:3:1\n   |\n 1 |   \"\"\"Native socket/SCM custody and strict v1 decoding; UID1000 unit tests, not root acceptance.\"\"\"\n 2 |\n 3 | / from __future__ import annotations\n 4 | |\n 5 | | import asyncio\n 6 | | import hashlib\n 7 | | import json\n 8 | | import os\n 9 | | import signal\n10 | | import socket\n11 | | import struct\n12 | | import sys\n13 | | import tempfile\n14 | | from dataclasses import replace\n15 | | from pathlib import Path\n16 | | from typing import TYPE_CHECKING\n17 | |\n18 | | import pytest\n19 | |\n20 | | from tests.safebox.attestd.test_account_execution import operation, root_terminal\n21 | | from tests.safebox.attestd.test_accounts import SyntheticAccounts, bound, decode, row\n22 | | from tests.safebox.attestd.test_slots import profiles\n23 | | from trader_safebox.attestd import account_protocol as operation_wire\n24 | | from trader_safebox.attestd import helper_client as owner\n25 | | from trader_safebox.attestd.identity import ContextIdentity\n26 | | from trader_safebox.attestd.execution import AccountBinding\n27 | | from trader_safebox.attestd.render import render_prompt\n28 | | from trader_safebox.attestd.status_protocol import StatusNotStartedError\n29 | | from trader_safebox.vault.clock import SystemClock\n   | |__________________________________________________^\n30 |\n31 |   if TYPE_CHECKING:\n   |\nhelp: Organize imports\n   |\n24 | from trader_safebox.attestd import helper_client as owner\n25 + from trader_safebox.attestd.execution import AccountBinding\n26 | from trader_safebox.attestd.identity import ContextIdentity\n   - from trader_safebox.attestd.execution import AccountBinding\n27 | from trader_safebox.attestd.render import render_prompt\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n"
+  }
+}

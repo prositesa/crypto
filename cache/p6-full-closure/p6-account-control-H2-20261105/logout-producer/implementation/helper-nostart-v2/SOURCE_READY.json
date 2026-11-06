@@ -1,0 +1,57 @@
+{
+  "status": "SOURCE_READY_V2_REVIEW_ONLY; NOT_SELFCLOSED; ALL_NATIVE_UNRUN",
+  "source_pins": {
+    "tests/safebox/attestd/test_helper_client.py": "d3ad9426545c6fa2a37fe870a096ce8d8e189f9d3308c8723b6acfcb38a3ea33",
+    "src/trader_safebox/attestd/helper_client.py": "5cd4ca5c7a9ed577341cfbb48daea824f927ed675ffdec71506b764dea3f68dc"
+  },
+  "original_V1_pins": {
+    "tests/safebox/attestd/test_helper_client.py": "dcd0dc70daa84cb3dd4141ab050e0fb76668b4b756ef324d3932e3eb897e2ecd",
+    "src/trader_safebox/attestd/helper_client.py": "dec352ce6ff9ec7bf444c8c93fe2719d2fab726b3c38936b45a365091a1f3ae8"
+  },
+  "preserved_V1": {
+    "ready": "f186be6b0481a45e4bdfd730c46ddf4fefb5de25c826ffef348fc4c3c06429f1",
+    "freeze": "e54504568908c8cfb762b76471a9047f6e4e4a3a754bb72e021cf42e65371d69",
+    "disposition": "STATUS-only bounded V1 preserved; whole confirmed[3] remains OPEN; IR7096 historical",
+    "IR_UID_sha256": "7096d94e04ed095bc487e3e9d962ad34310194d7cb078b5aa17a9b906cc8396b"
+  },
+  "effective_plans": {
+    ".cache/brain-design/PLAN.md": "c588a63edf99ea01bb27a813451f146785e800fd7e0fbd63a33059612b22cbdc",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "source_basis": "Stacked own V1 on immutable UIDV3; exact same two-file Root lease and explicit V2 continuation. UIDV3 untouched; prospective union/MANIFEST belongs Root.",
+  "statics": "Ruff check+format2 GREEN; mypy strict2 GREEN, static parent UIDV3 dependency projection; no imports/tests.",
+  "whole_tests": 51,
+  "all39V1_AST_exact": true,
+  "new_old_public_API_cases": 12,
+  "unchanged_manual_Root": 2,
+  "changed_lines_V1_toV2": 127,
+  "numstat": {
+    "tests/safebox/attestd/test_helper_client.py": {
+      "sha256": "d3ad9426545c6fa2a37fe870a096ce8d8e189f9d3308c8723b6acfcb38a3ea33",
+      "v1_sha256": "dcd0dc70daa84cb3dd4141ab050e0fb76668b4b756ef324d3932e3eb897e2ecd",
+      "changed_functions": [],
+      "added": 111,
+      "deleted": 0,
+      "whole_lines": 682
+    },
+    "src/trader_safebox/attestd/helper_client.py": {
+      "sha256": "5cd4ca5c7a9ed577341cfbb48daea824f927ed675ffdec71506b764dea3f68dc",
+      "v1_sha256": "dec352ce6ff9ec7bf444c8c93fe2719d2fab726b3c38936b45a365091a1f3ae8",
+      "changed_functions": [
+        "HelperClient.__init__",
+        "HelperClient._grant",
+        "HelperClient._abandon_start",
+        "HelperClient.start_call",
+        "HelperClient.start_login"
+      ],
+      "added": 11,
+      "deleted": 5,
+      "whole_lines": 1575
+    }
+  },
+  "proof_sha256": "f3bc71966bbec21c03bde6856fbdbe580b413154b97de75647075dceae1cb422",
+  "native_plan_sha256": "3a1bed04ad42bbd2a5c3e7e5d8edf65d43cb21c944c614224dc4008168e7da98",
+  "freeze_sha256": "900ee2242b31662bd55b62d047e8bcb642ed251f51d6f4e4a59385a988440689",
+  "limits": "No full finding3 closure; native authentication/publicapi causal+backend consumer integration pending. PlainHeld/OSError no clean reinterpretation, old unknown/send/FD guards held, no new wire/UID/purpose/deadline."
+}

@@ -1,0 +1,103 @@
+{
+  "status": "OPEN_TWO_P2_SOURCE_FINDINGS_NATIVE_UNRUN",
+  "reviewer": "UID peer causal repair; NONAUTHOR of Root7; author of UID d77 interop half explicitly disclosed",
+  "reviewed_exact": {
+    "ready_sha256": "1a696d9335adee047fe61b75bab39d91d405db1eeb539563dedde24bf23dde6a",
+    "freeze_sha256": "3a49c5acf83a27fbb5aa33f41af3dbefb65fccfae36b72c2376da07ca603b31b",
+    "AST_proof_sha256": "0ec8c471af65ad2cee4f63c7e40ee9d476d51b84d466c07b39a04e9b96104b24",
+    "source_files": {
+      "deploy/router/brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+      "deploy/router/brain_account_operations.py": "c4544b367a15f65c89b9a5b2ef589a9dc9c701325adc6549e317dc61e4d0c4ae",
+      "deploy/router/brain_root_policy.py": "b2a390a7eaca26d6a515fc9656f0d4c26f46e519b3a7a5d321b423e75fa1d51f",
+      "deploy/router/brain_spawn_helper.py": "2035db352067b59015cbd6d20b7ff9f69576a7e3a708416e8c0efa92e6de7884",
+      "src/trader_safebox/attestd/data/deciders.toml": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py": "28d93d0c2c710d9b05d5ee4356047f6a6ce8f3ad1ed816f71da7812971970dfd",
+      "tests/unit/deploy/test_brain_account_operation_policy.py": "c0e5869c6a256a9924b6d4862bde57c00805fd55f34debfd6b65d823f667aab3"
+    },
+    "whole_root_goal_adddel": 2153,
+    "contract_V4_sha256": "6e8f40c992963b9c81a082c6c21bd485838fe42221b76f7e27daa982c1c23c1d",
+    "UID_interop_ready_sha256": "d77a661e327efbfb52361d5216670603dabafe82057520189d5bcdb8b9a6d008",
+    "UID_interop_freeze_sha256": "64e17784ca5b3eacc287de91d9093042acf571da3ccf7b6a39773aa52a16c766"
+  },
+  "findings": [
+    {
+      "id": "ROOT-UID-REGISTRATION-01",
+      "severity": "P2",
+      "status": "OPEN_ACCEPTED_ROOT",
+      "locations": [
+        "deploy/router/brain_account_operations.py:249 registered_profile known IDs",
+        "UID frozen src/trader_safebox/attestd/spawn_profile.py AccountOperationRegistration.check",
+        "UID frozen src/trader_safebox/attestd/account_execution.py returned detector comparison"
+      ],
+      "cause": "Root literal IDs CLAUDE_AUTH_STATUS_JSON_V1 / CODEX_LOGIN_STATUS_TEXT_V1 / GROK_MODELS_TEXT_V1 differ from UID expected existing Domain enum names CLAUDE_AUTH_STATUS_JSON / CODEX_LOGIN_STATUS / GROK_MODELS_STATUS. No same complete protected registration can pass both parsers; detector ID comparison also differs.",
+      "causal_scenario": "Register a valid complete Root-canonical approved row. Root accepts it, UID table rejects as malformed. Using Domain enum value fixes UID but makes Root reject. Current absent rows safelyHELD, so no unauthorized live effect claimed; latent genuine eligibility is blocked.",
+      "Root_disposition": "Canonical IDs are EXACT Root V4 IDs. Keep Domain StatusParser enum values unchanged and use explicit closed mapping. Frozen packets untouched during this review; Root will lease UIDv2 repair+same-row parity DATA controls.",
+      "needed_validation": "One complete same canonical row accepted by both pure parsers; wrong/malformed IDs and provider/stream/rawstatus/version/argv alternatives refused; detector compares canonicalRootID. No synthetic capture or approval promoted."
+    },
+    {
+      "id": "ROOT-CLEANUP-02",
+      "severity": "P2",
+      "status": "OPEN_REPORTED_ROOT",
+      "locations": [
+        "deploy/router/brain_account_operations.py:1171 run initializes cleanup COMPLETE after claim",
+        "deploy/router/brain_account_operations.py:916 _capture finally _finish_stage",
+        "deploy/router/brain_account_operations.py:1199 run HelperError catch",
+        "deploy/router/brain_spawn_helper.py:1340 _sweep_orphans CleanupFailedError",
+        "deploy/router/brain_spawn_helper.py:127 CleanupFailedError subclasses HelperError"
+      ],
+      "cause": "run sets cleanup COMPLETE before child lifecycle. A plain actual cleanup failure from _finish_stage, e.g typed CleanupFailedError for unreaped UID descendants, is caught by run HelperError branch. That branch changes effect/disposition to UNKNOWN but leaves cleanup COMPLETE when durable UNKNOWN history succeeds.",
+      "causal_scenario": [
+        "Real operation durably claimed and ready emitted.",
+        "Child phase returns/terminates; _finish_stage cannot confirm UID sweep/reap and raises CleanupFailedError (primary phase error absent, so direct cleanup exception).",
+        "run catches HelperError, persists UNKNOWN successfully and sends dedicated terminal UNKNOWN with cleanup COMPLETE.",
+        "UID native result path can accept known-clean UNKNOWN, Core may record it and release physical cleanup/admission debt despite cleanup unconfirmed. Later daemon containment does not retroactively make that earlier receipt true."
+      ],
+      "required_remedy": "Track actual physical cleanup confirmation independently from claim creation/history durability. Never emit COMPLETE for failed/unconfirmed _finish_stage; retain native Root phase truth and original failure. Contain BaseExceptionGroup too without laundering to legacy/favorable receipt.",
+      "needed_validation": "Meaningful bounded cleanup-fault witness with successful UNKNOWN history must assert UNCONFIRMED/no clean slot/debt retirement; positive actual confirmation control remains COMPLETE. Source-only causal reasoning here, no native RED claimed."
+    }
+  ],
+  "known_author_v2_gap_NOT_new_finding": "Valid old captured registration after installed CLI/verifier source changed currently raises from optional getter instead of None; Root already assigned p6 separateV2. This report reviews V1 exactpins and does not duplicate that finding or qualify movingV2.",
+  "independent_original_AST": {
+    "deploy/router/brain_account_homes.py": {
+      "old_named_functions": 50,
+      "changed": [],
+      "all_other_old_named_functions_AST_exact": true
+    },
+    "deploy/router/brain_root_policy.py": {
+      "old_named_functions": 72,
+      "changed": [],
+      "all_other_old_named_functions_AST_exact": true
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "old_named_functions": 159,
+      "changed": [
+        "_serve_connection",
+        "serve_connection"
+      ],
+      "all_other_old_named_functions_AST_exact": true
+    }
+  },
+  "reviewed_controls": {
+    "native_current_policy": "Actual read_context own guarded Core1001 RO mount; exact request/context/current claim hashes, stage, publication, account-add, original4 timestamps/domain, actual Root stamp, release/policy/body/observed installed pins and current capture registration checked before effects. No caller DATA approval accepted.",
+    "ownership": "Actual RootPolicy/AccountHomes same-owner type, _LeasedPolicy actual provider flock+daemonUIDACK, helper authenticated1120 nativepeer, independent nativePeer birth/proc/ns/Clock revalidation. Private token alone not sufficient for phase APIs because owner/native custody checks follow.",
+    "durability_replay": "Initial immutable Root0444 claim+perphase immutable no-replace/fsync files; held FD/path/rawbytes checks. Existing any claim returns UNKNOWN/UNCONFIRMED; orphan history refuses. RUN never retained positive lookup/retry. Metadata-only lookup remainsOPEN.",
+    "process": "Reuses actual restricted native sealed context/fork/ready/uid/caps/group/reap and private stream drain. Single original expiry passed to child; perphase native lease/current checks, RootC/EOF control and caps. Cleanup reporting finding above prevents source closure. No actual native execution evidence claimed.",
+    "grammar": "Root stdlib mirror preserves terminal normalization, Claude nonfirstparty precedence, Codex signed-in precedence, Grok conflicting lines UNKNOWN, actual stream/rawstatus and full registered verifier digest. Root ID interop finding above separate.",
+    "delete": "Owned same-op verified observation required; provider lock and noUIDactivity guard, held registered HOME/catalog/parent FDs; inventory rejects links/special/mode/device/mount mismatches; identity/revocation/deadline checked perdestructive step; anchored unlink/rmdir/fsync/absence/tombstone. No generic rmtree new authority. Whole hostile race/native effect proof remainsUNRUN.",
+    "old_checks": "Homes all50 and RootPolicy all72 old functions ASTexact; helper157/159 exact except explicit family dispatch wrappers. Legacy render/tree/resolve/cleanup contracts not weakened, legacy REMOVE shortcut remains HELD by original policy.",
+    "tests": "WHOLE35 ordinary cases +2 explicitly separate Root storage/replay witnesses. Honest DATA/nativeFD labels; neither unprivileged constructor/parser cases nor low-level storage token fixture proves actual Root effect/capture/Core topology. No test assertion removal or native run by reviewer."
+  },
+  "remaining_acceptance_debt": [
+    "Protected operations category CoreRW/RootRO physical native provisioner remains unproven; no consumer mkdir/chown or Root write on RO mount.",
+    "No native logout capture/version/exit/custody registration proven; all4 current rows budget30000 only, operation registration ABSENT => actual runtime HELD. Retained D26 note is official documentation, not native capture.",
+    "Root serialized Dockerfile/build_image_context/test_image_context + supervisor_image/MANIFEST integration must use exact final pins and actual verified native observations; no desired-spec copying.",
+    "Full actual Root phase positive/negative process lifecycle, protected mount/generation/current/policy race, cancel/EOF/overflow/peer loss/delete crash/native kernel IO and genuine default factory acceptance remain UNRUN. Current tests are bounded parser/ownership/storage components, not full effect proof.",
+    "Read-only retained-terminal recovery/ack-loss API is intentionally deferred; same RUN never becomes retry or retained positive lookup.",
+    "Uninterruptible filesystem/kernel IO/large JSON has no hardwall proof; synchronous namespace/clock/tree checks may consume deadline. Root cleanup uses retained existing native helper contracts; unsupported census/namespace ownership and production P0 remain unqualified.",
+    "Strict private HOME recursive mode/layout acceptance may refuse unsupported layouts; no success inferred from path absence.",
+    "Independent integrated review, mutations, affected architecture/TW1, current whole authoritative native gates, exact verified merges/release/deploy and whole H2/P6 acceptance remain OPEN."
+  ],
+  "actions": "No source/HANDOFF/HEAD/branch/memory edits, no test imports/execution/Docker/router/credentials/CLI. Only this independent report artifact written.",
+  "source_unchanged_after_review": true,
+  "next": "Root retains both frozen packets and historical static failures; dispatch accepted repairs under exact leases, review actual deltas and qualify meaningful native assembled scopes/architecture/fullgates. No full H2/P6 acceptance."
+}

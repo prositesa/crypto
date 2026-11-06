@@ -1,0 +1,82 @@
+--- a/deploy/router/brain_account_operations.py
++++ b/deploy/router/brain_account_operations.py
+@@ -1106,6 +1106,8 @@
+ ) -> None:
+     """Match run's actual append order; verifier negatives need no finished row."""
+     phases = cast("list[dict[str, object]]", terminal["phases"])
++    if stage == "START" and not phases:
++        raise OperationRefusedError("OPERATION_LOOKUP_TERMINAL_BEFORE_START")
+     expected = {
+         "START": {0},
+         "LOGOUT_STARTED": {0},
+--- a/tests/unit/deploy/test_brain_account_operation_lifecycle.py
++++ b/tests/unit/deploy/test_brain_account_operation_lifecycle.py
+@@ -704,7 +704,68 @@
+         shutil.rmtree(root)
+ 
+ 
++def _root_lookup_before_start_case(cleanup: str) -> None:
++    """Actual owned Root files with impossible terminal DATA; no CLI is executed."""
++    homes.require_root()
++    root = Path(tempfile.mkdtemp(prefix="brain-operation-lookup-", dir="/run"))
++    root.chmod(0o755)
++    patcher = pytest.MonkeyPatch()
++    parent = None
++    try:
++        area = root / "catalog"
++        area.mkdir(mode=0o700)
++        claims = area / "claims"
++        claims.mkdir(mode=0o700)
++        patcher.setattr(homes, "CATALOG_ROOT", area)
++        parent = os.open(claims, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++        original = _lookup_original_data()
++        name = "operation." + str(original["operation_id"]) + ".json"
++        claim: dict[str, object] = {
++            "format": "brain.account-operation.root-claim.v1",
++            "root_claim_id": "c" * 32,
++            "request": original,
++            "core_dispatch_claim_sha256": "b" * 64,
++            "home_custody_sha256": "d" * 64,
++        }
++        raw = homes._publish_new(parent, name, claim)
++        terminal = _lookup_terminal_data(original, claim, raw)
++        terminal.update(
++            disposition="UNKNOWN",
++            effect="UNKNOWN",
++            reason="EFFECT_UNKNOWN",
++            phases=[],
++            cleanup=cleanup,
++        )
++        homes._publish_new(
++            parent,
++            name.removesuffix(".json") + ".00.json",
++            {
++                "format": "brain.account-operation.phase.v1",
++                "root_claim_sha256": hashlib.sha256(raw).hexdigest(),
++                "phase": "UNKNOWN",
++                "payload": terminal,
++            },
++        )
++        before = {f.name: f.read_bytes() for f in claims.iterdir()}
++        with pytest.raises(
++            operations.OperationRefusedError, match=r"^OPERATION_LOOKUP_TERMINAL_BEFORE_START$"
++        ):
++            operations._lookup_prefix(homes, original, "b" * 64, lambda: None)
++        assert {f.name: f.read_bytes() for f in claims.iterdir()} == before
++    finally:
++        if parent is not None:
++            os.close(parent)
++        patcher.undo()
++        assert root.parent == Path("/run")
++        assert root.name.startswith("brain-operation-lookup-")
++        shutil.rmtree(root)
++
++
+ if __name__ == "__main__":
++    if sys.argv[1:] == ["--root-lookup-before-start"]:
++        for cleanup in ("COMPLETE", "UNCONFIRMED"):
++            _root_lookup_before_start_case(cleanup)
++        raise SystemExit(0)
+     if sys.argv[1:] == ["--root-lookup-relation"]:
+         for case in (
+             "start-one",

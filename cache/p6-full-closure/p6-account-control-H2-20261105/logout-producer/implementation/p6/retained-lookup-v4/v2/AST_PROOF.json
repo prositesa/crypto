@@ -1,0 +1,26 @@
+{
+  "files": {
+    "deploy/router/brain_account_operations.py": {
+      "changed_original_functions": [
+        "_lookup_prefix"
+      ],
+      "new_functions": [
+        "_history_phase_relation"
+      ]
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "changed_original_functions": [],
+      "new_functions": []
+    },
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": {
+      "changed_original_functions": [],
+      "new_functions": [
+        "_root_lookup_relation_case"
+      ]
+    }
+  },
+  "all_run_capture_helper_unchanged": true,
+  "all_old_ordinary_and_Root12_storage2_function_AST_exact": true,
+  "reserved_request": false,
+  "note": "Only retained reader _lookup_prefix changed; new strict phase relation helper and new standalone native RootFS function. Incoming schema and effect producer unchanged."
+}

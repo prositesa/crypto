@@ -1,0 +1,58 @@
+{
+  "status": "OPEN_ONE_SUPPLEMENTAL_P2_SOURCE_FINDING",
+  "reviewer": "UID peer causal repair, nonauthor Root source",
+  "scope": "Exact frozen RootV2 delta against independently reviewed V1 d596; source-only, no tests/imports/native/CLI execution",
+  "ready_sha256": "30a0e9a6283ae8f3c66d53df507a253464afbef7d477472071262ab312318ab4",
+  "freeze_sha256": "0ca290df3c2e44d563432e1fb38202a92790052246fe3a688116dedc69f81f4f",
+  "proof_sha256": "144c86264515a177d2361f245469e17421abbd8b7a70811f3c39ad056171e7a5",
+  "source_pins": {
+    "deploy/router/brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+    "deploy/router/brain_account_operations.py": "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed",
+    "deploy/router/brain_root_policy.py": "20740083e80775746afc456204fe12f31dfaedf7432ea24e29b155d44c0175e5",
+    "deploy/router/brain_spawn_helper.py": "2035db352067b59015cbd6d20b7ff9f69576a7e3a708416e8c0efa92e6de7884",
+    "src/trader_safebox/attestd/data/deciders.toml": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": "9cb9e320b7a5d6b22fa5cffe0eb0fdaac76f18c2af40c204e16594de2854a886",
+    "tests/unit/deploy/test_brain_account_operation_policy.py": "7e381b1c5a31a7b9af8a8254764028abf1ef0fa7bd524638716deef83769bdd6"
+  },
+  "V1_review_sha256": "d596c1008588a6ba5be31ea7b59db2d0ea60cea602c4814d08b47b94c633c7e1",
+  "preservation": {
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": {
+      "all_old_top_level_function_class_AST_exact": true,
+      "count": 6
+    },
+    "tests/unit/deploy/test_brain_account_operation_policy.py": {
+      "all_old_top_level_function_class_AST_exact": true,
+      "count": 12
+    }
+  },
+  "ROOT_CLEANUP_02": {
+    "disposition": "SOURCE_REMEDIED_PENDING_NATIVE",
+    "reason": "run begins NOT_STARTED and marks UNCONFIRMED before each capture. _capture sets attempt before _spawn; only successful actual _finish_stage moves state COMPLETE. _contains_cleanup_failure makes failure sticky, including grouped cleanup exceptions. UNKNOWN history success cannot clear it. Pre-spawn refusal restores prior physical state; later delete/history errors preserve already known CLI containment. Propagated finally/group errors emit no favorable terminal.",
+    "witness": "New test_actual_run_cleanup_failure_is_not_retired_by_successful_unknown_history executes real unbound run with injected actual CleanupFailedError and successful file-backed UNKNOWN history. Assertions require UNKNOWN/UNCONFIRMED and no phases in result/history. Explicit DATA seams; no native peer/Root/child/custody authority. Old V1 APIs available for meaningful negative unit baseline, not missing-API evidence."
+  },
+  "optional_profile": {
+    "source_fixed": "Valid old capture parsed on its captured version; mismatched actual installed version or guarded current source hash yields None. Full parser/closed fields/native wait type/capture digest checks precede compatibility. Protected table _current/_selected checks stay strict. Source reader fixed actual sibling, root ancestry/one-link/root:root0644/no-follow/read FD+path identity before/after and final ancestry; no caller digest approval.",
+    "remaining_finding": "ROOT-OPTIONAL-REGISTRATION-03"
+  },
+  "findings": [
+    {
+      "id": "ROOT-OPTIONAL-REGISTRATION-03",
+      "severity": "P2",
+      "location": "deploy/router/brain_root_policy.py::RootPolicy.account_operation_profile, early missing-budget return before approved command equality",
+      "scenario": "Protected row has a present, structurally valid captured registration but lacks account_operation_timeout_ms; logout.argv=[unapproved-command] or verifier.status_argv differs from actual selected approved table. validated_registration checks string/shape but not approved commands. Early None bypasses strict command-binding refusal used when budget is present. A malformed/uncaptured registration is silently classified as unsupported optional capability.",
+      "impact": "Fail-closed for effects, so not unauthorized logout; violates explicit strict malformed/uncaptured-policy contract and hides protected registration corruption. Normal optional missing capture/budget must remain nonfatal, but a present invalid registration is not an absent capability.",
+      "required_remedy": "Before returning None for absent budget, compare both validated captured argv tuples to selected approved LOGOUT/STATUS commands. No budget fallback or authority relaxation. Add missing-budget+unapproved-logout and missing-budget+unapproved-status negative DATA cases while retaining valid absent-budget None and old-version controls.",
+      "evidence": "Static direct branch order; no native RED claimed. Existing uncaptured literal argv test retains budget and does not cover this combination."
+    }
+  ],
+  "interop": {
+    "canonical_Root_IDs": "Exact V4 three IDs retained. Independent UIDV2 READY2768040b supplies same-row3provider/24malformed/15detector DATA controls against these frozen RootV2 APIs; all119UID cases UNRUN, no eligibility/capture/native approval inferred."
+  },
+  "open": [
+    "All48Root unit cases and2manual storage witnesses UNRUN.",
+    "Actual Root phase/effect/cleanup/mount/topology/native current/PID/cancellation proof OPEN.",
+    "Actual logout capture rows absent; operation HELD; normal MODEL/STATUS preserved.",
+    "Retained metadata-only lookup/ACK-loss ABI OPEN; RUN never reused for retry.",
+    "Integrated source/architecture/fullgates/mutations/verified merge/release/deploy/phase acceptance OPEN."
+  ]
+}

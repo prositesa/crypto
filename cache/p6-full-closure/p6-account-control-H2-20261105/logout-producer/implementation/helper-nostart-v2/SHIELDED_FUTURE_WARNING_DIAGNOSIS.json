@@ -1,0 +1,62 @@
+{
+  "status": "BOUNDED_CAUSE_IDENTIFIED_NO_NATIVE_RERUN_NO_DEMONSTRATED_RESOURCE_LOSS",
+  "artifact": {
+    "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\v3\\native-preparation\\root-manual-source896\\P6-HELPER-NOSTART-896-ROOT\\raw.log",
+    "sha256": "dbcc0e7b4891f329e7e745ee28b9f7f0c83257012b2ef26cc030a86dd5ba164f",
+    "actual": "nativex86Root manual896 run exit0; original result RED_OR_UNQUALIFIED due earlier driver strict-schema issue, later offline4boundedassertions rejudge remains unchanged",
+    "diagnostic": "StatusNotStartedError exception in shielded future; Task8 grant_owned at1136->_grant1083->fixture revalidate536. It is NOT the conventional Task exception was never retrieved diagnostic."
+  },
+  "source_pins": {
+    "896_helper_client": "5cd4ca5c7a9ed577341cfbb48daea824f927ed675ffdec71506b764dea3f68dc",
+    "current_actual_helper_client": "5cd4ca5c7a9ed577341cfbb48daea824f927ed675ffdec71506b764dea3f68dc",
+    "frozen_UID_lookup_helper_client": "896879e52ab8dbad45f9248d52258d62167201549969c51dbec1c434dbd6a56d",
+    "frozen_UID_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\retained-lookup-v4\\v2\\files\\src\\trader_safebox\\attestd\\helper_client.py",
+    "Root3V3_spawn_helper": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+    "local_CPython_tasks": "3dc29324a51ba1d7a08b17c03a778b72dbb2921e66ee491f68cf6505837bc552"
+  },
+  "methods_AST": {
+    "_grant": {
+      "current_actual_vs896": true,
+      "frozen_lookup_UID_vs896": true
+    },
+    "_start": {
+      "current_actual_vs896": true,
+      "frozen_lookup_UID_vs896": true
+    },
+    "_abandon_start": {
+      "current_actual_vs896": true,
+      "frozen_lookup_UID_vs896": true
+    }
+  },
+  "ownership_trace": [
+    "Native Root fixture owns server socket/acceptedpeer and outer _start task. revalidate blocks on actual asyncio.Event AFTER actual Root authentication, BEFORE any request sock_sendall.",
+    "_start creates and retains pending grant_owned Task, registers it in client._pending_starts, awaits asyncio.shield(pending).",
+    "Caller cancel cancels shield OUTER only. _start creates retained _abandon_start cleanup Task and awaits shield(cleanup), leaving same grant task alive.",
+    "Released local fence raises exact original StatusNotStartedError. _grant stores exact same exception under actual current pending task, closes owned connection and reraises.",
+    "_abandon_start awaits same pending and catches typed exception, verifies owned registry/pending done/notcancelled/pending.exception() is same original. This explicitly retrieves exception; no new caller token/guess.",
+    "_start finally removes registry only after cleanup outcome; original caller CancelledError preserved. Native body asserts EOF, notheld, emptypending and finally gathers outer pending; accepted/listener close, endpoint/rootdirectory removed. Thus diagnostic alone does not establish leaked task/socket/FD/cleanup debt in this observed schedule."
+  ],
+  "CPython_source_explanation": {
+    "path": "C:/Python314/Lib/asyncio/tasks.py",
+    "lines": "911-930 _log_on_exception; 991-996 shield outer callback",
+    "fact": "On cancelled shield while inner notdone, implementation installs _log_on_exception. It calls inner.exception() and eventloop.call_exception_handler unconditionally for noncancel exception, regardless of a second owner subsequently observing same task. Native warning exact unique message matches this callback.",
+    "limit": "Local stdlib source inspected read-only, not extracted from native image; exact native stdlib byteidentity not asserted. Native trace itself proves shielded diagnostic and grant exception. No new native run/import."
+  },
+  "current_relation": "Root3V3 spawn helper5b73 is Root IMAGE-side reader/daemon, not the UID HelperClient creating this pending Task. Root3 lookup change cannot fix this unchanged _start callback. Frozen UID/current methods compared explicitly above.",
+  "diagnosis": "Actual diagnostic/observability issue in handled caller-cancel schedule; NOT confirmed unobserved-result/resource lifecycle loss. Existing bounded native assertions stay bounded qualification, not full finding/phase closure.",
+  "minimal_possible_repair": {
+    "not_authorized_or_implemented": true,
+    "paths": [
+      "src/trader_safebox/attestd/helper_client.py",
+      "tests/safebox/attestd/test_helper_client.py"
+    ],
+    "source": "If Root claims repair, replace ONLY initial shield-wait observer in _start with cancellation-neutral asyncio.wait on SAME retained pending and explicit pending.result() after completion, preserving existing _abandon_start, registry, typed no-write proof, error identity and caller CancelledError. No global exception handler suppression/private asyncio callback removal or generic exception==clean rule.",
+    "causal_test": "New whole-module ordinary test using existing _start/nativeSocket seams+actual caller cancel Event barrier; test-only loop exception-handler capture/restoration and delegates unrelated contexts; assert same original error/cancel identity, actual EOF/FDclose/emptyownedpending/noheld and absence of shielded-error diagnostic after callback drain. DATA socket seam is not Root approval; retain original manual native bodies unchanged.",
+    "selectors_existing_affected": [
+      "tests/safebox/attestd/test_helper_client.py::test_owned_local_no_write_refusal_preserves_error_or_caller_cancel_without_hold",
+      "tests/safebox/attestd/test_helper_client.py::test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup"
+    ],
+    "safety_scope": "Partialsend/protocol/auth/FD/cancelUNKNOWN stillheld. New test before oldsource causal demonstrates diagnostic, not a mocked successful resource proof. Repeated cancellation/cleanup failure remain distinct actual debts; do not silence them."
+  },
+  "actions": "Read source/raw/hash/AST only, no imports/tests/native/CLI/credentials/branch/HANDOFF/source edits."
+}

@@ -1,0 +1,43 @@
+{
+ "header": {
+  "source_url": "wss://ws.okx.com:443/ws/v5/public",
+  "params": {
+   "id": "sub8",
+   "op": "subscribe",
+   "args": [
+    {
+     "channel": "liquidation-orders",
+     "instType": "SWAP"
+    }
+   ]
+  },
+  "captured_utc": "2026-10-15T23:08:52.064Z",
+  "http_status": 101,
+  "response_headers_subset": {
+   "Date": "Thu, 15 Oct 2026 23:08:50 GMT",
+   "Connection": "upgrade",
+   "upgrade": "websocket",
+   "sec-websocket-extensions": "permessage-deflate",
+   "cf-cache-status": "DYNAMIC",
+   "Server": "cloudflare",
+   "CF-RAY": "a4b27cedcf19a428-JED"
+  },
+  "trimmed": false,
+  "note": "liquidation-orders instType=SWAP: all frames (3 in 58 s, three different coins); details[] {bkLoss, bkPx, ccy, posSide, side, sz, ts}.",
+  "keyless": true,
+  "window_s": 58.0,
+  "connect_local_ms": 1792105732064,
+  "end_local_ms": 1792105790310,
+  "close": null,
+  "frame_time_field": "t = local PC receive (or send) clock in ms; the PC clock ran about 1.0-1.1 s AHEAD of the venue clocks during this capture (see time.json)",
+  "stats": {
+   "frames": 3
+  },
+  "frames_kept": 3
+ },
+ "frames": [
+  {"t":1792105755753,"msg":{"arg":{"channel":"liquidation-orders","instType":"SWAP"},"data":[{"details":[{"bkLoss":"0","bkPx":"0.08585","ccy":"","posSide":"long","side":"sell","sz":"3944","ts":"1792105753145"}],"instFamily":"STRK-USDT","instId":"STRK-USDT-SWAP","instType":"SWAP","uly":"STRK-USDT"}]}},
+  {"t":1792105767821,"msg":{"arg":{"channel":"liquidation-orders","instType":"SWAP"},"data":[{"details":[{"bkLoss":"0","bkPx":"0.000004086","ccy":"","posSide":"long","side":"sell","sz":"22.5","ts":"1792105765428"}],"instFamily":"PEPE-USDT","instId":"PEPE-USDT-SWAP","instType":"SWAP","uly":"PEPE-USDT"}]}},
+  {"t":1792105768724,"msg":{"arg":{"channel":"liquidation-orders","instType":"SWAP"},"data":[{"details":[{"bkLoss":"0","bkPx":"157.17","ccy":"","posSide":"long","side":"sell","sz":"0.4","ts":"1792105766140"}],"instFamily":"AAVE-USDT","instId":"AAVE-USDT-SWAP","instType":"SWAP","uly":"AAVE-USDT"}]}}
+ ]
+}

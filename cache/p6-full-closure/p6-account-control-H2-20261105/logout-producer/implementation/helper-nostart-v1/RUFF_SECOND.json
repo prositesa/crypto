@@ -1,0 +1,12 @@
+[
+  {
+    "file": "tests/safebox/attestd/test_helper_client.py",
+    "exit": 1,
+    "output": "pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\safebox\\attestd\\test_helper_client.py:458:28\n    |\n456 |             monkeypatch.setattr(loop, \"sock_sendall\", partial_send)\n457 |         start = native._grant if fault == \"unowned\" else native._start\n458 |         with pytest.raises(ValueError):\n    |                            ^^^^^^^^^^\n459 |             await start(b\"{}\", owner.HandoffKind.CALL, 1000, revalidate)\n460 |         assert native._held\n    |\n\nFound 1 error.\n"
+  },
+  {
+    "file": "src/trader_safebox/attestd/helper_client.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  }
+]

@@ -1,0 +1,61 @@
+{
+  "status": "OPEN_ONE_CONFIRMED_P2_INDEPENDENT_INTEGRATED_SOURCE_REVIEW",
+  "reviewer": "E11 nonauthor UIDwhole12 only; Core14 selfreview excluded",
+  "source_ready_sha256": "829b0337f020f772b83303b0b5ffa3648e4aea0a8ab6c51ce4214ec0107c97ca",
+  "freeze_sha256": "b9b1fff3f204fbe07713e956cb821269bf2c3110fe3dba5d700b1b4951a52131",
+  "pins_before": {
+    "src/trader_harness/supervisor/account_control.py": "b3517fe0d0f041d505e6e24ad7acd92855b08dba26d194bb3013e72f7622dd66",
+    "src/trader_harness/supervisor/control_worker.py": "47069452771fd348ca1a89ed46faba09325ad8405b76b7406a55bab62e1920e2",
+    "src/trader_safebox/attestd/account_core_rpc.py": "c3a0385bc9389ddc52906ba18b3a2166ff42fd57586982d2e0cc22eecfe25e43",
+    "src/trader_safebox/attestd/account_execution.py": "f313c995a3ffdcd49b5bfb6e37c5dfa0968c1837ecf1387a05c709963e3104cd",
+    "src/trader_safebox/attestd/account_protocol.py": "3dba1982d2f7e759cd4b55ebbd15b9fd557a70b7b2786db12fbb161b691a9646",
+    "src/trader_safebox/attestd/helper_client.py": "896879e52ab8dbad45f9248d52258d62167201549969c51dbec1c434dbd6a56d",
+    "src/trader_safebox/attestd/protocol.py": "7a2aa60ac2362fe988c0c6b16d47b873262a7d14a628967d84932b35e0dc22d5",
+    "src/trader_safebox/attestd/server.py": "20b6cffcdc430a70aaad5e271cb70b5bb808866367234c2f69ba7ba2b3e6c1ed",
+    "tests/safebox/attestd/test_account_execution.py": "50d167d5144cde74f637cbb0c0d047b196b737e7fcd13ab000fb10ee387ed2e9",
+    "tests/safebox/attestd/test_helper_client.py": "3edaff71f73ed8f07dc492aa0b00251b5d4e5b0c4584eba9a62769adf5f0feb2",
+    "tests/safebox/attestd/test_protocol.py": "34dd198ea5c1c91bfa166c29090c719a579c37f943ef9d793675216046f5fab0",
+    "tests/safebox/attestd/test_server.py": "383ac2368a6b8d31284c6ce72d74b4135d15f92e8df2138d2cda2ecc8aa02855"
+  },
+  "findings": [
+    {
+      "id": "UID-LOOKUP-DEADLINE-01",
+      "severity": "P2",
+      "status": "OPEN_SOURCE_CONFIRMED_NATIVE_UNRUN",
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "lines": "1111-1119",
+      "title": "Readonly CLOCK send timeout renews time already spent connecting",
+      "evidence": "before=now captured1111; await_lookup_connect(deadline_ns)1113 spends original deadline; asyncio.timeout((deadline_ns-before)/NS)1115 begins only AFTER connect, so a blocked sock_sendall1116 can retain its task/socket past originaldeadline byconnectduration. _clock_frame laterabsolutechecks cannotinterrupt thatpending send.",
+      "contract": "RootV4/31/33 oneactualIMAGEabsoluteIOdeadline acrosshistory\u2192Root\u2192complete; no connect/stage renewal.",
+      "minimal_remedy": "Compute remaining from now(self.clock) immediatelybefore timeout/send (or equivalent samecapturedabsolute timer); do not alter before nativeClockcorrelation, deadline arg, frame/cleanup budget values, schema, holds, cache or normalmeasure.",
+      "meaningful_case": "DeclareClock/authDATA, consume mostsameoriginaldeadline in delegatedconnect barrier then stallactualsendall; assert originaldeadlineexpires/connectionclosed before anylateClockreceipt/registry insertion; original first-second/currentRoot/nativepeer checks and noHeld/cache/debt mutation retained. No native/causalrun performed."
+    }
+  ],
+  "closed_delta": {
+    "id": "UID-LOOKUP-HISTORICAL-DOMAIN-01 (Root922c)",
+    "status": "SOURCE_REMEDIED_PENDING_NATIVE",
+    "proof": "Onlylookup_account_operation historicalrequest.boot/time==freshfirstdomain require removed; allotherhelpernamedASTexact. FreshCURRENT first-second boot/domain equality, Rootnativeauth/peer/birth, localClockview/native_clock_reply, generation, rollback, SAMEabsolute deadline remain. Allother10files byteexact toparentd2dd.",
+    "six_cases": "historical/current-domain/current-boot/rollback/peer-change/native-peer; actualsocketbytes, positiveClock/authsubstitutionsDATA. Onlynative-peer preservesordinarynonrootkernelSO_PEERCRED refusal; noactualreboot/nativeRootpositive claim. WHOLEoldhelpertestsASTexact."
+  },
+  "reviewed_whole12": {
+    "custody": "AccountCoreRpc actualcore_custody connect/peer/EOF/rights andnonce thenprivateidentity _history registry; helperactualRootconnect/nativeauth+birth+Clock+generation/EOF createsseparate_lookup_results; unsafeCtor/dataclassreplace/equalbytes cannotpassregistry is checks. complete_lookup exactsamehistory.request object/claim/deadline/helperClock +ownedresult bytes, fullCoreACK correlations. No current/claims/revoked/clean-terminals mutation.",
+    "identity": "NativeAttestServer profile selectedfromkernelpeer; REQUIREDexpected_profile exactLaunchProfile+sameProfileTableobject; independentCorehistory.provider/account matchedBEFORERootIO. Historicalaccount/startnonce/boot/domain/expiry areDATA distinctfromcurrentHELLO/profile/transportClock; originalRUN unchanged.",
+    "wire": "ClosedV4 exactrequiredfields/types/hash/nonce, nullonlywherepermitted, boolintrefusal inheritedcodec. RootterminalSHA canonicalwirewithoutnewline; rootclaimhash nested/outerexact. MAX_BYTES8192 Rootlookup frames separateRECEIPT_CAP1024 CLOCK; rights/trailingData refusedandFDclosed.",
+    "task_lifetime": "Harnessseparate_lookup task/report/nativeframe/cancelbudget; optionaltransportAPI keepsoldexecute/cancelDATAcompatible; foreignprovider/session nonce refusesnonfatally; no physicalC or operation/statusdebt edits. _retire_lookup boundedexistingcancel_s; unfinishedtaskretained/uncloseddiagnostic. UIDserver/owner finallycancelsandobservesmetadatawork only; currentnativeasyncsubsteps cooperateexceptstatedsingleblockingcall limits.",
+    "normal_paths": "RUN/STATUS/normalCLOCK sourcechanges reviewed withinparent12; V2delta normalhelpernodesASTexact. No normalmeasure/cache/held-state borrowing; alltestsboundedDATA/nativeUNRUN.",
+    "tests": "WHOLE4modules retained; parent46newcases+V2six=52plannedUNRUN. NativeRoot/Core positivefactory/processbirth/topology/actualreboot/combinedsourcegates remainRoot-ownedOPEN. No fresholdtest/fullgate acceptance inferred."
+  },
+  "interop_context": {
+    "contract_V4_sha256": "c4f81dc36ea88f4ddff9e4722c10c45cb38a38ae297c74a7a742704c612b3e7f",
+    "Root31_lease_sha256": "ce77a62f6516dac4e906fbfa742b4fb3d412217fef0cf26dbf0dae1acf223027",
+    "Root33_lease_sha256": "4f682ca9627bd1f42040281645f372c2380a0d30c65247e597ebc244d156f4aa",
+    "Core_frozen_SourceReady5460": "LiteralCorehistory/lookup-complete models andDomain eed3 comparedforABI only, notCore selfreview",
+    "Root_v2_v3": "ClosedRootlookup schemas/currentvsoriginal separation usedascontext; Rootdurablereader/factory andserializedScope/MANIFEST notcertifiedhere"
+  },
+  "limits": [
+    "No tests/imports/native/Docker/router/actualsource/HANDOFF edits",
+    "No absoluteCPU/kernelIO preemption claim; sameabsolute asyncdeadline stillrequiresfindingremedy above",
+    "Oneintegratedreview remainsOPEN untilsourcefix+boundedmeaningfulcase andRootactualnativequalification; no fullphaseacceptance"
+  ],
+  "pins_after_equal": true
+}

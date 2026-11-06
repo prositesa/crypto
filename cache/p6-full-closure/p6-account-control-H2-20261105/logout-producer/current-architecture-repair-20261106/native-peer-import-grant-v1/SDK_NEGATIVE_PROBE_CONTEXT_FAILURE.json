@@ -1,0 +1,6 @@
+{
+  "state": "HOST_NEGATIVE_PROBE_MISIDENTIFIED_CONSTRUCTOR_AS_NETWORK_IO",
+  "old_probe": "socket.socket()",
+  "correction": "The actual scope SDK classifies create_connection, not the inert socket constructor; use actual forbidden network API, no grant/rule change.",
+  "native": false
+}

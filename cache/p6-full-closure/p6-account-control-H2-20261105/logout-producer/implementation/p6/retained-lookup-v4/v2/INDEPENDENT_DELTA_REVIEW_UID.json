@@ -1,0 +1,50 @@
+{
+  "reviewer": "uid_peer_causal_repair NONAUTHOR ROOT3",
+  "status": "OPEN_1_RESIDUAL_SAME_FINDING_NATIVE_UNRUN",
+  "source_ready_sha256": "c686fc99a23cbfa2ec7041cfca8d52da7fd61c74b42e2a2928e52b90a307458f",
+  "freeze_sha256": "bba2b1c61758a36141489730c3139edc9a47b69ebf9e6563b70b62285bd893ad",
+  "pins_and_AST": {
+    "deploy/router/brain_account_operations.py": {
+      "sha256": "dd1cb7ecbfc4ab2f29a4c20d12140fb288ee5a0fc8fc978eed0915af2c80cfb9",
+      "predecessor": "b5a1149b003eb32ac14a4443c6934284ac37b549b81643cb0d161c73895fe06c",
+      "changed_old_named_nodes": [
+        "_lookup_prefix"
+      ],
+      "old_asserts_retained": true
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+      "predecessor": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+      "changed_old_named_nodes": [],
+      "old_asserts_retained": true
+    },
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": {
+      "sha256": "7874565e43093f8c08c836b0650ff8e9c0299dd141b872741b1083fd0e5a97ed",
+      "predecessor": "d9dfdd45abb4883e0c6eaf0fa6a2900be9a1d27679d63dc1805ae3f3247b329b",
+      "changed_old_named_nodes": [],
+      "old_asserts_retained": true
+    }
+  },
+  "reuse": "V1 INDEPENDENT_CRITICAL_REVIEW_UID.json a870b255a1b07acf726a6bbe094e180fe3303ed37ac077faed2621dccf6ec860 unchanged regions not re-reviewed/run",
+  "finding_disposition": {
+    "ROOT-LOOKUP-CLAIM-02": "SOURCE_REMEDIED_PENDING_NATIVE: existing strict request() validates persisted nested fields then exact canonical bytes compare; true/1 alias refused",
+    "ROOT-LOOKUP-PREFIX-01": "PARTIALLY_REMEDIED_OPEN: logged receipts/phase counts/verdicts/stickyfailure/repeatedFAILED now constrained, but START still permits impossible zero-phase COMPLETE/UNCONFIRMED terminal"
+  },
+  "residual": {
+    "path": "deploy/router/brain_account_operations.py",
+    "location": "_history_phase_relation expected START:{0}, combined with _history_terminal UNKNOWN cleanup COMPLETE|UNCONFIRMED",
+    "case": "Valid initial Root claim, .00 UNKNOWN terminal phases=[]/cleanupCOMPLETE/effectUNKNOWN/reasonEFFECT_UNKNOWN. V2 phase count0 passes and no sticky/receipt constraints apply; reader FOUND remains possible without any LOGOUT_STARTED advance or CLI attempt.",
+    "actual_producer": "run initializes cleanup NOT_STARTED; before _capture LOGOUT_STARTED publication, _spawn_attempted=False. _failure_cleanup_state restores previous NOT_STARTED. Genuine START failure remains current-wire-incompatible UNKNOWN+NOT_STARTED and must remain HELD, not upgraded to COMPLETE/UNCONFIRMED.",
+    "required": "Reject terminal at START under existing wire/producer relation; retain initial-claim-only UNRESOLVED. Do not broaden RootClaimNone/noStart or synthesize phase facts."
+  },
+  "validated_delta": [
+    "Canonical persisted request strictness addresses both bool-version/time witness cases.",
+    "Phase count mapping and exact native logout verdict retain actual appended-phase ordering.",
+    "VERIFY_STARTED allows1phase for pre-capture failure and2 with UNKNOWN verifier verdict for genuine negative verification or verifier-advance prepublication failure.",
+    "FAILED no longer accepts repeated FINISHED artifacts; UNCONFIRMED capture failure constrains final cleanup.",
+    "Old helper bytes exact; original RUN/capture/delete/replay plus all old test functions/assertions remain exact.",
+    "New15 RootFS witnesses are UNRUN DATA receipts with actual native filesystem custody only, not Root factory/CLI/native effect approval. Eleven negative and four legitimate controls target old existing _lookup_prefix rather than missingAPI."
+  ],
+  "native_or_phase_acceptance": false,
+  "execution": "Read-only source/AST/cache report only; no imports/tests/native/source edits"
+}

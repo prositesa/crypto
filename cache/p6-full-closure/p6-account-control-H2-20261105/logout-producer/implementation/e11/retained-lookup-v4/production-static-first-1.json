@@ -1,0 +1,15 @@
+{
+  "command": [
+    "ruff.exe",
+    "check",
+    "--fix",
+    "src/trader_domain/brain_wire.py",
+    "src/trader/sys/service/brain_account_operation.py",
+    "src/trader/sys/service/brain_admin.py",
+    "src/trader/sys/service/brain_status_rpc.py",
+    "src/trader/agent/brain/runtime.py"
+  ],
+  "exit": 1,
+  "stdout": "magic-value-comparison: Magic value used in comparison, consider replacing `4` with a constant variable\n   --> src\\trader\\sys\\service\\brain_account_operation.py:400:31\n    |\n398 |             and entry.record.operation_id == operation_id\n399 |         ]\n400 |         _need(len(related) >= 4)\n    |                               ^\n401 |         claim_record = cast(\"AccountOperationRecordV1\", related[2].record)\n402 |         _need(claim_record.stage == \"DISPATCH_CLAIMED\" and claim_record.request is not None)\n    |\n\nFound 3 errors (2 fixed, 1 remaining).\n",
+  "stderr": ""
+}

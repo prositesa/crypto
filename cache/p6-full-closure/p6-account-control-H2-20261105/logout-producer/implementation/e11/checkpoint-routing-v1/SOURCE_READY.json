@@ -1,0 +1,53 @@
+{
+  "status": "SOURCE_REMEDIED_PENDING_INDEPENDENT_REVIEW_AND_NATIVE",
+  "base": "b715586a7bb497a7b0252e17f74f2edb451bdd94",
+  "claim": "dfabe5a47065bf4630f3dc8d6ce8f50ead33ef9b",
+  "pins": {
+    "src/trader/agent/brain/journal.py": {
+      "original": "2fdf45d1dd52c953592ae067cb1b91f9ffca53147adec8a0c564d6d05acf69b4",
+      "candidate": "6704a611f935c7028ae66167597acbe7aca4dde97f0cfad1b2da38c2dae59bd6"
+    },
+    "tests/unit/brain/test_account_operation_current_rpc.py": {
+      "original": "e57958f64b768d5d39b0604e8208c58d96d39f74226b9ef27b794cbaa385f7a8",
+      "candidate": "3559b62dda16abdbd6f1138f1e8ba65bd783455d221ddfcdd19f6ab9bde9a555"
+    },
+    "tests/unit/brain/test_journal.py": {
+      "original": "a5ff6b5642469190e20fbd08e6d5eb50e106bc38611bb5ce5771abeec4687098",
+      "candidate": "af0057b0008b4b5a7d5178bf7930cca0c45cba5ecd551e27ef78f7483cb6c99e"
+    }
+  },
+  "files": 3,
+  "new_cases": 9,
+  "static": {
+    "ruff-first.json": {
+      "code": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    "format-first.json": {
+      "code": 0,
+      "stdout": "1 file reformatted, 2 files left unchanged\n",
+      "stderr": ""
+    },
+    "mypy-first.json": {
+      "code": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  },
+  "proof": "AST_AND_SELECTOR_PROOF.json",
+  "original_RED": {
+    "passed": 320,
+    "failed": 24,
+    "Core": 17,
+    "log": "477642a13ec67fd68e526533d81a8bcb00e06d11914e50b26850e7c8ad22b8fa"
+  },
+  "limits": [
+    "No tests/imports/native execution",
+    "No actual source/branch/HANDOFF changes",
+    "Legacy18/Domain/formats/_record/recover/_day_for unchanged",
+    "Original publication failed oracle unchanged",
+    "Only failed17 and affected checkpoint scope proposed; no320 replay",
+    "Synthetic INTENT DATA in public journal tests conveys no HUMAN/Root authority; ordinary UID tests do not qualify Core1001 topology"
+  ]
+}

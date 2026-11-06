@@ -1,0 +1,103 @@
+{
+  "status": "FROZEN_SOURCE_READY_FOR_NONAUTHOR_DELTA_REVIEW_NATIVE_UNRUN",
+  "author_state": "STOPPED",
+  "parent_ready": "d2dd92c447de4c31da0b8b71dee5bbcf9ae08d1e84847c98370c6512a0e9361e",
+  "parent_freeze": "624f4ff6f19ffa9f3973296546577f427081bd283334bbd7c615b140a738fe24",
+  "nonauthor_finding_confirmation": "922c7e9225cc7b53c10fc9e55afdba0e7ff3796ed48ef3f7373c39c151658d09",
+  "freeze_sha256": "b9b1fff3f204fbe07713e956cb821269bf2c3110fe3dba5d700b1b4951a52131",
+  "zip_sha256": "855e302e6b116d1ddb72a8befd9d854e6c0693f367b249223805ce65fe35316f",
+  "files": {
+    "src/trader_harness/supervisor/account_control.py": "b3517fe0d0f041d505e6e24ad7acd92855b08dba26d194bb3013e72f7622dd66",
+    "src/trader_harness/supervisor/control_worker.py": "47069452771fd348ca1a89ed46faba09325ad8405b76b7406a55bab62e1920e2",
+    "src/trader_safebox/attestd/account_core_rpc.py": "c3a0385bc9389ddc52906ba18b3a2166ff42fd57586982d2e0cc22eecfe25e43",
+    "src/trader_safebox/attestd/account_execution.py": "f313c995a3ffdcd49b5bfb6e37c5dfa0968c1837ecf1387a05c709963e3104cd",
+    "src/trader_safebox/attestd/account_protocol.py": "3dba1982d2f7e759cd4b55ebbd15b9fd557a70b7b2786db12fbb161b691a9646",
+    "src/trader_safebox/attestd/helper_client.py": "896879e52ab8dbad45f9248d52258d62167201549969c51dbec1c434dbd6a56d",
+    "src/trader_safebox/attestd/protocol.py": "7a2aa60ac2362fe988c0c6b16d47b873262a7d14a628967d84932b35e0dc22d5",
+    "src/trader_safebox/attestd/server.py": "20b6cffcdc430a70aaad5e271cb70b5bb808866367234c2f69ba7ba2b3e6c1ed",
+    "tests/safebox/attestd/test_account_execution.py": "50d167d5144cde74f637cbb0c0d047b196b737e7fcd13ab000fb10ee387ed2e9",
+    "tests/safebox/attestd/test_helper_client.py": "3edaff71f73ed8f07dc492aa0b00251b5d4e5b0c4584eba9a62769adf5f0feb2",
+    "tests/safebox/attestd/test_protocol.py": "34dd198ea5c1c91bfa166c29090c719a579c37f943ef9d793675216046f5fab0",
+    "tests/safebox/attestd/test_server.py": "383ac2368a6b8d31284c6ce72d74b4135d15f92e8df2138d2cda2ecc8aa02855"
+  },
+  "parent12pins": {
+    "src/trader_harness/supervisor/account_control.py": "b3517fe0d0f041d505e6e24ad7acd92855b08dba26d194bb3013e72f7622dd66",
+    "src/trader_harness/supervisor/control_worker.py": "47069452771fd348ca1a89ed46faba09325ad8405b76b7406a55bab62e1920e2",
+    "src/trader_safebox/attestd/account_core_rpc.py": "c3a0385bc9389ddc52906ba18b3a2166ff42fd57586982d2e0cc22eecfe25e43",
+    "src/trader_safebox/attestd/account_execution.py": "f313c995a3ffdcd49b5bfb6e37c5dfa0968c1837ecf1387a05c709963e3104cd",
+    "src/trader_safebox/attestd/account_protocol.py": "3dba1982d2f7e759cd4b55ebbd15b9fd557a70b7b2786db12fbb161b691a9646",
+    "src/trader_safebox/attestd/helper_client.py": "4a49bbc78ca6dba75faf6b22ebae039625b7edfa93ec47639aa916bdd6fffd5d",
+    "src/trader_safebox/attestd/protocol.py": "7a2aa60ac2362fe988c0c6b16d47b873262a7d14a628967d84932b35e0dc22d5",
+    "src/trader_safebox/attestd/server.py": "20b6cffcdc430a70aaad5e271cb70b5bb808866367234c2f69ba7ba2b3e6c1ed",
+    "tests/safebox/attestd/test_account_execution.py": "50d167d5144cde74f637cbb0c0d047b196b737e7fcd13ab000fb10ee387ed2e9",
+    "tests/safebox/attestd/test_helper_client.py": "9bd313e2a40a492ff0424de4a1cc46cd8fc853f306b08d1fb00804c205636942",
+    "tests/safebox/attestd/test_protocol.py": "34dd198ea5c1c91bfa166c29090c719a579c37f943ef9d793675216046f5fab0",
+    "tests/safebox/attestd/test_server.py": "383ac2368a6b8d31284c6ce72d74b4135d15f92e8df2138d2cda2ecc8aa02855"
+  },
+  "source_basis": "f324+frozenUIDd2dd ignored-cache proposal; NOT pure Git",
+  "changed_paths_only": [
+    "src/trader_safebox/attestd/helper_client.py",
+    "tests/safebox/attestd/test_helper_client.py"
+  ],
+  "delta_added_deleted": 173,
+  "whole12previous_AD": 1326,
+  "sum_delta_plus_parent_not_a_fit_claim": 1499,
+  "semantic_change": "Remove ONLY current metadata Clock == historical request clock comparison; immutable historical old boot/ns/expired deadline remain DATA. Fresh CURRENT native local+Root authentication/domain/birth/peer/rollback/oneIOdeadline/generation and CURRENT first-second domain equality unchanged.",
+  "statics": {
+    "ruff_fix": {
+      "exit": 0,
+      "output": "Found 1 error (1 fixed, 0 remaining).\n"
+    },
+    "format_check": {
+      "exit": 0,
+      "output": "12 files already formatted\n"
+    },
+    "mypy": {
+      "exit": 0,
+      "output": "Success: no issues found in 12 source files\r\n"
+    }
+  },
+  "typed_dependency": {
+    "sourceReadyE11V2": "54608564a5abb9e9a6667bf137201b516fe2d984975221bb1541f70c21955684",
+    "Domain": "eed3d25ee38421991e07c4805ccdf03774aa5ed2a4e870a212942fa09ef09748",
+    "same_byte_frozen_dependency": true
+  },
+  "new_AST_cases": 6,
+  "case_classification": "Actual socket frame bytes. Positive Clock/auth substitutions explicitly DATA, not actual reboot/Root/factory/CLI approval. native-peer keeps real nonroot SO_PEERCRED rejection, allcases UNRUN. Historical oldexpiry2 never renewed for effects; helper globalheld and normal result custody remain unchanged.",
+  "native_plan": [
+    "OldsameAPI causalhistorical selector on d2dd +WHOLEnewhelpertest only: expect original forbidden historical/current equality failure; not APIabsence",
+    "Then remedy sixcases +actuallyaffected old helper lifecycle checks under pinned actual Linux; ASTcounts do not imply collection",
+    "Actual positive UID1120->Root0/current-domain/global-domain/factory/target proofs and full gates remain OPEN"
+  ],
+  "preservation": {
+    "classification": "STATIC ONLY nativeUNRUN",
+    "parent12unchanged": true,
+    "changed_paths_only": [
+      "src/trader_safebox/attestd/helper_client.py",
+      "tests/safebox/attestd/test_helper_client.py"
+    ],
+    "helper_body_exact_after_removing_only_historical_current_require": true,
+    "all_other_helper_named_nodes_AST_exact": true,
+    "all_old_whole_helper_test_named_nodes_AST_exact": true,
+    "all_old_assertions_retained": true,
+    "old_assert_count": 54,
+    "new_assert_count": 79,
+    "normal_RUN_STATUS_CLOCK_native_closure": "unchanged helper nodes; all10otherfiles byteexact including harness41nativeClock nodes",
+    "literal_param_names": [
+      "scenario"
+    ],
+    "reserved_request": false,
+    "new_cases": [
+      "historical",
+      "current-domain",
+      "current-boot",
+      "rollback",
+      "peer-change",
+      "native-peer"
+    ],
+    "AST_expected_count": 6,
+    "delta_added_deleted": 173
+  },
+  "phase_closed": false,
+  "no_actualtree_Handoff_branch_native_changed": true
+}

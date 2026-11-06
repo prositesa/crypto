@@ -1,0 +1,64 @@
+{
+  "status": "READONLY_CURRENT_PRODUCER_GAP_CONFIRMED_DISTINCT_FROM_EXISTING_RETAINED_APIS",
+  "actual_head": "896d459aa1c227ff41249963f71053e9616aa23c",
+  "pins": {
+    "src/trader/sys/service/brain_account_operation.py": "9bfa7e3fb01cbbcdd834f8863f4337039d0a6e43cd70f07997dc2c6852f08389",
+    "src/trader/sys/service/brain_admin.py": "18b5ae0c0018216502efee2d9045ec3de765d483db321c27f5ac4aa6c46ec43b",
+    "src/trader_safebox/attestd/account_core_rpc.py": "0ee913881dd0e518dc392b2b5f0f9f7e0fb71e4b8133e6bd9d8a826afa8628c2",
+    "src/trader_safebox/attestd/account_execution.py": "ae65a151abb8672a105ca3c866e86f690045553c15297eb6d1bb57677863cc72",
+    "src/trader_safebox/attestd/account_protocol.py": "41ba13dfa42e5725358b1008f3f8c6d3b7574ee9856ef4f0594c7e9290904cd3",
+    "deploy/router/brain_account_operations.py": "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed",
+    "src/trader_harness/supervisor/account_control.py": "9629b0f86bc5b20ec59479ef3111920654d3e1a79276d67e022ad261baa22f6c"
+  },
+  "already_implemented": [
+    {
+      "api": "AccountOperationOwner.retained_action",
+      "file": "src/trader/sys/service/brain_account_operation.py",
+      "line": 406,
+      "meaning": "Identical HUMAN request validated against journal ancestor returns last typed operation entry and applied flag; AdminController._action:957 returns historical metadata without appending/reexecuting. This is genuine Core journal outcome lookup, not Root terminal ACK-loss recovery."
+    },
+    {
+      "api": "AccountOperationOwner.claim",
+      "line": 827,
+      "meaning": "RETAINED_IDENTICAL only existing pending claim; never fresh permission. UID AccountOperationCoreRpc.claim:162 explicitly requires FRESH."
+    },
+    {
+      "api": "AccountOperationOwner.cancel_request/_closed_terminal",
+      "line": 989,
+      "meaning": "Narrow closed-prefix old cancellation ACK after native retirement; no physical result retrieval or new cleanup authority."
+    },
+    {
+      "api": "AccountOperationCoreRpc.complete/completed_clean",
+      "file": "src/trader_safebox/attestd/account_core_rpc.py",
+      "line": 213,
+      "meaning": "Exact locally owned Helper result + claim + native completion ACK registry; survives latecancel in current process. Not durable restart/ACK-loss discovery."
+    }
+  ],
+  "missing": {
+    "producer": "Explicit Root-owned read-only persisted operation claim+terminal lookup with purpose/request/context/claim/phase-chain/cleanup correlation, no subprocess/effect/newbudget/current-admission renewal",
+    "actual_root_evidence": {
+      "file": "deploy/router/brain_account_operations.py",
+      "lines": "1213-1226",
+      "behavior": "existing_operation_claim on RUN returns UNKNOWN/effectUNKNOWN/UNCONFIRMED reasonREQUEST_REPLAYED even if durable terminal exists; never returns retained positive result. No public retained_operation method in actual AST."
+    },
+    "consumer": "No distinct lookup request/response ABI or wired Core/attestd/harness recovery path; current claim rejects retained. Original RUN cannot be repurposed or resent.",
+    "authority_boundary": "Caller report/DTO or generic COMMITTED cannot reconstruct physical result ownership. Existing clean localACK and journal metadata lookup must stay distinct."
+  },
+  "saved_work": {
+    "path": ".cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\historical-readonly-retained-reader-draft\\brain_account_operations.py",
+    "sha256": "e9fee19f1c172d3b2817fcc365f9a1779930a4b77d3ee8419952bc3aaa93053f",
+    "status": "HISTORICAL_UNADOPTED_DRAFT_ONLY",
+    "reuse": "retained_operation reader ideas/schema checks may inform newly claimed producer; not accepted source or native evidence"
+  },
+  "contract": {
+    "path": "CONTRACT.json",
+    "sha256": "6e8f40c992963b9c81a082c6c21bd485838fe42221b76f7e27daa982c1c23c1d",
+    "retained_identical": "lookup-only intent; never another Root RUN. Existing SourceReady deferred metadata API reflects real missing end-to-end producer, not missing all Core retained behavior."
+  },
+  "next_concrete_task": "Root preclaim coherent metadata-only retained native operation recovery producer/closed ABI and actual trusted read transport, then Root durable-prefix reader + typed native result/provenance rehydration consumer wiring and genuine ack-loss/restart/no-reexecute tests. Freeze literal contract before implementation; no new timeout/current permit/credential reads. Do not claim Core retained_action absent or rerun existing GREEN.",
+  "limits": [
+    "Read-only AST/source inspection, no imports/tests/proposal/source edits",
+    "Current896 prototype/gates pending; no fullP6 closure",
+    "No lease taken; Claude10paths untouched"
+  ]
+}

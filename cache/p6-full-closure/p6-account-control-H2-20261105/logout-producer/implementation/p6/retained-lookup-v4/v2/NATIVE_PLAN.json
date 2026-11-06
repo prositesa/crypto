@@ -1,0 +1,33 @@
+{
+  "status": "UNRUN_ROOT_ORCHESTRATES",
+  "command": "python -m tests.unit.deploy.test_brain_account_operation_lifecycle --root-lookup-relation",
+  "cases": [
+    "start-one",
+    "start-two",
+    "started-one",
+    "finished-empty",
+    "finished-two",
+    "finished-verdict",
+    "verify-empty",
+    "finished-one",
+    "verify-one",
+    "verify-two",
+    "capture-clean",
+    "capture-repeat",
+    "capture-sticky",
+    "claim-bool-version",
+    "claim-bool-issued"
+  ],
+  "count": 15,
+  "negative_count": 11,
+  "legitimate_controls": [
+    "finished-one",
+    "verify-one",
+    "verify-two",
+    "capture-sticky"
+  ],
+  "old_causal_basis": "Exact V1 ba7f production plus sole WHOLE V2 fixture overlay; existing old _lookup_prefix API, no missingAPI RED claim. Root selects confirmed failing counterexamples first and preserves outcomes; do not require ALL11 tofail oldsource (some existing guard controls mayalreadyrefuse).",
+  "remedy": "Exact frozen V2 same tests. Retain full immutable source/image/archive identity before/after, strict nonzero exceptions and owned brain-operation-lookup- retention. Native Root0 x86 only; not ARM or UID1120 factory approval.",
+  "unchanged_scope": "Old Root12/ordinary13/helper2/storage2 unchanged functions; reuse qualified evidence only where effective inputs match. No automatic rerun by this author.",
+  "boundaries": "Native filesystem/custody over terminal DATA, not genuine CLI output or authenticated production permission. All native UNRUN."
+}

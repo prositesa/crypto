@@ -1,0 +1,17 @@
+{
+  "all119_old_test_function_class_payload_assert_AST_exact": true,
+  "changed_files": [
+    "src/trader_safebox/attestd/account_core_rpc.py",
+    "src/trader_safebox/attestd/account_execution.py",
+    "src/trader_safebox/attestd/account_protocol.py",
+    "tests/safebox/attestd/test_account_execution.py"
+  ],
+  "other8files_byteexactV2": true,
+  "source_functions_outside_precise_lifecycle_changes_AST_exact": true,
+  "native_clock40nodes_unchanged": "account_control entirebyteexactV2/V1",
+  "cases": 138,
+  "new_cases": 19,
+  "native": "ALL_UNRUN",
+  "first_proof_failure": "Unqualified function-name map compared bytes methods from different classes. No source changes; corrected qualified AST paths.",
+  "causal_old_scope": "11 DATA cases only: latecancel2 +oldcancel-newer1 +cancelledcodec8; all existing APIs reach behavior discrepancy before new receipt assertions. Other receipt-specific cases not oldAPI causal evidence."
+}

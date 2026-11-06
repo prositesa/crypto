@@ -1,0 +1,94 @@
+{
+  "state": "FULL_AUTHORITATIVE_RED; no phase/merge/release acceptance",
+  "head": "b44e8a8ddf4d56aa71e950d6090a1c4d8c88294f",
+  "archive_sha256": "44cf5121130ae2976405e7a1ab1dad7f6667498e4eb036ea884b6eb29fa0f5d7",
+  "file_count": 2066,
+  "whole_runner": {
+    "head": "b44e8a8ddf4d56aa71e950d6090a1c4d8c88294f",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "8e76e441c93f5c9a07798df555614f78db25f83bffd5666a148ef78915b9bb8d",
+    "acceptance_exit": 1
+  },
+  "summary": {
+    "label": "P5-ADMIN-CURRENT-FULL-20261105",
+    "run": "run-0001",
+    "head": "unknown",
+    "image": {
+      "tag": "trader-linux-test:c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "locks": {
+      "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "policy": {
+      "mode": "strict",
+      "allowed_nonwindows_skips": {
+        "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+          "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+        ]
+      }
+    },
+    "containers": {
+      "tools": {
+        "started_utc": "2026-11-05T14:36:31.496712+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 277980,
+        "durations": {
+          "snapshot": 61.7,
+          "install": 5.3,
+          "ruff-check": 0.5,
+          "ruff-format": 0.3,
+          "mypy": 7.2,
+          "lint-imports": 3.6,
+          "lock-verify": 0.6
+        }
+      },
+      "pytest-A": {
+        "started_utc": "2026-11-05T14:38:57.828237+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 1377644,
+        "durations": {
+          "snapshot": 89.6,
+          "install": 4.3,
+          "pytest-A": 8624.6
+        }
+      },
+      "pytest-B": {
+        "started_utc": "2026-11-05T16:04:02.660051+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 1379000,
+        "durations": {
+          "snapshot": 73.0,
+          "install": 4.0,
+          "pytest-B": 8809.8
+        }
+      }
+    },
+    "counts": {
+      "pytest-A": {
+        "failed": 3,
+        "passed": 48152,
+        "skipped": 1
+      },
+      "pytest-B": {
+        "passed": 48155,
+        "skipped": 1
+      }
+    },
+    "verdict": "RED",
+    "findings": [
+      "new pytest failed in leg A: tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+      "new pytest failed in leg A: tests/unit/execution/test_engine.py::test_engine_commits_through_the_real_oms_and_native_publication_on_one_store[rejected]",
+      "new pytest failed in leg A: tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome"
+    ],
+    "notes": []
+  },
+  "source_archive_pins_held_at_record": true,
+  "cause": "UNKNOWN. No attribution to Admin, source, environment or load. LegB clean is not cause resolution.",
+  "next": "Read-only exact failing-scope/native socket and normalized Store exception context diagnosis before any new diagnostic/source lease; preserve raw fail and all original assertions."
+}

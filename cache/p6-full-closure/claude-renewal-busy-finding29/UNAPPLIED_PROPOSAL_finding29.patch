@@ -1,0 +1,385 @@
+--- a/deploy/router/brain_startup_coordinator.py
++++ b/deploy/router/brain_startup_coordinator.py
+@@ -33,6 +33,7 @@
+ 
+ PUBLIC_PATH: Final = Path("/run/trader-brain-installed/providers.json")
+ OBSERVATIONS: Final = Path("/run/brain/startup")
++CALL_LEASES: Final = Path("/run/brain/calls")
+ BOOT_ID: Final = Path("/proc/sys/kernel/random/boot_id")
+ TIME_NAMESPACE: Final = Path("/proc/self/ns/time")
+ MOUNTINFO: Final = Path("/proc/self/mountinfo")
+@@ -48,6 +49,7 @@
+ _RENAME_NOREPLACE: Final = 1
+ _DIR_MODE: Final = 0o755
+ _FILE_MODE: Final = 0o444
++_LEASE_MODE: Final = 0o600
+ _SUPPORTED: Final = frozenset({"claude_cli", "agy_cli", "codex_cli", "grok_cli"})
+ _DIGEST: Final = re.compile(r"[0-9a-f]{64}")
+ _TIME_NAMESPACE: Final = re.compile(r"(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)")
+@@ -1370,6 +1372,52 @@
+     raise InstallationHeldError("INSTALLATION_COMPLETION_UNKNOWN")
+ 
+ 
++def _lease_file(info: os.stat_result) -> None:
++    """The Root helper's own provider-lease custody (brain_spawn_helper._require_lock)."""
++    if (
++        not stat.S_ISREG(info.st_mode)
++        or info.st_uid != 0
++        or stat.S_IMODE(info.st_mode) != _LEASE_MODE
++        or info.st_nlink != 1
++    ):
++        raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
++
++
++def _provider_busy(provider: str) -> bool:
++    """Actual Root helper provider lease held now: ordinary attestd CALL/sign-in work.
++
++    The helper holds LOCK_EX on calls/<provider>.lock for a whole leased connection,
++    so a VERSION probe would only be refused. A held lease defers this provider's
++    renewal alone; it is never a failure receipt or a fresh observation. This never
++    creates the lease file and releases a free lease before the probe. A lease taken
++    in between still fails that probe, which keeps aborting globally as before.
++    """
++    path = CALL_LEASES / (provider + ".lock")
++    try:
++        path.lstat()
++    except FileNotFoundError:
++        return False  # No helper lease file exists, so no lease can be held.
++    with _parent(path) as directory:
++        prior = os.stat(path.name, dir_fd=directory, follow_symlinks=False)
++        _lease_file(prior)
++        descriptor = os.open(
++            path.name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
++        )
++        try:
++            held = os.fstat(descriptor)
++            _lease_file(held)
++            if (prior.st_dev, prior.st_ino) != (held.st_dev, held.st_ino):
++                raise InstallationHeldError("INSTALLATION_FILE_CHANGED")
++            try:
++                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
++            except BlockingIOError:
++                return True
++            fcntl.flock(descriptor, fcntl.LOCK_UN)
++            return False
++        finally:
++            os.close(descriptor)
++
++
+ def _installed_due(
+     installed: tuple[str, ...],
+     rows: dict[str, dict[str, object]],
+@@ -1396,6 +1444,28 @@
+     )
+ 
+ 
++def _renew_provider(
++    inputs: _InstalledInputs,
++    trusted_release: BrainRelease,
++    profile: Profile,
++    rows: dict[str, dict[str, object]],
++    probe_started: int,
++) -> None:
++    """One due provider; a busy helper lease keeps only its exact retained row."""
++    provider = profile.provider
++    if _provider_busy(provider):
++        return  # Exact retained row only (age-filtered at publication); nothing invented.
++    try:
++        path = inputs.image.observe_brain_version(trusted_release, provider)
++    except inputs.image.VersionOperationalError as error:
++        _operational_row_failure(error)
++        rows.pop(provider, None)
++        return
++    if path != OBSERVATIONS / (provider + ".json"):
++        raise InstallationHeldError("INSTALLATION_OBSERVATION_REFUSED")
++    rows[provider] = _observation(_read(path), profile, inputs.release, probe_started)
++
++
+ def coordinate_installed(
+     trusted_release: BrainRelease,
+     *,
+@@ -1409,7 +1479,9 @@
+     Retained bytes/due/deadline are private native Root owner state, never caller
+     IPC/model/path/UID authority. The legacy selected-model API above is exact.
+     Common uncertainty aborts globally; only authentic completed CLI operational
+-    failures are isolated. Unsupported/failed providers remain unpinned UNKNOWN.
++    failures are isolated. An actually held helper provider lease (a busy slot)
++    defers only that provider: its exact retained row keeps aging and expires
++    normally. Unsupported/failed providers remain unpinned UNKNOWN.
+     """
+     inputs = _installed_inputs(trusted_release)
+     if _identity(inputs.image.verified_brain_release()) != _identity(trusted_release):
+@@ -1431,17 +1503,7 @@
+         probe_started = _mono()
+         if probe_started >= deadline:
+             raise InstallationHeldError("INSTALLATION_OPERATION_DEADLINE")
+-        try:
+-            path = inputs.image.observe_brain_version(trusted_release, provider)
+-        except inputs.image.VersionOperationalError as error:
+-            _operational_row_failure(error)
+-            rows.pop(provider, None)
+-            continue
+-        if path != OBSERVATIONS / (provider + ".json"):
+-            raise InstallationHeldError("INSTALLATION_OBSERVATION_REFUSED")
+-        rows[provider] = _observation(
+-            _read(path), profiles[provider], inputs.release, probe_started
+-        )
++        _renew_provider(inputs, trusted_release, profiles[provider], rows, probe_started)
+     if _identity(inputs.image.verified_brain_release()) != _identity(trusted_release):
+         raise InstallationHeldError("INSTALLATION_RELEASE_CHANGED")
+     after = _installed_inputs(trusted_release)
+--- a/tests/unit/deploy/test_brain_startup_coordinator.py
++++ b/tests/unit/deploy/test_brain_startup_coordinator.py
+@@ -5,6 +5,7 @@
+ from __future__ import annotations
+ 
+ import copy
++import fcntl
+ import hashlib
+ import json
+ import os
+@@ -14,12 +15,13 @@
+ import stat
+ import sys
+ import tempfile
+-from contextlib import suppress
++from contextlib import contextmanager, suppress
+ from pathlib import Path
+ from types import SimpleNamespace
+ from typing import TYPE_CHECKING, cast
+ 
+ import pytest
++from deploy.router import brain_runtime_policy as timing
+ from deploy.router import brain_startup_coordinator as coordinator
+ 
+ from trader.sys.service import brain_installation as consumer
+@@ -28,7 +30,7 @@
+ from trader_domain.clock import SystemClock
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Callable
++    from collections.abc import Callable, Iterator
+ 
+ _BOOT = "01234567-89ab-cdef-0123-456789abcdef"
+ _ROOT_CASES = ("publish-refresh", "custody", "mutation", "partial-write")
+@@ -241,6 +243,220 @@
+     )
+ 
+ 
++_LEASED = ("claude_cli", "codex_cli")
++_LEASE_FLAGS = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC
++
++
++class _VersionOperationalError(RuntimeError):
++    """Unit stand-in for the IMAGE class; no test raises it."""
++
++
++def _tester_lease_custody(calls: Path, patch: pytest.MonkeyPatch) -> None:
++    """Actual lease dir/files with the tester as owner; the uid0 rule is tested separately."""
++
++    @contextmanager
++    def parent(path: Path) -> Iterator[int]:
++        assert path.parent == calls
++        descriptor = os.open(calls, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++        try:
++            yield descriptor
++        finally:
++            os.close(descriptor)
++
++    owner = os.getuid()
++
++    def lease_file(info: os.stat_result) -> None:
++        if (
++            not stat.S_ISREG(info.st_mode)
++            or info.st_uid != owner
++            or stat.S_IMODE(info.st_mode) != 0o600
++            or info.st_nlink != 1
++        ):
++            raise coordinator.InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
++
++    patch.setattr(coordinator, "CALL_LEASES", calls, raising=False)
++    patch.setattr(coordinator, "_lease_file", lease_file, raising=False)
++    patch.setattr(coordinator, "_parent", parent)
++
++
++@pytest.fixture
++def leased(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
++    """Real flock helper-lease files under tester custody; unit IMAGE/publication DATA."""
++    calls = tmp_path / "calls"
++    calls.mkdir(mode=0o711)
++    observed = tmp_path / "observations"
++    observed.mkdir()
++    public = tmp_path / "providers.json"
++    state = SimpleNamespace(now=100, events=[], public=public, calls=calls)
++    release = _release()
++    profiles = tuple(
++        SimpleNamespace(
++            provider=provider,
++            uid=UID_OF[ProviderId(provider)],
++            pin="d" * 64,
++            version=SPECS[ProviderId(provider)].version_pin,
++            model_pattern="no-default-model",
++        )
++        for provider in _LEASED
++    )
++    policy = SimpleNamespace(profiles=profiles, installed_providers=lambda: _LEASED)
++
++    def observe(_trusted: object, provider: str) -> Path:
++        # Same per-connection LOCK_EX|LOCK_NB lease as brain_spawn_helper._LeasedPolicy.
++        state.events.append("observe:" + provider)
++        descriptor = os.open(calls / (provider + ".lock"), _LEASE_FLAGS, 0o600)
++        try:
++            os.fchmod(descriptor, 0o600)
++            try:
++                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
++            except BlockingIOError:
++                # Actual chain: refused lease -> mediator exit 1 -> non-operational held error.
++                raise RuntimeError("VERSION_MEDIATOR_FAILED") from None
++            row = coordinator._canonical(_row(provider, state.now))
++            (observed / (provider + ".json")).write_bytes(row)
++            return coordinator.OBSERVATIONS / (provider + ".json")
++        finally:
++            os.close(descriptor)
++
++    def read(path: Path, _limit: int = 4096, _mode: int = 0o444) -> bytes:
++        if path.name == "root.trust.json":
++            return _receipt()
++        return (public if path == coordinator.PUBLIC_PATH else observed / path.name).read_bytes()
++
++    def publish(value: dict[str, object]) -> Path:
++        state.events.append("publish")
++        public.write_bytes(coordinator._canonical(value) + b"\n")
++        return coordinator.PUBLIC_PATH
++
++    image = SimpleNamespace(
++        VersionOperationalError=_VersionOperationalError,
++        observe_brain_version=observe,
++        verified_brain_release=lambda: release,
++        BRAIN_POLICY=Path("/unit/fixed-policy.py"),
++        _image_module=lambda *_args: SimpleNamespace(
++            RootPolicy=SimpleNamespace(from_paths=lambda _path: policy)
++        ),
++        _RUNTIME_POLICY=SimpleNamespace(load=timing.defaults),
++    )
++    mountinfo = tmp_path / "mountinfo"
++    mountinfo.write_text(
++        "1 2 0:3 / /run/trader-brain-installed rw - tmpfs none rw\n", encoding="utf-8"
++    )
++    monkeypatch.setattr(coordinator, "MOUNTINFO", mountinfo)
++    _tester_lease_custody(calls, monkeypatch)
++    monkeypatch.setattr(coordinator, "_root", lambda: None)
++    monkeypatch.setattr(coordinator, "_image", lambda: image)
++    monkeypatch.setattr(coordinator, "_read", read)
++    monkeypatch.setattr(coordinator, "_publish", publish)
++    monkeypatch.setattr(coordinator, "_mono", lambda: state.now)
++    monkeypatch.setattr(coordinator, "_boot_id", lambda: _BOOT)
++    monkeypatch.setattr(coordinator, "_time_namespace", lambda: "time:[12345]")
++    return state
++
++
++@contextmanager
++def _attestd_call(calls: Path, provider: str) -> Iterator[None]:
++    """A separate open file description holds the real helper lease: a CALL in flight."""
++    descriptor = os.open(calls / (provider + ".lock"), _LEASE_FLAGS, 0o600)
++    try:
++        os.fchmod(descriptor, 0o600)
++        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        yield
++    finally:
++        os.close(descriptor)
++
++
++def _measured(public: Path) -> dict[str, object]:
++    rows = cast("list[dict[str, object]]", json.loads(public.read_bytes())["observations"])
++    return {cast("str", row["provider_id"]): row for row in rows}
++
++
++def test_busy_provider_lease_defers_only_its_renewal_and_keeps_exact_retained_row(
++    leased: SimpleNamespace,
++) -> None:
++    """Finding 29: one in-flight CALL must not abort renewal of every provider."""
++    assert (
++        coordinator.coordinate_installed(_release(), generation_mono_ns=0)
++        == coordinator.PUBLIC_PATH
++    )
++    retained = leased.public.read_bytes()
++    prior = _measured(leased.public)
++    # Actual policy: age 300 s, lead 135 s; aligned rows are both due and still fresh.
++    leased.now = 165 * 1_000_000_000 + 100
++    leased.events.clear()
++    with _attestd_call(leased.calls, "codex_cli"):
++        assert (
++            coordinator.coordinate_installed(_release(), generation_mono_ns=0, retained=retained)
++            == coordinator.PUBLIC_PATH
++        )
++    assert leased.events == ["observe:claude_cli", "publish"]
++    rows = _measured(leased.public)
++    assert cast("dict[str, object]", rows["claude_cli"])["measured_mono_ns"] == leased.now
++    assert rows["codex_cli"] == prior["codex_cli"]  # Exact retained row, nothing invented.
++    _data, measured = coordinator.read_installed_projection(
++        _release(),
++        generation_mono_ns=0,
++        started_mono_ns=leased.now,
++        retained=retained,
++        expected_sha256=hashlib.sha256(leased.public.read_bytes()).hexdigest(),
++    )
++    assert measured == (("claude_cli", leased.now), ("codex_cli", 100))
++    retained = leased.public.read_bytes()
++    leased.events.clear()
++    coordinator.coordinate_installed(
++        _release(), generation_mono_ns=0, retained=retained, due=("codex_cli",)
++    )
++    assert leased.events == ["observe:codex_cli", "publish"]  # Free lease: real probe again.
++    assert {
++        provider: cast("dict[str, object]", row)["measured_mono_ns"]
++        for provider, row in _measured(leased.public).items()
++    } == {"claude_cli": leased.now, "codex_cli": leased.now}
++
++
++def test_busy_provider_lease_never_extends_an_expired_retained_row(
++    leased: SimpleNamespace,
++) -> None:
++    coordinator.coordinate_installed(_release(), generation_mono_ns=0)
++    retained = leased.public.read_bytes()
++    leased.now = 300 * 1_000_000_000 + 101  # Both retained rows are past the actual age.
++    leased.events.clear()
++    with _attestd_call(leased.calls, "codex_cli"):
++        coordinator.coordinate_installed(_release(), generation_mono_ns=0, retained=retained)
++    assert leased.events == ["observe:claude_cli", "publish"]
++    assert list(_measured(leased.public)) == ["claude_cli"]
++
++
++def test_unprotected_provider_lease_is_refused_globally_never_treated_as_idle(
++    leased: SimpleNamespace,
++) -> None:
++    target = leased.calls.parent / "foreign.lock"
++    target.write_bytes(b"")
++    target.chmod(0o600)
++    (leased.calls / "codex_cli.lock").symlink_to(target)
++    with pytest.raises(coordinator.InstallationHeldError, match="CUSTODY_REFUSED"):
++        coordinator.coordinate_installed(_release(), generation_mono_ns=0)
++    assert "observe:codex_cli" not in leased.events
++    assert "publish" not in leased.events
++
++
++@pytest.mark.parametrize(
++    ("mode", "uid", "nlink"),
++    [
++        (stat.S_IFREG | 0o644, 0, 1),
++        (stat.S_IFLNK | 0o777, 0, 1),
++        (stat.S_IFIFO | 0o600, 0, 1),
++        (stat.S_IFREG | 0o600, 1000, 1),
++        (stat.S_IFREG | 0o600, 0, 2),
++    ],
++)
++def test_provider_lease_custody_is_the_root_helper_lock_rule(
++    mode: int, uid: int, nlink: int
++) -> None:
++    coordinator._lease_file(os.stat_result((stat.S_IFREG | 0o600, 1, 1, 1, 0, 0, 0, 0, 0, 0)))
++    with pytest.raises(coordinator.InstallationHeldError, match="CUSTODY_REFUSED"):
++        coordinator._lease_file(os.stat_result((mode, 1, 1, nlink, uid, 0, 0, 0, 0, 0)))
++
++
+ def _native_publish(root: Path, patch: pytest.MonkeyPatch) -> list[str]:
+     target = root / "providers.json"
+     patch.setattr(coordinator, "PUBLIC_PATH", target)

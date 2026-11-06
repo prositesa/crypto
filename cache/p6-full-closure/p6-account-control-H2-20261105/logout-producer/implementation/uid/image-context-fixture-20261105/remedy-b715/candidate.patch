@@ -1,0 +1,47 @@
+--- a/tests/unit/deploy/test_image_context.py
++++ b/tests/unit/deploy/test_image_context.py
+@@ -153,7 +153,10 @@
+ ) -> None:
+     pins = {
+         "brain_account_homes.py": (
+-            "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959"
++            "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
++        ),
++        "brain_account_operations.py": (
++            "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed"
+         ),
+         "brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+     }
+@@ -168,6 +171,7 @@
+         "Dockerfile",
+         "bootstrap.toml",
+         "brain_account_homes.py",
++        "brain_account_operations.py",
+         "brain_clock_probe.py",
+         "brain_release.py",
+         "brain_root_policy.py",
+@@ -185,11 +189,11 @@
+         "wrappers.sh",
+     }
+     assert set(build.ROUTER_FILES) == router
+-    assert len(router) == 19
++    assert len(router) == 20
+     assert set(output) == router | {build.MANIFEST, "safe-box-wheels/safebox.lock"} | {
+         "safe-box-wheels/" + name for name in WHEEL_NAMES
+     }
+-    assert len(output) == 25
++    assert len(output) == 26
+     document = json.loads(output[build.MANIFEST])
+     for name, expected in pins.items():
+         assert output[name] == source["deploy/router/" + name]
+@@ -198,7 +202,9 @@
+     assert output["safe-box-wheels/safebox.lock"] == synthetic.source[build.SAFEBOX_LOCK]
+ 
+ 
+-@pytest.mark.parametrize("name", ["brain_account_homes.py", "brain_clock_probe.py"])
++@pytest.mark.parametrize(
++    "name", ["brain_account_homes.py", "brain_account_operations.py", "brain_clock_probe.py"]
++)
+ def test_account_factory_module_cannot_be_missing_from_frozen_context(
+     synthetic: SyntheticData,
+     name: str,

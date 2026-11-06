@@ -1,0 +1,29 @@
+{
+  "classification": "STATIC ONLY nativeUNRUN",
+  "parent12unchanged": true,
+  "changed_paths_only": [
+    "src/trader_safebox/attestd/helper_client.py",
+    "tests/safebox/attestd/test_helper_client.py"
+  ],
+  "helper_body_exact_after_removing_only_historical_current_require": true,
+  "all_other_helper_named_nodes_AST_exact": true,
+  "all_old_whole_helper_test_named_nodes_AST_exact": true,
+  "all_old_assertions_retained": true,
+  "old_assert_count": 54,
+  "new_assert_count": 79,
+  "normal_RUN_STATUS_CLOCK_native_closure": "unchanged helper nodes; all10otherfiles byteexact including harness41nativeClock nodes",
+  "literal_param_names": [
+    "scenario"
+  ],
+  "reserved_request": false,
+  "new_cases": [
+    "historical",
+    "current-domain",
+    "current-boot",
+    "rollback",
+    "peer-change",
+    "native-peer"
+  ],
+  "AST_expected_count": 6,
+  "delta_added_deleted": 173
+}

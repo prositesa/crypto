@@ -1,0 +1,24 @@
+{
+  "args": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "mypy",
+    "--strict",
+    "--explicit-package-bases",
+    "--no-incremental",
+    "--config-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\image-context-fixture-20261105\\remedy-b715\\originals\\pyproject.toml",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\v3\\static-projection\\tests\\unit\\deploy\\test_image_context.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\image-context-fixture-20261105\\remedy-b715\\files\\tests\\unit\\deploy\\test_image_context.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\v3\\static-projection\\scripts\\deploy\\build_image_context.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\image-context-fixture-20261105\\remedy-b715\\originals\\scripts\\deploy\\build_image_context.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\v3\\static-projection\\tests\\unit\\deploy\\test_image_context.py"
+  ],
+  "exit": 1,
+  "output": "tests\\unit\\deploy\\test_bundle.py:26: error: Module \"deploy.router\" has no attribute \"release_manifest\"  [attr-defined]\ntests\\unit\\deploy\\test_bundle.py:27: error: Skipping analyzing \"scripts.deploy\": module is installed, but missing library stubs or py.typed marker  [import-untyped]\ntests\\unit\\deploy\\test_bundle.py:116: error: Returning Any from function declared to return \"bytes\"  [no-any-return]\ntests\\unit\\deploy\\test_image_context.py:24: error: Module \"deploy.router\" has no attribute \"release_manifest\"  [attr-defined]\ntests\\unit\\deploy\\test_image_context.py:25: error: Skipping analyzing \"scripts.deploy\": module is installed, but missing library stubs or py.typed marker  [import-untyped]\ntests\\unit\\deploy\\test_image_context.py:25: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports\ntests\\unit\\deploy\\test_image_context.py:56: error: Returning Any from function declared to return \"Path\"  [no-any-return]\ntests\\unit\\deploy\\test_image_context.py:711: error: Returning Any from function declared to return \"int\"  [no-any-return]\ntests\\unit\\deploy\\test_image_context.py:723: error: Returning Any from function declared to return \"tuple[int, ...]\"  [no-any-return]\nFound 8 errors in 2 files (checked 1 source file)\n",
+  "candidate_sha256": "c6524bda48e40e73c74be84a9e69eee3522c15e152dec1a9f976b302504e7a35",
+  "actual_builder_shadow_sha256": "e945514adbaefa844f1170345eae04d52bffa38d28cdb396446acf03955f53a8"
+}

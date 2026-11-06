@@ -1,0 +1,70 @@
+{
+  "status": "CLOSED0_INDEPENDENT_COMPANION_SOURCE_ONLY_NATIVE_UNRUN",
+  "reviewer": "p6_parent_failure_cleanup NONAUTHOR Root serialized3",
+  "prepared_sha256": "859e178b443f6d46d94fa62578b94ca2029fa9aabd7219c749ea40299b3fa05a",
+  "actual_parent": "60abde459d105332a07ff2518aa62757930e41db",
+  "companion_proof": {
+    "tests/architecture/rules/scope_sb.py": {
+      "sha256": "1233ee676f12ccf19c9654ddb1fb99d775aa871f2c226cb300e982a8e69fe1e8",
+      "original_sha256": "f53135b25e916bb37b48677092f320cb5b682e6debd926a804adb8e8a0fc0023",
+      "Grant_rows": 106,
+      "all_AST_exact_except_Grant_plan_why": true
+    },
+    "tests/architecture/rules/scope_brain.py": {
+      "sha256": "4ea3f8d8bbb130640a45bb0f4aa05b6e612fb1134624d161863aa020a7d36138",
+      "original_sha256": "615515ecfa730fe69f42b1e8290dfc8f915cf712e2972db2d3e006c56891cfd0",
+      "Grant_rows": 12,
+      "all_AST_exact_except_Grant_plan_why": true
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "sha256": "0d4cc07006492e111109b3c460717385abe6ce98e395ac6b5c60df76f5c47b1c",
+      "rows": 295,
+      "only_FILE_SHA_changes": [
+        "src/trader_safebox/attestd/protocol.py",
+        "tests/safebox/attestd/test_protocol.py",
+        "src/trader_safebox/attestd/server.py",
+        "tests/safebox/attestd/test_server.py",
+        "src/trader_safebox/attestd/helper_client.py",
+        "tests/safebox/attestd/test_helper_client.py",
+        "src/trader_safebox/attestd/account_core_rpc.py",
+        "src/trader_safebox/attestd/account_execution.py",
+        "src/trader_safebox/attestd/account_protocol.py",
+        "tests/safebox/attestd/test_account_execution.py"
+      ],
+      "all_metadata_kinds_PIN_INVAR_deps_order_exact": true
+    }
+  },
+  "mechanical29join": {
+    "Core14": {
+      "files": 14,
+      "review_sha256": "9286867b365eb8475257b443600b4e765eeb68f927b667a0fbac73c161c4766d",
+      "pins_exact": true,
+      "scope": "mechanical join only, reuse priorreview; NO ownRoot3 rereview"
+    },
+    "UID12": {
+      "files": 12,
+      "review_sha256": "d3805d7359c9321d0e48834baa9cb811bbd7c3ceb3d26bafd80252a5d954375b",
+      "pins_exact": true,
+      "scope": "mechanical join only, reuse priorreview; NO ownRoot3 rereview"
+    },
+    "Root3": {
+      "files": 3,
+      "review_sha256": "425f30feef7330719bac4a3147397f5060c95a97c97aa7252f8b763b6d78bf5c",
+      "pins_exact": true,
+      "scope": "mechanical join only, reuse priorreview; NO ownRoot3 rereview"
+    }
+  },
+  "findings": [],
+  "assessment": [
+    "Scope3way retains actual615515 imports-only nativeSocket row. All Grant identity/count/order/PINNED/packages/functions AST exact after normalizing ONLY Grant plan/why strings. No new raw grant/endpoint/channel/UID permission.",
+    "Metadata actual UID helper reuses fixed /run/brain/helper.sock, current nativeRoot authentication and same sock_connect/sendall. CoreRPC reuses existing core_custody fixed Core1001 socket with peer/EOF/ancillary/deadline checks; closed history/lookup-complete data actions, no STATUS borrowing. Core nativeSocket peer checks fit retained imports-only row.",
+    "Manifest exactly10 existing FILE hashes bind six frozenUID sources+four whole tests; original295 row order/kinds/metadata/PIN/INVAR/deps exact. No TW1 policy/frozencheck change.",
+    "Prior reviews928686/d3805d/425f30 reused against all29 exactbytes; no own Root3 semantic review by author."
+  ],
+  "notes": [
+    "ACKafter string concatenation in why prose lacks whitespace; harmless documentation typo, no product or grant effect, no source edit.",
+    "First report script guessed Root3 review basename UID; actual independent root reviewer basename ROOT verified by exact425f30 SHA. This was reviewer path lookup only, no source/test failure."
+  ],
+  "limits": "No tests/import/native/branch/HANDOFF/source writes. Sourceonly companion approval, not assembled architecture/native/SIZE/release acceptance; >=CORE/TW7/SafeBox/IMAGE obligations retained.",
+  "before_after_pins_held": true
+}

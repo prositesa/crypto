@@ -1,0 +1,63 @@
+{
+  "status": "MINIMAL_CONTROL_CANCEL_FIXTURE_V3_READY_AUTHOR_STOPPED_NATIVE_UNRUN",
+  "source_basis": {
+    "status": "ACTUAL_896_32PASS9FAIL_PRESERVED_BEFORE_EDIT",
+    "head": "896d459aa1c227ff41249963f71053e9616aa23c",
+    "ZIP_sha256": "3193c693236599caec7295b8e1a005d432dcf15f349ca9f251970a2473bafdc4",
+    "manifest_file_count": 2284,
+    "router_raw_sha256": "2f440c3e16bc58cbf9a1d1c10e4f25dca89c07c58f8955734563a28decabac2c",
+    "summary_sha256": "b1bf307721a2759d2b334fd47faa807e160b6be8556ddcb8dcff5d407c83464d",
+    "router": {
+      "run": "/data/test-runs/P6-CHECKPOINT-CONTROL-AFFECTED41-ARM-20261105T220152Z",
+      "stale_lock": "",
+      "swept": [],
+      "host": "root@172.31.0.3",
+      "removed": true
+    },
+    "old_fixture_sha256": "7a307b9f296284573ac7d2f8bf607a517e8fa2b0667ecc5d126c757a4eea8532",
+    "own_failed5": [
+      "tests/unit/brain/test_account_operation_control.py::test_already_received_cancel_is_dispatched_before_completed_result_notification",
+      "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[account_id]",
+      "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[context_sha256]",
+      "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[operation_id]",
+      "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[start_nonce]"
+    ],
+    "native_actual_cause": "All5 expose ValidationError provider_id is_instance_of ProviderId at cancellation() .model_validate(fields), beforequeuecontrol. DATAhelper emittedjsondict thenusedstrictPythonAPI. PriorresultJSONfix confirmed2ownformerfailedcases nowPASS. No productiondefect shown.",
+    "preserve": "Earlier7RED4776/9347 andactual32P9F retained; no5passinference yet/no2passreplay."
+  },
+  "candidate": {
+    "path": "tests/unit/brain/test_account_operation_control.py",
+    "original896_sha256": "7a307b9f296284573ac7d2f8bf607a517e8fa2b0667ecc5d126c757a4eea8532",
+    "sha256": "9376a380297971d58b3945d71db0ad0960426306e350efa1020f1e2b3d9a8f31",
+    "whole_lines": 357,
+    "additions": 1,
+    "deletions": 1
+  },
+  "remedy": "ONLY AccountOperationCancelV1.model_validate(fields)\u2192model_validate_json(canonical_bytes(fields)); existingcanonical import/ResultJSONfix retained. Same serializedJSONDATA payload parsed through actualwire boundary. No schema/enum/tuple coercion flags/authority/default/cap/budget change.",
+  "preservation": {
+    "entiremodule_AST_afteronlyone_call_exact": true,
+    "allasserts_payloads_params_functionnames_imports_cleanup_ACK_holds_budgets_exact": true,
+    "production_unchanged": true,
+    "affected_callers_only": [
+      "test_foreign_cancel_never_cancels_the_owned_operation",
+      "test_already_received_cancel_is_dispatched_before_completed_result_notification"
+    ],
+    "prior2passing_cases_secondrun_shutdown_not_rerun": true
+  },
+  "evidence": "Actualnative896 raw shows original ValidationError in cancellationhelper BEFORE queue/controlhandling for all5. This is confirmednewfixture Python-vsJSON boundary issue, no productiondefect shown. Earlier4776/9347RED retained and actual32PASS9FAIL notupgraded.",
+  "static": {
+    "Ruff_fixture": "GREEN",
+    "format_fixture": "GREEN",
+    "strict_mypy_fixture": "GREEN",
+    "exact896_criticaldeps_shadow_pins": {
+      "src/trader_harness/supervisor/account_control.py": "9629b0f86bc5b20ec59479ef3111920654d3e1a79276d67e022ad261baa22f6c",
+      "src/trader_harness/supervisor/control_worker.py": "530ab33e6b91eb5c1b6a6ef3d9e3e98583f722ca5a6405ff045fa2ccfade7da4",
+      "src/trader_domain/brain_wire.py": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682",
+      "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+      "tests/safebox/attestd/test_account_execution.py": "f98bf8539161f3e1a964b77b0a9c30a903d198cc950b392ae40be97d8a193046"
+    }
+  },
+  "selectors": "FAILED5_SELECTORS.txt exactown5failedcases; no7/32/320replay.",
+  "native": "UNRUN. Independentreview beforeRootadoption and actualfailed5ONLYqualification. No source/gate/phaseacceptance inferred.",
+  "scope": "OneWHOLEfixture callonly; no actualbranch/HANDOFF/productABI/rules/manifest/credentials/CLI/native edits."
+}

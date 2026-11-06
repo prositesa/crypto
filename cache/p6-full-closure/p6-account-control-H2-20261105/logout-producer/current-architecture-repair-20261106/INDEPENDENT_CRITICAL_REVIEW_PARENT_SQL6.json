@@ -1,0 +1,57 @@
+{
+  "status": "CLOSED0_BOUNDED_SOURCE_REVIEW_NATIVE_UNRUN",
+  "reviewer": "parent_failure_cleanup independent non-author SQL6",
+  "source_ready_sha256": "ed3165377c04aca726f0ffc9dbdd40cbf957b95c7b6c10c2fc5b4c61c453b07e",
+  "freeze_sha256": "aec4880589e3157e2371e9153a7c6c5baf7dc7ce2f04ecfdf8c47f7c5f59f9ea",
+  "files": {
+    "src/trader/store/runtime.py": "781df4b83e49565ce980ce8ac239b3ae2d4236c2a0d7b92e3c24e9381861976c",
+    "src/trader/sys/service/admin_composition.py": "5b7f484d384668c73cae7f936aeb23436609a49f79d27693cf80fc898cde26e5",
+    "src/trader/sys/service/app.py": "01ef192e973e9f25c11b0b865c909ae7efbe29074eccbcefe179377bfcc87a9f",
+    "tests/unit/service/test_admin_composition.py": "74c8579a6b59f72397e270e6274b05a8f0389c4bdaf1672b37d8ab6c3bea8740",
+    "tests/unit/service/test_safety_provision_entry.py": "eab4f60cd0f58d17f32f439b7eec2a7879edd8e3d5ed102591b4b15fd0429158",
+    "tests/unit/store/test_execution_runtime.py": "863c105d95c00d784c4b721e63904bb0335b62c8121a27182c7040aae9dffec2"
+  },
+  "originals": {
+    "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+    "src/trader/sys/service/admin_composition.py": "a4ba59e45d7880c067e7891b1265393f56cd15d3e87d9716278e97c36cf9bb93",
+    "src/trader/sys/service/app.py": "4dc8abef9546d39def330be64e06dfb8599baf1880af649b2f629d056f5d6d33",
+    "tests/unit/service/test_admin_composition.py": "15776a80e5afd8fd85f7072df769f528ea57196ab0abed4d2d8821d8ff6e749c",
+    "tests/unit/service/test_safety_provision_entry.py": "b78a001ad4d216a8d9f963c4f70d216e4101819853d3ae39639479eae51e6c23",
+    "tests/unit/store/test_execution_runtime.py": "db62afbe56d6139a53870cb6322bfd2e1538ee1b5af0f7be299af559376e5944"
+  },
+  "independent_AST_changed_original_functions": {
+    "src/trader/store/runtime.py": [],
+    "src/trader/sys/service/admin_composition.py": [
+      "AdminServerFactory.__call__"
+    ],
+    "src/trader/sys/service/app.py": [
+      "_provision_entry"
+    ],
+    "tests/unit/service/test_admin_composition.py": [],
+    "tests/unit/service/test_safety_provision_entry.py": [],
+    "tests/unit/store/test_execution_runtime.py": []
+  },
+  "findings": [],
+  "source_assessment": [
+    "Only sqlite3.Error normalized inside trader.store.runtime into existing fixed StoreError OPEN_FAILED fromNone. Core direct SQL imports removed without aliases/rule exemption/broadcatch. All old runtime methods exact.",
+    "Admin wraps preparation and strict open only; existing SAFETY_HELD health, noauthority, borrowedStore and shutdown/cleanup maps retained.",
+    "Provision outer boundary includes actual Store construction/open/body/closing. Close exceptions are included by context ordering. Existing refusal75/log behavior retained, no schema/default/budget change.",
+    "All original whole3 test named function/decorator/assert AST exact. Seven new cases use real temporary Writer SQLite syntax errors; controlled lifecycle hooks do not fake returned financial/database facts. Five sibling errors are exception identity DATA controls.",
+    "Open fault pins are captured AFTER legitimate preparation; native SQL failure is before post-failure comparison. Admin writer health and provision real owner closure are asserted."
+  ],
+  "actual_RED": {
+    "source": "f324",
+    "summary": "87PASS2FAIL",
+    "log_prefix": "520952",
+    "SQL_failure": "two direct Core sqlite3 imports in import-contract output",
+    "other_failure": "ScopeBrain socket-grant issue remains separate Root-owned scope; not fixed/waived by SQL6",
+    "qualification": "Original architecture RED preserved; all new12 native UNRUN."
+  },
+  "limits": [
+    "Native Store semantics need actual x86/ARM run. Failure hooks and DATA guards do not prove daemon/peer/auth/production authority.",
+    "SOURCE_READY reserve_to_400 is arithmetic only, no universal development cap or actual release-classifier receipt.",
+    "Whole phase/integrated batch/current architecture/full gates still required. Bounded unchanged6 source review reusable later."
+  ],
+  "review_tooling_correction": "First local AST checker used suffix admin_composition.py, accidentally matching test_admin_composition.py; explicit exact path corrected. No source change or test execution; all asserted hashes held.",
+  "actions": "Read/hash/AST only; no imports/tests/native/source/branch/HANDOFF edits."
+}

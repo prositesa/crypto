@@ -1,0 +1,12 @@
+{
+  "finding": "Root accepted UID static critical UNKNOWN phase/prefix relation",
+  "predecessor_READY_sha256": "ba7f364a7f614ea31536cd534664dc8e59a86a81cd91ca949730fec1330eb963",
+  "predecessor_FREEZE_sha256": "caff13229249b53250e391219a974899396c2242b67101018ed06fac350fadc3",
+  "counterexamples": [
+    "initialclaim+UNKNOWN fabricated phases",
+    "LOGOUT_FINISHED+UNKNOWN empty phases discards recorded receipt"
+  ],
+  "legitimate": "VERIFY_STARTED+UNKNOWN two phases without separately persisted verifier-finished is allowed by actual run",
+  "native": "UNRUN",
+  "scope": "same3 only; helper/RUN unchanged"
+}

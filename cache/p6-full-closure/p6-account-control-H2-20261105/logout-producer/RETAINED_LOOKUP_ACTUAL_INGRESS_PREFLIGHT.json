@@ -1,0 +1,67 @@
+{
+  "status": "READONLY_ACTUAL_INGRESS_PREFLIGHT_ROOT_CLAIM_REQUIRED",
+  "base": "76ee875d79e3eb2f529c5eecc1f0ec8f7c6a788c",
+  "finding": "No existing independentlyusable metadataLOOKUP controlentry. Existing Admin identicalrequest replay returnsretained_action metadata withoutrequestingRoot; runtime/controlworker onlyRUN/CANCEL; attestd protocol/server onlyAccountOperationRequest execute path. Thus19path internalAPIs alone are NOTwholeusable runtimeproducer.",
+  "minimal_entrypoint": "Reuse actualauthenticated portal existingACCOUNT_SIGNOUT/ACCOUNT_REMOVE identicalrequest_id replay as explicitrequest forhistoricalmetadata; no new usercommand/noautomaticretry/rebootspawn. BrainAdmin validates originalHUMANancestor exactaction viaretained_action then schedules separate LOOKUP only if latestUNKNOWN and originalDISPATCH_CLAIMEDrequest exists. Reply remainsdeferred/historymetadata; no newHUMAN/tombstone/intent/approval or effect. Actual target session must exist; absent runner returnsHELD and noqueue/guessedcontext.",
+  "concrete_flow": [
+    "BrainAdmin._action existingretained_action branch derivesnativeverifiedoperationID/provider/account andoriginalrequesthash then invokes AccountOperationOwner.request_lookup(actualcurrentrunnersession). No callerDTO/nativependingrestore.",
+    "Owner/runtime actualsession/currentHELLO check sends distinct actionLOOKUP DATA over existingCore\u2192runner SIGNOUT controlchannel. No nestedRUN/new effectdeadline and no AccountOperationRequestV1 reuse asdispatch.",
+    "ControlWorker distinctLOOKUP handler underexistingsoleInvocationSession pump owns separateboundedmetadata task+requestnonce; never uses _operation task/debt state or dropspendingRUN/STATUSreports. Foreignsession/account/duplicate replies rejected; lookupcancellation closesonlylookup connection and is not physicalcleanupACK.",
+    "AccountOperationClient.lookup_metadata uses capturedcurrentHELLO/provider/version/tree/nativeUID1120 peer and actualframe_timeout_ms/cancel_timeout_ms alreadyinconstructor. New dedicated closed attestd request mapsLOOKUP, neverexecute(). Originalrequest/expiry obtainedONLYnativeCorehistoryRPC byUIDowner.",
+    "attestd.protocol.decode_request +AttestServer distinctlookupconnection authenticateactualrunnerUID/provider; call alreadywiredself._account_operations.lookup_metadata, no new runtimefactory needed. Shared actualHelperClient/AccountCoreRpc/Clock/budgets remain existingruntimecomposition.",
+    "UID verifiesnativeCorehistory +nativeRootreply throughprivatepurpose-boundregistry; complete_lookup fsyncs lateUNKNOWN then sends boundedmetadata receipt to harness. Harness forwards DATA report undernew LOOKUP_RESULT shape; Core onlycorrelatesagainstalreadyfsyncedrecord, cannotappend/cleardebtfromrunnerreport."
+  ],
+  "wire_proposal": {
+    "CoreToRunner": "ExistingLinkVerb.SIGNOUT newclosedbody {account_operation_version:1,action:LOOKUP,operation_id:Sha256Hex,provider_id:ProviderId,account_id:AccountId,session_start_nonce:Nonce,lookup_nonce:Nonce}. CurrentHELLO nonce distinctfromoriginalhistoricalstart_nonce; exactstrictfields. No originalRUNnested/no30s/currenteffectpermit.",
+    "RunnerToAttestd": "Newdistinct account.operation.lookup.v1 closedrequest same7fields inclformat replacinglinkversion marker; nativepeerprovider mustmatchprovider_id. CorehistoryRPC suppliesoriginalrequest/claim, calleroperationIDonlykeyDATA. Literalfields mustfinalfreeze beforelease.",
+    "RunnerToCore": "ExistingLinkVerb.STATUS_REPORT newclosedmetadata shape {account_operation_version:1,action:LOOKUP_RESULT,operation_id,provider_id,account_id,session_start_nonce,lookup_nonce,record_hash,stage:UNKNOWN,result_sha256}; recordhash bindsactualalreadyfsyncedlatehistory, no result/effectsuccess orcleanuptruth fromrunner. Refusal/channelerrors use ownedtask failure/deferred path, neverforgeUNKNOWNrecordhash.",
+    "grant_scope": "Newpurpose ACCOUNTOP_METADATA_LOOKUP declaredcompanions, notSTATUSpurposeborrow. ExistingSIGNOUT/STATUS_REPORT envelopes reusedbutdistinctclosedDATA action; directiontables and alloldschemas/params unchanged. No newLinkVerb required; assesswiremutants/fullscope."
+  },
+  "budgets": "Actual harnessControlWorker constructor alreadypassesexplicitframe_timeout_ms/cancel_timeout_ms toAccountOperationClient; currentHELLO/nativeClock checks. UID existing IMAGE AttestdBudgets onSAMEClock. Wholelookup nativeIO boundedbyactualfreshframebudget; original30simmutable no model/HUMAN6000borrow/default.",
+  "additional_paths": {
+    "E11": [
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/sys/service/brain_admin.py",
+      "tests/unit/brain/test_admin.py"
+    ],
+    "UID": [
+      "src/trader_safebox/attestd/protocol.py",
+      "src/trader_safebox/attestd/server.py",
+      "tests/safebox/attestd/test_protocol.py",
+      "tests/safebox/attestd/test_server.py"
+    ],
+    "harness": [
+      "src/trader_harness/supervisor/control_worker.py",
+      "src/trader_harness/supervisor/account_control.py",
+      "tests/unit/brain/test_account_operation_control.py"
+    ]
+  },
+  "pins": {
+    "src/trader/agent/brain/runtime.py": "c5c9b72609f813650f411c5c730fdc7de585f85fbcca213d0fba8b85eadd90a4",
+    "src/trader/sys/service/brain_admin.py": "18b5ae0c0018216502efee2d9045ec3de765d483db321c27f5ac4aa6c46ec43b",
+    "tests/unit/brain/test_admin.py": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd",
+    "src/trader_safebox/attestd/protocol.py": "7ec3a7be956cf4d08043f1951d363506262e83d0ce3966cff54b343d13113f78",
+    "src/trader_safebox/attestd/server.py": "df80425e06245bad73edb3899acf0170a31f7c7af5419ad5c488e94843820d85",
+    "tests/safebox/attestd/test_protocol.py": "01fc5fd642a943e19f0c8ea1cb41a641f125a0df58a3910961e0fd0049e5b0da",
+    "tests/safebox/attestd/test_server.py": "efd93d98ba2493b927e2f029a181d36f2b8c368c3a1427e02e7c8c708d7bd39b",
+    "src/trader_harness/supervisor/control_worker.py": "530ab33e6b91eb5c1b6a6ef3d9e3e98583f722ca5a6405ff045fa2ccfade7da4",
+    "src/trader_harness/supervisor/account_control.py": "9629b0f86bc5b20ec59479ef3111920654d3e1a79276d67e022ad261baa22f6c",
+    "tests/unit/brain/test_account_operation_control.py": "9376a380297971d58b3945d71db0ad0960426306e350efa1020f1e2b3d9a8f31"
+  },
+  "path_count_additional": 10,
+  "total_proposed_paths": 29,
+  "scope_limit": "No sourceimplementation untilRoot expands19\u219229 and ACKsclosedwire fields. Three tests existingwholemodules retained; no CLI/rawcredentials/newprovider/newmount/newkey. Actualruntime.py NOTadditional: existingnativeHelperAccountExecution injection alreadypresent, but verifydispatchsameobject in meaningfultests.",
+  "evidence_locations": [
+    "BrainAdmin._action:957 retainedmetadataearlyreturn",
+    "ControlWorker AccountOperationTransport.execute/cancel and RUN/CANCEL dispatch only",
+    "AccountOperationClient.__init__:387 requiredexplicitframe/cancel budgets/currentHELLO",
+    "AttestServer._account_operation_connection callsowner.execute, protocol.decode_request closedtypes",
+    "AccountOperationOwner.recover UNKNOWN preservesrequest/claim inactualjournal"
+  ],
+  "acceptance_needed": [
+    "ActualportalidenticalHUMANrequest\u2192Corecontrol\u2192sameactualrunner\u2192attestd\u2192RootLOOKUP\u2192nativeCorelateUNKNOWN\u2192metadatareport integratedtest, bothrestart/expiredoldcontext, zeroCLI/effect/approval/tombstone",
+    "UnrelatedinflightRUN/session/status preserved; newercurrent/account unaffected; replay/latecancel/taskfailure no physical/Corecleandebtclear",
+    "No HELDprofilepermission shortcut; originalRootRUN replaystaysUNKNOWN, missingrunner/custody/budget failclosed"
+  ],
+  "actions": "Read-only actualGit/sourcepath/hash inspection, cachedesignonly; no tests/imports/native/branch/HANDOFF/Claude10path edits."
+}

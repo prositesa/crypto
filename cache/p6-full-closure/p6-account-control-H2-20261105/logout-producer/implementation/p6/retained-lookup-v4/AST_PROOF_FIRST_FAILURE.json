@@ -1,0 +1,4 @@
+{
+  "status": "UNQUALIFIED_STATIC_PROOF_FAILURE_PRESERVED",
+  "reason": "Global ast.walk assertion prefix order is not stable after appending top-level functions because breadth-first traversal interleaves nested old asserts with new function asserts. No source/assertion/payload changes were made; corrected proof compares each original qualified function AST, preserving all its assertions."
+}

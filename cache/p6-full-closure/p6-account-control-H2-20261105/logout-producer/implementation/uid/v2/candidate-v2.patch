@@ -1,0 +1,268 @@
+--- a/src/trader_safebox/attestd/account_execution.py
++++ b/src/trader_safebox/attestd/account_execution.py
+@@ -22,6 +22,7 @@
+     from collections.abc import Coroutine
+     from typing import Any
+ 
++    from trader_safebox.attestd.spawn_profile import RegisteredAccountOperationProfile
+     from trader_safebox.vault.clock import Clock
+ 
+ 
+@@ -156,6 +157,29 @@
+         except BaseException:
+             self.helper.hold()
+             raise
++
++    def _check_registered_verifier(
++        self,
++        metadata: dict[str, object],
++        registered: RegisteredAccountOperationProfile,
++    ) -> None:
++        """DATA predicate only; native provenance and Core completion remain independent."""
++        phases = metadata["phases"]
++        if metadata["effect"] in {"SIGNED_OUT", "REMOVED"}:
++            if not isinstance(phases, list) or len(phases) != _PHASE_COUNT:
++                self.helper.hold()
++                raise HelperHeldError("account operation verifier phase unavailable")
++            verified = wire.phase(phases[1])
++            terminal = verified["terminal"]
++            if (
++                verified["detector_id"] != registered.registration.parser_id
++                or verified["detector_sha256"]
++                != registered.registration.verifier_registration_sha256
++                or not isinstance(terminal, dict)
++                or terminal["wait_status"] != registered.registration.signed_out_wait_status
++            ):
++                self.helper.hold()
++                raise HelperHeldError("account operation registered verifier differs")
+ 
+     async def _operate(  # noqa: C901, PLR0912, PLR0915 - Keep claim, effect and containment ownership in one lifecycle.
+         self,
+@@ -243,22 +267,7 @@
+                 await session.aclose()
+                 metadata = wire.decode(result.raw)
+                 confirmed = metadata["cleanup"] in {"COMPLETE", "NOT_STARTED"}
+-                phases = metadata["phases"]
+-                if metadata["effect"] in {"SIGNED_OUT", "REMOVED"}:
+-                    if not isinstance(phases, list) or len(phases) != _PHASE_COUNT:
+-                        self.helper.hold()
+-                        raise HelperHeldError("account operation verifier phase unavailable")
+-                    verified = wire.phase(phases[1])
+-                    terminal = verified["terminal"]
+-                    if (
+-                        verified["detector_id"] != registered.registration.parser_id
+-                        or verified["detector_sha256"]
+-                        != registered.registration.verifier_registration_sha256
+-                        or not isinstance(terminal, dict)
+-                        or terminal["wait_status"] != registered.registration.signed_out_wait_status
+-                    ):
+-                        self.helper.hold()
+-                        raise HelperHeldError("account operation registered verifier differs")
++                self._check_registered_verifier(metadata, registered)
+                 # Real Root terminal is historical DATA even under revocation. Core independently
+                 # revalidates and commits it; runner reports cannot activate an account.
+                 await self.current.complete(result, helper=self.helper)
+--- a/src/trader_safebox/attestd/spawn_profile.py
++++ b/src/trader_safebox/attestd/spawn_profile.py
+@@ -838,9 +838,9 @@
+ 
+     def check(self, profile: LaunchProfile) -> None:
+         expected = {
+-            "claude_cli": ("CLAUDE_AUTH_STATUS_JSON", "STDOUT", 256),
+-            "codex_cli": ("CODEX_LOGIN_STATUS", "STDERR", 256),
+-            "grok_cli": ("GROK_MODELS_STATUS", "STDOUT", 0),
++            "claude_cli": ("CLAUDE_AUTH_STATUS_JSON_V1", "STDOUT", 256),
++            "codex_cli": ("CODEX_LOGIN_STATUS_TEXT_V1", "STDERR", 256),
++            "grok_cli": ("GROK_MODELS_TEXT_V1", "STDOUT", 0),
+         }
+         if (
+             type(self.purposes) is not tuple
+--- a/tests/safebox/attestd/test_account_execution.py
++++ b/tests/safebox/attestd/test_account_execution.py
+@@ -32,6 +32,7 @@
+     AccountOperationRegistration,
+     ProfileError,
+     ProfileHeldError,
++    ProfileTable,
+ )
+ from trader_safebox.vault.clock import SystemClock
+ 
+@@ -265,7 +266,7 @@
+             profile.version,
+             profile.logout.argv,
+             "a" * 64,
+-            "CLAUDE_AUTH_STATUS_JSON",
++            "CLAUDE_AUTH_STATUS_JSON_V1",
+             profile.status_argv,
+             "STDOUT",
+             256,
+@@ -523,3 +524,169 @@
+             await asyncio.gather(task, return_exceptions=True)
+ 
+     asyncio.run(exercise())
++
++
++# ROOT-UID-REGISTRATION-01: complete shared rows below are DECLARED DATA ONLY.
++# Fake capture/source hashes and dummy commands never become actual approved captures,
++# installed observations, Root effects, native owner receipts or production eligibility.
++_PARITY = {
++    "claude_cli": (1131, "CLAUDE_AUTH_STATUS_JSON_V1", "STDOUT", 256),
++    "codex_cli": (1133, "CODEX_LOGIN_STATUS_TEXT_V1", "STDERR", 256),
++    "grok_cli": (1134, "GROK_MODELS_TEXT_V1", "STDOUT", 0),
++}
++
++
++def _same_registration_data(provider: str) -> tuple[dict[str, object], ProfileTable]:
++    from trader_safebox.attestd import spawn_profile as parser  # noqa: PLC0415 - append-only parity imports preserve original77 cases.
++
++    table = profiles()
++    uid, identifier, stream, status = _PARITY[provider]
++    selected = table.for_peer(uid)
++    row: dict[str, object] = {
++        "account_operation_timeout_ms": 30000,
++        "account_operation_registration": {
++            "purposes": ["LOGOUT", "REMOVE"],
++            "cli_version": selected.version,
++            "logout": {"argv": ["unit-logout-no-real-cli"], "capture_sha256": "a" * 64},
++            "verifier": {
++                "parser_id": identifier,
++                "status_argv": ["unit-status-no-real-cli"],
++                "stream": stream,
++                "signed_out_wait_status": status,
++                "capture_sha256": "b" * 64,
++                "parser_source_sha256": "c" * 64,
++            },
++        },
++    }
++    registration = parser._operation_registration(row["account_operation_registration"])
++    selected = replace(
++        selected,
++        logout=parser.LogoutRow(("unit-logout-no-real-cli",)),
++        status_argv=("unit-status-no-real-cli",),
++        account_operation_timeout_ms=30000,
++        account_operation_registration=registration,
++    )
++    return row, replace(
++        table,
++        profiles=tuple(selected if item.provider == provider else item for item in table.profiles),
++    )
++
++
++@pytest.mark.parametrize("provider", ["claude_cli", "codex_cli", "grok_cli"])
++def test_same_complete_declared_row_passes_root_and_uid_without_minting_approval(
++    provider: str,
++) -> None:
++    from deploy.router import brain_account_operations as root  # noqa: PLC0415 - TEST-only pure Root API parity, not production crossimport.
++
++    row, table = _same_registration_data(provider)
++    selected = table.account_operation_profile(provider)
++    actual = root.registered_profile(provider, selected.profile.version, row)
++    assert actual.provider == selected.profile.provider
++    assert actual.version == selected.profile.version
++    assert actual.timeout_ms == selected.timeout_ms
++    assert actual.purposes == selected.registration.purposes
++    assert actual.logout_sha256 == selected.registration.logout_registration_sha256
++    assert actual.verifier_sha256 == selected.registration.verifier_registration_sha256
++    assert actual.verifier["parser_id"] == selected.registration.parser_id == _PARITY[provider][1]
++    assert actual.verifier["signed_out_wait_status"] == selected.registration.signed_out_wait_status
++    # The real fixture table still has NO registration; this DATA row cannot update it.
++    assert profiles().for_peer(_PARITY[provider][0]).account_operation_registration is None
++
++
++@pytest.mark.parametrize("provider", ["claude_cli", "codex_cli", "grok_cli"])
++@pytest.mark.parametrize(
++    "fault",
++    [
++        "legacy-id",
++        "foreign-id",
++        "stream",
++        "wait-bool",
++        "wait-wrong",
++        "version",
++        "capture",
++        "unknown-field",
++    ],
++)
++def test_same_malformed_registration_is_refused_by_both_independent_parsers(
++    provider: str, fault: str
++) -> None:
++    from deploy.router import brain_account_operations as root  # noqa: PLC0415 - TEST-only pure Root API parity.
++
++    from trader_safebox.attestd import spawn_profile as parser  # noqa: PLC0415 - full parser, never direct proof construction.
++
++    row, table = _same_registration_data(provider)
++    selected = table.account_operation_profile(provider).profile
++    data = copy.deepcopy(row)
++    registration = cast("dict[str, object]", data["account_operation_registration"])
++    verifier = cast("dict[str, object]", registration["verifier"])
++    if fault == "legacy-id":
++        verifier["parser_id"] = {
++            "claude_cli": "CLAUDE_AUTH_STATUS_JSON",
++            "codex_cli": "CODEX_LOGIN_STATUS",
++            "grok_cli": "GROK_MODELS_STATUS",
++        }[provider]
++    elif fault == "foreign-id":
++        verifier["parser_id"] = _PARITY["grok_cli" if provider != "grok_cli" else "claude_cli"][1]
++    elif fault == "stream":
++        verifier["stream"] = "STDERR" if _PARITY[provider][2] == "STDOUT" else "STDOUT"
++    elif fault == "wait-bool":
++        verifier["signed_out_wait_status"] = False
++    elif fault == "wait-wrong":
++        verifier["signed_out_wait_status"] = 0 if _PARITY[provider][3] else 256
++    elif fault == "version":
++        registration["cli_version"] = "unit-foreign-version"
++    elif fault == "capture":
++        verifier["capture_sha256"] = "not-a-capture-hash"
++    else:
++        verifier["approved"] = True
++    with pytest.raises(root.OperationRefusedError):
++        root.registered_profile(provider, selected.version, data)
++    with pytest.raises(ProfileError):
++        replace(
++            selected, account_operation_registration=parser._operation_registration(registration)
++        )
++
++
++@pytest.mark.parametrize("provider", ["claude_cli", "codex_cli", "grok_cli"])
++@pytest.mark.parametrize("fault", ["none", "legacy-id", "foreign-id", "digest", "wait"])
++def test_actual_registered_detector_predicate_rejects_mismatched_root_result_data(
++    provider: str, fault: str
++) -> None:
++    _row, table = _same_registration_data(provider)
++    registered = table.account_operation_profile(provider)
++    clock = SystemClock()
++    helper = HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
++    rpc = AccountCoreRpc(clock, frame_timeout_ms=1000)
++    execution = HelperAccountExecution(
++        table, SlotPool(table), helper, clock, current=rpc, budgets=rpc
++    )
++    metadata = root_terminal()
++    metadata["provider_id"] = provider
++    phase = cast("list[dict[str, object]]", metadata["phases"])[1]
++    phase["detector_id"] = registered.registration.parser_id
++    phase["detector_sha256"] = registered.registration.verifier_registration_sha256
++    terminal = cast("dict[str, object]", phase["terminal"])
++    terminal["wait_status"] = registered.registration.signed_out_wait_status
++    if fault == "legacy-id":
++        phase["detector_id"] = {
++            "claude_cli": "CLAUDE_AUTH_STATUS_JSON",
++            "codex_cli": "CODEX_LOGIN_STATUS",
++            "grok_cli": "GROK_MODELS_STATUS",
++        }[provider]
++    elif fault == "foreign-id":
++        phase["detector_id"] = _PARITY["grok_cli" if provider != "grok_cli" else "claude_cli"][1]
++    elif fault == "digest":
++        phase["detector_sha256"] = "0" * 64
++    elif fault == "wait":
++        terminal["wait_status"] = 0 if registered.registration.signed_out_wait_status else 256
++    if fault == "none":
++        execution._check_registered_verifier(metadata, registered)
++        assert not helper._held
++    else:
++        with pytest.raises(HelperHeldError, match="registered verifier differs"):
++            execution._check_registered_verifier(metadata, registered)
++        assert helper._held
++    # Even accepted pure predicate DATA cannot enter actual Core completion.
++    forged = OwnedAccountOperationResult(provider, wire.canonical(metadata))
++    with pytest.raises(HelperHeldError, match="actual account operation result owner"):
++        helper.account_result_bytes(forged)

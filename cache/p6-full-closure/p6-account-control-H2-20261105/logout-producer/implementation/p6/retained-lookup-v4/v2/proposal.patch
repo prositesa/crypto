@@ -1,0 +1,255 @@
+--- a/deploy/router/brain_account_operations.py
++++ b/deploy/router/brain_account_operations.py
+@@ -1096,6 +1096,47 @@
+             raise OperationRefusedError("OPERATION_LOOKUP_CAPTURE_FAILURE_HASH")
+ 
+ 
++def _history_phase_relation(
++    terminal: dict[str, object],
++    stage: str,
++    failed_capture: str | None,
++    receipt: dict[str, object] | None,
++    *,
++    capture_unconfirmed: bool,
++) -> None:
++    """Match run's actual append order; verifier negatives need no finished row."""
++    phases = cast("list[dict[str, object]]", terminal["phases"])
++    expected = {
++        "START": {0},
++        "LOGOUT_STARTED": {0},
++        "LOGOUT_FINISHED": {1},
++        "VERIFY_STARTED": {1, 2},
++        "VERIFIED_SIGNED_OUT": {2},
++        "DELETE_STARTED": {2},
++        "HOME_REMOVED": {2},
++        "FAILED": {0} if failed_capture == "LOGOUT" else {1},
++    }
++    if capture_unconfirmed and terminal["cleanup"] != "UNCONFIRMED":
++        raise OperationRefusedError("OPERATION_LOOKUP_CLEANUP_PREFIX")
++    if len(phases) not in expected[stage]:
++        raise OperationRefusedError("OPERATION_LOOKUP_TERMINAL_PHASE_RELATION")
++    if receipt is not None:
++        native = cast("dict[str, object]", receipt["terminal"])
++        verdict = (
++            "LOGOUT_COMMAND_COMPLETE"
++            if native["reason"] == "EXITED" and native["wait_status"] == 0
++            else "UNKNOWN"
++        )
++        if phases[0] != {**receipt, "verdict": verdict}:
++            raise OperationRefusedError("OPERATION_LOOKUP_LOGOUT_PREFIX")
++    if (
++        stage == "VERIFY_STARTED"
++        and len(phases) == _LOOKUP_PHASE_COUNT
++        and phases[1]["verdict"] != "UNKNOWN"
++    ):
++        raise OperationRefusedError("OPERATION_LOOKUP_VERIFIER_PREFIX")
++
++
+ def _lookup_prefix(  # noqa: C901, PLR0912, PLR0915 - One complete producer sequence under one held snapshot.
+     accounts: ModuleType,
+     original: dict[str, object],
+@@ -1136,7 +1177,7 @@
+                 "home_custody_sha256",
+             }
+             or claim["format"] != "brain.account-operation.root-claim.v1"
+-            or claim["request"] != original
++            or canonical(request(claim["request"])) != canonical(original)
+             or claim["core_dispatch_claim_sha256"] != core_claim
+             or type(claim["root_claim_id"]) is not str
+             or _NONCE.fullmatch(claim["root_claim_id"]) is None
+@@ -1148,6 +1189,7 @@
+         receipt: dict[str, object] | None = None
+         verified_receipt: dict[str, object] | None = None
+         failed_capture: str | None = None
++        capture_unconfirmed = False
+         for index, phase_name in enumerate(names):
+             check()
+             if phase_name != prefix + f"{index:02d}.json" or terminal is not None:
+@@ -1162,6 +1204,7 @@
+             phase, payload = row["phase"], row["payload"]
+             if phase == "UNKNOWN" and type(payload) is dict and "format" not in payload:
+                 _history_capture_failure(payload, with_phase=True)
++                capture_unconfirmed = payload["cleanup"] == "UNCONFIRMED"
+                 if (payload["phase"] == "LOGOUT" and stage != "LOGOUT_STARTED") or (
+                     payload["phase"] == "POST_LOGOUT_STATUS" and stage != "VERIFY_STARTED"
+                 ):
+@@ -1184,17 +1227,18 @@
+                     or terminal_phases[1] != verified_receipt
+                 ):
+                     raise OperationRefusedError("OPERATION_LOOKUP_VERIFIER_PREFIX")
+-                if terminal_phases and receipt is not None:
+-                    first = dict(terminal_phases[0])
+-                    first["verdict"] = "UNKNOWN"
+-                    if first != receipt:
+-                        raise OperationRefusedError("OPERATION_LOOKUP_LOGOUT_PREFIX")
++                _history_phase_relation(
++                    terminal,
++                    stage,
++                    failed_capture,
++                    receipt,
++                    capture_unconfirmed=capture_unconfirmed,
++                )
+             elif phase == "LOGOUT_STARTED" and stage == "START" and payload is None:
+                 stage = "LOGOUT_STARTED"
+             elif phase in {"LOGOUT_FINISHED", "POST_LOGOUT_STATUS_FINISHED"} and stage in {
+                 "LOGOUT_STARTED",
+                 "VERIFY_STARTED",
+-                "FAILED",
+             }:
+                 expected_capture = (
+                     "LOGOUT"
+@@ -1207,11 +1251,12 @@
+                     raise OperationRefusedError("OPERATION_LOOKUP_CAPTURE_SEQUENCE")
+                 if type(payload) is dict and "native_wait_status" in payload:
+                     _history_capture_failure(payload)
++                    capture_unconfirmed = payload["cleanup"] == "UNCONFIRMED"
+                     failed_capture = expected_capture
+                     stage = "FAILED"
+                 elif phase == "LOGOUT_FINISHED" and stage == "LOGOUT_STARTED":
+                     receipt = _history_receipt(payload)
+-                    if receipt["phase"] != "LOGOUT":
++                    if receipt["phase"] != "LOGOUT" or receipt["verdict"] != "UNKNOWN":
+                         raise OperationRefusedError("OPERATION_LOOKUP_LOGOUT_PHASE")
+                     stage = "LOGOUT_FINISHED"
+                 else:
+--- a/tests/unit/deploy/test_brain_account_operation_lifecycle.py
++++ b/tests/unit/deploy/test_brain_account_operation_lifecycle.py
+@@ -593,7 +593,138 @@
+         shutil.rmtree(root)
+ 
+ 
++def _root_lookup_relation_case(case: str) -> None:  # noqa: C901, PLR0912, PLR0915 - One actual native fixture lifetime per counterexample.
++    """Native storage counterexamples; receipt contents are DATA, not CLI evidence."""
++    homes.require_root()
++    root = Path(tempfile.mkdtemp(prefix="brain-operation-lookup-", dir="/run"))
++    root.chmod(0o755)
++    patcher = pytest.MonkeyPatch()
++    parent = None
++    try:
++        area = root / "catalog"
++        area.mkdir(mode=0o700)
++        claims = area / "claims"
++        claims.mkdir(mode=0o700)
++        patcher.setattr(homes, "CATALOG_ROOT", area)
++        parent = os.open(claims, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++        original = _lookup_original_data()
++        name = "operation." + str(original["operation_id"]) + ".json"
++        claim: dict[str, object] = {
++            "format": "brain.account-operation.root-claim.v1",
++            "root_claim_id": "c" * 32,
++            "request": original,
++            "core_dispatch_claim_sha256": "b" * 64,
++            "home_custody_sha256": "d" * 64,
++        }
++        if case in {"claim-bool-version", "claim-bool-issued"}:
++            field = (
++                "account_operation_version" if case == "claim-bool-version" else "issued_mono_ns"
++            )
++            claim["request"] = {**original, field: True}
++        raw = homes._publish_new(parent, name, claim)
++        terminal = _lookup_terminal_data(original, claim, raw)
++        phases = cast("list[dict[str, object]]", terminal["phases"])
++        logout = {**phases[0], "verdict": "UNKNOWN"}
++        terminal.update(disposition="UNKNOWN", effect="UNKNOWN", reason="EFFECT_UNKNOWN")
++        phases[1] = {**phases[1], "verdict": "UNKNOWN"}
++        rows: list[tuple[str, object]] = []
++        if case not in {"start-one", "start-two"}:
++            rows.append(("LOGOUT_STARTED", None))
++        if case not in {"start-one", "start-two", "started-one"}:
++            rows.append(("LOGOUT_FINISHED", logout))
++        if case.startswith("verify"):
++            rows.append(("VERIFY_STARTED", None))
++        if case in {"finished-empty", "verify-empty"}:
++            phases.clear()
++        elif case not in {"start-two", "finished-two", "verify-two"}:
++            del phases[1:]
++        if case == "finished-verdict":
++            phases[0] = {**phases[0], "verdict": "UNKNOWN"}
++        if case.startswith("capture-"):
++            phases.clear()
++            failure = {
++                "phase": "LOGOUT",
++                "native_wait_status": 0,
++                "peak_rss_bytes": 1,
++                "cleanup": "UNCONFIRMED",
++                "capture_complete": False,
++                "stdout_prefix_bytes": 0,
++                "stderr_prefix_bytes": 0,
++                "stdout_prefix_sha256": hashlib.sha256(b"").hexdigest(),
++                "stderr_prefix_sha256": hashlib.sha256(b"").hexdigest(),
++            }
++            rows = [("LOGOUT_STARTED", None), ("UNKNOWN", failure)]
++            if case == "capture-sticky":
++                terminal["cleanup"] = "UNCONFIRMED"
++            if case == "capture-repeat":
++                terminal["cleanup"] = "UNCONFIRMED"
++                rows.append(("LOGOUT_FINISHED", {k: v for k, v in failure.items() if k != "phase"}))
++        rows.append(("UNKNOWN", terminal))
++        for index, (phase, payload) in enumerate(rows):
++            homes._publish_new(
++                parent,
++                name.removesuffix(".json") + f".{index:02d}.json",
++                {
++                    "format": "brain.account-operation.phase.v1",
++                    "root_claim_sha256": hashlib.sha256(raw).hexdigest(),
++                    "phase": phase,
++                    "payload": payload,
++                },
++            )
++        before = {f.name: f.read_bytes() for f in claims.iterdir()}
++        if case in {"finished-one", "verify-one", "verify-two", "capture-sticky"}:
++            observed_claim, observed = operations._lookup_prefix(
++                homes, original, "b" * 64, lambda: None
++            )
++            assert observed_claim == hashlib.sha256(raw).hexdigest()
++            assert observed == terminal
++        else:
++            code = (
++                "OPERATION_VERSION"
++                if case == "claim-bool-version"
++                else "OPERATION_DEADLINE_DATA"
++                if case == "claim-bool-issued"
++                else "OPERATION_LOOKUP_LOGOUT_PREFIX"
++                if case == "finished-verdict"
++                else "OPERATION_LOOKUP_CLEANUP_PREFIX"
++                if case == "capture-clean"
++                else "OPERATION_LOOKUP_PHASE_SEQUENCE"
++                if case == "capture-repeat"
++                else "OPERATION_LOOKUP_TERMINAL_PHASE_RELATION"
++            )
++            with pytest.raises(operations.OperationRefusedError, match="^" + code + "$"):
++                operations._lookup_prefix(homes, original, "b" * 64, lambda: None)
++        assert {f.name: f.read_bytes() for f in claims.iterdir()} == before
++    finally:
++        if parent is not None:
++            os.close(parent)
++        patcher.undo()
++        assert root.parent == Path("/run")
++        assert root.name.startswith("brain-operation-lookup-")
++        shutil.rmtree(root)
++
++
+ if __name__ == "__main__":
++    if sys.argv[1:] == ["--root-lookup-relation"]:
++        for case in (
++            "start-one",
++            "start-two",
++            "started-one",
++            "finished-empty",
++            "finished-two",
++            "finished-verdict",
++            "verify-empty",
++            "finished-one",
++            "verify-one",
++            "verify-two",
++            "capture-clean",
++            "capture-repeat",
++            "capture-sticky",
++            "claim-bool-version",
++            "claim-bool-issued",
++        ):
++            _root_lookup_relation_case(case)
++        raise SystemExit(0)
+     if sys.argv[1:] == ["--root-lookup"]:
+         for case in (
+             "absent",

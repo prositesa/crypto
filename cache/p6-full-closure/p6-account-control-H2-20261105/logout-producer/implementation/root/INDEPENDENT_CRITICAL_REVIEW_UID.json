@@ -1,0 +1,47 @@
+{
+  "status": "OPEN_ONE_P2_SOURCE_FINDING",
+  "reviewer": "UID peer causal repair, independent nonauthor",
+  "draft_freeze_sha256": "8b12a96858892af7ff77542bc387a685b4caa24e2d473a07396fae913ebb8d23",
+  "pins": {
+    "deploy/router/supervisor_image.py": "c6e5d5770b617230e0683ec0ecc35a5227646282926555738b7e14918206c124",
+    "deploy/router/Dockerfile": "828184a650f4d289e6a1288a697dde22fbf1db3f54f5ca9c1c3c62b22e10d109",
+    "scripts/deploy/build_image_context.py": "e945514adbaefa844f1170345eae04d52bffa38d28cdb396446acf03955f53a8",
+    "tests/unit/deploy/test_account_operation_policy_projection.py": "36b0d509ba56b5e6ad4a445d4a211b2b480ca1f48e4ef0855d0987c7fef88d13"
+  },
+  "original_publisher_sha256": "b185cb68757520a31ea9909d21e4e41ca0f599ceb20095cbfbb16dd0c67c70d2",
+  "source_only": "No tests/imports/native/CLI/credentials or source/HANDOFF edits. All15 DATA cases and6manual RootFS controls remain UNRUN.",
+  "coordinator_dependency": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-attestd-runkinds\\deploy\\router\\brain_startup_coordinator.py",
+    "sha256": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+    "actual_guard": "_publication_parent uses actual protected RW parent FD, native nonblocking exclusive directoryflock, pre/post directory/mount custody. read_installed_projection does not recursively acquire publication flock; protected fixed read and native inputs revalidated."
+  },
+  "remedied_paths": [
+    "Same verified coordinator owner actual _publication_parent holds lock across exact installed projection reread, companion tempwrite/replace/fsync/readback, postread, clock and internal _common. No caller supplied lock/proof.",
+    "Internal publication OSError/ImageError/InstallationHeldError reacquires same lock, retires exact encoded attempted bytes only, preserves different newer bytes and raises original refusal; retirement uncertainty fixed ImageError.",
+    "ExpectedNone calls genuine absence verifier then rechecks providers absence under actual same parent lock around companion retirement and common check. Malformed/foreign leaf is refused, not ignored.",
+    "Root policy HelperError and ValueError wrapped as fixed ImageError, no malformed policy converted to optional None. Profile None remains supported capability absence only.",
+    "Temporary exclusive nofollow file, actual root444 one-link, fsync, inode/byte readback and parent identity retained. Conditional unlink holds opened same inode, checks unlinked nlink0/content/identity and fsync/postabsence. Not an atomic defense against uncooperative Root ignoring flock.",
+    "Body binds release/observed UID/tree/version with actual RootPolicy registration hashes; canonical body stable independent of observation timestamps. RootV2 consumer schema/IDs match. DATA facades do not establish topology/approval."
+  ],
+  "findings": [
+    {
+      "id": "ROOT-PUBLISHER-LATE-ACCEPT-01",
+      "severity": "P2",
+      "location": "deploy/router/supervisor_image.py::BrainInstallationOwner.accept lines1329-1333",
+      "scenario": "_publish_account_operation_policy succeeds and releases actual publication flock. The next existing _common(generation) in accept raises ImageError/OSError/InstallationHeldError due to changed source/generation/custody. accept wraps SupervisorError, but this final failure occurs outside publisher conditional-retirement handler. Newly committed account-operation-policy remains present after the installation acceptance fails.",
+      "required_remedy": "Cover final accept verification in the same verified locked publication/failure-retirement transaction, or arrange exact attempted encoded-byte conditional retirement for this final failure without deleting different newer publication. Preserve final common verification and original exception boundary. Add nativeFS/DATA actual accept final-common failure witness with exact expected companion absence or preserved different newer bytes; no missingAPI baseline.",
+      "bounded_impact": "Publication coherence/refusal cleanup gap, not proof of unauthorized effects; independent Root current/context/mount checks remain. Existing postcommit-failure control injects second projection read inside publisher, not final accept common, so does not cover it."
+    }
+  ],
+  "test_review": {
+    "DATA": "15cases explicit facades, positive binding/stablebody/unsupported version/malformed/actual policyerror class. No fake native approval label.",
+    "RootFS": "6explicit x86Root guards actualUID/GID0/nativearchitecture/Docker, refusespreexistingfixedtarget, actual444/flock/postreadretirement/absence/differentbytes/symlink controls; fake coordinator release and Clock remain DATA. Cleanup finally removes own fixed created fixture; retained result directory intentional.",
+    "missing": "Final accept common failure and corresponding exact-byte retirement not covered."
+  },
+  "remaining": [
+    "Source findings unresolved; full integrated architecture and native causal/remedy qualification required.",
+    "Actual verified Root/Core native policy publication topology, Root0/UID1120 phase effects and cleanup remain OPEN.",
+    "Actual capture rows absent; optional capability HELD.",
+    "Metadata-only retained lookup, fullgates/mutations/release/deploy/phase acceptance OPEN."
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "status": "ARCHDEBT_ROOT_COMPANION_PRECLAIM_SOURCE_UNRUN",
+  "callsites": [
+    {
+      "path": "src/trader_safebox/attestd/account_core_rpc.py",
+      "owner": "AccountCoreRpc._exchange",
+      "line": 79,
+      "call": "asyncio.get_running_loop().sock_connect(raw, custody.path)",
+      "preexisting_H2_STATUS": false
+    },
+    {
+      "path": "src/trader_safebox/attestd/account_core_rpc.py",
+      "owner": "AccountCoreRpc._exchange",
+      "line": 82,
+      "call": "asyncio.get_running_loop().sock_sendall(raw, len(body).to_bytes(4, 'big') + body)",
+      "preexisting_H2_STATUS": false
+    },
+    {
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "owner": "HelperSession.cancel_and_wait",
+      "line": 883,
+      "call": "asyncio.get_running_loop().sock_sendall(self.connection, b'C')",
+      "preexisting_H2_STATUS": false
+    },
+    {
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "owner": "HelperClient.measure",
+      "line": 968,
+      "call": "asyncio.get_running_loop().sock_sendall(connection, _LENGTH.pack(len(data)) + data)",
+      "preexisting_H2_STATUS": false
+    },
+    {
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "owner": "HelperClient._connect",
+      "line": 1049,
+      "call": "asyncio.get_running_loop().sock_connect(connection, str(HELPER_SOCKET))",
+      "preexisting_H2_STATUS": false
+    },
+    {
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "owner": "HelperClient._grant",
+      "line": 1078,
+      "call": "asyncio.get_running_loop().sock_sendall(connection, _LENGTH.pack(len(data)) + data)",
+      "preexisting_H2_STATUS": false
+    },
+    {
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "owner": "HelperClient.start_account_operation.grant",
+      "line": 1226,
+      "call": "asyncio.get_running_loop().sock_sendall(connection, _LENGTH.pack(len(data)) + data)",
+      "preexisting_H2_STATUS": false
+    },
+    {
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "owner": "AccountOperationSession.send_cancel",
+      "line": 1517,
+      "call": "asyncio.get_running_loop().sock_sendall(self.connection, b'C')",
+      "preexisting_H2_STATUS": false
+    },
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "owner": "AccountStatusClient.check",
+      "line": 310,
+      "call": "asyncio.open_unix_connection('/run/brain/attestd.sock')",
+      "preexisting_H2_STATUS": true
+    },
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "owner": "AccountOperationClient.execute",
+      "line": 482,
+      "call": "asyncio.open_unix_connection('/run/brain/attestd.sock')",
+      "preexisting_H2_STATUS": false
+    }
+  ],
+  "rules_original9eb_pins": {
+    "tests/architecture/rules/scope.py": "6a49c549a3e6abdb615bc3eb349a24bc91fa3eace269a97f624302c7fe3843ab",
+    "tests/architecture/rules/scope_sb.py": "72797e4fab915d106990d792c9592975696190bcf90d8f65037d53b778dbe346",
+    "tests/architecture/rules/scope_brain.py": "32e34e626a54122c1d2a77843130b60c53f32632b2a152f96c084f8f32a22ce1",
+    "tests/architecture/rules/contracts.py": "e846f8db8902205a7aed778e0c2c666adbc238aa097dbdae0ff6a37fed083fec",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab"
+  },
+  "transport_owners": {
+    "Core": "Existing actual core_custody: exact localgeteuid1120, protected existing status category/readonlymount/Core1001:brainrun socket0660/one-link; peerCore1001 before bytes; existingcrossPID0 guard unchanged; samepeer+EOF+ancillary rejection. Fixed /run/trader-brain-context/status/status-current.sock via held directory /proc/self/fd path.",
+    "Root": "Existing HelperClient._connect validates fixed /run/brain/helper.sock Root0:1120/0660/nativeRootUID0positivePID beforebytes +samebrain nativeCLOCK/generation/current; one exact native factory session. C only exact owned channel, no PID/groupkill.",
+    "Runner": "Fixed /run/brain/attestd.sock, actualuid113x+nativeHELLO/spec/SystemClock; existing _peer_stamp uid1120/fixedpath before bytes; samepeer+EOF+8KiB metadata/noFD result; originaldeadline incl localcleanup."
+  },
+  "purpose": "New AccountCoreRpc exact four current/claim/cancel/complete formats. Reuses native transport custody ONLY, never STATUS intent/request/approval. Privateaction allowlist refuses generic protocol.",
+  "companion_scope": "Root owns actual effective-plan review and preclaim of exact new rules rows; UID edits NONE. Two new CoreRPC SCOPE-NET callsites need explicit perpath rows; genuine preexistingH2 STATUS account_control openUnix finding and new accountoperation samepath finding need actual scope disposition; helper_client module already has exact Net rows but operation-purpose prose/fixtures must be reviewed against currentinputs. No restricted/UID/TRADE/grantwidening request.",
+  "mutants_for_actual_assembled_architecture": [
+    "change Core endpoint to another category/name, allow peerUIDother than1001, allow non1120local sender, remove peer-before-write/EOF/rights refusal",
+    "change action to STATUS or arbitrary verb, remove 4KiB/8KiB bounds, missing request/current deadline4 equality, retained claim allowsRUN resend",
+    "change runner fixedpath or _peer_stamp to foreignUID, mismatch HELLO/startnonce/provider/currentClockdomain",
+    "allow caller session constructor or fakeHelper facade; permit copieddecodedCurrent/RootResult to complete; borrow standalone STATUS result",
+    "remove full guarded proc context while accepting all-absent features; bypass native fstatfs/openat2/status/mount guard",
+    "block CoreACK while delaying RootC, treat Core taskcreation or byteswritten as actualrevocation, turn RootUNCONFIRMED into cleanphysicalstate"
+  ],
+  "acceptance": "Actual assembled architecture/native/fullgates REQUIRED; source static is not acceptance."
+}

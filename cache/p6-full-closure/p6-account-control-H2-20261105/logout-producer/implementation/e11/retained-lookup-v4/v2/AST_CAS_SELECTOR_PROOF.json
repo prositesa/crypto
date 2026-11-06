@@ -1,0 +1,303 @@
+{
+  "status": "AST_CAS_ONLY_NO_IMPORT_TEST_RUN",
+  "pins": {
+    "src/trader/agent/brain/accounts.py": {
+      "original": "911885d035b04485071f918b8a5d9b3c414c6daebaadbb35669e15701aa69931",
+      "candidate": "b6465c90568443c4c850628f3a1b296cd89dd87a188e7a146283a06a4993e603"
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "original": "c5c9b72609f813650f411c5c730fdc7de585f85fbcca213d0fba8b85eadd90a4",
+      "candidate": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb"
+    },
+    "src/trader/sys/service/brain_account_operation.py": {
+      "original": "9bfa7e3fb01cbbcdd834f8863f4337039d0a6e43cd70f07997dc2c6852f08389",
+      "candidate": "7fef835830be32272f719646d8ea5fd19c21a2be92de5e05be4e2bf9e8932018"
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "original": "18b5ae0c0018216502efee2d9045ec3de765d483db321c27f5ac4aa6c46ec43b",
+      "candidate": "d3cf56b11704a58abae7cb60d8116c675817022047e986e0863a412f8e9a733c"
+    },
+    "src/trader/sys/service/brain_status_rpc.py": {
+      "original": "87e0c8cc71d2ec28b5fd79a74d51f0f7c5d7aaf001305bd946846302d6536d12",
+      "candidate": "30785842d24e29c46fe1b33434e82ef9801cc1f8bb42cb0b67a9d0c391e42f13"
+    },
+    "src/trader/sys/service/server.py": {
+      "original": "4297dd2921299989fe9c1b53fd31ab3c6701bfa11226e25e8899d519f57117ce",
+      "candidate": "8281cd990f350e08105e23fa6e879de133d087b7910c5901b37eb1a175984084"
+    },
+    "src/trader_domain/brain_wire.py": {
+      "original": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682",
+      "candidate": "eed3d25ee38421991e07c4805ccdf03774aa5ed2a4e870a212942fa09ef09748"
+    },
+    "tests/unit/brain/test_account_operation_control.py": {
+      "original": "9376a380297971d58b3945d71db0ad0960426306e350efa1020f1e2b3d9a8f31",
+      "candidate": "e1b30976caf98894e9f03160784efd42cd34b447abbffd295d95c31f6992521c"
+    },
+    "tests/unit/brain/test_account_operation_current_rpc.py": {
+      "original": "3559b62dda16abdbd6f1138f1e8ba65bd783455d221ddfcdd19f6ab9bde9a555",
+      "candidate": "d04935a4da4b18bb2bba48182f4b5c8d750ffae9c92dfd24880850f97c600742"
+    },
+    "tests/unit/brain/test_account_operation_journal.py": {
+      "original": "e261eddabcdae82b13d1ac184ceaa14c61977d59fdbd0838ffb5c18032b9c65e",
+      "candidate": "45f2cc69a11d1f06aae26e6a6ccfe4633661dc6dc0fa1a21955dd4269f52a09d"
+    },
+    "tests/unit/brain/test_account_operation_wire.py": {
+      "original": "be51cfd076c8fe95d70166ad9e421227b17ee1d9e2c124473c3949aeeedbbc04",
+      "candidate": "1dfafe18684d1fed5f5ab2d3c6fee967a3226bfffae5f36baee3048e24b824e8"
+    },
+    "tests/unit/brain/test_admin.py": {
+      "original": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd",
+      "candidate": "e41d5c2f9dec1c5e983acec74015d261f16e9a13ca88dae33a2251544f2b6cb8"
+    },
+    "tests/unit/brain/test_admin_accounts.py": {
+      "original": "6fcd6804a827043a2da4949504c032ec42a6901b89693c0ad5e916bd4882e381",
+      "candidate": "6d269e321ad082b829cebe321d4e1191e4424d37f66053452b1fe686bf4b636e"
+    },
+    "tests/unit/service/test_server.py": {
+      "original": "d0fb5d1e2cdc6fa384f32c5dca62fdd133bc2cfbf0f9e0fbad0b867aa34b952d",
+      "candidate": "bdd170b277ef06fd1cda3758a9cc1487adf193510a28ff2d3437488f7181023f"
+    }
+  },
+  "rows": [
+    {
+      "path": "src/trader/agent/brain/accounts.py",
+      "changed_existing_methods": [
+        "AccountBook.__init__",
+        "AccountBook.digest",
+        "AccountBook.of",
+        "_remove_retry_completion"
+      ],
+      "all_other_original_methods_exact": true
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "changed_existing_methods": [
+        "BrainRuntime._flush_relay",
+        "BrainRuntime.account_operation_report"
+      ],
+      "all_other_original_methods_exact": true
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_operation.py",
+      "changed_existing_methods": [
+        "AccountOperationOwner.__init__"
+      ],
+      "all_other_original_methods_exact": true
+    },
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "changed_existing_methods": [
+        "BrainAdmin._action",
+        "SettingsFile.check"
+      ],
+      "all_other_original_methods_exact": true
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_rpc.py",
+      "changed_existing_methods": [
+        "StatusCurrentRpc._query"
+      ],
+      "all_other_original_methods_exact": true
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "changed_existing_methods": [
+        "BrainServer._application"
+      ],
+      "all_other_original_methods_exact": true
+    },
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "changed_existing_methods": [
+        "LinkFrame.__post_init__",
+        "_account_operation_encode",
+        "_body_model",
+        "encode_frame"
+      ],
+      "all_other_original_methods_exact": true
+    },
+    {
+      "path": "tests/unit/brain/test_account_operation_control.py",
+      "all_original_named_AST_exact": true,
+      "original_assertions_exact_order": 34,
+      "new_tests": [
+        {
+          "function": "test_real_worker_lookup_report_does_not_replace_unrelated_owned_run_or_its_cleanup",
+          "cases": 1
+        },
+        {
+          "function": "test_real_worker_foreign_lookup_is_nonfatal_and_cannot_displace_current_metadata",
+          "cases": 2
+        },
+        {
+          "function": "test_real_worker_retains_metadata_task_after_cleanup_timeout_until_actual_release",
+          "cases": 1
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_account_operation_current_rpc.py",
+      "all_original_named_AST_exact": true,
+      "original_assertions_exact_order": 73,
+      "new_tests": [
+        {
+          "function": "test_public_history_after_recovery_reads_original_expired_request_without_pending_or_permit",
+          "cases": 1
+        },
+        {
+          "function": "test_native_wrong_uid_cannot_append_lookup_metadata",
+          "cases": 1
+        },
+        {
+          "function": "test_lookup_metadata_append_and_identical_lost_ack_remain_unknown_and_provider_held",
+          "cases": 1
+        },
+        {
+          "function": "test_lookup_metadata_rejects_foreign_correlations_without_journal_effect",
+          "cases": 4
+        },
+        {
+          "function": "test_lookup_append_failure_does_not_ack_or_make_unknown_provider_ready",
+          "cases": 1
+        },
+        {
+          "function": "test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics",
+          "cases": 2
+        },
+        {
+          "function": "test_lookup_budget_checks_the_actual_decode_frontier_not_after_eager_whole_prefix",
+          "cases": 1
+        },
+        {
+          "function": "test_lookup_deadline_after_actual_append_withholds_ack_and_exact_old_cas_is_retained",
+          "cases": 1
+        },
+        {
+          "function": "test_actual_closed_journal_reopen_and_fresh_core_owner_reconstruct_original_unknown_history",
+          "cases": 1
+        },
+        {
+          "function": "test_lookup_notification_reuses_original_core_deadline_and_does_not_close_current_session",
+          "cases": 1
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_account_operation_journal.py",
+      "all_original_named_AST_exact": true,
+      "original_assertions_exact_order": 44,
+      "new_tests": [
+        {
+          "function": "test_lookup_history_requires_actual_full_operation_links_not_only_valid_global_hashes",
+          "cases": 2
+        },
+        {
+          "function": "test_lookup_stale_cas_cannot_overwrite_newer_actual_unknown_history",
+          "cases": 1
+        },
+        {
+          "function": "test_remove_late_not_started_metadata_never_grants_a_tombstone_retry",
+          "cases": 1
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_account_operation_wire.py",
+      "all_original_named_AST_exact": true,
+      "original_assertions_exact_order": 20,
+      "new_tests": [
+        {
+          "function": "test_lookup_closed_control_and_metadata_report_roundtrip_separate_from_run",
+          "cases": 1
+        },
+        {
+          "function": "test_lookup_control_refuses_invalid_or_effect_deadline_fields",
+          "cases": 6
+        },
+        {
+          "function": "test_lookup_report_cannot_claim_effect_or_terminal_stage",
+          "cases": 3
+        },
+        {
+          "function": "test_unsafe_lookup_control_extra_fields_are_not_silently_lost_by_encoder",
+          "cases": 1
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "all_original_named_AST_exact": true,
+      "original_assertions_exact_order": 201,
+      "new_tests": [
+        {
+          "function": "test_identical_human_replay_queues_distinct_lookup_without_new_human_or_effect",
+          "cases": 1
+        },
+        {
+          "function": "test_identical_human_unknown_lookup_without_current_runner_is_held_without_queue",
+          "cases": 1
+        },
+        {
+          "function": "test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged",
+          "cases": 1
+        },
+        {
+          "function": "test_known_late_unknown_human_replay_emits_no_lookup_or_run_and_keeps_debt",
+          "cases": 1
+        },
+        {
+          "function": "test_actual_runtime_drops_queued_lookup_at_captured_core_frame_deadline_without_send",
+          "cases": 1
+        },
+        {
+          "function": "test_actual_human_lookup_replay_aborts_at_first_decode_before_any_success_or_queued_read",
+          "cases": 2
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_admin_accounts.py",
+      "all_original_named_AST_exact": true,
+      "original_assertions_exact_order": 172,
+      "new_tests": [
+        {
+          "function": "test_abortable_book_preserves_default_projection_digest_and_all_account_fields",
+          "cases": 1
+        },
+        {
+          "function": "test_abortable_book_propagates_same_error_at_true_record_decode_frontier",
+          "cases": 2
+        },
+        {
+          "function": "test_duplicate_remove_chain_budget_abort_is_never_converted_to_none_or_eligibility",
+          "cases": 2
+        },
+        {
+          "function": "test_abort_callback_return_never_relaxes_existing_duplicate_remove_refusal",
+          "cases": 3
+        },
+        {
+          "function": "test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest",
+          "cases": 1
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_server.py",
+      "all_original_named_AST_exact": true,
+      "original_assertions_exact_order": 62,
+      "new_tests": [
+        {
+          "function": "test_real_brain_socket_dispatches_lookup_metadata_only_after_native_journal_persistence",
+          "cases": 1
+        }
+      ]
+    }
+  ],
+  "old_assertions": 606,
+  "new_cases_UNRUN": 50,
+  "new_function_selectors": 32,
+  "reserved_request": "PASS",
+  "V4_five_Domain_model_fields_exact": true,
+  "defaultNone_algorithm_proof_sha256": "495d2a888706c5b59280b6f3f9e3bd1b6da2452cf267856ee917e1e16c680e07"
+}

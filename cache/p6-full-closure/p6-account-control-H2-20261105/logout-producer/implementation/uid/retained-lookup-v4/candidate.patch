@@ -1,0 +1,1681 @@
+--- a/src/trader_harness/supervisor/account_control.py
++++ b/src/trader_harness/supervisor/account_control.py
+@@ -24,6 +24,8 @@
+ from trader_domain.brain_cli import parse_status
+ from trader_domain.brain_specs import StatusParser
+ from trader_domain.brain_wire import (
++    AccountOperationLookupControlV1,
++    AccountOperationLookupReportV1,
+     AccountOperationReportV1,
+     AccountOperationRequestV1,
+     AccountOperationResultV1,
+@@ -407,6 +409,7 @@
+         self._hello, self._spec, self._clock = hello.model_copy(deep=True), replace(spec), clock
+         self._frame_ms, self._cancel_s = frame_timeout_ms, cancel_timeout_ms / 1000
+         self._active: tuple[str, asyncio.StreamWriter] | None = None
++        self._lookup_active: asyncio.Task[object] | None = None
+ 
+     @staticmethod
+     def _native_domain() -> tuple[str, str]:
+@@ -426,6 +429,103 @@
+         if re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", boot) is None:
+             raise AccountControlError("account_operation_native_domain_unavailable")
+         return boot, namespace
++
++    @staticmethod
++    def _lookup_report(data: bytes, fields: dict[str, object]) -> AccountOperationLookupReportV1:
++        row = json.loads(data)
++        if (
++            type(row) is not dict
++            or set(row) != set(fields) | {"format", "record_hash", "stage", "result_sha256"}
++            or row.get("format") != "account.operation.lookup.reply.v1"
++            or _canonical(row) != data
++            or any(row.get(name) != value for name, value in fields.items())
++        ):
++            raise AccountControlError("account_metadata_reply_correlation_refused")
++        return AccountOperationLookupReportV1.model_validate_json(
++            _canonical(
++                {
++                    **{name: value for name, value in row.items() if name != "format"},
++                    "account_operation_version": 1,
++                    "action": "LOOKUP_RESULT",
++                }
++            )
++        )
++
++    async def lookup_metadata(
++        self,
++        control: AccountOperationLookupControlV1,
++    ) -> AccountOperationLookupReportV1:
++        """One independent metadata frame; no RUN/cancel or physical debt mutation."""
++        from trader_domain.clock import SystemClock  # noqa: PLC0415 - native production clock boundary.
++
++        control = AccountOperationLookupControlV1.model_validate_json(
++            control.model_dump_json(warnings="error")
++        )
++        task = asyncio.current_task()
++        if (
++            type(self._clock) is not SystemClock
++            or self._lookup_active is not None
++            or task is None
++            or os.geteuid() != UID_OF[self._hello.provider_id] + 30
++            or control.provider_id != self._hello.provider_id
++            or control.session_start_nonce != self._hello.start_nonce
++        ):
++            raise AccountControlError("account_metadata_native_session_required")
++        domain = self._native_domain()
++        last = self._clock.monotonic_ns()
++        deadline = last + self._frame_ms * 1_000_000
++        if type(last) is not int or not 0 <= last < deadline <= _MAX_NS:
++            raise AccountControlError("account_metadata_deadline_required")
++        self._lookup_active = task
++
++        def current() -> None:
++            nonlocal last
++            value = self._clock.monotonic_ns()
++            if (
++                type(value) is not int
++                or not last <= value < deadline
++                or self._native_domain() != domain
++            ):
++                raise AccountControlError("account_metadata_native_deadline_refused")
++            last = value
++
++        fields = {
++            name: value
++            for name, value in control.model_dump(mode="json", warnings="error").items()
++            if name not in {"account_operation_version", "action"}
++        }
++        payload = _canonical({"format": "account.operation.lookup.v1", **fields})
++        writer: asyncio.StreamWriter | None = None
++        descriptors: list[int] = []
++        try:
++            current()
++            async with asyncio.timeout((deadline - last) / 1_000_000_000):
++                reader, writer = await asyncio.open_unix_connection("/run/brain/attestd.sock")
++                peer = attest_client._peer_stamp(writer)  # noqa: SLF001 - actual UID1120 birth stamp.
++                current()
++                cast("attest_client._PauseTransport", writer.transport).pause_reading()  # noqa: SLF001 - actual ancillary owner.
++                writer.write(len(payload).to_bytes(4, "big") + payload)
++                await writer.drain()
++                current()
++                data, descriptors = await _read_status_reply(
++                    reader, writer, (deadline - last) / 1_000_000_000
++                )
++                if descriptors:
++                    raise AccountControlError("account_metadata_reply_has_rights")
++                report = self._lookup_report(data, fields)
++                if attest_client._peer_stamp(writer) != peer or await reader.read(1) != b"":  # noqa: SLF001 - actual native peer through EOF.
++                    raise AccountControlError("account_metadata_peer_or_eof_refused")
++                current()
++        except (OSError, ValueError, RuntimeError, TimeoutError, asyncio.IncompleteReadError):
++            raise AccountControlError("account_metadata_exchange_unconfirmed") from None
++        finally:
++            try:
++                await attest_client._close_exchange(writer, descriptors, self._cancel_s)  # noqa: SLF001 - only this metadata connection; never C.
++            finally:
++                if self._lookup_active is task:
++                    self._lookup_active = None
++        current()
++        return report
+ 
+     async def cancel(self, operation_id: str) -> None:
+         active = self._active
+--- a/src/trader_harness/supervisor/control_worker.py
++++ b/src/trader_harness/supervisor/control_worker.py
+@@ -17,7 +17,7 @@
+ import re
+ from dataclasses import dataclass, field, replace
+ from enum import StrEnum
+-from typing import Final, Protocol, cast
++from typing import TYPE_CHECKING, Final, Protocol, cast
+ from urllib.parse import urlsplit
+ 
+ from pydantic import TypeAdapter
+@@ -28,6 +28,8 @@
+ from trader_domain.brain_wire import (
+     AccountCheck,
+     AccountOperationCancelV1,
++    AccountOperationLookupControlV1,
++    AccountOperationLookupReportV1,
+     AccountOperationReportV1,
+     AccountOperationRequestV1,
+     AccountStatusCheckV1,
+@@ -47,6 +49,14 @@
+ from trader_harness.supervisor import attest_client
+ from trader_harness.supervisor.account_control import AccountOperationClient, AccountStatusClient
+ from trader_harness.supervisor.invocation import InvocationSession, InvocationSessionError
++
++if TYPE_CHECKING:
++    from collections.abc import Awaitable, Callable
++
++    type _LookupCall = Callable[
++        [AccountOperationLookupControlV1], Awaitable[AccountOperationLookupReportV1]
++    ]
++
+ 
+ _ENDPOINT: Final = "/run/brain/attestd.sock"
+ _HEADER: Final = 4
+@@ -436,6 +446,13 @@
+     request: AccountOperationRequestV1
+     task: asyncio.Task[AccountOperationReportV1]
+     report: AccountOperationReportV1 | None = None
++
++
++@dataclass(slots=True)
++class _AccountLookup:
++    control: AccountOperationLookupControlV1
++    task: asyncio.Task[AccountOperationLookupReportV1]
++    report: AccountOperationLookupReportV1 | None = None
+ 
+ 
+ class ControlWorker:
+@@ -502,6 +519,7 @@
+         self._operation_start_nonce = hello.start_nonce
+         self._operation: _AccountOperation | None = None
+         self._operation_debt = False
++        self._lookup: _AccountLookup | None = None
+         self._status_debt = False
+         self._pair: _Pair | None = None
+         self._next: asyncio.Task[LinkFrame] | None = None
+@@ -534,6 +552,7 @@
+                     tasks.add(self._operation.task)
+                 elif self._operation is not None and not self._control_ready():
+                     await self._advance_operation()
++                await self._lookup_wait(tasks)
+                 done, _pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+                 if stop in done:
+                     return
+@@ -548,6 +567,7 @@
+                         tasks.clear()
+                     self._next = asyncio.create_task(self._session.next_control())
+                 await self._advance_operation()
++                await self._advance_lookup()
+                 await self._advance()
+                 done.clear()
+                 tasks.clear()
+@@ -693,6 +713,8 @@
+                 raise ControlWorkerError("signin_code_not_expected")
+             pair.code_pending = True
+             await pair.stream.code(body.code)
++        elif frame.verb is LinkVerb.SIGNOUT and isinstance(body, AccountOperationLookupControlV1):
++            self._lookup_control(body)
+         elif frame.verb is LinkVerb.SIGNOUT and isinstance(
+             body, (AccountOperationRequestV1, AccountOperationCancelV1)
+         ):
+@@ -713,6 +735,76 @@
+             # No existing Core failure frame for account.check/signout exists.
+             # A status or successful sign-out must never be fabricated for them.
+             raise ControlWorkerError("unsupported_core_control_abi")
++
++    async def _lookup_wait(self, tasks: set[asyncio.Task[object]]) -> None:
++        if self._lookup is not None and not self._lookup.task.done():
++            tasks.add(self._lookup.task)
++        elif self._lookup is not None and not self._control_ready():
++            await self._advance_lookup()
++
++    def _lookup_control(self, control: AccountOperationLookupControlV1) -> None:
++        if (
++            control.provider_id != self._spec.provider
++            or control.session_start_nonce != self._operation_start_nonce
++            or self._lookup is not None
++            or self._stop.is_set()
++        ):
++            self.last_refusal = "account_metadata_session_or_busy_refused"
++            return
++        lookup = getattr(self._operation_transport, "lookup_metadata", None)
++        if not callable(lookup):
++            self.last_refusal = "account_metadata_transport_unavailable"
++            return
++        operation = cast(
++            "_LookupCall",
++            lookup,
++        )
++
++        async def run() -> AccountOperationLookupReportV1:
++            return await operation(control)
++
++        self._lookup = _AccountLookup(control, asyncio.create_task(run()))
++
++    async def _advance_lookup(self) -> None:
++        metadata = self._lookup
++        if metadata is None or self._control_ready() or self._stop.is_set():
++            return
++        if metadata.report is None:
++            if not metadata.task.done():
++                return
++            try:
++                metadata.report = metadata.task.result()
++            except (OSError, ValueError, RuntimeError, TimeoutError, asyncio.CancelledError):
++                self.last_refusal = "account_metadata_unconfirmed"
++                self._lookup = None  # Only this completed metadata task is retired.
++                return
++        report = metadata.report
++        if type(report) is not AccountOperationLookupReportV1:
++            raise ControlWorkerError("account_metadata_report_refused")
++        actual = report.model_dump(mode="json", warnings="error")
++        expected = metadata.control.model_dump(mode="json", warnings="error")
++        if any(actual.get(name) != value for name, value in expected.items() if name != "action"):
++            raise ControlWorkerError("account_metadata_report_correlation_refused")
++        if self._control_ready():
++            return
++        await self._session.send_control(LinkFrame(LinkVerb.STATUS_REPORT, report))
++        if self._lookup is metadata:
++            self._lookup = None
++
++    async def _retire_lookup(self) -> None:
++        metadata = self._lookup
++        if metadata is None:
++            return
++        if not metadata.task.done():
++            metadata.task.cancel()
++        # Observe this exact task under existing transport cleanup allowance; never physical C.
++        done, _ = await asyncio.wait((metadata.task,), timeout=self._cancel_s)
++        if metadata.task not in done:
++            self.last_refusal = "account_metadata_cleanup_unconfirmed"
++            raise ControlWorkerError("account_metadata_cleanup_unconfirmed")
++        await asyncio.gather(metadata.task, return_exceptions=True)
++        if self._lookup is metadata:
++            self._lookup = None
+ 
+     def _operation_cleanup_held(self) -> bool:
+         return self._operation_debt or self._status_debt
+@@ -1064,6 +1156,7 @@
+         if self._closed:
+             return
+         try:
++            await self._retire_lookup()
+             await self._retire_operation()
+         finally:
+             try:
+@@ -1074,6 +1167,6 @@
+                     self._next.cancel()
+                     await asyncio.gather(self._next, return_exceptions=True)
+                     self._next = None
+-                self._closed = True
++                self._closed = self._lookup is None
+             finally:
+                 await self._session.aclose()
+--- a/src/trader_safebox/attestd/account_core_rpc.py
++++ b/src/trader_safebox/attestd/account_core_rpc.py
+@@ -11,6 +11,7 @@
+ from trader_safebox.attestd import account_protocol as wire
+ from trader_safebox.attestd.helper_client import (
+     HelperClient,
++    OwnedRetainedAccountOperationResult,
+     _close,
+     _message,
+     _read_exact,
+@@ -47,6 +48,27 @@
+         return wire.digest(wire.decode(self.raw, cap=wire.RPC_BYTES)["core_dispatch_claim_sha256"])
+ 
+ 
++@dataclass(frozen=True, slots=True)
++class OwnedAccountOperationHistory:
++    """Historical DATA; its actual native Core socket owner retains identity separately."""
++
++    raw: bytes
++    request: wire.AccountOperationRequest
++    deadline_ns: int
++
++    @property
++    def values(self) -> dict[str, object]:
++        return wire.decode(self.raw, cap=wire.RPC_BYTES)
++
++
++@dataclass(frozen=True, slots=True)
++class OwnedLookupHistoryAck:
++    """UNKNOWN metadata persistence only. Never a clean terminal receipt."""
++
++    raw: bytes
++    history: OwnedAccountOperationHistory
++
++
+ _CLEAN_PHASE_COUNT = 2
+ _FRAME_MAX_MS = 300000  # Actual attestd_frame_timeout_ms policy ceiling, no new timeout value.
+ 
+@@ -58,6 +80,7 @@
+         )
+         self.clock, self.frame_timeout_ms = clock, frame_timeout_ms
+         self._current: dict[str, OwnedAccountCurrent] = {}
++        self._history: dict[str, OwnedAccountOperationHistory] = {}
+         self._claims: dict[str, CoreDispatchClaim] = {}
+         self._revoked: dict[str, bytes] = {}
+         self._clean_terminals: dict[
+@@ -65,9 +88,20 @@
+         ] = {}
+ 
+     async def _exchange(
+-        self, action: str, payload: dict[str, object], *, expires_mono_ns: int | None = None
++        self,
++        action: str,
++        payload: dict[str, object],
++        *,
++        expires_mono_ns: int | None = None,
++        deadline_ns: int | None = None,
+     ) -> tuple[dict[str, object], bytes, str]:
+-        wire.require(condition=action in {"current", "claim", "cancel", "complete"})
++        wire.require(
++            condition=action
++            in {"current", "claim", "cancel", "complete", "history", "lookup-complete"}
++        )
++        wire.require(
++            condition=(action in {"history", "lookup-complete"}) == (deadline_ns is not None)
++        )
+         token = secrets.token_hex(16)
+         body = wire.canonical(
+             {"format": f"brain.account-operation.{action}.request.v1", "nonce": token, **payload},
+@@ -75,6 +109,11 @@
+         )
+         started = now(self.clock)
+         deadline = started + self.frame_timeout_ms * 1_000_000
++        if deadline_ns is not None:
++            wire.require(
++                condition=type(deadline_ns) is int and started < deadline_ns <= wire.MAX_NS
++            )
++            deadline = deadline_ns
+         if expires_mono_ns is not None:
+             deadline = min(deadline, expires_mono_ns)
+         with core_custody() as custody:
+@@ -102,6 +141,69 @@
+             and row.get("nonce") == token
+         )
+         return row, data, token
++
++    async def history(self, operation_id: str, *, deadline_ns: int) -> OwnedAccountOperationHistory:
++        row, data, token = await self._exchange(
++            "history",
++            {"operation_id": wire.digest(operation_id)},
++            deadline_ns=deadline_ns,
++        )
++        wire.history_reply(data, token, operation_id)
++        request = wire.decode_request(wire.canonical(row["request"]))
++        wire.require(condition=request.provider_id not in self._history)
++        result = OwnedAccountOperationHistory(data, request, deadline_ns)
++        self._history[request.provider_id] = result
++        return result
++
++    def owned_history(self, history: OwnedAccountOperationHistory) -> dict[str, object]:
++        wire.require(
++            condition=type(history) is OwnedAccountOperationHistory
++            and self._history.get(history.request.provider_id) is history
++            and now(self.clock) < history.deadline_ns
++        )
++        return history.values
++
++    def retire_history(self, history: OwnedAccountOperationHistory) -> None:
++        wire.require(
++            condition=type(history) is OwnedAccountOperationHistory
++            and self._history.get(history.request.provider_id) is history
++        )
++        del self._history[history.request.provider_id]
++
++    async def complete_lookup(
++        self,
++        history: OwnedAccountOperationHistory,
++        result: OwnedRetainedAccountOperationResult,
++        *,
++        helper: HelperClient,
++        deadline_ns: int,
++    ) -> OwnedLookupHistoryAck:
++        old = self.owned_history(history)
++        wire.require(
++            condition=type(helper) is HelperClient
++            and helper.clock is self.clock
++            and type(result) is OwnedRetainedAccountOperationResult
++            and result.request is history.request
++            and result.claim_hash == old["core_dispatch_claim_sha256"]
++            and deadline_ns == history.deadline_ns == result.deadline_ns
++            and old["stage"] == "UNKNOWN"
++        )
++        encoded = helper.retained_result_bytes(result)
++        public = wire.decode_result(encoded, history.request, result.claim_hash)
++        payload = {
++            "request": wire.decode(history.request.bytes()),
++            "core_dispatch_claim_sha256": result.claim_hash,
++            "expected_record_hash": old["record_hash"],
++            "root_claim_sha256": public["root_claim_sha256"],
++            "root_terminal_sha256": public["root_terminal_sha256"],
++            "result": public,
++        }
++        _, data, token = await self._exchange("lookup-complete", payload, deadline_ns=deadline_ns)
++        wire.lookup_complete_reply(data, token, old, public)
++        self.owned_history(history)
++        helper.retained_result_bytes(result)
++        # Deliberately no clean-terminals/revocation/current/claim mutation on this path.
++        return OwnedLookupHistoryAck(data, history)
+ 
+     async def current(self, request: wire.AccountOperationRequest) -> OwnedAccountCurrent:
+         row, data, token = await self._exchange(
+--- a/src/trader_safebox/attestd/account_execution.py
++++ b/src/trader_safebox/attestd/account_execution.py
+@@ -3,15 +3,21 @@
+ from __future__ import annotations
+ 
+ import asyncio
++from dataclasses import dataclass
+ from typing import TYPE_CHECKING, cast
+ 
+ from trader_safebox.attestd import account_protocol as wire
+-from trader_safebox.attestd.account_core_rpc import AccountCoreRpc
++from trader_safebox.attestd.account_core_rpc import (
++    AccountCoreRpc,
++    OwnedAccountOperationHistory,
++    OwnedLookupHistoryAck,
++)
+ from trader_safebox.attestd.helper_client import (
+     AccountOperationSession,
+     HelperClient,
+     HelperHeldError,
+     OwnedAccountOperationResult,
++    OwnedRetainedAccountOperationResult,
+     now,
+ )
+ from trader_safebox.attestd.signin import SignInRelay
+@@ -46,6 +52,12 @@
+     if isinstance(root_outcome, BaseException):
+         raise root_outcome
+     return cast("T", root_outcome), not isinstance(core_outcome, BaseException)
++
++
++@dataclass(frozen=True, slots=True)
++class RetainedMetadata:
++    ack: OwnedLookupHistoryAck
++    deadline_ns: int
+ 
+ 
+ class HelperAccountExecution:
+@@ -76,9 +88,86 @@
+         self._tasks: set[asyncio.Task[OwnedAccountOperationResult]] = set()
+         self._cancels: dict[asyncio.Task[OwnedAccountOperationResult], asyncio.Event] = {}
+         self._closed = False
++        self._lookup_task: asyncio.Task[RetainedMetadata] | None = None
+ 
+     def uses(self, profiles: ProfileTable, slots: SlotPool) -> bool:
+         return self.profiles is profiles and self.slots is slots
++
++    async def lookup_metadata(
++        self,
++        operation_id: str,
++        *,
++        expected_profile: LaunchProfile,
++        expected_account: str,
++    ) -> RetainedMetadata:
++        """Read-only native history/Root/persistence chain, never an effect retry."""
++        if self._closed or self._lookup_task is not None:
++            raise HelperHeldError("account metadata owner unavailable")
++        if (
++            type(expected_profile) is not LaunchProfile
++            or self.profiles.for_peer(expected_profile.runner_uid) is not expected_profile
++        ):
++            raise HelperHeldError("account metadata native profile differs")
++        task = asyncio.create_task(self._lookup(operation_id, expected_profile, expected_account))
++        self._lookup_task = task
++        try:
++            return await task
++        finally:
++            if not task.done():
++                task.cancel()
++            await asyncio.gather(task, return_exceptions=True)
++            if self._lookup_task is task:
++                self._lookup_task = None
++
++    async def _lookup(
++        self,
++        operation_id: str,
++        profile: LaunchProfile,
++        account: str,
++    ) -> RetainedMetadata:
++        started = last = now(self.clock)
++        deadline = started + self.helper.frame_timeout_ms * 1_000_000
++        wire.count(deadline)
++        history: OwnedAccountOperationHistory | None = None
++        result: OwnedRetainedAccountOperationResult | None = None
++
++        def check() -> None:
++            nonlocal last
++            current = now(self.clock)
++            wire.require(condition=last <= current < deadline and not self._closed)
++            last = current
++
++        try:
++            check()
++            history = await self.current.history(operation_id, deadline_ns=deadline)
++            row = self.current.owned_history(history)
++            check()
++            wire.require(
++                condition=row["stage"] == "UNKNOWN"
++                and row["result"] is None
++                and history.request.provider_id == profile.provider
++                and history.request.account_id == account
++                and self.profiles.for_peer(profile.runner_uid) is profile
++            )
++            result = await self.helper.lookup_account_operation(
++                history.request,
++                wire.digest(row["core_dispatch_claim_sha256"]),
++                deadline_ns=deadline,
++            )
++            check()
++            ack = await self.current.complete_lookup(
++                history,
++                result,
++                helper=self.helper,
++                deadline_ns=deadline,
++            )
++            check()
++            return RetainedMetadata(ack, deadline)
++        finally:
++            if result is not None:
++                self.helper.retire_retained_result(result)
++            if history is not None:
++                self.current.retire_history(history)
+ 
+     async def execute(
+         self,
+@@ -149,6 +238,10 @@
+ 
+     async def aclose(self) -> None:
+         self._closed = True
++        metadata = self._lookup_task
++        if metadata is not None:
++            metadata.cancel()
++            await asyncio.gather(metadata, return_exceptions=True)
+         for cancel in tuple(self._cancels.values()):
+             cancel.set()
+         tasks = tuple(self._tasks)
+--- a/src/trader_safebox/attestd/account_protocol.py
++++ b/src/trader_safebox/attestd/account_protocol.py
+@@ -2,6 +2,7 @@
+ 
+ from __future__ import annotations
+ 
++import hashlib
+ import json
+ import re
+ from dataclasses import asdict, dataclass
+@@ -446,3 +447,167 @@
+     else:
+         digest(terminal_hash)
+     return row
++
++
++@dataclass(frozen=True, slots=True)
++class AccountOperationLookup:
++    """Current-session metadata correlation DATA, never an operation permit."""
++
++    operation_id: str
++    provider_id: str
++    account_id: str
++    session_start_nonce: str
++    lookup_nonce: str
++    format: str = "account.operation.lookup.v1"
++
++    def __post_init__(self) -> None:
++        require(condition=self.format == "account.operation.lookup.v1")
++        digest(self.operation_id)
++        require(condition=type(self.provider_id) is str and self.provider_id in UIDS)
++        text(self.account_id, _ACCOUNT)
++        nonce(self.session_start_nonce)
++        nonce(self.lookup_nonce)
++
++    def bytes(self) -> bytes:
++        return canonical(asdict(self))
++
++
++def decode_lookup(data: bytes) -> AccountOperationLookup:
++    row = fields(decode(data), set(AccountOperationLookup.__dataclass_fields__))
++    result = AccountOperationLookup(**cast("dict[str, str]", row))
++    require(condition=result.bytes() == data)
++    return result
++
++
++def history_reply(data: bytes, token: str, operation_id: str) -> dict[str, object]:
++    row = fields(
++        decode(data, cap=RPC_BYTES),
++        {
++            "format",
++            "nonce",
++            "operation_id",
++            "request",
++            "request_sha256",
++            "core_dispatch_claim_sha256",
++            "record_hash",
++            "stage",
++            "result",
++            "result_sha256",
++        },
++    )
++    require(
++        condition=row["format"] == "brain.account-operation.history.reply.v1"
++        and row["nonce"] == nonce(token)
++        and row["operation_id"] == digest(operation_id)
++    )
++    request = decode_request(canonical(row["request"]))
++    require(
++        condition=request.operation_id == operation_id
++        and row["request_sha256"] == hashlib.sha256(request.bytes()).hexdigest()
++    )
++    digest(row["core_dispatch_claim_sha256"])
++    digest(row["record_hash"])
++    require(condition=row["stage"] in {"UNKNOWN", "TERMINAL"})
++    if row["result"] is None:
++        require(condition=row["result_sha256"] is None and row["stage"] == "UNKNOWN")
++    else:
++        result = canonical(row["result"])
++        decode_result(result, request, digest(row["core_dispatch_claim_sha256"]))
++        require(condition=row["result_sha256"] == hashlib.sha256(result).hexdigest())
++    return row
++
++
++def root_lookup_reply(
++    data: bytes,
++    token: str,
++    request: AccountOperationRequest,
++    claim_hash: str,
++) -> dict[str, object]:
++    row = fields(
++        decode(data),
++        {
++            "format",
++            "nonce",
++            "request_sha256",
++            "core_dispatch_claim_sha256",
++            "state",
++            "root_claim_sha256",
++            "terminal_sha256",
++            "terminal",
++        },
++    )
++    require(
++        condition=row["format"] == "helper.account-operation.lookup.reply.v1"
++        and row["nonce"] == nonce(token)
++        and row["request_sha256"] == hashlib.sha256(request.bytes()).hexdigest()
++        and row["core_dispatch_claim_sha256"] == digest(claim_hash)
++    )
++    require(condition=row["state"] in {"FOUND", "ABSENT", "UNRESOLVED"})
++    if row["root_claim_sha256"] is not None:
++        digest(row["root_claim_sha256"])
++    if row["state"] == "FOUND":
++        encoded = canonical(row["terminal"])
++        observed = terminal(encoded, request, claim_hash)
++        require(
++            condition=row["terminal_sha256"] == hashlib.sha256(encoded).hexdigest()
++            and row["root_claim_sha256"] == observed["root_claim_sha256"]
++        )
++    else:
++        require(condition=row["terminal"] is None and row["terminal_sha256"] is None)
++        if row["state"] == "ABSENT":
++            require(condition=row["root_claim_sha256"] is None)
++    return row
++
++
++def lookup_complete_reply(
++    data: bytes,
++    token: str,
++    history: dict[str, object],
++    result: dict[str, object],
++) -> dict[str, object]:
++    row = fields(
++        decode(data, cap=RPC_BYTES),
++        {
++            "format",
++            "nonce",
++            "operation_id",
++            "request_sha256",
++            "core_dispatch_claim_sha256",
++            "root_claim_sha256",
++            "root_terminal_sha256",
++            "result_sha256",
++            "previous_record_hash",
++            "record_hash",
++            "stage",
++            "state",
++        },
++    )
++    require(
++        condition=row["format"] == "brain.account-operation.lookup-complete.reply.v1"
++        and row["nonce"] == nonce(token)
++        and row["stage"] == "UNKNOWN"
++        and row["state"] in {"COMMITTED", "RETAINED_IDENTICAL"}
++    )
++    for name in ("operation_id", "request_sha256", "core_dispatch_claim_sha256"):
++        require(condition=row[name] == history[name])
++    for name in ("root_claim_sha256", "root_terminal_sha256"):
++        require(condition=row[name] == result[name])
++    require(
++        condition=row["result_sha256"] == hashlib.sha256(canonical(result)).hexdigest()
++        and row["previous_record_hash"] == history["record_hash"]
++    )
++    digest(row["record_hash"])
++    return row
++
++
++def lookup_reply(data: bytes, request: AccountOperationLookup) -> dict[str, object]:
++    row = fields(decode(data), set(asdict(request)) | {"record_hash", "stage", "result_sha256"})
++    require(
++        condition=row["format"] == "account.operation.lookup.reply.v1" and row["stage"] == "UNKNOWN"
++    )
++    for name, value in asdict(request).items():
++        if name != "format":
++            require(condition=row[name] == value)
++    digest(row["record_hash"])
++    digest(row["result_sha256"])
++    return row
+--- a/src/trader_safebox/attestd/helper_client.py
++++ b/src/trader_safebox/attestd/helper_client.py
+@@ -693,6 +693,18 @@
+     return raw
+ 
+ 
++async def _lookup_frame(connection: socket.socket, deadline: int, clock: Clock) -> bytes:
++    length = _LENGTH.unpack(await _read_exact(connection, _LENGTH.size, deadline, clock))[0]
++    if not 0 < length <= account_wire.MAX_BYTES:
++        raise HelperHeldError("IMAGE lookup metadata bound refused")
++    raw = await _read_exact(connection, length, deadline, clock)
++    payload, ancillary, flags = await _message(connection, 1, deadline, clock)
++    _close(_rights(ancillary))
++    if payload or ancillary or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC):
++        raise HelperHeldError("IMAGE lookup metadata must end without rights or trailing DATA")
++    return raw
++
++
+ def validate_account_binding(
+     binding: AccountBinding | None, profile: LaunchProfile, *, call: BoundCall | None = None
+ ) -> dict[str, object]:
+@@ -923,6 +935,7 @@
+             asyncio.Task[HelperSession], StatusNotStartedError | _LocalContextMismatchError | None
+         ] = {}
+         self._account_results: dict[str, OwnedAccountOperationResult] = {}
++        self._lookup_results: dict[str, OwnedRetainedAccountOperationResult] = {}
+         self._account_sessions: set[AccountOperationSession] = set()
+         self._clock_cache: _ClockProof | None = None
+         self._clock_view: _LocalClockView | None = None
+@@ -1063,6 +1076,140 @@
+             raise
+         else:
+             return connection
++
++    async def _lookup_connect(self, deadline: int) -> socket.socket:
++        if sys.platform != "linux":
++            raise HelperHeldError("IMAGE transport held")
++        try:
++            before = _endpoint()
++        except OSError:
++            raise HelperHeldError("IMAGE endpoint unavailable") from None
++        connection = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++        connection.settimeout(0.0)
++        try:
++            async with asyncio.timeout(max(0, deadline - now(self.clock)) / _NANOSECONDS):
++                await asyncio.get_running_loop().sock_connect(connection, str(HELPER_SOCKET))
++            authenticate_root(connection)  # MUST precede any request write.
++            after = _endpoint()
++            if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
++                raise HelperHeldError("IMAGE endpoint changed during connect")  # noqa: TRY301 - close owned socket.
++        except BaseException:
++            connection.close()
++            raise
++        else:
++            return connection
++
++    async def _lookup_clock(self, deadline_ns: int) -> ContextIdentity:
++        """Fresh native metadata measurement; never consumes or populates execution proof."""
++        generation = self._identity_generation
++        view = _LocalClockView()
++        connection: socket.socket | None = None
++        try:
++            first = view.snapshot()
++            nonce = secrets.token_hex(32)
++            data = _encode({"helper_mode": "CLOCK", "helper_version": 2, "nonce": nonce})
++            before = now(self.clock)
++            account_wire.require(condition=before < deadline_ns <= account_wire.MAX_NS)
++            connection = await self._lookup_connect(deadline_ns)
++            authenticate_root(connection)
++            async with asyncio.timeout((deadline_ns - before) / _NANOSECONDS):
++                await asyncio.get_running_loop().sock_sendall(
++                    connection, _LENGTH.pack(len(data)) + data
++                )
++                raw = await _clock_frame(connection, deadline_ns, self.clock)
++            authenticate_root(connection)
++            second = view.snapshot()
++            received = now(self.clock)
++            account_wire.require(condition=first == second and before <= received < deadline_ns)
++            row = _clock_reply(raw, nonce, second, before, received)
++            stamp = now(self.clock)
++            account_wire.require(
++                condition=received <= stamp < deadline_ns
++                and generation == self._identity_generation
++            )
++            return ContextIdentity(second.boot_id, cast("str", row["time_namespace"]), stamp)
++        finally:
++            if connection is not None:
++                connection.close()
++            view.close()
++
++    async def lookup_account_operation(
++        self,
++        request: account_wire.AccountOperationRequest,
++        claim_hash: str,
++        *,
++        deadline_ns: int,
++    ) -> OwnedRetainedAccountOperationResult:
++        """Native Root read-only reply custody, disjoint from execution completion receipts."""
++        generation = self._identity_generation
++        account_wire.require(condition=request.provider_id not in self._lookup_results)
++        before = now(self.clock)
++        first = await self._lookup_clock(deadline_ns)
++        account_wire.require(
++            condition=(first.boot_id, first.time_namespace)
++            == (request.boot_id, request.time_namespace)
++        )
++        token = secrets.token_hex(16)
++        body = account_wire.canonical(
++            {
++                "format": "helper.account-operation.lookup.request.v1",
++                "nonce": token,
++                "request": account_wire.decode(request.bytes()),
++                "core_dispatch_claim_sha256": account_wire.digest(claim_hash),
++            }
++        )
++        connection = await self._lookup_connect(deadline_ns)
++        try:
++            peer = _peer_credentials(connection)
++            authenticate_root(connection)
++            async with asyncio.timeout(max(0, deadline_ns - now(self.clock)) / _NANOSECONDS):
++                await asyncio.get_running_loop().sock_sendall(
++                    connection, _LENGTH.pack(len(body)) + body
++                )
++                raw = await _lookup_frame(connection, deadline_ns, self.clock)
++            authenticate_root(connection)
++            account_wire.require(condition=_peer_credentials(connection) == peer)
++        finally:
++            connection.close()
++        row = account_wire.root_lookup_reply(raw, token, request, claim_hash)
++        account_wire.require(condition=row["state"] == "FOUND")
++        second = await self._lookup_clock(deadline_ns)
++        last = now(self.clock)
++        account_wire.require(
++            condition=(first.boot_id, first.time_namespace)
++            == (second.boot_id, second.time_namespace)
++            and before <= first.measured_mono_ns <= second.measured_mono_ns <= last < deadline_ns
++            and generation == self._identity_generation
++        )
++        root = cast("dict[str, object]", row["terminal"])
++        public = {
++            **root,
++            "format": "brain.account-operation.result.v1",
++            "root_terminal_sha256": row["terminal_sha256"],
++        }
++        encoded = account_wire.canonical(public)
++        account_wire.decode_result(encoded, request, claim_hash)
++        result = OwnedRetainedAccountOperationResult(
++            request, claim_hash, encoded, deadline_ns, generation
++        )
++        self._lookup_results[request.provider_id] = result
++        return result
++
++    def retained_result_bytes(self, result: OwnedRetainedAccountOperationResult) -> bytes:
++        account_wire.require(
++            condition=type(result) is OwnedRetainedAccountOperationResult
++            and self._lookup_results.get(result.request.provider_id) is result
++            and result.generation == self._identity_generation
++            and now(self.clock) < result.deadline_ns
++        )
++        return result.raw
++
++    def retire_retained_result(self, result: OwnedRetainedAccountOperationResult) -> None:
++        account_wire.require(
++            condition=type(result) is OwnedRetainedAccountOperationResult
++            and self._lookup_results.get(result.request.provider_id) is result
++        )
++        del self._lookup_results[result.request.provider_id]
+ 
+     async def _grant(
+         self,
+@@ -1414,6 +1561,17 @@
+     raw: bytes
+ 
+ 
++@dataclass(frozen=True, slots=True)
++class OwnedRetainedAccountOperationResult:
++    """DATA only; private native LOOKUP registry never participates in clean completion."""
++
++    request: account_wire.AccountOperationRequest
++    claim_hash: str
++    raw: bytes
++    deadline_ns: int
++    generation: int
++
++
+ class AccountOperationSession:
+     """One native Root connection; no caller-created terminal can enter its result registry."""
+ 
+--- a/src/trader_safebox/attestd/protocol.py
++++ b/src/trader_safebox/attestd/protocol.py
+@@ -23,8 +23,10 @@
+ 
+ from trader_safebox import wire
+ from trader_safebox.attestd.account_protocol import (
++    AccountOperationLookup,
+     AccountOperationRequest,
+     AccountProtocolError,
++    decode_lookup,
+ )
+ from trader_safebox.attestd.account_protocol import (
+     decode_request as decode_account_operation,
+@@ -506,7 +508,13 @@
+ 
+ 
+ type SignInRequest = SignInStart | SignInCode | SignInCancel
+-type AttestRequest = CallRun | SignInRequest | AccountStatusRequestV1 | AccountOperationRequest
++type AttestRequest = (
++    CallRun
++    | SignInRequest
++    | AccountStatusRequestV1
++    | AccountOperationRequest
++    | AccountOperationLookup
++)
+ 
+ 
+ def _signin_json(value: dict[str, object]) -> bytes:
+@@ -581,6 +589,11 @@
+         marker: object = json.loads(data)
+     except (ValueError, UnicodeError, RecursionError):
+         marker = None
++    if type(marker) is dict and marker.get("format") == "account.operation.lookup.v1":
++        try:
++            return decode_lookup(data)
++        except (AccountProtocolError, TypeError):
++            raise ProtocolError("invalid account metadata request") from None
+     if type(marker) is dict and "account_operation_version" in marker:
+         try:
+             return decode_account_operation(data)
+--- a/src/trader_safebox/attestd/server.py
++++ b/src/trader_safebox/attestd/server.py
+@@ -31,11 +31,16 @@
+ from typing import TYPE_CHECKING, Final, Protocol, cast
+ 
+ from trader_safebox import wire
+-from trader_safebox.attestd.account_protocol import AccountOperationRequest, AccountProtocolError
++from trader_safebox.attestd import account_protocol as account_wire
++from trader_safebox.attestd.account_protocol import (
++    AccountOperationLookup,
++    AccountOperationRequest,
++    AccountProtocolError,
++)
+ from trader_safebox.attestd.answer import extract_answer
+ from trader_safebox.attestd.call_fault_execution import ObservedToolFault
+ from trader_safebox.attestd.drain import DRAIN_STOPS, Drained
+-from trader_safebox.attestd.helper_client import HelperError
++from trader_safebox.attestd.helper_client import HelperError, now
+ from trader_safebox.attestd.live_watch import LiveScan, watch_for
+ from trader_safebox.attestd.output import OutputError, seal_output
+ from trader_safebox.attestd.output import digest as sha256_hex
+@@ -642,7 +647,9 @@
+                 await self._admitted_connection(reader, writer, profile)
+                 return
+             request = await read_request(reader, frame_timeout_ms=self._ready())
+-            if isinstance(request, AccountOperationRequest):
++            if isinstance(request, AccountOperationLookup):
++                await self._account_lookup_connection(reader, writer, profile, request)
++            elif isinstance(request, AccountOperationRequest):
+                 if request.provider_id != profile.provider:
+                     raise ServiceRefusedError("account operation native provider differs")
+                 await self._account_operation_connection(reader, writer, profile, request)
+@@ -661,6 +668,53 @@
+             await self._refuse_admission(writer, listed, PreSpawnCode.SLOT_BUSY)
+         except ProfileHeldError:
+             await self._refuse_admission(writer, listed, PreSpawnCode.PROFILE_HELD)
++
++    async def _account_lookup_connection(
++        self,
++        reader: asyncio.StreamReader,
++        writer: asyncio.StreamWriter,
++        profile: LaunchProfile,
++        request: AccountOperationLookup,
++    ) -> None:
++        owner = self._account_operations
++        if owner is None or request.provider_id != profile.provider:
++            raise ServiceRefusedError("account metadata native producer unavailable")
++        work = asyncio.create_task(
++            owner.lookup_metadata(
++                request.operation_id,
++                expected_profile=profile,
++                expected_account=request.account_id,
++            )
++        )
++        disconnected = asyncio.create_task(reader.read(1))
++        try:
++            done, _ = await asyncio.wait((work, disconnected), return_when=asyncio.FIRST_COMPLETED)
++            if disconnected in done:
++                raise ServiceRefusedError("account metadata connection closed")
++            metadata = work.result()
++            row = account_wire.decode(metadata.ack.raw, cap=account_wire.RPC_BYTES)
++            payload = {
++                **account_wire.decode(request.bytes()),
++                "format": "account.operation.lookup.reply.v1",
++                "record_hash": row["record_hash"],
++                "stage": "UNKNOWN",
++                "result_sha256": row["result_sha256"],
++            }
++            encoded = account_wire.canonical(payload)
++            account_wire.lookup_reply(encoded, request)
++            remaining = metadata.deadline_ns - now(owner.clock)
++            if remaining <= 0:
++                raise ServiceRefusedError("account metadata reply deadline")
++            async with asyncio.timeout(remaining / 1_000_000_000):
++                writer.write(len(encoded).to_bytes(_LENGTH_BYTES, "big") + encoded)
++                await writer.drain()
++            if now(owner.clock) >= metadata.deadline_ns:
++                raise ServiceRefusedError("account metadata cleanup deadline")
++        finally:
++            for task in (work, disconnected):
++                if not task.done():
++                    task.cancel()
++            await asyncio.gather(work, disconnected, return_exceptions=True)
+ 
+     async def _account_operation_connection(
+         self,
+--- a/tests/safebox/attestd/test_account_execution.py
++++ b/tests/safebox/attestd/test_account_execution.py
+@@ -23,6 +23,7 @@
+     AccountCoreRpc,
+     CoreDispatchClaim,
+     OwnedAccountCurrent,
++    OwnedAccountOperationHistory,
+ )
+ from trader_safebox.attestd.account_execution import HelperAccountExecution, _cancel_fanout
+ from trader_safebox.attestd.helper_client import (
+@@ -30,7 +31,11 @@
+     HelperClient,
+     HelperHeldError,
+     OwnedAccountOperationResult,
++    OwnedRetainedAccountOperationResult,
+     authenticate_root,
++)
++from trader_safebox.attestd.helper_client import (
++    now as owner_now,
+ )
+ from trader_safebox.attestd.slots import SlotPool
+ from trader_safebox.attestd.spawn_profile import (
+@@ -1053,3 +1058,349 @@
+         assert rpc._claims[old.provider_id].current is new_current
+ 
+     asyncio.run(exercise())
++
++
++# Retained lookup fixtures below are DATA. They prove neither a Root peer nor CLI effects.
++def _lookup_history_data() -> dict[str, object]:
++    request_data = operation()
++    return {
++        "format": "brain.account-operation.history.reply.v1",
++        "nonce": "0" * 32,
++        "operation_id": request_data.operation_id,
++        "request": wire.decode(request_data.bytes()),
++        "request_sha256": hashlib.sha256(request_data.bytes()).hexdigest(),
++        "core_dispatch_claim_sha256": "1" * 64,
++        "record_hash": "2" * 64,
++        "stage": "UNKNOWN",
++        "result": None,
++        "result_sha256": None,
++    }
++
++
++def _lookup_root_data() -> dict[str, object]:
++    root = root_terminal()
++    return {
++        "format": "helper.account-operation.lookup.reply.v1",
++        "nonce": "0" * 32,
++        "request_sha256": hashlib.sha256(operation().bytes()).hexdigest(),
++        "core_dispatch_claim_sha256": root["core_dispatch_claim_sha256"],
++        "state": "FOUND",
++        "root_claim_sha256": root["root_claim_sha256"],
++        "terminal_sha256": hashlib.sha256(wire.canonical(root)).hexdigest(),
++        "terminal": root,
++    }
++
++
++def test_retained_lookup_data_keeps_original_deadline_and_does_not_grant_clean_custody() -> None:
++    row = _lookup_history_data()
++    observed = wire.history_reply(wire.canonical(row), "0" * 32, operation().operation_id)
++    assert observed == row
++    root = _lookup_root_data()
++    assert (
++        wire.root_lookup_reply(
++            wire.canonical(root),
++            "0" * 32,
++            operation(),
++            str(root["core_dispatch_claim_sha256"]),
++        )
++        == root
++    )
++    assert operation().expires_mono_ns == wire.MAX_NS
++    clock = SystemClock()
++    rpc = AccountCoreRpc(clock, frame_timeout_ms=1000)
++    helper = HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
++
++    fabricated = OwnedAccountOperationHistory(wire.canonical(row), operation(), wire.MAX_NS)
++    with pytest.raises(wire.AccountProtocolError):
++        rpc.owned_history(fabricated)
++    forged = OwnedRetainedAccountOperationResult(operation(), "1" * 64, b"{}", wire.MAX_NS, 0)
++    with pytest.raises(wire.AccountProtocolError):
++        helper.retained_result_bytes(forged)
++    assert rpc._clean_terminals == {}
++    assert helper._account_results == {}
++
++
++@pytest.mark.parametrize(
++    ("field", "bad_value"),
++    [
++        ("nonce", "1" * 32),
++        ("operation_id", "b" * 64),
++        ("request_sha256", "3" * 64),
++        ("stage", "DISPATCH_CLAIMED"),
++        ("result_sha256", "4" * 64),
++        ("extra", True),
++    ],
++)
++def test_retained_history_data_refuses_mismatched_closed_fields(
++    field: str, bad_value: object
++) -> None:
++    row = _lookup_history_data()
++    row[field] = bad_value
++    with pytest.raises(wire.AccountProtocolError):
++        wire.history_reply(wire.canonical(row), "0" * 32, operation().operation_id)
++
++
++@pytest.mark.parametrize(
++    ("field", "bad_value"),
++    [
++        ("nonce", "1" * 32),
++        ("request_sha256", "3" * 64),
++        ("core_dispatch_claim_sha256", "4" * 64),
++        ("terminal_sha256", "5" * 64),
++        ("root_claim_sha256", None),
++        ("extra", True),
++    ],
++)
++def test_retained_root_data_refuses_borrowed_or_mutated_terminal(
++    field: str, bad_value: object
++) -> None:
++    row = _lookup_root_data()
++    claim = str(row["core_dispatch_claim_sha256"])
++    row[field] = bad_value
++    with pytest.raises(wire.AccountProtocolError):
++        wire.root_lookup_reply(wire.canonical(row), "0" * 32, operation(), claim)
++
++
++@pytest.mark.parametrize("state", ["ABSENT", "UNRESOLVED"])
++def test_retained_nonfound_data_never_fabricates_terminal(state: str) -> None:
++    row = _lookup_root_data()
++    row.update(state=state, root_claim_sha256=None, terminal_sha256=None, terminal=None)
++    assert (
++        wire.root_lookup_reply(
++            wire.canonical(row),
++            "0" * 32,
++            operation(),
++            str(row["core_dispatch_claim_sha256"]),
++        )["terminal"]
++        is None
++    )
++    row["terminal"] = root_terminal()
++    with pytest.raises(wire.AccountProtocolError):
++        wire.root_lookup_reply(
++            wire.canonical(row),
++            "0" * 32,
++            operation(),
++            str(row["core_dispatch_claim_sha256"]),
++        )
++
++
++def _lookup_owners_data() -> tuple[
++    ProfileTable, AccountCoreRpc, HelperClient, HelperAccountExecution
++]:
++    table = profiles()
++    clock = SystemClock()
++    rpc = AccountCoreRpc(clock, frame_timeout_ms=1000)
++    helper = HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
++    execution = HelperAccountExecution(
++        table, SlotPool(table), helper, clock, current=rpc, budgets=rpc
++    )
++    return table, rpc, helper, execution
++
++
++@pytest.mark.parametrize("wrong", ["account", "provider", "equal_profile"])
++def test_lookup_data_history_cannot_borrow_foreign_profile_or_account(
++    wrong: str,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def run() -> None:
++        table = profiles()
++        profile = table.for_peer(1133)
++        clock = SystemClock()
++        rpc = AccountCoreRpc(clock, frame_timeout_ms=1000)
++        helper = HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
++        pool = SlotPool(table)
++        execution = HelperAccountExecution(table, pool, helper, clock, current=rpc, budgets=rpc)
++        helper.hold()  # Existing physical hold must survive every metadata refusal.
++        root_called = False
++
++        async def history_data(
++            operation_id: str, *, deadline_ns: int
++        ) -> OwnedAccountOperationHistory:
++            assert operation_id == operation().operation_id
++            row = _lookup_history_data()
++            history_request = (
++                operation(provider_id="claude_cli") if wrong == "provider" else operation()
++            )
++            row["request"] = wire.decode(history_request.bytes())
++            result = OwnedAccountOperationHistory(wire.canonical(row), history_request, deadline_ns)
++            rpc._history[history_request.provider_id] = result
++            return result
++
++        async def forbidden_root(
++            request_data: wire.AccountOperationRequest,
++            claim_hash: str,
++            *,
++            deadline_ns: int,
++        ) -> OwnedRetainedAccountOperationResult:
++            nonlocal root_called
++            del request_data, claim_hash, deadline_ns
++            root_called = True
++            raise AssertionError("foreign metadata must not open Root channel")
++
++        monkeypatch.setattr(rpc, "history", history_data)
++        monkeypatch.setattr(helper, "lookup_account_operation", forbidden_root)
++        selected = replace(profile) if wrong == "equal_profile" else profile
++        account = "acc_01JABCDEFGHJKMNPQRSTVWXYZ1" if wrong == "account" else ACCOUNT
++        with pytest.raises((wire.AccountProtocolError, HelperHeldError)):
++            await execution.lookup_metadata(
++                operation().operation_id, expected_profile=selected, expected_account=account
++            )
++        assert root_called is False
++        assert helper._held is True
++        assert helper._account_results == {}
++        assert rpc._clean_terminals == {}
++        assert rpc._history == {}
++        assert pool.snapshot().total == 0
++        assert execution._lookup_task is None
++        await execution.aclose()
++
++    asyncio.run(run())
++
++
++def test_lookup_data_cancellation_contains_only_owned_metadata_and_clears_no_physical_hold(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def run() -> None:
++        table, rpc, helper, execution = _lookup_owners_data()
++        helper.hold()
++        entered, retired = asyncio.Event(), asyncio.Event()
++
++        async def blocked(operation_id: str, *, deadline_ns: int) -> OwnedAccountOperationHistory:
++            assert operation_id == operation().operation_id
++            assert owner_now(rpc.clock) < deadline_ns
++            entered.set()
++            try:
++                await asyncio.Event().wait()
++            finally:
++                retired.set()
++            raise AssertionError("unreachable DATA barrier")
++
++        monkeypatch.setattr(rpc, "history", blocked)
++        task = asyncio.create_task(
++            execution.lookup_metadata(
++                operation().operation_id,
++                expected_profile=table.for_peer(1133),
++                expected_account=ACCOUNT,
++            )
++        )
++        try:
++            async with asyncio.timeout(3):
++                await entered.wait()
++                task.cancel()
++                with pytest.raises(asyncio.CancelledError):
++                    await task
++            assert retired.is_set()
++            assert execution._lookup_task is None
++            assert helper._held is True
++            assert rpc._clean_terminals == {}
++            assert execution._debts == {}
++        finally:
++            task.cancel()
++            await asyncio.gather(task, return_exceptions=True)
++            await execution.aclose()
++
++    asyncio.run(run())
++
++
++def test_lookup_data_one_frame_deadline_late_complete_is_unknown_and_never_clears_newer_state(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def run() -> None:
++        table, rpc, helper, execution = _lookup_owners_data()
++        old = operation(expires_mono_ns=2)  # Historical expiry is DATA, never renewed for RUN.
++        newer = OwnedAccountCurrent(b"{}", operation(account_id="acc_01JABCDEFGHJKMNPQRSTVWXYZ1"))
++        rpc._current[old.provider_id] = newer
++        helper.hold()
++        deadlines: list[int] = []
++        terminal = root_terminal()
++        claim = str(terminal["core_dispatch_claim_sha256"])
++        public = {
++            **terminal,
++            "format": "brain.account-operation.result.v1",
++            "root_terminal_sha256": hashlib.sha256(wire.canonical(terminal)).hexdigest(),
++        }
++
++        async def history_data(
++            operation_id: str, *, deadline_ns: int
++        ) -> OwnedAccountOperationHistory:
++            assert operation_id == old.operation_id
++            deadlines.append(deadline_ns)
++            row = _lookup_history_data()
++            row.update(
++                request=wire.decode(old.bytes()),
++                request_sha256=hashlib.sha256(old.bytes()).hexdigest(),
++                core_dispatch_claim_sha256=claim,
++            )
++            history = OwnedAccountOperationHistory(wire.canonical(row), old, deadline_ns)
++            rpc._history[old.provider_id] = history
++            return history
++
++        async def root_data(
++            request_data: wire.AccountOperationRequest, claim_hash: str, *, deadline_ns: int
++        ) -> OwnedRetainedAccountOperationResult:
++            assert request_data is old
++            assert claim_hash == claim
++            deadlines.append(deadline_ns)
++            result = OwnedRetainedAccountOperationResult(
++                old, claim, wire.canonical(public), deadline_ns, helper._identity_generation
++            )
++            helper._lookup_results[old.provider_id] = result
++            return result
++
++        async def exchange_data(
++            action: str, payload: dict[str, object], *, deadline_ns: int
++        ) -> tuple[dict[str, object], bytes, str]:
++            assert action == "lookup-complete"
++            deadlines.append(deadline_ns)
++            assert payload["request"] == wire.decode(old.bytes())
++            assert payload["result"] == public
++            row = {
++                "format": "brain.account-operation.lookup-complete.reply.v1",
++                "nonce": "0" * 32,
++                "operation_id": old.operation_id,
++                "request_sha256": hashlib.sha256(old.bytes()).hexdigest(),
++                "core_dispatch_claim_sha256": claim,
++                "root_claim_sha256": public["root_claim_sha256"],
++                "root_terminal_sha256": public["root_terminal_sha256"],
++                "result_sha256": hashlib.sha256(wire.canonical(public)).hexdigest(),
++                "previous_record_hash": payload["expected_record_hash"],
++                "record_hash": "9" * 64,
++                "stage": "UNKNOWN",
++                "state": "COMMITTED",
++            }
++            return row, wire.canonical(row), "0" * 32
++
++        monkeypatch.setattr(rpc, "history", history_data)
++        monkeypatch.setattr(helper, "lookup_account_operation", root_data)
++        monkeypatch.setattr(rpc, "_exchange", exchange_data)
++        try:
++            metadata = await execution.lookup_metadata(
++                old.operation_id, expected_profile=table.for_peer(1133), expected_account=ACCOUNT
++            )
++            assert wire.decode(metadata.ack.raw)["stage"] == "UNKNOWN"
++            assert len(deadlines) == 3
++            assert len(set(deadlines)) == 1
++            assert metadata.deadline_ns == deadlines[0] > old.expires_mono_ns
++            assert rpc._current[old.provider_id] is newer
++            assert helper._held is True
++            assert helper._account_results == {}
++            assert helper._lookup_results == {}
++            assert rpc._history == {}
++            assert rpc._clean_terminals == {}
++            assert execution._debts == {}
++        finally:
++            await execution.aclose()
++
++    asyncio.run(run())
++
++
++def test_actual_wrong_native_uid_cannot_obtain_a_lookup_history_receipt() -> None:
++    clock = SystemClock()
++    rpc = AccountCoreRpc(clock, frame_timeout_ms=1000)
++    assert os.getresuid() != (1120, 1120, 1120)
++    with pytest.raises(HelperHeldError, match="Core STATUS observation unavailable"):
++        asyncio.run(
++            rpc.history(operation().operation_id, deadline_ns=owner_now(clock) + 1_000_000_000)
++        )
++    assert rpc._history == {}
++    assert rpc._clean_terminals == {}
+--- a/tests/safebox/attestd/test_helper_client.py
++++ b/tests/safebox/attestd/test_helper_client.py
+@@ -680,3 +680,112 @@
+         raise SystemExit("explicit isolated Root no-start selector required")
+     asyncio.run(_root_authenticated_local_no_start_case(caller_cancelled=False))
+     asyncio.run(_root_authenticated_local_no_start_case(caller_cancelled=True))
++
++
++@pytest.mark.parametrize("held", [False, True])
++def test_lookup_native_wrong_uid_remains_refused_without_touching_physical_debt(held: bool) -> None:
++    native = client()
++    assert os.getresuid() != (1120, 1120, 1120)
++    if held:
++        native.hold()
++    prior = native._held
++    with pytest.raises(owner.HelperHeldError, match="actual attestd UID"):
++        asyncio.run(native._lookup_clock(owner.now(native.clock) + 1_000_000_000))
++    assert native._held is prior
++    assert native._clock_cache is None
++    assert native._lookup_results == {}
++    assert native._account_results == {}
++
++
++@pytest.mark.parametrize("size", [1025, 8192, 8193])
++def test_lookup_actual_socket_frame_has_its_own_closed_8kib_bound(
++    size: int,
++    pair: tuple[socket.socket, socket.socket],
++) -> None:
++    async def run() -> None:
++        receiver, sender = pair
++        clock = SystemClock()
++        payload = b"x" * size
++        await asyncio.get_running_loop().sock_sendall(
++            sender, len(payload).to_bytes(4, "big") + payload
++        )
++        sender.shutdown(socket.SHUT_WR)
++        if size > 8192:
++            with pytest.raises(owner.HelperHeldError, match="lookup metadata bound"):
++                await owner._lookup_frame(receiver, owner.now(clock) + 1_000_000_000, clock)
++        else:
++            assert (
++                await owner._lookup_frame(receiver, owner.now(clock) + 1_000_000_000, clock)
++                == payload
++            )
++
++    asyncio.run(run())
++
++
++def test_lookup_actual_socket_rejects_trailing_data(
++    pair: tuple[socket.socket, socket.socket],
++) -> None:
++    async def run() -> None:
++        receiver, sender = pair
++        clock = SystemClock()
++        await asyncio.get_running_loop().sock_sendall(sender, b"\x00\x00\x00\x01x!")
++        sender.shutdown(socket.SHUT_WR)
++        with pytest.raises(owner.HelperHeldError, match="without rights or trailing"):
++            await owner._lookup_frame(receiver, owner.now(clock) + 1_000_000_000, clock)
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize(
++    ("field", "bad_value"),
++    [
++        ("peer_pid", 2),
++        ("peer_uid", 0),
++        ("peer_start_ticks", 2),
++        ("peer_proc_dev", 9),
++        ("peer_proc_ino", 9),
++        ("peer_ns_dev", 9),
++        ("peer_ns_ino", 9),
++        ("boot_id", "22222222-2222-2222-2222-222222222222"),
++        ("nonce", "b" * 64),
++        ("time_namespace", "kernel-global"),
++        ("measured_mono_ns", 12),
++        ("peer_pid", True),
++    ],
++)
++def test_lookup_reuses_full_clock_reply_data_guards_without_borrowing_a_cached_proof(
++    field: str,
++    bad_value: object,
++) -> None:
++    # Native origin is deliberately absent: this validates raw DATA guard parity only.
++    snapshot = owner._LocalSnapshot(
++        1,
++        1,
++        "11111111-1111-1111-1111-111111111111",
++        (1, 2),
++        (3, 4),
++        (5, 6),
++        ("time:[7]", "time:[7]", "time:[7]"),
++    )
++    row: dict[str, object] = {
++        "helper_reply": "CLOCK",
++        "helper_version": 2,
++        "nonce": "a" * 64,
++        "peer_pid": 1,
++        "peer_uid": 1120,
++        "peer_start_ticks": 1,
++        "boot_id": snapshot.boot_id,
++        "time_namespace": "time:[7]",
++        "measured_mono_ns": 10,
++        "peer_proc_dev": 3,
++        "peer_proc_ino": 4,
++        "peer_ns_dev": 5,
++        "peer_ns_ino": 6,
++    }
++    assert owner._clock_reply(owner._encode(row), "a" * 64, snapshot, 9, 11) == row
++    row[field] = bad_value
++    with pytest.raises(owner.HelperHeldError):
++        owner._clock_reply(owner._encode(row), "a" * 64, snapshot, 9, 11)
++    native = client()
++    assert native._clock_cache is None
++    assert native._lookup_results == {}
+--- a/tests/safebox/attestd/test_protocol.py
++++ b/tests/safebox/attestd/test_protocol.py
+@@ -9,6 +9,7 @@
+ 
+ from trader_domain.brain_outputs import OutputSchemaId, schema_bytes
+ from trader_safebox import wire
++from trader_safebox.attestd import account_protocol
+ from trader_safebox.attestd.protocol import (
+     MAX_CALL_BYTES,
+     MAX_SCHEMA_DEPTH,
+@@ -17,6 +18,7 @@
+     ProtocolError,
+     bind_call,
+     decode_call,
++    decode_request,
+     encode_call,
+     is_attested,
+ )
+@@ -446,3 +448,33 @@
+     with pytest.raises(ProtocolError) as caught:
+         decode_call(as_json({"body": {"user_text": marker, "system_text": False}}))
+     assert marker not in str(caught.value)
++
++
++@pytest.mark.parametrize("mutated", [None, "extra", "provider", "nonce", "format"])
++def test_lookup_has_distinct_closed_metadata_ingress(mutated: str | None) -> None:
++
++    row: dict[str, object] = {
++        "format": "account.operation.lookup.v1",
++        "operation_id": "a" * 64,
++        "provider_id": "claude_cli",
++        "account_id": "acc_01JABCDEFGHJKMNPQRSTVWXYZ0",
++        "session_start_nonce": "b" * 32,
++        "lookup_nonce": "c" * 32,
++    }
++    if mutated == "extra":
++        row["account_operation_version"] = 1
++    elif mutated == "provider":
++        row["provider_id"] = "foreign"
++    elif mutated == "nonce":
++        row["lookup_nonce"] = True
++    elif mutated == "format":
++        row["format"] = "account.operation.lookup.v2"
++    encoded = account_protocol.canonical(row)
++    if mutated is not None:
++        with pytest.raises(ProtocolError):
++            decode_request(encoded)
++    else:
++        decoded = decode_request(encoded)
++        assert type(decoded) is account_protocol.AccountOperationLookup
++        assert decoded.bytes() == encoded
++        assert decoded.session_start_nonce != decoded.lookup_nonce
+--- a/tests/safebox/attestd/test_server.py
++++ b/tests/safebox/attestd/test_server.py
+@@ -20,6 +20,7 @@
+ 
+ from tests.safebox.attestd.test_slots import DATA, profiles
+ from trader_safebox import wire
++from trader_safebox.attestd import account_protocol
+ from trader_safebox.attestd.protocol import (
+     MAX_CALL_BYTES,
+     BoundCall,
+@@ -29,7 +30,13 @@
+     bind_call,
+     encode_call,
+ )
+-from trader_safebox.attestd.server import AttestServer, ServiceRefusedError, peer_uid, read_call
++from trader_safebox.attestd.server import (
++    AttestServer,
++    ServiceRefusedError,
++    peer_uid,
++    read_call,
++    read_request,
++)
+ from trader_safebox.attestd.slots import SlotPool, SlotRefusedError
+ from trader_safebox.attestd.spawn_profile import (
+     LaunchProfile,
+@@ -78,6 +85,7 @@
+ def frame(call: BoundCall) -> wire.AttestFrame:
+     answer = '{"synthetic":true}'
+     kind = call.request.kind
++    assert call.request.episode_id is not None
+     return wire.AttestFrame(
+         provider_id=call.profile.provider,
+         call_id=call.request.call_id,
+@@ -666,3 +674,31 @@
+         assert pool.snapshot().total == 0
+ 
+     asyncio.run(scenario())
++
++
++@pytest.mark.parametrize("extra", [False, True])
++def test_metadata_actual_stream_frame_uses_closed_separate_parser(extra: bool) -> None:
++    async def run() -> None:
++        reader = asyncio.StreamReader()
++        row: dict[str, object] = {
++            "format": "account.operation.lookup.v1",
++            "operation_id": "a" * 64,
++            "provider_id": "claude_cli",
++            "account_id": "acc_01JABCDEFGHJKMNPQRSTVWXYZ0",
++            "session_start_nonce": "b" * 32,
++            "lookup_nonce": "c" * 32,
++        }
++        if extra:
++            row["action"] = "RUN"
++        payload = account_protocol.canonical(row)
++        reader.feed_data(len(payload).to_bytes(4, "big") + payload)
++        if extra:
++            with pytest.raises(ProtocolError):
++                await read_request(reader, frame_timeout_ms=1000)
++        else:
++            decoded = await read_request(reader, frame_timeout_ms=1000)
++            assert type(decoded) is account_protocol.AccountOperationLookup
++            assert decoded.bytes() == payload
++            assert decoded.provider_id == "claude_cli"
++
++    asyncio.run(run())

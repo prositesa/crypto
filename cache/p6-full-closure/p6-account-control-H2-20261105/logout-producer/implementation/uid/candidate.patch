@@ -1,0 +1,3491 @@
+--- a/src/trader_harness/supervisor/account_control.py
++++ b/src/trader_harness/supervisor/account_control.py
+@@ -8,20 +8,34 @@
+ from __future__ import annotations
+ 
+ import asyncio
++import errno
+ import hashlib
+ import json
+ import os
++import re
++import stat
++import sys
+ from contextlib import suppress
+ from dataclasses import replace
+-from typing import TYPE_CHECKING, cast
++from pathlib import Path
++from typing import TYPE_CHECKING, Final, Protocol, cast
+ 
+ from trader_domain.brain_catalog import UID_OF
+ from trader_domain.brain_cli import parse_status
+ from trader_domain.brain_specs import StatusParser
+-from trader_domain.brain_wire import AccountStatusCheckV1, AccountStatusReportV1, BrainReason
++from trader_domain.brain_wire import (
++    AccountOperationReportV1,
++    AccountOperationRequestV1,
++    AccountOperationResultV1,
++    AccountStatusCheckV1,
++    AccountStatusReportV1,
++    BrainReason,
++)
+ from trader_harness.supervisor import attest_client, attest_output
+ 
+ if TYPE_CHECKING:
++    from collections.abc import Callable
++
+     from trader_domain.brain_specs import ProviderSpec
+     from trader_domain.brain_wire import RunnerHello
+     from trader_domain.clock import Clock
+@@ -362,3 +376,568 @@
+             reason=reason,
+             observed_utc_ns=self._clock.now_utc_ns(),
+         )
++
++
++_NATIVE_BOOT_BYTES: Final = 37
++
++
++class AccountOperationClient:
++    """Same actual runner HELLO/Clock, exact UID1120 peer, original operation deadline."""
++
++    def __init__(
++        self,
++        hello: RunnerHello,
++        spec: ProviderSpec,
++        clock: Clock,
++        *,
++        frame_timeout_ms: int,
++        cancel_timeout_ms: int,
++    ) -> None:
++        if any(
++            type(value) is not int or not 0 < value <= _MAX_NS
++            for value in (frame_timeout_ms, cancel_timeout_ms)
++        ):
++            raise AccountControlError("account_operation_transport_budget_required")
++        if (hello.provider_id, hello.cli_version, hello.tree_sha256) != (
++            spec.provider,
++            spec.version_pin,
++            spec.tree_sha256,
++        ):
++            raise AccountControlError("account_operation_installation_binding_required")
++        self._hello, self._spec, self._clock = hello.model_copy(deep=True), replace(spec), clock
++        self._frame_ms, self._cancel_s = frame_timeout_ms, cancel_timeout_ms / 1000
++        self._active: tuple[str, asyncio.StreamWriter] | None = None
++
++    @staticmethod
++    def _native_domain() -> tuple[str, str]:
++        # Hidden/missing namespace anchors remain HELD. In particular, absence is
++        # never invented into kernel-global proof on the target's P0 route.
++        descriptor = os.open(
++            "/proc/sys/kernel/random/boot_id", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC
++        )
++        try:
++            raw_boot = os.read(descriptor, _NATIVE_BOOT_BYTES + 1)
++            if len(raw_boot) != _NATIVE_BOOT_BYTES or not raw_boot.endswith(b"\n"):
++                raise AccountControlError("account_operation_native_boot_unavailable")
++            boot = raw_boot[:-1].decode("ascii")
++        finally:
++            os.close(descriptor)
++        namespace = _clock_domain()
++        if re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", boot) is None:
++            raise AccountControlError("account_operation_native_domain_unavailable")
++        return boot, namespace
++
++    async def cancel(self, operation_id: str) -> None:
++        active = self._active
++        if active is None or active[0] != operation_id:
++            return  # A stale/foreign cancel cannot affect another account's connection.
++        active[1].write(b"C")
++        async with asyncio.timeout(self._cancel_s):
++            await active[1].drain()
++        # A successful write is not a terminal/cleanup receipt. execute still owns EOF/result.
++
++    async def execute(self, request: AccountOperationRequestV1) -> AccountOperationReportV1:  # noqa: C901, PLR0915 - One original deadline includes native exchange and cleanup.
++        from trader_domain.clock import SystemClock  # noqa: PLC0415 - exact production clock at native boundary.
++
++        request = AccountOperationRequestV1.model_validate_json(
++            request.model_dump_json(warnings="error")
++        )
++        if (
++            type(self._clock) is not SystemClock
++            or self._active is not None
++            or os.geteuid() != UID_OF[self._hello.provider_id] + 30
++            or request.provider_id != self._hello.provider_id
++            or request.start_nonce != self._hello.start_nonce
++        ):
++            raise AccountControlError("account_operation_native_session_required")
++        domain = self._native_domain()
++        if domain != (request.boot_id, request.time_namespace):
++            raise AccountControlError("account_operation_native_domain_differs")
++        deadline, last = int(request.expires_mono_ns), self._clock.monotonic_ns()
++
++        def current() -> None:
++            nonlocal last
++            value = self._clock.monotonic_ns()
++            if (
++                type(value) is not int
++                or value < last
++                or not request.issued_mono_ns <= value < deadline
++            ):
++                raise AccountControlError("account_operation_original_deadline_refused")
++            if self._native_domain() != domain:
++                raise AccountControlError("account_operation_native_domain_changed")
++            last = value
++
++        payload = _canonical(request.model_dump(mode="json", warnings="error"))
++        if len(payload) > _MAX_STATUS_BYTES:
++            raise AccountControlError("account_operation_request_bound_refused")
++        writer: asyncio.StreamWriter | None = None
++        descriptors: list[int] = []
++        try:
++            current()
++            async with asyncio.timeout(max(0, deadline - last) / 1_000_000_000):
++                async with asyncio.timeout(
++                    min(self._frame_ms / 1000, (deadline - last) / 1_000_000_000)
++                ):
++                    reader, writer = await asyncio.open_unix_connection("/run/brain/attestd.sock")
++                    peer = attest_client._peer_stamp(writer)  # noqa: SLF001 - same native uid1120 boundary.
++                    current()
++                    cast("attest_client._PauseTransport", writer.transport).pause_reading()  # noqa: SLF001 - native ancillary owner.
++                    self._active = (request.operation_id, writer)
++                    writer.write(len(payload).to_bytes(4, "big") + payload)
++                    await writer.drain()
++                current()
++                data, descriptors = await _read_status_reply(
++                    reader, writer, (deadline - last) / 1_000_000_000
++                )
++                if descriptors:
++                    raise AccountControlError("account_operation_result_has_rights")
++                result = AccountOperationResultV1.model_validate_json(data)
++                if _canonical(result.model_dump(mode="json", warnings="error")) != data:
++                    raise AccountControlError("account_operation_result_noncanonical")
++                expected = request.model_dump(mode="json", warnings="error")
++                actual = result.model_dump(mode="json", warnings="error")
++                for name in expected.keys() - {
++                    "account_operation_version",
++                    "action",
++                    "boot_id",
++                    "time_namespace",
++                    "issued_mono_ns",
++                    "expires_mono_ns",
++                }:
++                    if actual.get(name) != expected[name]:
++                        raise AccountControlError("account_operation_result_correlation_refused")
++                if attest_client._peer_stamp(writer) != peer or await reader.read(1) != b"":  # noqa: SLF001 - same native peer through EOF.
++                    raise AccountControlError("account_operation_peer_or_eof_refused")
++                current()
++                report = AccountOperationReportV1(
++                    account_operation_version=1, action="RESULT", result=result
++                )
++        except asyncio.CancelledError:
++            if writer is not None:
++                with suppress(OSError, RuntimeError):
++                    writer.write(b"C")
++            raise  # Unconfirmed debt is retained by the actual worker, never a clean ack.
++        except (OSError, ValueError, RuntimeError, TimeoutError, asyncio.IncompleteReadError):
++            raise AccountControlError("account_operation_exchange_unconfirmed") from None
++        finally:
++            await attest_client._close_exchange(writer, descriptors, self._cancel_s)  # noqa: SLF001 - actual owned exchange cleanup.
++            self._active = None
++        current()  # Original deadline also includes local cleanup; no refreshed allowance.
++        return report
++
++
++# Exact native measurement mirror; no Core import or authority DTO.
++_MOUNT_FIELDS: Final = 10
++_CLOCK_PROC: Final = Path("/proc")
++_CLOCK_GLOBAL: Final = "kernel-global"
++_CLOCK_PROC_MAGIC: Final = 0x9FA0
++_CLOCK_DATA_CAP: Final = 1024 * 1024
++_CLOCK_OFFSET_CAP: Final = 4096
++_CLOCK_READ_CHUNK: Final = 8192
++_CLOCK_OPENAT2: Final = 437  # Linux5.6 x86_64 and asm-generic/aarch64 syscall tables.
++_CLOCK_RESOLVE: Final = 0x01 | 0x04 | 0x08  # NO_XDEV | NO_SYMLINKS | BENEATH.
++_CLOCK_STATFS_SIZE: Final = 120  # Supported LP64 Linux statfs ABI only.
++_CLOCK_HOW_SIZE: Final = 24
++_CLOCK_WORD_BYTES: Final = 8
++_CLOCK_MOUNT_PREFIX: Final = 6
++_CLOCK_MOUNT_TAIL: Final = 4
++_CLOCK_OFFSET_LINES: Final = 2
++_CLOCK_OFFSET_FIELDS: Final = 3
++_CLOCK_NS_PER_SECOND: Final = 1_000_000_000
++_CLOCK_INODE: Final = r"[1-9][0-9]{0,19}"
++_CLOCK_ESCAPES: Final = {"040": " ", "011": "\t", "012": "\n", "134": "\\"}
++
++
++class _ClockDomainError(ValueError):
++    """A fixed refusal; no foreign path, kernel text or errno is exposed."""
++
++
++class _ClockNativeCall(Protocol):
++    argtypes: list[object]
++    restype: object
++
++    def __call__(self, *args: object) -> int: ...
++
++
++def _clock_native() -> tuple[Callable[[int], int], Callable[[int, str, int], int]]:
++    """Load libc only at the checked Linux operation boundary; never at import.
++
++    Sources: Linuxv5.6 asm-generic/statfs.h, openat2.h, syscall_64.tbl and
++    asm-generic/unistd.h. Unknown ABI or unavailable/denied calls stay HELD.
++    """
++    import ctypes  # noqa: PLC0415 -- No ctypes/libc operation at application import.
++
++    if (
++        sys.platform != "linux"
++        or os.uname().machine not in {"x86_64", "aarch64"}
++        or ctypes.sizeof(ctypes.c_void_p) != _CLOCK_WORD_BYTES
++        or ctypes.sizeof(ctypes.c_long) != _CLOCK_WORD_BYTES
++    ):
++        raise _ClockDomainError
++
++    class StatFS(ctypes.Structure):
++        f_type: int
++        _fields_ = [
++            ("f_type", ctypes.c_long),
++            ("f_bsize", ctypes.c_long),
++            ("f_blocks", ctypes.c_ulong),
++            ("f_bfree", ctypes.c_ulong),
++            ("f_bavail", ctypes.c_ulong),
++            ("f_files", ctypes.c_ulong),
++            ("f_ffree", ctypes.c_ulong),
++            ("f_fsid", ctypes.c_int * 2),
++            ("f_namelen", ctypes.c_long),
++            ("f_frsize", ctypes.c_long),
++            ("f_flags", ctypes.c_long),
++            ("f_spare", ctypes.c_long * 4),
++        ]
++
++    class OpenHow(ctypes.Structure):
++        _fields_ = [
++            ("flags", ctypes.c_uint64),
++            ("mode", ctypes.c_uint64),
++            ("resolve", ctypes.c_uint64),
++        ]
++
++    if ctypes.sizeof(StatFS) != _CLOCK_STATFS_SIZE or ctypes.sizeof(OpenHow) != _CLOCK_HOW_SIZE:
++        raise _ClockDomainError
++    library = ctypes.CDLL(None, use_errno=True)
++    fstatfs = cast("_ClockNativeCall", library.fstatfs)
++    fstatfs.argtypes = [ctypes.c_int, ctypes.POINTER(StatFS)]
++    fstatfs.restype = ctypes.c_int
++    syscall = cast("_ClockNativeCall", library.syscall)
++    syscall.argtypes = [
++        ctypes.c_long,
++        ctypes.c_int,
++        ctypes.c_char_p,
++        ctypes.POINTER(OpenHow),
++        ctypes.c_size_t,
++    ]
++    syscall.restype = ctypes.c_long
++
++    def fs_type(descriptor: int) -> int:
++        value = StatFS()
++        if fstatfs(descriptor, ctypes.byref(value)) != 0:
++            raise OSError(ctypes.get_errno(), "native proc filesystem unavailable")
++        return value.f_type
++
++    def open_at(directory: int, name: str, flags: int) -> int:
++        how = OpenHow(flags, 0, _CLOCK_RESOLVE)
++        result = syscall(
++            _CLOCK_OPENAT2, directory, name.encode("ascii"), ctypes.byref(how), ctypes.sizeof(how)
++        )
++        if result < 0:
++            raise OSError(ctypes.get_errno(), "native proc path unavailable")
++        return result
++
++    return fs_type, open_at
++
++
++def _clock_identity(info: os.stat_result) -> tuple[int, ...]:
++    return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid, info.st_nlink
++
++
++def _clock_proc_fd(descriptor: int, fs_type: Callable[[int], int]) -> os.stat_result:
++    info = os.fstat(descriptor)
++    if fs_type(descriptor) != _CLOCK_PROC_MAGIC:
++        raise _ClockDomainError
++    return info
++
++
++def _clock_read_fd(descriptor: int, cap: int) -> bytes:
++    data = bytearray()
++    while len(data) <= cap:
++        part = os.read(descriptor, min(_CLOCK_READ_CHUNK, cap + 1 - len(data)))
++        if not part:
++            return bytes(data)
++        data.extend(part)
++    raise _ClockDomainError
++
++
++def _clock_data_fd(descriptor: int, cap: int, fs_type: Callable[[int], int]) -> bytes:
++    before = _clock_proc_fd(descriptor, fs_type)
++    if not stat.S_ISREG(before.st_mode):
++        raise _ClockDomainError
++    value = _clock_read_fd(descriptor, cap)
++    if _clock_identity(os.fstat(descriptor)) != _clock_identity(before):
++        raise _ClockDomainError
++    return value
++
++
++def _clock_data(
++    directory: int,
++    name: str,
++    cap: int,
++    native: tuple[Callable[[int], int], Callable[[int, str, int], int]],
++) -> bytes:
++    fs_type, open_at = native
++    descriptor = open_at(
++        directory, name, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK
++    )
++    try:
++        return _clock_data_fd(descriptor, cap, fs_type)
++    finally:
++        os.close(descriptor)
++
++
++def _clock_link_fd(descriptor: int, fs_type: Callable[[int], int]) -> str:
++    before = _clock_proc_fd(descriptor, fs_type)
++    if not stat.S_ISLNK(before.st_mode):
++        raise _ClockDomainError
++    # Empty-path readlinkat reads this held proc symlink, not a new pathname.
++    value = os.readlink("", dir_fd=descriptor)
++    if _clock_identity(os.fstat(descriptor)) != _clock_identity(before):
++        raise _ClockDomainError
++    return value
++
++
++def _clock_link(
++    directory: int,
++    name: str,
++    native: tuple[Callable[[int], int], Callable[[int, str, int], int]],
++) -> str:
++    fs_type, open_at = native
++    descriptor = open_at(directory, name, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC)
++    try:
++        return _clock_link_fd(descriptor, fs_type)
++    finally:
++        os.close(descriptor)
++
++
++def _clock_open_feature(
++    directory: int, name: str, flags: int, open_at: Callable[[int, str, int], int]
++) -> int | None:
++    # Only failed native LOOKUP may establish absence; readlink/read failures
++    # after a successful open (including ENOENT) must remain refusals.
++    try:
++        return open_at(directory, name, flags)
++    except OSError as error:
++        if error.errno != errno.ENOENT:
++            raise
++        return None
++
++
++def _clock_ns_value(value: str, kind: str) -> str:
++    if re.fullmatch(re.escape(kind) + r":\[" + _CLOCK_INODE + r"\]", value) is None:
++        raise _ClockDomainError
++    return value
++
++
++def _clock_path(value: str) -> str:
++    output: list[str] = []
++    index = 0
++    while index < len(value):
++        if value[index] == "\\":
++            code = value[index + 1 : index + 4]
++            if code not in _CLOCK_ESCAPES:
++                raise _ClockDomainError
++            output.append(_CLOCK_ESCAPES[code])
++            index += 4
++        else:
++            output.append(value[index])
++            index += 1
++    result = "".join(output)
++    if (
++        not result.startswith("/")
++        or "\x00" in result
++        or (result != "/" and any(part in {"", ".", ".."} for part in result.split("/")[1:]))
++    ):
++        raise _ClockDomainError
++    return result
++
++
++def _clock_mount_row(line: str) -> tuple[int, int, tuple[int, int], str, str, str]:
++    fields = line.split()
++    if len(fields) < _MOUNT_FIELDS or fields.count("-") != 1:
++        raise _ClockDomainError
++    separator = fields.index("-")
++    if separator < _CLOCK_MOUNT_PREFIX or len(fields) != separator + _CLOCK_MOUNT_TAIL:
++        raise _ClockDomainError
++    if (
++        re.fullmatch(r"[1-9][0-9]*", fields[0]) is None
++        or re.fullmatch(r"[0-9]+", fields[1]) is None
++    ):
++        raise _ClockDomainError
++    if re.fullmatch(r"[0-9]+:[0-9]+", fields[2]) is None:
++        raise _ClockDomainError
++    major, minor = fields[2].split(":")
++    return (
++        int(fields[0]),
++        int(fields[1]),
++        (int(major), int(minor)),
++        _clock_path(fields[3]),
++        _clock_path(fields[4]),
++        fields[separator + 1],
++    )
++
++
++def _clock_under(path: str, ancestor: str) -> bool:
++    return path == ancestor or path.startswith(ancestor.rstrip("/") + "/")
++
++
++def _clock_mounts(
++    data: bytes, pid: int, device: int
++) -> tuple[int, int, tuple[int, int], str, str, str]:
++    """Pure mount DATA; only the descriptor-guarded caller establishes authority."""
++    text = data.decode("utf-8")
++    if not text or not text.endswith("\n"):
++        raise _ClockDomainError
++    rows = [_clock_mount_row(line) for line in text.splitlines()]
++    if len({row[0] for row in rows}) != len(rows):
++        raise _ClockDomainError
++    proc = [row for row in rows if row[4] == "/proc"]
++    if len(proc) != 1 or proc[0][3] != "/" or proc[0][5] != "proc":
++        raise _ClockDomainError
++    if proc[0][2] != (os.major(device), os.minor(device)):
++        raise _ClockDomainError
++    targets = (f"/proc/{pid}", "/proc/self")
++    for row in rows:
++        if any(_clock_under(row[4], target) for target in targets):
++            raise _ClockDomainError
++        if any(_clock_under(target, row[4]) for target in targets) and row[4] not in {"/", "/proc"}:
++            raise _ClockDomainError
++    return proc[0]
++
++
++def _clock_status(data: bytes, pid: int) -> None:
++    found: dict[bytes, bytes] = {}
++    for line in data.splitlines():
++        name, separator, value = line.partition(b":")
++        if name in {b"Pid", b"Tgid"}:
++            if not separator or name in found:
++                raise _ClockDomainError
++            found[name] = value.strip()
++    if found != {b"Pid": str(pid).encode("ascii"), b"Tgid": str(pid).encode("ascii")}:
++        raise _ClockDomainError
++
++
++def _clock_offsets(data: bytes) -> bytes:
++    lines = [line.split() for line in data.splitlines()]
++    if len(lines) != _CLOCK_OFFSET_LINES or {line[0] for line in lines if line} != {
++        b"monotonic",
++        b"boottime",
++    }:
++        raise _ClockDomainError
++    for line in lines:
++        if (
++            len(line) != _CLOCK_OFFSET_FIELDS
++            or re.fullmatch(rb"-?[0-9]+", line[1]) is None
++            or (
++                re.fullmatch(rb"[0-9]+", line[2]) is None
++                or not 0 <= int(line[2]) < _CLOCK_NS_PER_SECOND
++            )
++        ):
++            raise _ClockDomainError
++    return data
++
++
++def _clock_features(
++    process: int,
++    namespaces: int,
++    native: tuple[Callable[[int], int], Callable[[int, str, int], int]],
++) -> tuple[str | None, str | None, bytes | None]:
++    fs_type, open_at = native
++    links: list[str | None] = []
++    for name in ("time", "time_for_children"):
++        descriptor = _clock_open_feature(
++            namespaces, name, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, open_at
++        )
++        if descriptor is None:
++            links.append(None)
++        else:
++            try:
++                links.append(_clock_ns_value(_clock_link_fd(descriptor, fs_type), "time"))
++            finally:
++                os.close(descriptor)
++    descriptor = _clock_open_feature(
++        process,
++        "timens_offsets",
++        os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK,
++        open_at,
++    )
++    offsets = None
++    if descriptor is not None:
++        try:
++            offsets = _clock_offsets(_clock_data_fd(descriptor, _CLOCK_OFFSET_CAP, fs_type))
++        finally:
++            os.close(descriptor)
++    return links[0], links[1], offsets
++
++
++def _clock_feature_domain(
++    before: tuple[str | None, str | None, bytes | None],
++    after: tuple[str | None, str | None, bytes | None],
++) -> str:
++    """Pure snapshot DATA; not a way to skip native proc or mint a domain token."""
++    if before != after:
++        raise _ClockDomainError
++    if before == (None, None, None):
++        return _CLOCK_GLOBAL
++    current, child, offsets = before
++    if current is None or child is None or offsets is None:
++        raise _ClockDomainError
++    _clock_ns_value(child, "time")  # A legitimate child namespace may differ.
++    _clock_offsets(offsets)
++    return _clock_ns_value(current, "time")
++
++
++def _clock_context(
++    descriptors: tuple[int, int, int],
++    pid: int,
++    native: tuple[Callable[[int], int], Callable[[int, str, int], int]],
++) -> tuple[object, ...]:
++    root, process, namespaces = descriptors
++    fs_type, _open_at = native
++    identities = tuple(_clock_identity(_clock_proc_fd(fd, fs_type)) for fd in descriptors)
++    if any(not stat.S_ISDIR(os.fstat(fd).st_mode) for fd in descriptors):
++        raise _ClockDomainError
++    paths = (
++        _CLOCK_PROC.lstat(),
++        os.stat(str(pid), dir_fd=root, follow_symlinks=False),
++        os.stat("ns", dir_fd=process, follow_symlinks=False),
++    )
++    if tuple(_clock_identity(info) for info in paths) != identities:
++        raise _ClockDomainError
++    if _clock_link(root, "self", native) != str(pid) or os.getpid() != pid:
++        raise _ClockDomainError
++    _clock_status(_clock_data(process, "status", _CLOCK_DATA_CAP, native), pid)
++    return (
++        *identities,
++        str(pid),
++        _clock_ns_value(_clock_link(namespaces, "mnt", native), "mnt"),
++        _clock_ns_value(_clock_link(namespaces, "user", native), "user"),
++    )
++
++
++def _clock_domain() -> str:
++    """Actual native context or HELD; no uname/version-based unsupported fallback."""
++    if sys.platform != "linux":
++        raise _ClockDomainError
++    native = _clock_native()
++    fs_type, open_at = native
++    descriptors: list[int] = []
++    try:
++        root = os.open(_CLOCK_PROC, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++        descriptors.append(root)
++        _clock_proc_fd(root, fs_type)
++        pid = os.getpid()
++        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
++        process = open_at(root, str(pid), flags)
++        descriptors.append(process)
++        namespaces = open_at(process, "ns", flags | os.O_PATH)
++        descriptors.append(namespaces)
++        held = root, process, namespaces
++        before = _clock_context(held, pid, native)
++        mounts_before = _clock_data(process, "mountinfo", _CLOCK_DATA_CAP, native)
++        _clock_mounts(mounts_before, pid, os.fstat(root).st_dev)
++        features_before = _clock_features(process, namespaces, native)
++        features_after = _clock_features(process, namespaces, native)
++        mounts_after = _clock_data(process, "mountinfo", _CLOCK_DATA_CAP, native)
++        _clock_mounts(mounts_after, pid, os.fstat(root).st_dev)
++        if mounts_before != mounts_after or _clock_context(held, pid, native) != before:
++            raise _ClockDomainError
++        return _clock_feature_domain(features_before, features_after)
++    finally:
++        for descriptor in reversed(descriptors):
++            os.close(descriptor)
+--- a/src/trader_harness/supervisor/control_worker.py
++++ b/src/trader_harness/supervisor/control_worker.py
+@@ -27,6 +27,9 @@
+ from trader_domain.brain_specs import ProviderSpec, paste_code_accepted
+ from trader_domain.brain_wire import (
+     AccountCheck,
++    AccountOperationCancelV1,
++    AccountOperationReportV1,
++    AccountOperationRequestV1,
+     AccountStatusCheckV1,
+     AccountStatusReportV1,
+     DeviceCode,
+@@ -42,7 +45,7 @@
+     SignOut,
+ )
+ from trader_harness.supervisor import attest_client
+-from trader_harness.supervisor.account_control import AccountStatusClient
++from trader_harness.supervisor.account_control import AccountOperationClient, AccountStatusClient
+ from trader_harness.supervisor.invocation import InvocationSession, InvocationSessionError
+ 
+ _ENDPOINT: Final = "/run/brain/attestd.sock"
+@@ -238,6 +241,11 @@
+     async def check(self, check: AccountStatusCheckV1) -> AccountStatusReportV1: ...
+ 
+ 
++class AccountOperationTransport(Protocol):
++    async def execute(self, request: AccountOperationRequestV1) -> AccountOperationReportV1: ...
++    async def cancel(self, operation_id: str) -> None: ...
++
++
+ class SignInTransport(Protocol):
+     async def start(self, account_id: str) -> SignInConnection: ...
+ 
+@@ -423,6 +431,13 @@
+     status_report_sent: bool = False
+ 
+ 
++@dataclass(slots=True)
++class _AccountOperation:
++    request: AccountOperationRequestV1
++    task: asyncio.Task[AccountOperationReportV1]
++    report: AccountOperationReportV1 | None = None
++
++
+ class ControlWorker:
+     """One session's sign-in consumer; the existing session remains the sole pump."""
+ 
+@@ -435,6 +450,7 @@
+         cancel_timeout_ms: int,
+         transport: SignInTransport | None = None,
+         status_transport: StatusTransport | None = None,
++        operation_transport: AccountOperationTransport | None = None,
+     ) -> None:
+         if type(session) is not InvocationSession or type(spec) is not ProviderSpec:
+             raise ControlWorkerError("native_control_session_required")
+@@ -472,6 +488,20 @@
+                 cancel_timeout_ms=cancel_timeout_ms,
+             )
+         )
++        self._operation_transport = (
++            operation_transport
++            if operation_transport is not None
++            else AccountOperationClient(
++                hello,
++                self._spec,
++                session._clock,  # noqa: SLF001 - Same owned InvocationSession Clock.
++                frame_timeout_ms=frame_timeout_ms,
++                cancel_timeout_ms=cancel_timeout_ms,
++            )
++        )
++        self._operation_start_nonce = hello.start_nonce
++        self._operation: _AccountOperation | None = None
++        self._operation_debt = False
+         self._status_debt = False
+         self._pair: _Pair | None = None
+         self._next: asyncio.Task[LinkFrame] | None = None
+@@ -482,7 +512,7 @@
+         self._started = self._closed = False
+         self.last_refusal: str | None = None
+ 
+-    async def run(self) -> None:
++    async def run(self) -> None:  # noqa: PLR0912 - Single existing pump arbitrates received controls before all outcomes.
+         if self._started or self._closed:
+             raise ControlWorkerError("control_worker_already_used")
+         self._started = True
+@@ -500,6 +530,10 @@
+                         tasks.add(pair.event)
+                 if pair is not None and pair.status is not None:
+                     tasks.add(pair.status)
++                if self._operation is not None and not self._operation.task.done():
++                    tasks.add(self._operation.task)
++                elif self._operation is not None and not self._control_ready():
++                    await self._advance_operation()
+                 done, _pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+                 if stop in done:
+                     return
+@@ -513,6 +547,7 @@
+                         done.clear()  # Do not retain a completed task carrying a pasted code.
+                         tasks.clear()
+                     self._next = asyncio.create_task(self._session.next_control())
++                await self._advance_operation()
+                 await self._advance()
+                 done.clear()
+                 tasks.clear()
+@@ -620,7 +655,7 @@
+         if not settled:
+             raise ControlWorkerError("signin_cleanup_unconfirmed")
+ 
+-    async def _dispatch(self, frame: LinkFrame) -> None:
++    async def _dispatch(self, frame: LinkFrame) -> None:  # noqa: C901, PLR0912 - Closed legacy plus correlated operation ABI.
+         if type(frame) is not LinkFrame:
+             raise ControlWorkerError("native_core_control_required")
+         try:
+@@ -631,6 +666,9 @@
+         except (ValueError, TypeError):
+             raise ControlWorkerError("core_control_refused") from None
+         if frame.verb is LinkVerb.SIGNIN_START and type(body) is SignInStart:
++            if self._operation is not None or self._operation_debt:
++                self.last_refusal = "account_operation_busy_or_unconfirmed"
++                return
+             if self._status_debt:
+                 self.last_refusal = "status_cleanup_unconfirmed"
+                 return
+@@ -655,6 +693,10 @@
+                 raise ControlWorkerError("signin_code_not_expected")
+             pair.code_pending = True
+             await pair.stream.code(body.code)
++        elif frame.verb is LinkVerb.SIGNOUT and isinstance(
++            body, (AccountOperationRequestV1, AccountOperationCancelV1)
++        ):
++            await self._operation_control(body)
+         elif frame.verb in {LinkVerb.ACCOUNT_CHECK, LinkVerb.SIGNOUT}:
+             await self._account_control(frame.verb, body)
+         elif frame.verb is LinkVerb.SIGNIN_CANCEL and type(body) is SignInCancel:
+@@ -671,6 +713,108 @@
+             # No existing Core failure frame for account.check/signout exists.
+             # A status or successful sign-out must never be fabricated for them.
+             raise ControlWorkerError("unsupported_core_control_abi")
++
++    def _operation_cleanup_held(self) -> bool:
++        return self._operation_debt or self._status_debt
++
++    async def _operation_control(
++        self, body: AccountOperationRequestV1 | AccountOperationCancelV1
++    ) -> None:
++        if isinstance(body, AccountOperationCancelV1):
++            operation = self._operation
++            if operation is None:
++                return
++            expected = operation.request.model_dump(mode="json", warnings="error")
++            cancel = body.model_dump(mode="json", warnings="error")
++            if any(
++                cancel.get(name) != value for name, value in expected.items() if name != "action"
++            ):
++                self.last_refusal = "account_operation_foreign_cancel"
++                return
++            await self._operation_transport.cancel(operation.request.operation_id)
++            return
++        if (
++            body.provider_id != self._spec.provider
++            or body.start_nonce != self._operation_start_nonce
++            or self._operation is not None
++            or self._operation_cleanup_held()
++        ):
++            self.last_refusal = "account_operation_busy_or_unconfirmed"
++            return
++        if self._pair is not None:
++            if self._pair.account_id != body.account_id:
++                self.last_refusal = "account_operation_foreign_signin_busy"
++                return
++            await self._retire_status(self._pair)
++            await self._close_pair()
++            if self._operation_cleanup_held():
++                self.last_refusal = "account_operation_cleanup_unconfirmed"
++                return
++        request = body.model_copy(deep=True)
++        self._operation = _AccountOperation(
++            request, asyncio.create_task(self._operation_transport.execute(request))
++        )
++
++    async def _advance_operation(self) -> None:
++        operation = self._operation
++        if (
++            operation is None
++            or self._operation_debt
++            or self._control_ready()
++            or self._stop.is_set()
++        ):
++            return
++        if operation.report is None:
++            if not operation.task.done():
++                return
++            try:
++                operation.report = operation.task.result()
++            except (OSError, ValueError, RuntimeError, TimeoutError, asyncio.CancelledError):
++                self._operation_debt = True
++                self.last_refusal = "account_operation_cleanup_unconfirmed"
++                return
++        report = operation.report
++        if type(report) is not AccountOperationReportV1:
++            self._operation_debt = True
++            raise ControlWorkerError("account_operation_result_refused")
++        expected = operation.request.model_dump(mode="json", warnings="error")
++        actual = report.result.model_dump(mode="json", warnings="error")
++        if any(
++            actual.get(name) != expected[name]
++            for name in expected.keys()
++            - {
++                "action",
++                "account_operation_version",
++                "boot_id",
++                "time_namespace",
++                "issued_mono_ns",
++                "expires_mono_ns",
++            }
++        ):
++            self._operation_debt = True
++            raise ControlWorkerError("account_operation_result_correlation_refused")
++        if self._control_ready():
++            return
++        await self._session.send_control(LinkFrame(LinkVerb.STATUS_REPORT, report))
++        if self._operation is operation:
++            self._operation = None  # Notification only; Core already owns terminal acceptance.
++
++    async def _retire_operation(self) -> None:
++        operation = self._operation
++        if operation is None:
++            return
++        try:
++            try:
++                await self._operation_transport.cancel(operation.request.operation_id)
++            finally:
++                async with asyncio.timeout(self._cancel_s):
++                    await asyncio.shield(operation.task)
++        except (OSError, ValueError, RuntimeError, TimeoutError, asyncio.CancelledError):
++            self._operation_debt = True
++            self.last_refusal = "account_operation_cleanup_unconfirmed"
++            raise ControlWorkerError("account operation cleanup unconfirmed") from None
++        else:
++            self._operation = None
+ 
+     async def _account_control(self, verb: LinkVerb, body: object) -> None:
+         if verb is LinkVerb.ACCOUNT_CHECK and type(body) is AccountStatusCheckV1:
+@@ -920,13 +1064,16 @@
+         if self._closed:
+             return
+         try:
+-            if self._pair is not None:
+-                await self._retire_status(self._pair)
+-            await self._close_pair()
+-            if self._next is not None:
+-                self._next.cancel()
+-                await asyncio.gather(self._next, return_exceptions=True)
+-                self._next = None
+-            self._closed = True
++            await self._retire_operation()
+         finally:
+-            await self._session.aclose()
++            try:
++                if self._pair is not None:
++                    await self._retire_status(self._pair)
++                await self._close_pair()
++                if self._next is not None:
++                    self._next.cancel()
++                    await asyncio.gather(self._next, return_exceptions=True)
++                    self._next = None
++                self._closed = True
++            finally:
++                await self._session.aclose()
+--- a/src/trader_safebox/attestd/account_core_rpc.py
++++ b/src/trader_safebox/attestd/account_core_rpc.py
+@@ -0,0 +1,228 @@
++"""Native UID1120 to Core1001 account-operation exchanges, distinct from STATUS."""
++
++from __future__ import annotations
++
++import asyncio
++import hashlib
++import secrets
++from dataclasses import dataclass
++from typing import TYPE_CHECKING, cast
++
++from trader_safebox.attestd import account_protocol as wire
++from trader_safebox.attestd.helper_client import (
++    HelperClient,
++    _close,
++    _message,
++    _read_exact,
++    _rights,
++    now,
++)
++from trader_safebox.attestd.status_core_custody import CMSG_CLOEXEC, core_custody
++
++if TYPE_CHECKING:
++    from trader_safebox.attestd.helper_client import OwnedAccountOperationResult
++    from trader_safebox.attestd.spawn_profile import LaunchProfile
++    from trader_safebox.vault.clock import Clock
++
++
++@dataclass(frozen=True, slots=True)
++class OwnedAccountCurrent:
++    """DATA whose native transport provenance is retained only by its concrete RPC owner."""
++
++    raw: bytes
++    request: wire.AccountOperationRequest
++
++    @property
++    def values(self) -> dict[str, object]:
++        return wire.decode(self.raw, cap=wire.RPC_BYTES)
++
++
++@dataclass(frozen=True, slots=True)
++class CoreDispatchClaim:
++    raw: bytes
++    current: OwnedAccountCurrent
++
++    @property
++    def sha256(self) -> str:
++        return wire.digest(wire.decode(self.raw, cap=wire.RPC_BYTES)["core_dispatch_claim_sha256"])
++
++
++_FRAME_MAX_MS = 300000  # Actual attestd_frame_timeout_ms policy ceiling, no new timeout value.
++
++
++class AccountCoreRpc:
++    def __init__(self, clock: Clock, *, frame_timeout_ms: int) -> None:
++        wire.require(
++            condition=type(frame_timeout_ms) is int and 0 < frame_timeout_ms <= _FRAME_MAX_MS
++        )
++        self.clock, self.frame_timeout_ms = clock, frame_timeout_ms
++        self._current: dict[str, OwnedAccountCurrent] = {}
++        self._claims: dict[str, CoreDispatchClaim] = {}
++        self._revoked: dict[str, bytes] = {}
++
++    async def _exchange(
++        self, action: str, payload: dict[str, object], *, expires_mono_ns: int | None = None
++    ) -> tuple[dict[str, object], bytes, str]:
++        wire.require(condition=action in {"current", "claim", "cancel", "complete"})
++        token = secrets.token_hex(16)
++        body = wire.canonical(
++            {"format": f"brain.account-operation.{action}.request.v1", "nonce": token, **payload},
++            cap=wire.RPC_BYTES,
++        )
++        started = now(self.clock)
++        deadline = started + self.frame_timeout_ms * 1_000_000
++        if expires_mono_ns is not None:
++            deadline = min(deadline, expires_mono_ns)
++        with core_custody() as custody:
++            raw = custody.connection
++            async with asyncio.timeout(max(0, deadline - started) / 1_000_000_000):
++                await asyncio.get_running_loop().sock_connect(raw, custody.path)
++                peer = custody.peer()
++                wire.require(condition=started <= now(self.clock) < deadline)
++                await asyncio.get_running_loop().sock_sendall(
++                    raw, len(body).to_bytes(4, "big") + body
++                )
++                custody.write_eof()
++                size = int.from_bytes(await _read_exact(raw, 4, deadline, self.clock), "big")
++                wire.require(condition=0 < size <= wire.RPC_BYTES)
++                data = await _read_exact(raw, size, deadline, self.clock)
++                tail, rights, flags = await _message(raw, 1, deadline, self.clock)
++                _close(_rights(rights))
++                wire.require(condition=not tail and not rights and not flags & ~CMSG_CLOEXEC)
++                wire.require(
++                    condition=custody.peer() == peer and started <= now(self.clock) < deadline
++                )
++        row = wire.decode(data, cap=wire.RPC_BYTES)
++        wire.require(
++            condition=row.get("format") == f"brain.account-operation.{action}.reply.v1"
++            and row.get("nonce") == token
++        )
++        return row, data, token
++
++    async def current(self, request: wire.AccountOperationRequest) -> OwnedAccountCurrent:
++        row, data, token = await self._exchange(
++            "current",
++            {"request": wire.decode(request.bytes())},
++            expires_mono_ns=request.expires_mono_ns,
++        )
++        wire.current_reply(data, token, request)
++        wire.require(
++            condition=wire.count(row["issued_mono_ns"])
++            <= now(self.clock)
++            < wire.count(row["expires_mono_ns"])
++        )
++        self._revoked.pop(request.provider_id, None)
++        result = OwnedAccountCurrent(data, request)
++        self._current[request.provider_id] = result
++        return result
++
++    def owned(
++        self,
++        current: OwnedAccountCurrent,
++        profile: LaunchProfile,
++        request: wire.AccountOperationRequest,
++    ) -> dict[str, object]:
++        wire.require(
++            condition=type(current) is OwnedAccountCurrent
++            and self._current.get(request.provider_id) is current
++        )
++        wire.require(condition=current.request.bytes() == request.bytes())
++        row = current.values
++        wire.require(
++            condition=(row["runner_uid"], row["cli_uid"], row["cli_version"], row["tree_sha256"])
++            == (profile.runner_uid, profile.cli_uid, profile.version, profile.tree_sha256)
++        )
++        wire.require(condition=profile.provider == request.provider_id)
++        wire.require(
++            condition=wire.count(row["issued_mono_ns"])
++            <= now(self.clock)
++            < wire.count(row["expires_mono_ns"])
++        )
++        return row
++
++    async def claim(self, request: wire.AccountOperationRequest) -> CoreDispatchClaim:
++        current = self._current.get(request.provider_id)
++        wire.require(condition=current is not None and current.request.bytes() == request.bytes())
++        row, data, token = await self._exchange(
++            "claim",
++            {"request": wire.decode(request.bytes())},
++            expires_mono_ns=request.expires_mono_ns,
++        )
++        wire.fields(
++            row,
++            {"format", "nonce", "request", "core_dispatch_claim_sha256", "current", "claim_state"},
++        )
++        wire.require(condition=wire.canonical(row["request"]) == request.bytes())
++        wire.digest(row["core_dispatch_claim_sha256"])
++        wire.require(
++            condition=row["claim_state"] == "FRESH"
++        )  # Retained/UNKNOWN never starts another Root operation.
++        nested = cast("dict[str, object]", row["current"])
++        nested_data = wire.canonical(nested, cap=wire.RPC_BYTES)
++        wire.current_reply(nested_data, token, request)
++        wire.require(condition=nested["stage"] == "DISPATCH_CLAIMED")
++        previous = cast("OwnedAccountCurrent", current).values
++        wire.require(
++            condition=all(
++                previous[key] == nested[key] for key in previous if key not in {"nonce", "stage"}
++            )
++        )
++        owned = OwnedAccountCurrent(nested_data, request)
++        self._current[request.provider_id] = owned
++        claim = CoreDispatchClaim(data, owned)
++        self._claims[request.provider_id] = claim
++        return claim
++
++    def owned_claim(
++        self, claim: CoreDispatchClaim, request: wire.AccountOperationRequest
++    ) -> OwnedAccountCurrent:
++        wire.require(
++            condition=type(claim) is CoreDispatchClaim
++            and self._claims.get(request.provider_id) is claim
++        )
++        wire.require(
++            condition=self._current.get(request.provider_id) is claim.current
++            and claim.current.request == request
++        )
++        return claim.current
++
++    async def cancel(self, request: wire.AccountOperationRequest, reason: str) -> None:
++        wire.require(condition=reason in wire.CANCEL_REASONS)
++        row, _, _ = await self._exchange(
++            "cancel", {"request": wire.decode(request.bytes()), "reason": reason}
++        )
++        wire.fields(row, {"format", "nonce", "operation_id", "state", "root_cleanup"})
++        wire.require(
++            condition=row["operation_id"] == request.operation_id
++            and row["root_cleanup"] == "NOT_ASSERTED"
++        )
++        wire.require(condition=row["state"] in {"REVOKED", "RETAINED_REVOKED"})
++        self._revoked[request.provider_id] = request.bytes()
++
++    def revoked(self, request: wire.AccountOperationRequest) -> bool:
++        """Only an exact native Core revoke ACK can populate this bounded receipt slot."""
++        return self._revoked.get(request.provider_id) == request.bytes()
++
++    async def complete(
++        self, result: OwnedAccountOperationResult, *, helper: HelperClient
++    ) -> dict[str, object]:
++        # The helper checks actual object identity against a result retained by its own native
++        # session. A decoded dict, same bytes or caller-created dataclass cannot pass this check.
++        wire.require(condition=type(helper) is HelperClient and helper.clock is self.clock)
++        body = helper.account_result_bytes(result)
++        claim = self._claims.get(result.provider)
++        wire.require(condition=claim is not None)
++        actual_claim = cast("CoreDispatchClaim", claim)
++        wire.decode_result(body, actual_claim.current.request, actual_claim.sha256)
++        row, _, _ = await self._exchange("complete", {"result": wire.decode(body)})
++        wire.fields(
++            row,
++            {"format", "nonce", "operation_id", "result_sha256", "completion_record_hash", "state"},
++        )
++        value = wire.decode(body)
++        wire.require(condition=row["operation_id"] == value["operation_id"])
++        wire.require(condition=row["result_sha256"] == hashlib.sha256(body).hexdigest())
++        wire.digest(row["completion_record_hash"])
++        wire.require(condition=row["state"] in {"COMMITTED", "RETAINED_IDENTICAL"})
++        helper.retire_account_result(result)
++        return row
+--- a/src/trader_safebox/attestd/account_execution.py
++++ b/src/trader_safebox/attestd/account_execution.py
+@@ -0,0 +1,293 @@
++"""One account-operation owner on the actual shared provider slot and native Core/Root chain."""
++
++from __future__ import annotations
++
++import asyncio
++from typing import TYPE_CHECKING, cast
++
++from trader_safebox.attestd import account_protocol as wire
++from trader_safebox.attestd.account_core_rpc import AccountCoreRpc
++from trader_safebox.attestd.helper_client import (
++    AccountOperationSession,
++    HelperClient,
++    HelperHeldError,
++    OwnedAccountOperationResult,
++    now,
++)
++from trader_safebox.attestd.signin import SignInRelay
++from trader_safebox.attestd.slots import Lease, SlotPool
++from trader_safebox.attestd.spawn_profile import LaunchProfile, ProfileTable
++
++if TYPE_CHECKING:
++    from collections.abc import Coroutine
++    from typing import Any
++
++    from trader_safebox.vault.clock import Clock
++
++
++_PHASE_COUNT = 2
++
++
++async def _await_result[T](task: asyncio.Task[T]) -> T:
++    return await asyncio.shield(task)
++
++
++async def _cancel_fanout[T](
++    core: Coroutine[Any, Any, None],
++    root: Coroutine[Any, Any, T],
++) -> tuple[T, bool]:
++    """Contain both actual owners; only the Root coroutine's genuine result carries its truth.
++
++    This local orchestration creates no proof object. The concrete caller's native Core/Root
++    methods enforce their original frame/cleanup bounds and native ownership independently.
++    """
++    core_outcome, root_outcome = await asyncio.gather(core, root, return_exceptions=True)
++    if isinstance(root_outcome, BaseException):
++        raise root_outcome
++    return cast("T", root_outcome), not isinstance(core_outcome, BaseException)
++
++
++class HelperAccountExecution:
++    def __init__(
++        self,
++        profiles: ProfileTable,
++        slots: SlotPool,
++        helper: HelperClient,
++        clock: Clock,
++        *,
++        current: AccountCoreRpc,
++        budgets: AccountCoreRpc,
++    ) -> None:
++        if (
++            type(profiles) is not ProfileTable
++            or type(slots) is not SlotPool
++            or not slots.matches(profiles)
++            or type(helper) is not HelperClient
++            or helper.clock is not clock
++            or type(current) is not AccountCoreRpc
++            or current.clock is not clock
++            or budgets is not current
++        ):
++            raise HelperHeldError("actual account operation owners required")
++        self.profiles, self.slots, self.helper, self.clock = profiles, slots, helper, clock
++        self.current = current
++        self._debts: dict[str, Lease] = {}
++        self._tasks: set[asyncio.Task[OwnedAccountOperationResult]] = set()
++        self._cancels: dict[asyncio.Task[OwnedAccountOperationResult], asyncio.Event] = {}
++        self._closed = False
++
++    def uses(self, profiles: ProfileTable, slots: SlotPool) -> bool:
++        return self.profiles is profiles and self.slots is slots
++
++    async def execute(
++        self,
++        profile: LaunchProfile,
++        request: wire.AccountOperationRequest,
++        cancel: asyncio.Event,
++        *,
++        signin: SignInRelay | None = None,
++    ) -> OwnedAccountOperationResult:
++        if self._closed:
++            raise HelperHeldError("account operation owner closed")
++        task = asyncio.create_task(self._operate(profile, request, cancel, signin))
++        self._cancels[task] = cancel
++        self._tasks.add(task)
++
++        def finished(work: asyncio.Task[OwnedAccountOperationResult]) -> None:
++            self._tasks.discard(work)
++            self._cancels.pop(work, None)
++            if not work.cancelled():
++                # Retain ownership through terminal and observe any late failure.
++                work.exception()
++
++        task.add_done_callback(finished)
++        cancellation = asyncio.create_task(cancel.wait())
++        try:
++            done, _ = await asyncio.wait((task, cancellation), return_when=asyncio.FIRST_COMPLETED)
++            if cancellation in done and cancel.is_set() and task not in done:
++                try:
++                    result, core_ok = await _cancel_fanout(
++                        self.current.cancel(request, "CANCELLED"),
++                        _await_result(task),
++                    )
++                    if not core_ok and not self.current.revoked(request):
++                        raise HelperHeldError("account operation Core revocation unconfirmed")  # noqa: TRY301 - Preserve Core debt after observing both owners.
++                except BaseException:
++                    # The original task remains owned; its finally retains admission debt.
++                    if not task.done():
++                        self.helper.hold()
++                    raise
++                return result
++            return await asyncio.shield(task)
++        except asyncio.CancelledError:
++            cancel.set()
++            try:
++                try:
++                    await self.current.cancel(request, "SESSION_ENDED")
++                finally:
++                    async with asyncio.timeout(
++                        (self.helper.frame_timeout_ms + self.helper.cleanup_timeout_ms) / 1000
++                    ):
++                        await asyncio.shield(task)
++            except BaseException:  # noqa: BLE001 - retain the actual task/debt, never invent cleanup.
++                self.helper.hold()
++                raise HelperHeldError("account operation cancellation unconfirmed") from None
++            raise
++        finally:
++            cancellation.cancel()
++            await asyncio.gather(cancellation, return_exceptions=True)
++
++    async def aclose(self) -> None:
++        self._closed = True
++        for cancel in tuple(self._cancels.values()):
++            cancel.set()
++        tasks = tuple(self._tasks)
++        if not tasks:
++            return
++        try:
++            async with asyncio.timeout(
++                (self.helper.frame_timeout_ms + self.helper.cleanup_timeout_ms) / 1000
++            ):
++                outcomes = await asyncio.gather(
++                    *(asyncio.shield(task) for task in tasks), return_exceptions=True
++                )
++            if any(isinstance(value, BaseException) for value in outcomes):
++                raise HelperHeldError("account operation shutdown incomplete")  # noqa: TRY301 - Hold native owner on any shutdown error.
++        except BaseException:
++            self.helper.hold()
++            raise
++
++    async def _operate(  # noqa: C901, PLR0912, PLR0915 - Keep claim, effect and containment ownership in one lifecycle.
++        self,
++        profile: LaunchProfile,
++        request: wire.AccountOperationRequest,
++        cancel: asyncio.Event,
++        signin: SignInRelay | None,
++    ) -> OwnedAccountOperationResult:
++        request.bytes()
++        if (
++            type(profile) is not LaunchProfile
++            or self.profiles.for_peer(profile.runner_uid) != profile
++        ):
++            raise HelperHeldError("account operation native profile differs")
++        registered = self.profiles.account_operation_profile(profile.provider)
++        if (
++            request.provider_id != profile.provider
++            or request.purpose not in registered.registration.purposes
++        ):
++            raise HelperHeldError("account operation captured purpose unavailable")
++        if signin is not None and (
++            type(signin) is not SignInRelay
++            or not signin.uses(self.slots)
++            or signin.active(profile.provider)
++        ):
++            raise HelperHeldError("account operation sign-in interlock held")
++        if request.expires_mono_ns - request.issued_mono_ns > registered.timeout_ms * 1_000_000:
++            raise HelperHeldError("account operation original registered lifetime differs")
++        if cancel.is_set() or profile.provider in self._debts:
++            raise HelperHeldError("account operation cancelled or cleanup held")
++        lease = self.slots.acquire(profile.provider)  # Same pool refuses a matching CLI in flight.
++        session: AccountOperationSession | None = None
++        result: OwnedAccountOperationResult | None = None
++        attempted = confirmed = claim_attempted = core_confirmed = False
++        last = now(self.clock)
++
++        def current_time() -> None:
++            nonlocal last
++            value = now(self.clock)
++            if value < last or not request.issued_mono_ns <= value < request.expires_mono_ns:
++                raise HelperHeldError("account operation original deadline or rollback refused")
++            last = value
++
++        try:
++            current_time()
++            current = await self.current.current(request)
++            row = self.current.owned(current, profile, request)
++            current_time()
++            if (
++                wire.count(row["expires_mono_ns"]) - wire.count(row["issued_mono_ns"])
++                > registered.timeout_ms * 1_000_000
++            ):
++                raise HelperHeldError("account operation registered budget differs")
++            if cancel.is_set():
++                await self.current.cancel(request, "CANCELLED")
++                raise HelperHeldError("account operation cancelled before claim")
++            claim_attempted = True
++            claim = await self.current.claim(request)
++            current_time()
++            current = self.current.owned_claim(claim, request)
++            self.current.owned(current, profile, request)
++            if cancel.is_set():
++                await self.current.cancel(request, "CANCELLED")
++                raise HelperHeldError("account operation cancelled before Root request")
++            attempted = True
++            session = await self.helper.start_account_operation(
++                profile, request, claim, current, owner=self.current, cancel=cancel
++            )
++            completion = asyncio.create_task(session.wait_complete())
++            cancelled = asyncio.create_task(cancel.wait())
++            try:
++                done, _ = await asyncio.wait(
++                    (completion, cancelled), return_when=asyncio.FIRST_COMPLETED
++                )
++                if cancelled in done and cancel.is_set():
++                    result, revoked = await _cancel_fanout(
++                        self.current.cancel(request, "CANCELLED"),
++                        session.cancel_and_wait(),
++                    )
++                    core_confirmed = revoked or self.current.revoked(request)
++                else:
++                    result = completion.result()
++                if result is None:
++                    raise HelperHeldError("account operation native result unavailable")
++                await session.aclose()
++                metadata = wire.decode(result.raw)
++                confirmed = metadata["cleanup"] in {"COMPLETE", "NOT_STARTED"}
++                phases = metadata["phases"]
++                if metadata["effect"] in {"SIGNED_OUT", "REMOVED"}:
++                    if not isinstance(phases, list) or len(phases) != _PHASE_COUNT:
++                        self.helper.hold()
++                        raise HelperHeldError("account operation verifier phase unavailable")
++                    verified = wire.phase(phases[1])
++                    terminal = verified["terminal"]
++                    if (
++                        verified["detector_id"] != registered.registration.parser_id
++                        or verified["detector_sha256"]
++                        != registered.registration.verifier_registration_sha256
++                        or not isinstance(terminal, dict)
++                        or terminal["wait_status"] != registered.registration.signed_out_wait_status
++                    ):
++                        self.helper.hold()
++                        raise HelperHeldError("account operation registered verifier differs")
++                # Real Root terminal is historical DATA even under revocation. Core independently
++                # revalidates and commits it; runner reports cannot activate an account.
++                await self.current.complete(result, helper=self.helper)
++                core_confirmed = not cancel.is_set() or self.current.revoked(request)
++                return result
++            finally:
++                cancelled.cancel()
++                await asyncio.gather(cancelled, return_exceptions=True)
++                if not completion.done():
++                    completion.cancel()
++                await asyncio.gather(completion, return_exceptions=True)
++        finally:
++            try:
++                if session is not None and not confirmed and result is None:
++                    result, revoked = await _cancel_fanout(
++                        self.current.cancel(request, "SESSION_ENDED"),
++                        session.cancel_and_wait(),
++                    )
++                    if result is None:
++                        raise HelperHeldError("account operation native cleanup result unavailable")
++                    await session.aclose()
++                    cleanup = wire.decode(result.raw)["cleanup"]
++                    confirmed = type(cleanup) is str and cleanup in {"COMPLETE", "NOT_STARTED"}
++                    await self.current.complete(result, helper=self.helper)
++                    core_confirmed = revoked or self.current.revoked(request)
++            finally:
++                if (not attempted and not claim_attempted) or (confirmed and core_confirmed):
++                    self.slots.release(lease)
++                else:
++                    self._debts[profile.provider] = lease
++                    if attempted and not confirmed:
++                        self.helper.hold()
+--- a/src/trader_safebox/attestd/account_protocol.py
++++ b/src/trader_safebox/attestd/account_protocol.py
+@@ -0,0 +1,438 @@
++"""Closed account-operation DATA codec. Decoding never grants execution authority."""
++
++from __future__ import annotations
++
++import json
++import re
++from dataclasses import asdict, dataclass
++from typing import Final, cast
++
++MAX_BYTES: Final = 8192
++RPC_BYTES: Final = 4096
++MAX_NS: Final = 2**63 - 1
++_STATUS_BYTE: Final = 255
++_MAX_SIGNAL: Final = 64
++_PHASE_COUNT: Final = 2
++UIDS: Final = {
++    "claude_cli": 1101,
++    "agy_cli": 1102,
++    "codex_cli": 1103,
++    "grok_cli": 1104,
++    "copilot_cli": 1105,
++    "kimi_cli": 1106,
++    "vibe_cli": 1107,
++    "ollama": 1109,
++}
++_HASH: Final = re.compile(r"[0-9a-f]{64}")
++_NONCE: Final = re.compile(r"[0-9a-f]{32}")
++_ACCOUNT: Final = re.compile(r"acc_[0-9A-HJKMNP-TV-Z]{26}")
++_REQUEST: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
++_REASONS: Final = frozenset(
++    {
++        "OPERATION_NOT_CURRENT",
++        "ACCOUNT_BUSY",
++        "ACCOUNT_REFUSED",
++        "CONTEXT_REFUSED",
++        "REQUEST_REPLAYED",
++        "PROFILE_HELD",
++        "BUDGET_UNAVAILABLE",
++        "SIGNED_OUT_VERIFIER_UNAVAILABLE",
++        "OFFICIAL_LOGOUT_UNCAPTURED",
++        "NATIVE_IDENTITY_REFUSED",
++        "DEADLINE",
++        "CANCELLED",
++        "CLEANUP_UNCONFIRMED",
++        "EFFECT_UNKNOWN",
++        "ROOT_IO_REFUSED",
++        "JOURNAL_IO_REFUSED",
++    }
++)
++CANCEL_REASONS: Final = frozenset({"CANCELLED", "DEADLINE", "SESSION_ENDED", "ACCOUNT_REVOKED"})
++
++
++class AccountProtocolError(ValueError):
++    """Fixed data-free protocol refusal."""
++
++
++def require(*, condition: bool) -> None:
++    if not condition:
++        raise AccountProtocolError("account operation protocol refused")
++
++
++def canonical(value: object, *, cap: int = MAX_BYTES) -> bytes:
++    try:
++        data = json.dumps(
++            value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False
++        ).encode("ascii")
++    except (ValueError, TypeError, RecursionError):
++        raise AccountProtocolError("account operation JSON refused") from None
++    require(condition=0 < len(data) <= cap)
++    return data
++
++
++def _pairs(items: list[tuple[str, object]]) -> dict[str, object]:
++    result = dict(items)
++    require(condition=len(result) == len(items))
++    return result
++
++
++def _number(value: str) -> object:
++    del value
++    raise AccountProtocolError("account operation numeric form refused")
++
++
++def decode(data: bytes, *, cap: int = MAX_BYTES) -> dict[str, object]:
++    require(condition=type(data) is bytes and 0 < len(data) <= cap)
++    try:
++        value = json.loads(
++            data.decode("ascii"),
++            object_pairs_hook=_pairs,
++            parse_constant=_number,
++            parse_float=_number,
++        )
++    except (ValueError, UnicodeError, RecursionError):
++        raise AccountProtocolError("account operation JSON refused") from None
++    require(condition=type(value) is dict and canonical(value, cap=cap) == data)
++    return cast("dict[str, object]", value)
++
++
++def fields(value: object, names: set[str]) -> dict[str, object]:
++    require(condition=type(value) is dict and set(value) == names)
++    return cast("dict[str, object]", value)
++
++
++def count(value: object, maximum: int = MAX_NS) -> int:
++    require(condition=type(value) is int and 0 <= value <= maximum)
++    return cast("int", value)
++
++
++def text(value: object, pattern: re.Pattern[str]) -> str:
++    require(condition=type(value) is str and pattern.fullmatch(value) is not None)
++    return cast("str", value)
++
++
++def digest(value: object) -> str:
++    return text(value, _HASH)
++
++
++def nonce(value: object) -> str:
++    return text(value, _NONCE)
++
++
++@dataclass(frozen=True, slots=True)
++class AccountOperationRequest:
++    provider_id: str
++    account_id: str
++    request_id: str
++    purpose: str
++    operation_id: str
++    admin_record_hash: str
++    intent_record_hash: str
++    publication_record_hash: str
++    context_sha256: str
++    start_nonce: str
++    boot_id: str
++    time_namespace: str
++    issued_mono_ns: int
++    expires_mono_ns: int
++    account_operation_version: int = 1
++    action: str = "RUN"
++
++    def __post_init__(self) -> None:
++        require(
++            condition=type(self.account_operation_version) is int
++            and self.account_operation_version == 1
++        )
++        require(condition=self.action == "RUN" and self.purpose in {"LOGOUT", "REMOVE"})
++        require(condition=type(self.provider_id) is str and self.provider_id in UIDS)
++        text(self.account_id, _ACCOUNT)
++        text(self.request_id, _REQUEST)
++        for value in (
++            self.operation_id,
++            self.admin_record_hash,
++            self.intent_record_hash,
++            self.publication_record_hash,
++            self.context_sha256,
++        ):
++            digest(value)
++        nonce(self.start_nonce)
++        text(self.boot_id, re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"))
++        text(self.time_namespace, re.compile(r"time:\[[1-9][0-9]{0,19}\]|kernel-global"))
++        require(condition=count(self.issued_mono_ns) < count(self.expires_mono_ns))
++
++    def bytes(self) -> bytes:
++        self.__post_init__()
++        return canonical(asdict(self))
++
++
++def decode_request(data: bytes) -> AccountOperationRequest:
++    value = fields(decode(data), set(AccountOperationRequest.__dataclass_fields__))
++    try:
++        result = AccountOperationRequest(**value)  # type: ignore[arg-type]
++    except TypeError:
++        raise AccountProtocolError("account operation request refused") from None
++    require(condition=result.bytes() == data)
++    return result
++
++
++def correlate(row: dict[str, object], request: AccountOperationRequest) -> None:
++    expected = asdict(request)
++    for key in expected.keys() - {
++        "action",
++        "account_operation_version",
++        "boot_id",
++        "time_namespace",
++        "issued_mono_ns",
++        "expires_mono_ns",
++    }:
++        require(
++            condition=row.get(key) == expected[key] and type(row.get(key)) is type(expected[key])
++        )
++
++
++def current_reply(data: bytes, token: str, request: AccountOperationRequest) -> dict[str, object]:
++    row = fields(
++        decode(data, cap=RPC_BYTES),
++        {
++            "format",
++            "nonce",
++            "request",
++            "account_add_record_hash",
++            "boot_id",
++            "time_namespace",
++            "issued_mono_ns",
++            "expires_mono_ns",
++            "runner_uid",
++            "cli_uid",
++            "cli_version",
++            "tree_sha256",
++            "installation_sha256",
++            "budget_policy_sha256",
++            "release",
++            "stage",
++        },
++    )
++    require(
++        condition=row["format"] == "brain.account-operation.current.reply.v1"
++        and row["nonce"] == token
++    )
++    require(condition=canonical(row["request"]) == request.bytes())
++    for name in (
++        "account_add_record_hash",
++        "tree_sha256",
++        "installation_sha256",
++        "budget_policy_sha256",
++    ):
++        digest(row[name])
++    require(condition=count(row["cli_uid"]) == UIDS[request.provider_id])
++    require(condition=count(row["runner_uid"]) == UIDS[request.provider_id] + 30)
++    require(condition=count(row["issued_mono_ns"]) < count(row["expires_mono_ns"]))
++    text(row["boot_id"], re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"))
++    text(row["time_namespace"], re.compile(r"time:\[[1-9][0-9]{0,19}\]|kernel-global"))
++    text(row["cli_version"], re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}"))
++    require(
++        condition=all(
++            row[name] == getattr(request, name)
++            for name in ("boot_id", "time_namespace", "issued_mono_ns", "expires_mono_ns")
++        )
++    )
++    require(condition=row["stage"] in {"PUBLISHED", "DISPATCH_CLAIMED"})
++    release = fields(
++        row["release"], {"sv", "seq", "bundle_sha256", "table_sha256", "receipt_sha256"}
++    )
++    text(release["sv"], re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}"))
++    require(condition=count(release["seq"]) > 0)
++    for name in ("bundle_sha256", "table_sha256", "receipt_sha256"):
++        digest(release[name])
++    return row
++
++
++def phase(value: object) -> dict[str, object]:
++    row = fields(
++        value,
++        {
++            "phase",
++            "terminal",
++            "stdout_bytes",
++            "stderr_bytes",
++            "stdout_sha256",
++            "stderr_sha256",
++            "detector_id",
++            "detector_sha256",
++            "verdict",
++        },
++    )
++    require(condition=row["phase"] in {"LOGOUT", "POST_LOGOUT_STATUS"})
++    terminal = fields(
++        row["terminal"], {"type", "version", "reason", "wait_status", "peak_rss_bytes", "cleanup"}
++    )
++    require(
++        condition=terminal["type"] == "helper.exit"
++        and type(terminal["version"]) is int
++        and terminal["version"] == 1
++    )
++    require(condition=terminal["cleanup"] == "COMPLETE")
++    require(
++        condition=terminal["reason"]
++        in {"EXITED", "RSS_LIMIT", "TIMEOUT", "CANCELLED", "DISCONNECTED", "INVALID_CONTROL"}
++    )
++    status = count(terminal["wait_status"], 65535)
++    require(
++        condition=(status & _STATUS_BYTE == 0)
++        or (0 < status <= _STATUS_BYTE and 1 <= status & 127 <= _MAX_SIGNAL)
++    )
++    count(terminal["peak_rss_bytes"])
++    count(row["stdout_bytes"], 4 * 1024 * 1024)
++    count(row["stderr_bytes"], 256 * 1024)
++    digest(row["stdout_sha256"])
++    digest(row["stderr_sha256"])
++    if row["phase"] == "LOGOUT":
++        require(condition=row["detector_id"] is None and row["detector_sha256"] is None)
++        require(condition=row["verdict"] in {"LOGOUT_COMMAND_COMPLETE", "UNKNOWN"})
++    else:
++        text(row["detector_id"], re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}"))
++        digest(row["detector_sha256"])
++        require(condition=row["verdict"] in {"VERIFIED_SIGNED_OUT", "UNKNOWN"})
++    return row
++
++
++def terminal(data: bytes, request: AccountOperationRequest, claim_hash: str) -> dict[str, object]:
++    row = fields(
++        decode(data),
++        {
++            "format",
++            "provider_id",
++            "account_id",
++            "request_id",
++            "purpose",
++            "operation_id",
++            "admin_record_hash",
++            "intent_record_hash",
++            "publication_record_hash",
++            "context_sha256",
++            "start_nonce",
++            "core_dispatch_claim_sha256",
++            "root_claim_id",
++            "root_claim_sha256",
++            "disposition",
++            "effect",
++            "cleanup",
++            "reason",
++            "phases",
++            "home_custody_sha256",
++            "home_outcome",
++        },
++    )
++    require(condition=row["format"] == "helper.account-operation.exit.v1")
++    correlate(row, request)
++    require(condition=digest(row["core_dispatch_claim_sha256"]) == digest(claim_hash))
++    require(condition=row["disposition"] in {"COMPLETED", "REFUSED", "CANCELLED", "UNKNOWN"})
++    require(condition=row["effect"] in {"NONE_PROVEN", "SIGNED_OUT", "REMOVED", "UNKNOWN"})
++    require(condition=row["cleanup"] in {"NOT_STARTED", "COMPLETE", "UNCONFIRMED"})
++    require(
++        condition=row["reason"] is None
++        or (type(row["reason"]) is str and row["reason"] in _REASONS)
++    )
++    require(condition=type(row["phases"]) is list and len(row["phases"]) <= _PHASE_COUNT)
++    phases = [phase(item) for item in cast("list[object]", row["phases"])]
++    require(
++        condition=[item["phase"] for item in phases]
++        in [[], ["LOGOUT"], ["LOGOUT", "POST_LOGOUT_STATUS"]]
++    )
++    if row["cleanup"] == "NOT_STARTED":
++        require(condition=row["root_claim_id"] is None)
++    if row["root_claim_id"] is None:
++        require(
++            condition=row["root_claim_sha256"] is None
++            and not phases
++            and row["cleanup"] == "NOT_STARTED"
++        )
++        require(condition=row["effect"] == "NONE_PROVEN" and row["disposition"] == "REFUSED")
++    else:
++        nonce(row["root_claim_id"])
++        digest(row["root_claim_sha256"])
++    if row["home_custody_sha256"] is not None:
++        digest(row["home_custody_sha256"])
++    require(condition=row["home_outcome"] in {"UNCHANGED", "REMOVED_VERIFIED", "UNKNOWN"})
++    if row["effect"] == "NONE_PROVEN":
++        require(condition=not phases)
++    if row["effect"] in {"SIGNED_OUT", "REMOVED"}:
++        require(
++            condition=len(phases) == _PHASE_COUNT and phases[1]["verdict"] == "VERIFIED_SIGNED_OUT"
++        )
++        require(
++            condition=all(
++                cast("dict[str, object]", item["terminal"])["reason"] == "EXITED" for item in phases
++            )
++        )
++        require(condition=row["cleanup"] == "COMPLETE" and row["home_custody_sha256"] is not None)
++    if row["effect"] == "REMOVED" or row["home_outcome"] == "REMOVED_VERIFIED":
++        require(
++            condition=request.purpose == "REMOVE"
++            and row["effect"] == "REMOVED"
++            and row["home_outcome"] == "REMOVED_VERIFIED"
++        )
++    if row["disposition"] == "COMPLETED":
++        require(condition=row["reason"] is None and row["cleanup"] == "COMPLETE")
++        require(
++            condition=row["home_outcome"]
++            == ("UNCHANGED" if request.purpose == "LOGOUT" else "REMOVED_VERIFIED")
++        )
++        require(
++            condition=row["effect"] == ("SIGNED_OUT" if request.purpose == "LOGOUT" else "REMOVED")
++        )
++    else:
++        require(condition=row["reason"] is not None)
++    if row["disposition"] == "REFUSED":
++        require(condition=row["effect"] == "NONE_PROVEN" and not phases)
++    return row
++
++
++@dataclass(frozen=True, slots=True)
++class AccountOperationCancel:
++    """Correlated CANCEL DATA only; actual connection cancellation still uses owned literal C."""
++
++    request: AccountOperationRequest
++    reason: str
++
++    def bytes(self) -> bytes:
++        self.request.bytes()
++        require(condition=type(self.reason) is str and self.reason in CANCEL_REASONS)
++        return canonical({**asdict(self.request), "action": "CANCEL", "reason": self.reason})
++
++
++def decode_cancel(data: bytes) -> AccountOperationCancel:
++    row = fields(decode(data), set(AccountOperationRequest.__dataclass_fields__) | {"reason"})
++    require(condition=row["action"] == "CANCEL")
++    request = decode_request(
++        canonical(
++            {
++                key: ("RUN" if key == "action" else value)
++                for key, value in row.items()
++                if key != "reason"
++            }
++        )
++    )
++    result = AccountOperationCancel(request, cast("str", row["reason"]))
++    require(condition=result.bytes() == data)
++    return result
++
++
++def decode_result(
++    data: bytes, request: AccountOperationRequest, claim_hash: str
++) -> dict[str, object]:
++    """Strict public Result DATA shape, never a way to construct native ownership."""
++    row = decode(data)
++    require(condition=row.get("format") == "brain.account-operation.result.v1")
++    require(condition="root_terminal_sha256" in row)
++    terminal_hash = row["root_terminal_sha256"]
++    root = {key: value for key, value in row.items() if key != "root_terminal_sha256"}
++    root["format"] = "helper.account-operation.exit.v1"
++    observed = terminal(canonical(root), request, claim_hash)
++    if terminal_hash is None:
++        require(
++            condition=observed["cleanup"] == "NOT_STARTED" and observed["root_claim_id"] is None
++        )
++    else:
++        digest(terminal_hash)
++    return row
+--- a/src/trader_safebox/attestd/helper_client.py
++++ b/src/trader_safebox/attestd/helper_client.py
+@@ -20,11 +20,13 @@
+ import stat
+ import struct
+ import sys
++from contextlib import suppress
+ from dataclasses import asdict, dataclass
+ from enum import StrEnum
+ from pathlib import Path
+ from typing import TYPE_CHECKING, Final, cast
+ 
++from trader_safebox.attestd import account_protocol as account_wire
+ from trader_safebox.attestd.identity import ContextIdentity
+ from trader_safebox.attestd.protocol import MAX_CALL_BYTES, BoundCall, encode_call
+ from trader_safebox.attestd.render import RenderedPrompt, render_prompt
+@@ -40,6 +42,11 @@
+ if TYPE_CHECKING:
+     from collections.abc import Awaitable, Callable
+ 
++    from trader_safebox.attestd.account_core_rpc import (
++        AccountCoreRpc,
++        CoreDispatchClaim,
++        OwnedAccountCurrent,
++    )
+     from trader_safebox.attestd.execution import AccountBinding, AccountBindingPort
+     from trader_safebox.vault.clock import Clock
+ 
+@@ -908,6 +915,8 @@
+         self.frame_timeout_ms = _timeout(frame_timeout_ms)
+         self.cleanup_timeout_ms = _timeout(cleanup_timeout_ms)
+         self._held = False
++        self._account_results: dict[str, OwnedAccountOperationResult] = {}
++        self._account_sessions: set[AccountOperationSession] = set()
+         self._clock_cache: _ClockProof | None = None
+         self._clock_view: _LocalClockView | None = None
+         self._identity_generation = 0
+@@ -1138,6 +1147,112 @@
+             await asyncio.gather(pending, return_exceptions=True)
+             raise
+ 
++    def account_result_bytes(self, result: OwnedAccountOperationResult) -> bytes:
++        if (
++            type(result) is not OwnedAccountOperationResult
++            or self._account_results.get(result.provider) is not result
++        ):
++            raise HelperHeldError("actual account operation result owner required")
++        return result.raw
++
++    def retire_account_result(self, result: OwnedAccountOperationResult) -> None:
++        self.account_result_bytes(result)
++        del self._account_results[result.provider]
++
++    async def start_account_operation(  # noqa: C901, PLR0912, PLR0915 - Keep one native permit, channel, initial reader and cancellation lifecycle together.
++        self,
++        profile: LaunchProfile,
++        request: account_wire.AccountOperationRequest,
++        claim: CoreDispatchClaim,
++        current: OwnedAccountCurrent,
++        *,
++        owner: AccountCoreRpc,
++        cancel: asyncio.Event,
++    ) -> AccountOperationSession:
++        from trader_safebox.attestd.account_core_rpc import AccountCoreRpc  # noqa: PLC0415 - native owner cycle.
++
++        if type(owner) is not AccountCoreRpc or owner.clock is not self.clock:
++            raise HelperHeldError("actual account Core RPC owner required")
++        if self._held or request.provider_id in self._account_results:
++            raise HelperHeldError("account operation cleanup or completion held")
++        row = owner.owned(current, profile, request)
++        if owner.owned_claim(claim, request) is not current:
++            raise HelperHeldError("account operation claim owner differs")
++        if cancel.is_set():
++            raise HelperHeldError("account operation cancelled before Root binding")
++        before = now(self.clock)
++        identity = await self.measure()
++        generation = self._identity_generation
++        if (identity.boot_id, identity.time_namespace) != (row["boot_id"], row["time_namespace"]):
++            raise HelperHeldError("account operation native Clock domain differs")
++        deadline = cast("int", row["expires_mono_ns"])
++        if not before <= now(self.clock) < deadline:
++            raise HelperHeldError("account operation expired before Root connection")
++        data = account_wire.canonical(
++            {
++                "format": "helper.account-operation.request.v1",
++                "request": account_wire.decode(request.bytes()),
++                "core_dispatch_claim_sha256": claim.sha256,
++            }
++        )
++        if cancel.is_set():
++            raise HelperHeldError("account operation cancelled before Root binding")
++        handshake_end = min(deadline, now(self.clock) + self.frame_timeout_ms * _MILLISECONDS)
++        connection = await self._connect(handshake_end)
++        session = object.__new__(AccountOperationSession)
++        try:
++            session._initialize(  # noqa: SLF001 - Only this native current/claim/socket factory initializes a session.
++                self,
++                connection,
++                request,
++                claim.sha256,
++                deadline,
++                generation,
++                (identity.boot_id, identity.time_namespace),
++            )
++        except BaseException:
++            self.hold()
++            connection.close()
++            raise
++        self._account_sessions.add(session)
++        session._ready_deadline = handshake_end  # noqa: SLF001 - Factory-owned frame budget, never a caller permit.
++
++        async def grant() -> None:
++            # Exact native permit and owner are rechecked immediately before first bytes.
++            owner.owned(current, profile, request)
++            if not self._identity_owner_current(generation) or cancel.is_set():
++                raise HelperHeldError("account operation owner retired before send")
++            async with asyncio.timeout(max(0, handshake_end - now(self.clock)) / _NANOSECONDS):
++                await asyncio.get_running_loop().sock_sendall(
++                    connection, _LENGTH.pack(len(data)) + data
++                )
++            await session.ready()
++
++        grant_task = asyncio.create_task(grant())
++        session._ready_task = grant_task  # noqa: SLF001 - One factory-owned initial reader; terminal never races it.
++        cancelling = asyncio.create_task(cancel.wait())
++        try:
++            done, _ = await asyncio.wait(
++                (grant_task, cancelling), return_when=asyncio.FIRST_COMPLETED
++            )
++            if cancelling in done and cancel.is_set() and not grant_task.done():
++                # Only this already-authenticated native channel; never wait a journal ACK.
++                await session.send_cancel()
++            await asyncio.shield(grant_task)
++        except BaseException:
++            self.hold()
++            with suppress(BaseException):
++                await session.aclose()
++            raise
++        else:
++            return session
++        finally:
++            cancelling.cancel()
++            await asyncio.gather(cancelling, return_exceptions=True)
++            if not grant_task.done():
++                grant_task.cancel()
++                await asyncio.gather(grant_task, return_exceptions=True)
++
+     async def start_call(
+         self,
+         call: BoundCall,
+@@ -1253,3 +1368,172 @@
+                 raise StatusNotStartedError("STATUS local no-write fence refused") from None
+ 
+         return await self._start(data, HandoffKind.CALL, duration, revalidate)
++
++
++@dataclass(frozen=True, slots=True)
++class OwnedAccountOperationResult:
++    """Immutable DATA; only its actual HelperClient registry grants completion provenance."""
++
++    provider: str
++    raw: bytes
++
++
++class AccountOperationSession:
++    """One native Root connection; no caller-created terminal can enter its result registry."""
++
++    def __init__(self) -> None:
++        raise HelperHeldError("actual account operation session factory required")
++
++    def _initialize(
++        self,
++        client: HelperClient,
++        connection: socket.socket,
++        request: account_wire.AccountOperationRequest,
++        claim_hash: str,
++        deadline: int,
++        generation: int,
++        domain: tuple[str, str],
++    ) -> None:
++        self.client, self.connection, self.request = client, connection, request
++        self._peer = _peer_credentials(connection)
++        authenticate_root(connection)
++        self._claim_hash, self._deadline, self._generation = claim_hash, deadline, generation
++        self._domain = domain
++        self._ready_deadline = min(
++            deadline, now(client.clock) + client.frame_timeout_ms * _MILLISECONDS
++        )
++        self._last = now(client.clock)
++        self._waiter: asyncio.Task[OwnedAccountOperationResult] | None = None
++        self._ready_task: asyncio.Task[None] | None = None
++        self._first: bytes | None = None
++        self._cancel_sent = self._complete = False
++
++    def _check(self, *, cleanup: bool = False) -> int:
++        value = now(self.client.clock)
++        end = (
++            self._deadline + self.client.cleanup_timeout_ms * _MILLISECONDS
++            if cleanup
++            else self._ready_deadline
++        )
++        if value < self._last or value >= end or _peer_credentials(self.connection) != self._peer:
++            raise HelperHeldError("account operation peer, rollback or deadline refused")
++        self._last = value
++        return end
++
++    async def _body(self, *, cleanup: bool = False) -> bytes:
++        end = self._check(cleanup=cleanup)
++        size = _LENGTH.unpack(await _read_exact(self.connection, 4, end, self.client.clock))[0]
++        if not 0 < size <= account_wire.MAX_BYTES:
++            raise HelperHeldError("account operation Root frame bound refused")
++        data = await _read_exact(self.connection, size, end, self.client.clock)
++        self._check(cleanup=cleanup)
++        account_wire.decode(data)
++        return data
++
++    async def ready(self) -> None:
++        data = await self._body()
++        row = account_wire.decode(data)
++        if row.get("format") == "helper.account-operation.exit.v1":
++            observed = account_wire.terminal(data, self.request, self._claim_hash)
++            account_wire.require(
++                condition=observed["disposition"] == "REFUSED"
++                and observed["effect"] == "NONE_PROVEN"
++                and observed["cleanup"] == "NOT_STARTED"
++                and observed["root_claim_id"] is None
++                and not observed["phases"]
++            )
++            self._first = data
++            return
++        account_wire.fields(row, {"format", "operation_id", "start_nonce"})
++        if row != {
++            "format": "helper.account-operation.ready.v1",
++            "operation_id": self.request.operation_id,
++            "start_nonce": self.request.start_nonce,
++        }:
++            raise HelperHeldError("account operation ready correlation refused")
++
++    def _accept(
++        self, data: bytes, row: dict[str, object], identity: ContextIdentity
++    ) -> OwnedAccountOperationResult:
++        if self not in self.client._account_sessions:  # noqa: SLF001 - Exact same-client factory identity, not caller DATA.
++            raise HelperHeldError("actual account operation session owner required")
++        if row["disposition"] == "COMPLETED" and self._last >= self._deadline:
++            raise HelperHeldError("account operation completed beyond original deadline")
++        if not self.client._identity_owner_current(self._generation):  # noqa: SLF001 - Same-module native client/session generation.
++            raise HelperHeldError("account operation native owner retired")
++        if (identity.boot_id, identity.time_namespace) != self._domain:
++            raise HelperHeldError("account operation native Clock domain changed")
++        public = {
++            **row,
++            "format": "brain.account-operation.result.v1",
++            "root_terminal_sha256": hashlib.sha256(data).hexdigest(),
++        }
++        result = OwnedAccountOperationResult(
++            self.request.provider_id, account_wire.canonical(public)
++        )
++        if self.request.provider_id in self.client._account_results:  # noqa: SLF001 - Same-module native result custody.
++            raise HelperHeldError("account operation prior completion retained")
++        self.client._account_results[self.request.provider_id] = result  # noqa: SLF001 - Only this native terminal+EOF path records provenance.
++        self._complete = True  # Protocol terminal+EOF, not a clean physical-effect assertion.
++        if row["cleanup"] == "UNCONFIRMED":
++            self.client.hold()
++        return result
++
++    async def _terminal(self) -> OwnedAccountOperationResult:
++        try:
++            data = self._first if self._first is not None else await self._body(cleanup=True)
++            row = account_wire.terminal(data, self.request, self._claim_hash)
++            end = self._check(cleanup=True)
++            await _closed(self.connection, self._peer, end, self.client.clock)
++            self._check(cleanup=True)
++            identity = await self.client.measure()
++            self._check(cleanup=True)
++            result = self._accept(data, row, identity)
++        except BaseException:
++            self.client.hold()
++            raise
++        else:
++            return result
++
++    async def wait_complete(self) -> OwnedAccountOperationResult:
++        if self._ready_task is None:
++            raise HelperHeldError("actual account operation initial reader required")
++        await asyncio.shield(self._ready_task)
++        if self._waiter is None:
++            self._waiter = asyncio.create_task(self._terminal())
++        return await asyncio.shield(self._waiter)
++
++    async def send_cancel(self) -> None:
++        if (
++            self not in self.client._account_sessions  # noqa: SLF001 - Exact same-module native factory membership.
++            or _peer_credentials(self.connection) != self._peer
++        ):
++            raise HelperHeldError("actual account operation cancellation channel required")
++        authenticate_root(self.connection)
++        if not self._complete and not self._cancel_sent:
++            self._cancel_sent = True
++            try:
++                async with asyncio.timeout(self.client.cleanup_timeout_ms / 1000):
++                    await asyncio.get_running_loop().sock_sendall(self.connection, b"C")
++            except BrokenPipeError:
++                pass  # Only actual terminal+EOF can confirm cleanup.
++
++    async def cancel_and_wait(self) -> OwnedAccountOperationResult:
++        await self.send_cancel()
++        try:
++            async with asyncio.timeout(self.client.cleanup_timeout_ms / 1000):
++                return await self.wait_complete()
++        except BaseException:
++            self.client.hold()
++            raise
++
++    async def aclose(self) -> None:
++        try:
++            if not self._complete:
++                await self.cancel_and_wait()
++        finally:
++            self.client._account_sessions.discard(self)  # noqa: SLF001 - Retire exactly this owned session.
++            self.connection.close()
++            if self._waiter is not None and not self._waiter.done():
++                self._waiter.cancel()
++                await asyncio.gather(self._waiter, return_exceptions=True)
+--- a/src/trader_safebox/attestd/protocol.py
++++ b/src/trader_safebox/attestd/protocol.py
+@@ -22,6 +22,13 @@
+ from typing import Final, cast
+ 
+ from trader_safebox import wire
++from trader_safebox.attestd.account_protocol import (
++    AccountOperationRequest,
++    AccountProtocolError,
++)
++from trader_safebox.attestd.account_protocol import (
++    decode_request as decode_account_operation,
++)
+ from trader_safebox.attestd.signin import (
+     RelayEvent,
+     RelayReason,
+@@ -499,7 +506,7 @@
+ 
+ 
+ type SignInRequest = SignInStart | SignInCode | SignInCancel
+-type AttestRequest = CallRun | SignInRequest | AccountStatusRequestV1
++type AttestRequest = CallRun | SignInRequest | AccountStatusRequestV1 | AccountOperationRequest
+ 
+ 
+ def _signin_json(value: dict[str, object]) -> bytes:
+@@ -574,6 +581,11 @@
+         marker: object = json.loads(data)
+     except (ValueError, UnicodeError, RecursionError):
+         marker = None
++    if type(marker) is dict and "account_operation_version" in marker:
++        try:
++            return decode_account_operation(data)
++        except (AccountProtocolError, TypeError):
++            raise ProtocolError("invalid account operation request") from None
+     if type(marker) is dict and marker.get("type") == "account.status":
+         try:
+             return decode_status_request(data)
+--- a/src/trader_safebox/attestd/runtime.py
++++ b/src/trader_safebox/attestd/runtime.py
+@@ -55,6 +55,7 @@
+ if TYPE_CHECKING:
+     from collections.abc import Sequence
+ 
++    from trader_safebox.attestd.account_execution import HelperAccountExecution
+     from trader_safebox.attestd.status_execution import HelperStatusExecution
+     from trader_safebox.vault.clock import Clock
+ 
+@@ -149,6 +150,8 @@
+ 
+ def _production_composition(identity: ReleaseIdentity, clock: Clock) -> _RuntimeComposition:
+     """One owned Clock and helper; all production ports are actual implementations."""
++    from trader_safebox.attestd.account_core_rpc import AccountCoreRpc  # noqa: PLC0415 - actual same Clock native Core owner.
++    from trader_safebox.attestd.account_execution import HelperAccountExecution  # noqa: PLC0415 - actual shared pool composition.
+     from trader_safebox.attestd.status_core_rpc import StatusCoreRpc  # noqa: PLC0415 -- Actual owners depend on the fully initialized startup module.
+     from trader_safebox.attestd.status_execution import HelperStatusExecution  # noqa: PLC0415 -- Same actual factory boundary, not a callback.
+     from trader_safebox.attestd.status_identity_rpc import StatusIdentityRpc  # noqa: PLC0415 -- Avoid circular approved-release runtime measurement import.
+@@ -180,7 +183,18 @@
+                 identity.path, accounts, StatusCoreRpc(clock, timeout_ms=inputs.frame_timeout_ms)
+             ),
+         )
+-        owner = _OwnedServer(identity.profiles, slots, inputs=inputs, helper=helper, status=status)
++        operation_rpc = AccountCoreRpc(clock, frame_timeout_ms=inputs.frame_timeout_ms)
++        account_operations = HelperAccountExecution(
++            identity.profiles, slots, helper, clock, current=operation_rpc, budgets=operation_rpc
++        )
++        owner = _OwnedServer(
++            identity.profiles,
++            slots,
++            inputs=inputs,
++            helper=helper,
++            status=status,
++            account_operations=account_operations,
++        )
+         return _RuntimeComposition(inputs, helper, owner)
+     except BaseException:
+         helper.close_identity()
+@@ -474,6 +488,7 @@
+         inputs: RuntimeInputs,
+         helper: HelperClient,
+         status: HelperStatusExecution | None = None,
++        account_operations: HelperAccountExecution | None = None,
+     ) -> None:
+         super().__init__(
+             profiles,
+@@ -489,7 +504,9 @@
+             frame_timeout_ms=inputs.frame_timeout_ms,
+             signin=SignInRelay(slots, HelperSignInPort(helper, accounts=inputs.accounts)),
+             status=status,
++            account_operations=account_operations,
+         )
++        self.account_operations = account_operations
+         self.connections: set[asyncio.Task[None]] = set()
+         self._closing = False
+         self._close_frame_ms = inputs.frame_timeout_ms
+@@ -512,16 +529,21 @@
+             self.connections.discard(task)
+ 
+     async def close_connections(self, *, timeout_ms: int) -> None:
+-        self._closing = True
+-        tasks = tuple(self.connections)
+-        if not tasks:
+-            return
+-        for task in tasks:
+-            task.cancel()
+-        done, pending = await asyncio.wait(tasks, timeout=timeout_ms / 1000)
+-        await asyncio.gather(*done, return_exceptions=True)
+-        if pending:
+-            raise StartupHeldError(StartupCode.SHUTDOWN)
++        try:
++            self._closing = True
++            tasks = tuple(self.connections)
++            if not tasks:
++                return
++            for task in tasks:
++                task.cancel()
++            done, pending = await asyncio.wait(tasks, timeout=timeout_ms / 1000)
++            await asyncio.gather(*done, return_exceptions=True)
++            if pending:
++                raise StartupHeldError(StartupCode.SHUTDOWN)
++
++        finally:
++            if self.account_operations is not None:
++                await self.account_operations.aclose()
+ 
+ 
+ async def _shutdown_owned(
+--- a/src/trader_safebox/attestd/server.py
++++ b/src/trader_safebox/attestd/server.py
+@@ -31,6 +31,7 @@
+ from typing import TYPE_CHECKING, Final, Protocol, cast
+ 
+ from trader_safebox import wire
++from trader_safebox.attestd.account_protocol import AccountOperationRequest, AccountProtocolError
+ from trader_safebox.attestd.answer import extract_answer
+ from trader_safebox.attestd.call_fault_execution import ObservedToolFault
+ from trader_safebox.attestd.drain import DRAIN_STOPS, Drained
+@@ -87,6 +88,7 @@
+ )
+ 
+ if TYPE_CHECKING:
++    from trader_safebox.attestd.account_execution import HelperAccountExecution
+     from trader_safebox.attestd.status_execution import HelperStatusExecution
+ 
+ _LENGTH_BYTES = 4
+@@ -374,7 +376,7 @@
+     turn an injected fake backend/receiver into a verified service or an authority.
+     """
+ 
+-    def __init__(
++    def __init__(  # noqa: PLR0913 - Explicit owners share one existing admission pool.
+         self,
+         profiles: ProfileTable,
+         slots: SlotPool,
+@@ -384,6 +386,7 @@
+         frame_timeout_ms: int | None = None,
+         signin: SignInRelay | None = None,
+         status: "HelperStatusExecution | None" = None,
++        account_operations: "HelperAccountExecution | None" = None,
+     ) -> None:
+         if type(profiles) is not ProfileTable or type(slots) is not SlotPool:
+             raise ServiceRefusedError("invalid admission domain")
+@@ -405,6 +408,14 @@
+             if type(status) is not HelperStatusExecution or not status.uses(profiles, slots):
+                 raise ServiceRefusedError("STATUS and call pools differ")
+         self._status = status
++        if account_operations is not None:
++            from trader_safebox.attestd.account_execution import HelperAccountExecution  # noqa: PLC0415 - execution imports legacy server records.
++
++            if type(
++                account_operations
++            ) is not HelperAccountExecution or not account_operations.uses(profiles, slots):
++                raise ServiceRefusedError("account operation and call pools differ")
++        self._account_operations = account_operations
+ 
+     def _ready(self) -> int:
+         if self._execution is None or self._attestation is None:
+@@ -627,11 +638,15 @@
+             return
+         try:
+             relay = self._signin
+-            if relay is None and self._status is None:
++            if relay is None and self._status is None and self._account_operations is None:
+                 await self._admitted_connection(reader, writer, profile)
+                 return
+             request = await read_request(reader, frame_timeout_ms=self._ready())
+-            if isinstance(request, AccountStatusRequestV1):
++            if isinstance(request, AccountOperationRequest):
++                if request.provider_id != profile.provider:
++                    raise ServiceRefusedError("account operation native provider differs")
++                await self._account_operation_connection(reader, writer, profile, request)
++            elif isinstance(request, AccountStatusRequestV1):
+                 await self._status_connection(reader, writer, profile, request)
+             elif isinstance(request, CallRun):
+                 if relay is not None and relay.active(profile.provider):
+@@ -646,6 +661,36 @@
+             await self._refuse_admission(writer, listed, PreSpawnCode.SLOT_BUSY)
+         except ProfileHeldError:
+             await self._refuse_admission(writer, listed, PreSpawnCode.PROFILE_HELD)
++
++    async def _account_operation_connection(
++        self,
++        reader: asyncio.StreamReader,
++        writer: asyncio.StreamWriter,
++        profile: LaunchProfile,
++        request: AccountOperationRequest,
++    ) -> None:
++        owner = self._account_operations
++        if owner is None:
++            raise ServiceRefusedError("account operation native producer unavailable")
++        cancel = asyncio.Event()
++        work = asyncio.create_task(owner.execute(profile, request, cancel, signin=self._signin))
++        control = asyncio.create_task(self._status_control(reader, cancel))
++        try:
++            done, _ = await asyncio.wait((work, control), return_when=asyncio.FIRST_COMPLETED)
++            if control in done:
++                await work  # Local disconnect/C cannot replace genuine cleanup/completion.
++                return
++            result = work.result()
++            # DATA notification only: native Core completion has already been independently ACKed.
++            await self._send(writer, (result.raw, None), self._ready())
++        except (HelperError, AccountProtocolError):
++            raise ServiceRefusedError("account operation execution held") from None
++        finally:
++            cancel.set()
++            control.cancel()
++            await asyncio.gather(control, return_exceptions=True)
++            if not work.done():
++                await asyncio.shield(work)
+ 
+     async def _status_connection(
+         self,
+--- a/src/trader_safebox/attestd/spawn_profile.py
++++ b/src/trader_safebox/attestd/spawn_profile.py
+@@ -15,6 +15,8 @@
+ rules.
+ """
+ 
++import hashlib
++import json
+ import re
+ import tomllib
+ from dataclasses import dataclass
+@@ -120,8 +122,12 @@
+         "model_pattern",
+     }
+ )
++_ACCOUNT_OPERATION_MAX_MS: Final = 300000
++
+ _OPTIONAL_FIELDS: Final = frozenset(
+     {
++        "account_operation_timeout_ms",
++        "account_operation_registration",
+         "tree_sha256",
+         "outer_timeout_ms",
+         "stderr_cap_bytes",
+@@ -458,6 +464,8 @@
+     logout: LogoutRow | None = None
+     sign_in_prompts: tuple[str, ...] = ()
+     settings: SettingsRow | None = None
++    account_operation_timeout_ms: int | None = None
++    account_operation_registration: "AccountOperationRegistration | None" = None
+ 
+     def __post_init__(self) -> None:
+         provider = _token(self.provider)
+@@ -499,7 +507,7 @@
+             raise ProfileError("cloud timeout exceeds C9 ceiling")
+         self._check_rows()
+ 
+-    def _check_rows(self) -> None:
++    def _check_rows(self) -> None:  # noqa: C901, PLR0912 - Optional captured operation rows preserve all legacy row checks.
+         """P78-2 R3 rows; each is optional, and a missing row keeps its use HELD."""
+         if self.settings is not None:
+             if self.provider != "agy_cli" or type(self.settings) is not SettingsRow:
+@@ -523,6 +531,15 @@
+                 raise ProfileError("invalid sign-out row type")
+             self.logout.__post_init__()
+         _patterns(self.sign_in_prompts)
++        if (
++            self.account_operation_timeout_ms is not None
++            and _integer(self.account_operation_timeout_ms) > _ACCOUNT_OPERATION_MAX_MS
++        ):
++            raise ProfileError("account operation budget exceeds approved bound")
++        if self.account_operation_registration is not None:
++            if type(self.account_operation_registration) is not AccountOperationRegistration:
++                raise ProfileError("account operation registration type refused")
++            self.account_operation_registration.check(self)
+ 
+     def require_ready(self) -> None:
+         """Refuse unknown pins without inventing release or timeout facts."""
+@@ -646,6 +663,19 @@
+         profile = self.listed_peer(peer_uid)
+         profile.require_ready()
+         return profile
++
++    def account_operation_profile(self, provider: str) -> "RegisteredAccountOperationProfile":
++        self.__post_init__()
++        for profile in self.profiles:
++            if profile.provider == provider:
++                profile.require_ready()
++                registration = profile.account_operation_registration
++                timeout = profile.account_operation_timeout_ms
++                if registration is None or timeout is None:
++                    raise ProfileHeldError("captured account operation registration unavailable")
++                registration.check(profile)
++                return RegisteredAccountOperationProfile(profile, registration, timeout)
++        raise ProfileHeldError("account operation provider unavailable")
+ 
+     def allowed_schemas(self, kind: str) -> tuple[str, ...]:
+         """The schema ids a call kind may carry; an unknown kind or an empty table admits none."""
+@@ -751,6 +781,12 @@
+         _logout(row["logout"]) if "logout" in row else None,
+         _strings(row.get("sign_in_prompts", [])),
+         _settings(row["settings"]) if "settings" in row else None,
++        _integer(row["account_operation_timeout_ms"])
++        if "account_operation_timeout_ms" in row
++        else None,
++        _operation_registration(row["account_operation_registration"])
++        if "account_operation_registration" in row
++        else None,
+     )
+ 
+ 
+@@ -783,3 +819,113 @@
+         tuple((name, _integer(limits[name])) for name in sorted(limits)),
+         _schemas(row["schemas"]),
+     )
++
++
++@dataclass(frozen=True, slots=True)
++class AccountOperationRegistration:
++    """Protected reviewed capture metadata, never a measured installation or native effect."""
++
++    purposes: tuple[str, ...]
++    cli_version: str
++    logout_argv: tuple[str, ...]
++    logout_capture_sha256: str
++    parser_id: str
++    status_argv: tuple[str, ...]
++    stream: str
++    signed_out_wait_status: int
++    verifier_capture_sha256: str
++    parser_source_sha256: str
++
++    def check(self, profile: LaunchProfile) -> None:
++        expected = {
++            "claude_cli": ("CLAUDE_AUTH_STATUS_JSON", "STDOUT", 256),
++            "codex_cli": ("CODEX_LOGIN_STATUS", "STDERR", 256),
++            "grok_cli": ("GROK_MODELS_STATUS", "STDOUT", 0),
++        }
++        if (
++            type(self.purposes) is not tuple
++            or not self.purposes
++            or tuple(p for p in ("LOGOUT", "REMOVE") if p in self.purposes) != self.purposes
++            or self.cli_version != profile.version
++            or profile.logout is None
++            or profile.logout.argv != self.logout_argv
++            or profile.status_argv != self.status_argv
++            or (self.parser_id, self.stream, self.signed_out_wait_status)
++            != expected.get(profile.provider)
++            or type(self.signed_out_wait_status) is not int
++        ):
++            raise ProfileError("account operation captured rows differ")
++        _frozen_argv(self.logout_argv)
++        _frozen_argv(self.status_argv)
++        for value in (
++            self.logout_capture_sha256,
++            self.verifier_capture_sha256,
++            self.parser_source_sha256,
++        ):
++            if _PIN.fullmatch(_text(value)) is None:
++                raise ProfileError("account operation capture pin refused")
++
++    @property
++    def logout_registration_sha256(self) -> str:
++        return _operation_digest(
++            {"argv": list(self.logout_argv), "capture_sha256": self.logout_capture_sha256}
++        )
++
++    @property
++    def verifier_registration_sha256(self) -> str:
++        return _operation_digest(
++            {
++                "parser_id": self.parser_id,
++                "status_argv": list(self.status_argv),
++                "stream": self.stream,
++                "signed_out_wait_status": self.signed_out_wait_status,
++                "capture_sha256": self.verifier_capture_sha256,
++                "parser_source_sha256": self.parser_source_sha256,
++            }
++        )
++
++
++@dataclass(frozen=True, slots=True)
++class RegisteredAccountOperationProfile:
++    profile: LaunchProfile
++    registration: AccountOperationRegistration
++    timeout_ms: int
++
++
++def _operation_digest(value: dict[str, object]) -> str:
++    return hashlib.sha256(
++        json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("ascii")
++    ).hexdigest()
++
++
++def _operation_registration(value: object) -> AccountOperationRegistration:
++    row = _mapping(value, frozenset({"purposes", "cli_version", "logout", "verifier"}))
++    logout = _mapping(row["logout"], frozenset({"argv", "capture_sha256"}))
++    verifier = _mapping(
++        row["verifier"],
++        frozenset(
++            {
++                "parser_id",
++                "status_argv",
++                "stream",
++                "signed_out_wait_status",
++                "capture_sha256",
++                "parser_source_sha256",
++            }
++        ),
++    )
++    status = verifier["signed_out_wait_status"]
++    if type(status) is not int or status not in {0, 256}:
++        raise ProfileError("account operation raw signed-out status refused")
++    return AccountOperationRegistration(
++        _strings(row["purposes"]),
++        _token(row["cli_version"]),
++        _strings(logout["argv"]),
++        _text(logout["capture_sha256"]),
++        _token(verifier["parser_id"]),
++        _strings(verifier["status_argv"]),
++        _token(verifier["stream"]),
++        status,
++        _text(verifier["capture_sha256"]),
++        _text(verifier["parser_source_sha256"]),
++    )
+--- a/tests/safebox/attestd/test_account_execution.py
++++ b/tests/safebox/attestd/test_account_execution.py
+@@ -0,0 +1,525 @@
++"""Account-operation adversarial DATA and native UID denial, never Root/CLI acceptance.
++
++The positive codec fixture describes data only. It cannot enter a native owner's completion
++registry. No credential, official CLI, protected category, installed release or Root grant is
++fabricated. Real privileged phase supervision remains the separately owned Root qualification.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import copy
++import os
++import socket
++from dataclasses import replace
++from typing import cast
++
++import pytest
++
++from tests.safebox.attestd.test_slots import profiles
++from trader_safebox.attestd import account_protocol as wire
++from trader_safebox.attestd.account_core_rpc import AccountCoreRpc, OwnedAccountCurrent
++from trader_safebox.attestd.account_execution import HelperAccountExecution, _cancel_fanout
++from trader_safebox.attestd.helper_client import (
++    AccountOperationSession,
++    HelperClient,
++    HelperHeldError,
++    OwnedAccountOperationResult,
++    authenticate_root,
++)
++from trader_safebox.attestd.slots import SlotPool
++from trader_safebox.attestd.spawn_profile import (
++    AccountOperationRegistration,
++    ProfileError,
++    ProfileHeldError,
++)
++from trader_safebox.vault.clock import SystemClock
++
++BOOT = "11111111-1111-1111-1111-111111111111"
++ACCOUNT = "acc_01JABCDEFGHJKMNPQRSTVWXYZ0"
++
++
++def operation(**changes: object) -> wire.AccountOperationRequest:
++    value: dict[str, object] = {
++        "provider_id": "codex_cli",
++        "account_id": ACCOUNT,
++        "request_id": "unit-logout",
++        "purpose": "LOGOUT",
++        "operation_id": "a" * 64,
++        "admin_record_hash": "b" * 64,
++        "intent_record_hash": "c" * 64,
++        "publication_record_hash": "d" * 64,
++        "context_sha256": "e" * 64,
++        "start_nonce": "f" * 32,
++        "boot_id": BOOT,
++        "time_namespace": "time:[123]",
++        "issued_mono_ns": 1,
++        "expires_mono_ns": wire.MAX_NS,
++    }
++    value.update(changes)
++    return wire.decode_request(
++        wire.canonical(value | {"account_operation_version": 1, "action": "RUN"})
++    )
++
++
++def root_terminal() -> dict[str, object]:
++    request = operation()
++    row = wire.decode(request.bytes())
++    for name in (
++        "account_operation_version",
++        "action",
++        "boot_id",
++        "time_namespace",
++        "issued_mono_ns",
++        "expires_mono_ns",
++    ):
++        del row[name]
++
++    def phase(name: str) -> dict[str, object]:
++        return {
++            "phase": name,
++            "terminal": {
++                "type": "helper.exit",
++                "version": 1,
++                "reason": "EXITED",
++                "wait_status": 0 if name == "LOGOUT" else 256,
++                "peak_rss_bytes": 1,
++                "cleanup": "COMPLETE",
++            },
++            "stdout_bytes": 0,
++            "stderr_bytes": 1,
++            "stdout_sha256": "1" * 64,
++            "stderr_sha256": "2" * 64,
++            "detector_id": None if name == "LOGOUT" else "CODEX_LOGIN_STATUS",
++            "detector_sha256": None if name == "LOGOUT" else "3" * 64,
++            "verdict": "LOGOUT_COMMAND_COMPLETE" if name == "LOGOUT" else "VERIFIED_SIGNED_OUT",
++        }
++
++    return {
++        **row,
++        "format": "helper.account-operation.exit.v1",
++        "core_dispatch_claim_sha256": "4" * 64,
++        "root_claim_id": "5" * 32,
++        "root_claim_sha256": "6" * 64,
++        "disposition": "COMPLETED",
++        "effect": "SIGNED_OUT",
++        "cleanup": "COMPLETE",
++        "reason": None,
++        "phases": [phase("LOGOUT"), phase("POST_LOGOUT_STATUS")],
++        "home_custody_sha256": "7" * 64,
++        "home_outcome": "UNCHANGED",
++    }
++
++
++@pytest.mark.parametrize(
++    ("name", "value"),
++    [
++        ("provider_id", "foreign"),
++        ("account_id", "../home"),
++        ("request_id", "x" * 65),
++        ("purpose", "STATUS"),
++        ("operation_id", "A" * 64),
++        ("context_sha256", "0" * 63),
++        ("start_nonce", "0" * 31),
++        ("issued_mono_ns", True),
++        ("expires_mono_ns", 0),
++        ("boot_id", "unknown"),
++        ("time_namespace", "favorable"),
++    ],
++)
++def test_request_refuses_unbound_or_non_native_shapes(name: str, value: object) -> None:
++    with pytest.raises(wire.AccountProtocolError):
++        operation(**{name: value})
++
++
++@pytest.mark.parametrize("variant", ["duplicate", "space", "float", "unknown", "boolean-version"])
++def test_canonical_request_is_a_single_closed_shape(variant: str) -> None:
++    data = operation().bytes()
++    if variant == "duplicate":
++        data = data[:-1] + b',"action":"RUN"}'
++    elif variant == "space":
++        data += b" "
++    elif variant == "float":
++        data = data.replace(b'"issued_mono_ns":1', b'"issued_mono_ns":1.0')
++    elif variant == "unknown":
++        data = data[:-1] + b',"ready":true}'
++    else:
++        data = data.replace(b'"account_operation_version":1', b'"account_operation_version":true')
++    with pytest.raises(wire.AccountProtocolError):
++        wire.decode_request(data)
++
++
++def test_codec_keeps_nonzero_signed_out_status_but_mints_no_completion_proof() -> None:
++    row = root_terminal()
++    decoded = wire.terminal(wire.canonical(row), operation(), "4" * 64)
++    assert decoded == row
++    client = HelperClient(SystemClock(), frame_timeout_ms=1000, cleanup_timeout_ms=1000)
++    forged = OwnedAccountOperationResult("codex_cli", wire.canonical(row))
++    with pytest.raises(HelperHeldError, match="actual account operation result owner"):
++        client.account_result_bytes(forged)
++    with pytest.raises(HelperHeldError, match="actual account operation result owner"):
++        asyncio.run(
++            AccountCoreRpc(client.clock, frame_timeout_ms=1000).complete(forged, helper=client)
++        )
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("operation_id", "0" * 64),
++        ("account_id", "acc_" + "0" * 26),
++        ("start_nonce", "0" * 32),
++        ("core_dispatch_claim_sha256", "0" * 64),
++        ("cleanup", "UNCONFIRMED"),
++        ("effect", "REMOVED"),
++        ("root_claim_id", None),
++        ("phases", []),
++        ("home_custody_sha256", None),
++        ("home_outcome", "REMOVED_VERIFIED"),
++    ],
++)
++def test_terminal_refuses_foreign_or_unproven_positive_data(field: str, value: object) -> None:
++    row = root_terminal()
++    row[field] = value
++    with pytest.raises(wire.AccountProtocolError):
++        wire.terminal(wire.canonical(row), operation(), "4" * 64)
++
++
++def test_terminal_refuses_reordered_phases_and_missing_detector() -> None:
++    row = root_terminal()
++    phases = cast("list[dict[str, object]]", row["phases"])
++    phases.reverse()
++    with pytest.raises(wire.AccountProtocolError):
++        wire.terminal(wire.canonical(row), operation(), "4" * 64)
++    row = root_terminal()
++    cast("list[dict[str, object]]", row["phases"])[1]["detector_sha256"] = None
++    with pytest.raises(wire.AccountProtocolError):
++        wire.terminal(wire.canonical(row), operation(), "4" * 64)
++
++
++def test_decoded_or_copied_current_cannot_become_native_owned_current() -> None:
++    table = profiles()
++    profile = table.for_peer(1133)
++    rpc = AccountCoreRpc(SystemClock(), frame_timeout_ms=1000)
++    original = OwnedAccountCurrent(b"{}", operation())
++    for fabricated in (original, replace(original), copy.deepcopy(original)):
++        with pytest.raises(wire.AccountProtocolError):
++            rpc.owned(fabricated, profile, operation())
++
++
++def test_actual_wrong_native_uid_is_refused_before_core_directory_or_socket_io() -> None:
++    assert os.getresuid() != (1120, 1120, 1120)
++    with pytest.raises(HelperHeldError, match="Core STATUS observation unavailable"):
++        asyncio.run(AccountCoreRpc(SystemClock(), frame_timeout_ms=1000).current(operation()))
++
++
++def test_actual_nonroot_socketpair_cannot_mint_a_root_operation_session() -> None:
++    assert os.geteuid() != 0
++    left, right = socket.socketpair()
++    with left, right:
++        # The real socket's kernel credentials are never patched; no request bytes are sent.
++        with pytest.raises(HelperHeldError, match="root peer required"):
++            authenticate_root(left)
++        assert right.fileno() >= 0
++
++
++def test_missing_capture_and_registration_hold_without_model_budget_substitution() -> None:
++    table = profiles()
++    profile = table.for_peer(1133)
++    assert profile.outer_timeout_ms is not None
++    with pytest.raises(ProfileHeldError, match="registration unavailable"):
++        table.account_operation_profile(profile.provider)
++    with pytest.raises(ProfileError):
++        replace(profile, account_operation_timeout_ms=True)
++    with pytest.raises(ProfileError):
++        replace(profile, account_operation_timeout_ms=300001)
++
++
++def test_execution_rejects_foreign_clock_and_absent_registration_without_acquiring_slot() -> None:
++    table = profiles()
++    clock = SystemClock()
++    pool = SlotPool(table)
++    helper = HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
++    rpc = AccountCoreRpc(clock, frame_timeout_ms=1000)
++    with pytest.raises(HelperHeldError, match="actual account operation owners"):
++        HelperAccountExecution(table, pool, helper, SystemClock(), current=rpc, budgets=rpc)
++    execution = HelperAccountExecution(table, pool, helper, clock, current=rpc, budgets=rpc)
++    with pytest.raises(ProfileHeldError, match="registration unavailable"):
++        asyncio.run(execution.execute(table.for_peer(1133), operation(), asyncio.Event()))
++    assert pool.snapshot().total == 0
++
++
++def test_cancellation_reaches_core_while_current_is_pending_before_any_root_request(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def exercise() -> None:
++        # Declared registration DATA enters only the pre-Root lifecycle. The patched
++        # current never returns an owned current, so no synthetic proof reaches Root.
++        table = profiles()
++        profile = table.for_peer(1131)
++        assert profile.logout is not None
++        assert profile.logout.argv is not None
++        assert profile.status_argv is not None
++        registration = AccountOperationRegistration(
++            ("LOGOUT", "REMOVE"),
++            profile.version,
++            profile.logout.argv,
++            "a" * 64,
++            "CLAUDE_AUTH_STATUS_JSON",
++            profile.status_argv,
++            "STDOUT",
++            256,
++            "b" * 64,
++            "c" * 64,
++        )
++        profile = replace(
++            profile, account_operation_timeout_ms=30000, account_operation_registration=registration
++        )
++        table = replace(
++            table,
++            profiles=tuple(
++                profile if row.provider == profile.provider else row for row in table.profiles
++            ),
++        )
++        clock = SystemClock()
++        pool = SlotPool(table)
++        helper = HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
++        rpc = AccountCoreRpc(clock, frame_timeout_ms=1000)
++        execution = HelperAccountExecution(table, pool, helper, clock, current=rpc, budgets=rpc)
++        current_entered, revoked = asyncio.Event(), asyncio.Event()
++        cancel = asyncio.Event()
++        issued = clock.monotonic_ns()
++        selected = operation(
++            provider_id=profile.provider,
++            issued_mono_ns=issued,
++            expires_mono_ns=issued + 30_000_000_000,
++        )
++
++        async def pending(value: wire.AccountOperationRequest) -> OwnedAccountCurrent:
++            assert value == selected
++            current_entered.set()
++            await revoked.wait()
++            raise HelperHeldError("declared DATA current revoked before Root")
++
++        async def revoke(value: wire.AccountOperationRequest, reason: str) -> None:
++            assert value == selected
++            assert reason == "CANCELLED"
++            revoked.set()
++
++        monkeypatch.setattr(rpc, "current", pending)
++        monkeypatch.setattr(rpc, "cancel", revoke)
++        task = asyncio.create_task(execution.execute(profile, selected, cancel))
++        try:
++            async with asyncio.timeout(3):
++                await current_entered.wait()
++                assert pool.snapshot().total == 1
++                cancel.set()
++                await revoked.wait()
++                with pytest.raises(HelperHeldError, match="before Root"):
++                    await task
++            assert pool.snapshot().total == 0
++            assert revoked.is_set()
++        finally:
++            revoked.set()
++            cancel.set()
++            await asyncio.gather(task, return_exceptions=True)
++
++    asyncio.run(exercise())
++
++
++def current_data() -> dict[str, object]:
++    request = operation()
++    return {
++        "format": "brain.account-operation.current.reply.v1",
++        "nonce": "1" * 32,
++        "request": wire.decode(request.bytes()),
++        "account_add_record_hash": "2" * 64,
++        "boot_id": request.boot_id,
++        "time_namespace": request.time_namespace,
++        "issued_mono_ns": request.issued_mono_ns,
++        "expires_mono_ns": request.expires_mono_ns,
++        "runner_uid": 1133,
++        "cli_uid": 1103,
++        "cli_version": "1.2.3",
++        "tree_sha256": "3" * 64,
++        "installation_sha256": "4" * 64,
++        "budget_policy_sha256": "5" * 64,
++        "release": {
++            "sv": "1.2.3",
++            "seq": 1,
++            "bundle_sha256": "6" * 64,
++            "table_sha256": "7" * 64,
++            "receipt_sha256": "8" * 64,
++        },
++        "stage": "PUBLISHED",
++    }
++
++
++def test_current_data_exact_original_domain_deadline_and_version_text_are_preserved() -> None:
++    row = current_data()
++    assert wire.current_reply(wire.canonical(row), "1" * 32, operation()) == row
++    # Parsing this DATA remains insufficient for AccountCoreRpc.owned (tested separately).
++    assert cast("dict[str, object]", row["release"])["sv"] == "1.2.3"
++
++
++@pytest.mark.parametrize(
++    ("field", "changed"),
++    [
++        ("nonce", "0" * 32),
++        ("runner_uid", 1131),
++        ("cli_uid", True),
++        ("boot_id", "22222222-2222-2222-2222-222222222222"),
++        ("time_namespace", "kernel-global"),
++        ("issued_mono_ns", 0),
++        ("expires_mono_ns", 2),
++        ("budget_policy_sha256", "not-a-hash"),
++        ("stage", "TERMINAL"),
++    ],
++)
++def test_current_data_refuses_any_foreign_native_binding_or_deadline(
++    field: str,
++    changed: object,
++) -> None:
++    row = current_data()
++    row[field] = changed
++    with pytest.raises(wire.AccountProtocolError):
++        wire.current_reply(wire.canonical(row), "1" * 32, operation())
++
++
++def test_current_release_version_is_native_version_text_not_wire_version_integer() -> None:
++    row = current_data()
++    cast("dict[str, object]", row["release"])["sv"] = 1
++    with pytest.raises(wire.AccountProtocolError):
++        wire.current_reply(wire.canonical(row), "1" * 32, operation())
++
++
++def test_fake_helper_facade_cannot_turn_decoded_data_into_native_completion() -> None:
++    clock = SystemClock()
++    rpc = AccountCoreRpc(clock, frame_timeout_ms=1000)
++
++    class Facade:
++        def __init__(self) -> None:
++            self.clock = clock
++            self.called = False
++
++        def account_result_bytes(self, _result: OwnedAccountOperationResult) -> bytes:
++            self.called = True
++            return wire.canonical(root_terminal())
++
++    facade = Facade()
++    forged = OwnedAccountOperationResult("codex_cli", b"{}")
++    with pytest.raises(wire.AccountProtocolError):
++        asyncio.run(rpc.complete(forged, helper=cast("HelperClient", facade)))
++    assert not facade.called
++
++
++def test_session_constructor_never_accepts_a_caller_socket_or_proof_flag() -> None:
++    with pytest.raises(HelperHeldError, match="actual account operation session factory"):
++        AccountOperationSession()
++
++
++def test_valid_unknown_cleanup_data_is_history_not_a_clean_completion() -> None:
++    row = root_terminal()
++    row.update(
++        disposition="UNKNOWN",
++        effect="UNKNOWN",
++        cleanup="UNCONFIRMED",
++        reason="CLEANUP_UNCONFIRMED",
++        phases=[],
++        home_outcome="UNKNOWN",
++    )
++    observed = wire.terminal(wire.canonical(row), operation(), "4" * 64)
++    assert observed["cleanup"] == "UNCONFIRMED"
++    assert observed["disposition"] == "UNKNOWN"
++    assert observed["effect"] == "UNKNOWN"
++    row["disposition"] = "COMPLETED"
++    with pytest.raises(wire.AccountProtocolError):
++        wire.terminal(wire.canonical(row), operation(), "4" * 64)
++
++
++@pytest.mark.parametrize("value", [True, 0, -1, 300001])
++def test_core_frame_bound_matches_actual_existing_transport_policy(value: int) -> None:
++    with pytest.raises(wire.AccountProtocolError):
++        AccountCoreRpc(SystemClock(), frame_timeout_ms=value)
++
++
++def test_registered_transport_bound_is_not_replaced_by_an_invented_five_second_cap() -> None:
++    clock = SystemClock()
++    rpc = AccountCoreRpc(clock, frame_timeout_ms=300000)
++    assert rpc.frame_timeout_ms == 300000
++
++
++def test_private_core_transport_cannot_become_an_unbounded_generic_protocol() -> None:
++    rpc = AccountCoreRpc(SystemClock(), frame_timeout_ms=1000)
++    with pytest.raises(wire.AccountProtocolError):
++        asyncio.run(rpc._exchange("STATUS", {}))
++
++
++def test_cancel_data_keeps_all_original_domain_deadline_and_correlation_fields() -> None:
++    selected = operation()
++    cancel = wire.AccountOperationCancel(selected, "DEADLINE")
++    decoded = wire.decode_cancel(cancel.bytes())
++    assert decoded.request == selected
++    assert decoded.reason == "DEADLINE"
++    row = wire.decode(cancel.bytes())
++    for name in ("boot_id", "time_namespace", "issued_mono_ns", "expires_mono_ns"):
++        assert row[name] == getattr(selected, name)
++    row["reason"] = "SIGNED_OUT"
++    with pytest.raises(wire.AccountProtocolError):
++        wire.decode_cancel(wire.canonical(row))
++
++
++def test_public_result_decoding_does_not_mint_native_root_provenance() -> None:
++    row = root_terminal()
++    row.update(format="brain.account-operation.result.v1", root_terminal_sha256="8" * 64)
++    data = wire.canonical(row)
++    assert wire.decode_result(data, operation(), "4" * 64) == row
++    actual = HelperClient(SystemClock(), frame_timeout_ms=1000, cleanup_timeout_ms=1000)
++    forged = OwnedAccountOperationResult("codex_cli", data)
++    with pytest.raises(HelperHeldError, match="actual account operation result owner"):
++        actual.account_result_bytes(forged)
++
++
++@pytest.mark.parametrize("uncertain", ["neither", "core", "root"])
++def test_cancellation_fanout_does_not_wait_core_ack_before_owned_root_cancel(
++    uncertain: str,
++) -> None:
++    async def exercise() -> None:
++        # Pure lifecycle DATA: strings cannot enter a HelperClient result registry.
++        # This witnesses scheduling/containment, never native Root or Core authority.
++        entered, cancel_sent, release_ack, core_done = (asyncio.Event() for _ in range(4))
++
++        async def core_revoke() -> None:
++            entered.set()
++            await release_ack.wait()
++            core_done.set()
++            if uncertain == "core":
++                raise HelperHeldError("declared DATA Core ACK uncertain")
++
++        async def owned_root_cancel() -> str:
++            await entered.wait()
++            cancel_sent.set()
++            if uncertain == "root":
++                raise HelperHeldError("declared DATA Root cleanup uncertain")
++            return "declared DATA physical fact"
++
++        task = asyncio.create_task(_cancel_fanout(core_revoke(), owned_root_cancel()))
++        try:
++            async with asyncio.timeout(3):
++                await cancel_sent.wait()
++                assert not release_ack.is_set()
++                assert not task.done()
++                release_ack.set()
++                if uncertain == "root":
++                    with pytest.raises(HelperHeldError, match="Root cleanup uncertain"):
++                        await task
++                else:
++                    physical, core_confirmed = await task
++                    assert physical == "declared DATA physical fact"
++                    assert core_confirmed is (uncertain != "core")
++                assert core_done.is_set()
++        finally:
++            release_ack.set()
++            await asyncio.gather(task, return_exceptions=True)
++
++    asyncio.run(exercise())
+--- a/tests/unit/brain/test_account_operation_control.py
++++ b/tests/unit/brain/test_account_operation_control.py
+@@ -0,0 +1,356 @@
++"""Whole correlated operation consumer: declared DATA queues, plus real native UID denial.
++
++Injected transports/HELLO never prove official logout, Root effects or Core acceptance. The
++unmodified InvocationSession inbox is used to witness already-received control precedence.
++All original R7/48 STATUS tests remain separate and unchanged.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import dataclasses
++import errno
++import os
++from typing import TYPE_CHECKING, cast
++
++import pytest
++
++from tests.safebox.attestd.test_account_execution import operation, root_terminal
++from tests.unit.brain.test_control_worker import SyntheticCore, SyntheticTransport, run_unit
++from tests.unit.brain.test_invocation_session import session
++from tests.unit.brain.test_runner import PINNED
++from tests.unit.brain.test_wire import TREE
++from trader_domain.brain_catalog import UID_OF
++from trader_domain.brain_wire import (
++    AccountOperationCancelV1,
++    AccountOperationReportV1,
++    AccountOperationRequestV1,
++    AccountOperationResultV1,
++    LinkFrame,
++    LinkVerb,
++)
++from trader_domain.clock import SystemClock
++from trader_harness.supervisor import account_control as client
++from trader_harness.supervisor import control_worker as owner
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++
++
++class OperationData:
++    """No native authenticity: only deterministic worker task/cancel/report lifecycle DATA."""
++
++    def __init__(self) -> None:
++        self.entered, self.release, self.cancelled = (
++            asyncio.Event(),
++            asyncio.Event(),
++            asyncio.Event(),
++        )
++        self.started: list[AccountOperationRequestV1] = []
++        self.cancels: list[str] = []
++        self.fail = False
++
++    async def execute(self, selected: AccountOperationRequestV1) -> AccountOperationReportV1:
++        self.started.append(selected)
++        self.entered.set()
++        await self.release.wait()
++        if self.fail:
++            raise RuntimeError("declared DATA cleanup failure")
++        value = root_terminal()
++        fields = selected.model_dump(mode="json", warnings="error")
++        for name in fields.keys() - {
++            "account_operation_version",
++            "action",
++            "boot_id",
++            "time_namespace",
++            "issued_mono_ns",
++            "expires_mono_ns",
++        }:
++            value[name] = fields[name]
++        phases = cast("list[dict[str, object]]", value["phases"])
++        phases[1].update(detector_id="CLAUDE_AUTH_STATUS_JSON", stdout_bytes=1, stderr_bytes=0)
++        value["format"] = "brain.account-operation.result.v1"
++        value["root_terminal_sha256"] = "8" * 64
++        return AccountOperationReportV1(
++            account_operation_version=1,
++            action="RESULT",
++            result=AccountOperationResultV1.model_validate(value),
++        )
++
++    async def cancel(self, operation_id: str) -> None:
++        self.cancels.append(operation_id)
++        self.cancelled.set()
++        self.release.set()
++
++
++def rig(
++    monkeypatch: pytest.MonkeyPatch,
++) -> tuple[owner.ControlWorker, SyntheticCore, OperationData]:
++    native, core, transport = session(), SyntheticCore(), OperationData()
++    # Retain the actual native inbox implementation; only external HELLO/send/close are DATA.
++    core.incoming = cast("asyncio.Queue[LinkFrame]", native._controls)
++    monkeypatch.setattr(native, "send_control", core.send_control)
++    monkeypatch.setattr(native, "aclose", core.aclose)
++    worker = owner.ControlWorker(
++        native,
++        dataclasses.replace(PINNED, tree_sha256=TREE),
++        frame_timeout_ms=1000,
++        cancel_timeout_ms=1000,
++        transport=SyntheticTransport(),
++        operation_transport=transport,
++    )
++    return worker, core, transport
++
++
++def selected(worker: owner.ControlWorker) -> AccountOperationRequestV1:
++    raw = operation(
++        provider_id=worker._spec.provider, start_nonce=worker._operation_start_nonce
++    ).bytes()
++    return AccountOperationRequestV1.model_validate_json(raw)
++
++
++def cancellation(value: AccountOperationRequestV1, **changes: object) -> AccountOperationCancelV1:
++    fields = value.model_dump(mode="json", warnings="error")
++    fields.update(action="CANCEL", reason="CANCELLED")
++    fields.update(changes)
++    return AccountOperationCancelV1.model_validate(fields)
++
++
++def test_actual_native_runner_uid_required_before_any_operation_connection() -> None:
++    native = session()
++    hello = native._hello
++    assert os.geteuid() != UID_OF[hello.provider_id] + 30
++    connection = client.AccountOperationClient(
++        hello,
++        dataclasses.replace(PINNED, tree_sha256=TREE),
++        SystemClock(),
++        frame_timeout_ms=1000,
++        cancel_timeout_ms=1000,
++    )
++    raw = operation(provider_id=hello.provider_id, start_nonce=hello.start_nonce).bytes()
++
++    async def exercise() -> None:
++        await connection.execute(AccountOperationRequestV1.model_validate_json(raw))
++
++    with pytest.raises(client.AccountControlError, match="native_session_required"):
++        run_unit(exercise())
++
++
++@pytest.mark.parametrize("field", ["account_id", "operation_id", "context_sha256", "start_nonce"])
++def test_foreign_cancel_never_cancels_the_owned_operation(
++    field: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def exercise() -> None:
++        worker, core, transport = rig(monkeypatch)
++        value = selected(worker)
++        task = asyncio.create_task(worker.run())
++        try:
++            core.incoming.put_nowait(LinkFrame(LinkVerb.SIGNOUT, value))
++            await transport.entered.wait()
++            replacement = (
++                "acc_" + "0" * 26
++                if field == "account_id"
++                else "0" * (32 if field == "start_nonce" else 64)
++            )
++            core.incoming.put_nowait(
++                LinkFrame(LinkVerb.SIGNOUT, cancellation(value, **{field: replacement}))
++            )
++            # A barrier through the same FIFO proves dispatch occurred without cancelling DATA.
++            transport.release.set()
++            report = await core.next()
++            assert type(report.body) is AccountOperationReportV1
++            assert transport.cancels == []
++            assert len(transport.started) == 1
++            assert report.body.result.operation_id == value.operation_id
++            assert not task.done()
++        finally:
++            transport.release.set()
++            worker.request_stop()
++            await task
++
++    run_unit(exercise())
++
++
++def test_already_received_cancel_is_dispatched_before_completed_result_notification(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def exercise() -> None:
++        worker, core, transport = rig(monkeypatch)
++        value = selected(worker)
++        task = asyncio.create_task(worker.run())
++        try:
++            core.incoming.put_nowait(LinkFrame(LinkVerb.SIGNOUT, value))
++            await transport.entered.wait()
++            # Queue.put_nowait is the real inbox; even a woken getter not yet resumed counts.
++            core.incoming.put_nowait(LinkFrame(LinkVerb.SIGNOUT, cancellation(value)))
++            transport.release.set()
++            report = await core.next()
++            assert transport.cancelled.is_set()
++            assert transport.cancels == [value.operation_id]
++            assert type(report.body) is AccountOperationReportV1
++            assert report.body.result.operation_id == value.operation_id
++            assert [frame.verb for frame in core.sent] == [LinkVerb.STATUS_REPORT]
++            # A notification creates no SIGNIN_EVENT/DONE_OK or new physical authority.
++            assert not task.done()
++        finally:
++            transport.release.set()
++            worker.request_stop()
++            await task
++
++    run_unit(exercise())
++
++
++def test_second_run_is_refused_without_losing_or_replacing_owned_task(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def exercise() -> None:
++        worker, core, transport = rig(monkeypatch)
++        value = selected(worker)
++        task = asyncio.create_task(worker.run())
++        try:
++            core.incoming.put_nowait(LinkFrame(LinkVerb.SIGNOUT, value))
++            await transport.entered.wait()
++            other = value.model_copy(update={"operation_id": "0" * 64})
++            core.incoming.put_nowait(LinkFrame(LinkVerb.SIGNOUT, other))
++            transport.release.set()
++            report = await core.next()
++            assert len(transport.started) == 1
++            assert type(report.body) is AccountOperationReportV1
++            assert report.body.result.operation_id == value.operation_id
++            assert transport.cancels == []
++        finally:
++            transport.release.set()
++            worker.request_stop()
++            await task
++
++    run_unit(exercise())
++
++
++def test_unconfirmed_result_retains_owned_task_and_blocks_replacement(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def exercise() -> None:
++        worker, core, transport = rig(monkeypatch)
++        value = selected(worker)
++        transport.fail = True
++        task = asyncio.create_task(worker.run())
++        try:
++            core.incoming.put_nowait(LinkFrame(LinkVerb.SIGNOUT, value))
++            await transport.entered.wait()
++            assert worker._operation is not None
++            operation_task = worker._operation.task
++            transport.release.set()
++            await asyncio.gather(operation_task, return_exceptions=True)
++            # Explicit real task terminal followed by the actual synchronous advance decision.
++            await worker._advance_operation()
++            assert worker._operation_debt
++            assert worker._operation is not None
++            assert worker._operation.task is operation_task
++            await worker._operation_control(value)
++            assert len(transport.started) == 1
++            assert core.sent == []
++        finally:
++            worker.request_stop()
++            with pytest.raises(owner.ControlWorkerError, match="cleanup unconfirmed"):
++                await task
++            assert core.closed.is_set()
++
++    run_unit(exercise())
++
++
++def test_shutdown_waits_for_the_owned_operation_without_a_positive_ack(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def exercise() -> None:
++        worker, core, transport = rig(monkeypatch)
++        task = asyncio.create_task(worker.run())
++        value = selected(worker)
++        core.incoming.put_nowait(LinkFrame(LinkVerb.SIGNOUT, value))
++        await transport.entered.wait()
++        worker.request_stop()
++        await task
++        assert transport.cancels == [value.operation_id]
++        assert transport.cancelled.is_set()
++        assert core.sent == []
++        assert core.closed.is_set()
++
++    run_unit(exercise())
++
++
++def test_actual_native_clock_domain_matches_existing_independent_core_measurement() -> None:
++    from trader.sys.service import brain_installation  # noqa: PLC0415 - TEST parity only, no harness production import.
++
++    native = client._clock_domain()
++    assert native == brain_installation._clock_domain()
++    assert native == "kernel-global" or native.startswith("time:[")
++    boot, combined = client.AccountOperationClient._native_domain()
++    assert len(boot) == 36
++    assert combined == native
++
++
++@pytest.mark.parametrize("fault", ["wrong-filesystem", "required-lookup-absent", "feature-denied"])
++def test_native_clock_guards_refuse_and_close_real_held_proc_descriptors(
++    fault: str,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    actual_native = client._clock_native
++    actual_proc = client._clock_proc_fd
++    held: set[int] = set()
++
++    def native() -> tuple[Callable[[int], int], Callable[[int, str, int], int]]:
++        fs_type, open_at = actual_native()
++
++        def fs(descriptor: int) -> int:
++            return 0 if fault == "wrong-filesystem" else fs_type(descriptor)
++
++        def opened(directory: int, name: str, flags: int) -> int:
++            if fault == "required-lookup-absent" and name == str(os.getpid()):
++                raise OSError(errno.ENOENT, "declared required native lookup fault")
++            if fault == "feature-denied" and name == "time":
++                raise OSError(errno.EACCES, "declared optional native lookup denied")
++            return open_at(directory, name, flags)
++
++        return fs, opened
++
++    def observed(descriptor: int, fs_type: Callable[[int], int]) -> os.stat_result:
++        held.add(descriptor)
++        return actual_proc(descriptor, fs_type)
++
++    monkeypatch.setattr(client, "_clock_native", native)
++    monkeypatch.setattr(client, "_clock_proc_fd", observed)
++    with pytest.raises((client._ClockDomainError, OSError)):
++        client._clock_domain()
++    assert held
++    for descriptor in held:
++        with pytest.raises(OSError, match=r".+") as closed:
++            os.fstat(descriptor)
++        assert closed.value.errno == errno.EBADF
++
++
++@pytest.mark.parametrize(
++    ("before", "after"),
++    [
++        ((None, None, None), ("time:[1]", None, None)),
++        ((None, "time:[1]", None), (None, "time:[1]", None)),
++        (("time:[1]", None, None), ("time:[1]", None, None)),
++        ((None, None, b"invalid"), (None, None, b"invalid")),
++    ],
++)
++def test_partial_or_changed_feature_data_never_mints_a_global_domain(
++    before: tuple[str | None, str | None, bytes | None],
++    after: tuple[str | None, str | None, bytes | None],
++) -> None:
++    with pytest.raises(client._ClockDomainError):
++        client._clock_feature_domain(before, after)
++
++
++def test_harness_preserves_actual_trusted_finite_transport_budgets() -> None:
++    native = session()
++    connection = client.AccountOperationClient(
++        native._hello,
++        dataclasses.replace(PINNED, tree_sha256=TREE),
++        SystemClock(),
++        frame_timeout_ms=6000,
++        cancel_timeout_ms=6000,
++    )
++    assert connection._active is None  # Constructing metadata mints no native permission.

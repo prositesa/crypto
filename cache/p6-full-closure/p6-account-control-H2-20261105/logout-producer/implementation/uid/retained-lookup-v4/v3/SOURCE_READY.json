@@ -1,0 +1,112 @@
+{
+  "status": "FROZEN_SOURCE_READY_FOR_NONAUTHOR_DELTA_REVIEW_NATIVE_UNRUN",
+  "author_state": "STOPPED",
+  "parent_ready": "829b0337f020f772b83303b0b5ffa3648e4aea0a8ab6c51ce4214ec0107c97ca",
+  "parent_freeze": "b9b1fff3f204fbe07713e956cb821269bf2c3110fe3dba5d700b1b4951a52131",
+  "nonauthor_source_finding_review": "d5c1247e64dcc0ba06a73df7e3b3fcebfb2fb262801ceedf67d7cbf385e5761e",
+  "finding": "UID-LOOKUP-DEADLINE-01 author remedy PROPOSED, not selfclosed",
+  "freeze_sha256": "8eb164cdce4aed19785e57146bc244e12f7cd81534bc8741b330bae50835e0d5",
+  "zip_sha256": "975de5282560e4d9f0d32d39df7a13f1a6bab42f2d644c310591fe8fe94af5a2",
+  "files": {
+    "src/trader_harness/supervisor/account_control.py": "b3517fe0d0f041d505e6e24ad7acd92855b08dba26d194bb3013e72f7622dd66",
+    "src/trader_harness/supervisor/control_worker.py": "47069452771fd348ca1a89ed46faba09325ad8405b76b7406a55bab62e1920e2",
+    "src/trader_safebox/attestd/account_core_rpc.py": "c3a0385bc9389ddc52906ba18b3a2166ff42fd57586982d2e0cc22eecfe25e43",
+    "src/trader_safebox/attestd/account_execution.py": "f313c995a3ffdcd49b5bfb6e37c5dfa0968c1837ecf1387a05c709963e3104cd",
+    "src/trader_safebox/attestd/account_protocol.py": "3dba1982d2f7e759cd4b55ebbd15b9fd557a70b7b2786db12fbb161b691a9646",
+    "src/trader_safebox/attestd/helper_client.py": "85214fc68855d80139e79b368e5e786cc07af6c3a15c7580e47aa55b2cb2eb4d",
+    "src/trader_safebox/attestd/protocol.py": "7a2aa60ac2362fe988c0c6b16d47b873262a7d14a628967d84932b35e0dc22d5",
+    "src/trader_safebox/attestd/server.py": "20b6cffcdc430a70aaad5e271cb70b5bb808866367234c2f69ba7ba2b3e6c1ed",
+    "tests/safebox/attestd/test_account_execution.py": "50d167d5144cde74f637cbb0c0d047b196b737e7fcd13ab000fb10ee387ed2e9",
+    "tests/safebox/attestd/test_helper_client.py": "db68d90f7ee4e7d0da058c248b23528af254b269d8da177de7b23ef3d4fb7c3a",
+    "tests/safebox/attestd/test_protocol.py": "34dd198ea5c1c91bfa166c29090c719a579c37f943ef9d793675216046f5fab0",
+    "tests/safebox/attestd/test_server.py": "383ac2368a6b8d31284c6ce72d74b4135d15f92e8df2138d2cda2ecc8aa02855"
+  },
+  "parent12pins": {
+    "src/trader_harness/supervisor/account_control.py": "b3517fe0d0f041d505e6e24ad7acd92855b08dba26d194bb3013e72f7622dd66",
+    "src/trader_harness/supervisor/control_worker.py": "47069452771fd348ca1a89ed46faba09325ad8405b76b7406a55bab62e1920e2",
+    "src/trader_safebox/attestd/account_core_rpc.py": "c3a0385bc9389ddc52906ba18b3a2166ff42fd57586982d2e0cc22eecfe25e43",
+    "src/trader_safebox/attestd/account_execution.py": "f313c995a3ffdcd49b5bfb6e37c5dfa0968c1837ecf1387a05c709963e3104cd",
+    "src/trader_safebox/attestd/account_protocol.py": "3dba1982d2f7e759cd4b55ebbd15b9fd557a70b7b2786db12fbb161b691a9646",
+    "src/trader_safebox/attestd/helper_client.py": "896879e52ab8dbad45f9248d52258d62167201549969c51dbec1c434dbd6a56d",
+    "src/trader_safebox/attestd/protocol.py": "7a2aa60ac2362fe988c0c6b16d47b873262a7d14a628967d84932b35e0dc22d5",
+    "src/trader_safebox/attestd/server.py": "20b6cffcdc430a70aaad5e271cb70b5bb808866367234c2f69ba7ba2b3e6c1ed",
+    "tests/safebox/attestd/test_account_execution.py": "50d167d5144cde74f637cbb0c0d047b196b737e7fcd13ab000fb10ee387ed2e9",
+    "tests/safebox/attestd/test_helper_client.py": "3edaff71f73ed8f07dc492aa0b00251b5d4e5b0c4584eba9a62769adf5f0feb2",
+    "tests/safebox/attestd/test_protocol.py": "34dd198ea5c1c91bfa166c29090c719a579c37f943ef9d793675216046f5fab0",
+    "tests/safebox/attestd/test_server.py": "383ac2368a6b8d31284c6ce72d74b4135d15f92e8df2138d2cda2ecc8aa02855"
+  },
+  "source_basis": "f324+frozenUIDv2 829b ignored-cache proposal; NOTpureGit",
+  "changed_paths_only": [
+    "src/trader_safebox/attestd/helper_client.py",
+    "tests/safebox/attestd/test_helper_client.py"
+  ],
+  "delta_added_deleted": 163,
+  "semantic_delta": "After same actual connect+authentication, capture same Clock now immediatelybefore awaited send timeout; require originalbefore<=sending<originaldeadline; timeout uses originaldeadline-sending. Originalbefore still Clockcorrelation bracket, no renewed budget/default/cap.",
+  "statics": {
+    "format": {
+      "exit": 0,
+      "output": "1 file reformatted, 11 files left unchanged\n"
+    },
+    "ruff": {
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    "format_check": {
+      "exit": 0,
+      "output": "12 files already formatted\n"
+    },
+    "mypy": {
+      "exit": 0,
+      "output": "Success: no issues found in 12 source files\r\n"
+    }
+  },
+  "case_classification": [
+    "Real socketpair full native send buffer +actual sock_sendall stall, actual asyncio.Timeout on declared shared loop/Clock DATA timeline. Connect consumes80/100ms; realtimer mustremain atoriginal100ms ratherthan180ms; declaredclock expiry triggersactualtasktimeout, closesownedSocket/view; no wallperformance/nativeRoot/realclock/factory approval inferred.",
+    "Expired and rolledback connect DATA cases require refusal BEFORE anyrequestwrite, preserveglobalheld/cache/registry and ownedFD/viewclose."
+  ],
+  "new_AST_cases": 3,
+  "whole_new_metadata_cases_planned": 55,
+  "native": "ALL UNRUN; no imports/tests/native/Docker executed",
+  "native_plan": [
+    "Exact oldexisting _lookup_clock in v2 +WHOLEnewhelpertest stalledschedule as causaloldsource check; expected timer.when mismatch, notnewAPIabsence",
+    "Remedy all3 +meaningfullyaffected helper lifecycle source scope actualpinnedLinux x86/ARM asRoot schedules",
+    "Oneindependentintegratedreview sourcefinding remainsOPEN untilnonauthor deltaqualification +actualnative checks; no fullphase acceptance"
+  ],
+  "preservation": {
+    "status": "AUTHOR_STATIC_PROOF_NOT_INDEPENDENT_REVIEW",
+    "changed_paths_only": [
+      "src/trader_safebox/attestd/helper_client.py",
+      "tests/safebox/attestd/test_helper_client.py"
+    ],
+    "other10_byteexact": true,
+    "lookup_clock_exact_after_only_new_postconnect_current_time_guard_and_remaining_timeout_normalization": true,
+    "original_before_correlation_reference_unchanged": true,
+    "all_other_helper_named_nodes_AST_exact": true,
+    "normal_connect_measure_RUN_STATUS_CLOCK41harness_unchanged": true,
+    "whole_old_test_named_nodes_AST_exact": true,
+    "old_assert_occurrences": 79,
+    "current_assert_occurrences": 96,
+    "all_old_asserts_retained": true,
+    "new_selectors": [
+      {
+        "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_clock_spent_connect_keeps_original_timer_during_real_blocked_socket_send",
+        "AST_cases": 1
+      },
+      {
+        "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_clock_refuses_expired_or_rolled_back_connect_before_request_write",
+        "AST_cases": 2
+      }
+    ],
+    "reserved_request": false,
+    "new_cases_AST_only": 3,
+    "delta_added_deleted": 163,
+    "native": "UNRUN"
+  },
+  "honest_limits": [
+    "Normal measure/connect/RUN/STATUS are intentionally unchanged, not newly re-qualified as hard-deadline implementations.",
+    "No hard preemption of synchronous kernel/file/parse calls; this fixes asynchronous send timeout renewal only.",
+    "Source proposal uses declared auth/view/Clock seams for timer isolation; only real socket stalledsend primitive is observed, no actual UID1120->Root0 positive metadata or CLI evidence."
+  ],
+  "no_actualtree_Handoff_branch_native_changed": true,
+  "phase_closed": false
+}

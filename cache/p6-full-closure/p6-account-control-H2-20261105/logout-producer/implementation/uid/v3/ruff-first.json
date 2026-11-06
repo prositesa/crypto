@@ -1,0 +1,62 @@
+[
+  {
+    "path": "tests/unit/brain/test_account_operation_control.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/safebox/attestd/test_account_execution.py",
+    "exit": 1,
+    "output": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\safebox\\attestd\\test_account_execution.py:8:1\n   |\n 6 |   \"\"\"\n 7 |\n 8 | / from __future__ import annotations\n 9 | |\n10 | | import asyncio\n11 | | import copy\n12 | | import hashlib\n13 | | import os\n14 | | import socket\n15 | | from dataclasses import replace\n16 | | from typing import cast\n17 | |\n18 | | import pytest\n19 | |\n20 | | from tests.safebox.attestd.test_slots import profiles\n21 | | from trader_safebox.attestd import account_protocol as wire\n22 | | from trader_safebox.attestd.account_core_rpc import (\n23 | |     AccountCoreRpc,\n24 | |     CoreDispatchClaim,\n25 | |     OwnedAccountCurrent,\n26 | | )\n27 | | from trader_safebox.attestd.account_execution import HelperAccountExecution, _cancel_fanout\n28 | | from trader_safebox.attestd.helper_client import (\n29 | |     AccountOperationSession,\n30 | |     HelperClient,\n31 | |     HelperHeldError,\n32 | |     OwnedAccountOperationResult,\n33 | |     authenticate_root,\n34 | | )\n35 | | from trader_safebox.attestd.slots import SlotPool\n36 | | from trader_safebox.attestd.spawn_profile import (\n37 | |     AccountOperationRegistration,\n38 | |     ProfileError,\n39 | |     ProfileHeldError,\n40 | |     ProfileTable,\n41 | |     LaunchProfile,\n42 | | )\n43 | | from trader_safebox.vault.clock import SystemClock\n   | |__________________________________________________^\n44 |\n45 |   BOOT = \"11111111-1111-1111-1111-111111111111\"\n   |\nhelp: Organize imports\n   |\n37 |     AccountOperationRegistration,\n38 +     LaunchProfile,\n39 |     ProfileError,\n40 |     ProfileHeldError,\n41 |     ProfileTable,\n   -     LaunchProfile,\n42 | )\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\safebox\\attestd\\test_account_execution.py:807:13\n    |\n806 |         async def late_revoke(_request: wire.AccountOperationRequest, _reason: str) -> None:\n807 |             assert _request == request and request.operation_id not in pending\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n808 |             cancel_entered.set()\n809 |             await complete_release.wait()\n    |\nhelp: Break down assertion into multiple parts\n    |\n806 |         async def late_revoke(_request: wire.AccountOperationRequest, _reason: str) -> None:\n    -             assert _request == request and request.operation_id not in pending\n807 +             assert _request == request\n808 +             assert request.operation_id not in pending\n809 |             cancel_entered.set()\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\safebox\\attestd\\test_account_execution.py:836:13\n    |\n834 |             assert not helper._account_results\n835 |             await execution.aclose()\n836 |             assert not execution._tasks and not execution._cancels\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n837 |         finally:\n838 |             complete_release.set()\n    |\nhelp: Break down assertion into multiple parts\n    |\n835 |             await execution.aclose()\n    -             assert not execution._tasks and not execution._cancels\n836 +             assert not execution._tasks\n837 +             assert not execution._cancels\n838 |         finally:\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\safebox\\attestd\\test_account_execution.py:861:13\n    |\n859 |             action: str, _payload: dict[str, object], *, expires_mono_ns: int | None = None\n860 |         ) -> tuple[dict[str, object], bytes, str]:\n861 |             assert action == \"complete\" and expires_mono_ns is None\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n862 |             if variant == \"no-ack\":\n863 |                 raise HelperHeldError(\"DATA native ACK unavailable\")\n    |\nhelp: Break down assertion into multiple parts\n    |\n860 |         ) -> tuple[dict[str, object], bytes, str]:\n    -             assert action == \"complete\" and expires_mono_ns is None\n861 +             assert action == \"complete\"\n862 +             assert expires_mono_ns is None\n863 |             if variant == \"no-ack\":\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\safebox\\attestd\\test_account_execution.py:898:9\n    |\n896 |             assert helper.account_result_bytes(result) == result.raw\n897 |         await execution.aclose()\n898 |         assert not execution._tasks and not execution._cancels\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n899 |\n900 |     asyncio.run(exercise())\n    |\nhelp: Break down assertion into multiple parts\n    |\n897 |         await execution.aclose()\n    -         assert not execution._tasks and not execution._cancels\n898 +         assert not execution._tasks\n899 +         assert not execution._cancels\n900 |\n    |\n\nFound 5 errors.\n[*] 5 fixable with the `--fix` option.\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_core_rpc.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_execution.py",
+    "exit": 1,
+    "output": "raise-within-try: Abstract `raise` to an inner function\n   --> src\\trader_safebox\\attestd\\account_execution.py:141:25\n    |\n139 |                         and not self.current.completed_clean(request, result, helper=self.helper)\n140 |                     ):\n141 |                         raise HelperHeldError(\"account operation Core retirement unconfirmed\")\n    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n142 |             except BaseException:  # noqa: BLE001 - retain the actual task/debt, never invent cleanup.\n143 |                 self.helper.hold()\n    |\n\nFound 1 error.\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_protocol.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/helper_client.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/protocol.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/runtime.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/server.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/spawn_profile.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_harness/supervisor/account_control.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_harness/supervisor/control_worker.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  }
+]

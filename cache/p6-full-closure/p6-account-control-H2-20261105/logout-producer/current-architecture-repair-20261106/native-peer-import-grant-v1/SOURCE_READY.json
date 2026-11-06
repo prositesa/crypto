@@ -1,0 +1,64 @@
+{
+  "status": "EXACT_NATIVE_CALLER_IMPORT_ROW_SOURCE_ONLY; NOT_NATIVE_ACCEPTANCE",
+  "file": "tests/architecture/rules/scope_brain.py",
+  "original_sha256": "1563e4c2c28c414b909f7744248fca4d5b23a1e96831764bb245c3e808b59a4b",
+  "candidate_sha256": "615515ecfa730fe69f42b1e8290dfc8f915cf712e2972db2d3e006c56891cfd0",
+  "actual_source_pin": "9bfa7e3fb01cbbcdd834f8863f4337039d0a6e43cd70f07997dc2c6852f08389",
+  "one_exact_row": [
+    "src/trader/sys/service/brain_account_operation.py",
+    "SCOPE-NET",
+    "imports socket"
+  ],
+  "all_other_AST_grants_order_packages_PINNED_functions_exact": true,
+  "old_actual_AST_finding": 1,
+  "new_actual_AST_ungranted": 0,
+  "negative_AST_probes": [
+    {
+      "path": "src/foreign/not_this_owner.py",
+      "code": "import socket",
+      "refused": true,
+      "remaining": [
+        [
+          "SCOPE-NET",
+          "imports socket"
+        ]
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_operation.py",
+      "code": "import subprocess",
+      "refused": true,
+      "remaining": [
+        [
+          "SCOPE-PROC",
+          "imports subprocess"
+        ]
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_operation.py",
+      "code": "import keyring",
+      "refused": true,
+      "remaining": [
+        [
+          "SCOPE-CRED",
+          "imports keyring"
+        ]
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_operation.py",
+      "code": "import socket\nsocket.create_connection((\"example.invalid\", 443))",
+      "refused": true,
+      "remaining": [
+        [
+          "SCOPE-NET",
+          "calls create_connection"
+        ]
+      ]
+    }
+  ],
+  "classification": "PERMISSION_WIDENING >=CORE/TW7/SafeBox/IMAGE as applicable; no rule/UID/socketauth relaxation.",
+  "source_claim": "99d5670de49cbb69b5f529c3e4280d16d494845f5cfb20ef93b33aeacffa396f",
+  "original_native_RED": "f32487P2F520952/removedtrue retained; actualfailed2+meaningfulchangedStore scope NEXT"
+}

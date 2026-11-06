@@ -1,0 +1,27 @@
+{
+  "status": "FIXTURE_SOURCE_REMEDIED_PENDING_INDEPENDENT_REVIEW_NATIVE",
+  "base": "896d459aa1c227ff41249963f71053e9616aa23c",
+  "file": "tests/unit/brain/test_account_operation_journal.py",
+  "original_sha256": "172a701e14f8db9bd061c7883a62cd475a5c77a2ae818502b767494b9de97ef3",
+  "candidate_sha256": "e261eddabcdae82b13d1ac184ceaa14c61977d59fdbd0838ffb5c18032b9c65e",
+  "cause": "owners() constructs BrainAdmin contexts=None; lifecycle_files_data constructs real publisher bound sameactualjournal/Clock; public bind correctly requires identity, refuses before busy witness.",
+  "remedy": "Original controller still creates actual ACCOUNT_ADD; new real BrainAdmin with same base/runtime/SettingsFile and actual owner.contexts before public bind. No private identity replacement/nativeauth bypass.",
+  "proof": {
+    "all_assertions_exact_order": 44,
+    "other_named_nodes_AST_exact": true,
+    "target_decorators_param_payload_exact": true,
+    "production_changes": 0,
+    "whole_module_retained": true
+  },
+  "static": "Ruff+format+strictmypy1 GREEN actual project-shaped staticcontext (b715+checkpointproposal); no tests/imports executed",
+  "static_failures_preserved": "Outside-project first Ruff lacked project test exemptions; actualcontext initial overwrite-loop-name corrected by initial_controller name, line-too-long formatted. No assertions or payload changed.",
+  "actual_RED": {
+    "passed": 32,
+    "failed": 9,
+    "Core": 4,
+    "log_sha256": "2f440c3e16bc58cbf9a1d1c10e4f25dca89c07c58f8955734563a28decabac2c",
+    "summary_sha256": "b1bf307721a2759d2b334fd47faa807e160b6be8556ddcb8dcff5d407c83464d",
+    "removed": true
+  },
+  "next": "Independent delta review then Root only four failed AdminVerb native cases; preserve other32passes and other5UID failures. No wholeGREEN inference."
+}

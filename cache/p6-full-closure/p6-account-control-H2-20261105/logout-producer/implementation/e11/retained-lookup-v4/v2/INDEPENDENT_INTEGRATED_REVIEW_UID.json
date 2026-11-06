@@ -1,0 +1,110 @@
+{
+  "reviewer": "uid_peer_causal_repair NONAUTHOR E11 Core14; author of separateUID12 which is NOT self-reviewed",
+  "status": "OPEN_1_P2_SOURCE_FINDING_NATIVE_UNRUN",
+  "review_role": "ONE integrated-batch Core/Admin/Domain/Runtime ingress subreview, reusable before merge for unchanged regions",
+  "source_ready_sha256": "54608564a5abb9e9a6667bf137201b516fe2d984975221bb1541f70c21955684",
+  "freeze_sha256": "cdd62a05550690bf25d6d818ba88be74bb4d665ee7bc2153d13f6c0cc4dc78ff",
+  "pins": {
+    "src/trader/agent/brain/accounts.py": {
+      "original": "911885d035b04485071f918b8a5d9b3c414c6daebaadbb35669e15701aa69931",
+      "candidate": "b6465c90568443c4c850628f3a1b296cd89dd87a188e7a146283a06a4993e603"
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "original": "c5c9b72609f813650f411c5c730fdc7de585f85fbcca213d0fba8b85eadd90a4",
+      "candidate": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb"
+    },
+    "src/trader/sys/service/brain_account_operation.py": {
+      "original": "9bfa7e3fb01cbbcdd834f8863f4337039d0a6e43cd70f07997dc2c6852f08389",
+      "candidate": "7fef835830be32272f719646d8ea5fd19c21a2be92de5e05be4e2bf9e8932018"
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "original": "18b5ae0c0018216502efee2d9045ec3de765d483db321c27f5ac4aa6c46ec43b",
+      "candidate": "d3cf56b11704a58abae7cb60d8116c675817022047e986e0863a412f8e9a733c"
+    },
+    "src/trader/sys/service/brain_status_rpc.py": {
+      "original": "87e0c8cc71d2ec28b5fd79a74d51f0f7c5d7aaf001305bd946846302d6536d12",
+      "candidate": "30785842d24e29c46fe1b33434e82ef9801cc1f8bb42cb0b67a9d0c391e42f13"
+    },
+    "src/trader/sys/service/server.py": {
+      "original": "4297dd2921299989fe9c1b53fd31ab3c6701bfa11226e25e8899d519f57117ce",
+      "candidate": "8281cd990f350e08105e23fa6e879de133d087b7910c5901b37eb1a175984084"
+    },
+    "src/trader_domain/brain_wire.py": {
+      "original": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682",
+      "candidate": "eed3d25ee38421991e07c4805ccdf03774aa5ed2a4e870a212942fa09ef09748"
+    },
+    "tests/unit/brain/test_account_operation_control.py": {
+      "original": "9376a380297971d58b3945d71db0ad0960426306e350efa1020f1e2b3d9a8f31",
+      "candidate": "e1b30976caf98894e9f03160784efd42cd34b447abbffd295d95c31f6992521c"
+    },
+    "tests/unit/brain/test_account_operation_current_rpc.py": {
+      "original": "3559b62dda16abdbd6f1138f1e8ba65bd783455d221ddfcdd19f6ab9bde9a555",
+      "candidate": "d04935a4da4b18bb2bba48182f4b5c8d750ffae9c92dfd24880850f97c600742"
+    },
+    "tests/unit/brain/test_account_operation_journal.py": {
+      "original": "e261eddabcdae82b13d1ac184ceaa14c61977d59fdbd0838ffb5c18032b9c65e",
+      "candidate": "45f2cc69a11d1f06aae26e6a6ccfe4633661dc6dc0fa1a21955dd4269f52a09d"
+    },
+    "tests/unit/brain/test_account_operation_wire.py": {
+      "original": "be51cfd076c8fe95d70166ad9e421227b17ee1d9e2c124473c3949aeeedbbc04",
+      "candidate": "1dfafe18684d1fed5f5ab2d3c6fee967a3226bfffae5f36baee3048e24b824e8"
+    },
+    "tests/unit/brain/test_admin.py": {
+      "original": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd",
+      "candidate": "e41d5c2f9dec1c5e983acec74015d261f16e9a13ca88dae33a2251544f2b6cb8"
+    },
+    "tests/unit/brain/test_admin_accounts.py": {
+      "original": "6fcd6804a827043a2da4949504c032ec42a6901b89693c0ad5e916bd4882e381",
+      "candidate": "6d269e321ad082b829cebe321d4e1191e4424d37f66053452b1fe686bf4b636e"
+    },
+    "tests/unit/service/test_server.py": {
+      "original": "d0fb5d1e2cdc6fa384f32c5dca62fdd133bc2cfbf0f9e0fbad0b867aa34b952d",
+      "candidate": "bdd170b277ef06fd1cda3758a9cc1487adf193510a28ff2d3437488f7181023f"
+    }
+  },
+  "current_source_context": "f324 base plus actualSQL c188074a4897459c47e576c9b9e78fe1052758f9; ALL14 original hashes match c188 independently",
+  "independent_proofs": {
+    "INDEPENDENT_PINS_AST_UID.json": "f1b7d743966b84d4d75392043488db8ada8147d4000a11f5d0755e6fe2ed1f32",
+    "INDEPENDENT_CURRENT_SQL_CONTEXT_CAS_UID.json": "74b0461dc4976b7036c3cc6e06c93f8dbb5abfabeb4d93df0db0614feeb53b94",
+    "INDEPENDENT_DEFAULT_PATH_AST_UID.json": "d901e4aa96367f06ef6dfa07d1599a6735c8df68e1a4c34245f984d5d223bf4c"
+  },
+  "findings": [
+    {
+      "id": "CORE-LOOKUP-RETAINED-PREFIX-01",
+      "severity": "P2",
+      "status": "OPEN",
+      "path": "src/trader/sys/service/brain_account_operation.py",
+      "location": "_retained_lookup_action lines787-844; _lookup_history lines542-669 is bypassed by known-result/TERMINAL branches",
+      "problem": "New budgeted HUMAN replay validates canonical global journal hashes and matches request/opID/HUMAN ancestor, but returns a retained known UNKNOWN result or TERMINAL response without full per-operation stage/predecessor/claim/account-add/request lineage validation. Only empty UNKNOWN enters _schedule_lookup -> _lookup_history.",
+      "concrete_counterexample": "Using actual public BrainJournal.append, append a locally valid AccountOperationRecordV1 with globally sealed valid hash but wrong previous_operation_record_hash/account_add_record_hash or impossible UNKNOWN->TERMINAL progression. Reuse real HUMAN request/provider/account/device and operation_id. Model.operation_stage checks field shape/correlation but not actual predecessor existence or progression. _lookup_entries accepts global chain. New retained path can produce DEFERRED journal metadata for malformed known UNKNOWN, or APPLIED for latest TERMINAL.result.disposition COMPLETED. Strong native history() rejects the same semantic prefix.",
+      "existing_evidence_in_packet": "test_lookup_history_requires_actual_full_operation_links_not_only_valid_global_hashes already constructs actual public append/read_entry case and expects owner.history refusal. It does not exercise HUMAN retained reply with a known result/TERMINAL on that malformed prefix.",
+      "scope_distinction": "Old legacy retained_action/_action_reply have similar inherited shallow behavior and remain AST unchanged. Finding targets new budgeted retained entry, which claims whole-prefix validation and must not inherit that bypass. No unauthorized dispatch/activation/debt-clear observed or asserted; spurious retained success/APPLIED is an integrity claim.",
+      "minimum_remedy": "For new known-result/TERMINAL retained path, validate eligible actual operation prefix through same entries/check and original native retirement fences before reply, preserving staged incomplete no-result DEFERRED behavior as explicitly qualified. No fresh budget, no RUN retry, no broader legacy refactor, no UNKNOWN promotion/debt retirement.",
+      "causal_plan": "Actual public HUMAN handle on exact frozen new ingress cohort with actual globally valid but semantically malformed retained prefix must refuse/emit no success and no queue/effect. Use existing APIs/models, not missing-newAPI failure. Root schedules native; reviewer executes none."
+    }
+  ],
+  "bounded_pass_observations": [
+    "Exact14 frozen files and original hashes independently checked; original inputs all match actual currentSQL c188. All7 WHOLE oldtest/helper named AST unchanged, all original assertions retained. Independent whole-module occurrence count611 versus author606 scoped count; counting scopes differ, while exact old named-node AST and assertion multiset retention prove no removal.",
+    "Actual physical HUMAN replay enters _lookup_entry before first SettingsFile.check, prefix decode, nested AccountBook REMOVE replay, digest and typed retained reply. One actual BrainSettings.frame_timeout_ms with captured same Clock is threaded through check; rollback/deadline checks refuse overruns.",
+    "SettingsFile.check abort-only callbacks bracket true file/snapshot/line/decode frontier. AccountBook optional abort reaches constructor record iteration, nested retry full native decode/link semantics, account/activation digest rows. Return values are ignored; no supplied approval/cache shortcut.",
+    "Abort callbacks run outside ValueError/TypeError parse-error catches in _retry_native_prefix and SettingsFile flow. Callback errors propagate to containing entry rollback/refusal, not None/eligibility. DefaultNone AccountBook.of original subclass-call branch AST exact excluding docstrings. Projection/quota and legacy reply/owner methods independently AST exact; old digest/order/native parsing algorithms retained.",
+    "Entry failure removes only exact newly created metadata registration/control object; outbox deque filtering uses session/control identity and preserves other work/order. One metadata row per provider, no unbounded callback queue. Expired relay is dropped under captured deadline.",
+    "Core history reconstructs fresh canonical full global and per-operation chains, actual HUMAN/addition identity, actual DISPATCH_CLAIMED anchors/request/context/budget/installation/start nonce, native permit absence and no old admitted current. Mutable caller graphs are re-decoded.",
+    "Actual UID1120 AF_UNIX/SOCK_STREAM socket is independently required for complete_lookup; server peer_identity/listener/frame/EOF guards preserved. History is reached only through authenticated actual Core endpoint. Existing cross-PID-namespace P0 handling is not relaxed or newly inferred.",
+    "LookupComplete strict model recomputes Root terminal SHA over canonical Root wire object WITHOUT newline, preserves initial Root claim SHA including actual stored newline, and binds all original result/request/claim/terminal fields. Wire fields match frozen V4 and UIDv2; no new deadline scalar/flags.",
+    "Metadata completion CAS checks actual latest UNKNOWN anchor, exact retained identical predecessor/result, fresh complete prefix and native absence before synchronous BrainJournal.append. Existing append durability/fsync before ACK and post-append budget checks retained; late failure yields uncertainty rather than false ACK.",
+    "Core always records late metadata stage UNKNOWN, never calls ordinary clean-terminal/activation/retirement paths or clears provider admission/physical debt. Actual Root COMPLETED data remains historical fact, not APPLIED merely because late lookup stored it. AccountBook REMOVE retry still requires actual clean TERMINAL prefix; late UNKNOWN metadata cannot grant retry.",
+    "Current runner Session identity/provider/HELLO nonce and new lookup nonce remain distinct from historical account/request/start nonce. Different current active account is not borrowed as permission. Foreign/late reports return without displacing unrelated RUN/session; report only retires matching metadata notification after actual persisted UNKNOWN record/hash/result SHA verification.",
+    "Actual CoreServer._application now routes exact typed LookupReport; unsupported body remains capability refusal. Runtime metadata outbox send uses remaining captured interval and separate DATA observer. Existing RUN/CANCEL/STATUS source behavior preserved where unchanged.",
+    "New50 cases are UNRUN. Actual temp journal/files and AF_UNIX kernel negatives test real primitives, but role substitutions, fake HOME/Root receipts/Clock barriers/native emitter seams are DATA only; not actual Core1001/UID1120/Root0 positive factory/CLI/ARM proof."
+  ],
+  "scope_limits_and_debts": [
+    "Snapshot copy, sort, one JSON encode/decode/hash, fsync and kernel I/O cannot be interrupted midcall by these checks. Work is cooperatively bracketed; no hard wall-time claim.",
+    "Legacy Admin/STATUS/history/journal append-dayroll-checkpoint/state-digest paths are not newly claimed finite or fully closed. This report does not waive older independent debt.",
+    "UID12v2 is compared only for ABI/current-versus-historical semantics; reviewer does NOT independently approve own authored UID packet. Its nonauthor review/native evidence remains mandatory.",
+    "Root3 V1 a870/V2 b55 reports retained; Root3 unchanged regions not re-reviewed here; residual START remedy belongs separate RootV3 delta assignment.",
+    "Root serialized Scope33 permission rows, MANIFEST/image/source assembly/current architecture, authoritative full gates, independent final integrated acceptance/verified merges and actual mount/factory/target flow remain open."
+  ],
+  "execution": "Cache-only independent source/AST review. No imports/tests/native/Docker/credentials/CLI/sourcebranch/HANDOFF/memory edits.",
+  "phase_closed": false
+}

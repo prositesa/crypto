@@ -1,0 +1,167 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_financial_owner.py::test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics tests/unit/service/test_financial_owner.py::test_job_expiring_before_worker_start_never_calls_original_publication tests/unit/service/test_financial_owner.py::test_facade_refuses_actual_foreign_native_owner_without_any_financial_effect
+F......                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics[native_conflict-fill] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_refusal_has_no_effect_and0')
+fault = 'native_conflict', action = 'fill'
+
+    @pytest.mark.parametrize(
+        ("fault", "action"),
+        [("native_conflict", "fill"), ("expired_deadline", "fill"), ("expired_deadline", "outcome")],
+    )
+    def test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics(
+        tmp_path: Path,
+        fault: str,
+        action: str,
+    ) -> None:
+        config = settings_at(tmp_path / "settings-DATA")
+        with native_fill_rig(native_directory(tmp_path)) as current:
+            before, events = financial_count(current), outbox(current.fill)
+            bad = replace(current.fill.order, quantity=current.fill.order.quantity + Decimal(1))
+            owners: list[FinancialOwner] = []
+    
+            async def case() -> None:
+                owner = FinancialOwner(
+                    config, current.risk.runtime, current.risk.durable, current.publisher
+                )
+                owners.append(owner)
+                now = current.risk.runtime.clock.monotonic_ns()
+                deadline = now + 10_000_000_000 if fault == "native_conflict" else now
+                try:
+                    if fault == "native_conflict":
+                        with pytest.raises(OmsConflictError):
+                            await owner.fill(
+                                current.fill.dispatch.key, bad, partial(current), deadline_ns=deadline
+                            )
+                        assert owner.last_error == "OmsConflictError"
+                        assert_empty(owner)
+                        with pytest.raises(RuntimeError, match="FAILED"):
+                            await owner.fill(
+                                current.fill.dispatch.key,
+                                current.fill.order,
+                                partial(current),
+                                deadline_ns=deadline,
+                            )
+                    else:
+                        with pytest.raises(TimeoutError, match="DEADLINE_EXPIRED"):
+                            await owner.fill(
+                                current.fill.dispatch.key,
+                                current.fill.order,
+                                partial(current),
+                                deadline_ns=deadline,
+                            )
+                        assert_empty(owner)
+                        assert owner.last_error is None
+                        assert_no_effect(current, before, events)
+                        method = owner.fill if action == "fill" else owner.outcome
+                        evidence = (
+                            partial(current)
+                            if action == "fill"
+                            else native(
+                                current.fill.order, OrderStatus.CANCELED, Decimal(0), exchange_ms=1200
+                            )
+                        )
+                        result = await method(
+                            current.fill.dispatch.key,
+                            current.fill.order,
+                            evidence,
+                            deadline_ns=now + 10_000_000_000,
+                        )
+                        assert not result.duplicate
+                        assert result.order.state is (
+                            OrderState.PARTIALLY_FILLED if action == "fill" else OrderState.CANCELED
+                        )
+                    assert await owner.close(deadline_ns=deadline) is None
+                    assert await owner.close(deadline_ns=deadline) is None
+                    assert owner.release_ready
+                finally:
+                    await owner.quiesce()
+    
+            try:
+>               asyncio.run(case())
+
+tests/unit/service/test_financial_owner.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_financial_owner.py:81: in case
+    await owner.fill(
+src/trader/sys/service/financial_owner.py:114: in fill
+    result = await self._jobs.collect(deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/retained_job.py:97: in collect
+    return await self._collect()
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/retained_job.py:84: in _collect
+    result = await asyncio.shield(bridge)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/retained_job.py:55: in _run
+    return operation()
+           ^^^^^^^^^^^
+src/trader/sys/service/financial_owner.py:111: in <lambda>
+    lambda: self._invoke(lambda: self._operations[0](key, order, evidence)),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/financial_owner.py:104: in _invoke
+    return operation()  # Original complete native lock→writer→root publication.
+           ^^^^^^^^^^^
+src/trader/sys/service/financial_owner.py:111: in <lambda>
+    lambda: self._invoke(lambda: self._operations[0](key, order, evidence)),
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/oms_publication.py:51: in fill
+    prepared = self._oms.prepare_fill(key, order, evidence)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/oms.py:377: in prepare_fill
+    updated, effects = apply_evidence(order, evidence)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/exec_machine.py:897: in apply_evidence
+    return _order_evidence(order, evidence)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/exec_machine.py:724: in _order_evidence
+    native = _native(order, evidence)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen... 'Q'>, last_exchange_ms=1000, last_observed_mono_ns=12000000000, verification_due_mono_ns=None, expiry_reason_raw=None)
+evidence = OrderEvidence(source=<EvidenceSource.STREAM: 'S'>, scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BI...=Decimal('0'), stp_raw=None, price_match_raw=None, good_till_date_ms=None, expiry_reason_raw=None), ack_semantics=None)
+
+    def _native(order: OrderRecord, evidence: OrderEvidence) -> _Native | None:
+        if evidence.source is EvidenceSource.STREAM:
+            if type(evidence.event) is not OrderEvent or evidence.result is not None:
+                raise ValueError("E2_INVALID_STREAM_EVIDENCE")
+            event = OrderEvent.model_validate(evidence.event, strict=True)
+            if event.stamp.received_mono_ns != evidence.observed_mono_ns:
+                raise ValueError("E2_RECEIVER_TIME_MISMATCH")
+            if (event.stamp.scope, event.key) != (order.scope, order.key):
+                raise ValueError("E2_SCOPE_MISMATCH")
+            if event.client_id is not None and event.client_id != order.client_id:
+                raise ValueError("E2_ORDER_IDENTITY_MISMATCH")
+            if order.order_id is not None and event.order_id != order.order_id:
+                raise ValueError("E2_ORDER_IDENTITY_MISMATCH")
+            if event.client_id is None and event.order_id != order.order_id:
+                raise ValueError("E2_UNBOUND_ORDER")
+            if event.original_quantity is not None and event.original_quantity != order.quantity:
+>               raise ValueError("E2_QUANTITY_MISMATCH")
+E               ValueError: E2_QUANTITY_MISMATCH
+
+src/trader_domain/exec_machine.py:453: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_financial_owner.py::test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics[native_conflict-fill]
+1 failed, 6 passed in 86.96s (0:01:26)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T00:43:31.661057+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 168876, "steps": {"snapshot": {"exit": 0, "seconds": 29.3, "tail": "{\"files\": 2050, \"directories\": 183, \"skipped\": 0}", "files": 2050, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 7.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 89.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 6}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_financial_owner.py::test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics[native_conflict-fill]", "kind": "failed", "fingerprint": "8500d1913279a5f3eba4a98ef59c775969134c1b44e08764067386ff0171644c", "lines": ["E               ValueError: E2_QUANTITY_MISMATCH"]}], "skips": {}, "skip_ids": {}}}}}

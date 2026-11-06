@@ -1,0 +1,15 @@
+{
+  "status": "DELTA_CLOSED_0_CRITICAL_SOURCE_FINDINGS; NATIVE_UNRUN",
+  "review_scope": "Only V2 delta against reviewed V1 fixture90e561, not a repeat of c36f prior whole review.",
+  "ready_sha256": "6eb0868e56e0d359934fd8552a892c3051213a3dc291d340e17aaccddb1c31f2",
+  "freeze_sha256": "4f3a9a637bded360643c2131654044d491202e056c03fba44f9d0cb86dc07be3",
+  "candidate_sha256": "7a307b9f296284573ac7d2f8bf607a517e8fa2b0667ecc5d126c757a4eea8532",
+  "V1_sha256": "90e56156203735794e24c3ccd58f13f7f304c01ae83be2c546dddff393bd45aa",
+  "exact_delta": "One existing canonical_bytes import plus AccountOperationResultV1.model_validate_json(canonical_bytes(value)) replacing model_validate(value). Entire other whole module bytes equal, all asserts/budgets/canonical detector V1 correction/production unchanged.",
+  "production_parity": "Actual account_control.AccountOperationClient.execute decodes native result bytes using AccountOperationResultV1.model_validate_json(data), then requires canonical reserialization bytes equal received data. Fixture constructs its typed result through same strict JSON model boundary from existing canonical DATA bytes, rather than strict Python object mode requiring native ProviderId enum/tuple. Wire model schema, ConfigDict strictness, literals, extra-field limits, cleanup/phase/effect validators unchanged.",
+  "coercion_limit": "JSON mode intentionally maps schema enums and tuple-array representation via existing strict wire contract; no strict=False, Python model_construct/model_copy bypass, field removal or cleanup relaxation. canonical_bytes refuses unsupported/noncanonical values (including floats) and represents tuples/enums through existing L0 encoder. This is synthetic DATA correction, not a new production decode/approval path.",
+  "failed_evidence": "Actual second3203 native7RED/log934776f6 retained and not upgraded. Prior literal-only repair was insufficient. Host schema diagnosis is non-native DATA evidence; no native inner cause claim or GREEN promised.",
+  "affected_selectors": "Same exact failed7 only. OperationData result construction is reached by those7; passed debt negative still raises fail=True before root_terminal/changed construction; other native clock/UID/budget guards do not consume this result. No additional concrete affected selector identified and no320 replay.",
+  "findings": [],
+  "actions": "Read source/AST only; no imports/tests/native/production/source/branch edits."
+}

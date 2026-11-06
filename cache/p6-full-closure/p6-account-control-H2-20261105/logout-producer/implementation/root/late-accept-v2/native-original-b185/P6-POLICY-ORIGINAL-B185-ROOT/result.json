@@ -1,0 +1,30 @@
+{
+  "head": "b0f3b709f397889e97eae72ac3fb000170361423",
+  "base_head": "b0f3b709f397889e97eae72ac3fb000170361423",
+  "source_basis": "Explicit cache-only composed prototype: exact2271 b0f Git snapshot plus ONLY declared proposed supervisor_image and WHOLE new policy projection tests. NOT pure Git, NOT adopted production.",
+  "all_git_blobs_match": false,
+  "overlay_pins": {
+    "deploy/router/supervisor_image.py": "b185cb68757520a31ea9909d21e4e41ca0f599ceb20095cbfbb16dd0c67c70d2",
+    "tests/unit/deploy/test_account_operation_policy_projection.py": "7d634afb6d517155b721e627fc2ebcfe5fcf3b03cd8c354ade02a936379e0af9"
+  },
+  "all_other_2270_base_files_exact": true,
+  "file_count": 2272,
+  "archive_sha256": "59dc5a12233b764edd15c4cd5b36933a3c0427485acd20a3eacafb5a6fd65fae",
+  "authority": "SUPPLEMENTAL_X86_DATA_OR_ROOT_FS_ONLY; no real installation/Clock/mount/ARM/router/factory/release/deploy/phase acceptance",
+  "label": "P6-POLICY-ORIGINAL-B185-ROOT",
+  "case": "policy-projection",
+  "state": "RUNNING",
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "scope": "SUPPLEMENTAL_NATIVE_X86_ROOT_ONLY; no Router or phase/full-loader acceptance",
+  "command": [
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import runpy,sys,tarfile,pathlib\nsys.dont_write_bytecode=True\nsys.path.insert(0,'/work')\nmodule,flag=sys.argv[1:3]\nsys.argv=[module,flag]\ntry:\n    runpy.run_module(module,run_name='__main__')\nfinally:\n    roots=[]\n    for prefix in ('trader-brain-release-recovery-','brain-image-fixture-','brain-root-policy-','trader-runner-release-access-','trader-policy-projection-'):\n        roots.extend(pathlib.Path('/run').glob(prefix+'*'))\n    with tarfile.open('/evidence/retained-fixtures.tar','w',format=tarfile.PAX_FORMAT) as archive:\n        for root in sorted(roots):\n            archive.add(root,arcname=root.name,recursive=True)\n",
+    "tests.unit.deploy.test_account_operation_policy_projection",
+    "--root-native-policy-projection"
+  ],
+  "runner_script_sha256": "036ac2e2ef38e720a8b25c57ebec9a6d4e2f89ee0cb11fb246b28920029d2aa2"
+}

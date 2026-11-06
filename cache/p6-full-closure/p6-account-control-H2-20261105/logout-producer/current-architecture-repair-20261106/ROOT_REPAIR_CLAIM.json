@@ -1,0 +1,23 @@
+{
+  "owner": "Root01a187fc / win-naji; no metadata-author path overlap",
+  "branch": "claude/p6-attestd-runkinds",
+  "source": "f32470978c839e2dc3ec0c548294e58fe0cbd9ea",
+  "effective_scope": "Existing P6 High3 boot/init source repair; Brainc588/SI7298/precedenceebf5 unchanged; actual architecture failure first proves defect.",
+  "new_six_path_lease": {
+    "src/trader/sys/service/admin_composition.py": "a4ba59e45d7880c067e7891b1265393f56cd15d3e87d9716278e97c36cf9bb93",
+    "src/trader/sys/service/app.py": "4dc8abef9546d39def330be64e06dfb8599baf1880af649b2f629d056f5d6d33",
+    "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+    "tests/unit/service/test_admin_composition.py": "15776a80e5afd8fd85f7072df769f528ea57196ab0abed4d2d8821d8ff6e749c",
+    "tests/unit/service/test_safety_provision_entry.py": "b78a001ad4d216a8d9f963c4f70d216e4101819853d3ae39639479eae51e6c23",
+    "tests/unit/store/test_execution_runtime.py": "db62afbe56d6139a53870cb6322bfd2e1538ee1b5af0f7be299af559376e5944"
+  },
+  "goal": "Normalize raw SQLite startup/preparation/close failures at genuine Store-owned boundary, remove direct SQL library imports from two Core service modules, retain exact fail-closed health/provision semantics; no alias/grant/broadcatch workaround.",
+  "Scope2_already_Root_owned": {
+    "path": "tests/architecture/rules/scope_brain.py",
+    "extra_row": "ONE imports socket for src/trader/sys/service/brain_account_operation.py; native SO_PEERCRED only on supplied owned AF_UNIX socket/uid1120, no connect/send/destination/UID/restricted permission.",
+    "classification": "PERMISSION_WIDENING >=CORE/TW7/SB/IMAGE asapplicable, required native gates/review preserved; actualnativeKernelUIDcheck not removed to pass."
+  },
+  "native": "Originalf32489=87P2F520952/sourceheld/removedtrue; oldbusy2be waszero tests and retained. Rerunfailed2+actuallychangedboot/store scope only after repair, no87 replay.",
+  "Rootmanuals": "2helper+2storage native manual bodies exited0, exactreports/source/imageheld; driver incorrectly requires absent native.complete field in RUN schema; originalsUNQUALIFIED preserved, offline strict RUN-schema rejudge next, no4testreplay.",
+  "phase_closed": false
+}

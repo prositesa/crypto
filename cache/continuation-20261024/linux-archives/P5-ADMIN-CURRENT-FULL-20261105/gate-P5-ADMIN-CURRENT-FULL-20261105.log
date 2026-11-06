@@ -5,3 +5,7 @@ started pytest-B
 all slots are busy (other gates are running); waiting
 all slots are busy (other gates are running); waiting
 all slots are busy (other gates are running); waiting
+  - new pytest failed in leg A: tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes
+  - new pytest failed in leg A: tests/unit/execution/test_engine.py::test_engine_commits_through_the_real_oms_and_native_publication_on_one_store[rejected]
+  - new pytest failed in leg A: tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome
+RED P5-ADMIN-CURRENT-FULL-20261105: 3 strict finding(s); pytest-A {'failed': 3, 'passed': 48152, 'skipped': 1}; pytest-B {'passed': 48155, 'skipped': 1}; .cache/linux-gate/P5-ADMIN-CURRENT-FULL-20261105/run-0001

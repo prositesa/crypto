@@ -1,0 +1,114 @@
+{
+  "status": "READONLY_ACTUAL_BLOCKER_MAP; NO_SOURCE_PROPOSAL_CAPTURE_OR_EXECUTION",
+  "actual_read_worktree_head": "76ee875d79e3eb2f529c5eecc1f0ec8f7c6a788c",
+  "source_pins_before": {
+    "deploy/router/brain_root_policy.py": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33",
+    "deploy/router/brain_account_operations.py": "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed",
+    "deploy/router/brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+    "deploy/router/brain_spawn_helper.py": "2035db352067b59015cbd6d20b7ff9f69576a7e3a708416e8c0efa92e6de7884",
+    "src/trader_safebox/attestd/data/deciders.toml": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+    "src/trader_safebox/attestd/spawn_profile.py": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956"
+  },
+  "source_pins_after": {
+    "deploy/router/brain_root_policy.py": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33",
+    "deploy/router/brain_account_operations.py": "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed",
+    "deploy/router/brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+    "deploy/router/brain_spawn_helper.py": "2035db352067b59015cbd6d20b7ff9f69576a7e3a708416e8c0efa92e6de7884",
+    "src/trader_safebox/attestd/data/deciders.toml": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+    "src/trader_safebox/attestd/spawn_profile.py": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956"
+  },
+  "effective_plan_pins": {
+    ".cache/brain-design/PLAN.md": "c588a63edf99ea01bb27a813451f146785e800fd7e0fbd63a33059612b22cbdc",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "prior_contract_sha256": "6e8f40c992963b9c81a082c6c21bd485838fe42221b76f7e27daa982c1c23c1d",
+  "effective_ownership": "Brain B6/AMENDMENT6 and SI BrainAM6 keep officialCLI identity, native Root leased spawn and attestd soleowner; same V4 contract RootACK. Q-SI3A3 interim CoreLinux vault untilSI9 remains unchanged, no newvault/custody/purpose. E11 owns durableACK/retainedlookup; not revisited here. Claude inputidentity10path scope untouched.",
+  "first_blocker_per_provider": [
+    {
+      "provider": "claude_cli",
+      "captured_version_in_table": "2.1.292",
+      "budget_ms": 30000,
+      "existing_logout": {
+        "argv": [
+          "auth",
+          "logout"
+        ]
+      },
+      "existing_status_argv": [
+        "auth",
+        "status"
+      ],
+      "first_actual_optional_None_reason": "No account_operation_registration field; RootPolicy.account_operation_profile returns None before optional registration assembly. Actual require_* stays HELD. Budget alone never registers capture."
+    },
+    {
+      "provider": "agy_cli",
+      "captured_version_in_table": "1.3.5",
+      "budget_ms": 30000,
+      "existing_logout": {
+        "menu_key": "/logout"
+      },
+      "existing_status_argv": null,
+      "first_actual_optional_None_reason": "No account_operation_registration field; RootPolicy.account_operation_profile returns None before optional registration assembly. Actual require_* stays HELD. Budget alone never registers capture."
+    },
+    {
+      "provider": "codex_cli",
+      "captured_version_in_table": "0.162.1",
+      "budget_ms": 30000,
+      "existing_logout": null,
+      "existing_status_argv": [
+        "login",
+        "status"
+      ],
+      "first_actual_optional_None_reason": "No account_operation_registration field; RootPolicy.account_operation_profile returns None before optional registration assembly. Actual require_* stays HELD. Budget alone never registers capture."
+    },
+    {
+      "provider": "grok_cli",
+      "captured_version_in_table": "1.0.52",
+      "budget_ms": 30000,
+      "existing_logout": null,
+      "existing_status_argv": [
+        "models"
+      ],
+      "first_actual_optional_None_reason": "No account_operation_registration field; RootPolicy.account_operation_profile returns None before optional registration assembly. Actual require_* stays HELD. Budget alone never registers capture."
+    }
+  ],
+  "reusable_existing_work": {
+    "Claude": "Retained README/c05-version/c01-status-in/c01b-status-out and s10 signed-out call describe real captured2.1.292 and actual signed-out status JSON stdout exit1, using empty CLAUDE_CONFIG_DIR without changing real login. Reuse version/status grammar fixture and independently validate metadata/hash. No retained official auth logout execution or same-owned-HOME logout→poststatus sequence found in bounded capture directory/kit inventory.",
+    "Codex": "Retained case5-version and case1b-login-status-signed-out capture0.162.1 empty CODEX_HOME stderr exit1; useful status/verifier grammar and false-success controls. Actual table has login/status but no approved logout argv row. Prior model call with revoked token is signed-out CALL evidence, not logout effect/capture.",
+    "Grok": "Retained models/status, version1.0.52 and s11-signed-out-models support status/parser conflict guards; D26 official docs identifies grok logout but is webresearch2026-10-23, not native capture. Current table models alone cannot prove signedout or logout; no captured logout row.",
+    "agy": "Retained help + signed-out call canary describe auth-required/timeout, not independent status verifier or logout menu execution. Table supports /logout menu_key only; Root registration requires captured nonempty argv and known verifier, known parser map excludes agy. Actual current operator pipeline cannot honestly register this menu-only provider. Source support/captured protocol expansion needs separate Root claim, not fake argv or parser alias.",
+    "Copilot_Kimi": "D26 documents menu /logout; Copilot kit explicitly says no login/logout/update. Neither is one of current four official registered private operation profiles. Do not invent rows/copyexisting login credentials."
+  },
+  "evidence_doc_pins": {
+    ".cache/brain-design/captures/claude/README.md": "065cc5a10bcd579f8e1ae53b0d4c4314c77a22aae6e4e80d890a50a074e71670",
+    ".cache/brain-design/captures/codex/README.md": "dd1f161cece50e16a9ea96096fa130119ca5cbc9490ad5f02cd3032bdb5eb678",
+    ".cache/brain-design/captures/grok/README.md": "b93bd11dedf4ada27aa34d51e59730faeb58b9dfdd1b87dfca408a96aef27abe",
+    ".cache/brain-design/captures/agy/README.md": "43608db6efdc5ee0145d7f3204eb3e6701b2cd43515f537d3b5f9518e021854f",
+    ".cache/verify-20261023/brain/D26-logout-commands.md": "8c46c2909c4fcc2cde807e98210890803660e0349556a3093dec5a4c6413e574"
+  },
+  "capture_search_bound": "Inspected only existing .cache/brain-design/captures directory filenames, provider READMEs, capture-kit logout-reference lines and retained D26 research. Did not open environment dumps, credential files, raw CLI transcripts, conversation transcripts, .env, or execute kit/CLI/network. README metadata/filenames are evidence index, not verified current capture bytes. No broader claim that no capture exists anywhere.",
+  "exact_missing_capture_registration": "Complete protected reviewed registration must bind purposes, actual captured cli_version, logout {argv,capture_sha256}, verifier {parser_id,status_argv,stream,signed_out_wait_status,capture_sha256,parser_source_sha256}. Root requires exact approved command parity, capture/current version and actual protected Root operator source SHA, canonical nested registration digests. Merely syntactically valid hashes, docs command, copied status corpus, unit synthetic c*64 rows or approved budget are not actual capture provenance.",
+  "provider_verifier_contract": {
+    "claude_cli": [
+      "CLAUDE_AUTH_STATUS_JSON_V1",
+      "STDOUT",
+      "raw wait256(exit1)"
+    ],
+    "codex_cli": [
+      "CODEX_LOGIN_STATUS_TEXT_V1",
+      "STDERR",
+      "raw wait256(exit1)"
+    ],
+    "grok_cli": [
+      "GROK_MODELS_TEXT_V1",
+      "STDOUT",
+      "raw wait0 with exact existing parser facts/conflict handling, never exit0 alone"
+    ]
+  },
+  "existing_factory_and_later_guard": "Genuine production entry exists: helper _serve_connection dedicateddispatch -> RootPolicy.production_from_paths -> actual AccountHomes(_AccountMeasurements) -> verified release table/current/approvedtree -> operation resolver -> sameRoot-owned operator. After registration exists it still requires real Roottrust receipt/table/tree/version, protected actual policy+providers native envelope, original CoreHUMAN journal/context/current claim on preprovisioned CoreRW/RootRO operations namespace, actual UID1120/Root0 positivePID/native proc/birth/Clock and anchored owned HOME. Optional None causes emptycapability projection and operationHELD while normal VERSION/model startup remains valid. No new unusedfactory needed.",
+  "actual_native_factory_debt": "Native x86 Root filesystem supplements prove isolated storage/socket guards only. Accepted P0 PA1 on target measured crosspeer PID0/notvisible; existing mandatory positivePID/nativebirth checks cannot be waved to qualify Root/attestd across planned containers. Actual source-specific Rootfactory/topology/native receipt chain must be qualified before LIVE effects; this audit introduces no new mapping or P0 act.",
+  "precise_next_requirement": "Reuse retained version/signedout grammar assets; first prepare reviewable capture-evidence/registration qualification for a supported provider with actual official logout argv (Claude table alreadyhasargv), exact nativeCLI/version/ownedisolatedHOME and observed logout→poststatus complete streams/rawstatus/sourcepin evidence under existing native custody. No real credential read/copy or CLI execution authorized by this readonly task; missing officiallogout capture cannot be replaced by pureDATA knownanswer. Root must claim exact captureproducer/evidence/profile paths and acceptance before code/capture. Once genuine capture is available, pin reviewed private row via existing APIs rather than create newvault/ABI; malformed remainsstrict, validunsupported remainsHELD. Separately qualify actual existing factory custody; do not conflate source registration with deployment/approval. AGY needs additional actual menu/verifier producer outside current accepted operator contract.",
+  "not_duplicated": "No E11 retainedlookup/durableACK design or source proposal; no blanket new checklist or runtime source changes.",
+  "phase_truth": "These concrete missing capture and native factory inputs explain optionalNone/HELD. Current source/tests partialGREEN do not close officialLOGOUT/REMOVE or Phase6."
+}

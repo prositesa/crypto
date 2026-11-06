@@ -1,0 +1,34 @@
+{
+ "label": "P5-ADMIN-CURRENT-FULL-20261105",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "4c6ec0818a5295b38aba84a72e88c339e87d2f731c7f87d2fcafab2cf045fb11",
+   "lines": [
+    "E           TimeoutError: timed out"
+   ]
+  },
+  {
+   "id": "tests/unit/execution/test_engine.py::test_engine_commits_through_the_real_oms_and_native_publication_on_one_store[rejected]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "17c43ab4c814de78170380dd0b2e072793fa86fc587002a2c8d97ff86b3ad948",
+   "lines": [
+    "E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED"
+   ]
+  },
+  {
+   "id": "tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "17c43ab4c814de78170380dd0b2e072793fa86fc587002a2c8d97ff86b3ad948",
+   "lines": [
+    "E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED"
+   ]
+  }
+ ]
+}

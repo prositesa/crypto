@@ -1,0 +1,22 @@
+[
+  {
+    "tool": "format",
+    "exit": 0,
+    "output": "1 file reformatted, 2 files left unchanged\n"
+  },
+  {
+    "file": "tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "exit": 1,
+    "output": "too-many-statements: Too many statements (55 > 50)\n   --> tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py:596:5\n    |\n596 | def _root_lookup_relation_case(case: str) -> None:\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^\n597 |     \"\"\"Native storage counterexamples; receipt contents are DATA, not CLI evidence.\"\"\"\n598 |     homes.require_root()\n    |\n\nFound 1 error.\n"
+  },
+  {
+    "file": "deploy\\router\\brain_account_operations.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "file": "deploy\\router\\brain_spawn_helper.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  }
+]

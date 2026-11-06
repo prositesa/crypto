@@ -1,0 +1,33 @@
+{
+  "status": "SOURCE_REMEDIED_PENDING_NATIVE",
+  "finding": "ROOT-OPTIONAL-REGISTRATION-03",
+  "ready_sha256": "b37da5be5dd3ead55f064ea0a5e84d3b7267f31eabf7983d7540ac65e997b7bc",
+  "freeze_sha256": "cc9105a49cbcfbad323e6470ec86c588dc2a29af726d8f1136d2b50e9d22300e",
+  "source_pins": {
+    "deploy/router/brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+    "deploy/router/brain_account_operations.py": "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed",
+    "deploy/router/brain_root_policy.py": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33",
+    "deploy/router/brain_spawn_helper.py": "2035db352067b59015cbd6d20b7ff9f69576a7e3a708416e8c0efa92e6de7884",
+    "src/trader_safebox/attestd/data/deciders.toml": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": "9cb9e320b7a5d6b22fa5cffe0eb0fdaac76f18c2af40c204e16594de2854a886",
+    "tests/unit/deploy/test_brain_account_operation_policy.py": "d1365ef8bfc4594647885e4e2393f16390e1a93463c70bab2b14e91ebfb7b4f1"
+  },
+  "prior_review_sha256": "84e72b3e12d82fb38ade342c0639be9588ae35921130720eee4b4c7a4f90eb16",
+  "independent_conclusion": "Strict validated registration logout/status tuples now compared to exact selected protected approved commands before missing-budget None. Unapproved command refuses even when budget absent and captured version old. Full present registration validation still precedes compatibility. Valid absent budget returns None; valid old version/current guarded verifier-source mismatch remains None. Normal VERSION capability retained. No defaults, catches, ABI/grants or authority changes.",
+  "preservation": {
+    "only_two_files_changed_vsV2": [
+      "deploy/router/brain_root_policy.py",
+      "tests/unit/deploy/test_brain_account_operation_policy.py"
+    ],
+    "all48old_cases_helpers_AST_retained": true,
+    "operator_cleanup_and_lifecycle_wholebyteexactV2": true,
+    "other5files_byteexactV2": true
+  },
+  "new_cases": "LOGOUT and STATUS absentbudget+unapprovedliteralargv exact refusal; validoldcapture/missingbudget optionalNone+requireHELD+normalVERSION. Explicit DATA protected-reader/source seams, no native approval.",
+  "native": "All51 cases and2manual witnesses UNRUN. Source remedy closes static finding only; original source finding/history retained, native causal old2+control1 and actual assembled qualification remain pending Root.",
+  "remaining_OPEN": [
+    "ROOT-CLEANUP-02 native verification, real Root effects/cleanup/capture/current/mount/topology",
+    "UID paired closure review/native, actual category provisioner, retained lookup ABI",
+    "Integrated architecture/fullgates/mutations/verified merge/release/deploy/wholephase"
+  ]
+}

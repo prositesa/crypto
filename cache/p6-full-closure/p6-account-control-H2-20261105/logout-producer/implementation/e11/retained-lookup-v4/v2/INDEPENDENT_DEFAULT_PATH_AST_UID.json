@@ -1,0 +1,21 @@
+{
+  "AccountBook_of_defaultNone_branch_original_AST_exact_excluding_docstrings": true,
+  "Projection_and_quota_old_named_AST_exact": [
+    "_quota",
+    "_Projection.__init__",
+    "_Projection.state",
+    "_Projection.account",
+    "_Projection.activate",
+    "_account"
+  ],
+  "legacy_action_reply_AST_exact": true,
+  "legacy_owner_methods_AST_exact": [
+    "AccountOperationOwner._entries",
+    "AccountOperationOwner._closed_terminal",
+    "AccountOperationOwner._record",
+    "AccountOperationOwner.recover",
+    "AccountOperationOwner.retained_action"
+  ],
+  "callback_guards_review": "Abortonly helpers call then ignore return; _retry_native_prefix callbacks outside ValueError/TypeError parse catches; same read_entry+prevhash algorithm as verify_chain",
+  "no_native_execution": true
+}

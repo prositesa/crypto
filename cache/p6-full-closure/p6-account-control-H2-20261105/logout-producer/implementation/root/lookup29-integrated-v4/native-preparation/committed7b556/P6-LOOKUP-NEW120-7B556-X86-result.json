@@ -1,0 +1,272 @@
+{
+  "head": "7b556bdb76c3df944caf4adb5061fd8951b02677",
+  "archive_sha256": "24f9353ff3d810db3db7c62ff5065c32a3a545d26dc6d36a4ab4c820bd211ed1",
+  "file_count": 2309,
+  "all_git_blobs_match": true,
+  "source_basis": "EXACT_COMMITTED_GIT_7b556_FULL2309_NO_OVERLAYS_OR_OMISSIONS",
+  "format_translation_only": true,
+  "original_manifest_sha256": "19f4cfb359e8848c97681b2a07fa039826171bd969ec4d39b26305b7eb40a36c",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-LOOKUP-NEW120-7B556-X86",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/brain/test_account_operation_control.py::test_real_worker_lookup_report_does_not_replace_unrelated_owned_run_or_its_cleanup",
+    "tests/unit/brain/test_account_operation_control.py::test_real_worker_foreign_lookup_is_nonfatal_and_cannot_displace_current_metadata",
+    "tests/unit/brain/test_account_operation_control.py::test_real_worker_retains_metadata_task_after_cleanup_timeout_until_actual_release",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_public_history_after_recovery_reads_original_expired_request_without_pending_or_permit",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_native_wrong_uid_cannot_append_lookup_metadata",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_metadata_append_and_identical_lost_ack_remain_unknown_and_provider_held",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_metadata_rejects_foreign_correlations_without_journal_effect",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_append_failure_does_not_ack_or_make_unknown_provider_ready",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_budget_checks_the_actual_decode_frontier_not_after_eager_whole_prefix",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_deadline_after_actual_append_withholds_ack_and_exact_old_cas_is_retained",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_closed_journal_reopen_and_fresh_core_owner_reconstruct_original_unknown_history",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_notification_reuses_original_core_deadline_and_does_not_close_current_session",
+    "tests/unit/brain/test_account_operation_journal.py::test_lookup_history_requires_actual_full_operation_links_not_only_valid_global_hashes",
+    "tests/unit/brain/test_account_operation_journal.py::test_lookup_stale_cas_cannot_overwrite_newer_actual_unknown_history",
+    "tests/unit/brain/test_account_operation_journal.py::test_remove_late_not_started_metadata_never_grants_a_tombstone_retry",
+    "tests/unit/brain/test_account_operation_wire.py::test_lookup_closed_control_and_metadata_report_roundtrip_separate_from_run",
+    "tests/unit/brain/test_account_operation_wire.py::test_lookup_control_refuses_invalid_or_effect_deadline_fields",
+    "tests/unit/brain/test_account_operation_wire.py::test_lookup_report_cannot_claim_effect_or_terminal_stage",
+    "tests/unit/brain/test_account_operation_wire.py::test_unsafe_lookup_control_extra_fields_are_not_silently_lost_by_encoder",
+    "tests/unit/brain/test_admin.py::test_identical_human_replay_queues_distinct_lookup_without_new_human_or_effect",
+    "tests/unit/brain/test_admin.py::test_identical_human_unknown_lookup_without_current_runner_is_held_without_queue",
+    "tests/unit/brain/test_admin.py::test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged",
+    "tests/unit/brain/test_admin.py::test_known_late_unknown_human_replay_emits_no_lookup_or_run_and_keeps_debt",
+    "tests/unit/brain/test_admin.py::test_actual_runtime_drops_queued_lookup_at_captured_core_frame_deadline_without_send",
+    "tests/unit/brain/test_admin.py::test_actual_human_lookup_replay_aborts_at_first_decode_before_any_success_or_queued_read",
+    "tests/unit/brain/test_admin.py::test_actual_admin_retained_known_result_requires_full_sealed_operation_lineage",
+    "tests/unit/brain/test_admin.py::test_actual_prepare_failure_early_unknown_replay_is_deferred_without_dispatch_or_lookup",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_book_preserves_default_projection_digest_and_all_account_fields",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier",
+    "tests/unit/brain/test_admin_accounts.py::test_duplicate_remove_chain_budget_abort_is_never_converted_to_none_or_eligibility",
+    "tests/unit/brain/test_admin_accounts.py::test_abort_callback_return_never_relaxes_existing_duplicate_remove_refusal",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest",
+    "tests/unit/service/test_server.py::test_real_brain_socket_dispatches_lookup_metadata_only_after_native_journal_persistence",
+    "tests/safebox/attestd/test_account_execution.py::test_retained_lookup_data_keeps_original_deadline_and_does_not_grant_clean_custody",
+    "tests/safebox/attestd/test_account_execution.py::test_retained_history_data_refuses_mismatched_closed_fields",
+    "tests/safebox/attestd/test_account_execution.py::test_retained_root_data_refuses_borrowed_or_mutated_terminal",
+    "tests/safebox/attestd/test_account_execution.py::test_retained_nonfound_data_never_fabricates_terminal",
+    "tests/safebox/attestd/test_account_execution.py::test_lookup_data_history_cannot_borrow_foreign_profile_or_account",
+    "tests/safebox/attestd/test_account_execution.py::test_lookup_data_cancellation_contains_only_owned_metadata_and_clears_no_physical_hold",
+    "tests/safebox/attestd/test_account_execution.py::test_lookup_data_one_frame_deadline_late_complete_is_unknown_and_never_clears_newer_state",
+    "tests/safebox/attestd/test_account_execution.py::test_actual_wrong_native_uid_cannot_obtain_a_lookup_history_receipt",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_native_wrong_uid_remains_refused_without_touching_physical_debt",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_actual_socket_frame_has_its_own_closed_8kib_bound",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_actual_socket_rejects_trailing_data",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_reuses_full_clock_reply_data_guards_without_borrowing_a_cached_proof",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_historical_data_uses_fresh_current_domain_without_reviving_effect_authority",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_clock_spent_connect_keeps_original_timer_during_real_blocked_socket_send",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_clock_refuses_expired_or_rolled_back_connect_before_request_write",
+    "tests/safebox/attestd/test_protocol.py::test_lookup_has_distinct_closed_metadata_ingress",
+    "tests/safebox/attestd/test_server.py::test_metadata_actual_stream_frame_uses_closed_separate_parser",
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_wire_keeps_original_expired_request_data_distinct_from_effect_authority",
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_dispatch_refuses_caller_policy_before_any_read_or_effect"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\root\\lookup29-integrated-v4\\native-preparation\\committed7b556\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-LOOKUP-NEW120-7B556-X86",
+    "--",
+    "tests/unit/brain/test_account_operation_control.py::test_real_worker_lookup_report_does_not_replace_unrelated_owned_run_or_its_cleanup",
+    "tests/unit/brain/test_account_operation_control.py::test_real_worker_foreign_lookup_is_nonfatal_and_cannot_displace_current_metadata",
+    "tests/unit/brain/test_account_operation_control.py::test_real_worker_retains_metadata_task_after_cleanup_timeout_until_actual_release",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_public_history_after_recovery_reads_original_expired_request_without_pending_or_permit",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_native_wrong_uid_cannot_append_lookup_metadata",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_metadata_append_and_identical_lost_ack_remain_unknown_and_provider_held",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_metadata_rejects_foreign_correlations_without_journal_effect",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_append_failure_does_not_ack_or_make_unknown_provider_ready",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_budget_checks_the_actual_decode_frontier_not_after_eager_whole_prefix",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_deadline_after_actual_append_withholds_ack_and_exact_old_cas_is_retained",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_closed_journal_reopen_and_fresh_core_owner_reconstruct_original_unknown_history",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_notification_reuses_original_core_deadline_and_does_not_close_current_session",
+    "tests/unit/brain/test_account_operation_journal.py::test_lookup_history_requires_actual_full_operation_links_not_only_valid_global_hashes",
+    "tests/unit/brain/test_account_operation_journal.py::test_lookup_stale_cas_cannot_overwrite_newer_actual_unknown_history",
+    "tests/unit/brain/test_account_operation_journal.py::test_remove_late_not_started_metadata_never_grants_a_tombstone_retry",
+    "tests/unit/brain/test_account_operation_wire.py::test_lookup_closed_control_and_metadata_report_roundtrip_separate_from_run",
+    "tests/unit/brain/test_account_operation_wire.py::test_lookup_control_refuses_invalid_or_effect_deadline_fields",
+    "tests/unit/brain/test_account_operation_wire.py::test_lookup_report_cannot_claim_effect_or_terminal_stage",
+    "tests/unit/brain/test_account_operation_wire.py::test_unsafe_lookup_control_extra_fields_are_not_silently_lost_by_encoder",
+    "tests/unit/brain/test_admin.py::test_identical_human_replay_queues_distinct_lookup_without_new_human_or_effect",
+    "tests/unit/brain/test_admin.py::test_identical_human_unknown_lookup_without_current_runner_is_held_without_queue",
+    "tests/unit/brain/test_admin.py::test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged",
+    "tests/unit/brain/test_admin.py::test_known_late_unknown_human_replay_emits_no_lookup_or_run_and_keeps_debt",
+    "tests/unit/brain/test_admin.py::test_actual_runtime_drops_queued_lookup_at_captured_core_frame_deadline_without_send",
+    "tests/unit/brain/test_admin.py::test_actual_human_lookup_replay_aborts_at_first_decode_before_any_success_or_queued_read",
+    "tests/unit/brain/test_admin.py::test_actual_admin_retained_known_result_requires_full_sealed_operation_lineage",
+    "tests/unit/brain/test_admin.py::test_actual_prepare_failure_early_unknown_replay_is_deferred_without_dispatch_or_lookup",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_book_preserves_default_projection_digest_and_all_account_fields",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier",
+    "tests/unit/brain/test_admin_accounts.py::test_duplicate_remove_chain_budget_abort_is_never_converted_to_none_or_eligibility",
+    "tests/unit/brain/test_admin_accounts.py::test_abort_callback_return_never_relaxes_existing_duplicate_remove_refusal",
+    "tests/unit/brain/test_admin_accounts.py::test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest",
+    "tests/unit/service/test_server.py::test_real_brain_socket_dispatches_lookup_metadata_only_after_native_journal_persistence",
+    "tests/safebox/attestd/test_account_execution.py::test_retained_lookup_data_keeps_original_deadline_and_does_not_grant_clean_custody",
+    "tests/safebox/attestd/test_account_execution.py::test_retained_history_data_refuses_mismatched_closed_fields",
+    "tests/safebox/attestd/test_account_execution.py::test_retained_root_data_refuses_borrowed_or_mutated_terminal",
+    "tests/safebox/attestd/test_account_execution.py::test_retained_nonfound_data_never_fabricates_terminal",
+    "tests/safebox/attestd/test_account_execution.py::test_lookup_data_history_cannot_borrow_foreign_profile_or_account",
+    "tests/safebox/attestd/test_account_execution.py::test_lookup_data_cancellation_contains_only_owned_metadata_and_clears_no_physical_hold",
+    "tests/safebox/attestd/test_account_execution.py::test_lookup_data_one_frame_deadline_late_complete_is_unknown_and_never_clears_newer_state",
+    "tests/safebox/attestd/test_account_execution.py::test_actual_wrong_native_uid_cannot_obtain_a_lookup_history_receipt",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_native_wrong_uid_remains_refused_without_touching_physical_debt",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_actual_socket_frame_has_its_own_closed_8kib_bound",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_actual_socket_rejects_trailing_data",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_reuses_full_clock_reply_data_guards_without_borrowing_a_cached_proof",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_historical_data_uses_fresh_current_domain_without_reviving_effect_authority",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_clock_spent_connect_keeps_original_timer_during_real_blocked_socket_send",
+    "tests/safebox/attestd/test_helper_client.py::test_lookup_clock_refuses_expired_or_rolled_back_connect_before_request_write",
+    "tests/safebox/attestd/test_protocol.py::test_lookup_has_distinct_closed_metadata_ingress",
+    "tests/safebox/attestd/test_server.py::test_metadata_actual_stream_frame_uses_closed_separate_parser",
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_wire_keeps_original_expired_request_data_distinct_from_effect_authority",
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_dispatch_refuses_caller_policy_before_any_read_or_effect"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 88.37461870000698,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-LOOKUP-NEW120-7B556-X86",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics[False]",
+      "failed: tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics[True]",
+      "failed: tests/unit/brain/test_admin.py::test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged",
+      "failed: tests/unit/brain/test_admin_accounts.py::test_abortable_book_preserves_default_projection_digest_and_all_account_fields",
+      "failed: tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier[ValueError]",
+      "failed: tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier[RuntimeRefusedError]",
+      "failed: tests/unit/brain/test_admin_accounts.py::test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest",
+      "failed: tests/safebox/attestd/test_account_execution.py::test_retained_root_data_refuses_borrowed_or_mutated_terminal[core_dispatch_claim_sha256-4444444444444444444444444444444444444444444444444444444444444444]"
+    ],
+    "started_utc": "2026-11-06T01:02:07.771848+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 184912,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 39.1,
+        "tail": "{\"files\": 2309, \"directories\": 188, \"skipped\": 0}",
+        "files": 2309,
+        "directories": 188,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 38.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 8,
+            "passed": 112
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics[False]",
+              "kind": "failed",
+              "fingerprint": "71f59600232f1b3adc1157004498b44f9fc55a4fe20f2b3b9070d060e8abbe57",
+              "lines": [
+                "E           trader.agent.brain.runtime.RuntimeRefusedError: CORE_STATUS_CONTEXT_OWNER_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics[True]",
+              "kind": "failed",
+              "fingerprint": "71f59600232f1b3adc1157004498b44f9fc55a4fe20f2b3b9070d060e8abbe57",
+              "lines": [
+                "E           trader.agent.brain.runtime.RuntimeRefusedError: CORE_STATUS_CONTEXT_OWNER_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_admin.py::test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged",
+              "kind": "failed",
+              "fingerprint": "2f6283d1777c3d23770e2b51866c2737656ebc16d049ac215bbac15a93ed01e7",
+              "lines": [
+                "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')",
+                "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>",
+                "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))",
+                "E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_admin_accounts.py::test_abortable_book_preserves_default_projection_digest_and_all_account_fields",
+              "kind": "failed",
+              "fingerprint": "2f6283d1777c3d23770e2b51866c2737656ebc16d049ac215bbac15a93ed01e7",
+              "lines": [
+                "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')",
+                "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>",
+                "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))",
+                "E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier[ValueError]",
+              "kind": "failed",
+              "fingerprint": "2f6283d1777c3d23770e2b51866c2737656ebc16d049ac215bbac15a93ed01e7",
+              "lines": [
+                "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')",
+                "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>",
+                "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))",
+                "E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier[RuntimeRefusedError]",
+              "kind": "failed",
+              "fingerprint": "2f6283d1777c3d23770e2b51866c2737656ebc16d049ac215bbac15a93ed01e7",
+              "lines": [
+                "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')",
+                "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>",
+                "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))",
+                "E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_admin_accounts.py::test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest",
+              "kind": "failed",
+              "fingerprint": "2f6283d1777c3d23770e2b51866c2737656ebc16d049ac215bbac15a93ed01e7",
+              "lines": [
+                "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')",
+                "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>",
+                "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))",
+                "E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"
+              ]
+            },
+            {
+              "id": "tests/safebox/attestd/test_account_execution.py::test_retained_root_data_refuses_borrowed_or_mutated_terminal[core_dispatch_claim_sha256-4444444444444444444444444444444444444444444444444444444444444444]",
+              "kind": "failed",
+              "fingerprint": "dae2f7c2e39a3d91085a6718e89cf0fc99a67f4dfb347a1554599d4b68dda904",
+              "lines": [
+                "E       Failed: DID NOT RAISE AccountProtocolError"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "4bfada138ca449e5b6dcd44a076fede13f297fc9023ac62bbf1fe022bd83ffe9"
+}

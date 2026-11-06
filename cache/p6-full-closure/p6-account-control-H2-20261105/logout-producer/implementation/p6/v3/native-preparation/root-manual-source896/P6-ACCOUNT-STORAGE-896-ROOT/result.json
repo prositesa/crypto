@@ -1,0 +1,62 @@
+{
+  "head": "896d459aa1c227ff41249963f71053e9616aa23c",
+  "archive_sha256": "3193c693236599caec7295b8e1a005d432dcf15f349ca9f251970a2473bafdc4",
+  "file_count": 2284,
+  "format_translation_only": true,
+  "original_manifest_sha256": "e18a5030875359834634f997bb8faca05826bf8a7cf131cef1a7845d8608b02d",
+  "original_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-CHECKPOINT-896D-AFFECTED-20261106",
+  "source_qualification": "EXACT_COMMITTED_GIT896_SOURCE; FULL2284; NO_OVERLAYS_OR_FILE_OMISSIONS; ARTIFACT_FORMAT_TRANSLATION_ONLY",
+  "label": "P6-ACCOUNT-STORAGE-896-ROOT",
+  "case": "account-root-storage",
+  "state": "RED_OR_UNQUALIFIED",
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "scope": "SUPPLEMENTAL_NATIVE_X86_ROOT_ONLY; no Router or phase/full-loader acceptance",
+  "command": [
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import runpy,sys,tarfile,pathlib\nsys.dont_write_bytecode=True\nsys.path.insert(0,'/work')\nmodule,flag=sys.argv[1:3]\nsys.argv=[module,flag]\ntry:\n    runpy.run_module(module,run_name='__main__')\n    expected_manual = {\n        'tests.safebox.attestd.test_helper_client': ('--root-no-start', ['authenticated-local-refusal','authenticated-local-refusal-caller-cancel']),\n        'tests.unit.deploy.test_brain_account_operation_lifecycle': ('--root-storage', ['one-shot-storage','retained-claim-orphan-history-refusal']),\n    }\n    if module in expected_manual:\n        import json\n        expected_flag, controls = expected_manual[module]\n        assert flag == expected_flag\n        print(json.dumps({'status':'ROOT_BOUNDED_MANUAL_ONLY_PASS','controls':controls,\n                          'account_or_release_accepted':False,\n                          'uid1120_or_arm_accepted':False}),flush=True)\nfinally:\n    roots=[]\n    for prefix in ('trader-brain-release-recovery-','brain-image-fixture-','brain-root-policy-','trader-runner-release-access-','trader-policy-projection-','helper-no-start-','brain-operation-storage-','brain-operation-replay-'):\n        roots.extend(pathlib.Path('/run').glob(prefix+'*'))\n    with tarfile.open('/evidence/retained-fixtures.tar','w',format=tarfile.PAX_FORMAT) as archive:\n        for root in sorted(roots):\n            archive.add(root,arcname=root.name,recursive=True)\n",
+    "tests.unit.deploy.test_brain_account_operation_lifecycle",
+    "--root-storage"
+  ],
+  "runner_script_sha256": "74c483e44953654183a2957b2f269163d8e0548fd290ad403a79fadb6220e58b",
+  "exit": 1,
+  "timed_out": false,
+  "seconds": 340.4376983999973,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "native": {
+    "started_utc": "2026-11-05T22:13:39.457081+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 52640,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 58.2,
+        "tail": "{\"files\": 2284, \"directories\": 184, \"skipped\": 0}",
+        "files": 2284,
+        "directories": 184,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.7,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 0.5,
+        "tail": ""
+      }
+    }
+  },
+  "report": {},
+  "qualified": false,
+  "log_sha256": "27b9e43e66a157916b97474a2791c1ff470f54ef19f7f4cb6a413d2a3739ac61",
+  "retained": {
+    "retained-fixtures.tar": "84ff92691f909a05b224e1c56abb4864f01b4f8e3c854e4bb4c7baf1d3f6d652"
+  }
+}

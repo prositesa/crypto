@@ -1,0 +1,51 @@
+{
+  "reviewer": "Root01a187fc NONAUTHOR UID12 V3",
+  "status": "CLOSED_ZERO_SOURCE_DELTA_FINDINGS_NATIVE_PENDING",
+  "source_ready_sha256": "126ffa816f5268b5aa3ff43d7a9086e9f77d62132adb2308273a86629e7a41bd",
+  "freeze_sha256": "8eb164cdce4aed19785e57146bc244e12f7cd81534bc8741b330bae50835e0d5",
+  "reused_integrated_review": "d5c1247e64dcc0ba06a73df7e3b3fcebfb2fb262801ceedf67d7cbf385e5761e",
+  "reused_crossboot_review": "922c7e9225cc7b53c10fc9e55afdba0e7ff3796ed48ef3f7373c39c151658d09",
+  "finding_disposition": {
+    "UID-LOOKUP-DEADLINE-01": "SOURCE_REMEDIED_PENDING_NATIVE"
+  },
+  "review": [
+    "_lookup_clock reads sending from the SAME Clock after awaited connect and native peer authentication, then refuses rollback or spent original deadline BEFORE request I/O. asyncio timeout receives deadline-sending; original before correlation and absolute _clock_frame deadline remain unchanged.",
+    "No cap/default/budget/generation/current clock domain or metadata/native authority waiver. Historical request clock remains DATA, fresh transport clock/native peer checks unchanged from the prior integrated review.",
+    "All normal helper/run/status/clock APIs and old named tests/helpers exact; only metadata _lookup_clock changed. Other10/12 files byte exact, crossboot guards and cancellation/cleanup ownership retained.",
+    "New positive causal schedule uses a real filled native socket and genuine asyncio timeout under an explicitly declared Clock/event-loop timeline. It observes original100ms expiry after80ms spent connect; no wall-speed or actual kernel-clock/factory proof claimed. Expired/rollback controls assert zero request writes and owned FD/view closure.",
+    "All three new cases are UNRUN and no native success is inferred. Original packet versions and original review findings preserved."
+  ],
+  "delta": {
+    "src/trader_safebox/attestd/helper_client.py": {
+      "sha256": "85214fc68855d80139e79b368e5e786cc07af6c3a15c7580e47aa55b2cb2eb4d",
+      "changed_prior_named_nodes": [
+        "HelperClient",
+        "HelperClient._lookup_clock"
+      ],
+      "new_named_nodes": []
+    },
+    "tests/safebox/attestd/test_helper_client.py": {
+      "sha256": "db68d90f7ee4e7d0da058c248b23528af254b269d8da177de7b23ef3d4fb7c3a",
+      "changed_prior_named_nodes": [],
+      "new_named_nodes": [
+        "_LookupDeadlineClockData",
+        "_LookupDeadlineClockData.__init__",
+        "_LookupDeadlineClockData.loop_time",
+        "_LookupDeadlineClockData.monotonic_ns",
+        "_LookupDeadlineClockData.now_utc_ns",
+        "_LookupDeadlineViewData",
+        "_LookupDeadlineViewData.__init__",
+        "_LookupDeadlineViewData.close",
+        "_LookupDeadlineViewData.snapshot",
+        "_assert_clock_metadata_never_approved",
+        "_fill_actual_send_buffer",
+        "test_lookup_clock_refuses_expired_or_rolled_back_connect_before_request_write",
+        "test_lookup_clock_spent_connect_keeps_original_timer_during_real_blocked_socket_send"
+      ]
+    }
+  },
+  "new_cases_UNRUN": 3,
+  "whole_new_cases_declared_UNRUN": 55,
+  "execution": "No tests/imports/native/source edits; source/AST/cache-only review",
+  "phase_accepted": false
+}

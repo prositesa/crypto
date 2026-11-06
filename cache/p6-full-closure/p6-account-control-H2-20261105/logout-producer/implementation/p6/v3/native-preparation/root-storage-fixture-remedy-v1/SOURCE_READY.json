@@ -1,0 +1,27 @@
+{
+  "status": "SOURCE_READY_FOR_INDEPENDENT_REVIEW_ONLY; ORIGINAL_NATIVE_RED_NOT_CLOSED; REMEDY_UNRUN",
+  "goal": "Correct Root storage duplicate-publication fixture exception to unchanged actual typed native contract, preserving all original storage/replay/boundary assertions.",
+  "actual_RED": {
+    "actual_RED_log_sha256": "27b9e43e66a157916b97474a2791c1ff470f54ef19f7f4cb6a413d2a3739ac61",
+    "actual_RED_result_sha256": "e1443fc7c47e9875694d73fecfc9aabf9e6c5ee5b4384ebb508dbfd1390bb288",
+    "retained_tar_sha256": "84ff92691f909a05b224e1c56abb4864f01b4f8e3c854e4bb4c7baf1d3f6d652",
+    "original_test_sha256": "9cb9e320b7a5d6b22fa5cffe0eb0fdaac76f18c2af40c204e16594de2854a886",
+    "production_homes_sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+    "state": "OriginalRootX86fail preserved; remainingstorage/replaycontrols unexercised, source/image held; NOTqualified"
+  },
+  "source_basis": "Immutable full2284source896/archive3193c693, sole WHOLE fixture candidate only; no production/driver/image/native policy changes.",
+  "candidate": {
+    "path": "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+    "sha256": "e8c3fcd143733965405bb42b231ba045819589ac6cbead61f5fdbb8fa27e5554",
+    "whole_lines": 338,
+    "added": 1,
+    "deleted": 1
+  },
+  "source_cause": "Original native _publish_new->_rename_new native renameat2 RENAME_NOREPLACE reports errnoEEXIST, intentionally translates to AccountHeldError ACCOUNT_RECORD_ALREADY_EXISTS. Original FileExistsError expectation is wrong. Remedy requires exactly homes.AccountHeldError and anchored exact code; any unrelated Held/error remains failure.",
+  "proof_sha256": "d5a1eeb03f3b35a85fcd8b5657d0f2f4a2ebded7cace7aff4efaa076ac40c415",
+  "freeze_sha256": "42db0e64dba95748fb2a2c61300b58a8cafbbc2e6ffca5f1aba4cfaba0a2ebeb",
+  "native_plan_sha256": "5b2be08f1c2170e481aebd187608fae969a74523319e9e667b32437cb70cc851",
+  "statics": "Ruff+format1 and strictmypy1 GREEN using exact896deploy dependencies; first non-raw-regex Ruff failure preserved. No tests/imports/native execution.",
+  "preservation": "Whole old ordinarytest+replay/body/assert AST exact; only _root_storage_case exception context differs. Old raw failure/image/source pins retained, driver701ba unchanged; no broadexception/production relaxation.",
+  "remaining": "Independent review then Root adopts/rebuilds honest composed snapshot+pins and reruns original2manual controls (first remainingcontrols and replay unexercised). Any next failure remainsRED. No P6/factory/ARM/CLI approval or selfclosure."
+}

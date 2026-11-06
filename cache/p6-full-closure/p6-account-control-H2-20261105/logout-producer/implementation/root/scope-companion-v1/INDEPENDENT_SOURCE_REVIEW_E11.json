@@ -1,0 +1,95 @@
+{
+  "status": "CLOSED_BOUNDED_SOURCE_REVIEW_ZERO_FINDINGS_NATIVE_OPEN",
+  "reviewer": "E11 independent of Root Scope2 author",
+  "pins_before_after": {
+    "tests/architecture/rules/scope_sb.py": "f53135b25e916bb37b48677092f320cb5b682e6debd926a804adb8e8a0fc0023",
+    "tests/architecture/rules/scope_brain.py": "1563e4c2c28c414b909f7744248fca4d5b23a1e96831764bb245c3e808b59a4b"
+  },
+  "source_basis": {
+    "original_rule_hashes": {
+      "tests/architecture/rules/scope_sb.py": "72797e4fab915d106990d792c9592975696190bcf90d8f65037d53b778dbe346",
+      "tests/architecture/rules/scope_brain.py": "32e34e626a54122c1d2a77843130b60c53f32632b2a152f96c084f8f32a22ce1"
+    },
+    "UID_V3_actual_source_pins": {
+      "src/trader_safebox/attestd/account_core_rpc.py": "0ee913881dd0e518dc392b2b5f0f9f7e0fb71e4b8133e6bd9d8a826afa8628c2",
+      "src/trader_harness/supervisor/account_control.py": "9629b0f86bc5b20ec59479ef3111920654d3e1a79276d67e022ad261baa22f6c"
+    },
+    "E11_V2_FREEZE_sha256": "a44318326e39e941d2274ff4f934bf857016bb78fc05330b4e4ef23c4b503017"
+  },
+  "exact_new_rows": {
+    "tests/architecture/rules/scope_sb.py": [
+      [
+        "src/trader_safebox/attestd/account_core_rpc.py",
+        "SCOPE-NET",
+        "calls sock_connect"
+      ],
+      [
+        "src/trader_safebox/attestd/account_core_rpc.py",
+        "SCOPE-NET",
+        "calls sock_sendall"
+      ]
+    ],
+    "tests/architecture/rules/scope_brain.py": [
+      [
+        "src/trader_harness/supervisor/account_control.py",
+        "SCOPE-NET",
+        "calls open_unix_connection"
+      ]
+    ]
+  },
+  "actual_call_sites": [
+    {
+      "path": "src/trader_safebox/attestd/account_core_rpc.py",
+      "line": 83,
+      "detail": "calls sock_connect"
+    },
+    {
+      "path": "src/trader_safebox/attestd/account_core_rpc.py",
+      "line": 86,
+      "detail": "calls sock_sendall"
+    },
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "line": 310,
+      "detail": "calls open_unix_connection"
+    },
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "line": 482,
+      "detail": "calls open_unix_connection"
+    }
+  ],
+  "all_old_grant_path_rule_detail_rows_retained": true,
+  "all_other_assignments_packages_PINNED_AST_exact": {
+    "tests/architecture/rules/scope_sb.py": {
+      "SB_PLAN": true,
+      "SB_PACKAGES": true,
+      "PINNED_SB_RESTRICTED": true,
+      "PINNED_SB_SIGNING_STREAM": true,
+      "PINNED_SB_GATE_STREAM": true,
+      "PINNED_SB_GUARD_STREAM": true,
+      "PINNED_SB_CONSENT_STREAM": true
+    },
+    "tests/architecture/rules/scope_brain.py": {
+      "BRAIN_PLAN": true,
+      "EARLY_BRAIN_PACKAGES": true,
+      "PINNED_BRAIN_RESTRICTED": true
+    }
+  },
+  "all_functions_classes_AST_exact": true,
+  "assessment": [
+    "Three exact NET grant triples cover four current call sites, including both existing STATUS and new ACCOUNTOP open_unix_connection in the same harness file. Exact path/rule/detail matching, not wildcards/directories or blanket socket import.",
+    "SafeBox current/claim/cancel/complete uses the existing guarded Core context status.sock and native Core1001 custody before bytes. Harness uses fixed /run/brain/attestd.sock with native UID1120; E11 Core dispatch remains purpose-specific and authenticates UID1120 before decoding closed account-operation frames.",
+    "Existing server/framing/listener/custody rows change documentation to explicitly name ACCOUNTOP, not their matched permissions. No credential/process/restricted rule, package or PINNED exemption is added.",
+    "Reason text is explanatory, not an executable runtime endpoint or purpose guard. This row alone cannot certify arbitrary future same-name calls in the same granted file; source review and runtime mutation tests remain mandatory."
+  ],
+  "classification": "PERMISSION_WIDENING, at least CORE/TW7 and SAFE_BOX where applicable; no locked classifier/release/gate/approval waiver.",
+  "negative_evidence": "Root saved five AST negative probes (foreign file x2; import socket, cryptography, subprocess) were read and retained, not rerun or upgraded to runtime proof.",
+  "remaining": [
+    "Actual assembled native architecture, wrong-peer/path/purpose controls, mutations and current-source full Tools/A/B.",
+    "Native topology/protected category/Root policy/installation/role/CLI effects and release classification receipts.",
+    "Integrated review/source identity/adoption/verified merge and full HIGH2/P5/P6 acceptance."
+  ],
+  "native_or_test_execution": "None by reviewer; no imports or probes executed.",
+  "mutations": "Only this ignored review JSON; source/grants/native/HANDOFF unchanged."
+}

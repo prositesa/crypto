@@ -1,0 +1,51 @@
+{
+  "status": "ONE_LITERAL_WHOLE_FIXTURE_READY_NATIVE_UNRUN",
+  "base": "Actual frozen b715586a7bb497a7b0252e17f74f2edb451bdd94 ARM first344=320PASS24FAIL; source2284Git/2283native, exactsourceheld androuterremovedtrue perpreservedactualsummary. OriginalRED notupgraded.",
+  "actual_evidence": {
+    "before_edit_proof_sha256": "f82dcc941ff035ecf50f15bc1acaaa59d086960ab2d2606adc4860e15489d0ca",
+    "rawlog_sha256": "477642a13ec67fd68e526533d81a8bcb00e06d11914e50b26850e7c8ad22b8fa",
+    "archive_sha256": "386bb0c5bd5edc176afcba5939936d1e969ecebe0814795b8a7611d6f57b3313",
+    "router": {
+      "run": "/data/test-runs/P6-ACCOUNT-WIP-B715-FIRST-ARM-20261105T212255Z",
+      "stale_lock": "",
+      "swept": [],
+      "host": "root@172.31.0.3",
+      "removed": true
+    }
+  },
+  "candidate": {
+    "path": "tests/unit/brain/test_account_operation_control.py",
+    "sha256": "90e56156203735794e24c3ccd58f13f7f304c01ae83be2c546dddff393bd45aa",
+    "original_sha256": "7a95f3d11e6e42793e562f48cd3bbd640c0afb90c6403a81f853d7bc85b79dc6",
+    "whole_lines": 356,
+    "added": 1,
+    "deleted": 1
+  },
+  "production": "account_control.py UNCHANGED, no candidate production file; all currentUID138/accountExecution and cleanup/ACK/hold/deadline/nativeClock assertions untouched.",
+  "cause": "Actual trace exposes only normalized cleanupunconfirmed at workerretirement. Staticactualsource deterministically shows declaredDATA OperationData.execute legacy detectorID fails canonical V4 DomainResult construction before report; first7 original nativefailures preserved, no rawinnerValidationError attribution beyond this source inference.",
+  "remedy": "Root approved ONLY legacyDATA CLAUDE_AUTH_STATUS_JSON to canonicalCLAUDE_AUTH_STATUS_JSON_V1; allother356lineWHOLE bytes identical. No favorableRoot/capture/cleanup or runtimeapproval fabricated.",
+  "proof": {
+    "whole_module_AST_exact_after_single_literal_normalization": true,
+    "whole_file_bytes_exact_after_single_literal_replacement": true,
+    "all_original_assertions_decorators_payloads_except_precise_schema_literal_budgets_exact": true,
+    "production_account_control_UNCHANGED": "9629b0f86bc5b20ec59479ef3111920654d3e1a79276d67e022ad261baa22f6c",
+    "old_fixture_sha256": "7a95f3d11e6e42793e562f48cd3bbd640c0afb90c6403a81f853d7bc85b79dc6",
+    "candidate_fixture_sha256": "90e56156203735794e24c3ccd58f13f7f304c01ae83be2c546dddff393bd45aa",
+    "current138_other_module_preserved": "f98bf8539161f3e1a964b77b0a9c30a903d198cc950b392ae40be97d8a193046",
+    "native": "NO_RERUN; original7FAIL retained"
+  },
+  "static": {
+    "Ruff_intendedfixture": "GREEN",
+    "format": "GREEN",
+    "strict_mypy_fixture_shadow": "GREEN; no priorprojection mutations; exact actualb715 fourcriticaldeps independentlypinned",
+    "dependency_pins": {
+      "src/trader_harness/supervisor/account_control.py": "9629b0f86bc5b20ec59479ef3111920654d3e1a79276d67e022ad261baa22f6c",
+      "src/trader_harness/supervisor/control_worker.py": "530ab33e6b91eb5c1b6a6ef3d9e3e98583f722ca5a6405ff045fa2ccfade7da4",
+      "src/trader_domain/brain_wire.py": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682",
+      "tests/safebox/attestd/test_account_execution.py": "f98bf8539161f3e1a964b77b0a9c30a903d198cc950b392ae40be97d8a193046"
+    }
+  },
+  "native": "NOTRUN. Root adoptsONLYWHOLEtest then runs failed7 selectors. No320replay/full344GREEN/phaseclaim.",
+  "first_static_failure": "Candidate textwrite initially introduced WindowsCRLF; formatcheck1 preserved ruff-first. Corrected candidate to original exact byte replacement, no formatting sourcechange.",
+  "next": "Root independent review/adopt/freeze/exactfailed7native; sourceauthor stopped. Imagefixture remains unchanged untilactual4402 evidence."
+}

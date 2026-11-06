@@ -1,0 +1,126 @@
+{
+  "status": "OPEN_2_CONFIRMED_STATIC_P2; NATIVE_UNRUN",
+  "reviewer": "p6_parent_failure_cleanup; independent of E11 source author",
+  "SOURCE_READY_sha256": "e340601dc7e94d962079792b14a29fba4e5b9893149c7018d89b8988cdbe9938",
+  "FREEZE_sha256": "7995de5f4cbce8bbe575c11d6d4acdbe2f99b5a154512b4e23e5b754b09e7d48",
+  "source_pins_prepost": {
+    "src/trader/agent/brain/accounts.py": "911885d035b04485071f918b8a5d9b3c414c6daebaadbb35669e15701aa69931",
+    "src/trader/agent/brain/runtime.py": "2a6e369c2f018660cf06840886e7bb73f4e7dec734a13eda46708ce061e86637",
+    "src/trader/sys/service/brain.py": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6",
+    "src/trader/sys/service/brain_account_context.py": "3773dda0dbb7bcfd4b88d3adaf7c827416ecdc2065b2c84c451706b1e06452d6",
+    "src/trader/sys/service/brain_account_operation.py": "a5b8ceee9ce78caf1ead3364f810041c890d4b1202c005c3cac7ccf3a6132b99",
+    "src/trader/sys/service/brain_admin.py": "725d5be426a89978b3baeb2c7176c06ccf94ad66c1eddd12cd4c5b0c0c8c8a3f",
+    "src/trader/sys/service/brain_installation.py": "08a6e90408da824d850e1678ecb61afa984f9fdfb26254801c451a8314649b58",
+    "src/trader/sys/service/brain_status_listener.py": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+    "src/trader/sys/service/brain_status_rpc.py": "87e0c8cc71d2ec28b5fd79a74d51f0f7c5d7aaf001305bd946846302d6536d12",
+    "src/trader/sys/service/server.py": "4297dd2921299989fe9c1b53fd31ab3c6701bfa11226e25e8899d519f57117ce",
+    "src/trader_domain/brain_adminwire.py": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b",
+    "src/trader_domain/brain_records.py": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99",
+    "src/trader_domain/brain_wire.py": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682",
+    "tests/unit/brain/test_account_operation_current_rpc.py": "c38da17bcd8cd110778542c2defe053ec612b2744a65059ec9e1f76feb013887",
+    "tests/unit/brain/test_account_operation_journal.py": "e0bb87443cbdb7782753b3cc890a489017e4f515e950e910af185024c88e7ebf",
+    "tests/unit/brain/test_account_operation_wire.py": "87c03563d97a667fa4823a04ff1d14901c6a597a749c05cd41f9debaa841a86b"
+  },
+  "source_identity_held": true,
+  "scope": "Whole Core/Domain producer + actual native factory, protected publisher, policy consumer, admin/retry projection and whole3 tests reviewed readonly. No imports/tests/native/Docker/CLI/credentials/source/HANDOFF edits. Review source disposition only, not whole H2/P6 acceptance.",
+  "findings": [
+    {
+      "id": "CORE-OP-RETIRE-01",
+      "severity": "P2",
+      "state": "CONFIRMED_STATIC_OPEN",
+      "locations": [
+        "brain_account_operation.py AccountOperationOwner.cancel lines781-800",
+        "brain_account_context.py publish_operation_current lines970-984",
+        "runtime.py detach/retire_provider control cleanup"
+      ],
+      "problem": "Local revoked is latched BEFORE fallible journal append, but actual protected current witness retirement is AFTER it. If _record(REVOKED) raises, _witness never executes. The finally block only relays C. A second cancel returns immediately because pending.revoked is already true, so unfinished native retirement cannot be retried.",
+      "actual_causal_path": "Begin with genuine DISPATCH_CLAIMED protected witness. A real journal I/O refusal on REVOKED leaves old witness DISPATCH_CLAIMED while local pending.revoked true. Relay C remains best effort; on session detach the outbox is cleared for that session. Root V2 phase checks independently read protected current/context, not this in-memory flag, so without delivered C it can still admit a later phase under the stale witness before original expiry. No runtime reproduction claimed.",
+      "why_existing_API_insufficient": "publish_operation_current requires newest durable operation record stage == requested stage, so cannot honestly publish REVOKED after failed append. Existing retire_status is exact status-only native cleanup, and operations has no matching exact retire-current/context API. Reusing status purpose or inventing durable REVOKED would be wrong.",
+      "required_remedy": "Risk-reducing exact native current/context retirement before journal append/ACK, or unconditional independent attempt despite append failure; use actual owned expected bytes/inode/request lineage under operations flock and never touch newer operation. Track local revocation separately from completed native retirement so failure can retry. Keep actualRootC fanout best effort even if journal/retirement errors; uncertain retirement stays HELD, not false durable stage or cleanup proof. New method belongs existing claimed context/owner paths; Root must disposition before authoring.",
+      "meaningful_oracles": [
+        "Actual owned protected current DISPATCH_CLAIMED + injected journal append failure: protected old permit becomes absent/retired before later Root phase; no false REVOKED journal record.",
+        "Independent retirement failure then retry while local revoked already true: retry really attempts exact native retirement.",
+        "Newer operation replaces current between observation/retirement: old cancellation cannot delete/change it.",
+        "Journal and/or retirement failure still attempts correlated C; no false physical cleanup/ACK."
+      ]
+    },
+    {
+      "id": "CORE-OP-PROVIDER-BUSY-02",
+      "severity": "P2",
+      "state": "CONFIRMED_STATIC_OPEN",
+      "locations": [
+        "brain_account_operation.py preflight lines174-199 and prepare lines298-310",
+        "brain_admin.py _action/_action_target/_activate",
+        "runtime.py account_switched/revoke_account_controls"
+      ],
+      "problem": "Provider-wide interlock is checked too late or missing. preflight checks unresolved durable operations only for SAME account; prepare checks ANY pending same provider only after BrainAdmin has appended the next HUMAN record. ACCOUNT_ACTIVATE returns _activate before operation preflight; SIGNIN_START has no operation-owner provider fence. _fence rejects later HUMAN actions only for same account and account_switched does not retire account operation.",
+      "actual_causal_path": "While account A has pending operation, inactive account B REMOVE can pass preflight (no B lifecycle), append HUMAN ACCOUNT_REMOVE and durably tombstone B, then prepare rejects because _pending contains provider A before B INTENT/completion exists. The narrow retry helper correctly requires a complete known-NOT_STARTED chain, so B now has no qualifying physical retry lineage. Also B activation/new-login can mutate provider state while A current witness remains admitted, contrary to frozen provider interlock. No native result claimed.",
+      "required_remedy": "One actual-owner provider-wide busy/admission check before HUMAN metadata append for new remove/signout/activate/login/call eligibility as required by contract. Derive it from actual pending/native journal cleanup/admission debt, never caller ready boolean. Keep risk-reducing cancellation and exact retained reads available; do not relax C13 or generic projection/tombstones/duplicate retry. Either fence or genuinely retire current provider operation on relevant transitions before effects.",
+      "meaningful_oracles": [
+        "Actual journal A pending + new HUMAN REMOVE B: refuse BEFORE journal/AccountBook mutation and B remains eligible for later genuine HUMAN operation.",
+        "Pending A + valid C13 activate B/new-login B: interlock refuses before new HUMAN/context/relay, original witness not silently reused.",
+        "After genuine clean terminal and completed witness retirement, new HUMAN different-account action becomes eligible without blanket duplicate allowance.",
+        "UNKNOWN/UNCONFIRMED provider debt remains held; no worker report or decoded DTO clears it."
+      ]
+    }
+  ],
+  "known_paired_interop_not_duplicated": {
+    "late_cancel_after_native_clean_completion": "Core complete can append actual terminal+witness, pop clean pending and return genuine ACK; later cancel_request requires pending and refuses. UID V1 can discard clean ACK when cancel flag set and hold provider. Root already owns paired correction, not a third finding here.",
+    "Core_side_requirement": "Exact retained terminal/cancel lookup may acknowledge actual clean closed result with native peer, full request/hash/journal+witness provenance; never mutate newer operation or treat arbitrary COMMITTED syntax as authority. UNKNOWN/UNCONFIRMED remains distinct, no physical retry.",
+    "existing_positive": "Pending-absent complete currently returns only matching durable TERMINAL/UNKNOWN result DATA from real journal and exact native UID1120 peer; arbitrary runner reports cannot append or discharge anything."
+  },
+  "positive_checks": {
+    "actual_factory": "brain.py constructs contexts from same native journal/Clock and native identity reader, binds actual installation owner BEFORE operation owner, recover before endpoint owner binding, same owner wired admin/runtime/status RPC. Missing operations category is held capability; no mkdir/chown/native topology claim.",
+    "human_and_prefix": "BrainAdmin existing native dispatch remains source of HUMAN record; prepare requires exact latest real replay entry, literal HUMAN record type/fields, prefix AccountBook row/add hash and original action identity. BrainAdminRecord.actor literal HUMAN. Journal replay/read_entry and type checks prevent arbitrary supplied entry replacing native prefix. Portal/native ingress existing protected path not widened.",
+    "Clock_owner_identity": "_inputs checks captured Clock, Journal, contexts and installation owner identity (not merely equal reading), exact budget owner/runtime identity. _fence brackets native reads and original expiry with rollback checks; original V4 deadline not renewed.",
+    "policy": "Fixed protected account policy between identical native installed reads, strict canonical body hash, release/observed provider UID/version/tree/budget/digest checks. Stable body identity tolerates timestamp refresh; installed evidence retained. Empty providers => capability held, no model-readiness fabricated.",
+    "publication_claim_order": "INTENT/PUBLISHED/DISPATCH_CLAIMED real journal append precedes guarded context/current publish. claim FRESH only after witness publish and _fence; originalcontext/request4 equality rechecked. Partial claim ACK failure cannot become fresh retry.",
+    "file_guard": "Operations only closed category/preexisting native Core-owned directory, fixed flat filenames, Root parent/Core UID1001,0444 one-link guarded bytes; shared directory flock and no arbitrary path. No provisioning authority in consumer.",
+    "completion": "Native AF_UNIX UID1120 socket only, typed full request correlation/root claim, actual _fence for current positive; late/revoked outcome becomes UNKNOWN; durable terminal/witness before ACK. Runner result is correlated DATA only and cannot append completion/activate/account/retire debt.",
+    "recovery": "Replays actual journal, unresolved lifecycles -> UNKNOWN, rewrites only owned matching current slot, never RUN/CLI/erase/reinitialize. Protected foreign/unproven lifecycle refused.",
+    "retry_projection": "Actual verified chain, latest HUMAN remove and exact INTENT/PUBLISHED/CLAIMED/TERMINAL lineage, same add/admin/request hashes, cleanup NOT_STARTED +NONE_PROVEN+no phases/Root claim/home change. New HUMAN consumes prior eligibility, no blanket duplicate permission. Generic _Projection behavior preserved according to packet proof.",
+    "V4_interop": "RUN/CANCEL four original time fields match Root V2/UID frozen contracts; result/root terminal excludes them because context SHA binds original. Same canonical format/purpose/nonce/hash/UID fields; no new UID/rootbirth grant."
+  },
+  "test_and_acceptance_bounds": {
+    "whole_modules": 3,
+    "literal_cases_UNRUN": 59,
+    "selector_preflight_only": [
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_policy_digest_is_semantic_not_observation_timestamp_authority",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_approved_policy_data_refuses_invalid_budget_even_with_rehashed_body",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_rehashed_desired_policy_cannot_replace_observed_identity_or_missing_registration",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_decoded_result_cannot_complete_through_wrong_native_peer",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_journal_rejects_unowned_human_lineage_before_any_intent_or_context",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_server_runner_report_data_cannot_create_completion_or_disconnect_owner",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_retirement_failure_is_visible_after_original_runtime_cleanup",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_optional_empty_policy_preserves_observed_installation_data",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_optional_owner_construction_is_lazy_and_unexpected_policy_errors_are_not_hidden",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_same_clock_publication_refuses_rollback_from_original_admission",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_equal_reading_foreign_clock_cannot_replace_captured_operation_domain",
+      "tests/unit/brain/test_account_operation_journal.py::test_publication_hash_is_obtained_after_real_append_and_human_record_is_unchanged",
+      "tests/unit/brain/test_account_operation_journal.py::test_missing_stage_predecessor_or_evidence_is_not_journalable",
+      "tests/unit/brain/test_account_operation_journal.py::test_explicit_new_human_remove_preserves_tombstone_after_known_not_started_prefix",
+      "tests/unit/brain/test_account_operation_journal.py::test_removed_account_retry_never_accepts_missing_or_forged_completion_prefix",
+      "tests/unit/brain/test_account_operation_wire.py::test_new_run_and_cancel_roundtrip_without_changing_legacy_signout",
+      "tests/unit/brain/test_account_operation_wire.py::test_closed_request_rejects_unregistered_or_renewed_identity",
+      "tests/unit/brain/test_account_operation_wire.py::test_extra_ready_flag_and_unhashable_discriminator_do_not_decode",
+      "tests/unit/brain/test_account_operation_wire.py::test_refusal_data_cannot_be_promoted_into_success",
+      "tests/unit/brain/test_account_operation_wire.py::test_current_cannot_renew_or_substitute_original_request_deadline",
+      "tests/unit/brain/test_account_operation_wire.py::test_captured_signedout_exit_one_is_valid_data_but_not_a_native_proof",
+      "tests/unit/brain/test_account_operation_wire.py::test_positive_result_cannot_hide_failed_phase_or_wrong_physical_effect",
+      "tests/unit/brain/test_account_operation_wire.py::test_wire_encoder_refuses_unsafe_extra_fields_instead_of_dropping_them",
+      "tests/unit/brain/test_account_operation_wire.py::test_protected_context_grammar_carries_original_lineage_and_rejects_extra_payload"
+    ],
+    "reserved_request_absent": true,
+    "labels": "Tests explicitly distinguish synthetic lifecycle/policy/result DATA from actual journal IO and real wrong-UID socket refusal. These are not native1001/1120/Root0 positive proof or protected-mount/factory authority.",
+    "old_accounts_causal": "Packet explicitly overlays new codec with OLD accounts producer; old unknown-record import failure is not the intended causal witness. No test run by reviewer.",
+    "required_remaining": [
+      "Native positive actual PortalSession/journal/clock/current/claim/fsync factory composition",
+      "Cancellation append/retirement failures and provider-wide interlock causal controls above",
+      "Paired native clean-completion/late-cancel race with genuine closed provenance",
+      "Root/SafeBox/current protected operations category and genuine capture/policy publisher parents",
+      "Integrated batch review, affected architecture/TW1, authoritative current whole native gates, verified merges/release/deploy/full H2/P6 acceptance"
+    ]
+  },
+  "Root_preliminary_disposition": "Root accepted cancellation publication concern and will preclaim paired E11 V2 after final report. No code changes authorized/performed by reviewer.",
+  "consumer_packets_unchanged": "Root V2 30a0/0ca2 and UID final frozen inputs only read, never adopted or modified."
+}

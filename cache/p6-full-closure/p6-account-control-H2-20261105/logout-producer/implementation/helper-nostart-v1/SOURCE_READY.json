@@ -1,0 +1,48 @@
+{
+  "status": "SOURCE_READY_FOR_INDEPENDENT_REVIEW_ONLY; NOT_SELFCLOSED; ALL_NATIVE_UNRUN",
+  "claim_main": "d8238aeb6; origin/main containment verified",
+  "claim_sha256": "e93f2af9ea289a97e047e97be2fc63cf7608e0a833dcc77bb56c8a6f0c20dec4",
+  "parent_UIDV3_ready": "058bdcc40054897907ced58c875afb6bdae39e49fc15bbbad658cf2967741298",
+  "parent_packet_all12_pins_unchanged": true,
+  "source_pins": {
+    "tests/safebox/attestd/test_helper_client.py": "dcd0dc70daa84cb3dd4141ab050e0fb76668b4b756ef324d3932e3eb897e2ecd",
+    "src/trader_safebox/attestd/helper_client.py": "dec352ce6ff9ec7bf444c8c93fe2719d2fab726b3c38936b45a365091a1f3ae8"
+  },
+  "original_pins": {
+    "tests/safebox/attestd/test_helper_client.py": "a48ff75d02401a15021bed9bfc6edeea400346f091fe4ffece5d9cdff7e3ffb4",
+    "src/trader_safebox/attestd/helper_client.py": "e8aa42aed5082c00d1f8bbc7e3e47081677a8962dd159ef26f1bfa1beae02b61"
+  },
+  "numstat": {
+    "tests/safebox/attestd/test_helper_client.py": {
+      "sha256": "dcd0dc70daa84cb3dd4141ab050e0fb76668b4b756ef324d3932e3eb897e2ecd",
+      "original_sha256": "a48ff75d02401a15021bed9bfc6edeea400346f091fe4ffece5d9cdff7e3ffb4",
+      "added": 205,
+      "deleted": 0,
+      "whole_lines": 571
+    },
+    "src/trader_safebox/attestd/helper_client.py": {
+      "sha256": "dec352ce6ff9ec7bf444c8c93fe2719d2fab726b3c38936b45a365091a1f3ae8",
+      "original_sha256": "e8aa42aed5082c00d1f8bbc7e3e47081677a8962dd159ef26f1bfa1beae02b61",
+      "added": 38,
+      "deleted": 8,
+      "whole_lines": 1569
+    }
+  },
+  "whole_changed_lines": 251,
+  "statics": "Ruff check+format2 GREEN; mypy strict2 GREEN; host static only. Earlier raw Ruff/mypy/line-ending failures preserved FIRST/SECOND/THIRD, no native result.",
+  "AST": "All old whole test function/assert/payload AST exact; only __init__,_grant,_start,_abandon_start production AST changed; actual Root connect/endpoint/authentication and all other helper+UID methods held.",
+  "ordinary_cases": 39,
+  "new_cases": 7,
+  "manual_Root_schedules": 2,
+  "actual_plans": {
+    ".cache/brain-design/PLAN.md": "c588a63edf99ea01bb27a813451f146785e800fd7e0fbd63a33059612b22cbdc",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "proof_sha256": "3b6905ada12875df0982005b35cead5935a941cb668dbc2cf15f5fd35259ded7",
+  "native_plan_sha256": "913ce5e5225d82437563aa21e9ace322dbc31f9bf664a34f41592b7c46f3a135",
+  "freeze_sha256": "e54504568908c8cfb762b76471a9047f6e4e4a3a754bb72e021cf42e65371d69",
+  "patch_sha256": "b8431c38438053c4908e299e36a6b13fe9fbba0fae6da8fa5128e58feb175e31",
+  "integration": "Separate stacked helper repair only. Parent UID/Root/E11/image/topology/capture acceptance remains pending; Root owns later union44+MANIFEST updates.",
+  "limitations": "No native tests or proof executed. No deadline/UID/purpose/wire field change, no generic clean exception assumption, no clearing HELD. Review exact pending receipt lifetime and repeated cancellation before adoption."
+}

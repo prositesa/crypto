@@ -1,0 +1,36 @@
+[
+  {
+    "name": "deploy/router/supervisor_image.py",
+    "action": [
+      "check"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "name": "deploy/router/supervisor_image.py",
+    "action": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "name": "scripts/deploy/build_image_context.py",
+    "action": [
+      "check"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "name": "scripts/deploy/build_image_context.py",
+    "action": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  }
+]

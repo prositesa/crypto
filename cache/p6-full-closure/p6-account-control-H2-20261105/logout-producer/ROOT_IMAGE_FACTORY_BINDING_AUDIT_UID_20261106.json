@@ -1,0 +1,122 @@
+{
+  "status": "READONLY_SOURCE_INPUT_AUDIT_NOT_NATIVE_ACCEPTANCE",
+  "head": "60abde459d105332a07ff2518aa62757930e41db",
+  "prior_preflight": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\v3\\IMAGE_ACCEPTANCE_INPUT_PREFLIGHT.json",
+    "sha256": "f7140468c4a5b42d3d0b118c21ca64be323fed049c0bfffd0d4ccd35154924dd"
+  },
+  "source_pins": {
+    "deploy/router/.dockerignore": "5db703916bd6afa6b9c2fdc865b4428adeb63a0d14afa669b5205015f8b19187",
+    "deploy/router/Dockerfile": "828184a650f4d289e6a1288a697dde22fbf1db3f54f5ca9c1c3c62b22e10d109",
+    "deploy/router/bootstrap.toml": "eea4bf545dc8d9ef757c031d79cd400b40441e2b9b0eb9fd401bef283094a625",
+    "deploy/router/brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+    "deploy/router/brain_root_policy.py": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33",
+    "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+    "deploy/router/entrypoint.sh": "2222c22cfae5cbe4fbc89dcc5e50584079b9db98201efc0e22d75ea0931a186d",
+    "deploy/router/health.sh": "7796ffffae17fbf81d2de21e8f785b861bd2c332cb332eae3375e037cb11f369",
+    "deploy/router/profile.sh": "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0",
+    "deploy/router/sshd_config": "74227a44821d7eaa6816e9f3337bba0594ff308b989458612ac3502d558c1e5e",
+    "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+    "deploy/router/supervisor_image.py": "5a606e3356aac209e4ae000025f5923aadd6cf814faa0de1d448fe02ab32b860",
+    "deploy/router/wrappers.sh": "990e780fd11f0586e69410567ca8e2ed125a8300e7f14b852c09a19ec385631c",
+    "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "scripts/container_checks.py": "53ec803fc41919b10d4641a36da8aa159eca8908836cd91e33ecd1a16a539250",
+    "scripts/deploy/build_image_context.py": "e945514adbaefa844f1170345eae04d52bffa38d28cdb396446acf03955f53a8",
+    "src/trader_safebox/data/MANIFEST.toml": "0d4cc07006492e111109b3c460717385abe6ce98e395ac6b5c60df76f5c47b1c",
+    "tests/unit/deploy/test_container_checks.py": "9a46385602d9e444135fd8fdd8c90170a00e2b642d22c88968d28e85fda1edd6",
+    "tests/unit/deploy/test_image_context.py": "c6524bda48e40e73c74be84a9e69eee3522c15e152dec1a9f976b302504e7a35"
+  },
+  "missing_source_inputs": [
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/brain_account_operations.py",
+    "deploy/router/brain_clock_probe.py",
+    "deploy/router/brain_runtime_policy.py",
+    "deploy/router/brain_startup.py",
+    "deploy/router/brain_startup_coordinator.py",
+    "deploy/router/release_manifest.py"
+  ],
+  "missing_runtime_bindings": {
+    "/usr/local/lib/trader-vps/brain_account_operations.py": "deploy/router/brain_account_operations.py",
+    "/usr/local/lib/trader-vps/brain_account_homes.py": "deploy/router/brain_account_homes.py",
+    "/usr/local/lib/trader-vps/brain_clock_probe.py": "deploy/router/brain_clock_probe.py",
+    "/usr/local/lib/trader-vps/brain_startup.py": "deploy/router/brain_startup.py",
+    "/usr/local/lib/trader-vps/brain_runtime_policy.py": "deploy/router/brain_runtime_policy.py",
+    "/usr/local/lib/trader-vps/brain_startup_coordinator.py": "deploy/router/brain_startup_coordinator.py",
+    "/usr/local/sbin/trader-brain": "deploy/router/wrappers.sh",
+    "/usr/local/sbin/trader-release": "deploy/router/supervisor_image.py"
+  },
+  "aliases": {
+    "/usr/local/sbin/trader-brain": "deploy/router/wrappers.sh",
+    "/usr/local/sbin/trader-release": "deploy/router/supervisor_image.py"
+  },
+  "build_flow": [
+    "build_image_context.context_files verifies frozen inventory and exact four lock-approved wheels; emits 20 router members plus lock,4 wheels,context-manifest (26 outputs).",
+    "Docker copies all six missing runtime modules and both aliases. release_manifest.py is build-only; do not invent final baked path.",
+    "Docker copies wheel files into /opt/wheels/safebox but not context-manifest or lock.",
+    "brain_release authenticates signed export MANIFEST and exact wheel closure separately; supervisor InstallationOwner retains native immutable source identities and alias byte equality, not external reviewed-source approval."
+  ],
+  "wheel_requirements": [
+    [
+      "cffi",
+      "2.1.1"
+    ],
+    [
+      "cryptography",
+      "50.0.2"
+    ],
+    [
+      "pycparser",
+      "3.0"
+    ],
+    [
+      "websockets",
+      "17.2"
+    ]
+  ],
+  "fixture_qualification": {
+    "whole_image_context": "synthetic wheel-format DATA; explicitly not package/build/install approval",
+    "retained_roots": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\root\\fixture-v3",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\claude-integrated-review-pr48-20261105\\high1-repair\\native-root-remedy-b0f"
+    ],
+    "physical_approved_arm_wheelhouse": "NOT_LOCATED_BY_THIS_BOUNDED_AUDIT; no download or installation; require exact four filenames/bytes/lock hashes before actual ARM factory",
+    "h1_x86_fixture": "hostlocked dependencies in fresh fixture venv: Root x86 DAC only; cannot substitute for actual ARM four-wheel image closure"
+  },
+  "ownership": {
+    "Claude": [
+      "scripts/container_checks.py",
+      "tests/unit/deploy/test_container_checks.py",
+      "deploy/router/brain_clock_probe.py",
+      "deploy/router/brain_root_policy.py",
+      "tests/unit/deploy/test_image_context.py",
+      "deploy/router/brain_startup_coordinator.py"
+    ],
+    "Root": [
+      "deploy/router/Dockerfile",
+      "scripts/deploy/build_image_context.py",
+      "deploy/router/supervisor_image.py",
+      "src/trader_safebox/data/MANIFEST.toml"
+    ]
+  },
+  "minimum_next_goal": {
+    "owner": "Claude existing binding consumer, not duplicate Root repair",
+    "source_test_lease": [
+      "scripts/container_checks.py",
+      "tests/unit/deploy/test_container_checks.py"
+    ],
+    "required_binding": [
+      "exact generated 20-source closure including build-only release_manifest",
+      "all baked module paths and both aliases",
+      "mandatory exact four wheel file census/digests against actual context manifest and lock",
+      "missing evidence cannot PASS; retain existing image/layer/native architecture guards"
+    ],
+    "Root_followup": "After final assembled source, refresh SafeBox MANIFEST hashes and frozen source/context evidence. Existing builder/Docker already supply modules/aliases; no production mode/grant/factory waiver justified by current findings. If consumer requires embedded context-manifest/lock then request explicit Docker/builder lease as separate evidenced dependency before edits."
+  },
+  "actual_factory_prerequisites": [
+    "same final reviewed source and exact wheels/bundle release receipts",
+    "native protected topology/current policy/Core context/UID peer positivePID/birth/clock factory qualification",
+    "optional captured logout registration absent remains capability HELD; no invented eligibility",
+    "authoritative native image/rootfs/full-layer checks and full gates remain open"
+  ],
+  "checks": "AST/read-only only; no tests/imports/build/download/native/credentials/source changes"
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "path": "tests/unit/brain/test_account_operation_control.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/safebox/attestd/test_account_execution.py",
+    "exit": 1,
+    "output": "pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement\n   --> tests\\safebox\\attestd\\test_account_execution.py:644:5\n    |\n642 |       with pytest.raises(root.OperationRefusedError):\n643 |           root.registered_profile(provider, selected.version, data)\n644 | /     with pytest.raises(ProfileError):\n645 | |         parsed = parser._operation_registration(registration)\n646 | |         replace(selected, account_operation_registration=parsed)\n    | |________________________________________________________________^\n\nunused-unpacked-variable: Unpacked variable `row` is never used\n   --> tests\\safebox\\attestd\\test_account_execution.py:654:5\n    |\n652 |     provider: str, fault: str\n653 | ) -> None:\n654 |     row, table = _same_registration_data(provider)\n    |     ^^^\n655 |     registered = table.account_operation_profile(provider)\n656 |     clock = SystemClock()\n    |\nhelp: Prefix it with an underscore or any other dummy variable pattern\n\nFound 2 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_core_rpc.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_execution.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_protocol.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/helper_client.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/protocol.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/runtime.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/server.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/spawn_profile.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_harness/supervisor/account_control.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_harness/supervisor/control_worker.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  }
+]

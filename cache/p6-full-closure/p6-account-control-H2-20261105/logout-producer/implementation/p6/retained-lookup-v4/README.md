@@ -1,0 +1,7 @@
+Retained LOOKUP V4 cache-only proposal. Three complete files; no actual tree edits or native execution.
+
+Metadata only: no RUN/cancel/delete/claim/create/CLI/currentpermit, no retry permission, no physical/Core debt retirement. Old boot and original operation deadline are historical DATA. FOUND returns the exact retained terminal object and canonical wire SHA without newline; initial claim SHA includes its stored newline. ABSENT is verified existing empty namespace only; damage/incomplete records are UNRESOLVED/HELD.
+
+The actual protected brain.runtime-policy.v1 supplies the original metadata frame budget. Helper, operator, observer, full-prefix FD revalidation, current-release checks and nonblocking reply share one absolute cap, with monotonic rollback checks. Cleanup allowance contains only the owned observer. No hard wall is claimed over uninterruptible kernel I/O or JSON parsing; checks occur between existing bounded per-file operations. No new arbitrary history cap, crypto, schema or credential source.
+
+All original named function ASTs and original lifecycle assertions are exact, except the actual helper dispatch insertion. Whole ordinary module has 13 cases, 8 new. Twelve explicit RootFS controls use terminal DATA and actual filesystem custody; these are not production factory or UID1120/capture/release approval. All native work remains UNRUN. Root owns final image/manifest binding and future strict driver extension.

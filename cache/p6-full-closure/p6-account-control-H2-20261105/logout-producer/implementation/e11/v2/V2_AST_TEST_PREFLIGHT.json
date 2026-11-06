@@ -1,0 +1,143 @@
+{
+  "status": "AST_ONLY_NOT_EXECUTED",
+  "whole_original3_modules_named_nodes_exact": {
+    "tests/unit/brain/test_account_operation_current_rpc.py": {
+      "policy_data": true,
+      "test_policy_digest_is_semantic_not_observation_timestamp_authority": true,
+      "test_approved_policy_data_refuses_invalid_budget_even_with_rehashed_body": true,
+      "test_rehashed_desired_policy_cannot_replace_observed_identity_or_missing_registration": true,
+      "test_decoded_result_cannot_complete_through_wrong_native_peer": true,
+      "test_actual_journal_rejects_unowned_human_lineage_before_any_intent_or_context": true,
+      "test_actual_server_runner_report_data_cannot_create_completion_or_disconnect_owner": true,
+      "test_retirement_failure_is_visible_after_original_runtime_cleanup": true,
+      "test_optional_empty_policy_preserves_observed_installation_data": true,
+      "test_optional_owner_construction_is_lazy_and_unexpected_policy_errors_are_not_hidden": true,
+      "test_same_clock_publication_refuses_rollback_from_original_admission": true,
+      "test_equal_reading_foreign_clock_cannot_replace_captured_operation_domain": true
+    },
+    "tests/unit/brain/test_account_operation_journal.py": {
+      "intent_data": true,
+      "test_publication_hash_is_obtained_after_real_append_and_human_record_is_unchanged": true,
+      "test_missing_stage_predecessor_or_evidence_is_not_journalable": true,
+      "_human_remove": true,
+      "_known_not_started_remove_prefix": true,
+      "test_explicit_new_human_remove_preserves_tombstone_after_known_not_started_prefix": true,
+      "test_removed_account_retry_never_accepts_missing_or_forged_completion_prefix": true
+    },
+    "tests/unit/brain/test_account_operation_wire.py": {
+      "request_data": true,
+      "result_data": true,
+      "test_new_run_and_cancel_roundtrip_without_changing_legacy_signout": true,
+      "test_closed_request_rejects_unregistered_or_renewed_identity": true,
+      "test_extra_ready_flag_and_unhashable_discriminator_do_not_decode": true,
+      "test_refusal_data_cannot_be_promoted_into_success": true,
+      "test_current_cannot_renew_or_substitute_original_request_deadline": true,
+      "completed_data": true,
+      "test_captured_signedout_exit_one_is_valid_data_but_not_a_native_proof": true,
+      "test_positive_result_cannot_hide_failed_phase_or_wrong_physical_effect": true,
+      "test_wire_encoder_refuses_unsafe_extra_fields_instead_of_dropping_them": true,
+      "test_protected_context_grammar_carries_original_lineage_and_rejects_extra_payload": true
+    }
+  },
+  "old59_cases_held": true,
+  "whole89_cases_UNRUN": true,
+  "literal_functions": 36,
+  "reserved_request_absent": true,
+  "V1_freeze_all_pins_held": true,
+  "V2_delta7paths": {
+    "src/trader/agent/brain/runtime.py": {
+      "added": 41,
+      "deleted": 5
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "added": 100,
+      "deleted": 0
+    },
+    "src/trader/sys/service/brain_account_operation.py": {
+      "added": 269,
+      "deleted": 46
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "added": 3,
+      "deleted": 0
+    },
+    "tests/unit/brain/test_account_operation_current_rpc.py": {
+      "added": 364,
+      "deleted": 4
+    },
+    "tests/unit/brain/test_account_operation_journal.py": {
+      "added": 151,
+      "deleted": 1
+    },
+    "tests/unit/brain/test_account_operation_wire.py": {
+      "added": 80,
+      "deleted": 0
+    }
+  },
+  "whole_goal_vs9eb_all_informative": {
+    "src/trader/agent/brain/accounts.py": {
+      "added": 186,
+      "deleted": 2
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "added": 105,
+      "deleted": 2
+    },
+    "src/trader/sys/service/brain.py": {
+      "added": 15,
+      "deleted": 3
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "added": 374,
+      "deleted": 4
+    },
+    "src/trader/sys/service/brain_account_operation.py": {
+      "added": 1081,
+      "deleted": 0
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "added": 50,
+      "deleted": 5
+    },
+    "src/trader/sys/service/brain_installation.py": {
+      "added": 161,
+      "deleted": 0
+    },
+    "src/trader/sys/service/brain_status_rpc.py": {
+      "added": 82,
+      "deleted": 4
+    },
+    "src/trader/sys/service/server.py": {
+      "added": 2,
+      "deleted": 0
+    },
+    "src/trader_domain/brain_adminwire.py": {
+      "added": 6,
+      "deleted": 2
+    },
+    "src/trader_domain/brain_records.py": {
+      "added": 85,
+      "deleted": 1
+    },
+    "src/trader_domain/brain_wire.py": {
+      "added": 358,
+      "deleted": 1
+    },
+    "tests/unit/brain/test_account_operation_current_rpc.py": {
+      "added": 664,
+      "deleted": 0
+    },
+    "tests/unit/brain/test_account_operation_journal.py": {
+      "added": 464,
+      "deleted": 0
+    },
+    "tests/unit/brain/test_account_operation_wire.py": {
+      "added": 380,
+      "deleted": 0
+    }
+  },
+  "whole_goal_add_delete": 4037,
+  "unchanged_Domain_wire_sha256": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682",
+  "unchanged_accounts_retry_sha256": "911885d035b04485071f918b8a5d9b3c414c6daebaadbb35669e15701aa69931",
+  "native": "UNRUN"
+}

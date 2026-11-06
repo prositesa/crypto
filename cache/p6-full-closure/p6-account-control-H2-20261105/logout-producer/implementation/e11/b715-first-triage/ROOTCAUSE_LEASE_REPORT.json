@@ -1,0 +1,120 @@
+{
+  "status": "ACTUAL_NATIVE_RED_TRIAGE; MIXED_FIXTURE16_AND_PRODUCTION1; NO_REPAIR_OR_RUN",
+  "source_head": "b715586a7bb497a7b0252e17f74f2edb451bdd94",
+  "source_archive_sha256": "386bb0c5bd5edc176afcba5939936d1e969ecebe0814795b8a7611d6f57b3313",
+  "manifest_sha256": "c1a5d370ddfd26b0b88684fc255a921496e3c4910cd464237754437fb654dc31",
+  "source_pins": {
+    "src/trader/agent/brain/journal.py": "2fdf45d1dd52c953592ae067cb1b91f9ffca53147adec8a0c564d6d05acf69b4",
+    "src/trader_domain/brain_records.py": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99",
+    "src/trader/sys/service/brain_account_operation.py": "9bfa7e3fb01cbbcdd834f8863f4337039d0a6e43cd70f07997dc2c6852f08389",
+    "tests/unit/brain/test_journal.py": "a5ff6b5642469190e20fbd08e6d5eb50e106bc38611bb5ce5771abeec4687098",
+    "tests/unit/brain/test_account_operation_current_rpc.py": "e57958f64b768d5d39b0604e8208c58d96d39f74226b9ef27b794cbaa385f7a8",
+    "tests/unit/brain/test_account_operation_journal.py": "172a701e14f8db9bd061c7883a62cd475a5c77a2ae818502b767494b9de97ef3"
+  },
+  "native_log_sha256": "477642a13ec67fd68e526533d81a8bcb00e06d11914e50b26850e7c8ad22b8fa",
+  "actual_result_sha256": "616f2ea771d679d7de7618266b3a71a03b62344ffe9f3851901b5e28404bca92",
+  "counts": {
+    "passed": 320,
+    "failed": 24,
+    "target_Core_failed": 17,
+    "shared_fixture_validation_failures": 16,
+    "production_checkpoint_failure": 1,
+    "other_UID_owner_failures": 7
+  },
+  "failed_core_selectors": [
+    "tests/unit/brain/test_account_operation_journal.py::test_publication_hash_is_obtained_after_real_append_and_human_record_is_unchanged",
+    "tests/unit/brain/test_account_operation_journal.py::test_different_account_provider_busy_refuses_before_any_human_effect[brain.account.remove]",
+    "tests/unit/brain/test_account_operation_journal.py::test_different_account_provider_busy_refuses_before_any_human_effect[brain.account.signout]",
+    "tests/unit/brain/test_account_operation_journal.py::test_different_account_provider_busy_refuses_before_any_human_effect[brain.account.activate]",
+    "tests/unit/brain/test_account_operation_journal.py::test_different_account_provider_busy_refuses_before_any_human_effect[brain.signin.start]",
+    "tests/unit/brain/test_account_operation_journal.py::test_durable_unknown_provider_debt_survives_empty_local_pending",
+    "tests/unit/brain/test_account_operation_journal.py::test_late_cancel_retained_lookup_requires_exact_closed_prefix_and_native_absence[none]",
+    "tests/unit/brain/test_account_operation_journal.py::test_late_cancel_retained_lookup_requires_exact_closed_prefix_and_native_absence[unknown]",
+    "tests/unit/brain/test_account_operation_journal.py::test_late_cancel_retained_lookup_requires_exact_closed_prefix_and_native_absence[wrong-request]",
+    "tests/unit/brain/test_account_operation_journal.py::test_late_cancel_retained_lookup_requires_exact_closed_prefix_and_native_absence[old-admitted-current]",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_native_permits_retire_before_real_journal_io_refusal_and_c_is_attempted[False]",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_native_permits_retire_before_real_journal_io_refusal_and_c_is_attempted[True]",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_retirement_retry_is_not_shortcircuited_by_local_revocation",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_old_retirement_never_deletes_newer_current_and_rejects_read_barrier_swap",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_external_transition_retires_native_permit_and_preserves_local_cleanup_on_io_failure[switch]",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_external_transition_retires_native_permit_and_preserves_local_cleanup_on_io_failure[revoke]",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_recovery_retires_native_permit_before_unknown_journal_append"
+  ],
+  "fixture16": {
+    "actual_trace": "Seven current_rpc and nine journal cases fail in lifecycle_files_data at test_account_operation_current_rpc.py:391 before lifecycle test-body witnesses. INTENT model_validate dict omits required nullable context_sha256/start_nonce/request/result. Required nullable is not optional default.",
+    "production_comparison": "Actual AccountOperationOwner.prepare INTENT constructor explicitly supplies all4 None; _record supplies all4 actual/null values and recover reuses existing validated record bodies. Native trace does not implicate those constructors; do not alter them.",
+    "repair": "Only shared DATA helper INTENT dictionary: explicit four None fields required by existing exact INTENT schema. Preserve all payloads/assertions, existing lifecycle native files/lineage/body checks and no favorable Root/custody facts. Do not modify Domain schema/defaults or individual16 assertion bodies."
+  },
+  "production1": {
+    "selector": "tests/unit/brain/test_account_operation_journal.py::test_publication_hash_is_obtained_after_real_append_and_human_record_is_unchanged",
+    "trace": "Original publication/hash test appends real HUMAN, INTENT, PUBLISHED, DISPATCH_CLAIMED using genuine journal then checkpoint raises JOURNAL_BROKEN at journal.py:208. This is not missing fixture fields; its intent_data already supplies4 nulls.",
+    "source_cause": "AccountOperationRecordV1 inherits v1, but ACCOUNT_OPERATION is new RecordKind outside closed LegacyRecordKind18. _checkpoint chooses CheckpointRecordV2 only when any entry.record.v==TERMINAL_RECORD_VERSION2; otherwise _kind_counts passes ACCOUNT_OPERATION to legacy18 KindCount and raises validation. Public checkpoint catches it as JOURNAL_BROKEN. Existing state_digest merely hashes actual provider state and ignores operation kind; source cause is count routing.",
+    "writer_reader_consistency": "_check_checkpoint independently uses same v2-only predicate at journal.py:319. Changing writer alone would cause reopen/replay refusal. _day_for delegates _checkpoint for day roll; no duplicate day-roll writer logic needed. Route both writer and reader to EXISTING modern checkpoint/count representation when prefix contains a nonLegacy18 kind, while retaining actual legacy-only v1 behavior and existing v2-record routes.",
+    "do_not_change": [
+      "LegacyRecordKind18 membership",
+      "KindCount/RecordKind/schema/defaults",
+      "AccountOperationRecordV1 version/framekind",
+      "payload/assertion/oracle to avoid checkpoint",
+      "financial/state hash checks"
+    ],
+    "bounded_confidence": "Actual native checkpoint failure plus deterministic source type/predicate mismatch; no direct inner exception run/reproduction performed by reviewer."
+  },
+  "proposed_precise_lease": {
+    "production": [
+      "src/trader/agent/brain/journal.py"
+    ],
+    "whole_tests": [
+      "tests/unit/brain/test_journal.py",
+      "tests/unit/brain/test_account_operation_current_rpc.py"
+    ],
+    "retain_without_edit": [
+      "tests/unit/brain/test_account_operation_journal.py",
+      "src/trader_domain/brain_records.py",
+      "src/trader/sys/service/brain_account_operation.py"
+    ],
+    "reason": "Small cohesive repair: journal native public count-routing contract with shared fixture16 correction. All original whole tests preserved. Existing publication failed selector is unchanged consumer oracle. New journal tests must actual append/checkpoint/reopen/day roll with ACCOUNT_OPERATION and current native counts, not invoke private helper mirror. Parent must claim extra source/test paths before authoring."
+  },
+  "native_next_plan": {
+    "failed_scope_only": [
+      "tests/unit/brain/test_account_operation_journal.py::test_publication_hash_is_obtained_after_real_append_and_human_record_is_unchanged",
+      "tests/unit/brain/test_account_operation_journal.py::test_different_account_provider_busy_refuses_before_any_human_effect[brain.account.remove]",
+      "tests/unit/brain/test_account_operation_journal.py::test_different_account_provider_busy_refuses_before_any_human_effect[brain.account.signout]",
+      "tests/unit/brain/test_account_operation_journal.py::test_different_account_provider_busy_refuses_before_any_human_effect[brain.account.activate]",
+      "tests/unit/brain/test_account_operation_journal.py::test_different_account_provider_busy_refuses_before_any_human_effect[brain.signin.start]",
+      "tests/unit/brain/test_account_operation_journal.py::test_durable_unknown_provider_debt_survives_empty_local_pending",
+      "tests/unit/brain/test_account_operation_journal.py::test_late_cancel_retained_lookup_requires_exact_closed_prefix_and_native_absence[none]",
+      "tests/unit/brain/test_account_operation_journal.py::test_late_cancel_retained_lookup_requires_exact_closed_prefix_and_native_absence[unknown]",
+      "tests/unit/brain/test_account_operation_journal.py::test_late_cancel_retained_lookup_requires_exact_closed_prefix_and_native_absence[wrong-request]",
+      "tests/unit/brain/test_account_operation_journal.py::test_late_cancel_retained_lookup_requires_exact_closed_prefix_and_native_absence[old-admitted-current]",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_native_permits_retire_before_real_journal_io_refusal_and_c_is_attempted[False]",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_native_permits_retire_before_real_journal_io_refusal_and_c_is_attempted[True]",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_retirement_retry_is_not_shortcircuited_by_local_revocation",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_old_retirement_never_deletes_newer_current_and_rejects_read_barrier_swap",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_external_transition_retires_native_permit_and_preserves_local_cleanup_on_io_failure[switch]",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_external_transition_retires_native_permit_and_preserves_local_cleanup_on_io_failure[revoke]",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_recovery_retires_native_permit_before_unknown_journal_append"
+    ],
+    "additional_actual_public_journal_oracles": [
+      "tests/unit/brain/test_journal.py::test_append_is_native_hash_chain_and_actual_reopen_preserves_literal_state",
+      "tests/unit/brain/test_journal.py::test_daily_rotation_has_real_checkpoint_anchor_counts_and_one_continuous_native_chain",
+      "tests/unit/brain/test_journal.py::test_native_hash_valid_checkpoint_still_must_match_prefix_aggregates_and_state",
+      "tests/unit/brain/test_journal.py::test_archived_day_without_checkpoint_is_refused_even_with_a_valid_cross_day_chain",
+      "tests/unit/brain/test_journal.py::test_failed_state_strategy_never_acknowledges_checkpoint_or_changes_bytes"
+    ],
+    "new_needed": "Meaningful real journal append+manual checkpoint+reopen and next-day append/roll+reopen after operation v1 newkind; legacy-only v1 remains exact and existing terminalv2 remains exact. Add no truncation/cap/default or favorable fixture authority. Preflight selectors AST/reservedrequest after authoring; native by Root only.",
+    "passing_scope": "All320 bounded passes retained. Do not replay passing modules or call whole gate/whole phase accepted;7UIDfailed remain separately owned."
+  },
+  "execution_snapshot": {
+    "git_inventory_files": 2284,
+    "native_pack_files": 2283,
+    "excluded_count": 1,
+    "excluded_reason": {
+      "secret name": 1
+    },
+    "excluded_path": "deploy/router/bootstrap.toml: sole tracked basename matching existing secret-name filter bootstrap.toml; archive2284 preserved. Do not read its content or relax filter.",
+    "native_platform": "aarch64 Python3.14.8; complete true inner result and outer strict RED",
+    "cleanup": "Actual outer summary router.removed=true; saved exact summary and native router-result, not inferred from inner complete.",
+    "outer_head_caveat": "Outer summary head=unknown while archive/result frozen source identity is b715586a; source archive and local manifest pins are authoritative bounded basis, no clean-currentGit/wholepack acceptance inferred."
+  },
+  "actions": "Read-only source/log/AST; copied evidence only under existing cache packet. No E11 source, branch, HANDOFF, tests/native, Domain schema or production edits."
+}

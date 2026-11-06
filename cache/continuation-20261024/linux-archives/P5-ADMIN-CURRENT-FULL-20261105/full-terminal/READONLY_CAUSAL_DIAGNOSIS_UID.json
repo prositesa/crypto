@@ -1,0 +1,64 @@
+{
+  "state": "READONLY_DIAGNOSIS_FULL_RED_PRESERVED_CAUSE_UNKNOWN",
+  "head": "b44e8a8ddf4d56aa71e950d6090a1c4d8c88294f",
+  "source_file_count": 2066,
+  "source_archive_sha256": "44cf5121130ae2976405e7a1ab1dad7f6667498e4eb036ea884b6eb29fa0f5d7",
+  "manifest_sha256": "94ca0feff53278ccd3f8e11b5fad368ac1d60d09d644566673b60a7e3e5e044d",
+  "whole_log_sha256": "8e76e441c93f5c9a07798df555614f78db25f83bffd5666a148ef78915b9bb8d",
+  "legA_log_sha256": "7bdb412da2f7091967b646fd7def1a1b3e2e24ce7f318b4017562e1f5db8b006",
+  "legB_log_sha256": "d0c978a3ee0dff27f26d1cdaf332fd2820c14521ef06f28dbbc24af2e15535df",
+  "terminal_receipt_sha256": "84dc6bbe0fff726f4405b1ead809e5ecaa2379104beb85aff03786144a29353e",
+  "critical_source_pins_independently_match_manifest": {
+    "scripts/linux_uid_peer_fixture.py": "b718e261e559014bdff83b4a0cf3cd88cbdbe5438bb67e78173fd928def4d222",
+    "tests/safebox/gate/test_admission.py": "391764dad3c7b93b8064c219d2c099fe86a1280812cb9fee5e8ab4ec2212cbf0",
+    "src/trader_safebox/gate/admission.py": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+    "src/trader/store/writer_thread.py": "e0eaba7ce565231880c49a37715877a379cdd402959d89da9f5a9e7e1bc9aeff",
+    "src/trader/store/journal_db.py": "b830f34faf0b43bcb6e16a703e7bbf667ec3931bd746fad2d643dd29b2008226",
+    "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+    "tests/unit/execution/test_reservations_handoff.py": "bc8cf1986fc2d3e8f2b12e9d05aae72d1d7c4aaaed939282c4e3d66612175649",
+    "tests/unit/execution/test_engine.py": "9292ceeb726ea6d6e6276b3c8b4f612d0f363db60543dad35e7f042ceb80fc53",
+    "tests/unit/execution/test_native_oms_outcome.py": "09df673329a000e47966d783b3fe6b05c90b222c300b529d39e02d88854721b5",
+    "src/trader/execution/engine.py": "64ab29f758f21ed6bf5503c3727e89173f56ee33541eaa8e2cecc4276fc64c58",
+    "src/trader/execution/dispatch.py": "f2f06d4fd70e246cb302561c82d8ca2857c04ae473ea8990420c0c0558ae2a2f"
+  },
+  "actual_result": {
+    "tools": "GREEN per strict recorded terminal summary",
+    "A": "48152PASS/3FAIL/1documented target skip",
+    "B": "48155PASS/1documented target skip",
+    "authoritative": "RED; B clean does not upgrade A or identify cause",
+    "source_unchanged": "true in actual runner receipt, critical source independent CAS and ZIP verified"
+  },
+  "socket_failure": {
+    "selector": "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes",
+    "proven": "TimeoutError receiving first4 bytes of broker control ready frame in Sender.ready/_receive/_exact. Test never reaches listener.accept, Admission.accept or zero-read/UID assertions. Socket appears closed in formatted traceback because native_peer finally closes control during unwinding, not proof it was closed before recv.",
+    "lifecycle": "Test creates listening abstractAF_UNIX unique address/backlog1, invokes start_sender UID1001 then awaits ready before accept. Actual broker authenticates control peer, validates plan, forks; child resets signals/alarm30s, closes inheritedFDs, genuine setgroups/setresgid/setresuid then connects, sends tiny queued data, emits ready. Control timeout remains5s; default before_first0 so ready follows connect+initialsend. finally closes listener/Sender even when ready fails. Sender.pid only assigned on valid ready, so failed ready path cannot show per-child exit ACK to caller; broker still tracks/reaps child independently.",
+    "not_proven": [
+      "Broker accepted/forked this request, child UID-change/connect/send/readiness stage or timing.",
+      "Child exit status, broker reaping success or per-test native cleanup terminal; no stage/exit diagnostic in saved log.",
+      "Production admission defect, early-protected-listener close race, resource pressure, scheduling or environment cause. This listener has not accepted/admitted/refused any UID before failure."
+    ],
+    "comparison": "Existing initial-send BrokenPipe/ConnectionReset remedy is present in frozen source. This observed symptom is ready TimeoutError, not that former closedprotocol transport signature; cannot assume same cause."
+  },
+  "store_failures": [
+    {
+      "selector": "tests/unit/execution/test_engine.py::test_engine_commits_through_the_real_oms_and_native_publication_on_one_store[rejected]",
+      "proven_path": "Real engine submit->_handoff->dispatch->journal.claim_sent->_io->owner.call. Failure occurs TX2 claim before returned REST-rejection outcome/release assertions. Not evidence rejection outcome accepted incorrectly."
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome",
+      "proven_path": "Fails entering first native_fill_rig at journal.mark_sent(record.key), after native entrycommit but before constructing/yielding both Stores and before foreign-owner negative assertion. Not proof foreign Store can publish outcome."
+    }
+  ],
+  "store_normalization": {
+    "proven": "Both exact raw traces stop at DbJournal._io line101, fixed SinkFailureError(DB_WRITE_FAILED) raised fromNone. Catch covers sqlite3.Error (other than separately classified IntegrityError), StoreError, MigrationError, WriterClosedError, OSError, TimeoutError. Original type/message/code is intentionally suppressed in formatted output.",
+    "budget": "Actual shared handoff_rig constructs journal callerwait500ms and busy_timeout500ms. Writer.call submits actual owned worker and future.result(timeout=500ms). Timeout limits caller only and explicitly does NOT cancel late atomic commit (EX-16/CP-J1). A DB_WRITE_FAILED alone therefore neither proves timeout nor proves no later commit.",
+    "unknown": "Cannot distinguish queue wait/worker elapsed/FULL transaction/schema/custody/SQLite/OSError/closedwriter failure from current logs; no common cause established for either failure or socketfailure."
+  },
+  "passive_instrumentation_needed": {
+    "requires_new_Root_claim_before_any_edit": true,
+    "socket": "Existing fixture-only stages with native monotonic timestamps: broker planaccepted/fork PID; child pre/post UID/connect/send/controlready stage; errno/class and broker actualwaitstatus. Record only PID/UID/stage/bytecount/timestamps, no payload or credentials. Keep all current budgets/readiness/exit protocol/assertions unchanged; record cleanup/reap even when readyneverarrives.",
+    "store": "Nonbehavioral capture at existing normalized catch plus Writer.call/worker boundaries: original exception class and SQLite code/name, submitted/started/finished/timeout timestamps, worker job identity/state, transaction/commit/rollback outcome and later completion if caller times out. Avoid SQLparams/pathcontents/secrets. Preserve normalization, caller500/busy500, no retry/cancel/queue policy/validation change.",
+    "execution": "No instrumentation or tests performed by this audit. Root owns exact source lease/proposal, independent review and meaningful diagnostic scope scheduling. Focused nonreproduction must remain nonreproduction, not fullgate GREEN or environment proof."
+  },
+  "mutations": "Only this ignored diagnostic JSON; no source/tests/HANDOFF/memory/branches/native/credentials/transcripts touched."
+}

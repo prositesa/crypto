@@ -1,0 +1,72 @@
+{
+  "status": "COMPLETE_NEW_HUMAN_LOOKUP_ENTRY_REPLY_FRONTIER_MAP_READONLY",
+  "base": "f32470978c839e2dc3ec0c548294e58fe0cbd9ea",
+  "pins": {
+    "src/trader/sys/service/brain_admin.py": "18b5ae0c0018216502efee2d9045ec3de765d483db321c27f5ac4aa6c46ec43b",
+    "src/trader/agent/brain/accounts.py": "911885d035b04485071f918b8a5d9b3c414c6daebaadbb35669e15701aa69931",
+    "tests/unit/brain/test_admin_accounts.py": "6fcd6804a827043a2da4949504c032ec42a6901b89693c0ad5e916bd4882e381"
+  },
+  "path": [
+    {
+      "stage": "BrainAdmin.handle",
+      "frontier": "ExistingboundedAdminwire encode/decode; no journalfullprefix. Fixedwire/modelone-call beforeafter checks possible insideprivateentry aftercodec; no hardpreemptionpromise."
+    },
+    {
+      "stage": "BrainAdmin._action physical branch",
+      "frontier": "CURRENT self._files.check BEFOREretained lookup eagerlydecodesallJournalentries; must move newpurposeentry beforethis call, budgetcapture first. Nonlookup/newoperation/otherlegacyroutes keepold behavior."
+    },
+    {
+      "stage": "SettingsFile.check",
+      "frontier": "_parent +_read genuineboundedfile open/read/fsync/identity checks, then eachjournal.line/read_entry fullconfigchain. Optionalabort-only keyword checks beforeafterfile andperrealrecord decode; localsnotpublishedpartial. DefaultNone originalmandatoryalgorithm unchanged."
+    },
+    {
+      "stage": "Ownerboundedretained+lookup scheduler",
+      "frontier": "Use sameactualCorecheck/start/deadline throughverifiedglobalprefix,HUMAN/request ancestry, currentexistingSession, fixedmetadata row+relay. No oldretained_action/_entries eagerprelude. KnownUNKNOWNresult/nonemptyTERMINAL metadata only; missingrecord returnsNone tolegacynewaction afterboundedscan; unexpectedopenlegacyretainedstates preserveold semantics no neweffect."
+    },
+    {
+      "stage": "BrainAdmin._action_reply",
+      "frontier": "Fresh accounts_sha256 REQUIRED from actualAccountBook.of(journal).digest, not_state. Cannot omit/cache/mirrordigest."
+    },
+    {
+      "stage": "AccountBook.of",
+      "frontier": "Eager tuple(read_entry(entry.line()) for actualBrainJournal.replay), no callback. Needsabort atactualline/decodeandbeforeafterinmemorysnapshot. Preserveclassdispatch/defaultNone behavior."
+    },
+    {
+      "stage": "AccountBook.__init__",
+      "frontier": "Perrecord _Projection.state/account/activate; _quota bounded2lookup no histories. Projection dictsort/provideractivation tuplebuild needbeforeafter+perrowchecks. DuplicateACCOUNT_REMOVE invokes_remove_retry_completion(entries[:index]) which EAGERverify_chain fullprefix; optionalabort mustpropagateintosameownedhelper TRUEdecode/link/semanticrecordfrontiers (callbackerrorsnevercaughtasvalid/Noneproof). Alloldretryrules/math/HUMANschema unchanged."
+    },
+    {
+      "stage": "AccountBook.digest",
+      "frontier": "Allaccountrows+allactivationrows thencanonicalsha. Perrowabort beforeafter, sameexactcanonicalobject/hash. Finalsinglecanonicalencode/hash checkedbeforeafter, cannotpreemptmidcall; no newcaps/truncate."
+    },
+    {
+      "stage": "replyACK",
+      "frontier": "Use sameoriginalentry budgetcheck afterrealBookdigest/nativecurrentmetadata registration andbefore returningAdminActionStateV2. Ifexpired, no successfulreply/no newRoot effect; queuedlookupguardfixeddeadline preventsstalesend."
+    }
+  ],
+  "minimum_new_paths": [
+    "src/trader/agent/brain/accounts.py",
+    "tests/unit/brain/test_admin_accounts.py"
+  ],
+  "existing_owned_modified_API": [
+    "SettingsFile.check(*,abort:Callable[[],None]|None=None)",
+    "BrainAdmin private replayentry +_action_reply optionalcooperativecontext (alloldcalls defaultNone)",
+    "Owner private budgeted retainedprefix+schedule withsamecheck/start/deadline; originalretained_action/_entries/_closed_terminal unchanged"
+  ],
+  "new_AccountBook_API_proposed": [
+    "AccountBook.of(journal,*,abort=None)",
+    "AccountBook.__init__(entries,*,abort=None)",
+    "AccountBook.digest(*,abort=None)",
+    "private_remove_retry_completion optionalabort onlyfornewcooperativemode; defaultfullvalidator exact"
+  ],
+  "required_tests": [
+    "ActualAdminHUMANreplay spy actualSettingsFile read_entry thenClockexpiry =>onlyfirstdecode,noLOOKUP/noeffect/noACK",
+    "AbortatAccountBook actualdecode/projection/duplicateRemove chain/digest row frontier no partialbook/digest/eligibility; callbackValueError/RuntimeError preserved notconvertedtoNone",
+    "Sameactualhistory defaultNone vscooperativeaccountdigest exact, oldnegative/HUMAN/tombstone/retryoracles wholeunchanged"
+  ],
+  "limits": [
+    "No hardkernelIO/nativefsync/snapshotcopy/sort/singlecanonicalencode/hash preemption; beforeafterexpiryrefuses",
+    "Do notclaimalloldSTATUS/Adminread/historyroutes finite; newpurposeonly",
+    "Noextraaccountsfileedits beforeRootpreclaim. No native/tests/branches/HANDOFF."
+  ]
+}

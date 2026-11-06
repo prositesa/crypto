@@ -1,0 +1,31 @@
+{
+  "status": "CLOSED_0_CRITICAL_SOURCE_FINDINGS; NATIVE_UNRUN; NO_FULL_IMAGE_PROOF",
+  "ready_sha256": "a79f2946cdea94158c11074a21ce3e4e377927531b9587d10b0e3c768678c746",
+  "freeze_sha256": "085f4f69718fd86cf530ba1e273c4a8c95c46d836015f397cb28ab0f7ef905f6",
+  "whole_test_sha256": "c6524bda48e40e73c74be84a9e69eee3522c15e152dec1a9f976b302504e7a35",
+  "source_dependencies_actual_b715_pins": {
+    "tests/unit/deploy/test_image_context.py": "a31d644bbfb920dae27b34682b6215cff9158a0181c1f41efce2f129e2e17602",
+    "scripts/deploy/build_image_context.py": "e945514adbaefa844f1170345eae04d52bffa38d28cdb396446acf03955f53a8",
+    "deploy/router/Dockerfile": "828184a650f4d289e6a1288a697dde22fbf1db3f54f5ca9c1c3c62b22e10d109",
+    "deploy/router/brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+    "deploy/router/brain_account_operations.py": "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed",
+    "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6"
+  },
+  "whole_module_changed_definitions": [
+    "test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels",
+    "test_account_factory_module_cannot_be_missing_from_frozen_context"
+  ],
+  "assertions": 61,
+  "independent_conformance": "Five declared semantic changes only: homes exacte17, operator exactf789 in same strict SHA/output-size loop, router exact20, output exact26, added missing-operator param. Clock259b and all lock/wheel/TARGET/HEAD/refusal fixtures, other helpers/functions/assertions unchanged. Old closed25 name intentionally retained while assertion truthfully checks26.",
+  "actual_interface": "b715 builder ROUTER_FILES20 includes operator; actual b715 Dockerfile COPY operator0644 to protected module path. Original test local pins loop verifies actual source digest before context assembly, then output exactsource plus output manifest SHA/size. No missing fallback or unverifiable declared SHA. Pure context and synthetic wheel lock DATA is not actual build/runtime approval.",
+  "minimal_changed_scope": "UNRUN. Root adoptsONLYWHOLEfixture afterreview, freezesactualcurrentinputs and runs changedfailed/new/affected scope. No duplicateoldDocker4402 or old1FAILupgraded bystatic.",
+  "additional_affected_selectors": [
+    "tests/unit/deploy/test_image_context.py::test_pure_context_has_only_reviewed_router_and_exact_locked_arm_wheels",
+    "tests/unit/deploy/test_image_context.py::test_reordering_inputs_and_two_real_directory_copies_have_identical_bytes"
+  ],
+  "qualification_reason": "Candidate changes local pinned-map only in original failed positive and adds one existing required-map param; shared synthetic helper AST unchanged. However its source map is generated dynamically from actual builder.ROUTER_FILES, whose current20-member input includes operator. If this producer20 dependency has not already been qualified, these two positive interface controls are concretely affected: pure exact all-router/wheel/context output and deterministic real frozen directory inventory/copy/publication path exercise the additional admitted file. They are the minimal additional controls across pure and native-directory APIs, not a replay of all unrelated mutation/lock/platform/Windows controls. Reuse exact current20 evidence if already qualified.",
+  "unaffected_negative_scope": "Other required homes/clock params still delete their exact required file; no changed early refusal or missing fallback. Lock hashes/target/RECORD/platform/secret names, file-interference and Windows native metadata source paths unchanged by this fixture repair. No blanket whole-module rerun or320 replay recommended.",
+  "old_failure_bound": "Original ARM1FAIL old homes digest at fixture before builder retained; corrected fixture has not run. Git2284/native2283/excludedbootstrap/removedtrue remain original evidence, not new acceptance. Any newly exposed product error stays RED.",
+  "owner_boundary": "Claude owns separate input identity script paths; this review does not change container checks, builder, Dockerfile, MANIFEST, source adoption or acceptance rules. Source-only, no tests/imports/native/build."
+}

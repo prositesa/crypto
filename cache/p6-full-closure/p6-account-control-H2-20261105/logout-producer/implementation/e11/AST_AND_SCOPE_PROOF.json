@@ -1,0 +1,326 @@
+{
+  "base_production": "9eb067bf137fc8a87ea93c0ea14efe9932c7d9ef",
+  "files": {
+    "src/trader/agent/brain/accounts.py": {
+      "candidate_sha256": "911885d035b04485071f918b8a5d9b3c414c6daebaadbb35669e15701aa69931",
+      "lines": 489,
+      "original_sha256": "c79b51db72831cc7768993e40443e6c13760d425913636557be2a1347746a728",
+      "original_git_exact": true,
+      "old_function_count": 19,
+      "old_functions_changed": [
+        "AccountBook.__init__"
+      ],
+      "old_functions_removed": [],
+      "unchanged_old_function_count": 18
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "candidate_sha256": "2a6e369c2f018660cf06840886e7bb73f4e7dec734a13eda46708ce061e86637",
+      "lines": 2384,
+      "original_sha256": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+      "original_git_exact": true,
+      "old_function_count": 111,
+      "old_functions_changed": [
+        "BrainRuntime.__init__",
+        "BrainRuntime._installation_hold",
+        "BrainRuntime.detach",
+        "BrainRuntime.close"
+      ],
+      "old_functions_removed": [],
+      "unchanged_old_function_count": 107
+    },
+    "src/trader/sys/service/brain.py": {
+      "candidate_sha256": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6",
+      "lines": 578,
+      "original_sha256": "857b88d326fd6c9634a14cb4f7beffa78a28424416a958c4a657894a96d9c8c8",
+      "original_git_exact": true,
+      "old_function_count": 32,
+      "old_functions_changed": [
+        "production_brain"
+      ],
+      "old_functions_removed": [],
+      "unchanged_old_function_count": 31
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "candidate_sha256": "3773dda0dbb7bcfd4b88d3adaf7c827416ecdc2065b2c84c451706b1e06452d6",
+      "lines": 1328,
+      "original_sha256": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+      "original_git_exact": true,
+      "old_function_count": 40,
+      "old_functions_changed": [
+        "_Directories.__init__",
+        "AccountContextPublisher._publish"
+      ],
+      "old_functions_removed": [],
+      "unchanged_old_function_count": 38
+    },
+    "src/trader/sys/service/brain_account_operation.py": {
+      "candidate_sha256": "a5b8ceee9ce78caf1ead3364f810041c890d4b1202c005c3cac7ccf3a6132b99",
+      "lines": 858,
+      "new_file": true
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "candidate_sha256": "725d5be426a89978b3baeb2c7176c06ccf94ad66c1eddd12cd4c5b0c0c8c8a3f",
+      "lines": 1178,
+      "original_sha256": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080",
+      "original_git_exact": true,
+      "old_function_count": 51,
+      "old_functions_changed": [
+        "BrainAdmin.__init__",
+        "BrainAdmin._action_target",
+        "BrainAdmin._action"
+      ],
+      "old_functions_removed": [],
+      "unchanged_old_function_count": 48
+    },
+    "src/trader/sys/service/brain_installation.py": {
+      "candidate_sha256": "08a6e90408da824d850e1678ecb61afa984f9fdfb26254801c451a8314649b58",
+      "lines": 984,
+      "original_sha256": "55ae3f2eb211cd13dcafc876a34a6b47fd62f2836048762fd5f5c1e3aff62536",
+      "original_git_exact": true,
+      "old_function_count": 39,
+      "old_functions_changed": [],
+      "old_functions_removed": [],
+      "unchanged_old_function_count": 39
+    },
+    "src/trader/sys/service/brain_status_listener.py": {
+      "candidate_sha256": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+      "lines": 181,
+      "original_sha256": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+      "original_git_exact": true,
+      "old_function_count": 9,
+      "old_functions_changed": [],
+      "old_functions_removed": [],
+      "unchanged_old_function_count": 9
+    },
+    "src/trader/sys/service/brain_status_rpc.py": {
+      "candidate_sha256": "87e0c8cc71d2ec28b5fd79a74d51f0f7c5d7aaf001305bd946846302d6536d12",
+      "lines": 227,
+      "original_sha256": "56b3f76a2cde0a42f95b87418c983511ef9d76a03372832e7f71154e87d8ec7e",
+      "original_git_exact": true,
+      "old_function_count": 9,
+      "old_functions_changed": [
+        "StatusCurrentRpc.__init__",
+        "StatusCurrentRpc._query",
+        "StatusCurrentRpc._serve"
+      ],
+      "old_functions_removed": [],
+      "unchanged_old_function_count": 6
+    },
+    "src/trader/sys/service/server.py": {
+      "candidate_sha256": "4297dd2921299989fe9c1b53fd31ab3c6701bfa11226e25e8899d519f57117ce",
+      "lines": 1002,
+      "original_sha256": "3cb70473d3b9e67744900e35fc1f9953fec48ec1c8dee17b30246e0ae6c262c6",
+      "original_git_exact": true,
+      "old_function_count": 62,
+      "old_functions_changed": [
+        "BrainServer._application"
+      ],
+      "old_functions_removed": [],
+      "unchanged_old_function_count": 61
+    },
+    "src/trader_domain/brain_adminwire.py": {
+      "candidate_sha256": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b",
+      "lines": 398,
+      "original_sha256": "4b6d3597937728e827e859ae2140bc28f476fcb6085907db454e86052077b786",
+      "original_git_exact": true,
+      "old_function_count": 16,
+      "old_functions_changed": [
+        "AdminActionStateV2.deferred_switch_only"
+      ],
+      "old_functions_removed": [],
+      "unchanged_old_function_count": 15
+    },
+    "src/trader_domain/brain_records.py": {
+      "candidate_sha256": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99",
+      "lines": 1776,
+      "original_sha256": "34283768c811cabc9ad03709daf808e189b1643e0e83e17a85633aa49803e72e",
+      "original_git_exact": true,
+      "old_function_count": 54,
+      "old_functions_changed": [],
+      "old_functions_removed": [],
+      "unchanged_old_function_count": 54
+    },
+    "src/trader_domain/brain_wire.py": {
+      "candidate_sha256": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682",
+      "lines": 1409,
+      "original_sha256": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+      "original_git_exact": true,
+      "old_function_count": 28,
+      "old_functions_changed": [
+        "LinkFrame.__post_init__",
+        "encode_frame",
+        "_body_model"
+      ],
+      "old_functions_removed": [],
+      "unchanged_old_function_count": 25
+    },
+    "tests/unit/brain/test_account_operation_current_rpc.py": {
+      "candidate_sha256": "c38da17bcd8cd110778542c2defe053ec612b2744a65059ec9e1f76feb013887",
+      "lines": 304,
+      "new_file": true
+    },
+    "tests/unit/brain/test_account_operation_journal.py": {
+      "candidate_sha256": "e0bb87443cbdb7782753b3cc890a489017e4f515e950e910af185024c88e7ebf",
+      "lines": 314,
+      "new_file": true
+    },
+    "tests/unit/brain/test_account_operation_wire.py": {
+      "candidate_sha256": "87c03563d97a667fa4823a04ff1d14901c6a597a749c05cd41f9debaa841a86b",
+      "lines": 300,
+      "new_file": true
+    }
+  },
+  "submitted_files": 16,
+  "changed_paths": [
+    "src/trader/agent/brain/accounts.py",
+    "src/trader/agent/brain/runtime.py",
+    "src/trader/sys/service/brain.py",
+    "src/trader/sys/service/brain_account_context.py",
+    "src/trader/sys/service/brain_account_operation.py",
+    "src/trader/sys/service/brain_admin.py",
+    "src/trader/sys/service/brain_installation.py",
+    "src/trader/sys/service/brain_status_rpc.py",
+    "src/trader/sys/service/server.py",
+    "src/trader_domain/brain_adminwire.py",
+    "src/trader_domain/brain_records.py",
+    "src/trader_domain/brain_wire.py",
+    "tests/unit/brain/test_account_operation_current_rpc.py",
+    "tests/unit/brain/test_account_operation_journal.py",
+    "tests/unit/brain/test_account_operation_wire.py"
+  ],
+  "added": 3059,
+  "deleted": 22,
+  "informative_candidate_delta": 3081,
+  "new_whole_test_modules": 3,
+  "test_functions": 24,
+  "literal_expanded_cases": 59,
+  "selectors": [
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_policy_digest_is_semantic_not_observation_timestamp_authority",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_approved_policy_data_refuses_invalid_budget_even_with_rehashed_body",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_rehashed_desired_policy_cannot_replace_observed_identity_or_missing_registration",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_decoded_result_cannot_complete_through_wrong_native_peer",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_journal_rejects_unowned_human_lineage_before_any_intent_or_context",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_server_runner_report_data_cannot_create_completion_or_disconnect_owner",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_retirement_failure_is_visible_after_original_runtime_cleanup",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_optional_empty_policy_preserves_observed_installation_data",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_optional_owner_construction_is_lazy_and_unexpected_policy_errors_are_not_hidden",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_same_clock_publication_refuses_rollback_from_original_admission",
+    "tests/unit/brain/test_account_operation_current_rpc.py::test_equal_reading_foreign_clock_cannot_replace_captured_operation_domain",
+    "tests/unit/brain/test_account_operation_journal.py::test_publication_hash_is_obtained_after_real_append_and_human_record_is_unchanged",
+    "tests/unit/brain/test_account_operation_journal.py::test_missing_stage_predecessor_or_evidence_is_not_journalable",
+    "tests/unit/brain/test_account_operation_journal.py::test_explicit_new_human_remove_preserves_tombstone_after_known_not_started_prefix",
+    "tests/unit/brain/test_account_operation_journal.py::test_removed_account_retry_never_accepts_missing_or_forged_completion_prefix",
+    "tests/unit/brain/test_account_operation_wire.py::test_new_run_and_cancel_roundtrip_without_changing_legacy_signout",
+    "tests/unit/brain/test_account_operation_wire.py::test_closed_request_rejects_unregistered_or_renewed_identity",
+    "tests/unit/brain/test_account_operation_wire.py::test_extra_ready_flag_and_unhashable_discriminator_do_not_decode",
+    "tests/unit/brain/test_account_operation_wire.py::test_refusal_data_cannot_be_promoted_into_success",
+    "tests/unit/brain/test_account_operation_wire.py::test_current_cannot_renew_or_substitute_original_request_deadline",
+    "tests/unit/brain/test_account_operation_wire.py::test_captured_signedout_exit_one_is_valid_data_but_not_a_native_proof",
+    "tests/unit/brain/test_account_operation_wire.py::test_positive_result_cannot_hide_failed_phase_or_wrong_physical_effect",
+    "tests/unit/brain/test_account_operation_wire.py::test_wire_encoder_refuses_unsafe_extra_fields_instead_of_dropping_them",
+    "tests/unit/brain/test_account_operation_wire.py::test_protected_context_grammar_carries_original_lineage_and_rejects_extra_payload"
+  ],
+  "parametrize_preflight": [
+    {
+      "function": "test_approved_policy_data_refuses_invalid_budget_even_with_rehashed_body",
+      "names": [
+        "timeout"
+      ],
+      "cases": 4,
+      "reserved_request_absent": true
+    },
+    {
+      "function": "test_rehashed_desired_policy_cannot_replace_observed_identity_or_missing_registration",
+      "names": [
+        "key"
+      ],
+      "cases": 4,
+      "reserved_request_absent": true
+    },
+    {
+      "function": "test_actual_journal_rejects_unowned_human_lineage_before_any_intent_or_context",
+      "names": [
+        "damage"
+      ],
+      "cases": 3,
+      "reserved_request_absent": true
+    },
+    {
+      "function": "test_retirement_failure_is_visible_after_original_runtime_cleanup",
+      "names": [
+        "stop"
+      ],
+      "cases": 2,
+      "reserved_request_absent": true
+    },
+    {
+      "function": "test_equal_reading_foreign_clock_cannot_replace_captured_operation_domain",
+      "names": [
+        "changed"
+      ],
+      "cases": 2,
+      "reserved_request_absent": true
+    },
+    {
+      "function": "test_missing_stage_predecessor_or_evidence_is_not_journalable",
+      "names": [
+        "stage"
+      ],
+      "cases": 3,
+      "reserved_request_absent": true
+    },
+    {
+      "function": "test_removed_account_retry_never_accepts_missing_or_forged_completion_prefix",
+      "names": [
+        "damage"
+      ],
+      "cases": 7,
+      "reserved_request_absent": true
+    },
+    {
+      "function": "test_closed_request_rejects_unregistered_or_renewed_identity",
+      "names": [
+        "field",
+        "value"
+      ],
+      "cases": 8,
+      "reserved_request_absent": true
+    },
+    {
+      "function": "test_refusal_data_cannot_be_promoted_into_success",
+      "names": [
+        "field",
+        "value"
+      ],
+      "cases": 4,
+      "reserved_request_absent": true
+    },
+    {
+      "function": "test_current_cannot_renew_or_substitute_original_request_deadline",
+      "names": [
+        "field",
+        "replacement"
+      ],
+      "cases": 4,
+      "reserved_request_absent": true
+    },
+    {
+      "function": "test_positive_result_cannot_hide_failed_phase_or_wrong_physical_effect",
+      "names": [
+        "damage"
+      ],
+      "cases": 4,
+      "reserved_request_absent": true
+    },
+    {
+      "function": "test_wire_encoder_refuses_unsafe_extra_fields_instead_of_dropping_them",
+      "names": [
+        "where"
+      ],
+      "cases": 2,
+      "reserved_request_absent": true
+    }
+  ],
+  "no_old_test_changed": true,
+  "native_run": false
+}

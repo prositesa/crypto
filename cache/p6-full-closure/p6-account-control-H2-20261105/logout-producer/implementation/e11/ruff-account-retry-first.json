@@ -1,0 +1,152 @@
+{
+  "code": 1,
+  "diagnostics": [
+    {
+      "cell": null,
+      "code": "C901",
+      "end_location": {
+        "column": 29,
+        "row": 185
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\agent\\brain\\accounts.py",
+      "fix": null,
+      "location": {
+        "column": 5,
+        "row": 185
+      },
+      "message": "`_remove_retry_completion` is too complex (19 > 12)",
+      "name": "complex-structure",
+      "noqa_row": 185,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+    },
+    {
+      "cell": null,
+      "code": "PLR0911",
+      "end_location": {
+        "column": 29,
+        "row": 185
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\agent\\brain\\accounts.py",
+      "fix": null,
+      "location": {
+        "column": 5,
+        "row": 185
+      },
+      "message": "Too many return statements (18 > 6)",
+      "name": "too-many-return-statements",
+      "noqa_row": 185,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/too-many-return-statements"
+    },
+    {
+      "cell": null,
+      "code": "PLR0912",
+      "end_location": {
+        "column": 29,
+        "row": 185
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\agent\\brain\\accounts.py",
+      "fix": null,
+      "location": {
+        "column": 5,
+        "row": 185
+      },
+      "message": "Too many branches (18 > 12)",
+      "name": "too-many-branches",
+      "noqa_row": 185,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 103,
+        "row": 360
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\agent\\brain\\accounts.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 360
+      },
+      "message": "Line too long (102 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 360,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 60,
+        "row": 271
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\tests\\unit\\brain\\test_account_operation_journal.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "        assert account is not None\n        assert provider is not None\n",
+            "end_location": {
+              "column": 1,
+              "row": 272
+            },
+            "location": {
+              "column": 1,
+              "row": 271
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 9,
+        "row": 271
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 271,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    },
+    {
+      "cell": null,
+      "code": "PT018",
+      "end_location": {
+        "column": 78,
+        "row": 273
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\tests\\unit\\brain\\test_account_operation_journal.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "        assert tombstone is not None\n        assert tombstone.removed_utc_ns is not None\n",
+            "end_location": {
+              "column": 1,
+              "row": 274
+            },
+            "location": {
+              "column": 1,
+              "row": 273
+            }
+          }
+        ],
+        "message": "Break down assertion into multiple parts"
+      },
+      "location": {
+        "column": 9,
+        "row": 273
+      },
+      "message": "Assertion should be broken down into multiple parts",
+      "name": "pytest-composite-assertion",
+      "noqa_row": 273,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+    }
+  ],
+  "stderr": ""
+}

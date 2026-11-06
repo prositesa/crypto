@@ -1,0 +1,62 @@
+{
+ "label": "P6-POLICY-B185-FIXTURE3-DATA",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[HeldError]",
+  "failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[ValueError]"
+ ],
+ "started_utc": "2026-11-05T22:41:29.903509+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 68900,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 97.0,
+   "tail": "{\"files\": 2272, \"directories\": 184, \"skipped\": 0}",
+   "files": 2272,
+   "directories": 184,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 13
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[HeldError]",
+      "kind": "failed",
+      "fingerprint": "6b6e2cc1b049e7a784aacd14501a2438162b7de462819d10d33538e618240a1a",
+      "lines": [
+       "E       deploy.router.brain_spawn_helper.HeldError: DECLARED_DATA_POLICY_REFUSAL"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[ValueError]",
+      "kind": "failed",
+      "fingerprint": "e544580d28546486c284033ea53669fe1b87cc4e47f7b74e472f755b768dbbeb",
+      "lines": [
+       "E       ValueError: DECLARED_DATA_POLICY_REFUSAL"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

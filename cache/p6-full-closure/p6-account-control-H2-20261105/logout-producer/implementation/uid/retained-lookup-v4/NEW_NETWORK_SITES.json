@@ -1,0 +1,26 @@
+[
+  {
+    "path": "src/trader_harness/supervisor/account_control.py",
+    "owner": "AccountOperationClient.lookup_metadata",
+    "line": 503,
+    "call": "asyncio.open_unix_connection"
+  },
+  {
+    "path": "src/trader_safebox/attestd/helper_client.py",
+    "owner": "HelperClient._lookup_connect",
+    "line": 1091,
+    "call": "asyncio.get_running_loop().sock_connect"
+  },
+  {
+    "path": "src/trader_safebox/attestd/helper_client.py",
+    "owner": "HelperClient._lookup_clock",
+    "line": 1116,
+    "call": "asyncio.get_running_loop().sock_sendall"
+  },
+  {
+    "path": "src/trader_safebox/attestd/helper_client.py",
+    "owner": "HelperClient.lookup_account_operation",
+    "line": 1166,
+    "call": "asyncio.get_running_loop().sock_sendall"
+  }
+]

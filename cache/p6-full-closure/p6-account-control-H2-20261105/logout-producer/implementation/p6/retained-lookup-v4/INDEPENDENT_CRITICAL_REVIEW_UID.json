@@ -1,0 +1,113 @@
+{
+  "reviewer": "uid_peer_causal_repair NONAUTHOR of ROOT3; author of separateUID12, not self-reviewed",
+  "status": "OPEN_2_SOURCE_FINDINGS_NATIVE_UNRUN",
+  "review_scope": "ONE integrated-batch ROOT3 subreview; unchanged preserved regions reusable for V2 delta review",
+  "source_ready_sha256": "ba7f364a7f614ea31536cd534664dc8e59a86a81cd91ca949730fec1330eb963",
+  "freeze_sha256": "caff13229249b53250e391219a974899396c2242b67101018ed06fac350fadc3",
+  "source_pins": {
+    "deploy/router/brain_account_operations.py": {
+      "sha256": "b5a1149b003eb32ac14a4443c6934284ac37b549b81643cb0d161c73895fe06c",
+      "bytes": 78839,
+      "lines": 1907,
+      "predecessor_sha256": "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed"
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+      "bytes": 119127,
+      "lines": 3245,
+      "predecessor_sha256": "2035db352067b59015cbd6d20b7ff9f69576a7e3a708416e8c0efa92e6de7884"
+    },
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": {
+      "sha256": "d9dfdd45abb4883e0c6eaf0fa6a2900be9a1d27679d63dc1805ae3f3247b329b",
+      "bytes": 25286,
+      "lines": 617,
+      "predecessor_sha256": "e8c3fcd143733965405bb42b231ba045819589ac6cbead61f5fdbb8fa27e5554"
+    }
+  },
+  "independent_pin_ast_proof_sha256": "59f2533e592a979bdb961ed4465f59a561ba5c579755af2a0662392522c997ad",
+  "findings": [
+    {
+      "id": "ROOT-LOOKUP-PREFIX-01",
+      "severity": "P2",
+      "status": "OPEN_ON_V1",
+      "path": "deploy/router/brain_account_operations.py",
+      "lines": [
+        1163,
+        1171,
+        1183,
+        1188,
+        1194
+      ],
+      "problem": "UNKNOWN terminal metadata is not constrained to actual producer prefix phase count/receipt/sticky cleanup relations. This is Root historical integrity, not permission to execute or clear debt.",
+      "accepted_damaged_pairs": [
+        "Valid original initial claim + .00 UNKNOWN fullterminal with nonempty valid phases at stage START. verified_receipt and receipt are None, so both matching checks are bypassed; FOUND returns phases with no possible producer advance.",
+        "LOGOUT_STARTED + valid LOGOUT_FINISHED captured receipt + UNKNOWN terminal phases=[]: conditional terminal_phases and receipt guard skips comparison, so FOUND discards observed captured logout.",
+        "LOGOUT_STARTED + UNKNOWN failed-capture fragment cleanupUNCONFIRMED + UNKNOWN finalterminal cleanupCOMPLETE/phases=[]: no sticky failure state is compared; FOUND contradicts original Root cleanup failure invariant.",
+        "FAILED stage accepts repeated matching *_FINISHED failure records, although actual capture emits its single failure artifact then raises. No history-count cap is proposed; actual transition grammar must reject impossible advances."
+      ],
+      "required_remedy": "Validate complete prefix-to-terminal relation against actual existing producer, retaining logged receipts, constraining phase count/verdict by real stage, preserving sticky UNCONFIRMED, rejecting impossible repeated failure advances. No terminal synthesis or stronger condition that rejects genuine negative-verifier/writefailure histories.",
+      "native_causal_plan": "Use existing V1 _lookup_prefix and real Root-owned private temporary FS fixtures for impossible pairs; old implementation must show actual acceptance while remedy refuses. Native UNRUN; ordinary helper/API absence is not causal evidence."
+    },
+    {
+      "id": "ROOT-LOOKUP-CLAIM-02",
+      "severity": "P2",
+      "status": "OPEN_ON_V1",
+      "path": "deploy/router/brain_account_operations.py",
+      "lines": [
+        1128,
+        1139
+      ],
+      "problem": "Persisted claim.request is compared by Python dictionary equality, not exact validated original canonical request bytes.",
+      "concrete_case": "Strict incoming original account_operation_version=1 or issued_mono_ns=1, persisted canonical claim.request uses true instead. Python true==1 makes whole dict compare equal, while genuine request() rejects bool and canonical bytes differ. Reader hashes altered claim yet reports request_sha256 for strict original.",
+      "required_remedy": "Run existing strict request() on persisted nested request, then require exact canonical bytes equal original. No schema relaxation or effect grant.",
+      "native_causal_plan": "Actual RootFS claim with one bool-for-int mutation and exact otherwise-valid immutable prefix; V1 accepts while strict remedy must refuse. Native UNRUN."
+    }
+  ],
+  "actual_producer_order": {
+    "record": "RootAccountClaim.record436-450 publishes immutable numbered row, checks custody, ONLY THEN increments index. Pre-publication failure can be followed by UNKNOWN at the unfilled index; post-publication failure leaves occupied index and UNKNOWN retry EEXIST -> no final persisted result, UNRESOLVED.",
+    "logout": "_capture1457 records LOGOUT_STARTED before native fork; successful native cleanup+Probe then LOGOUT_FINISHED1615 before returning Probe to run; run1855 appends phase only after return.",
+    "status": "_capture records VERIFY_STARTED; successful status Probe is returned WITHOUT separate success FINISHED record. run appends UNKNOWN-verdict status receipt BEFORE verify_signed_out; verifier success persists VERIFIED_SIGNED_OUT1661 then run updates verdict to VERIFIED.",
+    "delete": "DELETE_STARTED1731 before native deletion, HOME_REMOVED1755 after anchored removal/fsync/absence. run changes positive effect/home only after remove_home returns.",
+    "terminal": "run1887 writes TERMINAL after genuine success; caught failure sets UNKNOWN/effectUNKNOWN and tries UNKNOWN1900. Persisted terminal object predates any later in-memory error-response mutation.",
+    "cleanup": "_cleanup_failed is sticky; _failure_cleanup_state1767 cannot produce COMPLETE after known cleanup failure."
+  },
+  "legitimate_unknown_relations_to_preserve": [
+    "LOGOUT_FINISHED pre-publication failure: LOGOUT_STARTED prefix, no result phases, potentially COMPLETE native cleanup; Probe never returned to run.",
+    "VERIFY_STARTED pre-publication failure: LOGOUT_FINISHED prefix with one logout phase.",
+    "Negative verifier OR VERIFIED_SIGNED_OUT pre-publication failure: VERIFY_STARTED prefix with two phases, second verdict UNKNOWN. Do not demand separate success-status FINISHED record.",
+    "DELETE_STARTED/HOME_REMOVED/TERMINAL pre-publication failure: two VERIFIED phases, UNKNOWN final relation at actual reached VERIFIED_SIGNED_OUT/DELETE_STARTED/HOME_REMOVED prefix.",
+    "Capture failure: zero normal phases if logout failed, one if later status failed; native cleanup UNCONFIRMED remains sticky.",
+    "If attempted row actually published but index did not advance, next UNKNOWN cannot overwrite it; partial history remains UNRESOLVED. Do not synthesize receipt/result from intended write."
+  ],
+  "bounded_pass_observations": [
+    "All3 reviewed bytes and predecessor pins verified independently; no moving V1 draft. All original RUN/capture/verify/delete/claim/replay methods AST exact, old helper serve exact after removing sole new lookup assignment/return branch. All old lifecycle assertions/functions retained.",
+    "Root/claims native FDs remain open through complete-prefix and final custody recheck. Existing account-homes helpers enforce root ancestors, exact700 directory ownership, regular0444 single-link bounded files, nofollow, identity and canonical disk JSON+newline checks. No mkdir/write/provision/delete in reader.",
+    "ABSENT only observed empty existing native-owned claims directory with no initial claim and final absence recheck; orphan, missing named phase, changed inode/path/link/mode, duplicate/extra prefix or malformed data refuse. Missing catalog is held, not assumed empty.",
+    "Initial Root claim digest hashes original persisted canonical JSON INCLUDING newline. Terminal digest hashes canonical original terminal payload WITHOUT newline, matching frozenUID parser and V4 complete schemas.",
+    "Actual helper dispatch precedes RUN and _LeasedPolicy.resolve. It unwraps concrete RootPolicy without provider lock/grant/CLI resolve; peer nativeUID1120/positivePID, AccountHomes peer measurement also validates gid1120/native birth/domain. No current operation/effect/debt mutation.",
+    "Existing protected /run/brain/runtime-policy.json brain.runtime-policy.v1 -> RootPolicy.clock_limits supplies frame/cleanup budgets. Original receive-start/deadline cap passed to operator and shared through current peer/prefix/reply; cleanup observer allowance is separate and cannot extend metadata acceptance. No new budget scalar/default.",
+    "Native original-deadline/rollback checks bracket enumeration, reads, peer measurements, current release and reply send; old effect expiry is retained DATA, not renewed. Synchronous kernel/filesystem/hash work is cooperatively bracketed, not preemptively bounded.",
+    "New8ordinary and12manual RootFS cases are honestly UNRUN. RootFS uses actual protected temporary storage/FD ownership with synthetic terminal DATA; no native Root factory, actual UID1120 positive session, official CLI capture, ARM topology or effect approval is inferred."
+  ],
+  "cross_packet_observations": [
+    {
+      "id": "UID-LOOKUP-DOMAIN-INTEROP-01",
+      "classification": "Requires NONAUTHOR UID disposition; reviewer authored UID12 and does not self-close",
+      "packet": "UID12 d2dd92c4 frozen",
+      "problem": "UID HelperClient.lookup_account_operation requires fresh metadata Clock boot/namespace equal historical request boot/namespace; Root correctly measures CURRENT peer independently and accepts old historical boot DATA. Across reboot/domain change UID refuses intended lookup. Safe refusal, not unauthorized effect. Root notified; no own edit."
+    },
+    {
+      "classification": "retained existing wire/producer debt, not new approval",
+      "detail": "Original Root run may hold a claim before pre-spawn refusal and emit UNKNOWN+NOT_STARTED with non-null root claim. Frozen UID terminal relation and this Root reader do not accept that shape. Keep HELD and report separately; do not invent RootClaimNone or broaden known-before-effects proof."
+    }
+  ],
+  "remaining_acceptance": [
+    "V2 delta source review required for both findings",
+    "Actual causal RootFS witnesses on old/read-only remedy source",
+    "Actual native UID1120->Root0 positivePID/birth/clock/protected current full dispatch and paired Core/UID path",
+    "Assembled Scope/manifest/image/native authoritative gates/integrated review",
+    "Real runtime mount/factory/capture/ARM proof remains explicit debt"
+  ],
+  "execution": "No tests/imports/native/Docker/CLI/credentials/source/HANDOFF/branch edits. AST/read-only review and cache evidence only.",
+  "phase_closed": false
+}

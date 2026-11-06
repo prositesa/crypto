@@ -1,0 +1,56 @@
+--- root_supplement.original.py
++++ root_supplement.PROPOSAL.py
+@@ -24,10 +24,17 @@
+     'attestd-listener': ('tests.safebox.attestd.test_runtime', '--root-listener'),
+     'runner-release-access': ('tests.unit.deploy.test_brain_runner_release_access', '--root-native-release-access'),
+     'policy-projection': ('tests.unit.deploy.test_account_operation_policy_projection', '--root-native-policy-projection'),
++    'helper-no-start': ('tests.safebox.attestd.test_helper_client', '--root-no-start'),
++    'account-root-storage': ('tests.unit.deploy.test_brain_account_operation_lifecycle', '--root-storage'),
+ }
+ module_name, flag = CASES[case]
++NEW_MANUAL_CASES = {'helper-no-start': ['authenticated-local-refusal', 'authenticated-local-refusal-caller-cancel'], 'account-root-storage': ['one-shot-storage', 'retained-claim-orphan-history-refusal']}
++NEW_MANUAL_PINS = {'tests/safebox/attestd/test_helper_client.py': 'd3ad9426545c6fa2a37fe870a096ce8d8e189f9d3308c8723b6acfcb38a3ea33', 'tests/unit/deploy/test_brain_account_operation_lifecycle.py': '9cb9e320b7a5d6b22fa5cffe0eb0fdaac76f18c2af40c204e16594de2854a886'}
+ source=target/'source'
+ manifest=json.loads((target/'manifest.json').read_text(encoding='utf-8'))
++if case in NEW_MANUAL_CASES:
++    manual_path = module_name.replace('.', '/') + '.py'
++    assert manifest['files'][manual_path] == NEW_MANUAL_PINS[manual_path]
+ 
+ def sha(path):
+     return hashlib.sha256(path.read_bytes()).hexdigest()
+@@ -52,9 +59,20 @@
+ sys.argv=[module,flag]
+ try:
+     runpy.run_module(module,run_name='__main__')
++    expected_manual = {
++        'tests.safebox.attestd.test_helper_client': ('--root-no-start', ['authenticated-local-refusal','authenticated-local-refusal-caller-cancel']),
++        'tests.unit.deploy.test_brain_account_operation_lifecycle': ('--root-storage', ['one-shot-storage','retained-claim-orphan-history-refusal']),
++    }
++    if module in expected_manual:
++        import json
++        expected_flag, controls = expected_manual[module]
++        assert flag == expected_flag
++        print(json.dumps({'status':'ROOT_BOUNDED_MANUAL_ONLY_PASS','controls':controls,
++                          'account_or_release_accepted':False,
++                          'uid1120_or_arm_accepted':False}),flush=True)
+ finally:
+     roots=[]
+-    for prefix in ('trader-brain-release-recovery-','brain-image-fixture-','brain-root-policy-','trader-runner-release-access-','trader-policy-projection-'):
++    for prefix in ('trader-brain-release-recovery-','brain-image-fixture-','brain-root-policy-','trader-runner-release-access-','trader-policy-projection-','helper-no-start-','brain-operation-storage-','brain-operation-replay-'):
+         roots.extend(pathlib.Path('/run').glob(prefix+'*'))
+     with tarfile.open('/evidence/retained-fixtures.tar','w',format=tarfile.PAX_FORMAT) as archive:
+         for root in sorted(roots):
+@@ -116,6 +134,13 @@
+                  and report.get('approval_or_installation_accepted') is False
+                  and report.get('clock_or_mount_topology_accepted') is False
+                  and report.get('retained_fixture','').startswith('/run/trader-policy-projection-'))
++elif case in NEW_MANUAL_CASES:
++    qualified = (qualified and native.get('complete') is True and len(reports)==1
++                 and set(report)=={'status','controls','account_or_release_accepted','uid1120_or_arm_accepted'}
++                 and report.get('status')=='ROOT_BOUNDED_MANUAL_ONLY_PASS'
++                 and report.get('controls')==NEW_MANUAL_CASES[case]
++                 and report.get('account_or_release_accepted') is False
++                 and report.get('uid1120_or_arm_accepted') is False)
+ elif case=='release-recovery':
+     qualified=qualified and report.get('status')=='PASS' and report.get('count')==26 and report.get('runtime_build')=='UNRUN'
+ else:

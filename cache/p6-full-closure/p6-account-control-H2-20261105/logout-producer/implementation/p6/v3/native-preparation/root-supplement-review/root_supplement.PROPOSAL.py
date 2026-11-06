@@ -1,0 +1,170 @@
+from pathlib import Path
+import hashlib
+import importlib.util
+import json
+import re
+import subprocess
+import sys
+import time
+
+ROOT = Path('C:/Users/NSDAA/CRYPTO')
+target = Path(sys.argv[1]).resolve()
+label, case = sys.argv[2:4]
+assert target.is_relative_to(ROOT/'.cache/p6-full-closure')
+assert re.fullmatch('[A-Za-z0-9-]+', label)
+CASES = {
+    'release-recovery': ('tests.unit.deploy.test_brain_release', '--root-recovery'),
+    'helper-core': ('tests.unit.deploy.test_brain_spawn_helper', '--root-native'),
+    'helper-protocol': ('tests.unit.deploy.test_brain_spawn_helper', '--root-native-protocol'),
+    'helper-pty': ('tests.unit.deploy.test_brain_spawn_helper', '--root-native-pty'),
+    'helper-cleanup': ('tests.unit.deploy.test_brain_spawn_helper', '--root-native-cleanup'),
+    'helper-lifecycle': ('tests.unit.deploy.test_brain_spawn_helper', '--root-native-lifecycle'),
+    'root-policy': ('tests.unit.deploy.test_brain_root_policy', '--root-native-policy'),
+    'root-policy-ir06': ('tests.unit.deploy.test_brain_root_policy', '--root-native-policy'),
+    'attestd-listener': ('tests.safebox.attestd.test_runtime', '--root-listener'),
+    'runner-release-access': ('tests.unit.deploy.test_brain_runner_release_access', '--root-native-release-access'),
+    'policy-projection': ('tests.unit.deploy.test_account_operation_policy_projection', '--root-native-policy-projection'),
+    'helper-no-start': ('tests.safebox.attestd.test_helper_client', '--root-no-start'),
+    'account-root-storage': ('tests.unit.deploy.test_brain_account_operation_lifecycle', '--root-storage'),
+}
+module_name, flag = CASES[case]
+NEW_MANUAL_CASES = {'helper-no-start': ['authenticated-local-refusal', 'authenticated-local-refusal-caller-cancel'], 'account-root-storage': ['one-shot-storage', 'retained-claim-orphan-history-refusal']}
+NEW_MANUAL_PINS = {'tests/safebox/attestd/test_helper_client.py': 'd3ad9426545c6fa2a37fe870a096ce8d8e189f9d3308c8723b6acfcb38a3ea33', 'tests/unit/deploy/test_brain_account_operation_lifecycle.py': '9cb9e320b7a5d6b22fa5cffe0eb0fdaac76f18c2af40c204e16594de2854a886'}
+source=target/'source'
+manifest=json.loads((target/'manifest.json').read_text(encoding='utf-8'))
+if case in NEW_MANUAL_CASES:
+    manual_path = module_name.replace('.', '/') + '.py'
+    assert manifest['files'][manual_path] == NEW_MANUAL_PINS[manual_path]
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def identities():
+    return ([n for n,d in manifest['files'].items() if not (source/n).is_file() or sha(source/n)!=d]
+            + ([] if sha(target/'frozen.zip')==manifest['archive_sha256'] else ['ZIP']))
+
+before=identities(); assert not before,before
+out=target/label;out.mkdir();evidence=out/'retained';evidence.mkdir()
+image='trader-linux-test:c4c2f8cdce5c'
+image_before=subprocess.check_output(['docker','image','inspect',image,'--format','{{.Id}}'],encoding='utf-8').strip()
+assert image_before=='sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba'
+sys.dont_write_bytecode=True
+spec=importlib.util.spec_from_file_location('p6_root_gate',source/'scripts/linux_gate.py')
+assert spec and spec.loader
+gate=importlib.util.module_from_spec(spec);sys.modules[spec.name]=gate;spec.loader.exec_module(gate)
+code="""import runpy,sys,tarfile,pathlib
+sys.dont_write_bytecode=True
+sys.path.insert(0,'/work')
+module,flag=sys.argv[1:3]
+sys.argv=[module,flag]
+try:
+    runpy.run_module(module,run_name='__main__')
+    expected_manual = {
+        'tests.safebox.attestd.test_helper_client': ('--root-no-start', ['authenticated-local-refusal','authenticated-local-refusal-caller-cancel']),
+        'tests.unit.deploy.test_brain_account_operation_lifecycle': ('--root-storage', ['one-shot-storage','retained-claim-orphan-history-refusal']),
+    }
+    if module in expected_manual:
+        import json
+        expected_flag, controls = expected_manual[module]
+        assert flag == expected_flag
+        print(json.dumps({'status':'ROOT_BOUNDED_MANUAL_ONLY_PASS','controls':controls,
+                          'account_or_release_accepted':False,
+                          'uid1120_or_arm_accepted':False}),flush=True)
+finally:
+    roots=[]
+    for prefix in ('trader-brain-release-recovery-','brain-image-fixture-','brain-root-policy-','trader-runner-release-access-','trader-policy-projection-','helper-no-start-','brain-operation-storage-','brain-operation-replay-'):
+        roots.extend(pathlib.Path('/run').glob(prefix+'*'))
+    with tarfile.open('/evidence/retained-fixtures.tar','w',format=tarfile.PAX_FORMAT) as archive:
+        for root in sorted(roots):
+            archive.add(root,arcname=root.name,recursive=True)
+"""
+command=(gate.VENV_PYTHON,'-I','-B','-c',code,module_name,flag)
+container=gate.ContainerSpec(image=image,command=gate.inner_command('run',rest=command),user='0:0',
+    mounts=(gate.source_mount(source),gate.Mount(target=gate.SCRATCH),
+            gate.Mount(target='/evidence',source=str(evidence),kind='bind')),
+    labels=((gate.LABEL_KEY,'1'),(gate.LABEL_KEY+'.label',label),(gate.LABEL_KEY+'.step','root-supplement')))
+result={k:v for k,v in manifest.items() if k!='files'}
+result.update(label=label,case=case,state='RUNNING',before=before,image_before=image_before,
+              scope='SUPPLEMENTAL_NATIVE_X86_ROOT_ONLY; no Router or phase/full-loader acceptance',
+              command=command,runner_script_sha256=sha(Path(__file__)))
+receipt=out/'result.json';receipt.write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
+print(json.dumps({'label':label,'state':'RUNNING','case':case,'head':manifest['head']}),flush=True)
+start=time.perf_counter()
+completed=gate.run_container(container,out/'raw.log',180)
+after=identities()
+image_after=subprocess.check_output(['docker','image','inspect',image,'--format','{{.Id}}'],encoding='utf-8').strip()
+text=(out/'raw.log').read_text(encoding='utf-8')
+reports=[]
+for line in text.splitlines():
+    if line.startswith('{'):
+        try:
+            value=json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(value,dict) and ('controls' in value or value.get('status')=='PASS'):
+            reports.append(value)
+native=completed.result or {}
+report=reports[-1] if reports else {}
+qualified=(completed.exit_code==0 and not completed.timed_out and not after and image_before==image_after
+           and native.get('machine')=='x86_64' and native.get('python')=='3.14.8'
+           and native.get('steps',{}).get('snapshot',{}).get('files')==manifest['file_count']
+           and native.get('steps',{}).get('snapshot',{}).get('skipped')==0
+           and native.get('steps',{}).get('run',{}).get('exit')==0 and bool(report))
+if case=='attestd-listener':
+    qualified = (qualified and len(reports)==2
+                 and reports[0].get('control')=='UID1120_LISTENER_ONLY'
+                 and reports[0].get('status')=='PASS'
+                 and reports[0].get('uid')==1120 and reports[0].get('gid')==1120
+                 and reports[0].get('groups')==[1110]
+                 and type(reports[0].get('listener_inode')) is int
+                 and reports[0]['listener_inode']>0
+                 and reports[1].get('control')=='ROOT_PREBIND_DROP_RELISTEN'
+                 and reports[1].get('status')=='PASS'
+                 and reports[1].get('scope')=='native_listener_kernel_only_no_release_or_producer_acceptance')
+elif case=='runner-release-access':
+    qualified = (qualified and report.get('status')=='PASS'
+                 and report.get('controls')==['native-deploy-build','native-runner-import','metadata-denied','version-and-packages-list-denied','restart-selection','unavailable-code-held']
+                 and report.get('scope')=='X86_ROOT_SUPPLEMENT_ONLY; fixture facts/broker not release authority; ARM Root/P0 open'
+                 and isinstance(report.get('dependency_inventory_sha256'),str)
+                 and re.fullmatch('[0-9a-f]{64}',report['dependency_inventory_sha256']) is not None
+                 and report.get('retained_fixture','').startswith('/run/trader-runner-release-access-'))
+elif case=='policy-projection':
+    qualified = (qualified and report.get('status')=='ROOT_POLICY_PROJECTION_FS_ONLY_PASS'
+                 and report.get('controls')==['publish-root444','shared-directory-flock','postcommit-failure-retired','accept-final-fence-retired','empty-installation-retired','different-publication-preserved','foreign-leaf-refused']
+                 and report.get('approval_or_installation_accepted') is False
+                 and report.get('clock_or_mount_topology_accepted') is False
+                 and report.get('retained_fixture','').startswith('/run/trader-policy-projection-'))
+elif case in NEW_MANUAL_CASES:
+    qualified = (qualified and native.get('complete') is True and len(reports)==1
+                 and set(report)=={'status','controls','account_or_release_accepted','uid1120_or_arm_accepted'}
+                 and report.get('status')=='ROOT_BOUNDED_MANUAL_ONLY_PASS'
+                 and report.get('controls')==NEW_MANUAL_CASES[case]
+                 and report.get('account_or_release_accepted') is False
+                 and report.get('uid1120_or_arm_accepted') is False)
+elif case=='release-recovery':
+    qualified=qualified and report.get('status')=='PASS' and report.get('count')==26 and report.get('runtime_build')=='UNRUN'
+else:
+    expected = {
+        'helper-cleanup': ('ROOT_CLEANUP_FIXTURE_PASS', 2, 'production_release_accepted'),
+        'helper-lifecycle': ('ROOT_LIFECYCLE_FIXTURE_PASS', 3, 'production_release_accepted'),
+        'helper-protocol': ('ROOT_PROTOCOL_FIXTURE_PASS', 5, 'production_release_accepted'),
+        'helper-pty': ('ROOT_PTY_FIXTURE_PASS', 4, 'production_backend_accepted'),
+        'root-policy': ('ROOT_POLICY_FIXTURE_PASS', 6, 'production_release_accepted'),
+        'root-policy-ir06': ('ROOT_POLICY_FIXTURE_PASS', 10, 'production_release_accepted'),
+        'helper-core': ('ROOT_KERNEL_FIXTURE_PASS', None, 'production_SF1_or_IMAGE_backend_accepted'),
+    }
+    status, count, denial = expected[case]
+    controls = report.get('controls', [])
+    qualified = (qualified and report.get('status')==status and report.get(denial) is False
+                 and isinstance(controls,list) and len(controls)>0 and len(set(controls))==len(controls)
+                 and (count is None or len(controls)==count))
+result.update(exit=completed.exit_code,timed_out=completed.timed_out,seconds=time.perf_counter()-start,
+              after=after,image_after=image_after,native=native,report=report,qualified=qualified,
+              state='QUALIFIED_SUPPLEMENTAL_ROOT_ONLY' if qualified else 'RED_OR_UNQUALIFIED',
+              log_sha256=sha(out/'raw.log'),retained={p.name:sha(p) for p in evidence.iterdir() if p.is_file()})
+receipt.write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
+sys.stdout.reconfigure(encoding='utf-8')
+print(json.dumps({k:result[k] for k in ('label','state','exit','qualified','log_sha256','report','retained')}),flush=True)
+if not qualified:
+    print(text[-6000:],flush=True)
+raise SystemExit(0 if qualified else 1)

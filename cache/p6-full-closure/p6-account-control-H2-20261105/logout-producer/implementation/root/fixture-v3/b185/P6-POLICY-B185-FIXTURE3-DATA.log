@@ -1,0 +1,82 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_account_operation_policy_projection.py
+.............FF                                                          [100%]
+=================================== FAILURES ===================================
+__ test_actual_policy_error_class_is_a_fixed_closed_image_refusal[HeldError] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x704dd0695b50>
+failure = <class 'deploy.router.brain_spawn_helper.HeldError'>
+
+    @pytest.mark.parametrize("failure", [helper.HeldError, ValueError])
+    def test_actual_policy_error_class_is_a_fixed_closed_image_refusal(
+        monkeypatch: pytest.MonkeyPatch, failure: type[Exception]
+    ) -> None:
+        owner = owner_data(monkeypatch, PolicyData(None))
+    
+        def refused(_release: Path) -> image.AccountOperationPolicy:
+            raise failure("DECLARED_DATA_POLICY_REFUSAL")
+    
+        module = SimpleNamespace(RootPolicy=SimpleNamespace(from_paths=refused), helper=helper)
+        monkeypatch.setattr(image, "_image_module", lambda *_args: module)
+        with pytest.raises(image.ImageError, match="approved policy refused"):
+>           owner._account_operation_policy_body(encoded(projection()))
+
+tests/unit/deploy/test_account_operation_policy_projection.py:213: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/router/supervisor_image.py:1334: in _account_operation_policy_body
+    policy = module.RootPolicy.from_paths(self._release.path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_release = PosixPath('/fixture-DATA/1.0.0-data')
+
+    def refused(_release: Path) -> image.AccountOperationPolicy:
+>       raise failure("DECLARED_DATA_POLICY_REFUSAL")
+E       deploy.router.brain_spawn_helper.HeldError: DECLARED_DATA_POLICY_REFUSAL
+
+tests/unit/deploy/test_account_operation_policy_projection.py:208: HeldError
+__ test_actual_policy_error_class_is_a_fixed_closed_image_refusal[ValueError] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x704dd049b5f0>
+failure = <class 'ValueError'>
+
+    @pytest.mark.parametrize("failure", [helper.HeldError, ValueError])
+    def test_actual_policy_error_class_is_a_fixed_closed_image_refusal(
+        monkeypatch: pytest.MonkeyPatch, failure: type[Exception]
+    ) -> None:
+        owner = owner_data(monkeypatch, PolicyData(None))
+    
+        def refused(_release: Path) -> image.AccountOperationPolicy:
+            raise failure("DECLARED_DATA_POLICY_REFUSAL")
+    
+        module = SimpleNamespace(RootPolicy=SimpleNamespace(from_paths=refused), helper=helper)
+        monkeypatch.setattr(image, "_image_module", lambda *_args: module)
+        with pytest.raises(image.ImageError, match="approved policy refused"):
+>           owner._account_operation_policy_body(encoded(projection()))
+
+tests/unit/deploy/test_account_operation_policy_projection.py:213: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/router/supervisor_image.py:1334: in _account_operation_policy_body
+    policy = module.RootPolicy.from_paths(self._release.path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_release = PosixPath('/fixture-DATA/1.0.0-data')
+
+    def refused(_release: Path) -> image.AccountOperationPolicy:
+>       raise failure("DECLARED_DATA_POLICY_REFUSAL")
+E       ValueError: DECLARED_DATA_POLICY_REFUSAL
+
+tests/unit/deploy/test_account_operation_policy_projection.py:208: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[HeldError]
+FAILED tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[ValueError]
+2 failed, 13 passed in 0.39s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T22:41:29.903509+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 68900, "steps": {"snapshot": {"exit": 0, "seconds": 97.0, "tail": "{\"files\": 2272, \"directories\": 184, \"skipped\": 0}", "files": 2272, "directories": 184, "skipped": 0}, "install": {"exit": 0, "seconds": 4.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 13}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[HeldError]", "kind": "failed", "fingerprint": "6b6e2cc1b049e7a784aacd14501a2438162b7de462819d10d33538e618240a1a", "lines": ["E       deploy.router.brain_spawn_helper.HeldError: DECLARED_DATA_POLICY_REFUSAL"]}, {"id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[ValueError]", "kind": "failed", "fingerprint": "e544580d28546486c284033ea53669fe1b87cc4e47f7b74e472f755b768dbbeb", "lines": ["E       ValueError: DECLARED_DATA_POLICY_REFUSAL"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[HeldError]
+  - failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[ValueError]
+RED P6-POLICY-B185-FIXTURE3-DATA: pytest-B: 3 finding(s)

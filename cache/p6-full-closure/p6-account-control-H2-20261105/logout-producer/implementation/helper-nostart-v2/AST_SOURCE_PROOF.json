@@ -1,0 +1,38 @@
+{
+  "files": {
+    "tests/safebox/attestd/test_helper_client.py": {
+      "sha256": "d3ad9426545c6fa2a37fe870a096ce8d8e189f9d3308c8723b6acfcb38a3ea33",
+      "v1_sha256": "dcd0dc70daa84cb3dd4141ab050e0fb76668b4b756ef324d3932e3eb897e2ecd",
+      "changed_functions": [],
+      "added": 111,
+      "deleted": 0,
+      "whole_lines": 682
+    },
+    "src/trader_safebox/attestd/helper_client.py": {
+      "sha256": "5cd4ca5c7a9ed577341cfbb48daea824f927ed675ffdec71506b764dea3f68dc",
+      "v1_sha256": "dec352ce6ff9ec7bf444c8c93fe2719d2fab726b3c38936b45a365091a1f3ae8",
+      "changed_functions": [
+        "HelperClient.__init__",
+        "HelperClient._grant",
+        "HelperClient._abandon_start",
+        "HelperClient.start_call",
+        "HelperClient.start_login"
+      ],
+      "added": 11,
+      "deleted": 5,
+      "whole_lines": 1575
+    }
+  },
+  "all39V1_test_AST_payload_assertions_exact": true,
+  "new_cases": 12,
+  "whole_cases": 51,
+  "reserved_request_absent": true,
+  "newselectors": [
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_public_call_login_local_context_mismatch_is_not_generic_cleanup_proof",
+      "cases": 12
+    }
+  ],
+  "private_mismatch_origin": "Exactly two raise sites inside actual CALL/LOGIN local comparison callbacks; no generic catch translation.",
+  "unchanged_guards": "_connect/_endpoint/authenticate_root/_start and every other production method exact AST vs V1; STATUS original identity/proof/unknown guards held."
+}

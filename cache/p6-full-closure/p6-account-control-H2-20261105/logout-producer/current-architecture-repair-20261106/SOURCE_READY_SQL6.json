@@ -1,0 +1,77 @@
+{
+  "status": "FROZEN_CACHE_SOURCE_READY_FOR_REVIEW_NATIVE_UNRUN",
+  "author_state": "STOPPED",
+  "source_basis": "f32470978c839e2dc3ec0c548294e58fe0cbd9ea",
+  "coordination_claim_only": "719a04c7072b760cc35e43e158b04ce21be20be1",
+  "assignment_sha256": "1c2eaeaaccdc13022febe11b21e2d83728f649765d59d50511d8dd262e81ec92",
+  "files": {
+    "src/trader/store/runtime.py": "781df4b83e49565ce980ce8ac239b3ae2d4236c2a0d7b92e3c24e9381861976c",
+    "src/trader/sys/service/admin_composition.py": "5b7f484d384668c73cae7f936aeb23436609a49f79d27693cf80fc898cde26e5",
+    "src/trader/sys/service/app.py": "01ef192e973e9f25c11b0b865c909ae7efbe29074eccbcefe179377bfcc87a9f",
+    "tests/unit/service/test_admin_composition.py": "74c8579a6b59f72397e270e6274b05a8f0389c4bdaf1672b37d8ab6c3bea8740",
+    "tests/unit/service/test_safety_provision_entry.py": "eab4f60cd0f58d17f32f439b7eec2a7879edd8e3d5ed102591b4b15fd0429158",
+    "tests/unit/store/test_execution_runtime.py": "863c105d95c00d784c4b721e63904bb0335b62c8121a27182c7040aae9dffec2"
+  },
+  "originals": {
+    "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+    "src/trader/sys/service/admin_composition.py": "a4ba59e45d7880c067e7891b1265393f56cd15d3e87d9716278e97c36cf9bb93",
+    "src/trader/sys/service/app.py": "4dc8abef9546d39def330be64e06dfb8599baf1880af649b2f629d056f5d6d33",
+    "tests/unit/service/test_admin_composition.py": "15776a80e5afd8fd85f7072df769f528ea57196ab0abed4d2d8821d8ff6e749c",
+    "tests/unit/service/test_safety_provision_entry.py": "b78a001ad4d216a8d9f963c4f70d216e4101819853d3ae39639479eae51e6c23",
+    "tests/unit/store/test_execution_runtime.py": "db62afbe56d6139a53870cb6322bfd2e1538ee1b5af0f7be299af559376e5944"
+  },
+  "freeze_sha256": "aec4880589e3157e2371e9153a7c6c5baf7dc7ce2f04ecfdf8c47f7c5f59f9ea",
+  "zip_sha256": "12ef2ed38ffaff73dd32a43dc536a21913e2a0b24ce450edb40634339b0795fc",
+  "scope": {
+    "whole_paths": 6,
+    "production": 3,
+    "whole_tests": 3,
+    "added_deleted": 330,
+    "coordination_not_included": true,
+    "reserve_to_400": 70
+  },
+  "goal": "Store-owned normalization of native SQLite startup/preparation/provision/close failures; no Core SQL import, alias, rule waiver or broadcatch",
+  "semantics": "Only sqlite3.Error becomes existing StoreError OPEN_FAILED fixed-safe fromNone. General writer/journal/constructor unchanged. Admin prepare+strictopen boundary and provision boundary outside actual closing(Store) retain all original refusal/health/cleanup maps.",
+  "statics": {
+    "format": {
+      "exit": 0,
+      "output": "2 files reformatted, 4 files left unchanged\n"
+    },
+    "ruff": {
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    "format_check": {
+      "exit": 0,
+      "output": "6 files already formatted\n"
+    },
+    "mypy": {
+      "exit": 0,
+      "output": "Success: no issues found in 6 source files\r\n"
+    },
+    "pyproject_sha256": "6fd99b224dc7cb64886a485b7beaa912754ee7809caae7ae9cf33024fec13efa",
+    "classification": "HOST STATIC ONLY; no tests/import/native/Docker"
+  },
+  "preservation": "ALL old tests/helper AST exact +all old assert AST retained. All old runtime methods exact. Both caller full AST exact after explicitly documented boundary/oldSQLiteexcept normalization.",
+  "new_ast_cases": 12,
+  "test_classification": {
+    "seven_native_sqlite_semantic_cases": "actual temporary Writer syntax failure, owner close, factory prepare/open, explicit provision open/provision/close; ALLUNRUN",
+    "five_sibling_error_cases": "exception identity DATA, not native authority",
+    "factory_and_provision_seams": "actual Store/nativeSQL/files used; controlled failure hooks are DATA injection, not daemon/peer/auth/target approval"
+  },
+  "original_architecture_red": "87PASS2FAIL log520952, f324/native source held/removedtrue per Root claim; originalRED notupgraded",
+  "native_plan": [
+    "Root first qualifies unchanged actual architecture failed scope with own precise ScopeBrain caller row; no rule edits by UID",
+    "Run new12 semantic cases on actual pinned Linux x86/ARM",
+    "Affected old whole3leased modules +existing tests/unit/service/test_safety_admin_binding.py factory lifetimes require qualification; Root decides exactselectors from retained evidence, no87 automaticreplay",
+    "Full required gates/review/sourceidentity remain Root integration debt"
+  ],
+  "honest_limits": [
+    "No native tests/imports/Docker/router/CLI executed by author.",
+    "No deadlines/budgets/permissions/defaults/SQLschema or general WriterThread/DbJournal changes.",
+    "File state pins in open-failure test are captured AFTER legitimate preparation and immediately BEFORE injected native SQLite failure; no claim preparation itself made no changes.",
+    "Whole PR48/phase acceptance is not inferred from this source proposal."
+  ],
+  "metadata_packet": "d2dd frozen untouched",
+  "phase_closed": false
+}

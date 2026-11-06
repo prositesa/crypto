@@ -1,0 +1,250 @@
+{
+  "status": "SOURCE_READY_V2_FOR_CRITICAL_REVIEW_ONLY",
+  "author_stopped": true,
+  "product_accepted": false,
+  "phase_accepted": false,
+  "native_status": "ALL_UNRUN; no tests/imports/CLI/Docker/router/credential/native execution",
+  "base_head": "7ac30e00636721ca19de660dd564f409535466b9",
+  "source_basis": "published PR48 production9eb plus fixture-onlyd5/docs7ac; pending unaccepted parents, not canonical main source adoption",
+  "claim": "Root main2b4454fe3 ACK V3 before authoring; V4/ready/optional-profile+approved-tree readonly additions acknowledged within leased paths; Root serialized image/Dockerfile/context3 extensions remain separate ownership",
+  "contract_sha256": "6e8f40c992963b9c81a082c6c21bd485838fe42221b76f7e27daa982c1c23c1d",
+  "ACK_pins": {
+    "ROOT_CONTRACT_ACK.json": "b47278c61331d363d672118fd67f130d689be292c012c0194c6deb7ac32de778",
+    "ROOT_READY_ADDENDUM.json": "52aeab7da1624c189d206f610719f2b4cb5ab346d80a232832b8c69541617855",
+    "ROOT_V4_ACK_AND_IMAGE_PREFLIGHT.json": "9cbf81432675e263f40fcbb01cba11ef09b236a256df9a1632a727c1e6ef6d40"
+  },
+  "effective_plan_hashes_current": {
+    ".cache/brain-design/PLAN.md": "c588a63edf99ea01bb27a813451f146785e800fd7e0fbd63a33059612b22cbdc",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "source_files": {
+    "deploy/router/brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+    "deploy/router/brain_account_operations.py": "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed",
+    "deploy/router/brain_root_policy.py": "20740083e80775746afc456204fe12f31dfaedf7432ea24e29b155d44c0175e5",
+    "deploy/router/brain_spawn_helper.py": "2035db352067b59015cbd6d20b7ff9f69576a7e3a708416e8c0efa92e6de7884",
+    "src/trader_safebox/attestd/data/deciders.toml": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": "9cb9e320b7a5d6b22fa5cffe0eb0fdaac76f18c2af40c204e16594de2854a886",
+    "tests/unit/deploy/test_brain_account_operation_policy.py": "7e381b1c5a31a7b9af8a8254764028abf1ef0fa7bd524638716deef83769bdd6"
+  },
+  "freeze_sha256": "0ca290df3c2e44d563432e1fb38202a92790052246fe3a688116dedc69f81f4f",
+  "proof_sha256": "144c86264515a177d2361f245469e17421abbd8b7a70811f3c39ad056171e7a5",
+  "static_sha256": "9d3c5410e0f27d981af8a44a04308eecd32f414a1b961c6b280fe72bebb82a2b",
+  "patch_sha256": "cc5b1bdbd4a83e65ee441dd54f2d9f7ab304fa87340df536fa5a85ec76d61bf4",
+  "numstat": {
+    "additions": 2587,
+    "deletions": 7
+  },
+  "whole_goal_changed_lines": 2594,
+  "line_cap": "No universal Git PR400 cap inferred; release/classifier/LOCKED/approval/size policies remain unqualified and unchanged",
+  "actual_entry": "brain_spawn_helper._serve_connection -> _dispatch_account_operation -> actual _LeasedPolicy provider flock/daemon UID ACK -> RootPolicy.resolve_account_operation -> AccountOperationOperator.run. Legacy RootPolicy.resolve LOGOUT/REMOVE remains unchanged HELD; old rmtree shortcut is not new authority. Dedicated ready3 fields after native current/policy/HOME+durable claim; terminal exact V4 then EOF.",
+  "public_readonly_APIs": {
+    "RootPolicy.account_operation_profile(provider)": "RegisteredAccountOperationProfile|None; missing registration/budget or strictly valid but inapplicable captured version/current protected verifier source yields None. Every present registration parsed fully first, including absent budget. Malformed/unknown/protected-table errors raise closed; no generic error-as-unsupported conversion. Normal VERSION/model capability remains separately valid.",
+    "RootPolicy.account_operation_approved_tree_pin(provider)": "str from SAME _current()+_selected(provider).pin. Approved expected value only, not observed measurement. Publisher must independently compare actual native observation tree_pin+tree_sha to this.",
+    "RegisteredAccountOperationProfile": [
+      "provider:str",
+      "version:str",
+      "timeout_ms:int",
+      "purposes:tuple[str,...]",
+      "logout/verifier: immutable mappings, argv tuples",
+      "logout_sha256/verifier_sha256: SHA canonical nested registration body WITHOUT newline"
+    ]
+  },
+  "authority": "Root-only actual policy/Homes types and same owner/registry; actual native UID1120 positive-PID same socket, independent peer birth/proc/ns/Clock checks; original Core context/current claim protected mount reads; ALL4 V4 original clock/deadline values exact, no reset/default; fixed Root protected current policy read, actual version/tree/release/budget and same native HOME/catalog/parent/claim FD identity rechecked before phases. No caller ready/status/argv/HOME/policy/cleanup proof.",
+  "persistence": "Existing /data/brain/account-homes/claims/operation.<id>.json immutable initial claim + operation.<id>.<00..>.json phase history. Existing _publish_new unchanged: temporary0600 -> final0444 under Root0700, file fsync, no-replace rename, parent fsync/readback. Active claim directory+file FD/inode/rawbytes pinned. Persistent across daemon restart; no /run-only history or automatic uncertain retry.",
+  "replay": "Fresh RUN fences ANY matching existing initial claim to UNKNOWN/UNCONFIRMED, never returns retained positive terminal or forks again. Orphan phase history without initial claim refuses fresh inference. Metadata-only retained-terminal public lookup ABI deferred by Root; historical optional reader draft preserved separately.",
+  "capture": "Existing restricted native pipe child/fork/setpriv/sealed context/group/reap cleanup reused. Root alone captures stdout/stderr, caps4MiB/256KiB. Profile source/version/argv/stream/rawwait bound. Signed-out mirror keeps existing Domain terminal normalization/auth precedence; no production Domain import. Failed/incomplete phases retain native wait status and explicitly incomplete prefix evidence privately, never favorable truncated output.",
+  "removal": "Only actual same-operation owned signed-out observation; existing UID activity refuses admission, never swept to make admission; anchored existing HOME/parent FDs, one-link owned regular files/0700 owned directories, device/mount checks, per-entry identity/deadline and fsync, actual rmdir/absence + durable HOME_REMOVED. Histories/catalog remain; no rmtree authority/credential reads. Existing helper phase cleanup remains reused within actual exclusive provider owner.",
+  "test_inventory": {
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": {
+      "functions": [
+        {
+          "name": "test_caller_policy_and_profile_registry_cannot_create_operator",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_decoded_context_cannot_construct_owned_lease_or_root_claim",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_metadata_frame_is_exact_bounded_data_without_descriptor_handoff",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_actual_fd_mount_identity_is_observed_not_supplied",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_actual_run_cleanup_failure_is_not_retired_by_successful_unknown_history",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        }
+      ],
+      "literal_cases": 5,
+      "assert_count": 33,
+      "native_root_manual_functions": [
+        "_root_storage_case",
+        "_root_replay_fence_case"
+      ]
+    },
+    "tests/unit/deploy/test_brain_account_operation_policy.py": {
+      "functions": [
+        {
+          "name": "test_v4_original_deadline_is_required_and_preserved",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_operation_identity_never_coerces_or_borrows_status",
+          "literal_cases": 9,
+          "literal_parameter_names": [
+            "field",
+            "value"
+          ]
+        },
+        {
+          "name": "test_private_json_rejects_duplicate_and_noninteger_values",
+          "literal_cases": 3,
+          "literal_parameter_names": [
+            "raw"
+          ]
+        },
+        {
+          "name": "test_private_budget_has_no_model_or_login_fallback",
+          "literal_cases": 5,
+          "literal_parameter_names": [
+            "budget"
+          ]
+        },
+        {
+          "name": "test_budget_alone_cannot_make_uncaptured_logout_eligible",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_registration_hash_is_canonical_body_without_newline",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_registration_is_provider_stream_and_raw_wait_status_bound",
+          "literal_cases": 3,
+          "literal_parameter_names": [
+            "field",
+            "value"
+          ]
+        },
+        {
+          "name": "test_claude_root_mirror_keeps_actual_domain_auth_precedence",
+          "literal_cases": 6,
+          "literal_parameter_names": [
+            "text"
+          ]
+        },
+        {
+          "name": "test_original_captured_signed_out_status_is_a_parser_fact_only",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_distinct_private_operation_frame_keeps_legacy_requests_unchanged",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_valid_old_capture_holds_only_operation_after_approved_cli_version_change",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_valid_old_verifier_source_pin_holds_only_operation",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_current_valid_registration_retains_readonly_data_control",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_old_capture_cannot_hide_malformed_registration",
+          "literal_cases": 5,
+          "literal_parameter_names": [
+            "defect"
+          ]
+        },
+        {
+          "name": "test_missing_budget_does_not_hide_present_malformed_registration",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_corrupt_protected_table_is_not_an_unsupported_capture",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_valid_registration_without_budget_still_has_no_default",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        },
+        {
+          "name": "test_literal_uncaptured_argv_is_not_hidden_by_old_version",
+          "literal_cases": 1,
+          "literal_parameter_names": []
+        }
+      ],
+      "literal_cases": 43,
+      "assert_count": 37,
+      "native_root_manual_functions": []
+    }
+  },
+  "native_plan": {
+    "first_scope": "48 literal pytest cases in WHOLE two new modules; prior35 retained exact and ALL UNRUN. Selectors AST/reserved qualified only, no collection executed.",
+    "Root_fixture": "Explicit separately qualified native Root0 invocation of test_brain_account_operation_lifecycle.py --root-storage via existing immutable-source Root driver/sys.path/runpy setup; _root_storage_case + _root_replay_fence_case. Real FD/one-link/no-replace/fsync/directory+same-byte-file replacement/idempotent-close/replay/orphan-history evidence ONLY; no CLI/Core mount/Root approval/P0 effect proof.",
+    "existing_affected": "Root actual approvedtable/parser/context/process-boundary/import/frozen/TW1/image closure and retained Root helper/policy/HOME/status/cancel/clock checks on FINAL composed E11+UID+Root/image snapshot. Existing16 directly importing Root source listed separately. Inputs changed; no prior passed evidence automatically transferred.",
+    "causal_qualification": "Do NOT baseline WHOLE new files on old source: missing new module/API import would not be genuine causal evidence. No old-source native RED claimed. Positive full operation/failure/cancel/revoke/close/one-shot crash/effect tests require actual admitted protected topology and genuine capture producer or explicitly bounded native known-answer fixture; storage/parser controls do not substitute. No actual provider/CLI/LIVE call authorized by this packet."
+  },
+  "mandatory_open": [
+    "Protected operations category CoreRW/RootRO physical native provisioner remains unproven; no consumer mkdir/chown or Root write on RO mount.",
+    "No native logout capture/version/exit/custody registration proven; all4 current rows budget30000 only, operation registration ABSENT => actual runtime HELD. Retained D26 note is official documentation, not native capture.",
+    "Root serialized Dockerfile/build_image_context/test_image_context + supervisor_image/MANIFEST integration must use exact final pins and actual verified native observations; no desired-spec copying.",
+    "Full actual Root phase positive/negative process lifecycle, protected mount/generation/current/policy race, cancel/EOF/overflow/peer loss/delete crash/native kernel IO and genuine default factory acceptance remain UNRUN. Current tests are bounded parser/ownership/storage components, not full effect proof.",
+    "Read-only retained-terminal recovery/ack-loss API is intentionally deferred; same RUN never becomes retry or retained positive lookup.",
+    "Uninterruptible filesystem/kernel IO/large JSON has no hardwall proof; synchronous namespace/clock/tree checks may consume deadline. Root cleanup uses retained existing native helper contracts; unsupported census/namespace ownership and production P0 remain unqualified.",
+    "Strict private HOME recursive mode/layout acceptance may refuse unsupported layouts; no success inferred from path absence.",
+    "Independent integrated review, mutations, affected architecture/TW1, current whole authoritative native gates, exact verified merges/release/deploy and whole H2/P6 acceptance remain OPEN."
+  ],
+  "preservation": "All old Root function ASTs exact except _serve_connection/serve_connection new-family dispatch+return carrier; old Root policy resolve/render/tree/check/cleanup methods exact. Original TOML values exact after removing only4 new budget fields; original source bytes/pins retained. No old test files edited.",
+  "historical_failures": "Ruff draft96 then31/raw-cache S101 context noise, draft static revisions, first host parameter literal_eval error, final owner-guard redundant-expr RED all preserved; no failure relabeled native GREEN.",
+  "next": "Root independent critical review of exact V2; frozen V1 preserved as historical actual baseline. Root schedules only causal/changed/uncollected/affected scopes on composed exact parents; no author edits after freeze.",
+  "version": 2,
+  "V1_SOURCE_READY_sha256": "1a696d9335adee047fe61b75bab39d91d405db1eeb539563dedde24bf23dde6a",
+  "V1_FREEZE_sha256": "3a49c5acf83a27fbb5aa33f41af3dbefb65fccfae36b72c2376da07ca603b31b",
+  "V1_to_V2_preservation_sha256": "35dac357a061c34c6f58219813983cee0a1375030178f79cf74c46ab8c51da47",
+  "V1_independent_UID_review_sha256": "d596c1008588a6ba5be31ea7b59db2d0ea60cea602c4814d08b47b94c633c7e1",
+  "V2_remedies": {
+    "optional_valid_unavailable": "Every present registration strictly parsed on its own captured VersionText before compatibility checks, even if approved budget absent. All original fields/parser/stream/rawwait/argv/capture/source hashes remain strict. Valid captured version mismatch or valid old sourceSHA vs actual guarded current sibling bytes => None only capability held. require_* remains HELD. No generic ValueError swallow or supported flag.",
+    "protected_source_reader": "Fixed actual sibling file, guarded Root ancestry, root:root0644 regular one-link, O_NOFOLLOW/NONBLOCK/CLOEXEC, held before/after full identity/path equality and actual SHA. No supplied positive digest/permission flag.",
+    "ROOT-CLEANUP-02": "Physical state starts NOT_STARTED; UNCONFIRMED before possible capture; COMPLETE only actual _finish_stage success with no sticky cleanup failure. Unknown history success cannot clear native cleanup debt. Known pre-spawn failure preserves prior genuine state; deletion/metadata failure does not erase already confirmed CLI containment. Private failure history retains only actually known raw wait status/prefix evidence with actual cleanup state; no raw0 fabrication.",
+    "tests": "All V1 35 cases/helpers+2 native witness functions exact AST. Append13 literal unit cases: old version/new CLI; changed verifier source; current valid readonly control; malformed parser/argv/digest/fields/version despite unsupported version; missing budget malformed/valid cases; corrupt protected table; uncaptured literal argv; actual run DATA CleanupFailedError+successful temporary UNKNOWN history => UNCONFIRMED, no phase fabrication. Table/peer/capture exception seams explicitly DATA, no native Root approval/readiness/cleanup proof and no production constructor flag."
+  },
+  "finding_disposition": "Source remedies authored; original accepted findings remain OPEN pending independent review and actual causal/meaningful native verification. No native finding closed by static success.",
+  "new_native_plan": {
+    "unit_scope": "48 literal pytest cases in WHOLE two modules, ALL UNRUN. Root schedules actual baseline/changed helper scope on composed exact sources; no existing native GREEN assumed.",
+    "causal_cleanup_selector": "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_actual_run_cleanup_failure_is_not_retired_by_successful_unknown_history",
+    "causal_baseline": "Root may assemble preserved V1 source7 plus WHOLE V2 lifecycle test only: selector uses original V1 APIs; lambda reference to new failure helper is invoked only by V2 run, so old V1 path should exhibit actual false COMPLETE after the exact injected source CleanupFailedError and successful history write. This is DATA unit causality, NOT native Root/physical child proof. Do not infer baseline/red result without executing under Root scheduling.",
+    "optional_selectors": [
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_valid_old_capture_holds_only_operation_after_approved_cli_version_change",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_valid_old_verifier_source_pin_holds_only_operation",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_old_capture_cannot_hide_malformed_registration",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_literal_uncaptured_argv_is_not_hidden_by_old_version"
+    ],
+    "native_storage": "Existing2 Root manual witness function AST unchanged and UNRUN. Full physical capture/cleanup/current/mount failure cases remain mandatory OPEN."
+  },
+  "V2_first_static_failures": "Ruff14 import/complexity/history-exception findings; strict mypy2 unreachable attribute-narrowing findings preserved FIRST. Resolved via top-level test import and same-owner physical failure-state method; no source/test oracles dropped."
+}

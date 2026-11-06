@@ -1,0 +1,60 @@
+{
+  "RUFF_FINAL": {
+    "exit_code": 0,
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "deploy/router/brain_account_operations.py",
+      "deploy/router/brain_account_homes.py",
+      "deploy/router/brain_root_policy.py",
+      "deploy/router/brain_spawn_helper.py",
+      "tests/unit/deploy/test_brain_account_operation_policy.py",
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+      "--output-format",
+      "concise"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\static-projection",
+    "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "input_pins": {
+      "tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py": "28d93d0c2c710d9b05d5ee4356047f6a6ce8f3ad1ed816f71da7812971970dfd",
+      "tests\\unit\\deploy\\test_brain_account_operation_policy.py": "c0e5869c6a256a9924b6d4862bde57c00805fd55f34debfd6b65d823f667aab3",
+      "src\\trader_safebox\\attestd\\data\\deciders.toml": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+      "deploy\\router\\brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+      "deploy\\router\\brain_account_operations.py": "c4544b367a15f65c89b9a5b2ef589a9dc9c701325adc6549e317dc61e4d0c4ae",
+      "deploy\\router\\brain_root_policy.py": "b2a390a7eaca26d6a515fc9656f0d4c26f46e519b3a7a5d321b423e75fa1d51f",
+      "deploy\\router\\brain_spawn_helper.py": "2035db352067b59015cbd6d20b7ff9f69576a7e3a708416e8c0efa92e6de7884"
+    }
+  },
+  "MYPY_FINAL": {
+    "exit_code": 0,
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "mypy",
+      "--strict",
+      "--python-version",
+      "3.14",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\mypy-cache",
+      "deploy/router/brain_account_operations.py",
+      "deploy/router/brain_account_homes.py",
+      "deploy/router/brain_root_policy.py",
+      "deploy/router/brain_spawn_helper.py",
+      "tests/unit/deploy/test_brain_account_operation_policy.py",
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\static-projection",
+    "log_sha256": "ab35ee42183d4d6d3ba483825ab037d18a5a15622d03be01d82220b1564851ff",
+    "input_pins": {
+      "tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py": "28d93d0c2c710d9b05d5ee4356047f6a6ce8f3ad1ed816f71da7812971970dfd",
+      "tests\\unit\\deploy\\test_brain_account_operation_policy.py": "c0e5869c6a256a9924b6d4862bde57c00805fd55f34debfd6b65d823f667aab3",
+      "src\\trader_safebox\\attestd\\data\\deciders.toml": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+      "deploy\\router\\brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+      "deploy\\router\\brain_account_operations.py": "c4544b367a15f65c89b9a5b2ef589a9dc9c701325adc6549e317dc61e4d0c4ae",
+      "deploy\\router\\brain_root_policy.py": "b2a390a7eaca26d6a515fc9656f0d4c26f46e519b3a7a5d321b423e75fa1d51f",
+      "deploy\\router\\brain_spawn_helper.py": "2035db352067b59015cbd6d20b7ff9f69576a7e3a708416e8c0efa92e6de7884"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "status": "EFFECTIVE31_PATH_LEASE_ADDENDUM_TO_V4_29",
+  "owner": "E11 Core consumer / Root01a187fc / win-naji",
+  "existing_branch": "claude/p6-attestd-runkinds",
+  "current_source": "f32470978c839e2dc3ec0c548294e58fe0cbd9ea",
+  "parent_lease_sha256": "742596bd3b83af12170a860e6c8e9aa2327e6674a6890acda02028d417fad5b0",
+  "contract_V4": "c4f81dc36ea88f4ddff9e4722c10c45cb38a38ae297c74a7a742704c612b3e7f",
+  "new_E11_paths": {
+    "src/trader/sys/service/server.py": "4297dd2921299989fe9c1b53fd31ab3c6701bfa11226e25e8899d519f57117ce",
+    "tests/unit/service/test_server.py": "d0fb5d1e2cdc6fa384f32c5dca62fdd133bc2cfbf0f9e0fbad0b867aa34b952d"
+  },
+  "reason": "Actual Core server._application STATUS_REPORT exacttype dispatch requires explicit AccountOperationLookupReportV1 consumer and whole server test, not an unused runtime API.",
+  "effective_counts": {
+    "E11": 12,
+    "UID": 12,
+    "p6Root": 3,
+    "Rootserialized": 4,
+    "total": 31
+  },
+  "clarifications": [
+    "Core owner uses actual BrainSettings.frame_timeout_ms + same runtime Clock captured once in provider metadata row. No default, HUMAN/model/effect budget borrowing; no physical RUN task/debt replacement.",
+    "UID owner receives REQUIRED keyword-only expected_profile/expected_account from nativeauthenticated server; actual same ProfileTable object/native identity constraints checked before Root IO/latehistory append. No optional/DTO bypass.",
+    "UID metadata clock RPC may reuse existing authenticated nativeClock primitives with supplied original lookup deadline; no call to normal measure that renews deadline/mutates cache/HELD. Compare nativepeer/birth/Clock/rollback/lifecycle before-after.",
+    "Terminal digest is SHA256 canonical original Root wire JSON bytes WITHOUT stored newline, matching existing HelperClient raw terminal result construction. Verify persisted terminal bytes exactly canonical JSON plus required newline before deriving unchanged original wire bytes. Root initialclaim digest remains SHA256 actual original persisted claim bytes INCLUDING newline as existing producer/terminal requires.",
+    "Root read-only factory unwraps existing actual leased policy; never calls resolve_account_operation to create provider UID grants. Existing native Root peer/processbirth/Clock and fresh actual protected IO budget remain required; original effect expiry is historical DATA only.",
+    "All new source remains cache-only until Root adoption; E11server consumer/tests must be real public dispatch coverage. No new files/branches or Claude10path edits. Source frozen V4 wire formats unchanged."
+  ],
+  "phase_closed": false
+}

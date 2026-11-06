@@ -1,0 +1,14 @@
+{
+  "format": {
+    "exit": 0,
+    "output": "1 file reformatted, 11 files left unchanged\n"
+  },
+  "check": {
+    "exit": 1,
+    "output": "too-many-statements: Too many statements (52 > 50)\n    --> tests\\safebox\\attestd\\test_account_execution.py:1298:5\n     |\n1298 | def test_lookup_data_one_frame_deadline_late_complete_is_unknown_and_never_clears_newer_state(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1299 |     monkeypatch: pytest.MonkeyPatch,\n1300 | ) -> None:\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\safebox\\attestd\\test_account_execution.py:1380:13\n     |\n1378 |             )\n1379 |             assert wire.decode(metadata.ack.raw)[\"stage\"] == \"UNKNOWN\"\n1380 |             assert len(deadlines) == 3 and len(set(deadlines)) == 1\n     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1381 |             assert metadata.deadline_ns == deadlines[0] > old.expires_mono_ns\n1382 |             assert rpc._current[old.provider_id] is newer\n     |\nhelp: Break down assertion into multiple parts\n     |\n1379 |             assert wire.decode(metadata.ack.raw)[\"stage\"] == \"UNKNOWN\"\n     -             assert len(deadlines) == 3 and len(set(deadlines)) == 1\n1380 +             assert len(deadlines) == 3\n1381 +             assert len(set(deadlines)) == 1\n1382 |             assert metadata.deadline_ns == deadlines[0] > old.expires_mono_ns\n     |\n\nFound 2 errors.\n[*] 1 fixable with the `--fix` option.\n"
+  },
+  "mypy": {
+    "exit": 0,
+    "output": "Success: no issues found in 12 source files\r\n"
+  }
+}

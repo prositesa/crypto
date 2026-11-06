@@ -1,0 +1,198 @@
+{
+  "status": "READONLY_RECONCILIATION_NO_NEW_IMPLEMENTATION_REVIEW_OR_CHECK",
+  "observed_main": "d8238aeb6c96c4f4d31bba7fa9cba84ec4c75776",
+  "HANDOFF_sha256": "939428a7ed742312622392db9f659263e82ca33035004b2ca45ef968215fd001",
+  "effective_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "precedence_sha256": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "sections": "E17:1682-1711 complete service/peers/container; AM3 financial durability +AM5 Core/SafeBox custody; AM5:2128 SI9 follows E17, precedes E19. AM5:2282-2290 changes authority/venue/mail verbs. No global Git-PR400 policy inferred."
+  },
+  "ownership": "Root owns E17/SI9 per latest current user split; no claim or file lease taken by this reviewer. Claude owns disjoint announced hardening/SI8 etc; do not duplicate.",
+  "github_verified": "PR87/89/91/92/94/95/97/101 actual current heads queried read-only, ALL OPEN+DRAFT, no verified merge.",
+  "matrix": [
+    {
+      "PR": 87,
+      "head": "9397474c91b3b95b9ce6547ce2c2c3f9c2eaadb5",
+      "code": "Published head is deliberate causal RED baseline. Actual lock repair is saved/committed elsewhere, not in this PR head.",
+      "bounded": "ARM lock1FAIL->1PASS7e5b9a; remaining420 each788559/cb9e02. No fresh421 claim.",
+      "whole_merge_composition": "Current repaired stack b94 has inherited PR89+97 consumers. Current-input/integrated source/whole-gate/merge and asynchronous service binding remain open."
+    },
+    {
+      "PR": 89,
+      "head": "cba0d47a45c69c9ee6c73ae7dc1d04db8f8baa2d",
+      "code": "Optional actual LIVE authority read exists; no new authority from None.",
+      "bounded": "734 each; historical5f2 full46264 each+d2e9 qualified only on old exact inputs.",
+      "whole_merge_composition": "Current architecture/full gate/merge and actual AuthorityState producer/service binding open."
+    },
+    {
+      "PR": 91,
+      "head": "93ae7638e44b3add61d33088043989c485dc6eb9",
+      "code": "Captured original read/prepare wait +pure/snapshot composition saved.",
+      "bounded": "Original positive5001 each and distinct43 each; architecture1386 each. Earlier11P1F preserved.",
+      "whole_merge_composition": "Own current whole gate/dependency merges, outer zero-argument native verification bypass, finite owner and actual Engine wiring still open."
+    },
+    {
+      "PR": 92,
+      "head": "1a8af5fa81554e67fba9ed5cac548f4697e379aa",
+      "code": "Generic retained job A complete source; exact two pins unchanged.",
+      "bounded": "Actual8 each on a02; integrated source74a63d66 closed0.",
+      "whole_merge_composition": "Actual1a8 full RED (A47096P+skip; B47095P1F+skip), isolated failed node1PASS nonreproduction only. Current-main qualification/full gate/merge absent. No actual financial/shim/Stack wiring."
+    },
+    {
+      "PR": 94,
+      "head": "d9fc8891bd12afa33770f3064dc04b7898f9f210",
+      "code": "Actual EntryAdmission bridge c206/test405a exists.",
+      "bounded": "Original12 each; current ARM architecture1386.",
+      "whole_merge_composition": "Current dependency/input/gates/merge open. Bridge does not supply full Engine/recheck/runtime closure; actual fix is separate PR101."
+    },
+    {
+      "PR": 95,
+      "head": "5d9315c6e6742d91eff6cbb47a960c54353cc5f8",
+      "code": "Whole E11 controls and actual report wait registration, retry<=99 fix saved.",
+      "bounded": "Prior4629 each +retry2 each; source4ff99995 closed0. Cancelled old full stays cancelled.",
+      "whole_merge_composition": "Current changed-input architecture/fullgate/final head/merge open. Main still defers report_wait8000, so facade B cannot silently borrow/default it."
+    },
+    {
+      "PR": 97,
+      "head": "b8d3827ad503f953f129b3a42e1ff7b34f690a8e",
+      "code": "Risk.status formatter/service projection complete, standalone source29215.",
+      "bounded": "191 each470f6cfc/2c08dc25; source1c83bea3 closed0.",
+      "whole_merge_composition": "Current gates/merge +actual async owner binding open. admin_reads._risk153-154 calls source.states synchronously inside async read timeout210/225."
+    },
+    {
+      "PR": 101,
+      "head": "4e774f1f09df3e2fc91a1b7e45bceb6b578ca8b6",
+      "code": "Actual Engine/Risk/Store recheck chain and narrow dispatched duplicate replay fixes saved.",
+      "bounded": "ARM20modules1694PASS dff3; x8654+regex-corrected1,604affected architecture, originalREDs retained.",
+      "whole_merge_composition": "Bridge94 dependency/current whole gates/merge, finite-history/source lifetime/actual full service remain open."
+    }
+  ],
+  "critical_findings_reconciled": {
+    "risk_publication_lock": {
+      "saved": "YES, committed bbe785f00a4a84f1a7e4bc4086ac703b861fe3dd, integrated existing branch codex/p5-native-risk-reads-nonblocking atb94d39c12119533c6322a6996bd8ffd53fc53572.",
+      "actual_source": "src/trader/risk/durable_repository.py:501 try_read_states and515 digest_is_current use acquire(blocking=False). NativeRiskReads.states calls them and bounds observe_head with remaining captured wait.",
+      "not_done": "PR87head939 still baseline, not repaired branch. Native lock repair alone is not async Core/eventloop safety."
+    },
+    "risk_eventloop": {
+      "saved_fix": "NO actual async risk read/service wiring saved in inspected packets. states remains synchronous; PR97 admin_reads._risk directly invokes it under asyncio.timeout, which cannot interrupt sync work.",
+      "generic_prerequisite": "A RetainedJob source/native8 exists, but no code in A or financial facade B binds NativeRiskReads.states/admin risk.status. B exposes fill/outcome only."
+    },
+    "NativeOmsPublication_bypass": {
+      "saved_fix": "NO completed direct fix in PR91 or inspected owner/runtime packets.",
+      "actual_chain": "oms_publication.py fill50/outcome77 call native outcome.check before prepare; durable_repository.py NativeOutcomeStore.check302-316/order391 call zeroarg _verify. verify_native_owner default writer wait can precede the bounded prepare.",
+      "saved_mitigation": "FinancialOwner54ff2169 offloads original full fill/outcome callback using A and finite caller collection, preserving native job/debt. It does not propagate a finite native writer wait through the original zeroarg check, cover already synchronous constructor checks, bind Engine/shim, or authorize Store disposal/retry after timeout."
+    }
+  },
+  "saved_usable_prerequisites": {
+    "A": {
+      "PR": 92,
+      "head": "1a8af5fa81554e67fba9ed5cac548f4697e379aa",
+      "source_pins": {
+        "src/trader/sys/service/retained_job.py": "aa9653dcb5e4003dc6490f8412e1d76f06e120b3f767a143e45d72a094a00cfb",
+        "tests/unit/service/test_retained_job.py": "b5bcf26016619fbf74ca573d76c45940aa47e85f5e8b1afe7799a90d18fb6c1f"
+      },
+      "source_review_closed0": "74a63d66",
+      "native8_each_already_complete": true,
+      "whole_gate": "RED1 at1a8; do not repeat8 or treat isolated1PASS as fullrepair."
+    },
+    "B": {
+      "packet_sha256": "44103fc74b1647422a67b3b9c8f2d6e5dbc8664b7ccc64659a54627731b1934e",
+      "code_and_source_review": "Complete cached same-Store/Settings/publication facade; source review74a63d66 closed0, not OPEN as stale READY says.",
+      "native": "7 authored cases UNRUN; no committed B branch found.",
+      "prerequisites": "A +actual E11 report-key95 (main keys absent; deferred.py line95 still8000). Genuine finite shim lease/Stack/Engine integration remains open."
+    },
+    "OmsRuntime": {
+      "packet_sha256": "d395ed848a4ca713755bf32a26f115305932d10775c07fce73c400f21960ae1b",
+      "code": "Saved139source+226whole test/10cases, staticGREEN; nativeUNRUN and known finite publication API gap."
+    }
+  },
+  "smallest_unfinished_NEXT": {
+    "task": "Resume SAME PR92 retained-native-job at1a8 for CURRENT-MAIN INPUT QUALIFICATION/ordinary integration readiness under Root lease; zero new implementation, no new review, no8case rerun.",
+    "why": "It is an actual saved/source-reviewed/native-accepted generic owner shared by the remaining async risk/financial direction, independent of the still-unregistered report key. Canonical currentNow/cache READY lag its branch/native/fullRED evidence.",
+    "immediate_readonly_next_command": [
+      "git",
+      "-C",
+      "C:/Users/NSDAA/CRYPTO",
+      "diff",
+      "--unified=0",
+      "1a8af5fa81554e67fba9ed5cac548f4697e379aa",
+      "d8238aeb6c96c4f4d31bba7fa9cba84ec4c75776",
+      "--",
+      "src/trader/risk/cash.py",
+      "src/trader/risk/durable_state.py",
+      "src/trader/risk/reservations.py",
+      "src/trader_domain/risk_replay.py",
+      "pyproject.toml",
+      "tests/architecture/rules/contracts.py",
+      "tests/architecture/rules/scope.py"
+    ],
+    "qualify": "Actual delta already named43paths: accepted pure risk validators/UID fixture, pyproject/obs and architecture rules, new L0/power models, adapter outcomes and docs. Inspect actual import/fixture callbacks to select affected checks; whole SourceA remains exact. No blanket AST/evidence inheritance.",
+    "after_lease": "Root records claim before any source/branch coordination edit. Ordinary current-main merge preserving all stages; source conflict STOP. Reuse8each and74a where critical inputs prove held; run only concretely affected architecture/changed scope before required fresh full gate on actual integrated source. Preserve old fullRED and isolated nonreproduction; do not invent causefix."
+  },
+  "already_qualified_commands_do_not_repeat": [
+    {
+      "command": "scripts/linux_gate.py router-pytest --leg B --label P5-RETAINED-JOB-FIRST-ARM -- tests/unit/service/test_retained_job.py",
+      "result": "8PASS on actuala02/2046 ZIPc5bc75ea; log13dc4866",
+      "qualified_scope": "old exact focused inputs only"
+    },
+    {
+      "command": "scripts/linux_gate.py pytest --leg B --label P5-RETAINED-JOB-FIRST-X86 -- tests/unit/service/test_retained_job.py",
+      "result": "8PASS on samea02; logd192ddd2",
+      "qualified_scope": "old exact focused inputs only"
+    },
+    {
+      "command": "scripts/linux_gate.py gate --label P5-RETAINED-JOB-CURRENT-FULL",
+      "result": "actual1a8 RED log1e16812e A47096P/B47095P1F+documentedSI5skip; failure is retained real-writer25/10000/cancel-fill fixture beforefaultbody. CauseUNKNOWN.",
+      "qualified_scope": "failedwhole, neverGREEN"
+    },
+    {
+      "command": "scripts/linux_gate.py pytest --leg B --label P5-RETAINED-FAILED1-DIAG-X86 -- <exact failednode>",
+      "result": "1PASS log7bf55ad3 on exact1a8; NONREPRODUCTION ONLY, not cause/whole repair."
+    }
+  ],
+  "stale_statements": "Canonical retained-job row/cache86bd still saysnativeNEXT, but actual branch+receipts prove8each and later fullRED. PR91/101 branch historical SIZE_HELD/CORE400 text is superseded wrong-scope governance; genuine dependencies/current gates/one-goal checks remain. No statement was edited here.",
+  "artifacts": {
+    "retained_ready": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-financial-async-owner-20261104\\split-goals\\retained-job-standalone-v2\\SOURCE_READY.json",
+      "sha256": "86bd18f95c028ec03a3396646b4686ca7b7b987a57e48ced3a991987bd5da78e"
+    },
+    "facade_ready": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-financial-async-owner-20261104\\split-goals\\financial-facade-v1\\SOURCE_READY.json",
+      "sha256": "44103fc74b1647422a67b3b9c8f2d6e5dbc8664b7ccc64659a54627731b1934e"
+    },
+    "combined_source_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-financial-async-owner-20261104\\split-goals\\INTEGRATED-SOURCE-REVIEW.json",
+      "sha256": "74a63d66d7d5eccee8808173f9fad296be28db0d3653a11374c59e3d265a5926"
+    },
+    "oms_runtime_ready": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-oms-runtime-20261104\\SOURCE_READY.json",
+      "sha256": "d395ed848a4ca713755bf32a26f115305932d10775c07fce73c400f21960ae1b"
+    },
+    "oms_wait_gap": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-oms-runtime-20261104\\FINITE-WAIT-API-GAP.json",
+      "sha256": "56e54c970c51d4abf0cf53d5e16ed1e7e307e505389876db683604505d0df43c"
+    },
+    "risk_repair_proof": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-native-risk-read-nonblocking-fixture2\\current-main-integration-20261105\\integration-inputs.json",
+      "sha256": "707f10d4ee69170cf2947ad08f876dde6961f2917e1a298a120de4bde57c89eb"
+    },
+    "p5-retained-job-first1/P5-RETAINED-JOB-FIRST-ARM-router-result.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-retained-job-first1\\P5-RETAINED-JOB-FIRST-ARM-router-result.json",
+      "sha256": "d6a89a6f4c49a587bc92cad8e38f51fb5d4b3297380b423ade698def9bbbaf2d"
+    },
+    "p5-retained-job-first1/P5-RETAINED-JOB-FIRST-X86-result.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-retained-job-first1\\P5-RETAINED-JOB-FIRST-X86-result.json",
+      "sha256": "baa7410338308b1049794023011bdf8146817cac96a11d30b5bb7a11336b1724"
+    },
+    "p5-retained-job-current-union1/P5-RETAINED-JOB-CURRENT-FULL-full-result.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-retained-job-current-union1\\P5-RETAINED-JOB-CURRENT-FULL-full-result.json",
+      "sha256": "88dca51775a5cc4572fa8b5c52b98543a83d1fe8d0f1af47295a2eadf658ede2"
+    },
+    "continuation-20261024/linux-archives/P5-RETAINED-FAILED1-1a8/P5-RETAINED-FAILED1-DIAG-X86/result.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-RETAINED-FAILED1-1a8\\P5-RETAINED-FAILED1-DIAG-X86\\result.json",
+      "sha256": "2b1d7b1b1c39b9f8a280cbd0eaff7c69f8be7fbf588a9155decbfa7de9404df0"
+    }
+  },
+  "limits": "No tests/imports/native/Docker/router/reviews rerun, no source/HANDOFF/claim/branch/memory changes, no credentials/transcripts read. Actual complete E17service/OMS/Exec/Risk/Guard/Recon/Bus/Timers/intake/venue/Authority/portal/ctl/container/release remains open; SI9 cannot close from these component passes."
+}

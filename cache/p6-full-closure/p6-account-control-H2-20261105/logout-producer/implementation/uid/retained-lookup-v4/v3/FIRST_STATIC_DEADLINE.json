@@ -1,0 +1,18 @@
+{
+  "ruff_fix": {
+    "exit": 1,
+    "output": "too-many-statements: Too many statements (55 > 50)\n    --> tests\\safebox\\attestd\\test_helper_client.py:1003:5\n     |\n1003 | def test_lookup_clock_spent_connect_keeps_original_timer_during_real_blocked_socket_send(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1004 |     pair: tuple[socket.socket, socket.socket], monkeypatch: pytest.MonkeyPatch,\n1005 | ) -> None:\n     |\n\ntoo-many-statements: Too many statements (52 > 50)\n    --> tests\\safebox\\attestd\\test_helper_client.py:1011:15\n     |\n1009 |     deadline must equal original expiry after the connect barrier consumes its interval.\n1010 |     \"\"\"\n1011 |     async def run() -> None:\n     |               ^^^\n1012 |         receiver, _sender = pair\n1013 |         receiver.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 4096)\n     |\n\nFound 2 errors.\n"
+  },
+  "format": {
+    "exit": 0,
+    "output": "1 file reformatted, 11 files left unchanged\n"
+  },
+  "ruff": {
+    "exit": 1,
+    "output": "too-many-statements: Too many statements (55 > 50)\n    --> tests\\safebox\\attestd\\test_helper_client.py:1008:5\n     |\n1008 | def test_lookup_clock_spent_connect_keeps_original_timer_during_real_blocked_socket_send(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1009 |     pair: tuple[socket.socket, socket.socket],\n1010 |     monkeypatch: pytest.MonkeyPatch,\n     |\n\ntoo-many-statements: Too many statements (52 > 50)\n    --> tests\\safebox\\attestd\\test_helper_client.py:1018:15\n     |\n1016 |     \"\"\"\n1017 |\n1018 |     async def run() -> None:\n     |               ^^^\n1019 |         receiver, _sender = pair\n1020 |         receiver.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 4096)\n     |\n\nFound 2 errors.\n"
+  },
+  "mypy": {
+    "exit": 0,
+    "output": "Success: no issues found in 12 source files\r\n"
+  }
+}

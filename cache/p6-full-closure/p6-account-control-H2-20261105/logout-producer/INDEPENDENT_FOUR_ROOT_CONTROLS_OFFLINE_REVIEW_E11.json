@@ -1,0 +1,39 @@
+{
+  "status": "CLOSED_BOUNDED_OFFLINE_QUALIFICATION_0_FINDINGS_NO_NEW_EXECUTION",
+  "driver_original": "9159c859c06c8a8d61c7d2a438d27c1bf1790385c4bc378ead6251a1b675fcb5",
+  "driver_corrected": "75bfe43781a8aecd8f275af9980ad4be476973c30aa17a6cf4bf35a14bb753a7",
+  "driver_delta": "one exact expression; every other byte unchanged",
+  "official_RUN_schema": "frozen _InnerRun.finish emits exact5 keys, no complete; snapshot/install/run each integer exit0; zerosskips and count held",
+  "audits": [
+    {
+      "label": "P6-HELPER-NOSTART-896-ROOT",
+      "head": "896d459aa1c227ff41249963f71053e9616aa23c",
+      "files": 2284,
+      "original_false_receipt": "3624f8b8709182ce24735b651334a8e34ce96c30acea3bd92d4d202e3d398fa9",
+      "offline_qualification": "b7938d44f06ded5af9983307434ff17deedc54dda27fe57c4d1b43801b3379fd",
+      "raw": "dbcc0e7b4891f329e7e745ee28b9f7f0c83257012b2ef26cc030a86dd5ba164f",
+      "warning_debt": true,
+      "source_pins_all_held": true,
+      "retained_pins_all_held": true
+    },
+    {
+      "label": "P6-ACCOUNT-STORAGE-CURRENT-REMEDY-ROOT-R2",
+      "head": "f32470978c839e2dc3ec0c548294e58fe0cbd9ea",
+      "files": 2309,
+      "original_false_receipt": "0b3a792030bb9ecd414388961498890d9f4fd6c7fefd4857455bcaed74976f95",
+      "offline_qualification": "c0884ad9e0f681b2578103ec36d1b353e87d3ca49bac79c4120c91ed8eb40eba",
+      "raw": "54a28435cf3d1db4c8d102ce84026376859469679523bed21a63ac2d700f4f33",
+      "warning_debt": false,
+      "source_pins_all_held": true,
+      "retained_pins_all_held": true
+    }
+  ],
+  "scope": "four fixed manual assertions only; not pytest counts/current source acceptance",
+  "limits": [
+    "Original qualified=false receipts preserved; separate offline decisions qualify only exact bounded assertions.",
+    "Source896 helper warning/unobserved shielded-future StatusNotStartedError remains OPEN; not whole lifecycle closure.",
+    "No UID1120/ARM Root/realCLI/profile/factory/topology/release/fullgate/Phase5/6 acceptance.",
+    "Archive/source/image/native outcome retained historical pins checked offline, no runtime re-execution."
+  ],
+  "test_execution": false
+}

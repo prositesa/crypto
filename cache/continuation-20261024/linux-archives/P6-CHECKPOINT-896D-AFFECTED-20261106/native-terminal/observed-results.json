@@ -1,0 +1,118 @@
+{
+ "label": "P6-CHECKPOINT-CONTROL-AFFECTED41-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/brain/test_account_operation_control.py::test_already_received_cancel_is_dispatched_before_completed_result_notification",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "62d8f027acefccb2c50809d2c78fc5b4c254c5b8fe9a00e69cec255edd30628d",
+   "lines": [
+    "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountOperationCancelV1",
+    "E       provider_id",
+    "E         Input should be an instance of ProviderId [type=is_instance_of]",
+    "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[account_id]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "62d8f027acefccb2c50809d2c78fc5b4c254c5b8fe9a00e69cec255edd30628d",
+   "lines": [
+    "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountOperationCancelV1",
+    "E       provider_id",
+    "E         Input should be an instance of ProviderId [type=is_instance_of]",
+    "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[context_sha256]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "62d8f027acefccb2c50809d2c78fc5b4c254c5b8fe9a00e69cec255edd30628d",
+   "lines": [
+    "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountOperationCancelV1",
+    "E       provider_id",
+    "E         Input should be an instance of ProviderId [type=is_instance_of]",
+    "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[operation_id]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "62d8f027acefccb2c50809d2c78fc5b4c254c5b8fe9a00e69cec255edd30628d",
+   "lines": [
+    "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountOperationCancelV1",
+    "E       provider_id",
+    "E         Input should be an instance of ProviderId [type=is_instance_of]",
+    "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[start_nonce]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "62d8f027acefccb2c50809d2c78fc5b4c254c5b8fe9a00e69cec255edd30628d",
+   "lines": [
+    "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountOperationCancelV1",
+    "E       provider_id",
+    "E         Input should be an instance of ProviderId [type=is_instance_of]",
+    "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_account_operation_journal.py::test_different_account_provider_busy_refuses_before_any_human_effect[brain.account.activate]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "8e345a37e320c92b2722c4b1f1c1092fb1e432cf5174bd9b2368501f6cb3c4db",
+   "lines": [
+    "E           trader.sys.service.brain_admin.SettingsRefusedError: BRAIN_SETTINGS_REFUSED"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_account_operation_journal.py::test_different_account_provider_busy_refuses_before_any_human_effect[brain.account.remove]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "8e345a37e320c92b2722c4b1f1c1092fb1e432cf5174bd9b2368501f6cb3c4db",
+   "lines": [
+    "E           trader.sys.service.brain_admin.SettingsRefusedError: BRAIN_SETTINGS_REFUSED"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_account_operation_journal.py::test_different_account_provider_busy_refuses_before_any_human_effect[brain.account.signout]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "8e345a37e320c92b2722c4b1f1c1092fb1e432cf5174bd9b2368501f6cb3c4db",
+   "lines": [
+    "E           trader.sys.service.brain_admin.SettingsRefusedError: BRAIN_SETTINGS_REFUSED"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_account_operation_journal.py::test_different_account_provider_busy_refuses_before_any_human_effect[brain.signin.start]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "8e345a37e320c92b2722c4b1f1c1092fb1e432cf5174bd9b2368501f6cb3c4db",
+   "lines": [
+    "E           trader.sys.service.brain_admin.SettingsRefusedError: BRAIN_SETTINGS_REFUSED"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "B": {}
+ },
+ "skip_ids": {
+  "B": {}
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 1,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

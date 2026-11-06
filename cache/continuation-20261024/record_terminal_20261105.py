@@ -8,7 +8,7 @@ ROOT = Path('C:/Users/NSDAA/CRYPTO')
 def checked(work, *args):
     return subprocess.check_output(args, cwd=work, encoding='utf-8').strip()
 
-def update(work, expected, title, replacements, summary):
+def update(work, expected, title, replacements, summary, cleanup_root_summaries=False):
     assert checked(work, 'git', 'rev-parse', 'HEAD') == expected
     assert not checked(work, 'git', 'status', '--porcelain')
     path = work/'docs/HANDOFF.md'
@@ -21,8 +21,13 @@ def update(work, expected, title, replacements, summary):
         lines[indices[0]] = text
     mark = '## ملخص للمستخدم (Arabic summary for the user)'
     i = lines.index(mark)
+    if cleanup_root_summaries:
+        end = next(j for j in range(i + 1, len(lines)) if lines[j].startswith('## '))
+        lines[i + 1:end] = [line for line in lines[i + 1:end] if not line.startswith('- ROOT ')]
     lines.insert(i + 2, summary)
     lines.insert(i + 3, '')
+    assert path.read_text(encoding='utf-8') == original, 'shared HANDOFF changed during preparation'
+    assert checked(work, 'git', 'rev-parse', 'HEAD') == expected, 'HEAD changed during preparation'
     path.write_bytes(('\n'.join(lines)+'\n').encode('utf-8'))
     assert checked(work, 'git', 'diff', '--name-only') == 'docs/HANDOFF.md'
     checked(work, 'git', 'diff', '--check')

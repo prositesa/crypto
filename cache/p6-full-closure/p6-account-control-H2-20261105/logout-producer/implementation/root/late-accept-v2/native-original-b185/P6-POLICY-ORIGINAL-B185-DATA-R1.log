@@ -1,0 +1,747 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_account_operation_policy_projection.py
+FFFFFFFFFFFFFFF                                                          [100%]
+=================================== FAILURES ===================================
+___ test_policy_rows_bind_approved_values_to_observation_and_stable_identity ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a571fb89a70>
+
+    def test_policy_rows_bind_approved_values_to_observation_and_stable_identity(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        data = projection()
+        registration = profile()
+>       owner = owner_data(monkeypatch, PolicyData(registration))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_account_operation_policy_projection.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_account_operation_policy_projection.py:114: in owner_data
+    owner._release = image.BrainRelease(Path("/fixture-DATA"), "1.0.0-data", 1, "b" * 64, "c" * 64)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/fixture-DATA'), sv='1.0.0-data', sequence=1, bundle_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', table_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _SAFEBOX_SLOT.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:798: ImageError
+____ test_missing_or_version_inapplicable_registration_holds_only_operation ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a571fcc0640>
+
+    def test_missing_or_version_inapplicable_registration_holds_only_operation(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        data = projection()
+>       owner = owner_data(monkeypatch, PolicyData(None))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_account_operation_policy_projection.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_account_operation_policy_projection.py:114: in owner_data
+    owner._release = image.BrainRelease(Path("/fixture-DATA"), "1.0.0-data", 1, "b" * 64, "c" * 64)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/fixture-DATA'), sv='1.0.0-data', sequence=1, bundle_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', table_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _SAFEBOX_SLOT.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:798: ImageError
+___ test_foreign_observation_never_becomes_approved_policy[runner_uid-1132] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a571fb59250>
+field_name = 'runner_uid', changed = 1132
+
+    @pytest.mark.parametrize(
+        ("field_name", "changed"),
+        [
+            ("runner_uid", 1132),
+            ("cli_uid", 1102),
+            ("tree_pin_sha256", "e" * 64),
+            ("tree_sha256", "e" * 64),
+        ],
+    )
+    def test_foreign_observation_never_becomes_approved_policy(
+        monkeypatch: pytest.MonkeyPatch, field_name: str, changed: object
+    ) -> None:
+        data = projection()
+        cast("list[dict[str, object]]", data["observations"])[0][field_name] = changed
+>       owner = owner_data(monkeypatch, PolicyData(profile()))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_account_operation_policy_projection.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_account_operation_policy_projection.py:114: in owner_data
+    owner._release = image.BrainRelease(Path("/fixture-DATA"), "1.0.0-data", 1, "b" * 64, "c" * 64)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/fixture-DATA'), sv='1.0.0-data', sequence=1, bundle_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', table_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _SAFEBOX_SLOT.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:798: ImageError
+_____ test_foreign_observation_never_becomes_approved_policy[cli_uid-1102] _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a571fb24380>
+field_name = 'cli_uid', changed = 1102
+
+    @pytest.mark.parametrize(
+        ("field_name", "changed"),
+        [
+            ("runner_uid", 1132),
+            ("cli_uid", 1102),
+            ("tree_pin_sha256", "e" * 64),
+            ("tree_sha256", "e" * 64),
+        ],
+    )
+    def test_foreign_observation_never_becomes_approved_policy(
+        monkeypatch: pytest.MonkeyPatch, field_name: str, changed: object
+    ) -> None:
+        data = projection()
+        cast("list[dict[str, object]]", data["observations"])[0][field_name] = changed
+>       owner = owner_data(monkeypatch, PolicyData(profile()))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_account_operation_policy_projection.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_account_operation_policy_projection.py:114: in owner_data
+    owner._release = image.BrainRelease(Path("/fixture-DATA"), "1.0.0-data", 1, "b" * 64, "c" * 64)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/fixture-DATA'), sv='1.0.0-data', sequence=1, bundle_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', table_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _SAFEBOX_SLOT.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:798: ImageError
+_ test_foreign_observation_never_becomes_approved_policy[tree_pin_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a571fb24490>
+field_name = 'tree_pin_sha256'
+changed = 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
+
+    @pytest.mark.parametrize(
+        ("field_name", "changed"),
+        [
+            ("runner_uid", 1132),
+            ("cli_uid", 1102),
+            ("tree_pin_sha256", "e" * 64),
+            ("tree_sha256", "e" * 64),
+        ],
+    )
+    def test_foreign_observation_never_becomes_approved_policy(
+        monkeypatch: pytest.MonkeyPatch, field_name: str, changed: object
+    ) -> None:
+        data = projection()
+        cast("list[dict[str, object]]", data["observations"])[0][field_name] = changed
+>       owner = owner_data(monkeypatch, PolicyData(profile()))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_account_operation_policy_projection.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_account_operation_policy_projection.py:114: in owner_data
+    owner._release = image.BrainRelease(Path("/fixture-DATA"), "1.0.0-data", 1, "b" * 64, "c" * 64)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/fixture-DATA'), sv='1.0.0-data', sequence=1, bundle_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', table_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _SAFEBOX_SLOT.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:798: ImageError
+_ test_foreign_observation_never_becomes_approved_policy[tree_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a571fb72950>
+field_name = 'tree_sha256'
+changed = 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
+
+    @pytest.mark.parametrize(
+        ("field_name", "changed"),
+        [
+            ("runner_uid", 1132),
+            ("cli_uid", 1102),
+            ("tree_pin_sha256", "e" * 64),
+            ("tree_sha256", "e" * 64),
+        ],
+    )
+    def test_foreign_observation_never_becomes_approved_policy(
+        monkeypatch: pytest.MonkeyPatch, field_name: str, changed: object
+    ) -> None:
+        data = projection()
+        cast("list[dict[str, object]]", data["observations"])[0][field_name] = changed
+>       owner = owner_data(monkeypatch, PolicyData(profile()))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_account_operation_policy_projection.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_account_operation_policy_projection.py:114: in owner_data
+    owner._release = image.BrainRelease(Path("/fixture-DATA"), "1.0.0-data", 1, "b" * 64, "c" * 64)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/fixture-DATA'), sv='1.0.0-data', sequence=1, bundle_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', table_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _SAFEBOX_SLOT.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:798: ImageError
+_ test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-True] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a571fb71e50>
+field_name = 'timeout_ms', changed = True
+
+    @pytest.mark.parametrize(
+        ("field_name", "changed"),
+        [
+            ("timeout_ms", True),
+            ("timeout_ms", 0),
+            ("timeout_ms", 300001),
+            ("purposes", ("OTHER",)),
+            ("purposes", ("LOGOUT", "LOGOUT")),
+            ("logout_sha256", "e" * 64),
+            ("verifier_sha256", "e" * 64),
+        ],
+    )
+    def test_malformed_registration_is_not_a_default_or_missing_capability(
+        monkeypatch: pytest.MonkeyPatch, field_name: str, changed: object
+    ) -> None:
+        registration = profile()
+        setattr(registration, field_name, changed)
+>       owner = owner_data(monkeypatch, PolicyData(registration))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_account_operation_policy_projection.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_account_operation_policy_projection.py:114: in owner_data
+    owner._release = image.BrainRelease(Path("/fixture-DATA"), "1.0.0-data", 1, "b" * 64, "c" * 64)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/fixture-DATA'), sv='1.0.0-data', sequence=1, bundle_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', table_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _SAFEBOX_SLOT.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:798: ImageError
+_ test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-0] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a571fb523f0>
+field_name = 'timeout_ms', changed = 0
+
+    @pytest.mark.parametrize(
+        ("field_name", "changed"),
+        [
+            ("timeout_ms", True),
+            ("timeout_ms", 0),
+            ("timeout_ms", 300001),
+            ("purposes", ("OTHER",)),
+            ("purposes", ("LOGOUT", "LOGOUT")),
+            ("logout_sha256", "e" * 64),
+            ("verifier_sha256", "e" * 64),
+        ],
+    )
+    def test_malformed_registration_is_not_a_default_or_missing_capability(
+        monkeypatch: pytest.MonkeyPatch, field_name: str, changed: object
+    ) -> None:
+        registration = profile()
+        setattr(registration, field_name, changed)
+>       owner = owner_data(monkeypatch, PolicyData(registration))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_account_operation_policy_projection.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_account_operation_policy_projection.py:114: in owner_data
+    owner._release = image.BrainRelease(Path("/fixture-DATA"), "1.0.0-data", 1, "b" * 64, "c" * 64)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/fixture-DATA'), sv='1.0.0-data', sequence=1, bundle_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', table_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _SAFEBOX_SLOT.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:798: ImageError
+_ test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-300001] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a571fb514f0>
+field_name = 'timeout_ms', changed = 300001
+
+    @pytest.mark.parametrize(
+        ("field_name", "changed"),
+        [
+            ("timeout_ms", True),
+            ("timeout_ms", 0),
+            ("timeout_ms", 300001),
+            ("purposes", ("OTHER",)),
+            ("purposes", ("LOGOUT", "LOGOUT")),
+            ("logout_sha256", "e" * 64),
+            ("verifier_sha256", "e" * 64),
+        ],
+    )
+    def test_malformed_registration_is_not_a_default_or_missing_capability(
+        monkeypatch: pytest.MonkeyPatch, field_name: str, changed: object
+    ) -> None:
+        registration = profile()
+        setattr(registration, field_name, changed)
+>       owner = owner_data(monkeypatch, PolicyData(registration))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_account_operation_policy_projection.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_account_operation_policy_projection.py:114: in owner_data
+    owner._release = image.BrainRelease(Path("/fixture-DATA"), "1.0.0-data", 1, "b" * 64, "c" * 64)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/fixture-DATA'), sv='1.0.0-data', sequence=1, bundle_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', table_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _SAFEBOX_SLOT.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:798: ImageError
+_ test_malformed_registration_is_not_a_default_or_missing_capability[purposes-changed3] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a571fc54910>
+field_name = 'purposes', changed = ('OTHER',)
+
+    @pytest.mark.parametrize(
+        ("field_name", "changed"),
+        [
+            ("timeout_ms", True),
+            ("timeout_ms", 0),
+            ("timeout_ms", 300001),
+            ("purposes", ("OTHER",)),
+            ("purposes", ("LOGOUT", "LOGOUT")),
+            ("logout_sha256", "e" * 64),
+            ("verifier_sha256", "e" * 64),
+        ],
+    )
+    def test_malformed_registration_is_not_a_default_or_missing_capability(
+        monkeypatch: pytest.MonkeyPatch, field_name: str, changed: object
+    ) -> None:
+        registration = profile()
+        setattr(registration, field_name, changed)
+>       owner = owner_data(monkeypatch, PolicyData(registration))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_account_operation_policy_projection.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_account_operation_policy_projection.py:114: in owner_data
+    owner._release = image.BrainRelease(Path("/fixture-DATA"), "1.0.0-data", 1, "b" * 64, "c" * 64)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/fixture-DATA'), sv='1.0.0-data', sequence=1, bundle_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', table_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _SAFEBOX_SLOT.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:798: ImageError
+_ test_malformed_registration_is_not_a_default_or_missing_capability[purposes-changed4] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a571fc54830>
+field_name = 'purposes', changed = ('LOGOUT', 'LOGOUT')
+
+    @pytest.mark.parametrize(
+        ("field_name", "changed"),
+        [
+            ("timeout_ms", True),
+            ("timeout_ms", 0),
+            ("timeout_ms", 300001),
+            ("purposes", ("OTHER",)),
+            ("purposes", ("LOGOUT", "LOGOUT")),
+            ("logout_sha256", "e" * 64),
+            ("verifier_sha256", "e" * 64),
+        ],
+    )
+    def test_malformed_registration_is_not_a_default_or_missing_capability(
+        monkeypatch: pytest.MonkeyPatch, field_name: str, changed: object
+    ) -> None:
+        registration = profile()
+        setattr(registration, field_name, changed)
+>       owner = owner_data(monkeypatch, PolicyData(registration))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_account_operation_policy_projection.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_account_operation_policy_projection.py:114: in owner_data
+    owner._release = image.BrainRelease(Path("/fixture-DATA"), "1.0.0-data", 1, "b" * 64, "c" * 64)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/fixture-DATA'), sv='1.0.0-data', sequence=1, bundle_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', table_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _SAFEBOX_SLOT.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:798: ImageError
+_ test_malformed_registration_is_not_a_default_or_missing_capability[logout_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a572140a9c0>
+field_name = 'logout_sha256'
+changed = 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
+
+    @pytest.mark.parametrize(
+        ("field_name", "changed"),
+        [
+            ("timeout_ms", True),
+            ("timeout_ms", 0),
+            ("timeout_ms", 300001),
+            ("purposes", ("OTHER",)),
+            ("purposes", ("LOGOUT", "LOGOUT")),
+            ("logout_sha256", "e" * 64),
+            ("verifier_sha256", "e" * 64),
+        ],
+    )
+    def test_malformed_registration_is_not_a_default_or_missing_capability(
+        monkeypatch: pytest.MonkeyPatch, field_name: str, changed: object
+    ) -> None:
+        registration = profile()
+        setattr(registration, field_name, changed)
+>       owner = owner_data(monkeypatch, PolicyData(registration))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_account_operation_policy_projection.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_account_operation_policy_projection.py:114: in owner_data
+    owner._release = image.BrainRelease(Path("/fixture-DATA"), "1.0.0-data", 1, "b" * 64, "c" * 64)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/fixture-DATA'), sv='1.0.0-data', sequence=1, bundle_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', table_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _SAFEBOX_SLOT.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:798: ImageError
+_ test_malformed_registration_is_not_a_default_or_missing_capability[verifier_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a571fca8f50>
+field_name = 'verifier_sha256'
+changed = 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
+
+    @pytest.mark.parametrize(
+        ("field_name", "changed"),
+        [
+            ("timeout_ms", True),
+            ("timeout_ms", 0),
+            ("timeout_ms", 300001),
+            ("purposes", ("OTHER",)),
+            ("purposes", ("LOGOUT", "LOGOUT")),
+            ("logout_sha256", "e" * 64),
+            ("verifier_sha256", "e" * 64),
+        ],
+    )
+    def test_malformed_registration_is_not_a_default_or_missing_capability(
+        monkeypatch: pytest.MonkeyPatch, field_name: str, changed: object
+    ) -> None:
+        registration = profile()
+        setattr(registration, field_name, changed)
+>       owner = owner_data(monkeypatch, PolicyData(registration))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_account_operation_policy_projection.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_account_operation_policy_projection.py:114: in owner_data
+    owner._release = image.BrainRelease(Path("/fixture-DATA"), "1.0.0-data", 1, "b" * 64, "c" * 64)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/fixture-DATA'), sv='1.0.0-data', sequence=1, bundle_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', table_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _SAFEBOX_SLOT.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:798: ImageError
+__ test_actual_policy_error_class_is_a_fixed_closed_image_refusal[HeldError] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a571fca93d0>
+failure = <class 'deploy.router.brain_spawn_helper.HeldError'>
+
+    @pytest.mark.parametrize("failure", [helper.HeldError, ValueError])
+    def test_actual_policy_error_class_is_a_fixed_closed_image_refusal(
+        monkeypatch: pytest.MonkeyPatch, failure: type[Exception]
+    ) -> None:
+>       owner = owner_data(monkeypatch, PolicyData(None))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_account_operation_policy_projection.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_account_operation_policy_projection.py:114: in owner_data
+    owner._release = image.BrainRelease(Path("/fixture-DATA"), "1.0.0-data", 1, "b" * 64, "c" * 64)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/fixture-DATA'), sv='1.0.0-data', sequence=1, bundle_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', table_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _SAFEBOX_SLOT.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:798: ImageError
+__ test_actual_policy_error_class_is_a_fixed_closed_image_refusal[ValueError] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a571fbbd390>
+failure = <class 'ValueError'>
+
+    @pytest.mark.parametrize("failure", [helper.HeldError, ValueError])
+    def test_actual_policy_error_class_is_a_fixed_closed_image_refusal(
+        monkeypatch: pytest.MonkeyPatch, failure: type[Exception]
+    ) -> None:
+>       owner = owner_data(monkeypatch, PolicyData(None))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_account_operation_policy_projection.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_account_operation_policy_projection.py:114: in owner_data
+    owner._release = image.BrainRelease(Path("/fixture-DATA"), "1.0.0-data", 1, "b" * 64, "c" * 64)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/fixture-DATA'), sv='1.0.0-data', sequence=1, bundle_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', table_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _SAFEBOX_SLOT.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:798: ImageError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_account_operation_policy_projection.py::test_policy_rows_bind_approved_values_to_observation_and_stable_identity
+FAILED tests/unit/deploy/test_account_operation_policy_projection.py::test_missing_or_version_inapplicable_registration_holds_only_operation
+FAILED tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[runner_uid-1132]
+FAILED tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[cli_uid-1102]
+FAILED tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[tree_pin_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]
+FAILED tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[tree_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]
+FAILED tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-True]
+FAILED tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-0]
+FAILED tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-300001]
+FAILED tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[purposes-changed3]
+FAILED tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[purposes-changed4]
+FAILED tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[logout_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]
+FAILED tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[verifier_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]
+FAILED tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[HeldError]
+FAILED tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[ValueError]
+15 failed in 2.08s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T19:40:56.699294+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 68868, "steps": {"snapshot": {"exit": 0, "seconds": 50.4, "tail": "{\"files\": 2272, \"directories\": 184, \"skipped\": 0}", "files": 2272, "directories": 184, "skipped": 0}, "install": {"exit": 0, "seconds": 4.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 15}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_policy_rows_bind_approved_values_to_observation_and_stable_identity", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}, {"id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_missing_or_version_inapplicable_registration_holds_only_operation", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}, {"id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[runner_uid-1132]", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}, {"id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[cli_uid-1102]", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}, {"id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[tree_pin_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}, {"id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[tree_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}, {"id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-True]", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}, {"id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-0]", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}, {"id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-300001]", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}, {"id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[purposes-changed3]", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}, {"id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[purposes-changed4]", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}, {"id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[logout_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}, {"id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[verifier_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}, {"id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[HeldError]", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}, {"id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[ValueError]", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_policy_rows_bind_approved_values_to_observation_and_stable_identity
+  - failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_missing_or_version_inapplicable_registration_holds_only_operation
+  - failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[runner_uid-1132]
+  - failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[cli_uid-1102]
+  - failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[tree_pin_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]
+  - failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[tree_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]
+  - failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-True]
+  - failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-0]
+  - failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-300001]
+  - failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[purposes-changed3]
+  - failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[purposes-changed4]
+  - failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[logout_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]
+  - failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[verifier_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]
+  - failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[HeldError]
+  - failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[ValueError]
+RED P6-POLICY-ORIGINAL-B185-DATA-R1: pytest-B: 17 finding(s)

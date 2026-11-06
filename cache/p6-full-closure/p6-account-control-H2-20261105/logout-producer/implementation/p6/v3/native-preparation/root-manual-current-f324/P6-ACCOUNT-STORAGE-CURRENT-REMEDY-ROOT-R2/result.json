@@ -1,0 +1,70 @@
+{
+  "head": "f32470978c839e2dc3ec0c548294e58fe0cbd9ea",
+  "archive_sha256": "fc0426268054fe0e286153d675dc066405ab3d76b4374bbdd165704b0fe9ab6d",
+  "file_count": 2309,
+  "format_translation_only": true,
+  "original_manifest_sha256": "81cf21332d1a52fb9033f2e905c6a44accbb8a75d763699233a589e59a8fffc8",
+  "original_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-CURRENT-MAIN-STORAGEFIX-20261106",
+  "source_qualification": "EXACT_COMMITTED_GIT_CURRENT_MAIN_F324; ALL2309; NO_OVERLAY_OR_OMISSION; FORMAT_TRANSLATION_ONLY",
+  "label": "P6-ACCOUNT-STORAGE-CURRENT-REMEDY-ROOT-R2",
+  "case": "account-root-storage",
+  "state": "RED_OR_UNQUALIFIED",
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "scope": "SUPPLEMENTAL_NATIVE_X86_ROOT_ONLY; no Router or phase/full-loader acceptance",
+  "command": [
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import runpy,sys,tarfile,pathlib\nsys.dont_write_bytecode=True\nsys.path.insert(0,'/work')\nmodule,flag=sys.argv[1:3]\nsys.argv=[module,flag]\ntry:\n    runpy.run_module(module,run_name='__main__')\n    expected_manual = {\n        'tests.safebox.attestd.test_helper_client': ('--root-no-start', ['authenticated-local-refusal','authenticated-local-refusal-caller-cancel']),\n        'tests.unit.deploy.test_brain_account_operation_lifecycle': ('--root-storage', ['one-shot-storage','retained-claim-orphan-history-refusal']),\n    }\n    if module in expected_manual:\n        import json\n        expected_flag, controls = expected_manual[module]\n        assert flag == expected_flag\n        print(json.dumps({'status':'ROOT_BOUNDED_MANUAL_ONLY_PASS','controls':controls,\n                          'account_or_release_accepted':False,\n                          'uid1120_or_arm_accepted':False}),flush=True)\nfinally:\n    roots=[]\n    for prefix in ('trader-brain-release-recovery-','brain-image-fixture-','brain-root-policy-','trader-runner-release-access-','trader-policy-projection-','helper-no-start-','brain-operation-storage-','brain-operation-replay-'):\n        roots.extend(pathlib.Path('/run').glob(prefix+'*'))\n    with tarfile.open('/evidence/retained-fixtures.tar','w',format=tarfile.PAX_FORMAT) as archive:\n        for root in sorted(roots):\n            archive.add(root,arcname=root.name,recursive=True)\n",
+    "tests.unit.deploy.test_brain_account_operation_lifecycle",
+    "--root-storage"
+  ],
+  "runner_script_sha256": "9159c859c06c8a8d61c7d2a438d27c1bf1790385c4bc378ead6251a1b675fcb5",
+  "exit": 0,
+  "timed_out": false,
+  "seconds": 327.5357986999443,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "native": {
+    "started_utc": "2026-11-05T22:49:33.088681+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 52196,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 106.4,
+        "tail": "{\"files\": 2309, \"directories\": 188, \"skipped\": 0}",
+        "files": 2309,
+        "directories": 188,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 0.5,
+        "tail": ""
+      }
+    }
+  },
+  "report": {
+    "status": "ROOT_BOUNDED_MANUAL_ONLY_PASS",
+    "controls": [
+      "one-shot-storage",
+      "retained-claim-orphan-history-refusal"
+    ],
+    "account_or_release_accepted": false,
+    "uid1120_or_arm_accepted": false
+  },
+  "qualified": false,
+  "log_sha256": "54a28435cf3d1db4c8d102ce84026376859469679523bed21a63ac2d700f4f33",
+  "retained": {
+    "retained-fixtures.tar": "84ff92691f909a05b224e1c56abb4864f01b4f8e3c854e4bb4c7baf1d3f6d652"
+  }
+}

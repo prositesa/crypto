@@ -1,0 +1,36 @@
+[
+  {
+    "name": "deploy/router/supervisor_image.py",
+    "action": [
+      "check"
+    ],
+    "exit": 1,
+    "output": "raise-within-try: Abstract `raise` to an inner function\n    --> deploy\\router\\supervisor_image.py:1457:21\n     |\n1455 |                 self._recheck_account_operation_projection(generation, data, started)\n1456 |                 if _account_operation_clock(self._coordinator) != (boot, domain):\n1457 |                     raise ImageError(\"IMAGE account operation publication clock changed\")\n     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1458 |                 self._common(generation)\n1459 |         except (OSError, ImageError, self._coordinator.InstallationHeldError):\n     |\n\nFound 1 error.\n"
+  },
+  {
+    "name": "deploy/router/supervisor_image.py",
+    "action": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "name": "scripts/deploy/build_image_context.py",
+    "action": [
+      "check"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "name": "scripts/deploy/build_image_context.py",
+    "action": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  }
+]

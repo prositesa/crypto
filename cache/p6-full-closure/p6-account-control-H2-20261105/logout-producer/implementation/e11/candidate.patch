@@ -1,0 +1,3485 @@
+--- a/src/trader/agent/brain/accounts.py
++++ b/src/trader/agent/brain/accounts.py
+@@ -17,12 +17,13 @@
+ from __future__ import annotations
+ 
+ from dataclasses import dataclass, replace
+-from typing import TYPE_CHECKING, Final
++from typing import TYPE_CHECKING, Final, cast
+ 
+ from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+ from trader_domain.brain_ids import ACCOUNT_PREFIX, SIGNIN_SESSION_PREFIX
+ from trader_domain.brain_records import (
+     GENESIS_HASH,
++    AccountOperationRecordV1,
+     AdminVerb,
+     BrainAdminRecord,
+     BrainAdminRecordV2,
+@@ -31,6 +32,7 @@
+     ProviderStateRecord,
+     SwitchReason,
+     read_entry,
++    verify_chain,
+ )
+ from trader_domain.canonical_json import canonical_sha256, content_id
+ from trader_domain.clock import NS_PER_S
+@@ -180,6 +182,166 @@
+             self.waiting[provider] = (len(history) - 1, old.account_id)
+ 
+ 
++def _remove_retry_completion(  # noqa: C901, PLR0911, PLR0912 -- Complete ordered prefix/lineage refusal, no supplied approval flag.
++    entries: tuple[JournalEntry, ...],
++    provider: ProviderId,
++    account: str,
++    added_hash: str,
++) -> JournalEntry | None:
++    """Pure prefix-derived eligibility, never a supplied ready/result DTO.
++
++    The live writer calls fresh AccountBook.of(actualJournal). A retry is consumed
++    by its new HUMAN record; another needs that attempt's own native completion.
++    """
++    try:
++        native = verify_chain(tuple(entry.line() for entry in entries))
++    except (ValueError, TypeError):
++        return None
++    by_hash = {entry.record_hash: (index, entry) for index, entry in enumerate(native)}
++    additions = by_hash.get(added_hash)
++    if additions is None:
++        return None
++    add_index, addition = additions
++    if (
++        not isinstance(addition.record, _ADMIN_TYPES)
++        or type(addition.record) not in _ADMIN_TYPES
++        or addition.record.verb is not AdminVerb.ACCOUNT_ADD
++    ):
++        return None
++    if (addition.record.provider_id, addition.record.account_id) != (provider, account):
++        return None
++    humans = [
++        (index, entry)
++        for index, entry in enumerate(native)
++        if isinstance(entry.record, _ADMIN_TYPES)
++        and type(entry.record) in _ADMIN_TYPES
++        and (entry.record.provider_id, entry.record.account_id) == (provider, account)
++    ]
++    if not humans:
++        return None
++    human_index, human = humans[-1]
++    if not isinstance(human.record, _ADMIN_TYPES):
++        return None
++    if human.record.verb is not AdminVerb.ACCOUNT_REMOVE or add_index >= human_index:
++        return None
++    operations = [
++        (index, entry)
++        for index, entry in enumerate(native)
++        if isinstance(entry.record, AccountOperationRecordV1)
++        and type(entry.record) is AccountOperationRecordV1
++        and (entry.record.provider_id, entry.record.account_id) == (provider, account)
++        and index > human_index
++    ]
++    if not operations:
++        return None
++    terminal_index, terminal = operations[-1]
++    record = terminal.record
++    if not isinstance(record, AccountOperationRecordV1):
++        return None
++    if tuple(cast("AccountOperationRecordV1", entry.record).stage for _, entry in operations) != (
++        "INTENT",
++        "PUBLISHED",
++        "DISPATCH_CLAIMED",
++        "TERMINAL",
++    ):
++        return None
++    if any(
++        cast("AccountOperationRecordV1", entry.record).operation_id != record.operation_id
++        or cast("AccountOperationRecordV1", entry.record).admin_record_hash != human.record_hash
++        for _, entry in operations
++    ):
++        return None
++    result, request = record.result, record.request
++    if (
++        record.stage != "TERMINAL"
++        or result is None
++        or request is None
++        or record.purpose != "REMOVE"
++        or record.admin_record_hash != human.record_hash
++        or record.account_add_record_hash != added_hash
++        or result.cleanup != "NOT_STARTED"
++        or result.effect != "NONE_PROVEN"
++        or result.disposition not in {"REFUSED", "CANCELLED"}
++        or result.phases
++        or result.root_claim_id is not None
++        or result.root_claim_sha256 is not None
++        or result.home_outcome != "UNCHANGED"
++    ):
++        return None
++    anchors = [
++        by_hash.get(digest)
++        for digest in (
++            request.intent_record_hash,
++            request.publication_record_hash,
++            result.core_dispatch_claim_sha256,
++        )
++    ]
++    if any(item is None for item in anchors):
++        return None
++    intent_item, publication_item, claim_item = anchors
++    if intent_item is None or publication_item is None or claim_item is None:
++        return None
++    intent_index, intent = intent_item
++    publication_index, publication = publication_item
++    claim_index, claim = claim_item
++    if not human_index < intent_index < publication_index < claim_index < terminal_index:
++        return None
++    expected_id = canonical_sha256(
++        {
++            "format": "brain.account-operation.id.v1",
++            "purpose": "REMOVE",
++            "provider_id": provider.value,
++            "account_id": account,
++            "request_id": record.request_id,
++            "admin_record_hash": human.record_hash,
++            "account_add_record_hash": added_hash,
++        }
++    )
++    if request.operation_id != record.operation_id or record.operation_id != expected_id:
++        return None
++    expected_stages = ("INTENT", "PUBLISHED", "DISPATCH_CLAIMED")
++    for entry, stage in zip((intent, publication, claim), expected_stages, strict=True):
++        part = entry.record
++        if type(part) is not AccountOperationRecordV1 or part.stage != stage:
++            return None
++        if any(
++            getattr(part, key) != getattr(record, key)
++            for key in (
++                "provider_id",
++                "account_id",
++                "purpose",
++                "request_id",
++                "operation_id",
++                "admin_record_hash",
++                "account_add_record_hash",
++            )
++        ):
++            return None
++    debit = claim.record
++    published = publication.record
++    if not isinstance(debit, AccountOperationRecordV1) or not isinstance(
++        published, AccountOperationRecordV1
++    ):
++        return None
++    if (
++        debit.request != request
++        or debit.previous_operation_record_hash != publication.record_hash
++        or published.previous_operation_record_hash != intent.record_hash
++        or record.previous_operation_record_hash != claim.record_hash
++        or published.context_sha256 != request.context_sha256
++        or published.start_nonce != request.start_nonce
++        or any(
++            getattr(part.record, key) != getattr(record, key)
++            for part in (publication, claim)
++            for key in ("budget_policy_sha256", "installation_sha256")
++        )
++    ):
++        return None
++    # Full result/request correlation is also enforced by the native record codec;
++    # revalidate above through verify_chain instead of trusting model instances.
++    return terminal
++
++
+ class AccountBook:
+     """Immutable projection of one consistent native journal prefix."""
+ 
+@@ -190,7 +352,7 @@
+             raise JournalBrokenError
+         self._entries = entries
+         projection = _Projection()
+-        for entry in entries:
++        for index, entry in enumerate(entries):
+             record = entry.record
+             if isinstance(record, ProviderStateRecord):
+                 projection.state(record)
+@@ -200,6 +362,21 @@
+                 and record.provider_id is not None
+             ):
+                 if record.verb in {AdminVerb.ACCOUNT_ADD, AdminVerb.ACCOUNT_REMOVE}:
++                    existing = projection.accounts.get((record.provider_id, _account(record)))
++                    if (
++                        record.verb is AdminVerb.ACCOUNT_REMOVE
++                        and existing is not None
++                        and existing.removed_utc_ns is not None
++                        and _remove_retry_completion(
++                            entries[:index],
++                            record.provider_id,
++                            existing.account_id,
++                            existing.added_hash,
++                        )
++                        is not None
++                    ):
++                        # Immutable tombstone/history; new HUMAN consumes prior eligibility.
++                        continue
+                     projection.account(entry, record, record.provider_id)
+                 elif record.verb is AdminVerb.ACCOUNT_ACTIVATE:
+                     projection.activate(entry, record, record.provider_id)
+@@ -227,6 +404,13 @@
+ 
+     def account(self, provider: ProviderId, account_id: str) -> AccountRow | None:
+         return self._accounts.get((provider, account_id))
++
++    def remove_retry_completion(self, provider: ProviderId, account: str) -> JournalEntry | None:
++        """Read the narrow actual-prefix fact; this DATA is not actuation authority."""
++        row = self.account(provider, account)
++        if row is None or row.removed_utc_ns is None:
++            return None
++        return _remove_retry_completion(self._entries, provider, account, row.added_hash)
+ 
+     def activations(self, provider: ProviderId) -> tuple[Activation, ...]:
+         return self._activations.get(provider, ())
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -64,6 +64,7 @@
+ from trader_domain.brain_specs import ProviderSpec, model_accepted, paste_code_accepted
+ from trader_domain.brain_wire import (
+     SIGNIN_FINAL_STATES,
++    AccountOperationReportV1,
+     AccountStatusCheckV1,
+     AccountStatusReportV1,
+     BrainCallRequest,
+@@ -552,6 +553,14 @@
+         return frame
+ 
+ 
++class AccountOperationRetirement(Protocol):
++    """Risk-reducing retirement only; this port grants no operation or result authority."""
++
++    def retire_provider(self, provider: ProviderId) -> None: ...
++
++    def observe_runner_report(self, session: Session, report: AccountOperationReportV1) -> None: ...
++
++
+ class BrainRuntime:
+     def __init__(
+         self,
+@@ -587,6 +596,7 @@
+         self._wake = asyncio.Event()
+         self._task: asyncio.Task[None] | None = None
+         self._closed = False
++        self._account_operation_retirement: AccountOperationRetirement | None = None
+         self._broken = False
+         self._login_contexts: LoginContextRetirer | None = None
+         self._login_context_failed = False
+@@ -634,6 +644,9 @@
+             raise RuntimeRefusedError("CORE_INSTALLATION_PROVIDER_REFUSED")
+         if providers - self._installation_holds:
+             self._installation_holds.update(providers)
++            if self._account_operation_retirement is not None:
++                for provider in providers:
++                    self._account_operation_retirement.retire_provider(provider)
+             self._wake.set()
+ 
+     def _installation_stage(
+@@ -1456,6 +1469,13 @@
+ 
+     def detach(self, session: Session) -> None:
+         if self._sessions.get(session.provider_id) is session:
++            retirement_error: Exception | None = None
++            if self._account_operation_retirement is not None:
++                try:
++                    self._account_operation_retirement.retire_provider(session.provider_id)
++                except Exception as error:  # noqa: BLE001 -- Preserve after original session cleanup, never claim retirement.
++                    retirement_error = error
++                    self.refuse_configuration()
+             for view in self._signins.values():
+                 if view.runner is session:
+                     self._retire_signin(view)
+@@ -1471,6 +1491,10 @@
+             self._signins = {k: v for k, v in self._signins.items() if v.runner is not session}
+             # An uncertain in-flight call keeps its durable slot until its deadline.
+             self._wake.set()
++            if retirement_error is not None:
++                raise RuntimeRefusedError(
++                    "ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED"
++                ) from retirement_error
+ 
+     def status(self, session: Session, report: ProviderStatusReport) -> None:
+         if (
+@@ -1532,6 +1556,40 @@
+         return row.added_hash, 0
+ 
+     # --- B7 admin effects: called by BrainAdmin only AFTER its durable BRAIN_ADMIN ---
++
++    def bind_account_operation_retirement(self, owner: AccountOperationRetirement) -> None:
++        if self._account_operation_retirement is not None or self._closed:
++            raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
++        self._account_operation_retirement = owner
++
++    def account_operation_report(self, session: Session, report: AccountOperationReportV1) -> None:
++        if (
++            self.runner_session(session.provider_id) is not session
++            or type(report) is not AccountOperationReportV1
++        ):
++            raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
++        owner = self._account_operation_retirement
++        if owner is None:
++            raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
++        owner.observe_runner_report(session, report)
++
++    def account_operation_signed_out(self, session: Session, account: str) -> None:
++        """Local projection only, called by the fsynced native completion owner."""
++        if self.runner_session(session.provider_id) is not session:
++            raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
++        self._set_state(session.provider_id, account, ProviderBookState.SIGN_IN_NEEDED)
++
++    def revoke_account_controls(self, provider: ProviderId, account: str) -> None:
++        """Local revocation only; no official sign-out/success/state receipt is minted."""
++        self._drop_status_receipts(provider, account)
++        for session_id, (_runner, intent) in tuple(self._status_pending.items()):
++            if intent.provider_id is provider and intent.account_id == account:
++                view = self._signins.get(session_id)
++                if view is not None and view.state not in SIGNIN_FINAL_STATES:
++                    self._finish_signin(view, SignInState.CANCELLED)
++                else:
++                    self._retire_status(session_id)
++        self._canaries = {row for row in self._canaries if row[:2] != (provider, account)}
+ 
+     def runner_session(self, provider: ProviderId) -> Session:
+         session = self._sessions.get(provider)
+@@ -2288,6 +2346,13 @@
+         self._wake.set()
+ 
+     async def close(self) -> None:
++        retirement_errors: list[Exception] = []
++        if self._account_operation_retirement is not None:
++            for provider in tuple(self._sessions):
++                try:
++                    self._account_operation_retirement.retire_provider(provider)
++                except Exception as error:  # noqa: BLE001 -- Rethrown after original shutdown cleanup.
++                    retirement_errors.append(error)
+         self._closed = True
+         self._wake.set()
+         task, self._task = self._task, None
+@@ -2315,3 +2380,5 @@
+         self.check_context_retirement()
+         if self._status_exchanges:
+             raise RuntimeRefusedError("STATUS_CLEANUP_UNCONFIRMED")
++        if retirement_errors:
++            raise ExceptionGroup("ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED", retirement_errors)
+--- a/src/trader/sys/service/brain.py
++++ b/src/trader/sys/service/brain.py
+@@ -31,6 +31,7 @@
+ from trader.marketdata.feeds import FeedClosedError, FeedPolicy
+ from trader.marketdata.session import MarketHub
+ from trader.sys.service.brain_account_context import AccountContextPublisher, ContextIdentity
++from trader.sys.service.brain_account_operation import AccountOperationOwner
+ from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, _value, snapshot
+ from trader.sys.service.brain_cycle import production_cycle
+ from trader.sys.service.brain_installation import (
+@@ -528,6 +529,9 @@
+         settings_file = SettingsFile(brain_directory, journal, settings)
+         admin = BrainAdmin(settings, runtime, settings_file, contexts=contexts)
+         server = BrainServer(runtime, path=_BRAIN_SOCKET, socket_gid=group)
++        status_listener = BrainStatusListener(
++            runtime, contexts, timeout_ms=REQUEST_TIMEOUT_S * 1000
++        )
+         service = BrainService(
+             runtime,
+             server,
+@@ -536,11 +540,19 @@
+             packs=packs,
+             admin=admin,
+             settings_file=settings_file,
+-            status_listener=BrainStatusListener(
+-                runtime, contexts, timeout_ms=REQUEST_TIMEOUT_S * 1000
+-            ),
++            status_listener=status_listener,
+         )
+         service._bind_installation()  # noqa: SLF001 -- Actual production factory binds the sole native reader owner.
++        operations = AccountOperationOwner(runtime, contexts)
++        try:
++            operations.recover()
++        except (OSError, RuntimeRefusedError) as error:
++            # Missing/unavailable OPTIONAL operation category holds this capability
++            # only. Journal corruption/broken ownership is not caught here.
++            log.emit("brain", account_operation="HELD", error_type=type(error).__name__)
++        runtime.bind_account_operation_retirement(operations)
++        admin.bind_account_operations(operations)
++        status_listener.rpc.bind_account_operations(operations)
+     except BaseException:
+         try:
+             if packs is not None:
+--- a/src/trader/sys/service/brain_account_context.py
++++ b/src/trader/sys/service/brain_account_context.py
+@@ -11,12 +11,13 @@
+ from __future__ import annotations
+ 
+ import ctypes
++import fcntl
+ import hashlib
+ import json
+ import os
+ import re
+ import stat
+-from contextlib import ExitStack
++from contextlib import ExitStack, suppress
+ from dataclasses import dataclass
+ from pathlib import Path
+ from typing import TYPE_CHECKING, Final, Protocol, cast
+@@ -225,7 +226,7 @@
+     def __init__(self, category: str) -> None:
+         _require(
+             condition=os.getuid() == os.geteuid() == _CORE_UID
+-            and category in {"calls", "login", "status"}
++            and category in {"calls", "login", "status", "operations"}
+         )
+         self._stack = ExitStack()
+         self._held: list[tuple[Path, int, tuple[int, ...]]] = []
+@@ -750,10 +751,19 @@
+             self._failed = True
+             raise StatusContextIOError from None
+ 
++    def _publication_clock(self, value: dict[str, object], previous: int | None) -> int | None:
++        current = self.clock.monotonic_ns()
++        _require(
++            condition=current < cast("int", value["expires_mono_ns"])
++            and (previous is None or current >= previous)
++        )
++        return None if previous is None else current
++
+     def _publish(self, category: str, name: str, value: dict[str, object]) -> PublishedContext:
+         body = _canonical(value) + b"\n"
+         _require(condition=0 < len(body) <= _CAP and not self._failed)
+         identity = self._measured()
++        previous = cast("int", value["issued_mono_ns"]) if category == "operations" else None
+         _require(
+             condition=(identity.boot_id, identity.time_namespace)
+             == (value["boot_id"], value["time_namespace"])
+@@ -781,13 +791,13 @@
+             os.fsync(opened)
+             directories.check()
+             _require(condition=self._measured() == identity)
+-            _require(condition=self.clock.monotonic_ns() < cast("int", value["expires_mono_ns"]))
++            previous = self._publication_clock(value, previous)
+             _rename_new(directories.fd, temporary, name)
+             temporary = None
+             os.fsync(directories.fd)
+             _require(condition=directories.read(name) == (body, _file_identity(os.fstat(opened))))
+             _require(condition=self._measured() == identity)
+-            _require(condition=self.clock.monotonic_ns() < cast("int", value["expires_mono_ns"]))
++            previous = self._publication_clock(value, previous)
+             return PublishedContext(f"{category}/{name}", hashlib.sha256(body).hexdigest())
+         except (OSError, ValueError, RuntimeError):
+             self._failed = True
+@@ -803,6 +813,266 @@
+                 except FileNotFoundError:
+                     pass
+             directories.close()
++
++    def publish_account_operation_context(self, value: dict[str, object]) -> PublishedContext:
++        """Actual journal-owned operation context; category must already be provisioned."""
++        from trader_domain.brain_records import AccountOperationRecordV1  # noqa: PLC0415
++        from trader_domain.brain_wire import AccountOperationContextV1  # noqa: PLC0415
++
++        AccountOperationContextV1.model_validate_json(_canonical(value))
++        entries = self._entries()
++        intent = next(
++            (entry for entry in entries if entry.record_hash == value.get("intent_record_hash")),
++            None,
++        )
++        _require(condition=intent is not None and type(intent.record) is AccountOperationRecordV1)
++        if intent is None or not isinstance(intent.record, AccountOperationRecordV1):
++            raise _held()
++        record = intent.record
++        _require(
++            condition=record.stage == "INTENT"
++            and all(
++                value.get(name) == getattr(record, name)
++                for name in (
++                    "provider_id",
++                    "account_id",
++                    "request_id",
++                    "purpose",
++                    "operation_id",
++                    "admin_record_hash",
++                    "account_add_record_hash",
++                )
++            )
++        )
++        name = f"context.{record.provider_id.value}.{record.operation_id}.json"
++        return self._publish("operations", name, value)
++
++    def check_operation_context(self, value: dict[str, object], digest: str) -> None:
++        directories = _Directories("operations")
++        try:
++            name = f"context.{value['provider_id']}.{value['operation_id']}.json"
++            found = directories.read(name)
++            raw = _canonical(value) + b"\n"
++            _require(
++                condition=found is not None
++                and found[0] == raw
++                and hashlib.sha256(raw).hexdigest() == digest
++            )
++        finally:
++            directories.close()
++
++    def read_operation_current(self, provider: ProviderId, account: str) -> bytes | None:
++        """Retained protected bytes only, never a caller-supplied ready flag."""
++        from trader_domain.brain_wire import SignOut  # noqa: PLC0415
++
++        _require(condition=type(provider) is ProviderId)
++        SignOut.model_validate({"account_id": account}, strict=True)
++        directories = _Directories("operations")
++        try:
++            found = directories.read(f"current.{provider.value}.{account}.json")
++            return None if found is None else found[0]
++        finally:
++            directories.close()
++
++    def publish_operation_current(  # noqa: PLR0912, PLR0915 -- Full journal/context/native publication and unconditional FD cleanup.
++        self, value: dict[str, object], *, expected: bytes | None
++    ) -> bytes:
++        """Durable journal stage FIRST, guarded atomic witness replacement SECOND."""
++        from trader_domain.brain_records import AccountOperationRecordV1  # noqa: PLC0415
++
++        entries = self._entries()
++        _require(
++            condition=set(value)
++            == {
++                "format",
++                "request",
++                "account_add_record_hash",
++                "context_sha256",
++                "publication_record_hash",
++                "core_dispatch_claim_sha256",
++                "stage",
++                "boot_id",
++                "time_namespace",
++                "issued_mono_ns",
++                "expires_mono_ns",
++                "budget_policy_sha256",
++                "installation_sha256",
++            }
++            and value["format"] == "brain.account-operation.current-witness.v1"
++        )
++        request = value["request"]
++        _require(condition=type(request) is dict)
++        from trader_domain.brain_wire import AccountOperationRequestV1  # noqa: PLC0415
++
++        native_request = AccountOperationRequestV1.model_validate_json(
++            _canonical(cast("dict[str, object]", request))
++        )
++        provider, account = native_request.provider_id, native_request.account_id
++        publication = next(
++            (
++                entry
++                for entry in entries
++                if entry.record_hash == native_request.publication_record_hash
++            ),
++            None,
++        )
++        intent = next(
++            (entry for entry in entries if entry.record_hash == native_request.intent_record_hash),
++            None,
++        )
++        _require(condition=publication is not None and intent is not None)
++        if publication is None or intent is None:
++            raise _held()
++        _require(
++            condition=type(publication.record) is AccountOperationRecordV1
++            and type(intent.record) is AccountOperationRecordV1
++        )
++        if not isinstance(publication.record, AccountOperationRecordV1) or not isinstance(
++            intent.record, AccountOperationRecordV1
++        ):
++            raise _held()
++        _require(
++            condition=publication.record.stage == "PUBLISHED"
++            and intent.record.stage == "INTENT"
++            and publication.record.previous_operation_record_hash == intent.record_hash
++            and entries.index(intent) < entries.index(publication)
++            and publication.record.context_sha256 == native_request.context_sha256
++            and publication.record.start_nonce == native_request.start_nonce
++            and publication.record.budget_policy_sha256 == value["budget_policy_sha256"]
++            and publication.record.installation_sha256 == value["installation_sha256"]
++        )
++        for record in (intent.record, publication.record):
++            _require(
++                condition=all(
++                    getattr(record, key) == getattr(native_request, key)
++                    for key in (
++                        "provider_id",
++                        "account_id",
++                        "request_id",
++                        "purpose",
++                        "operation_id",
++                        "admin_record_hash",
++                    )
++                )
++            )
++        stage_hash = value["core_dispatch_claim_sha256"] or value["publication_record_hash"]
++        stage = next((entry for entry in entries if entry.record_hash == stage_hash), None)
++        _require(condition=stage is not None and type(stage.record) is AccountOperationRecordV1)
++        if stage is None or not isinstance(stage.record, AccountOperationRecordV1):
++            raise _held()
++        _require(condition=stage.record.operation_id == native_request.operation_id)
++        if value["core_dispatch_claim_sha256"] is not None:
++            _require(
++                condition=stage.record.stage == "DISPATCH_CLAIMED"
++                and stage.record.request == native_request
++                and entries.index(publication) < entries.index(stage)
++            )
++        # Retirement witnesses are backed by the newest durable operation record,
++        # not an old claim's ACTIVE stage.
++        related = [
++            entry
++            for entry in entries
++            if isinstance(entry.record, AccountOperationRecordV1)
++            and entry.record.operation_id == stage.record.operation_id
++        ]
++        _require(
++            condition=bool(related)
++            and cast("AccountOperationRecordV1", related[-1].record).stage == value["stage"]
++        )
++        raw = _canonical(value) + b"\n"
++        _require(condition=0 < len(raw) <= _CAP)
++        name = f"current.{provider.value}.{account}.json"
++        directories = _Directories("operations")
++        temporary: str | None = None
++        opened: int | None = None
++        owned: tuple[int, int] | None = None
++        try:
++            fcntl.flock(directories.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
++            found_context = directories.read(
++                f"context.{provider.value}.{native_request.operation_id}.json"
++            )
++            _require(condition=found_context is not None)
++            if found_context is None:
++                raise _held()
++            context_raw = found_context[0]
++            context = cast("dict[str, object]", json.loads(context_raw))
++            _require(
++                condition=_canonical(context) + b"\n" == context_raw
++                and hashlib.sha256(context_raw).hexdigest() == native_request.context_sha256
++            )
++            _require(
++                condition=all(
++                    value[key] == context[key]
++                    for key in (
++                        "account_add_record_hash",
++                        "boot_id",
++                        "time_namespace",
++                        "issued_mono_ns",
++                        "expires_mono_ns",
++                        "budget_policy_sha256",
++                        "installation_sha256",
++                    )
++                )
++            )
++            _require(
++                condition=all(
++                    getattr(native_request, key) == context[key]
++                    for key in (
++                        "provider_id",
++                        "account_id",
++                        "request_id",
++                        "purpose",
++                        "operation_id",
++                        "admin_record_hash",
++                        "intent_record_hash",
++                        "start_nonce",
++                        "boot_id",
++                        "time_namespace",
++                        "issued_mono_ns",
++                        "expires_mono_ns",
++                    )
++                )
++            )
++            previous = directories.read(name)
++            _require(condition=(None if previous is None else previous[0]) == expected)
++            temporary = f".operation.{os.getpid()}.{os.urandom(_TEMP_NONCE_BYTES).hex()}"
++            opened = os.open(temporary, _NEW, _TEMP_MODE, dir_fd=directories.fd)
++            info = os.fstat(opened)
++            owned = info.st_dev, info.st_ino
++            _require(
++                condition=stat.S_ISREG(info.st_mode)
++                and info.st_nlink == 1
++                and (info.st_uid, info.st_gid) == (_CORE_UID, _CORE_UID)
++            )
++            _write_all(opened, raw)
++            os.fchmod(opened, _FILE_MODE)
++            os.fsync(opened)
++            directories.check()
++            _require(condition=directories.read(name) == previous)
++            os.replace(temporary, name, src_dir_fd=directories.fd, dst_dir_fd=directories.fd)
++            temporary = None
++            os.fsync(directories.fd)
++            _require(condition=directories.read(name) == (raw, _file_identity(os.fstat(opened))))
++        except (OSError, ValueError, RuntimeError):
++            self._failed = True
++            raise _held() from None
++        else:
++            return raw
++        finally:
++            try:
++                if opened is not None:
++                    os.close(opened)
++            finally:
++                try:
++                    if temporary is not None and owned is not None:
++                        with suppress(FileNotFoundError):
++                            current = os.stat(
++                                temporary, dir_fd=directories.fd, follow_symlinks=False
++                            )
++                            if (current.st_dev, current.st_ino) == owned:
++                                os.unlink(temporary, dir_fd=directories.fd)
++                finally:
++                    directories.close()
+ 
+     def publish_invocation(
+         self, frame: BrainInvocationV1, dispatch: JournalEntry, invocation: JournalEntry
+--- a/src/trader/sys/service/brain_account_operation.py
++++ b/src/trader/sys/service/brain_account_operation.py
+@@ -0,0 +1,858 @@
++"""Genuine Core HUMAN journal account operations; native projections never caller proof.
++
++Prototype on pending PR48. Missing preprovisioned operations category refuses.
++No CLI, HOME, secret, transport identity override or directory provisioning here.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import socket
++import struct
++from dataclasses import dataclass
++from typing import cast
++
++from trader.agent.brain.accounts import AccountBook
++from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError, Session
++from trader.sys.service.brain_account_context import AccountContextPublisher
++from trader.sys.service.brain_installation import (
++    AccountOperationPolicySnapshot,
++    InstallationUnavailableError,
++    account_operation_policy_snapshot,
++)
++from trader.sys.service.brain_status_current import _MAX_AGE_MS
++from trader_domain.brain_adminwire import AdminActionV2
++from trader_domain.brain_catalog import UID_OF, ProviderId
++from trader_domain.brain_ids import MAX_INT64
++from trader_domain.brain_records import (
++    AccountOperationRecordV1,
++    AdminVerb,
++    BrainAdminRecord,
++    JournalEntry,
++    read_entry,
++)
++from trader_domain.brain_wire import (
++    AccountOperationCancelV1,
++    AccountOperationClaimV1,
++    AccountOperationCompletionAckV1,
++    AccountOperationCurrentV1,
++    AccountOperationReportV1,
++    AccountOperationRequestV1,
++    AccountOperationResultV1,
++    LinkFrame,
++    LinkVerb,
++)
++from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
++
++_ATTESTD_UID = 1120
++
++
++def _need(condition: object) -> None:
++    if not condition:
++        raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++
++
++@dataclass(frozen=True, slots=True)
++class PendingAccountOperation:
++    """Opaque public DATA handle; publication always rereads this owner's private state."""
++
++    operation_id: str
++
++
++@dataclass(slots=True)
++class _PendingOperation:
++    action: AdminActionV2
++    admin: JournalEntry
++    intent: JournalEntry
++    account_add_record_hash: str
++    session: Session
++    policy: AccountOperationPolicySnapshot
++    context: dict[str, object]
++    last_mono_ns: int
++    last: JournalEntry
++    request: AccountOperationRequestV1 | None = None
++    witness: bytes | None = None
++    claim: JournalEntry | None = None
++    revoked: bool = False
++    completion: JournalEntry | None = None
++    completion_published: bool = False
++
++
++class AccountOperationBudgetOwner:
++    def __init__(self, runtime: BrainRuntime) -> None:
++        _need(type(runtime) is BrainRuntime)
++        self.runtime = runtime
++        self._clock = runtime.clock
++
++    def current(self, provider: ProviderId, purpose: str) -> AccountOperationPolicySnapshot:
++        _need(self.runtime.clock is self._clock)
++        try:
++            snapshot = account_operation_policy_snapshot(self._clock, max_age_ms=_MAX_AGE_MS)
++        except InstallationUnavailableError:
++            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE") from None
++        _need(self.runtime.clock is self._clock)
++        value = cast("dict[str, object]", loads_strict(snapshot.data))
++        body = cast("dict[str, object]", value["policy"])
++        rows = cast("list[dict[str, object]]", body["providers"])
++        row = next((row for row in rows if row["provider_id"] == provider.value), None)
++        _need(row is not None and purpose in cast("list[str]", row["purposes"]))
++        return snapshot
++
++
++class AccountOperationOwner:
++    def __init__(self, runtime: BrainRuntime, contexts: AccountContextPublisher) -> None:
++        _need(type(runtime) is BrainRuntime and type(contexts) is AccountContextPublisher)
++        _need(contexts.journal is runtime.journal and contexts.clock is runtime.clock)
++        self.runtime, self.contexts = runtime, contexts
++        self._clock, self._journal = runtime.clock, runtime.journal
++        self._installation = runtime._installation_owner  # noqa: SLF001 -- Captured actual factory-bound owner, never a desired spec.
++        self.budgets = AccountOperationBudgetOwner(runtime)
++        self._pending: dict[str, _PendingOperation] = {}
++        self._closed = False
++        self._recovered = False
++
++    def _inputs(self) -> None:
++        _need(
++            type(self.budgets) is AccountOperationBudgetOwner
++            and self.budgets.runtime is self.runtime
++            and self.budgets._clock is self._clock  # noqa: SLF001 -- Same-file captured budget owner.
++        )
++        _need(
++            self.runtime.clock is self._clock
++            and self.contexts.clock is self._clock
++            and self.runtime.journal is self._journal
++            and self.contexts.journal is self._journal
++            and self.runtime._installation_owner is self._installation  # noqa: SLF001 -- Exact captured native factory owner.
++        )
++
++    def _entries(self) -> tuple[JournalEntry, ...]:
++        self._inputs()
++        _need(type(self.runtime.journal) is BrainJournal)
++        return tuple(
++            read_entry(entry.line()) for entry in BrainJournal.replay(self.runtime.journal)
++        )
++
++    def _record(
++        self,
++        pending: _PendingOperation,
++        stage: str,
++        *,
++        result: AccountOperationResultV1 | None = None,
++        reason: str | None = None,
++    ) -> JournalEntry:
++        self._inputs()
++        record = AccountOperationRecordV1.model_validate(
++            {
++                "at_utc_ns": self._clock.now_utc_ns(),
++                "stage": stage,
++                "provider_id": pending.action.provider_id,
++                "account_id": pending.action.account_id,
++                "purpose": pending.context["purpose"],
++                "request_id": pending.action.request_id,
++                "operation_id": pending.context["operation_id"],
++                "admin_record_hash": pending.admin.record_hash,
++                "account_add_record_hash": pending.account_add_record_hash,
++                "previous_operation_record_hash": pending.last.record_hash,
++                "context_sha256": None
++                if pending.request is None
++                else pending.request.context_sha256,
++                "start_nonce": pending.session.hello.start_nonce,
++                "budget_policy_sha256": pending.context["budget_policy_sha256"],
++                "installation_sha256": pending.context["installation_sha256"],
++                "reason": reason,
++                "context_retirement": "UNCONFIRMED" if stage == "REVOKED" else None,
++                "request": pending.request,
++                "result": result,
++            },
++            strict=True,
++        )
++        entry = self._journal.append(record)
++        pending.last = entry
++        return entry
++
++    def preflight(self, action: AdminActionV2) -> None:
++        """Pure admission before HUMAN metadata effect; repeat mutable fences afterward."""
++        self._inputs()
++        _need(not self._closed and self._recovered)
++        _need(action.account_id is not None)
++        purpose = "REMOVE" if action.verb is AdminVerb.ACCOUNT_REMOVE else "LOGOUT"
++        _need(action.verb in {AdminVerb.ACCOUNT_SIGNOUT, AdminVerb.ACCOUNT_REMOVE})
++        self.runtime.runner_session(action.provider_id)
++        _need(self._installation is not None)
++        if self._installation is None:
++            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++        self._installation.check(action.provider_id)
++        self.budgets.current(action.provider_id, purpose)
++        self.contexts.read_operation_current(action.provider_id, cast("str", action.account_id))
++        latest: dict[str, AccountOperationRecordV1] = {}
++        for entry in self._entries():
++            if isinstance(entry.record, AccountOperationRecordV1):
++                latest[entry.record.operation_id] = entry.record
++        _need(
++            not any(
++                row.provider_id is action.provider_id
++                and row.account_id == action.account_id
++                and row.stage != "TERMINAL"
++                for row in latest.values()
++            )
++        )
++
++    def retained_action(self, action: AdminActionV2) -> tuple[JournalEntry, bool] | None:
++        """An identical HUMAN request may read durable outcome, never reexecute it."""
++        entries = self._entries()
++        records = [
++            entry
++            for entry in entries
++            if isinstance(entry.record, AccountOperationRecordV1)
++            and entry.record.request_id == action.request_id
++        ]
++        if not records:
++            return None
++        first = cast("AccountOperationRecordV1", records[0].record)
++        ancestor = next(
++            (entry for entry in entries if entry.record_hash == first.admin_record_hash), None
++        )
++        _need(ancestor is not None and type(ancestor.record) is BrainAdminRecord)
++        if ancestor is None:
++            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++        _need(
++            all(
++                getattr(ancestor.record, key) == getattr(action, key)
++                for key in (
++                    "verb",
++                    "provider_id",
++                    "account_id",
++                    "device_id",
++                )
++            )
++        )
++        _need(action.verb in {AdminVerb.ACCOUNT_SIGNOUT, AdminVerb.ACCOUNT_REMOVE})
++        _need(
++            all(
++                cast("AccountOperationRecordV1", entry.record).operation_id == first.operation_id
++                for entry in records
++            )
++        )
++        latest = cast("AccountOperationRecordV1", records[-1].record)
++        applied = (
++            latest.stage == "TERMINAL"
++            and latest.result is not None
++            and latest.result.disposition == "COMPLETED"
++        )
++        return records[-1], applied
++
++    def prepare(self, action: AdminActionV2, admin_entry: JournalEntry) -> PendingAccountOperation:  # noqa: PLR0915 -- One ordered native HUMAN admission and context capture.
++        _need(not self._closed and self._recovered and type(action) is AdminActionV2)
++        action = AdminActionV2.model_validate(action.model_dump(mode="python"), strict=True)
++        entries = self._entries()
++        _need(bool(entries) and type(admin_entry) is JournalEntry and entries[-1] == admin_entry)
++        record = admin_entry.record
++        _need(type(record) is BrainAdminRecord and record.actor == "HUMAN")
++        _need(action.verb in {AdminVerb.ACCOUNT_SIGNOUT, AdminVerb.ACCOUNT_REMOVE})
++        _need(
++            all(
++                getattr(record, key) == getattr(action, key)
++                for key in (
++                    "verb",
++                    "provider_id",
++                    "account_id",
++                    "device_id",
++                )
++            )
++        )
++        provider, account = action.provider_id, action.account_id
++        _need(account is not None)
++        purpose = "REMOVE" if action.verb is AdminVerb.ACCOUNT_REMOVE else "LOGOUT"
++        prefix = AccountBook(entries[:-1])
++        row = prefix.account(provider, cast("str", account))
++        _need(row is not None)
++        if row is not None and row.removed_utc_ns is not None:
++            _need(
++                purpose == "REMOVE"
++                and prefix.remove_retry_completion(provider, cast("str", account)) is not None
++            )
++        if row is None:
++            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++        now_utc = self._clock.now_utc_ns()
++        if purpose == "REMOVE":
++            _need(
++                all(
++                    item is None or item.account_id != account
++                    for item in (
++                        prefix.current(provider, now_utc),
++                        prefix.waiting(provider, now_utc),
++                    )
++                )
++            )
++        latest: dict[str, AccountOperationRecordV1] = {}
++        for entry in entries:
++            if isinstance(entry.record, AccountOperationRecordV1):
++                latest[entry.record.operation_id] = entry.record
++        _need(
++            not any(
++                item.provider_id is provider
++                and item.account_id == account
++                and item.stage != "TERMINAL"
++                for item in latest.values()
++            )
++        )
++        _need(not any(p.action.provider_id is provider for p in self._pending.values()))
++        operation = canonical_sha256(
++            {
++                "format": "brain.account-operation.id.v1",
++                "purpose": purpose,
++                "provider_id": provider.value,
++                "account_id": account,
++                "request_id": action.request_id,
++                "admin_record_hash": admin_entry.record_hash,
++                "account_add_record_hash": row.added_hash,
++            }
++        )
++        _need(
++            not any(
++                isinstance(entry.record, AccountOperationRecordV1)
++                and entry.record.operation_id == operation
++                for entry in entries
++            )
++        )
++        intent = self._journal.append(
++            AccountOperationRecordV1.model_validate(
++                {
++                    "at_utc_ns": self._clock.now_utc_ns(),
++                    "stage": "INTENT",
++                    "provider_id": provider,
++                    "account_id": account,
++                    "purpose": purpose,
++                    "request_id": action.request_id,
++                    "operation_id": operation,
++                    "admin_record_hash": admin_entry.record_hash,
++                    "account_add_record_hash": row.added_hash,
++                    "previous_operation_record_hash": None,
++                    "context_sha256": None,
++                    "start_nonce": None,
++                    "request": None,
++                    "result": None,
++                },
++                strict=True,
++            )
++        )
++        try:
++            previous_witness = self.contexts.read_operation_current(provider, cast("str", account))
++            if previous_witness is not None:
++                previous = cast("dict[str, object]", loads_strict(previous_witness))
++                _need(previous.get("stage") == "TERMINAL")
++                prior_request = cast("dict[str, object]", previous["request"])
++                prior = [
++                    entry
++                    for entry in entries
++                    if isinstance(entry.record, AccountOperationRecordV1)
++                    and entry.record.operation_id == prior_request.get("operation_id")
++                ]
++                _need(
++                    bool(prior)
++                    and cast("AccountOperationRecordV1", prior[-1].record).stage == "TERMINAL"
++                )
++                prior_result = cast("AccountOperationRecordV1", prior[-1].record).result
++                _need(prior_result is not None)
++                if prior_result is None:
++                    raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++                _need(prior_result.cleanup in {"COMPLETE", "NOT_STARTED"})
++            session = self.runtime.runner_session(provider)
++            installation = self.runtime._installation_owner  # noqa: SLF001 -- Actual production-bound native owner.
++            _need(installation is not None)
++            if installation is None:
++                raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++            installation.check(provider)
++            policy = self.budgets.current(provider, purpose)
++            native = cast("dict[str, object]", loads_strict(policy.installation.data))
++            observation = next(
++                row
++                for row in cast("list[dict[str, object]]", native["observations"])
++                if row["provider_id"] == provider.value
++            )
++            _need(
++                (session.peer_uid, session.hello.cli_version, session.hello.tree_sha256)
++                == (
++                    observation["runner_uid"],
++                    observation["cli_version"],
++                    observation["tree_sha256"],
++                )
++            )
++            body = cast(
++                "dict[str, object]", cast("dict[str, object]", loads_strict(policy.data))["policy"]
++            )
++            budget = next(
++                row
++                for row in cast("list[dict[str, object]]", body["providers"])
++                if row["provider_id"] == provider.value
++            )
++            issued = self._clock.monotonic_ns()
++            expires = issued + cast("int", budget["account_operation_timeout_ms"]) * 1000000
++            _need(0 <= issued < expires <= MAX_INT64)
++            identity = self.contexts._measured()  # noqa: SLF001 -- Same native context owner.
++            _need(
++                (native["boot_id"], native["time_namespace"])
++                == (identity.boot_id, identity.time_namespace)
++            )
++            context: dict[str, object] = {
++                "format": "brain.account-operation.context.v1",
++                "provider_id": provider.value,
++                "account_id": account,
++                "request_id": action.request_id,
++                "purpose": purpose,
++                "operation_id": operation,
++                "admin_record_hash": admin_entry.record_hash,
++                "intent_record_hash": intent.record_hash,
++                "start_nonce": session.hello.start_nonce,
++                "account_add_record_hash": row.added_hash,
++                "human_device_id": action.device_id,
++                "boot_id": identity.boot_id,
++                "time_namespace": identity.time_namespace,
++                "issued_mono_ns": issued,
++                "expires_mono_ns": expires,
++                "cli_version": session.hello.cli_version,
++                "tree_sha256": session.hello.tree_sha256,
++                "installation_sha256": hashlib.sha256(policy.installation.data).hexdigest(),
++                "budget_policy_sha256": policy.policy_sha256,
++            }
++            pending = _PendingOperation(
++                action,
++                admin_entry,
++                intent,
++                row.added_hash,
++                session,
++                policy,
++                context,
++                issued,
++                intent,
++            )
++            pending.witness = previous_witness
++            self._pending[operation] = pending
++            return PendingAccountOperation(operation)
++        except (OSError, ValueError, RuntimeError):
++            self._journal.append(
++                AccountOperationRecordV1.model_validate(
++                    {
++                        **intent.record.body(),
++                        "stage": "UNKNOWN",
++                        "at_utc_ns": self._clock.now_utc_ns(),
++                        "previous_operation_record_hash": intent.record_hash,
++                    },
++                    strict=True,
++                )
++            )
++            raise
++
++    def _fence(self, pending: _PendingOperation) -> None:
++        self._inputs()
++        _need(not self._closed and not pending.revoked and pending.completion is None)
++        _need(self.runtime.runner_session(pending.action.provider_id) is pending.session)
++        _need(pending.session.hello.start_nonce == pending.context["start_nonce"])
++        installation = self.runtime._installation_owner  # noqa: SLF001
++        _need(installation is not None)
++        if installation is None:
++            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++        installation.check(pending.action.provider_id)
++        now = self._clock.monotonic_ns()
++        _need(pending.last_mono_ns <= now < cast("int", pending.context["expires_mono_ns"]))
++        pending.last_mono_ns = now
++        identity = self.contexts._measured()  # noqa: SLF001
++        _need(
++            (identity.boot_id, identity.time_namespace)
++            == (pending.context["boot_id"], pending.context["time_namespace"])
++        )
++        fresh = self.budgets.current(
++            pending.action.provider_id, cast("str", pending.context["purpose"])
++        )
++        _need(fresh.policy_sha256 == pending.policy.policy_sha256)
++        observed = cast("dict[str, object]", loads_strict(fresh.installation.data))
++        _need(
++            (observed["boot_id"], observed["time_namespace"])
++            == (pending.context["boot_id"], pending.context["time_namespace"])
++        )
++        entries = self._entries()
++        _need(pending.admin in entries and pending.last in entries)
++        index = entries.index(pending.admin)
++        _need(
++            not any(
++                isinstance(entry.record, BrainAdminRecord)
++                and entry.record.provider_id is pending.action.provider_id
++                and entry.record.account_id == pending.action.account_id
++                for entry in entries[index + 1 :]
++            )
++        )
++        if pending.request is not None:
++            self.contexts.check_operation_context(pending.context, pending.request.context_sha256)
++            _need(
++                self.contexts.read_operation_current(
++                    pending.action.provider_id, cast("str", pending.action.account_id)
++                )
++                == pending.witness
++            )
++        final = self._clock.monotonic_ns()
++        _need(pending.last_mono_ns <= final < cast("int", pending.context["expires_mono_ns"]))
++        pending.last_mono_ns = final
++        self._inputs()
++
++    def _witness(self, pending: _PendingOperation, stage: str) -> None:
++        _need(pending.request is not None)
++        if pending.request is None:
++            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++        value = {
++            "format": "brain.account-operation.current-witness.v1",
++            "request": pending.request.model_dump(mode="json"),
++            "account_add_record_hash": pending.account_add_record_hash,
++            "context_sha256": pending.request.context_sha256,
++            "publication_record_hash": pending.request.publication_record_hash,
++            "core_dispatch_claim_sha256": None
++            if pending.claim is None
++            else pending.claim.record_hash,
++            "stage": stage,
++            **{
++                key: pending.context[key]
++                for key in (
++                    "boot_id",
++                    "time_namespace",
++                    "issued_mono_ns",
++                    "expires_mono_ns",
++                    "budget_policy_sha256",
++                    "installation_sha256",
++                )
++            },
++        }
++        pending.witness = self.contexts.publish_operation_current(value, expected=pending.witness)
++
++    def publish(self, operation_id: str) -> AccountOperationRequestV1:
++        pending = self._pending[operation_id]
++        self._fence(pending)
++        published = self.contexts.publish_account_operation_context(pending.context)
++        _need(
++            published.context_ref
++            == f"operations/context.{pending.action.provider_id.value}.{operation_id}.json"
++        )
++        # No publication selfhash cycle: retain preceding context/nonce, append,
++        # then construct the RUN from the actual returned publication hash.
++        record = AccountOperationRecordV1.model_validate(
++            {
++                **pending.intent.record.body(),
++                "stage": "PUBLISHED",
++                "at_utc_ns": self._clock.now_utc_ns(),
++                "previous_operation_record_hash": pending.intent.record_hash,
++                "context_sha256": published.context_sha256,
++                "start_nonce": pending.session.hello.start_nonce,
++                "budget_policy_sha256": pending.context["budget_policy_sha256"],
++                "installation_sha256": pending.context["installation_sha256"],
++            },
++            strict=True,
++        )
++        publication = self._journal.append(record)
++        pending.last = publication
++        pending.request = AccountOperationRequestV1.model_validate_json(
++            canonical_bytes(
++                {
++                    **{
++                        name: pending.context[name]
++                        for name in (
++                            "provider_id",
++                            "account_id",
++                            "request_id",
++                            "purpose",
++                            "operation_id",
++                            "admin_record_hash",
++                            "intent_record_hash",
++                            "start_nonce",
++                            "boot_id",
++                            "time_namespace",
++                            "issued_mono_ns",
++                            "expires_mono_ns",
++                        )
++                    },
++                    "account_operation_version": 1,
++                    "action": "RUN",
++                    "publication_record_hash": publication.record_hash,
++                    "context_sha256": published.context_sha256,
++                }
++            )
++        )
++        self._witness(pending, "PUBLISHED")
++        self._fence(pending)
++        self.runtime._relay(pending.session, LinkFrame(LinkVerb.SIGNOUT, pending.request))  # noqa: SLF001
++        return pending.request
++
++    def _owned(self, request: AccountOperationRequestV1) -> _PendingOperation:
++        request = AccountOperationRequestV1.model_validate(
++            request.model_dump(mode="python"), strict=True
++        )
++        pending = self._pending.get(request.operation_id)
++        _need(pending is not None and pending.request == request)
++        if pending is None:
++            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++        self._fence(pending)
++        return pending
++
++    def current(self, request: AccountOperationRequestV1, nonce: str) -> AccountOperationCurrentV1:
++        pending = self._owned(request)
++        installation = cast("dict[str, object]", loads_strict(pending.policy.installation.data))
++        return AccountOperationCurrentV1.model_validate(
++            {
++                "format": "brain.account-operation.current.reply.v1",
++                "nonce": nonce,
++                "request": request,
++                "account_add_record_hash": pending.account_add_record_hash,
++                **{
++                    key: pending.context[key]
++                    for key in (
++                        "boot_id",
++                        "time_namespace",
++                        "issued_mono_ns",
++                        "expires_mono_ns",
++                        "cli_version",
++                        "tree_sha256",
++                        "installation_sha256",
++                        "budget_policy_sha256",
++                    )
++                },
++                "runner_uid": UID_OF[request.provider_id] + 30,
++                "cli_uid": UID_OF[request.provider_id],
++                "release": installation["release"],
++                "stage": "PUBLISHED" if pending.claim is None else "DISPATCH_CLAIMED",
++            },
++            strict=True,
++        )
++
++    def claim(self, request: AccountOperationRequestV1, nonce: str) -> AccountOperationClaimV1:
++        pending = self._owned(request)
++        retained = pending.claim is not None
++        if not retained:
++            pending.claim = self._record(pending, "DISPATCH_CLAIMED")
++            self._witness(pending, "DISPATCH_CLAIMED")
++        self._fence(pending)
++        if pending.claim is None:
++            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++        return AccountOperationClaimV1(
++            format="brain.account-operation.claim.reply.v1",
++            nonce=nonce,
++            request=request,
++            core_dispatch_claim_sha256=pending.claim.record_hash,
++            current=self.current(request, nonce),
++            claim_state="RETAINED_IDENTICAL" if retained else "FRESH",
++        )
++
++    def complete(
++        self, peer: socket.socket, result: AccountOperationResultV1, nonce: str
++    ) -> AccountOperationCompletionAckV1:
++        # Only the real endpoint-owned native authenticated connection supplies this.
++        _need(
++            type(peer) is socket.socket
++            and peer.family == socket.AF_UNIX
++            and peer.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE) == socket.SOCK_STREAM
++        )
++        native = peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
++        _need(struct.unpack("3i", native)[1] == _ATTESTD_UID)
++        result = AccountOperationResultV1.model_validate(
++            result.model_dump(mode="python"), strict=True
++        )
++        pending = self._pending.get(result.operation_id)
++        if pending is None:
++            # Completed graph eviction never reissues execution. Only the exact
++            # durable native-owned outcome may be returned as retained DATA.
++            history = [
++                entry
++                for entry in self._entries()
++                if isinstance(entry.record, AccountOperationRecordV1)
++                and entry.record.operation_id == result.operation_id
++            ]
++            _need(bool(history))
++            last = history[-1]
++            record = cast("AccountOperationRecordV1", last.record)
++            _need(record.stage in {"TERMINAL", "UNKNOWN"} and record.result == result)
++            _need(
++                peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
++                == native
++            )
++            return AccountOperationCompletionAckV1(
++                format="brain.account-operation.complete.reply.v1",
++                nonce=nonce,
++                operation_id=result.operation_id,
++                result_sha256=canonical_sha256(result.model_dump(mode="json")),
++                completion_record_hash=last.record_hash,
++                state="UNKNOWN" if record.stage == "UNKNOWN" else "RETAINED_IDENTICAL",
++            )
++        _need(pending.request is not None and pending.claim is not None)
++        if pending.request is None or pending.claim is None:
++            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++        _need(
++            all(
++                getattr(result, name) == getattr(pending.request, name)
++                for name in AccountOperationRequestV1.model_fields
++                if name
++                not in {
++                    "action",
++                    "account_operation_version",
++                    "boot_id",
++                    "time_namespace",
++                    "issued_mono_ns",
++                    "expires_mono_ns",
++                }
++            )
++        )
++        _need(result.core_dispatch_claim_sha256 == pending.claim.record_hash)
++        retained = pending.completion is not None
++        if retained:
++            _need(pending.completion_published)
++            _need(
++                pending.completion is not None
++                and cast("AccountOperationRecordV1", pending.completion.record).result == result
++            )
++        else:
++            # Current positive acceptance only while actual pending owner remains
++            # eligible. Late/revoked effects become UNKNOWN history, never APPLIED.
++            try:
++                self._fence(pending)
++            except (RuntimeRefusedError, OSError, ValueError):
++                stage = "UNKNOWN"
++                pending.revoked = True
++            else:
++                stage = "TERMINAL"
++            _need(
++                peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
++                == native
++            )
++            pending.completion = self._record(pending, stage, result=result)
++            self._witness(pending, stage)
++            pending.completion_published = True
++            if (
++                stage == "TERMINAL"
++                and result.disposition == "COMPLETED"
++                and result.purpose == "LOGOUT"
++            ):
++                self.runtime.account_operation_signed_out(pending.session, result.account_id)
++        if pending.completion is None:
++            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++        if result.cleanup in {"COMPLETE", "NOT_STARTED"}:
++            del self._pending[result.operation_id]
++        return AccountOperationCompletionAckV1(
++            format="brain.account-operation.complete.reply.v1",
++            nonce=nonce,
++            operation_id=result.operation_id,
++            result_sha256=canonical_sha256(result.model_dump(mode="json")),
++            completion_record_hash=pending.completion.record_hash,
++            state=(
++                "UNKNOWN"
++                if cast("AccountOperationRecordV1", pending.completion.record).stage == "UNKNOWN"
++                else "RETAINED_IDENTICAL"
++                if retained
++                else "COMMITTED"
++            ),
++        )
++
++    def observe_runner_report(self, session: Session, report: AccountOperationReportV1) -> None:
++        """Correlated DATA only. Financial/account effect truth comes from native completion."""
++        _need(type(report) is AccountOperationReportV1)
++        report = AccountOperationReportV1.model_validate(
++            report.model_dump(mode="python"), strict=True
++        )
++        pending = self._pending.get(report.result.operation_id)
++        if pending is None or pending.session is not session or pending.completion is None:
++            return
++        if not pending.completion_published:
++            return
++        entries = self._entries()
++        _need(pending.completion in entries)
++        record = cast("AccountOperationRecordV1", pending.completion.record)
++        _need(record.result == report.result)
++        # In particular UNKNOWN/uncommitted reports cannot retire cleanup debt,
++        # activate an account, append a completion or authorize another operation.
++
++    def cancel_request(self, request: AccountOperationRequestV1, reason: str) -> bool:
++        """Risk-reducing cancel remains available after deadline/revocation."""
++        request = AccountOperationRequestV1.model_validate(
++            request.model_dump(mode="python"), strict=True
++        )
++        pending = self._pending.get(request.operation_id)
++        _need(pending is not None and pending.request == request)
++        if pending is None:
++            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++        retained = pending.revoked
++        self.cancel(request.operation_id, reason)
++        return retained
++
++    def cancel(self, operation_id: str, reason: str) -> None:
++        pending = self._pending.get(operation_id)
++        if pending is None or pending.completion is not None or pending.revoked:
++            return
++        pending.revoked = True  # revoke local admission even if journal IO fails
++        try:
++            self._record(pending, "REVOKED", reason=reason)
++            if pending.request is not None:
++                self._witness(pending, "REVOKED")
++        finally:
++            if pending.request is not None:
++                cancel = AccountOperationCancelV1.model_validate(
++                    {
++                        **pending.request.model_dump(mode="python"),
++                        "action": "CANCEL",
++                        "reason": reason,
++                    },
++                    strict=True,
++                )
++                self.runtime._relay(pending.session, LinkFrame(LinkVerb.SIGNOUT, cancel))  # noqa: SLF001
++
++    def retire_provider(self, provider: ProviderId) -> None:
++        for key, pending in tuple(self._pending.items()):
++            if pending.action.provider_id is provider:
++                self.cancel(key, "SESSION_ENDED")
++
++    def recover(self) -> None:
++        """Retire real durable lifecycles before exposing the new native endpoint.
++
++        Never adopt a protected DTO as a live lease, reissue RUN, delete history,
++        or certify cleanup. Terminal facts remain terminal; all unresolved work
++        becomes UNKNOWN, including a crash between journal and witness fsync.
++        """
++        entries = self._entries()
++        last: dict[str, JournalEntry] = {}
++        for entry in entries:
++            if isinstance(entry.record, AccountOperationRecordV1):
++                last[entry.record.operation_id] = entry
++        for original_entry in last.values():
++            entry = original_entry
++            record = cast("AccountOperationRecordV1", entry.record)
++            stage = record.stage
++            if stage not in {"TERMINAL", "UNKNOWN"}:
++                entry = self._journal.append(
++                    AccountOperationRecordV1.model_validate(
++                        {
++                            **record.body(),
++                            "at_utc_ns": self._clock.now_utc_ns(),
++                            "stage": "UNKNOWN",
++                            "previous_operation_record_hash": entry.record_hash,
++                            "result": None,
++                        },
++                        strict=True,
++                    )
++                )
++                stage = "UNKNOWN"
++            raw = self.contexts.read_operation_current(record.provider_id, record.account_id)
++            if raw is None:
++                continue
++            witness = cast("dict[str, object]", loads_strict(raw))
++            request = cast("dict[str, object]", witness["request"])
++            current_operation = request.get("operation_id")
++            if current_operation != record.operation_id:
++                # Another genuine same-account lifecycle owns that current slot.
++                # Never adopt or overwrite a foreign/unproven protected document.
++                other = last.get(cast("str", current_operation))
++                _need(other is not None and isinstance(other.record, AccountOperationRecordV1))
++                if other is None or not isinstance(other.record, AccountOperationRecordV1):
++                    raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
++                _need(
++                    (other.record.provider_id, other.record.account_id)
++                    == (record.provider_id, record.account_id)
++                )
++                continue
++            if witness.get("stage") != stage:
++                witness["stage"] = stage
++                self.contexts.publish_operation_current(witness, expected=raw)
++        self._recovered = True
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -56,6 +56,7 @@
+ from trader.config.settings import Settings
+ from trader.config.vocab import AiReach, KeyClass
+ from trader.sys.service.brain_account_context import AccountContextPublisher
++from trader.sys.service.brain_account_operation import AccountOperationOwner
+ from trader_domain import brain_adminwire as aw
+ from trader_domain.brain_catalog import API_KEY_PROVIDERS, ProviderId, TermsStatus, terms_of
+ from trader_domain.brain_ids import MAX_INT64, Sha256Hex
+@@ -675,6 +676,7 @@
+             raise SettingsRefusedError
+         self._runtime, self._files = runtime, files
+         self._contexts = contexts
++        self._account_operations: AccountOperationOwner | None = None
+         self._cycle_wake: Callable[[], None] | None = None
+         files.validate_base(base)
+         files.check()
+@@ -863,7 +865,13 @@
+         else:
+             raise ActionRefusedError("ACCOUNT_REFUSED")
+         row = book.account(provider, account)
+-        if row is None or row.removed_utc_ns is not None:
++        if row is None or (
++            row.removed_utc_ns is not None
++            and not (
++                native.verb is AdminVerb.ACCOUNT_REMOVE
++                and book.remove_retry_completion(provider, account) is not None
++            )
++        ):
+             raise ActionRefusedError("ACCOUNT_REFUSED")
+         terms = _shown_terms(row)
+         if native.verb is AdminVerb.ACCOUNT_REMOVE:
+@@ -923,13 +931,41 @@
+             runtime.refuse_configuration()
+             raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE") from None
+ 
+-    def _action(self, native: aw.AdminActionV2) -> aw.AdminReply:
++    def bind_account_operations(self, owner: AccountOperationOwner) -> None:
++        if (
++            type(owner) is not AccountOperationOwner
++            or owner.runtime is not self._runtime
++            or owner.contexts is not self._contexts
++            or self._account_operations is not None
++        ):
++            raise SettingsRefusedError
++        self._account_operations = owner
++
++    def _action(self, native: aw.AdminActionV2) -> aw.AdminReply:  # noqa: C901, PLR0912 -- Durable metadata, retained outcome and physical DEFERRED ordering.
+         if native.verb is AdminVerb.ACCOUNT_ACTIVATE:
+             return self._activate(native)
+         if native.verb not in _GENERIC_ACTIONS:
+             raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+         self._files.check()
+         runtime, provider = self._runtime, native.provider_id
++        physical = native.verb in {AdminVerb.ACCOUNT_SIGNOUT, AdminVerb.ACCOUNT_REMOVE}
++        if physical and self._account_operations is None:
++            raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
++        if physical and self._account_operations is not None:
++            retained = self._account_operations.retained_action(native)
++            if retained is not None:
++                terminal, applied = retained
++                return self._action_reply(
++                    native,
++                    native.verb,
++                    terminal.record_hash,
++                    account=native.account_id,
++                    session_id=None,
++                    effective=terminal.record.at_utc_ns if applied else None,
++                    deferred=not applied,
++                )
++        if physical and self._account_operations is not None:
++            self._account_operations.preflight(native)
+         now = runtime.clock.now_utc_ns()
+         book = AccountBook.of(runtime.journal)
+         if native.verb is not AdminVerb.SIGNIN_CANCEL:
+@@ -965,8 +1001,13 @@
+         # Effects only after the durable record; each is synchronous on this event loop.
+         if native.verb is AdminVerb.ACCOUNT_ADD:
+             runtime.set_account_state(provider, account, ProviderBookState.NEW)
+-        elif native.verb is AdminVerb.ACCOUNT_SIGNOUT:
+-            runtime.signout(provider, account)
++        elif physical:
++            operations = self._account_operations
++            if operations is None:
++                raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
++            runtime.revoke_account_controls(provider, account)
++            pending = operations.prepare(native, entry)
++            operations.publish(pending.operation_id)
+         elif native.verb is AdminVerb.SIGNIN_START and session_id is not None:
+             self._publish_signin_context(native, entry, session_id=session_id, mint_tip=mint_tip)
+             try:
+@@ -986,7 +1027,8 @@
+             entry.record_hash,
+             account=account,
+             session_id=session_id,
+-            effective=now,
++            effective=None if physical else now,
++            deferred=physical,
+         )
+ 
+     def _activate(self, native: aw.AdminActionV2) -> aw.AdminReply:
+--- a/src/trader/sys/service/brain_installation.py
++++ b/src/trader/sys/service/brain_installation.py
+@@ -11,6 +11,7 @@
+ from __future__ import annotations
+ 
+ import errno
++import hashlib
+ import os
+ import re
+ import stat
+@@ -39,6 +40,7 @@
+ FORMAT: Final = "brain.installation.v1"
+ MAX_BYTES: Final = 64 * 1024
+ _OBSERVATION_CAP: Final = 4096
++_ACCOUNT_OPERATION_TIMEOUT_MAX_MS: Final = 300000
+ _DIR_MODE: Final = 0o755
+ _FILE_MODE: Final = 0o444
+ _MOUNT_FIELDS: Final = 10
+@@ -821,3 +823,162 @@
+ def installed_specs(clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId, ProviderSpec]:
+     """Compatibility API over the same single native retained-copy producer."""
+     return installed_snapshot(clock, max_age_ms=max_age_ms).specs
++
++
++def _protected_account_policy() -> bytes:
++    with _parent() as directory:
++        prior = os.stat("account-operation-policy.json", dir_fd=directory, follow_symlinks=False)
++        _file(prior)
++        descriptor = os.open(
++            "account-operation-policy.json",
++            os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
++            dir_fd=directory,
++        )
++        try:
++            before = os.fstat(descriptor)
++            _file(before)
++            if _file_identity(prior) != _file_identity(before):
++                raise InstallationUnavailableError("BRAIN_INSTALLATION_FILE_CHANGED")
++            data = bytearray()
++            while len(data) <= MAX_BYTES:
++                part = os.read(descriptor, MAX_BYTES + 1 - len(data))
++                if not part:
++                    break
++                data.extend(part)
++            current = os.stat(
++                "account-operation-policy.json", dir_fd=directory, follow_symlinks=False
++            )
++            if (
++                _file_identity(before) != _file_identity(os.fstat(descriptor))
++                or _file_identity(before) != _file_identity(current)
++                or len(data) != before.st_size
++            ):
++                raise InstallationUnavailableError("BRAIN_INSTALLATION_FILE_CHANGED")
++            return bytes(data)
++        finally:
++            os.close(descriptor)
++
++
++@dataclass(frozen=True, slots=True)
++class AccountOperationPolicySnapshot:
++    """Retained native-reader DATA; constructing this DTO confers no authority."""
++
++    data: bytes
++    installation: InstallationSnapshot
++    policy_sha256: str
++
++
++def decode_account_operation_policy(data: bytes, installation: InstallationSnapshot) -> str:
++    """Strict projection DATA validation; native custody belongs to the fixed reader."""
++    value = _mapping(
++        loads_strict(data),
++        frozenset(
++            {
++                "format",
++                "boot_id",
++                "time_namespace",
++                "published_mono_ns",
++                "installation_projection_sha256",
++                "policy",
++                "policy_sha256",
++            }
++        ),
++    )
++    observed = _mapping(loads_strict(installation.data), _FIELDS)
++    body = _mapping(value["policy"], frozenset({"format", "release", "providers"}))
++    if (
++        canonical_bytes(value) + b"\n" != data
++        or value["format"] != "brain.account-operation.policy.v1"
++        or body["format"] != "brain.account-operation.policy-body.v1"
++        or body["release"] != observed["release"]
++        or (value["boot_id"], value["time_namespace"])
++        != (observed["boot_id"], observed["time_namespace"])
++        or value["installation_projection_sha256"] != hashlib.sha256(installation.data).hexdigest()
++        or value["policy_sha256"] != hashlib.sha256(canonical_bytes(body)).hexdigest()
++        or type(value["published_mono_ns"]) is not int
++        or not 0 <= value["published_mono_ns"] <= MAX_INT64
++    ):
++        raise InstallationUnavailableError("ACCOUNT_OPERATION_POLICY_REFUSED")
++    rows = body["providers"]
++    if type(rows) is not list or len(rows) > len(UID_OF):
++        raise InstallationUnavailableError("ACCOUNT_OPERATION_POLICY_REFUSED")
++    observations = cast("list[dict[str, object]]", observed["observations"])
++    names: list[str] = []
++    fields = frozenset(
++        {
++            "provider_id",
++            "runner_uid",
++            "cli_uid",
++            "cli_version",
++            "tree_pin_sha256",
++            "tree_sha256",
++            "purposes",
++            "account_operation_timeout_ms",
++            "logout_registration_sha256",
++            "verifier_registration_sha256",
++        }
++    )
++    for item in rows:
++        row = _mapping(item, fields)
++        provider = ProviderId(cast("str", row["provider_id"]))
++        native = next(
++            (entry for entry in observations if entry["provider_id"] == provider.value), None
++        )
++        timeout = row["account_operation_timeout_ms"]
++        purposes = row["purposes"]
++        if (
++            native is None
++            or type(timeout) is not int
++            or not 1 <= timeout <= _ACCOUNT_OPERATION_TIMEOUT_MAX_MS
++            or type(purposes) is not list
++            or purposes not in [[], ["LOGOUT"], ["REMOVE"], ["LOGOUT", "REMOVE"]]
++            or any(
++                row[key] != native[key]
++                for key in (
++                    "provider_id",
++                    "runner_uid",
++                    "cli_uid",
++                    "cli_version",
++                    "tree_pin_sha256",
++                    "tree_sha256",
++                )
++            )
++            or type(row["runner_uid"]) is not int
++            or type(row["cli_uid"]) is not int
++            or row["runner_uid"] != UID_OF[provider] + 30
++            or row["cli_uid"] != UID_OF[provider]
++        ):
++            raise InstallationUnavailableError("ACCOUNT_OPERATION_POLICY_REFUSED")
++        for key in ("logout_registration_sha256", "verifier_registration_sha256"):
++            if row[key] is not None:
++                _digest(row[key])
++            elif purposes:
++                raise InstallationUnavailableError("ACCOUNT_OPERATION_POLICY_REFUSED")
++        names.append(provider.value)
++    if names != sorted(set(names)):
++        raise InstallationUnavailableError("ACCOUNT_OPERATION_POLICY_REFUSED")
++    return value["policy_sha256"]
++
++
++def account_operation_policy_snapshot(
++    clock: Clock, *, max_age_ms: int
++) -> AccountOperationPolicySnapshot:
++    """One native protected policy read between identical qualified installation reads."""
++    try:
++        before = installed_snapshot(clock, max_age_ms=max_age_ms)
++        started = clock.monotonic_ns()
++        data = _protected_account_policy()
++        digest = decode_account_operation_policy(data, before)
++        after = installed_snapshot(clock, max_age_ms=max_age_ms)
++        now = clock.monotonic_ns()
++        value = cast("dict[str, object]", loads_strict(data))
++        published = cast("int", value["published_mono_ns"])
++        if (
++            before.data != after.data
++            or now < started
++            or not 0 <= now - published <= max_age_ms * NS_PER_MS
++        ):
++            raise InstallationUnavailableError("ACCOUNT_OPERATION_POLICY_REFUSED")
++        return AccountOperationPolicySnapshot(data, before, digest)
++    except (OSError, ValueError, TypeError, KeyError, StopIteration):
++        raise InstallationUnavailableError("ACCOUNT_OPERATION_POLICY_UNAVAILABLE") from None
+--- a/src/trader/sys/service/brain_status_rpc.py
++++ b/src/trader/sys/service/brain_status_rpc.py
+@@ -8,16 +8,25 @@
+ import stat
+ import struct
+ import sys
+-from typing import NamedTuple
++from typing import NamedTuple, cast
+ 
+ from trader.agent.brain.runtime import BrainRuntime
++from trader.sys.service.brain_account_operation import AccountOperationOwner
+ from trader.sys.service.brain_status_current import CoreStatusCurrentProducer
+ from trader.sys.service.brain_status_framing import _chunk, _exact
+ from trader.sys.service.brain_status_query import _CAP, StatusCurrentQuery, _require
+ from trader.sys.service.server import REQUEST_TIMEOUT_S
++from trader_domain.brain_wire import (
++    AccountOperationCancelAckV1,
++    AccountOperationRequestV1,
++    AccountOperationResultV1,
++    WireModel,
++)
++from trader_domain.canonical_json import canonical_bytes, loads_strict
+ from trader_domain.health_wire import FRAME_HEADER_BYTES
+ 
+ _CORE_UID, _ATTESTD_UID = 1001, 1120
++_NONCE_HEX_LEN = 32
+ _PEER = struct.Struct("3i")
+ 
+ 
+@@ -57,6 +66,7 @@
+         self._acceptor: asyncio.Task[None] | None = None
+         self._active: tuple[asyncio.Task[None], socket.socket] | None = None
+         self._closed = False
++        self._account_operations: AccountOperationOwner | None = None
+ 
+     def _native(self, listener: socket.socket) -> tuple[int, ...]:
+         _require(condition=sys.platform == "linux" and os.geteuid() == _CORE_UID)
+@@ -97,8 +107,76 @@
+             # Every accepted FD is now closed or owned before yielding/cancellation.
+             await asyncio.sleep(0)
+ 
+-    def _query(self, data: bytes) -> bytes:
+-        return self._query_owner.query(data)
++    def bind_account_operations(self, owner: AccountOperationOwner) -> None:
++        _require(
++            condition=type(owner) is AccountOperationOwner
++            and owner.runtime is self._runtime
++            and owner.contexts is self._producer._contexts  # noqa: SLF001 -- Same actual protected publisher used by STATUS, no new identity port.
++            and self._account_operations is None
++            and not self._closed
++        )
++        self._account_operations = owner
++
++    def _query(self, data: bytes, peer: socket.socket | None = None) -> bytes:
++        value = loads_strict(data)
++        if type(value) is not dict or not str(value.get("format", "")).startswith(
++            "brain.account-operation."
++        ):
++            return self._query_owner.query(data)
++        _require(condition=canonical_bytes(value) == data and len(data) <= _CAP)
++        _require(condition=peer is not None and peer_identity(peer).uid == _ATTESTD_UID)
++        owner = self._account_operations
++        _require(condition=owner is not None and not self._closed)
++        if owner is None or peer is None:
++            raise ValueError("ACCOUNT_OPERATION_RPC_REFUSED")
++        nonce = value.get("nonce")
++        _require(
++            condition=type(nonce) is str
++            and len(nonce) == _NONCE_HEX_LEN
++            and all(char in "0123456789abcdef" for char in nonce)
++        )
++        nonce = cast("str", nonce)
++        reply: WireModel
++        fmt = value.get("format")
++        if fmt == "brain.account-operation.complete.request.v1":
++            _require(condition=set(value) == {"format", "nonce", "result"})
++            result = AccountOperationResultV1.model_validate_json(canonical_bytes(value["result"]))
++            reply = owner.complete(peer, result, nonce)
++        else:
++            _require(
++                condition=set(value)
++                == (
++                    {"format", "nonce", "request", "reason"}
++                    if fmt == "brain.account-operation.cancel.request.v1"
++                    else {"format", "nonce", "request"}
++                )
++            )
++            request = AccountOperationRequestV1.model_validate_json(
++                canonical_bytes(value["request"])
++            )
++            if fmt == "brain.account-operation.current.request.v1":
++                reply = owner.current(request, nonce)
++            elif fmt == "brain.account-operation.claim.request.v1":
++                reply = owner.claim(request, nonce)
++            elif fmt == "brain.account-operation.cancel.request.v1":
++                _require(
++                    condition=type(value["reason"]) is str
++                    and value["reason"]
++                    in {"CANCELLED", "DEADLINE", "SESSION_ENDED", "ACCOUNT_REVOKED"}
++                )
++                retained = owner.cancel_request(request, value["reason"])
++                reply = AccountOperationCancelAckV1(
++                    format="brain.account-operation.cancel.reply.v1",
++                    nonce=nonce,
++                    operation_id=request.operation_id,
++                    state="RETAINED_REVOKED" if retained else "REVOKED",
++                    root_cleanup="NOT_ASSERTED",
++                )
++            else:
++                raise ValueError("ACCOUNT_OPERATION_RPC_REFUSED")
++        body = canonical_bytes(reply.model_dump(mode="json"))
++        _require(condition=len(body) <= _CAP)
++        return len(body).to_bytes(FRAME_HEADER_BYTES, "big") + body
+ 
+     async def _serve(self, peer: socket.socket, deadline: float) -> None:
+         try:
+@@ -114,7 +192,7 @@
+                 _require(condition=0 < size <= _CAP)
+                 data = await _exact(peer, size)
+                 _require(condition=await _chunk(peer, 1) == b"")
+-                result = self._query(data)
++                result = self._query(data, peer)
+                 _require(
+                     condition=loop.time() < deadline
+                     and not self._closed
+--- a/src/trader/sys/service/server.py
++++ b/src/trader/sys/service/server.py
+@@ -894,6 +894,8 @@
+     def _application(self, session: Session, body: object) -> None:
+         if type(body) is bw.BrainCallResult:
+             self.runtime.receive(session, body)
++        elif type(body) is bw.AccountOperationReportV1:
++            self.runtime.account_operation_report(session, body)
+         elif type(body) is bw.AccountStatusReportV1:
+             self.runtime.account_status(session, body)
+         elif type(body) is bw.ProviderStatusReport:
+--- a/src/trader_domain/brain_adminwire.py
++++ b/src/trader_domain/brain_adminwire.py
+@@ -310,8 +310,12 @@
+     def deferred_switch_only(self) -> Self:
+         if self.action not in {*ACTION_VERBS, AdminVerb.SIGNIN_CODE}:
+             raise ValueError("not an account or sign-in action")
+-        if self.state == "DEFERRED" and self.action is not AdminVerb.ACCOUNT_ACTIVATE:
+-            raise ValueError("only an account switch can be deferred")
++        if self.state == "DEFERRED" and self.action not in {
++            AdminVerb.ACCOUNT_ACTIVATE,
++            AdminVerb.ACCOUNT_SIGNOUT,
++            AdminVerb.ACCOUNT_REMOVE,
++        }:
++            raise ValueError("only an account switch or physical account operation can be deferred")
+         return self
+ 
+ 
+--- a/src/trader_domain/brain_records.py
++++ b/src/trader_domain/brain_records.py
+@@ -152,6 +152,8 @@
+ )
+ from trader_domain.brain_weights import WeightSnapshot
+ from trader_domain.brain_wire import (
++    AccountOperationRequestV1,
++    AccountOperationResultV1,
+     BrainCallResult,
+     BrainReason,
+     CallOutcome,
+@@ -225,6 +227,7 @@
+     AI_DISPATCH = "AI_DISPATCH"
+     CYCLE_FINISHED = "CYCLE_FINISHED"
+     AI_INVOCATION = "AI_INVOCATION"
++    ACCOUNT_OPERATION = "ACCOUNT_OPERATION"
+ 
+ 
+ class AbortReason(StrEnum):
+@@ -1495,6 +1498,86 @@
+         return self
+ 
+ 
++class AccountOperationRecordV1(BrainRecord):
++    """Separate SYSTEM lifecycle, retaining actual HUMAN ancestor and request identity."""
++
++    kind: Literal[RecordKind.ACCOUNT_OPERATION] = RecordKind.ACCOUNT_OPERATION
++    stage: Literal["INTENT", "PUBLISHED", "DISPATCH_CLAIMED", "REVOKED", "TERMINAL", "UNKNOWN"]
++    provider_id: ProviderId
++    account_id: AccountId
++    purpose: Literal["LOGOUT", "REMOVE"]
++    request_id: Annotated[str, Field(strict=True, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")]
++    operation_id: Sha256Hex
++    admin_record_hash: Sha256Hex
++    account_add_record_hash: Sha256Hex
++    previous_operation_record_hash: Sha256Hex | None
++    context_sha256: Sha256Hex | None
++    budget_policy_sha256: Sha256Hex | None = None
++    installation_sha256: Sha256Hex | None = None
++    reason: Literal["CANCELLED", "DEADLINE", "SESSION_ENDED", "ACCOUNT_REVOKED"] | None = None
++    context_retirement: Literal["UNCONFIRMED"] | None = None
++    start_nonce: Annotated[str, Field(strict=True, pattern=r"^[0-9a-f]{32}$")] | None
++    request: AccountOperationRequestV1 | None
++    result: AccountOperationResultV1 | None
++
++    @model_validator(mode="after")
++    def operation_stage(self) -> Self:  # noqa: C901, PLR0912 -- Complete closed stage and lineage rules in one validator.
++        if self.stage == "INTENT":
++            if (
++                self.previous_operation_record_hash is not None
++                or self.request is not None
++                or self.result is not None
++                or self.context_sha256 is not None
++                or self.start_nonce is not None
++                or self.budget_policy_sha256 is not None
++                or self.installation_sha256 is not None
++            ):
++                raise ValueError("intent cannot claim later publication")
++        else:
++            if self.previous_operation_record_hash is None:
++                raise ValueError("operation predecessor required")
++            if self.stage in {"DISPATCH_CLAIMED", "TERMINAL"} and self.request is None:
++                raise ValueError("published request required")
++        if self.stage == "PUBLISHED" and (
++            self.request is not None or self.context_sha256 is None or self.start_nonce is None
++        ):
++            raise ValueError("publication retains preceding context without selfhash cycle")
++        if self.stage == "REVOKED":
++            if self.reason is None or self.context_retirement != "UNCONFIRMED":
++                raise ValueError(
++                    "revocation records intent before native retirement acknowledgement"
++                )
++        elif self.reason is not None or self.context_retirement is not None:
++            raise ValueError("retirement fields only at revocation")
++        if (self.stage == "TERMINAL" and self.result is None) or (
++            self.result is not None and self.stage not in {"TERMINAL", "UNKNOWN"}
++        ):
++            raise ValueError("result only at terminal or late UNKNOWN history")
++        if self.request is not None:
++            for name in (
++                "provider_id",
++                "account_id",
++                "purpose",
++                "request_id",
++                "operation_id",
++                "admin_record_hash",
++            ):
++                if getattr(self.request, name) != getattr(self, name):
++                    raise ValueError("request lineage mismatch")
++        if self.result is not None and self.request is not None:
++            for name in AccountOperationRequestV1.model_fields:
++                if name not in {
++                    "action",
++                    "account_operation_version",
++                    "boot_id",
++                    "time_namespace",
++                    "issued_mono_ns",
++                    "expires_mono_ns",
++                } and getattr(self.request, name) != getattr(self.result, name):
++                    raise ValueError("result lineage mismatch")
++        return self
++
++
+ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyType(
+     {
+         RecordKind.CYCLE_STARTED: CycleStartedRecord,
+@@ -1517,12 +1600,13 @@
+         RecordKind.AI_DISPATCH: AiDispatchRecord,
+         RecordKind.CYCLE_FINISHED: CycleFinishedRecord,
+         RecordKind.AI_INVOCATION: AiInvocationRecord,
++        RecordKind.ACCOUNT_OPERATION: AccountOperationRecordV1,
+     }
+ )
+ """The model of every record kind; a kind without a model is a test failure."""
+ 
+ 
+-RECORD_READER_REVISION: Final = 5
++RECORD_READER_REVISION: Final = 6
+ """Closed-kind reader revision, not a native release/readiness fact.
+ 
+ Revision5 also reads AI_INVOCATION/version2, the explicit P6 Core context.
+--- a/src/trader_domain/brain_wire.py
++++ b/src/trader_domain/brain_wire.py
+@@ -53,6 +53,7 @@
+ """
+ 
+ import hashlib
++import re
+ from collections.abc import Callable, Mapping
+ from dataclasses import dataclass
+ from decimal import Decimal
+@@ -852,6 +853,295 @@
+         return self
+ 
+ 
++# Distinct HUMAN account-operation DATA. Native producers own all authority.
++AccountOperationPurpose = Literal["LOGOUT", "REMOVE"]
++AccountOperationReason = Literal[
++    "OPERATION_NOT_CURRENT",
++    "ACCOUNT_BUSY",
++    "ACCOUNT_REFUSED",
++    "CONTEXT_REFUSED",
++    "REQUEST_REPLAYED",
++    "PROFILE_HELD",
++    "BUDGET_UNAVAILABLE",
++    "SIGNED_OUT_VERIFIER_UNAVAILABLE",
++    "OFFICIAL_LOGOUT_UNCAPTURED",
++    "NATIVE_IDENTITY_REFUSED",
++    "DEADLINE",
++    "CANCELLED",
++    "CLEANUP_UNCONFIRMED",
++    "EFFECT_UNKNOWN",
++    "ROOT_IO_REFUSED",
++    "JOURNAL_IO_REFUSED",
++]
++_OperationRequestId = Annotated[
++    str, Field(strict=True, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
++]
++_OperationNonce = Annotated[str, Field(strict=True, pattern=r"^[0-9a-f]{32}$")]
++_OperationMono = Annotated[int, Field(strict=True, ge=0, le=MAX_INT64)]
++
++
++class _AccountOperationIdentity(WireModel):
++    provider_id: ProviderId
++    account_id: AccountId
++    request_id: _OperationRequestId
++    purpose: AccountOperationPurpose
++    operation_id: Sha256Hex
++    admin_record_hash: Sha256Hex
++    intent_record_hash: Sha256Hex
++    publication_record_hash: Sha256Hex
++    context_sha256: Sha256Hex
++    start_nonce: _OperationNonce
++
++
++class AccountOperationRequestV1(_AccountOperationIdentity):
++    account_operation_version: Annotated[Literal[1], BeforeValidator(_status_operation_version)]
++    action: Literal["RUN"]
++    boot_id: Annotated[
++        str, Field(strict=True, pattern=r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$")
++    ]
++    time_namespace: Annotated[
++        str, Field(strict=True, pattern=r"^(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)$")
++    ]
++    issued_mono_ns: _OperationMono
++    expires_mono_ns: _OperationMono
++
++    @model_validator(mode="after")
++    def _deadline(self) -> Self:
++        if not self.issued_mono_ns < self.expires_mono_ns:
++            raise ValueError("original deadline required")
++        return self
++
++
++class AccountOperationCancelV1(_AccountOperationIdentity):
++    account_operation_version: Annotated[Literal[1], BeforeValidator(_status_operation_version)]
++    action: Literal["CANCEL"]
++    boot_id: Annotated[
++        str, Field(strict=True, pattern=r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$")
++    ]
++    time_namespace: Annotated[
++        str, Field(strict=True, pattern=r"^(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)$")
++    ]
++    issued_mono_ns: _OperationMono
++    expires_mono_ns: _OperationMono
++
++    @model_validator(mode="after")
++    def _deadline(self) -> Self:
++        if not self.issued_mono_ns < self.expires_mono_ns:
++            raise ValueError("original deadline required")
++        return self
++
++    reason: Literal["CANCELLED", "DEADLINE", "SESSION_ENDED", "ACCOUNT_REVOKED"]
++
++
++class AccountOperationContextV1(WireModel):
++    """Protected-file DATA grammar; only native journal publishers provide custody."""
++
++    format: Literal["brain.account-operation.context.v1"]
++    provider_id: ProviderId
++    account_id: AccountId
++    request_id: _OperationRequestId
++    purpose: AccountOperationPurpose
++    operation_id: Sha256Hex
++    admin_record_hash: Sha256Hex
++    intent_record_hash: Sha256Hex
++    start_nonce: _OperationNonce
++    account_add_record_hash: Sha256Hex
++    human_device_id: Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$")]
++    boot_id: Annotated[
++        str, Field(strict=True, pattern=r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$")
++    ]
++    time_namespace: Annotated[
++        str, Field(strict=True, pattern=r"^(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)$")
++    ]
++    issued_mono_ns: _OperationMono
++    expires_mono_ns: _OperationMono
++    cli_version: VersionText
++    tree_sha256: Sha256Hex
++    installation_sha256: Sha256Hex
++    budget_policy_sha256: Sha256Hex
++
++    @model_validator(mode="after")
++    def _deadline(self) -> Self:
++        if not self.issued_mono_ns < self.expires_mono_ns:
++            raise ValueError("original deadline required")
++        return self
++
++
++class AccountOperationHelperTerminalV1(WireModel):
++    type: Literal["helper.exit"]
++    version: Annotated[Literal[1], BeforeValidator(_status_operation_version)]
++    reason: Literal[
++        "EXITED", "RSS_LIMIT", "TIMEOUT", "CANCELLED", "DISCONNECTED", "INVALID_CONTROL"
++    ]
++    wait_status: Annotated[int, Field(strict=True, ge=0, le=65535)]
++    peak_rss_bytes: Annotated[int, Field(strict=True, ge=0, le=MAX_INT64)]
++    cleanup: Literal["COMPLETE"]
++
++
++class AccountOperationPhaseReceiptV1(WireModel):
++    phase: Literal["LOGOUT", "POST_LOGOUT_STATUS"]
++    terminal: AccountOperationHelperTerminalV1
++    stdout_bytes: Annotated[int, Field(strict=True, ge=0, le=4 * 1024 * 1024)]
++    stderr_bytes: Annotated[int, Field(strict=True, ge=0, le=256 * 1024)]
++    stdout_sha256: Sha256Hex
++    stderr_sha256: Sha256Hex
++    detector_id: (
++        Literal["CLAUDE_AUTH_STATUS_JSON_V1", "CODEX_LOGIN_STATUS_TEXT_V1", "GROK_MODELS_TEXT_V1"]
++        | None
++    )
++    detector_sha256: Sha256Hex | None
++    verdict: Literal["LOGOUT_COMMAND_COMPLETE", "VERIFIED_SIGNED_OUT", "UNKNOWN"]
++
++    @model_validator(mode="after")
++    def _phase(self) -> Self:
++        if self.phase == "LOGOUT" and (
++            self.detector_id is not None or self.detector_sha256 is not None
++        ):
++            raise ValueError("logout detector forbidden")
++        if (
++            self.phase == "POST_LOGOUT_STATUS"
++            and self.verdict == "VERIFIED_SIGNED_OUT"
++            and (self.detector_id is None or self.detector_sha256 is None)
++        ):
++            raise ValueError("signed-out detector required")
++        if self.verdict != "UNKNOWN":
++            expected = (
++                "LOGOUT_COMMAND_COMPLETE" if self.phase == "LOGOUT" else "VERIFIED_SIGNED_OUT"
++            )
++            if (
++                self.verdict != expected
++                or self.terminal.reason != "EXITED"
++                or self.terminal.wait_status & 0xFF
++            ):
++                raise ValueError("positive phase requires normal native terminal")
++        return self
++
++
++class AccountOperationResultV1(_AccountOperationIdentity):
++    format: Literal["brain.account-operation.result.v1"]
++    core_dispatch_claim_sha256: Sha256Hex
++    root_claim_id: _OperationNonce | None
++    root_claim_sha256: Sha256Hex | None
++    disposition: Literal["COMPLETED", "REFUSED", "CANCELLED", "UNKNOWN"]
++    effect: Literal["NONE_PROVEN", "SIGNED_OUT", "REMOVED", "UNKNOWN"]
++    cleanup: Literal["NOT_STARTED", "COMPLETE", "UNCONFIRMED"]
++    reason: AccountOperationReason | None
++    phases: Annotated[tuple[AccountOperationPhaseReceiptV1, ...], Field(max_length=2)]
++    home_custody_sha256: Sha256Hex | None
++    home_outcome: Literal["UNCHANGED", "REMOVED_VERIFIED", "UNKNOWN"]
++    root_terminal_sha256: Sha256Hex | None
++
++    @model_validator(mode="after")
++    def _outcome(self) -> Self:
++        names = tuple(row.phase for row in self.phases)
++        if names not in {(), ("LOGOUT",), ("LOGOUT", "POST_LOGOUT_STATUS")}:
++            raise ValueError("phase order")
++        if (self.root_claim_id is None) != (self.root_claim_sha256 is None):
++            raise ValueError("claim pair")
++        if self.cleanup == "NOT_STARTED" and (
++            self.effect != "NONE_PROVEN" or self.phases or self.root_claim_id is not None
++        ):
++            raise ValueError("not-started consistency")
++        if self.disposition == "COMPLETED":
++            expected = "SIGNED_OUT" if self.purpose == "LOGOUT" else "REMOVED"
++            if (
++                self.effect != expected
++                or self.cleanup != "COMPLETE"
++                or self.reason is not None
++                or names != ("LOGOUT", "POST_LOGOUT_STATUS")
++                or self.phases[0].verdict != "LOGOUT_COMMAND_COMPLETE"
++                or self.phases[1].verdict != "VERIFIED_SIGNED_OUT"
++                or self.root_claim_id is None
++                or self.root_terminal_sha256 is None
++                or self.home_custody_sha256 is None
++                or self.home_outcome
++                != ("UNCHANGED" if self.purpose == "LOGOUT" else "REMOVED_VERIFIED")
++            ):
++                raise ValueError("completion evidence required")
++        elif self.reason is None:
++            raise ValueError("noncompletion reason required")
++        return self
++
++
++class AccountOperationReportV1(WireModel):
++    account_operation_version: Annotated[Literal[1], BeforeValidator(_status_operation_version)]
++    action: Literal["RESULT"]
++    result: AccountOperationResultV1
++
++
++class AccountOperationCurrentV1(WireModel):
++    format: Literal["brain.account-operation.current.reply.v1"]
++    nonce: _OperationNonce
++    request: AccountOperationRequestV1
++    account_add_record_hash: Sha256Hex
++    boot_id: Annotated[str, Field(strict=True, min_length=36, max_length=36)]
++    time_namespace: Annotated[str, Field(strict=True, min_length=1, max_length=64)]
++    issued_mono_ns: _OperationMono
++    expires_mono_ns: _OperationMono
++    runner_uid: Annotated[int, Field(strict=True, ge=0)]
++    cli_uid: Annotated[int, Field(strict=True, ge=0)]
++    cli_version: VersionText
++    tree_sha256: Sha256Hex
++    installation_sha256: Sha256Hex
++    budget_policy_sha256: Sha256Hex
++    release: dict[str, StrictStr | StrictInt]
++    stage: Literal["PUBLISHED", "DISPATCH_CLAIMED"]
++
++    @model_validator(mode="after")
++    def _current_binding(self) -> Self:
++        if any(
++            getattr(self, key) != getattr(self.request, key)
++            for key in (
++                "boot_id",
++                "time_namespace",
++                "issued_mono_ns",
++                "expires_mono_ns",
++            )
++        ) or set(self.release) != {"sv", "seq", "bundle_sha256", "table_sha256", "receipt_sha256"}:
++            raise ValueError("current binding required")
++        sv, seq = self.release["sv"], self.release["seq"]
++        if (
++            type(sv) is not str
++            or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", sv) is None
++            or type(seq) is not int
++            or not 0 < seq <= MAX_INT64
++            or self.cli_uid != UID_OF[self.request.provider_id]
++            or self.runner_uid != UID_OF[self.request.provider_id] + 30
++        ):
++            raise ValueError("native release and provider identity required")
++        for name in ("bundle_sha256", "table_sha256", "receipt_sha256"):
++            value = self.release[name]
++            if type(value) is not str or re.fullmatch(r"[0-9a-f]{64}", value) is None:
++                raise ValueError("native release digest required")
++        return self
++
++
++class AccountOperationClaimV1(WireModel):
++    format: Literal["brain.account-operation.claim.reply.v1"]
++    nonce: _OperationNonce
++    request: AccountOperationRequestV1
++    core_dispatch_claim_sha256: Sha256Hex
++    current: AccountOperationCurrentV1
++    claim_state: Literal["FRESH", "RETAINED_IDENTICAL", "UNKNOWN"]
++
++
++class AccountOperationCompletionAckV1(WireModel):
++    format: Literal["brain.account-operation.complete.reply.v1"]
++    nonce: _OperationNonce
++    operation_id: Sha256Hex
++    result_sha256: Sha256Hex
++    completion_record_hash: Sha256Hex
++    state: Literal["COMMITTED", "RETAINED_IDENTICAL", "UNKNOWN"]
++
++
++class AccountOperationCancelAckV1(WireModel):
++    format: Literal["brain.account-operation.cancel.reply.v1"]
++    nonce: _OperationNonce
++    operation_id: Sha256Hex
++    state: Literal["REVOKED", "RETAINED_REVOKED", "UNKNOWN"]
++    root_cleanup: Literal["NOT_ASSERTED"]
++
++
+ LINK_BODY_MODELS: Final[Mapping[LinkVerb, type[WireModel]]] = MappingProxyType(
+     {
+         LinkVerb.HELLO: RunnerHello,
+@@ -923,6 +1213,11 @@
+         if not isinstance(verb, LinkVerb) or (
+             type(self.body) is not LINK_BODY_MODELS[verb]
+             and type(self.body) is not _ACCOUNT_STATUS_BODY_MODELS.get(verb)
++            and not (
++                verb is LinkVerb.SIGNOUT
++                and type(self.body) in {AccountOperationRequestV1, AccountOperationCancelV1}
++            )
++            and not (verb is LinkVerb.STATUS_REPORT and type(self.body) is AccountOperationReportV1)
+         ):
+             raise FrameError(FrameFault.BAD_BODY, "the body is not the model of the verb")
+         purpose = _PURPOSE_OF_VERB.get(verb)
+@@ -951,13 +1246,58 @@
+     return result
+ 
+ 
++def _account_operation_encode(body: WireModel) -> dict[str, object]:
++    """Re-enter every nested validator without silently dropping unsafe extra fields."""
++    allowed = {
++        AccountOperationRequestV1,
++        AccountOperationCancelV1,
++        AccountOperationReportV1,
++        AccountOperationResultV1,
++        AccountOperationPhaseReceiptV1,
++        AccountOperationHelperTerminalV1,
++    }
++    pending = [body]
++    seen: set[int] = set()
++    while pending:
++        model = pending.pop()
++        if id(model) in seen:
++            continue
++        seen.add(id(model))
++        if (
++            type(model) not in allowed
++            or model.__pydantic_extra__ is not None
++            or set(model.__dict__) != set(type(model).model_fields)
++        ):
++            raise FrameError(FrameFault.BAD_BODY, "account operation native model required")
++        for value in model.__dict__.values():
++            if isinstance(value, WireModel):
++                pending.append(value)
++            elif isinstance(value, tuple):
++                pending.extend(item for item in value if isinstance(item, WireModel))
++    try:
++        plain = body.model_dump(mode="python", warnings="error")
++        native = type(body).model_validate(plain, strict=True)
++        result: dict[str, object] = native.model_dump(mode="python", warnings="error")
++    except (ValueError, TypeError) as error:
++        raise FrameError(FrameFault.BAD_BODY, "account operation fields refused") from error
++    _status_body_bound(canonical_bytes(result))
++    return result
++
++
+ def encode_frame(frame: LinkFrame) -> bytes:
+     """The bytes of ``frame``: the 4-byte big-endian payload length, then the canonical payload.
+ 
+     Raises:
+         FrameError: TOO_LARGE when the payload is longer than ``MAX_FRAME_BYTES``.
+     """
+-    if isinstance(frame.body, (AccountStatusCheckV1, AccountStatusReportV1)):
++    if type(frame.body) in {
++        AccountOperationRequestV1,
++        AccountOperationCancelV1,
++        AccountOperationReportV1,
++    }:
++        LinkFrame.__post_init__(frame)
++        body = _account_operation_encode(frame.body)
++    elif isinstance(frame.body, (AccountStatusCheckV1, AccountStatusReportV1)):
+         LinkFrame.__post_init__(frame)
+         body = _status_encode_body(frame.verb, frame.body)
+     else:
+@@ -1013,6 +1353,23 @@
+ 
+ 
+ def _body_model(verb: LinkVerb, body: dict[str, object]) -> WireModel:
++    if "account_operation_version" in body:
++        operation_models: dict[tuple[LinkVerb, object], type[WireModel]] = {
++            (LinkVerb.SIGNOUT, "RUN"): AccountOperationRequestV1,
++            (LinkVerb.SIGNOUT, "CANCEL"): AccountOperationCancelV1,
++            (LinkVerb.STATUS_REPORT, "RESULT"): AccountOperationReportV1,
++        }
++        action = body.get("action")
++        if type(action) is not str:
++            raise FrameError(FrameFault.BAD_BODY, "account operation discriminator")
++        operation_model = operation_models.get((verb, action))
++        if operation_model is None:
++            raise FrameError(FrameFault.BAD_BODY, "account operation discriminator")
++        _status_body_bound(canonical_bytes(body))
++        try:
++            return operation_model.model_validate_json(canonical_bytes(body))
++        except ValidationError as exc:
++            raise FrameError(FrameFault.BAD_BODY, _refusal(verb, exc)) from None
+     operation = _ACCOUNT_STATUS_BODY_MODELS.get(verb) if "operation_version" in body else None
+     model = LINK_BODY_MODELS[verb] if operation is None else operation
+     data = canonical_bytes(body)
+--- a/tests/unit/brain/test_account_operation_current_rpc.py
++++ b/tests/unit/brain/test_account_operation_current_rpc.py
+@@ -0,0 +1,304 @@
++"""Pure protected-policy DATA and real wrong-UID socket refusal; no native role grant.
++
++The synthetic projection decoder is not the fixed native policy publisher/reader.
++Native1001/1120 positive composition and actual mounts remain separate acceptance.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import hashlib
++import os
++import socket
++from typing import TYPE_CHECKING, NoReturn
++
++if TYPE_CHECKING:
++    from pathlib import Path
++from typing import cast
++
++import pytest
++
++from tests.unit.brain.test_account_operation_wire import completed_data, result_data
++from tests.unit.brain.test_admin import action, owners
++from tests.unit.brain.test_journal import admin
++from tests.unit.brain.test_runtime import Channel, connect
++from tests.unit.service.test_brain_installation import _projection
++from trader.agent.brain.runtime import RuntimeRefusedError
++from trader.sys.service import brain_account_operation as operations
++from trader.sys.service.brain import _CoreContextIdentityReader
++from trader.sys.service.brain_account_context import AccountContextPublisher
++from trader.sys.service.brain_account_operation import AccountOperationOwner
++from trader.sys.service.brain_installation import (
++    InstallationSnapshot,
++    InstallationUnavailableError,
++    decode_account_operation_policy,
++    decode_specs,
++)
++from trader.sys.service.server import BrainServer
++from trader_domain.brain_catalog import ProviderId
++from trader_domain.brain_records import GENESIS_HASH, AdminVerb, BrainAdminRecord, JournalEntry
++from trader_domain.brain_wire import AccountOperationReportV1, AccountOperationResultV1
++from trader_domain.canonical_json import canonical_bytes, canonical_sha256
++from trader_domain.clock import ManualClock
++
++
++def policy_data() -> tuple[dict[str, object], InstallationSnapshot]:
++    projection = _projection()
++    raw = canonical_bytes(projection) + b"\n"
++    snapshot = InstallationSnapshot(
++        raw,
++        decode_specs(
++            raw,
++            now_mono_ns=1000000000,
++            boot_id=cast("str", projection["boot_id"]),
++            time_namespace=cast("str", projection["time_namespace"]),
++            max_age_ms=300000,
++        ),
++    )
++    observation = cast("list[dict[str, object]]", projection["observations"])[0]
++    row = {
++        key: observation[key]
++        for key in (
++            "provider_id",
++            "runner_uid",
++            "cli_uid",
++            "cli_version",
++            "tree_pin_sha256",
++            "tree_sha256",
++        )
++    }
++    row.update(
++        purposes=["LOGOUT", "REMOVE"],
++        account_operation_timeout_ms=30000,
++        logout_registration_sha256="1" * 64,
++        verifier_registration_sha256="2" * 64,
++    )
++    policy = {
++        "format": "brain.account-operation.policy-body.v1",
++        "release": projection["release"],
++        "providers": [row],
++    }
++    return {
++        "format": "brain.account-operation.policy.v1",
++        "boot_id": projection["boot_id"],
++        "time_namespace": projection["time_namespace"],
++        "published_mono_ns": 1000000000,
++        "installation_projection_sha256": hashlib.sha256(raw).hexdigest(),
++        "policy": policy,
++        "policy_sha256": canonical_sha256(policy),
++    }, snapshot
++
++
++def test_policy_digest_is_semantic_not_observation_timestamp_authority() -> None:
++    value, snapshot = policy_data()
++    digest = decode_account_operation_policy(canonical_bytes(value) + b"\n", snapshot)
++    value["published_mono_ns"] = 1000000001
++    assert decode_account_operation_policy(canonical_bytes(value) + b"\n", snapshot) == digest
++    assert value["policy_sha256"] == digest
++
++
++@pytest.mark.parametrize("timeout", [True, 0, 300001, "30000"])
++def test_approved_policy_data_refuses_invalid_budget_even_with_rehashed_body(
++    timeout: object,
++) -> None:
++    value, snapshot = policy_data()
++    policy = cast("dict[str, object]", value["policy"])
++    row = cast("list[dict[str, object]]", policy["providers"])[0]
++    row["account_operation_timeout_ms"] = timeout
++    value["policy_sha256"] = canonical_sha256(policy)
++    with pytest.raises(InstallationUnavailableError):
++        decode_account_operation_policy(canonical_bytes(value) + b"\n", snapshot)
++
++
++@pytest.mark.parametrize(
++    "key", ["cli_version", "tree_sha256", "runner_uid", "verifier_registration_sha256"]
++)
++def test_rehashed_desired_policy_cannot_replace_observed_identity_or_missing_registration(
++    key: str,
++) -> None:
++    value, snapshot = policy_data()
++    policy = cast("dict[str, object]", value["policy"])
++    row = cast("list[dict[str, object]]", policy["providers"])[0]
++    row[key] = None if key == "verifier_registration_sha256" else "unobserved"
++    value["policy_sha256"] = canonical_sha256(policy)
++    with pytest.raises((InstallationUnavailableError, ValueError)):
++        decode_account_operation_policy(canonical_bytes(value) + b"\n", snapshot)
++
++
++def test_decoded_result_cannot_complete_through_wrong_native_peer(tmp_path: Path) -> None:
++    assert os.geteuid() != 1120  # official runner's tester role; no patched credentials
++    with owners(tmp_path) as (_base, clock, journal, runtime, _files, _admin):
++        contexts = AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
++        owner = AccountOperationOwner(runtime, contexts)
++        result = AccountOperationResultV1.model_validate(result_data())
++        before = journal.replay()
++        left, right = socket.socketpair()
++        try:
++            with pytest.raises(RuntimeRefusedError, match="ACCOUNT_CONTEXT_UNAVAILABLE"):
++                owner.complete(left, result, "a" * 32)
++        finally:
++            left.close()
++            right.close()
++        assert journal.replay() == before
++
++
++@pytest.mark.parametrize("damage", ["foreign-entry", "foreign-device", "old-tip"])
++def test_actual_journal_rejects_unowned_human_lineage_before_any_intent_or_context(
++    damage: str, tmp_path: Path
++) -> None:
++    with owners(tmp_path) as (_base, clock, journal, runtime, _files, _admin):
++        contexts = AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
++        owner = AccountOperationOwner(runtime, contexts)
++        owner.recover()
++        native = action(AdminVerb.ACCOUNT_SIGNOUT, account="acc_01JABCDEFGHJKMNPQRSTVWXYZ0")
++        human = BrainAdminRecord.model_validate(
++            {
++                **admin(clock).body(),
++                "verb": AdminVerb.ACCOUNT_SIGNOUT,
++                "device_id": native.device_id,
++            },
++            strict=True,
++        )
++        if damage == "foreign-entry":
++            ancestor = JournalEntry.seal(GENESIS_HASH, human)
++        else:
++            ancestor = journal.append(human)
++            if damage == "foreign-device":
++                native = native.model_copy(update={"device_id": "different-human-device"})
++            else:
++                journal.append(human)
++        before = tuple(entry.line() for entry in journal.replay())
++        with pytest.raises(RuntimeRefusedError, match="ACCOUNT_CONTEXT_UNAVAILABLE"):
++            owner.prepare(native, ancestor)
++        assert tuple(entry.line() for entry in journal.replay()) == before
++        assert owner._pending == {}
++
++
++def test_actual_server_runner_report_data_cannot_create_completion_or_disconnect_owner(
++    tmp_path: Path,
++) -> None:
++    # Existing synthetic runner channel is DATA, not a kernel peer positive witness.
++    with owners(tmp_path) as (_base, clock, journal, runtime, _files, _admin):
++        session = connect(runtime, Channel(journal))
++        contexts = AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
++        owner = AccountOperationOwner(runtime, contexts)
++        owner.recover()
++        runtime.bind_account_operation_retirement(owner)
++        server = BrainServer(runtime, path=tmp_path / "brain.sock", socket_gid=os.getegid())
++        data = completed_data()
++        data["start_nonce"] = session.hello.start_nonce
++        report = AccountOperationReportV1(
++            account_operation_version=1,
++            action="RESULT",
++            result=AccountOperationResultV1.model_validate(data),
++        )
++        before = tuple(entry.line() for entry in journal.replay())
++        server._application(session, report)
++        assert tuple(entry.line() for entry in journal.replay()) == before
++        assert runtime.runner_session(session.provider_id) is session
++        assert owner._pending == {}
++
++
++@pytest.mark.parametrize("stop", ["detach", "close"])
++def test_retirement_failure_is_visible_after_original_runtime_cleanup(
++    stop: str, tmp_path: Path
++) -> None:
++    # Fault injection into a retirement-only port: no completion/approval/native identity is faked.
++    class FailedRetirement:
++        def retire_provider(self, _provider: object) -> None:
++            raise OSError("synthetic retirement failure")
++
++        def observe_runner_report(self, _session: object, _report: object) -> None:
++            raise AssertionError("unexpected report")
++
++    with owners(tmp_path) as (_base, _clock, journal, runtime, _files, _admin):
++        session = connect(runtime, Channel(journal))
++        runtime.bind_account_operation_retirement(FailedRetirement())
++        if stop == "detach":
++            with pytest.raises(
++                RuntimeRefusedError, match="ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED"
++            ):
++                runtime.detach(session)
++        else:
++            with pytest.raises(
++                ExceptionGroup, match="ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED"
++            ) as failure:
++                asyncio.run(runtime.close())
++            assert len(failure.value.exceptions) == 1
++            assert isinstance(failure.value.exceptions[0], OSError)
++        assert runtime._sessions == {}
++        assert not runtime.available
++
++
++def test_optional_empty_policy_preserves_observed_installation_data() -> None:
++    value, snapshot = policy_data()
++    policy = cast("dict[str, object]", value["policy"])
++    policy["providers"] = []
++    value["policy_sha256"] = canonical_sha256(policy)
++    original = snapshot.data
++    assert (
++        decode_account_operation_policy(canonical_bytes(value) + b"\n", snapshot)
++        == value["policy_sha256"]
++    )
++    assert snapshot.data == original
++    assert snapshot.specs
++
++
++def test_optional_owner_construction_is_lazy_and_unexpected_policy_errors_are_not_hidden(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    def forbidden(*_args: object, **_kwargs: object) -> NoReturn:
++        raise AssertionError("unexpected policy producer read")
++
++    monkeypatch.setattr(operations, "account_operation_policy_snapshot", forbidden)
++    with owners(tmp_path) as (_base, clock, journal, runtime, _files, _admin):
++        contexts = AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
++        owner = AccountOperationOwner(runtime, contexts)
++        owner.recover()
++        assert owner._recovered
++        assert owner._pending == {}
++        with pytest.raises(AssertionError, match="unexpected policy producer read"):
++            owner.budgets.current(ProviderId.CLAUDE_CLI, "LOGOUT")
++
++
++def test_same_clock_publication_refuses_rollback_from_original_admission(tmp_path: Path) -> None:
++    with owners(tmp_path) as (_base, clock, journal, _runtime, _files, _admin):
++        contexts = AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
++        clock.advance_ns(100)
++        admitted = clock.monotonic_ns()
++        value: dict[str, object] = {"expires_mono_ns": admitted + 30000000000}
++        assert contexts._publication_clock(value, admitted) == admitted
++        # Same ManualClock object; inject a backing-clock fault, never another clock/SQL result.
++        clock._monotonic_ns = admitted - 1
++        try:
++            with pytest.raises(RuntimeRefusedError, match="ACCOUNT_CONTEXT_UNAVAILABLE"):
++                contexts._publication_clock(value, admitted)
++        finally:
++            clock._monotonic_ns = admitted
++        assert contexts.clock is clock
++        assert contexts._publication_clock(value, admitted) == admitted
++
++
++@pytest.mark.parametrize("changed", ["context-clock", "runtime-clock"])
++def test_equal_reading_foreign_clock_cannot_replace_captured_operation_domain(
++    changed: str, tmp_path: Path
++) -> None:
++    with owners(tmp_path) as (_base, clock, journal, runtime, _files, _admin):
++        contexts = AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
++        owner = AccountOperationOwner(runtime, contexts)
++        foreign = ManualClock(clock.now_utc_ns(), clock.monotonic_ns())
++        assert foreign is not clock
++        assert foreign.monotonic_ns() == clock.monotonic_ns()
++        if changed == "context-clock":
++            contexts.clock = foreign
++        else:
++            runtime.clock = foreign
++        try:
++            with pytest.raises(RuntimeRefusedError, match="ACCOUNT_CONTEXT_UNAVAILABLE"):
++                owner.recover()
++        finally:
++            contexts.clock = clock
++            runtime.clock = clock
++        owner.recover()
++        assert owner._recovered
+--- a/tests/unit/brain/test_account_operation_journal.py
++++ b/tests/unit/brain/test_account_operation_journal.py
+@@ -0,0 +1,314 @@
++"""Actual journal append/replay of separate operation stages; synthetic HUMAN data only."""
++
++from __future__ import annotations
++
++from typing import TYPE_CHECKING
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++import pytest
++from pydantic import ValidationError
++
++from tests.unit.brain.test_account_operation_wire import request_data, result_data
++from tests.unit.brain.test_journal import START_NS, admin, state_digest
++from trader.agent.brain.accounts import AccountBook
++from trader.agent.brain.journal import BrainJournal, JournalBrokenError
++from trader_domain.brain_records import (
++    AccountOperationRecordV1,
++    AdminVerb,
++    BrainAdminRecord,
++    JournalEntry,
++    read_entry,
++)
++from trader_domain.brain_wire import AccountOperationRequestV1, AccountOperationResultV1
++from trader_domain.canonical_json import canonical_sha256
++from trader_domain.clock import ManualClock
++
++
++def intent_data(at: int, ancestor: str) -> dict[str, object]:
++    request = request_data()
++    return {
++        "at_utc_ns": at,
++        "stage": "INTENT",
++        "provider_id": request["provider_id"],
++        "account_id": request["account_id"],
++        "purpose": "LOGOUT",
++        "request_id": request["request_id"],
++        "operation_id": request["operation_id"],
++        "admin_record_hash": ancestor,
++        "account_add_record_hash": "a" * 64,
++        "previous_operation_record_hash": None,
++        "context_sha256": None,
++        "start_nonce": None,
++        "request": None,
++        "result": None,
++    }
++
++
++def test_publication_hash_is_obtained_after_real_append_and_human_record_is_unchanged(
++    tmp_path: Path,
++) -> None:
++    path = tmp_path / "journal"
++    path.mkdir(mode=0o700)
++    clock = ManualClock(START_NS)
++    with BrainJournal.open(path, clock, state_digest=state_digest) as journal:
++        human = admin(clock).model_copy(update={"verb": AdminVerb.ACCOUNT_SIGNOUT})
++        human = BrainAdminRecord.model_validate(human.body(), strict=True)
++        original = human.body()
++        ancestor = journal.append(human)
++        intent = journal.append(
++            AccountOperationRecordV1.model_validate(
++                intent_data(clock.now_utc_ns(), ancestor.record_hash)
++            )
++        )
++        publication = journal.append(
++            AccountOperationRecordV1.model_validate(
++                {
++                    **intent.record.body(),
++                    "stage": "PUBLISHED",
++                    "previous_operation_record_hash": intent.record_hash,
++                    "context_sha256": "5" * 64,
++                    "start_nonce": "6" * 32,
++                },
++                strict=True,
++            )
++        )
++        assert isinstance(publication.record, AccountOperationRecordV1)
++        assert publication.record.request is None
++        request = AccountOperationRequestV1.model_validate(
++            {
++                **request_data(),
++                "admin_record_hash": ancestor.record_hash,
++                "intent_record_hash": intent.record_hash,
++                "publication_record_hash": publication.record_hash,
++            }
++        )
++        claim = journal.append(
++            AccountOperationRecordV1.model_validate(
++                {
++                    **publication.record.body(),
++                    "stage": "DISPATCH_CLAIMED",
++                    "previous_operation_record_hash": publication.record_hash,
++                    "request": request,
++                },
++                strict=True,
++            )
++        )
++        journal.checkpoint()
++        lines = tuple(entry.line() for entry in journal.replay())
++        assert ancestor.record.body() == original
++        assert "request_id" not in ancestor.record.body()
++        assert isinstance(claim.record, AccountOperationRecordV1)
++        assert claim.record.request == request
++    with BrainJournal.open(path, clock, state_digest=state_digest) as reopened:
++        assert tuple(entry.line() for entry in reopened.replay()) == lines
++        assert all(type(read_entry(entry.line())) is JournalEntry for entry in reopened.replay())
++
++
++@pytest.mark.parametrize("stage", ["PUBLISHED", "DISPATCH_CLAIMED", "TERMINAL"])
++def test_missing_stage_predecessor_or_evidence_is_not_journalable(
++    stage: str, tmp_path: Path
++) -> None:
++    path = tmp_path / "journal"
++    path.mkdir(mode=0o700)
++    clock = ManualClock(START_NS)
++    with BrainJournal.open(path, clock, state_digest=state_digest) as journal:
++        original = journal.replay()
++        data = {**intent_data(clock.now_utc_ns(), "b" * 64), "stage": stage}
++        with pytest.raises(ValidationError):
++            AccountOperationRecordV1.model_validate(data)
++        # Unsafe constructor cannot bypass the real journal's native revalidation.
++        unsafe = AccountOperationRecordV1.model_validate(
++            intent_data(clock.now_utc_ns(), "b" * 64)
++        ).model_copy(update={"stage": stage})
++        with pytest.raises(ValueError, match="native brain journal record"):
++            journal.append(unsafe)
++        assert journal.replay() == original
++
++
++def _human_remove(journal: BrainJournal, clock: ManualClock) -> BrainAdminRecord:
++    book = AccountBook.of(journal)
++    candidate = BrainAdminRecord.model_validate(
++        {**admin(clock).body(), "verb": AdminVerb.ACCOUNT_REMOVE}, strict=True
++    )
++    return BrainAdminRecord.model_validate(
++        {
++            **candidate.body(),
++            "before_sha256": book.digest(),
++            "after_sha256": book.with_record(candidate).digest(),
++        },
++        strict=True,
++    )
++
++
++def _known_not_started_remove_prefix(
++    journal: BrainJournal, clock: ManualClock, damage: str = "none"
++) -> JournalEntry:
++    """Synthetic lifecycle DATA over real journal IO; NOT a native Root/UID1120 proof."""
++    addition = journal.append(
++        BrainAdminRecord.model_validate(
++            {**admin(clock).body(), "verb": AdminVerb.ACCOUNT_ADD}, strict=True
++        )
++    )
++    removed = journal.append(_human_remove(journal, clock))
++    if damage == "ordinary-duplicate":
++        return removed
++    ancestor = addition.record_hash if damage == "foreign-human" else removed.record_hash
++    request = request_data()
++    request["purpose"] = "REMOVE"
++    request["admin_record_hash"] = ancestor
++    operation = canonical_sha256(
++        {
++            "format": "brain.account-operation.id.v1",
++            "purpose": "REMOVE",
++            "provider_id": request["provider_id"],
++            "account_id": request["account_id"],
++            "request_id": request["request_id"],
++            "admin_record_hash": ancestor,
++            "account_add_record_hash": addition.record_hash,
++        }
++    )
++    intent = journal.append(
++        AccountOperationRecordV1.model_validate(
++            {
++                **intent_data(clock.now_utc_ns(), ancestor),
++                "purpose": "REMOVE",
++                "operation_id": operation,
++                "account_add_record_hash": addition.record_hash,
++            }
++        )
++    )
++    publication = journal.append(
++        AccountOperationRecordV1.model_validate(
++            {
++                **intent.record.body(),
++                "stage": "PUBLISHED",
++                "previous_operation_record_hash": intent.record_hash,
++                "context_sha256": "5" * 64,
++                "start_nonce": "6" * 32,
++                "budget_policy_sha256": "c" * 64,
++                "installation_sha256": "d" * 64,
++            }
++        )
++    )
++    request.update(
++        operation_id=operation,
++        intent_record_hash=intent.record_hash,
++        publication_record_hash=publication.record_hash,
++    )
++    native = AccountOperationRequestV1.model_validate(request)
++    claim = journal.append(
++        AccountOperationRecordV1.model_validate(
++            {
++                **publication.record.body(),
++                "stage": "DISPATCH_CLAIMED",
++                "previous_operation_record_hash": publication.record_hash,
++                "request": native,
++            }
++        )
++    )
++    if damage == "no-terminal":
++        return removed
++    outcome = result_data()
++    for key in (
++        "provider_id",
++        "account_id",
++        "purpose",
++        "request_id",
++        "operation_id",
++        "admin_record_hash",
++        "intent_record_hash",
++        "publication_record_hash",
++        "context_sha256",
++        "start_nonce",
++    ):
++        outcome[key] = getattr(native, key)
++    outcome["core_dispatch_claim_sha256"] = (
++        "f" * 64 if damage == "wrong-claim" else claim.record_hash
++    )
++    outcome["reason"] = "ACCOUNT_BUSY"
++    stage = "TERMINAL"
++    if damage == "unknown":
++        outcome.update(disposition="UNKNOWN", reason="EFFECT_UNKNOWN")
++        stage = "UNKNOWN"
++    elif damage == "possible-effect":
++        outcome.update(cleanup="COMPLETE", effect="UNKNOWN", reason="ROOT_IO_REFUSED")
++    result = AccountOperationResultV1.model_validate(outcome)
++    journal.append(
++        AccountOperationRecordV1.model_validate(
++            {
++                **claim.record.body(),
++                "stage": stage,
++                "result": result,
++                "previous_operation_record_hash": publication.record_hash
++                if damage == "wrong-predecessor"
++                else claim.record_hash,
++            }
++        )
++    )
++    return removed
++
++
++def test_explicit_new_human_remove_preserves_tombstone_after_known_not_started_prefix(
++    tmp_path: Path,
++) -> None:
++    """Causal composed baseline uses NEW operation codec with OLD accounts module.
++
++    Calls only original AccountBook APIs, so an old-account failure is the actual
++    duplicate-remove refusal, never unknown-kind decode or a missing new method.
++    This is projection DATA/real journal evidence, not native actuation approval.
++    """
++    path = tmp_path / "journal"
++    path.mkdir(mode=0o700)
++    clock = ManualClock(START_NS)
++    with BrainJournal.open(path, clock, state_digest=state_digest) as journal:
++        original_remove = _known_not_started_remove_prefix(journal, clock)
++        before = tuple(entry.line() for entry in journal.replay())
++        book = AccountBook.of(journal)
++        assert isinstance(original_remove.record, BrainAdminRecord)
++        account = original_remove.record.account_id
++        provider = original_remove.record.provider_id
++        assert account is not None
++        assert provider is not None
++        tombstone = book.account(provider, account)
++        assert tombstone is not None
++        assert tombstone.removed_utc_ns is not None
++        clock.advance_ns(1)
++        candidate = _human_remove(journal, clock)
++        assert candidate.before_sha256 == candidate.after_sha256 == book.digest()
++        retry = journal.append(candidate)
++        after = AccountBook.of(journal)
++        assert after.account(provider, account) == tombstone
++        assert after.digest() == book.digest()
++        assert retry.record_hash != original_remove.record_hash
++        assert tuple(entry.line() for entry in journal.replay())[: len(before)] == before
++        # This new HUMAN consumes eligibility. No third remove reuses old approval.
++        with pytest.raises(JournalBrokenError):
++            _human_remove(journal, clock)
++
++
++@pytest.mark.parametrize(
++    "damage",
++    [
++        "ordinary-duplicate",
++        "no-terminal",
++        "unknown",
++        "possible-effect",
++        "wrong-claim",
++        "foreign-human",
++        "wrong-predecessor",
++    ],
++)
++def test_removed_account_retry_never_accepts_missing_or_forged_completion_prefix(
++    damage: str, tmp_path: Path
++) -> None:
++    path = tmp_path / "journal"
++    path.mkdir(mode=0o700)
++    clock = ManualClock(START_NS)
++    with BrainJournal.open(path, clock, state_digest=state_digest) as journal:
++        _known_not_started_remove_prefix(journal, clock, damage)
++        before = tuple(entry.line() for entry in journal.replay())
++        with pytest.raises(JournalBrokenError):
++            _human_remove(journal, clock)
++        assert tuple(entry.line() for entry in journal.replay()) == before
+--- a/tests/unit/brain/test_account_operation_wire.py
++++ b/tests/unit/brain/test_account_operation_wire.py
+@@ -0,0 +1,300 @@
++"""Closed account-operation DATA specimens; no DTO is native authority."""
++
++from __future__ import annotations
++
++import copy
++
++import pytest
++from pydantic import ValidationError
++
++from trader_domain.brain_catalog import UID_OF, ProviderId
++from trader_domain.brain_wire import (
++    LINK_VERBS_TO_RUNNER,
++    AccountOperationCancelV1,
++    AccountOperationContextV1,
++    AccountOperationCurrentV1,
++    AccountOperationReportV1,
++    AccountOperationRequestV1,
++    AccountOperationResultV1,
++    FrameError,
++    LinkFrame,
++    LinkVerb,
++    SignOut,
++    decode_frame,
++    encode_frame,
++)
++
++
++def request_data() -> dict[str, object]:
++    return {
++        "account_operation_version": 1,
++        "action": "RUN",
++        "provider_id": ProviderId.CLAUDE_CLI,
++        "account_id": "acc_01JABCDEFGHJKMNPQRSTVWXYZ0",
++        "request_id": "human-operation-1",
++        "purpose": "LOGOUT",
++        "operation_id": "1" * 64,
++        "admin_record_hash": "2" * 64,
++        "intent_record_hash": "3" * 64,
++        "publication_record_hash": "4" * 64,
++        "context_sha256": "5" * 64,
++        "start_nonce": "6" * 32,
++        "boot_id": "01234567-89ab-cdef-0123-456789abcdef",
++        "time_namespace": "kernel-global",
++        "issued_mono_ns": 100,
++        "expires_mono_ns": 30000000100,
++    }
++
++
++def result_data() -> dict[str, object]:
++    value = request_data()
++    for key in (
++        "action",
++        "account_operation_version",
++        "boot_id",
++        "time_namespace",
++        "issued_mono_ns",
++        "expires_mono_ns",
++    ):
++        value.pop(key)
++    return {
++        **value,
++        "format": "brain.account-operation.result.v1",
++        "core_dispatch_claim_sha256": "7" * 64,
++        "root_claim_id": None,
++        "root_claim_sha256": None,
++        "disposition": "REFUSED",
++        "effect": "NONE_PROVEN",
++        "cleanup": "NOT_STARTED",
++        "reason": "PROFILE_HELD",
++        "phases": (),
++        "home_custody_sha256": None,
++        "home_outcome": "UNCHANGED",
++        "root_terminal_sha256": None,
++    }
++
++
++def test_new_run_and_cancel_roundtrip_without_changing_legacy_signout() -> None:
++    run = AccountOperationRequestV1.model_validate(request_data())
++    cancel = AccountOperationCancelV1.model_validate(
++        {**request_data(), "action": "CANCEL", "reason": "CANCELLED"}
++    )
++    for body in (run, cancel, SignOut(account_id=run.account_id)):
++        original = LinkFrame(LinkVerb.SIGNOUT, body)
++        packet = encode_frame(original)
++        assert decode_frame(packet, accept=LINK_VERBS_TO_RUNNER) == original
++    assert "account_operation_version" not in SignOut.model_fields
++    assert run.expires_mono_ns == cancel.expires_mono_ns == 30000000100
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("account_operation_version", True),
++        ("account_operation_version", "1"),
++        ("purpose", "STATUS"),
++        ("issued_mono_ns", True),
++        ("expires_mono_ns", 100),
++        ("boot_id", "0"),
++        ("time_namespace", "caller-clock"),
++        ("action", "RESULT"),
++    ],
++)
++def test_closed_request_rejects_unregistered_or_renewed_identity(field: str, value: object) -> None:
++    body = request_data()
++    body[field] = value
++    with pytest.raises(ValidationError):
++        AccountOperationRequestV1.model_validate(body)
++
++
++def test_extra_ready_flag_and_unhashable_discriminator_do_not_decode() -> None:
++    body = request_data()
++    body["ready"] = True
++    with pytest.raises(ValidationError):
++        AccountOperationRequestV1.model_validate(body)
++    packet = encode_frame(
++        LinkFrame(LinkVerb.SIGNOUT, AccountOperationRequestV1.model_validate(request_data()))
++    )
++    # Corrupt the actual canonical wire discriminator; no model constructor bypass.
++    damaged = packet[4:].replace(b'"action":"RUN"', b'"action":{}')
++    with pytest.raises(FrameError):
++        decode_frame(len(damaged).to_bytes(4, "big") + damaged, accept=LINK_VERBS_TO_RUNNER)
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("disposition", "COMPLETED"),
++        ("effect", "SIGNED_OUT"),
++        ("cleanup", "UNCONFIRMED"),
++        ("reason", None),
++    ],
++)
++def test_refusal_data_cannot_be_promoted_into_success(field: str, value: object) -> None:
++    body = copy.deepcopy(result_data())
++    if field == "cleanup":
++        # UNCONFIRMED is valid negative DATA, but cannot be a completed outcome.
++        body["disposition"] = "COMPLETED"
++    body[field] = value
++    with pytest.raises(ValidationError):
++        AccountOperationResultV1.model_validate(body)
++
++
++@pytest.mark.parametrize(
++    ("field", "replacement"),
++    [
++        ("boot_id", "11234567-89ab-cdef-0123-456789abcdef"),
++        ("time_namespace", "time:[1234]"),
++        ("issued_mono_ns", 101),
++        ("expires_mono_ns", 30000000101),
++    ],
++)
++def test_current_cannot_renew_or_substitute_original_request_deadline(
++    field: str, replacement: object
++) -> None:
++    request = AccountOperationRequestV1.model_validate(request_data())
++    body = {
++        "format": "brain.account-operation.current.reply.v1",
++        "nonce": "a" * 32,
++        "request": request,
++        "account_add_record_hash": "b" * 64,
++        **{
++            key: getattr(request, key)
++            for key in ("boot_id", "time_namespace", "issued_mono_ns", "expires_mono_ns")
++        },
++        "runner_uid": UID_OF[request.provider_id] + 30,
++        "cli_uid": UID_OF[request.provider_id],
++        "cli_version": "1.2.3",
++        "tree_sha256": "c" * 64,
++        "installation_sha256": "d" * 64,
++        "budget_policy_sha256": "e" * 64,
++        "release": {
++            "sv": "1.2.3",
++            "seq": 1,
++            "bundle_sha256": "1" * 64,
++            "table_sha256": "2" * 64,
++            "receipt_sha256": "3" * 64,
++        },
++        "stage": "PUBLISHED",
++    }
++    assert AccountOperationCurrentV1.model_validate(body).request == request
++    body[field] = replacement
++    with pytest.raises(ValidationError):
++        AccountOperationCurrentV1.model_validate(body)
++
++
++def completed_data() -> dict[str, object]:
++    terminal = {
++        "type": "helper.exit",
++        "version": 1,
++        "reason": "EXITED",
++        "wait_status": 0,
++        "peak_rss_bytes": 1024,
++        "cleanup": "COMPLETE",
++    }
++    common = {
++        "stdout_bytes": 0,
++        "stderr_bytes": 0,
++        "stdout_sha256": "a" * 64,
++        "stderr_sha256": "b" * 64,
++    }
++    phases = (
++        {
++            **common,
++            "phase": "LOGOUT",
++            "terminal": terminal,
++            "detector_id": None,
++            "detector_sha256": None,
++            "verdict": "LOGOUT_COMMAND_COMPLETE",
++        },
++        {
++            **common,
++            "phase": "POST_LOGOUT_STATUS",
++            "terminal": {**terminal, "wait_status": 256},
++            "detector_id": "CLAUDE_AUTH_STATUS_JSON_V1",
++            "detector_sha256": "c" * 64,
++            "verdict": "VERIFIED_SIGNED_OUT",
++        },
++    )
++    return {
++        **result_data(),
++        "disposition": "COMPLETED",
++        "effect": "SIGNED_OUT",
++        "cleanup": "COMPLETE",
++        "reason": None,
++        "phases": phases,
++        "root_claim_id": "1" * 32,
++        "root_claim_sha256": "d" * 64,
++        "home_custody_sha256": "e" * 64,
++        "root_terminal_sha256": "f" * 64,
++    }
++
++
++def test_captured_signedout_exit_one_is_valid_data_but_not_a_native_proof() -> None:
++    result = AccountOperationResultV1.model_validate(completed_data())
++    assert result.phases[1].terminal.wait_status == 256
++    assert result.effect == "SIGNED_OUT"
++    assert result.purpose == "LOGOUT"
++
++
++@pytest.mark.parametrize("damage", ["timeout", "signal", "unknown-logout", "wrong-purpose"])
++def test_positive_result_cannot_hide_failed_phase_or_wrong_physical_effect(damage: str) -> None:
++    value = copy.deepcopy(completed_data())
++    if damage == "wrong-purpose":
++        value["purpose"] = "REMOVE"
++    else:
++        phases = value["phases"]
++        assert isinstance(phases, tuple)
++        if damage == "unknown-logout":
++            phases[0]["verdict"] = "UNKNOWN"
++        else:
++            terminal = phases[1]["terminal"]
++            if damage == "timeout":
++                terminal["reason"] = "TIMEOUT"
++            else:
++                terminal["wait_status"] = 9
++    with pytest.raises(ValidationError):
++        AccountOperationResultV1.model_validate(value)
++
++
++@pytest.mark.parametrize("where", ["run", "nested-result"])
++def test_wire_encoder_refuses_unsafe_extra_fields_instead_of_dropping_them(where: str) -> None:
++    if where == "run":
++        body = AccountOperationRequestV1.model_validate(request_data()).model_copy(
++            update={"ready": True}
++        )
++        frame = LinkFrame(LinkVerb.SIGNOUT, body)
++    else:
++        result = AccountOperationResultV1.model_validate(result_data()).model_copy(
++            update={"ready": True}
++        )
++        report = AccountOperationReportV1.model_construct(
++            account_operation_version=1, action="RESULT", result=result
++        )
++        frame = LinkFrame(LinkVerb.STATUS_REPORT, report)
++    with pytest.raises(FrameError, match="BAD_BODY"):
++        encode_frame(frame)
++
++
++def test_protected_context_grammar_carries_original_lineage_and_rejects_extra_payload() -> None:
++    value = request_data()
++    for name in (
++        "account_operation_version",
++        "action",
++        "publication_record_hash",
++        "context_sha256",
++    ):
++        value.pop(name)
++    value.update(
++        format="brain.account-operation.context.v1",
++        account_add_record_hash="a" * 64,
++        human_device_id="synthetic-portal-device",
++        cli_version="1.2.3",
++        tree_sha256="b" * 64,
++        installation_sha256="c" * 64,
++        budget_policy_sha256="d" * 64,
++    )
++    assert AccountOperationContextV1.model_validate(value).expires_mono_ns == 30000000100
++    value["provider_token"] = "synthetic-nonsecret-must-not-enter-context"
++    with pytest.raises(ValidationError):
++        AccountOperationContextV1.model_validate(value)

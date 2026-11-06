@@ -1,0 +1,392 @@
+{
+  "contract_version": "RETAINED_METADATA_LOOKUP_V4",
+  "status": "FROZEN_LITERAL_DESIGN_PENDING_ROOT29PATH_PRECLAIM_NO_SOURCE",
+  "base": "76ee875 baselinepins only; actualnewmain integration must repin ALLinputs before adoption",
+  "parent_contract_sha256": "6e8f40c992963b9c81a082c6c21bd485838fe42221b76f7e27daa982c1c23c1d",
+  "V1_preserved_sha256": "c611a4deb6b62f7fdac73823e14d2868f2f7c388c1434c46046f91b415f92467",
+  "effective_plan_hashes": {
+    ".cache/brain-design/PLAN.md": "c588a63edf99ea01bb27a813451f146785e800fd7e0fbd63a33059612b22cbdc",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "engineering_disposition": "RootACK V2 actualprotected transport budgets and lateUNKNOWN metadata only; no new userdecision/approvalwaiver.",
+  "schemas": {
+    "RootLookupRequestV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "nonce",
+        "request",
+        "core_dispatch_claim_sha256"
+      ],
+      "fields": {
+        "format": "literal helper.account-operation.lookup.request.v1",
+        "nonce": "existing Nonce strict type; fresh transport correlation only",
+        "request": "exact original AccountOperationRequestV1 including four original boot/time/deadline DATA fields; action stays RUN inside original historical record, outer verb LOOKUP only",
+        "core_dispatch_claim_sha256": "Sha256Hex exact original fsynced claim; not caller authority"
+      }
+    },
+    "RootLookupReplyV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "nonce",
+        "request_sha256",
+        "core_dispatch_claim_sha256",
+        "state",
+        "root_claim_sha256",
+        "terminal_sha256",
+        "terminal"
+      ],
+      "fields": {
+        "format": "literal helper.account-operation.lookup.reply.v1",
+        "nonce": "exact incoming nonce",
+        "request_sha256": "SHA256 exact original canonical request bytes",
+        "core_dispatch_claim_sha256": "exact original claim digest",
+        "state": "FOUND|ABSENT|UNRESOLVED",
+        "root_claim_sha256": "Sha256Hex|null; verified persisted initialclaim digest",
+        "terminal_sha256": "Sha256Hex|null; SHA256 exact persisted terminal bytes",
+        "terminal": "exact existing RootAccountOperationTerminalV1 object|null; never regenerate phase/exit facts"
+      }
+    },
+    "CoreHistoryRequestV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "nonce",
+        "operation_id"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.history.request.v1",
+        "nonce": "Nonce freshtransportcorrelation",
+        "operation_id": "Sha256Hex; lookupkeyDATA only"
+      }
+    },
+    "CoreHistoryReplyV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "nonce",
+        "operation_id",
+        "request",
+        "request_sha256",
+        "core_dispatch_claim_sha256",
+        "record_hash",
+        "stage",
+        "result",
+        "result_sha256"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.history.reply.v1",
+        "nonce": "exact requestnonce",
+        "operation_id": "exact queriedoperation",
+        "request": "original AccountOperationRequestV1 from verified DISPATCH_CLAIMED prefix",
+        "request_sha256": "SHA256 canonicaloriginalrequestbytes",
+        "core_dispatch_claim_sha256": "actual DISPATCH_CLAIMED entry.record_hash",
+        "record_hash": "actual latest operation journalentry.record_hash",
+        "stage": "UNKNOWN|TERMINAL; actualrecordstage only",
+        "result": "AccountOperationResultV1|null actualstoredrecordresult",
+        "result_sha256": "SHA256 canonicalresult|null iff resultnull"
+      }
+    },
+    "CoreLookupCompleteRequestV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "nonce",
+        "request",
+        "core_dispatch_claim_sha256",
+        "expected_record_hash",
+        "root_claim_sha256",
+        "root_terminal_sha256",
+        "result"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.lookup-complete.request.v1",
+        "nonce": "Nonce freshtransportcorrelation",
+        "request": "exact original AccountOperationRequestV1",
+        "core_dispatch_claim_sha256": "actualoriginalclaim digest",
+        "expected_record_hash": "nativeCoreHistoryReply actual UNKNOWN anchor CAS",
+        "root_claim_sha256": "exact verifiedRootinitialclaimsha; nullable iff existingRootterminal permitsrootclaimNone",
+        "root_terminal_sha256": "SHA256 exactcanonicalRootterminalbytes",
+        "result": "AccountOperationResultV1 constructedONLYbyUIDownedretainedRootreply owner; strictexistingformat/root_terminalsha binds originalterminal"
+      }
+    },
+    "CoreLookupCompleteReplyV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "nonce",
+        "operation_id",
+        "request_sha256",
+        "core_dispatch_claim_sha256",
+        "root_claim_sha256",
+        "root_terminal_sha256",
+        "result_sha256",
+        "previous_record_hash",
+        "record_hash",
+        "stage",
+        "state"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.lookup-complete.reply.v1",
+        "nonce": "exact requestnonce",
+        "operation_id": "exactoriginaloperation",
+        "request_sha256": "SHA256 exactcanonicalrequest",
+        "core_dispatch_claim_sha256": "exactoriginalclaim digest",
+        "root_claim_sha256": "exactrequestvalue",
+        "root_terminal_sha256": "exactrequestvalue",
+        "result_sha256": "SHA256 exactcanonicalresult",
+        "previous_record_hash": "actual predecessor UNKNOWN entry hash usedfor append; retained identical returnsoriginalpredecessor",
+        "record_hash": "actual fsynced lateUNKNOWN entry hash",
+        "stage": "literal UNKNOWN",
+        "state": "COMMITTED|RETAINED_IDENTICAL; metadata journal persistence only, NEVERcleanup/permit/effectauthority"
+      }
+    },
+    "AccountOperationLookupControlV1": {
+      "additionalProperties": false,
+      "required": [
+        "account_operation_version",
+        "action",
+        "operation_id",
+        "provider_id",
+        "account_id",
+        "session_start_nonce",
+        "lookup_nonce"
+      ],
+      "fields": {
+        "account_operation_version": "strictliteralint1; boolrefused",
+        "action": "literal LOOKUP",
+        "operation_id": "Sha256Hex; original historical operation, notcurrentnewoperation",
+        "provider_id": "ProviderId exactactualsession/nativepeerprovider",
+        "account_id": "AccountId exactoriginalverifiedhistory account",
+        "session_start_nonce": "Nonce of CURRENTowned runnerHELLO; distinctfromoldrequest.start_nonce",
+        "lookup_nonce": "Nonce mintedCore forTHISmetadatarequest; neveroperationstartnonce"
+      }
+    },
+    "AttestdAccountOperationLookupRequestV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "operation_id",
+        "provider_id",
+        "account_id",
+        "session_start_nonce",
+        "lookup_nonce"
+      ],
+      "fields": {
+        "format": "literal account.operation.lookup.v1",
+        "operation_id": "Sha256Hex; original historical operation, notcurrentnewoperation",
+        "provider_id": "ProviderId exactactualsession/nativepeerprovider",
+        "account_id": "AccountId exactoriginalverifiedhistory account",
+        "session_start_nonce": "Nonce of CURRENTowned runnerHELLO; distinctfromoldrequest.start_nonce",
+        "lookup_nonce": "Nonce mintedCore forTHISmetadatarequest; neveroperationstartnonce"
+      }
+    },
+    "AttestdAccountOperationLookupReplyV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "operation_id",
+        "provider_id",
+        "account_id",
+        "session_start_nonce",
+        "lookup_nonce",
+        "record_hash",
+        "stage",
+        "result_sha256"
+      ],
+      "fields": {
+        "format": "literal account.operation.lookup.reply.v1",
+        "operation_id": "Sha256Hex; original historical operation, notcurrentnewoperation",
+        "provider_id": "ProviderId exactactualsession/nativepeerprovider",
+        "account_id": "AccountId exactoriginalverifiedhistory account",
+        "session_start_nonce": "Nonce of CURRENTowned runnerHELLO; distinctfromoldrequest.start_nonce",
+        "lookup_nonce": "Nonce mintedCore forTHISmetadatarequest; neveroperationstartnonce",
+        "record_hash": "Sha256Hex actualfsyncedlateUNKNOWNjournalentry",
+        "stage": "literal UNKNOWN",
+        "result_sha256": "Sha256Hex exactresultstoredatrecord_hash"
+      }
+    },
+    "AccountOperationLookupReportV1": {
+      "additionalProperties": false,
+      "required": [
+        "account_operation_version",
+        "action",
+        "operation_id",
+        "provider_id",
+        "account_id",
+        "session_start_nonce",
+        "lookup_nonce",
+        "record_hash",
+        "stage",
+        "result_sha256"
+      ],
+      "fields": {
+        "account_operation_version": "strictliteralint1; boolrefused",
+        "action": "literal LOOKUP_RESULT",
+        "operation_id": "Sha256Hex; original historical operation, notcurrentnewoperation",
+        "provider_id": "ProviderId exactactualsession/nativepeerprovider",
+        "account_id": "AccountId exactoriginalverifiedhistory account",
+        "session_start_nonce": "Nonce of CURRENTowned runnerHELLO; distinctfromoldrequest.start_nonce",
+        "lookup_nonce": "Nonce mintedCore forTHISmetadatarequest; neveroperationstartnonce",
+        "record_hash": "Sha256Hex actualfsyncedlateUNKNOWNjournalentry",
+        "stage": "literal UNKNOWN",
+        "result_sha256": "Sha256Hex exactresultstoredatrecord_hash"
+      }
+    }
+  },
+  "root_V1_schemas_preserved_exact": true,
+  "schema_invariants": [
+    "All original V4 request/result/Rootterminal/types/canonicalbytes/closedfields unchanged; duplicate/unknown/missing/typebool refused. RootLookupReply terminal_sha256 binds canonicaloriginalRootterminal; root_claim_sha256 equals nestedterminalclaim. root_claim_id remains existing nestedterminalfield; no needduplicateouterfield.",
+    "FOUND exactoriginalRootterminal/hash+fullRoot-ownedclaim/phaseprefix; ABSENT all3 optionalRootfields null and neverNONEPROVEN/retrypermission; UNRESOLVED cannotfabricateterminal/cleanup. Errors hardrefuse, no ABSENTfallback.",
+    "CoreHistory only latest UNKNOWN|TERMINAL afteractualrecover; no operation/missingrequest/claim/incompleteprefix hardrefuse. Originalclaimrecord/request derivednativeverifiedprefix, not caller.",
+    "lookup-complete accepts anchorUNKNOWN only; actualfullprefix and expectedoldpermitabsence re-read beforeappend. Exactalreadyrecordedsuccessorresult mayreturnRETAINED_IDENTICAL only withoriginalexpectedpredecessor+exactrequest/claim/result/nativepeer. OtherCASdriftrefuses, no blindretry. ExistingTERMINAL outcomes useexistingretainedmetadata path, neverappendlookupstage.",
+    "Core latehistory predecessor=actualUNKNOWN anchor, stageUNKNOWN result=exactverifiedlateRootresult, fsyncbeforeACK. ExistingUNKNOWN untouched/providerbusy/debtremainheld; _closed_terminal doesnotadopt lateUNKNOWN asclean. No APPLIED/TERMINALpromotion/_pendingrestore/activation/effect.",
+    "Oldboot/time/deadline fields immutablehistoricalDATA; currenttransportnativeClock guards independent and no originalexpiryrenewal. ROOT/UID ownership needed evenifequalbytes/digests match."
+  ],
+  "transport_budget": {
+    "actualproducer": "Rootprotected IMAGE runtimepolicy ->transport_policy.load ->AttestdBudgets actualframe_timeout_ms/helper_cleanup_timeout_ms ->runtime sameClock HelperClient+AccountCoreRpc",
+    "deadline": "Onefresh read-onlychanneldeadline captured at now(actualClock)+actualframebudget; no clamp to expired originaleffectdeadline/no effectpermit. Frame/cleanup existingbounds separate; allchecks monotonic/rollbackrefuse; cleanupreceipt doesnotproveoriginalphysicalcleanup.",
+    "native": "Sameexisting UID1120\u2192Root0 helper connection with fixednewLOOKUPdispatcher; SAMECore1001RPCnativecustody. ExistingpositivePID/processbirth/Clock/EOF/drain/sessioncontrols retained. No newmount/socket/key/UID. No runner/harness authority route.",
+    "root_reader": "Deterministicoriginalrequestidentity underRootownedclaimnamespace; existingnativeFD/mode/link/mount/fileidentity+prefixverification. No pathinput,no spawn/effect/delete/newclaim. Originalterminal exactbytes read.",
+    "scope": "Rootserialized companions declare new ACCOUNTOP_METADATA_LOOKUP purpose distinctfromRUN/STATUS on actualsamechannels; existinggrantsnotblanketwaiver. Architecture permissionchangesreviewed, not claimedgreen.",
+    "harness_actualproducer": "ControlWorker constructor sameInvocationSession startup HELLO/config explicitframe_timeout_ms/cancel_timeout_ms ->AccountOperationClient. Do notreusemodels outer_timeout_ms oroldrequesteffectexpiry. OnecapturedfreshframeIOdeadline forlookup; cancel_timeout onlyownlookupteardown."
+  },
+  "public_APIs": {
+    "E11": [
+      "AccountOperationOwner.history(operation_id,nonce)->CoreHistoryReplyV1",
+      "AccountOperationOwner.complete_lookup(peer,request,nonce)->CoreLookupCompleteReplyV1 (actualAF_UNIXUID1120 nativepeer rechecked)",
+      "StatusCurrentRpc._query separate history/lookup-complete exactformats, existingmethods unchanged"
+    ],
+    "UID": [
+      "AccountCoreRpc.history(operation_id)->OwnedAccountOperationHistory; privateidentityregistry actualCore1001reply",
+      "HelperClient.lookup_account_operation(history,*,owner)->OwnedRetainedAccountOperationResult; privatepurpose-boundnativeRootreplyregistry",
+      "AccountCoreRpc.complete_lookup(history,result,*,helper)->OwnedLookupHistoryAck; exactownedhistory/helper/result/canonicalhashcorrelation; NEVER_clean_terminals registry",
+      "HelperAccountExecution.lookup_metadata(operation_id)->historical DATA outcome; explicitreconcile request only, no RUNretry/poolleaseeffect/physicalcleandebtclear"
+    ],
+    "p6Root": [
+      "AccountOperationOperator.lookup(original_request,core_claim,nonce,native_peer)->RootLookupReplyV1",
+      "brain_spawn_helper._account_operation_lookup independentfixedpurposeframeddispatcher, no operator.run or CLIspawn"
+    ],
+    "harness": "ControlWorker._lookup_control owns one separateboundedmetadata task+lookupnonce/currentHELLO identity; AccountOperationClient.lookup_metadata(control)->AccountOperationLookupReportV1; noexecute()/cancel(operation_id) reuse. Metadata task owns ownconnection/cancellation and no _operation/_operation_debt writes."
+  },
+  "ownership": {
+    "E11": [
+      "src/trader_domain/brain_wire.py",
+      "src/trader/sys/service/brain_account_operation.py",
+      "src/trader/sys/service/brain_status_rpc.py",
+      "tests/unit/brain/test_account_operation_current_rpc.py",
+      "tests/unit/brain/test_account_operation_journal.py",
+      "tests/unit/brain/test_account_operation_wire.py",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/sys/service/brain_admin.py",
+      "tests/unit/brain/test_admin.py",
+      "tests/unit/brain/test_account_operation_control.py"
+    ],
+    "UID": [
+      "src/trader_safebox/attestd/account_protocol.py",
+      "src/trader_safebox/attestd/account_core_rpc.py",
+      "src/trader_safebox/attestd/helper_client.py",
+      "src/trader_safebox/attestd/account_execution.py",
+      "tests/safebox/attestd/test_account_execution.py",
+      "tests/safebox/attestd/test_helper_client.py",
+      "src/trader_safebox/attestd/protocol.py",
+      "src/trader_safebox/attestd/server.py",
+      "tests/safebox/attestd/test_protocol.py",
+      "tests/safebox/attestd/test_server.py",
+      "src/trader_harness/supervisor/control_worker.py",
+      "src/trader_harness/supervisor/account_control.py"
+    ],
+    "p6Root": [
+      "deploy/router/brain_account_operations.py",
+      "deploy/router/brain_spawn_helper.py",
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py"
+    ],
+    "Rootserialized": [
+      "deploy/router/supervisor_image.py",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "tests/architecture/rules/scope_sb.py",
+      "tests/architecture/rules/scope_brain.py"
+    ]
+  },
+  "pins": {
+    "src/trader_domain/brain_wire.py": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682",
+    "src/trader/sys/service/brain_account_operation.py": "9bfa7e3fb01cbbcdd834f8863f4337039d0a6e43cd70f07997dc2c6852f08389",
+    "src/trader/sys/service/brain_status_rpc.py": "87e0c8cc71d2ec28b5fd79a74d51f0f7c5d7aaf001305bd946846302d6536d12",
+    "tests/unit/brain/test_account_operation_current_rpc.py": "3559b62dda16abdbd6f1138f1e8ba65bd783455d221ddfcdd19f6ab9bde9a555",
+    "tests/unit/brain/test_account_operation_journal.py": "e261eddabcdae82b13d1ac184ceaa14c61977d59fdbd0838ffb5c18032b9c65e",
+    "tests/unit/brain/test_account_operation_wire.py": "be51cfd076c8fe95d70166ad9e421227b17ee1d9e2c124473c3949aeeedbbc04",
+    "src/trader_safebox/attestd/account_protocol.py": "41ba13dfa42e5725358b1008f3f8c6d3b7574ee9856ef4f0594c7e9290904cd3",
+    "src/trader_safebox/attestd/account_core_rpc.py": "0ee913881dd0e518dc392b2b5f0f9f7e0fb71e4b8133e6bd9d8a826afa8628c2",
+    "src/trader_safebox/attestd/helper_client.py": "5cd4ca5c7a9ed577341cfbb48daea824f927ed675ffdec71506b764dea3f68dc",
+    "src/trader_safebox/attestd/account_execution.py": "ae65a151abb8672a105ca3c866e86f690045553c15297eb6d1bb57677863cc72",
+    "tests/safebox/attestd/test_account_execution.py": "f98bf8539161f3e1a964b77b0a9c30a903d198cc950b392ae40be97d8a193046",
+    "tests/safebox/attestd/test_helper_client.py": "d3ad9426545c6fa2a37fe870a096ce8d8e189f9d3308c8723b6acfcb38a3ea33",
+    "deploy/router/brain_account_operations.py": "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed",
+    "deploy/router/brain_spawn_helper.py": "2035db352067b59015cbd6d20b7ff9f69576a7e3a708416e8c0efa92e6de7884",
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": "9cb9e320b7a5d6b22fa5cffe0eb0fdaac76f18c2af40c204e16594de2854a886",
+    "deploy/router/supervisor_image.py": "5a606e3356aac209e4ae000025f5923aadd6cf814faa0de1d448fe02ab32b860",
+    "src/trader_safebox/data/MANIFEST.toml": "1b7775a751a5414667ef23cf64883959a39600ceb86c84f78a5b6f937c0e0bcf",
+    "tests/architecture/rules/scope_sb.py": "f53135b25e916bb37b48677092f320cb5b682e6debd926a804adb8e8a0fc0023",
+    "tests/architecture/rules/scope_brain.py": "1563e4c2c28c414b909f7744248fca4d5b23a1e96831764bb245c3e808b59a4b",
+    "src/trader/agent/brain/runtime.py": "c5c9b72609f813650f411c5c730fdc7de585f85fbcca213d0fba8b85eadd90a4",
+    "src/trader/sys/service/brain_admin.py": "18b5ae0c0018216502efee2d9045ec3de765d483db321c27f5ac4aa6c46ec43b",
+    "tests/unit/brain/test_admin.py": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd",
+    "src/trader_safebox/attestd/protocol.py": "7ec3a7be956cf4d08043f1951d363506262e83d0ce3966cff54b343d13113f78",
+    "src/trader_safebox/attestd/server.py": "df80425e06245bad73edb3899acf0170a31f7c7af5419ad5c488e94843820d85",
+    "tests/safebox/attestd/test_protocol.py": "01fc5fd642a943e19f0c8ea1cb41a641f125a0df58a3910961e0fd0049e5b0da",
+    "tests/safebox/attestd/test_server.py": "efd93d98ba2493b927e2f029a181d36f2b8c368c3a1427e02e7c8c708d7bd39b",
+    "src/trader_harness/supervisor/control_worker.py": "530ab33e6b91eb5c1b6a6ef3d9e3e98583f722ca5a6405ff045fa2ccfade7da4",
+    "src/trader_harness/supervisor/account_control.py": "9629b0f86bc5b20ec59479ef3111920654d3e1a79276d67e022ad261baa22f6c",
+    "tests/unit/brain/test_account_operation_control.py": "9376a380297971d58b3945d71db0ad0960426306e350efa1020f1e2b3d9a8f31"
+  },
+  "existing_saved_reuse": [
+    "Coreverified _entries originalrequest+claimhash/nativecontextretirement",
+    "ExistingCore pendingNone complete exactpersistedterminal retained only; unchanged",
+    "Root historicalretainedreader draft reference only; neverreuseitsRUNreturnpath",
+    "UIDcurrentprocess completed_clean receipt preserved; metadataACK neverpopulatesit"
+  ],
+  "acceptance_tests": [
+    "Bothrestart actualverifiedprefix+Rootdurableterminal lookup afteroriginalexpiry withexistingtransportbudget, zeroCLIfork/effect/deadlinerenewal",
+    "LostCoreACK repeat exactresult/oldCAS yieldsoneUNKNOWNappend andretainedACK; neweroperation/currentunchanged",
+    "ForgedDTO/equalbytes/foreignsession/helper/claim/release/nonce/terminalhash/readbarrier refuse; wrongnativeUID/PID/Clock refuse",
+    "UNKNOWN/UNCONFIRMED/ABSENT neverclearphysical/Coredebt or authorize retry; existingRootRUN remainsREQUEST_REPLAYED",
+    "Preservewholeoriginaltestmodules/alloldwire/59/89/currentfixtures; no nativeacceptance fromordinaryUIDDATA facades"
+  ],
+  "remaining_before_code": [
+    "Root29pathclaim COMMITTED/PUSHVERIFIED required beforeauthoring",
+    "Actualnewbase ordinarymainintegration repins beforeadoption;76ee pins here aredesignbasis only",
+    "Fullmeaningfulactualruntime path tests required, no internalunusedAPI closure/noordinaryUIDDATA asCore1001/Roottopologyproof",
+    "Rootserializedpurposegrants/image+MANIFEST/currentnativefactory remainOPENuntilgenuinechecks"
+  ],
+  "actions": "Designcacheonly; no source/import/tests/native/HANDOFF/Claude10paths.",
+  "V3_preserved_sha256": "7cf079b99eb4feccc4198fd5a8c8e9b6bbc9e772ce555edbec66a7849ccad24d",
+  "ingress_parent_sha256": "ea7a4282af83caecb5384b3eaf8a7e583bb068ed8afbd3945b5de2fb74cc88ba",
+  "caller_and_ordering": [
+    "Existing portal HUMAN AdminActionV2 replay originalrequest_id+sameverb/provider/account/device authenticated asusual; retained_action verifiesnativeHUMANancestor. Only actuallatestUNKNOWN withoriginalDISPATCH_CLAIMED qualifieslookuprequest. ExistingTERMINALmetadata return unchanged; sameoperationID andoriginalHUMANreceipt immutable.",
+    "BrainAdmin._action retainedUNKNOWN branch callsowner.request_lookup(action): fullverifiedprefix derivesoperation/provider/account; actualruntime matchingcurrentproviderSession+HELLO retained. No session =>HELD/deferred,no queue/task/publication and no newHUMAN/tombstone/intent/approval.",
+    "Owner captures current session.start_nonce andfreshlookup_nonce, oneoutstandingmetadatalookup perprovider. Existingbusylookup refuses/deferred withouteffects; noappend-onlyO(unbounded)queue. LOOKUP control isdistinctclosedtype underexistingSIGNOUT direction, notAccountOperationRequestV1 RUN body.",
+    "ControlWorker solepump validatesprovider/currentHELLO+lookupnonce; separatemetadata task allowed independently of old/newownedRUN. It neverreplacesownedRUN/task/report/debt orSTATUS/pairedsignin work. NewerRUN/cancel addressedonlyitsownoperation; metadata cancel usesownedconnection/taskidentity, neverphysicalcancelRPC.",
+    "Attestd decode_request distinctformat/nativepeer113xprovider selection usesactualprofiletable; no runner-suppliedrequest/Coreclaim. Server callsalreadywiredHelperAccountExecution.lookup_metadata separatemethod; owner obtainsCorehistorynative1001 thenRootnative0 thenCorelookup-complete. Actualhistory originalrequeststart_nonce may differcurrentrunnernonce afterrestart: keepbothdistinct, comparehistoricalonlytooriginalprefix andcurrentonlytotransport/session.",
+    "UID usesprivateownedhistory+Rootlookupresult registries. Onmetadatafailure preservealloriginalunknown/debts and closeonlylookuptransport. Metadataresult cannot enter completed_clean/_clean_terminals orreleaseoldphysicalslot/debt.",
+    "AfteractualCorelookup-completeACK fsyncedstageUNKNOWN, attestdreply carriesonlyrecordhash/stage/resultsha+exactlookupidentity. Runner forwardsLOOKUP_RESULT DATA; Core verifiesagainstitsnativejournalentry/exactnonce/session andclearsONLYoutstandingmetadatarequest; noappend or effect/debt changesfromrunnerreport. Lostreport canleaveexplicitlookuprequestpendinguntilboundedtransportretirement, notphysicaldebt or automaticretry.",
+    "Unconfirmed/noRootterminal/ABSENT/UNRESOLVED/nativefailure returnsno successfullookupreply. Existing transportrefusal/error handling producesHELD/deferred, neverfake recordhashorUNKNOWNreceipt.",
+    "Latecancel/duplicate/foreign/currentnewsession andnewoperation cannotmutateoldornewauthority. Clockrollback/missingbudget/nativeguardunsupportedrefuse; no timestamprenewal/effectpermit."
+  ],
+  "wire_direction_binding": {
+    "CoreToRunner": "LinkVerb.SIGNOUT exact AccountOperationLookupControlV1 additionalclosedbody; alloldSignOut/RUN/CANCEL bodies unchanged",
+    "RunnerToCore": "LinkVerb.STATUS_REPORT exact AccountOperationLookupReportV1 additionalclosedbody; no effectsuccess fromthisreport",
+    "RunnerToAttestd": "existing/run/brain/attestd.sock, closedformataccount.operation.lookup.v1 authenticatednative113x; currentHELLO provider/version/tree binding remainsactualcaller",
+    "RootLookup": "existingUID1120\u2192Root0helper channel fixedLOOKUPdispatch; V3Rootrequest/replyEXACTunchanged",
+    "CoreNative": "existingUID1120\u2192Core1001 accountRPC history/lookup-complete; V3schemasEXACTunchanged"
+  },
+  "scope_counts": {
+    "E11": 10,
+    "UID": 12,
+    "p6Root": 3,
+    "Rootserialized": 4
+  },
+  "no_new_files": true,
+  "source_actions": "None; all29paths existingactualGit pinned, Claude10paths notedited."
+}

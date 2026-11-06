@@ -1,0 +1,73 @@
+{
+  "V1_SOURCE_READY_sha256": "1a696d9335adee047fe61b75bab39d91d405db1eeb539563dedde24bf23dde6a",
+  "V1_FREEZE_sha256": "3a49c5acf83a27fbb5aa33f41af3dbefb65fccfae36b72c2376da07ca603b31b",
+  "V1_all7_bytes_unchanged": true,
+  "V1_all35_test_cases_all_helpers_and2_native_case_functions_AST_exact": true,
+  "delta": {
+    "deploy/router/brain_account_homes.py": {
+      "changed_old_functions": [],
+      "new_functions": [],
+      "old_asserts": 0,
+      "new_asserts": 0
+    },
+    "deploy/router/brain_account_operations.py": {
+      "changed_old_functions": [
+        "registered_profile",
+        "AccountOperationOperator.__init__",
+        "AccountOperationOperator._capture",
+        "AccountOperationOperator.run"
+      ],
+      "new_functions": [
+        "validated_registration",
+        "AccountOperationOperator._failure_cleanup_state"
+      ],
+      "old_asserts": 0,
+      "new_asserts": 0
+    },
+    "deploy/router/brain_root_policy.py": {
+      "changed_old_functions": [
+        "RootPolicy.account_operation_profile"
+      ],
+      "new_functions": [
+        "RootPolicy._operation_source_sha256"
+      ],
+      "old_asserts": 0,
+      "new_asserts": 0
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "changed_old_functions": [],
+      "new_functions": [],
+      "old_asserts": 0,
+      "new_asserts": 0
+    },
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": {
+      "changed_old_functions": [],
+      "new_functions": [
+        "test_actual_run_cleanup_failure_is_not_retired_by_successful_unknown_history"
+      ],
+      "old_asserts": 26,
+      "new_asserts": 33
+    },
+    "tests/unit/deploy/test_brain_account_operation_policy.py": {
+      "changed_old_functions": [],
+      "new_functions": [
+        "_inline_toml",
+        "_optional_table_unit",
+        "_captured_registration_unit",
+        "_version_unit",
+        "test_valid_old_capture_holds_only_operation_after_approved_cli_version_change",
+        "test_valid_old_verifier_source_pin_holds_only_operation",
+        "test_current_valid_registration_retains_readonly_data_control",
+        "test_old_capture_cannot_hide_malformed_registration",
+        "test_missing_budget_does_not_hide_present_malformed_registration",
+        "test_corrupt_protected_table_is_not_an_unsupported_capture",
+        "test_valid_registration_without_budget_still_has_no_default",
+        "test_literal_uncaptured_argv_is_not_hidden_by_old_version"
+      ],
+      "old_asserts": 14,
+      "new_asserts": 37
+    }
+  },
+  "new_total_literal_pytest_cases": 48,
+  "native": "ALL_UNRUN"
+}

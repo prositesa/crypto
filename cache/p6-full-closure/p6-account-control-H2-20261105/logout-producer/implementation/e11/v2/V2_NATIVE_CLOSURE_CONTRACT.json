@@ -1,0 +1,19 @@
+{
+  "status": "SOURCE_PROTOTYPE_NOT_ACCEPTED",
+  "ABI": "unchanged V4 fields/states",
+  "owned_only": "A generic ACK or DATA helper return never grants retirement. Actual Core owner authenticates native UID1120, matches real pending claim/result and fsynced journal lineage.",
+  "clean_relations": [
+    "COMPLETED or CANCELLED with purpose-correct SIGNED_OUT/REMOVED and COMPLETE; existing full COMPLETED evidence relation retained, logout raw status0; CANCELLED history/debt only, never APPLIED.",
+    "REFUSED or CANCELLED with NONE_PROVEN, NOT_STARTED, no root claim, no phases, unchanged HOME; CANCELLED requires reasonCANCELLED. Actual owned native early-terminal proof required by remote owner."
+  ],
+  "effect_unknown": "UNKNOWN/effectUNKNOWN/UNCONFIRMED stays UNKNOWN and held; no retry/activation/ready inferred.",
+  "ordering": [
+    "local revoke latch",
+    "exact native operation context/current retirement under directory flock + held inode + directory fsync",
+    "fallible REVOKED journal append; never fabricate successful durable record",
+    "best-effort matching C in finally"
+  ],
+  "complete": "clean Core ACK only after actual original eligibility (or cancelled/refused clean history after actual revoke), native retirement, actual terminal append/fsync and independent absence check before pending eviction. No deadline renewal.",
+  "late_cancel": "existing RETAINED_REVOKED/NOT_ASSERTED only after full exact old HUMAN/add/INTENT/PUBLISHED/CLAIMED/(REVOKED)/TERMINAL chain + native old context absent and no old admitted current. No newer operation mutation. Closed old terminal DATA may remain nonadmitting.",
+  "interlock": "provider-wide local pending plus fresh actual journal latest lifecycle and native retirement checks before HUMAN remove/signout/activate/signin start, and before model eligibility. Risk-reducing cancellation and exact retained outcome remain available."
+}

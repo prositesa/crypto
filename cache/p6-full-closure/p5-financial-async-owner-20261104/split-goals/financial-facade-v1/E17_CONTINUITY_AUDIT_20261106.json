@@ -1,0 +1,146 @@
+{
+  "status": "READONLY_E17_CONTINUITY_NO_NEW_SOURCE_TEST_RUN",
+  "authority": {
+    "plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "old_preflight": "a370 E4/E11/E17 +AM3/AM5 remains exact only if hash agrees",
+    "E17_lines": "1682-1711 actual ExecEngine/OMS/Guard/Recon/Bus/Timers/venues/RiskEngine/Authority composition; arm64/containerP5-E17 acceptance",
+    "AM5_lines": "2121+ and2282+ safe-box only exchange signing/writes, no Core margin/credential/ON authority; SI9 followsE17",
+    "ownership": "Root owns E17 under user split; Claude owns H1-H5/SI8/E18/E19/B3/O4; do not borrow their files/jobs"
+  },
+  "input_pins": {
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/HANDOFF.md": "b3b192ca610441d44f3a2d0aa94e49f9fed2becc702933fec0c7354fa6c91f93",
+    ".cache/p6-full-closure/p5-financial-async-owner-20261104/effective-preflight.json": "b57ebc84213daef73026263f6d7cc62d82fdd9273b593f1a6b73ae402c412cc1",
+    ".cache/p6-full-closure/p5-financial-async-owner-20261104/split-goals/INTEGRATED-SOURCE-REVIEW.json": "74a63d66d7d5eccee8808173f9fad296be28db0d3653a11374c59e3d265a5926",
+    ".cache/p6-full-closure/p5-financial-async-owner-20261104/split-goals/financial-facade-v1/SOURCE_READY.json": "44103fc74b1647422a67b3b9c8f2d6e5dbc8664b7ccc64659a54627731b1934e",
+    ".cache/p6-full-closure/p5-native-oms-runtime-20261104/SOURCE_READY.json": "d395ed848a4ca713755bf32a26f115305932d10775c07fce73c400f21960ae1b",
+    ".cache/p6-full-closure/p5-financial-wait-integration-20261104/captured-read-budget-v3/SOURCE_READY.json": "e6f5d82163d0df77aac7f2edfc2f5e5cab02eff1c3ad3f626cdec5ce440c991b"
+  },
+  "retained": {
+    "FinancialOwnerB": {
+      "path": ".cache\\p6-full-closure\\p5-financial-async-owner-20261104\\split-goals\\financial-facade-v1",
+      "files": {
+        "src/trader/sys/service/financial_owner.py": {
+          "sha256": "54ff2169eb24281ffe9a5d9afbfe111e8f06f9a0a9ac46a0b62abe298ba0da24",
+          "bytes": 6574,
+          "lines": 158,
+          "original": "ABSENT; new file",
+          "module_AST_sha256": "80a017946bb7882433e6cc36feaf909fd022b73c11677b4115b7fb284fb4be59"
+        },
+        "tests/unit/service/test_financial_owner.py": {
+          "sha256": "372c2e248ec83e99a3465b2a30dd4a0513060257780bb5dd5a0811b926f9e2c8",
+          "bytes": 8816,
+          "lines": 222,
+          "original": "ABSENT; new file",
+          "module_AST_sha256": "31d37d775af802c02386b0f88e8ca640f2067300ebb8b9be554d4846fc20ff12"
+        }
+      },
+      "review_pin": "74a63d66d7d5eccee8808173f9fad296be28db0d3653a11374c59e3d265a5926",
+      "review_status": "BOUNDED_SOURCE_CLOSED0; seven new native cases UNRUN. Do not repeat RetainedJobA qualified8/62 or re-review exactB.",
+      "API": "FinancialOwner(settings,sameStore,sameDurableRiskPublication,sameNativeOmsPublication), async fill/outcome(deadline_ns), close/quiesce; full original callback retained; no original postcommit timeout."
+    },
+    "OmsRuntime": {
+      "path": ".cache/p6-full-closure/p5-native-oms-runtime-20261104",
+      "files": {
+        "src/trader/sys/service/oms_runtime.py": {
+          "sha256": "d144d2c328e43a7781b900672b2b7f5459dd3d74c542b4b574ab89aeabfa74e3",
+          "lines": 139,
+          "before_absent": true
+        },
+        "tests/unit/service/test_oms_runtime.py": {
+          "sha256": "c5c52db4876cb05ace9c5101c540fcb200891c51053583bac5d59b942a661ee4",
+          "lines": 226,
+          "before_absent": true
+        }
+      },
+      "cases": 10,
+      "native": "UNRUN",
+      "debt": "139line synchronous logical wrapper _check/getter and RLock call writer; not Coreloop-safe async factory. Escaped native objects remain borrowed; close flag not revoke/reap."
+    },
+    "PR91": {
+      "path": ".cache/p6-full-closure/p5-financial-wait-integration-20261104/captured-read-budget-v3",
+      "scope": "bounded native read/prepare only; zeroarg full transaction/postcommit fences intentionally unchanged. Saved HEAD/alias refers older original1+43 and capturedV3 actual11P1F positive500ms load followed by diagnostic/successor; current HANDOFF also reports broader current proof; must use newest exactsource receipt not replay oldwhole.",
+      "outer_fence": "NativeOmsPublication.fill/outcome initial zeroarg verification remains synchronous. FinancialOwnerB surrounds WHOLE original callback in retained worker and bounds caller collection; never timeout writer midcommit or reverse lock-before-writer order."
+    },
+    "PR95": {
+      "ref": "origin/codex/p5-report-wait-key",
+      "head": "5d9315c6e6742d91eff6cbb47a960c54353cc5f8",
+      "pins": {
+        "src/trader/config/keys.py": "91c2d2e8907025a976299581762ba3261231483515dbfff95a1bfded05d74c7f",
+        "src/trader/config/deferred.py": "83630e2cff6434b286195e524f7a1566d34fe5fa34787efd57094742e8bdd6a2",
+        "src/trader/config/settings.py": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+        "src/trader/config/registry.py": "45eb3e047f21dc7930af4834e0e12b893f207fb1797fbc0bec89155ef25c3ec6",
+        "config/settings/defaults.export.toml": "a5ae7eca976b1a067f0cc50101e180533c3e0e4df5e70f30577a02643d0ea536"
+      },
+      "registration": "EXEC_REPORT_WAIT_MS int_key exec.report_wait_ms default8000; PHASE_5_REPORT_KEYS included in REGISTERED_KEYS. Actual FinancialOwner consumes exactly one registrykey Settings.get and captures sameClock wait, not new literal fallback.",
+      "qualification": "Saved44ae report-key dependency is stale whole-file pin versus current PR95 E11 controls source; actual exact getter/key AST and config inputs must be qualified. PR95 DRAFT/current fullgate/review/merge/runtime backoff debt not resolved by registry presence."
+    }
+  },
+  "real_blockers": [
+    "RiskCore is architectural alias, not proof a composed current runtime exists. Current service contains DurableRiskPublication/risk_wiring; actual bounded risk read owner and actual runtime RiskEngine/EntryAdmission producer acceptance still separate PR87/94/101 concerns.",
+    "No actual service factory currently constructs the complete RiskCore->OmsRuntime->FinancialOwnerB->Engine chain. Saved new modules have no Engine/OutcomePublisher/genuine shim lease/Guard/Reconciliation/Bus/Timers/intake/sender binding.",
+    "FinancialOwner raw absolute deadline trusted sameClock DATA; actual Engine/shim authority/remaining deadline producer must feed it, no caller favorable deadline.",
+    "RetainedJob quiesce waits actual callback; release_ready only callback retired+shutdownrequested, not physical thread reap. Current tests explicitly join private pool before Store fixture disposal. Actual service before_disposal retained cleanup and physical pool lifecycle ownership remain unresolved.",
+    "No restore LIVE/pending/retry or exchange write authorization from these ports; AM5 signing boundary and required current gates/review/merge/deploy remain."
+  ],
+  "minimal_next": {
+    "first_no_new_code": "Prepare exact B2file +actualPR92 RetainedJob +currentPR95 registeredkey composed immutable basis; verify all dependency pins/AST/selectors. Root schedule existing B seven meaningful cases (source-ready literalselectors) before changing test/source. No whole8/62 replay, no nonexistentbaseline missingAPI RED.",
+    "B7_selectors": [
+      {
+        "selector": "tests/unit/service/test_financial_owner.py::test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics",
+        "cases": 3,
+        "dimensions": [
+          {
+            "names": [
+              "fault",
+              "action"
+            ],
+            "values": [
+              [
+                "native_conflict",
+                "fill"
+              ],
+              [
+                "expired_deadline",
+                "fill"
+              ],
+              [
+                "expired_deadline",
+                "outcome"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "selector": "tests/unit/service/test_financial_owner.py::test_job_expiring_before_worker_start_never_calls_original_publication",
+        "cases": 1,
+        "dimensions": []
+      },
+      {
+        "selector": "tests/unit/service/test_financial_owner.py::test_facade_refuses_actual_foreign_native_owner_without_any_financial_effect",
+        "cases": 3,
+        "dimensions": [
+          {
+            "names": "foreign",
+            "values": [
+              "store",
+              "financial",
+              "publication"
+            ]
+          }
+        ]
+      }
+    ],
+    "after_B7_source_goal": "Precisely preclaim actual service lifecycle/retained owner disposal integration ONLY once genuine parents accepted: app run_service actualAsyncExitStack plus its WHOLE lifecycle tests, and RetainedJob source/test only if an honest physical reap contract is needed. Register retained quiescence/reap before borrowed Store disposal, stop intake first, preserve original financial transaction and unknown-result debt. Cannot call this complete Engine composition unless actual Risk/Guard/Recon/shim producers and outcome route are also present.",
+    "source_goal_boundary": "No new cache rewrite now; exact final file lease must be rooted in actual current service branch, not assumed Stack.py alias (current app owns AsyncExitStack)."
+  },
+  "ownership_recommendation": [
+    "Root/E17 existing financial owner author: B/OmsRuntime component readiness and literal native selector preflight, no edits to other active P6/H3 source.",
+    "Root/PR95 existing owner: settings registration/current inputs/fullgate/verified merge; no copying stale44ae wholekeys over current controls.",
+    "Root/E17 service composition owner: actualapp lifecycle/Engine binding, serialized with Admin/Safety owner; do not concurrently edit app/admin modules under PR48 SQL6 work.",
+    "Independent separate read-only reviewer: later complete composed batch, reuse IR74a on unchangedB/A source; no duplicate implementation."
+  ],
+  "actions": "No tests/import/native/Docker/newbranch/worktree/source/manifest/HANDOFF edits. Cache report only."
+}

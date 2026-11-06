@@ -1,0 +1,11 @@
+{
+  "command": [
+    "ruff.exe",
+    "check",
+    "--fix",
+    "tests/unit/brain/test_account_operation_journal.py"
+  ],
+  "exit": 1,
+  "stdout": "line-too-long: Line too long (101 > 100)\n   --> tests\\unit\\brain\\test_account_operation_journal.py:339:101\n    |\n338 |     with owners(tmp_path) as (base, clock, journal, runtime, settings_file, initial_controller):\n339 |         added = initial_controller.handle(action(AdminVerb.ACCOUNT_ADD, plan=VendorPlan.CLAUDE_TEAM))\n    |                                                                                                     ^\n340 |         assert type(added) is AdminActionStateV2\n341 |         other = added.account_id\n    |\n\nFound 1 error.\n",
+  "stderr": ""
+}

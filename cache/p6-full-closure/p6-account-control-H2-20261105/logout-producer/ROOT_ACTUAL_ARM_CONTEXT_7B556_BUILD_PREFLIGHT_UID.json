@@ -1,0 +1,66 @@
+{
+  "status": "PREPARED_NOT_EXECUTED_AWAITING_ROOT_BEFORE_BUILD_CLAIM",
+  "source_head": "7b556bdb76c3df944caf4adb5061fd8951b02677",
+  "inventory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-LOOKUP-METADATA-7B556-20261106\\manifest.json",
+  "inventory_sha256": "19f4cfb359e8848c97681b2a07fa039826171bd969ec4d39b26305b7eb40a36c",
+  "inventory_keys": [
+    "head",
+    "files",
+    "archive_sha256"
+  ],
+  "source_files": 2309,
+  "cli_script_sha256": "e945514adbaefa844f1170345eae04d52bffa38d28cdb396446acf03955f53a8",
+  "args": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-LOOKUP-METADATA-7B556-20261106\\source\\scripts\\deploy\\build_image_context.py",
+    "--source",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-LOOKUP-METADATA-7B556-20261106\\source",
+    "--inventory",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-LOOKUP-METADATA-7B556-20261106\\manifest.json",
+    "--wheelhouse",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\offline-wheels\\aarch64\\wheels",
+    "--output",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\actual-arm-context-7b556-metadata32",
+    "--platform",
+    "manylinux_2_41_aarch64"
+  ],
+  "new_output_absent": true,
+  "existing_parent": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1",
+  "router_members": [
+    ".dockerignore",
+    "Dockerfile",
+    "bootstrap.toml",
+    "brain_account_homes.py",
+    "brain_account_operations.py",
+    "brain_clock_probe.py",
+    "brain_release.py",
+    "brain_root_policy.py",
+    "brain_runtime_policy.py",
+    "brain_spawn_helper.py",
+    "brain_startup.py",
+    "brain_startup_coordinator.py",
+    "entrypoint.sh",
+    "health.sh",
+    "profile.sh",
+    "release_manifest.py",
+    "sshd_config",
+    "supervisor.py",
+    "supervisor_image.py",
+    "wrappers.sh"
+  ],
+  "expected_router_count": 20,
+  "expected_output_count": 26,
+  "expected_extra": [
+    "safe-box-wheels/safebox.lock",
+    "safe-box-wheels/<exact-four-retained-wheels>",
+    "context-manifest.json"
+  ],
+  "execution_contract": [
+    "Use checked subprocess; nonzero stops evidence readiness. Preserve stdout/stderr and before/after source/manifest/wheel identities.",
+    "Existing official CLI checks exact source file/directory census, digest every source byte, exact four wheel hash/metadata/ABI, writes new staging and before/after rechecks, atomic no-replace publication.",
+    "Inventory supports only head/files plus optional archive_sha256; actual manifest keys must fit that exact shape.",
+    "No source edits, pip/install/download, Docker/image build, native tests, router, production effects. Offline context DATA only."
+  ],
+  "pending": "Root claimSHA required before actual CLI invocation; no build performed."
+}

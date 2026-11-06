@@ -1,0 +1,14 @@
+{
+  "status": "DELTA_CLOSED_0_CRITICAL_SOURCE_FINDINGS; NATIVE_UNRUN",
+  "ready_sha256": "1a9f8f894bd36ea279271c3fceb0c6ca85d8109ec89b75c4c3b595e94c2f3c64",
+  "freeze_sha256": "a329291b5102a591eb019909276916c36a39607a319c11734cf9ecac93e1a5f0",
+  "candidate_sha256": "e261eddabcdae82b13d1ac184ceaa14c61977d59fdbd0838ffb5c18032b9c65e",
+  "source896_original_sha256": "172a701e14f8db9bd061c7883a62cd475a5c77a2ae818502b767494b9de97ef3",
+  "findings": [],
+  "actual_failure": "896 ARM9RED includes4 exact parameter cases failing at genuine public BrainAdmin.bind_account_operations before body because owner.contexts is not controller._contexts. Actual owners() helper creates controller without contexts, while lifecycle helper creates actual AccountContextPublisher on same journal/Clock. No generic fixture assumption.",
+  "repair_parity": "Original initial_controller still performs actualACCOUNT_ADD. A real BrainAdmin is constructed using same base/runtime/settings_file plus actual owner.contexts, then original public bind. Production factory brain.py likewise shares exact contexts between BrainAdmin and AccountOperationOwner. No private attribute mutation or ducktype/native authenticity bypass. Constructor identity predicates remain unchanged.",
+  "preservation": "All44 assertions in whole module AST exact/order; only target function composition/import/local-name changes. Target4verb decorator/payload exact. Original before/after journal, accountbook/tombstone/context/witness/outbox no-effect assertions untouched; production/budget/clock/schema unchanged. Other named test functions AST exact.",
+  "scope": "Only4 failed provider-busy parameter cases; no new changed shared fixture or consumer beyond local function.32boundedpasses preserved,5UID failures separately owned. Native results may expose later body issues; not guaranteed GREEN/wholephase acceptance.",
+  "evidence": "Original9RED archive/log/source896 preserved; canonical archive log SHA 201dfc01b06df44bb00ccfd9614075451801e601794c358e812f406895f6736b",
+  "actions": "Source/AST read only; no imports/tests/native/branch/sharedsource/HANDOFF edits."
+}

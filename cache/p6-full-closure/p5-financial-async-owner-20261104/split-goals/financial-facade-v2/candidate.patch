@@ -1,0 +1,37 @@
+--- a/tests/unit/service/test_financial_owner.py
++++ b/tests/unit/service/test_financial_owner.py
+@@ -20,7 +20,7 @@
+     partial,
+ )
+ from tests.unit.execution.test_oms import outbox
+-from tests.unit.execution.test_oms_fills import fill_count
++from tests.unit.execution.test_oms_fills import event_copy, fill_count
+ from tests.unit.execution.test_order_table import native
+ from tests.unit.service.test_app import settings_at
+ from trader.execution.oms import OmsConflictError
+@@ -57,7 +57,7 @@
+     ("fault", "action"),
+     [("native_conflict", "fill"), ("expired_deadline", "fill"), ("expired_deadline", "outcome")],
+ )
+-def test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics(
++def test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics(  # noqa: PLR0915 - Whole original lifecycle and no-effect oracles retained.
+     tmp_path: Path,
+     fault: str,
+     action: str,
+@@ -77,9 +77,15 @@
+             deadline = now + 10_000_000_000 if fault == "native_conflict" else now
+             try:
+                 if fault == "native_conflict":
++                    evidence = partial(current)
++                    assert evidence.event is not None
++                    evidence = replace(
++                        evidence,
++                        event=event_copy(evidence.event, original_quantity=bad.quantity),
++                    )
+                     with pytest.raises(OmsConflictError):
+                         await owner.fill(
+-                            current.fill.dispatch.key, bad, partial(current), deadline_ns=deadline
++                            current.fill.dispatch.key, bad, evidence, deadline_ns=deadline
+                         )
+                     assert owner.last_error == "OmsConflictError"
+                     assert_empty(owner)

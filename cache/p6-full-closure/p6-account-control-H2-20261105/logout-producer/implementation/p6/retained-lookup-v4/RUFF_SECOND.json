@@ -1,0 +1,17 @@
+[
+  {
+    "file": "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "file": "deploy/router/brain_account_operations.py",
+    "exit": 1,
+    "output": "suppressible-exception: Use `contextlib.suppress(OSError, RuntimeError, ValueError)` instead of `try`-`except`-`pass`\n    --> deploy\\router\\brain_account_operations.py:1381:25\n     |\n1379 |                       cleanup_end = deadline + limits[1] * 1_000_000\n1380 |                       while not operation.closed and self.helper._now(self.clock) < cleanup_end:\n1381 | /                         try:\n1382 | |                             operation.poll()\n1383 | |                         except (OSError, RuntimeError, ValueError):\n1384 | |                             # Poll errors are NOT cleanup proof; retain ownership and drain.\n1385 | |                             pass\n     | |________________________________^\n1386 |                           if not operation.closed:\n1387 |                               select.select(list(operation.descriptors), [], [], 0.001)\n     |\nhelp: Replace `try`-`except`-`pass` with `with contextlib.suppress(OSError, RuntimeError, ValueError): ...`\n\nFound 1 error.\n"
+  },
+  {
+    "file": "deploy/router/brain_spawn_helper.py",
+    "exit": 1,
+    "output": "too-many-arguments: Too many arguments in function definition (8 > 7)\n    --> deploy\\router\\brain_spawn_helper.py:3061:5\n     |\n3061 | def _account_operation_lookup(  # noqa: C901, PLR0912, PLR0915 - Keep bounded metadata dispatch and send on the same owned socket.\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^\n3062 |     request: bytes,\n3063 |     policy: RootPolicy,\n     |\n\nunused-noqa: [*] Unused `noqa` directive (unused: `PLR0915`)\n    --> deploy\\router\\brain_spawn_helper.py:3061:33\n     |\n3061 | def _account_operation_lookup(  # noqa: C901, PLR0912, PLR0915 - Keep bounded metadata dispatch and send on the same owned socket.\n     |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n3062 |     request: bytes,\n3063 |     policy: RootPolicy,\n     |\nhelp: Remove unused `noqa` directive\n     |\n3060 |\n     - def _account_operation_lookup(  # noqa: C901, PLR0912, PLR0915 - Keep bounded metadata dispatch and send on the same owned socket.\n3061 + def _account_operation_lookup(  # noqa: C901, PLR0912 - Keep bounded metadata dispatch and send on the same owned socket.\n3062 |     request: bytes,\n     |\n\nFound 2 errors.\n[*] 1 fixable with the `--fix` option.\n"
+  }
+]

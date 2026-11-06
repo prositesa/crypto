@@ -1,0 +1,68 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_cannot_hide_structurally_valid_unapproved_command tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_with_valid_old_capture_preserves_only_optional_hold
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_absent_budget_cannot_hide_structurally_valid_unapproved_command[LOGOUT] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_absent_budget_cannot_hide0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76b176dd08a0>
+phase = 'LOGOUT'
+
+    @pytest.mark.parametrize("phase", ["LOGOUT", "STATUS"])
+    def test_absent_budget_cannot_hide_structurally_valid_unapproved_command(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        phase: str,
+    ) -> None:
+        registration = _captured_registration_unit()
+        key = "logout" if phase == "LOGOUT" else "verifier"
+        command = registration[key]
+        assert isinstance(command, dict)
+        command["argv" if phase == "LOGOUT" else "status_argv"] = ["unapproved-command"]
+        root, _table = _optional_table_unit(
+            tmp_path, monkeypatch, registration, approved_version="2.1.293", include_budget=False
+        )
+        assert isinstance(root, root_policy.RootPolicy)
+>       with pytest.raises(helper.HeldError, match="commands differ"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE HeldError
+
+tests/unit/deploy/test_brain_account_operation_policy.py:432: Failed
+_ test_absent_budget_cannot_hide_structurally_valid_unapproved_command[STATUS] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_absent_budget_cannot_hide1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76b176dd0770>
+phase = 'STATUS'
+
+    @pytest.mark.parametrize("phase", ["LOGOUT", "STATUS"])
+    def test_absent_budget_cannot_hide_structurally_valid_unapproved_command(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        phase: str,
+    ) -> None:
+        registration = _captured_registration_unit()
+        key = "logout" if phase == "LOGOUT" else "verifier"
+        command = registration[key]
+        assert isinstance(command, dict)
+        command["argv" if phase == "LOGOUT" else "status_argv"] = ["unapproved-command"]
+        root, _table = _optional_table_unit(
+            tmp_path, monkeypatch, registration, approved_version="2.1.293", include_budget=False
+        )
+        assert isinstance(root, root_policy.RootPolicy)
+>       with pytest.raises(helper.HeldError, match="commands differ"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE HeldError
+
+tests/unit/deploy/test_brain_account_operation_policy.py:432: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_cannot_hide_structurally_valid_unapproved_command[LOGOUT]
+FAILED tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_cannot_hide_structurally_valid_unapproved_command[STATUS]
+2 failed, 1 passed in 0.67s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T22:54:06.199573+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77676, "steps": {"snapshot": {"exit": 0, "seconds": 125.8, "tail": "{\"files\": 2274, \"directories\": 184, \"skipped\": 0}", "files": 2274, "directories": 184, "skipped": 0}, "install": {"exit": 0, "seconds": 4.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_cannot_hide_structurally_valid_unapproved_command[LOGOUT]", "kind": "failed", "fingerprint": "9827f9e37cb6e5e77ee7cea1680eb14dc0a6bee199dbf5bcd0d6d866a6c241b2", "lines": ["E       Failed: DID NOT RAISE HeldError"]}, {"id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_cannot_hide_structurally_valid_unapproved_command[STATUS]", "kind": "failed", "fingerprint": "9827f9e37cb6e5e77ee7cea1680eb14dc0a6bee199dbf5bcd0d6d866a6c241b2", "lines": ["E       Failed: DID NOT RAISE HeldError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_cannot_hide_structurally_valid_unapproved_command[LOGOUT]
+  - failed: tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_cannot_hide_structurally_valid_unapproved_command[STATUS]
+RED P6-ROOTPOLICY-OLDV2-ORDERING: pytest-B: 3 finding(s)

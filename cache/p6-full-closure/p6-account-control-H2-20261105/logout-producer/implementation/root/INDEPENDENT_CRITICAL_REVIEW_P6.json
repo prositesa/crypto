@@ -1,0 +1,80 @@
+{
+  "status": "OPEN_3_SOURCE_FINDINGS; DRAFT_NOT_READY; NO_NATIVE_ACCEPTANCE",
+  "reviewer": "p6_parent_failure_cleanup; independent of Root-owned publisher author; authored frozen consumer acknowledged separately",
+  "source_pins": {
+    "deploy/router/supervisor_image.py": "b185cb68757520a31ea9909d21e4e41ca0f599ceb20095cbfbb16dd0c67c70d2",
+    "deploy/router/Dockerfile": "828184a650f4d289e6a1288a697dde22fbf1db3f54f5ca9c1c3c62b22e10d109",
+    "scripts/deploy/build_image_context.py": "e945514adbaefa844f1170345eae04d52bffa38d28cdb396446acf03955f53a8"
+  },
+  "consumer_packet_sha256": "1a696d9335adee047fe61b75bab39d91d405db1eeb539563dedde24bf23dde6a",
+  "consumer_freeze_sha256": "3a49c5acf83a27fbb5aa33f41af3dbefb65fccfae36b72c2376da07ca603b31b",
+  "review_scope": "Readonly three Root-owned files + actual unchanged coordinator/kernel error/writer lifecycle and frozen consumer interface. No imports, tests, native, Docker, CLI, source/HANDOFF/HEAD edits. Source findings only, no claimed runtime reproduction.",
+  "findings": [
+    {
+      "id": "ROOT-OP-PUBLISH-01",
+      "severity": "P2",
+      "state": "CONFIRMED_STATIC_OPEN",
+      "location": "supervisor_image.py BrainInstallationOwner.accept/_publish_account_operation_policy and _publish_account_operation_bytes",
+      "problem": "Once os.replace commits the companion, any subsequent fsync/readback/coordinator reread/native clock/_common failure raises without retiring the newly committed companion. accept has no conditional withdrawal; expected=None verifies only providers.json absence and leaves any existing operation companion.",
+      "evidence": "_publish_account_operation_bytes commits target and only finally cleans temporary name. _publish_account_operation_policy performs another coordinator read and _common after that return; accept wraps known errors but does not withdraw. Kernel _installation_finish/_installation_invalidate only clears in-memory installation leases and does not remove this new companion.",
+      "impact": "Failure/absence does not establish retired operation policy. Consumers cross-check providers/current/native owner, so this report does not claim demonstrated unauthorized execution; nevertheless required postfailure publication/retirement contract is unmet and stale metadata remains discoverable.",
+      "required_remedy": "Retire only exact own newly committed expected bytes/native identity after postcommit failure, using existing guarded parent writer lock; do not delete a newer publication or blindly restore stale policy. On genuine installation absence, reverify absence under same lock and retire only verified companion. Preserve previous valid companion on precommit failed refresh. Uncertain retirement is fixed HELD/SupervisorError, never claimed success.",
+      "meaningful_native_oracles": [
+        "Publish valid companion then genuine postcommit revalidation/clock/anchor refusal; verify exact own artifact withdrawn or explicit uncertainty.",
+        "Precommit failure leaves original valid companion byte/inode exact.",
+        "A newer separately published leaf is never deleted by old expected withdrawal.",
+        "Genuine providers absence retires verified companion; malformed/foreign/symlink/one-link violations refuse without arbitrary unlink."
+      ]
+    },
+    {
+      "id": "ROOT-OP-ERROR-02",
+      "severity": "P2",
+      "state": "CONFIRMED_STATIC_OPEN_INTEROP",
+      "location": "supervisor_image.py _account_operation_policy_body/BrainInstallationOwner.accept; frozen RootPolicy account_operation_profile/registered_profile",
+      "problem": "New calls execute actual RootPolicy helper/operation error classes that are not among accept catch types. helper.HelperError/HeldError and OperationRefusedError(ValueError) can escape the fixed SupervisorError boundary; Kernel _installation_finish/_installation_tick catch only OSError/SupervisorError.",
+      "evidence": "Actual optional API returns None for current known missing registration (works), but raises helper.HelperError for malformed present budget/unknown provider/protected policy errors and OperationRefusedError for malformed/version-mismatched registration. Root body invokes it without translation. accept catches only OSError, ImageError and coordinator.InstallationHeldError.",
+      "impact": "A new operation-policy failure can escape the ordinary installation HELD/retry path and propagate through supervisor tick; ordinary model startup/health may be disrupted instead of a bounded capability refusal. No malformed release/native failure has been run.",
+      "required_remedy": "Declare/use actual module-specific helper/operation error classes and translate the intended narrow set to fixed ImageError/SupervisorError. Do not classify malformed or unknown policy as supported/None. Separately disposition valid old capture version versus newly installed version as known unsupported operation capability; frozen consumer currently raises on that mismatch, so no silent publisher catch-as-None workaround. Consumer remains frozen pending Root-authorized finding remedy.",
+      "meaningful_native_oracles": [
+        "Current absent registrations produce empty providers and retain normal VERSION/install lease.",
+        "Malformed present budget/registration/source digest and actual owned module failure produce fixed HELD, no uncaught exception or positive capability.",
+        "Valid but inapplicable captured CLI version is explicitly held/omitted according to agreed API, preserving ordinary model startup; malformed metadata still fails closed."
+      ]
+    },
+    {
+      "id": "ROOT-OP-LOCK-03",
+      "severity": "P2",
+      "state": "CONFIRMED_STATIC_OPEN",
+      "location": "supervisor_image.py _publish_account_operation_bytes versus brain_startup_coordinator._publication_parent",
+      "problem": "New sanctioned companion writer never acquires the existing nonblocking exclusive flock on the SAME protected publication directory inode. Parent/file checks and pre/post projection reads do not participate in existing writer serialization.",
+      "evidence": "Actual coordinator _publication_parent explicitly guards Root ancestry/current parent and uses flock(directory,LOCK_EX|LOCK_NB) around sanctioned publication/withdrawal. New helper independently opens ancestors and replaces leaf, with no flock.",
+      "impact": "It can overlap sanctioned projection publication/withdrawal and absence/retirement despite snapshot checks; failure rollback then also requires the same serialization to avoid racing newer publications. No native schedule reproduced.",
+      "required_remedy": "Reuse exact already verified coordinator context for entire pre-read -> companion write -> post-read/_common and conditional retirement. Preserve original started argument. Under already held same lock, avoid nested calls that acquire a second flock/open-file-description; reverify fixed providers absence without nested _publication_parent deadlock.",
+      "meaningful_native_oracles": [
+        "Actual native competing directory flock causes bounded busy/HELD before mutation.",
+        "Same held OFD spans pre/post checks and publication/retirement; release after all failures.",
+        "Native competing projection/companion schedule preserves newer target and original snapshots."
+      ]
+    }
+  ],
+  "positive_checks": {
+    "interop": "All literal body/envelope names, release5 fields, providers row fields, canonical ASCII sorted compact body SHA without newline and envelope+newline match frozen consumer. Registration hashes recomputed from canonical actual nested mappings, not caller summary DTO.",
+    "actual_inputs": "Actual coordinator read + _common before invocation, same approved release/table RootPolicy from_paths, approved-tree accessor compared to native observed tree_pin AND tree_sha; actual provider/runner/CLI UIDs and version checked.",
+    "missing_capture": "Current table missing registrations returns None before module/capture effect path. Empty providers is valid, no invented approval/capture, normal successful accept can retain original VERSION lease.",
+    "stable_identity": "Body contains release/provider/version/tree/purposes/budget/registration hashes, no refresh timestamps. Timestamp-only fresh observed providers.json changes envelope installation SHA/published sample, body SHA stable; frozen consumer permits old admitted installation evidence with same effective identity and original deadline. Actual source/registration changes correctly retire effective identity.",
+    "started": "Both publication rereads use actual original started, not now/ready replacement. VERSION receipt parser unchanged.",
+    "original_AST": "Compared actual published7ac baseline: only old BrainInstallationOwner.__init__ and accept changed; all other old supervisor_image function/method AST exact. build_image_context old functions exact; ROUTER_FILES gains operator. Dockerfile ONLY adds COPY --chmod=0644 brain_account_operations.py to fixed lib.",
+    "filesystem": "Root-owned parent chain, exact0755 final parent,0444 one-link leaf, temp0600->0444 file fsync, atomic rename and parent fsync; fresh-vs-committed comparison excludes ONLY ctime, then full committed identity/bytes/path readback. Normal FD/temp cleanup present.",
+    "directory_compatibility": "Actual coordinator has no directory entry whitelist/iterdir/listdir for publication siblings. Fixed providers.json reader/absence check remains compatible; parent identity excludes timestamps/linkcount, so new companion does not itself trip it."
+  },
+  "limits_and_debt": [
+    "Native tests, competing-owner schedules, all exceptional fsync/rename/close/retirement controls unrun.",
+    "Final Root serialized image/context tests and operator/Home source SHA updates still pending; draft not ready or adopted.",
+    "Extraordinary os.close failure during new ancestor-FD finally loop can prevent later closes; preserve as cleanup robustness risk/test oracle, not a claimed native failure.",
+    "Root generation/provisioned operations category/CoreRW-RootRO physical topology and genuine captured logout registration remain independently HELD.",
+    "No whole H2/P6 acceptance, current whole gates, release/deploy or RouterOS authority claimed."
+  ],
+  "root_acknowledged_remedy_direction": "Root accepted preliminary findings and proposed exact existing coordinator parent context around publish/retire plus narrow declared error translation. This report records old stable draft before any repair.",
+  "review_source_prepost_match": true,
+  "author_frozen_consumer_unchanged": true
+}

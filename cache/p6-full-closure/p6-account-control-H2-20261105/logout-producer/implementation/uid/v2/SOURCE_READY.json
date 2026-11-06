@@ -1,0 +1,197 @@
+{
+  "status": "UID_V2_SOURCE_STATIC_FROZEN_NATIVE_UNRUN",
+  "basis": {
+    "production_head": "9eb067bf137fc8a87ea93c0ea14efe9932c7d9ef",
+    "before_code_Root_ACK": "main2b4454fe3 and exact ROOT_CONTRACT_ACK",
+    "contract_V4_sha256": "6e8f40c992963b9c81a082c6c21bd485838fe42221b76f7e27daa982c1c23c1d",
+    "Root_acks": {
+      "ROOT_CONTRACT_ACK.json": "b47278c61331d363d672118fd67f130d689be292c012c0194c6deb7ac32de778",
+      "ROOT_HARNESS_NATIVE_CLOCK_PREFLIGHT.json": "20c5b4ba6587f261e0ca64fc43071123526f9977881c29ee3ecd08782795431f",
+      "ROOT_READY_ADDENDUM.json": "52aeab7da1624c189d206f610719f2b4cb5ab346d80a232832b8c69541617855",
+      "ROOT_REMOVE_RETRY_PREFLIGHT.json": "fd33eb03ded9bc361b81b9b49c8d22b2d25b26a51dda6864e10e2ecb2bc0a231",
+      "ROOT_SCOPE_COMPANION_PREFLIGHT.json": "dfcd6e525014b1e2fb1e715049a59b57bd50e48954c59e552c4217782e413ba8",
+      "ROOT_SERVER_DISPATCH_PREFLIGHT.json": "bbecedd81733810cac8ad49cf6b8f2a075882e5e3e0e3f22869e6d7b830d4d43",
+      "ROOT_V4_ACK_AND_IMAGE_PREFLIGHT.json": "9cbf81432675e263f40fcbb01cba11ef09b236a256df9a1632a727c1e6ef6d40"
+    },
+    "dependency_brain_wire_sha256": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682",
+    "dependency_status": "E11 final frozen wire held exact; RootV2 frozen pure registered_profile dependency used for static only; no adoption/acceptance inferred."
+  },
+  "preserved_v1": {
+    "SOURCE_READY": "d77a661e327efbfb52361d5216670603dabafe82057520189d5bcdb8b9a6d008",
+    "FREEZE": "64e17784ca5b3eacc287de91d9093042acf571da3ccf7b6a39773aa52a16c766",
+    "all_original_files_unchanged": true
+  },
+  "repair": "ROOT-UID-REGISTRATION-01: exact closed canonical Root IDs; Domain StatusParser enums untouched. Extracted exact old detector predicate for DATA tests, production call position unchanged.",
+  "source": {
+    "pins": {
+      "src/trader_harness/supervisor/account_control.py": {
+        "candidate_sha256": "9629b0f86bc5b20ec59479ef3111920654d3e1a79276d67e022ad261baa22f6c",
+        "v1_sha256": "9629b0f86bc5b20ec59479ef3111920654d3e1a79276d67e022ad261baa22f6c",
+        "original_sha256": "19ee08dcccee11b7762b3b2af1e0f236b2b79a85d17387a57c8471b9b56b5da4",
+        "added": 581,
+        "deleted": 2,
+        "v2_added": 0,
+        "v2_deleted": 0,
+        "whole_lines": 943
+      },
+      "src/trader_harness/supervisor/control_worker.py": {
+        "candidate_sha256": "530ab33e6b91eb5c1b6a6ef3d9e3e98583f722ca5a6405ff045fa2ccfade7da4",
+        "v1_sha256": "530ab33e6b91eb5c1b6a6ef3d9e3e98583f722ca5a6405ff045fa2ccfade7da4",
+        "original_sha256": "808e18127ed237143021b06a94850db1fe62d55f9729cd96f21a79870d7c40ff",
+        "added": 159,
+        "deleted": 12,
+        "v2_added": 0,
+        "v2_deleted": 0,
+        "whole_lines": 1079
+      },
+      "src/trader_safebox/attestd/account_core_rpc.py": {
+        "candidate_sha256": "acba3c3c35a88dd555232c17ef2d377a8d5c92ab79152b78a633e5169202c7b8",
+        "v1_sha256": "acba3c3c35a88dd555232c17ef2d377a8d5c92ab79152b78a633e5169202c7b8",
+        "original_sha256": null,
+        "added": 228,
+        "deleted": 0,
+        "v2_added": 0,
+        "v2_deleted": 0,
+        "whole_lines": 228
+      },
+      "src/trader_safebox/attestd/account_execution.py": {
+        "candidate_sha256": "208ce31f4ab3fcc64ffb233ffb9e8cb48c904023e7e9262ab90c10fad80ec2d2",
+        "v1_sha256": "34c46ec2bddd76de22d661903f79c018f8cb19384e5ec9be83182f47164b03b1",
+        "original_sha256": null,
+        "added": 302,
+        "deleted": 0,
+        "v2_added": 25,
+        "v2_deleted": 16,
+        "whole_lines": 302
+      },
+      "src/trader_safebox/attestd/account_protocol.py": {
+        "candidate_sha256": "94ba95bbfad40730e4d2995d6565b7a34cbc6bfb58eb96cf2726b10842751a78",
+        "v1_sha256": "94ba95bbfad40730e4d2995d6565b7a34cbc6bfb58eb96cf2726b10842751a78",
+        "original_sha256": null,
+        "added": 438,
+        "deleted": 0,
+        "v2_added": 0,
+        "v2_deleted": 0,
+        "whole_lines": 438
+      },
+      "src/trader_safebox/attestd/helper_client.py": {
+        "candidate_sha256": "e8aa42aed5082c00d1f8bbc7e3e47081677a8962dd159ef26f1bfa1beae02b61",
+        "v1_sha256": "e8aa42aed5082c00d1f8bbc7e3e47081677a8962dd159ef26f1bfa1beae02b61",
+        "original_sha256": "8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e",
+        "added": 284,
+        "deleted": 0,
+        "v2_added": 0,
+        "v2_deleted": 0,
+        "whole_lines": 1539
+      },
+      "src/trader_safebox/attestd/protocol.py": {
+        "candidate_sha256": "7ec3a7be956cf4d08043f1951d363506262e83d0ce3966cff54b343d13113f78",
+        "v1_sha256": "7ec3a7be956cf4d08043f1951d363506262e83d0ce3966cff54b343d13113f78",
+        "original_sha256": "20999b9c084922c356c317cb4b7e0ad5881dccf3fb65c9a5fae2a4ea559fef8e",
+        "added": 13,
+        "deleted": 1,
+        "v2_added": 0,
+        "v2_deleted": 0,
+        "whole_lines": 637
+      },
+      "src/trader_safebox/attestd/runtime.py": {
+        "candidate_sha256": "f53e567ea1f4d51509f07996cc6dc3544f68d86a5dad641837d99a3c8a995929",
+        "v1_sha256": "f53e567ea1f4d51509f07996cc6dc3544f68d86a5dad641837d99a3c8a995929",
+        "original_sha256": "fffcb354acdba34c7ae22e09a94ad6d131f0d9f518b3c6014bccb2e3a8d6d506",
+        "added": 33,
+        "deleted": 11,
+        "v2_added": 0,
+        "v2_deleted": 0,
+        "whole_lines": 673
+      },
+      "src/trader_safebox/attestd/server.py": {
+        "candidate_sha256": "df80425e06245bad73edb3899acf0170a31f7c7af5419ad5c488e94843820d85",
+        "v1_sha256": "df80425e06245bad73edb3899acf0170a31f7c7af5419ad5c488e94843820d85",
+        "original_sha256": "f786ee058f6b9cbd410582d93a7fad8bb306705a9de56ab9d5bda2763dea79eb",
+        "added": 48,
+        "deleted": 3,
+        "v2_added": 0,
+        "v2_deleted": 0,
+        "whole_lines": 817
+      },
+      "src/trader_safebox/attestd/spawn_profile.py": {
+        "candidate_sha256": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956",
+        "v1_sha256": "0dc04cdcd94fc4b1550304fd469d7e4bbf22818490b3a68e143ad499a09de4c5",
+        "original_sha256": "de7ed26167f92f803e312abae098e21c5422a0502fa665543dc52eec0516fe55",
+        "added": 147,
+        "deleted": 1,
+        "v2_added": 3,
+        "v2_deleted": 3,
+        "whole_lines": 931
+      },
+      "tests/safebox/attestd/test_account_execution.py": {
+        "candidate_sha256": "5225b09f0b300d76cd2631d9d6835d7ceb682df188d55948a433c0641f6efa0f",
+        "v1_sha256": "ff82c8eb64d62442afdc2afca2654531deb3017ff7d0d304409722180e67f46c",
+        "original_sha256": null,
+        "added": 692,
+        "deleted": 0,
+        "v2_added": 168,
+        "v2_deleted": 1,
+        "whole_lines": 692
+      },
+      "tests/unit/brain/test_account_operation_control.py": {
+        "candidate_sha256": "7a95f3d11e6e42793e562f48cd3bbd640c0afb90c6403a81f853d7bc85b79dc6",
+        "v1_sha256": "7a95f3d11e6e42793e562f48cd3bbd640c0afb90c6403a81f853d7bc85b79dc6",
+        "original_sha256": null,
+        "added": 356,
+        "deleted": 0,
+        "v2_added": 0,
+        "v2_deleted": 0,
+        "whole_lines": 356
+      }
+    },
+    "whole_goal_adddel": 3311,
+    "v2_delta_adddel": 216
+  },
+  "tests": {
+    "original_cases_preserved": 77,
+    "additional_parity_cases": 42,
+    "total": 119,
+    "native": "UNRUN",
+    "qualification": "Same full declared DATA row consumed by independent frozen RootV2 registered_profile and UID parser; dummy argv and hashes do not establish real capture, eligibility, Root authority or cleanup."
+  },
+  "static": {
+    "ruff_format12": "GREEN",
+    "strict_mypy12": "GREEN",
+    "RootV2_ready_sha256": "30a0e9a6283ae8f3c66d53df507a253464afbef7d477472071262ab312318ab4",
+    "E11_final_ready_sha256": "e340601dc7e94d962079792b14a29fba4e5b9893149c7018d89b8988cdbe9938",
+    "wire_sha256": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682"
+  },
+  "preservation": {
+    "original_d77_64e_all_files_byteexact": true,
+    "changed_files_only": [
+      "tests/safebox/attestd/test_account_execution.py",
+      "src/trader_safebox/attestd/account_execution.py",
+      "src/trader_safebox/attestd/spawn_profile.py"
+    ],
+    "other9candidatefiles_byteexact": true,
+    "spawn_profile_AST_only_three_canonicalID_constants": true,
+    "account_execution_alloldmethods_AST_exact_after_inline_private_predicate": true,
+    "extracted_predicate_body_exact": true,
+    "nativeRoot_Corerevocation_cleanup_truth_anddebt_unchanged": true,
+    "all77originalcases_preserved": true,
+    "all_original_test_assert_AST_exact": true,
+    "sole_original_fixture_payload_adaptation": "One complete-registration cancellation DATA fixture parserID changed to canonicalRootID; all other old named helpers/functions/classes/decorators/payloads ASTexact. Codec-only legacy ID DATA remains DATA, not registeredapproval.",
+    "old_test_function_count": 33,
+    "new_total_cases": 119,
+    "new_parity_cases": 42,
+    "native": "UNRUN",
+    "pure_parity_dependency": "p6/v2 sourceREADY30a, registered_profile API exact ID contract; datahashes/commands never approval."
+  },
+  "remaining_OPEN": [
+    "ARCHDEBT.json: Root-owned narrowly preclaimed scope companion for exact new Core Net calls+preexisting H2/new harness calls; no UID rules/grants edited, actual assembled architecture REQUIRED.",
+    "Actual protected operations category/CoreRW+RootRO native provisioning/factory/currentpolicy/publication/Root0 and target topology qualification; consumers do NOT create/mount or fabricate readiness.",
+    "Actual captured official logout registration absent. Budget30000 may exist independently, but no argv/hash-only approval; unsupported provider/menu/version capture stays HELD.",
+    "Retained metadata-only lookup/ackloss recovery ABI deliberately absent. RETAINED_IDENTICAL/UNKNOWN HELD, no RUN resend/implicit retry. Genuine persistent Root truth retained by Root owner; future explicit producer requires Root contract.",
+    "Root native physical phases/capture/verifier/deletion/cleanup and positive end-to-end UID1120/113x proof UNRUN. Ordinary new tests include DATA lifecycle/codec/guard witnesses and native wrongUID/proc invariants, not official CLI/HOME/production auth acceptance.",
+    "Actual integrated source review, oldAPI causal baselines, affected native77+old regressions/architecture, current authoritative fullgates/mutations/verified merge/release/deploy/phase acceptance all pending Rootqueue.",
+    "Synchronous guarded proc/libc/native file/OS operations have platform/blocking limitations; no hard preemption or atomic distributed revocation claim. One original operation deadline bounds effects, containment may record late truth without renewed authority."
+  ],
+  "physical_cleanup": "ROOT-CLEANUP-02 p6V2 external remedy pending independent/native qualification; UID truthful UNKNOWN/COMPLETE debt logic unchanged. No self-closure of Root finding.",
+  "review": "AUTHOR STOPPED; integrated review, actual assembled architecture/native/gates/production binding remain OPEN."
+}

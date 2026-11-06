@@ -1,0 +1,70 @@
+{
+  "status": "RETAINED_ACTUAL_FOUR_ARM_WHEELS_FOUND_HASH_VERIFIED_READONLY",
+  "wheelhouse": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\offline-wheels\\aarch64\\wheels",
+  "files": {
+    "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": {
+      "sha256": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+      "bytes": 222328,
+      "absolute_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\offline-wheels\\aarch64\\wheels\\cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
+    },
+    "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": {
+      "sha256": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+      "bytes": 4737859,
+      "absolute_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\offline-wheels\\aarch64\\wheels\\cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl"
+    },
+    "pycparser-3.0-py3-none-any.whl": {
+      "sha256": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+      "bytes": 48172,
+      "absolute_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\offline-wheels\\aarch64\\wheels\\pycparser-3.0-py3-none-any.whl"
+    },
+    "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": {
+      "sha256": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af",
+      "bytes": 226676,
+      "absolute_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\offline-wheels\\aarch64\\wheels\\websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl"
+    }
+  },
+  "all_four_match_unchanged_safebox_lock": true,
+  "lock_sha256": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+  "historical_receipt_index": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\actual-arm-context-first\\result.json",
+      "sha256": "3ff2da177e51680c5a28fcba3466c1533bc011b822fd917af77424bf77f47998"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\actual-arm-context-observation-repair\\result.json",
+      "sha256": "b177bc4e47827ee0d8b140e1f2d136a3bdbcb153c30bc5db522e36654f4ce002"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\actual-arm-context-runtime-policy\\result.json",
+      "sha256": "0fe5e4cc21203345fa354528159b59f9402440fb1e69b985b0518db6c4bfabd6"
+    }
+  ],
+  "provenance": "Actual-arm-context-first/result.json explicitly names this exact wheelhouse. Physical retained bytes match all four architecture-specific/pure hashes in immutable7b556 lock; no synthetic fixture bytes used.",
+  "current_frozen_manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-LOOKUP-METADATA-7B556-20261106\\manifest.json",
+    "sha256": "19f4cfb359e8848c97681b2a07fa039826171bd969ec4d39b26305b7eb40a36c",
+    "head": "7b556bdb76c3df944caf4adb5061fd8951b02677",
+    "all19_corrected_image_pins_match": {
+      "deploy/router/.dockerignore": true,
+      "deploy/router/Dockerfile": true,
+      "deploy/router/bootstrap.toml": true,
+      "deploy/router/brain_release.py": true,
+      "deploy/router/brain_root_policy.py": true,
+      "deploy/router/brain_spawn_helper.py": true,
+      "deploy/router/entrypoint.sh": true,
+      "deploy/router/health.sh": true,
+      "deploy/router/profile.sh": true,
+      "deploy/router/sshd_config": true,
+      "deploy/router/supervisor.py": true,
+      "deploy/router/supervisor_image.py": true,
+      "deploy/router/wrappers.sh": true,
+      "deps/locks/safebox.lock": true,
+      "scripts/container_checks.py": true,
+      "scripts/deploy/build_image_context.py": true,
+      "src/trader_safebox/data/MANIFEST.toml": true,
+      "tests/unit/deploy/test_container_checks.py": true,
+      "tests/unit/deploy/test_image_context.py": true
+    }
+  },
+  "limitations": "No downloads/build/import/tests/native; existing actual-25-976-clean receipt not located in this bounded scan, physical wheel recovery does not require finding it or replaying prior context checks. Prior report missing-location statement was bounded, now superseded by this exact retained-path finding."
+}

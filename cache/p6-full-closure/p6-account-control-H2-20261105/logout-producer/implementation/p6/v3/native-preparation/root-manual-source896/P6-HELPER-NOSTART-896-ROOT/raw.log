@@ -1,0 +1,20 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+StatusNotStartedError exception in shielded future
+future: <Task finished name='Task-8' coro=<HelperClient._start.<locals>.grant_owned() done, defined at /work/src/trader_safebox/attestd/helper_client.py:1136> exception=StatusNotStartedError('actual Root authenticated local fence')>
+Traceback (most recent call last):
+  File "/work/src/trader_safebox/attestd/helper_client.py", line 1141, in grant_owned
+    return await (
+           ^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/work/src/trader_safebox/attestd/helper_client.py", line 1083, in _grant
+    await revalidate()
+  File "/work/tests/safebox/attestd/test_helper_client.py", line 536, in revalidate
+    raise original
+trader_safebox.attestd.status_protocol.StatusNotStartedError: actual Root authenticated local fence
+{"status": "ROOT_BOUNDED_MANUAL_ONLY_PASS", "controls": ["authenticated-local-refusal", "authenticated-local-refusal-caller-cancel"], "account_or_release_accepted": false, "uid1120_or_arm_accepted": false}
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T22:53:41.008345+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 52608, "steps": {"snapshot": {"exit": 0, "seconds": 135.0, "tail": "{\"files\": 2284, \"directories\": 184, \"skipped\": 0}", "files": 2284, "directories": 184, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 0, "seconds": 0.6, "tail": ""}}}

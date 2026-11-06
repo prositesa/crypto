@@ -1,0 +1,57 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py"
+    ],
+    "exit": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\root\\lookup29-integrated-v4\\combined-mypy-cache",
+      "src/trader/agent/brain/accounts.py",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/sys/service/brain_account_operation.py",
+      "src/trader/sys/service/brain_admin.py",
+      "src/trader/sys/service/brain_status_rpc.py",
+      "src/trader/sys/service/server.py",
+      "src/trader_domain/brain_wire.py",
+      "tests/unit/brain/test_account_operation_control.py",
+      "tests/unit/brain/test_account_operation_current_rpc.py",
+      "tests/unit/brain/test_account_operation_journal.py",
+      "tests/unit/brain/test_account_operation_wire.py",
+      "tests/unit/brain/test_admin.py",
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/service/test_server.py",
+      "src/trader_harness/supervisor/account_control.py",
+      "src/trader_harness/supervisor/control_worker.py",
+      "src/trader_safebox/attestd/account_core_rpc.py",
+      "src/trader_safebox/attestd/account_execution.py",
+      "src/trader_safebox/attestd/account_protocol.py",
+      "src/trader_safebox/attestd/helper_client.py",
+      "src/trader_safebox/attestd/protocol.py",
+      "src/trader_safebox/attestd/server.py",
+      "tests/safebox/attestd/test_account_execution.py",
+      "tests/safebox/attestd/test_helper_client.py",
+      "tests/safebox/attestd/test_protocol.py",
+      "tests/safebox/attestd/test_server.py",
+      "deploy/router/brain_account_operations.py",
+      "deploy/router/brain_spawn_helper.py",
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 29 source files\r\n"
+  }
+]

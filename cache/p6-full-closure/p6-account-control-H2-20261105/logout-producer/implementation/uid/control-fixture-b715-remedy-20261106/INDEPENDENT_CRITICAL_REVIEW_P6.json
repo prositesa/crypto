@@ -1,0 +1,28 @@
+{
+  "status": "CLOSED_0_CRITICAL_SOURCE_FINDINGS; FIXTURE_ONLY_DELTA_VERIFIED; NATIVE_UNRUN",
+  "ready_sha256": "906d123a394a257ff37ff433d8b0dda6175f78ba4362887e002a38c9d3704b9c",
+  "candidate_sha256": "90e56156203735794e24c3ccd58f13f7f304c01ae83be2c546dddff393bd45aa",
+  "original_sha256": "7a95f3d11e6e42793e562f48cd3bbd640c0afb90c6403a81f853d7bc85b79dc6",
+  "delta": "Exact whole356line bytes differ by single OperationData.execute DATA detector literal CLAUDE_AUTH_STATUS_JSON -> canonical CLAUDE_AUTH_STATUS_JSON_V1. All assert ASTs, timing budgets, other literals, imports, test names/decorators and production bytes unaffected. No production file in candidate.",
+  "assert_nodes_exact": 34,
+  "actual_original_failed7": [
+    "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[account_id]",
+    "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[operation_id]",
+    "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[context_sha256]",
+    "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[start_nonce]",
+    "tests/unit/brain/test_account_operation_control.py::test_already_received_cancel_is_dispatched_before_completed_result_notification",
+    "tests/unit/brain/test_account_operation_control.py::test_second_run_is_refused_without_losing_or_replacing_owned_task",
+    "tests/unit/brain/test_account_operation_control.py::test_shutdown_waits_for_the_owned_operation_without_a_positive_ack"
+  ],
+  "actual_log_sha256": "477642a13ec67fd68e526533d81a8bcb00e06d11914e50b26850e7c8ad22b8fa",
+  "native_cause_limit": "Original native traces contain normalized cleanupunconfirmed, not raw inner Pydantic failure. Source deterministically proves old fixture detector literal violates actual strict canonical Domain result before result report; remedy corrects fixture only. Future runs can expose any additional real errors; no promised GREEN.",
+  "affected_consumer_analysis": {
+    "rig_uses": "Five module test functions call local rig which constructs OperationData; no external import/consumer of this class or module rig found in exact2284 frozen tests tree.",
+    "changed_path_reached": "Four foreign-cancel parameter cases, one already-received cancel precedence, one second-run retention, one shutdown-waits case: exact failed7. All release successfully through OperationData.execute result construction.",
+    "passed_guard_not_affected": "test_unconfirmed_result_retains_owned_task_and_blocks_replacement sets transport.fail=True before task starts. OperationData.execute raises declared RuntimeError immediately after release BEFORE calling root_terminal or evaluating changed literal. It tests genuine task debt route and cannot have passed due invalid detector result. No extra rerun justified by changed input.",
+    "other_passed_guards": "Actual native wrong-runnerUID test uses AccountOperationClient.execute, never OperationData/rig. Native clock domain/descriptors, feature negative cases and trusted finite budget test never call OperationData. Their inputs remain unchanged.",
+    "additional_literal_selectors": []
+  },
+  "minimum_next_scope": "Failed7 only on immutable actual b715 source plus this sole WHOLE fixture overlay; revalidate source/archive/manifest before/after. No replay320, no full344/phase acceptance.",
+  "qualification": "DATA queues and fake approval-shaped result do not establish native Root/Core/session effects. All native environment rules/Root policies remain unchanged. No tests, imports, source/branch/HANDOFF edits by reviewer."
+}

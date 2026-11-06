@@ -1,0 +1,151 @@
+{
+  "status": "DESIGN_PREFLIGHT_NOT_ACKNOWLEDGED_NO_IMPLEMENTATION",
+  "base_actual": "76ee875d79e3eb2f529c5eecc1f0ec8f7c6a788c",
+  "effective_plan_hashes": {
+    ".cache/brain-design/PLAN.md": "c588a63edf99ea01bb27a813451f146785e800fd7e0fbd63a33059612b22cbdc",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "effective_inputs_held": true,
+  "scope_sources": [
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "lines": "B6:859-949; AM6:1567-1571",
+      "contract": "Runner NEVER retries; AM6 actual attestd1120 owns CLI via Root helper, native provider UID/HOME custody."
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "section": "4.4 PA1; P0 accepted factual disposition preserved",
+      "contract": "Native peer/Clock/process-birth checks stay mandatory; no new key/grant/PID0 weakening."
+    },
+    {
+      "path": "CONTRACT.json",
+      "sha256": "6e8f40c992963b9c81a082c6c21bd485838fe42221b76f7e27daa982c1c23c1d",
+      "contract": "Frozen V4 original request/deadline/Root terminal schemas unchanged; retained claim permits lookup only, no new effect."
+    },
+    {
+      "path": "CURRENT_896_RETAINED_LOOKUP_PRODUCER_AUDIT_E11.json",
+      "sha256": "3730b7b7524f12bfca8288523b0a0a0775f964912459bc68e413ab026bc1bbc7"
+    }
+  ],
+  "separation": {
+    "exists": "Core retained_action journal outcome; claim RETAINED_IDENTICAL; closed terminal cancellationACK; UID current-process exact owned clean result/ACK registry. Preserve all.",
+    "missing": "Durable Root terminal discovery and authenticated ownership rehydration after Helper/CoreACK loss or attestd restart. Never infer from genericCOMMITTED or runner report."
+  },
+  "proposed_literal_schemas": {
+    "RootLookupRequestV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "nonce",
+        "request",
+        "core_dispatch_claim_sha256"
+      ],
+      "fields": {
+        "format": "literal helper.account-operation.lookup.request.v1",
+        "nonce": "existing Nonce strict type; fresh transport correlation only",
+        "request": "exact original AccountOperationRequestV1 including four original boot/time/deadline DATA fields; action stays RUN inside original historical record, outer verb LOOKUP only",
+        "core_dispatch_claim_sha256": "Sha256Hex exact original fsynced claim; not caller authority"
+      }
+    },
+    "RootLookupReplyV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "nonce",
+        "request_sha256",
+        "core_dispatch_claim_sha256",
+        "state",
+        "root_claim_sha256",
+        "terminal_sha256",
+        "terminal"
+      ],
+      "fields": {
+        "format": "literal helper.account-operation.lookup.reply.v1",
+        "nonce": "exact incoming nonce",
+        "request_sha256": "SHA256 exact original canonical request bytes",
+        "core_dispatch_claim_sha256": "exact original claim digest",
+        "state": "FOUND|ABSENT|UNRESOLVED",
+        "root_claim_sha256": "Sha256Hex|null; verified persisted initialclaim digest",
+        "terminal_sha256": "Sha256Hex|null; SHA256 exact persisted terminal bytes",
+        "terminal": "exact existing RootAccountOperationTerminalV1 object|null; never regenerate phase/exit facts"
+      }
+    }
+  },
+  "reply_invariants": [
+    "FOUND iff exact persisted initialclaim+canonical full ordered phase/terminal chain verified; request/context/policy/installation/Coreclaim/provider/account/operation/start_nonce identity exact. Result bytes/digests immutable. FOUND is historicalDATA, not automaticclean/activation.",
+    "ABSENT iff complete trustworthy native namespace scan shows no initialclaim and no orphan phase/terminal; all optional fields null. ABSENT never grants retry/NONE_PROVEN/newHuman approval.",
+    "UNRESOLVED for initialclaim without finalterminal/orphan/corrupt/foreign identity/unsupported version; never synthesize successful/REFUSED physicalterminal. Native authentication/schema failures hardrefuse channel, not ABSENT.",
+    "FOUND UNKNOWN/UNCONFIRMED remainsUNKNOWNheld; lookup cannot improve original physical cleanup. Snapshot/read races failclosed; no file truncation/repair/delete/newRootclaim."
+  ],
+  "native_transport": {
+    "proposal": "Separate closed LOOKUP purpose on existing authenticated UID1120\u2192Root0 helper channel, same positivePID/birth/nativeClock peer checks, framing/caps and existing explicit transport deadlines. No STATUS/CALL/RUN dispatch alias, no child spawn, no new socket/mount/key/UID. Root helper admission separates LOOKUP before operation admission/effect branch.",
+    "producer_proof": "Root helper reads root-owned original journal namespace by deterministic identity, held directory/FD owner/mode/no-symlink/singlelink/fileidentity guards. NativeRoot channel receipt binds exact reply bytes+nonce to owned HelperSession; EOF/terminal/drain/reap must finish even with no CLI.",
+    "deadline": "Original operation expires may be past; that authorizes no new effect and is never renewed. Read-only RPC consumes existing explicit channel/frame/cleanup budget, no guessed timeout/default/modelbudget. Actual helper API currently operationdeadline-linked: exact existing usable transportbudget producer must be demonstrated at implementation preflight or remainHELD; do not silently extend30s.",
+    "topology": "CoreRW/RootRO operation category physical provisioning remains existing OPENdebt; no RootROmkdir. Durable root journal independentRootcustody must be rechecked from actual install/release, never caller path."
+  },
+  "Core_contract": {
+    "request_lookup": "Dedicated native UID1120 completion-recovery/current-history endpoint must bind exact original request+DISPATCH_CLAIMED journalprefix, not require old active permit or mint one. New recovery method only; current/admit/claim checks unchanged.",
+    "completion_recovery": "Core accepts only actual authenticatedUID1120 completion carrying verifiedRoot provenance rehydrated by HelperClient, full original request/claim+canonicalresult digest matched to journal. Existing complete may be reused only if exact historical owner recovery can be proven; missing pending afterCore restart currently cannot be replaced by callerDTO. Narrow purpose-specific replay resolver required, no _pending insertion from wire.",
+    "effects": "Terminal remains history. Recovery never activates/readds/deletes HOME/reissuesRUN. UNKNOWN staysheld; positive effect history can close exactold debt only with original verifiedcleanup and retirement checks; newerop/current untouched. CANCELLED positive neverAPPLIED."
+  },
+  "APIs_proposed_by_owner": {
+    "p6Root": [
+      "AccountOperationOperator.lookup(original_request,core_claim,nonce,native_peer)->RootLookupReplyV1",
+      "verified_root_terminal reader (private) reuses journal prefix verification, no run() call",
+      "brain_spawn_helper._account_operation_lookup distinct closed dispatcher"
+    ],
+    "UID": [
+      "AccountOperationLookupRequest/Reply strict mirrors in account_protocol.py",
+      "HelperClient.lookup_account_operation(...)->OwnedRetainedAccountOperationResult; exact nativeHelperSession reply registry, unsafeCtor/decodedDTO cannotqualify",
+      "AccountOperationCoreRpc.lookup_history and complete_retained exactnativebound history; claim(FRESH) unchanged",
+      "HelperAccountExecution.reconcile_explicit(...); no automaticRUN retry/no modelspawn"
+    ],
+    "E11": [
+      "Domain closed lookup DATA models/matchingcodecs if publicCoreRPC needed",
+      "AccountOperationOwner.history_request + complete_retained with full replay-derived originalclaim, exactterminal/cancel-retirement fences",
+      "brain_status_rpc distinct UID1120 method; no generalendpoint refactor",
+      "BrainAdmin existingretained_action remains metadata-only; add explicit recovery scheduling only afterRootACK, no implicit effect"
+    ]
+  },
+  "proposed_paths_for_Root_preclaim": {
+    "E11": [
+      "src/trader_domain/brain_wire.py",
+      "src/trader/sys/service/brain_account_operation.py",
+      "src/trader/sys/service/brain_status_rpc.py",
+      "tests/unit/brain/test_account_operation_current_rpc.py",
+      "tests/unit/brain/test_account_operation_journal.py",
+      "tests/unit/brain/test_account_operation_wire.py"
+    ],
+    "UID": [
+      "src/trader_safebox/attestd/account_protocol.py",
+      "src/trader_safebox/attestd/account_core_rpc.py",
+      "src/trader_safebox/attestd/helper_client.py",
+      "src/trader_safebox/attestd/account_execution.py",
+      "tests/safebox/attestd/test_account_execution.py"
+    ],
+    "p6Root": [
+      "deploy/router/brain_account_operations.py",
+      "deploy/router/brain_spawn_helper.py",
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py"
+    ],
+    "Rootserialized_conditional": [
+      "deploy/router/supervisor_image.py",
+      "src/trader_safebox/data/MANIFEST.toml"
+    ]
+  },
+  "scope_blockers_before_coding": [
+    "Root must freeze literalAPI including how exact retainedRoot proof reaches Core after both owners restart; transportnonce alone authenticates channel, not persistent effect.",
+    "Resolve existing expired operation deadline vs separate explicit alreadyregistered read-only transportbudget; no inventedfield/value.",
+    "All proposed paths verified actual76ee Git inventory; Root must assign exact ownership/preclaim before source edits, including serialized image/manifest onlyifnecessary.",
+    "Historical reader draft is reference only; cannot adopt its RUN branch/retainedpositive behavior as lookup or bypass provenance.",
+    "New distinct NETpurpose/grant scope and image changes require owned preclaim+architecture review, no permission inferred from existingACCOUNTOP row."
+  ],
+  "required_meaningful_tests": [
+    "PersistRootterminal then loseack; lookup exactbytes withoutsecondspawn/effect and complete exactoldjournal; originalRUN remainsREQUEST_REPLAYED.",
+    "Restartattestd thenCore independently; exacthistoryprefix/provenance ownershiprecovery, neweraccount/currentuntouched; unknown/orphans/missing/corrupt/refusedrelease failclosed.",
+    "All cleanpositive/CANCELLEDhistory/knownNOTSTARTED relations and UNKNOWNcontrols; no dto/equalbytes unsafeCtor/forgedclaim/nativemismatch/latecancel/deadlinerenewal.",
+    "Root full persisted chain hash/identity drift/readbarrier/mount/file/peer/Clock/noFDleak/EOF cleanup; no rawoutput/credentials."
+  ],
+  "preservation": "No source edits/newlease/native/tests/HANDOFF/Claude10paths. No phaseacceptance or existing gate replay."
+}

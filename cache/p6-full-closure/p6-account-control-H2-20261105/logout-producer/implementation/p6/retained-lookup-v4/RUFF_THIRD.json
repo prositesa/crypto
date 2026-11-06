@@ -1,0 +1,17 @@
+[
+  {
+    "file": "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "file": "deploy/router/brain_account_operations.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "file": "deploy/router/brain_spawn_helper.py",
+    "exit": 1,
+    "output": "too-many-statements: Too many statements (53 > 50)\n    --> deploy\\router\\brain_spawn_helper.py:3060:5\n     |\n3060 | def _account_operation_lookup(  # noqa: C901, PLR0912 - Keep bounded metadata dispatch and send on the same owned socket.\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^\n3061 |     request: bytes,\n3062 |     policy: RootPolicy,\n     |\n\nFound 1 error.\n"
+  }
+]

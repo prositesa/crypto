@@ -1,0 +1,11 @@
+{
+  "command": [
+    "ruff.exe",
+    "check",
+    "--fix",
+    "tests/unit/brain/test_account_operation_journal.py"
+  ],
+  "exit": 1,
+  "stdout": "redefined-loop-name: `with` statement variable `controller` overwritten by assignment target\n   --> tests\\unit\\brain\\test_account_operation_journal.py:347:9\n    |\n345 |         )\n346 |         runtime.bind_account_operation_retirement(owner)\n347 |         controller = BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)\n    |         ^^^^^^^^^^\n348 |         controller.bind_account_operations(owner)\n349 |         before = tuple(entry.line() for entry in journal.replay())\n    |\n\nFound 1 error.\n",
+  "stderr": ""
+}

@@ -1,0 +1,136 @@
+{
+  "status": "AST_ONLY_PASS_NO_IMPORT_OR_EXECUTION",
+  "rows": [
+    {
+      "path": "tests/unit/brain/test_account_operation_control.py",
+      "original_named_nodes": 14,
+      "original_assertions": 34,
+      "AST_exact": true,
+      "new_tests": [
+        {
+          "name": "test_real_worker_lookup_report_does_not_replace_unrelated_owned_run_or_its_cleanup",
+          "cases": 1
+        },
+        {
+          "name": "test_real_worker_foreign_lookup_is_nonfatal_and_cannot_displace_current_metadata",
+          "cases": 2
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_account_operation_current_rpc.py",
+      "original_named_nodes": 19,
+      "original_assertions": 73,
+      "AST_exact": true,
+      "new_tests": [
+        {
+          "name": "test_public_history_after_recovery_reads_original_expired_request_without_pending_or_permit",
+          "cases": 1
+        },
+        {
+          "name": "test_native_wrong_uid_cannot_append_lookup_metadata",
+          "cases": 1
+        },
+        {
+          "name": "test_lookup_metadata_append_and_identical_lost_ack_remain_unknown_and_provider_held",
+          "cases": 1
+        },
+        {
+          "name": "test_lookup_metadata_rejects_foreign_correlations_without_journal_effect",
+          "cases": 4
+        },
+        {
+          "name": "test_lookup_append_failure_does_not_ack_or_make_unknown_provider_ready",
+          "cases": 1
+        },
+        {
+          "name": "test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics",
+          "cases": 2
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_account_operation_journal.py",
+      "original_named_nodes": 10,
+      "original_assertions": 44,
+      "AST_exact": true,
+      "new_tests": [
+        {
+          "name": "test_lookup_history_requires_actual_full_operation_links_not_only_valid_global_hashes",
+          "cases": 2
+        },
+        {
+          "name": "test_lookup_stale_cas_cannot_overwrite_newer_actual_unknown_history",
+          "cases": 1
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_account_operation_wire.py",
+      "original_named_nodes": 16,
+      "original_assertions": 20,
+      "AST_exact": true,
+      "new_tests": [
+        {
+          "name": "test_lookup_closed_control_and_metadata_report_roundtrip_separate_from_run",
+          "cases": 1
+        },
+        {
+          "name": "test_lookup_control_refuses_invalid_or_effect_deadline_fields",
+          "cases": 6
+        },
+        {
+          "name": "test_lookup_report_cannot_claim_effect_or_terminal_stage",
+          "cases": 3
+        },
+        {
+          "name": "test_unsafe_lookup_control_extra_fields_are_not_silently_lost_by_encoder",
+          "cases": 1
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "original_named_nodes": 33,
+      "original_assertions": 201,
+      "AST_exact": true,
+      "new_tests": [
+        {
+          "name": "test_identical_human_replay_queues_distinct_lookup_without_new_human_or_effect",
+          "cases": 1
+        },
+        {
+          "name": "test_identical_human_unknown_lookup_without_current_runner_is_held_without_queue",
+          "cases": 1
+        },
+        {
+          "name": "test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged",
+          "cases": 1
+        },
+        {
+          "name": "test_known_late_unknown_human_replay_emits_no_lookup_or_run_and_keeps_debt",
+          "cases": 1
+        },
+        {
+          "name": "test_actual_runtime_drops_queued_lookup_at_captured_core_frame_deadline_without_send",
+          "cases": 1
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_server.py",
+      "original_named_nodes": 23,
+      "original_assertions": 62,
+      "AST_exact": true,
+      "new_tests": [
+        {
+          "name": "test_real_brain_socket_dispatches_lookup_metadata_only_after_native_journal_persistence",
+          "cases": 1
+        }
+      ]
+    }
+  ],
+  "new_cases": 33,
+  "new_function_selectors": 20,
+  "reserved_parametrize_request": "PASS"
+}

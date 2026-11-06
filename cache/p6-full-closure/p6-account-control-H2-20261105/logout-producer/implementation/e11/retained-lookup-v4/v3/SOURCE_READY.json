@@ -1,0 +1,166 @@
+{
+  "status": "V3_RETAINED_PREFIX_REMEDY_SOURCE_READY_PENDING_INDEPENDENT_DELTA_REVIEW_NATIVE",
+  "base10": "76ee875d7 exactoriginalpinsheld",
+  "extra4_base": "f32470978c839e2dc3ec0c548294e58fe0cbd9ea",
+  "claim33": "2eadf037547e549e935597218ca7239996f209d8",
+  "contract_V4_sha256": "c4f81dc36ea88f4ddff9e4722c10c45cb38a38ae297c74a7a742704c612b3e7f",
+  "lease33_sha256": "4f682ca9627bd1f42040281645f372c2380a0d30c65247e597ebc244d156f4aa",
+  "preserved_first12_source_ready": "8e05c2d6384eca2feca66ac4be4b1a9e995503a97e53035581fb699b477d4948",
+  "effective_plan_hashes": {
+    ".cache/brain-design/PLAN.md": "c588a63edf99ea01bb27a813451f146785e800fd7e0fbd63a33059612b22cbdc",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "pins": {
+    "src/trader/agent/brain/accounts.py": {
+      "original": "911885d035b04485071f918b8a5d9b3c414c6daebaadbb35669e15701aa69931",
+      "candidate": "b6465c90568443c4c850628f3a1b296cd89dd87a188e7a146283a06a4993e603"
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "original": "c5c9b72609f813650f411c5c730fdc7de585f85fbcca213d0fba8b85eadd90a4",
+      "candidate": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb"
+    },
+    "src/trader/sys/service/brain_account_operation.py": {
+      "original": "9bfa7e3fb01cbbcdd834f8863f4337039d0a6e43cd70f07997dc2c6852f08389",
+      "candidate": "c37eb4169ae2b9ee08da7b1b48b2aa1c2abf1e734708788679fa1c681bcbcd51"
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "original": "18b5ae0c0018216502efee2d9045ec3de765d483db321c27f5ac4aa6c46ec43b",
+      "candidate": "d3cf56b11704a58abae7cb60d8116c675817022047e986e0863a412f8e9a733c"
+    },
+    "src/trader/sys/service/brain_status_rpc.py": {
+      "original": "87e0c8cc71d2ec28b5fd79a74d51f0f7c5d7aaf001305bd946846302d6536d12",
+      "candidate": "30785842d24e29c46fe1b33434e82ef9801cc1f8bb42cb0b67a9d0c391e42f13"
+    },
+    "src/trader/sys/service/server.py": {
+      "original": "4297dd2921299989fe9c1b53fd31ab3c6701bfa11226e25e8899d519f57117ce",
+      "candidate": "8281cd990f350e08105e23fa6e879de133d087b7910c5901b37eb1a175984084"
+    },
+    "src/trader_domain/brain_wire.py": {
+      "original": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682",
+      "candidate": "eed3d25ee38421991e07c4805ccdf03774aa5ed2a4e870a212942fa09ef09748"
+    },
+    "tests/unit/brain/test_account_operation_control.py": {
+      "original": "9376a380297971d58b3945d71db0ad0960426306e350efa1020f1e2b3d9a8f31",
+      "candidate": "e1b30976caf98894e9f03160784efd42cd34b447abbffd295d95c31f6992521c"
+    },
+    "tests/unit/brain/test_account_operation_current_rpc.py": {
+      "original": "3559b62dda16abdbd6f1138f1e8ba65bd783455d221ddfcdd19f6ab9bde9a555",
+      "candidate": "d04935a4da4b18bb2bba48182f4b5c8d750ffae9c92dfd24880850f97c600742"
+    },
+    "tests/unit/brain/test_account_operation_journal.py": {
+      "original": "e261eddabcdae82b13d1ac184ceaa14c61977d59fdbd0838ffb5c18032b9c65e",
+      "candidate": "45f2cc69a11d1f06aae26e6a6ccfe4633661dc6dc0fa1a21955dd4269f52a09d"
+    },
+    "tests/unit/brain/test_account_operation_wire.py": {
+      "original": "be51cfd076c8fe95d70166ad9e421227b17ee1d9e2c124473c3949aeeedbbc04",
+      "candidate": "1dfafe18684d1fed5f5ab2d3c6fee967a3226bfffae5f36baee3048e24b824e8"
+    },
+    "tests/unit/brain/test_admin.py": {
+      "original": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd",
+      "candidate": "a86caacf6d7434da747afb705e593271e2a94e07ca518ca2ccb8cca8fe54bd8e"
+    },
+    "tests/unit/brain/test_admin_accounts.py": {
+      "original": "6fcd6804a827043a2da4949504c032ec42a6901b89693c0ad5e916bd4882e381",
+      "candidate": "6d269e321ad082b829cebe321d4e1191e4424d37f66053452b1fe686bf4b636e"
+    },
+    "tests/unit/service/test_server.py": {
+      "original": "d0fb5d1e2cdc6fa384f32c5dca62fdd133bc2cfbf0f9e0fbad0b867aa34b952d",
+      "candidate": "bdd170b277ef06fd1cda3758a9cc1487adf193510a28ff2d3437488f7181023f"
+    }
+  },
+  "scope": {
+    "production": 7,
+    "whole_tests": 7,
+    "all_added_lines": 2647,
+    "all_deleted_lines": 56,
+    "all_changed_lines": 2703,
+    "global400cap": "NOT_APPLICABLE_WRONG_SCOPE_PREVIOUSLY_CORRECTED"
+  },
+  "checks": {
+    "Ruff14": "GREEN",
+    "format14": "GREEN",
+    "strictmypy14": "GREEN",
+    "static_artifacts": "static-third-{0,1,2}.json",
+    "old_assertions_AST_exact": 606,
+    "new_cases_UNRUN": 57,
+    "new_functions": 34,
+    "test_import_pytest_native_execution": "NONE",
+    "proof_sha256": "bada66404bcc55a867febc9f676957c8a0190119bb8e744cf4638c67456d6418",
+    "all_V2_test_named_AST_exact": true,
+    "V2_assertions_AST_exact": 811
+  },
+  "whole_new_ingress": [
+    "ActualHUMANsame-requestreplay beginsprivatepurposeentry beforeFIRSTSettingsFile.check/nativeprefixdecode; ONECoreBrainSettingsframe+sameClockabsoluteDeadline coversfilechecks,fullprefix,lookupregistration,freshAccountBookprojection/retryvalidation/digest,typedreply",
+    "SettingsFile abort-only callbackguardstruefile/line/read_entryfrontier; AccountBook abort-only mode guardsofdecode,constructorrecords,nestedduplicateREMOVEchainactualread/link/semanticchecks,allaccount/activationdigestrows; callbackValueError/RRE OUTSIDEparseerrorhandlers",
+    "DefaultNone constructors/eligibility/hash algorithms ASTexact afterabort-onlynormalization; AccountBook.of defaultNone branch ORIGINAL_ASTexact, preservingoldsubclasscallshape; legacy_action_reply/retained_action/_entries/_closed_terminal/_record/recover ASTexact",
+    "Unknownempty mayqueueoneLOOKUP/currentexistingprovidersession; knownUNKNOWNresult+TERMINAL returnsalreadyretainedmetadata; UNKNOWNneverAPPLIED/TERMINALpromoted/debtcleared",
+    "Metadataentry abort afterschedule rollsbackonlyexactNEWlookuprow/controlobject, preservesold/unrelatedqueues/RUN/status/physicalcleanup debts; missingrunnerHELD/noqueue; expiredrelaydiscarded",
+    "UIDnativeCore1001+Root0 ownerregistry stillrequired; receivedLOOKUP_RESULT isDATAonlyagainstactualfsyncedUNKNOWNentry, neverappend/activate/clearphysical/Coredebt",
+    "Originalhistoricalrequest/Coreclaim/Rootterminalsha immutable; freshcurrentHELLO/providertransport maydiffoldaccount/startnonce; originaleffectdeadline neverrenewed"
+  ],
+  "default_algorithms": {
+    "status": "STATIC_AST_PASS",
+    "AccountBook_default_constructor_retry_digest_algorithms_exact_after_abort_only_normalization": true,
+    "AccountBook_of_defaultNone_branch_original_AST_exact_excluding_docstring": true,
+    "SettingsFile_check_default_algorithm_original_AST_exact_after_abort_temps_normalized": true,
+    "legacy_BrainAdmin_action_reply_AST_exact": true,
+    "callback_return_never_used_as_proof": true,
+    "actual_project_source_edits": false,
+    "test_execution": false
+  },
+  "source_context": "Actualfrozen76ee nativepack plusown14 anddeclared frozenUID12 staticdependency; NOTpureGit/acceptedproductionassembly; Rootrepinscurrentmainbeforeadoption",
+  "static_UID_dependency": {
+    "status": "STATIC_ONLY_NOT_ADOPTION",
+    "source_ready_sha256": "d2dd92c447de4c31da0b8b71dee5bbcf9ae08d1e84847c98370c6512a0e9361e",
+    "pins": {
+      "tests/safebox/attestd/test_account_execution.py": "50d167d5144cde74f637cbb0c0d047b196b737e7fcd13ab000fb10ee387ed2e9",
+      "tests/safebox/attestd/test_helper_client.py": "9bd313e2a40a492ff0424de4a1cc46cd8fc853f306b08d1fb00804c205636942",
+      "tests/safebox/attestd/test_protocol.py": "34dd198ea5c1c91bfa166c29090c719a579c37f943ef9d793675216046f5fab0",
+      "tests/safebox/attestd/test_server.py": "383ac2368a6b8d31284c6ce72d74b4135d15f92e8df2138d2cda2ecc8aa02855",
+      "src/trader_safebox/attestd/account_core_rpc.py": "c3a0385bc9389ddc52906ba18b3a2166ff42fd57586982d2e0cc22eecfe25e43",
+      "src/trader_safebox/attestd/account_execution.py": "f313c995a3ffdcd49b5bfb6e37c5dfa0968c1837ecf1387a05c709963e3104cd",
+      "src/trader_safebox/attestd/account_protocol.py": "3dba1982d2f7e759cd4b55ebbd15b9fd557a70b7b2786db12fbb161b691a9646",
+      "src/trader_safebox/attestd/helper_client.py": "4a49bbc78ca6dba75faf6b22ebae039625b7edfa93ec47639aa916bdd6fffd5d",
+      "src/trader_safebox/attestd/protocol.py": "7a2aa60ac2362fe988c0c6b16d47b873262a7d14a628967d84932b35e0dc22d5",
+      "src/trader_safebox/attestd/server.py": "20b6cffcdc430a70aaad5e271cb70b5bb808866367234c2f69ba7ba2b3e6c1ed",
+      "src/trader_harness/supervisor/account_control.py": "b3517fe0d0f041d505e6e24ad7acd92855b08dba26d194bb3013e72f7622dd66",
+      "src/trader_harness/supervisor/control_worker.py": "47069452771fd348ca1a89ed46faba09325ad8405b76b7406a55bab62e1920e2"
+    }
+  },
+  "causal_needed": [
+    "ActualAdminHUMANreplay firstdecodeexpiry [settings] and[accounts] are meaningfulOLDpublichandle API witnesses onpreserved8e05 cohort+WHOLEV2tests; no newtestAPIcallmissing, oldprelude/replyeagerparse shouldfailzero-queue/noACK oracle; RootmustfreezeexactcompositionbeforeNative",
+    "Booknewabort API absence onoldAccountBook is missingproducerONLY, notregression/nativecausalproof; doNOTrunwhole50againstmissingnewmodels/APIs",
+    "OptionalchangedCoreBrainServer olddispatch counterfactual usesnewcohort+OLDserver only andrealAF_UNIXtest, notpureGit; no executionbyE11"
+  ],
+  "limits": [
+    "All57newcasesUNRUN; no native Core1001/UID1120/Root0/mount/Clock/processbirth/factory proof from DATA seams.",
+    "Snapshotcopy/sorting/oneencode-decode/canonicalhash/fsync/kernelIO cannotbepreemptedmidcall; checkbeforeafter refusesoverrun, no hardwall guarantee",
+    "OlderlegacyAdmin/STATUS/history/journalappend-dayroll-checkpoint/state-digest paths unchanged andnotclaimedfinite/closed; newlookupentryonlycooperativecompletefrontier",
+    "Rootserializedimage/MANIFEST/purposegrants/currentcombinedarchitecture/currentwholegates/independentintegratedreview/verifiedmerge/full5/6 allOPEN; preserveallpreviousRED andboundedpasses",
+    "Separate historical recover(REVOKED) retirement-field-to-UNKNOWN schema edge observed in unchanged old code; not modified or claimed valid/closed here, no native cause attribution."
+  ],
+  "next": "Rootcomposeactual33/frozenproposalwithcurrentinputs, independentintegratedbatchreview thenmeaningfulcausal/changednative scopes; no ordinarysource/adoption/branch/HANDOFF changesbyE11.",
+  "parent_V2_source_ready_sha256": "54608564a5abb9e9a6667bf137201b516fe2d984975221bb1541f70c21955684",
+  "review_finding": "CORE-LOOKUP-RETAINED-PREFIX-01",
+  "changed_vs_V2": [
+    "src/trader/sys/service/brain_account_operation.py",
+    "tests/unit/brain/test_admin.py"
+  ],
+  "repair_design": [
+    "Full semantic per-operation prefix before ANY new bounded retained reply; immutable actual HUMAN/add lineage, order, deterministic operation ID, every previous link/stage/publication/request/claim/result checked on SAME verified entries/check/deadline.",
+    "Claimed knownUNKNOWN/TERMINAL reuse actual strong lookup-history validation/native old-permit absence; TERMINAL additionally actual clean-terminal relation. No caller DTO closure/debt authority.",
+    "Actual early INTENT/PUBLISHED/REVOKED/unclaimedUNKNOWN remain retained DEFERRED, never schedule Root lookup or invent dispatch claim; empty claimedUNKNOWN alone schedules.",
+    "Legacy retained_action/recover/record and original wire/schema/hash/budget unchanged."
+  ],
+  "repair_tests_UNRUN": [
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_actual_admin_retained_known_result_requires_full_sealed_operation_lineage",
+      "cases": 6
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_actual_prepare_failure_early_unknown_replay_is_deferred_without_dispatch_or_lookup",
+      "cases": 1
+    }
+  ]
+}

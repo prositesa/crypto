@@ -1,0 +1,53 @@
+{
+  "status": "DRIVER_EXTENSION_PROPOSAL_ONLY; ALL4_MANUAL_CASES_UNRUN; DO_NOT_RUN_BEFORE_ROOT_REVIEW",
+  "actual_driver_sha256": "036ac2e2ef38e720a8b25c57ebec9a6d4e2f89ee0cb11fb246b28920029d2aa2",
+  "proposal_sha256": "74c483e44953654183a2957b2f269163d8e0548fd290ad403a79fadb6220e58b",
+  "patch_sha256": "b091e6c21e2f632a9e0306ee8f6296e304fa07f3da3c3a4a13cf82ae0ac76716",
+  "source896_head": "896d459aa1c227ff41249963f71053e9616aa23c",
+  "source896_manifest_sha256": "e18a5030875359834634f997bb8faca05826bf8a7cf131cef1a7845d8608b02d",
+  "source896_zip_sha256": "3193c693236599caec7295b8e1a005d432dcf15f349ca9f251970a2473bafdc4",
+  "manual_source_pins": {
+    "tests/safebox/attestd/test_helper_client.py": "d3ad9426545c6fa2a37fe870a096ce8d8e189f9d3308c8723b6acfcb38a3ea33",
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": "9cb9e320b7a5d6b22fa5cffe0eb0fdaac76f18c2af40c204e16594de2854a886"
+  },
+  "existing_driver_can_execute": "NO: missing CASES aliases, modules emit no JSON report so existing bool(report) qualification fails. Existing public __main__ flags already invoke exact two cases each; no new test/module API needed.",
+  "exact_existing_invocations": [
+    {
+      "module": "tests.safebox.attestd.test_helper_client",
+      "argv_flag": "--root-no-start",
+      "controls": [
+        "authenticated-local-refusal",
+        "authenticated-local-refusal-caller-cancel"
+      ],
+      "proposed_driver_case": "helper-no-start"
+    },
+    {
+      "module": "tests.unit.deploy.test_brain_account_operation_lifecycle",
+      "argv_flag": "--root-storage",
+      "controls": [
+        "one-shot-storage",
+        "retained-claim-orphan-history-refusal"
+      ],
+      "proposed_driver_case": "account-root-storage"
+    }
+  ],
+  "source_tests": {
+    "helper": "_root_authenticated_local_no_start_case(False/True): actual Root0 positivePID native peer, protected Root socket path and same exception/no-write/owned pending checks, then owned fixture cleanup. Runs native x86 Docker Root only. Does NOT prove UID1120 caller or officialCLI.",
+    "p6": "_root_storage_case plus _root_replay_fence_case: real Root-only immutable claim/history storage, one-shot no-replace publication, pinned descriptor/directory/leaf swap refusal/double-close safety, retained unknown/orphan history cannot restart. DATA-only policies/tokens explicitly not operation admission; no credential/effect proof."
+  },
+  "proposal_semantics": "Two new aliases run SAME existing module flags through unchanged runpy. Only after natural module return (both assertions complete) emit one exact bounded supplemental report; assertion/SystemExit failure skips report and stays nonzero/unqualified. Same immutable image ID, native x86/Python/snapshot/runexit/sourceZIP guards and policy7branch retained; extra native.complete==true/exactreportkeys+controls required for new cases. No positive Root constructor/caller DTO approval.",
+  "retained_prefixes_added": [
+    "helper-no-start-",
+    "brain-operation-storage-",
+    "brain-operation-replay-"
+  ],
+  "retained_truth": "Actual current tests remove owned temporary roots on success, so successful retained tar can be empty. On failure preserve any matching isolated-prefix remnants before container retirement; never claim absent files were archived. Existing policy7 retained prefix/branch exact preserved.",
+  "snapshot_basis_blocker": "Existing driver target must be inside canonical .cache/p6-full-closure and contain source/, frozen.zip, manifest.files, archive_sha256 and file_count. Source896 current archive is under continuation, named source.zip, manifest has no file_count: do not pass it unchanged or relabel2284Git as2283exec. Root must prepare reviewed driver-compatible immutable snapshot preserving original archive/manifest identity, full intended inventory and existing bootstrap exclusion accounting. Native snapshot files/skipped must exactly match declared execution inventory; mismatch remains refusal.",
+  "proposed_future_driver_argv": [
+    "C:/Python314/python.exe -I <reviewed-driver> <reviewed-compatible-source896-snapshot> P6-HELPER-NOSTART-896-X86 helper-no-start",
+    "C:/Python314/python.exe -I <reviewed-driver> <reviewed-compatible-source896-snapshot> P6-ACCOUNT-STORAGE-896-X86 account-root-storage"
+  ],
+  "no_replay": "Do not replay original policy7 or other existing GREEN controls without changed affected input; leave old driver/receipts intact.",
+  "bounded_safety": "No run performed, Docker inspected, image built/deployed, actualdriver changed or gate/skip/ARM policy relaxed. Source AST parse only. Native Root storage fixtures use random isolated /run trees with no real credentials/userdata.",
+  "old_policy7_branch_exact": true
+}

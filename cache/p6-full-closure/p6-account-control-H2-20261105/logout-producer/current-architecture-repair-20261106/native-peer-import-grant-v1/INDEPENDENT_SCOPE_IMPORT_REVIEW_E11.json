@@ -1,0 +1,15 @@
+{
+  "status": "CLOSED_BOUNDED_SOURCE_0_FINDINGS_NATIVE_ACCEPTANCE_OPEN",
+  "original": "1563e4c2c28c414b909f7744248fca4d5b23a1e96831764bb245c3e808b59a4b",
+  "candidate_and_actual_c188": "615515ecfa730fe69f42b1e8290dfc8f915cf712e2972db2d3e006c56891cfd0",
+  "actual_consumer": "9bfa7e3fb01cbbcdd834f8863f4337039d0a6e43cd70f07997dc2c6852f08389",
+  "single_AST_delta": "exact fixed-file SCOPE-NET imports socket Grant only; removing it produces original whole module AST exactly",
+  "native_consumer": "actual complete accepts supplied AF_UNIX SOCK_STREAM; kernel SO_PEERCRED uid1120 checked and reread; no removed peer guard",
+  "limits": [
+    "This is permission widening classified CORE/TW7/SafeBox as applicable; not gate waiver.",
+    "Negative probes packet covers wrong-file socket, same-file subprocess/keyring and socket.create_connection; four AST probes only, not native network/security proof.",
+    "Packages/PINNED/functions/all other grant AST exact; no new destination/socket-call/process/credential grants.",
+    "Saved SDK context failures remain historical; native architecture/current fullgate/runtime purpose/peer/topology remain OPEN."
+  ],
+  "test_execution": false
+}

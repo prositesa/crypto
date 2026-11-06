@@ -1,0 +1,68 @@
+{
+  "status": "ROOT_RELEASED_EXCLUSIVE_TO_CLAUDE85437152; reserved goals not active progress until Claude announces branch",
+  "source_base_PR48": "429c5acfb8c74e88910f8e609a49f359aa25e081",
+  "review_sha256": "4cbfce077eaedd41909cd655a7bd7fccf4a020d92c9fe19013ed8d576cd89945",
+  "Root43_union_sha256": "6ebdd23540211258c4af08e7002136064380983f2ca91b47b849b664d9a18ed1",
+  "released_source_test_pins": {
+    "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+    "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+    "scripts/container_checks.py": "53ec803fc41919b10d4641a36da8aa159eca8908836cd91e33ecd1a16a539250",
+    "src/trader_harness/supervisor/attest_result.py": "a1922f0bcdbad9fa4e44d98884fae39eb527d17a8f9ecbf5421cf2b4d669a39f",
+    "src/trader_safebox/attestd/signin.py": "7d8d92793c1a76d065c216c03ee9132c21b6b24d7f674fc55f3df535e9d82d50",
+    "tests/safebox/attestd/test_signin.py": "1efe43a764ebef9749c807cb80319c0855a30619660a1c0a9ae3a10d8584dd49",
+    "tests/unit/brain/test_attest_result.py": "6026a39fff1b92bbeb6a801f9fee4e4c598ce574e2e86579467ba18fb033516b",
+    "tests/unit/deploy/test_brain_startup_coordinator.py": "bd01e3acf6b58dfc8de1003440d291e448f824dbddf7ca9a280f8a8ae7f55e9d",
+    "tests/unit/deploy/test_container_checks.py": "9a46385602d9e444135fd8fdd8c90170a00e2b642d22c88968d28e85fda1edd6",
+    "tests/unit/deploy/test_supervisor.py": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6"
+  },
+  "goals": [
+    {
+      "goal": "P6 sign-in cleanup containment",
+      "findings": "review confirmed[2]",
+      "paths": [
+        "src/trader_safebox/attestd/signin.py",
+        "tests/safebox/attestd/test_signin.py"
+      ],
+      "contract": "Post-terminal cancel/disconnect must not cancel owned cleanup, latch unrelated HelperClient or leak provider lease. No helper_client edit released; coordinate any actual required ABI extension with Root. Finding[4] remains separately unverified, no real sign-in/credential output inference."
+    },
+    {
+      "goal": "P6 strict attested result classification",
+      "findings": "review confirmed[9]",
+      "paths": [
+        "src/trader_harness/supervisor/attest_result.py",
+        "tests/unit/brain/test_attest_result.py"
+      ],
+      "contract": "An attested CallKind without genuine attestation must not become CallOutcome.OK; preserve closed refusal/unavailable and original callback/identity rules."
+    },
+    {
+      "goal": "P6 supervisor SSH availability",
+      "findings": "review confirmed[26,27]",
+      "paths": [
+        "deploy/router/supervisor.py",
+        "tests/unit/deploy/test_supervisor.py"
+      ],
+      "contract": "Keep SSH supervision available on actual Core-writable bad clock.mark/managed-path and log/status/mark write failure. Product clock/custody/effect readiness stays fail-closed; no healing unexpected paths, broader kill rights or fake state."
+    },
+    {
+      "goal": "P6 provider renewal busy isolation",
+      "findings": "review confirmed[29]",
+      "paths": [
+        "deploy/router/brain_startup_coordinator.py",
+        "tests/unit/deploy/test_brain_startup_coordinator.py"
+      ],
+      "contract": "A legitimately busy provider must not abort renewal for every provider or invent a fresh observation for the busy one. Keep actual lease expiry/policy/native observation constraints and Root parent publication API."
+    },
+    {
+      "goal": "P6 full image input identity",
+      "findings": "review confirmed[31]; preflight f7140468",
+      "paths": [
+        "scripts/container_checks.py",
+        "tests/unit/deploy/test_container_checks.py"
+      ],
+      "contract": "RESERVED AFTER Root publishes current operator/context parent. Bind all actual Docker/context source inputs and COPY aliases plus exact four locked wheels to actual typed context provenance and native census. Existing context-manifest producer reused; missing context/wheel proof cannot pass. Any internal receipt/schema change must be strict/versioned with preserved historical receipts and reviewed consumers. Root retains Dockerfile/build_image_context/MANIFEST. No target emulation/new image deployment or opaque artifact==wheel proof."
+    }
+  ],
+  "no_overlap_with_Root43": true,
+  "rules": "Claude creates claimed disjoint stacked branches/PRs from current PR48. Never pushes to Root branch. One concrete reviewable goal per PR; causal/focused/native/current-gates and ONE integrated review retained. Root alone adopts with ordinary verified parent merges into PR48. Already accepted source/checks reused; changed/failed/concretely affected scope only.",
+  "no_user_decision_recopy": "User turn-taking/today instruction already recorded by Claude in41f9912f8; Root ACKs it in place, not a duplicate amendment."
+}

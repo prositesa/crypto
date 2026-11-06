@@ -1,0 +1,53 @@
+{
+ "label": "P5-FINANCIAL-OWNER-B7-PR95-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_financial_owner.py::test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics[native_conflict-fill]"
+ ],
+ "started_utc": "2026-11-06T00:43:31.661057+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 168876,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.3,
+   "tail": "{\"files\": 2050, \"directories\": 183, \"skipped\": 0}",
+   "files": 2050,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 7.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 89.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 6
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_financial_owner.py::test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics[native_conflict-fill]",
+      "kind": "failed",
+      "fingerprint": "8500d1913279a5f3eba4a98ef59c775969134c1b44e08764067386ff0171644c",
+      "lines": [
+       "E               ValueError: E2_QUANTITY_MISMATCH"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "path": "tests/unit/brain/test_account_operation_control.py",
+    "exit": 0,
+    "format_exit": 0,
+    "output": "All checks passed!\n1 file already formatted\n",
+    "sha256": "7a95f3d11e6e42793e562f48cd3bbd640c0afb90c6403a81f853d7bc85b79dc6"
+  },
+  {
+    "path": "tests/safebox/attestd/test_account_execution.py",
+    "exit": 1,
+    "format_exit": 0,
+    "output": "too-many-statements: Too many statements (54 > 50)\n   --> tests\\safebox\\attestd\\test_account_execution.py:786:5\n    |\n785 | @pytest.mark.parametrize(\"cancel_kind\", [\"event\", \"caller-task\"])\n786 | def test_late_cancel_does_not_discard_exact_clean_complete_ack_or_retain_slot(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n787 |     monkeypatch: pytest.MonkeyPatch,\n788 |     cancel_kind: str,\n    |\n\ntoo-many-statements: Too many statements (52 > 50)\n   --> tests\\safebox\\attestd\\test_account_execution.py:790:15\n    |\n788 |     cancel_kind: str,\n789 | ) -> None:\n790 |     async def exercise() -> None:\n    |               ^^^^^^^^\n791 |         execution, profile, request, result = _terminal_owner_data(monkeypatch)\n792 |         rpc, helper = execution.current, execution.helper\n    |\n\nFound 2 errors.\n1 file already formatted\n",
+    "sha256": "2b0813d74414e03c3ce8424b8539bd2fdf83337d4473fbb4d3fda614fc5883b4"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_core_rpc.py",
+    "exit": 0,
+    "format_exit": 0,
+    "output": "All checks passed!\n1 file already formatted\n",
+    "sha256": "0ee913881dd0e518dc392b2b5f0f9f7e0fb71e4b8133e6bd9d8a826afa8628c2"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_execution.py",
+    "exit": 0,
+    "format_exit": 0,
+    "output": "All checks passed!\n1 file already formatted\n",
+    "sha256": "ae65a151abb8672a105ca3c866e86f690045553c15297eb6d1bb57677863cc72"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_protocol.py",
+    "exit": 0,
+    "format_exit": 0,
+    "output": "All checks passed!\n1 file already formatted\n",
+    "sha256": "41ba13dfa42e5725358b1008f3f8c6d3b7574ee9856ef4f0594c7e9290904cd3"
+  },
+  {
+    "path": "src/trader_safebox/attestd/helper_client.py",
+    "exit": 0,
+    "format_exit": 0,
+    "output": "All checks passed!\n1 file already formatted\n",
+    "sha256": "e8aa42aed5082c00d1f8bbc7e3e47081677a8962dd159ef26f1bfa1beae02b61"
+  },
+  {
+    "path": "src/trader_safebox/attestd/protocol.py",
+    "exit": 0,
+    "format_exit": 0,
+    "output": "All checks passed!\n1 file already formatted\n",
+    "sha256": "7ec3a7be956cf4d08043f1951d363506262e83d0ce3966cff54b343d13113f78"
+  },
+  {
+    "path": "src/trader_safebox/attestd/runtime.py",
+    "exit": 0,
+    "format_exit": 0,
+    "output": "All checks passed!\n1 file already formatted\n",
+    "sha256": "f53e567ea1f4d51509f07996cc6dc3544f68d86a5dad641837d99a3c8a995929"
+  },
+  {
+    "path": "src/trader_safebox/attestd/server.py",
+    "exit": 0,
+    "format_exit": 0,
+    "output": "All checks passed!\n1 file already formatted\n",
+    "sha256": "df80425e06245bad73edb3899acf0170a31f7c7af5419ad5c488e94843820d85"
+  },
+  {
+    "path": "src/trader_safebox/attestd/spawn_profile.py",
+    "exit": 0,
+    "format_exit": 0,
+    "output": "All checks passed!\n1 file already formatted\n",
+    "sha256": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956"
+  },
+  {
+    "path": "src/trader_harness/supervisor/account_control.py",
+    "exit": 0,
+    "format_exit": 0,
+    "output": "All checks passed!\n1 file already formatted\n",
+    "sha256": "9629b0f86bc5b20ec59479ef3111920654d3e1a79276d67e022ad261baa22f6c"
+  },
+  {
+    "path": "src/trader_harness/supervisor/control_worker.py",
+    "exit": 0,
+    "format_exit": 0,
+    "output": "All checks passed!\n1 file already formatted\n",
+    "sha256": "530ab33e6b91eb5c1b6a6ef3d9e3e98583f722ca5a6405ff045fa2ccfade7da4"
+  }
+]

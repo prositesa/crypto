@@ -1,0 +1,120 @@
+{
+  "status": "HOST_STATIC_AST_ONLY_NO_EXECUTION",
+  "nodes": {
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": {
+      "changed_original_named_nodes": [],
+      "new_nodes": [
+        "_lookup_original_data",
+        "test_lookup_wire_keeps_original_expired_request_data_distinct_from_effect_authority",
+        "test_lookup_dispatch_refuses_caller_policy_before_any_read_or_effect",
+        "_lookup_terminal_data",
+        "_root_lookup_prefix_case"
+      ]
+    },
+    "deploy/router/brain_account_operations.py": {
+      "changed_original_named_nodes": [],
+      "new_nodes": [
+        "lookup_request",
+        "_HistorySnapshot.__init__",
+        "_HistorySnapshot.names",
+        "_HistorySnapshot.read",
+        "_HistorySnapshot.recheck",
+        "_HistorySnapshot.close",
+        "_history_json",
+        "_history_terminal",
+        "_history_receipt",
+        "_history_capture_failure",
+        "_lookup_prefix",
+        "AccountOperationOperator.lookup"
+      ]
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "changed_original_named_nodes": [
+        "_serve_connection"
+      ],
+      "new_nodes": [
+        "_account_operation_lookup"
+      ]
+    }
+  },
+  "all_original_ROOT_run_capture_verify_delete_claim_replay_AST_exact": true,
+  "original_helper_serve_AST_exact_after_removing_only_new_lookup_dispatch": true,
+  "all_old_lifecycle_function_payload_assert_AST_exact_e8c3": true,
+  "Root_request_result_terminal_schema_and_producer_methods_unchanged": true,
+  "reserved_request_absent": true,
+  "ordinary_cases": 13,
+  "new_ordinary_cases": 8,
+  "ordinary_selectors": [
+    {
+      "selector": "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_caller_policy_and_profile_registry_cannot_create_operator",
+      "literal_cases": 1,
+      "new": false
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_decoded_context_cannot_construct_owned_lease_or_root_claim",
+      "literal_cases": 1,
+      "new": false
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_metadata_frame_is_exact_bounded_data_without_descriptor_handoff",
+      "literal_cases": 1,
+      "new": false
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_actual_fd_mount_identity_is_observed_not_supplied",
+      "literal_cases": 1,
+      "new": false
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_actual_run_cleanup_failure_is_not_retired_by_successful_unknown_history",
+      "literal_cases": 1,
+      "new": false
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_wire_keeps_original_expired_request_data_distinct_from_effect_authority",
+      "literal_cases": 7,
+      "new": true
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_dispatch_refuses_caller_policy_before_any_read_or_effect",
+      "literal_cases": 1,
+      "new": true
+    }
+  ],
+  "manual_lookup_cases": [
+    "absent",
+    "absent-race",
+    "none",
+    "partial",
+    "orphan",
+    "gap",
+    "hardlink",
+    "mode",
+    "terminal",
+    "trailing",
+    "swap",
+    "directory-swap"
+  ],
+  "manual_lookup_count": 12,
+  "note": "RootFS uses terminal DATA and real native custody only; no actual Rootfactory/UID1120/nativeCLI approval.",
+  "final_source_pins": {
+    "deploy/router/brain_account_operations.py": {
+      "sha256": "b5a1149b003eb32ac14a4443c6934284ac37b549b81643cb0d161c73895fe06c",
+      "bytes": 78839,
+      "lines": 1907,
+      "predecessor_sha256": "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed"
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+      "bytes": 119127,
+      "lines": 3245,
+      "predecessor_sha256": "2035db352067b59015cbd6d20b7ff9f69576a7e3a708416e8c0efa92e6de7884"
+    },
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": {
+      "sha256": "d9dfdd45abb4883e0c6eaf0fa6a2900be9a1d27679d63dc1805ae3f3247b329b",
+      "bytes": 25286,
+      "lines": 617,
+      "predecessor_sha256": "e8c3fcd143733965405bb42b231ba045819589ac6cbead61f5fdbb8fa27e5554"
+    }
+  }
+}

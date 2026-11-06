@@ -1,0 +1,97 @@
+{
+  "files": {
+    "src/trader/store/runtime.py": {
+      "original_sha256": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "candidate_sha256": "781df4b83e49565ce980ce8ac239b3ae2d4236c2a0d7b92e3c24e9381861976c",
+      "added": 18,
+      "deleted": 0,
+      "old_named_nodes_changed": [
+        "ExecutionStoreRuntime"
+      ],
+      "old_asserts": 0,
+      "asserts_now": 0,
+      "old_asserts_retained": true
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "original_sha256": "a4ba59e45d7880c067e7891b1265393f56cd15d3e87d9716278e97c36cf9bb93",
+      "candidate_sha256": "5b7f484d384668c73cae7f936aeb23436609a49f79d27693cf80fc898cde26e5",
+      "added": 5,
+      "deleted": 6,
+      "old_named_nodes_changed": [
+        "AdminServerFactory",
+        "AdminServerFactory.__call__"
+      ],
+      "old_asserts": 0,
+      "asserts_now": 0,
+      "old_asserts_retained": true
+    },
+    "src/trader/sys/service/app.py": {
+      "original_sha256": "4dc8abef9546d39def330be64e06dfb8599baf1880af649b2f629d056f5d6d33",
+      "candidate_sha256": "01ef192e973e9f25c11b0b865c909ae7efbe29074eccbcefe179377bfcc87a9f",
+      "added": 4,
+      "deleted": 3,
+      "old_named_nodes_changed": [
+        "_provision_entry"
+      ],
+      "old_asserts": 0,
+      "asserts_now": 0,
+      "old_asserts_retained": true
+    },
+    "tests/unit/service/test_admin_composition.py": {
+      "original_sha256": "15776a80e5afd8fd85f7072df769f528ea57196ab0abed4d2d8821d8ff6e749c",
+      "candidate_sha256": "74c8579a6b59f72397e270e6274b05a8f0389c4bdaf1672b37d8ab6c3bea8740",
+      "added": 106,
+      "deleted": 0,
+      "old_named_nodes_changed": [],
+      "old_asserts": 44,
+      "asserts_now": 67,
+      "old_asserts_retained": true
+    },
+    "tests/unit/service/test_safety_provision_entry.py": {
+      "original_sha256": "b78a001ad4d216a8d9f963c4f70d216e4101819853d3ae39639479eae51e6c23",
+      "candidate_sha256": "eab4f60cd0f58d17f32f439b7eec2a7879edd8e3d5ed102591b4b15fd0429158",
+      "added": 115,
+      "deleted": 0,
+      "old_named_nodes_changed": [],
+      "old_asserts": 12,
+      "asserts_now": 27,
+      "old_asserts_retained": true
+    },
+    "tests/unit/store/test_execution_runtime.py": {
+      "original_sha256": "db62afbe56d6139a53870cb6322bfd2e1538ee1b5af0f7be299af559376e5944",
+      "candidate_sha256": "863c105d95c00d784c4b721e63904bb0335b62c8121a27182c7040aae9dffec2",
+      "added": 72,
+      "deleted": 1,
+      "old_named_nodes_changed": [],
+      "old_asserts": 32,
+      "asserts_now": 42,
+      "old_asserts_retained": true
+    }
+  },
+  "new_cases": [
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_real_sqlite_failure_in_safety_factory_keeps_held_health_without_healing_or_ipc",
+      "AST_expected_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_safety_provision_entry.py::test_actual_provision_entry_normalizes_real_sqlite_lifetime_failure_and_closes_owner",
+      "AST_expected_cases": 3
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_startup_boundary_normalizes_real_writer_sqlite_error_without_changing_general_writer",
+      "AST_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_startup_boundary_preserves_non_sqlite_exception_identity",
+      "AST_expected_cases": 5
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_startup_boundary_includes_actual_owner_close_and_leaves_writer_closed",
+      "AST_expected_cases": 1
+    }
+  ],
+  "all_old_asserts_retained": true,
+  "added_deleted_total": 330,
+  "ast_new_cases": 12,
+  "native_status": "UNRUN; AST counts are not pytest collection/acceptance"
+}

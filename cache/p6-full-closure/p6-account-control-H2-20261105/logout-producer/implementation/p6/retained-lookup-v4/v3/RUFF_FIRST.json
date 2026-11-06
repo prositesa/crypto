@@ -1,0 +1,22 @@
+[
+  {
+    "tool": "format",
+    "exit": 0,
+    "output": "2 files reformatted, 1 file left unchanged\n"
+  },
+  {
+    "file": "tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "exit": 1,
+    "output": "pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py:751:53\n    |\n749 |         before = {f.name: f.read_bytes() for f in claims.iterdir()}\n750 |         with pytest.raises(\n751 |             operations.OperationRefusedError, match=\"^OPERATION_LOOKUP_TERMINAL_BEFORE_START$\"\n    |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n752 |         ):\n753 |             operations._lookup_prefix(homes, original, \"b\" * 64, lambda: None)\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\nFound 1 error.\n"
+  },
+  {
+    "file": "deploy\\router\\brain_account_operations.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "file": "deploy\\router\\brain_spawn_helper.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  }
+]

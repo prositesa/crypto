@@ -1,0 +1,56 @@
+{
+  "state": "READONLY_ACTUAL_OPERATIONS_CATEGORY_PRODUCER_PREFLIGHT_MISSING_TOPOLOGY",
+  "actual_PR48_tree_HEAD": "429c5acfb8c74e88910f8e609a49f359aa25e081",
+  "source_pins": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-attestd-runkinds\\deploy\\router\\supervisor_image.py": "7d666a3089810918673186e5d22ca62bb10b904ce550d98ca4bfdff421c075da",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-attestd-runkinds\\deploy\\router\\brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-attestd-runkinds\\deploy\\router\\entrypoint.sh": "2222c22cfae5cbe4fbc89dcc5e50584079b9db98201efc0e22d75ea0931a186d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-attestd-runkinds\\deploy\\router\\Dockerfile": "bab574a3ea2e05f5711c8b58ecadc92d281549628d96d55eb673d4ea4ef566cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-attestd-runkinds\\src\\trader\\sys\\service\\brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\files\\src\\trader\\sys\\service\\brain_account_context.py": "3773dda0dbb7bcfd4b88d3adaf7c827416ecdc2065b2c84c451706b1e06452d6",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\files\\src\\trader\\sys\\service\\brain_account_operation.py": "a5b8ceee9ce78caf1ead3364f810041c890d4b1202c005c3cac7ccf3a6132b99",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\v3\\files\\deploy\\router\\brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\v3\\files\\deploy\\router\\brain_account_operations.py": "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\root\\files\\deploy\\router\\supervisor_image.py": "5a606e3356aac209e4ae000025f5923aadd6cf814faa0de1d448fe02ab32b860",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md": "c588a63edf99ea01bb27a813451f146785e800fd7e0fbd63a33059612b22cbdc",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "effective_ownership": {
+    "Brain": "Brain AMENDMENT6 line1567 B6 actual attestd1120/roothelper/113x; B10 actual supervisor IMAGE owns process/group/verified release lifecycle; B4 CLI-owned HOME. Context-directory provisioning is IMAGE/root-before-Core setup, not Core operation approval and not Root-RO consumer mkdir.",
+    "SI9": "SI plan SI9 line2091 and V1..V8 cross-container RouterOS mount/recreation topology; physical read-only/rw shared backing and router actions remain SI9 IMAGE/user P0 act. Existing link/sbrel RO obligation does not itself instantiate this newer context mount. No grant/default/UID expansion inferred.",
+    "Root_source_owner": "Root serializes supervisor_image/Dockerfile/buildcontext. E11 owns journal-bound Core context/current publisher. p6 owns Root read-only context/effect consumer. None may fabricate the other owner's proof."
+  },
+  "actual_existing_producers": {
+    "Core": "E11 AccountContextPublisher (actual class name, not NativeContextPublisher). _Directories(category) adds operations but strictly opens existing directories, never mkdir/chown/mount. publish_account_operation_context validates exact journal INTENT and writes operations/context.<provider>.<operation>.json via existing atomic fd/fsync publication. publish_operation_current validates journal stage first and publishes operations/current.<provider>.<account>.json. Category is infrastructure only and must never prepopulate these authority witnesses.",
+    "Root": "brain_account_homes._read_context reference opens actual existing fixed root then readonly mount+Core-owned category+444 file; operation consumer independently compares context/current/protected policy. No category producer there.",
+    "IMAGE": "Actual PR48 supervisor_image provisioned run/state/core/brain paths but no trader-brain-context creation or actual mount; brain_mounts verifies only S BREL/ATTEST_LINK RO. brain_startup_coordinator manages installed projection, not Core context categories. entrypoint and Dockerfile have no literal context-category setup; Root publisher proposal only handles /run/trader-brain-installed companion, unrelated context root.",
+    "scope_of_search": "Read actual PR48 deploy tree and exact E11/p6/Root packet source only. No claim that unknown external RouterOS inventory or an unexamined host mount exists."
+  },
+  "permission_map": {
+    "root_path": "/run/trader-brain-context: exact root:root0755; trusted root-owned ancestry, no symlink. No invented0750.",
+    "operations_category": "operations: exact1001:1001 (CoreUID)0755. Core current _Directories UID/euid1001 only.",
+    "context_files": "1001:1001 regular one-link0444 bounded canonicalbytes; temporary0600 then0444/fsync/rename/readback existing publisher. No new groups/coresock or credentials.",
+    "Core_mount": "Actual exact mountpoint in native /proc/self/mountinfo, unique row; per-mount AND superblock flags rw and notro. Native openat/O_PATH/no-follow ancestry and fstat/lstat identities before/after.",
+    "Root_mount": "Same fixed path in Roothelper namespace/container: genuine distinct exact mount row read-only, Root-owned top path0755; actualmount/dev/ancestry held. p6 reader checks Corecategory0755 and files444; root cannot provision on its RO view.",
+    "cross_container": "Core actual production service runs vps role, Roothelper brain role; same path string or syntactic mountinfo fixture does not establish shared backing. Needs actual SI9-qualified CoreRW/RootRO route and cross-view native identity/byte denial proof."
+  },
+  "smallest_genuine_goal": {
+    "conditional_IMAGE_component": "Within Root-owned supervisor_image.py, a fixed operations-category preprovision/verify step on an ALREADY genuinely provisioned protected Core-RW context mount, with held directory FDs/no-follow/mount identity/root ownership, create only absent operations with1001:1001/0755, fsync+postcheck; existing foreign owner/mode/symlink/mount refuses without healing. New focused whole bootstrap native tests require separate exact lease. No brain_startup_coordinator or entrypoint needed merely to create this category.",
+    "necessary_timing": "Core role: before Core service fork/HELLO and before any AccountContextPublisher construction/admission. Current actual insertion boundary is IMAGE run_services before Supervisor starts selected Core specs; verify mount before mkdir. Rootbrain role must verify its preexisting RO view before operation effect/capability readiness; ordinary Root HELLO is identity DATA and must not be relabeled account-operation readiness or needlessly disable MODEL/STATUS. If requiring category before generic helper HELLO, physical category must be provisioned before starting brain (SI9/external startup order), not created by RootRO.",
+    "physical_dependency": "This cannot complete real deployment topology solely in supervisor_image: current source contains no actual shared context mount producer. SI9 RouterOS mount/backing preprovision and per-container mode mapping are still required, with existing plan-design script path routeros/sbox.rsc needing actual source/inventory location+ownership claim before edits. No arbitrary mount syscall/new genericinstaller proposed.",
+    "rollback": "On failure refuse operation capability/startup at its actual owner; close retainedFDs, never return success/ready or chown/heal existing unexpected path. Remove only demonstrably own newly-created empty category under pinned parent if rollback contract explicitly chosen; never delete existing contexts/current/history. Physical mount rollback belongs existing SI9 plan/user action, not Core/Root consumer.",
+    "feasibility": "One reviewable IMAGE category bootstrap +whole focused tests is bounded; exact line size/native route not yet measured, no arbitrary <=400 promise. Full physical topology producer may require additional SI9 paths and genuine P0 proof; cannot be hidden as a one-line mkdir."
+  },
+  "required_native_proof": [
+    "RealCoreRW fixedmount permits UID1001 atomic context/current publication; wrong UID/mode/owner/symlink/unmounted/ancestor-onlyRW refused.",
+    "Same actual backing read in RootRO view; actual Root openwrite/create/unlink fails EROFS without permissions tricks; missing mount/RO mismatch refuses.",
+    "Startup ordering and partialfailure leaves no favorable ready; no existing bytes or unrelated category touched; restart accepts only exact actual nativeexisting category.",
+    "Native tests require Root/user-qualified namespace/container/mount route; DATA mountinfo parser tests alone never establish topology."
+  ],
+  "remaining_OPEN": [
+    "Actual context-root+all old calls/login/status category provisioning is absent in inspected production boot source too; preserve explicit existing topology debt rather than silently broadening operations goal.",
+    "Root default factory/policy/context, official captures, integrated review/architecture/gates/release/deploy/phase acceptance remainOPEN.",
+    "UIDV3 AUTHOR STOPPED unchanged; no source/grant/test/native/credentials/transcripts edits in this audit."
+  ]
+}

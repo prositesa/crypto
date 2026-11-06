@@ -1,0 +1,131 @@
+{
+ "label": "P6-LOOKUP-NEW120-7B556-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics[False]",
+  "failed: tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics[True]",
+  "failed: tests/unit/brain/test_admin.py::test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_abortable_book_preserves_default_projection_digest_and_all_account_fields",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier[ValueError]",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier[RuntimeRefusedError]",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest",
+  "failed: tests/safebox/attestd/test_account_execution.py::test_retained_root_data_refuses_borrowed_or_mutated_terminal[core_dispatch_claim_sha256-4444444444444444444444444444444444444444444444444444444444444444]"
+ ],
+ "started_utc": "2026-11-06T01:02:07.771848+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 184912,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 39.1,
+   "tail": "{\"files\": 2309, \"directories\": 188, \"skipped\": 0}",
+   "files": 2309,
+   "directories": 188,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 38.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 8,
+     "passed": 112
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics[False]",
+      "kind": "failed",
+      "fingerprint": "71f59600232f1b3adc1157004498b44f9fc55a4fe20f2b3b9070d060e8abbe57",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: CORE_STATUS_CONTEXT_OWNER_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics[True]",
+      "kind": "failed",
+      "fingerprint": "71f59600232f1b3adc1157004498b44f9fc55a4fe20f2b3b9070d060e8abbe57",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: CORE_STATUS_CONTEXT_OWNER_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin.py::test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged",
+      "kind": "failed",
+      "fingerprint": "2f6283d1777c3d23770e2b51866c2737656ebc16d049ac215bbac15a93ed01e7",
+      "lines": [
+       "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')",
+       "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>",
+       "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))",
+       "E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_abortable_book_preserves_default_projection_digest_and_all_account_fields",
+      "kind": "failed",
+      "fingerprint": "2f6283d1777c3d23770e2b51866c2737656ebc16d049ac215bbac15a93ed01e7",
+      "lines": [
+       "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')",
+       "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>",
+       "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))",
+       "E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier[ValueError]",
+      "kind": "failed",
+      "fingerprint": "2f6283d1777c3d23770e2b51866c2737656ebc16d049ac215bbac15a93ed01e7",
+      "lines": [
+       "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')",
+       "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>",
+       "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))",
+       "E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier[RuntimeRefusedError]",
+      "kind": "failed",
+      "fingerprint": "2f6283d1777c3d23770e2b51866c2737656ebc16d049ac215bbac15a93ed01e7",
+      "lines": [
+       "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')",
+       "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>",
+       "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))",
+       "E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest",
+      "kind": "failed",
+      "fingerprint": "2f6283d1777c3d23770e2b51866c2737656ebc16d049ac215bbac15a93ed01e7",
+      "lines": [
+       "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED')",
+       "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>",
+       "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='MODEL_REQUIRED'))",
+       "E        +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"
+      ]
+     },
+     {
+      "id": "tests/safebox/attestd/test_account_execution.py::test_retained_root_data_refuses_borrowed_or_mutated_terminal[core_dispatch_claim_sha256-4444444444444444444444444444444444444444444444444444444444444444]",
+      "kind": "failed",
+      "fingerprint": "dae2f7c2e39a3d91085a6718e89cf0fc99a67f4dfb347a1554599d4b68dda904",
+      "lines": [
+       "E       Failed: DID NOT RAISE AccountProtocolError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

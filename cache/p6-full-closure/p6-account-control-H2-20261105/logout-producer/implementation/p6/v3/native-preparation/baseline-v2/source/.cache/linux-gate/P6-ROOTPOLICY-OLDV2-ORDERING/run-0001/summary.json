@@ -1,0 +1,62 @@
+{
+ "label": "P6-ROOTPOLICY-OLDV2-ORDERING",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_cannot_hide_structurally_valid_unapproved_command[LOGOUT]",
+  "failed: tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_cannot_hide_structurally_valid_unapproved_command[STATUS]"
+ ],
+ "started_utc": "2026-11-05T22:54:06.199573+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77676,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 125.8,
+   "tail": "{\"files\": 2274, \"directories\": 184, \"skipped\": 0}",
+   "files": 2274,
+   "directories": 184,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_cannot_hide_structurally_valid_unapproved_command[LOGOUT]",
+      "kind": "failed",
+      "fingerprint": "9827f9e37cb6e5e77ee7cea1680eb14dc0a6bee199dbf5bcd0d6d866a6c241b2",
+      "lines": [
+       "E       Failed: DID NOT RAISE HeldError"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_cannot_hide_structurally_valid_unapproved_command[STATUS]",
+      "kind": "failed",
+      "fingerprint": "9827f9e37cb6e5e77ee7cea1680eb14dc0a6bee199dbf5bcd0d6d866a6c241b2",
+      "lines": [
+       "E       Failed: DID NOT RAISE HeldError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

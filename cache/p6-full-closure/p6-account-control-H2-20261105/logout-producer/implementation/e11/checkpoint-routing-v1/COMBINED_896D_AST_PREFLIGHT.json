@@ -1,0 +1,421 @@
+{
+  "status": "AST_ONLY_COMBINED_SELECTOR_PREFLIGHT_NOT_COLLECTED_NOT_RUN",
+  "head": "896d459aa1c227ff41249963f71053e9616aa23c",
+  "manifest_absolute": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-CHECKPOINT-896D-AFFECTED-20261106\\manifest.json",
+  "manifest_sha256": "e18a5030875359834634f997bb8faca05826bf8a7cf131cef1a7845d8608b02d",
+  "sourceZIP_absolute": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-CHECKPOINT-896D-AFFECTED-20261106\\source.zip",
+  "sourceZIP_sha256": "3193c693236599caec7295b8e1a005d432dcf15f349ca9f251970a2473bafdc4",
+  "manifest_file_count": 2284,
+  "native_expected_bootstrap_exclusion": "Prior officialrunner excludes1bootstrap; no native pack/run executed here, do not infer counts or success from unknownsession73814.",
+  "input_selectors": {
+    "FAILED17_sha256": "2d04dca0b8dcc47a20d0cad9c75810214ea4e08b841158881f052f358b9b2fbf",
+    "AFFECTED_CHECKPOINT_sha256": "b1b1c090e1814a8f5cd8eecf77af1595bfc8462ed129105dcfe4c9123933c7ab",
+    "control4": "Exact4functions previously yielded7failedcases; no wholecontrolmodule expansion."
+  },
+  "combined_absolute": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\checkpoint-routing-v1\\COMBINED_896D_SELECTORS.txt",
+  "combined_sha256": "8925d505551322101d2ebe533b73364a2133589ec01a5314fb79928582d01185",
+  "selector_lines": 30,
+  "duplicates_removed": 0,
+  "expected_cases_AST_provable": 41,
+  "group_counts": {
+    "Core_failed17": 17,
+    "control_failed7": 7,
+    "checkpoint_affected9functions": 17
+  },
+  "file_count": 5,
+  "source_pins": {
+    "tests/unit/brain/test_account_operation_journal.py": "172a701e14f8db9bd061c7883a62cd475a5c77a2ae818502b767494b9de97ef3",
+    "tests/unit/brain/test_account_operation_current_rpc.py": "3559b62dda16abdbd6f1138f1e8ba65bd783455d221ddfcdd19f6ab9bde9a555",
+    "tests/unit/brain/test_account_operation_control.py": "7a307b9f296284573ac7d2f8bf607a517e8fa2b0667ecc5d126c757a4eea8532",
+    "tests/unit/brain/test_journal.py": "af0057b0008b4b5a7d5178bf7930cca0c45cba5ecd551e27ef78f7483cb6c99e",
+    "tests/unit/brain/test_record_v2.py": "9f91fde72fcae40ce855011314dfc6f751d18c98d8b4c6e2dac93abac8ee0bd4"
+  },
+  "AdminVerb_enum_AST_pin": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99",
+  "parameter_ID_resolution": "Only literalstrings/bools and actualAdminVerb(StrEnum) literalvalues; existing pytestID strings unchanged. Literalfunction/paramIDs inspected without imports. Pytestcollection has not executed and remains final authority.",
+  "reserved_request_absent_all5_selected_modules": true,
+  "selectors": [
+    {
+      "selector": "tests/unit/brain/test_account_operation_journal.py::test_publication_hash_is_obtained_after_real_append_and_human_record_is_unchanged",
+      "group": "Core_failed17",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [],
+      "literal_parameter_IDs": [],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_journal.py::test_different_account_provider_busy_refuses_before_any_human_effect[brain.account.remove]",
+      "group": "Core_failed17",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [
+        "verb"
+      ],
+      "literal_parameter_IDs": [
+        "brain.account.remove",
+        "brain.account.signout",
+        "brain.account.activate",
+        "brain.signin.start"
+      ],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_journal.py::test_different_account_provider_busy_refuses_before_any_human_effect[brain.account.signout]",
+      "group": "Core_failed17",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [
+        "verb"
+      ],
+      "literal_parameter_IDs": [
+        "brain.account.remove",
+        "brain.account.signout",
+        "brain.account.activate",
+        "brain.signin.start"
+      ],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_journal.py::test_different_account_provider_busy_refuses_before_any_human_effect[brain.account.activate]",
+      "group": "Core_failed17",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [
+        "verb"
+      ],
+      "literal_parameter_IDs": [
+        "brain.account.remove",
+        "brain.account.signout",
+        "brain.account.activate",
+        "brain.signin.start"
+      ],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_journal.py::test_different_account_provider_busy_refuses_before_any_human_effect[brain.signin.start]",
+      "group": "Core_failed17",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [
+        "verb"
+      ],
+      "literal_parameter_IDs": [
+        "brain.account.remove",
+        "brain.account.signout",
+        "brain.account.activate",
+        "brain.signin.start"
+      ],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_journal.py::test_durable_unknown_provider_debt_survives_empty_local_pending",
+      "group": "Core_failed17",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [],
+      "literal_parameter_IDs": [],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_journal.py::test_late_cancel_retained_lookup_requires_exact_closed_prefix_and_native_absence[none]",
+      "group": "Core_failed17",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [
+        "damage"
+      ],
+      "literal_parameter_IDs": [
+        "none",
+        "unknown",
+        "wrong-request",
+        "old-admitted-current"
+      ],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_journal.py::test_late_cancel_retained_lookup_requires_exact_closed_prefix_and_native_absence[unknown]",
+      "group": "Core_failed17",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [
+        "damage"
+      ],
+      "literal_parameter_IDs": [
+        "none",
+        "unknown",
+        "wrong-request",
+        "old-admitted-current"
+      ],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_journal.py::test_late_cancel_retained_lookup_requires_exact_closed_prefix_and_native_absence[wrong-request]",
+      "group": "Core_failed17",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [
+        "damage"
+      ],
+      "literal_parameter_IDs": [
+        "none",
+        "unknown",
+        "wrong-request",
+        "old-admitted-current"
+      ],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_journal.py::test_late_cancel_retained_lookup_requires_exact_closed_prefix_and_native_absence[old-admitted-current]",
+      "group": "Core_failed17",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [
+        "damage"
+      ],
+      "literal_parameter_IDs": [
+        "none",
+        "unknown",
+        "wrong-request",
+        "old-admitted-current"
+      ],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_native_permits_retire_before_real_journal_io_refusal_and_c_is_attempted[False]",
+      "group": "Core_failed17",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [
+        "relay_fails"
+      ],
+      "literal_parameter_IDs": [
+        "False",
+        "True"
+      ],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_native_permits_retire_before_real_journal_io_refusal_and_c_is_attempted[True]",
+      "group": "Core_failed17",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [
+        "relay_fails"
+      ],
+      "literal_parameter_IDs": [
+        "False",
+        "True"
+      ],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_retirement_retry_is_not_shortcircuited_by_local_revocation",
+      "group": "Core_failed17",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [],
+      "literal_parameter_IDs": [],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_old_retirement_never_deletes_newer_current_and_rejects_read_barrier_swap",
+      "group": "Core_failed17",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [],
+      "literal_parameter_IDs": [],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_external_transition_retires_native_permit_and_preserves_local_cleanup_on_io_failure[switch]",
+      "group": "Core_failed17",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [
+        "transition"
+      ],
+      "literal_parameter_IDs": [
+        "switch",
+        "revoke"
+      ],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_external_transition_retires_native_permit_and_preserves_local_cleanup_on_io_failure[revoke]",
+      "group": "Core_failed17",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [
+        "transition"
+      ],
+      "literal_parameter_IDs": [
+        "switch",
+        "revoke"
+      ],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_recovery_retires_native_permit_before_unknown_journal_append",
+      "group": "Core_failed17",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [],
+      "literal_parameter_IDs": [],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation",
+      "group": "control_failed7",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [
+        "field"
+      ],
+      "literal_parameter_IDs": [
+        "account_id",
+        "operation_id",
+        "context_sha256",
+        "start_nonce"
+      ],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 4
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_control.py::test_already_received_cancel_is_dispatched_before_completed_result_notification",
+      "group": "control_failed7",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [],
+      "literal_parameter_IDs": [],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_control.py::test_second_run_is_refused_without_losing_or_replacing_owned_task",
+      "group": "control_failed7",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [],
+      "literal_parameter_IDs": [],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_control.py::test_shutdown_waits_for_the_owned_operation_without_a_positive_ack",
+      "group": "control_failed7",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [],
+      "literal_parameter_IDs": [],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_journal.py::test_append_is_native_hash_chain_and_actual_reopen_preserves_literal_state",
+      "group": "checkpoint_affected9functions",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [],
+      "literal_parameter_IDs": [],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_journal.py::test_daily_rotation_has_real_checkpoint_anchor_counts_and_one_continuous_native_chain",
+      "group": "checkpoint_affected9functions",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [],
+      "literal_parameter_IDs": [],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_journal.py::test_native_hash_valid_checkpoint_still_must_match_prefix_aggregates_and_state",
+      "group": "checkpoint_affected9functions",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [
+        "field"
+      ],
+      "literal_parameter_IDs": [
+        "counts",
+        "state",
+        "day"
+      ],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 3
+    },
+    {
+      "selector": "tests/unit/brain/test_journal.py::test_archived_day_without_checkpoint_is_refused_even_with_a_valid_cross_day_chain",
+      "group": "checkpoint_affected9functions",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [],
+      "literal_parameter_IDs": [],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_journal.py::test_failed_state_strategy_never_acknowledges_checkpoint_or_changes_bytes",
+      "group": "checkpoint_affected9functions",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [],
+      "literal_parameter_IDs": [],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_record_v2.py::test_mixed_history_checkpoint_rotation_and_actual_reopen",
+      "group": "checkpoint_affected9functions",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [],
+      "literal_parameter_IDs": [],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 1
+    },
+    {
+      "selector": "tests/unit/brain/test_journal.py::test_public_checkpoint_routes_native_history_and_reopens_exact_prefix",
+      "group": "checkpoint_affected9functions",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [
+        "history"
+      ],
+      "literal_parameter_IDs": [
+        "legacy-only",
+        "new-v1",
+        "existing-v2",
+        "mixed"
+      ],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 4
+    },
+    {
+      "selector": "tests/unit/brain/test_journal.py::test_public_day_roll_with_new_v1_kind_preserves_both_daily_checkpoints_and_native_chain",
+      "group": "checkpoint_affected9functions",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [
+        "mixed"
+      ],
+      "literal_parameter_IDs": [
+        "False",
+        "True"
+      ],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 2
+    },
+    {
+      "selector": "tests/unit/brain/test_journal.py::test_hash_valid_modern_checkpoint_damage_is_refused_and_preserved_on_actual_reopen",
+      "group": "checkpoint_affected9functions",
+      "file_and_top_level_function_present": true,
+      "parameter_names": [
+        "damage"
+      ],
+      "literal_parameter_IDs": [
+        "counts",
+        "state",
+        "legacy-routing"
+      ],
+      "supplied_ID_valid": true,
+      "expected_cases_AST_provable": 3
+    }
+  ],
+  "limitations": [
+    "41 expected cases from AST, NOT collected/passed/native acceptance.",
+    "Actual sourceZIP/manifest existence+identity verified; unknownfreeze execsession73814 not polled/assumed success.",
+    "Original7+17 failures retained; only changed/failed/actuallyaffected scope, no320replay.",
+    "No actualsource/HANDOFF/branch/native/Docker/tests/imports modifications; only ignored selectorfile+proof."
+  ]
+}

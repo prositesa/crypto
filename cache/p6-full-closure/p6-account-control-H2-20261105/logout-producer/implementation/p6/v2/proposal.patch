@@ -1,0 +1,2753 @@
+--- a/deploy/router/brain_account_homes.py
++++ b/deploy/router/brain_account_homes.py
+@@ -28,6 +28,9 @@
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Mapping
++
++    from deploy.router import brain_account_operations as operations
++    from deploy.router.brain_root_policy import RootPolicy
+ 
+ CONTEXT_ROOT: Final = Path("/run/trader-brain-context")
+ CATALOG_ROOT: Final = Path("/data/brain/account-homes")
+@@ -832,6 +835,23 @@
+         raise
+ 
+ 
++def _owned_operation_policy(value: object, owner: AccountHomes) -> RootPolicy:
++    modules = (
++        sys.modules.get("brain_root_policy"),
++        sys.modules.get("deploy.router.brain_root_policy"),
++    )
++    if (
++        type(owner) is not AccountHomes
++        or not any(
++            module is not None and type(value) is getattr(module, "RootPolicy", None)
++            for module in modules
++        )
++        or getattr(value, "account_homes", None) is not owner
++    ):
++        raise AccountHeldError("ACCOUNT_OPERATION_ROOT_POLICY_OWNER_REQUIRED")
++    return cast("RootPolicy", value)
++
++
+ class AccountHomes:
+     """Native root owner, instantiated by fixed IMAGE composition, never IPC fields."""
+ 
+@@ -1072,3 +1092,48 @@
+             os.close(homes)
+             os.close(root)
+         return identity
++
++    def resolve_account_operation(
++        self,
++        request: operations.OwnedAccountOperationLaunch,
++        actualnativepeer: tuple[int, int, int],
++        currentcontext: object,
++    ) -> operations.AccountOperationLease:
++        """Resolve only the exact RootPolicy-owned operation against native files."""
++        if currentcontext is not None:
++            raise AccountHeldError("ACCOUNT_OPERATION_CALLER_CONTEXT_REFUSED")
++        policy = _owned_operation_policy(getattr(request, "policy", None), self)
++        module = policy.operation_module
++        if (
++            type(request) is not module.OwnedAccountOperationLaunch
++            or policy.account_homes is not self
++        ):
++            raise AccountHeldError("ACCOUNT_OPERATION_ROOT_FACTORY_REQUIRED")
++        return cast(
++            "operations.AccountOperationLease",
++            module.resolve_lease(self, request, actualnativepeer),
++        )
++
++    def require_operation_current(
++        self, lease: operations.AccountOperationLease, phase: str
++    ) -> None:
++        if type(phase) is not str or not phase:
++            raise AccountHeldError("ACCOUNT_OPERATION_PHASE_REQUIRED")
++        policy = _owned_operation_policy(lease.launch.policy, self)
++        module = policy.operation_module
++        if type(lease) is not module.AccountOperationLease or lease.owner is not self:
++            raise AccountHeldError("ACCOUNT_OPERATION_OWNED_LEASE_REQUIRED")
++        context, _witness = module.read_current(self, lease.launch)
++        stamp = self._stamp()
++        if context != lease.context or stamp.monotonic_ns < lease.last:
++            raise AccountHeldError("ACCOUNT_OPERATION_CLOCK_OR_CONTEXT_CHANGED")
++        lease.last = stamp.monotonic_ns
++
++    def claim_account_operation(
++        self, lease: operations.AccountOperationLease
++    ) -> operations.RootAccountClaim:
++        policy = _owned_operation_policy(lease.launch.policy, self)
++        module = policy.operation_module
++        if type(lease) is not module.AccountOperationLease or lease.owner is not self:
++            raise AccountHeldError("ACCOUNT_OPERATION_OWNED_LEASE_REQUIRED")
++        return cast("operations.RootAccountClaim", module.claim_lease(lease))
+--- a/deploy/router/brain_account_operations.py
++++ b/deploy/router/brain_account_operations.py
+@@ -0,0 +1,1298 @@
++# IMAGE standalone namespace; no Core, Domain or SafeBox imports.
++# ruff: noqa: INP001, SLF001
++"""Root-owned account effects, with native phase custody and durable uncertainty.
++
++Decoded requests are DATA. Only the installed RootPolicy plus native AccountHomes,
++protected Core current witness, provider lock and actual helper socket admit effects.
++No operation is retried after its durable claim, including a failed/unknown operation.
++The operations context category must already exist on the qualified read-only mount.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++import os
++import re
++import secrets
++import select
++import stat
++import sys
++from dataclasses import dataclass
++from pathlib import Path
++from types import MappingProxyType, ModuleType
++from typing import TYPE_CHECKING, cast
++
++if TYPE_CHECKING:
++    import socket
++    from collections.abc import Mapping
++
++    from deploy.router import brain_account_homes as homes
++    from deploy.router import brain_root_policy as root_policy
++    from deploy.router import brain_spawn_helper as helper
++
++_DIGEST = re.compile(r"[0-9a-f]{64}")
++_NONCE = re.compile(r"[0-9a-f]{32}")
++_ACCOUNT = re.compile(r"acc_[0-9A-HJKMNP-TV-Z]{26}")
++_REQUEST = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
++_REQUEST_FIELDS = frozenset(
++    {
++        "account_operation_version",
++        "action",
++        "provider_id",
++        "account_id",
++        "request_id",
++        "purpose",
++        "operation_id",
++        "admin_record_hash",
++        "intent_record_hash",
++        "publication_record_hash",
++        "context_sha256",
++        "start_nonce",
++        "boot_id",
++        "time_namespace",
++        "issued_mono_ns",
++        "expires_mono_ns",
++    }
++)
++_CONTEXT_FIELDS = frozenset(
++    {
++        "format",
++        "provider_id",
++        "account_id",
++        "request_id",
++        "purpose",
++        "operation_id",
++        "admin_record_hash",
++        "intent_record_hash",
++        "start_nonce",
++        "account_add_record_hash",
++        "human_device_id",
++        "boot_id",
++        "time_namespace",
++        "issued_mono_ns",
++        "expires_mono_ns",
++        "cli_version",
++        "tree_sha256",
++        "installation_sha256",
++        "budget_policy_sha256",
++    }
++)
++_WITNESS_FIELDS = frozenset(
++    {
++        "format",
++        "request",
++        "account_add_record_hash",
++        "context_sha256",
++        "publication_record_hash",
++        "core_dispatch_claim_sha256",
++        "stage",
++        "boot_id",
++        "time_namespace",
++        "issued_mono_ns",
++        "expires_mono_ns",
++        "budget_policy_sha256",
++        "installation_sha256",
++    }
++)
++_MAX_REQUEST_BYTES = 8192
++_MAX_TIMEOUT_MS = 300000
++_HOME_MODE = 0o700
++_KEY = object()
++
++
++class OperationRefusedError(ValueError):
++    """Fixed refusal; never includes CLI output, account contents or native paths."""
++
++
++def canonical(value: object) -> bytes:
++    return (json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)).encode(
++        "ascii"
++    )
++
++
++def digest(raw: bytes) -> str:
++    return hashlib.sha256(raw).hexdigest()
++
++
++def _pairs(rows: list[tuple[str, object]]) -> dict[str, object]:
++    result: dict[str, object] = {}
++    for name, value in rows:
++        if name in result:
++            raise OperationRefusedError("OPERATION_DUPLICATE_FIELD")
++        result[name] = value
++    return result
++
++
++def _invalid_number(_value: str) -> object:
++    raise OperationRefusedError("OPERATION_NUMBER_REFUSED")
++
++
++def decode(raw: bytes) -> dict[str, object]:
++    if type(raw) is not bytes or not 0 < len(raw) <= _MAX_REQUEST_BYTES:
++        raise OperationRefusedError("OPERATION_SIZE_REFUSED")
++    try:
++        value = json.loads(
++            raw,
++            object_pairs_hook=_pairs,
++            parse_float=_invalid_number,
++            parse_constant=_invalid_number,
++        )
++    except (ValueError, UnicodeError, RecursionError):
++        raise OperationRefusedError("OPERATION_JSON_REFUSED") from None
++    if type(value) is not dict:
++        raise OperationRefusedError("OPERATION_OBJECT_REQUIRED")
++    return value
++
++
++def request(value: object) -> dict[str, object]:
++    if type(value) is not dict or set(value) != _REQUEST_FIELDS:
++        raise OperationRefusedError("OPERATION_REQUEST_FIELDS")
++    if (
++        type(value["account_operation_version"]) is not int
++        or value["account_operation_version"] != 1
++    ):
++        raise OperationRefusedError("OPERATION_VERSION")
++    if value["action"] != "RUN" or value["purpose"] not in {"LOGOUT", "REMOVE"}:
++        raise OperationRefusedError("OPERATION_PURPOSE")
++    if type(value["provider_id"]) is not str or value["provider_id"] not in {
++        "claude_cli",
++        "agy_cli",
++        "codex_cli",
++        "grok_cli",
++        "copilot_cli",
++        "kimi_cli",
++        "vibe_cli",
++        "ollama",
++    }:
++        raise OperationRefusedError("OPERATION_PROVIDER")
++    for name, pattern in {
++        "account_id": _ACCOUNT,
++        "request_id": _REQUEST,
++        "start_nonce": _NONCE,
++    }.items():
++        if type(value[name]) is not str or pattern.fullmatch(value[name]) is None:
++            raise OperationRefusedError("OPERATION_IDENTITY")
++    for name in _REQUEST_FIELDS - {
++        "account_operation_version",
++        "action",
++        "provider_id",
++        "account_id",
++        "request_id",
++        "purpose",
++        "start_nonce",
++        "boot_id",
++        "time_namespace",
++        "issued_mono_ns",
++        "expires_mono_ns",
++    }:
++        if type(value[name]) is not str or _DIGEST.fullmatch(value[name]) is None:
++            raise OperationRefusedError("OPERATION_DIGEST")
++    if (
++        type(value["boot_id"]) is not str
++        or re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", value["boot_id"]) is None
++        or type(value["time_namespace"]) is not str
++        or re.fullmatch(r"(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)", value["time_namespace"])
++        is None
++    ):
++        raise OperationRefusedError("OPERATION_CLOCK_DATA")
++    if (
++        any(
++            type(value[n]) is not int or not 0 <= value[n] <= 2**63 - 1
++            for n in ("issued_mono_ns", "expires_mono_ns")
++        )
++        or value["expires_mono_ns"] <= value["issued_mono_ns"]
++    ):
++        raise OperationRefusedError("OPERATION_DEADLINE_DATA")
++    return value.copy()
++
++
++@dataclass(frozen=True)
++class RegisteredAccountOperationProfile:
++    provider: str
++    version: str
++    timeout_ms: int
++    purposes: tuple[str, ...]
++    logout: Mapping[str, object]
++    verifier: Mapping[str, object]
++    logout_sha256: str
++    verifier_sha256: str
++
++
++def validated_registration(
++    provider: str, version: str, row: object
++) -> tuple[tuple[str, ...], Mapping[str, object], Mapping[str, object]]:
++    """Strict captured registration DATA, independent of availability/current version."""
++    if (
++        type(version) is not str
++        or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", version) is None
++        or type(row) is not dict
++    ):
++        raise OperationRefusedError("OPERATION_CAPTURED_VERSION")
++    if (
++        set(row) != {"purposes", "cli_version", "logout", "verifier"}
++        or row["cli_version"] != version
++    ):
++        raise OperationRefusedError("OPERATION_REGISTRATION_FIELDS")
++    purposes = row["purposes"]
++    if (
++        type(purposes) is not list
++        or not purposes
++        or any(type(item) is not str or item not in {"LOGOUT", "REMOVE"} for item in purposes)
++        or purposes != list(dict.fromkeys(purposes))
++    ):
++        raise OperationRefusedError("OPERATION_REGISTERED_PURPOSE")
++    logout, verifier = row["logout"], row["verifier"]
++    if type(logout) is not dict or set(logout) != {"argv", "capture_sha256"}:
++        raise OperationRefusedError("OPERATION_LOGOUT_REGISTRATION")
++    if type(verifier) is not dict or set(verifier) != {
++        "parser_id",
++        "status_argv",
++        "stream",
++        "signed_out_wait_status",
++        "capture_sha256",
++        "parser_source_sha256",
++    }:
++        raise OperationRefusedError("OPERATION_VERIFIER_REGISTRATION")
++    known = {
++        "claude_cli": ("CLAUDE_AUTH_STATUS_JSON_V1", "STDOUT", 256),
++        "codex_cli": ("CODEX_LOGIN_STATUS_TEXT_V1", "STDERR", 256),
++        "grok_cli": ("GROK_MODELS_TEXT_V1", "STDOUT", 0),
++    }
++    if (
++        provider not in known
++        or (verifier["parser_id"], verifier["stream"], verifier["signed_out_wait_status"])
++        != known[provider]
++    ):
++        raise OperationRefusedError("OPERATION_VERIFIER_HELD")
++    if type(verifier["signed_out_wait_status"]) is not int:
++        raise OperationRefusedError("OPERATION_WAIT_STATUS")
++    for argv in (logout["argv"], verifier["status_argv"]):
++        if (
++            type(argv) is not list
++            or not argv
++            or any(type(arg) is not str or not arg or "\x00" in arg or "{" in arg for arg in argv)
++        ):
++            raise OperationRefusedError("OPERATION_CAPTURED_ARGV")
++    for pin in (
++        logout["capture_sha256"],
++        verifier["capture_sha256"],
++        verifier["parser_source_sha256"],
++    ):
++        if type(pin) is not str or _DIGEST.fullmatch(pin) is None:
++            raise OperationRefusedError("OPERATION_CAPTURE_PIN")
++    return (
++        tuple(purposes),
++        MappingProxyType(logout | {"argv": tuple(logout["argv"])}),
++        MappingProxyType(verifier | {"status_argv": tuple(verifier["status_argv"])}),
++    )
++
++
++def registered_profile(
++    provider: str, version: str, value: Mapping[str, object]
++) -> RegisteredAccountOperationProfile:
++    """Combine strictly parsed captured DATA with the separately approved private budget."""
++    timeout = value.get("account_operation_timeout_ms")
++    row = value.get("account_operation_registration")
++    if type(timeout) is not int or not 1 <= timeout <= _MAX_TIMEOUT_MS or type(row) is not dict:
++        raise OperationRefusedError("OPERATION_REGISTRATION_HELD")
++    purposes, logout, verifier = validated_registration(provider, version, row)
++    return RegisteredAccountOperationProfile(
++        provider,
++        version,
++        timeout,
++        purposes,
++        logout,
++        verifier,
++        digest(canonical(dict(logout))),
++        digest(canonical(dict(verifier))),
++    )
++
++
++class AccountOperationLease:
++    """Factory-owned live native HOME/context/peer custody; not a decoded context."""
++
++    def __init__(
++        self,
++        key: object,
++        owner: homes.AccountHomes,
++        launch: OwnedAccountOperationLaunch,
++        peer: tuple[int, int, int],
++        context: dict[str, object],
++        home: homes.HomeIdentity,
++        profile: RegisteredAccountOperationProfile,
++    ) -> None:
++        if key is not _KEY:
++            raise OperationRefusedError("OPERATION_OWNED_LEASE_REQUIRED")
++        self.owner, self.launch, self.peer = owner, launch, peer
++        self.context, self.home, self.profile = context, home, profile
++        self.closed, self.last = False, cast("int", context["issued_mono_ns"])
++        self.peer_identity = owner.measure_peer(*peer)
++        self.claim: RootAccountClaim | None = None
++
++    def revalidate(self, phase: str) -> None:
++        if self.closed:
++            raise OperationRefusedError("OPERATION_LEASE_CLOSED")
++        self.launch.policy.accounts_module._lease(
++            self.launch.provider_lease, self.launch.request["provider_id"]
++        )
++        self.owner.require_operation_current(self, phase)
++        self.home.check()
++        measured = self.owner.measure_peer(*self.peer)
++        # Samples may advance; every identity field must remain the same.
++        for field in (
++            "peer_pid",
++            "peer_uid",
++            "peer_start_ticks",
++            "peer_proc_dev",
++            "peer_proc_ino",
++            "peer_ns_dev",
++            "peer_ns_ino",
++            "boot_id",
++            "time_namespace",
++        ):
++            if getattr(measured, field) != getattr(self.peer_identity, field):
++                raise OperationRefusedError("OPERATION_PEER_CHANGED")
++        if measured.monotonic_ns < self.last or measured.monotonic_ns >= cast(
++            "int", self.context["expires_mono_ns"]
++        ):
++            raise OperationRefusedError("OPERATION_PEER_CLOCK_RETIRED")
++        self.last = measured.monotonic_ns
++        if self.claim is not None:
++            self.claim.check()
++
++    def close(self) -> None:
++        if not self.closed:
++            self.closed = True
++            try:
++                self.home.close()
++            finally:
++                if self.claim is not None:
++                    self.claim.close()
++
++
++class RootAccountClaim:
++    """An exclusive durable operation claim plus immutable phase records."""
++
++    def __init__(
++        self,
++        key: object,
++        accounts: ModuleType,
++        descriptor: int,
++        name: str,
++        raw: bytes,
++        claim_id: str,
++        lease: AccountOperationLease,
++    ) -> None:
++        if key is not _KEY:
++            raise OperationRefusedError("OPERATION_OWNED_CLAIM_REQUIRED")
++        self.accounts, self.fd, self.name, self.raw = accounts, descriptor, name, raw
++        self.claim_id, self.lease, self.closed = claim_id, lease, False
++        self.identity = accounts._directory_identity(os.fstat(descriptor))
++        self.claim_fd: int | None = None
++        try:
++            self.claim_fd = os.open(
++                name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=descriptor
++            )
++            self.file_identity = accounts._file_identity(os.fstat(self.claim_fd))
++            self.check()
++        except BaseException:
++            self.closed = True
++            if self.claim_fd is not None:
++                os.close(self.claim_fd)
++            os.close(descriptor)
++            raise
++        self.phase_index = 0
++
++    def check(self) -> None:
++        if self.closed or self.accounts._directory_identity(os.fstat(self.fd)) != self.identity:
++            raise OperationRefusedError("OPERATION_CLAIM_CLOSED")
++        root = self.accounts._open_root(self.accounts.CATALOG_ROOT, 0o700)
++        try:
++            if (
++                self.accounts._directory_identity(
++                    os.stat("claims", dir_fd=root, follow_symlinks=False)
++                )
++                != self.identity
++            ):
++                raise OperationRefusedError("OPERATION_CLAIM_DIRECTORY_CHANGED")
++            if (
++                self.claim_fd is None
++                or self.accounts._file_identity(os.fstat(self.claim_fd)) != self.file_identity
++                or self.accounts._file_identity(
++                    os.stat(self.name, dir_fd=self.fd, follow_symlinks=False)
++                )
++                != self.file_identity
++            ):
++                raise OperationRefusedError("OPERATION_CLAIM_FILE_CHANGED")
++            if self.accounts._read(self.fd, self.name, 0) != self.raw:
++                raise OperationRefusedError("OPERATION_CLAIM_CHANGED")
++            if self.accounts._file_identity(os.fstat(self.claim_fd)) != self.file_identity:
++                raise OperationRefusedError("OPERATION_CLAIM_FILE_CHANGED")
++        finally:
++            os.close(root)
++
++    def record(self, phase: str, payload: object = None) -> None:
++        self.check()
++        name = self.name.removesuffix(".json") + f".{self.phase_index:02d}.json"
++        self.accounts._publish_new(
++            self.fd,
++            name,
++            {
++                "format": "brain.account-operation.phase.v1",
++                "root_claim_sha256": digest(self.raw),
++                "phase": phase,
++                "payload": payload,
++            },
++        )
++        self.check()
++        self.phase_index += 1
++
++    def close(self) -> None:
++        if not self.closed:
++            self.closed = True
++            try:
++                if self.claim_fd is not None:
++                    os.close(self.claim_fd)
++            finally:
++                os.close(self.fd)
++
++
++def existing_operation_claim(launch: OwnedAccountOperationLaunch) -> dict[str, object] | None:
++    """Read-only replay fence. Existing history never makes RUN fresh or reusable."""
++    accounts = launch.policy.accounts_module
++    if launch.provider_lease is None:
++        raise OperationRefusedError("OPERATION_PROVIDER_LEASE_REQUIRED")
++    accounts._lease(launch.provider_lease, launch.request["provider_id"])
++    try:
++        root = accounts._open_root(accounts.CATALOG_ROOT, 0o700)
++    except FileNotFoundError:
++        return None
++    claims = None
++    try:
++        claims = accounts._open_child(root, "claims", 0, 0o700)
++        name = "operation." + str(launch.request["operation_id"]) + ".json"
++        try:
++            raw = accounts._read(claims, name, 0)
++        except FileNotFoundError:
++            prefix = name.removesuffix(".json") + "."
++            if any(n.startswith(prefix) for n in os.listdir(claims)):  # noqa: PTH208 -- Native held directory FD.
++                raise OperationRefusedError("OPERATION_HISTORY_WITHOUT_CLAIM") from None
++            return None
++        claim = decode(raw)
++        if (
++            set(claim)
++            != {
++                "format",
++                "root_claim_id",
++                "request",
++                "core_dispatch_claim_sha256",
++                "home_custody_sha256",
++            }
++            or claim["format"] != "brain.account-operation.root-claim.v1"
++            or claim["request"] != dict(launch.request)
++            or claim["core_dispatch_claim_sha256"] != launch.core_claim
++        ):
++            raise OperationRefusedError("OPERATION_REPLAY_IDENTITY_CONFLICT")
++        if accounts._directory_identity(
++            os.stat("claims", dir_fd=root, follow_symlinks=False)
++        ) != accounts._directory_identity(os.fstat(claims)) or accounts._directory_identity(
++            accounts.CATALOG_ROOT.lstat()
++        ) != accounts._directory_identity(os.fstat(root)):
++            raise OperationRefusedError("OPERATION_HISTORY_DIRECTORY_CHANGED")
++        return claim | {"sha256": digest(raw)}
++    finally:
++        if claims is not None:
++            os.close(claims)
++        os.close(root)
++
++
++def resolve_lease(
++    owner: homes.AccountHomes, launch: OwnedAccountOperationLaunch, peer: tuple[int, int, int]
++) -> AccountOperationLease:
++    accounts = launch.policy.accounts_module
++    accounts.require_root()
++    accounts._owned_operation_policy(launch.policy, owner)
++    if launch.provider_lease is None or launch.acknowledged_uid != accounts._UIDS.get(
++        launch.request["provider_id"]
++    ):
++        raise OperationRefusedError("OPERATION_ACKNOWLEDGED_PROVIDER_LEASE_REQUIRED")
++    accounts._lease(launch.provider_lease, launch.request["provider_id"])
++    current = read_current(owner, launch)
++    context = current[0]
++    if launch.profile is None:
++        raise OperationRefusedError("OPERATION_PROFILE_HELD")
++    reference = (
++        "operations/context."
++        + str(launch.request["provider_id"])
++        + "."
++        + str(launch.request["operation_id"])
++        + ".json"
++    )
++    raw = accounts._read_context(reference)
++    # Read without any LOGIN/CALL decode or borrowed STATUS claim.
++    legacy = accounts.AccountContext(
++        str(launch.request["provider_id"]),
++        str(launch.request["account_id"]),
++        str(launch.request["purpose"]),
++        "",
++        "",
++        reference,
++        digest(raw),
++        raw,
++        MappingProxyType(context),
++    )
++    bindings = accounts._chain(legacy, create=False)
++    root = homes = claims = None
++    home = None
++    try:
++        root, homes, claims = accounts._store()
++        catalog = accounts._read(
++            homes, accounts._catalog_name(legacy.provider, legacy.account_id), 0
++        )
++        if accounts._catalog(catalog, legacy) != tuple(
++            binding.identity for binding in bindings[1:]
++        ):
++            raise OperationRefusedError("OPERATION_HOME_CATALOG_CHANGED")  # noqa: TRY301 -- Preserve owned native cleanup in finally.
++        home = accounts.HomeIdentity(legacy, bindings, catalog, os.dup(homes))
++        bindings = ()
++        lease = AccountOperationLease(_KEY, owner, launch, peer, context, home, launch.profile)
++        lease.revalidate("ADMIT")
++    except BaseException:
++        if home is not None:
++            home.close()
++        for binding in reversed(bindings):
++            os.close(binding.descriptor)
++        raise
++    finally:
++        for fd in (claims, homes, root):
++            if fd is not None:
++                os.close(fd)
++    return lease
++
++
++def read_current(  # noqa: C901, PLR0912 -- One strict context/current identity fence.
++    owner: homes.AccountHomes, launch: OwnedAccountOperationLaunch
++) -> tuple[dict[str, object], dict[str, object]]:
++    accounts = launch.policy.accounts_module
++    req = launch.request
++    if launch.profile is None:
++        raise OperationRefusedError("OPERATION_PROFILE_HELD")
++    provider, operation = req["provider_id"], req["operation_id"]
++    if provider not in accounts._UIDS:
++        raise OperationRefusedError("OPERATION_PROVIDER")
++    raw = accounts._read_context(f"operations/context.{provider}.{operation}.json")
++    context = decode(raw)
++    witness = decode(
++        accounts._read_context(f"operations/current.{provider}.{req['account_id']}.json")
++    )
++    if set(context) != _CONTEXT_FIELDS or context["format"] != "brain.account-operation.context.v1":
++        raise OperationRefusedError("OPERATION_CONTEXT_FIELDS")
++    if (
++        set(witness) != _WITNESS_FIELDS
++        or witness["format"] != "brain.account-operation.current-witness.v1"
++    ):
++        raise OperationRefusedError("OPERATION_CURRENT_FIELDS")
++    if (
++        digest(raw) != req["context_sha256"]
++        or witness["request"] != dict(req)
++        or witness["stage"] != "DISPATCH_CLAIMED"
++    ):
++        raise OperationRefusedError("OPERATION_CURRENT_RETIRED")
++    if witness["core_dispatch_claim_sha256"] != launch.core_claim:
++        raise OperationRefusedError("OPERATION_DISPATCH_CLAIM_CHANGED")
++    for field in (
++        "provider_id",
++        "account_id",
++        "request_id",
++        "purpose",
++        "operation_id",
++        "admin_record_hash",
++        "intent_record_hash",
++        "start_nonce",
++        "boot_id",
++        "time_namespace",
++        "issued_mono_ns",
++        "expires_mono_ns",
++    ):
++        if context[field] != req[field]:
++            raise OperationRefusedError("OPERATION_CONTEXT_IDENTITY")
++    for field in (
++        "account_add_record_hash",
++        "boot_id",
++        "time_namespace",
++        "issued_mono_ns",
++        "expires_mono_ns",
++        "budget_policy_sha256",
++        "installation_sha256",
++    ):
++        if witness[field] != context[field]:
++            raise OperationRefusedError("OPERATION_WITNESS_CHANGED")
++    if (
++        witness["context_sha256"] != req["context_sha256"]
++        or witness["publication_record_hash"] != req["publication_record_hash"]
++    ):
++        raise OperationRefusedError("OPERATION_PUBLICATION_CHANGED")
++    stamp = owner._stamp()
++    issued, expires = context["issued_mono_ns"], context["expires_mono_ns"]
++    if any(type(n) is not int or not 0 <= n <= 2**63 - 1 for n in (issued, expires)):
++        raise OperationRefusedError("OPERATION_DEADLINE")
++    issued, expires = cast("int", issued), cast("int", expires)
++    if not issued <= stamp.monotonic_ns < expires:
++        raise OperationRefusedError("OPERATION_DEADLINE")
++    if (context["boot_id"], context["time_namespace"]) != (stamp.boot_id, stamp.time_namespace):
++        raise OperationRefusedError("OPERATION_CLOCK_DOMAIN")
++    if expires - issued != launch.profile.timeout_ms * 1000000:
++        raise OperationRefusedError("OPERATION_REGISTERED_BUDGET")
++    launch.policy.validate_operation_policy(launch, context, stamp)
++    return context, witness
++
++
++def claim_lease(lease: AccountOperationLease) -> RootAccountClaim:
++    lease.revalidate("CLAIMED")
++    accounts = lease.launch.policy.accounts_module
++    root, homes, claims = accounts._store()
++    try:
++        claim_id = secrets.token_hex(16)
++        name = "operation." + str(lease.launch.request["operation_id"]) + ".json"
++        raw = accounts._publish_new(
++            claims,
++            name,
++            {
++                "format": "brain.account-operation.root-claim.v1",
++                "root_claim_id": claim_id,
++                "request": dict(lease.launch.request),
++                "core_dispatch_claim_sha256": lease.launch.core_claim,
++                "home_custody_sha256": digest(lease.home.catalog),
++            },
++        )
++        claim = RootAccountClaim(_KEY, accounts, os.dup(claims), name, raw, claim_id, lease)
++        lease.claim = claim
++        return claim
++    finally:
++        os.close(claims)
++        os.close(homes)
++        os.close(root)
++
++
++@dataclass(frozen=True)
++class OwnedAccountOperationLaunch:
++    policy: root_policy.RootPolicy
++    request: Mapping[str, object]
++    core_claim: str
++    profile: RegisteredAccountOperationProfile | None
++    provider_lease: int | None = None
++    acknowledged_uid: int | None = None
++
++
++@dataclass(frozen=True)
++class _CapturedProbe:
++    owner: object
++    lease: AccountOperationLease
++    phase: str
++    terminal: Mapping[str, object]
++    stdout: bytes
++    stderr: bytes
++
++
++@dataclass(frozen=True)
++class _SignedOut:
++    owner: object
++    lease: AccountOperationLease
++    probe: _CapturedProbe
++
++
++# Semantic mirror of existing brain_cli terminal normalization; no runtime import.
++_OSC = r"(?:\x1b\]|\x9d)(?P<osc>[^\x07\x1b\x9c]*)(?:\x07|\x1b\\|\x9c)"
++
++_STRING_SEQUENCE = r"(?:\x1b[PX^_]|[\x90\x98\x9e\x9f])[^\x1b\x9c]*(?:\x1b\\|\x9c)"
++
++_CSI = r"(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]"
++
++_CHARSET = r"\x1b[()*+\-./][ -~]"
++
++_OTHER_ESCAPE = r"\x1b[ -/]*[0-~]"
++
++_TERMINAL = re.compile(f"{_OSC}|{_STRING_SEQUENCE}|{_CSI}|{_CHARSET}|{_OTHER_ESCAPE}")
++
++_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
++
++_OSC_LINK = "8;"
++
++_OSC_LINK_FIELDS = 3
++
++_ERROR_PREFIX = re.compile(r"(?i)^(?:(?:api\s+)?error:\s*)+")
++
++
++def _terminal_piece(match: re.Match[str]) -> str:
++    osc = match["osc"]
++    if osc is not None and osc.startswith(_OSC_LINK):
++        fields = osc.split(";", _OSC_LINK_FIELDS - 1)
++        target = fields[-1] if len(fields) == _OSC_LINK_FIELDS else ""
++        return f"{target} " if target else ""
++    return ""
++
++
++def strip_terminal(text: str) -> str:
++    """``text`` without terminal escapes: CSI, OSC, DCS/SOS/PM/APC strings, charset and other ESC
++    sequences and control characters are removed; the target of an OSC-8 hyperlink is kept
++    (followed by a space) so that the URL a link really opens can be checked; ``\\r\\n`` and a
++    lone ``\\r`` become ``\\n``; tabs and newlines stay."""
++    plain = _TERMINAL.sub(_terminal_piece, text)
++    plain = plain.replace("\r\n", "\n").replace("\r", "\n")
++    return _CONTROL.sub("", plain)
++
++
++def _claude_signed_out(raw: bytes) -> bool:
++    # Exact auth precedence from the existing Domain parser: foreign API first.
++    try:
++        value = json.loads(
++            strip_terminal(raw.decode("utf-8")),
++            object_pairs_hook=_pairs,
++            parse_float=_invalid_number,
++            parse_constant=_invalid_number,
++        )
++    except (ValueError, UnicodeError, RecursionError):
++        return False
++    if type(value) is not dict:
++        return False
++    api = value.get("apiProvider")
++    api = api if isinstance(api, str) else None
++    return (api is None or api == "firstParty") and value.get("loggedIn") is False
++
++
++def _signed_out_parser(
++    profile: RegisteredAccountOperationProfile, stdout: bytes, stderr: bytes
++) -> bool:
++    raw = stdout if profile.verifier["stream"] == "STDOUT" else stderr
++    if profile.provider == "claude_cli":
++        return _claude_signed_out(raw)
++    try:
++        lines = [
++            _ERROR_PREFIX.sub("", line.strip())
++            for line in strip_terminal(raw.decode("utf-8")).splitlines()
++        ]
++    except UnicodeError:
++        return False
++    # Text providers stay unavailable unless their captured logout is registered.
++    if profile.provider == "codex_cli":
++        return "Not logged in" in lines and "Logged in using ChatGPT" not in lines
++    if profile.provider == "grok_cli":
++        return (
++            "You are not authenticated." in lines
++            and "You are logged in with grok.com." not in lines
++        )
++    return False
++
++
++def _entry_identity(info: os.stat_result) -> tuple[int, ...]:
++    return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid
++
++
++def _mount_id(fd: int) -> int:
++    for line in Path(f"/proc/self/fdinfo/{fd}").read_text(encoding="ascii").splitlines():
++        if line.startswith("mnt_id:\t"):
++            return int(line.split()[1])
++    raise OperationRefusedError("OPERATION_HOME_MOUNT_UNKNOWN")
++
++
++class AccountOperationOperator:
++    """One actual helper channel, original deadline, no injectable phase results."""
++
++    def __init__(
++        self,
++        policy: root_policy.RootPolicy,
++        homes: homes.AccountHomes,
++        clock: helper.ClockPort,
++        profile_registry: root_policy.RootPolicy,
++    ) -> None:
++        policy_modules = (
++            sys.modules.get("brain_root_policy"),
++            sys.modules.get("deploy.router.brain_root_policy"),
++        )
++        if (
++            not any(
++                module is not None and type(policy) is getattr(module, "RootPolicy", None)
++                for module in policy_modules
++            )
++            or type(homes) is not policy.accounts_module.AccountHomes
++            or homes is not policy.account_homes
++            or profile_registry is not policy
++        ):
++            raise OperationRefusedError("OPERATION_FACTORY_OWNER_REQUIRED")
++        self.policy, self.homes, self.clock = policy, homes, clock
++        self.helper = policy.helper_module
++        self._key = object()
++        self.control_consumed = False
++        self._cleanup_state = "NOT_STARTED"
++        self._cleanup_failed = False
++        self._spawn_attempted: bool | None = None
++        self._previous_cleanup = "NOT_STARTED"
++
++    def _capture(  # noqa: C901, PLR0912, PLR0915 -- One owned child and unconditional native cleanup.
++        self, lease: AccountOperationLease, phase: str, connection: socket.socket, run_root: Path
++    ) -> _CapturedProbe:
++        helper = self.helper
++        self._spawn_attempted = False
++        if (
++            type(lease) is not AccountOperationLease
++            or lease.launch.policy is not self.policy
++            or lease.owner is not self.homes
++        ):
++            raise OperationRefusedError("OPERATION_SAME_OWNER_LEASE_REQUIRED")
++        state_phase = "LOGOUT" if phase == "LOGOUT" else "VERIFY"
++        lease.revalidate(state_phase + "_STARTED")
++        claim = lease.claim
++        if claim is None:
++            raise OperationRefusedError("OPERATION_ROOT_CLAIM_REQUIRED")
++        claim.record(state_phase + "_STARTED")
++        profile = lease.profile
++        row = self.policy._selected(profile.provider)
++        launch = helper.Launch(
++            row.provider,
++            row.uid,
++            row.binary,
++            lease.home.home,
++            row.pin,
++            profile.timeout_ms,
++            (),
++            "LOGOUT" if phase == "LOGOUT" else "CALL",
++            "" if phase == "LOGOUT" else "STATUS",
++            protocol_version=1,
++        )
++        self.policy.verify_tree(launch)
++        # Refuse pre-existing activity; never sweep another account to admit this one.
++        if helper._orphans(launch.cli_uid):
++            raise OperationRefusedError("OPERATION_ACCOUNT_BUSY")
++        paths = helper._stage(run_root, launch.cli_uid)
++        child = None
++        completed = False
++        primary = None
++        out, err = bytearray(), bytearray()
++        try:
++            invocation = self.policy.render(launch, paths)
++            expected = (
++                profile.logout["argv"] if phase == "LOGOUT" else profile.verifier["status_argv"]
++            )
++            if invocation.argv != tuple(cast("tuple[str, ...]", expected)):
++                raise OperationRefusedError("OPERATION_FROZEN_COMMAND_CHANGED")  # noqa: TRY301 -- Preserve owned native cleanup in finally.
++            helper._invocation(invocation, launch, paths)
++            lease.revalidate(phase + "_FORK")
++            helper._prelaunch_peer(connection)
++            self._spawn_attempted = True
++            child = helper._spawn(launch, paths, invocation, lease.context["expires_mono_ns"])
++            helper._ready(child, connection, self.clock)
++            # No descriptor is handed to attestd: Root owns and drains both streams.
++            stdin, stdout, stderr = child.stdio
++            os.close(stdin)
++            child.stdio = (stdout, stderr)
++            streams = {stdout: out, stderr: err}
++            reason = "EXITED"
++            while streams or not helper._exited(child.pid):
++                lease.revalidate(phase + "_RUNNING")
++                remaining = cast("int", lease.context["expires_mono_ns"]) - helper._now(self.clock)
++                if remaining <= 0:
++                    reason = "TIMEOUT"
++                    break
++                rss = helper._uid_rss(row.uid)
++                child.peak_rss_bytes = max(child.peak_rss_bytes, rss)
++                if rss > helper.RSS_CAP_BYTES:
++                    reason = "RSS_LIMIT"
++                    break
++                ready = select.select(
++                    [connection, *streams], [], [], min(remaining, helper.RSS_INTERVAL_NS) / 1e9
++                )[0]
++                if connection in ready:
++                    reason = helper._control_reason(connection)
++                    child.control_consumed = True
++                    self.control_consumed = True
++                    break
++                for fd in tuple(streams):
++                    if fd not in ready:
++                        continue
++                    part = os.read(fd, 65536)
++                    if not part:
++                        del streams[fd]
++                    else:
++                        cap = 4194304 if fd == stdout else 262144
++                        if len(streams[fd]) + len(part) > cap:
++                            raise OperationRefusedError("OPERATION_OUTPUT_LIMIT")  # noqa: TRY301 -- Unconditional owned child cleanup below.
++                        streams[fd].extend(part)
++                if reason != "EXITED":
++                    break
++            status = helper._terminate(child, self.clock)
++            terminal = {
++                "type": "helper.exit",
++                "version": 1,
++                "reason": reason,
++                "wait_status": status,
++                "peak_rss_bytes": child.peak_rss_bytes,
++                "cleanup": "UNCONFIRMED",
++            }
++            completed = True
++        except BaseException as error:
++            primary = error
++            if helper._contains_cleanup_failure(error):
++                self._cleanup_failed = True
++            raise
++        finally:
++            try:
++                helper._finish_stage(
++                    child, paths, self.clock, uid=row.uid, completed=completed, handed_off=False
++                )
++            except BaseException as cleanup:
++                self._cleanup_failed = True
++                self._cleanup_state = "UNCONFIRMED"
++                if child is not None and child.wait_status is not None:
++                    try:
++                        claim.record(
++                            "UNKNOWN",
++                            {
++                                "phase": phase,
++                                "native_wait_status": child.wait_status,
++                                "peak_rss_bytes": child.peak_rss_bytes,
++                                "cleanup": "UNCONFIRMED",
++                                "capture_complete": False,
++                                "stdout_prefix_bytes": len(out),
++                                "stderr_prefix_bytes": len(err),
++                                "stdout_prefix_sha256": digest(bytes(out)),
++                                "stderr_prefix_sha256": digest(bytes(err)),
++                            },
++                        )
++                    except BaseException as history_error:  # noqa: BLE001 -- Preserve native cleanup and history failures together.
++                        errors = (
++                            [cleanup, history_error]
++                            if primary is None
++                            else [primary, cleanup, history_error]
++                        )
++                        raise BaseExceptionGroup(
++                            "Root cleanup and failure history failed", errors
++                        ) from None
++                if primary is not None:
++                    raise BaseExceptionGroup(
++                        "Root account phase and cleanup failed", [primary, cleanup]
++                    ) from None
++                raise
++            if not self._cleanup_failed:
++                self._cleanup_state = (
++                    "COMPLETE" if self._spawn_attempted else self._previous_cleanup
++                )
++            else:
++                self._cleanup_state = "UNCONFIRMED"
++            if primary is not None and child is not None and child.wait_status is not None:
++                try:
++                    claim.record(
++                        phase + "_FINISHED",
++                        {
++                            "native_wait_status": child.wait_status,
++                            "peak_rss_bytes": child.peak_rss_bytes,
++                            "cleanup": self._cleanup_state,
++                            "capture_complete": False,
++                            "stdout_prefix_bytes": len(out),
++                            "stderr_prefix_bytes": len(err),
++                            "stdout_prefix_sha256": digest(bytes(out)),
++                            "stderr_prefix_sha256": digest(bytes(err)),
++                        },
++                    )
++                except BaseException as history_error:  # noqa: BLE001 -- Preserve both native failure and durable-history failure.
++                    raise BaseExceptionGroup(
++                        "Root phase failure and history failure", [primary, history_error]
++                    ) from None
++        terminal["cleanup"] = self._cleanup_state
++        probe = _CapturedProbe(
++            self._key, lease, phase, MappingProxyType(terminal), bytes(out), bytes(err)
++        )
++        if phase == "LOGOUT":
++            claim.record("LOGOUT_FINISHED", self._receipt(probe, "UNKNOWN"))
++        return probe
++
++    def _receipt(self, probe: _CapturedProbe, verdict: str) -> dict[str, object]:
++        if probe.owner is not self._key:
++            raise OperationRefusedError("OPERATION_NATIVE_CAPTURE_REQUIRED")
++        verifier = probe.lease.profile.verifier
++        return {
++            "phase": probe.phase,
++            "terminal": dict(probe.terminal),
++            "stdout_bytes": len(probe.stdout),
++            "stderr_bytes": len(probe.stderr),
++            "stdout_sha256": digest(probe.stdout),
++            "stderr_sha256": digest(probe.stderr),
++            "detector_id": verifier["parser_id"] if probe.phase != "LOGOUT" else None,
++            "detector_sha256": probe.lease.profile.verifier_sha256
++            if probe.phase != "LOGOUT"
++            else None,
++            "verdict": verdict,
++        }
++
++    def verify_signed_out(
++        self,
++        probe: _CapturedProbe,
++        profile: RegisteredAccountOperationProfile,
++        lease: AccountOperationLease,
++    ) -> _SignedOut:
++        if (
++            type(probe) is not _CapturedProbe
++            or probe.owner is not self._key
++            or probe.lease is not lease
++            or probe.phase != "POST_LOGOUT_STATUS"
++            or profile is not lease.profile
++        ):
++            raise OperationRefusedError("OPERATION_OWNED_PROBE_REQUIRED")
++        lease.revalidate("VERIFIED_SIGNED_OUT")
++        if (
++            probe.terminal["reason"] != "EXITED"
++            or probe.terminal["wait_status"] != profile.verifier["signed_out_wait_status"]
++            or probe.terminal["cleanup"] != "COMPLETE"
++        ):
++            raise OperationRefusedError("OPERATION_STATUS_NOT_VERIFIED")
++        if not _signed_out_parser(profile, probe.stdout, probe.stderr):
++            raise OperationRefusedError("OPERATION_SIGNED_OUT_UNKNOWN")
++        if lease.claim is None:
++            raise OperationRefusedError("OPERATION_ROOT_CLAIM_REQUIRED")
++        lease.claim.record("VERIFIED_SIGNED_OUT", self._receipt(probe, "VERIFIED_SIGNED_OUT"))
++        return _SignedOut(self._key, lease, probe)
++
++    def _inventory(
++        self,
++        lease: AccountOperationLease,
++        parent: int,
++        device: int,
++        mount: int,
++        entries: list[tuple[int, str, os.stat_result, int | None]],
++    ) -> None:
++        for name in os.listdir(parent):
++            lease.revalidate("DELETE_INVENTORY")
++            info = os.stat(name, dir_fd=parent, follow_symlinks=False)
++            if info.st_uid != lease.home.cli_uid or info.st_dev != device:
++                raise OperationRefusedError("OPERATION_DELETE_FOREIGN_ENTRY")
++            if stat.S_ISREG(info.st_mode):
++                if info.st_nlink != 1 or stat.S_IMODE(info.st_mode) not in {0o400, 0o600}:
++                    raise OperationRefusedError("OPERATION_DELETE_FILE_CUSTODY")
++                fd = os.open(
++                    name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=parent
++                )
++                try:
++                    if os.fstat(fd) != info or _mount_id(fd) != mount:
++                        raise OperationRefusedError("OPERATION_DELETE_FILE_CHANGED")
++                finally:
++                    os.close(fd)
++                entries.append((parent, name, info, None))
++            elif stat.S_ISDIR(info.st_mode) and stat.S_IMODE(info.st_mode) == _HOME_MODE:
++                fd = os.open(
++                    name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent
++                )
++                try:
++                    if os.fstat(fd) != info or _mount_id(fd) != mount:
++                        raise OperationRefusedError("OPERATION_DELETE_MOUNT_CHANGED")  # noqa: TRY301 -- Preserve owned native cleanup in finally.
++                    entries.append((parent, name, info, fd))
++                    self._inventory(lease, fd, device, mount, entries)
++                except BaseException:
++                    # The entry list owns this FD from append until caller cleanup.
++                    if not any(item[3] == fd for item in entries):
++                        os.close(fd)
++                    raise
++            else:
++                raise OperationRefusedError("OPERATION_DELETE_SPECIAL_ENTRY")
++
++    def remove_home(  # noqa: PLR0912 -- All destructive steps share the same held native identity.
++        self, lease: AccountOperationLease, observation: _SignedOut
++    ) -> None:
++        if (
++            type(observation) is not _SignedOut
++            or observation.owner is not self._key
++            or observation.lease is not lease
++            or lease.launch.request["purpose"] != "REMOVE"
++        ):
++            raise OperationRefusedError("OPERATION_OWNED_SIGNED_OUT_REQUIRED")
++        lease.revalidate("DELETE_STARTED")
++        helper = self.helper
++        # Same provider lease remains held; do not delete under a live CLI UID.
++        if not helper._wait_uid(lease.home.cli_uid, self.clock):
++            raise OperationRefusedError("OPERATION_HOME_STILL_ACTIVE")
++        home = lease.home.bindings[-1]
++        parent = lease.home.bindings[-2]
++        entries: list[tuple[int, str, os.stat_result, int | None]] = []
++        try:
++            self._inventory(
++                lease, home.descriptor, home.identity[0], _mount_id(home.descriptor), entries
++            )
++            lease.revalidate("DELETE_COMMIT")
++            if lease.claim is None:
++                raise OperationRefusedError("OPERATION_ROOT_CLAIM_REQUIRED")
++            lease.claim.record("DELETE_STARTED")
++            for fd, name, info, directory in reversed(entries):
++                lease.revalidate("DELETE_ENTRY")
++                if _entry_identity(
++                    os.stat(name, dir_fd=fd, follow_symlinks=False)
++                ) != _entry_identity(info):
++                    raise OperationRefusedError("OPERATION_DELETE_ENTRY_CHANGED")
++                if directory is None:
++                    if os.stat(name, dir_fd=fd, follow_symlinks=False).st_nlink != 1:
++                        raise OperationRefusedError("OPERATION_DELETE_HARDLINK_CHANGED")
++                    os.unlink(name, dir_fd=fd)
++                else:
++                    os.rmdir(name, dir_fd=fd)
++                os.fsync(fd)
++            # Recheck bound HOME and catalog immediately before anchored removal.
++            lease.revalidate("DELETE_HOME")
++            os.rmdir("home", dir_fd=parent.descriptor)
++            os.fsync(parent.descriptor)
++            try:
++                os.stat("home", dir_fd=parent.descriptor, follow_symlinks=False)
++            except FileNotFoundError:
++                pass
++            else:
++                raise OperationRefusedError("OPERATION_HOME_ABSENCE_UNCONFIRMED")
++            lease.claim.record(
++                "HOME_REMOVED",
++                {
++                    "catalog_sha256": digest(lease.home.catalog),
++                    "home_identity": list(home.identity),
++                },
++            )
++        finally:
++            for _fd, _name, _info, directory in reversed(entries):
++                if directory is not None:
++                    os.close(directory)
++
++    def _failure_cleanup_state(self, error: BaseException) -> str:
++        if self.helper._contains_cleanup_failure(error):
++            self._cleanup_failed = True
++            self._cleanup_state = "UNCONFIRMED"
++        elif self._spawn_attempted is False and not self._cleanup_failed:
++            self._cleanup_state = self._previous_cleanup
++        return self._cleanup_state
++
++    def run(  # noqa: PLR0915 -- Actual claim, phase outcomes and durable UNKNOWN share one owner.
++        self,
++        launch: OwnedAccountOperationLaunch,
++        peer: tuple[int, int, int],
++        connection: socket.socket,
++        *,
++        run_root: Path,
++    ) -> dict[str, object]:
++        helper = self.helper
++        if (
++            type(launch) is not OwnedAccountOperationLaunch
++            or launch.policy is not self.policy
++            or helper._peer(connection) != peer
++        ):
++            raise OperationRefusedError("OPERATION_NATIVE_CHANNEL_REQUIRED")
++        self._cleanup_state = "NOT_STARTED"
++        self._cleanup_failed = False
++        self._spawn_attempted = None
++        self._previous_cleanup = "NOT_STARTED"
++        req = dict(launch.request)
++        phases: list[dict[str, object]] = []
++        result = {
++            k: v
++            for k, v in req.items()
++            if k
++            not in {
++                "account_operation_version",
++                "action",
++                "boot_id",
++                "time_namespace",
++                "issued_mono_ns",
++                "expires_mono_ns",
++            }
++        }
++        result.update(
++            format="helper.account-operation.exit.v1",
++            core_dispatch_claim_sha256=launch.core_claim,
++            root_claim_id=None,
++            root_claim_sha256=None,
++            disposition="REFUSED",
++            effect="NONE_PROVEN",
++            cleanup="NOT_STARTED",
++            reason="PROFILE_HELD",
++            phases=phases,
++            home_custody_sha256=None,
++            home_outcome="UNCHANGED",
++        )
++        retained = existing_operation_claim(launch)
++        if retained is not None:
++            claim_data = retained
++            # RUN is never a retained-result lookup or a renewed execution.
++            result.update(
++                root_claim_id=claim_data["root_claim_id"],
++                root_claim_sha256=claim_data["sha256"],
++                disposition="UNKNOWN",
++                effect="UNKNOWN",
++                cleanup="UNCONFIRMED",
++                reason="REQUEST_REPLAYED",
++                home_outcome="UNKNOWN",
++            )
++            return result
++        if launch.profile is None:
++            return result
++        if helper._orphans(self.policy._selected(launch.profile.provider).uid):
++            result["reason"] = "ACCOUNT_BUSY"
++            return result
++        lease = None
++        claimed = False
++        try:
++            lease = self.homes.resolve_account_operation(launch, peer, None)
++            claim = self.homes.claim_account_operation(lease)
++            claimed = True
++            result.update(
++                root_claim_id=claim.claim_id,
++                root_claim_sha256=digest(claim.raw),
++                home_custody_sha256=digest(lease.home.catalog),
++            )
++            helper._send_frame(
++                connection,
++                {
++                    "format": "helper.account-operation.ready.v1",
++                    "operation_id": req["operation_id"],
++                    "start_nonce": req["start_nonce"],
++                },
++            )
++            self._previous_cleanup = self._cleanup_state
++            self._spawn_attempted = None
++            self._cleanup_state = "UNCONFIRMED"
++            logout = self._capture(lease, "LOGOUT", connection, run_root)
++            result["cleanup"] = self._cleanup_state
++            phases.append(
++                self._receipt(
++                    logout,
++                    "LOGOUT_COMMAND_COMPLETE"
++                    if logout.terminal["reason"] == "EXITED" and logout.terminal["wait_status"] == 0
++                    else "UNKNOWN",
++                )
++            )
++            if logout.terminal["reason"] != "EXITED" or logout.terminal["wait_status"] != 0:
++                raise OperationRefusedError("OPERATION_LOGOUT_FAILED")  # noqa: TRY301 -- Preserve owned native cleanup in finally.
++            self._previous_cleanup = self._cleanup_state
++            self._spawn_attempted = None
++            self._cleanup_state = "UNCONFIRMED"
++            probe = self._capture(lease, "POST_LOGOUT_STATUS", connection, run_root)
++            result["cleanup"] = self._cleanup_state
++            phases.append(self._receipt(probe, "UNKNOWN"))
++            observation = self.verify_signed_out(probe, lease.profile, lease)
++            phases[-1] = self._receipt(probe, "VERIFIED_SIGNED_OUT")
++            result.update(effect="SIGNED_OUT", disposition="COMPLETED", reason=None)
++            if req["purpose"] == "REMOVE":
++                self.remove_home(lease, observation)
++                result.update(effect="REMOVED", home_outcome="REMOVED_VERIFIED")
++            claim.record("TERMINAL", result)
++        except (OperationRefusedError, helper.HelperError, OSError, ValueError) as error:
++            result["cleanup"] = self._failure_cleanup_state(error)
++            if claimed:
++                result.update(
++                    disposition="UNKNOWN",
++                    effect="UNKNOWN",
++                    reason="EFFECT_UNKNOWN",
++                    home_outcome="UNKNOWN" if req["purpose"] == "REMOVE" else "UNCHANGED",
++                )
++                try:
++                    if lease is None or lease.claim is None:
++                        raise OperationRefusedError("OPERATION_ROOT_CLAIM_REQUIRED")
++                    lease.claim.record("UNKNOWN", result)
++                except (OSError, ValueError):
++                    # Journal/publication debt cannot invent or erase CLI containment.
++                    result["reason"] = "ROOT_IO_REFUSED"
++        finally:
++            if lease is not None:
++                lease.close()
++        return result
+--- a/deploy/router/brain_root_policy.py
++++ b/deploy/router/brain_root_policy.py
+@@ -27,7 +27,8 @@
+ import tomllib
+ from dataclasses import dataclass, replace
+ from pathlib import Path
+-from typing import Final, Protocol, cast
++from types import MappingProxyType, ModuleType
++from typing import TYPE_CHECKING, Final, Protocol, cast
+ 
+ 
+ def _load_kernel() -> None:
+@@ -81,11 +82,18 @@
+ else:
+     from deploy.router import brain_account_homes as accounts
+ 
++if TYPE_CHECKING:
++    from collections.abc import Mapping
++
++    from deploy.router import brain_account_operations as operations
++
++_ACCOUNT_OPERATION_MAX_MS: Final = 300000
++_OPERATION_SOURCE_MODE: Final = 0o644
+ _RELEASE_ROOT: Final = Path("/opt/brain-sb")
+ _BIN_ROOT: Final = Path("/data/bin")
+ _HOME_ROOT: Final = Path("/home/ai")
+ _PRODUCTION_HOME_FILE: Final = Path("/usr/local/lib/trader-vps/brain_account_homes.py")
+-_PRODUCTION_HOME_SHA: Final = "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959"
++_PRODUCTION_HOME_SHA: Final = "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
+ _PRODUCTION_PROBE_FILE: Final = Path("/usr/local/lib/trader-vps/brain_clock_probe.py")
+ _PRODUCTION_PROBE_SHA: Final = "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3"
+ _PRODUCTION_MODULE_MODE: Final = 0o555
+@@ -198,6 +206,8 @@
+         "account",
+         "login",
+         "logout",
++        "account_operation_timeout_ms",
++        "account_operation_registration",
+         "sign_in_prompts",
+         "settings",
+     }
+@@ -1422,6 +1432,335 @@
+             launch.schema,
+         )
+ 
++    @property
++    def helper_module(self) -> ModuleType:
++        return cast("ModuleType", helper)
++
++    @property
++    def accounts_module(self) -> ModuleType:
++        return cast("ModuleType", accounts)
++
++    @property
++    def operation_module(self) -> ModuleType:
++        name = "brain_account_operations"
++        if name not in sys.modules:
++            path = Path(__file__).absolute().with_name(name + ".py")
++            helper._root_file(path)  # noqa: SLF001 -- Same protected IMAGE sibling loader.
++            specification = importlib.util.spec_from_file_location(name, path)
++            if specification is None or specification.loader is None:
++                raise helper.HeldError("Root account operation loader unavailable")
++            module = importlib.util.module_from_spec(specification)
++            sys.modules[name] = module
++            try:
++                specification.loader.exec_module(module)
++            except BaseException:
++                sys.modules.pop(name, None)
++                raise
++        return sys.modules[name]
++
++    def account_operation_approved_tree_pin(self, provider: str) -> str:
++        """Approved expected pin from this same verified release; not an observation."""
++        self._current()
++        return cast("str", self._selected(provider).pin)
++
++    def account_operation_profile(
++        self, provider: str
++    ) -> operations.RegisteredAccountOperationProfile | None:
++        self._current()
++        matches = [item for item in self.profiles if item.provider == provider]
++        if len(matches) != 1:
++            raise helper.HelperError("unknown account operation provider")
++        selected = matches[0]
++        table = tomllib.loads(self._table.decode("utf-8"), parse_float=_no_float)
++        row = next(item for item in table["profiles"] if item["provider"] == provider)
++        if "account_operation_timeout_ms" in row:
++            timeout = row["account_operation_timeout_ms"]
++            if type(timeout) is not int or not 1 <= timeout <= _ACCOUNT_OPERATION_MAX_MS:
++                raise helper.HelperError("malformed approved account operation budget")
++        if "account_operation_registration" not in row:
++            return None
++        module = self.operation_module
++        registration = row["account_operation_registration"]
++        if type(registration) is not dict:
++            raise helper.HelperError("malformed approved account operation registration")
++        captured_version = registration.get("cli_version")
++        # Validate the complete old capture on its OWN version before compatibility.
++        module.validated_registration(provider, captured_version, registration)
++        if "account_operation_timeout_ms" not in row:
++            return None
++        profile = module.registered_profile(provider, captured_version, row)
++        if tuple(profile.logout["argv"]) != dict(selected.commands).get("LOGOUT") or tuple(
++            profile.verifier["status_argv"]
++        ) != dict(selected.commands).get("STATUS"):
++            raise helper.HeldError("captured account commands differ from installed table")
++        current_source = self._operation_source_sha256()
++        if (
++            captured_version != selected.version
++            or profile.verifier["parser_source_sha256"] != current_source
++        ):
++            return None
++        return cast("operations.RegisteredAccountOperationProfile", profile)
++
++    def _operation_source_sha256(self) -> str:
++        """Hash only actual protected sibling bytes; a supplied digest is not authority."""
++        module = self.operation_module
++        path = Path(__file__).absolute().with_name("brain_account_operations.py")
++        if module.__file__ != str(path):
++            raise helper.HeldError("Root verifier source path refused")
++        helper._root_file(path)  # noqa: SLF001 -- Existing protected IMAGE source guard.
++        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
++        try:
++            before = os.fstat(descriptor)
++            identity = _file_identity(before)
++            if (
++                not stat.S_ISREG(before.st_mode)
++                or before.st_uid != 0
++                or before.st_gid != 0
++                or before.st_nlink != 1
++                or stat.S_IMODE(before.st_mode) != _OPERATION_SOURCE_MODE
++                or identity != _file_identity(path.lstat())
++            ):
++                raise helper.HeldError("Root verifier source custody refused")
++            result = hashlib.sha256()
++            while part := os.read(descriptor, _READ_CHUNK):
++                result.update(part)
++            if (
++                _file_identity(os.fstat(descriptor)) != identity
++                or _file_identity(path.lstat()) != identity
++            ):
++                raise helper.HeldError("Root verifier source changed during read")
++            helper._root_file(path)  # noqa: SLF001 -- Retain protected ancestry after read.
++            return result.hexdigest()
++        finally:
++            os.close(descriptor)
++
++    def require_account_operation_profile(
++        self, provider: str
++    ) -> operations.RegisteredAccountOperationProfile:
++        profile = self.account_operation_profile(provider)
++        if profile is None:
++            raise helper.HeldError("approved captured account operation unavailable")
++        self._selected(provider)
++        return profile
++
++    def resolve_account_operation(
++        self, value: Mapping[str, object]
++    ) -> operations.OwnedAccountOperationLaunch:
++        self._current()
++        module = self.operation_module
++        if (
++            type(value) is not dict
++            or set(value) != {"format", "request", "core_dispatch_claim_sha256"}
++            or value["format"] != "helper.account-operation.request.v1"
++        ):
++            raise helper.HelperError("invalid Root account operation request")
++        request = module.request(value["request"])
++        claim = value["core_dispatch_claim_sha256"]
++        if type(claim) is not str or _PIN.fullmatch(claim) is None:
++            raise helper.HelperError("invalid Core dispatch claim")
++        try:
++            profile = self.require_account_operation_profile(request["provider_id"])
++        except (module.OperationRefusedError, helper.HeldError):
++            profile = None
++        if profile is not None and request["purpose"] not in profile.purposes:
++            profile = None
++        return cast(
++            "operations.OwnedAccountOperationLaunch",
++            module.OwnedAccountOperationLaunch(self, MappingProxyType(request), claim, profile),
++        )
++
++    def account_operation_not_started(
++        self, value: Mapping[str, object], reason: str
++    ) -> dict[str, object]:
++        """Only the native Root dispatcher's pre-child refusal uses this DATA encoder."""
++        helper._root_main()  # noqa: SLF001 -- Existing native Root/main-thread guard.
++        if reason not in {"ACCOUNT_BUSY", "PROFILE_HELD"}:
++            raise helper.HelperError("unknown pre-child refusal")
++        module = self.operation_module
++        request = module.request(value["request"])
++        claim = value["core_dispatch_claim_sha256"]
++        if type(claim) is not str or _PIN.fullmatch(claim) is None:
++            raise helper.HelperError("invalid refused dispatch claim")
++        terminal = {
++            k: v
++            for k, v in request.items()
++            if k
++            not in {
++                "account_operation_version",
++                "action",
++                "boot_id",
++                "time_namespace",
++                "issued_mono_ns",
++                "expires_mono_ns",
++            }
++        }
++        terminal.update(
++            format="helper.account-operation.exit.v1",
++            core_dispatch_claim_sha256=claim,
++            root_claim_id=None,
++            root_claim_sha256=None,
++            disposition="REFUSED",
++            effect="NONE_PROVEN",
++            cleanup="NOT_STARTED",
++            reason=reason,
++            phases=[],
++            home_custody_sha256=None,
++            home_outcome="UNCHANGED",
++        )
++        return cast("dict[str, object]", terminal)
++
++    def _operation_public_bytes(self, name: str) -> bytes:
++        if name not in {"providers.json", "account-operation-policy.json"}:
++            raise helper.HeldError("unregistered account policy path")
++        path = Path("/run/trader-brain-installed")
++        parent = accounts._open_root(path, 0o755)  # noqa: SLF001 -- Reuse native Root directory custody.
++        try:
++            before = os.stat(name, dir_fd=parent, follow_symlinks=False)
++            if (
++                not stat.S_ISREG(before.st_mode)
++                or before.st_uid != 0
++                or before.st_gid != 0
++                or stat.S_IMODE(before.st_mode) != accounts._IMMUTABLE_MODE  # noqa: SLF001 -- Existing immutable-file mode.
++                or before.st_nlink != 1
++            ):
++                raise helper.HeldError("account policy public file custody refused")
++            raw = _protected_bytes(path / name, 65536)
++            if _file_identity(before) != _file_identity(
++                os.stat(name, dir_fd=parent, follow_symlinks=False)
++            ) or accounts._directory_identity(path.lstat()) != accounts._directory_identity(  # noqa: SLF001 -- Same native directory identity.
++                os.fstat(parent)
++            ):
++                raise helper.HeldError("account policy directory or file changed")
++            return raw
++        finally:
++            os.close(parent)
++
++    def validate_operation_policy(  # noqa: C901, PLR0912, PLR0915 -- One native two-file installation/policy fence.
++        self,
++        launch: operations.OwnedAccountOperationLaunch,
++        context: Mapping[str, object],
++        stamp: accounts.KernelStamp,
++    ) -> None:
++        self._current()
++        module = self.operation_module
++        profile = self.require_account_operation_profile(cast("str", launch.request["provider_id"]))
++        if profile != launch.profile:
++            raise helper.HeldError("account operation registration changed")
++        installation = self._operation_public_bytes("providers.json")
++        raw = self._operation_public_bytes("account-operation-policy.json")
++        if self._operation_public_bytes("providers.json") != installation:
++            raise helper.HeldError("installation changed during account policy read")
++        envelope = module.decode(raw)
++        if (
++            set(envelope)
++            != {
++                "format",
++                "boot_id",
++                "time_namespace",
++                "published_mono_ns",
++                "installation_projection_sha256",
++                "policy",
++                "policy_sha256",
++            }
++            or envelope["format"] != "brain.account-operation.policy.v1"
++        ):
++            raise helper.HeldError("account policy envelope refused")
++        observed = module.decode(installation)
++        if observed.get("format") != "brain.installation.v1" or envelope[
++            "installation_projection_sha256"
++        ] != module.digest(installation):
++            raise helper.HeldError("account policy installation binding refused")
++        for document in (observed, envelope):
++            published = document.get("published_mono_ns")
++            if (
++                (document.get("boot_id"), document.get("time_namespace"))
++                != (stamp.boot_id, stamp.time_namespace)
++                or type(published) is not int
++                or not 0 <= published <= stamp.monotonic_ns
++            ):
++                raise helper.HeldError("account policy clock refused")
++            age = observed.get("observation_max_age_ms")
++            if (
++                type(age) is not int
++                or not 1 <= age <= 2**63 - 1
++                or stamp.monotonic_ns - published > age * 1000000
++            ):
++                raise helper.HeldError("account policy stale")
++        body = envelope["policy"]
++        if (
++            type(body) is not dict
++            or set(body) != {"format", "release", "providers"}
++            or body["format"] != "brain.account-operation.policy-body.v1"
++            or module.digest(module.canonical(body)) != envelope["policy_sha256"]
++            or envelope["policy_sha256"] != context["budget_policy_sha256"]
++        ):
++            raise helper.HeldError("account policy body refused")
++        receipt = cast("dict[str, object]", _json(self._receipt))
++        release = body["release"]
++        expected = {k: v for k, v in receipt.items() if k != "format"}
++        expected["receipt_sha256"] = module.digest(self._receipt)
++        if release != expected or observed.get("release") != release:
++            raise helper.HeldError("account policy release changed")
++        rows, observations = body["providers"], observed.get("observations")
++        if type(rows) is not list or type(observations) is not list:
++            raise helper.HeldError("account policy provider rows refused")
++        provider = cast("str", launch.request["provider_id"])
++        selected = self._selected(provider)
++        matches = [row for row in rows if type(row) is dict and row.get("provider_id") == provider]
++        measured = [
++            row for row in observations if type(row) is dict and row.get("provider_id") == provider
++        ]
++        if len(matches) != 1 or len(measured) != 1:
++            raise helper.HeldError("account policy provider missing")
++        row, native = matches[0], measured[0]
++        sampled = native.get("measured_mono_ns")
++        published = observed["published_mono_ns"]
++        age = observed["observation_max_age_ms"]
++        if (
++            native.get("format") != "brain.startup.v1"
++            or any(native.get(k) != v for k, v in expected.items())
++            or type(sampled) is not int
++            or not 0 <= sampled <= published
++            or published - sampled > age * 1000000
++        ):
++            raise helper.HeldError("account policy observation stale or foreign")
++        expected_row = {
++            "provider_id": provider,
++            "runner_uid": selected.uid + 30,
++            "cli_uid": selected.uid,
++            "cli_version": selected.version,
++            "tree_pin_sha256": selected.pin,
++            "tree_sha256": selected.pin,
++            "purposes": list(profile.purposes),
++            "account_operation_timeout_ms": profile.timeout_ms,
++            "logout_registration_sha256": profile.logout_sha256,
++            "verifier_registration_sha256": profile.verifier_sha256,
++        }
++        if row != expected_row or any(
++            native.get(k) != expected_row[k]
++            for k in (
++                "provider_id",
++                "runner_uid",
++                "cli_uid",
++                "cli_version",
++                "tree_pin_sha256",
++                "tree_sha256",
++            )
++        ):
++            raise helper.HeldError("account policy observed identity changed")
++        if context["cli_version"] != selected.version or context["tree_sha256"] != selected.pin:
++            raise helper.HeldError("account operation installation changed")
++        launch_check = helper.Launch(
++            provider,
++            selected.uid,
++            selected.binary,
++            _HOME_ROOT / provider.removesuffix("_cli"),
++            selected.pin,
++            profile.timeout_ms,
++            kind="VERSION",
++        )
++        self.verify_tree(launch_check)
++
+ 
+ def _status_request(request: bytes, value: dict[str, object]) -> None:
+     expected = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
+--- a/deploy/router/brain_spawn_helper.py
++++ b/deploy/router/brain_spawn_helper.py
+@@ -34,10 +34,10 @@
+ import threading
+ import time
+ from contextlib import suppress
+-from dataclasses import dataclass
++from dataclasses import dataclass, replace
+ from enum import StrEnum
+ from pathlib import Path
+-from typing import TYPE_CHECKING, Final, NoReturn, Protocol
++from typing import TYPE_CHECKING, Final, NoReturn, Protocol, cast
+ 
+ if TYPE_CHECKING:
+     from types import FrameType
+@@ -66,6 +66,7 @@
+ _PTY_ROWS: Final = 50
+ _PTY_COLUMNS: Final = 500
+ _EXIT_BYTES: Final = 1024
++_ACCOUNT_METADATA_BYTES: Final = 8192
+ _MAX_WORKERS: Final = 3
+ _REQUEST_TIMEOUT_MS: Final = 5000
+ _SOCKET_MODE: Final = 0o660
+@@ -1507,7 +1508,7 @@
+     return peer
+ 
+ 
+-def _serve_connection(
++def _serve_connection(  # noqa: PLR0912, PLR0915 -- Retain legacy supervision and its owned cleanup.
+     connection: socket.socket,
+     *,
+     policy: RootPolicy | None = None,
+@@ -1515,7 +1516,7 @@
+     run_root: Path | None = None,
+     request_timeout_ms: int | None = None,
+     exchange: _Exchange | None = None,
+-) -> Exit | ClockObservation:
++) -> Exit | ClockObservation | AccountOperationTerminal:
+     """Serve one authenticated1120 call and supervise it through teardown.
+ 
+     Root composition owns listening/accept and supplies the real SF1 policy/Clock.
+@@ -1535,6 +1536,11 @@
+     )
+     if observation is not None:
+         return observation
++    account_result = _dispatch_account_operation(
++        request, policy, clock, connection, peer, run_root, exchange
++    )
++    if account_result is not None:
++        return account_result
+     launch = policy.resolve(request)
+     if launch.account_context is None:
+         timeout = _prepare_launch(launch, policy, clock, exchange)
+@@ -2053,7 +2059,7 @@
+     clock: ClockPort | None = None,
+     run_root: Path | None = None,
+     request_timeout_ms: int | None = None,
+-) -> Exit | ClockObservation:
++) -> Exit | ClockObservation | AccountOperationTerminal:
+     """Consume/close one connection, including queued rights on every refusal.
+ 
+     All keyword arguments are root composition only. No socket payload can
+@@ -2080,6 +2086,8 @@
+                     "IMAGE operation and receipt failed", [error, receipt_error]
+                 ) from None
+             raise
++        if isinstance(result, AccountOperationTerminal):
++            return result
+         if isinstance(result, ClockObservation):
+             if type(result) is not ClockObservation:
+                 raise HeldError("native IMAGE clock observation type refused")
+@@ -2220,6 +2228,43 @@
+             self.control.close()
+             self.control = None
+         return launch
++
++    def resolve_account_operation(self, value: dict[str, object]) -> object:
++        resolve = getattr(self.policy, "resolve_account_operation", None)
++        if not callable(resolve):
++            raise HeldError("Root account operation policy unavailable")
++        launch = resolve(value)
++        provider = launch.request["provider_id"]
++        uid = _UIDS.get(provider)
++        if uid is None or self.descriptor is not None:
++            raise HelperError("invalid account operation provider lease")
++        descriptor = os.open(
++            self.root / (provider + ".lock"),
++            os.O_RDWR | os.O_CREAT | os.O_CLOEXEC | os.O_NOFOLLOW,
++            _OWNER_MODE,
++        )
++        self.descriptor = descriptor
++        _require_lock(descriptor)
++        try:
++            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        except BlockingIOError:
++            raise AccountOperationBusyError("provider already active") from None
++        if self.control is not None:
++            if self.clock is None:
++                raise HeldError("worker UID acknowledgement clock missing")
++            _announce_uid(self.control, uid, self.clock)
++            self.acknowledged_uid = uid
++            self.control.close()
++            self.control = None
++        return replace(launch, provider_lease=descriptor, acknowledged_uid=self.acknowledged_uid)
++
++    def account_operation_not_started(
++        self, value: dict[str, object], reason: str
++    ) -> dict[str, object]:
++        refuse = getattr(self.policy, "account_operation_not_started", None)
++        if not callable(refuse):
++            raise HeldError("Root account refusal owner unavailable")
++        return cast("dict[str, object]", refuse(value, reason))
+ 
+     def verify_tree(self, launch: Launch) -> None:
+         self.policy.verify_tree(launch)
+@@ -2989,5 +3034,82 @@
+         child_control.close()
+ 
+ 
++class AccountOperationBusyError(HelperError):
++    """Actual nonblocking provider flock refused; no operation child was created."""
++
++
++@dataclass(frozen=True)
++class AccountOperationTerminal:
++    value: dict[str, object]
++
++
++def _dispatch_account_operation(
++    request: bytes,
++    policy: RootPolicy,
++    clock: ClockPort,
++    connection: socket.socket,
++    peer: tuple[int, int, int],
++    run_root: Path,
++    exchange: _Exchange,
++) -> AccountOperationTerminal | None:
++    value = _operation_request(request)
++    if value is not None:
++        resolve = getattr(policy, "resolve_account_operation", None)
++        if not callable(resolve):
++            raise HeldError("Root account operation owner unavailable")
++        try:
++            launch = resolve(value)
++        except (AccountOperationBusyError, HeldError) as error:
++            refuse = getattr(policy, "account_operation_not_started", None)
++            if not callable(refuse):
++                raise
++            reason = (
++                "ACCOUNT_BUSY" if isinstance(error, AccountOperationBusyError) else "PROFILE_HELD"
++            )
++            terminal = refuse(value, reason)
++            exchange.receipt_started = True
++            _completed_control_input(connection, allow_cancel=True)
++            _send_account_operation_frame(connection, terminal)
++            return AccountOperationTerminal(terminal)
++        concrete = launch.policy
++        module = concrete.operation_module
++        operator = module.AccountOperationOperator(
++            concrete, concrete.account_homes, clock, concrete
++        )
++        terminal = operator.run(launch, peer, connection, run_root=run_root)
++        exchange.receipt_started = True
++        _completed_control_input(connection, allow_cancel=not operator.control_consumed)
++        _send_account_operation_frame(connection, terminal)
++        return AccountOperationTerminal(terminal)
++    return None
++
++
++def _operation_request(raw: bytes) -> dict[str, object] | None:
++    try:
++        value = json.loads(raw, object_pairs_hook=_exit_pairs)
++    except (ValueError, UnicodeError, RecursionError):
++        return None
++    if type(value) is not dict or value.get("format") != "helper.account-operation.request.v1":
++        return None
++    if (
++        len(raw) > _ACCOUNT_METADATA_BYTES
++        or json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
++            "ascii"
++        )
++        != raw
++    ):
++        raise HelperError("noncanonical account operation request")
++    return value
++
++
++def _send_account_operation_frame(connection: socket.socket, terminal: dict[str, object]) -> None:
++    raw = json.dumps(terminal, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
++        "ascii"
++    )
++    if not 0 < len(raw) <= _ACCOUNT_METADATA_BYTES:
++        raise HelperError("account operation terminal exceeds existing metadata cap")
++    connection.sendall(_LENGTH.pack(len(raw)) + raw)
++
++
+ if __name__ == "__main__":
+     _main()
+--- a/src/trader_safebox/attestd/data/deciders.toml
++++ b/src/trader_safebox/attestd/data/deciders.toml
+@@ -26,6 +26,7 @@
+ version = "2.1.292"
+ tree_sha256 = ""
+ outer_timeout_ms = 300000
++account_operation_timeout_ms = 30000
+ argv = ["-p", "--json-schema", "{schema_json}", "--output-format", "stream-json", "--verbose", "--model", "{model}", "--system-prompt-file", "{system_file}", "--tools", "", "--disallowedTools", "mcp__*", "--strict-mcp-config", "--settings", "{\"disableAllHooks\":true,\"disableClaudeAiConnectors\":true}", "--permission-mode", "dontAsk", "--permission-prompts", "none", "--no-session-persistence", "--disable-slash-commands", "--max-turns", "2"]
+ env = [["PATH", "/data/bin/{provider}/{version}/bin:/usr/bin:/bin"], ["HOME", "{home}"], ["LANG", "C.UTF-8"], ["LC_ALL", "C.UTF-8"], ["TZ", "UTC"], ["TERM", "dumb"], ["NO_COLOR", "1"], ["TMPDIR", "{tmp}"], ["CLAUDE_CONFIG_DIR", "{home}/.claude"], ["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1"], ["DISABLE_AUTOUPDATER", "1"], ["ENABLE_CLAUDEAI_MCP_SERVERS", "false"], ["CLAUDE_CODE_MAX_RETRIES", "2"], ["API_TIMEOUT_MS", "{api_timeout_ms}"]]
+ prompt_via = "STDIN"
+@@ -49,6 +50,7 @@
+ settings = {path = ".gemini/antigravity-cli/settings.json", overrides = {enableTelemetry = false, toolPermission = "strict", useG1Credits = false}}
+ tree_sha256 = ""
+ outer_timeout_ms = 300000
++account_operation_timeout_ms = 30000
+ argv = ["-p", "{prompt}", "--output-format", "json", "--json-schema", "{schema_file}", "--model", "{model}", "--print-timeout", "{print_timeout}"]
+ env = [["PATH", "/data/bin/{provider}/{version}/bin:/usr/bin:/bin"], ["HOME", "{home}"], ["LANG", "C.UTF-8"], ["LC_ALL", "C.UTF-8"], ["TZ", "UTC"], ["TERM", "dumb"], ["NO_COLOR", "1"], ["TMPDIR", "{tmp}"], ["AGY_CLI_DISABLE_AUTO_UPDATE", "1"]]
+ prompt_via = "ARGV"
+@@ -69,6 +71,7 @@
+ version = "0.162.1"
+ tree_sha256 = ""
+ outer_timeout_ms = 300000
++account_operation_timeout_ms = 30000
+ argv = ["exec", "-", "--json", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only", "-c", "features.shell_tool=false", "-c", "features.unified_exec=false", "-c", "web_search=disabled", "-c", "check_for_update_on_startup=false", "-m", "{model}", "--output-schema", "{schema_file}"]
+ env = [["PATH", "/data/bin/{provider}/{version}/bin:/usr/bin:/bin"], ["HOME", "{home}"], ["LANG", "C.UTF-8"], ["LC_ALL", "C.UTF-8"], ["TZ", "UTC"], ["TERM", "dumb"], ["NO_COLOR", "1"], ["TMPDIR", "{tmp}"], ["CODEX_HOME", "{home}/.codex"]]
+ prompt_via = "STDIN"
+@@ -89,6 +92,7 @@
+ version = "1.0.52"
+ tree_sha256 = ""
+ outer_timeout_ms = 300000
++account_operation_timeout_ms = 30000
+ argv = ["--no-auto-update", "--cwd", "{cwd}", "-p", "{prompt}", "--output-format", "json", "--json-schema", "{schema_json}", "-m", "{model}", "--max-turns", "1", "--disable-web-search", "--no-subagents", "--no-plan", "--tools", "todo_write", "--disallowed-tools", "run_terminal_cmd,grep,read_file,search_replace,list_dir,web_search,web_fetch,todo_write,task,Agent"]
+ env = [["PATH", "/data/bin/{provider}/{version}/bin:/usr/bin:/bin"], ["HOME", "{home}"], ["LANG", "C.UTF-8"], ["LC_ALL", "C.UTF-8"], ["TZ", "UTC"], ["TERM", "dumb"], ["NO_COLOR", "1"], ["TMPDIR", "{tmp}"], ["GROK_DISABLE_AUTOUPDATER", "1"], ["GROK_MEMORY", "0"]]
+ prompt_via = "ARGV"
+--- a/tests/unit/deploy/test_brain_account_operation_lifecycle.py
++++ b/tests/unit/deploy/test_brain_account_operation_lifecycle.py
+@@ -0,0 +1,338 @@
++# ruff: noqa: INP001
++"""Ownership refusals plus a separately invoked real Root durable-storage fixture.
++
++The Root fixture exercises native protected directory/file/FD/fsync semantics only.
++It grants no Core mount, HUMAN intent, official logout capture or signed-out effect.
++No real CLI, credentials or user HOME is accessed. Root invokes --root-storage
++separately; normal UID1000 pytest does not pretend to have Root custody.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++import os
++import shutil
++import socket
++import struct
++import sys
++import tempfile
++from pathlib import Path
++from types import SimpleNamespace
++from typing import TYPE_CHECKING, cast
++
++import pytest
++from deploy.router import brain_account_homes as homes
++from deploy.router import brain_account_operations as operations
++from deploy.router import brain_spawn_helper as helper
++
++if TYPE_CHECKING:
++    from deploy.router.brain_root_policy import RootPolicy
++
++
++def test_caller_policy_and_profile_registry_cannot_create_operator() -> None:
++    owner = object()
++    policy = SimpleNamespace(account_homes=owner)
++    with pytest.raises(operations.OperationRefusedError, match="FACTORY_OWNER_REQUIRED"):
++        operations.AccountOperationOperator(
++            cast("RootPolicy", policy),
++            cast("homes.AccountHomes", owner),
++            helper.MonotonicClock(),
++            cast("RootPolicy", policy),
++        )
++
++
++def test_decoded_context_cannot_construct_owned_lease_or_root_claim() -> None:
++    with pytest.raises(operations.OperationRefusedError, match="OWNED_LEASE_REQUIRED"):
++        operations.AccountOperationLease(
++            object(),
++            cast("homes.AccountHomes", None),
++            cast("operations.OwnedAccountOperationLaunch", None),
++            (1, 1120, 1120),
++            {},
++            cast("homes.HomeIdentity", None),
++            cast("operations.RegisteredAccountOperationProfile", None),
++        )
++    with pytest.raises(operations.OperationRefusedError, match="OWNED_CLAIM_REQUIRED"):
++        operations.RootAccountClaim(
++            object(),
++            homes,
++            -1,
++            "caller.json",
++            b"{}",
++            "a" * 32,
++            cast("operations.AccountOperationLease", None),
++        )
++
++
++def test_metadata_frame_is_exact_bounded_data_without_descriptor_handoff() -> None:
++    server, client = socket.socketpair()
++    value: dict[str, object] = {
++        "format": "helper.account-operation.ready.v1",
++        "operation_id": "a" * 64,
++        "start_nonce": "b" * 32,
++    }
++    try:
++        helper._send_account_operation_frame(server, value)
++        header, rights, flags, _address = client.recvmsg(4, socket.CMSG_SPACE(16))
++        size = struct.unpack("!I", header)[0]
++        assert rights == []
++        assert flags == 0
++        assert client.recv(size) == operations.canonical(value)
++        with pytest.raises(helper.HelperError, match="metadata cap"):
++            helper._send_account_operation_frame(server, {"value": "a" * 8192})
++    finally:
++        server.close()
++        client.close()
++
++
++def test_actual_fd_mount_identity_is_observed_not_supplied(tmp_path: Path) -> None:
++    path = tmp_path / "data-only"
++    path.write_bytes(b"fixture")
++    descriptor = os.open(path, os.O_RDONLY | os.O_CLOEXEC)
++    try:
++        assert operations._mount_id(descriptor) > 0
++    finally:
++        os.close(descriptor)
++    with pytest.raises(FileNotFoundError):
++        operations._mount_id(descriptor)
++
++
++def _root_storage_case() -> None:  # noqa: PLR0915 -- Keep all owned fixture FDs in one finally.
++    """Actual Root namespace/one-shot storage witness, not an operation admission."""
++    homes.require_root()
++    root = Path(tempfile.mkdtemp(prefix="brain-operation-storage-", dir="/run"))
++    root.chmod(0o755)
++    patcher = pytest.MonkeyPatch()
++    claim = None
++    descriptors: list[int] = []
++    try:
++        area = root / "catalog"
++        area.mkdir(mode=0o700)
++        claims = area / "claims"
++        claims.mkdir(mode=0o700)
++        patcher.setattr(homes, "CATALOG_ROOT", area)
++        parent = os.open(claims, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++        descriptors.append(parent)
++        name = "operation." + "a" * 64 + ".json"
++        original = homes._publish_new(
++            parent, name, {"format": "storage-fixture.v1", "data": "known-answer"}
++        )
++        assert homes._read(parent, name, 0) == original
++        with pytest.raises(FileExistsError):
++            homes._publish_new(parent, name, {"format": "storage-fixture.v1", "data": "changed"})
++        assert homes._read(parent, name, 0) == original
++        owned = os.dup(parent)
++        # Storage unit only: the private token does not pass any operation admission.
++        claim = operations.RootAccountClaim(
++            operations._KEY,
++            homes,
++            owned,
++            name,
++            original,
++            "b" * 32,
++            cast("operations.AccountOperationLease", None),
++        )
++        claim.record("CLAIMED")
++        claim.record("UNKNOWN", {"effect": "UNKNOWN"})
++        first = json.loads(homes._read(parent, name.removesuffix(".json") + ".00.json", 0))
++        second = json.loads(homes._read(parent, name.removesuffix(".json") + ".01.json", 0))
++        assert first["phase"] == "CLAIMED"
++        assert second["phase"] == "UNKNOWN"
++        assert first["root_claim_sha256"] == hashlib.sha256(original).hexdigest()
++        assert second["root_claim_sha256"] == first["root_claim_sha256"]
++        assert homes._read(parent, name, 0) == original
++        claim.check()
++        # A native directory replacement cannot keep the held FD authoritative.
++        claims.rename(area / "retired-claims")
++        claims.mkdir(mode=0o700)
++        with pytest.raises(operations.OperationRefusedError, match="DIRECTORY_CHANGED"):
++            claim.check()
++        claims.rmdir()
++        (area / "retired-claims").rename(claims)
++        claim.check()
++        replacement = homes._publish_new(
++            parent, "replacement.json", {"format": "storage-fixture.v1", "data": "known-answer"}
++        )
++        assert replacement == original
++        os.replace("replacement.json", name, src_dir_fd=parent, dst_dir_fd=parent)
++        os.fsync(parent)
++        assert homes._read(parent, name, 0) == original
++        with pytest.raises(operations.OperationRefusedError, match="CLAIM_FILE_CHANGED"):
++            claim.check()
++        claim.close()
++        victim = os.open(root / "unrelated-fixture", os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)
++        descriptors.append(victim)
++        claim.close()
++        assert os.fstat(victim).st_nlink == 1
++        with pytest.raises(operations.OperationRefusedError, match="CLAIM_CLOSED"):
++            claim.check()
++    finally:
++        if claim is not None:
++            claim.close()
++        for descriptor in reversed(descriptors):
++            os.close(descriptor)
++        patcher.undo()
++        assert root.parent == Path("/run")
++        assert root.name.startswith("brain-operation-storage-")
++        shutil.rmtree(root)
++
++
++def _root_replay_fence_case() -> None:
++    """Real persistent claim and orphan-history refusal; never an effect admission."""
++    homes.require_root()
++    root = Path(tempfile.mkdtemp(prefix="brain-operation-replay-", dir="/run"))
++    root.chmod(0o755)
++    patcher = pytest.MonkeyPatch()
++    descriptor = parent = None
++    try:
++        catalog, locks = root / "catalog", root / "calls"
++        catalog.mkdir(mode=0o700)
++        locks.mkdir(mode=0o711)
++        locks.chmod(0o711)
++        claims = catalog / "claims"
++        claims.mkdir(mode=0o700)
++        patcher.setattr(homes, "CATALOG_ROOT", catalog)
++        patcher.setattr(homes, "LEASE_ROOT", locks)
++        descriptor = os.open(locks / "claude_cli.lock", os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)
++        parent = os.open(claims, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++        request_data = {"provider_id": "claude_cli", "operation_id": "c" * 64}
++        # This DATA-only policy can access the storage unit but cannot construct
++        # AccountOperationOperator, which requires the actual RootPolicy owner.
++        data_policy = SimpleNamespace(accounts_module=homes)
++        launch = operations.OwnedAccountOperationLaunch(
++            cast("RootPolicy", data_policy), request_data, "d" * 64, None, descriptor, 1101
++        )
++        before = sorted(claims.iterdir())
++        assert operations.existing_operation_claim(launch) is None
++        assert sorted(claims.iterdir()) == before
++        name = "operation." + "c" * 64 + ".json"
++        original = homes._publish_new(
++            parent,
++            name,
++            {
++                "format": "brain.account-operation.root-claim.v1",
++                "root_claim_id": "e" * 32,
++                "request": request_data,
++                "core_dispatch_claim_sha256": "d" * 64,
++                "home_custody_sha256": "f" * 64,
++            },
++        )
++        phase_name = name.removesuffix(".json") + ".00.json"
++        phase = homes._publish_new(
++            parent, phase_name, {"format": "native-uncertainty-fixture", "phase": "UNKNOWN"}
++        )
++        inventory = {path.name: path.read_bytes() for path in claims.iterdir()}
++        retained = operations.existing_operation_claim(launch)
++        assert retained is not None
++        assert retained["sha256"] == hashlib.sha256(original).hexdigest()
++        assert {path.name: path.read_bytes() for path in claims.iterdir()} == inventory
++        assert homes._read(parent, phase_name, 0) == phase
++        # Native loss of the initial claim cannot reinterpret surviving history
++        # as a fresh operation. The fence creates no replacement file or claim.
++        os.unlink(name, dir_fd=parent)
++        os.fsync(parent)
++        with pytest.raises(operations.OperationRefusedError, match="HISTORY_WITHOUT_CLAIM"):
++            operations.existing_operation_claim(launch)
++        assert not (claims / name).exists()
++        assert homes._read(parent, phase_name, 0) == phase
++    finally:
++        if parent is not None:
++            os.close(parent)
++        if descriptor is not None:
++            os.close(descriptor)
++        patcher.undo()
++        assert root.parent == Path("/run")
++        assert root.name.startswith("brain-operation-replay-")
++        shutil.rmtree(root)
++
++
++def test_actual_run_cleanup_failure_is_not_retired_by_successful_unknown_history(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """DATA exception seam through real run(), not a native Root/cleanup proof.
++
++    This unbound unit harness supplies no Root constructor, protected current,
++    approval, native peer or child. Production's exact factory guards are not
++    changed. Only the negative cleanup-error/result/history branch is exercised;
++    its DATA result cannot become HelperClient-owned completion authority.
++    """
++    history = tmp_path / "data-unknown-history.json"
++    peer = (7, 8, 9)  # Explicit DATA, not synthetic native Root/attestd credentials.
++
++    def record(state: str, payload: object = None) -> None:
++        history.write_text(json.dumps({"state": state, "payload": payload}), encoding="utf-8")
++
++    claim = SimpleNamespace(claim_id="a" * 32, raw=b"DATA claim", record=record)
++    lease = SimpleNamespace(
++        claim=claim, home=SimpleNamespace(catalog=b"DATA catalog"), close=lambda: None
++    )
++    homes_data = SimpleNamespace(
++        resolve_account_operation=lambda *_args: lease, claim_account_operation=lambda _lease: claim
++    )
++    policy_data = SimpleNamespace(
++        account_homes=homes_data, _selected=lambda _provider: SimpleNamespace(uid=1101)
++    )
++    profile_data = operations.RegisteredAccountOperationProfile(
++        "claude_cli", "2.1.292", 30000, ("LOGOUT",), {}, {}, "b" * 64, "c" * 64
++    )
++    request_data: dict[str, object] = {
++        "provider_id": "claude_cli",
++        "account_id": "acc_" + "0" * 26,
++        "request_id": "data-failure-case",
++        "purpose": "LOGOUT",
++        "operation_id": "d" * 64,
++        "start_nonce": "f" * 32,
++    }
++    launch = operations.OwnedAccountOperationLaunch(
++        cast("RootPolicy", policy_data), request_data, "e" * 64, profile_data
++    )
++    helper_data = SimpleNamespace(
++        _peer=lambda _connection: peer,
++        _orphans=lambda _uid: [],
++        HelperError=helper.HelperError,
++        CleanupFailedError=helper.CleanupFailedError,
++        _contains_cleanup_failure=helper._contains_cleanup_failure,
++        _send_frame=lambda *_args: None,
++    )
++
++    def capture_failure(*_args: object) -> object:
++        raise helper.CleanupFailedError("DATA injected actual cleanup failure class")
++
++    # No production constructor flag or callback is added to admit this harness.
++    harness = SimpleNamespace(
++        policy=policy_data,
++        homes=homes_data,
++        helper=helper_data,
++        _capture=capture_failure,
++        _key=object(),
++    )
++    harness._failure_cleanup_state = lambda error: (
++        operations.AccountOperationOperator._failure_cleanup_state(
++            cast("operations.AccountOperationOperator", harness), error
++        )
++    )
++    monkeypatch.setattr(operations, "existing_operation_claim", lambda _launch: None)
++    result = operations.AccountOperationOperator.run(
++        cast("operations.AccountOperationOperator", harness),
++        launch,
++        peer,
++        cast("socket.socket", object()),
++        run_root=tmp_path,
++    )
++    assert result["disposition"] == "UNKNOWN"
++    assert result["effect"] == "UNKNOWN"
++    assert result["cleanup"] == "UNCONFIRMED"
++    assert result["phases"] == []
++    stored = json.loads(history.read_text(encoding="utf-8"))
++    assert stored["state"] == "UNKNOWN"
++    assert stored["payload"]["cleanup"] == "UNCONFIRMED"
++    assert stored["payload"]["phases"] == []
++
++
++if __name__ == "__main__":
++    if sys.argv[1:] != ["--root-storage"]:
++        raise SystemExit("explicit Root fixture selector required")
++    _root_storage_case()
++    _root_replay_fence_case()
+--- a/tests/unit/deploy/test_brain_account_operation_policy.py
++++ b/tests/unit/deploy/test_brain_account_operation_policy.py
+@@ -0,0 +1,414 @@
++# ruff: noqa: INP001
++"""Closed Root DATA contracts; fixtures never grant Root/install/capture authority."""
++
++from __future__ import annotations
++
++import hashlib
++import json
++from pathlib import Path
++
++import pytest
++from deploy.router import brain_account_operations as operations
++from deploy.router import brain_root_policy as root_policy
++from deploy.router import brain_spawn_helper as helper
++
++from trader_domain.brain_catalog import ProviderId
++from trader_domain.brain_cli import parse_status
++from trader_domain.brain_wire import BrainReason
++
++
++def _request() -> dict[str, object]:
++    return {
++        "account_operation_version": 1,
++        "action": "RUN",
++        "provider_id": "claude_cli",
++        "account_id": "acc_" + "0" * 26,
++        "request_id": "human-logout-1",
++        "purpose": "LOGOUT",
++        "operation_id": "a" * 64,
++        "admin_record_hash": "b" * 64,
++        "intent_record_hash": "c" * 64,
++        "publication_record_hash": "d" * 64,
++        "context_sha256": "e" * 64,
++        "start_nonce": "f" * 32,
++        "boot_id": "01234567-89ab-cdef-0123-456789abcdef",
++        "time_namespace": "time:[7]",
++        "issued_mono_ns": 100,
++        "expires_mono_ns": 30000100,
++    }
++
++
++def _registration() -> dict[str, object]:
++    # Deliberate known-answer DATA pins; this is not a protected approved table.
++    return {
++        "account_operation_timeout_ms": 30000,
++        "account_operation_registration": {
++            "purposes": ["LOGOUT", "REMOVE"],
++            "cli_version": "2.1.292",
++            "logout": {"argv": ["auth", "logout"], "capture_sha256": "a" * 64},
++            "verifier": {
++                "parser_id": "CLAUDE_AUTH_STATUS_JSON_V1",
++                "status_argv": ["auth", "status"],
++                "stream": "STDOUT",
++                "signed_out_wait_status": 256,
++                "capture_sha256": "b" * 64,
++                "parser_source_sha256": "c" * 64,
++            },
++        },
++    }
++
++
++def test_v4_original_deadline_is_required_and_preserved() -> None:
++    original = _request()
++    assert operations.request(original) == original
++    for field in ("boot_id", "time_namespace", "issued_mono_ns", "expires_mono_ns"):
++        incomplete = original.copy()
++        del incomplete[field]
++        with pytest.raises(operations.OperationRefusedError):
++            operations.request(incomplete)
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("account_operation_version", True),
++        ("issued_mono_ns", True),
++        ("expires_mono_ns", 100),
++        ("time_namespace", "other"),
++        ("boot_id", "caller-clock"),
++        ("provider_id", "unlisted_cli"),
++        ("purpose", "STATUS"),
++        ("operation_id", "A" * 64),
++        ("start_nonce", "a" * 64),
++    ],
++)
++def test_operation_identity_never_coerces_or_borrows_status(field: str, value: object) -> None:
++    with pytest.raises(operations.OperationRefusedError):
++        operations.request(_request() | {field: value})
++
++
++@pytest.mark.parametrize("raw", [b'{"x":1,"x":2}', b'{"x":NaN}', b'{"x":1.0}'])
++def test_private_json_rejects_duplicate_and_noninteger_values(raw: bytes) -> None:
++    with pytest.raises(operations.OperationRefusedError):
++        operations.decode(raw)
++
++
++@pytest.mark.parametrize("budget", [None, True, 0, -1, 300001])
++def test_private_budget_has_no_model_or_login_fallback(budget: object) -> None:
++    row = _registration() | {"account_operation_timeout_ms": budget}
++    with pytest.raises(operations.OperationRefusedError):
++        operations.registered_profile("claude_cli", "2.1.292", row)
++
++
++def test_budget_alone_cannot_make_uncaptured_logout_eligible() -> None:
++    with pytest.raises(operations.OperationRefusedError, match="REGISTRATION_HELD"):
++        operations.registered_profile(
++            "claude_cli", "2.1.292", {"account_operation_timeout_ms": 30000}
++        )
++
++
++def test_registration_hash_is_canonical_body_without_newline() -> None:
++    row = _registration()
++    profile = operations.registered_profile("claude_cli", "2.1.292", row)
++    registration = row["account_operation_registration"]
++    assert isinstance(registration, dict)
++    expected = json.dumps(registration["logout"], sort_keys=True, separators=(",", ":")).encode(
++        "ascii"
++    )
++    assert profile.logout_sha256 == hashlib.sha256(expected).hexdigest()
++    assert profile.timeout_ms == row["account_operation_timeout_ms"]
++    assert profile.purposes == ("LOGOUT", "REMOVE")
++    assert not operations.canonical(registration).endswith(b"\n")
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [("signed_out_wait_status", 1), ("stream", "STDERR"), ("parser_id", "CALL_EXIT_ZERO")],
++)
++def test_registration_is_provider_stream_and_raw_wait_status_bound(
++    field: str, value: object
++) -> None:
++    row = _registration()
++    registration = row["account_operation_registration"]
++    assert isinstance(registration, dict)
++    verifier = registration["verifier"]
++    assert isinstance(verifier, dict)
++    verifier[field] = value
++    with pytest.raises(operations.OperationRefusedError):
++        operations.registered_profile("claude_cli", "2.1.292", row)
++
++
++@pytest.mark.parametrize(
++    "text",
++    [
++        '{"loggedIn":false,"apiProvider":"firstParty"}',
++        '{"loggedIn":false,"apiProvider":"thirdParty"}',
++        '{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty"}',
++        '{"loggedIn":false,"loggedIn":true}',
++        '{"loggedIn":"false"}',
++        '\x1b[31m{"loggedIn":false,"apiProvider":"firstParty"}\x1b[0m',
++    ],
++)
++def test_claude_root_mirror_keeps_actual_domain_auth_precedence(text: str) -> None:
++    domain = parse_status(ProviderId.CLAUDE_CLI, text)
++    expected = domain.signed_in is False and domain.reason is BrainReason.NOT_SIGNED_IN
++    assert operations._claude_signed_out(text.encode("utf-8")) is expected
++
++
++def test_original_captured_signed_out_status_is_a_parser_fact_only() -> None:
++    path = Path("tests/fixtures/brain/claude_cli/s11-signed-out-status.json")
++    captured = json.loads(path.read_text(encoding="utf-8"))
++    text = "\n".join(captured["input"]["stdout_lines"])
++    assert captured["provenance"] == "CAPTURED"
++    assert captured["input"]["exit_code"] == 1
++    assert operations._claude_signed_out(text.encode("utf-8"))
++    with pytest.raises(operations.OperationRefusedError):
++        operations.registered_profile(
++            "claude_cli", "2.1.292", {"account_operation_timeout_ms": 30000}
++        )
++
++
++def test_distinct_private_operation_frame_keeps_legacy_requests_unchanged() -> None:
++    assert helper._operation_request(b'{"helper_mode":"CALL","provider":"claude_cli"}') is None
++    value = {
++        "format": "helper.account-operation.request.v1",
++        "request": _request(),
++        "core_dispatch_claim_sha256": "a" * 64,
++    }
++    raw = operations.canonical(value)
++    assert helper._operation_request(raw) == value
++    with pytest.raises(helper.HelperError, match="noncanonical"):
++        helper._operation_request(b" " + raw)
++
++
++def _inline_toml(value: object) -> str:
++    """Known-answer table DATA only; never an installer or approval producer."""
++    if isinstance(value, str):
++        return json.dumps(value)
++    if type(value) is int:
++        return str(value)
++    if type(value) is list:
++        return "[" + ", ".join(_inline_toml(item) for item in value) + "]"
++    if type(value) is dict:
++        return (
++            "{ "
++            + ", ".join(json.dumps(key) + " = " + _inline_toml(item) for key, item in value.items())
++            + " }"
++        )
++    raise TypeError("test table DATA type refused")
++
++
++def _optional_table_unit(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    registration: dict[str, object],
++    *,
++    approved_version: str = "2.1.292",
++    include_budget: bool = True,
++) -> tuple[object, Path]:
++    """Pure table classification, same explicit custody boundary as old policy tests.
++
++    The protected-reader/source-reader boundaries are DATA fixtures here. No
++    AccountHomes, native Root peer, context, claim or CLI effect is supplied.
++    None/profile DATA results are not native Root/SF1 approval or readiness.
++    """
++
++    release = tmp_path / "releases" / "sv_fixture"
++    table = release / "trader_safebox/attestd/data/deciders.toml"
++    table.parent.mkdir(parents=True)
++    original = Path("src/trader_safebox/attestd/data/deciders.toml").read_text(encoding="utf-8")
++    text = original.replace('tree_sha256 = ""', 'tree_sha256 = "' + "a" * 64 + '"', 1)
++    text = text.replace("/claude_cli/2.1.292/", "/claude_cli/" + approved_version + "/", 1)
++    text = text.replace('version = "2.1.292"', 'version = "' + approved_version + '"', 1)
++    text = text.replace(
++        'logout = {argv = ["auth", "logout"]}',
++        'logout = {argv = ["auth", "logout"]}\naccount_operation_registration = '
++        + _inline_toml(registration),
++        1,
++    )
++    if not include_budget:
++        text = text.replace("account_operation_timeout_ms = 30000\n", "", 1)
++    table.write_text(text, encoding="utf-8")
++    (release / "root.trust.json").write_text(
++        json.dumps(
++            {
++                "format": 1,
++                "sv": release.name,
++                "seq": 1,
++                "bundle_sha256": "b" * 64,
++                "table_sha256": hashlib.sha256(table.read_bytes()).hexdigest(),
++            }
++        ),
++        encoding="utf-8",
++    )
++    monkeypatch.setattr(root_policy, "_RELEASE_ROOT", release.parent)
++    monkeypatch.setattr(root_policy, "_protected_bytes", lambda path, _limit: path.read_bytes())
++    monkeypatch.setattr(
++        root_policy.RootPolicy, "operation_module", property(lambda _self: operations)
++    )
++    actual_source = hashlib.sha256(Path(operations.__file__).read_bytes()).hexdigest()
++    monkeypatch.setattr(
++        root_policy.RootPolicy, "_operation_source_sha256", lambda _self: actual_source
++    )
++    return root_policy.RootPolicy.from_paths(release), table
++
++
++def _captured_registration_unit() -> dict[str, object]:
++    row = _registration()["account_operation_registration"]
++    assert isinstance(row, dict)
++    verifier = row["verifier"]
++    assert isinstance(verifier, dict)
++    verifier["parser_source_sha256"] = hashlib.sha256(
++        Path(operations.__file__).read_bytes()
++    ).hexdigest()
++    return row
++
++
++def _version_unit(root: object) -> None:
++
++    assert isinstance(root, root_policy.RootPolicy)
++    launch = root.resolve(
++        json.dumps(
++            {
++                "helper_mode": "CALL",
++                "provider": "claude_cli",
++                "kind": "VERSION",
++                "model": "sonnet",
++                "system": "",
++                "prompt": "",
++                "schema_id": "",
++                "schema": "",
++            }
++        ).encode("ascii")
++    )
++    assert launch.kind == "VERSION"
++    assert launch.account == ()
++    assert launch.prompt == b""
++
++
++def test_valid_old_capture_holds_only_operation_after_approved_cli_version_change(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++
++    root, _table = _optional_table_unit(
++        tmp_path, monkeypatch, _captured_registration_unit(), approved_version="2.1.293"
++    )
++    assert isinstance(root, root_policy.RootPolicy)
++    assert root.account_operation_profile("claude_cli") is None
++    with pytest.raises(helper.HeldError, match="captured account operation unavailable"):
++        root.require_account_operation_profile("claude_cli")
++    _version_unit(root)
++
++
++def test_valid_old_verifier_source_pin_holds_only_operation(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++
++    registration = _captured_registration_unit()
++    verifier = registration["verifier"]
++    assert isinstance(verifier, dict)
++    verifier["parser_source_sha256"] = "f" * 64
++    root, _table = _optional_table_unit(tmp_path, monkeypatch, registration)
++    assert isinstance(root, root_policy.RootPolicy)
++    assert root.account_operation_profile("claude_cli") is None
++    with pytest.raises(helper.HeldError, match="captured account operation unavailable"):
++        root.require_account_operation_profile("claude_cli")
++    _version_unit(root)
++
++
++def test_current_valid_registration_retains_readonly_data_control(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++
++    root, _table = _optional_table_unit(tmp_path, monkeypatch, _captured_registration_unit())
++    assert isinstance(root, root_policy.RootPolicy)
++    profile = root.account_operation_profile("claude_cli")
++    assert profile is not None
++    assert profile.version == "2.1.292"
++    assert root.account_homes is None
++    _version_unit(root)
++
++
++@pytest.mark.parametrize("defect", ["parser", "argv", "digest", "field", "version"])
++def test_old_capture_cannot_hide_malformed_registration(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    defect: str,
++) -> None:
++
++    registration = _captured_registration_unit()
++    verifier = registration["verifier"]
++    assert isinstance(verifier, dict)
++    if defect == "parser":
++        verifier["parser_id"] = "EXIT_ZERO_IS_SIGNED_OUT"
++    elif defect == "argv":
++        verifier["status_argv"] = ["{caller_command}"]
++    elif defect == "digest":
++        verifier["parser_source_sha256"] = "invalid"
++    elif defect == "version":
++        registration["cli_version"] = "bad version"
++    else:
++        registration["extra"] = "not permitted"
++    root, _table = _optional_table_unit(
++        tmp_path, monkeypatch, registration, approved_version="2.1.293"
++    )
++    assert isinstance(root, root_policy.RootPolicy)
++    with pytest.raises(operations.OperationRefusedError):
++        root.account_operation_profile("claude_cli")
++
++
++def test_missing_budget_does_not_hide_present_malformed_registration(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++
++    registration = _captured_registration_unit() | {"extra": "malformed"}
++    root, _table = _optional_table_unit(tmp_path, monkeypatch, registration, include_budget=False)
++    assert isinstance(root, root_policy.RootPolicy)
++    with pytest.raises(operations.OperationRefusedError):
++        root.account_operation_profile("claude_cli")
++
++
++def test_corrupt_protected_table_is_not_an_unsupported_capture(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++
++    root, table = _optional_table_unit(tmp_path, monkeypatch, _captured_registration_unit())
++    assert isinstance(root, root_policy.RootPolicy)
++    table.write_bytes(table.read_bytes() + b"\n# changed after admitted receipt\n")
++    with pytest.raises(helper.HelperError, match="table digest changed"):
++        root.account_operation_profile("claude_cli")
++
++
++def test_valid_registration_without_budget_still_has_no_default(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++
++    root, _table = _optional_table_unit(
++        tmp_path, monkeypatch, _captured_registration_unit(), include_budget=False
++    )
++    assert isinstance(root, root_policy.RootPolicy)
++    assert root.account_operation_profile("claude_cli") is None
++    _version_unit(root)
++
++
++def test_literal_uncaptured_argv_is_not_hidden_by_old_version(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++
++    registration = _captured_registration_unit()
++    logout = registration["logout"]
++    assert isinstance(logout, dict)
++    logout["argv"] = ["unapproved-command"]
++    root, _table = _optional_table_unit(
++        tmp_path, monkeypatch, registration, approved_version="2.1.293"
++    )
++    assert isinstance(root, root_policy.RootPolicy)
++    with pytest.raises(helper.HeldError, match="commands differ"):
++        root.account_operation_profile("claude_cli")

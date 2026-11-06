@@ -1,0 +1,44 @@
+{
+  "status": "UNRUN_REQUIRES_ROOT_SCHEDULING",
+  "new_ordinary": [
+    {
+      "selector": "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_wire_keeps_original_expired_request_data_distinct_from_effect_authority",
+      "literal_cases": 7,
+      "new": true
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_dispatch_refuses_caller_policy_before_any_read_or_effect",
+      "literal_cases": 1,
+      "new": true
+    }
+  ],
+  "new_ordinary_count": 8,
+  "RootFS_command": "python -m tests.unit.deploy.test_brain_account_operation_lifecycle --root-lookup",
+  "RootFS_cases": [
+    "absent",
+    "absent-race",
+    "none",
+    "partial",
+    "orphan",
+    "gap",
+    "hardlink",
+    "mode",
+    "terminal",
+    "trailing",
+    "swap",
+    "directory-swap"
+  ],
+  "RootFS_count": 12,
+  "RootFS_retained_prefix": "brain-operation-lookup-",
+  "qualification": "RootFS observes real native ownership/inode/FD guards over terminal DATA; no actual UID1120 factory/CLI/native capture approval",
+  "source_guards": "immutable source/ZIP/image/manifest before and after; exceptions nonzero; strict actual manual main return; bounded retention of exact owned fixture prefix",
+  "baseline": "New lookup API has no old-source causal acceptance claim. Existing storage/replay original functions AST exact; no automatic replay of unrelated passes.",
+  "integrated_debt": [
+    "actual native UID1120/Root0 positivePID and current birth/namespace",
+    "protected current release and original frame budget",
+    "actual paired Core history/UID owned result lookup",
+    "corruption/orphan/FD and full prefix refusals",
+    "no new effect or debt-clear authority"
+  ],
+  "reserved_request": false
+}

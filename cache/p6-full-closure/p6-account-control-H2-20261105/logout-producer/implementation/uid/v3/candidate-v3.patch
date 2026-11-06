@@ -1,0 +1,574 @@
+--- a/src/trader_safebox/attestd/account_core_rpc.py
++++ b/src/trader_safebox/attestd/account_core_rpc.py
+@@ -47,6 +47,7 @@
+         return wire.digest(wire.decode(self.raw, cap=wire.RPC_BYTES)["core_dispatch_claim_sha256"])
+ 
+ 
++_CLEAN_PHASE_COUNT = 2
+ _FRAME_MAX_MS = 300000  # Actual attestd_frame_timeout_ms policy ceiling, no new timeout value.
+ 
+ 
+@@ -59,6 +60,9 @@
+         self._current: dict[str, OwnedAccountCurrent] = {}
+         self._claims: dict[str, CoreDispatchClaim] = {}
+         self._revoked: dict[str, bytes] = {}
++        self._clean_terminals: dict[
++            str, tuple[bytes, OwnedAccountOperationResult, HelperClient, CoreDispatchClaim]
++        ] = {}
+ 
+     async def _exchange(
+         self, action: str, payload: dict[str, object], *, expires_mono_ns: int | None = None
+@@ -112,6 +116,7 @@
+             < wire.count(row["expires_mono_ns"])
+         )
+         self._revoked.pop(request.provider_id, None)
++        self._clean_terminals.pop(request.provider_id, None)
+         result = OwnedAccountCurrent(data, request)
+         self._current[request.provider_id] = result
+         return result
+@@ -197,7 +202,9 @@
+             and row["root_cleanup"] == "NOT_ASSERTED"
+         )
+         wire.require(condition=row["state"] in {"REVOKED", "RETAINED_REVOKED"})
+-        self._revoked[request.provider_id] = request.bytes()
++        current = self._current.get(request.provider_id)
++        if current is None or current.request.bytes() == request.bytes():
++            self._revoked[request.provider_id] = request.bytes()
+ 
+     def revoked(self, request: wire.AccountOperationRequest) -> bool:
+         """Only an exact native Core revoke ACK can populate this bounded receipt slot."""
+@@ -224,5 +231,61 @@
+         wire.require(condition=row["result_sha256"] == hashlib.sha256(body).hexdigest())
+         wire.digest(row["completion_record_hash"])
+         wire.require(condition=row["state"] in {"COMMITTED", "RETAINED_IDENTICAL"})
++        phases = cast("list[dict[str, object]]", value["phases"])
++        clean = (
++            value["disposition"] in {"COMPLETED", "CANCELLED"}
++            and value["effect"]
++            == ("REMOVED" if actual_claim.current.request.purpose == "REMOVE" else "SIGNED_OUT")
++            and value["cleanup"] == "COMPLETE"
++            and value["home_outcome"]
++            == (
++                "REMOVED_VERIFIED"
++                if actual_claim.current.request.purpose == "REMOVE"
++                else "UNCHANGED"
++            )
++            and len(phases) == _CLEAN_PHASE_COUNT
++            and phases[0]["verdict"] == "LOGOUT_COMMAND_COMPLETE"
++            and cast("dict[str, object]", phases[0]["terminal"])["wait_status"] == 0
++            and phases[1]["verdict"] == "VERIFIED_SIGNED_OUT"
++        ) or (
++            value["disposition"] in {"REFUSED", "CANCELLED"}
++            and value["effect"] == "NONE_PROVEN"
++            and value["cleanup"] == "NOT_STARTED"
++            and value["root_claim_id"] is None
++            and value["root_claim_sha256"] is None
++            and value["phases"] == []
++            and value["home_outcome"] == "UNCHANGED"
++        )
+         helper.retire_account_result(result)
++        if clean and self._claims.get(result.provider) is actual_claim:
++            self._clean_terminals[result.provider] = (
++                actual_claim.current.request.bytes(),
++                result,
++                helper,
++                actual_claim,
++            )
+         return row
++
++    def completed_clean(
++        self,
++        request: wire.AccountOperationRequest,
++        result: OwnedAccountOperationResult,
++        *,
++        helper: HelperClient,
++    ) -> bool:
++        """Only this owner's exact native terminal ACK/result closes Core admission.
++
++        The registry is populated after native complete/correlation validation,
++        never by a decoded ACK, cancellation event or caller-provided closure flag.
++        Physical cleanup is still checked independently by the execution owner.
++        """
++        receipt = self._clean_terminals.get(request.provider_id)
++        return (
++            receipt is not None
++            and receipt[0] == request.bytes()
++            and receipt[1] is result
++            and receipt[2] is helper
++            and type(helper) is HelperClient
++            and helper.clock is self.clock
++            and self._claims.get(request.provider_id) is receipt[3]
++        )
+--- a/src/trader_safebox/attestd/account_execution.py
++++ b/src/trader_safebox/attestd/account_execution.py
+@@ -111,7 +111,11 @@
+                         self.current.cancel(request, "CANCELLED"),
+                         _await_result(task),
+                     )
+-                    if not core_ok and not self.current.revoked(request):
++                    if (
++                        not core_ok
++                        and not self.current.revoked(request)
++                        and not self.current.completed_clean(request, result, helper=self.helper)
++                    ):
+                         raise HelperHeldError("account operation Core revocation unconfirmed")  # noqa: TRY301 - Preserve Core debt after observing both owners.
+                 except BaseException:
+                     # The original task remains owned; its finally retains admission debt.
+@@ -123,13 +127,18 @@
+         except asyncio.CancelledError:
+             cancel.set()
+             try:
+-                try:
+-                    await self.current.cancel(request, "SESSION_ENDED")
+-                finally:
+-                    async with asyncio.timeout(
+-                        (self.helper.frame_timeout_ms + self.helper.cleanup_timeout_ms) / 1000
++                async with asyncio.timeout(
++                    (self.helper.frame_timeout_ms + self.helper.cleanup_timeout_ms) / 1000
++                ):
++                    result, core_ok = await _cancel_fanout(
++                        self.current.cancel(request, "SESSION_ENDED"), _await_result(task)
++                    )
++                    if (
++                        not core_ok
++                        and not self.current.revoked(request)
++                        and not self.current.completed_clean(request, result, helper=self.helper)
+                     ):
+-                        await asyncio.shield(task)
++                        raise HelperHeldError("account operation Core retirement unconfirmed")  # noqa: TRY301 - Preserve both owned outcomes before retaining uncertainty.
+             except BaseException:  # noqa: BLE001 - retain the actual task/debt, never invent cleanup.
+                 self.helper.hold()
+                 raise HelperHeldError("account operation cancellation unconfirmed") from None
+@@ -271,7 +280,7 @@
+                 # Real Root terminal is historical DATA even under revocation. Core independently
+                 # revalidates and commits it; runner reports cannot activate an account.
+                 await self.current.complete(result, helper=self.helper)
+-                core_confirmed = not cancel.is_set() or self.current.revoked(request)
++                core_confirmed = self.current.completed_clean(request, result, helper=self.helper)
+                 return result
+             finally:
+                 cancelled.cancel()
+@@ -292,7 +301,9 @@
+                     cleanup = wire.decode(result.raw)["cleanup"]
+                     confirmed = type(cleanup) is str and cleanup in {"COMPLETE", "NOT_STARTED"}
+                     await self.current.complete(result, helper=self.helper)
+-                    core_confirmed = revoked or self.current.revoked(request)
++                    core_confirmed = self.current.completed_clean(
++                        request, result, helper=self.helper
++                    )
+             finally:
+                 if (not attempted and not claim_attempted) or (confirmed and core_confirmed):
+                     self.slots.release(lease)
+--- a/src/trader_safebox/attestd/account_protocol.py
++++ b/src/trader_safebox/attestd/account_protocol.py
+@@ -347,7 +347,17 @@
+             and not phases
+             and row["cleanup"] == "NOT_STARTED"
+         )
+-        require(condition=row["effect"] == "NONE_PROVEN" and row["disposition"] == "REFUSED")
++        require(
++            condition=row["effect"] == "NONE_PROVEN"
++            and (
++                row["disposition"] == "REFUSED"
++                or (
++                    row["disposition"] == "CANCELLED"
++                    and row["reason"] == "CANCELLED"
++                    and row["home_outcome"] == "UNCHANGED"
++                )
++            )
++        )
+     else:
+         nonce(row["root_claim_id"])
+         digest(row["root_claim_sha256"])
+--- a/tests/safebox/attestd/test_account_execution.py
++++ b/tests/safebox/attestd/test_account_execution.py
+@@ -9,6 +9,7 @@
+ 
+ import asyncio
+ import copy
++import hashlib
+ import os
+ import socket
+ from dataclasses import replace
+@@ -18,7 +19,11 @@
+ 
+ from tests.safebox.attestd.test_slots import profiles
+ from trader_safebox.attestd import account_protocol as wire
+-from trader_safebox.attestd.account_core_rpc import AccountCoreRpc, OwnedAccountCurrent
++from trader_safebox.attestd.account_core_rpc import (
++    AccountCoreRpc,
++    CoreDispatchClaim,
++    OwnedAccountCurrent,
++)
+ from trader_safebox.attestd.account_execution import HelperAccountExecution, _cancel_fanout
+ from trader_safebox.attestd.helper_client import (
+     AccountOperationSession,
+@@ -30,6 +35,7 @@
+ from trader_safebox.attestd.slots import SlotPool
+ from trader_safebox.attestd.spawn_profile import (
+     AccountOperationRegistration,
++    LaunchProfile,
+     ProfileError,
+     ProfileHeldError,
+     ProfileTable,
+@@ -690,3 +696,360 @@
+     forged = OwnedAccountOperationResult(provider, wire.canonical(metadata))
+     with pytest.raises(HelperHeldError, match="actual account operation result owner"):
+         helper.account_result_bytes(forged)
++
++
++# UID-ACK-01: these explicit owner-registry/transport seams are DATA unit fixtures.
++# They do not authenticate Root/Core, approve a CLI, or replace native qualification.
++def _terminal_owner_data(
++    monkeypatch: pytest.MonkeyPatch,
++    *,
++    disposition: str = "COMPLETED",
++    cleanup: str = "COMPLETE",
++) -> tuple[
++    HelperAccountExecution, object, wire.AccountOperationRequest, OwnedAccountOperationResult
++]:
++    _row, table = _same_registration_data("codex_cli")
++    selected = table.for_peer(1133)
++    clock = SystemClock()
++    issued = clock.monotonic_ns()
++    request = operation(issued_mono_ns=issued, expires_mono_ns=issued + 30_000_000_000)
++    helper = HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
++    rpc = AccountCoreRpc(clock, frame_timeout_ms=1000)
++    pool = SlotPool(table)
++    execution = HelperAccountExecution(table, pool, helper, clock, current=rpc, budgets=rpc)
++    current = OwnedAccountCurrent(wire.canonical(current_data()), request)
++    claim = CoreDispatchClaim(wire.canonical({"core_dispatch_claim_sha256": "4" * 64}), current)
++    # Declared DATA at the native custody seams only. Actual production methods
++    # have no constructor flag or decoded-proof path granting these registries.
++    rpc._current[request.provider_id] = current
++    rpc._claims[request.provider_id] = claim
++    row = root_terminal()
++    row.update(disposition=disposition, cleanup=cleanup)
++    registration = table.account_operation_profile(request.provider_id).registration
++    verifier = cast("dict[str, object]", cast("list[object]", row["phases"])[1])
++    verifier["detector_id"] = registration.parser_id
++    verifier["detector_sha256"] = registration.verifier_registration_sha256
++    if disposition == "CANCELLED":
++        row["reason"] = "CANCELLED"
++    if disposition == "UNKNOWN":
++        row.update(effect="UNKNOWN", reason="EFFECT_UNKNOWN")
++    if cleanup == "NOT_STARTED":
++        row.update(
++            effect="NONE_PROVEN",
++            reason="CANCELLED",
++            phases=[],
++            root_claim_id=None,
++            root_claim_sha256=None,
++            home_custody_sha256=None,
++        )
++    if cleanup == "UNCONFIRMED":
++        row.update(disposition="UNKNOWN", effect="UNKNOWN", reason="CLEANUP_UNCONFIRMED")
++    row["format"] = "brain.account-operation.result.v1"
++    row["root_terminal_sha256"] = None if cleanup == "NOT_STARTED" else "8" * 64
++    result = OwnedAccountOperationResult(request.provider_id, wire.canonical(row))
++    helper._account_results[request.provider_id] = result
++
++    async def current_data_seam(_request: wire.AccountOperationRequest) -> OwnedAccountCurrent:
++        assert _request == request
++        return current
++
++    async def claim_data_seam(_request: wire.AccountOperationRequest) -> CoreDispatchClaim:
++        assert _request == request
++        return claim
++
++    monkeypatch.setattr(rpc, "current", current_data_seam)
++    monkeypatch.setattr(rpc, "claim", claim_data_seam)
++    monkeypatch.setattr(
++        rpc,
++        "owned",
++        lambda *_args: {"issued_mono_ns": issued, "expires_mono_ns": request.expires_mono_ns},
++    )
++
++    class SessionData:
++        async def wait_complete(self) -> OwnedAccountOperationResult:
++            return result
++
++        async def cancel_and_wait(self) -> OwnedAccountOperationResult:
++            return result
++
++        async def aclose(self) -> None:
++            return None
++
++    async def start_data_seam(*_args: object, **_kwargs: object) -> AccountOperationSession:
++        return cast("AccountOperationSession", SessionData())
++
++    monkeypatch.setattr(helper, "start_account_operation", start_data_seam)
++    return execution, selected, request, result
++
++
++@pytest.mark.parametrize("cancel_kind", ["event", "caller-task"])
++def test_late_cancel_does_not_discard_exact_clean_complete_ack_or_retain_slot(  # noqa: PLR0915 - One owned barrier schedule and its cleanup assertions.
++    monkeypatch: pytest.MonkeyPatch,
++    cancel_kind: str,
++) -> None:
++    async def exercise() -> None:  # noqa: PLR0915 - Keep real execute/complete/cancel barrier and cleanup together.
++        execution, profile, request, result = _terminal_owner_data(monkeypatch)
++        rpc, helper = execution.current, execution.helper
++        complete_entered, complete_release, cancel_entered = (asyncio.Event() for _ in range(3))
++        pending = {request.operation_id}
++        calls: list[str] = []
++
++        async def exchange_data(
++            action: str, _payload: dict[str, object], *, expires_mono_ns: int | None = None
++        ) -> tuple[dict[str, object], bytes, str]:
++            assert action == "complete"
++            assert expires_mono_ns is None
++            calls.append(action)
++            pending.remove(request.operation_id)  # DATA durable-terminal/retired witness seam.
++            complete_entered.set()
++            await complete_release.wait()
++            return (
++                {
++                    "format": "brain.account-operation.complete.reply.v1",
++                    "nonce": "1" * 32,
++                    "operation_id": request.operation_id,
++                    "result_sha256": hashlib.sha256(result.raw).hexdigest(),
++                    "completion_record_hash": "9" * 64,
++                    "state": "COMMITTED",
++                },
++                b"DATA native ACK seam",
++                "1" * 32,
++            )
++
++        async def late_revoke(_request: wire.AccountOperationRequest, _reason: str) -> None:
++            assert _request == request
++            assert request.operation_id not in pending
++            cancel_entered.set()
++            await complete_release.wait()
++            raise HelperHeldError("DATA old pending already retired")
++
++        monkeypatch.setattr(rpc, "_exchange", exchange_data)
++        monkeypatch.setattr(rpc, "cancel", late_revoke)
++        cancel = asyncio.Event()
++        task = asyncio.create_task(
++            execution.execute(cast("LaunchProfile", profile), request, cancel)
++        )
++        try:
++            async with asyncio.timeout(3):
++                await complete_entered.wait()
++                assert execution.slots.snapshot().total == 1
++                if cancel_kind == "event":
++                    cancel.set()
++                else:
++                    task.cancel()
++                await cancel_entered.wait()
++                complete_release.set()
++                if cancel_kind == "event":
++                    assert await task is result
++                else:
++                    with pytest.raises(asyncio.CancelledError):
++                        await task
++            assert calls == ["complete"]
++            assert execution.slots.snapshot().total == 0
++            assert not execution._debts
++            assert rpc.completed_clean(request, result, helper=helper)
++            assert not rpc.completed_clean(request, replace(result), helper=helper)
++            assert not rpc.completed_clean(
++                replace(request, operation_id="0" * 64), result, helper=helper
++            )
++            assert not helper._account_results
++            await execution.aclose()
++            assert not execution._tasks
++            assert not execution._cancels
++        finally:
++            complete_release.set()
++            cancel.set()
++            await asyncio.gather(task, return_exceptions=True)
++
++    asyncio.run(exercise())
++
++
++@pytest.mark.parametrize("variant", ["UNKNOWN", "UNCONFIRMED", "no-ack", "newer-claim"])
++def test_generic_ack_uncertainty_or_newer_owner_cannot_close_old_admission(
++    monkeypatch: pytest.MonkeyPatch,
++    variant: str,
++) -> None:
++    async def exercise() -> None:
++        execution, profile, request, result = _terminal_owner_data(
++            monkeypatch,
++            disposition="UNKNOWN" if variant == "UNKNOWN" else "COMPLETED",
++            cleanup="UNCONFIRMED" if variant == "UNCONFIRMED" else "COMPLETE",
++        )
++        rpc, helper = execution.current, execution.helper
++
++        async def exchange_data(
++            action: str, _payload: dict[str, object], *, expires_mono_ns: int | None = None
++        ) -> tuple[dict[str, object], bytes, str]:
++            assert action == "complete"
++            assert expires_mono_ns is None
++            if variant == "no-ack":
++                raise HelperHeldError("DATA native ACK unavailable")
++            if variant == "newer-claim":
++                old = rpc._claims[request.provider_id]
++                new_current = replace(old.current, request=replace(request, operation_id="0" * 64))
++                rpc._current[request.provider_id] = new_current
++                rpc._claims[request.provider_id] = replace(old, current=new_current)
++            return (
++                {
++                    "format": "brain.account-operation.complete.reply.v1",
++                    "nonce": "1" * 32,
++                    "operation_id": request.operation_id,
++                    "result_sha256": hashlib.sha256(result.raw).hexdigest(),
++                    "completion_record_hash": "9" * 64,
++                    "state": "COMMITTED",
++                },
++                b"DATA ACK seam",
++                "1" * 32,
++            )
++
++        monkeypatch.setattr(rpc, "_exchange", exchange_data)
++        if variant == "no-ack":
++            with pytest.raises(HelperHeldError, match="ACK unavailable"):
++                await execution.execute(cast("LaunchProfile", profile), request, asyncio.Event())
++        else:
++            assert (
++                await execution.execute(cast("LaunchProfile", profile), request, asyncio.Event())
++                is result
++            )
++        assert not rpc.completed_clean(request, result, helper=helper)
++        assert execution.slots.snapshot().total == 1
++        assert request.provider_id in execution._debts
++        if variant == "newer-claim":
++            assert rpc._claims[request.provider_id].current.request.operation_id == "0" * 64
++            assert rpc._current[request.provider_id] is rpc._claims[request.provider_id].current
++        # Uncertain physical cleanup and Core admission remain distinct facts.
++        if variant == "UNCONFIRMED":
++            assert helper._held
++        if variant == "no-ack":
++            assert helper.account_result_bytes(result) == result.raw
++        await execution.aclose()
++        assert not execution._tasks
++        assert not execution._cancels
++
++    asyncio.run(exercise())
++
++
++@pytest.mark.parametrize(
++    ("disposition", "cleanup"),
++    [
++        ("COMPLETED", "COMPLETE"),
++        ("CANCELLED", "COMPLETE"),
++        ("REFUSED", "NOT_STARTED"),
++        ("CANCELLED", "NOT_STARTED"),
++    ],
++)
++def test_only_owned_clean_terminal_relations_survive_exact_native_ack_boundary_data(
++    monkeypatch: pytest.MonkeyPatch,
++    disposition: str,
++    cleanup: str,
++) -> None:
++    async def exercise() -> None:
++        execution, _profile, request, result = _terminal_owner_data(
++            monkeypatch, disposition=disposition, cleanup=cleanup
++        )
++        rpc, helper = execution.current, execution.helper
++        assert not rpc.completed_clean(request, result, helper=helper)
++
++        async def exchange_data(
++            action: str, _payload: dict[str, object], *, expires_mono_ns: int | None = None
++        ) -> tuple[dict[str, object], bytes, str]:
++            assert action == "complete"
++            assert expires_mono_ns is None
++            return (
++                {
++                    "format": "brain.account-operation.complete.reply.v1",
++                    "nonce": "1" * 32,
++                    "operation_id": request.operation_id,
++                    "result_sha256": hashlib.sha256(result.raw).hexdigest(),
++                    "completion_record_hash": "9" * 64,
++                    "state": "RETAINED_IDENTICAL",
++                },
++                b"DATA exact ACK boundary",
++                "1" * 32,
++            )
++
++        monkeypatch.setattr(rpc, "_exchange", exchange_data)
++        await rpc.complete(result, helper=helper)
++        assert rpc.completed_clean(request, result, helper=helper)
++        assert not rpc.completed_clean(request, replace(result), helper=helper)
++        foreign = HelperClient(helper.clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
++        assert not rpc.completed_clean(request, result, helper=foreign)
++        assert not helper._account_results
++
++    asyncio.run(exercise())
++
++
++@pytest.mark.parametrize(
++    ("field", "changed"),
++    [
++        ("disposition", "UNKNOWN"),
++        ("effect", "UNKNOWN"),
++        ("cleanup", "COMPLETE"),
++        ("root_claim_sha256", "6" * 64),
++        ("root_claim_id", "5" * 32),
++        ("reason", "ACCOUNT_BUSY"),
++        ("home_outcome", "UNKNOWN"),
++        ("phases", root_terminal()["phases"]),
++    ],
++)
++def test_cancelled_before_effects_codec_exception_keeps_every_other_fence(
++    field: str,
++    changed: object,
++) -> None:
++    row = root_terminal()
++    row.update(
++        disposition="CANCELLED",
++        effect="NONE_PROVEN",
++        cleanup="NOT_STARTED",
++        root_claim_id=None,
++        root_claim_sha256=None,
++        phases=[],
++        reason="CANCELLED",
++        home_custody_sha256=None,
++        home_outcome="UNCHANGED",
++    )
++    # New exact relation, DATA only; old codec rejects this same known-answer shape.
++    assert wire.terminal(wire.canonical(row), operation(), "4" * 64) == row
++    row[field] = changed
++    with pytest.raises(wire.AccountProtocolError):
++        wire.terminal(wire.canonical(row), operation(), "4" * 64)
++
++
++def test_late_old_cancel_ack_cannot_replace_newer_operation_revocation_data(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def exercise() -> None:
++        execution, _profile, old, _result = _terminal_owner_data(monkeypatch)
++        rpc = execution.current
++        newer = replace(old, operation_id="0" * 64)
++        old_claim = rpc._claims[old.provider_id]
++        new_current = replace(old_claim.current, request=newer)
++        rpc._current[old.provider_id] = new_current
++        rpc._claims[old.provider_id] = replace(old_claim, current=new_current)
++        rpc._revoked[old.provider_id] = newer.bytes()
++
++        async def exchange_data(
++            action: str, _payload: dict[str, object], *, expires_mono_ns: int | None = None
++        ) -> tuple[dict[str, object], bytes, str]:
++            assert action == "cancel"
++            assert expires_mono_ns is None
++            return (
++                {
++                    "format": "brain.account-operation.cancel.reply.v1",
++                    "nonce": "1" * 32,
++                    "operation_id": old.operation_id,
++                    "state": "RETAINED_REVOKED",
++                    "root_cleanup": "NOT_ASSERTED",
++                },
++                b"DATA late old cancel ACK",
++                "1" * 32,
++            )
++
++        monkeypatch.setattr(rpc, "_exchange", exchange_data)
++        await rpc.cancel(old, "CANCELLED")
++        assert rpc.revoked(newer)
++        assert not rpc.revoked(old)
++        assert rpc._current[old.provider_id] is new_current
++        assert rpc._claims[old.provider_id].current is new_current
++
++    asyncio.run(exercise())

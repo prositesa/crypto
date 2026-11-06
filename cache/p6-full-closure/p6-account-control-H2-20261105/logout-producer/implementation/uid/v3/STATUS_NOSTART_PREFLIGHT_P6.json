@@ -1,0 +1,54 @@
+{
+  "status": "READONLY_CONFIRMED_SOURCE_CAUSE; REPAIR_NOT_AUTHORED; NO_EXECUTION",
+  "source_basis": "Frozen UIDV3 helper_client.py, not original Git9eb. Parent Root owns43-path lease; no source edit performed.",
+  "helper_pin": "e8aa42aed5082c00d1f8bbc7e3e47081677a8962dd159ef26f1bfa1beae02b61",
+  "UID_READY": "058bdcc40054897907ced58c875afb6bdae39e49fc15bbbad658cf2967741298",
+  "dependency_pins": {
+    "src/trader_safebox/attestd/status_execution.py": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a",
+    "src/trader_safebox/attestd/status_protocol.py": "7fee150d4d7c4c6ae02aa3b9ea41ece364fb7e35b8f96da18e238fad6607b459",
+    "tests/safebox/attestd/test_account_status_operation.py": "7f4976fdb3cad041b6e2ffc3b7c82e63e8bd3d281b7e6e83d8c2e65030013514",
+    "tests/safebox/attestd/test_status_slot_ownership.py": "f856930eca9f0f6263889630a6b36ed07e491ce2366348853c5bcfe261209f8d",
+    "tests/safebox/attestd/test_helper_client.py": "a48ff75d02401a15021bed9bfc6edeea400346f091fe4ffece5d9cdff7e3ffb4"
+  },
+  "actual_effective_plan_hashes": {
+    ".cache/brain-design/PLAN.md": "c588a63edf99ea01bb27a813451f146785e800fd7e0fbd63a33059612b22cbdc",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "source_cause": {
+    "grant": "_grant awaits actual _connect (authenticates native Root before returning), snapshots peer, then awaits local revalidate BEFORE sock_sendall. StatusNotStartedError from this callback falls into generic except BaseException, closes descriptors/socket but calls global hold(). Zero request bytes were attempted in this exact branch.",
+    "abandon": "_start shields _grant. Caller cancellation routes to _abandon_start; pending StatusNotStartedError again falls into generic except BaseException and holds/rethrows, converting known no-start into cleanup uncertainty.",
+    "backend": "HelperStatusExecution._operate specifically treats StatusNotStartedError as confirmed no-start and releases only owned lease. Existing tests patch helper.start_status entirely or _start, so they bypass _grant/_abandon_start and miss global latch."
+  },
+  "minimal_precise_lease": {
+    "production": [
+      "src/trader_safebox/attestd/helper_client.py"
+    ],
+    "whole_test": [
+      "tests/safebox/attestd/test_helper_client.py"
+    ],
+    "unchanged_controls": [
+      "tests/safebox/attestd/test_account_status_operation.py",
+      "tests/safebox/attestd/test_status_slot_ownership.py"
+    ],
+    "narrow_methods": "_grant local post-auth/pre-write revalidation failure branch and _abandon_start typed known-no-start handling only. _start remains original behavior unless required minimal original-error-preserving cancellation plumbing. No account-operation V3/Root policy/capture/parser/FD semantics changes."
+  },
+  "fix_contract": [
+    "Only exact local StatusNotStartedError from awaited revalidation after actual successful Root-authenticated _connect and before entry into sock_sendall is no-write. Implement explicit branch scope or monotonic per-attempt write-attempt guard set immediately before the send await. Do not infer no-write from generic exception, byte count, socket close, failed send, handoff refusal, cancellation or caller flag.",
+    "Close the locally owned connection and any genuinely retained FDs on that branch; propagate original exception by bare raise. Do not call hold there; NEVER clear an existing held latch. All auth/protocol/deadline/generic/partial-send/post-send/FD/EOF uncertainty must retain current conservative behavior.",
+    "_abandon_start may consume only that typed pending no-start completion after owned task actually finishes, return to _start so original caller CancelledError is reraised. No generic exception suppression, arbitrary cancellation success, or new cleanup receipt. Pending grants with any possible request write still require actual existing cancel/session cleanup and hold uncertainty.",
+    "An externally injected StatusNotStartedError after a send attempt must still latch HELD in _grant; subsequent abandon handling must never undo that latch. Existing production connect/auth function remains exact and precedes all callbacks/request bytes."
+  ],
+  "causal_old_api_plan": {
+    "ordinary_socket_seams": [
+      "Actual _start/_grant and real AF_UNIX socketpair, DATA-only _connect port returns owned connection without claiming Root authentication; revalidation raises original exception object. Assert peer observes EOF with zero bytes, original error identity preserved, local FD closed, helper not newly held, later independent start still possible. OldUIDV3 fails helper-not-held assertion using existing APIs.",
+      "Scheduler barrier inside awaited revalidate; cancel caller _start, release barrier to original StatusNotStartedError; await owned pending grant/abandon. Assert original caller CancelledError, peer zero bytes/EOF and closedFD, no new hold, no leaked tasks. OldUIDV3 triggers HELD/converted exception.",
+      "Negative controls: callback generic HelperHeldError/ValueError/CancelledError/timeout, already-held client, post-send injected typed exception, partial send, handoff invalid descriptors/unknown EOF all preserve original HELD/cleanup behavior. Do not classify them as known no-start."
+    ],
+    "Root_auth_proof": "Preserve existing actual native wrong-UID peer refusal/no-byte test. Source AST must prove unchanged _connect/authenticate_root precedes callback and all writes. Positive native Root/no-write path needs actual isolated Root-owned AF_UNIX endpoint/authenticated Root peer (not patched SO_PEERCRED/authenticate_root). DATA socketpair seam alone is not native Root proof; qualification remains pending until that explicit fixture is run under authorized Root runner.",
+    "whole_old_controls": "Retain entire current test_helper_client.py, including real directionalFD/PTY/raw-wait/refusal/EOF/cleanup timeout and cancellation-complete tests. Retain whole status-operation and slot ownership controls unchanged. Existing DATA bypass tests do not count as exercising this defect.",
+    "all_new_safety_cases": "UNEXERCISED; no tests/native/imports run. Exact selectors/AST/reserved-request preflight required after authoring."
+  },
+  "UIDV3_effect": "Helper _grant/_start/_abandon_start byteexact V2/V1 from UID source preservation; new account-operation session uses separate start_account_operation path, not this grant path. Proposed fix must preserve all UIDV3 12-file frozen packet; publish separate successor source only after parent claim.",
+  "limitations": "No global no-start relaxation. Before-_connect local preparation is already outside _grant and cannot by itself prove general transport cleanup. Current complete phases/native Root grants remain protected. No new phase/source/native acceptance claim."
+}

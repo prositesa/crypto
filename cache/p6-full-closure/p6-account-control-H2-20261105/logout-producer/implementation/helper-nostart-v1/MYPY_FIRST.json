@@ -1,0 +1,17 @@
+{
+  "args": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "mypy",
+    "--strict",
+    "--explicit-package-bases",
+    "--no-incremental",
+    "--config-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\v3\\static-projection\\pyproject.toml",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\helper-nostart-v1\\static-projection\\tests\\safebox\\attestd\\test_helper_client.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\helper-nostart-v1\\static-projection\\src\\trader_safebox\\attestd\\helper_client.py"
+  ],
+  "exit": 1,
+  "output": "tests\\safebox\\attestd\\test_helper_client.py:382: error: Module \"trader_safebox.attestd.helper_client\" does not explicitly export attribute \"StatusNotStartedError\"  [attr-defined]\ntests\\safebox\\attestd\\test_helper_client.py:409: error: Module \"trader_safebox.attestd.helper_client\" does not explicitly export attribute \"StatusNotStartedError\"  [attr-defined]\ntests\\safebox\\attestd\\test_helper_client.py:431: error: Module \"trader_safebox.attestd.helper_client\" does not explicitly export attribute \"StatusNotStartedError\"  [attr-defined]\ntests\\safebox\\attestd\\test_helper_client.py:456: error: Module \"trader_safebox.attestd.helper_client\" does not explicitly export attribute \"StatusNotStartedError\"  [attr-defined]\ntests\\safebox\\attestd\\test_helper_client.py:475: error: Module \"trader_safebox.attestd.helper_client\" does not explicitly export attribute \"StatusNotStartedError\"  [attr-defined]\ntests\\safebox\\attestd\\test_helper_client.py:482: error: Module \"trader_safebox.attestd.helper_client\" does not explicitly export attribute \"StatusNotStartedError\"  [attr-defined]\ntests\\safebox\\attestd\\test_helper_client.py:517: error: \"Path\" has no attribute \"chown\"  [attr-defined]\ntests\\safebox\\attestd\\test_helper_client.py:524: error: Module \"trader_safebox.attestd.helper_client\" does not explicitly export attribute \"StatusNotStartedError\"  [attr-defined]\ntests\\safebox\\attestd\\test_helper_client.py:548: error: Module \"trader_safebox.attestd.helper_client\" does not explicitly export attribute \"StatusNotStartedError\"  [attr-defined]\nFound 9 errors in 1 file (checked 2 source files)\n"
+}

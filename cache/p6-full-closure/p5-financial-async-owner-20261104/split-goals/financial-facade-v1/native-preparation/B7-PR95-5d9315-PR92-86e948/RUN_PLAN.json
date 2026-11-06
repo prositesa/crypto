@@ -1,0 +1,32 @@
+{
+  "status": "PREPARED_UNRUN_ROOT_CLAIM_AND_SCHEDULING_REQUIRED",
+  "argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\frozen_native.py",
+    "pytest",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-financial-async-owner-20261104\\split-goals\\financial-facade-v1\\native-preparation\\B7-PR95-5d9315-PR92-86e948",
+    "P5-FINANCIAL-OWNER-B7-PR95-X86",
+    "B",
+    "tests/unit/service/test_financial_owner.py::test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics",
+    "tests/unit/service/test_financial_owner.py::test_job_expiring_before_worker_start_never_calls_original_publication",
+    "tests/unit/service/test_financial_owner.py::test_facade_refuses_actual_foreign_native_owner_without_any_financial_effect"
+  ],
+  "runner_sha256": "367ed6085bece8d8a01c89fabc2280d7f437d56a7c3cc57e2dea4b0bf1d05f7b",
+  "expected_cases": 7,
+  "selectors": [
+    "tests/unit/service/test_financial_owner.py::test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics",
+    "tests/unit/service/test_financial_owner.py::test_job_expiring_before_worker_start_never_calls_original_publication",
+    "tests/unit/service/test_financial_owner.py::test_facade_refuses_actual_foreign_native_owner_without_any_financial_effect"
+  ],
+  "reuse": "Existing official frozen_native.py run uses source/scripts/linux_gate.py pytest nativeLinuxx86 B; no runtime code overlay/runner modification/Git metadata fabrication. Manifest marks composed basis false.",
+  "guards": [
+    "Existing exact pinned Docker imageID before/after",
+    "all source/files/ZIP prepost identities",
+    "strict GREEN/x86_64/Python3.14.8/pass-only/no skips/no failures/no deselection/full snapshot count skipped0",
+    "Root additionally verifies actualsummary passcount==7 and owncontainer cleanup retained; max6 shared before launch",
+    "No retry/full RetainedJob8/62 replay/ARM/wholegate/phase approval"
+  ],
+  "identity": "Original Git archive+mapping preserved; exact3 overlay pins declared; composed ZIP validated members/content hashes; no bootstrap omission."
+}

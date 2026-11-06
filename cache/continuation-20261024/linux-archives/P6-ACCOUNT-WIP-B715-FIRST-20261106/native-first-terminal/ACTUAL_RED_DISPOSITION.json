@@ -1,0 +1,24 @@
+{
+  "state": "FIRST_ARM_ACTUAL_RED320PASS24FAIL; NOT_PHASE_ACCEPTED",
+  "frozen_head": "b715586a7bb497a7b0252e17f74f2edb451bdd94",
+  "source_archive_identity_held": true,
+  "archive_sha256": "386bb0c5bd5edc176afcba5939936d1e969ecebe0814795b8a7611d6f57b3313",
+  "Git_source_files": 2284,
+  "execution_files": 2283,
+  "excluded_by_original_filter": [
+    "deploy/router/bootstrap.toml"
+  ],
+  "original_head_metadata": "unknown",
+  "original_summary_unmodified": true,
+  "native_machine": "aarch64",
+  "native_python": "3.14.8",
+  "router_removed": true,
+  "raw_log_sha256": "477642a13ec67fd68e526533d81a8bcb00e06d11914e50b26850e7c8ad22b8fa",
+  "summary_sha256": "310188302f609dc3ac7b89d73f3bb3050409b3757e4084dcb82ce193f4645c24",
+  "causes": {
+    "Core16": "New shared DATA INTENT fixture omits required nullable context_sha256/start_nonce/request/result. Actualproduction _record/recover supply them. Preserve schema/strictdefaults.",
+    "Core1": "Real production BrainJournal checkpoint writer and reader choose Legacy18 route for new ACCOUNT_OPERATION v1 kind; must use existing modern route without extending Legacy18. _day_for delegates writer.",
+    "UID7": "New control fixture legacy detector_id CLAUDE_AUTH_STATUS_JSON mismatches exact canonical CLAUDE_AUTH_STATUS_JSON_V1; task validation fails then correct cleanupunconfirmed refusal. Minimal data literal correction only."
+  },
+  "next": "Only actual failed24 +new genuinelyaffected checkpoint/reopen/dayroll/legacy controls, no unchanged320 replay. Existing fullphase/gates/release OPEN."
+}

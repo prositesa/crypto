@@ -1,0 +1,69 @@
+{
+  "status": "CLOSED_0_CRITICAL_SOURCE_FINDINGS_WITH_PAIRED_INTEGRATION_PENDING; NATIVE_UNRUN",
+  "reviewer": "p6_parent_failure_cleanup; independent of UID author",
+  "scope": "Exact frozen whole12-file UIDV3; critical paired receipt UID-ACK-01 delta vs V2, unchanged native helper ownership, transport/consumer lifecycle and protocol fences. No imports/test execution/source adoption.",
+  "source_ready_sha256": "058bdcc40054897907ced58c875afb6bdae39e49fc15bbbad658cf2967741298",
+  "freeze_sha256": "9b134bfc1970f9c7f8e97d8b4cb561c3384e94cfb2fef939d57d6a77cc3a36ef",
+  "pins_before": {
+    "src/trader_harness/supervisor/account_control.py": "9629b0f86bc5b20ec59479ef3111920654d3e1a79276d67e022ad261baa22f6c",
+    "src/trader_harness/supervisor/control_worker.py": "530ab33e6b91eb5c1b6a6ef3d9e3e98583f722ca5a6405ff045fa2ccfade7da4",
+    "src/trader_safebox/attestd/account_core_rpc.py": "0ee913881dd0e518dc392b2b5f0f9f7e0fb71e4b8133e6bd9d8a826afa8628c2",
+    "src/trader_safebox/attestd/account_execution.py": "ae65a151abb8672a105ca3c866e86f690045553c15297eb6d1bb57677863cc72",
+    "src/trader_safebox/attestd/account_protocol.py": "41ba13dfa42e5725358b1008f3f8c6d3b7574ee9856ef4f0594c7e9290904cd3",
+    "src/trader_safebox/attestd/helper_client.py": "e8aa42aed5082c00d1f8bbc7e3e47081677a8962dd159ef26f1bfa1beae02b61",
+    "src/trader_safebox/attestd/protocol.py": "7ec3a7be956cf4d08043f1951d363506262e83d0ce3966cff54b343d13113f78",
+    "src/trader_safebox/attestd/runtime.py": "f53e567ea1f4d51509f07996cc6dc3544f68d86a5dad641837d99a3c8a995929",
+    "src/trader_safebox/attestd/server.py": "df80425e06245bad73edb3899acf0170a31f7c7af5419ad5c488e94843820d85",
+    "src/trader_safebox/attestd/spawn_profile.py": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956",
+    "tests/safebox/attestd/test_account_execution.py": "f98bf8539161f3e1a964b77b0a9c30a903d198cc950b392ae40be97d8a193046",
+    "tests/unit/brain/test_account_operation_control.py": "7a95f3d11e6e42793e562f48cd3bbd640c0afb90c6403a81f853d7bc85b79dc6"
+  },
+  "pins_after": {
+    "src/trader_harness/supervisor/account_control.py": "9629b0f86bc5b20ec59479ef3111920654d3e1a79276d67e022ad261baa22f6c",
+    "src/trader_harness/supervisor/control_worker.py": "530ab33e6b91eb5c1b6a6ef3d9e3e98583f722ca5a6405ff045fa2ccfade7da4",
+    "src/trader_safebox/attestd/account_core_rpc.py": "0ee913881dd0e518dc392b2b5f0f9f7e0fb71e4b8133e6bd9d8a826afa8628c2",
+    "src/trader_safebox/attestd/account_execution.py": "ae65a151abb8672a105ca3c866e86f690045553c15297eb6d1bb57677863cc72",
+    "src/trader_safebox/attestd/account_protocol.py": "41ba13dfa42e5725358b1008f3f8c6d3b7574ee9856ef4f0594c7e9290904cd3",
+    "src/trader_safebox/attestd/helper_client.py": "e8aa42aed5082c00d1f8bbc7e3e47081677a8962dd159ef26f1bfa1beae02b61",
+    "src/trader_safebox/attestd/protocol.py": "7ec3a7be956cf4d08043f1951d363506262e83d0ce3966cff54b343d13113f78",
+    "src/trader_safebox/attestd/runtime.py": "f53e567ea1f4d51509f07996cc6dc3544f68d86a5dad641837d99a3c8a995929",
+    "src/trader_safebox/attestd/server.py": "df80425e06245bad73edb3899acf0170a31f7c7af5419ad5c488e94843820d85",
+    "src/trader_safebox/attestd/spawn_profile.py": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956",
+    "tests/safebox/attestd/test_account_execution.py": "f98bf8539161f3e1a964b77b0a9c30a903d198cc950b392ae40be97d8a193046",
+    "tests/unit/brain/test_account_operation_control.py": "7a95f3d11e6e42793e562f48cd3bbd640c0afb90c6403a81f853d7bc85b79dc6"
+  },
+  "changed_vs_v2": [
+    "src/trader_safebox/attestd/account_core_rpc.py",
+    "src/trader_safebox/attestd/account_execution.py",
+    "src/trader_safebox/attestd/account_protocol.py",
+    "tests/safebox/attestd/test_account_execution.py"
+  ],
+  "finding_disposition": {
+    "UID-ACK-01": "SOURCE_REMEDIED_PENDING_NATIVE: native completion ACK no longer discarded merely because cancellation event arrives late. Internal exact-object receipt is populated only following native Core exchange and full correlation/clean relation; late-event and caller-task cancellation branches consult that receipt while physical/Core debts remain separate."
+  },
+  "findings": [],
+  "critical_checks": [
+    "complete requires exact HelperClient type, SAME Clock identity and actual same-client registered native result object. Decode_result binds original request and actual retained claim hash before exchange. Native Core custody checks UID1001 peer endpoint, framing, EOF/SCM denial, timeout, nonce and peer identity; ACK operation/result SHA and completion record digest validate before any receipt.",
+    "Clean receipt requires actual ACK COMMITTED or RETAINED_IDENTICAL plus exact completed/cancelled two-phase signed-out/removed relation and COMPLETE cleanup, OR exact REFUSED/CANCELLED NONE_PROVEN NOT_STARTED no Root claim/phases and unchanged HOME. UNKNOWN ACK is rejected; uncertain result or generic COMMITTED syntax never suffices. Wire parser separately validates phase/verdict/raw-status/schema relations.",
+    "completed_clean matches original request bytes, same result identity, same HelperClient identity/SAME Clock and same retained CoreDispatchClaim object. A caller-created/copied DATA result, foreign helper/request/claim cannot grant closure. A newer claim prevents old completion from populating or consuming receipt. Late old cancel ACK changes revocation only if no current or exact same current request; it does not overwrite newer request revocation/current/claim.",
+    "execute event and caller CancelledError retain actual _operate task via shield and task registry. Core revoke and owned Root containment run concurrently via gather; result/receipt may discharge Core uncertainty only after task returns genuine receipt. slot release requires confirmed physical cleanup AND clean Core receipt; otherwise provider admission debt retained. Failed native cleanup holds HelperClient. No UNKNOWN clean closure or caller flag.",
+    "Protocol None-claim CANCELLED extension is bounded to reason CANCELLED, effect NONE_PROVEN, cleanup NOT_STARTED, no phases/claim and HOME UNCHANGED; other old codec fences retained. RootV3 initial no-claim refusal remains REFUSED. HelperSession initial-terminal path still only accepts strict REFUSED NOT_STARTED; new codec DATA tests are not native proof of a pre-ready CANCELLED path.",
+    "Runtime production factory constructs actual shared ProfileTable/SlotPool/HelperClient/Clock/AccountCoreRpc; server dispatch remains native-owned. Worker/control result report is DATA and cannot itself complete Core or authorize HOME effects."
+  ],
+  "test_review": {
+    "author_case_inventory": 138,
+    "execution": "ALL_UNRUN; DATA owner-registry/transport monkeypatch seams explicitly labelled, do not authenticate Root/Core or approve CLI",
+    "independent_preservation": "Compared every V2 top-level function/class AST in both WHOLE test modules against V3: all retained exact, including all old payload/assert nodes. Author literal119 cases retained,19 appended. Other8 source/test files byte exact V2 by pins. All12 Python AST parse without import.",
+    "meaningful_new_controls": "actual execute/complete asyncio barrier schedules event+caller cancellation, malformed/UNKNOWN ACK, stale/newer owner and foreign identity, four strict clean relations, eight protocol negative fences, late old cancel versus newer revocation. Causal oldAPI11-case scope distinguished from new receipt-only API assertions.",
+    "remaining": "Real native Core/Root sockets, actual witness+durable journal completion/revoke race, same release composition and shutdown containment need integrated acceptance; static DATA passes would not prove them."
+  },
+  "interop": {
+    "CoreV1": "Read actual implementation/e11/files/src/trader/sys/service/brain_account_operation.py complete/cancel. ACK shape/op/resultSHA/recordhash/state matches; UNKNOWN stage emits UNKNOWN and cannot retire UID debt. Core terminal journal+witness precedes ACK in existing path. Known CoreV1 cancellation publication/retained-terminal concerns remain recorded separately, not solved by this UID source.",
+    "E11V2": "Current paired E11V2 repairs are pending independent integrated source/native qualification. UIDV3 receipt semantics require genuine clean journal+witness closure, not merely COMMITTED string. No acceptance transfer from V1 DATA fixture or namespace mocks.",
+    "RootV3": "Frozen policy/operator roots preserve owned native phase receipts, sticky UNCONFIRMED cleanup and strict registration; UID verifier full-row digest/parser/raw wait parity retained. Missing protected topology/capture registration remains HELD; no real logout qualified."
+  },
+  "limitations": [
+    "Repeated external cancellation or uninterruptible kernel I/O does not gain a hard-wall guarantee from asyncio bounds; native lifecycle qualification remains required.",
+    "No LIVE/CLI/credential activity or cleanup performed. Full P6 and image acceptance remain OPEN."
+  ]
+}

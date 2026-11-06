@@ -23,6 +23,7 @@ CASES = {
     'root-policy-ir06': ('tests.unit.deploy.test_brain_root_policy', '--root-native-policy'),
     'attestd-listener': ('tests.safebox.attestd.test_runtime', '--root-listener'),
     'runner-release-access': ('tests.unit.deploy.test_brain_runner_release_access', '--root-native-release-access'),
+    'policy-projection': ('tests.unit.deploy.test_account_operation_policy_projection', '--root-native-policy-projection'),
 }
 module_name, flag = CASES[case]
 source=target/'source'
@@ -53,7 +54,7 @@ try:
     runpy.run_module(module,run_name='__main__')
 finally:
     roots=[]
-    for prefix in ('trader-brain-release-recovery-','brain-image-fixture-','brain-root-policy-','trader-runner-release-access-'):
+    for prefix in ('trader-brain-release-recovery-','brain-image-fixture-','brain-root-policy-','trader-runner-release-access-','trader-policy-projection-'):
         roots.extend(pathlib.Path('/run').glob(prefix+'*'))
     with tarfile.open('/evidence/retained-fixtures.tar','w',format=tarfile.PAX_FORMAT) as archive:
         for root in sorted(roots):
@@ -109,6 +110,12 @@ elif case=='runner-release-access':
                  and isinstance(report.get('dependency_inventory_sha256'),str)
                  and re.fullmatch('[0-9a-f]{64}',report['dependency_inventory_sha256']) is not None
                  and report.get('retained_fixture','').startswith('/run/trader-runner-release-access-'))
+elif case=='policy-projection':
+    qualified = (qualified and report.get('status')=='ROOT_POLICY_PROJECTION_FS_ONLY_PASS'
+                 and report.get('controls')==['publish-root444','shared-directory-flock','postcommit-failure-retired','accept-final-fence-retired','empty-installation-retired','different-publication-preserved','foreign-leaf-refused']
+                 and report.get('approval_or_installation_accepted') is False
+                 and report.get('clock_or_mount_topology_accepted') is False
+                 and report.get('retained_fixture','').startswith('/run/trader-policy-projection-'))
 elif case=='release-recovery':
     qualified=qualified and report.get('status')=='PASS' and report.get('count')==26 and report.get('runtime_build')=='UNRUN'
 else:

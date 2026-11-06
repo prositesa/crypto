@@ -1,0 +1,22 @@
+[
+  {
+    "tool": "format",
+    "exit": 0,
+    "output": "2 files reformatted, 1 file left unchanged\n"
+  },
+  {
+    "file": "tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "exit": 1,
+    "output": "too-many-branches: Too many branches (14 > 12)\n   --> tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py:596:5\n    |\n596 | def _root_lookup_relation_case(case: str) -> None:  # noqa: PLR0915 - One actual native fixture lifetime per counterexample.\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^\n597 |     \"\"\"Native storage counterexamples; receipt contents are DATA, not CLI evidence.\"\"\"\n598 |     homes.require_root()\n    |\n\ncomplex-structure: `_root_lookup_relation_case` is too complex (13 > 12)\n   --> tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py:596:5\n    |\n596 | def _root_lookup_relation_case(case: str) -> None:  # noqa: PLR0915 - One actual native fixture lifetime per counterexample.\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^\n597 |     \"\"\"Native storage counterexamples; receipt contents are DATA, not CLI evidence.\"\"\"\n598 |     homes.require_root()\n    |\n\nFound 2 errors.\n"
+  },
+  {
+    "file": "deploy\\router\\brain_account_operations.py",
+    "exit": 1,
+    "output": "boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition\n    --> deploy\\router\\brain_account_operations.py:1104:5\n     |\n1102 |     failed_capture: str | None,\n1103 |     receipt: dict[str, object] | None,\n1104 |     capture_unconfirmed: bool,\n     |     ^^^^^^^^^^^^^^^^^^^\n1105 | ) -> None:\n1106 |     \"\"\"Match run's actual append order; verifier negatives need no finished row.\"\"\"\n     |\n\nFound 1 error.\n"
+  },
+  {
+    "file": "deploy\\router\\brain_spawn_helper.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  }
+]

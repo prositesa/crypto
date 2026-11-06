@@ -1,0 +1,10 @@
+[
+  {
+    "exit": 1,
+    "output": "pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py:122:58\n    |\n120 |         )\n121 |         assert homes._read(parent, name, 0) == original\n122 |         with pytest.raises(homes.AccountHeldError, match=\"^ACCOUNT_RECORD_ALREADY_EXISTS$\"):\n    |                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n123 |             homes._publish_new(parent, name, {\"format\": \"storage-fixture.v1\", \"data\": \"changed\"})\n124 |         assert homes._read(parent, name, 0) == original\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\nFound 1 error.\n"
+  },
+  {
+    "exit": 0,
+    "output": "1 file already formatted\n"
+  }
+]

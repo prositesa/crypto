@@ -1,0 +1,145 @@
+{
+  "status": "SOURCE_REMEDIED_PENDING_NATIVE_ZERO_NEW_BLOCKING_FINDINGS",
+  "reviewer": "UID peer causal repair; independent of E11/Core source author; UIDV3 own source excluded from selfreview",
+  "scope": "Frozen E11V2 delta fourproduction+whole3tests vs priorV1 independent finding report; complete actual retirement/interlock/native complete/latecancel paths and literal paired contract reviewed. No imports/tests/native/CLI/sourceTree/HANDOFF edits.",
+  "identity": {
+    "SOURCE_READY_sha256": "dfc73243b25b4bd0bbc23613434146866fa44172d1b662eeb79c9c2d5dcf9e4a",
+    "FREEZE_sha256": "a44318326e39e941d2274ff4f934bf857016bb78fc05330b4e4ef23c4b503017",
+    "ZIP_sha256": "cce902f816ad2d6e80ebff27c8e2126924a0094de646f6e34c83d29390bda137",
+    "source_pins_prepost": {
+      "src/trader/agent/brain/accounts.py": "911885d035b04485071f918b8a5d9b3c414c6daebaadbb35669e15701aa69931",
+      "src/trader/agent/brain/runtime.py": "c5c9b72609f813650f411c5c730fdc7de585f85fbcca213d0fba8b85eadd90a4",
+      "src/trader/sys/service/brain.py": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6",
+      "src/trader/sys/service/brain_account_context.py": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b",
+      "src/trader/sys/service/brain_account_operation.py": "9bfa7e3fb01cbbcdd834f8863f4337039d0a6e43cd70f07997dc2c6852f08389",
+      "src/trader/sys/service/brain_admin.py": "18b5ae0c0018216502efee2d9045ec3de765d483db321c27f5ac4aa6c46ec43b",
+      "src/trader/sys/service/brain_installation.py": "08a6e90408da824d850e1678ecb61afa984f9fdfb26254801c451a8314649b58",
+      "src/trader/sys/service/brain_status_listener.py": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+      "src/trader/sys/service/brain_status_rpc.py": "87e0c8cc71d2ec28b5fd79a74d51f0f7c5d7aaf001305bd946846302d6536d12",
+      "src/trader/sys/service/server.py": "4297dd2921299989fe9c1b53fd31ab3c6701bfa11226e25e8899d519f57117ce",
+      "src/trader_domain/brain_adminwire.py": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b",
+      "src/trader_domain/brain_records.py": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99",
+      "src/trader_domain/brain_wire.py": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682",
+      "tests/unit/brain/test_account_operation_current_rpc.py": "e57958f64b768d5d39b0604e8208c58d96d39f74226b9ef27b794cbaa385f7a8",
+      "tests/unit/brain/test_account_operation_journal.py": "172a701e14f8db9bd061c7883a62cd475a5c77a2ae818502b767494b9de97ef3",
+      "tests/unit/brain/test_account_operation_wire.py": "be51cfd076c8fe95d70166ad9e421227b17ee1d9e2c124473c3949aeeedbbc04"
+    },
+    "V1_READY_sha256": "e340601dc7e94d962079792b14a29fba4e5b9893149c7018d89b8988cdbe9938",
+    "wire_unchanged_sha256": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682",
+    "changed_paths_only": [
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/sys/service/brain_account_context.py",
+      "src/trader/sys/service/brain_account_operation.py",
+      "src/trader/sys/service/brain_admin.py",
+      "tests/unit/brain/test_account_operation_current_rpc.py",
+      "tests/unit/brain/test_account_operation_journal.py",
+      "tests/unit/brain/test_account_operation_wire.py"
+    ]
+  },
+  "findings": [],
+  "accepted_finding_dispositions": [
+    {
+      "id": "CORE-OP-RETIRE-01",
+      "status": "SOURCE_REMEDIED_PENDING_NATIVE",
+      "evidence": [
+        "cancel localrevoked latch precedes IO; _retire_native calls exact context/current retirement+absence/fsync before fallible REVOKED append. finally preserves exact owned C relay even either path fails. Native-retired and durable-revocation state distinct.",
+        "Repeated cancel and repeated installationhold retry native retirement despite prior latch. Recovery retires actual native matching context/current before UNKNOWN append and marks recovered onlyafterall succeeds.",
+        "Actualpublisher retirement: revalidated journal PUBLISHED binding +same request, operationsfdflock, held inode+bytes/digest, context first then exact expected current only; fsync/readback/absence and FDclose. Different newer current neverremoved. Any failure remains visible debt; no fake REVOKED/cleanup.",
+        "External switch/revoke captures retirement exception, refuses configuration and runs original status/canary cleanup before surfacing retirementdebt. Existing detach/shutdown paths remain bounded historical review scope."
+      ]
+    },
+    {
+      "id": "CORE-OP-PROVIDER-BUSY-02",
+      "status": "SOURCE_REMEDIED_PENDING_NATIVE",
+      "evidence": [
+        "check_provider_idle combines actual pending provider-wide interlock with freshly reconstructed actual journal latest lifecycle; unresolved/UNKNOWN/unconfirmed or unretired history holds even emptylocalpending.",
+        "New remove/signout preflight before HUMANappend; prepare repeats provider fence. Activate before HUMANjournal; SIGNIN_START before generic HUMANaction and againruntime start; model eligibility checks sameowner. Riskreducing cancellation and exactretained reads remainavailable.",
+        "_fence now invalidates later HUMAN transitions acrosssameprovider notonlysameaccount. Actual account-switch/revoke retires provider nativepermit; no projection/tombstone/duplicate retry relaxation."
+      ]
+    },
+    {
+      "id": "paired_UID_ACK_01_Core_side",
+      "status": "SOURCE_REMEDIED_PENDING_NATIVE",
+      "evidence": [
+        "Cleancompletion native UID1120 sameAF_UNIX peer rechecked; strictfresh result reconstruct, samependingrequest/Coreclaim, original eligibility fence. Actual retirement precedes TERMINALappend; final absence check precedes pending eviction and clean nativeACK. UNKNOWN staysheld.",
+        "Late oldcancel uses _closed_terminal full exact HUMAN/add/INTENT/PUBLISHED/CLAIMED/(REVOKED)/TERMINAL sequence, predecessor hashes, request/context/policy/installation identity, operationID recompute, cleanterminal and nativeoldcontextabsent/no oldadmittedcurrent. It never rewrites newercurrent. Existing RETAINED_REVOKED/NOT_ASSERTED ABI not a Rootphysicalcleanup proof.",
+        "No generic COMMITTED syntax accepted as closure by thisreview; actual producer ordering and native owned request+durable prefix required. UIDV3 implementation remains separately independentlyreviewed, not selfapproved here."
+      ]
+    }
+  ],
+  "literal_interop": {
+    "positive": "COMPLETED/CANCELLED pluspurposecorrectSIGNED_OUT/REMOVED andCOMPLETE; CANCELLED validated through existingfullCOMPLETED relation with reasonNone onlyforvalidation, preserving actualCANCELLEDdata; orderedphases/native normal EXITED+logoutwait0, Rootclaim/terminalSHA/homecustody/homeoutcome. CANCELLED neverAPPLIED.",
+    "before_effects": "REFUSED/CANCELLED NONE_PROVEN/NOT_STARTED/rootclaimpairNone/nophases/homeUNCHANGED; CANCELLEDreasonCANCELLED. Actual ownedremote earlyterminal/nativecompletion proof required.",
+    "held": "UNKNOWN/effectUNKNOWN/unconfirmed neverclean; lateoldcancel doesnotresetdeadline/retryRUN or mutate neweroperation.",
+    "ABI": "Domainwire3cd94 unchanged; closed literal relation aligns Root ACK/UIDV3 approved narrowcodec. This is schema/interowner contract comparison only, not independent review of own UIDsource."
+  },
+  "tests": {
+    "preservation": {
+      "tests/unit/brain/test_account_operation_current_rpc.py": {
+        "old_top_level_functions_classes_AST_exact": true,
+        "names": [
+          "policy_data",
+          "test_policy_digest_is_semantic_not_observation_timestamp_authority",
+          "test_approved_policy_data_refuses_invalid_budget_even_with_rehashed_body",
+          "test_rehashed_desired_policy_cannot_replace_observed_identity_or_missing_registration",
+          "test_decoded_result_cannot_complete_through_wrong_native_peer",
+          "test_actual_journal_rejects_unowned_human_lineage_before_any_intent_or_context",
+          "test_actual_server_runner_report_data_cannot_create_completion_or_disconnect_owner",
+          "test_retirement_failure_is_visible_after_original_runtime_cleanup",
+          "test_optional_empty_policy_preserves_observed_installation_data",
+          "test_optional_owner_construction_is_lazy_and_unexpected_policy_errors_are_not_hidden",
+          "test_same_clock_publication_refuses_rollback_from_original_admission",
+          "test_equal_reading_foreign_clock_cannot_replace_captured_operation_domain"
+        ]
+      },
+      "tests/unit/brain/test_account_operation_journal.py": {
+        "old_top_level_functions_classes_AST_exact": true,
+        "names": [
+          "intent_data",
+          "test_publication_hash_is_obtained_after_real_append_and_human_record_is_unchanged",
+          "test_missing_stage_predecessor_or_evidence_is_not_journalable",
+          "_human_remove",
+          "_known_not_started_remove_prefix",
+          "test_explicit_new_human_remove_preserves_tombstone_after_known_not_started_prefix",
+          "test_removed_account_retry_never_accepts_missing_or_forged_completion_prefix"
+        ]
+      },
+      "tests/unit/brain/test_account_operation_wire.py": {
+        "old_top_level_functions_classes_AST_exact": true,
+        "names": [
+          "request_data",
+          "result_data",
+          "test_new_run_and_cancel_roundtrip_without_changing_legacy_signout",
+          "test_closed_request_rejects_unregistered_or_renewed_identity",
+          "test_extra_ready_flag_and_unhashable_discriminator_do_not_decode",
+          "test_refusal_data_cannot_be_promoted_into_success",
+          "test_current_cannot_renew_or_substitute_original_request_deadline",
+          "completed_data",
+          "test_captured_signedout_exit_one_is_valid_data_but_not_a_native_proof",
+          "test_positive_result_cannot_hide_failed_phase_or_wrong_physical_effect",
+          "test_wire_encoder_refuses_unsafe_extra_fields_instead_of_dropping_them",
+          "test_protected_context_grammar_carries_original_lineage_and_rejects_extra_payload"
+        ]
+      }
+    },
+    "old59_cases_AST_preserved": true,
+    "new30_total89": "ALL_UNRUN",
+    "source_review_qualification": "Real native-file inode/fsync/unlink helpers and actual BrainJournal operations used under explicit substituted directory ownership/mount/transport DATA seams. No UID1001/1120/Root0/topology/CLI/capture approval inferred.",
+    "meaningful_authored_cases": [
+      "Journalappend refusal barriers assert nativefilesalreadygone and actualC attempted despite IO/relayerror.",
+      "Firstretirementfailure/repeat latch retries actualretirement; newerwitness/readbarrierswap preserved/refused.",
+      "Externalswitch/revoke localcleanup stillruns onjournalfailure; recoveryretirement beforeUNKNOWNappend.",
+      "Providerdifferent-account HUMANremove/activate/signin/start/modeleligible refuses beforemetadataeffects; durableUNKNOWNhold with no localpending.",
+      "Latecancel fullprefix/unknown/wrongrequest/oldadmittedcurrent negatives preserve newerbytes/journal/outbox; clean relation DATA controls."
+    ],
+    "old_baselines": "Old-CoreV1+WHOLEV2tests composedZIP preserved fea07fa2...; not executed. Only actual behavior-first original cancel/recover/provider APIs can qualify causalbaseline; no missingAPI/collection failure relabeling."
+  },
+  "limits": [
+    "All89 authored cases/nativebaselines UNRUN; SOURCE_REMEDIED is not native finding closure.",
+    "Full physical Root cleanup/effect/capture/currentpolicy/mount/nativeowner topology and protected operationscategory producer remain OPEN.",
+    "Metadata-only retained-terminal recovery/ACK-loss producer still OPEN; no RUN retry.",
+    "Full oldaffected regressions/architecture/mutations/currentinputs, integrated source review, authoritative gates, verifiedmerge/release/deploy/wholeH2/P5/P6 acceptance OPEN.",
+    "Synchronous fulljournal reconstruction/O(history)/kernelIO limitations remain explicit; no hardwall/finitehistory acceptance inferred."
+  ],
+  "mutations": "Only this ignored independent report. UIDV3 remains frozen AUTHORSTOPPED; no source or shared coordination edits."
+}

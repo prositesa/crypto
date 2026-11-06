@@ -1,0 +1,442 @@
+{
+  "status": "READONLY_PROSPECTIVE_CURRENT_INPUT_QUALIFICATION_ARCHITECTURE_PENDING_NO_MERGE_OR_RUN",
+  "branch": "codex/p5-retained-native-job",
+  "PR": 92,
+  "head": "1a8af5fa81554e67fba9ed5cac548f4697e379aa",
+  "pinned_actual_canonical_main": "d8238aeb6c96c4f4d31bba7fa9cba84ec4c75776",
+  "latest_qualified_union_main": "28f3770c68cd8fa78e220fe69c590d229654517b",
+  "docs_only_delta": false,
+  "main_delta_vs_branch": "43 named paths, of which own2 are absentmain and41 are upstream changes/additions; prospective union preserves own2 byteexact and every current-main file except separately resolved task HANDOFF.",
+  "exact_own_pins": {
+    "src/trader/sys/service/retained_job.py": "aa9653dcb5e4003dc6490f8412e1d76f06e120b3f767a143e45d72a094a00cfb",
+    "tests/unit/service/test_retained_job.py": "b5bcf26016619fbf74ca573d76c45940aa47e85f5e8b1afe7799a90d18fb6c1f"
+  },
+  "existing_registered_worktree_path": null,
+  "historical_runner_worktree": "C:/Users/NSDAA/.codex/worktrees/p5-audit-close/CRYPTO is historical argv only, not a registered PR92 worktree. Do not switch/reuse any active unrelated checkout or restore cache/memory there.",
+  "transitive_proof": {
+    "file": "TRANSITIVE_IMPORT_FIXTURE_PROOF.json",
+    "sha256": "9756244ed19a9f5bce94c4a898de326fd14f4ac481328de7120c2e0bf1a66885",
+    "old_files": 163,
+    "current_files": 163,
+    "conservative_includes": "TYPE_CHECKING and conditional imports, package initializers and literal dynamic imports/pytest_plugins; applicable tests/conftest.py. Zero nonliteral project import limitations encountered. No imports executed.",
+    "changed_frontier": {
+      "src/trader/risk/cash.py": {
+        "old_sha256": "a1c83d2b48be4c037a21923ae192a96c41d521acdf716b813b70d329ea7bae83",
+        "current_sha256": "db93a1113465d70378e3702892a42813b1cae7700466b0ade4cfd01c140339a5",
+        "shortest_AST_import_chain": [
+          "tests/unit/service/test_retained_job.py",
+          "tests/unit/execution/test_native_oms_outcome.py",
+          "src/trader/risk/memory_store.py",
+          "src/trader/risk/cash.py"
+        ]
+      },
+      "src/trader/risk/durable_state.py": {
+        "old_sha256": "496c273d3c1b7a8b31bef904e0d19e7379f17f6759adcd65a059d20ef490aef3",
+        "current_sha256": "c0cf16e043e3246d29f79d2f5cf9906e1f2490fb7e6d9c201647c89a25ad5e6c",
+        "shortest_AST_import_chain": [
+          "tests/unit/service/test_retained_job.py",
+          "tests/unit/execution/test_native_oms_outcome.py",
+          "src/trader/risk/durable_state.py"
+        ]
+      },
+      "src/trader/risk/reservations.py": {
+        "old_sha256": "ad25c67a4dfda868c12fb76a3ebca4f4375cf1f0bc4466dd503fd46a972f979a",
+        "current_sha256": "b251723f62455c28b7da0d16260e713ebdf016fbec4e80a78e0a861d5a813e97",
+        "shortest_AST_import_chain": [
+          "tests/unit/service/test_retained_job.py",
+          "tests/unit/execution/test_native_oms_outcome.py",
+          "src/trader/risk/durable_state.py",
+          "src/trader/risk/reservations.py"
+        ]
+      },
+      "src/trader_domain/risk_replay.py": {
+        "old_sha256": "40de2eead5873b3bc49b05a6ac98020c5d64e002cbac58afb2532febedee26aa",
+        "current_sha256": "3cffb1f3904ef73c745a129d7ac586edeeae78a0dcd489e19336ea65d89e87f9",
+        "shortest_AST_import_chain": [
+          "tests/unit/service/test_retained_job.py",
+          "tests/unit/execution/test_native_oms_outcome.py",
+          "src/trader/risk/durable_state.py",
+          "src/trader_domain/risk_replay.py"
+        ]
+      }
+    }
+  },
+  "upstream_changed_financial_frontier_qualification": {
+    "actual_four_current_pins_exact_accepted_PR99": true,
+    "pins": {
+      "src/trader/risk/cash.py": "db93a1113465d70378e3702892a42813b1cae7700466b0ade4cfd01c140339a5",
+      "src/trader/risk/durable_state.py": "c0cf16e043e3246d29f79d2f5cf9906e1f2490fb7e6d9c201647c89a25ad5e6c",
+      "src/trader/risk/reservations.py": "b251723f62455c28b7da0d16260e713ebdf016fbec4e80a78e0a861d5a813e97",
+      "src/trader_domain/risk_replay.py": "3cffb1f3904ef73c745a129d7ac586edeeae78a0dcd489e19336ea65d89e87f9"
+    },
+    "proof_paths": {
+      "final_inputs": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-financial-load-diagnostic1\\validation-remedy-candidate\\final-after-UID-merge-20261105\\FINAL-CURRENT-INPUTS.json",
+        "sha256": "4fe83d4634811822e4bcb0c3bf71f3e379f9be9768f6f6da9d83e9fc29c81ef1"
+      },
+      "final_independent_batch": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-financial-load-diagnostic1\\validation-remedy-candidate\\final-after-UID-merge-20261105\\INDEPENDENT_FINAL_BATCH_READINESS_REVIEW.json",
+        "sha256": "b40e086805587d7daf03c0077a2154dc73f72c05fc1c72e74d56524b6bd221d4"
+      },
+      "verified_merge": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-financial-load-diagnostic1\\validation-remedy-candidate\\final-after-UID-merge-20261105\\VERIFIED-GITHUB-MERGE.json",
+        "sha256": "ec887657f7392d862b8f4f5c65162815888dea9c8d1a3751a4c5c4fea65f37c4"
+      }
+    },
+    "meaning": "Reuse existing accepted pure-validation producer source/native/fullgate disposition, not a new review. Original callback/fixture module bytes and own2 remain unchanged; accepted upstream changes are actual financial replay validation inputs, not docs-only and not unchanged behavior by AST alone. Current branch still needs composed source-consumer architecture and exact full gate."
+  },
+  "config_grants_locks_fixture_bytes": {
+    "AGENTS.md": {
+      "old_sha256": "cb48921e9494f68f6d338e9fd116befb79eb50675a18657bd130c9362320564b",
+      "current_sha256": "0b31c166925d62683f9f22c2a3539a49d34887db1f310707db3c3a0bc9a3c873",
+      "exact": false
+    },
+    "bootstrap.example.toml": {
+      "old_sha256": "b1b91fe4f97e9b0c8e907c5d589fdae1595b75be34452662c66f2b4fb4d07cd9",
+      "current_sha256": "b1b91fe4f97e9b0c8e907c5d589fdae1595b75be34452662c66f2b4fb4d07cd9",
+      "exact": true
+    },
+    "config/README.md": {
+      "old_sha256": "f0354597be7bbf549c6cd1b3bb949e00ffc45c7a3c8181dfb594998756a4067b",
+      "current_sha256": "f0354597be7bbf549c6cd1b3bb949e00ffc45c7a3c8181dfb594998756a4067b",
+      "exact": true
+    },
+    "config/settings/.gitkeep": {
+      "old_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "current_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exact": true
+    },
+    "config/settings/defaults.export.toml": {
+      "old_sha256": "3d5510a01e15f0d87bdf0719e8417d5814d26ef234dc6afa2ad5d63b2175b94e",
+      "current_sha256": "3d5510a01e15f0d87bdf0719e8417d5814d26ef234dc6afa2ad5d63b2175b94e",
+      "exact": true
+    },
+    "deps/locks/core.lock": {
+      "old_sha256": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+      "current_sha256": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+      "exact": true
+    },
+    "deps/locks/ctl.lock": {
+      "old_sha256": "4ebf432edc4694a65aba205f9bfb0745d0337d6de9aae501e83a5226a69da07e",
+      "current_sha256": "4ebf432edc4694a65aba205f9bfb0745d0337d6de9aae501e83a5226a69da07e",
+      "exact": true
+    },
+    "deps/locks/dash.lock": {
+      "old_sha256": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6",
+      "current_sha256": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6",
+      "exact": true
+    },
+    "deps/locks/harness.lock": {
+      "old_sha256": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e",
+      "current_sha256": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e",
+      "exact": true
+    },
+    "deps/locks/lab.lock": {
+      "old_sha256": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd",
+      "current_sha256": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd",
+      "exact": true
+    },
+    "deps/locks/safebox.lock": {
+      "old_sha256": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+      "current_sha256": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+      "exact": true
+    },
+    "deps/locks/shim.lock": {
+      "old_sha256": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4",
+      "current_sha256": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4",
+      "exact": true
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "old_sha256": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+      "current_sha256": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+      "exact": true
+    },
+    "docs/spec/readme-answers.md": {
+      "old_sha256": "81350a4259df6a1a8cba6374dd2500adb5e9894978f92dac6de8e777def1ff02",
+      "current_sha256": "351e7acb724b4c9bf684dc53cf9f23475f7905f5808c19595601f91fbc2d5db8",
+      "exact": false
+    },
+    "pyproject.toml": {
+      "old_sha256": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+      "current_sha256": "6fd99b224dc7cb64886a485b7beaa912754ee7809caae7ae9cf33024fec13efa",
+      "exact": false
+    },
+    "requirements-dev.lock": {
+      "old_sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "current_sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "exact": true
+    },
+    "requirements.lock": {
+      "old_sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "current_sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "exact": true
+    },
+    "src/trader/config/__init__.py": {
+      "old_sha256": "5becaf7537f44121ec44e01d499330f75968c95b6a1bf0a90f5b09de3bb63187",
+      "current_sha256": "5becaf7537f44121ec44e01d499330f75968c95b6a1bf0a90f5b09de3bb63187",
+      "exact": true
+    },
+    "src/trader/config/bootstrap.py": {
+      "old_sha256": "f03f48186bfc4b3ef1819fd684773961c32699a929d8cbfefa7715e8239870ad",
+      "current_sha256": "f03f48186bfc4b3ef1819fd684773961c32699a929d8cbfefa7715e8239870ad",
+      "exact": true
+    },
+    "src/trader/config/consistency.py": {
+      "old_sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+      "current_sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+      "exact": true
+    },
+    "src/trader/config/deferred.py": {
+      "old_sha256": "7386492eaac4368d693cc49b1f957de2bd2c4687db4a16582f0c1933747933da",
+      "current_sha256": "7386492eaac4368d693cc49b1f957de2bd2c4687db4a16582f0c1933747933da",
+      "exact": true
+    },
+    "src/trader/config/errors.py": {
+      "old_sha256": "00ea2b0a94c07ed1402f800d34ff6dfbdcf14c4f6cfd1bfdf608a8ced60d12c4",
+      "current_sha256": "00ea2b0a94c07ed1402f800d34ff6dfbdcf14c4f6cfd1bfdf608a8ced60d12c4",
+      "exact": true
+    },
+    "src/trader/config/export.py": {
+      "old_sha256": "eaf39d41f0e06297d8e9d7ecac1b9040c3b9d02658bee5d6e64d385518ef189d",
+      "current_sha256": "eaf39d41f0e06297d8e9d7ecac1b9040c3b9d02658bee5d6e64d385518ef189d",
+      "exact": true
+    },
+    "src/trader/config/keys.py": {
+      "old_sha256": "53811d7de2f3dc5a01963ebaee32f4e70d2a4e2c3e8ede093c48594a122bafa1",
+      "current_sha256": "53811d7de2f3dc5a01963ebaee32f4e70d2a4e2c3e8ede093c48594a122bafa1",
+      "exact": true
+    },
+    "src/trader/config/phase_gate.py": {
+      "old_sha256": "4f8de2841b728cf77d2e35e0cbe48ba933d883d7c901d19deb1bfcb931d38b04",
+      "current_sha256": "4f8de2841b728cf77d2e35e0cbe48ba933d883d7c901d19deb1bfcb931d38b04",
+      "exact": true
+    },
+    "src/trader/config/posture.py": {
+      "old_sha256": "baa36c6d14246d7bd7da7d2215009028408a35bea003e2a4621a63d6fa9a6286",
+      "current_sha256": "baa36c6d14246d7bd7da7d2215009028408a35bea003e2a4621a63d6fa9a6286",
+      "exact": true
+    },
+    "src/trader/config/registry.py": {
+      "old_sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+      "current_sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+      "exact": true
+    },
+    "src/trader/config/rows.py": {
+      "old_sha256": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b",
+      "current_sha256": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b",
+      "exact": true
+    },
+    "src/trader/config/secret_scan.py": {
+      "old_sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "current_sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "exact": true
+    },
+    "src/trader/config/settings.py": {
+      "old_sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+      "current_sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+      "exact": true
+    },
+    "src/trader/config/vocab.py": {
+      "old_sha256": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876",
+      "current_sha256": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876",
+      "exact": true
+    },
+    "tests/architecture/rules/__init__.py": {
+      "old_sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0",
+      "current_sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0",
+      "exact": true
+    },
+    "tests/architecture/rules/clock.py": {
+      "old_sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+      "current_sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+      "exact": true
+    },
+    "tests/architecture/rules/contracts.py": {
+      "old_sha256": "e846f8db8902205a7aed778e0c2c666adbc238aa097dbdae0ff6a37fed083fec",
+      "current_sha256": "f460613c6b971cfd2100cc4322d53e6880d93b4ba0c2fecb26b9365f97c88e94",
+      "exact": false
+    },
+    "tests/architecture/rules/encoding.py": {
+      "old_sha256": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e",
+      "current_sha256": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e",
+      "exact": true
+    },
+    "tests/architecture/rules/exec_static.py": {
+      "old_sha256": "5c1f0b0229f03ad4ff755eb602abf4cbeb26f255b6a2f0b78aa1871910c91356",
+      "current_sha256": "5c1f0b0229f03ad4ff755eb602abf4cbeb26f255b6a2f0b78aa1871910c91356",
+      "exact": true
+    },
+    "tests/architecture/rules/hygiene.py": {
+      "old_sha256": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+      "current_sha256": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+      "exact": true
+    },
+    "tests/architecture/rules/imports.py": {
+      "old_sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+      "current_sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+      "exact": true
+    },
+    "tests/architecture/rules/linter.py": {
+      "old_sha256": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+      "current_sha256": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+      "exact": true
+    },
+    "tests/architecture/rules/money.py": {
+      "old_sha256": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d",
+      "current_sha256": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d",
+      "exact": true
+    },
+    "tests/architecture/rules/plans_static.py": {
+      "old_sha256": "a24263ef8cd50602117ce68d8f8daf3cb9874574172a9d1f361f5066bd603f8f",
+      "current_sha256": "a24263ef8cd50602117ce68d8f8daf3cb9874574172a9d1f361f5066bd603f8f",
+      "exact": true
+    },
+    "tests/architecture/rules/scope.py": {
+      "old_sha256": "6a49c549a3e6abdb615bc3eb349a24bc91fa3eace269a97f624302c7fe3843ab",
+      "current_sha256": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+      "exact": false
+    },
+    "tests/architecture/rules/scope_brain.py": {
+      "old_sha256": "225b356cac6832c5f60d31121146c267af3ed0a2d438d13c432d47fdfe2e4726",
+      "current_sha256": "225b356cac6832c5f60d31121146c267af3ed0a2d438d13c432d47fdfe2e4726",
+      "exact": true
+    },
+    "tests/architecture/rules/scope_kr.py": {
+      "old_sha256": "73f05579c9eda057f8bf8034b34c62cc4c00f4f894c3e999851f265e152d144c",
+      "current_sha256": "73f05579c9eda057f8bf8034b34c62cc4c00f4f894c3e999851f265e152d144c",
+      "exact": true
+    },
+    "tests/architecture/rules/scope_mv.py": {
+      "old_sha256": "c9dca2b74a115b3b89599c38404c8471365b2844825c5c073ae60d777a369d09",
+      "current_sha256": "c9dca2b74a115b3b89599c38404c8471365b2844825c5c073ae60d777a369d09",
+      "exact": true
+    },
+    "tests/architecture/rules/scope_sb.py": {
+      "old_sha256": "642b89628a5124a49108cddf045b93fe4f859886ac7c4d0a3014cc5fa116a44a",
+      "current_sha256": "642b89628a5124a49108cddf045b93fe4f859886ac7c4d0a3014cc5fa116a44a",
+      "exact": true
+    },
+    "tests/architecture/rules/sources.py": {
+      "old_sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+      "current_sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+      "exact": true
+    },
+    "tests/architecture/rules/vault_crypto.py": {
+      "old_sha256": "c0d7f9c895d910f20f1b58e6d7da73c496131e559142f27d96e316c126e2b470",
+      "current_sha256": "c0d7f9c895d910f20f1b58e6d7da73c496131e559142f27d96e316c126e2b470",
+      "exact": true
+    },
+    "tests/conftest.py": {
+      "old_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "current_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "exact": true
+    }
+  },
+  "changed_input_sets": [
+    "AGENTS.md",
+    "docs/spec/readme-answers.md",
+    "pyproject.toml",
+    "tests/architecture/rules/contracts.py",
+    "tests/architecture/rules/scope.py"
+  ],
+  "config_assessment": "All actual src/trader/config, config values/default files, bootstrap and dependency/process lock bytes held. pyproject adds obs/power source/forbidden-package contract coverage, not package dependency or runtime budget changes. Actual architecture contracts.py and scope.py add obs/power homes/frontiers; all other exact grant tables including service/network/credential/process grant rows held. No new PR92 permission or default is proposed. Later-phase accepted source is preserved as input, no work taken from Claude.",
+  "uid_fixture": "scripts/linux_uid_peer_fixture.py changed by accepted prerequisite; this is test orchestration/readiness input, not demonstrated fix for historical journal DB_WRITE_FAILED. Current fullgate must use actual current fixture. Old failure cause remainsUNKNOWN.",
+  "affected_selectors": {
+    "file": "AFFECTED_ARCHITECTURE_SELECTORS.txt",
+    "sha256": "54ec9daff91c30a2bd446bd6ad7fb43e9ec81c53e9b80ef7d961995347c053b5",
+    "literal_functions": 24,
+    "files": 6,
+    "AST_reserved_preflight": {
+      "tests/architecture/test_import_contracts.py": {
+        "sha256": "1f221c90a7da29ec58845f028b97ddf1a02a8053fb68662ae291a2fbaa7d090a",
+        "literal_functions": [
+          "test_the_real_tree_keeps_every_contract",
+          "test_the_linter_analysed_the_whole_source_tree",
+          "test_the_market_data_contracts_close_the_doors_their_first_lists_left_open",
+          "test_the_risk_contract_forbids_every_other_core_package_of_the_layout",
+          "test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin",
+          "test_phase_18_obs_is_bound_by_every_contract_of_the_core_list",
+          "test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service",
+          "test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier"
+        ],
+        "reserved_request_absent": true
+      },
+      "tests/architecture/test_import_contracts_sb.py": {
+        "sha256": "4ffec0fbaec93b730376ece2ac91939e8714abdace0babe56bf2ac173e5e0ee9",
+        "literal_functions": [
+          "test_every_package_is_a_source_of_ar_sb_03_a_legacy_holder_or_a_container",
+          "test_the_own_modules_of_the_containers_import_no_signing_or_mail_library",
+          "test_each_door_breaks_exactly_the_safe_box_contracts_that_close_it"
+        ],
+        "reserved_request_absent": true
+      },
+      "tests/architecture/test_tripwires.py": {
+        "sha256": "d66f5f8a52e25cba6ea9cc12a547ea65d16a7e3fea25b7dd4ee98bcc3d2750f8",
+        "literal_functions": [
+          "test_step_1b_scope_law_holds_in_src",
+          "test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses",
+          "test_phase18_obs_package_exists_and_names_its_plan",
+          "test_packages_that_a_later_phase_owns_are_empty",
+          "test_no_import_time_side_effect_and_no_mutable_global_in_src",
+          "test_no_code_rule_is_silenced_with_noqa_in_src"
+        ],
+        "reserved_request_absent": true
+      },
+      "tests/architecture/test_process_boundaries.py": {
+        "sha256": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef",
+        "literal_functions": [
+          "test_every_source_file_belongs_to_a_known_process",
+          "test_every_import_respects_the_process_boundaries"
+        ],
+        "reserved_request_absent": true
+      },
+      "tests/architecture/test_risk_static.py": {
+        "sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+        "literal_functions": [
+          "test_the_rules_look_at_the_real_risk_package",
+          "test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark",
+          "test_set_1_real_risk_and_venue_helpers_never_add_different_units"
+        ],
+        "reserved_request_absent": true
+      },
+      "tests/architecture/test_working_limits_writers.py": {
+        "sha256": "424816bdee13cf6d0808420ba25de266c5e8bb1c1f7a342243f9f0a74b3c33f5",
+        "literal_functions": [
+          "test_only_r8_writes_the_working_limits",
+          "test_every_row_admits_exactly_its_count"
+        ],
+        "reserved_request_absent": true
+      }
+    },
+    "why": {
+      "contracts_and_SB": "Actual pyproject/CORE_PACKAGES plus newobs/power frontiers and new seeded violation rows changed; execute real composed graph and exact changed pin/mutant consumers, not every unchanged seeded test.",
+      "tripwires_and_process": "Actual expanded source inventory/package ownership and service own2 must be classified with current scope tables; no new grants assumed.",
+      "risk_and_working_limits": "Four transitive financial replay producers changed; current real risk scan/unit algebra/actual working-writer count consumers verify their exact source interaction with current service."
+    },
+    "not_selected": "No automatic all11 architecture replay. exec_static issuer/venue/gate controls, venue static, ctl-risk and plans-specific tests have unchanged relevant rules/producers for this own2 integration; generic contract/source inventory consumers cover the new obs/power frontier. Full authoritative gate still includes all repository tests normally."
+  },
+  "existing_evidence_reuse": "A source+whole8 test exact to a02 and review74a63d66; actual8PASS each remain bounded historical component evidence. No new review74a, standalone8 or isolatedfailed1 run selected/executed here. Main producer99 accepted validation proof supplies explicit changed-input disposition; no fresh current8 result claimed. Required future current fullgate naturally exercises all8.",
+  "historical_full_gate": "Actual1a8 fullRED1 log1e16812e (A47096PASS+skip/B47095PASS1FAIL+skip). Exactfailed1 isolated1PASS7bf is NONREPRODUCTION ONLY; causeUNKNOWN. No resource/speculation, no upgrade.",
+  "next_command_after_Root_lease": {
+    "prerequisite": "Root publishes same-task integration claim and allocates an isolated existing-branch worktree; currently none registered. No source or checkout change done by this report.",
+    "prepare_existing_branch_if_path_absent": [
+      "git",
+      "-C",
+      "C:/Users/NSDAA/CRYPTO",
+      "worktree",
+      "add",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/retained-native-job-current",
+      "codex/p5-retained-native-job"
+    ],
+    "ordinary_merge_after_own_claim_commit_push": [
+      "git",
+      "-C",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/retained-native-job-current",
+      "merge",
+      "--no-ff",
+      "d8238aeb6c96c4f4d31bba7fa9cba84ec4c75776"
+    ],
+    "constraints": "Before add verify target absent/unowned; before merge reread actual Root claim and pin current main. Only HANDOFF may resolve with all3 stages preserved; production conflict STOP. Preserve own2 exact. Push/freeze real committed source, revalidate literals and archive identity; Root slot ACK before affected architecture, then required current full gate. No automatic gate launch or merge into main."
+  },
+  "no_actions": "Only ignored qualification JSON/selectors written. No implementation/source write, branch/worktree/claim/HANDOFF/memory edits, imports/test collection/test/native/Docker/router/gate/review rerun. No credential/transcript access."
+}

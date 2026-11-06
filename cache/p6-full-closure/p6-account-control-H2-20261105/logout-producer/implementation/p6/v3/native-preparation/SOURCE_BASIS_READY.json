@@ -1,0 +1,234 @@
+{
+  "status": "PREPARED_ONLY; ALL_NATIVE_UNRUN; NO_RUN_AUTHORITY",
+  "source_ready_sha256": "b37da5be5dd3ead55f064ea0a5e84d3b7267f31eabf7983d7540ac65e997b7bc",
+  "base_source_head": "b0f3b709f397889e97eae72ac3fb000170361423",
+  "base_manifest_sha256": "95ed76c5beb1f509c3c6882fdaf514a8bba29f87e8549229019c5b43efc9ff24",
+  "base_zip_sha256": "f73d1d01ee53071eaf2b01df5e7cc4197678fec8b6a78dea946935bc660eeda0",
+  "variants": {
+    "baseline-v2": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\v3\\native-preparation\\baseline-v2\\source",
+      "archive_sha256": "a6cbf138278dd872dfa27563d127d631ed2f08b6ccdef470fec6aac5562a4a62",
+      "manifest_sha256": "9893caf5e92d124281f8a8608b7e04453ebe80d328b01e6ce50b871e5aff2ccd",
+      "file_count": 2274,
+      "overlay": {
+        "deploy/router/brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+        "deploy/router/brain_account_operations.py": "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed",
+        "deploy/router/brain_root_policy.py": "20740083e80775746afc456204fe12f31dfaedf7432ea24e29b155d44c0175e5",
+        "deploy/router/brain_spawn_helper.py": "2035db352067b59015cbd6d20b7ff9f69576a7e3a708416e8c0efa92e6de7884",
+        "src/trader_safebox/attestd/data/deciders.toml": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+        "tests/unit/deploy/test_brain_account_operation_lifecycle.py": "9cb9e320b7a5d6b22fa5cffe0eb0fdaac76f18c2af40c204e16594de2854a886",
+        "tests/unit/deploy/test_brain_account_operation_policy.py": "d1365ef8bfc4594647885e4e2393f16390e1a93463c70bab2b14e91ebfb7b4f1"
+      }
+    },
+    "remedy-v3": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\v3\\native-preparation\\remedy-v3\\source",
+      "archive_sha256": "78a5a87fb16d1f73d575ce3317d10fa679a00cda9fb4f55da344214472320d4a",
+      "manifest_sha256": "1d3a271c668a21115f0f2bbefa77e803b897fd95c4bebf2b8d494c6160353a19",
+      "file_count": 2274,
+      "overlay": {
+        "deploy/router/brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+        "deploy/router/brain_account_operations.py": "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed",
+        "deploy/router/brain_root_policy.py": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33",
+        "deploy/router/brain_spawn_helper.py": "2035db352067b59015cbd6d20b7ff9f69576a7e3a708416e8c0efa92e6de7884",
+        "src/trader_safebox/attestd/data/deciders.toml": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+        "tests/unit/deploy/test_brain_account_operation_lifecycle.py": "9cb9e320b7a5d6b22fa5cffe0eb0fdaac76f18c2af40c204e16594de2854a886",
+        "tests/unit/deploy/test_brain_account_operation_policy.py": "d1365ef8bfc4594647885e4e2393f16390e1a93463c70bab2b14e91ebfb7b4f1"
+      }
+    }
+  },
+  "baseline_v2": {
+    "selectors": [
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_cannot_hide_structurally_valid_unapproved_command",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_with_valid_old_capture_preserves_only_optional_hold"
+    ],
+    "literal_case_count": 3,
+    "expected_causal": "Two unapproved-command cases should fail existing raises oracle on V2 early missing-budget None; valid missing-budget control should pass. No missing API baseline.",
+    "only_delta_vs_remedy": "RootPolicy V2 byte exact; same WHOLE V3 policy+lifecycle tests and six other V3 files."
+  },
+  "remedy_v3": {
+    "selectors": [
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_caller_policy_and_profile_registry_cannot_create_operator",
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_decoded_context_cannot_construct_owned_lease_or_root_claim",
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_metadata_frame_is_exact_bounded_data_without_descriptor_handoff",
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_actual_fd_mount_identity_is_observed_not_supplied",
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_actual_run_cleanup_failure_is_not_retired_by_successful_unknown_history",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_v4_original_deadline_is_required_and_preserved",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_operation_identity_never_coerces_or_borrows_status",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_private_json_rejects_duplicate_and_noninteger_values",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_private_budget_has_no_model_or_login_fallback",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_budget_alone_cannot_make_uncaptured_logout_eligible",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_registration_hash_is_canonical_body_without_newline",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_registration_is_provider_stream_and_raw_wait_status_bound",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_claude_root_mirror_keeps_actual_domain_auth_precedence",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_original_captured_signed_out_status_is_a_parser_fact_only",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_distinct_private_operation_frame_keeps_legacy_requests_unchanged",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_valid_old_capture_holds_only_operation_after_approved_cli_version_change",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_valid_old_verifier_source_pin_holds_only_operation",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_current_valid_registration_retains_readonly_data_control",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_old_capture_cannot_hide_malformed_registration",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_missing_budget_does_not_hide_present_malformed_registration",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_corrupt_protected_table_is_not_an_unsupported_capture",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_valid_registration_without_budget_still_has_no_default",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_literal_uncaptured_argv_is_not_hidden_by_old_version",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_cannot_hide_structurally_valid_unapproved_command",
+      "tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_with_valid_old_capture_preserves_only_optional_hold"
+    ],
+    "literal_case_count": 51,
+    "manual_controls": {
+      "argv": [
+        "python",
+        "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+        "--root-storage"
+      ],
+      "functions": [
+        "_root_storage_case",
+        "_root_replay_fence_case"
+      ],
+      "count": 2,
+      "qualification": "Actual isolated native x86 Docker Root filesystem only; no account CLI, credentials or approval; root must review containment before running."
+    }
+  },
+  "reserved_request_absent": true,
+  "ast_selectors_valid": true,
+  "imports_closure": {
+    "production": "Root source imports only stdlib and same owned Root helper/policy/homes/operator. TYPE_CHECKING references are not runtime Core/UID imports. Dynamic Root protected-file loaders use same Root files and existing unchanged brain_clock_probe.py. No E11/UID proposal imports required.",
+    "tests": "Policy test imports EXISTING frozen trader_domain.brain_catalog ProviderId, brain_cli.parse_status, brain_wire.BrainReason as parser parity oracles, not E11 new account-operation codec. Lifecycle imports owned four Root modules plus stdlib/pytest.",
+    "dependency_held": [
+      "Actual Root protected installation file modes/anchors, native helper/current mount provisioning, capture registrations, policy publisher and durable Core current-witness lineage remain unqualified. Snapshot does not deploy or approve any of them.",
+      "No ARM proof. Explicit manual controls require native x86 Docker Root fixture; ordinary cases are DATA/isolated metadata tests."
+    ],
+    "ast_imports": {
+      "deploy/router/brain_account_homes.py": [
+        "from __future__ import annotations",
+        "import ctypes",
+        "import errno",
+        "import fcntl",
+        "import hashlib",
+        "import json",
+        "import os",
+        "import re",
+        "import secrets",
+        "import stat",
+        "import sys",
+        "import threading",
+        "from dataclasses import dataclass",
+        "from pathlib import Path",
+        "from types import MappingProxyType",
+        "from typing import TYPE_CHECKING, Final, Protocol, cast",
+        "from collections.abc import Mapping",
+        "from deploy.router import brain_account_operations as operations",
+        "from deploy.router.brain_root_policy import RootPolicy"
+      ],
+      "deploy/router/brain_account_operations.py": [
+        "from __future__ import annotations",
+        "import hashlib",
+        "import json",
+        "import os",
+        "import re",
+        "import secrets",
+        "import select",
+        "import stat",
+        "import sys",
+        "from dataclasses import dataclass",
+        "from pathlib import Path",
+        "from types import MappingProxyType, ModuleType",
+        "from typing import TYPE_CHECKING, cast",
+        "import socket",
+        "from collections.abc import Mapping",
+        "from deploy.router import brain_account_homes as homes",
+        "from deploy.router import brain_root_policy as root_policy",
+        "from deploy.router import brain_spawn_helper as helper"
+      ],
+      "deploy/router/brain_root_policy.py": [
+        "from __future__ import annotations",
+        "import hashlib",
+        "import importlib.util",
+        "import json",
+        "import os",
+        "import re",
+        "import secrets",
+        "import stat",
+        "import sys",
+        "import tomllib",
+        "from dataclasses import dataclass, replace",
+        "from pathlib import Path",
+        "from types import MappingProxyType, ModuleType",
+        "from typing import TYPE_CHECKING, Final, Protocol, cast",
+        "import brain_spawn_helper as helper",
+        "from deploy.router import brain_spawn_helper as helper",
+        "import brain_account_homes as accounts",
+        "from deploy.router import brain_account_homes as accounts",
+        "from collections.abc import Mapping",
+        "from deploy.router import brain_account_operations as operations"
+      ],
+      "deploy/router/brain_spawn_helper.py": [
+        "from __future__ import annotations",
+        "import array",
+        "import ctypes",
+        "import fcntl",
+        "import importlib.util",
+        "import json",
+        "import os",
+        "import re",
+        "import select",
+        "import shutil",
+        "import signal",
+        "import socket",
+        "import stat",
+        "import struct",
+        "import sys",
+        "import tempfile",
+        "import termios",
+        "import threading",
+        "import time",
+        "from contextlib import suppress",
+        "from dataclasses import dataclass, replace",
+        "from enum import StrEnum",
+        "from pathlib import Path",
+        "from typing import TYPE_CHECKING, Final, NoReturn, Protocol, cast",
+        "from types import FrameType"
+      ],
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py": [
+        "from __future__ import annotations",
+        "import hashlib",
+        "import json",
+        "import os",
+        "import shutil",
+        "import socket",
+        "import struct",
+        "import sys",
+        "import tempfile",
+        "from pathlib import Path",
+        "from types import SimpleNamespace",
+        "from typing import TYPE_CHECKING, cast",
+        "import pytest",
+        "from deploy.router import brain_account_homes as homes",
+        "from deploy.router import brain_account_operations as operations",
+        "from deploy.router import brain_spawn_helper as helper",
+        "from deploy.router.brain_root_policy import RootPolicy"
+      ],
+      "tests/unit/deploy/test_brain_account_operation_policy.py": [
+        "from __future__ import annotations",
+        "import hashlib",
+        "import json",
+        "from pathlib import Path",
+        "import pytest",
+        "from deploy.router import brain_account_operations as operations",
+        "from deploy.router import brain_root_policy as root_policy",
+        "from deploy.router import brain_spawn_helper as helper",
+        "from trader_domain.brain_catalog import ProviderId",
+        "from trader_domain.brain_cli import parse_status",
+        "from trader_domain.brain_wire import BrainReason"
+      ]
+    }
+  },
+  "prepost_proof": "All2271 base source hashes match unchanged before/after; all frozen7 proposal hashes match before/after; each composed source and ZIP inventory identical before/after creation. Runner must revalidate these manifest+ZIP+source identities before and after execution.",
+  "not_run": [
+    "pytest",
+    "Docker",
+    "router",
+    "project imports",
+    "CLI",
+    "credential access"
+  ]
+}

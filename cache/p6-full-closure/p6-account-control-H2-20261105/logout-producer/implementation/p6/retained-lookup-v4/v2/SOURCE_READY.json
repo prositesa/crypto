@@ -1,0 +1,45 @@
+{
+  "status": "FROZEN_READY_FOR_INDEPENDENT_REVIEW_NATIVE_UNRUN",
+  "freeze_sha256": "bba2b1c61758a36141489730c3139edc9a47b69ebf9e6563b70b62285bd893ad",
+  "files": {
+    "deploy/router/brain_account_operations.py": {
+      "sha256": "dd1cb7ecbfc4ab2f29a4c20d12140fb288ee5a0fc8fc978eed0915af2c80cfb9",
+      "predecessor_sha256": "b5a1149b003eb32ac14a4443c6934284ac37b549b81643cb0d161c73895fe06c",
+      "bytes": 80540
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+      "predecessor_sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+      "bytes": 119127
+    },
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": {
+      "sha256": "7874565e43093f8c08c836b0650ff8e9c0299dd141b872741b1083fd0e5a97ed",
+      "predecessor_sha256": "d9dfdd45abb4883e0c6eaf0fa6a2900be9a1d27679d63dc1805ae3f3247b329b",
+      "bytes": 31070
+    }
+  },
+  "statics": "Ruff/strictmypy GREEN3",
+  "old_named_functions": "all exact except lookup_prefix; original helper and RUN unchanged",
+  "new_RootFS": 15,
+  "new_RootFS_negative": 11,
+  "ordinary_whole_unchanged": 13,
+  "actual_runs": 0,
+  "findings": "Not self-closed; independent review pending",
+  "source_delta": {
+    "deploy/router/brain_account_operations.py": {
+      "added": 53,
+      "deleted": 8,
+      "whole_lines": 1952
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "added": 0,
+      "deleted": 0,
+      "whole_lines": 3245
+    },
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": {
+      "added": 131,
+      "deleted": 0,
+      "whole_lines": 748
+    }
+  }
+}

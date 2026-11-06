@@ -1,0 +1,22 @@
+{
+  "status": "CONFIRMED_SOURCE_CONTRACT_MISMATCH_NATIVE_UNRUN_NOT_FIXED",
+  "unchanged_producer_pin": "d9fb3477d332ab0ae7b0ade87ac3119d11c9e6b853d7ee9833492d2753267771",
+  "trace": [
+    "run durably claims operation then sends ready, initializes prior cleanup NOT_STARTED.",
+    "_capture sets spawn_attempted=False then lease.revalidate/claim.record(LOGOUT_STARTED) can raise BEFORE child launch and BEFORE persisted started row.",
+    "_failure_cleanup_state preserves actual previous NOT_STARTED when no spawn and no cleanup failure.",
+    "claimed catch persists UNKNOWN/effectUNKNOWN/rootclaim present/phases[]/cleanupNOT_STARTED.",
+    "Root reader _history_terminal only admits COMPLETE/UNCONFIRMED for claimed terminal; current Domain result guard also requires cleanupNOT_STARTED => NONE_PROVEN/no phases/no Rootclaim. Actual pre-start terminal therefore stays HELD, never clean completion."
+  ],
+  "actual_domain_path": "src/trader_domain/brain_wire.py:1041",
+  "domain_pin": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682",
+  "proposed_later_contract_repair": "Separate precisely claimed compatibility goal must preserve durable claim and true NOT_STARTED rather than invent COMPLETE/UNCONFIRMED or delete claim. Define explicit tightly constrained claimed UNKNOWN +NOT_STARTED +empty phases +unchangedHOME state in Root/UID/Domain/Core codecs and completion rules, with durable full-prefix Root provenance. It must remain UNKNOWN/replay-fenced, not clean result/no-start retry authority and not permit debt retirement. This needs explicit schema/interop disposition and extra paths; not authorized in V3.",
+  "minimum_followup_scope": [
+    "deploy/router/brain_account_operations.py producer and retained reader",
+    "src/trader_safebox/attestd/account_protocol.py",
+    "src/trader_safebox/attestd/helper_client.py early-ready and native result handling",
+    "src/trader_domain/brain_wire.py",
+    "actual Core completion/debt consumer and whole causal tests after ownership preflight"
+  ],
+  "native_causal_oracle": "Real Root factory owned claim, inject failure BEFORE actual LOGOUT_STARTED durable publication/child creation, verify genuine no child attempted and retained original claim/history, exact native terminal blocked by old strict codec; future remedy represents metadata only and never reexecutes/debt-clears. DATA hook cannot prove native no-spawn authority by itself."
+}

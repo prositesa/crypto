@@ -1,0 +1,40 @@
+{
+  "V1_READY": "1a696d9335adee047fe61b75bab39d91d405db1eeb539563dedde24bf23dde6a",
+  "V1_FREEZE": "3a49c5acf83a27fbb5aa33f41af3dbefb65fccfae36b72c2376da07ca603b31b",
+  "V2_READY": "30a0e9a6283ae8f3c66d53df507a253464afbef7d477472071262ab312318ab4",
+  "V2_FREEZE": "0ca290df3c2e44d563432e1fb38202a92790052246fe3a688116dedc69f81f4f",
+  "V1_V2_exact_preserved": true,
+  "all48_case_helpers_and2_manual_native_function_AST_exact": true,
+  "operator_cleanup_lifecycle_whole_bytes_V2_exact": true,
+  "delta": {
+    "deploy/router/brain_account_homes.py": {
+      "changed": [],
+      "new": []
+    },
+    "deploy/router/brain_account_operations.py": {
+      "changed": [],
+      "new": []
+    },
+    "deploy/router/brain_root_policy.py": {
+      "changed": [
+        "RootPolicy.account_operation_profile"
+      ],
+      "new": []
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "changed": [],
+      "new": []
+    },
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": {
+      "changed": [],
+      "new": []
+    },
+    "tests/unit/deploy/test_brain_account_operation_policy.py": {
+      "changed": [],
+      "new": [
+        "test_absent_budget_cannot_hide_structurally_valid_unapproved_command",
+        "test_absent_budget_with_valid_old_capture_preserves_only_optional_hold"
+      ]
+    }
+  }
+}

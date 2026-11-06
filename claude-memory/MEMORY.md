@@ -14,3 +14,4 @@ The long dated status log that was here is now at the end of project_ai-trader-d
 
 - 2026-10-31 latest ownership: user transfers stoppedClaude85437152 Phase5 toROOTCodex01a187fc, continuingSAMEPR76/branch/work. His nextinstruction explicitly runs independent5/6 inparallel withdisjointfileleases. Fullyclose5/6, thenpreserved7then8. Samecanonicalmemory/GitHub/evidence; currentHANDOFF controls. No9-20transfer oracceptance/user-only waiver.
 - [Stop at 1% quota left](feedback_stop-at-2-percent.md) — at 99% weekly used (user 2026-11-04; was 98%): stop, hand over to Codex to continue from the exact point with a prompt that reuses passed checks
+- [Fix, don't just record](feedback_fix-dont-just-record.md) — defects the hardening finds are fixed by the finder (claim, own branch, review, gates), not only logged for another owner

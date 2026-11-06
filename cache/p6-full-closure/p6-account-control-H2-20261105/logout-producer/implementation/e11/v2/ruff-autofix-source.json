@@ -1,0 +1,5 @@
+{
+  "code": 1,
+  "stdout": "zip-instead-of-pairwise: Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs\n   --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\v2\\files\\src\\trader\\sys\\service\\brain_account_operation.py:237:34\n    |\n235 |         _need(stages in ([\"INTENT\", \"PUBLISHED\", \"DISPATCH_CLAIMED\", \"TERMINAL\"],\n236 |                          [\"INTENT\", \"PUBLISHED\", \"DISPATCH_CLAIMED\", \"REVOKED\", \"TERMINAL\"]))\n237 |         for previous, current in zip(related, related[1:], strict=False):\n    |                                  ^^^\n238 |             _need(cast(\"AccountOperationRecordV1\", current.record).previous_operation_record_hash\n239 |                   == previous.record_hash)\n    |\nhelp: Replace `zip()` with `itertools.pairwise()`\n\nFound 20 errors (19 fixed, 1 remaining).\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+  "stderr": ""
+}

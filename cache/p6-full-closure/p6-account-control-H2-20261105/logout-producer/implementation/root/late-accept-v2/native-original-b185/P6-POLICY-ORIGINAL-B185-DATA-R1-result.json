@@ -1,0 +1,221 @@
+{
+  "head": "b0f3b709f397889e97eae72ac3fb000170361423",
+  "base_head": "b0f3b709f397889e97eae72ac3fb000170361423",
+  "source_basis": "Explicit cache-only composed prototype: exact2271 b0f Git snapshot plus ONLY declared proposed supervisor_image and WHOLE new policy projection tests. NOT pure Git, NOT adopted production.",
+  "all_git_blobs_match": false,
+  "overlay_pins": {
+    "deploy/router/supervisor_image.py": "b185cb68757520a31ea9909d21e4e41ca0f599ceb20095cbfbb16dd0c67c70d2",
+    "tests/unit/deploy/test_account_operation_policy_projection.py": "7d634afb6d517155b721e627fc2ebcfe5fcf3b03cd8c354ade02a936379e0af9"
+  },
+  "all_other_2270_base_files_exact": true,
+  "file_count": 2272,
+  "archive_sha256": "59dc5a12233b764edd15c4cd5b36933a3c0427485acd20a3eacafb5a6fd65fae",
+  "authority": "SUPPLEMENTAL_X86_DATA_OR_ROOT_FS_ONLY; no real installation/Clock/mount/ARM/router/factory/release/deploy/phase acceptance",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-POLICY-ORIGINAL-B185-DATA-R1",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_account_operation_policy_projection.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\root\\late-accept-v2\\native-original-b185\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-POLICY-ORIGINAL-B185-DATA-R1",
+    "--",
+    "tests/unit/deploy/test_account_operation_policy_projection.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 306.5143714000005,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-POLICY-ORIGINAL-B185-DATA-R1",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_policy_rows_bind_approved_values_to_observation_and_stable_identity",
+      "failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_missing_or_version_inapplicable_registration_holds_only_operation",
+      "failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[runner_uid-1132]",
+      "failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[cli_uid-1102]",
+      "failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[tree_pin_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]",
+      "failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[tree_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]",
+      "failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-True]",
+      "failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-0]",
+      "failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-300001]",
+      "failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[purposes-changed3]",
+      "failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[purposes-changed4]",
+      "failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[logout_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]",
+      "failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[verifier_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]",
+      "failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[HeldError]",
+      "failed: tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[ValueError]"
+    ],
+    "started_utc": "2026-11-05T19:40:56.699294+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 68868,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 50.4,
+        "tail": "{\"files\": 2272, \"directories\": 184, \"skipped\": 0}",
+        "files": 2272,
+        "directories": 184,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 4.8,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 15
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_policy_rows_bind_approved_values_to_observation_and_stable_identity",
+              "kind": "failed",
+              "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+              "lines": [
+                "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_missing_or_version_inapplicable_registration_holds_only_operation",
+              "kind": "failed",
+              "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+              "lines": [
+                "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[runner_uid-1132]",
+              "kind": "failed",
+              "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+              "lines": [
+                "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[cli_uid-1102]",
+              "kind": "failed",
+              "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+              "lines": [
+                "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[tree_pin_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]",
+              "kind": "failed",
+              "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+              "lines": [
+                "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_foreign_observation_never_becomes_approved_policy[tree_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]",
+              "kind": "failed",
+              "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+              "lines": [
+                "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-True]",
+              "kind": "failed",
+              "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+              "lines": [
+                "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-0]",
+              "kind": "failed",
+              "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+              "lines": [
+                "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[timeout_ms-300001]",
+              "kind": "failed",
+              "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+              "lines": [
+                "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[purposes-changed3]",
+              "kind": "failed",
+              "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+              "lines": [
+                "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[purposes-changed4]",
+              "kind": "failed",
+              "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+              "lines": [
+                "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[logout_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]",
+              "kind": "failed",
+              "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+              "lines": [
+                "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_malformed_registration_is_not_a_default_or_missing_capability[verifier_sha256-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee]",
+              "kind": "failed",
+              "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+              "lines": [
+                "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[HeldError]",
+              "kind": "failed",
+              "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+              "lines": [
+                "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_account_operation_policy_projection.py::test_actual_policy_error_class_is_a_fixed_closed_image_refusal[ValueError]",
+              "kind": "failed",
+              "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+              "lines": [
+                "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "4e4f7021140f6e6210c07e62ab8ca4d98acab31d40d07c0771ebab2f637152ef"
+}

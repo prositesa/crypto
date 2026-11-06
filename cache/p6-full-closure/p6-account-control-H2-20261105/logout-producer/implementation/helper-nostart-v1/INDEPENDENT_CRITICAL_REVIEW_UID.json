@@ -1,0 +1,30 @@
+{
+  "status": "BOUNDED_SOURCE_REVIEW_ZERO_BLOCKING_FINDINGS_PENDING_NATIVE",
+  "reviewer": "UID peer, independent of helper-nostart author; own frozen UIDV3 not selfreviewed",
+  "ready_sha256": "f186be6b0481a45e4bdfd730c46ddf4fefb5de25c826ffef348fc4c3c06429f1",
+  "freeze_sha256": "e54504568908c8cfb762b76471a9047f6e4e4a3a754bb72e021cf42e65371d69",
+  "source_pins_prepost": {
+    "tests/safebox/attestd/test_helper_client.py": "dcd0dc70daa84cb3dd4141ab050e0fb76668b4b756ef324d3932e3eb897e2ecd",
+    "src/trader_safebox/attestd/helper_client.py": "dec352ce6ff9ec7bf444c8c93fe2719d2fab726b3c38936b45a365091a1f3ae8"
+  },
+  "findings": [],
+  "source_conclusion": [
+    "Only StatusNotStartedError escaping this exact owned grant task revalidation await, after authenticated Rootconnect/peer capture and before entering sock_sendall, is recorded. No callback result/typed error in another stage is proof. GenericError, authenticate/connect error, partial/send/read/protocol/close errors keep existing hold behavior.",
+    "Receipt keyed actual asyncioTask and exact exception identity, created inside grant_owned before awaiting _grant (eager-safe registration); no post-create race or callerflag. _abandon requires samepending recordedexception, done/noncancelled and exact pending.exception. Session.close throwing same typed class cannotborrow receipt because pending successful task has no matching error.",
+    "Task-local receipt cannot be borrowed from foreign/unowned task; repeated/reused exception objects in different tasks still require each task local prewrite capture. A task whose callback error was recorded exits that _grant immediately; no laterwrite path can reuse it inside that grant.",
+    "_start finally pops task entry on normal/error/cancellation; map retains only owned pending starts while containment runs. Repeated cancellation or abandoned uncertain paths remain HELD, never clear existing globalheld or certify cleanup. Existing repeatedcancel behavior not newly relaxed.",
+    "Root channel closes before error propagated; no request bytes entered transport on accepted local fence. This is scoped zero-request fact, not Rootchild cleanup/protocol approval. Postpartial/postsend refusal still holds. All other helper/account-operation native methods and owner registries unchanged."
+  ],
+  "test_review": {
+    "old32": "All old functions/helpers/assertions/payloads/decorators AST exact; seven appended ordinary cases, total39UNRUN.",
+    "new_cases": "2same owned localfence/caller-cancel barriers check peer zero bytes/EOF/erroridentity/closedFD/noheld/mapempty;4generic/partialsend/postsend/unowned cases requirehold and actual socketbytes;foreign pending typederror fails and existingheld preventsnew callback.",
+    "manual_Root2": "ExplicitLinuxRoot0/gid0/x86Docker guards, own temporary/run path, actual endpoint root:1120 660 and actual unchanged _connect peer/auth/native socket/zero-byteEOF. Clock/profile/request{} and lack of realhelper operator remain DATA; not UID1120 admission, native CLI grant or physical Rootcleanup proof. Only this owned fixture cleaned.",
+    "limits": "Reusedexception/eager/memory cases assessed directly by source task/exception path, not executed proof. All39+2manual UNRUN. No nativefinding closed."
+  },
+  "acceptance_limits": [
+    "Independent source-only0 findings doesnot accept actual API runtime/Root/P0/topology/authority or phase.",
+    "ExistingUIDV3/E11/p6Root/image packets remain separate frozen inputs; helper is not silently adopted into union43.",
+    "Actual native causality/affected oldStatus/model/helper tests, assembled architecture/TW1/grants/currentgates/review/release/deploy stillOPEN."
+  ],
+  "mutations": "Only this ignored review JSON; no source/native/tests/HANDOFF/credentials/transcript edits."
+}

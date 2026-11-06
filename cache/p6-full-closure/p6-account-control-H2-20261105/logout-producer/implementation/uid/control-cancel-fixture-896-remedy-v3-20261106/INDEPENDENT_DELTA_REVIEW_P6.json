@@ -1,0 +1,26 @@
+{
+  "status": "DELTA_CLOSED_0_CRITICAL_SOURCE_FINDINGS; NATIVE_UNRUN",
+  "ready_sha256": "e80cefcdcc0930dcf468448595ad189d5f637c6d95312a4b58080f50140b1a8d",
+  "freeze_sha256": "5b840ff6f0773f748909a7a81c3055b6b8833944af700f7716c1e991cb552b39",
+  "whole_fixture_sha256": "9376a380297971d58b3945d71db0ad0960426306e350efa1020f1e2b3d9a8f31",
+  "original896_sha256": "7a307b9f296284573ac7d2f8bf607a517e8fa2b0667ecc5d126c757a4eea8532",
+  "findings": [],
+  "exact_delta": "Only cancellation() return uses existing AccountOperationCancelV1.model_validate_json(canonical_bytes(fields)) instead of strict Python model_validate on mode=json dict. Whole other file bytes equal; existing resultJSONfix/imports/allassertions/budgets/hold/ACK/production/schema unchanged.",
+  "actual_cause": "Native8965failed traces directly expose provider_id is_instance_of ProviderId at oldcancellation model_validate before native inbox enqueue. Unlike earlier normalizedcleanup only, this is direct fixture boundary trace.32passes and original9RED preserved.",
+  "production_parity": "Actual trader_domain.brain_wire closed SIGNOUT/CANCEL dispatch selects AccountOperationCancelV1 and uses operation_model.model_validate_json(canonical_bytes(body)). Fixture now follows that same existing strict JSON boundary for enum wire strings; no strictFalse/model_construct/field dropping/schema widening or new wire grammar. Existing CANCEL payload values/deadline4/reasons/foreign identity substitutions intact.",
+  "affected_consumers": [
+    "test_foreign_cancel_never_cancels_the_owned_operation",
+    "test_already_received_cancel_is_dispatched_before_completed_result_notification"
+  ],
+  "minimum_native_scope": [
+    "tests/unit/brain/test_account_operation_control.py::test_already_received_cancel_is_dispatched_before_completed_result_notification",
+    "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[account_id]",
+    "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[context_sha256]",
+    "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[operation_id]",
+    "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[start_nonce]"
+  ],
+  "additional_affected_selectors": [],
+  "why_no_pass_replay": "Only two functions call changed cancellation helper, comprising exactfailed5. Already-passing second-run and shutdown controls never call it; no shared DATA source map changes. No32passes or earlier320passes replay. Newly reached dispatcher/body may reveal additional product failure; no guaranteed GREEN or wholephase acceptance.",
+  "evidence": "Original source896 and canonical native raw log SHA 201dfc01b06df44bb00ccfd9614075451801e601794c358e812f406895f6736b unchanged. OuterRoot combined log201dfc is a different wrapper artifact, not conflicting raw checksum.",
+  "actions": "Read-only source/AST/log; cacheIR only. No imports/tests/native/branch/HANDOFF/source edits/adoption."
+}

@@ -1,0 +1,23 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+    runpy.run_module(module,run_name='__main__')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 234, in run_module
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/tests/unit/deploy/test_brain_account_operation_lifecycle.py", line 337, in <module>
+    _root_storage_case()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/work/tests/unit/deploy/test_brain_account_operation_lifecycle.py", line 123, in _root_storage_case
+    homes._publish_new(parent, name, {"format": "storage-fixture.v1", "data": "changed"})
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/deploy/router/brain_account_homes.py", line 578, in _publish_new
+    _rename_new(parent, temporary, name)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/deploy/router/brain_account_homes.py", line 555, in _rename_new
+    raise AccountHeldError("ACCOUNT_RECORD_ALREADY_EXISTS")
+deploy.router.brain_account_homes.AccountHeldError: ACCOUNT_RECORD_ALREADY_EXISTS
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T22:13:39.457081+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 52640, "steps": {"snapshot": {"exit": 0, "seconds": 58.2, "tail": "{\"files\": 2284, \"directories\": 184, \"skipped\": 0}", "files": 2284, "directories": 184, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 1, "seconds": 0.5, "tail": ""}}}

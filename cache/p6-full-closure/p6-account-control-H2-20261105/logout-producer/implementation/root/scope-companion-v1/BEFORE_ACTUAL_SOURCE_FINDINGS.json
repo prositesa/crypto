@@ -1,0 +1,65 @@
+{
+  "status": "ACTUAL_FROZEN_UID_V3_AST_FINDINGS_ONLY; no native/whole architecture/phase acceptance",
+  "before_rule_pins": {
+    "tests/architecture/rules/scope_sb.py": "72797e4fab915d106990d792c9592975696190bcf90d8f65037d53b778dbe346",
+    "tests/architecture/rules/scope_brain.py": "32e34e626a54122c1d2a77843130b60c53f32632b2a152f96c084f8f32a22ce1"
+  },
+  "actual_source_pins": {
+    "src/trader_safebox/attestd/account_core_rpc.py": "0ee913881dd0e518dc392b2b5f0f9f7e0fb71e4b8133e6bd9d8a826afa8628c2",
+    "src/trader_harness/supervisor/account_control.py": "9629b0f86bc5b20ec59479ef3111920654d3e1a79276d67e022ad261baa22f6c"
+  },
+  "raw_findings": [
+    {
+      "path": "src/trader_safebox/attestd/account_core_rpc.py",
+      "line": 83,
+      "rule": "SCOPE-NET",
+      "detail": "calls sock_connect"
+    },
+    {
+      "path": "src/trader_safebox/attestd/account_core_rpc.py",
+      "line": 86,
+      "rule": "SCOPE-NET",
+      "detail": "calls sock_sendall"
+    },
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "line": 310,
+      "rule": "SCOPE-NET",
+      "detail": "calls open_unix_connection"
+    },
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "line": 482,
+      "rule": "SCOPE-NET",
+      "detail": "calls open_unix_connection"
+    }
+  ],
+  "actual_ungranted_findings": [
+    {
+      "path": "src/trader_safebox/attestd/account_core_rpc.py",
+      "line": 83,
+      "rule": "SCOPE-NET",
+      "detail": "calls sock_connect"
+    },
+    {
+      "path": "src/trader_safebox/attestd/account_core_rpc.py",
+      "line": 86,
+      "rule": "SCOPE-NET",
+      "detail": "calls sock_sendall"
+    },
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "line": 310,
+      "rule": "SCOPE-NET",
+      "detail": "calls open_unix_connection"
+    },
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "line": 482,
+      "rule": "SCOPE-NET",
+      "detail": "calls open_unix_connection"
+    }
+  ],
+  "classification": "New exact NET grants are PERMISSION_WIDENING, at least CORE/TW7 and receipts; SAFE_BOX classification retained where applicable. No gate/review/release waiver.",
+  "basis": "Exact frozen UIDV3 source and actual current PR48 grant tables; no guessed filenames or ignored grants. Full assembled native architecture and runtime wrong-peer/path/purpose/mutation proof remain required."
+}

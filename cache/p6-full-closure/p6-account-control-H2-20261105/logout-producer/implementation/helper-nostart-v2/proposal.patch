@@ -1,0 +1,198 @@
+--- a/tests/safebox/attestd/test_helper_client.py
++++ b/tests/safebox/attestd/test_helper_client.py
+@@ -10,17 +10,25 @@
+ import struct
+ import sys
+ import tempfile
++from dataclasses import replace
+ from pathlib import Path
+ from typing import TYPE_CHECKING
+ 
+ import pytest
+ 
++from tests.safebox.attestd.test_accounts import SyntheticAccounts, bound, decode, row
++from tests.safebox.attestd.test_slots import profiles
+ from trader_safebox.attestd import helper_client as owner
++from trader_safebox.attestd.execution import AccountBinding
++from trader_safebox.attestd.render import render_prompt
+ from trader_safebox.attestd.status_protocol import StatusNotStartedError
+ from trader_safebox.vault.clock import SystemClock
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Iterator
++
++    from trader_safebox.attestd.protocol import BoundCall
++    from trader_safebox.attestd.spawn_profile import LaunchProfile
+ 
+ 
+ def frame(value: dict[str, object]) -> bytes:
+@@ -564,6 +572,109 @@
+         root.rmdir()  # noqa: ASYNC240 - Retire only this isolated owned fixture.
+ 
+ 
++@pytest.mark.parametrize("mode", ["call", "login"])
++@pytest.mark.parametrize("fault", ["mismatch", "plain-held", "os-error"])
++@pytest.mark.parametrize("caller_cancelled", [False, True])
++def test_public_call_login_local_context_mismatch_is_not_generic_cleanup_proof(
++    pair: tuple[socket.socket, socket.socket],
++    monkeypatch: pytest.MonkeyPatch,
++    mode: str,
++    fault: str,
++    caller_cancelled: bool,
++) -> None:
++    """Old public APIs and real sockets; account/connection ports are declared DATA."""
++
++    async def exercise() -> None:
++        native = client()
++        call = bound()
++        profile = call.profile if mode == "call" else profiles().profiles[0]
++        binding = (
++            decode(row())
++            if mode == "call"
++            else AccountBinding(
++                "acc_" + "0" * 26,
++                profile.provider,
++                profile.cli_uid,
++                f"/home/ai/{profile.provider.removesuffix('_cli')}/accounts/acc_{'0' * 26}/home",
++                f"login/{profile.provider}.json",
++                "a" * 64,
++            )
++        )
++        entered, release = asyncio.Event(), asyncio.Event()
++        original = owner.HelperHeldError("DATA plain local failure")
++
++        class Accounts(SyntheticAccounts):
++            async def for_call(self, _call: BoundCall) -> AccountBinding:
++                return binding
++
++            async def revalidate(
++                self,
++                _binding: AccountBinding,
++                _profile: LaunchProfile,
++                *,
++                call: BoundCall | None = None,
++            ) -> AccountBinding:
++                del call
++                entered.set()
++                await release.wait()
++                if fault == "plain-held":
++                    raise original
++                if fault == "os-error":
++                    raise OSError("DATA local read failed")
++                return replace(binding, context_sha256="0" * 64)
++
++        async def connect_data(_deadline: int) -> socket.socket:
++            return pair[0]
++
++        monkeypatch.setattr(native, "_connect", connect_data)
++        accounts = Accounts(binding)
++        pending = asyncio.create_task(
++            native.start_call(
++                call, render_prompt(call, "SYNTHETIC charter DATA"), binding, accounts=accounts
++            )
++            if mode == "call"
++            else native.start_login(profile, binding, accounts=accounts)
++        )
++        try:
++            async with asyncio.timeout(3):
++                await entered.wait()
++                with pytest.raises(BlockingIOError):
++                    pair[1].recv(1)
++                if caller_cancelled:
++                    pending.cancel()
++                    await asyncio.sleep(0)
++                release.set()
++                if caller_cancelled and fault == "mismatch":
++                    with pytest.raises(asyncio.CancelledError):
++                        await pending
++                elif caller_cancelled:
++                    with pytest.raises(owner.HelperHeldError, match="cleanup unconfirmed"):
++                        await pending
++                elif fault == "os-error":
++                    with pytest.raises(OSError, match="DATA"):
++                        await pending
++                else:
++                    expected = (
++                        f"account {mode} context changed before send"
++                        if fault == "mismatch"
++                        else "DATA plain local failure"
++                    )
++                    with pytest.raises(owner.HelperHeldError, match=expected) as caught:
++                        await pending
++                    assert caught.value is pending.exception()
++                    if fault == "plain-held":
++                        assert caught.value is original
++                assert await asyncio.get_running_loop().sock_recv(pair[1], 1) == b""
++            assert native._held == (fault != "mismatch")
++            assert pair[0].fileno() == -1
++            assert not native._pending_starts
++        finally:
++            release.set()
++            await asyncio.gather(pending, return_exceptions=True)
++
++    asyncio.run(exercise())
++
++
+ if __name__ == "__main__":
+     if sys.argv[1:] != ["--root-no-start"]:
+         raise SystemExit("explicit isolated Root no-start selector required")
+--- a/src/trader_safebox/attestd/helper_client.py
++++ b/src/trader_safebox/attestd/helper_client.py
+@@ -115,6 +115,10 @@
+     """The trusted helper or actual confirmed cleanup is unavailable."""
+ 
+ 
++class _LocalContextMismatchError(HelperHeldError):
++    """Only a proved CALL/LOGIN local comparison changed before request write."""
++
++
+ class HelperRefusalError(HelperError):
+     def __init__(self, code: str, cleanup: str) -> None:
+         super().__init__("IMAGE refused the launch")
+@@ -915,7 +919,9 @@
+         self.frame_timeout_ms = _timeout(frame_timeout_ms)
+         self.cleanup_timeout_ms = _timeout(cleanup_timeout_ms)
+         self._held = False
+-        self._pending_starts: dict[asyncio.Task[HelperSession], StatusNotStartedError | None] = {}
++        self._pending_starts: dict[
++            asyncio.Task[HelperSession], StatusNotStartedError | _LocalContextMismatchError | None
++        ] = {}
+         self._account_results: dict[str, OwnedAccountOperationResult] = {}
+         self._account_sessions: set[AccountOperationSession] = set()
+         self._clock_cache: _ClockProof | None = None
+@@ -1075,7 +1081,7 @@
+                 if revalidate is not None:
+                     try:
+                         await revalidate()
+-                    except StatusNotStartedError as error:
++                    except (StatusNotStartedError, _LocalContextMismatchError) as error:
+                         # Only this owned task's local fence, after Root authentication,
+                         # before entering sock_sendall, can prove no request was attempted.
+                         pending = asyncio.current_task()
+@@ -1157,7 +1163,7 @@
+             async with asyncio.timeout((self.frame_timeout_ms + self.cleanup_timeout_ms) / 1000):
+                 session = await asyncio.shield(pending)
+                 await session.close()
+-        except StatusNotStartedError as error:
++        except (StatusNotStartedError, _LocalContextMismatchError) as error:
+             if (
+                 self._pending_starts.get(pending) is not error
+                 or not pending.done()
+@@ -1307,7 +1313,7 @@
+                 await accounts.revalidate(binding, call.profile, call=call) != binding
+                 or _request(call, rendered, binding) != data
+             ):
+-                raise HelperHeldError("account call context changed before send")
++                raise _LocalContextMismatchError("account call context changed before send")
+ 
+         return await self._start(data, HandoffKind.CALL, duration, revalidate)
+ 
+@@ -1337,7 +1343,7 @@
+             profile.require_ready()
+             row.__post_init__()
+             if current != binding or validate_account_binding(binding, profile) != context:
+-                raise HelperHeldError("account login context changed before send")
++                raise _LocalContextMismatchError("account login context changed before send")
+ 
+         return await self._start(data, HandoffKind.PTY, row.ttl_ms, revalidate)
+ 

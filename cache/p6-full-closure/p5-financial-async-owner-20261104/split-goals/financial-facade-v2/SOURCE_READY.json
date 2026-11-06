@@ -1,0 +1,45 @@
+{
+  "status": "WHOLE_FIXTURE_V2_SOURCE_READY_PENDING_INDEPENDENT_REVIEW_FAILED1_ONLY_NATIVE_UNRUN",
+  "claim_main": "5dfb41528aca53ad7ed46b2456695fd9e3f80caf",
+  "claim_PR48": "7b556bdb76c3df944caf4adb5061fd8951b02677",
+  "pins": {
+    "status": "STATIC_AST_CAS_PASS_NATIVE_UNRUN",
+    "original": "372c2e248ec83e99a3465b2a30dd4a0513060257780bb5dd5a0811b926f9e2c8",
+    "candidate": "e18c25ac3c976b16948d5d25343532c924205a062222d3da5488743184074ea0",
+    "all_original_assertions_exact": 25,
+    "new_event_nonnull_assert": 1,
+    "whole_original_AST_exact_after_precise_fixture_normalization": true,
+    "normalization": [
+      "remove event_copy import",
+      "remove3 evidence setupstatements",
+      "restore partial(current) argument"
+    ],
+    "reserved_parametrize_preflight": "PASS",
+    "production_sha256": "54ff2169eb24281ffe9a5d9afbfe111e8f06f9a0a9ac46a0b62abe298ba0da24"
+  },
+  "read_context_pins": {
+    "src/trader/execution/oms.py": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+    "tests/unit/execution/test_native_oms_outcome.py": "09df673329a000e47966d783b3fe6b05c90b222c300b529d39e02d88854721b5",
+    "tests/unit/execution/test_oms_fills.py": "80724d1791a147eebf5e37977e0ba657ee9d41108f7bb91ffbdde12efedb08ba",
+    "tests/unit/execution/test_order_table.py": "2cd9d4d24391f64f5758ebdd23ba6cd6b7b43f89211bdb849383503d2cebd7ec",
+    "tests/unit/execution/oms_normal_inputs.py": "ec21b0b5c79f3fdbc45277bd302c5623067981f662b9279fa7f155c13f2178e9"
+  },
+  "original_actual_RED": {
+    "run": "native x86 B7 6PASS1FAIL",
+    "source_files": 2050,
+    "log_sha256": "fc2a0e1a2c55c077911e9719c993602f0b5ffd2f52f30061079b7e27fb74a10f",
+    "cause": "badorderquantity+1 vs originalpartialevent.original_quantity ->E2_QUANTITY_MISMATCH beforeOMSstoredsnapshotconflict; no producer/environmentcause inferred"
+  },
+  "repair": "Use existing partial financialevent unchanged, validate-copy only event.original_quantity=bad.quantity through existing event_copy OrderEvent.model_validate strict=True. Originalstoredrowquantity unchanged -> genuine _current/_identity qty mismatch ->originalOmsConflictError, not injected exception. Nativebuilder native(current.order,STREAM) and all trade/price/commission fields retained.",
+  "preserved": "ExpectedOmsConflictError,last_error,FAILEDreuse,close/quiesce/physicalpooljoin,noDB/outbox/fill effects,nativebinding/lifetime,originalbudgets/all25assertAST unchanged. One eventnonnullassert added.",
+  "statics": {
+    "Ruff": "GREEN static-fourth-0",
+    "format": "GREEN exact formatter idempotence FORMAT_IDEMPOTENCE; stdin--check nonzero/emptydiagnostic preserved not relabelled",
+    "mypy": "GREEN MYPY_FINAL WHOLEfile using exact declared olddependency paths/key/deferred shadow",
+    "old_static_failures": "Wrongcachepath config resolution static0; 51statement wholelifecycle test localizedPLR0915 only, no oracle removal. All earlier artifacts retained."
+  },
+  "next": "tests/unit/service/test_financial_owner.py::test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics[native_conflict-fill]",
+  "next_policy": "Root independent review then failed1 ONLY, no6replay. Exactsource inputs/newfile/pre-postmanifest required; no gates/phaseacceptance.",
+  "actual_tree_source_handoff_branch_native_edits": false
+}

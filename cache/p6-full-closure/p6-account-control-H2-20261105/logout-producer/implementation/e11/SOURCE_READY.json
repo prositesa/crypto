@@ -1,0 +1,96 @@
+{
+  "status": "E11_SOURCE_STATIC_READY_NATIVE_UNRUN_PENDING_INDEPENDENT_REVIEW_AND_COMPOSITION",
+  "product_accepted": false,
+  "phase_accepted": false,
+  "source_adopted": false,
+  "source_basis": "Actual PR48 production9eb; fixture-only d5 remains required assembly input, not overwritten",
+  "Root_lease": "V4 technical ACK + server e2ce7d5f + accounts19363a59; whole coherent goal40 paths; E11 owns only this exact subset",
+  "files": {
+    "src/trader/agent/brain/accounts.py": "911885d035b04485071f918b8a5d9b3c414c6daebaadbb35669e15701aa69931",
+    "src/trader/agent/brain/runtime.py": "2a6e369c2f018660cf06840886e7bb73f4e7dec734a13eda46708ce061e86637",
+    "src/trader/sys/service/brain.py": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6",
+    "src/trader/sys/service/brain_account_context.py": "3773dda0dbb7bcfd4b88d3adaf7c827416ecdc2065b2c84c451706b1e06452d6",
+    "src/trader/sys/service/brain_account_operation.py": "a5b8ceee9ce78caf1ead3364f810041c890d4b1202c005c3cac7ccf3a6132b99",
+    "src/trader/sys/service/brain_admin.py": "725d5be426a89978b3baeb2c7176c06ccf94ad66c1eddd12cd4c5b0c0c8c8a3f",
+    "src/trader/sys/service/brain_installation.py": "08a6e90408da824d850e1678ecb61afa984f9fdfb26254801c451a8314649b58",
+    "src/trader/sys/service/brain_status_listener.py": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+    "src/trader/sys/service/brain_status_rpc.py": "87e0c8cc71d2ec28b5fd79a74d51f0f7c5d7aaf001305bd946846302d6536d12",
+    "src/trader/sys/service/server.py": "4297dd2921299989fe9c1b53fd31ab3c6701bfa11226e25e8899d519f57117ce",
+    "src/trader_domain/brain_adminwire.py": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b",
+    "src/trader_domain/brain_records.py": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99",
+    "src/trader_domain/brain_wire.py": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682",
+    "tests/unit/brain/test_account_operation_current_rpc.py": "c38da17bcd8cd110778542c2defe053ec612b2744a65059ec9e1f76feb013887",
+    "tests/unit/brain/test_account_operation_journal.py": "e0bb87443cbdb7782753b3cc890a489017e4f515e950e910af185024c88e7ebf",
+    "tests/unit/brain/test_account_operation_wire.py": "87c03563d97a667fa4823a04ff1d14901c6a597a749c05cd41f9debaa841a86b"
+  },
+  "submitted_python_files": 16,
+  "actual_changed_paths": 15,
+  "added": 3059,
+  "deleted": 22,
+  "new_whole_test_modules": 3,
+  "literal_test_cases_UNRUN": 59,
+  "selectors_file": "selectors.txt",
+  "static": {
+    "ruff": 0,
+    "format": 0,
+    "strict_mypy": 0,
+    "mypy_checked_files": 16,
+    "no_pytest_or_native_run": true
+  },
+  "originals_exact_git9eb": true,
+  "source_input_pins": {
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+    "AGENTS.md": "cb48921e9494f68f6d338e9fd116befb79eb50675a18657bd130c9362320564b",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "1142935e2d9bdd3d36b203e8e5df88b0c2e63d87e5a34074eb945a647387a052",
+    "tests/unit/brain/test_admin.py": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd",
+    "tests/unit/brain/test_runtime.py": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33",
+    "tests/unit/brain/test_journal.py": "a5ff6b5642469190e20fbd08e6d5eb50e106bc38611bb5ce5771abeec4687098",
+    "tests/unit/service/test_brain_installation.py": "7c1684330d1c66d80cab682f2779cf12159df642817c47b28dff2cc3579fdd90",
+    "src/trader/agent/brain/journal.py": "2fdf45d1dd52c953592ae067cb1b91f9ffca53147adec8a0c564d6d05acf69b4",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+  },
+  "contract_and_ack_pins": {
+    "CONTRACT.json": "6e8f40c992963b9c81a082c6c21bd485838fe42221b76f7e27daa982c1c23c1d",
+    "ROOT_CONTRACT_ACK.json": "b47278c61331d363d672118fd67f130d689be292c012c0194c6deb7ac32de778",
+    "ROOT_V4_ACK_AND_IMAGE_PREFLIGHT.json": "9cbf81432675e263f40fcbb01cba11ef09b236a256df9a1632a727c1e6ef6d40",
+    "ROOT_READY_ADDENDUM.json": "52aeab7da1624c189d206f610719f2b4cb5ab346d80a232832b8c69541617855",
+    "ROOT_SERVER_DISPATCH_PREFLIGHT.json": "bbecedd81733810cac8ad49cf6b8f2a075882e5e3e0e3f22869e6d7b830d4d43",
+    "ROOT_REMOVE_RETRY_PREFLIGHT.json": "fd33eb03ded9bc361b81b9b49c8d22b2d25b26a51dda6864e10e2ecb2bc0a231"
+  },
+  "proof": "AST_AND_SCOPE_PROOF.json",
+  "causal_baseline": "OLD_ACCOUNTS_CAUSAL_PLAN.json",
+  "concrete_APIs": {
+    "Owner": "AccountOperationOwner(actualRuntime,sameActualContexts); captured live Clock/Journal/installation/budget/publisher identities rechecked",
+    "prepare": "prepare(actualAdminActionV2,actualLatestHUMANJournalEntry)->frozen PendingAccountOperation(operation_id); mutable state never escapes",
+    "wire": "publish(operation_id)->RUN; current(request,nonce),claim(request,nonce); actual owned runner Session derived internally, not supplied DTO",
+    "complete": "complete(actualNativeUID1120Socket,result,nonce): exact pending/claim/context/policy/identity before fsynced result+witness; late facts UNKNOWN; retained exact data only",
+    "cancel": "cancel_request(request,reason) and cancel/retire_provider; local admission revoked before IO, native cancel fanout in finally, no cleanup receipt invented",
+    "human_retry": "fresh actual HUMAN REMOVE only after full exact knownNOT_STARTED/NONE_PROVEN prior chain; immutable tombstone/add/history, eligibility consumed; no UNKNOWN/possibleeffect/inflight retry",
+    "Root_transport": "Same exact UID1120 status-current socket, separate closed account formats; server report route DATA only, cannot create completion/effect/debt retirement",
+    "policy": "Native root0444 approved-policy reader on same existing installed RO mount; original VERSION grammar unchanged; stable bodySHA vs fresh native envelope; zero startup policy reads",
+    "default": "empty policy providers/known unsupported/missing operations category => ACCOUNTOP HELD, not default readiness; no mkdir/chown/provisioning claim"
+  },
+  "preserved": [
+    "Every old BRAIN_ADMIN model/body schema; new SYSTEM kind is separate, reader revision6 explicitly advertises it",
+    "Generic _Projection.account duplicate/corrupt refusal AST exact; only AccountBook constructor prefix-derived narrow retry branch",
+    "Whole old H2 48/R7/status and all old test files untouched; original STATIC failures retained",
+    "Old STATUS/auth peer/frame/epoch/timeout/helper tests remain required, never upgraded by new source/static checks",
+    "No original500/3s/locks/config/grants/approval or vendor command/capture changes by E11"
+  ],
+  "remaining": [
+    "Independent full integrated review of all40 sources + complete composition with UID/p6/Root image/manifest",
+    "Meaningful composed old-account causal native baseline then remedy checks; all59 new own cases native UNRUN",
+    "Actual HUMAN/1001/1120/Root positive factory/Clock/domain/current/custody/physical lifecycle tests, original affected/native architecture/current full gates and mutations",
+    "Genuine native writable operations category provisioner and CoreRW/RootRO mount topology unproven; missing category remains HELD; no router/deployment proof",
+    "Only approved captured provider registrations may operate; real CLI/credential/paid calls not performed",
+    "Current-source/current-main integration, authoritative source identity, verified PR merge/release/deploy and fullHIGH2/Phases5/6 OPEN"
+  ],
+  "actions": {
+    "tracked_source_edits": false,
+    "Handoff_edits": false,
+    "branch_or_HEAD_changes": false,
+    "native_or_Docker_or_router_calls": false,
+    "credential_reads_or_real_CLI_calls": false
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "status": "ACTUAL_896_32PASS9FAIL_PRESERVED_BEFORE_EDIT",
+  "head": "896d459aa1c227ff41249963f71053e9616aa23c",
+  "ZIP_sha256": "3193c693236599caec7295b8e1a005d432dcf15f349ca9f251970a2473bafdc4",
+  "manifest_file_count": 2284,
+  "router_raw_sha256": "2f440c3e16bc58cbf9a1d1c10e4f25dca89c07c58f8955734563a28decabac2c",
+  "summary_sha256": "b1bf307721a2759d2b334fd47faa807e160b6be8556ddcb8dcff5d407c83464d",
+  "router": {
+    "run": "/data/test-runs/P6-CHECKPOINT-CONTROL-AFFECTED41-ARM-20261105T220152Z",
+    "stale_lock": "",
+    "swept": [],
+    "host": "root@172.31.0.3",
+    "removed": true
+  },
+  "old_fixture_sha256": "7a307b9f296284573ac7d2f8bf607a517e8fa2b0667ecc5d126c757a4eea8532",
+  "own_failed5": [
+    "tests/unit/brain/test_account_operation_control.py::test_already_received_cancel_is_dispatched_before_completed_result_notification",
+    "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[account_id]",
+    "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[context_sha256]",
+    "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[operation_id]",
+    "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[start_nonce]"
+  ],
+  "native_actual_cause": "All5 expose ValidationError provider_id is_instance_of ProviderId at cancellation() .model_validate(fields), beforequeuecontrol. DATAhelper emittedjsondict thenusedstrictPythonAPI. PriorresultJSONfix confirmed2ownformerfailedcases nowPASS. No productiondefect shown.",
+  "preserve": "Earlier7RED4776/9347 andactual32P9F retained; no5passinference yet/no2passreplay."
+}

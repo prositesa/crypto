@@ -1,0 +1,111 @@
+{
+  "status": "OPEN_ONE_CONFIRMED_P2_SOURCE_INTEROP_FINDING",
+  "reviewer": "E11 integrated reviewer, nonauthor of UID implementation; author of separately frozen Core proposal",
+  "reviewed": "UID V1 only, complete 12-file source/test goal; no moving V2 draft reviewed",
+  "identity": {
+    "SOURCE_READY_sha256": "d77a661e327efbfb52361d5216670603dabafe82057520189d5bcdb8b9a6d008",
+    "FREEZE_sha256": "64e17784ca5b3eacc287de91d9093042acf571da3ccf7b6a39773aa52a16c766",
+    "before_and_after_all_25_freeze_entries_exact": true,
+    "frozen_files": {
+      "SOURCE_READY.json": "d77a661e327efbfb52361d5216670603dabafe82057520189d5bcdb8b9a6d008",
+      "candidate.patch": "92d7e454863b8b7b9140da058a110de7734814f580e2b3869d74eb5a6972ffd3",
+      "CANDIDATE_PINS.json": "d054868db1485397f842c6fcdea6b19aa8ec99ad23a72d1e8061ab8fad6be99d",
+      "AST_PRESERVATION.json": "ee14d11a9a6b7f5c181c2e10f4bcb3af403c6d25d5a5362137efb0c38db57d13",
+      "CURRENT_CAS.json": "d54928f7ab3a8fadeb2eaaf11c9dd3c8f22d5334848f3ad26ece8352866b1225",
+      "OLD_TEST_PRESERVATION.json": "5ed8cf03e2fbf236c5ef00667479dc41772935c372eacc0e5f8426bf39c3a7f6",
+      "NATIVE_CLOCK_MIRROR_PROOF.json": "e64122abe1c3868bf8972d4ed0716ce35c6067705f71c51449743b8420d55d63",
+      "NATIVE_CLOCK_MIRROR_ORIGINAL.py": "77b21af874b9c8acd8a61b99909b930a8c4d017fb62aec1961d3c1f8f6a72d8e",
+      "ARCHDEBT.json": "384fda8b0231c93bca8ed394cbca0ec30698ac675e297313774c3e5e6c958add",
+      "SELECTORS.json": "e516522df02ab9c3355f7cd98f090e0a0d4a5a70855cc53adf7e9677b5d52044",
+      "ruff-final.json": "e49c4ac677c922b1acc304155217188f97a833ff4afdef6d513e267f64019add",
+      "mypy-final.json": "29df0dea2bb0ce4cbc863f2bcb79d31f1846b5682fa207a2cec1d5f3d02710db",
+      "dependency-pins/trader_domain/brain_wire.py": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682",
+      "files/src/trader_harness/supervisor/account_control.py": "9629b0f86bc5b20ec59479ef3111920654d3e1a79276d67e022ad261baa22f6c",
+      "files/src/trader_harness/supervisor/control_worker.py": "530ab33e6b91eb5c1b6a6ef3d9e3e98583f722ca5a6405ff045fa2ccfade7da4",
+      "files/src/trader_safebox/attestd/account_core_rpc.py": "acba3c3c35a88dd555232c17ef2d377a8d5c92ab79152b78a633e5169202c7b8",
+      "files/src/trader_safebox/attestd/account_execution.py": "34c46ec2bddd76de22d661903f79c018f8cb19384e5ec9be83182f47164b03b1",
+      "files/src/trader_safebox/attestd/account_protocol.py": "94ba95bbfad40730e4d2995d6565b7a34cbc6bfb58eb96cf2726b10842751a78",
+      "files/src/trader_safebox/attestd/helper_client.py": "e8aa42aed5082c00d1f8bbc7e3e47081677a8962dd159ef26f1bfa1beae02b61",
+      "files/src/trader_safebox/attestd/protocol.py": "7ec3a7be956cf4d08043f1951d363506262e83d0ce3966cff54b343d13113f78",
+      "files/src/trader_safebox/attestd/runtime.py": "f53e567ea1f4d51509f07996cc6dc3544f68d86a5dad641837d99a3c8a995929",
+      "files/src/trader_safebox/attestd/server.py": "df80425e06245bad73edb3899acf0170a31f7c7af5419ad5c488e94843820d85",
+      "files/src/trader_safebox/attestd/spawn_profile.py": "0dc04cdcd94fc4b1550304fd469d7e4bbf22818490b3a68e143ad499a09de4c5",
+      "files/tests/safebox/attestd/test_account_execution.py": "ff82c8eb64d62442afdc2afca2654531deb3017ff7d0d304409722180e67f46c",
+      "files/tests/unit/brain/test_account_operation_control.py": "7a95f3d11e6e42793e562f48cd3bbd640c0afb90c6403a81f853d7bc85b79dc6"
+    },
+    "production_basis": "9eb067bf137fc8a87ea93c0ea14efe9932c7d9ef",
+    "Core_dependency_wire_sha256": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682"
+  },
+  "method": "Read-only whole source and both whole test modules; compare actual frozen Core native current/claim/cancel/complete owner and Root V1 operation producer. AST/byte inspection only. No imports, pytest, CLI operations, native runs, Docker, or tracked changes.",
+  "findings": [
+    {
+      "id": "UID-ACK-01",
+      "severity": "P2",
+      "status": "OPEN_SOURCE_CONFIRMED_NOT_NATIVE_RED",
+      "title": "Late cancellation can permanently retain provider admission after a genuine clean Core terminal ACK",
+      "locations": [
+        "files/src/trader_safebox/attestd/account_execution.py:109-114",
+        "files/src/trader_safebox/attestd/account_execution.py:264-265",
+        "files/src/trader_safebox/attestd/account_execution.py:288-291",
+        "files/src/trader_safebox/attestd/account_core_rpc.py:206-228",
+        "../e11/files/src/trader/sys/service/brain_account_operation.py:642-749",
+        "../e11/files/src/trader/sys/service/brain_account_operation.py:768-780"
+      ],
+      "schedule": [
+        "Root session has an actual clean correlated terminal with EOF and native clock checks; UID owns the exact result object.",
+        "UID starts native complete; Core fsyncs TERMINAL plus current witness and evicts clean pending before returning COMMITTED.",
+        "The matching cancellation event becomes set while complete is pending; its native cancel request arrives after that eviction.",
+        "Core cancel_request requires the old pending request, refuses the now-retired operation, and cannot return a revocation ACK.",
+        "UID complete has nevertheless validated the exact native terminal ACK and retired the actual result registry entry. _operate then computes core_confirmed=False solely from the cancellation event and absent revocation ACK, retaining the SlotPool lease in _debts. Outer execute can also discard the terminal result because the late cancel failed."
+      ],
+      "impact": "A physically clean, durably terminal operation unnecessarily blocks the same provider for the lifetime of this owner; no owned metadata recovery API releases the retained lease. No new authority is minted, but completion/cancellation liveness is broken.",
+      "required_remedy": "Paired Core/UID lifecycle repair must recognize only an exact correlated durable clean-terminal/witness retirement as closed, distinct from generic COMMITTED, UNKNOWN or unconfirmed cleanup. A retained late-cancel response must be bound to the old request and must never revoke or affect a newer operation. UID must not throw away that actual clean closure just because cancel is set. A task completion, caller bool, decoded DTO, generic COMMITTED or successful socket write cannot replace native closure.",
+      "required_causal_cases": [
+        "Barrier: original complete commits and retires witness/pending before matching cancel is handled; retain exact ACK/result and release only known-clean owned admission.",
+        "Opposite ordering: revoke wins before terminal acceptance; no positive current effect acceptance.",
+        "UNKNOWN completion and UNCONFIRMED Root cleanup remain held independently.",
+        "Late cancel for the old operation cannot touch a newer operation/account/current witness; no RUN resend or old-approval retry.",
+        "Transport/ACK loss must preserve uncertainty rather than infer either physical cleanup or Core retirement."
+      ],
+      "Root_disposition": "Root accepted preliminary source finding and will dispatch paired V2 repair; V1 bytes were not edited."
+    }
+  ],
+  "excluded_preexisting_finding": {
+    "id": "ROOT-UID-REGISTRATION-01",
+    "detail": "Known V1 parser identifier mismatch with canonical Root V4 registration, already accepted for separately frozen V2 repair; not counted again."
+  },
+  "reviewed_safety": [
+    "Native Core current/claim/complete transport retains fixed UID1120 local custody, Core1001 endpoint peer checks, nonce/EOF/frame bounds and exact correlation. Actual OwnedCurrent/Claim/Result registries reject copied or fabricated public DTOs and helper facades. Public session constructor refuses caller sockets/proof flags.",
+    "Root0 positive PID, same peer, native CLOCK generation/domain and original deadline are checked before request, ready, terminal/EOF and result ownership. Root ready is correlation DATA only. Known no-start early terminal is restricted; unknown results do not become physical success.",
+    "RUN/CANCEL carry all four original native domain/deadline fields. Effect admission uses the original issued/expires and registered operation budget, never model timeout or renewed deadline. Existing frame/cleanup bounds are containment limits. Fixed native UID113x and UID1120 peer checks are retained on harness path.",
+    "The native Clock closure independently matches all 22 named original functions/classes by AST; saved proof identifies 40 total copied top-level nodes. Production harness does not import Core.",
+    "Cancellation fanout does not wait for Core ACK before owned Root cancellation. Core revocation and physical cleanup remain separate facts; creating cancellation tasks or writing C does not ACK either. Unconfirmed outcomes keep debt. The confirmed late-terminal race above remains unresolved.",
+    "Actual production runtime wires the existing same ProfileTable/SlotPool/HelperClient/Clock plus real AccountCoreRpc and HelperAccountExecution. STATUS actual StatusIdentityRpc remains present; registration absence holds only account operation capability. Ordinary existing model/status validation and native trust boundaries are retained.",
+    "Retained claim never starts Root RUN again. Exact current/claim provenance, captured logout/status registration, purpose, version/tree and detector checks are required. Unsupported provider/capture/budget stays held. No UNKNOWN retry is introduced.",
+    "Worker keeps one operation task/report, dispatches already-received controls before notification, compares full matching cancellation, preserves unrelated controls/tasks, and emits only correlated STATUS_REPORT DATA without DONE_OK or activation authority.",
+    "Root V1 inspected for private request, ready and early-terminal interop, raw signed-out exit statuses and phase shapes. No additional confirmed mismatch was found beyond the separately accepted registration IDs."
+  ],
+  "tests_and_evidence": {
+    "whole_new_modules": 2,
+    "authored_cases": 77,
+    "native": "UNRUN",
+    "static": "Author saved Ruff12 and strict mypy12 GREEN are static evidence only; no checks rerun by reviewer.",
+    "test_scope": "Whole modules reviewed: strict DATA codecs, mutation/copy/facade/provenance refusal, real nonprivileged native UID denial, actual unmodified inbox scheduling, cancellation fanout DATA barriers, actual native clock parity/guard descriptors. These tests do not prove positive Root0/UID1120 operation authority, official CLI logout, installed image, protected mount, or physical removal.",
+    "missing_case": "Late complete-ACK versus native cancel refusal race above is not covered by the 77 cases.",
+    "reused_preservation": [
+      "AST_PRESERVATION.json",
+      "OLD_TEST_PRESERVATION.json",
+      "NATIVE_CLOCK_MIRROR_PROOF.json",
+      "CURRENT_CAS.json"
+    ],
+    "independent_check": "All 25 FREEZE entries SHA256 exact both before and after source review; 22 named native Clock nodes independently AST exact."
+  },
+  "acceptance_limits": [
+    "V1 source review OPEN due UID-ACK-01; known registration finding also needs its separately owned remedy.",
+    "No native positive authentication, protected operations-category provisioner/mount topology, Root-owned installation/policy projection, CLI capture execution or removal proof inferred.",
+    "Both cross-process component native tests, original affected regressions, mutation/architecture/current-input qualification, complete integrated review and authoritative full gates remain required on the eventual composed source.",
+    "Core 59 and UID77 are authored prototype cases, not native passes; Root V1 has its own independent findings. This report does not accept the combined 40-path source or release/runtime deployment.",
+    "Full HIGH2 and Phases 5/6 remain OPEN."
+  ],
+  "mutations": "Only this ignored review JSON was written; frozen proposal, tests, contract, source, HANDOFF, branches and native state unchanged."
+}

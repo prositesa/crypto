@@ -1,0 +1,809 @@
+{
+  "status": "AST_SELECTION_ONLY_NATIVE_UNRUN",
+  "base": "60abde459d105332a07ff2518aa62757930e41db",
+  "actual_head": "7b556bdb76c3df944caf4adb5061fd8951b02677",
+  "actual32_pins_sha256": "35f33cff8f49b356d886910d35c25432e74fa752fa7f10199d3a2c25ab3a3e6e",
+  "tests_files": 12,
+  "functions": [
+    {
+      "selector": "tests/unit/brain/test_account_operation_control.py::test_real_worker_lookup_report_does_not_replace_unrelated_owned_run_or_its_cleanup",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 421
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_control.py::test_real_worker_foreign_lookup_is_nonfatal_and_cannot_displace_current_metadata",
+      "owner": "Core",
+      "literal_dimensions": [
+        {
+          "names": [
+            "field"
+          ],
+          "count": 2,
+          "values": [
+            "provider_id",
+            "session_start_nonce"
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 2,
+      "line": 461
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_control.py::test_real_worker_retains_metadata_task_after_cleanup_timeout_until_actual_release",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 494
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_public_history_after_recovery_reads_original_expired_request_without_pending_or_permit",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 731
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_native_wrong_uid_cannot_append_lookup_metadata",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 750
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_metadata_append_and_identical_lost_ack_remain_unknown_and_provider_held",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 766
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_metadata_rejects_foreign_correlations_without_journal_effect",
+      "owner": "Core",
+      "literal_dimensions": [
+        {
+          "names": [
+            "damage"
+          ],
+          "count": 4,
+          "values": [
+            "anchor",
+            "claim",
+            "request",
+            "terminal-digest"
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 4,
+      "line": 800
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_append_failure_does_not_ack_or_make_unknown_provider_ready",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 829
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics",
+      "owner": "Core",
+      "literal_dimensions": [
+        {
+          "names": [
+            "allow_data_uid"
+          ],
+          "count": 2,
+          "values": [
+            false,
+            true
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 2,
+      "line": 856
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_budget_checks_the_actual_decode_frontier_not_after_eager_whole_prefix",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 909
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_deadline_after_actual_append_withholds_ack_and_exact_old_cas_is_retained",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 933
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_closed_journal_reopen_and_fresh_core_owner_reconstruct_original_unknown_history",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 969
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_lookup_notification_reuses_original_core_deadline_and_does_not_close_current_session",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 1006
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_journal.py::test_lookup_history_requires_actual_full_operation_links_not_only_valid_global_hashes",
+      "owner": "Core",
+      "literal_dimensions": [
+        {
+          "names": [
+            "damage"
+          ],
+          "count": 2,
+          "values": [
+            "predecessor",
+            "account-add"
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 2,
+      "line": 479
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_journal.py::test_lookup_stale_cas_cannot_overwrite_newer_actual_unknown_history",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 502
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_journal.py::test_remove_late_not_started_metadata_never_grants_a_tombstone_retry",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 530
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_wire.py::test_lookup_closed_control_and_metadata_report_roundtrip_separate_from_run",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 402
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_wire.py::test_lookup_control_refuses_invalid_or_effect_deadline_fields",
+      "owner": "Core",
+      "literal_dimensions": [
+        {
+          "names": [
+            "key",
+            "invalid"
+          ],
+          "count": 6,
+          "values": [
+            [
+              "account_operation_version",
+              true
+            ],
+            [
+              "action",
+              "RUN"
+            ],
+            [
+              "lookup_nonce",
+              "short"
+            ],
+            [
+              "session_start_nonce",
+              ""
+            ],
+            [
+              "operation_id",
+              "foreign"
+            ],
+            [
+              "expires_mono_ns",
+              30000
+            ]
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 6,
+      "line": 438
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_wire.py::test_lookup_report_cannot_claim_effect_or_terminal_stage",
+      "owner": "Core",
+      "literal_dimensions": [
+        {
+          "names": [
+            "stage"
+          ],
+          "count": 3,
+          "values": [
+            "TERMINAL",
+            "APPLIED",
+            "DISPATCH_CLAIMED"
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 3,
+      "line": 448
+    },
+    {
+      "selector": "tests/unit/brain/test_account_operation_wire.py::test_unsafe_lookup_control_extra_fields_are_not_silently_lost_by_encoder",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 460
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_identical_human_replay_queues_distinct_lookup_without_new_human_or_effect",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 1008
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_identical_human_unknown_lookup_without_current_runner_is_held_without_queue",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 1053
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 1078
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_known_late_unknown_human_replay_emits_no_lookup_or_run_and_keeps_debt",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 1121
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_actual_runtime_drops_queued_lookup_at_captured_core_frame_deadline_without_send",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 1166
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_actual_human_lookup_replay_aborts_at_first_decode_before_any_success_or_queued_read",
+      "owner": "Core",
+      "literal_dimensions": [
+        {
+          "names": [
+            "frontier"
+          ],
+          "count": 2,
+          "values": [
+            "settings",
+            "accounts"
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 2,
+      "line": 1209
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_actual_admin_retained_known_result_requires_full_sealed_operation_lineage",
+      "owner": "Core",
+      "literal_dimensions": [
+        {
+          "names": [
+            "ending"
+          ],
+          "count": 2,
+          "values": [
+            "unknown-known",
+            "terminal"
+          ]
+        },
+        {
+          "names": [
+            "damage"
+          ],
+          "count": 3,
+          "values": [
+            "none",
+            "predecessor",
+            "account-add"
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 6,
+      "line": 1254
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_actual_prepare_failure_early_unknown_replay_is_deferred_without_dispatch_or_lookup",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 1336
+    },
+    {
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_abortable_book_preserves_default_projection_digest_and_all_account_fields",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 1126
+    },
+    {
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_abortable_book_propagates_same_error_at_true_record_decode_frontier",
+      "owner": "Core",
+      "literal_dimensions": [
+        {
+          "names": "error_type",
+          "count": 2,
+          "values_ast": "[ValueError, RuntimeRefusedError]",
+          "proof": "literal outer list/tuple length; values may construct exception instances, no calls executed"
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 2,
+      "line": 1152
+    },
+    {
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_duplicate_remove_chain_budget_abort_is_never_converted_to_none_or_eligibility",
+      "owner": "Core",
+      "literal_dimensions": [
+        {
+          "names": "error_type",
+          "count": 2,
+          "values_ast": "[ValueError, RuntimeRefusedError]",
+          "proof": "literal outer list/tuple length; values may construct exception instances, no calls executed"
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 2,
+      "line": 1184
+    },
+    {
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_abort_callback_return_never_relaxes_existing_duplicate_remove_refusal",
+      "owner": "Core",
+      "literal_dimensions": [
+        {
+          "names": [
+            "damage"
+          ],
+          "count": 3,
+          "values": [
+            "unknown",
+            "wrong-claim",
+            "wrong-predecessor"
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 3,
+      "line": 1235
+    },
+    {
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_abortable_account_digest_exits_after_actual_first_row_without_partial_digest",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 1259
+    },
+    {
+      "selector": "tests/unit/service/test_server.py::test_real_brain_socket_dispatches_lookup_metadata_only_after_native_journal_persistence",
+      "owner": "Core",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 579
+    },
+    {
+      "selector": "tests/safebox/attestd/test_account_execution.py::test_retained_lookup_data_keeps_original_deadline_and_does_not_grant_clean_custody",
+      "owner": "UID",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 1094
+    },
+    {
+      "selector": "tests/safebox/attestd/test_account_execution.py::test_retained_history_data_refuses_mismatched_closed_fields",
+      "owner": "UID",
+      "literal_dimensions": [
+        {
+          "names": [
+            "field",
+            "bad_value"
+          ],
+          "count": 6,
+          "values_ast": "[('nonce', '1' * 32), ('operation_id', 'b' * 64), ('request_sha256', '3' * 64), ('stage', 'DISPATCH_CLAIMED'), ('result_sha256', '4' * 64), ('extra', True)]",
+          "proof": "literal outer list/tuple length; values may construct exception instances, no calls executed"
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 6,
+      "line": 1134
+    },
+    {
+      "selector": "tests/safebox/attestd/test_account_execution.py::test_retained_root_data_refuses_borrowed_or_mutated_terminal",
+      "owner": "UID",
+      "literal_dimensions": [
+        {
+          "names": [
+            "field",
+            "bad_value"
+          ],
+          "count": 6,
+          "values_ast": "[('nonce', '1' * 32), ('request_sha256', '3' * 64), ('core_dispatch_claim_sha256', '4' * 64), ('terminal_sha256', '5' * 64), ('root_claim_sha256', None), ('extra', True)]",
+          "proof": "literal outer list/tuple length; values may construct exception instances, no calls executed"
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 6,
+      "line": 1154
+    },
+    {
+      "selector": "tests/safebox/attestd/test_account_execution.py::test_retained_nonfound_data_never_fabricates_terminal",
+      "owner": "UID",
+      "literal_dimensions": [
+        {
+          "names": [
+            "state"
+          ],
+          "count": 2,
+          "values": [
+            "ABSENT",
+            "UNRESOLVED"
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 2,
+      "line": 1165
+    },
+    {
+      "selector": "tests/safebox/attestd/test_account_execution.py::test_lookup_data_history_cannot_borrow_foreign_profile_or_account",
+      "owner": "UID",
+      "literal_dimensions": [
+        {
+          "names": [
+            "wrong"
+          ],
+          "count": 3,
+          "values": [
+            "account",
+            "provider",
+            "equal_profile"
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 3,
+      "line": 1201
+    },
+    {
+      "selector": "tests/safebox/attestd/test_account_execution.py::test_lookup_data_cancellation_contains_only_owned_metadata_and_clears_no_physical_hold",
+      "owner": "UID",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 1260
+    },
+    {
+      "selector": "tests/safebox/attestd/test_account_execution.py::test_lookup_data_one_frame_deadline_late_complete_is_unknown_and_never_clears_newer_state",
+      "owner": "UID",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 1305
+    },
+    {
+      "selector": "tests/safebox/attestd/test_account_execution.py::test_actual_wrong_native_uid_cannot_obtain_a_lookup_history_receipt",
+      "owner": "UID",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 1397
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_native_wrong_uid_remains_refused_without_touching_physical_debt",
+      "owner": "UID",
+      "literal_dimensions": [
+        {
+          "names": [
+            "held"
+          ],
+          "count": 2,
+          "values": [
+            false,
+            true
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 2,
+      "line": 690
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_actual_socket_frame_has_its_own_closed_8kib_bound",
+      "owner": "UID",
+      "literal_dimensions": [
+        {
+          "names": [
+            "size"
+          ],
+          "count": 3,
+          "values": [
+            1025,
+            8192,
+            8193
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 3,
+      "line": 705
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_actual_socket_rejects_trailing_data",
+      "owner": "UID",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 729
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_reuses_full_clock_reply_data_guards_without_borrowing_a_cached_proof",
+      "owner": "UID",
+      "literal_dimensions": [
+        {
+          "names": [
+            "field",
+            "bad_value"
+          ],
+          "count": 12,
+          "values_ast": "[('peer_pid', 2), ('peer_uid', 0), ('peer_start_ticks', 2), ('peer_proc_dev', 9), ('peer_proc_ino', 9), ('peer_ns_dev', 9), ('peer_ns_ino', 9), ('boot_id', '22222222-2222-2222-2222-222222222222'), ('nonce', 'b' * 64), ('time_namespace', 'kernel-global'), ('measured_mono_ns', 12), ('peer_pid', True)]",
+          "proof": "literal outer list/tuple length; values may construct exception instances, no calls executed"
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 12,
+      "line": 760
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_historical_data_uses_fresh_current_domain_without_reviving_effect_authority",
+      "owner": "UID",
+      "literal_dimensions": [
+        {
+          "names": [
+            "scenario"
+          ],
+          "count": 6,
+          "values": [
+            "historical",
+            "current-domain",
+            "current-boot",
+            "rollback",
+            "peer-change",
+            "native-peer"
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 6,
+      "line": 916
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_clock_spent_connect_keeps_original_timer_during_real_blocked_socket_send",
+      "owner": "UID",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 1019
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_clock_refuses_expired_or_rolled_back_connect_before_request_write",
+      "owner": "UID",
+      "literal_dimensions": [
+        {
+          "names": [
+            "after_connect"
+          ],
+          "count": 2,
+          "values": [
+            1100000001,
+            999999999
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 2,
+      "line": 1085
+    },
+    {
+      "selector": "tests/safebox/attestd/test_protocol.py::test_lookup_has_distinct_closed_metadata_ingress",
+      "owner": "UID",
+      "literal_dimensions": [
+        {
+          "names": [
+            "mutated"
+          ],
+          "count": 5,
+          "values": [
+            null,
+            "extra",
+            "provider",
+            "nonce",
+            "format"
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 5,
+      "line": 454
+    },
+    {
+      "selector": "tests/safebox/attestd/test_server.py::test_metadata_actual_stream_frame_uses_closed_separate_parser",
+      "owner": "UID",
+      "literal_dimensions": [
+        {
+          "names": [
+            "extra"
+          ],
+          "count": 2,
+          "values": [
+            false,
+            true
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 2,
+      "line": 680
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_wire_keeps_original_expired_request_data_distinct_from_effect_authority",
+      "owner": "Root",
+      "literal_dimensions": [
+        {
+          "names": [
+            "damage"
+          ],
+          "count": 7,
+          "values": [
+            "none",
+            "format",
+            "nonce",
+            "claim",
+            "extra",
+            "old-action",
+            "bool-time"
+          ]
+        }
+      ],
+      "unresolved_dimensions": [],
+      "ast_case_count": 7,
+      "line": 359
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_account_operation_lifecycle.py::test_lookup_dispatch_refuses_caller_policy_before_any_read_or_effect",
+      "owner": "Root",
+      "literal_dimensions": [],
+      "unresolved_dimensions": [],
+      "ast_case_count": 1,
+      "line": 394
+    }
+  ],
+  "old_test_functions_ast_exact": 220,
+  "old_test_functions_changed": [],
+  "reserved_errors": [],
+  "owner_counts": {
+    "Core": {
+      "functions": 34,
+      "literal_provable_cases": 57,
+      "unresolved_functions": []
+    },
+    "UID": {
+      "functions": 17,
+      "literal_provable_cases": 55,
+      "unresolved_functions": []
+    },
+    "Root": {
+      "functions": 2,
+      "literal_provable_cases": 8,
+      "unresolved_functions": []
+    }
+  },
+  "declared_planned": {
+    "Core": 57,
+    "UID": 55,
+    "Root": 8,
+    "total": 120
+  },
+  "manual_root_excluded": [
+    {
+      "flag": "--root-lookup-before-start",
+      "values": [
+        "COMPLETE",
+        "UNCONFIRMED"
+      ],
+      "count": 2
+    },
+    {
+      "flag": "--root-lookup-relation",
+      "values": [
+        "start-one",
+        "start-two",
+        "started-one",
+        "finished-empty",
+        "finished-two",
+        "finished-verdict",
+        "verify-empty",
+        "finished-one",
+        "verify-one",
+        "verify-two",
+        "capture-clean",
+        "capture-repeat",
+        "capture-sticky",
+        "claim-bool-version",
+        "claim-bool-issued"
+      ],
+      "count": 15
+    },
+    {
+      "flag": "--root-lookup",
+      "values": [
+        "absent",
+        "absent-race",
+        "none",
+        "partial",
+        "orphan",
+        "gap",
+        "hardlink",
+        "mode",
+        "terminal",
+        "trailing",
+        "swap",
+        "directory-swap"
+      ],
+      "count": 12
+    }
+  ],
+  "manual_total": 29,
+  "notes": [
+    "No imports, collection, tests, or native execution. Counts prove literal parametrize dimensions only; pytest fixture parametrization/plugins/dynamic IDs still require real collection.",
+    "Old changed functions are reported explicitly, not classified as unchanged. Existing author assertion proofs remain frozen; this report independently compares old named test AST.",
+    "Selectors are function scopes so pytest validates IDs; no manual Root entry is selected."
+  ],
+  "literal_provable_total": 120
+}

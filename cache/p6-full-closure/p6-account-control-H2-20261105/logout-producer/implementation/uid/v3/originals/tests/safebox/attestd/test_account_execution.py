@@ -1,0 +1,692 @@
+"""Account-operation adversarial DATA and native UID denial, never Root/CLI acceptance.
+
+The positive codec fixture describes data only. It cannot enter a native owner's completion
+registry. No credential, official CLI, protected category, installed release or Root grant is
+fabricated. Real privileged phase supervision remains the separately owned Root qualification.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import copy
+import os
+import socket
+from dataclasses import replace
+from typing import cast
+
+import pytest
+
+from tests.safebox.attestd.test_slots import profiles
+from trader_safebox.attestd import account_protocol as wire
+from trader_safebox.attestd.account_core_rpc import AccountCoreRpc, OwnedAccountCurrent
+from trader_safebox.attestd.account_execution import HelperAccountExecution, _cancel_fanout
+from trader_safebox.attestd.helper_client import (
+    AccountOperationSession,
+    HelperClient,
+    HelperHeldError,
+    OwnedAccountOperationResult,
+    authenticate_root,
+)
+from trader_safebox.attestd.slots import SlotPool
+from trader_safebox.attestd.spawn_profile import (
+    AccountOperationRegistration,
+    ProfileError,
+    ProfileHeldError,
+    ProfileTable,
+)
+from trader_safebox.vault.clock import SystemClock
+
+BOOT = "11111111-1111-1111-1111-111111111111"
+ACCOUNT = "acc_01JABCDEFGHJKMNPQRSTVWXYZ0"
+
+
+def operation(**changes: object) -> wire.AccountOperationRequest:
+    value: dict[str, object] = {
+        "provider_id": "codex_cli",
+        "account_id": ACCOUNT,
+        "request_id": "unit-logout",
+        "purpose": "LOGOUT",
+        "operation_id": "a" * 64,
+        "admin_record_hash": "b" * 64,
+        "intent_record_hash": "c" * 64,
+        "publication_record_hash": "d" * 64,
+        "context_sha256": "e" * 64,
+        "start_nonce": "f" * 32,
+        "boot_id": BOOT,
+        "time_namespace": "time:[123]",
+        "issued_mono_ns": 1,
+        "expires_mono_ns": wire.MAX_NS,
+    }
+    value.update(changes)
+    return wire.decode_request(
+        wire.canonical(value | {"account_operation_version": 1, "action": "RUN"})
+    )
+
+
+def root_terminal() -> dict[str, object]:
+    request = operation()
+    row = wire.decode(request.bytes())
+    for name in (
+        "account_operation_version",
+        "action",
+        "boot_id",
+        "time_namespace",
+        "issued_mono_ns",
+        "expires_mono_ns",
+    ):
+        del row[name]
+
+    def phase(name: str) -> dict[str, object]:
+        return {
+            "phase": name,
+            "terminal": {
+                "type": "helper.exit",
+                "version": 1,
+                "reason": "EXITED",
+                "wait_status": 0 if name == "LOGOUT" else 256,
+                "peak_rss_bytes": 1,
+                "cleanup": "COMPLETE",
+            },
+            "stdout_bytes": 0,
+            "stderr_bytes": 1,
+            "stdout_sha256": "1" * 64,
+            "stderr_sha256": "2" * 64,
+            "detector_id": None if name == "LOGOUT" else "CODEX_LOGIN_STATUS",
+            "detector_sha256": None if name == "LOGOUT" else "3" * 64,
+            "verdict": "LOGOUT_COMMAND_COMPLETE" if name == "LOGOUT" else "VERIFIED_SIGNED_OUT",
+        }
+
+    return {
+        **row,
+        "format": "helper.account-operation.exit.v1",
+        "core_dispatch_claim_sha256": "4" * 64,
+        "root_claim_id": "5" * 32,
+        "root_claim_sha256": "6" * 64,
+        "disposition": "COMPLETED",
+        "effect": "SIGNED_OUT",
+        "cleanup": "COMPLETE",
+        "reason": None,
+        "phases": [phase("LOGOUT"), phase("POST_LOGOUT_STATUS")],
+        "home_custody_sha256": "7" * 64,
+        "home_outcome": "UNCHANGED",
+    }
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("provider_id", "foreign"),
+        ("account_id", "../home"),
+        ("request_id", "x" * 65),
+        ("purpose", "STATUS"),
+        ("operation_id", "A" * 64),
+        ("context_sha256", "0" * 63),
+        ("start_nonce", "0" * 31),
+        ("issued_mono_ns", True),
+        ("expires_mono_ns", 0),
+        ("boot_id", "unknown"),
+        ("time_namespace", "favorable"),
+    ],
+)
+def test_request_refuses_unbound_or_non_native_shapes(name: str, value: object) -> None:
+    with pytest.raises(wire.AccountProtocolError):
+        operation(**{name: value})
+
+
+@pytest.mark.parametrize("variant", ["duplicate", "space", "float", "unknown", "boolean-version"])
+def test_canonical_request_is_a_single_closed_shape(variant: str) -> None:
+    data = operation().bytes()
+    if variant == "duplicate":
+        data = data[:-1] + b',"action":"RUN"}'
+    elif variant == "space":
+        data += b" "
+    elif variant == "float":
+        data = data.replace(b'"issued_mono_ns":1', b'"issued_mono_ns":1.0')
+    elif variant == "unknown":
+        data = data[:-1] + b',"ready":true}'
+    else:
+        data = data.replace(b'"account_operation_version":1', b'"account_operation_version":true')
+    with pytest.raises(wire.AccountProtocolError):
+        wire.decode_request(data)
+
+
+def test_codec_keeps_nonzero_signed_out_status_but_mints_no_completion_proof() -> None:
+    row = root_terminal()
+    decoded = wire.terminal(wire.canonical(row), operation(), "4" * 64)
+    assert decoded == row
+    client = HelperClient(SystemClock(), frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+    forged = OwnedAccountOperationResult("codex_cli", wire.canonical(row))
+    with pytest.raises(HelperHeldError, match="actual account operation result owner"):
+        client.account_result_bytes(forged)
+    with pytest.raises(HelperHeldError, match="actual account operation result owner"):
+        asyncio.run(
+            AccountCoreRpc(client.clock, frame_timeout_ms=1000).complete(forged, helper=client)
+        )
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("operation_id", "0" * 64),
+        ("account_id", "acc_" + "0" * 26),
+        ("start_nonce", "0" * 32),
+        ("core_dispatch_claim_sha256", "0" * 64),
+        ("cleanup", "UNCONFIRMED"),
+        ("effect", "REMOVED"),
+        ("root_claim_id", None),
+        ("phases", []),
+        ("home_custody_sha256", None),
+        ("home_outcome", "REMOVED_VERIFIED"),
+    ],
+)
+def test_terminal_refuses_foreign_or_unproven_positive_data(field: str, value: object) -> None:
+    row = root_terminal()
+    row[field] = value
+    with pytest.raises(wire.AccountProtocolError):
+        wire.terminal(wire.canonical(row), operation(), "4" * 64)
+
+
+def test_terminal_refuses_reordered_phases_and_missing_detector() -> None:
+    row = root_terminal()
+    phases = cast("list[dict[str, object]]", row["phases"])
+    phases.reverse()
+    with pytest.raises(wire.AccountProtocolError):
+        wire.terminal(wire.canonical(row), operation(), "4" * 64)
+    row = root_terminal()
+    cast("list[dict[str, object]]", row["phases"])[1]["detector_sha256"] = None
+    with pytest.raises(wire.AccountProtocolError):
+        wire.terminal(wire.canonical(row), operation(), "4" * 64)
+
+
+def test_decoded_or_copied_current_cannot_become_native_owned_current() -> None:
+    table = profiles()
+    profile = table.for_peer(1133)
+    rpc = AccountCoreRpc(SystemClock(), frame_timeout_ms=1000)
+    original = OwnedAccountCurrent(b"{}", operation())
+    for fabricated in (original, replace(original), copy.deepcopy(original)):
+        with pytest.raises(wire.AccountProtocolError):
+            rpc.owned(fabricated, profile, operation())
+
+
+def test_actual_wrong_native_uid_is_refused_before_core_directory_or_socket_io() -> None:
+    assert os.getresuid() != (1120, 1120, 1120)
+    with pytest.raises(HelperHeldError, match="Core STATUS observation unavailable"):
+        asyncio.run(AccountCoreRpc(SystemClock(), frame_timeout_ms=1000).current(operation()))
+
+
+def test_actual_nonroot_socketpair_cannot_mint_a_root_operation_session() -> None:
+    assert os.geteuid() != 0
+    left, right = socket.socketpair()
+    with left, right:
+        # The real socket's kernel credentials are never patched; no request bytes are sent.
+        with pytest.raises(HelperHeldError, match="root peer required"):
+            authenticate_root(left)
+        assert right.fileno() >= 0
+
+
+def test_missing_capture_and_registration_hold_without_model_budget_substitution() -> None:
+    table = profiles()
+    profile = table.for_peer(1133)
+    assert profile.outer_timeout_ms is not None
+    with pytest.raises(ProfileHeldError, match="registration unavailable"):
+        table.account_operation_profile(profile.provider)
+    with pytest.raises(ProfileError):
+        replace(profile, account_operation_timeout_ms=True)
+    with pytest.raises(ProfileError):
+        replace(profile, account_operation_timeout_ms=300001)
+
+
+def test_execution_rejects_foreign_clock_and_absent_registration_without_acquiring_slot() -> None:
+    table = profiles()
+    clock = SystemClock()
+    pool = SlotPool(table)
+    helper = HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+    rpc = AccountCoreRpc(clock, frame_timeout_ms=1000)
+    with pytest.raises(HelperHeldError, match="actual account operation owners"):
+        HelperAccountExecution(table, pool, helper, SystemClock(), current=rpc, budgets=rpc)
+    execution = HelperAccountExecution(table, pool, helper, clock, current=rpc, budgets=rpc)
+    with pytest.raises(ProfileHeldError, match="registration unavailable"):
+        asyncio.run(execution.execute(table.for_peer(1133), operation(), asyncio.Event()))
+    assert pool.snapshot().total == 0
+
+
+def test_cancellation_reaches_core_while_current_is_pending_before_any_root_request(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def exercise() -> None:
+        # Declared registration DATA enters only the pre-Root lifecycle. The patched
+        # current never returns an owned current, so no synthetic proof reaches Root.
+        table = profiles()
+        profile = table.for_peer(1131)
+        assert profile.logout is not None
+        assert profile.logout.argv is not None
+        assert profile.status_argv is not None
+        registration = AccountOperationRegistration(
+            ("LOGOUT", "REMOVE"),
+            profile.version,
+            profile.logout.argv,
+            "a" * 64,
+            "CLAUDE_AUTH_STATUS_JSON_V1",
+            profile.status_argv,
+            "STDOUT",
+            256,
+            "b" * 64,
+            "c" * 64,
+        )
+        profile = replace(
+            profile, account_operation_timeout_ms=30000, account_operation_registration=registration
+        )
+        table = replace(
+            table,
+            profiles=tuple(
+                profile if row.provider == profile.provider else row for row in table.profiles
+            ),
+        )
+        clock = SystemClock()
+        pool = SlotPool(table)
+        helper = HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+        rpc = AccountCoreRpc(clock, frame_timeout_ms=1000)
+        execution = HelperAccountExecution(table, pool, helper, clock, current=rpc, budgets=rpc)
+        current_entered, revoked = asyncio.Event(), asyncio.Event()
+        cancel = asyncio.Event()
+        issued = clock.monotonic_ns()
+        selected = operation(
+            provider_id=profile.provider,
+            issued_mono_ns=issued,
+            expires_mono_ns=issued + 30_000_000_000,
+        )
+
+        async def pending(value: wire.AccountOperationRequest) -> OwnedAccountCurrent:
+            assert value == selected
+            current_entered.set()
+            await revoked.wait()
+            raise HelperHeldError("declared DATA current revoked before Root")
+
+        async def revoke(value: wire.AccountOperationRequest, reason: str) -> None:
+            assert value == selected
+            assert reason == "CANCELLED"
+            revoked.set()
+
+        monkeypatch.setattr(rpc, "current", pending)
+        monkeypatch.setattr(rpc, "cancel", revoke)
+        task = asyncio.create_task(execution.execute(profile, selected, cancel))
+        try:
+            async with asyncio.timeout(3):
+                await current_entered.wait()
+                assert pool.snapshot().total == 1
+                cancel.set()
+                await revoked.wait()
+                with pytest.raises(HelperHeldError, match="before Root"):
+                    await task
+            assert pool.snapshot().total == 0
+            assert revoked.is_set()
+        finally:
+            revoked.set()
+            cancel.set()
+            await asyncio.gather(task, return_exceptions=True)
+
+    asyncio.run(exercise())
+
+
+def current_data() -> dict[str, object]:
+    request = operation()
+    return {
+        "format": "brain.account-operation.current.reply.v1",
+        "nonce": "1" * 32,
+        "request": wire.decode(request.bytes()),
+        "account_add_record_hash": "2" * 64,
+        "boot_id": request.boot_id,
+        "time_namespace": request.time_namespace,
+        "issued_mono_ns": request.issued_mono_ns,
+        "expires_mono_ns": request.expires_mono_ns,
+        "runner_uid": 1133,
+        "cli_uid": 1103,
+        "cli_version": "1.2.3",
+        "tree_sha256": "3" * 64,
+        "installation_sha256": "4" * 64,
+        "budget_policy_sha256": "5" * 64,
+        "release": {
+            "sv": "1.2.3",
+            "seq": 1,
+            "bundle_sha256": "6" * 64,
+            "table_sha256": "7" * 64,
+            "receipt_sha256": "8" * 64,
+        },
+        "stage": "PUBLISHED",
+    }
+
+
+def test_current_data_exact_original_domain_deadline_and_version_text_are_preserved() -> None:
+    row = current_data()
+    assert wire.current_reply(wire.canonical(row), "1" * 32, operation()) == row
+    # Parsing this DATA remains insufficient for AccountCoreRpc.owned (tested separately).
+    assert cast("dict[str, object]", row["release"])["sv"] == "1.2.3"
+
+
+@pytest.mark.parametrize(
+    ("field", "changed"),
+    [
+        ("nonce", "0" * 32),
+        ("runner_uid", 1131),
+        ("cli_uid", True),
+        ("boot_id", "22222222-2222-2222-2222-222222222222"),
+        ("time_namespace", "kernel-global"),
+        ("issued_mono_ns", 0),
+        ("expires_mono_ns", 2),
+        ("budget_policy_sha256", "not-a-hash"),
+        ("stage", "TERMINAL"),
+    ],
+)
+def test_current_data_refuses_any_foreign_native_binding_or_deadline(
+    field: str,
+    changed: object,
+) -> None:
+    row = current_data()
+    row[field] = changed
+    with pytest.raises(wire.AccountProtocolError):
+        wire.current_reply(wire.canonical(row), "1" * 32, operation())
+
+
+def test_current_release_version_is_native_version_text_not_wire_version_integer() -> None:
+    row = current_data()
+    cast("dict[str, object]", row["release"])["sv"] = 1
+    with pytest.raises(wire.AccountProtocolError):
+        wire.current_reply(wire.canonical(row), "1" * 32, operation())
+
+
+def test_fake_helper_facade_cannot_turn_decoded_data_into_native_completion() -> None:
+    clock = SystemClock()
+    rpc = AccountCoreRpc(clock, frame_timeout_ms=1000)
+
+    class Facade:
+        def __init__(self) -> None:
+            self.clock = clock
+            self.called = False
+
+        def account_result_bytes(self, _result: OwnedAccountOperationResult) -> bytes:
+            self.called = True
+            return wire.canonical(root_terminal())
+
+    facade = Facade()
+    forged = OwnedAccountOperationResult("codex_cli", b"{}")
+    with pytest.raises(wire.AccountProtocolError):
+        asyncio.run(rpc.complete(forged, helper=cast("HelperClient", facade)))
+    assert not facade.called
+
+
+def test_session_constructor_never_accepts_a_caller_socket_or_proof_flag() -> None:
+    with pytest.raises(HelperHeldError, match="actual account operation session factory"):
+        AccountOperationSession()
+
+
+def test_valid_unknown_cleanup_data_is_history_not_a_clean_completion() -> None:
+    row = root_terminal()
+    row.update(
+        disposition="UNKNOWN",
+        effect="UNKNOWN",
+        cleanup="UNCONFIRMED",
+        reason="CLEANUP_UNCONFIRMED",
+        phases=[],
+        home_outcome="UNKNOWN",
+    )
+    observed = wire.terminal(wire.canonical(row), operation(), "4" * 64)
+    assert observed["cleanup"] == "UNCONFIRMED"
+    assert observed["disposition"] == "UNKNOWN"
+    assert observed["effect"] == "UNKNOWN"
+    row["disposition"] = "COMPLETED"
+    with pytest.raises(wire.AccountProtocolError):
+        wire.terminal(wire.canonical(row), operation(), "4" * 64)
+
+
+@pytest.mark.parametrize("value", [True, 0, -1, 300001])
+def test_core_frame_bound_matches_actual_existing_transport_policy(value: int) -> None:
+    with pytest.raises(wire.AccountProtocolError):
+        AccountCoreRpc(SystemClock(), frame_timeout_ms=value)
+
+
+def test_registered_transport_bound_is_not_replaced_by_an_invented_five_second_cap() -> None:
+    clock = SystemClock()
+    rpc = AccountCoreRpc(clock, frame_timeout_ms=300000)
+    assert rpc.frame_timeout_ms == 300000
+
+
+def test_private_core_transport_cannot_become_an_unbounded_generic_protocol() -> None:
+    rpc = AccountCoreRpc(SystemClock(), frame_timeout_ms=1000)
+    with pytest.raises(wire.AccountProtocolError):
+        asyncio.run(rpc._exchange("STATUS", {}))
+
+
+def test_cancel_data_keeps_all_original_domain_deadline_and_correlation_fields() -> None:
+    selected = operation()
+    cancel = wire.AccountOperationCancel(selected, "DEADLINE")
+    decoded = wire.decode_cancel(cancel.bytes())
+    assert decoded.request == selected
+    assert decoded.reason == "DEADLINE"
+    row = wire.decode(cancel.bytes())
+    for name in ("boot_id", "time_namespace", "issued_mono_ns", "expires_mono_ns"):
+        assert row[name] == getattr(selected, name)
+    row["reason"] = "SIGNED_OUT"
+    with pytest.raises(wire.AccountProtocolError):
+        wire.decode_cancel(wire.canonical(row))
+
+
+def test_public_result_decoding_does_not_mint_native_root_provenance() -> None:
+    row = root_terminal()
+    row.update(format="brain.account-operation.result.v1", root_terminal_sha256="8" * 64)
+    data = wire.canonical(row)
+    assert wire.decode_result(data, operation(), "4" * 64) == row
+    actual = HelperClient(SystemClock(), frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+    forged = OwnedAccountOperationResult("codex_cli", data)
+    with pytest.raises(HelperHeldError, match="actual account operation result owner"):
+        actual.account_result_bytes(forged)
+
+
+@pytest.mark.parametrize("uncertain", ["neither", "core", "root"])
+def test_cancellation_fanout_does_not_wait_core_ack_before_owned_root_cancel(
+    uncertain: str,
+) -> None:
+    async def exercise() -> None:
+        # Pure lifecycle DATA: strings cannot enter a HelperClient result registry.
+        # This witnesses scheduling/containment, never native Root or Core authority.
+        entered, cancel_sent, release_ack, core_done = (asyncio.Event() for _ in range(4))
+
+        async def core_revoke() -> None:
+            entered.set()
+            await release_ack.wait()
+            core_done.set()
+            if uncertain == "core":
+                raise HelperHeldError("declared DATA Core ACK uncertain")
+
+        async def owned_root_cancel() -> str:
+            await entered.wait()
+            cancel_sent.set()
+            if uncertain == "root":
+                raise HelperHeldError("declared DATA Root cleanup uncertain")
+            return "declared DATA physical fact"
+
+        task = asyncio.create_task(_cancel_fanout(core_revoke(), owned_root_cancel()))
+        try:
+            async with asyncio.timeout(3):
+                await cancel_sent.wait()
+                assert not release_ack.is_set()
+                assert not task.done()
+                release_ack.set()
+                if uncertain == "root":
+                    with pytest.raises(HelperHeldError, match="Root cleanup uncertain"):
+                        await task
+                else:
+                    physical, core_confirmed = await task
+                    assert physical == "declared DATA physical fact"
+                    assert core_confirmed is (uncertain != "core")
+                assert core_done.is_set()
+        finally:
+            release_ack.set()
+            await asyncio.gather(task, return_exceptions=True)
+
+    asyncio.run(exercise())
+
+
+# ROOT-UID-REGISTRATION-01: complete shared rows below are DECLARED DATA ONLY.
+# Fake capture/source hashes and dummy commands never become actual approved captures,
+# installed observations, Root effects, native owner receipts or production eligibility.
+_PARITY = {
+    "claude_cli": (1131, "CLAUDE_AUTH_STATUS_JSON_V1", "STDOUT", 256),
+    "codex_cli": (1133, "CODEX_LOGIN_STATUS_TEXT_V1", "STDERR", 256),
+    "grok_cli": (1134, "GROK_MODELS_TEXT_V1", "STDOUT", 0),
+}
+
+
+def _same_registration_data(provider: str) -> tuple[dict[str, object], ProfileTable]:
+    from trader_safebox.attestd import spawn_profile as parser  # noqa: PLC0415 - append-only parity imports preserve original77 cases.
+
+    table = profiles()
+    uid, identifier, stream, status = _PARITY[provider]
+    selected = table.for_peer(uid)
+    row: dict[str, object] = {
+        "account_operation_timeout_ms": 30000,
+        "account_operation_registration": {
+            "purposes": ["LOGOUT", "REMOVE"],
+            "cli_version": selected.version,
+            "logout": {"argv": ["unit-logout-no-real-cli"], "capture_sha256": "a" * 64},
+            "verifier": {
+                "parser_id": identifier,
+                "status_argv": ["unit-status-no-real-cli"],
+                "stream": stream,
+                "signed_out_wait_status": status,
+                "capture_sha256": "b" * 64,
+                "parser_source_sha256": "c" * 64,
+            },
+        },
+    }
+    registration = parser._operation_registration(row["account_operation_registration"])
+    selected = replace(
+        selected,
+        logout=parser.LogoutRow(("unit-logout-no-real-cli",)),
+        status_argv=("unit-status-no-real-cli",),
+        account_operation_timeout_ms=30000,
+        account_operation_registration=registration,
+    )
+    return row, replace(
+        table,
+        profiles=tuple(selected if item.provider == provider else item for item in table.profiles),
+    )
+
+
+@pytest.mark.parametrize("provider", ["claude_cli", "codex_cli", "grok_cli"])
+def test_same_complete_declared_row_passes_root_and_uid_without_minting_approval(
+    provider: str,
+) -> None:
+    from deploy.router import brain_account_operations as root  # noqa: PLC0415 - TEST-only pure Root API parity, not production crossimport.
+
+    row, table = _same_registration_data(provider)
+    selected = table.account_operation_profile(provider)
+    actual = root.registered_profile(provider, selected.profile.version, row)
+    assert actual.provider == selected.profile.provider
+    assert actual.version == selected.profile.version
+    assert actual.timeout_ms == selected.timeout_ms
+    assert actual.purposes == selected.registration.purposes
+    assert actual.logout_sha256 == selected.registration.logout_registration_sha256
+    assert actual.verifier_sha256 == selected.registration.verifier_registration_sha256
+    assert actual.verifier["parser_id"] == selected.registration.parser_id == _PARITY[provider][1]
+    assert actual.verifier["signed_out_wait_status"] == selected.registration.signed_out_wait_status
+    # The real fixture table still has NO registration; this DATA row cannot update it.
+    assert profiles().for_peer(_PARITY[provider][0]).account_operation_registration is None
+
+
+@pytest.mark.parametrize("provider", ["claude_cli", "codex_cli", "grok_cli"])
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "legacy-id",
+        "foreign-id",
+        "stream",
+        "wait-bool",
+        "wait-wrong",
+        "version",
+        "capture",
+        "unknown-field",
+    ],
+)
+def test_same_malformed_registration_is_refused_by_both_independent_parsers(
+    provider: str, fault: str
+) -> None:
+    from deploy.router import brain_account_operations as root  # noqa: PLC0415 - TEST-only pure Root API parity.
+
+    from trader_safebox.attestd import spawn_profile as parser  # noqa: PLC0415 - full parser, never direct proof construction.
+
+    row, table = _same_registration_data(provider)
+    selected = table.account_operation_profile(provider).profile
+    data = copy.deepcopy(row)
+    registration = cast("dict[str, object]", data["account_operation_registration"])
+    verifier = cast("dict[str, object]", registration["verifier"])
+    if fault == "legacy-id":
+        verifier["parser_id"] = {
+            "claude_cli": "CLAUDE_AUTH_STATUS_JSON",
+            "codex_cli": "CODEX_LOGIN_STATUS",
+            "grok_cli": "GROK_MODELS_STATUS",
+        }[provider]
+    elif fault == "foreign-id":
+        verifier["parser_id"] = _PARITY["grok_cli" if provider != "grok_cli" else "claude_cli"][1]
+    elif fault == "stream":
+        verifier["stream"] = "STDERR" if _PARITY[provider][2] == "STDOUT" else "STDOUT"
+    elif fault == "wait-bool":
+        verifier["signed_out_wait_status"] = False
+    elif fault == "wait-wrong":
+        verifier["signed_out_wait_status"] = 0 if _PARITY[provider][3] else 256
+    elif fault == "version":
+        registration["cli_version"] = "unit-foreign-version"
+    elif fault == "capture":
+        verifier["capture_sha256"] = "not-a-capture-hash"
+    else:
+        verifier["approved"] = True
+    with pytest.raises(root.OperationRefusedError):
+        root.registered_profile(provider, selected.version, data)
+    with pytest.raises(ProfileError):
+        replace(
+            selected, account_operation_registration=parser._operation_registration(registration)
+        )
+
+
+@pytest.mark.parametrize("provider", ["claude_cli", "codex_cli", "grok_cli"])
+@pytest.mark.parametrize("fault", ["none", "legacy-id", "foreign-id", "digest", "wait"])
+def test_actual_registered_detector_predicate_rejects_mismatched_root_result_data(
+    provider: str, fault: str
+) -> None:
+    _row, table = _same_registration_data(provider)
+    registered = table.account_operation_profile(provider)
+    clock = SystemClock()
+    helper = HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+    rpc = AccountCoreRpc(clock, frame_timeout_ms=1000)
+    execution = HelperAccountExecution(
+        table, SlotPool(table), helper, clock, current=rpc, budgets=rpc
+    )
+    metadata = root_terminal()
+    metadata["provider_id"] = provider
+    phase = cast("list[dict[str, object]]", metadata["phases"])[1]
+    phase["detector_id"] = registered.registration.parser_id
+    phase["detector_sha256"] = registered.registration.verifier_registration_sha256
+    terminal = cast("dict[str, object]", phase["terminal"])
+    terminal["wait_status"] = registered.registration.signed_out_wait_status
+    if fault == "legacy-id":
+        phase["detector_id"] = {
+            "claude_cli": "CLAUDE_AUTH_STATUS_JSON",
+            "codex_cli": "CODEX_LOGIN_STATUS",
+            "grok_cli": "GROK_MODELS_STATUS",
+        }[provider]
+    elif fault == "foreign-id":
+        phase["detector_id"] = _PARITY["grok_cli" if provider != "grok_cli" else "claude_cli"][1]
+    elif fault == "digest":
+        phase["detector_sha256"] = "0" * 64
+    elif fault == "wait":
+        terminal["wait_status"] = 0 if registered.registration.signed_out_wait_status else 256
+    if fault == "none":
+        execution._check_registered_verifier(metadata, registered)
+        assert not helper._held
+    else:
+        with pytest.raises(HelperHeldError, match="registered verifier differs"):
+            execution._check_registered_verifier(metadata, registered)
+        assert helper._held
+    # Even accepted pure predicate DATA cannot enter actual Core completion.
+    forged = OwnedAccountOperationResult(provider, wire.canonical(metadata))
+    with pytest.raises(HelperHeldError, match="actual account operation result owner"):
+        helper.account_result_bytes(forged)

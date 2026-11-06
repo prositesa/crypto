@@ -1,0 +1,30 @@
+{
+  "status": "AUTHOR_STATIC_PROOF_NOT_INDEPENDENT_REVIEW",
+  "changed_paths_only": [
+    "src/trader_safebox/attestd/helper_client.py",
+    "tests/safebox/attestd/test_helper_client.py"
+  ],
+  "other10_byteexact": true,
+  "lookup_clock_exact_after_only_new_postconnect_current_time_guard_and_remaining_timeout_normalization": true,
+  "original_before_correlation_reference_unchanged": true,
+  "all_other_helper_named_nodes_AST_exact": true,
+  "normal_connect_measure_RUN_STATUS_CLOCK41harness_unchanged": true,
+  "whole_old_test_named_nodes_AST_exact": true,
+  "old_assert_occurrences": 79,
+  "current_assert_occurrences": 96,
+  "all_old_asserts_retained": true,
+  "new_selectors": [
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_clock_spent_connect_keeps_original_timer_during_real_blocked_socket_send",
+      "AST_cases": 1
+    },
+    {
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_lookup_clock_refuses_expired_or_rolled_back_connect_before_request_write",
+      "AST_cases": 2
+    }
+  ],
+  "reserved_request": false,
+  "new_cases_AST_only": 3,
+  "delta_added_deleted": 163,
+  "native": "UNRUN"
+}

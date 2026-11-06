@@ -1,0 +1,14 @@
+{
+  "failed7_only": [
+    "tests/unit/brain/test_account_operation_control.py::test_already_received_cancel_is_dispatched_before_completed_result_notification",
+    "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[account_id]",
+    "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[context_sha256]",
+    "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[operation_id]",
+    "tests/unit/brain/test_account_operation_control.py::test_foreign_cancel_never_cancels_the_owned_operation[start_nonce]",
+    "tests/unit/brain/test_account_operation_control.py::test_second_run_is_refused_without_losing_or_replacing_owned_task",
+    "tests/unit/brain/test_account_operation_control.py::test_shutdown_waits_for_the_owned_operation_without_a_positive_ack"
+  ],
+  "AST_selector_function_presence": true,
+  "reserved_request_absent": true,
+  "unconfirmed_result_control": "Already passed and unchanged, raises RuntimeError before modified literal; not rerun without newcause."
+}

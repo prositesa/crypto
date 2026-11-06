@@ -1,0 +1,56 @@
+{
+  "state": "CACHE_SOURCE_STATIC_AND_ACTUAL_AST_COMPANION_ONLY; native/full architecture UNRUN",
+  "pins": {
+    "tests/architecture/rules/scope_sb.py": "f53135b25e916bb37b48677092f320cb5b682e6debd926a804adb8e8a0fc0023",
+    "tests/architecture/rules/scope_brain.py": "1563e4c2c28c414b909f7744248fca4d5b23a1e96831764bb245c3e808b59a4b"
+  },
+  "new_grant_rows": 3,
+  "actual_call_sites": 4,
+  "ungranted_after": 0,
+  "packages_and_all_PINNED_AST_and_functions_unchanged": true,
+  "exact_new_grants": [
+    [
+      "src/trader_safebox/attestd/account_core_rpc.py",
+      "SCOPE-NET",
+      "calls sock_connect"
+    ],
+    [
+      "src/trader_safebox/attestd/account_core_rpc.py",
+      "SCOPE-NET",
+      "calls sock_sendall"
+    ],
+    [
+      "src/trader_harness/supervisor/account_control.py",
+      "SCOPE-NET",
+      "calls open_unix_connection"
+    ]
+  ],
+  "negative_source_mutations": [
+    {
+      "mutation": "same actual AST at foreign file",
+      "source": "src/trader_safebox/attestd/account_core_rpc.py",
+      "refused": true
+    },
+    {
+      "mutation": "same actual AST at foreign file",
+      "source": "src/trader_harness/supervisor/account_control.py",
+      "refused": true
+    },
+    {
+      "mutation": "import socket",
+      "expected_rule": "SCOPE-NET",
+      "refused": true
+    },
+    {
+      "mutation": "import cryptography",
+      "expected_rule": "SCOPE-CRED",
+      "refused": true
+    },
+    {
+      "mutation": "import subprocess",
+      "expected_rule": "SCOPE-PROC",
+      "refused": true
+    }
+  ],
+  "not_proven": "No runtime wrong-peer/path/purpose, real topology, native architecture, releaseclassification receipts, integrated acceptance or phase closure inferred from AST tests."
+}

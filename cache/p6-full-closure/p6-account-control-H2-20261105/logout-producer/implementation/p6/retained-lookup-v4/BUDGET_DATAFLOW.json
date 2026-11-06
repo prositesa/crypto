@@ -1,0 +1,18 @@
+{
+  "format": "brain.runtime-policy.v1",
+  "protected_path": "/run/brain/runtime-policy.json",
+  "flow": "RootPolicy._clock_budgets / _decode_clock_budgets -> production_from_paths.clock_limits -> actual _LeasedPolicy.policy -> original receive/start bounded helper lookup -> SAME absolute operator/peer/prefix/reply cap",
+  "fields": [
+    "attestd_frame_timeout_ms",
+    "helper_cleanup_timeout_ms"
+  ],
+  "deadline": "min(original_receive_deadline, original_receive_start + actual protected frame budget); no reset; native rollback checks across helper/operator/reply",
+  "cleanup": "actual protected cleanup allowance solely observer containment, no metadata acceptance extension",
+  "unchanged_dependency_pins": {
+    "deploy/router/brain_root_policy.py": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33",
+    "deploy/router/brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+    "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+    "deploy/router/supervisor_image.py": "5a606e3356aac209e4ae000025f5923aadd6cf814faa0de1d448fe02ab32b860"
+  },
+  "supervisor_image_edit_required": false
+}

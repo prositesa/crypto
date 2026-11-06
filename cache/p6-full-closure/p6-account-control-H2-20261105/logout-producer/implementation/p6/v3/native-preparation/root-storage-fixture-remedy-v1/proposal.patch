@@ -1,0 +1,11 @@
+--- a/tests/unit/deploy/test_brain_account_operation_lifecycle.py
++++ b/tests/unit/deploy/test_brain_account_operation_lifecycle.py
+@@ -119,7 +119,7 @@
+             parent, name, {"format": "storage-fixture.v1", "data": "known-answer"}
+         )
+         assert homes._read(parent, name, 0) == original
+-        with pytest.raises(FileExistsError):
++        with pytest.raises(homes.AccountHeldError, match=r"^ACCOUNT_RECORD_ALREADY_EXISTS$"):
+             homes._publish_new(parent, name, {"format": "storage-fixture.v1", "data": "changed"})
+         assert homes._read(parent, name, 0) == original
+         owned = os.dup(parent)

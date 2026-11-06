@@ -1,0 +1,48 @@
+{
+  "status": "BOUNDED_SOURCE_MANIFEST_REFRESH_REVIEW_ZERO_FINDINGS_NATIVE_TW1_UNRUN",
+  "reviewer": "UID independent readonly manifest inventory/hash review; no source/code review repeat",
+  "union_map_sha256": "6ebdd23540211258c4af08e7002136064380983f2ca91b47b849b664d9a18ed1",
+  "base_MANIFEST_sha256": "d0f0fa0267e587739da762f505d31ff36318649ba927837d22a41e320392618a",
+  "draft_MANIFEST_sha256": "dc59752ee158fb5acb16e09d413b4b9d46f40a6d346d0bce661f66d94acae9ec",
+  "counts": {
+    "old": 291,
+    "new": 295,
+    "changed_FILE_hashes": 6,
+    "added_FILE_members": 4,
+    "removed_members": 0
+  },
+  "changed_FILE_rows": {
+    "src/trader_safebox/attestd/protocol.py": "7ec3a7be956cf4d08043f1951d363506262e83d0ce3966cff54b343d13113f78",
+    "src/trader_safebox/attestd/spawn_profile.py": "0f472e3162eff78fa70d416bd4bf98d8d71beb231773a44ac394b61d8a45e956",
+    "src/trader_safebox/attestd/data/deciders.toml": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+    "src/trader_safebox/attestd/server.py": "df80425e06245bad73edb3899acf0170a31f7c7af5419ad5c488e94843820d85",
+    "src/trader_safebox/attestd/helper_client.py": "e8aa42aed5082c00d1f8bbc7e3e47081677a8962dd159ef26f1bfa1beae02b61",
+    "src/trader_safebox/attestd/runtime.py": "f53e567ea1f4d51509f07996cc6dc3544f68d86a5dad641837d99a3c8a995929"
+  },
+  "added_FILE_rows": {
+    "tests/safebox/attestd/test_account_execution.py": "f98bf8539161f3e1a964b77b0a9c30a903d198cc950b392ae40be97d8a193046",
+    "src/trader_safebox/attestd/account_protocol.py": "41ba13dfa42e5725358b1008f3f8c6d3b7574ee9856ef4f0594c7e9290904cd3",
+    "src/trader_safebox/attestd/account_execution.py": "ae65a151abb8672a105ca3c866e86f690045553c15297eb6d1bb57677863cc72",
+    "src/trader_safebox/attestd/account_core_rpc.py": "0ee913881dd0e518dc392b2b5f0f9f7e0fb71e4b8133e6bd9d8a826afa8628c2"
+  },
+  "verified": {
+    "all_nonfile_metadata_PIN_INVARIANT_deps_exact": true,
+    "all_old_rows_other_than_six_FILE_sha_exact": true,
+    "no_kind_or_path_relaxation": true,
+    "virtual_exact_frozen43_safeBox_member_inventory_and_all_memberhashes": true,
+    "all43_selected_sources_rechecked": true
+  },
+  "helper_overlay_exclusion": {
+    "not_silently_integrated": true,
+    "helper_current_manifest": "e8aa42aed5082c00d1f8bbc7e3e47081677a8962dd159ef26f1bfa1beae02b61",
+    "helper_new_packet": "dec352ce6ff9ec7bf444c8c93fe2719d2fab726b3c38936b45a365091a1f3ae8",
+    "later_required": "If Root adopts separatehelper-nostart-v1 into laterunion44, update EXACT existing2 FILE hashes helper_client.py and WHOLE test_helper_client.py(dcd0dc70). Neither is newmember, so count remains295 unless other actualchanges. Requires finalassembledsourceCAS and nativeTW1."
+  },
+  "limitations": [
+    "This validates literal membership/hashes against virtual frozen43 only; not nativeTW1/scanner or source acceptance.",
+    "Root final test_image_context/sourceREADY/image SOURCE_FILES/BAKED/wheel/alias closure pending; excludedunitdeployfixture doesnot changeSafeBoxmembership but actualimagequalification stillmandatory.",
+    "Permission-widening Scope2 companion classification/grantsreceipts/currentassembledarchitecture/fullgates/review/release/deploy/wholephase OPEN.",
+    "No new helperdelta adoption, no actual sourceTree or manifest edits, no native/import/tests executed."
+  ],
+  "findings": []
+}

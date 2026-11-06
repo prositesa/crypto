@@ -1,0 +1,396 @@
+{
+  "status": "SOURCE_BASIS_ONLY_PREPARED_NOT_NATIVE_OR_PRODUCT_ACCEPTANCE",
+  "source_basis": {
+    "base_head": "b0f3b709f397889e97eae72ac3fb000170361423",
+    "base_archive_sha256": "f73d1d01ee53071eaf2b01df5e7cc4197678fec8b6a78dea946935bc660eeda0",
+    "base_manifest_sha256": "95ed76c5beb1f509c3c6882fdaf514a8bba29f87e8549229019c5b43efc9ff24",
+    "base_files": 2271,
+    "base_zip_extra_directory_entries": 183,
+    "base_source_zip_manifest_files_byteexact_prepost": true
+  },
+  "E11_V2": {
+    "SOURCE_READY_sha256": "dfc73243b25b4bd0bbc23613434146866fa44172d1b662eeb79c9c2d5dcf9e4a",
+    "FREEZE_sha256": "a44318326e39e941d2274ff4f934bf857016bb78fc05330b4e4ef23c4b503017",
+    "all16_overlay_pins": {
+      "src/trader/agent/brain/accounts.py": "911885d035b04485071f918b8a5d9b3c414c6daebaadbb35669e15701aa69931",
+      "src/trader/agent/brain/runtime.py": "c5c9b72609f813650f411c5c730fdc7de585f85fbcca213d0fba8b85eadd90a4",
+      "src/trader/sys/service/brain.py": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6",
+      "src/trader/sys/service/brain_account_context.py": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b",
+      "src/trader/sys/service/brain_account_operation.py": "9bfa7e3fb01cbbcdd834f8863f4337039d0a6e43cd70f07997dc2c6852f08389",
+      "src/trader/sys/service/brain_admin.py": "18b5ae0c0018216502efee2d9045ec3de765d483db321c27f5ac4aa6c46ec43b",
+      "src/trader/sys/service/brain_installation.py": "08a6e90408da824d850e1678ecb61afa984f9fdfb26254801c451a8314649b58",
+      "src/trader/sys/service/brain_status_listener.py": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+      "src/trader/sys/service/brain_status_rpc.py": "87e0c8cc71d2ec28b5fd79a74d51f0f7c5d7aaf001305bd946846302d6536d12",
+      "src/trader/sys/service/server.py": "4297dd2921299989fe9c1b53fd31ab3c6701bfa11226e25e8899d519f57117ce",
+      "src/trader_domain/brain_adminwire.py": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b",
+      "src/trader_domain/brain_records.py": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99",
+      "src/trader_domain/brain_wire.py": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682",
+      "tests/unit/brain/test_account_operation_current_rpc.py": "e57958f64b768d5d39b0604e8208c58d96d39f74226b9ef27b794cbaa385f7a8",
+      "tests/unit/brain/test_account_operation_journal.py": "172a701e14f8db9bd061c7883a62cd475a5c77a2ae818502b767494b9de97ef3",
+      "tests/unit/brain/test_account_operation_wire.py": "be51cfd076c8fe95d70166ad9e421227b17ee1d9e2c124473c3949aeeedbbc04"
+    },
+    "frozen_inputs_unchanged_prepost": true
+  },
+  "assemblies": {
+    "remedy-core-v2": {
+      "folder": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\v2\\native-source-basis-b0f\\remedy-core-v2",
+      "manifest_sha256": "f96c9169d7d465e6677f43432550cf3908bf91e8a40f3a1b3db9c90bf3335138",
+      "archive_sha256": "89b48de21804acbc264e68d9c3e9da4dbdff23e1726e0e691a6295ccb90cee18",
+      "files": 2275,
+      "description": "All frozen E11V2 sixteen paths incl whole89 tests, no other overlays.",
+      "changed_vs_base": {
+        "src/trader/agent/brain/accounts.py": {
+          "base_sha256": "c79b51db72831cc7768993e40443e6c13760d425913636557be2a1347746a728",
+          "composed_sha256": "911885d035b04485071f918b8a5d9b3c414c6daebaadbb35669e15701aa69931"
+        },
+        "src/trader/agent/brain/runtime.py": {
+          "base_sha256": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+          "composed_sha256": "c5c9b72609f813650f411c5c730fdc7de585f85fbcca213d0fba8b85eadd90a4"
+        },
+        "src/trader/sys/service/brain.py": {
+          "base_sha256": "857b88d326fd6c9634a14cb4f7beffa78a28424416a958c4a657894a96d9c8c8",
+          "composed_sha256": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6"
+        },
+        "src/trader/sys/service/brain_account_context.py": {
+          "base_sha256": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+          "composed_sha256": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b"
+        },
+        "src/trader/sys/service/brain_admin.py": {
+          "base_sha256": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080",
+          "composed_sha256": "18b5ae0c0018216502efee2d9045ec3de765d483db321c27f5ac4aa6c46ec43b"
+        },
+        "src/trader/sys/service/brain_installation.py": {
+          "base_sha256": "55ae3f2eb211cd13dcafc876a34a6b47fd62f2836048762fd5f5c1e3aff62536",
+          "composed_sha256": "08a6e90408da824d850e1678ecb61afa984f9fdfb26254801c451a8314649b58"
+        },
+        "src/trader/sys/service/brain_status_rpc.py": {
+          "base_sha256": "56b3f76a2cde0a42f95b87418c983511ef9d76a03372832e7f71154e87d8ec7e",
+          "composed_sha256": "87e0c8cc71d2ec28b5fd79a74d51f0f7c5d7aaf001305bd946846302d6536d12"
+        },
+        "src/trader/sys/service/server.py": {
+          "base_sha256": "3cb70473d3b9e67744900e35fc1f9953fec48ec1c8dee17b30246e0ae6c262c6",
+          "composed_sha256": "4297dd2921299989fe9c1b53fd31ab3c6701bfa11226e25e8899d519f57117ce"
+        },
+        "src/trader_domain/brain_adminwire.py": {
+          "base_sha256": "4b6d3597937728e827e859ae2140bc28f476fcb6085907db454e86052077b786",
+          "composed_sha256": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b"
+        },
+        "src/trader_domain/brain_records.py": {
+          "base_sha256": "34283768c811cabc9ad03709daf808e189b1643e0e83e17a85633aa49803e72e",
+          "composed_sha256": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99"
+        },
+        "src/trader_domain/brain_wire.py": {
+          "base_sha256": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+          "composed_sha256": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682"
+        },
+        "src/trader/sys/service/brain_account_operation.py": {
+          "base_sha256": null,
+          "composed_sha256": "9bfa7e3fb01cbbcdd834f8863f4337039d0a6e43cd70f07997dc2c6852f08389"
+        },
+        "tests/unit/brain/test_account_operation_current_rpc.py": {
+          "base_sha256": null,
+          "composed_sha256": "e57958f64b768d5d39b0604e8208c58d96d39f74226b9ef27b794cbaa385f7a8"
+        },
+        "tests/unit/brain/test_account_operation_journal.py": {
+          "base_sha256": null,
+          "composed_sha256": "172a701e14f8db9bd061c7883a62cd475a5c77a2ae818502b767494b9de97ef3"
+        },
+        "tests/unit/brain/test_account_operation_wire.py": {
+          "base_sha256": null,
+          "composed_sha256": "be51cfd076c8fe95d70166ad9e421227b17ee1d9e2c124473c3949aeeedbbc04"
+        }
+      }
+    },
+    "old-core-v1": {
+      "folder": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\v2\\native-source-basis-b0f\\old-core-v1",
+      "manifest_sha256": "7fa7f9c5117720f8fc33ec040ecf72763ba8ed177afaecb3fd95527d6e1d5bdb",
+      "archive_sha256": "6f561f8494a45124047d5b3e6a43c88a4ba7a84da34a65bc9bafa37bf7260d84",
+      "files": 2275,
+      "description": "All remedy inputs except exact four V1 producers owner/publisher/runtime/admin. NOT valid late-cancel causal baseline because new retire API absent.",
+      "changed_vs_base": {
+        "src/trader/agent/brain/accounts.py": {
+          "base_sha256": "c79b51db72831cc7768993e40443e6c13760d425913636557be2a1347746a728",
+          "composed_sha256": "911885d035b04485071f918b8a5d9b3c414c6daebaadbb35669e15701aa69931"
+        },
+        "src/trader/agent/brain/runtime.py": {
+          "base_sha256": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+          "composed_sha256": "2a6e369c2f018660cf06840886e7bb73f4e7dec734a13eda46708ce061e86637"
+        },
+        "src/trader/sys/service/brain.py": {
+          "base_sha256": "857b88d326fd6c9634a14cb4f7beffa78a28424416a958c4a657894a96d9c8c8",
+          "composed_sha256": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6"
+        },
+        "src/trader/sys/service/brain_account_context.py": {
+          "base_sha256": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+          "composed_sha256": "3773dda0dbb7bcfd4b88d3adaf7c827416ecdc2065b2c84c451706b1e06452d6"
+        },
+        "src/trader/sys/service/brain_admin.py": {
+          "base_sha256": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080",
+          "composed_sha256": "725d5be426a89978b3baeb2c7176c06ccf94ad66c1eddd12cd4c5b0c0c8c8a3f"
+        },
+        "src/trader/sys/service/brain_installation.py": {
+          "base_sha256": "55ae3f2eb211cd13dcafc876a34a6b47fd62f2836048762fd5f5c1e3aff62536",
+          "composed_sha256": "08a6e90408da824d850e1678ecb61afa984f9fdfb26254801c451a8314649b58"
+        },
+        "src/trader/sys/service/brain_status_rpc.py": {
+          "base_sha256": "56b3f76a2cde0a42f95b87418c983511ef9d76a03372832e7f71154e87d8ec7e",
+          "composed_sha256": "87e0c8cc71d2ec28b5fd79a74d51f0f7c5d7aaf001305bd946846302d6536d12"
+        },
+        "src/trader/sys/service/server.py": {
+          "base_sha256": "3cb70473d3b9e67744900e35fc1f9953fec48ec1c8dee17b30246e0ae6c262c6",
+          "composed_sha256": "4297dd2921299989fe9c1b53fd31ab3c6701bfa11226e25e8899d519f57117ce"
+        },
+        "src/trader_domain/brain_adminwire.py": {
+          "base_sha256": "4b6d3597937728e827e859ae2140bc28f476fcb6085907db454e86052077b786",
+          "composed_sha256": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b"
+        },
+        "src/trader_domain/brain_records.py": {
+          "base_sha256": "34283768c811cabc9ad03709daf808e189b1643e0e83e17a85633aa49803e72e",
+          "composed_sha256": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99"
+        },
+        "src/trader_domain/brain_wire.py": {
+          "base_sha256": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+          "composed_sha256": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682"
+        },
+        "src/trader/sys/service/brain_account_operation.py": {
+          "base_sha256": null,
+          "composed_sha256": "a5b8ceee9ce78caf1ead3364f810041c890d4b1202c005c3cac7ccf3a6132b99"
+        },
+        "tests/unit/brain/test_account_operation_current_rpc.py": {
+          "base_sha256": null,
+          "composed_sha256": "e57958f64b768d5d39b0604e8208c58d96d39f74226b9ef27b794cbaa385f7a8"
+        },
+        "tests/unit/brain/test_account_operation_journal.py": {
+          "base_sha256": null,
+          "composed_sha256": "172a701e14f8db9bd061c7883a62cd475a5c77a2ae818502b767494b9de97ef3"
+        },
+        "tests/unit/brain/test_account_operation_wire.py": {
+          "base_sha256": null,
+          "composed_sha256": "be51cfd076c8fe95d70166ad9e421227b17ee1d9e2c124473c3949aeeedbbc04"
+        }
+      }
+    },
+    "late-cancel-old-owner-v2-publisher": {
+      "folder": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\v2\\native-source-basis-b0f\\late-cancel-old-owner-v2-publisher",
+      "manifest_sha256": "6d8192b3afe1d1dd3c233e678772b51c9147bc8ab1bd490d64c1b503a1bd3b5d",
+      "archive_sha256": "2d83e3a82ddedb155283859f48dc7445657d9ca8d963c79a6d8d377eb737ecb2",
+      "files": 2275,
+      "description": "Root-approved narrow prerequisite composition: old V1 owner/runtime/admin plus genuine V2 publisher, all other current inputs. NOT actual old-four production. Original cancel_request reached after real retirement, no MissingAPI witness.",
+      "changed_vs_base": {
+        "src/trader/agent/brain/accounts.py": {
+          "base_sha256": "c79b51db72831cc7768993e40443e6c13760d425913636557be2a1347746a728",
+          "composed_sha256": "911885d035b04485071f918b8a5d9b3c414c6daebaadbb35669e15701aa69931"
+        },
+        "src/trader/agent/brain/runtime.py": {
+          "base_sha256": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+          "composed_sha256": "2a6e369c2f018660cf06840886e7bb73f4e7dec734a13eda46708ce061e86637"
+        },
+        "src/trader/sys/service/brain.py": {
+          "base_sha256": "857b88d326fd6c9634a14cb4f7beffa78a28424416a958c4a657894a96d9c8c8",
+          "composed_sha256": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6"
+        },
+        "src/trader/sys/service/brain_account_context.py": {
+          "base_sha256": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+          "composed_sha256": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b"
+        },
+        "src/trader/sys/service/brain_admin.py": {
+          "base_sha256": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080",
+          "composed_sha256": "725d5be426a89978b3baeb2c7176c06ccf94ad66c1eddd12cd4c5b0c0c8c8a3f"
+        },
+        "src/trader/sys/service/brain_installation.py": {
+          "base_sha256": "55ae3f2eb211cd13dcafc876a34a6b47fd62f2836048762fd5f5c1e3aff62536",
+          "composed_sha256": "08a6e90408da824d850e1678ecb61afa984f9fdfb26254801c451a8314649b58"
+        },
+        "src/trader/sys/service/brain_status_rpc.py": {
+          "base_sha256": "56b3f76a2cde0a42f95b87418c983511ef9d76a03372832e7f71154e87d8ec7e",
+          "composed_sha256": "87e0c8cc71d2ec28b5fd79a74d51f0f7c5d7aaf001305bd946846302d6536d12"
+        },
+        "src/trader/sys/service/server.py": {
+          "base_sha256": "3cb70473d3b9e67744900e35fc1f9953fec48ec1c8dee17b30246e0ae6c262c6",
+          "composed_sha256": "4297dd2921299989fe9c1b53fd31ab3c6701bfa11226e25e8899d519f57117ce"
+        },
+        "src/trader_domain/brain_adminwire.py": {
+          "base_sha256": "4b6d3597937728e827e859ae2140bc28f476fcb6085907db454e86052077b786",
+          "composed_sha256": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b"
+        },
+        "src/trader_domain/brain_records.py": {
+          "base_sha256": "34283768c811cabc9ad03709daf808e189b1643e0e83e17a85633aa49803e72e",
+          "composed_sha256": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99"
+        },
+        "src/trader_domain/brain_wire.py": {
+          "base_sha256": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+          "composed_sha256": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682"
+        },
+        "src/trader/sys/service/brain_account_operation.py": {
+          "base_sha256": null,
+          "composed_sha256": "a5b8ceee9ce78caf1ead3364f810041c890d4b1202c005c3cac7ccf3a6132b99"
+        },
+        "tests/unit/brain/test_account_operation_current_rpc.py": {
+          "base_sha256": null,
+          "composed_sha256": "e57958f64b768d5d39b0604e8208c58d96d39f74226b9ef27b794cbaa385f7a8"
+        },
+        "tests/unit/brain/test_account_operation_journal.py": {
+          "base_sha256": null,
+          "composed_sha256": "172a701e14f8db9bd061c7883a62cd475a5c77a2ae818502b767494b9de97ef3"
+        },
+        "tests/unit/brain/test_account_operation_wire.py": {
+          "base_sha256": null,
+          "composed_sha256": "be51cfd076c8fe95d70166ad9e421227b17ee1d9e2c124473c3949aeeedbbc04"
+        }
+      }
+    },
+    "old-accounts": {
+      "folder": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\v2\\native-source-basis-b0f\\old-accounts",
+      "manifest_sha256": "c2668791afac469a47d4c586aec9c18e405bd0dfdd275216217f61bb0742eddb",
+      "archive_sha256": "5a03818d29aa17dbb0fe7d9ecf89940023932fbd0746eee35a9623a7ea9bcaef",
+      "files": 2275,
+      "description": "Separate original accounts producer c79b51 plus current codec/other16 inputs, original AccountBook.of/with_record duplicate-remove projection witness; no auth/effect proof.",
+      "changed_vs_base": {
+        "src/trader/agent/brain/runtime.py": {
+          "base_sha256": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+          "composed_sha256": "c5c9b72609f813650f411c5c730fdc7de585f85fbcca213d0fba8b85eadd90a4"
+        },
+        "src/trader/sys/service/brain.py": {
+          "base_sha256": "857b88d326fd6c9634a14cb4f7beffa78a28424416a958c4a657894a96d9c8c8",
+          "composed_sha256": "f92c6295b28de620288b4d4043b0fbd9418d9954bdfb2f5e440675492ca0eeb6"
+        },
+        "src/trader/sys/service/brain_account_context.py": {
+          "base_sha256": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+          "composed_sha256": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b"
+        },
+        "src/trader/sys/service/brain_admin.py": {
+          "base_sha256": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080",
+          "composed_sha256": "18b5ae0c0018216502efee2d9045ec3de765d483db321c27f5ac4aa6c46ec43b"
+        },
+        "src/trader/sys/service/brain_installation.py": {
+          "base_sha256": "55ae3f2eb211cd13dcafc876a34a6b47fd62f2836048762fd5f5c1e3aff62536",
+          "composed_sha256": "08a6e90408da824d850e1678ecb61afa984f9fdfb26254801c451a8314649b58"
+        },
+        "src/trader/sys/service/brain_status_rpc.py": {
+          "base_sha256": "56b3f76a2cde0a42f95b87418c983511ef9d76a03372832e7f71154e87d8ec7e",
+          "composed_sha256": "87e0c8cc71d2ec28b5fd79a74d51f0f7c5d7aaf001305bd946846302d6536d12"
+        },
+        "src/trader/sys/service/server.py": {
+          "base_sha256": "3cb70473d3b9e67744900e35fc1f9953fec48ec1c8dee17b30246e0ae6c262c6",
+          "composed_sha256": "4297dd2921299989fe9c1b53fd31ab3c6701bfa11226e25e8899d519f57117ce"
+        },
+        "src/trader_domain/brain_adminwire.py": {
+          "base_sha256": "4b6d3597937728e827e859ae2140bc28f476fcb6085907db454e86052077b786",
+          "composed_sha256": "6fc65e0f8e055b4d3e7a83dceb2a16a73266863c320394b29fd80fa9f915d33b"
+        },
+        "src/trader_domain/brain_records.py": {
+          "base_sha256": "34283768c811cabc9ad03709daf808e189b1643e0e83e17a85633aa49803e72e",
+          "composed_sha256": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99"
+        },
+        "src/trader_domain/brain_wire.py": {
+          "base_sha256": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+          "composed_sha256": "3cd94df72a4eff0d610a9e3de913b49222403aec803ea34f52bf664b1491c682"
+        },
+        "src/trader/sys/service/brain_account_operation.py": {
+          "base_sha256": null,
+          "composed_sha256": "9bfa7e3fb01cbbcdd834f8863f4337039d0a6e43cd70f07997dc2c6852f08389"
+        },
+        "tests/unit/brain/test_account_operation_current_rpc.py": {
+          "base_sha256": null,
+          "composed_sha256": "e57958f64b768d5d39b0604e8208c58d96d39f74226b9ef27b794cbaa385f7a8"
+        },
+        "tests/unit/brain/test_account_operation_journal.py": {
+          "base_sha256": null,
+          "composed_sha256": "172a701e14f8db9bd061c7883a62cd475a5c77a2ae818502b767494b9de97ef3"
+        },
+        "tests/unit/brain/test_account_operation_wire.py": {
+          "base_sha256": null,
+          "composed_sha256": "be51cfd076c8fe95d70166ad9e421227b17ee1d9e2c124473c3949aeeedbbc04"
+        }
+      }
+    }
+  },
+  "whole_modules_UNRUN": {
+    "tests/unit/brain/test_account_operation_current_rpc.py": 28,
+    "tests/unit/brain/test_account_operation_journal.py": 21,
+    "tests/unit/brain/test_account_operation_wire.py": 40
+  },
+  "whole_cases_UNRUN": 89,
+  "whole_original59_UNRUN_notGREEN": true,
+  "literal_functions": 36,
+  "selector_and_critical_input_preflight_sha256": "d537040e04210dda7f2ef342a925532fdb6d83ceb78fa7299dba2b680c89f544",
+  "selectors_native89_file": "selectors-native89.txt",
+  "causal_selectors": {
+    "retirement": [
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_native_permits_retire_before_real_journal_io_refusal_and_c_is_attempted"
+    ],
+    "recovery": [
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_recovery_retires_native_permit_before_unknown_journal_append"
+    ],
+    "provider_fence": [
+      "tests/unit/brain/test_account_operation_journal.py::test_different_account_provider_busy_refuses_before_any_human_effect"
+    ],
+    "late_cancel": [
+      "tests/unit/brain/test_account_operation_journal.py::test_late_cancel_retained_lookup_requires_exact_closed_prefix_and_native_absence"
+    ],
+    "old_accounts": [
+      "tests/unit/brain/test_account_operation_journal.py::test_explicit_new_human_remove_preserves_tombstone_after_known_not_started_prefix"
+    ]
+  },
+  "smallest_meaningful_scope": "Original public cancel IO barrier2 cases + original recover barrier1 (optional distinct crash/recovery path) + whole provider4 verb cases + separate late-cancel4 cases with required V2 publisher. Keep controls; do not call any MissingAPI failure causal. Old-account witness1 separate, not merged into old-Core baseline.",
+  "causal_limits": {
+    "retirement": "Old cancel API reaches real journal-call IO/file-absence barrier before any new-API access. Whole function2 cases preserves C failure control.",
+    "recovery": "Old recover API reaches journal append barrier; old order still leaves real files. One case; no missing new API relied on.",
+    "provider": "Whole4 verb function retained. Activate/signin exercise old public controller/runtime APIs. These ordinary policy-less fixtures may already refuse physical remove/signout earlier because no native installation; do not claim those passes reproduce/fix half-HUMAN bug. Actual result decides.",
+    "late_cancel": "Use ONLY late-cancel-old-owner-v2-publisher composition. Whole4cases includes one clean closed positive plus three unchanged negative controls; new genuine publisher prerequisite is present, old cancel_request remains the causal producer.",
+    "accounts": "Separate old-account composition, original Book.of/with_record API behavior and actual journal IO; no unknown-kind or missing-API witness."
+  },
+  "native_uid1000_test_seams": "Actual UID1000 file/stat/flock/fsync with substituted directory-owner profile and synthetic session/policy DATA. This does not prove production UID1001/root ancestry/mount/topology/current/HUMAN auth/CLI effects. Wrong-native-peer tests are denial only.",
+  "critical_fixture_import_package_lock_bytes": {
+    "tests/unit/brain/test_admin.py": {
+      "base_b0f_sha256": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd",
+      "static9eb_sha256": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd",
+      "equal": true
+    },
+    "tests/unit/service/test_brain_account_context.py": {
+      "base_b0f_sha256": "f210b18e7373853cf2a766b70ecb1af917e425ca4efb4a5fe3328821f57f87d9",
+      "static9eb_sha256": "f210b18e7373853cf2a766b70ecb1af917e425ca4efb4a5fe3328821f57f87d9",
+      "equal": true
+    },
+    "tests/unit/brain/test_journal.py": {
+      "base_b0f_sha256": "a5ff6b5642469190e20fbd08e6d5eb50e106bc38611bb5ce5771abeec4687098",
+      "static9eb_sha256": "a5ff6b5642469190e20fbd08e6d5eb50e106bc38611bb5ce5771abeec4687098",
+      "equal": true
+    },
+    "tests/unit/brain/test_runtime.py": {
+      "base_b0f_sha256": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33",
+      "static9eb_sha256": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33",
+      "equal": true
+    },
+    "src/trader/agent/brain/journal.py": {
+      "base_b0f_sha256": "2fdf45d1dd52c953592ae067cb1b91f9ffca53147adec8a0c564d6d05acf69b4",
+      "static9eb_sha256": "2fdf45d1dd52c953592ae067cb1b91f9ffca53147adec8a0c564d6d05acf69b4",
+      "equal": true
+    },
+    "pyproject.toml": {
+      "base_b0f_sha256": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+      "static9eb_sha256": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+      "equal": true
+    },
+    "requirements.lock": {
+      "base_b0f_sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "static9eb_sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "equal": true
+    },
+    "requirements-dev.lock": {
+      "base_b0f_sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "static9eb_sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "equal": true
+    }
+  },
+  "not_pure_git": true,
+  "late_cancel_disposition": "Root explicitly approved the separate V2-publisher/old-V1-owner-admin-runtime prerequisite composition. It is not actual old-four production. All whole tests and all other base files are unchanged.",
+  "initial_proof_failure": "INITIAL_PROOF_FAILURE.json retained: initial ZIP map incorrectly counted183 directory entries as files. Corrected proof filters explicit directory metadata; all2271 base source file hashes match and no file drift occurred.",
+  "required_future_acceptance": [
+    "No native/run/pytest/import/collection/runtime executed here.",
+    "These component source compositions do not include all Root/UID/Scope2 producer proposals. Ordinary DATA/file mechanics and wrong-peer denial cannot establish positive production Core1001/1120/Root0 custody, topology, genuine factory, installation, official CLI logout/HOME removal.",
+    "After real Root source adoption/committed source head: qualify actual current dependency/import/grant/config inputs, actual architecture/mutations, whole authoritative Tools/A/B gates and final independent integrated review. Counterfactual/component GREEN must never replace those.",
+    "Full HIGH2 and Phases5/6 remain OPEN; unchanged original59 tests were never run, not GREEN and not replayed."
+  ],
+  "mutation_scope": "Only ignored source-basis copies/manifests/proof/selector files; no source edits to frozen E11/UID/Root proposals or actual tree/HEAD/HANDOFF/memory; no Docker/router/CLI/credentials."
+}

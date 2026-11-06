@@ -304,6 +304,7 @@ def test_empty_operation_requires_independent_absence_and_same_generation(
         pass
 
     events: list[str] = []
+    withdrawals: list[tuple[str, ...]] = []
     generation = kernel.HelperGeneration(kernel.Child(7, -1), -1, (), 10)
 
     def common(_self: image.BrainInstallationOwner, actual: kernel.HelperGeneration) -> None:
@@ -317,6 +318,16 @@ def test_empty_operation_requires_independent_absence_and_same_generation(
         if outcome == "present":
             raise DataHeldError("synthetic present publication")
 
+    def withdraw(
+        actual_owner: image.BrainInstallationOwner, actual: kernel.HelperGeneration
+    ) -> None:
+        assert actual_owner is owner
+        assert actual is generation
+        withdrawals.append(tuple(events))
+
+    monkeypatch.setattr(
+        image.BrainInstallationOwner, "_withdraw_account_operation_policy", withdraw
+    )
     monkeypatch.setattr(image.BrainInstallationOwner, "_common", common)
     owner = object.__new__(image.BrainInstallationOwner)
     owner._kernel = cast("image.Kernel", kernel)
@@ -337,6 +348,8 @@ def test_empty_operation_requires_independent_absence_and_same_generation(
         assert events == (
             ["common", "absence"] if outcome == "present" else ["common", "absence", "common"]
         )
+
+    assert withdrawals == ([] if outcome == "present" else [("common", "absence")])
 
 
 def _native_projection_value() -> dict[str, object]:

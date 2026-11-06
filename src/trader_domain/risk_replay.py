@@ -876,6 +876,17 @@ class DecisionContextV2(_Stored):
         context = type(self).from_bytes(
             self.to_bytes(), expected_context_hash=expected_context_hash
         )
+        return DecisionContextV2._replay_checked(
+            context,
+            expected_release_sha256=expected_release_sha256,
+            expected_record_bytes=expected_record_bytes,
+        )
+
+    def _replay_checked(
+        self, *, expected_release_sha256: str, expected_record_bytes: bytes
+    ) -> ReplayedDecision:
+        """Only an uninterrupted fresh byte decode calls this internal stage directly."""
+        context = self
         release = _V2_HASH.validate_python(expected_release_sha256, strict=True)
         if release != context.payload.release_sha256:
             raise ValueError("v2 context differs from the external release reference")
@@ -884,8 +895,8 @@ class DecisionContextV2(_Stored):
         external = RiskCheckRecord.from_json(expected_record_bytes)
         if external.to_json().encode("ascii") != expected_record_bytes:
             raise ValueError("v2 external record bytes are not canonical")
-        answer = context._checked_answer()  # noqa: SLF001 - fresh same-class instance
-        record = context._record(answer)  # noqa: SLF001 - fresh same-class instance
+        answer = context._checked_answer()
+        record = context._record(answer)
         if record.to_json().encode("ascii") != expected_record_bytes:
             raise ValueError("v2 reconstructed record differs from the external record")
         return ReplayedDecision(context_hash=context.context_hash, answer=answer, record=record)
@@ -1166,6 +1177,17 @@ class DecisionContextV3(_Stored):
         context = type(self).from_bytes(
             self.to_bytes(), expected_context_hash=expected_context_hash
         )
+        return DecisionContextV3._replay_checked(
+            context,
+            expected_release_sha256=expected_release_sha256,
+            expected_record_bytes=expected_record_bytes,
+        )
+
+    def _replay_checked(
+        self, *, expected_release_sha256: str, expected_record_bytes: bytes
+    ) -> ReplayedDecision:
+        """Only an uninterrupted fresh byte decode calls this internal stage directly."""
+        context = self
         if (
             _V2_HASH.validate_python(expected_release_sha256, strict=True)
             != context.payload.release_sha256
@@ -1200,6 +1222,27 @@ def decode_decision_context(
     if version == CONTEXT_V3_VERSION:
         return DecisionContextV3.from_bytes(data, expected_context_hash=expected_context_hash)
     raise ValueError("only complete decision context v2/v3 can be decoded")
+
+
+def _decode_replayed_context(
+    data: bytes,
+    *,
+    expected_context_hash: str,
+    expected_release_sha256: str,
+    expected_record_bytes: bytes,
+) -> tuple[DecisionContextV2 | DecisionContextV3, ReplayedDecision]:
+    """Reconstruct bytes and check every external anchor before returning this fresh graph.
+
+    No caller-owned model, callback, await or cross-call memoized approval enters
+    the interval between decoding and replay. Public model replay still rebuilds
+    its potentially mutated caller graph before entering the same checked stage.
+    """
+    context = decode_decision_context(data, expected_context_hash=expected_context_hash)
+    result = context._replay_checked(  # noqa: SLF001 - fresh decoder-owned graph, no external call
+        expected_release_sha256=expected_release_sha256,
+        expected_record_bytes=expected_record_bytes,
+    )
+    return context, result
 
 
 def capture_decision_context(  # noqa: PLR0913 - original complete context capture ABI

@@ -409,8 +409,27 @@ def test_foreign_position_is_in_account_risk_without_fabricated_wallet_or_trade(
     assert result.account.positions[0].isolated_wallet == 25
     assert result.account.positions[0].stop_price is None
     assert result.account.positions[0].trade_ref is None
-    assert not result.account.reconciled
+    # PLAN 7.5 D3 (H4-D5): on a symbol we neither trade nor hold the foreign position is
+    # recorded only (D3 MATCH), so the account is reconciled and still counts it; on a symbol
+    # we trade it is unexplained (D2) and the account is not reconciled.
+    assert result.account.reconciled
+    assert any(
+        v.rule is recon.DriftRule.D3 and v.kind is recon.ReconKind.MATCH and v.key == f.KEY
+        for v in decisions.verdicts
+    )
     assert result.account.durable
+    traded = f.local(tracked_keys=frozenset({f.KEY}))
+    on_ours = recon.build_account_state(
+        traded,
+        read,
+        projection(read, positions=(projection_fact(),)),
+        recon.compare(traded, read),
+    )
+    assert on_ours.account is not None
+    assert on_ours.account.positions[0].quantity == 1
+    assert on_ours.account.positions[0].trade_ref is None
+    assert not on_ours.account.reconciled
+    assert on_ours.account.durable
 
 
 def test_durable_requires_explicit_lifetime_and_same_observation() -> None:

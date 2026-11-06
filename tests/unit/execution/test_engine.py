@@ -15,6 +15,7 @@ from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from pathlib import Path
+from threading import Event
 from types import SimpleNamespace
 from typing import cast
 
@@ -895,3 +896,113 @@ def test_engine_commits_through_the_real_oms_and_native_publication_on_one_store
         assert risk.runtime.outbox.read(after=0, limit=500)[-1].kind == kind
         if case == "never_sent":
             assert dispatched.sent_utc_ns is None
+
+
+@pytest.mark.parametrize("case", ["ack", "rejected", "never_sent"])
+def test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting(  # noqa: PLR0915 -- One complete native dispatch/settlement/cleanup witness.
+    tmp_path: Path, case: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tests.unit.service.test_app import settings_at  # noqa: PLC0415 -- Scoped new composition fixture.
+    from trader.sys.service.entry_admission import NativeEntryAdmission  # noqa: PLC0415
+    from trader.sys.service.oms_runtime import AsyncOmsRuntime  # noqa: PLC0415
+
+    config = settings_at(tmp_path / "settings-DATA")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    status, state, order_row, dispatch_row, released, kind = NATIVE_CASES[case]
+    entered, release = Event(), Event()
+    waiting: list[asyncio.Future[None]] = []
+    with handoff_rig(directory, requested_leverage=1) as risk:
+        journal = risk.runtime.journal
+        clock = cast("ManualClock", journal.clock)
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+        intent = risk.world.intents[0]
+        orders = Orders(journal, OrderState.CREATED if case == "never_sent" else OrderState.SENT)
+
+        def block(_writer: object) -> None:
+            entered.set()
+            assert release.wait(3)
+
+        class HeldAnswer(AnsweringWrites):
+            async def submit_order(
+                self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int
+            ) -> VenueResult[VenueOrder]:
+                answer = await super().submit_order(token, request, deadline_ns=deadline_ns)
+                waiting.append(
+                    asyncio.get_running_loop().run_in_executor(None, journal.owner.call, block)
+                )
+                assert await asyncio.to_thread(entered.wait, 3)
+                return answer
+
+        writes = HeldAnswer(
+            VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue),
+            OutcomeClass.ACCEPTED if case == "ack" else OutcomeClass.REJECTED,
+            snapshot_of(orders, OrderStatus.NEW) if case == "ack" else None,
+        )
+        engine, _old_fixture_admission = native_engine(risk, writes, orders, intent)
+        engine._admission = NativeEntryAdmission(risk.runtime, risk.engine, publication(risk))
+        observed_leases: list[bool] = []
+
+        async def run() -> None:
+            owner = AsyncOmsRuntime(config, risk.runtime, risk.durable)
+            submitting: asyncio.Task[object] | None = None
+            try:
+                await owner.start()
+                native = owner.native_composition()
+                engine._oms, engine._outcomes = native._oms, native._publication
+                read_order = owner._read_order
+
+                def observe(key: DispatchKey) -> OrderRecord | None:
+                    observed_leases.append(bool(risk.durable.repository._entry_leases))
+                    return read_order(key)
+
+                monkeypatch.setattr(owner, "_read_order", observe)
+                # Old-source causal composition uses its original public sync Engine route;
+                # no missing new API is an expected failure. Every result oracle is identical.
+                if getattr(engine, "bind_async_settlement", None) is not None:
+                    owner.bind_engine(engine)
+                deadline = START_MONO if case == "never_sent" else DEADLINE
+                task = asyncio.create_task(engine.submit(intent, deadline_ns=deadline))
+                submitting = cast("asyncio.Task[object]", task)
+                if case != "never_sent":
+                    assert await asyncio.to_thread(entered.wait, 3)
+                    assert not task.done()
+                    progress = []
+                    for tick in range(5):
+                        await asyncio.sleep(0)
+                        progress.append(tick)
+                    assert progress == list(range(5))
+                    assert not task.done()
+                    release.set()
+                report = await task
+                assert (report.status, report.order_state) == (status, state)
+                assert observed_leases
+                assert not any(observed_leases)
+            finally:
+                release.set()
+                if submitting is not None:
+                    await asyncio.gather(submitting, return_exceptions=True)
+                await asyncio.gather(*waiting)
+                await owner.reap()
+                assert owner.physical_reaped
+
+        asyncio.run(run())
+        key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+        record = journal.record(key)
+        assert record is not None
+        assert record.client_id is not None
+        stored = journal.owner.call(
+            lambda writer: load_row(writer, OrderRow, (record.client_id,), clock)
+        )
+        dispatched = journal.owner.call(
+            lambda writer: load_row(writer, DispatchRow, (key_text(key),), clock)
+        )
+        financial = risk.durable.repository.read(RiskBook.LIVE)
+        assert stored is not None
+        assert dispatched is not None
+        assert financial is not None
+        assert (stored.state, dispatched.state) == (order_row, dispatch_row)
+        assert (financial.ledger.items[0].phase is ReservationPhase.RELEASED) is released
+        assert risk.runtime.outbox.read(after=0, limit=500)[-1].kind == kind
+        assert len(writes.calls) == (0 if case == "never_sent" else 1)

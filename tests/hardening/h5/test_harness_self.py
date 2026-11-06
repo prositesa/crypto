@@ -5,8 +5,10 @@ tests of fixtures/test_target.py (never the H5 table). Proven here: a bad anchor
 repeated or overlapping) is refused in the parent and in the child; malformed and duplicated
 catalogue rows are refused; an assertion and a DID NOT RAISE in the call phase are KILLED; a
 no-op, a broken import, a setup-phase failure, an unexpected exception and a timeout earn
-ZERO credit; a mutant the designated test does not notice SURVIVED; the target's bytes never
-change.
+ZERO credit; a mutant the designated test does not notice SURVIVED; a baseline that is red
+before or after the mutant is BASELINE_RED and a target whose bytes read differently after the
+round is DISK_CHANGED (no credit either way); a tests/safebox node alone runs under the project
+configuration; the target's bytes never change.
 """
 
 import json
@@ -16,6 +18,7 @@ from typing import Final
 
 import pytest
 
+from tests.hardening.h5 import runner
 from tests.hardening.h5.catalogue import (
     H5_ROOT,
     AnchorError,
@@ -26,13 +29,18 @@ from tests.hardening.h5.catalogue import (
     mutate_source,
     occurrences,
 )
+from tests.hardening.h5.fixtures.test_target import RUNS_ENV
 from tests.hardening.h5.runner import (
+    BASELINE_RED,
+    DISK_CHANGED,
     KILLED,
     SURVIVED,
     Case,
     ChildRun,
     RoundResult,
+    baseline_problems,
     classify,
+    collected,
     file_sha256,
     junit_address,
     mutation_round,
@@ -49,6 +57,10 @@ TARGET: Final = H5_ROOT / "fixtures" / "target.py"
 TARGET_MODULE: Final = "tests.hardening.h5.fixtures.target"
 INSIDE: Final = "tests/hardening/h5/fixtures/test_target.py::test_the_limit_is_inside"
 SHORT_TIMEOUT_S: Final = 15
+SAFEBOX_NODE: Final = (
+    "tests/safebox/gate/test_clock.py"
+    "::test_kraken_signs_at_once_without_a_sample_except_increasing_and_settings"
+)
 
 
 def _round(row_id: str, tmp_path: Path) -> RoundResult:
@@ -318,3 +330,59 @@ def test_a_timeout_earns_zero_credit(tmp_path: Path) -> None:
     assert verdict == zero("timeout"), run.output
     assert run.timed_out
     assert run.returncode is None
+
+
+# --- red baselines, a changed target and the pinned configuration ------------------------------
+
+
+def test_a_red_baseline_before_the_mutant_earns_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    counter = tmp_path / "runs"
+    counter.write_text("2", encoding="utf-8")  # the first child run is the third counted run
+    monkeypatch.setenv(RUNS_ENV, str(counter))
+    result = _round("H5SELF-BASELINE", tmp_path / "round")
+    assert result.verdict == BASELINE_RED, result.describe()
+    assert not result.detail.startswith("after:"), result.detail
+    assert len(result.runs) == 1
+    assert result.runs[0].marker is None
+    assert counter.read_text(encoding="utf-8") == "3"
+
+
+def test_a_red_baseline_after_the_mutant_earns_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    counter = tmp_path / "runs"
+    monkeypatch.setenv(RUNS_ENV, str(counter))
+    result = _round("H5SELF-BASELINE", tmp_path / "round")
+    assert result.verdict == BASELINE_RED, result.describe()
+    assert result.detail.startswith("after:"), result.detail
+    assert len(result.runs) == 3
+    marker = result.runs[1].marker
+    assert marker is not None
+    assert marker["import"] == "ok"
+    assert counter.read_text(encoding="utf-8") == "3"
+
+
+def test_a_target_whose_bytes_changed_during_the_round_earns_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The round's last step reads the target's SHA-256 again; this test substitutes that read
+    (the target on disk is never written) and the would-be kill becomes DISK_CHANGED."""
+    before = file_sha256(TARGET)
+    monkeypatch.setattr(runner, "file_sha256", lambda _path: "0" * 64)
+    result = _round("H5SELF-KILL", tmp_path)
+    assert result.verdict == DISK_CHANGED, result.describe()
+    assert len(result.runs) == 3
+    assert file_sha256(TARGET) == before
+
+
+def test_a_safebox_node_alone_runs_under_the_project_configuration(tmp_path: Path) -> None:
+    """Given tests/safebox nodes alone, pytest would root a child at tests/safebox/pytest.ini and
+    its JUnit classnames would stop matching the node ids; the runner pins the project's."""
+    nodes = (SAFEBOX_NODE,)
+    run = run_child(nodes, tmp_path / "child")
+    assert baseline_problems(run, nodes) == [], run.output
+    status, lines = collected(nodes, tmp_path / "collect")
+    assert status == 0, lines
+    assert SAFEBOX_NODE in lines

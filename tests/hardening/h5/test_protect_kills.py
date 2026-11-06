@@ -5,7 +5,9 @@ designated in-tree test did not reach the behaviour (an in-memory mutant survive
 designated test is a static read of the file on disk). They run the real code: the E12 rig (a
 filled SimExchange entry, the real ExecEngine system path and the ProtectionDesk), the real
 SettingsWriter, Guard, LiveGate and emergency mode. None reads a mutant's text; each states the
-contract it holds, with the PLAN line or review finding it comes from.
+contract it holds, with the PLAN line or review finding it comes from. One exception: row
+E16R-L3 is EQUIVALENT under its type (independent review RV-H5-A-12b3d1caf), so its test below
+names no row's kill; it stays as a check of the gate's fail-closed reading of an off-type value.
 """
 
 import asyncio
@@ -339,7 +341,11 @@ def test_importing_the_guard_loads_no_trader_risk_module() -> None:
 # --- E16 (PLAN.md:1643-1662) ---------------------------------------------------------------------
 def test_an_unknown_withdrawal_permission_fails_the_live_gate() -> None:
     """E16 review L3 (4.2 (5)): a withdrawal permission that is not known to be OFF counts as
-    detected: the LIVE increase is refused with WITHDRAWAL_PERMISSION_DETECTED."""
+    detected: the LIVE increase is refused with WITHDRAWAL_PERMISSION_DETECTED.
+
+    Not kill credit for row E16R-L3 (EQUIVALENT): the field is typed bool and no production code
+    builds an OperatingView with another value; this test hands in None, outside that type, so
+    it only pins the gate's fail-closed reading of an off-type value."""
     gate = LiveGate(authority=authority(), phases=PhaseSource(EARLY_PHASES), live_requires=19)
     context = DispatchContext(
         book=RiskBook.LIVE,

@@ -82,6 +82,10 @@ def _order(request: OrderRequest, state: OrderState, filled: Decimal) -> OrderRe
 
 
 # --- M5-85: the audit row is written before the effect (E4) ----------------------------------
+LATE_AUDIT = "audit was late"
+"""The RAISE text of the prior-audit trigger below: the only refusal this test turns into a kill."""
+
+
 def test_m5_85_the_audit_row_precedes_its_effect_row(tmp_path: Path) -> None:
     data = tmp_path / "data"
     data.mkdir()
@@ -98,6 +102,8 @@ def test_m5_85_the_audit_row_precedes_its_effect_row(tmp_path: Path) -> None:
         try:
             repository(owner).insert(job(), event_kind="GUARD_JOB_CREATED")
         except sqlite3.IntegrityError as refused:
+            if LATE_AUDIT not in str(refused):
+                raise  # another integrity failure: an error, never this row's kill
             pytest.fail(f"the effect row was written before its audit row: {refused}")
         assert owner.call(lambda writer: writer.query("SELECT state FROM guard_job")) == [
             ("PENDING",)

@@ -199,28 +199,28 @@
     "group": "M5",
     "fault": "E1 test-strategy slot without a retained payload (PLAN.md:1077)",
     "kind": "UNKNOWN",
-    "note": "UNRECOVERED per the E1 clarification (PLAN.md:1083-1086): no retained definition. Its H5 replacement is the adopted set NEW-E1-CF-01..04 plus E1-KNOWN-RANDOM-CID (cited, not aliased, recovered or claimed equivalent); no further NEW fault is added for this slot."
+    "note": "UNRECOVERED per the E1 clarification (PLAN.md:1083-1086): no retained definition. Its H5 replacement is the adopted set NEW-E1-CF-01..04 (PLAN.md:1106: the four NEW IDs replace the four undocumented E1 slots only; cited, not aliased, recovered or claimed equivalent). E1-KNOWN-RANDOM-CID is the separately prescribed known fault, not a slot replacement. No further NEW fault is added for this slot."
   },
   {
     "id": "M5-15",
     "group": "M5",
     "fault": "E1 test-strategy slot without a retained payload (PLAN.md:1077)",
     "kind": "UNKNOWN",
-    "note": "UNRECOVERED per the E1 clarification (PLAN.md:1083-1086): no retained definition. Its H5 replacement is the adopted set NEW-E1-CF-01..04 plus E1-KNOWN-RANDOM-CID (cited, not aliased, recovered or claimed equivalent); no further NEW fault is added for this slot."
+    "note": "UNRECOVERED per the E1 clarification (PLAN.md:1083-1086): no retained definition. Its H5 replacement is the adopted set NEW-E1-CF-01..04 (PLAN.md:1106: the four NEW IDs replace the four undocumented E1 slots only; cited, not aliased, recovered or claimed equivalent). E1-KNOWN-RANDOM-CID is the separately prescribed known fault, not a slot replacement. No further NEW fault is added for this slot."
   },
   {
     "id": "M5-21",
     "group": "M5",
     "fault": "E1 test-strategy slot without a retained payload (PLAN.md:1077)",
     "kind": "UNKNOWN",
-    "note": "UNRECOVERED per the E1 clarification (PLAN.md:1083-1086): no retained definition. Its H5 replacement is the adopted set NEW-E1-CF-01..04 plus E1-KNOWN-RANDOM-CID (cited, not aliased, recovered or claimed equivalent); no further NEW fault is added for this slot."
+    "note": "UNRECOVERED per the E1 clarification (PLAN.md:1083-1086): no retained definition. Its H5 replacement is the adopted set NEW-E1-CF-01..04 (PLAN.md:1106: the four NEW IDs replace the four undocumented E1 slots only; cited, not aliased, recovered or claimed equivalent). E1-KNOWN-RANDOM-CID is the separately prescribed known fault, not a slot replacement. No further NEW fault is added for this slot."
   },
   {
     "id": "M5-87",
     "group": "M5",
     "fault": "E1 test-strategy slot without a retained payload (PLAN.md:1077)",
     "kind": "UNKNOWN",
-    "note": "UNRECOVERED per the E1 clarification (PLAN.md:1083-1086): no retained definition. Its H5 replacement is the adopted set NEW-E1-CF-01..04 plus E1-KNOWN-RANDOM-CID (cited, not aliased, recovered or claimed equivalent); no further NEW fault is added for this slot."
+    "note": "UNRECOVERED per the E1 clarification (PLAN.md:1083-1086): no retained definition. Its H5 replacement is the adopted set NEW-E1-CF-01..04 (PLAN.md:1106: the four NEW IDs replace the four undocumented E1 slots only; cited, not aliased, recovered or claimed equivalent). E1-KNOWN-RANDOM-CID is the separately prescribed known fault, not a slot replacement. No further NEW fault is added for this slot."
   },
   {
     "id": "M5-10",
@@ -273,9 +273,9 @@
     "anchor": "        data = files(\"trader.store\").joinpath(\"migrations\", name).read_bytes()\n",
     "replacement": "        data = files(\"trader.store\").joinpath(\"migrations\", name).read_bytes().replace(\n            b\"    dk TEXT PRIMARY KEY,\\n\", b\"    dk TEXT NOT NULL,\\n\"\n        )\n",
     "killing": [
-      "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+      "tests/hardening/h5/test_patient_kills.py::test_patient_native_dispatch_key_constraint_is_independent"
     ],
-    "note": "Docstring-designated (test_e4_journal.py 'M5-07'). The migration text is read through migrate.migrations(), so the mutant drops the PRIMARY KEY of dispatch.dk in the SQL the migration applies (checksum recomputed from the same bytes); no FK references dispatch.dk."
+    "note": "Docstring-designated (test_e4_journal.py 'M5-07'). The migration text is read through migrate.migrations(), so the mutant drops the PRIMARY KEY of dispatch.dk in the SQL the migration applies (checksum recomputed from the same bytes); no FK references dispatch.dk. The listed killing node is the H5 patient twin of tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate, which runs that test's own body with its rig's writer wait budget (journal_timeout_ms / DbJournal timeout_ms) raised from 500 ms to 30 s and nothing else changed. The 500 ms budget is load-sensitive: the same budget made NEW-E11-CF-09's designated test BASELINE_RED with DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy)."
   },
   {
     "id": "M5-08",
@@ -301,7 +301,7 @@
     "killing": [
       "tests/hardening/h5/test_exec_kills.py::test_m5_85_the_audit_row_precedes_its_effect_row"
     ],
-    "note": "No designated test. The name-matched test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect can only end in sqlite3.IntegrityError (its trigger's RAISE), which earns zero credit by rule; the H5 test drives the same real Repository.insert under the same prior-audit trigger and turns that refusal into an explicit call-phase failure."
+    "note": "No designated test. The name-matched test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect can only end in sqlite3.IntegrityError (its trigger's RAISE), which earns zero credit by rule; the H5 test drives the same real Repository.insert under the same prior-audit trigger and turns that refusal into an explicit call-phase failure. The H5 test fails only on the trigger's own 'audit was late' refusal; any other IntegrityError is re-raised and earns no credit (independent review RV-H5-A-12b3d1caf)."
   },
   {
     "id": "M5-27",
@@ -370,16 +370,16 @@
   },
   {
     "id": "M5-04",
-    "group": "M5",
+    "group": "M5-ADOPTED",
     "fault": "resume after this instance's first submit settles or reports a row of this instance still in flight (PLAN.md:801)",
     "kind": "RUN",
     "module": "trader.execution.engine",
     "anchor": "        if self._submitted:\n            raise ExecEngineError(\"EXEC_RESUME_AFTER_SUBMIT\")\n        reports: list[ExecutionReport] = []\n",
     "replacement": "        reports: list[ExecutionReport] = []\n",
     "killing": [
-      "tests/unit/execution/test_crash_points.py::test_resume_is_refused_while_a_row_of_this_instance_is_in_flight"
+      "tests/hardening/h5/test_patient_kills.py::test_patient_resume_is_refused_while_a_row_of_this_instance_is_in_flight"
     ],
-    "note": "Payload adopted by the E11 owner in the test docstring (it replaces a boot-id form); the plan names M5-04 without payload (PLAN.md:1504). Docstring-designated node."
+    "note": "Payload adopted by the E11 owner in the test docstring (it replaces a boot-id form); the plan names M5-04 without payload (PLAN.md:1504). Docstring-designated node. Category (independent review RV-H5-A-12b3d1caf): owner-adopted payload; the plan names this label without a payload. Reported apart from the plan-defined M5 rows; ROOT disposition under ROOT method rule 1 open (H5 table, open item). The listed killing node is the H5 patient twin of tests/unit/execution/test_crash_points.py::test_resume_is_refused_while_a_row_of_this_instance_is_in_flight, which runs that test's own body with its rig's writer wait budget (journal_timeout_ms / DbJournal timeout_ms) raised from 500 ms to 30 s and nothing else changed. The 500 ms budget is load-sensitive: the same budget made NEW-E11-CF-09's designated test BASELINE_RED with DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy)."
   },
   {
     "id": "M5-91a",
@@ -603,9 +603,9 @@
     "note": "E14 independent review mutant (r6/e14-review/mutation-run.log): SURVIVED the whole test_execution_tools.py at review and was not re-killed by the fix round (critic item 10). The review's EngineSlices._stored site moved: each slice's check_entry_cap now runs in TwapRunner.shape (the engine's ONE stored-request step calls it); the same fault is re-derived there. Killing node: H5 test of the real behaviour."
   },
   {
-    "id": "NEW-M5-01-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-01: after a 418 the PROTECT lane still admits orders (the ban check comes after the PROTECT bypass) (breaks PLAN.md:1487)",
+    "id": "NEW-E11-CF-01",
+    "group": "E11-NEW",
+    "fault": "after a 418 the PROTECT lane still admits orders (the ban check comes after the PROTECT bypass) (breaks PLAN.md:1487)",
     "kind": "RUN",
     "module": "trader.execution.rate",
     "anchor": "        if weight.banned_until_mono_ns is not None:\n            raise BudgetRefusal(RefusalReason.BAN_ACTIVE, weight.banned_until_mono_ns - now)\n        if lane is Lane.PROTECT:\n            return\n",
@@ -613,12 +613,12 @@
     "killing": [
       "tests/unit/execution/test_rate_governor.py::test_429_protects_only_and_418_stops_everything"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-01 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-01. Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'on 418 everything stops until the ban ends'."
+    "note": "Explicitly NEW E11 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'on 418 everything stops until the ban ends'."
   },
   {
-    "id": "NEW-M5-02-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-02: the venue's ORDER-COUNT header is ignored (only local charges count against the order cap) (breaks PLAN.md:1487)",
+    "id": "NEW-E11-CF-02",
+    "group": "E11-NEW",
+    "fault": "the venue's ORDER-COUNT header is ignored (only local charges count against the order cap) (breaks PLAN.md:1487)",
     "kind": "RUN",
     "module": "trader.execution.rate",
     "anchor": "        return max(own, observation.value + newer)\n",
@@ -626,25 +626,25 @@
     "killing": [
       "tests/unit/execution/test_rate_governor.py::test_exchange_order_counter_is_bounded_and_expires"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-02 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-02. Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'reads X-MBX-USED-WEIGHT-1M and the ORDER-COUNT headers'."
+    "note": "Explicitly NEW E11 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'reads X-MBX-USED-WEIGHT-1M and the ORDER-COUNT headers'."
   },
   {
-    "id": "NEW-M5-03-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-03: the restart scan leaves a CREATED (CP-1) entry row unsettled: no NOT_SENT, its reservation never released (breaks PLAN.md:801)",
+    "id": "NEW-E11-CF-03",
+    "group": "E11-NEW",
+    "fault": "the restart scan leaves a CREATED (CP-1) entry row unsettled: no NOT_SENT, its reservation never released (breaks PLAN.md:801)",
     "kind": "RUN",
     "module": "trader.execution.engine",
     "anchor": "                if state == \"CREATED\":\n                    reports.append(self._never_sent(record))\n                elif state == \"SENT\":\n",
     "replacement": "                if state == \"SENT\":\n",
     "killing": [
-      "tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation"
+      "tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-03 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-03. Killing node: the strongest existing real test of the broken plan line (no plan designation). Slot named by E11 and E19 ('re-run against the kill tests', PLAN.md:1763); the E19 SIGKILL tests are absent from train-3, so the in-process crash-point test (E11, CP-1) is the strongest real test."
+    "note": "Explicitly NEW E11 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation). Slot named by E11 and E19 ('re-run against the kill tests', PLAN.md:1763); the E19 SIGKILL tests are absent from train-3, so the in-process crash-point test (E11, CP-1) is the strongest real test. The listed killing node is the H5 patient twin of tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation, which runs that test's own body with its rig's writer wait budget (journal_timeout_ms / DbJournal timeout_ms) raised from 500 ms to 30 s and nothing else changed. The 500 ms budget is load-sensitive: the same budget made NEW-E11-CF-09's designated test BASELINE_RED with DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy)."
   },
   {
-    "id": "NEW-M5-05-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-05: an order-cap refusal keeps the request's weight admission (no rollback of the weight pool) (breaks PLAN.md:1487)",
+    "id": "NEW-E11-CF-04",
+    "group": "E11-NEW",
+    "fault": "an order-cap refusal keeps the request's weight admission (no rollback of the weight pool) (breaks PLAN.md:1487)",
     "kind": "RUN",
     "module": "trader.execution.rate",
     "anchor": "            except BudgetRefusal:\n                if ticket.weight:\n                    route.weight.refund(ticket)\n                raise\n",
@@ -652,38 +652,38 @@
     "killing": [
       "tests/unit/execution/test_rate_governor.py::test_order_cap_rolls_back_weight_admission"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-05 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-05. Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'uses rate.ip_weight_fraction and rate.order_fraction' (two independent budgets)."
+    "note": "Explicitly NEW E11 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'uses rate.ip_weight_fraction and rate.order_fraction' (two independent budgets)."
   },
   {
-    "id": "NEW-M5-06-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-06: the restart scan forgets an in-flight SENT entry row: no UNKNOWN_OUTCOME with its cid for reconciliation (breaks PLAN.md:801)",
+    "id": "NEW-E11-CF-05",
+    "group": "E11-NEW",
+    "fault": "the restart scan forgets an in-flight SENT entry row: no UNKNOWN_OUTCOME with its cid for reconciliation (breaks PLAN.md:801)",
     "kind": "RUN",
     "module": "trader.execution.engine",
     "anchor": "                elif state == \"SENT\":\n                    reports.append(self._unknown(record))\n",
     "replacement": "",
     "killing": [
-      "tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation"
+      "tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-06 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-06. Killing node: the strongest existing real test of the broken plan line (no plan designation). Slot named by E11 and E19 (PLAN.md:1763); E19 SIGKILL tests absent from train-3, so the in-process crash-point test (CP-2a/2b/3/C) is the strongest real test."
+    "note": "Explicitly NEW E11 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation). Slot named by E11 and E19 (PLAN.md:1763); E19 SIGKILL tests absent from train-3, so the in-process crash-point test (CP-2a/2b/3/C) is the strongest real test. The listed killing node is the H5 patient twin of tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation, which runs that test's own body with its rig's writer wait budget (journal_timeout_ms / DbJournal timeout_ms) raised from 500 ms to 30 s and nothing else changed. The 500 ms budget is load-sensitive: the same budget made NEW-E11-CF-09's designated test BASELINE_RED with DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy)."
   },
   {
-    "id": "NEW-M5-09-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-09: K3 lets an entry be stored while the clock uncertainty exceeds its bounded cap (breaks PLAN.md:820)",
+    "id": "NEW-E11-CF-06",
+    "group": "E11-NEW",
+    "fault": "K3 lets an entry be stored while the clock uncertainty exceeds its bounded cap (breaks PLAN.md:820)",
     "kind": "RUN",
     "module": "trader.execution.engine",
     "anchor": "            or uncertainty > bounds.clock_uncertainty_ns\n",
     "replacement": "",
     "killing": [
-      "tests/unit/execution/test_engine.py::test_refusals_before_tx1_store_and_send_nothing"
+      "tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-09 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-09. Killing node: the strongest existing real test of the broken plan line (no plan designation)."
+    "note": "Explicitly NEW E11 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation). The listed killing node is the H5 patient twin of tests/unit/execution/test_engine.py::test_refusals_before_tx1_store_and_send_nothing, which runs that test's own body with its rig's writer wait budget (journal_timeout_ms / DbJournal timeout_ms) raised from 500 ms to 30 s and nothing else changed. The 500 ms budget is load-sensitive: the same budget made NEW-E11-CF-09's designated test BASELINE_RED with DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy)."
   },
   {
-    "id": "NEW-M5-11-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-11: the H5-02 RiskGate recheck is skipped: the intake's first answer is dispatched as it was (breaks PLAN.md:1485)",
+    "id": "NEW-E11-CF-07",
+    "group": "E11-NEW",
+    "fault": "the H5-02 RiskGate recheck is skipped: the intake's first answer is dispatched as it was (breaks PLAN.md:1485)",
     "kind": "RUN",
     "module": "trader.execution.engine",
     "anchor": "        if prior.answer is not None:\n            prior = await self._intake.recheck(prior, occupancy)\n",
@@ -692,12 +692,12 @@
       "tests/unit/execution/test_engine_preconditions.py::test_an_answered_intent_is_rechecked_and_dispatched_when_nothing_moved",
       "tests/unit/execution/test_engine_preconditions.py::test_a_recheck_that_refuses_ends_before_tx1_with_its_code"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-11 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-11. Killing node: the strongest existing real test of the broken plan line (no plan designation)."
+    "note": "Explicitly NEW E11 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation)."
   },
   {
-    "id": "NEW-M5-12-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-12: an approval other than the one the recheck answered reaches TX1 (approval-hash binding dropped) (breaks PLAN.md:1485)",
+    "id": "NEW-E11-CF-08",
+    "group": "E11-NEW",
+    "fault": "an approval other than the one the recheck answered reaches TX1 (approval-hash binding dropped) (breaks PLAN.md:1485)",
     "kind": "RUN",
     "module": "trader.execution.engine",
     "anchor": "                if approved.approval_hash != rechecked.approval_hash:\n",
@@ -705,25 +705,25 @@
     "killing": [
       "tests/unit/execution/test_engine_preconditions.py::test_only_the_rechecked_approval_may_reach_tx1"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-12 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-12. Killing node: the strongest existing real test of the broken plan line (no plan designation)."
+    "note": "Explicitly NEW E11 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation)."
   },
   {
-    "id": "NEW-M5-16-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-16: an UNKNOWN_OUTCOME report drops the client id reconciliation must look up (breaks PLAN.md:1479)",
+    "id": "NEW-E11-CF-09",
+    "group": "E11-NEW",
+    "fault": "an UNKNOWN_OUTCOME report drops the client id reconciliation must look up (breaks PLAN.md:1479)",
     "kind": "RUN",
     "module": "trader.execution.engine",
     "anchor": "ExecStatus.UNKNOWN_OUTCOME, client_id=record.client_id",
     "replacement": "ExecStatus.UNKNOWN_OUTCOME, client_id=None",
     "killing": [
-      "tests/unit/execution/test_engine.py::test_indeterminate_answer_stays_unknown_with_the_cid"
+      "tests/hardening/h5/test_patient_kills.py::test_patient_indeterminate_answer_stays_unknown_with_the_cid"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-16 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-16. Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'UNKNOWN_OUTCOME status with the cid'."
+    "note": "Explicitly NEW E11 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'UNKNOWN_OUTCOME status with the cid'. The listed killing node is the H5 patient twin of tests/unit/execution/test_engine.py::test_indeterminate_answer_stays_unknown_with_the_cid, which runs that test's own body with its rig's writer wait budget (journal_timeout_ms / DbJournal timeout_ms) raised from 500 ms to 30 s and nothing else changed. The 500 ms budget is load-sensitive: this row's designated test was BASELINE_RED with DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy)."
   },
   {
-    "id": "NEW-M5-19-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-19: a second entry of the owner's own origin passes intake (one-way POSITION_CONFLICT dropped) (breaks PLAN.md:1484)",
+    "id": "NEW-E11-CF-10",
+    "group": "E11-NEW",
+    "fault": "a second entry of the owner's own origin passes intake (one-way POSITION_CONFLICT dropped) (breaks PLAN.md:1484)",
     "kind": "RUN",
     "module": "trader.execution.intake",
     "anchor": "    if intent.action in NEW_TRADE_ACTIONS:\n        return RiskCode.POSITION_CONFLICT\n",
@@ -731,12 +731,12 @@
     "killing": [
       "tests/unit/execution/test_intake.py::test_ownership_and_second_entry_refusals_precede_risk"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-19 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-19. Killing node: the strongest existing real test of the broken plan line (no plan designation)."
+    "note": "Explicitly NEW E11 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation)."
   },
   {
-    "id": "NEW-M5-20-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-20: a MANUAL intent of any action passes on an AI-owned symbol (POSITION_CONFLICT dropped) (breaks PLAN.md:1490)",
+    "id": "NEW-E11-CF-11",
+    "group": "E11-NEW",
+    "fault": "a MANUAL intent of any action passes on an AI-owned symbol (POSITION_CONFLICT dropped) (breaks PLAN.md:1490)",
     "kind": "RUN",
     "module": "trader.execution.intake",
     "anchor": "        return None if intent.action in MANUAL_ON_AI_ACTIONS else RiskCode.POSITION_CONFLICT\n",
@@ -744,12 +744,12 @@
     "killing": [
       "tests/unit/execution/test_intake.py::test_ownership_and_second_entry_refusals_precede_risk"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-20 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-20. Killing node: the strongest existing real test of the broken plan line (no plan designation). Distinct from the plan's own 'manual lock ignored' (AI on a MANUAL symbol), which is not used here."
+    "note": "Explicitly NEW E11 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation). Distinct from the plan's own 'manual lock ignored' (AI on a MANUAL symbol), which is not used here."
   },
   {
-    "id": "NEW-M5-68-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-68: the same ti_ with a changed payload replays the first answer instead of DUPLICATE_INTENT (breaks PLAN.md:803)",
+    "id": "NEW-E11-CF-12",
+    "group": "E11-NEW",
+    "fault": "the same ti_ with a changed payload replays the first answer instead of DUPLICATE_INTENT (breaks PLAN.md:803)",
     "kind": "RUN",
     "module": "trader.execution.intake",
     "anchor": "        if record is not None and record.intent != intent:\n            return IntakeResult(intent, refusal=RiskCode.DUPLICATE_INTENT, replayed=True)\n",
@@ -757,12 +757,12 @@
     "killing": [
       "tests/unit/execution/test_intake.py::test_same_intent_id_with_changed_payload_is_refused_without_reevaluation"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-68 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-68. Killing node: the strongest existing real test of the broken plan line (no plan designation)."
+    "note": "Explicitly NEW E11 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation)."
   },
   {
-    "id": "NEW-M5-69-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-69: a refunded never-sent CORE_REDUCE admission keeps its weight in the 300/min CORE_REDUCE lane (breaks PLAN.md:2254)",
+    "id": "NEW-E11-CF-13",
+    "group": "E11-NEW",
+    "fault": "a refunded never-sent CORE_REDUCE admission keeps its weight in the 300/min CORE_REDUCE lane (breaks PLAN.md:2254)",
     "kind": "RUN",
     "module": "trader.execution.rate",
     "anchor": "            if ticket.core_reduce:\n                route.reduce.refund(ticket.budget_ticket.number)\n",
@@ -770,12 +770,12 @@
     "killing": [
       "tests/unit/execution/test_rate_governor.py::test_core_reduce_refuses_locally_above_its_frozen_cap_and_is_retryable"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-69 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-69. Killing node: the strongest existing real test of the broken plan line (no plan designation). AMENDMENT 5 E11 row (CORE_REDUCE lane of 300 weight a minute)."
+    "note": "Explicitly NEW E11 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation). AMENDMENT 5 E11 row (CORE_REDUCE lane of 300 weight a minute)."
   },
   {
-    "id": "NEW-M5-79-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-79: a re-armed timer's stale earlier deadline still fires (stale heap entry taken as live) (breaks PLAN.md:340)",
+    "id": "NEW-E11-CF-14",
+    "group": "E11-NEW",
+    "fault": "a re-armed timer's stale earlier deadline still fires (stale heap entry taken as live) (breaks the Timers contract stated in src/trader/bus/timers.py, 'arming it again replaces the earlier deadline', and its contract test; PLAN.md:340 and 449 name the one deadline heap but state no re-arm rule)",
     "kind": "RUN",
     "module": "trader.bus.timers",
     "anchor": "            if self._live.get(name) == (deadline, sequence):\n                return\n",
@@ -783,12 +783,12 @@
     "killing": [
       "tests/unit/bus/test_timers.py::test_rearm_replaces_and_cancel_disarms_without_an_early_or_stale_fire"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-79 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-79. Killing node: the strongest existing real test of the broken plan line (no plan designation). E11 owns src/trader/bus/timers.py (PLAN.md:1474)."
+    "note": "Explicitly NEW E11 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation). E11 owns src/trader/bus/timers.py (PLAN.md:1474)."
   },
   {
-    "id": "NEW-M5-80-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-80: a deadline equal to the clock is not due (every timer fires one poll late) (breaks PLAN.md:340)",
+    "id": "NEW-E11-CF-15",
+    "group": "E11-NEW",
+    "fault": "a deadline equal to the clock is not due (every timer fires one poll late) (breaks the Timers contract: a Due is 'one timer that reached its deadline', and the contract test pops a timer at exactly its deadline; PLAN.md:340 and 449 name the heap but state no boundary)",
     "kind": "RUN",
     "module": "trader.bus.timers",
     "anchor": "            if not heap or heap[0][0] > now:\n",
@@ -796,25 +796,25 @@
     "killing": [
       "tests/unit/bus/test_timers.py::test_due_timers_come_out_in_deadline_then_arm_order_exactly_once"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-80 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-80. Killing node: the strongest existing real test of the broken plan line (no plan designation). E11 owns src/trader/bus/timers.py (PLAN.md:1474)."
+    "note": "Explicitly NEW E11 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation). E11 owns src/trader/bus/timers.py (PLAN.md:1474)."
   },
   {
-    "id": "NEW-M5-90-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-90: the outbox cursor is acknowledged before the consumer commits (a failed consumer loses the event) (breaks PLAN.md:1489)",
+    "id": "NEW-E11-CF-16",
+    "group": "E11-NEW",
+    "fault": "the outbox cursor is acknowledged before the consumer commits (a failed consumer loses the event) (breaks PLAN.md:1489)",
     "kind": "RUN",
     "module": "trader.bus.outbox",
     "anchor": "                consume(event)\n                after, revision = self._outbox.acknowledge(\n                    self._consumer_id, through=sequence, expected_revision=revision\n                )\n",
     "replacement": "                after, revision = self._outbox.acknowledge(\n                    self._consumer_id, through=sequence, expected_revision=revision\n                )\n                consume(event)\n",
     "killing": [
-      "tests/unit/bus/test_outbox.py::test_consumer_failure_stops_before_ack_and_later_events"
+      "tests/hardening/h5/test_patient_kills.py::test_patient_consumer_failure_stops_before_ack_and_later_events"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-90 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-90. Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'at-least-once delivery; consumers idempotent by event_id'."
+    "note": "Explicitly NEW E11 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'at-least-once delivery; consumers idempotent by event_id'. The listed killing node is the H5 patient twin of tests/unit/bus/test_outbox.py::test_consumer_failure_stops_before_ack_and_later_events, which runs that test's own body with its rig's writer wait budget (journal_timeout_ms / DbJournal timeout_ms) raised from 500 ms to 30 s and nothing else changed. The 500 ms budget is load-sensitive: the same budget made NEW-E11-CF-09's designated test BASELINE_RED with DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy)."
   },
   {
-    "id": "NEW-M5-71-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-71: a missing or stale measured REST RTT falls back to zero latency (breaks PLAN.md:967)",
+    "id": "NEW-E15-CF-01",
+    "group": "E15-NEW",
+    "fault": "a missing or stale measured REST RTT falls back to zero latency (breaks PLAN.md:967)",
     "kind": "RUN",
     "module": "trader.adapters.paper.wire",
     "anchor": "            raise ValueError(\"measured REST RTT is missing or stale; no zero latency fallback\")\n",
@@ -822,12 +822,12 @@
     "killing": [
       "tests/unit/paper/test_wire.py::test_rtt_is_actual_per_host_median_and_missing_stale_never_become_zero"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-71 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-71. Killing node: the strongest existing real test of the broken plan line (no plan designation). E15 key paper.latency.source MEASURED_REST_RTT (PLAN.md:1615)."
+    "note": "Explicitly NEW E15 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation). E15 key paper.latency.source MEASURED_REST_RTT (PLAN.md:1615)."
   },
   {
-    "id": "NEW-M5-72-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-72: PaperVenue accepts and executes a LIVE-enveloped request (breaks PLAN.md:1620)",
+    "id": "NEW-E15-CF-02",
+    "group": "E15-NEW",
+    "fault": "PaperVenue accepts and executes a LIVE-enveloped request (breaks PLAN.md:1620)",
     "kind": "RUN",
     "module": "trader.adapters.paper.venue",
     "anchor": "            raise ValueError(\"Paper cannot accept a LIVE envelope\")\n",
@@ -835,12 +835,12 @@
     "killing": [
       "tests/unit/paper/test_venue.py::test_live_envelope_or_live_scope_never_reaches_the_paper_core"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-72 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-72. Killing node: the strongest existing real test of the broken plan line (no plan designation)."
+    "note": "Explicitly NEW E15 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation)."
   },
   {
-    "id": "NEW-M5-73-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-73: a paper reply produced exactly at the caller's deadline is returned as ACCEPTED instead of a lost reply (breaks PLAN.md:985)",
+    "id": "NEW-E15-CF-03",
+    "group": "E15-NEW",
+    "fault": "a paper reply produced exactly at the caller's deadline is returned as ACCEPTED instead of a lost reply (breaks the PaperVenue contract: its local clock refuses at monotonic >= deadline and its contract test's reply-at-deadline case expects INDETERMINATE; plan basis PLAN.md:956 same ports as LIVE and 2177 'no answer within exec.gate.write_timeout_ms' INDETERMINATE; PLAN.md:985 states no boundary)",
     "kind": "RUN",
     "module": "trader.adapters.paper.venue",
     "anchor": "        if plan.fault == \"AFTER_LOST_REPLY\" or self.market.clock.monotonic_ns() >= deadline_ns:\n",
@@ -848,12 +848,12 @@
     "killing": [
       "tests/unit/paper/test_venue.py::test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-73 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-73. Killing node: the strongest existing real test of the broken plan line (no plan designation). Same ports as LIVE (PLAN.md:956): at the deadline the reply is the LIVE ambiguity."
+    "note": "Explicitly NEW E15 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation). Same ports as LIVE (PLAN.md:956): at the deadline the reply is the LIVE ambiguity."
   },
   {
-    "id": "NEW-M5-76-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-76: a changed request under a dispatch identity that already has a durable paper outcome is answered as its duplicate (breaks PLAN.md:795)",
+    "id": "NEW-E15-CF-04",
+    "group": "E15-NEW",
+    "fault": "a changed request under a dispatch identity that already has a durable paper outcome is answered as its duplicate (breaks PLAN.md:795)",
     "kind": "RUN",
     "module": "trader.adapters.paper.venue",
     "anchor": "                    if prior.transition.input_digest != digest:\n",
@@ -861,12 +861,12 @@
     "killing": [
       "tests/unit/paper/test_venue.py::test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-76 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-76. Killing node: the strongest existing real test of the broken plan line (no plan designation). PaperVenue uses the same ports and identity rules as LIVE (PLAN.md:956)."
+    "note": "Explicitly NEW E15 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation). PaperVenue uses the same ports and identity rules as LIVE (PLAN.md:956)."
   },
   {
-    "id": "NEW-M5-77-CF01",
-    "group": "M5-NEW",
-    "fault": "NEW for M5-77: the paper latency uses the fapi RTT for every host (dapi's own measurement ignored) (breaks PLAN.md:967)",
+    "id": "NEW-E15-CF-05",
+    "group": "E15-NEW",
+    "fault": "the paper latency uses the fapi RTT for every host (dapi's own measurement ignored) (breaks PLAN.md:967)",
     "kind": "RUN",
     "module": "trader.adapters.paper.wire",
     "anchor": "        median = self.samples.median_ms(host, mono_ns, max_age_ns)\n",
@@ -874,146 +874,146 @@
     "killing": [
       "tests/unit/paper/test_wire.py::test_rtt_is_actual_per_host_median_and_missing_stale_never_become_zero"
     ],
-    "note": "Explicitly NEW contract fault (E1/E2 clarification precedent, PLAN.md:1106/1170): it replaces the undocumented slot M5-77 for H5 only and is never claimed equivalent to, a recovery of or a kill of the original M5-77. Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'fapi and dapi separately'."
+    "note": "Explicitly NEW E15 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Killing node: the strongest existing real test of the broken plan line (no plan designation). Plan: 'fapi and dapi separately'."
   },
   {
     "id": "M5-02",
     "group": "M5",
     "fault": "E11 test-strategy slot without a retained payload (PLAN.md:1504)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-02-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E11-CF-02 (never claimed equivalent)."
   },
   {
     "id": "M5-03",
     "group": "M5",
     "fault": "E11 and E19 test-strategy slot without a retained payload (PLAN.md:1504)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. The E19 SIGKILL kill tests (tests/integration/execution/test_crash_kill.py) are absent from train-3. Its explicitly NEW replacement fault is NEW-M5-03-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. The E19 SIGKILL kill tests (tests/integration/execution/test_crash_kill.py) are absent from train-3. Its explicitly NEW replacement fault is NEW-E11-CF-03 (never claimed equivalent)."
   },
   {
     "id": "M5-05",
     "group": "M5",
     "fault": "E11 test-strategy slot without a retained payload (PLAN.md:1504)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-05-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E11-CF-04 (never claimed equivalent)."
   },
   {
     "id": "M5-06",
     "group": "M5",
     "fault": "E11 and E19 test-strategy slot without a retained payload (PLAN.md:1504)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. The E19 SIGKILL kill tests (tests/integration/execution/test_crash_kill.py) are absent from train-3. Its explicitly NEW replacement fault is NEW-M5-06-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. The E19 SIGKILL kill tests (tests/integration/execution/test_crash_kill.py) are absent from train-3. Its explicitly NEW replacement fault is NEW-E11-CF-05 (never claimed equivalent)."
   },
   {
     "id": "M5-09",
     "group": "M5",
     "fault": "E11 test-strategy slot without a retained payload (PLAN.md:1504)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-09-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E11-CF-06 (never claimed equivalent)."
   },
   {
     "id": "M5-11",
     "group": "M5",
     "fault": "E11 test-strategy slot without a retained payload (PLAN.md:1504)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-11-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E11-CF-07 (never claimed equivalent)."
   },
   {
     "id": "M5-12",
     "group": "M5",
     "fault": "E11 test-strategy slot without a retained payload (PLAN.md:1504)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-12-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E11-CF-08 (never claimed equivalent)."
   },
   {
     "id": "M5-16",
     "group": "M5",
     "fault": "E11 test-strategy slot without a retained payload (PLAN.md:1504)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-16-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E11-CF-09 (never claimed equivalent)."
   },
   {
     "id": "M5-19",
     "group": "M5",
     "fault": "E11 test-strategy slot without a retained payload (PLAN.md:1504)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-19-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E11-CF-10 (never claimed equivalent)."
   },
   {
     "id": "M5-20",
     "group": "M5",
     "fault": "E11 test-strategy slot without a retained payload (PLAN.md:1504)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-20-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E11-CF-11 (never claimed equivalent)."
   },
   {
     "id": "M5-68",
     "group": "M5",
     "fault": "E11 test-strategy slot without a retained payload (PLAN.md:1504)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-68-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E11-CF-12 (never claimed equivalent)."
   },
   {
     "id": "M5-69",
     "group": "M5",
     "fault": "E11 test-strategy slot without a retained payload (PLAN.md:1504)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-69-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E11-CF-13 (never claimed equivalent)."
   },
   {
     "id": "M5-79",
     "group": "M5",
     "fault": "E11 test-strategy slot without a retained payload (PLAN.md:1504)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-79-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E11-CF-14 (never claimed equivalent)."
   },
   {
     "id": "M5-80",
     "group": "M5",
     "fault": "E11 test-strategy slot without a retained payload (PLAN.md:1504)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-80-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E11-CF-15 (never claimed equivalent)."
   },
   {
     "id": "M5-90",
     "group": "M5",
     "fault": "E11 test-strategy slot without a retained payload (PLAN.md:1504)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-90-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E11-CF-16 (never claimed equivalent)."
   },
   {
     "id": "M5-71",
     "group": "M5",
     "fault": "E15 test-strategy slot without a retained payload (PLAN.md:1623)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-71-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E15-CF-01 (never claimed equivalent)."
   },
   {
     "id": "M5-72",
     "group": "M5",
     "fault": "E15 test-strategy slot without a retained payload (PLAN.md:1623)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-72-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E15-CF-02 (never claimed equivalent)."
   },
   {
     "id": "M5-73",
     "group": "M5",
     "fault": "E15 test-strategy slot without a retained payload (PLAN.md:1623)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-73-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E15-CF-03 (never claimed equivalent)."
   },
   {
     "id": "M5-76",
     "group": "M5",
     "fault": "E15 test-strategy slot without a retained payload (PLAN.md:1623)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-76-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E15-CF-04 (never claimed equivalent)."
   },
   {
     "id": "M5-77",
     "group": "M5",
     "fault": "E15 test-strategy slot without a retained payload (PLAN.md:1623)",
     "kind": "UNKNOWN",
-    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-M5-77-CF01 (never claimed equivalent)."
+    "note": "No adopted payload in the plan or the in-tree tests (inventory); never run. Its explicitly NEW replacement fault is NEW-E15-CF-05 (never claimed equivalent)."
   }
 ]

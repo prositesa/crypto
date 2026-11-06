@@ -88,5 +88,15 @@
     "anchor": "return 0 <= value <= LIMIT",
     "replacement": "return __import__(\"time\").sleep(600) or 0 <= value <= LIMIT",
     "killing": ["tests/hardening/h5/fixtures/test_target.py::test_the_limit_is_inside"]
+  },
+  {
+    "id": "H5SELF-BASELINE",
+    "group": "H5SELF",
+    "fault": "a harmless comment added (the designated test fails on demand on a counted run)",
+    "kind": "RUN",
+    "module": "tests.hardening.h5.fixtures.target",
+    "anchor": "LIMIT: Final = 10",
+    "replacement": "LIMIT: Final = 10  # H5 self-test baseline row",
+    "killing": ["tests/hardening/h5/fixtures/test_target.py::test_the_limit_holds_until_a_counted_run"]
   }
 ]

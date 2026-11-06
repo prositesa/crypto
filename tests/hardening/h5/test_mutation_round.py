@@ -1,15 +1,20 @@
 """P5 H5 mutation round: every row of the H5 table (rows/*.json), judged by its kind.
 
 Owner document: .cache/p5-design/PLAN.md H5 (one line per mutation with its killing test) and
-the kill rules of E2's clarification (~1179), applied to every row by runner.py.
+the kill rules of E2's clarification (~1179), applied by runner.py to every RUN row (and only
+to RUN rows; the other kinds are checked as stated below, never credited by this module).
 
 * RUN: the round (baseline GREEN, the exact mutant applied in a child process and proven by its
   applied marker, baseline GREEN again, target bytes unchanged) must say KILLED; any other
   verdict (SURVIVED, ZERO_CREDIT:<setup|collection|import|timeout|other>, BASELINE_RED,
   DISK_CHANGED) fails the row with that classification.
-* IN_SUITE: the named tests/hardening mutation test exists (AST) and this suite's configuration
-  collects it (a child ``--collect-only``); that test applies and kills the mutation itself.
+* IN_SUITE: only that the named tests/hardening mutation test exists (AST) and the project
+  configuration collects it (a child ``--collect-only``). That test applies and kills the
+  mutation itself through its own H1-H4 helper, which credits any AssertionError of its
+  scenario and runs no after-baseline: those kills are the helper's evidence, not this round's.
 * UNKNOWN: a reason in ``note`` and no payload; never run.
+* EQUIVALENT: a retained payload whose anchor still occurs exactly once and changes the source,
+  a reason in ``note`` and no killing node; never run and never credited.
 """
 
 import ast
@@ -94,3 +99,15 @@ def test_unknown_row_carries_its_reason_and_no_payload(row: Row) -> None:
     assert row.anchor is None
     assert row.replacement is None
     assert row.killing == ()
+
+
+@pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.EQUIVALENT), ids=_row_id)
+def test_equivalent_row_keeps_an_exact_payload_and_names_no_killer(row: Row) -> None:
+    assert row.note is not None
+    assert row.note.strip()
+    assert row.killing == ()
+    mutant = prepare(row)
+    source = Path(mutant.origin).read_bytes().decode("utf-8")
+    assert row.anchor is not None
+    assert occurrences(source, row.anchor) == 1
+    assert mutant.mutated_sha256 != mutant.source_sha256

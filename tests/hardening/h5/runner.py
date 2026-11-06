@@ -1,6 +1,10 @@
 """P5 H5 runner: one RUN row through baseline, mutant and baseline child pytest runs.
 
-The kill rules (P5 PLAN E2 clarification ~1179, applied to every row):
+The kill rules (P5 PLAN E2 clarification ~1179) are applied here to every RUN row. An IN_SUITE
+row is not judged here: test_mutation_round.py only proves that its named tests/hardening
+mutation test exists and is collected; that test's own helper (tests/hardening/h1..h4) applies
+the mutant and credits it, under that helper's rules (it runs no after-baseline). The kill rules
+of a RUN row:
 
 * a valid GREEN baseline of the designated killing node(s) on unmutated code, before and after
   the mutant: exit 0, every designated node collected, every one of its cases passed (no skip,
@@ -18,9 +22,16 @@ The kill rules (P5 PLAN E2 clarification ~1179, applied to every row):
 * the target's bytes on disk are the same before, during and after the round (the plugin only
   reads them; the round checks the SHA-256 of the file).
 
-Each child is ``sys.executable -m pytest -q -p no:cacheprovider -p tests.hardening.h5.plugin
---basetemp=<own> --junitxml=<own> <nodes>`` in the project root, with the parent's environment
-(the leg's) minus the H5 variables, plus them for the mutant; every child has a timeout. The
+Each child is ``sys.executable -m pytest -q -c <root>/pyproject.toml --rootdir=<root> -p
+no:cacheprovider --basetemp=<short> -p tests.hardening.h5.plugin --junitxml=<own> <nodes>`` in
+the project root, with the parent's environment (the leg's) minus the H5 variables, plus them for
+the mutant; every child has a timeout. The configuration is pinned to the project's (the one the
+whole gate runs under): given tests/safebox nodes alone, pytest would otherwise take
+tests/safebox/pytest.ini and root the run there, and the JUnit classnames would stop matching
+the node ids. The basetemp is a fresh short directory under the leg's temporary directory
+(removed after the child), so an AF_UNIX socket path in a child test's tmp_path stays within the
+108 bytes of sun_path as it does in the leg itself. The child ``--collect-only`` of an IN_SUITE
+row runs under the same pinned configuration and short basetemp. The
 verdict is read from the JUnit XML pytest wrote: a call-phase failure is a ``<failure>`` whose
 message is pytest's crash line (``assert ...`` for a rewritten assertion, ``AssertionError...``,
 ``Failed: ...``), a setup error an ``<error>`` "failed on setup", a collection error an
@@ -31,10 +42,14 @@ import hashlib
 import importlib.util
 import json
 import os
+import shutil
+import stat
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
-from collections.abc import Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
@@ -53,6 +68,10 @@ from tests.hardening.h5.catalogue import (
 from tests.hardening.h5.plugin import IMPORT_OK
 
 PLUGIN: Final = "tests.hardening.h5.plugin"
+PROJECT_CONFIG: Final = PROJECT_ROOT / "pyproject.toml"
+# Every child runs under the project's own configuration, rooted at the project.
+PINNED: Final = ("-c", str(PROJECT_CONFIG), f"--rootdir={PROJECT_ROOT}", "-p", "no:cacheprovider")
+SHORT_PREFIX: Final = "h5-"
 CHILD_TIMEOUT_S: Final = 600
 OUTPUT_TAIL: Final = 4000
 PYTEST_ALL_PASSED: Final = 0
@@ -168,6 +187,35 @@ def child_environment(row: Row | None, catalogue: Path, mark: Path) -> dict[str,
     return environment
 
 
+def _writable(function: Callable[..., object], path: str, _error: BaseException) -> None:
+    """rmtree's retry of one entry: its directory (and the entry, a directory) made writable."""
+    entry = Path(path)
+    entry.parent.chmod(stat.S_IRWXU)
+    if entry.is_dir() and not entry.is_symlink():
+        entry.chmod(stat.S_IRWXU)
+    function(path)
+
+
+@contextmanager
+def short_basetemp() -> Iterator[Path]:
+    """A child's basetemp in a fresh short directory of the leg's TMPDIR, removed afterwards."""
+    holder = Path(tempfile.mkdtemp(prefix=SHORT_PREFIX))
+    try:
+        yield holder / "t"
+    finally:
+        try:
+            shutil.rmtree(holder, onexc=_writable)
+        except OSError:
+            shutil.rmtree(holder, ignore_errors=True)
+
+
+def child_command(nodes: Sequence[str], basetemp: Path, *extra: str) -> list[str]:
+    """The child pytest command: the project config pinned, a short basetemp, ``extra``."""
+    return [
+        sys.executable, "-m", "pytest", "-q", *PINNED, f"--basetemp={basetemp}", *extra, *nodes,
+    ]  # fmt: skip
+
+
 def run_child(
     nodes: Sequence[str],
     work: Path,
@@ -180,30 +228,28 @@ def run_child(
     work.mkdir(parents=True)
     junit = work / "junit.xml"
     mark = work / "applied.json"
-    command = [
-        sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p", PLUGIN,
-        f"--basetemp={work / 'basetemp'}", f"--junitxml={junit}", *nodes,
-    ]  # fmt: skip
-    try:
-        done = subprocess.run(
-            command,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            check=False,
-            cwd=PROJECT_ROOT,
-            env=child_environment(row, catalogue, mark),
-            timeout=timeout_s,
-        )
-    except subprocess.TimeoutExpired as expired:
-        return ChildRun(
-            returncode=None,
-            timed_out=True,
-            cases=parse_junit(junit),
-            marker=read_marker(mark),
-            output=_tail(expired.output),
-        )
+    with short_basetemp() as basetemp:
+        command = child_command(nodes, basetemp, "-p", PLUGIN, f"--junitxml={junit}")
+        try:
+            done = subprocess.run(
+                command,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+                cwd=PROJECT_ROOT,
+                env=child_environment(row, catalogue, mark),
+                timeout=timeout_s,
+            )
+        except subprocess.TimeoutExpired as expired:
+            return ChildRun(
+                returncode=None,
+                timed_out=True,
+                cases=parse_junit(junit),
+                marker=read_marker(mark),
+                output=_tail(expired.output),
+            )
     return ChildRun(
         returncode=done.returncode,
         timed_out=False,
@@ -216,23 +262,20 @@ def run_child(
 def collected(
     nodes: Sequence[str], work: Path, *, timeout_s: float = CHILD_TIMEOUT_S
 ) -> tuple[int, tuple[str, ...]]:
-    """Exit status and node ids of a child ``--collect-only`` of ``nodes`` (this suite's config)."""
+    """Exit status and node ids of a child ``--collect-only`` of ``nodes`` (the project config)."""
     work.mkdir(parents=True)
-    command = [
-        sys.executable, "-m", "pytest", "-q", "--collect-only", "-p", "no:cacheprovider",
-        f"--basetemp={work / 'basetemp'}", *nodes,
-    ]  # fmt: skip
-    done = subprocess.run(
-        command,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        check=False,
-        cwd=PROJECT_ROOT,
-        env=child_environment(None, ROWS, work / "unused-mark.json"),
-        timeout=timeout_s,
-    )
+    with short_basetemp() as basetemp:
+        done = subprocess.run(
+            child_command(nodes, basetemp, "--collect-only"),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+            cwd=PROJECT_ROOT,
+            env=child_environment(None, ROWS, work / "unused-mark.json"),
+            timeout=timeout_s,
+        )
     lines = tuple(line.strip() for line in done.stdout.splitlines() if "::" in line)
     return done.returncode, lines
 

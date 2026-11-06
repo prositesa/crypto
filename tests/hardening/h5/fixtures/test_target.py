@@ -4,9 +4,17 @@ test_harness_self.py runs them in child processes under the self-test rows' muta
 outer suite collects them too, as ordinary passing tests of the fixture target.
 """
 
+import os
+from pathlib import Path
+from typing import Final
+
 import pytest
 
 from tests.hardening.h5.fixtures import target
+
+RUNS_ENV: Final = "H5SELF_RUNS"
+"""A self-test's run counter file: set, the counted test fails from its third run on."""
+RED_FROM_RUN: Final = 3
 
 
 @pytest.fixture
@@ -31,3 +39,16 @@ def test_a_negative_value_is_refused() -> None:
 
 def test_the_fixture_hands_out_the_limit(limit: int) -> None:
     assert limit == target.LIMIT
+
+
+def test_the_limit_holds_until_a_counted_run() -> None:
+    """Passes, except in a child of a self-test that set H5SELF_RUNS: each such run adds one to
+    the counter file and the third run fails (a red baseline before or after, on demand)."""
+    counter = os.environ.get(RUNS_ENV)
+    runs = 0
+    if counter:
+        path = Path(counter)
+        runs = 1 + (int(path.read_text(encoding="utf-8")) if path.exists() else 0)
+        path.write_text(str(runs), encoding="utf-8")
+    assert target.within(target.LIMIT)
+    assert runs < RED_FROM_RUN

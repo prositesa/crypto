@@ -5,8 +5,9 @@ the kill rules of E2's clarification (PLAN.md ~1179). Written by a non-author of
 
 Every fragment ``rows/*.json`` is a non-empty JSON array of row objects with these keys:
 
-* always ``id`` (``M5-07``, ``F-03``, ``GATE-SI5-08``, ``NEW-M5-12-CF01``, ``E12R-P06``),
-  ``group``, ``fault`` (one line) and ``kind``; ``note`` is optional except for UNKNOWN;
+* always ``id`` (``M5-07``, ``F-03``, ``GATE-SI5-08``, ``NEW-E11-CF-08``, ``E12R-P06``),
+  ``group``, ``fault`` (one line) and ``kind``; ``note`` is optional except for UNKNOWN and
+  EQUIVALENT;
 * kind ``RUN`` (this harness runs it): ``module`` (the dotted import name of the target),
   ``anchor`` (exact text that must occur exactly once in that module's source),
   ``replacement`` and ``killing`` (the designated pytest node ids);
@@ -15,6 +16,10 @@ Every fragment ``rows/*.json`` is a non-empty JSON array of row objects with the
   ``module`` is optional and only informative;
 * kind ``UNKNOWN`` (no payload retained): ``note`` gives the reason; no ``anchor``,
   ``replacement`` or ``killing``; never run.
+* kind ``EQUIVALENT`` (a retained payload that no test can kill under the target's type
+  contract): ``module``, ``anchor`` and ``replacement`` kept for review, ``note`` gives the
+  equivalence reason, no ``killing``; never run and never credited (its anchor is still checked
+  to occur exactly once).
 
 Loading refuses a duplicate id, a duplicate RUN payload, a duplicate key inside one object, a
 null, an unknown or missing key and every malformed value. ``make_mutant`` refuses an anchor
@@ -25,7 +30,7 @@ imports the standard library only: the child plugin loads it before any product 
 import hashlib
 import json
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from importlib.util import decode_source
@@ -68,6 +73,7 @@ class Kind(StrEnum):
     RUN = "RUN"  # this harness applies the mutant and runs the designated killing tests
     IN_SUITE = "IN_SUITE"  # an existing tests/hardening mutation test applies and kills it
     UNKNOWN = "UNKNOWN"  # no payload retained: reported with its reason, never run
+    EQUIVALENT = "EQUIVALENT"  # payload kept, equivalent under its type contract: never credited
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,29 +122,63 @@ def _shape_problems(row: Row) -> list[str]:
     return problems
 
 
-def _kind_problems(row: Row) -> list[str]:
-    problems: list[str] = []
-    kind: object = row.kind  # a plain string "RUN" is not the member: refused below
-    if kind is Kind.RUN:
-        if row.module is None or not row.anchor or row.replacement is None:
-            problems.append("a RUN row needs module, a non-empty anchor and a replacement")
-        if not row.killing:
-            problems.append("a RUN row needs its designated killing node ids")
-    elif kind is Kind.IN_SUITE:
-        if row.anchor is not None or row.replacement is not None:
-            problems.append("an IN_SUITE row carries no anchor or replacement")
-        if not row.killing:
-            problems.append("an IN_SUITE row names its in-suite killing test")
-        if any(not node.startswith(IN_SUITE_ROOT) for node in row.killing):
-            problems.append(f"an IN_SUITE killing test lies under {IN_SUITE_ROOT}")
-    elif kind is Kind.UNKNOWN:
-        if row.anchor is not None or row.replacement is not None or row.killing:
-            problems.append("an UNKNOWN row carries no anchor, replacement or killing node")
-        if row.note is None:
-            problems.append("an UNKNOWN row gives its reason in note")
-    else:
-        problems.append("kind must be a Kind member")
+def _payload_problems(row: Row) -> list[str]:
+    """A RUN or EQUIVALENT row keeps a whole payload."""
+    if row.module is None or not row.anchor or row.replacement is None:
+        return [f"a {row.kind} row needs module, a non-empty anchor and a replacement"]
+    return []
+
+
+def _run_problems(row: Row) -> list[str]:
+    problems = _payload_problems(row)
+    if not row.killing:
+        problems.append("a RUN row needs its designated killing node ids")
     return problems
+
+
+def _in_suite_problems(row: Row) -> list[str]:
+    problems: list[str] = []
+    if row.anchor is not None or row.replacement is not None:
+        problems.append("an IN_SUITE row carries no anchor or replacement")
+    if not row.killing:
+        problems.append("an IN_SUITE row names its in-suite killing test")
+    if any(not node.startswith(IN_SUITE_ROOT) for node in row.killing):
+        problems.append(f"an IN_SUITE killing test lies under {IN_SUITE_ROOT}")
+    return problems
+
+
+def _unknown_problems(row: Row) -> list[str]:
+    problems: list[str] = []
+    if row.anchor is not None or row.replacement is not None or row.killing:
+        problems.append("an UNKNOWN row carries no anchor, replacement or killing node")
+    if row.note is None:
+        problems.append("an UNKNOWN row gives its reason in note")
+    return problems
+
+
+def _equivalent_problems(row: Row) -> list[str]:
+    problems = _payload_problems(row)
+    if row.killing:
+        problems.append("an EQUIVALENT row names no killing node (it is never credited)")
+    if row.note is None:
+        problems.append("an EQUIVALENT row gives its equivalence reason in note")
+    return problems
+
+
+_BY_KIND: Final[dict[Kind, Callable[[Row], list[str]]]] = {
+    Kind.RUN: _run_problems,
+    Kind.IN_SUITE: _in_suite_problems,
+    Kind.UNKNOWN: _unknown_problems,
+    Kind.EQUIVALENT: _equivalent_problems,
+}
+
+
+def _kind_problems(row: Row) -> list[str]:
+    kind: object = row.kind  # a plain string "RUN" is not the member: refused here
+    for member, problems in _BY_KIND.items():
+        if kind is member:
+            return problems(row)
+    return ["kind must be a Kind member"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -155,10 +195,12 @@ class Catalogue:
         if twice:
             raise CatalogueError(f"duplicate row id(s): {', '.join(twice)}")
         payloads = [
-            (row.module, row.anchor, row.replacement) for row in self.rows if row.kind is Kind.RUN
+            (row.module, row.anchor, row.replacement)
+            for row in self.rows
+            if row.kind in {Kind.RUN, Kind.EQUIVALENT}
         ]
         if len(set(payloads)) != len(payloads):
-            raise CatalogueError("two RUN rows carry the same mutation payload")
+            raise CatalogueError("two RUN or EQUIVALENT rows carry the same mutation payload")
 
     def row(self, row_id: str) -> Row:
         """The row named ``row_id``."""
@@ -296,8 +338,8 @@ class Mutant:
 
 def make_mutant(row: Row, origin: str, raw: bytes) -> Mutant:
     """The mutant of ``row`` over the target bytes ``raw`` read from ``origin``."""
-    if row.kind is not Kind.RUN or row.module is None or row.anchor is None:
-        raise CatalogueError(f"row {row.row_id!r} is not a RUN row")
+    if row.kind not in {Kind.RUN, Kind.EQUIVALENT} or row.module is None or row.anchor is None:
+        raise CatalogueError(f"row {row.row_id!r} carries no payload (RUN or EQUIVALENT)")
     if row.replacement is None:
         raise CatalogueError(f"row {row.row_id!r} has no replacement")
     source = decode_source(raw)

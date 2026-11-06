@@ -17,10 +17,9 @@ real behaviour, never the text of a mutant; none imports or reads the H5 catalog
   path under an H5 child's basetemp is over AF_UNIX's 108 bytes, so a mutant's bind fails there
   with OSError instead of the assertion (leg A run 2: ZERO_CREDIT:other).
 
-Every other gate row also names ``test_the_child_run_is_rooted_at_the_project``: it kills
-nothing; it keeps the child pytest of a row rooted at the project. Given tests/safebox nodes
-alone, pytest roots the run at tests/safebox/pytest.ini, and the JUnit classnames the harness
-reads no longer equal the row's node ids (every such row was BASELINE_RED "not collected").
+No gate row names a root-pin node any more: runner.py pins the project configuration of every
+child run (-c pyproject.toml, --rootdir), so tests/safebox nodes alone no longer root a child at
+tests/safebox/pytest.ini (independent review RV-H5-A-12b3d1caf; test_harness_self.py checks it).
 """
 
 import socket
@@ -60,7 +59,6 @@ from trader_safebox.gate.weight import CORE_RISK_INCREASING_SHARE, SBOX_SHARE, D
 from trader_safebox.venues import CanonicalRequest, Kind
 from trader_safebox.wire import FaultPhase, GateOutcomeKind, Venue
 
-PROJECT = Path(__file__).resolve().parents[3]
 FAPI = "fapi.binance.com"
 FORM = (("Content-Type", "application/x-www-form-urlencoded"),)
 T0_MS = 1_000_000
@@ -69,11 +67,6 @@ ORDERS_10S = 300
 _CREDENTIALS = struct.Struct("3i")
 
 linux_only = pytest.mark.skipif(sys.platform != "linux", reason="Linux SO_PEERCRED prerequisite")
-
-
-def test_the_child_run_is_rooted_at_the_project(pytestconfig: pytest.Config) -> None:
-    assert pytestconfig.rootpath == PROJECT
-    assert pytestconfig.inipath == PROJECT / "pyproject.toml"
 
 
 # --- GATE-SI5-01: no automatic retry of a WRITE fault ------------------------------------------

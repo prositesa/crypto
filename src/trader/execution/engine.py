@@ -62,6 +62,7 @@ from trader.execution.dispatch import (
     AcceptanceBounds,
     AsyncDispatchClaim,
     DispatchBindingError,
+    DispatchClaimHeldError,
     DispatchClaimPendingError,
     DispatchJournal,
     DispatchObservation,
@@ -976,9 +977,9 @@ class ExecEngine:
                 bounds=stored.bounds,
                 claim_owner=self._machine_port,
             )
-        except DispatchClaimPendingError:
-            # The whole native callback remains owned. Do not query the busy
-            # writer on the event loop or reinterpret late commit as no-send.
+        except (DispatchClaimPendingError, DispatchClaimHeldError):
+            # A claim may still be owned or refused by held DATA. Neither is a
+            # reason to query the writer on-loop or reinterpret it as no-send.
             return self._unknown(record)
         except DispatchBindingError:
             # Refused before the venue. O2 applies only while the row never left CREATED.

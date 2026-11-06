@@ -456,3 +456,25 @@ def test_lost_native_owner_keeps_writer_tombstone_and_does_not_gate_system_metad
         assert journal.dispatch_state(key) == "SENT"
         # This is Store metadata only: no gate, exchange, or risk-reduction
         # factory/permission is fabricated by the synthetic SYSTEM record.
+
+
+def test_native_postcommit_observer_refuses_the_actual_open_sqlite_transaction(
+    tmp_path: Path,
+) -> None:
+    with machine_rig(tmp_path) as current:
+        before = db_state(current)
+
+        def observe_inside_actual_transaction(writer: WriterConnection) -> None:
+            with (
+                writer.transaction(),
+                pytest.raises(
+                    OrderMachineError, match="ORDER_MACHINE_POSTCOMMIT_OBSERVATION_REQUIRED"
+                ),
+            ):
+                current.machine.before_primary_pending(writer, current.record.key)
+
+        current.risk.runtime.core_writer.call(observe_inside_actual_transaction)
+        assert db_state(current) == before
+        assert current.machine._gate_slot.empty()
+        assert current.machine._sign is None
+        assert not current.risk.runtime.journal.handed(current.record.key)

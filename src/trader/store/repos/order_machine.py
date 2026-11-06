@@ -187,6 +187,10 @@ class OrderMachineError(ValueError):
     """Fixed refusal, with no financial payload or foreign exception text."""
 
 
+class OrderMachineDataHeldError(OrderMachineError):
+    """An occupied native DATA cell refuses a different PRIMARY claim."""
+
+
 def _hash(text: str) -> str:
     return hashlib.sha256(text.encode("ascii")).hexdigest()
 
@@ -452,26 +456,83 @@ class OrderMachineRepository:
             or (row.signed_ts_ms is not None and row.signed_ts_ms != signed_ts)
         ):
             raise OrderMachineError("ORDER_MACHINE_NATIVE_SIGN_BINDING_CHANGED")
-        late_terminal = self._terminal_before_sign(writer, row, current, key)
-        retained = None if late_terminal else _Sign(key, request_hash, signed_ts, reply_hash)
-        with self._sign_lock:
-            previous = self._sign
-        if not late_terminal and previous is not None and previous != retained:
-            old, _baseline, old_current = self._stored(writer, previous.key)
-            self._order_row(load_row(writer, OrderRow, (old.client_id,), self.clock), old_current)
-            if old.signed_ts_ms != previous.signed_ts_ms:
-                raise OrderMachineError("ORDER_MACHINE_GATE_DATA_STILL_OWNED")
+        self._order_row(load_row(writer, OrderRow, (row.client_id,), self.clock), current)
+        retained = _Sign(key, request_hash, signed_ts, reply_hash)
         with slot.mutex:
             if not slot.queue or slot.queue[0] is not entry or slot.unfinished_tasks != 1:
                 raise OrderMachineError("ORDER_MACHINE_GATE_DATA_MOVED")
             with self._sign_lock:
-                if self._sign is not previous:
+                if self._sign is not None and self._sign != retained:
+                    raise OrderMachineError("ORDER_MACHINE_GATE_DATA_STILL_OWNED")
+                # Staging is not retirement. The same occupied transport cell
+                # keeps the actual face from accepting another PRIMARY write.
+                self._sign = retained
+
+    def _retire_postcommit_cell(self, writer: WriterConnection) -> None:
+        """Observe committed native rows before an existing callback's transaction.
+
+        SQLite autocommit plus the actual single Writer prove these are not
+        this callback's uncommitted writes. No extra transaction is opened.
+        An IO/validation refusal leaves the exact cell and staged DATA held.
+        """
+        self._native_writer(writer)
+        if writer._in_transaction or WriterConnection._connection(writer).in_transaction:
+            raise OrderMachineError("ORDER_MACHINE_POSTCOMMIT_OBSERVATION_REQUIRED")
+        self._drain_sign_pending(writer)
+        slot = self._gate_slot
+        with slot.mutex:
+            entry = slot.queue[0] if slot.queue else None
+        if entry is None:
+            with self._sign_lock:
+                if self._sign is not None:
+                    raise OrderMachineError("ORDER_MACHINE_STAGED_CELL_DISAPPEARED")
+            return
+        _token, key, request_hash, signed_ts, reply_hash = entry
+        row, _baseline, current = self._stored(writer, key)
+        self._order_row(load_row(writer, OrderRow, (row.client_id,), self.clock), current)
+        persisted = row.signed_ts_ms == signed_ts
+        terminal = False if persisted else self._terminal_before_sign(writer, row, current, key)
+        if not persisted and not terminal:
+            return
+        expected = _Sign(key, request_hash, signed_ts, reply_hash)
+        with slot.mutex:
+            if not slot.queue or slot.queue[0] is not entry or slot.unfinished_tasks != 1:
+                raise OrderMachineError("ORDER_MACHINE_GATE_DATA_MOVED")
+            with self._sign_lock:
+                if self._sign != expected:
                     raise OrderMachineError("ORDER_MACHINE_GATE_DATA_MOVED")
-                self._sign = previous if late_terminal else retained
+                self._sign = None
             slot._get()
             slot.unfinished_tasks = 0
             slot.all_tasks_done.notify_all()
             slot.not_full.notify()
+
+    def _require_cell_key(self, key: DispatchKey) -> None:
+        """Different PRIMARY creation/claim cannot borrow an unresolved cell."""
+        with self._gate_slot.mutex:
+            entry = self._gate_slot.queue[0] if self._gate_slot.queue else None
+            with self._sign_lock:
+                staged = self._sign
+        if entry is None:
+            if staged is not None:
+                raise OrderMachineError("ORDER_MACHINE_STAGED_CELL_DISAPPEARED")
+            return
+        if (
+            type(entry) is not tuple
+            or len(entry) != _GATE_ENTRY_FIELDS
+            or entry[0] is not self._gate_token
+            or type(entry[1]) is not DispatchKey
+        ):
+            raise OrderMachineError("ORDER_MACHINE_OWNED_GATE_DATA_REQUIRED")
+        if entry[1] != key:
+            raise OrderMachineDataHeldError("ORDER_MACHINE_GATE_DATA_STILL_OWNED")
+        if staged is not None and staged.key != key:
+            raise OrderMachineError("ORDER_MACHINE_GATE_DATA_MOVED")
+
+    def before_primary_pending(self, writer: WriterConnection, key: DispatchKey) -> None:
+        """Native pre-TX1/TX2 observation, never a caller-provided success flag."""
+        self._retire_postcommit_cell(writer)
+        self._require_cell_key(key)
 
     def _with_sign(self, row: OrderMachineRow, current: OrderRecord) -> OrderRecord:
         with self._sign_lock:
@@ -522,6 +583,7 @@ class OrderMachineRepository:
             raise OrderMachineError("ORDER_MACHINE_ACTUAL_READER_REQUIRED")
 
         def read(writer: WriterConnection) -> OrderRecord:
+            self._retire_postcommit_cell(writer)
             with writer.transaction():
                 row, current = self._current_for_owner(writer, key)
                 self._order_row(load_row(writer, OrderRow, (row.client_id,), self.clock), current)
@@ -999,6 +1061,7 @@ class OrderMachineRepository:
         if command.baseline is None:
             raise OrderMachineError("ORDER_MACHINE_INITIAL_BASELINE_REQUIRED")
         record = command.record
+        self._require_cell_key(record.key)
         self._native_boot(record)
         dispatch, actual = self._dispatch(writer, record.key)
         if (
@@ -1059,6 +1122,7 @@ class OrderMachineRepository:
         from trader.store.journal_db import DbJournal  # noqa: PLC0415 -- This fixed operation owns the native transition.
 
         self._writer(writer)
+        self._require_cell_key(record.key)
         if (
             type(journal) is not DbJournal
             or journal.owner is not self.owner

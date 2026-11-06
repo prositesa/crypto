@@ -491,13 +491,15 @@ class DbJournal:
 
         def claim(writer: WriterConnection) -> bool:
             require_full(writer)
+            machine = (
+                self._machine_owner()
+                if checked.key.purpose is DispatchPurpose.PRIMARY
+                and checked.scope.book is RiskBook.LIVE
+                else None
+            )
+            if machine is not None:
+                machine.before_primary_pending(writer, checked.key)
             with writer.transaction():
-                machine = (
-                    self._machine_owner()
-                    if checked.key.purpose is DispatchPurpose.PRIMARY
-                    and checked.scope.book is RiskBook.LIVE
-                    else None
-                )
                 if machine is not None:
                     return machine.claim_pending(writer, self, checked)
                 old = load_row(writer, DispatchRow, (text,), self.clock)

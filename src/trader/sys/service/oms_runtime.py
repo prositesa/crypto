@@ -10,12 +10,13 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
+from enum import Enum
 from threading import Lock, RLock, get_ident
 from typing import TYPE_CHECKING
 
 from trader.config.keys import REGISTERED_KEYS
 from trader.config.settings import Settings
-from trader.execution.dispatch import DispatchClaimPendingError, send_window
+from trader.execution.dispatch import DispatchClaimHeldError, DispatchClaimPendingError, send_window
 from trader.execution.engine import ExecEngine, OrderRecords
 from trader.execution.oms import OMS, FillTransition, OrderOutcomeTransition, OrderTransition
 from trader.risk.durable_repository import (
@@ -24,6 +25,7 @@ from trader.risk.durable_repository import (
     native_method_matches,
 )
 from trader.store.journal_db import DbJournal
+from trader.store.repos.order_machine import OrderMachineDataHeldError
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
@@ -168,6 +170,10 @@ class _NativeRead:
     thread_id: int | None = None
 
 
+class _ClaimRefusal(Enum):
+    CELL_HELD = "CELL_HELD"
+
+
 class AsyncOmsRuntime:
     """Owned asynchronous native settlement; no approval, sender, or retry producer.
 
@@ -202,7 +208,7 @@ class AsyncOmsRuntime:
         self._factory_inputs: ExecutionInputs | None = None
         self._startup = RetainedJob[OmsRuntime](self._clock, wait_ms=wait)
         self._acks = RetainedJob[OrderTransition](self._clock, wait_ms=wait)
-        self._claims = RetainedJob[bool](self._clock, wait_ms=wait)
+        self._claims = RetainedJob[bool | _ClaimRefusal](self._clock, wait_ms=wait)
         self._reads = RetainedJob[OrderRecord | None](self._clock, wait_ms=wait)
         self._orders: OrderRecords | None = None
         self._read_call: _NativeRead | None = None
@@ -462,7 +468,7 @@ class AsyncOmsRuntime:
             if not self._reads.uncollected:
                 self._read_call = None
 
-    def _claim_native(self, record: DispatchRecord) -> bool:
+    def _claim_native(self, record: DispatchRecord) -> bool | _ClaimRefusal:
         self._sample()
         native, engine = self._native, self._engine
         if native is None or engine is None or engine._journal is not native._journal:
@@ -475,7 +481,12 @@ class AsyncOmsRuntime:
 
         if type(orders) is not NativeOrderRecords:
             raise RuntimeError("ASYNC_OMS_NATIVE_CLAIM_OWNER_REQUIRED")
-        return native._journal._claim_sent_owned(orders._token, record)
+        try:
+            return native._journal._claim_sent_owned(orders._token, record)
+        except OrderMachineDataHeldError:
+            # Only the native occupied-cell refusal is an observed clean hold.
+            # IO/corruption/rollback failures continue to retain error state.
+            return _ClaimRefusal.CELL_HELD
 
     async def claim_sent_async(self, record: DispatchRecord, *, deadline_ns: int) -> bool:
         from trader.sys.service.order_records import NativeOrderRecords  # noqa: PLC0415 -- Explicit actual native owner only.
@@ -501,6 +512,10 @@ class AsyncOmsRuntime:
             claimed = await self._claims.collect(deadline_ns=deadline_ns)
         except TimeoutError:
             raise DispatchClaimPendingError("DISPATCH_CLAIM_COMPLETION_UNCONFIRMED") from None
+        if claimed is _ClaimRefusal.CELL_HELD:
+            self._sample()
+            self._active = None  # This exact native callback physically returned.
+            raise DispatchClaimHeldError("DISPATCH_OWNED_SIGN_DATA_HELD")
         if type(claimed) is not bool:
             raise RuntimeError("ASYNC_OMS_NATIVE_CLAIM_COMPLETION_REQUIRED")
         self._sample()

@@ -15,7 +15,7 @@ import stat
 import threading
 import traceback
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -1397,3 +1397,156 @@ def test_reinitialize_of_no_retained_state_refuses_and_keeps_normal_init_explici
         _reinitialize(world)
     assert not (world.directory / "vault.tv1").exists()
     assert not (world.directory / "lost").exists()
+
+
+def _source_preparation_history(directory: Path) -> dict[str, tuple[int, int, bytes]]:
+    """Native history names/inodes/bytes; replacing primary changes old link metadata."""
+    paths = sorted((directory / "backup").iterdir())
+    previous = directory / "vault.tv1.prev"
+    if previous.exists():
+        paths.append(previous)
+    return {
+        str(path.relative_to(directory)): (
+            path.stat().st_dev,
+            path.stat().st_ino,
+            path.read_bytes(),
+        )
+        for path in paths
+    }
+
+
+def test_private_source_preparation_preserves_ciphertext_generation_and_history(
+    world: World,
+) -> None:
+    world.store("alpha", b"public-source-preparation-fixture")
+    primary = world.directory / "vault.tv1"
+    before, image, history = (
+        primary.stat(),
+        primary.read_bytes(),
+        _source_preparation_history(world.directory),
+    )
+    generation = world.vault.generation()
+    assert before.st_nlink > 1
+    receipt = world.vault.prepare_sbox_source()
+    assert receipt == owner.CommitReceipt(generation, committed=True)
+    assert primary.stat().st_nlink == 1
+    assert primary.stat().st_ino != before.st_ino
+    assert primary.read_bytes() == image
+    assert world.vault.generation() == generation
+    assert world.vault.check().entry_count == 1
+    assert world.fetch("alpha") == b"public-source-preparation-fixture"
+    assert _source_preparation_history(world.directory) == history
+
+
+def test_private_source_preparation_single_link_retry_is_no_write_or_entropy(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world.vault.prepare_sbox_source()
+    primary = world.directory / "vault.tv1"
+    before, data, history = (
+        primary.stat(),
+        primary.read_bytes(),
+        _source_preparation_history(world.directory),
+    )
+
+    def forbidden(*_args: Any, **_kwargs: Any) -> Any:
+        pytest.fail("single-link preparation wrote or consumed entropy")
+
+    monkeypatch.setattr(owner, "_owner_nonce", forbidden)
+    monkeypatch.setattr(owner, "_owner_token", forbidden)
+    monkeypatch.setattr(owner, "_w_replace", forbidden)
+    receipt = world.vault.prepare_sbox_source()
+    assert receipt == owner.CommitReceipt(1, committed=False)
+    assert primary.stat() == before
+    assert primary.read_bytes() == data
+    assert _source_preparation_history(world.directory) == history
+
+
+def test_later_native_backup_relinks_source_without_receipt_grant(world: World) -> None:
+    prepared = world.vault.prepare_sbox_source()
+    primary = world.directory / "vault.tv1"
+    image = primary.read_bytes()
+    assert prepared.generation == 1
+    assert primary.stat().st_nlink == 1
+    world.vault.backup()
+    assert primary.stat().st_nlink == 2
+    assert primary.read_bytes() == image
+    assert world.vault.generation() == 1
+
+
+@pytest.mark.parametrize("fault", ["before-replace", "after-replace", "directory-fsync"])
+def test_source_preparation_retains_uncertain_native_publication(
+    world: World, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    primary = world.directory / "vault.tv1"
+    before, image, history = (
+        primary.stat(),
+        primary.read_bytes(),
+        _source_preparation_history(world.directory),
+    )
+    native_replace, native_fsync = owner._w_replace, owner._w_fsync
+
+    def replace_failure(*args: Any, **kwargs: Any) -> None:
+        if fault == "after-replace":
+            native_replace(*args, **kwargs)
+        raise OSError(errno.EIO, "public DATA publication uncertainty")
+
+    def fsync_failure(fd: int) -> None:
+        native_fsync(fd)
+        if stat.S_ISDIR(os.fstat(fd).st_mode):
+            raise OSError(errno.EIO, "public DATA directory barrier uncertainty")
+
+    if fault == "directory-fsync":
+        monkeypatch.setattr(owner, "_w_fsync", fsync_failure)
+    else:
+        monkeypatch.setattr(owner, "_w_replace", replace_failure)
+    with pytest.raises(VaultCommitUncertainError):
+        world.vault.prepare_sbox_source()
+    assert primary.read_bytes() == image
+    assert (
+        primary.stat().st_ino == before.st_ino
+        if fault == "before-replace"
+        else primary.stat().st_ino != before.st_ino
+    )
+    assert _source_preparation_history(world.directory) == history
+
+
+def test_private_preparation_authenticates_records_inside_a_valid_index(world: World) -> None:
+    world.store("alpha", b"public damaged record fixture")
+    assert world.keys.current is not None
+    primary = world.directory / "vault.tv1"
+    header, index, _keys = open_index_file(
+        primary.read_bytes(), (world.keys.current,), expected_namespace=NAMESPACE
+    )
+    record = index.entries[0]
+    damaged = replace(record, sealed=record.sealed[:-1] + bytes([record.sealed[-1] ^ 1]))
+    image = seal_index_file(
+        world.keys.current,
+        make_index(NAMESPACE, (damaged,)),
+        header.generation,
+        header.written_utc_ns,
+        lambda size: b"S" * size,
+        expected_namespace=NAMESPACE,
+    )
+    primary.write_bytes(image)
+    before, history = primary.stat(), _source_preparation_history(world.directory)
+    assert world.vault.generation() == header.generation  # The enclosing index authenticates.
+    with pytest.raises(VaultUnavailableError):
+        world.vault.prepare_sbox_source()
+    assert primary.stat() == before
+    assert primary.read_bytes() == image
+    assert _source_preparation_history(world.directory) == history
+
+
+def test_private_source_preparation_uses_original_native_writer_lock(world: World) -> None:
+    descriptor = os.open(world.directory / "vault.lock", os.O_RDWR | os.O_CLOEXEC)
+    primary = world.directory / "vault.tv1"
+    before, image = primary.stat(), primary.read_bytes()
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with pytest.raises(VaultBusyError):
+            world.reopen(real_clock=True).prepare_sbox_source()
+        assert primary.stat() == before
+        assert primary.read_bytes() == image
+    finally:
+        os.close(descriptor)

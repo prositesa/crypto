@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from dataclasses import asdict, dataclass
@@ -445,4 +446,168 @@ def decode_result(
         )
     else:
         digest(terminal_hash)
+    return row
+
+
+@dataclass(frozen=True, slots=True)
+class AccountOperationLookup:
+    """Current-session metadata correlation DATA, never an operation permit."""
+
+    operation_id: str
+    provider_id: str
+    account_id: str
+    session_start_nonce: str
+    lookup_nonce: str
+    format: str = "account.operation.lookup.v1"
+
+    def __post_init__(self) -> None:
+        require(condition=self.format == "account.operation.lookup.v1")
+        digest(self.operation_id)
+        require(condition=type(self.provider_id) is str and self.provider_id in UIDS)
+        text(self.account_id, _ACCOUNT)
+        nonce(self.session_start_nonce)
+        nonce(self.lookup_nonce)
+
+    def bytes(self) -> bytes:
+        return canonical(asdict(self))
+
+
+def decode_lookup(data: bytes) -> AccountOperationLookup:
+    row = fields(decode(data), set(AccountOperationLookup.__dataclass_fields__))
+    result = AccountOperationLookup(**cast("dict[str, str]", row))
+    require(condition=result.bytes() == data)
+    return result
+
+
+def history_reply(data: bytes, token: str, operation_id: str) -> dict[str, object]:
+    row = fields(
+        decode(data, cap=RPC_BYTES),
+        {
+            "format",
+            "nonce",
+            "operation_id",
+            "request",
+            "request_sha256",
+            "core_dispatch_claim_sha256",
+            "record_hash",
+            "stage",
+            "result",
+            "result_sha256",
+        },
+    )
+    require(
+        condition=row["format"] == "brain.account-operation.history.reply.v1"
+        and row["nonce"] == nonce(token)
+        and row["operation_id"] == digest(operation_id)
+    )
+    request = decode_request(canonical(row["request"]))
+    require(
+        condition=request.operation_id == operation_id
+        and row["request_sha256"] == hashlib.sha256(request.bytes()).hexdigest()
+    )
+    digest(row["core_dispatch_claim_sha256"])
+    digest(row["record_hash"])
+    require(condition=row["stage"] in {"UNKNOWN", "TERMINAL"})
+    if row["result"] is None:
+        require(condition=row["result_sha256"] is None and row["stage"] == "UNKNOWN")
+    else:
+        result = canonical(row["result"])
+        decode_result(result, request, digest(row["core_dispatch_claim_sha256"]))
+        require(condition=row["result_sha256"] == hashlib.sha256(result).hexdigest())
+    return row
+
+
+def root_lookup_reply(
+    data: bytes,
+    token: str,
+    request: AccountOperationRequest,
+    claim_hash: str,
+) -> dict[str, object]:
+    row = fields(
+        decode(data),
+        {
+            "format",
+            "nonce",
+            "request_sha256",
+            "core_dispatch_claim_sha256",
+            "state",
+            "root_claim_sha256",
+            "terminal_sha256",
+            "terminal",
+        },
+    )
+    require(
+        condition=row["format"] == "helper.account-operation.lookup.reply.v1"
+        and row["nonce"] == nonce(token)
+        and row["request_sha256"] == hashlib.sha256(request.bytes()).hexdigest()
+        and row["core_dispatch_claim_sha256"] == digest(claim_hash)
+    )
+    require(condition=row["state"] in {"FOUND", "ABSENT", "UNRESOLVED"})
+    if row["root_claim_sha256"] is not None:
+        digest(row["root_claim_sha256"])
+    if row["state"] == "FOUND":
+        encoded = canonical(row["terminal"])
+        observed = terminal(encoded, request, claim_hash)
+        require(
+            condition=row["terminal_sha256"] == hashlib.sha256(encoded).hexdigest()
+            and row["root_claim_sha256"] == observed["root_claim_sha256"]
+        )
+    else:
+        require(condition=row["terminal"] is None and row["terminal_sha256"] is None)
+        if row["state"] == "ABSENT":
+            require(condition=row["root_claim_sha256"] is None)
+    return row
+
+
+def lookup_complete_reply(
+    data: bytes,
+    token: str,
+    history: dict[str, object],
+    result: dict[str, object],
+) -> dict[str, object]:
+    row = fields(
+        decode(data, cap=RPC_BYTES),
+        {
+            "format",
+            "nonce",
+            "operation_id",
+            "request_sha256",
+            "core_dispatch_claim_sha256",
+            "root_claim_sha256",
+            "root_terminal_sha256",
+            "result_sha256",
+            "previous_record_hash",
+            "record_hash",
+            "stage",
+            "state",
+        },
+    )
+    require(
+        condition=row["format"] == "brain.account-operation.lookup-complete.reply.v1"
+        and row["nonce"] == nonce(token)
+        and row["stage"] == "UNKNOWN"
+        and row["state"] in {"COMMITTED", "RETAINED_IDENTICAL"}
+    )
+    for name in ("operation_id", "request_sha256", "core_dispatch_claim_sha256"):
+        require(condition=row[name] == history[name])
+    for name in ("root_claim_sha256", "root_terminal_sha256"):
+        require(condition=row[name] == result[name])
+    require(
+        condition=row["result_sha256"] == hashlib.sha256(canonical(result)).hexdigest()
+        and row["previous_record_hash"] == history["record_hash"]
+    )
+    digest(row["record_hash"])
+    return row
+
+
+def lookup_reply(data: bytes, request: AccountOperationLookup) -> dict[str, object]:
+    row = fields(decode(data), set(asdict(request)) | {"record_hash", "stage", "result_sha256"})
+    require(
+        condition=row["format"] == "account.operation.lookup.reply.v1" and row["stage"] == "UNKNOWN"
+    )
+    for name, value in asdict(request).items():
+        if name != "format":
+            require(condition=row[name] == value)
+    digest(row["record_hash"])
+    digest(row["result_sha256"])
     return row

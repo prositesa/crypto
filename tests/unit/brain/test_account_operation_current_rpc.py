@@ -26,9 +26,11 @@ from tests.unit.service.test_brain_account_context import files as files  # noqa
 from tests.unit.service.test_brain_installation import _projection
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.journal import BrainJournal
+from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
 from trader.sys.service import brain_account_context as native_files
 from trader.sys.service import brain_account_operation as operations
+from trader.sys.service import brain_status_rpc as account_rpc
 from trader.sys.service.brain import _CoreContextIdentityReader
 from trader.sys.service.brain_account_context import AccountContextPublisher
 from trader.sys.service.brain_account_operation import AccountOperationOwner
@@ -39,6 +41,7 @@ from trader.sys.service.brain_installation import (
     decode_account_operation_policy,
     decode_specs,
 )
+from trader.sys.service.brain_status_current import CoreStatusCurrentProducer
 from trader.sys.service.server import BrainServer
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_records import (
@@ -47,8 +50,15 @@ from trader_domain.brain_records import (
     AdminVerb,
     BrainAdminRecord,
     JournalEntry,
+    JournalRecord,
+    RecordKind,
+    read_entry,
 )
 from trader_domain.brain_wire import (
+    FRAME_HEADER_BYTES,
+    AccountOperationHistoryV1,
+    AccountOperationLookupCompleteV1,
+    AccountOperationLookupReportV1,
     AccountOperationReportV1,
     AccountOperationRequestV1,
     AccountOperationResultV1,
@@ -665,4 +675,379 @@ def test_recovery_retires_native_permit_before_unknown_journal_append(
         assert not restarted._recovered
         assert not context_path.exists()
         assert not current_path.exists()
+        assert tuple(entry.line() for entry in journal.replay()) == before
+
+
+def recovered_lookup_data(
+    files: Path, clock: ManualClock, journal: BrainJournal, runtime: BrainRuntime
+) -> tuple[AccountOperationOwner, AccountOperationHistoryV1]:
+    """Actual journal/recovery/files, synthetic custody only; no native1120/Root proof."""
+    old, pending, context, current = lifecycle_files_data(files, clock, journal, runtime)
+    assert pending.request is not None
+    original = pending.request
+    old.recover()
+    assert not context.exists()
+    assert not current.exists()
+    restarted = AccountOperationOwner(runtime, old.contexts)
+    restarted.recover()
+    assert restarted._pending == {}
+    return restarted, restarted.history(original.operation_id, "8" * 32)
+
+
+def lookup_completion_data(history: AccountOperationHistoryV1) -> AccountOperationLookupCompleteV1:
+    """Root-like DATA, never a native Root result ownership receipt."""
+    value = result_data()
+    for key in (
+        "provider_id",
+        "account_id",
+        "purpose",
+        "request_id",
+        "operation_id",
+        "admin_record_hash",
+        "intent_record_hash",
+        "publication_record_hash",
+        "context_sha256",
+        "start_nonce",
+    ):
+        value[key] = getattr(history.request, key)
+    value.update(core_dispatch_claim_sha256=history.core_dispatch_claim_sha256)
+    terminal = {key: item for key, item in value.items() if key != "root_terminal_sha256"}
+    terminal["format"] = "helper.account-operation.exit.v1"
+    terminal_hash = canonical_sha256(terminal)
+    value["root_terminal_sha256"] = terminal_hash
+    result = AccountOperationResultV1.model_validate(value, strict=True)
+    return AccountOperationLookupCompleteV1(
+        format="brain.account-operation.lookup-complete.request.v1",
+        nonce="9" * 32,
+        request=history.request,
+        core_dispatch_claim_sha256=history.core_dispatch_claim_sha256,
+        expected_record_hash=history.record_hash,
+        root_claim_sha256=result.root_claim_sha256,
+        root_terminal_sha256=terminal_hash,
+        result=result,
+    )
+
+
+def test_public_history_after_recovery_reads_original_expired_request_without_pending_or_permit(
+    files: Path, tmp_path: Path
+) -> None:
+    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+        owner, history = recovered_lookup_data(files, clock, journal, runtime)
+        before = tuple(entry.line() for entry in journal.replay())
+        clock.advance_ns(history.request.expires_mono_ns + 1)
+        actual = owner.history(history.operation_id, "b" * 32)
+        assert actual.request == history.request
+        assert actual.record_hash == history.record_hash
+        assert actual.stage == "UNKNOWN"
+        assert actual.result is None
+        assert actual.request.expires_mono_ns < clock.monotonic_ns()
+        assert owner._pending == {}
+        assert tuple(entry.line() for entry in journal.replay()) == before
+        with pytest.raises(RuntimeRefusedError):
+            owner.check_provider_idle(actual.request.provider_id)
+
+
+def test_native_wrong_uid_cannot_append_lookup_metadata(files: Path, tmp_path: Path) -> None:
+    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+        owner, history = recovered_lookup_data(files, clock, journal, runtime)
+        value = lookup_completion_data(history)
+        before = tuple(entry.line() for entry in journal.replay())
+        left, right = socket.socketpair()
+        try:
+            assert os.geteuid() != 1120
+            with pytest.raises(RuntimeRefusedError):
+                owner.complete_lookup(left, value, value.nonce)
+        finally:
+            left.close()
+            right.close()
+        assert tuple(entry.line() for entry in journal.replay()) == before
+
+
+def test_lookup_metadata_append_and_identical_lost_ack_remain_unknown_and_provider_held(
+    files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Matching actual ordinary UID is a declared test seam, not native UID1120 acceptance.
+    monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
+    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+        owner, history = recovered_lookup_data(files, clock, journal, runtime)
+        value = lookup_completion_data(history)
+        before = tuple(entry.line() for entry in journal.replay())
+        left, right = socket.socketpair()
+        try:
+            first = owner.complete_lookup(left, value, value.nonce)
+            second = owner.complete_lookup(left, value, value.nonce)
+        finally:
+            left.close()
+            right.close()
+        after = tuple(entry.line() for entry in journal.replay())
+        assert after[:-1] == before
+        assert len(after) == len(before) + 1
+        assert first.stage == second.stage == "UNKNOWN"
+        assert first.state == "COMMITTED"
+        assert second.state == "RETAINED_IDENTICAL"
+        assert first.record_hash == second.record_hash
+        assert first.previous_record_hash == history.record_hash
+        assert first.result_sha256 == canonical_sha256(value.result.model_dump(mode="json"))
+        assert owner._pending == {}
+        assert owner.history(history.operation_id, "c" * 32).result == value.result
+        with pytest.raises(RuntimeRefusedError):
+            owner.check_provider_idle(history.request.provider_id)
+        with pytest.raises(RuntimeRefusedError):
+            owner.cancel_request(history.request, "CANCELLED")
+
+
+@pytest.mark.parametrize("damage", ["anchor", "claim", "request", "terminal-digest"])
+def test_lookup_metadata_rejects_foreign_correlations_without_journal_effect(
+    damage: str, files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
+    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+        owner, history = recovered_lookup_data(files, clock, journal, runtime)
+        value = lookup_completion_data(history)
+        change: dict[str, object] = (
+            {"expected_record_hash": "d" * 64}
+            if damage == "anchor"
+            else {"core_dispatch_claim_sha256": "d" * 64}
+            if damage == "claim"
+            else {"request": history.request.model_copy(update={"request_id": "foreign"})}
+            if damage == "request"
+            else {"root_terminal_sha256": "d" * 64}
+        )
+        damaged = value.model_copy(update=change)
+        before = tuple(entry.line() for entry in journal.replay())
+        left, right = socket.socketpair()
+        try:
+            with pytest.raises((RuntimeRefusedError, ValueError)):
+                owner.complete_lookup(left, damaged, value.nonce)
+        finally:
+            left.close()
+            right.close()
+        assert tuple(entry.line() for entry in journal.replay()) == before
+        assert owner._pending == {}
+
+
+def test_lookup_append_failure_does_not_ack_or_make_unknown_provider_ready(
+    files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
+    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+        owner, history = recovered_lookup_data(files, clock, journal, runtime)
+        value = lookup_completion_data(history)
+        before = tuple(entry.line() for entry in journal.replay())
+
+        def broken_append(_journal: BrainJournal, _record: object) -> NoReturn:
+            raise OSError("declared lookup journal refusal")
+
+        monkeypatch.setattr(BrainJournal, "append", broken_append)
+        left, right = socket.socketpair()
+        try:
+            with pytest.raises(OSError, match="declared lookup journal refusal"):
+                owner.complete_lookup(left, value, value.nonce)
+        finally:
+            left.close()
+            right.close()
+        assert tuple(entry.line() for entry in journal.replay()) == before
+        assert owner._pending == {}
+        with pytest.raises(RuntimeRefusedError):
+            owner.check_provider_idle(history.request.provider_id)
+
+
+@pytest.mark.parametrize("allow_data_uid", [False, True])
+def test_actual_core_rpc_closed_lookup_dispatch_keeps_native_peer_and_late_unknown_semantics(
+    allow_data_uid: bool, files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+        owner, history = recovered_lookup_data(files, clock, journal, runtime)
+        runtime.bind_status_contexts(owner.contexts)
+        endpoint = account_rpc.StatusCurrentRpc(
+            runtime,
+            CoreStatusCurrentProducer(runtime, owner.contexts),
+            timeout_ms=runtime.settings.frame_timeout_ms,
+        )
+        endpoint.bind_account_operations(owner)
+        left, right = socket.socketpair()
+        before = tuple(entry.line() for entry in journal.replay())
+        query = canonical_bytes(
+            {
+                "format": "brain.account-operation.history.request.v1",
+                "nonce": "d" * 32,
+                "operation_id": history.operation_id,
+            }
+        )
+        try:
+            assert os.geteuid() != 1120
+            if not allow_data_uid:
+                with pytest.raises(ValueError, match="STATUS_CURRENT_RPC_REFUSED"):
+                    endpoint._query(query, left)
+                assert tuple(entry.line() for entry in journal.replay()) == before
+                return
+            # Actual AF_UNIX credential is the ordinary tester; no native1120/Core1001 proof.
+            monkeypatch.setattr(account_rpc, "_ATTESTD_UID", os.geteuid())
+            monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
+            reply = AccountOperationHistoryV1.model_validate_json(
+                endpoint._query(query, left)[FRAME_HEADER_BYTES:]
+            )
+            assert reply.request == history.request
+            assert reply.stage == "UNKNOWN"
+            assert reply.record_hash == history.record_hash
+            assert tuple(entry.line() for entry in journal.replay()) == before
+            value = lookup_completion_data(reply)
+            received = endpoint._query(canonical_bytes(value.model_dump(mode="json")), left)
+            assert b'"stage":"UNKNOWN"' in received
+            actual = journal.replay()[-1].record
+            assert isinstance(actual, AccountOperationRecordV1)
+            assert actual.kind == RecordKind.ACCOUNT_OPERATION
+            assert actual.stage == "UNKNOWN"
+            assert owner._pending == {}
+            with pytest.raises(RuntimeRefusedError):
+                owner.check_provider_idle(history.request.provider_id)
+        finally:
+            left.close()
+            right.close()
+
+
+def test_lookup_budget_checks_the_actual_decode_frontier_not_after_eager_whole_prefix(
+    files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+        owner, history = recovered_lookup_data(files, clock, journal, runtime)
+        before = tuple(entry.line() for entry in journal.replay())
+        actual_read = read_entry
+        decoded: list[int] = []
+
+        def expires_after_actual_decode(line: bytes, *, position: int = 0) -> JournalEntry:
+            entry = actual_read(line, position=position)
+            decoded.append(position)
+            clock.advance_ns(runtime.settings.frame_timeout_ms * 1000000)
+            return entry
+
+        monkeypatch.setattr(operations, "read_entry", expires_after_actual_decode)
+        with pytest.raises(RuntimeRefusedError, match="ACCOUNT_CONTEXT_UNAVAILABLE"):
+            owner.history(history.operation_id, "a" * 32)
+        assert decoded == [0]
+        assert len(before) > len(decoded)
+        assert tuple(entry.line() for entry in journal.replay()) == before
+        assert owner._pending == {}
+
+
+def test_lookup_deadline_after_actual_append_withholds_ack_and_exact_old_cas_is_retained(
+    files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
+    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+        owner, history = recovered_lookup_data(files, clock, journal, runtime)
+        value = lookup_completion_data(history)
+        before = tuple(entry.line() for entry in journal.replay())
+        actual_append = BrainJournal.append
+
+        def expires_after_actual_fsync(native: BrainJournal, record: JournalRecord) -> JournalEntry:
+            added = actual_append(native, record)
+            clock.advance_ns(runtime.settings.frame_timeout_ms * 1000000)
+            return added
+
+        left, right = socket.socketpair()
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(BrainJournal, "append", expires_after_actual_fsync)
+                with pytest.raises(RuntimeRefusedError, match="ACCOUNT_CONTEXT_UNAVAILABLE"):
+                    owner.complete_lookup(left, value, value.nonce)
+            persisted = tuple(entry.line() for entry in journal.replay())
+            assert persisted[:-1] == before
+            assert len(persisted) == len(before) + 1
+            ack = owner.complete_lookup(left, value, value.nonce)
+        finally:
+            left.close()
+            right.close()
+        assert ack.state == "RETAINED_IDENTICAL"
+        assert ack.stage == "UNKNOWN"
+        assert tuple(entry.line() for entry in journal.replay()) == persisted
+        assert owner._pending == {}
+        with pytest.raises(RuntimeRefusedError):
+            owner.check_provider_idle(history.request.provider_id)
+
+
+def test_actual_closed_journal_reopen_and_fresh_core_owner_reconstruct_original_unknown_history(
+    files: Path, tmp_path: Path
+) -> None:
+    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+        _old, history = recovered_lookup_data(files, clock, journal, runtime)
+        expected = tuple(entry.line() for entry in journal.replay())
+        settings, specs, models = runtime.settings, dict(runtime._specs), dict(runtime._models)
+    # New actual journal, runtime and operation owner; the original request is only on disk.
+    clock.advance_ns(history.request.expires_mono_ns + 1)
+    with BrainJournal.open(
+        tmp_path / "journal", clock, state_digest=provider_state_digest
+    ) as reopened:
+        fresh_runtime = BrainRuntime(
+            reopened,
+            clock,
+            settings,
+            specs,
+            models,
+            prompt_guard=lambda _text: False,
+            charter_hash=None,
+        )
+        contexts = AccountContextPublisher(reopened, clock, _CoreContextIdentityReader())
+        fresh = AccountOperationOwner(fresh_runtime, contexts)
+        fresh.recover()
+        actual = fresh.history(history.operation_id, "f" * 32)
+        assert actual.request == history.request
+        assert actual.core_dispatch_claim_sha256 == history.core_dispatch_claim_sha256
+        assert actual.record_hash == history.record_hash
+        assert actual.stage == "UNKNOWN"
+        assert actual.result is None
+        assert fresh._pending == {}
+        assert fresh._lookups == {}
+        assert tuple(entry.line() for entry in reopened.replay()) == expected
+        with pytest.raises(RuntimeRefusedError, match="RUNNER_UNAVAILABLE"):
+            fresh_runtime.runner_session(history.request.provider_id)
+
+
+def test_lookup_notification_reuses_original_core_deadline_and_does_not_close_current_session(
+    files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
+    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+        owner, history = recovered_lookup_data(files, clock, journal, runtime)
+        runtime.bind_account_operation_retirement(owner)
+        native = action(AdminVerb.ACCOUNT_SIGNOUT, account=history.request.account_id)
+        native = native.model_copy(update={"request_id": history.request.request_id})
+        owner.request_lookup(native)
+        session, control, started, deadline = owner._lookups[history.request.provider_id]
+        captured = owner._lookups[history.request.provider_id]
+        value = lookup_completion_data(history)
+        left, right = socket.socketpair()
+        try:
+            ack = owner.complete_lookup(left, value, value.nonce)
+        finally:
+            left.close()
+            right.close()
+        report = AccountOperationLookupReportV1.model_validate(
+            {
+                **control.model_dump(mode="python"),
+                "action": "LOOKUP_RESULT",
+                "record_hash": ack.record_hash,
+                "stage": "UNKNOWN",
+                "result_sha256": ack.result_sha256,
+            },
+            strict=True,
+        )
+        before = tuple(entry.line() for entry in journal.replay())
+        allowance = deadline - started
+        clock.advance_ns(allowance * 3 // 4)
+        actual_read = read_entry
+        decoded: list[int] = []
+
+        def expires_inside_actual_decode(line: bytes, *, position: int = 0) -> JournalEntry:
+            parsed = actual_read(line, position=position)
+            decoded.append(position)
+            clock.advance_ns(allowance // 2)
+            return parsed
+
+        monkeypatch.setattr(operations, "read_entry", expires_inside_actual_decode)
+        runtime.account_operation_report(session, report)
+        assert decoded == [0]
+        assert owner._lookups[history.request.provider_id] is captured
+        assert runtime.runner_session(history.request.provider_id) is session
+        assert owner._pending == {}
         assert tuple(entry.line() for entry in journal.replay()) == before

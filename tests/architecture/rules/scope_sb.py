@@ -30,7 +30,8 @@ SB_GRANTS: tuple[Grant, ...] = (
         SB_PLAN + " 4.7; brain-design AMENDMENT 6 B6/B7 HUMAN account operation",
         (
             "Connect only to fixed Core context status.sock for distinct ACCOUNTOP "
-            "current/claim/cancel/complete; authenticate native Core1001 before bytes."
+            "current/claim/cancel/complete or read-only ACCOUNTOP_METADATA_LOOKUP "
+            "history/lookup-complete; authenticate native Core1001 before bytes."
         ),
     ),
     Grant(
@@ -40,7 +41,8 @@ SB_GRANTS: tuple[Grant, ...] = (
         SB_PLAN + " 4.7; brain-design AMENDMENT 6 B6/B7 HUMAN account operation",
         (
             "Send only closed ACCOUNTOP frames on the authenticated owned Core1001 context "
-            "channel; never borrow STATUS purpose or report effect authority."
+            "channel; ACCOUNTOP_METADATA_LOOKUP persists UNKNOWN history only, with no "
+            "STATUS, effect or cleanup authority."
         ),
     ),
     Grant(
@@ -123,22 +125,33 @@ SB_GRANTS: tuple[Grant, ...] = (
         "src/trader_safebox/attestd/helper_client.py",
         "SCOPE-NET",
         "imports socket",
-        SB_PLAN + " 4.7; SI6A IMAGE helper descriptor custody",
-        "Authenticate fixed local IMAGE uid0 before any request or SCM_RIGHTS use.",
+        SB_PLAN + " 4.7; SI6A IMAGE helper custody; Brain AMENDMENT 6 metadata lookup",
+        (
+            "Authenticate fixed local IMAGE uid0 before requests; metadata lookup has no "
+            "descriptor grant, effect or cleanup authority."
+        ),
     ),
     Grant(
         "src/trader_safebox/attestd/helper_client.py",
         "SCOPE-NET",
         "calls sock_connect",
-        SB_PLAN + " 4.7; SI6A IMAGE helper descriptor custody",
-        "Connect only to /run/brain/helper.sock with root custody and peer recheck.",
+        SB_PLAN + " 4.7; SI6A IMAGE helper custody; Brain AMENDMENT 6 metadata lookup",
+        (
+            "Connect only to /run/brain/helper.sock with root custody and peer recheck; "
+            "distinct ACCOUNTOP_METADATA_LOOKUP uses fresh native authentication and one "
+            "owned frame deadline."
+        ),
     ),
     Grant(
         "src/trader_safebox/attestd/helper_client.py",
         "SCOPE-NET",
         "calls sock_sendall",
-        SB_PLAN + " 4.7; SI6A IMAGE helper descriptor custody",
-        "Send only on the fixed root-custody helper channel after actual uid0 authentication.",
+        SB_PLAN + " 4.7; SI6A IMAGE helper custody; Brain AMENDMENT 6 metadata lookup",
+        (
+            "Send only on the fixed root-custody helper channel after actual uid0 "
+            "authentication; ACCOUNTOP_METADATA_LOOKUP reads exact retained bytes without "
+            "RUN or held/debt mutation."
+        ),
     ),
     Grant(
         "src/trader_safebox/attestd/server.py",

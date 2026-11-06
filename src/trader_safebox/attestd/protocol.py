@@ -23,8 +23,10 @@ from typing import Final, cast
 
 from trader_safebox import wire
 from trader_safebox.attestd.account_protocol import (
+    AccountOperationLookup,
     AccountOperationRequest,
     AccountProtocolError,
+    decode_lookup,
 )
 from trader_safebox.attestd.account_protocol import (
     decode_request as decode_account_operation,
@@ -506,7 +508,13 @@ class SignInCancel:
 
 
 type SignInRequest = SignInStart | SignInCode | SignInCancel
-type AttestRequest = CallRun | SignInRequest | AccountStatusRequestV1 | AccountOperationRequest
+type AttestRequest = (
+    CallRun
+    | SignInRequest
+    | AccountStatusRequestV1
+    | AccountOperationRequest
+    | AccountOperationLookup
+)
 
 
 def _signin_json(value: dict[str, object]) -> bytes:
@@ -581,6 +589,11 @@ def decode_request(data: bytes) -> AttestRequest:
         marker: object = json.loads(data)
     except (ValueError, UnicodeError, RecursionError):
         marker = None
+    if type(marker) is dict and marker.get("format") == "account.operation.lookup.v1":
+        try:
+            return decode_lookup(data)
+        except (AccountProtocolError, TypeError):
+            raise ProtocolError("invalid account metadata request") from None
     if type(marker) is dict and "account_operation_version" in marker:
         try:
             return decode_account_operation(data)

@@ -18,6 +18,7 @@ import secrets
 import select
 import stat
 import sys
+from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType, ModuleType
@@ -25,7 +26,7 @@ from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
     import socket
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
 
     from deploy.router import brain_account_homes as homes
     from deploy.router import brain_root_policy as root_policy
@@ -796,6 +797,525 @@ def _mount_id(fd: int) -> int:
     raise OperationRefusedError("OPERATION_HOME_MOUNT_UNKNOWN")
 
 
+_LOOKUP_PHASE_COUNT = 2
+_LOOKUP_BUDGET_FIELDS = 2
+_LOOKUP_FIELDS = frozenset({"format", "nonce", "request", "core_dispatch_claim_sha256"})
+_HISTORICAL_ONLY = frozenset(
+    {
+        "account_operation_version",
+        "action",
+        "boot_id",
+        "time_namespace",
+        "issued_mono_ns",
+        "expires_mono_ns",
+    }
+)
+
+
+def lookup_request(value: object) -> tuple[dict[str, object], str, str]:
+    """Closed metadata DATA, never an effect request or a refreshed old deadline."""
+    if type(value) is not dict or set(value) != _LOOKUP_FIELDS:
+        raise OperationRefusedError("OPERATION_LOOKUP_FIELDS")
+    if value["format"] != "helper.account-operation.lookup.request.v1":
+        raise OperationRefusedError("OPERATION_LOOKUP_FORMAT")
+    nonce, claim = value["nonce"], value["core_dispatch_claim_sha256"]
+    if type(nonce) is not str or _NONCE.fullmatch(nonce) is None:
+        raise OperationRefusedError("OPERATION_LOOKUP_NONCE")
+    if type(claim) is not str or _DIGEST.fullmatch(claim) is None:
+        raise OperationRefusedError("OPERATION_LOOKUP_CLAIM")
+    return request(value["request"]), claim, nonce
+
+
+class _HistorySnapshot:
+    """Read-only native FDs retained through the final complete-prefix/path recheck."""
+
+    def __init__(self, accounts: ModuleType, check: Callable[[], None]) -> None:
+        accounts.require_root()
+        self.accounts, self.check = accounts, check
+        self.root: int | None = None
+        self.claims: int | None = None
+        self.files: dict[str, tuple[int, tuple[int, ...], bytes]] = {}
+        try:
+            check()
+            self.root = accounts._open_root(accounts.CATALOG_ROOT, 0o700)
+            self.claims = accounts._open_child(self.root, "claims", 0, 0o700)
+            self.root_identity = accounts._directory_identity(os.fstat(self.root))
+            self.claims_identity = accounts._directory_identity(os.fstat(self.claims))
+            self.recheck()
+        except BaseException:
+            self.close()
+            raise
+
+    def names(self, prefix: str) -> list[str]:
+        self.check()
+        if self.claims is None:
+            raise OperationRefusedError("OPERATION_LOOKUP_CLOSED")
+        names = []
+        with os.scandir(self.claims) as entries:
+            for entry in entries:
+                self.check()
+                if entry.name.startswith(prefix) and entry.name != prefix + "json":
+                    names.append(entry.name)
+        self.check()
+        return sorted(names)
+
+    def read(self, name: str) -> bytes:
+        self.check()
+        if self.claims is None or name in self.files:
+            raise OperationRefusedError("OPERATION_LOOKUP_READ_OWNER")
+        descriptor = os.open(
+            name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=self.claims
+        )
+        try:
+            identity = self.accounts._file_identity(os.fstat(descriptor))
+            raw = self.accounts._read(self.claims, name, 0)
+            if self.accounts._file_identity(os.fstat(descriptor)) != identity:
+                raise OperationRefusedError("OPERATION_LOOKUP_FILE_CHANGED")  # noqa: TRY301 - Retire only this retained descriptor on failure.
+            self.files[name] = descriptor, identity, raw
+        except BaseException:
+            os.close(descriptor)
+            raise
+        self.check()
+        return cast("bytes", raw)
+
+    def recheck(self) -> None:
+        self.check()
+        if self.root is None or self.claims is None:
+            raise OperationRefusedError("OPERATION_LOOKUP_CLOSED")
+        a = self.accounts
+        fresh = a._open_root(a.CATALOG_ROOT, 0o700)
+        try:
+            if (
+                a._directory_identity(os.fstat(fresh)) != self.root_identity
+                or a._directory_identity(os.fstat(self.root)) != self.root_identity
+                or a._directory_identity(os.stat("claims", dir_fd=fresh, follow_symlinks=False))
+                != self.claims_identity
+                or a._directory_identity(os.fstat(self.claims)) != self.claims_identity
+            ):
+                raise OperationRefusedError("OPERATION_LOOKUP_DIRECTORY_CHANGED")
+            for name, (descriptor, identity, raw) in self.files.items():
+                self.check()
+                if (
+                    a._file_identity(os.fstat(descriptor)) != identity
+                    or a._file_identity(os.stat(name, dir_fd=self.claims, follow_symlinks=False))
+                    != identity
+                    or a._read(self.claims, name, 0) != raw
+                    or a._file_identity(os.fstat(descriptor)) != identity
+                ):
+                    raise OperationRefusedError("OPERATION_LOOKUP_FILE_CHANGED")
+        finally:
+            os.close(fresh)
+        self.check()
+
+    def close(self) -> None:
+        descriptors = [descriptor for descriptor, _identity, _raw in self.files.values()]
+        self.files.clear()
+        for field in ("claims", "root"):
+            descriptor = getattr(self, field)
+            if descriptor is not None:
+                setattr(self, field, None)
+                descriptors.append(descriptor)
+        errors = []
+        for descriptor in descriptors:
+            try:
+                os.close(descriptor)
+            except OSError as error:
+                errors.append(error)
+        if errors:
+            raise OperationRefusedError("OPERATION_LOOKUP_FD_CLOSE_UNCONFIRMED") from errors[0]
+
+
+def _history_json(raw: bytes, accounts: ModuleType) -> dict[str, object]:
+    row = decode(raw)
+    if accounts._canonical(row) != raw:
+        raise OperationRefusedError("OPERATION_LOOKUP_NONCANONICAL_HISTORY")
+    return row
+
+
+def _history_terminal(
+    value: object, original: dict[str, object], claim: dict[str, object], claim_sha: str
+) -> dict[str, object]:
+    identity = {k: v for k, v in original.items() if k not in _HISTORICAL_ONLY}
+    fields = {
+        "format",
+        "core_dispatch_claim_sha256",
+        "root_claim_id",
+        "root_claim_sha256",
+        "disposition",
+        "effect",
+        "cleanup",
+        "reason",
+        "phases",
+        "home_custody_sha256",
+        "home_outcome",
+    }
+    if type(value) is not dict or set(value) != set(identity) | fields:
+        raise OperationRefusedError("OPERATION_LOOKUP_TERMINAL_FIELDS")
+    if (
+        value["format"] != "helper.account-operation.exit.v1"
+        or any(value[k] != v for k, v in identity.items())
+        or value["core_dispatch_claim_sha256"] != claim["core_dispatch_claim_sha256"]
+        or value["root_claim_id"] != claim["root_claim_id"]
+        or value["root_claim_sha256"] != claim_sha
+        or value["home_custody_sha256"] != claim["home_custody_sha256"]
+    ):
+        raise OperationRefusedError("OPERATION_LOOKUP_TERMINAL_IDENTITY")
+    if (
+        value["disposition"] not in {"COMPLETED", "UNKNOWN"}
+        or value["effect"] not in {"SIGNED_OUT", "REMOVED", "UNKNOWN"}
+        or value["cleanup"] not in {"COMPLETE", "UNCONFIRMED"}
+        or value["home_outcome"] not in {"UNCHANGED", "REMOVED_VERIFIED", "UNKNOWN"}
+        or type(value["phases"]) is not list
+        or len(value["phases"]) > _LOOKUP_PHASE_COUNT
+    ):
+        raise OperationRefusedError("OPERATION_LOOKUP_TERMINAL_RELATION")
+    phases = value["phases"]
+    for index, phase in enumerate(phases):
+        if type(phase) is not dict or phase.get("phase") != (
+            "LOGOUT" if index == 0 else "POST_LOGOUT_STATUS"
+        ):
+            raise OperationRefusedError("OPERATION_LOOKUP_PHASE_ORDER")
+        _history_receipt(phase)
+    if value["disposition"] == "COMPLETED":
+        if (
+            value["reason"] is not None
+            or value["cleanup"] != "COMPLETE"
+            or len(phases) != _LOOKUP_PHASE_COUNT
+            or phases[0]["verdict"] != "LOGOUT_COMMAND_COMPLETE"
+            or phases[1]["verdict"] != "VERIFIED_SIGNED_OUT"
+            or phases[0]["terminal"]["wait_status"] != 0
+            or any(
+                p["terminal"]["reason"] != "EXITED" or p["terminal"]["cleanup"] != "COMPLETE"
+                for p in phases
+            )
+            or value["effect"] != ("REMOVED" if original["purpose"] == "REMOVE" else "SIGNED_OUT")
+            or value["home_outcome"]
+            != ("REMOVED_VERIFIED" if original["purpose"] == "REMOVE" else "UNCHANGED")
+        ):
+            raise OperationRefusedError("OPERATION_LOOKUP_COMPLETED_RELATION")
+    elif (
+        value["reason"] not in {"EFFECT_UNKNOWN", "ROOT_IO_REFUSED"} or value["effect"] != "UNKNOWN"
+    ):
+        raise OperationRefusedError("OPERATION_LOOKUP_UNKNOWN_RELATION")
+    return value.copy()
+
+
+def _history_receipt(value: object) -> dict[str, object]:
+    fields = {
+        "phase",
+        "terminal",
+        "stdout_bytes",
+        "stderr_bytes",
+        "stdout_sha256",
+        "stderr_sha256",
+        "detector_id",
+        "detector_sha256",
+        "verdict",
+    }
+    if type(value) is not dict or set(value) != fields:
+        raise OperationRefusedError("OPERATION_LOOKUP_RECEIPT_FIELDS")
+    terminal = value["terminal"]
+    if (
+        type(terminal) is not dict
+        or set(terminal)
+        != {"type", "version", "reason", "wait_status", "peak_rss_bytes", "cleanup"}
+        or terminal["type"] != "helper.exit"
+        or type(terminal["version"]) is not int
+        or terminal["version"] != 1
+        or terminal["reason"]
+        not in {"EXITED", "RSS_LIMIT", "TIMEOUT", "CANCELLED", "DISCONNECTED", "INVALID_CONTROL"}
+        or terminal["cleanup"] not in {"COMPLETE", "FAILED"}
+        or type(terminal["wait_status"]) is not int
+        or not 0 <= terminal["wait_status"] < 2**31
+        or not (os.WIFEXITED(terminal["wait_status"]) or os.WIFSIGNALED(terminal["wait_status"]))
+        or type(terminal["peak_rss_bytes"]) is not int
+        or not 0 <= terminal["peak_rss_bytes"] < 2**63
+    ):
+        raise OperationRefusedError("OPERATION_LOOKUP_NATIVE_TERMINAL")
+    for field, cap in (("stdout_bytes", 4 * 1024 * 1024), ("stderr_bytes", 256 * 1024)):
+        if type(value[field]) is not int or not 0 <= value[field] <= cap:
+            raise OperationRefusedError("OPERATION_LOOKUP_CAPTURE_SIZE")
+    for field in ("stdout_sha256", "stderr_sha256"):
+        if type(value[field]) is not str or _DIGEST.fullmatch(value[field]) is None:
+            raise OperationRefusedError("OPERATION_LOOKUP_CAPTURE_HASH")
+    if value["phase"] == "LOGOUT":
+        if value["detector_id"] is not None or value["detector_sha256"] is not None:
+            raise OperationRefusedError("OPERATION_LOOKUP_LOGOUT_DETECTOR")
+    elif (
+        value["phase"] != "POST_LOGOUT_STATUS"
+        or value["detector_id"]
+        not in {"CLAUDE_AUTH_STATUS_JSON_V1", "CODEX_LOGIN_STATUS_TEXT_V1", "GROK_MODELS_TEXT_V1"}
+        or type(value["detector_sha256"]) is not str
+        or _DIGEST.fullmatch(value["detector_sha256"]) is None
+    ):
+        raise OperationRefusedError("OPERATION_LOOKUP_STATUS_DETECTOR")
+    if value["verdict"] not in {"LOGOUT_COMMAND_COMPLETE", "VERIFIED_SIGNED_OUT", "UNKNOWN"}:
+        raise OperationRefusedError("OPERATION_LOOKUP_VERDICT")
+    return value
+
+
+def _history_capture_failure(value: object, *, with_phase: bool = False) -> None:
+    fields = {
+        "native_wait_status",
+        "peak_rss_bytes",
+        "cleanup",
+        "capture_complete",
+        "stdout_prefix_bytes",
+        "stderr_prefix_bytes",
+        "stdout_prefix_sha256",
+        "stderr_prefix_sha256",
+    }
+    if with_phase:
+        fields.add("phase")
+    if (
+        type(value) is not dict
+        or set(value) != fields
+        or value["capture_complete"] is not False
+        or value["cleanup"] not in {"COMPLETE", "UNCONFIRMED"}
+        or type(value["native_wait_status"]) is not int
+        or not 0 <= value["native_wait_status"] < 2**31
+        or not (
+            os.WIFEXITED(value["native_wait_status"]) or os.WIFSIGNALED(value["native_wait_status"])
+        )
+        or type(value["peak_rss_bytes"]) is not int
+        or not 0 <= value["peak_rss_bytes"] < 2**63
+    ):
+        raise OperationRefusedError("OPERATION_LOOKUP_CAPTURE_FAILURE")
+    if with_phase and (
+        value["phase"] not in {"LOGOUT", "POST_LOGOUT_STATUS"} or value["cleanup"] != "UNCONFIRMED"
+    ):
+        raise OperationRefusedError("OPERATION_LOOKUP_CAPTURE_FAILURE_PHASE")
+    for name, cap in (
+        ("stdout_prefix_bytes", 4 * 1024 * 1024),
+        ("stderr_prefix_bytes", 256 * 1024),
+    ):
+        if type(value[name]) is not int or not 0 <= value[name] <= cap:
+            raise OperationRefusedError("OPERATION_LOOKUP_CAPTURE_FAILURE_SIZE")
+    for name in ("stdout_prefix_sha256", "stderr_prefix_sha256"):
+        if type(value[name]) is not str or _DIGEST.fullmatch(value[name]) is None:
+            raise OperationRefusedError("OPERATION_LOOKUP_CAPTURE_FAILURE_HASH")
+
+
+def _history_phase_relation(
+    terminal: dict[str, object],
+    stage: str,
+    failed_capture: str | None,
+    receipt: dict[str, object] | None,
+    *,
+    capture_unconfirmed: bool,
+) -> None:
+    """Match run's actual append order; verifier negatives need no finished row."""
+    phases = cast("list[dict[str, object]]", terminal["phases"])
+    if stage == "START" and not phases:
+        raise OperationRefusedError("OPERATION_LOOKUP_TERMINAL_BEFORE_START")
+    expected = {
+        "START": {0},
+        "LOGOUT_STARTED": {0},
+        "LOGOUT_FINISHED": {1},
+        "VERIFY_STARTED": {1, 2},
+        "VERIFIED_SIGNED_OUT": {2},
+        "DELETE_STARTED": {2},
+        "HOME_REMOVED": {2},
+        "FAILED": {0} if failed_capture == "LOGOUT" else {1},
+    }
+    if capture_unconfirmed and terminal["cleanup"] != "UNCONFIRMED":
+        raise OperationRefusedError("OPERATION_LOOKUP_CLEANUP_PREFIX")
+    if len(phases) not in expected[stage]:
+        raise OperationRefusedError("OPERATION_LOOKUP_TERMINAL_PHASE_RELATION")
+    if receipt is not None:
+        native = cast("dict[str, object]", receipt["terminal"])
+        verdict = (
+            "LOGOUT_COMMAND_COMPLETE"
+            if native["reason"] == "EXITED" and native["wait_status"] == 0
+            else "UNKNOWN"
+        )
+        if phases[0] != {**receipt, "verdict": verdict}:
+            raise OperationRefusedError("OPERATION_LOOKUP_LOGOUT_PREFIX")
+    if (
+        stage == "VERIFY_STARTED"
+        and len(phases) == _LOOKUP_PHASE_COUNT
+        and phases[1]["verdict"] != "UNKNOWN"
+    ):
+        raise OperationRefusedError("OPERATION_LOOKUP_VERIFIER_PREFIX")
+
+
+def _lookup_prefix(  # noqa: C901, PLR0912, PLR0915 - One complete producer sequence under one held snapshot.
+    accounts: ModuleType,
+    original: dict[str, object],
+    core_claim: str,
+    check: Callable[[], None],
+    *,
+    final_check: Callable[[], None] | None = None,
+) -> tuple[str | None, dict[str, object] | None]:
+    snapshot = _HistorySnapshot(accounts, check)
+    try:
+        name = "operation." + str(original["operation_id"]) + ".json"
+        prefix = name.removesuffix(".json") + "."
+        names = snapshot.names(prefix)
+        try:
+            raw = snapshot.read(name)
+        except FileNotFoundError:
+            if names:
+                raise OperationRefusedError("OPERATION_LOOKUP_ORPHAN_HISTORY") from None
+            if final_check is not None:
+                final_check()
+            snapshot.recheck()
+            if snapshot.names(prefix):
+                raise OperationRefusedError("OPERATION_LOOKUP_PREFIX_CHANGED") from None
+            try:
+                os.stat(name, dir_fd=snapshot.claims, follow_symlinks=False)
+            except FileNotFoundError:
+                snapshot.recheck()
+                return None, None
+            raise OperationRefusedError("OPERATION_LOOKUP_PREFIX_CHANGED") from None
+        claim = _history_json(raw, accounts)
+        if (
+            set(claim)
+            != {
+                "format",
+                "root_claim_id",
+                "request",
+                "core_dispatch_claim_sha256",
+                "home_custody_sha256",
+            }
+            or claim["format"] != "brain.account-operation.root-claim.v1"
+            or canonical(request(claim["request"])) != canonical(original)
+            or claim["core_dispatch_claim_sha256"] != core_claim
+            or type(claim["root_claim_id"]) is not str
+            or _NONCE.fullmatch(claim["root_claim_id"]) is None
+            or type(claim["home_custody_sha256"]) is not str
+            or _DIGEST.fullmatch(claim["home_custody_sha256"]) is None
+        ):
+            raise OperationRefusedError("OPERATION_LOOKUP_CLAIM_IDENTITY")
+        claim_sha, terminal, stage = digest(raw), None, "START"
+        receipt: dict[str, object] | None = None
+        verified_receipt: dict[str, object] | None = None
+        failed_capture: str | None = None
+        capture_unconfirmed = False
+        for index, phase_name in enumerate(names):
+            check()
+            if phase_name != prefix + f"{index:02d}.json" or terminal is not None:
+                raise OperationRefusedError("OPERATION_LOOKUP_HISTORY_GAP")
+            row = _history_json(snapshot.read(phase_name), accounts)
+            if (
+                set(row) != {"format", "root_claim_sha256", "phase", "payload"}
+                or row["format"] != "brain.account-operation.phase.v1"
+                or row["root_claim_sha256"] != claim_sha
+            ):
+                raise OperationRefusedError("OPERATION_LOOKUP_PHASE_IDENTITY")
+            phase, payload = row["phase"], row["payload"]
+            if phase == "UNKNOWN" and type(payload) is dict and "format" not in payload:
+                _history_capture_failure(payload, with_phase=True)
+                capture_unconfirmed = payload["cleanup"] == "UNCONFIRMED"
+                if (payload["phase"] == "LOGOUT" and stage != "LOGOUT_STARTED") or (
+                    payload["phase"] == "POST_LOGOUT_STATUS" and stage != "VERIFY_STARTED"
+                ):
+                    raise OperationRefusedError("OPERATION_LOOKUP_CAPTURE_FAILURE_SEQUENCE")
+                failed_capture = cast("str", payload["phase"])
+                stage = "FAILED"
+            elif phase in {"TERMINAL", "UNKNOWN"}:
+                terminal = _history_terminal(payload, original, claim, claim_sha)
+                terminal_phases = cast("list[dict[str, object]]", terminal["phases"])
+                if (phase == "TERMINAL") != (terminal["disposition"] == "COMPLETED") or (
+                    phase == "TERMINAL"
+                    and stage
+                    != (
+                        "HOME_REMOVED" if original["purpose"] == "REMOVE" else "VERIFIED_SIGNED_OUT"
+                    )
+                ):
+                    raise OperationRefusedError("OPERATION_LOOKUP_TERMINAL_STAGE")
+                if verified_receipt is not None and (
+                    len(terminal_phases) != _LOOKUP_PHASE_COUNT
+                    or terminal_phases[1] != verified_receipt
+                ):
+                    raise OperationRefusedError("OPERATION_LOOKUP_VERIFIER_PREFIX")
+                _history_phase_relation(
+                    terminal,
+                    stage,
+                    failed_capture,
+                    receipt,
+                    capture_unconfirmed=capture_unconfirmed,
+                )
+            elif phase == "LOGOUT_STARTED" and stage == "START" and payload is None:
+                stage = "LOGOUT_STARTED"
+            elif phase in {"LOGOUT_FINISHED", "POST_LOGOUT_STATUS_FINISHED"} and stage in {
+                "LOGOUT_STARTED",
+                "VERIFY_STARTED",
+            }:
+                expected_capture = (
+                    "LOGOUT"
+                    if stage == "LOGOUT_STARTED"
+                    else "POST_LOGOUT_STATUS"
+                    if stage == "VERIFY_STARTED"
+                    else failed_capture
+                )
+                if phase != str(expected_capture) + "_FINISHED":
+                    raise OperationRefusedError("OPERATION_LOOKUP_CAPTURE_SEQUENCE")
+                if type(payload) is dict and "native_wait_status" in payload:
+                    _history_capture_failure(payload)
+                    capture_unconfirmed = payload["cleanup"] == "UNCONFIRMED"
+                    failed_capture = expected_capture
+                    stage = "FAILED"
+                elif phase == "LOGOUT_FINISHED" and stage == "LOGOUT_STARTED":
+                    receipt = _history_receipt(payload)
+                    if receipt["phase"] != "LOGOUT" or receipt["verdict"] != "UNKNOWN":
+                        raise OperationRefusedError("OPERATION_LOOKUP_LOGOUT_PHASE")
+                    stage = "LOGOUT_FINISHED"
+                else:
+                    raise OperationRefusedError("OPERATION_LOOKUP_CAPTURE_SEQUENCE")
+            elif phase == "VERIFY_STARTED" and stage == "LOGOUT_FINISHED" and payload is None:
+                logout_exit = (
+                    None if receipt is None else cast("dict[str, object]", receipt["terminal"])
+                )
+                if (
+                    logout_exit is None
+                    or logout_exit["reason"] != "EXITED"
+                    or logout_exit["wait_status"] != 0
+                    or logout_exit["cleanup"] != "COMPLETE"
+                ):
+                    raise OperationRefusedError("OPERATION_LOOKUP_LOGOUT_NOT_COMPLETE")
+                stage = "VERIFY_STARTED"
+            elif phase == "VERIFIED_SIGNED_OUT" and stage == "VERIFY_STARTED":
+                verified = _history_receipt(payload)
+                if (
+                    verified["phase"] != "POST_LOGOUT_STATUS"
+                    or verified["verdict"] != "VERIFIED_SIGNED_OUT"
+                ):
+                    raise OperationRefusedError("OPERATION_LOOKUP_VERIFIED_PHASE")
+                verified_receipt = verified
+                stage = "VERIFIED_SIGNED_OUT"
+            elif (
+                phase == "DELETE_STARTED"
+                and stage == "VERIFIED_SIGNED_OUT"
+                and original["purpose"] == "REMOVE"
+                and payload is None
+            ):
+                stage = "DELETE_STARTED"
+            elif phase == "HOME_REMOVED" and stage == "DELETE_STARTED":
+                if (
+                    type(payload) is not dict
+                    or set(payload) != {"catalog_sha256", "home_identity"}
+                    or payload["catalog_sha256"] != claim["home_custody_sha256"]
+                    or type(payload["home_identity"]) is not list
+                    or not payload["home_identity"]
+                    or any(type(v) is not int or v < 0 for v in payload["home_identity"])
+                ):
+                    raise OperationRefusedError("OPERATION_LOOKUP_REMOVAL_RECORD")
+                stage = "HOME_REMOVED"
+            else:
+                raise OperationRefusedError("OPERATION_LOOKUP_PHASE_SEQUENCE")
+        if final_check is not None:
+            final_check()
+        snapshot.recheck()
+        if snapshot.names(prefix) != names:
+            raise OperationRefusedError("OPERATION_LOOKUP_PREFIX_CHANGED")
+        return claim_sha, terminal  # noqa: TRY300 - Snapshot finally closes all owned FDs on every result.
+    except (KeyError, TypeError, IndexError):
+        raise OperationRefusedError("OPERATION_LOOKUP_HISTORY_SCHEMA") from None
+    finally:
+        snapshot.close()
+
+
 class AccountOperationOperator:
     """One actual helper channel, original deadline, no injectable phase results."""
 
@@ -828,6 +1348,142 @@ class AccountOperationOperator:
         self._cleanup_failed = False
         self._spawn_attempted: bool | None = None
         self._previous_cleanup = "NOT_STARTED"
+
+    def lookup(  # noqa: C901, PLR0915 - One native metadata deadline and peer/FD ownership lifetime.
+        self,
+        original_request: object,
+        core_claim: str,
+        nonce: str,
+        native_peer: tuple[int, int, int],
+        *,
+        _deadline_ns: int | None = None,
+        _started_ns: int | None = None,
+    ) -> dict[str, object]:
+        """Read retained bytes only; current peer/Clock custody never revives old RUN."""
+        original, core_claim, nonce = lookup_request(
+            {
+                "format": "helper.account-operation.lookup.request.v1",
+                "nonce": nonce,
+                "request": original_request,
+                "core_dispatch_claim_sha256": core_claim,
+            }
+        )
+        budget_value: object = self.policy.clock_limits
+        if (
+            type(budget_value) is not tuple
+            or len(budget_value) != _LOOKUP_BUDGET_FIELDS
+            or any(type(v) is not int or not 1 <= v <= _MAX_TIMEOUT_MS for v in budget_value)
+        ):
+            raise OperationRefusedError("OPERATION_LOOKUP_NATIVE_BUDGET_REQUIRED")
+        limits = cast("tuple[int, int]", budget_value)
+        start = self.helper._now(self.clock)
+        if _started_ns is not None and (
+            type(_started_ns) is not int or _started_ns < 0 or start < _started_ns
+        ):
+            raise OperationRefusedError("OPERATION_LOOKUP_CLOCK_RETIRED")
+        deadline = start + limits[0] * 1_000_000
+        if _deadline_ns is not None:
+            if type(_deadline_ns) is not int or _deadline_ns <= start:
+                raise OperationRefusedError("OPERATION_LOOKUP_DEADLINE")
+            deadline = min(deadline, _deadline_ns)
+        last = start
+
+        def check() -> None:
+            nonlocal last
+            stamp = self.helper._now(self.clock)
+            if stamp < last or stamp >= deadline:
+                raise OperationRefusedError("OPERATION_LOOKUP_CLOCK_RETIRED")
+            last = stamp
+            self._lookup_last_ns = stamp
+
+        def measure() -> homes.PeerKernelStamp:
+            check()
+            operation = self.homes.begin_measure_peer(
+                *native_peer,
+                deadline_ns=deadline,
+                cleanup_deadline_ns=deadline + limits[1] * 1_000_000,
+            )
+            try:
+                while True:
+                    check()
+                    stamp = operation.poll()
+                    if stamp is not None:
+                        if (
+                            type(stamp) is not self.policy.accounts_module.PeerKernelStamp
+                            or (stamp.peer_pid, stamp.peer_uid) != native_peer[:2]
+                        ):
+                            raise OperationRefusedError("OPERATION_LOOKUP_NATIVE_PEER_REQUIRED")
+                        stamp.__post_init__()
+                        if not operation.closed:
+                            raise OperationRefusedError("OPERATION_LOOKUP_MEASUREMENT_UNCONFIRMED")
+                        check()
+                        return cast("homes.PeerKernelStamp", stamp)
+                    if operation.closed:
+                        raise OperationRefusedError("OPERATION_LOOKUP_MEASUREMENT_REFUSED")
+                    remaining = deadline - self.helper._now(self.clock)
+                    select.select(
+                        list(operation.descriptors),
+                        [],
+                        [],
+                        min(0.01, max(0, remaining) / 1_000_000_000),
+                    )
+            finally:
+                if not operation.closed:
+                    operation.abort()
+                    cleanup_end = deadline + limits[1] * 1_000_000
+                    while not operation.closed and self.helper._now(self.clock) < cleanup_end:
+                        # Poll errors are NOT cleanup proof; retain ownership and drain.
+                        with suppress(OSError, RuntimeError, ValueError):
+                            operation.poll()
+                        if not operation.closed:
+                            select.select(list(operation.descriptors), [], [], 0.001)
+                    if not operation.closed:
+                        raise OperationRefusedError(
+                            "OPERATION_LOOKUP_MEASUREMENT_CLEANUP_UNCONFIRMED"
+                        )
+
+        self.policy._current()
+        check()
+        peer_before = measure()
+
+        def final_check() -> None:
+            peer_after = measure()
+            for field in (
+                "boot_id",
+                "time_namespace",
+                "peer_pid",
+                "peer_uid",
+                "peer_start_ticks",
+                "peer_proc_dev",
+                "peer_proc_ino",
+                "peer_ns_dev",
+                "peer_ns_ino",
+            ):
+                if getattr(peer_before, field) != getattr(peer_after, field):
+                    raise OperationRefusedError("OPERATION_LOOKUP_NATIVE_PEER_CHANGED")
+            if peer_after.monotonic_ns < peer_before.monotonic_ns:
+                raise OperationRefusedError("OPERATION_LOOKUP_PEER_CLOCK_ROLLBACK")
+            self.policy._current()
+            check()
+
+        claim_sha, terminal = _lookup_prefix(
+            self.policy.accounts_module, original, core_claim, check, final_check=final_check
+        )
+        check()
+        return {
+            "format": "helper.account-operation.lookup.reply.v1",
+            "nonce": nonce,
+            "request_sha256": digest(canonical(original)),
+            "core_dispatch_claim_sha256": core_claim,
+            "state": "ABSENT"
+            if claim_sha is None
+            else "UNRESOLVED"
+            if terminal is None
+            else "FOUND",
+            "root_claim_sha256": claim_sha,
+            "terminal_sha256": None if terminal is None else digest(canonical(terminal)),
+            "terminal": terminal,
+        }
 
     def _capture(  # noqa: C901, PLR0912, PLR0915 -- One owned child and unconditional native cleanup.
         self, lease: AccountOperationLease, phase: str, connection: socket.socket, run_root: Path

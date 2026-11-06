@@ -23,6 +23,7 @@ from trader_safebox.attestd.account_core_rpc import (
     AccountCoreRpc,
     CoreDispatchClaim,
     OwnedAccountCurrent,
+    OwnedAccountOperationHistory,
 )
 from trader_safebox.attestd.account_execution import HelperAccountExecution, _cancel_fanout
 from trader_safebox.attestd.helper_client import (
@@ -30,7 +31,11 @@ from trader_safebox.attestd.helper_client import (
     HelperClient,
     HelperHeldError,
     OwnedAccountOperationResult,
+    OwnedRetainedAccountOperationResult,
     authenticate_root,
+)
+from trader_safebox.attestd.helper_client import (
+    now as owner_now,
 )
 from trader_safebox.attestd.slots import SlotPool
 from trader_safebox.attestd.spawn_profile import (
@@ -1053,3 +1058,349 @@ def test_late_old_cancel_ack_cannot_replace_newer_operation_revocation_data(
         assert rpc._claims[old.provider_id].current is new_current
 
     asyncio.run(exercise())
+
+
+# Retained lookup fixtures below are DATA. They prove neither a Root peer nor CLI effects.
+def _lookup_history_data() -> dict[str, object]:
+    request_data = operation()
+    return {
+        "format": "brain.account-operation.history.reply.v1",
+        "nonce": "0" * 32,
+        "operation_id": request_data.operation_id,
+        "request": wire.decode(request_data.bytes()),
+        "request_sha256": hashlib.sha256(request_data.bytes()).hexdigest(),
+        "core_dispatch_claim_sha256": "1" * 64,
+        "record_hash": "2" * 64,
+        "stage": "UNKNOWN",
+        "result": None,
+        "result_sha256": None,
+    }
+
+
+def _lookup_root_data() -> dict[str, object]:
+    root = root_terminal()
+    return {
+        "format": "helper.account-operation.lookup.reply.v1",
+        "nonce": "0" * 32,
+        "request_sha256": hashlib.sha256(operation().bytes()).hexdigest(),
+        "core_dispatch_claim_sha256": root["core_dispatch_claim_sha256"],
+        "state": "FOUND",
+        "root_claim_sha256": root["root_claim_sha256"],
+        "terminal_sha256": hashlib.sha256(wire.canonical(root)).hexdigest(),
+        "terminal": root,
+    }
+
+
+def test_retained_lookup_data_keeps_original_deadline_and_does_not_grant_clean_custody() -> None:
+    row = _lookup_history_data()
+    observed = wire.history_reply(wire.canonical(row), "0" * 32, operation().operation_id)
+    assert observed == row
+    root = _lookup_root_data()
+    assert (
+        wire.root_lookup_reply(
+            wire.canonical(root),
+            "0" * 32,
+            operation(),
+            str(root["core_dispatch_claim_sha256"]),
+        )
+        == root
+    )
+    assert operation().expires_mono_ns == wire.MAX_NS
+    clock = SystemClock()
+    rpc = AccountCoreRpc(clock, frame_timeout_ms=1000)
+    helper = HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+
+    fabricated = OwnedAccountOperationHistory(wire.canonical(row), operation(), wire.MAX_NS)
+    with pytest.raises(wire.AccountProtocolError):
+        rpc.owned_history(fabricated)
+    forged = OwnedRetainedAccountOperationResult(operation(), "1" * 64, b"{}", wire.MAX_NS, 0)
+    with pytest.raises(wire.AccountProtocolError):
+        helper.retained_result_bytes(forged)
+    assert rpc._clean_terminals == {}
+    assert helper._account_results == {}
+
+
+@pytest.mark.parametrize(
+    ("field", "bad_value"),
+    [
+        ("nonce", "1" * 32),
+        ("operation_id", "b" * 64),
+        ("request_sha256", "3" * 64),
+        ("stage", "DISPATCH_CLAIMED"),
+        ("result_sha256", "4" * 64),
+        ("extra", True),
+    ],
+)
+def test_retained_history_data_refuses_mismatched_closed_fields(
+    field: str, bad_value: object
+) -> None:
+    row = _lookup_history_data()
+    row[field] = bad_value
+    with pytest.raises(wire.AccountProtocolError):
+        wire.history_reply(wire.canonical(row), "0" * 32, operation().operation_id)
+
+
+@pytest.mark.parametrize(
+    ("field", "bad_value"),
+    [
+        ("nonce", "1" * 32),
+        ("request_sha256", "3" * 64),
+        ("core_dispatch_claim_sha256", "4" * 64),
+        ("terminal_sha256", "5" * 64),
+        ("root_claim_sha256", None),
+        ("extra", True),
+    ],
+)
+def test_retained_root_data_refuses_borrowed_or_mutated_terminal(
+    field: str, bad_value: object
+) -> None:
+    row = _lookup_root_data()
+    claim = str(row["core_dispatch_claim_sha256"])
+    row[field] = bad_value
+    with pytest.raises(wire.AccountProtocolError):
+        wire.root_lookup_reply(wire.canonical(row), "0" * 32, operation(), claim)
+
+
+@pytest.mark.parametrize("state", ["ABSENT", "UNRESOLVED"])
+def test_retained_nonfound_data_never_fabricates_terminal(state: str) -> None:
+    row = _lookup_root_data()
+    row.update(state=state, root_claim_sha256=None, terminal_sha256=None, terminal=None)
+    assert (
+        wire.root_lookup_reply(
+            wire.canonical(row),
+            "0" * 32,
+            operation(),
+            str(row["core_dispatch_claim_sha256"]),
+        )["terminal"]
+        is None
+    )
+    row["terminal"] = root_terminal()
+    with pytest.raises(wire.AccountProtocolError):
+        wire.root_lookup_reply(
+            wire.canonical(row),
+            "0" * 32,
+            operation(),
+            str(row["core_dispatch_claim_sha256"]),
+        )
+
+
+def _lookup_owners_data() -> tuple[
+    ProfileTable, AccountCoreRpc, HelperClient, HelperAccountExecution
+]:
+    table = profiles()
+    clock = SystemClock()
+    rpc = AccountCoreRpc(clock, frame_timeout_ms=1000)
+    helper = HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+    execution = HelperAccountExecution(
+        table, SlotPool(table), helper, clock, current=rpc, budgets=rpc
+    )
+    return table, rpc, helper, execution
+
+
+@pytest.mark.parametrize("wrong", ["account", "provider", "equal_profile"])
+def test_lookup_data_history_cannot_borrow_foreign_profile_or_account(
+    wrong: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        table = profiles()
+        profile = table.for_peer(1133)
+        clock = SystemClock()
+        rpc = AccountCoreRpc(clock, frame_timeout_ms=1000)
+        helper = HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+        pool = SlotPool(table)
+        execution = HelperAccountExecution(table, pool, helper, clock, current=rpc, budgets=rpc)
+        helper.hold()  # Existing physical hold must survive every metadata refusal.
+        root_called = False
+
+        async def history_data(
+            operation_id: str, *, deadline_ns: int
+        ) -> OwnedAccountOperationHistory:
+            assert operation_id == operation().operation_id
+            row = _lookup_history_data()
+            history_request = (
+                operation(provider_id="claude_cli") if wrong == "provider" else operation()
+            )
+            row["request"] = wire.decode(history_request.bytes())
+            result = OwnedAccountOperationHistory(wire.canonical(row), history_request, deadline_ns)
+            rpc._history[history_request.provider_id] = result
+            return result
+
+        async def forbidden_root(
+            request_data: wire.AccountOperationRequest,
+            claim_hash: str,
+            *,
+            deadline_ns: int,
+        ) -> OwnedRetainedAccountOperationResult:
+            nonlocal root_called
+            del request_data, claim_hash, deadline_ns
+            root_called = True
+            raise AssertionError("foreign metadata must not open Root channel")
+
+        monkeypatch.setattr(rpc, "history", history_data)
+        monkeypatch.setattr(helper, "lookup_account_operation", forbidden_root)
+        selected = replace(profile) if wrong == "equal_profile" else profile
+        account = "acc_01JABCDEFGHJKMNPQRSTVWXYZ1" if wrong == "account" else ACCOUNT
+        with pytest.raises((wire.AccountProtocolError, HelperHeldError)):
+            await execution.lookup_metadata(
+                operation().operation_id, expected_profile=selected, expected_account=account
+            )
+        assert root_called is False
+        assert helper._held is True
+        assert helper._account_results == {}
+        assert rpc._clean_terminals == {}
+        assert rpc._history == {}
+        assert pool.snapshot().total == 0
+        assert execution._lookup_task is None
+        await execution.aclose()
+
+    asyncio.run(run())
+
+
+def test_lookup_data_cancellation_contains_only_owned_metadata_and_clears_no_physical_hold(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        table, rpc, helper, execution = _lookup_owners_data()
+        helper.hold()
+        entered, retired = asyncio.Event(), asyncio.Event()
+
+        async def blocked(operation_id: str, *, deadline_ns: int) -> OwnedAccountOperationHistory:
+            assert operation_id == operation().operation_id
+            assert owner_now(rpc.clock) < deadline_ns
+            entered.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                retired.set()
+            raise AssertionError("unreachable DATA barrier")
+
+        monkeypatch.setattr(rpc, "history", blocked)
+        task = asyncio.create_task(
+            execution.lookup_metadata(
+                operation().operation_id,
+                expected_profile=table.for_peer(1133),
+                expected_account=ACCOUNT,
+            )
+        )
+        try:
+            async with asyncio.timeout(3):
+                await entered.wait()
+                task.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+            assert retired.is_set()
+            assert execution._lookup_task is None
+            assert helper._held is True
+            assert rpc._clean_terminals == {}
+            assert execution._debts == {}
+        finally:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+            await execution.aclose()
+
+    asyncio.run(run())
+
+
+def test_lookup_data_one_frame_deadline_late_complete_is_unknown_and_never_clears_newer_state(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        table, rpc, helper, execution = _lookup_owners_data()
+        old = operation(expires_mono_ns=2)  # Historical expiry is DATA, never renewed for RUN.
+        newer = OwnedAccountCurrent(b"{}", operation(account_id="acc_01JABCDEFGHJKMNPQRSTVWXYZ1"))
+        rpc._current[old.provider_id] = newer
+        helper.hold()
+        deadlines: list[int] = []
+        terminal = root_terminal()
+        claim = str(terminal["core_dispatch_claim_sha256"])
+        public = {
+            **terminal,
+            "format": "brain.account-operation.result.v1",
+            "root_terminal_sha256": hashlib.sha256(wire.canonical(terminal)).hexdigest(),
+        }
+
+        async def history_data(
+            operation_id: str, *, deadline_ns: int
+        ) -> OwnedAccountOperationHistory:
+            assert operation_id == old.operation_id
+            deadlines.append(deadline_ns)
+            row = _lookup_history_data()
+            row.update(
+                request=wire.decode(old.bytes()),
+                request_sha256=hashlib.sha256(old.bytes()).hexdigest(),
+                core_dispatch_claim_sha256=claim,
+            )
+            history = OwnedAccountOperationHistory(wire.canonical(row), old, deadline_ns)
+            rpc._history[old.provider_id] = history
+            return history
+
+        async def root_data(
+            request_data: wire.AccountOperationRequest, claim_hash: str, *, deadline_ns: int
+        ) -> OwnedRetainedAccountOperationResult:
+            assert request_data is old
+            assert claim_hash == claim
+            deadlines.append(deadline_ns)
+            result = OwnedRetainedAccountOperationResult(
+                old, claim, wire.canonical(public), deadline_ns, helper._identity_generation
+            )
+            helper._lookup_results[old.provider_id] = result
+            return result
+
+        async def exchange_data(
+            action: str, payload: dict[str, object], *, deadline_ns: int
+        ) -> tuple[dict[str, object], bytes, str]:
+            assert action == "lookup-complete"
+            deadlines.append(deadline_ns)
+            assert payload["request"] == wire.decode(old.bytes())
+            assert payload["result"] == public
+            row = {
+                "format": "brain.account-operation.lookup-complete.reply.v1",
+                "nonce": "0" * 32,
+                "operation_id": old.operation_id,
+                "request_sha256": hashlib.sha256(old.bytes()).hexdigest(),
+                "core_dispatch_claim_sha256": claim,
+                "root_claim_sha256": public["root_claim_sha256"],
+                "root_terminal_sha256": public["root_terminal_sha256"],
+                "result_sha256": hashlib.sha256(wire.canonical(public)).hexdigest(),
+                "previous_record_hash": payload["expected_record_hash"],
+                "record_hash": "9" * 64,
+                "stage": "UNKNOWN",
+                "state": "COMMITTED",
+            }
+            return row, wire.canonical(row), "0" * 32
+
+        monkeypatch.setattr(rpc, "history", history_data)
+        monkeypatch.setattr(helper, "lookup_account_operation", root_data)
+        monkeypatch.setattr(rpc, "_exchange", exchange_data)
+        try:
+            metadata = await execution.lookup_metadata(
+                old.operation_id, expected_profile=table.for_peer(1133), expected_account=ACCOUNT
+            )
+            assert wire.decode(metadata.ack.raw)["stage"] == "UNKNOWN"
+            assert len(deadlines) == 3
+            assert len(set(deadlines)) == 1
+            assert metadata.deadline_ns == deadlines[0] > old.expires_mono_ns
+            assert rpc._current[old.provider_id] is newer
+            assert helper._held is True
+            assert helper._account_results == {}
+            assert helper._lookup_results == {}
+            assert rpc._history == {}
+            assert rpc._clean_terminals == {}
+            assert execution._debts == {}
+        finally:
+            await execution.aclose()
+
+    asyncio.run(run())
+
+
+def test_actual_wrong_native_uid_cannot_obtain_a_lookup_history_receipt() -> None:
+    clock = SystemClock()
+    rpc = AccountCoreRpc(clock, frame_timeout_ms=1000)
+    assert os.getresuid() != (1120, 1120, 1120)
+    with pytest.raises(HelperHeldError, match="Core STATUS observation unavailable"):
+        asyncio.run(
+            rpc.history(operation().operation_id, deadline_ns=owner_now(clock) + 1_000_000_000)
+        )
+    assert rpc._history == {}
+    assert rpc._clean_terminals == {}

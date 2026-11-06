@@ -20,6 +20,7 @@ import pytest
 
 from tests.safebox.attestd.test_slots import DATA, profiles
 from trader_safebox import wire
+from trader_safebox.attestd import account_protocol
 from trader_safebox.attestd.protocol import (
     MAX_CALL_BYTES,
     BoundCall,
@@ -29,7 +30,13 @@ from trader_safebox.attestd.protocol import (
     bind_call,
     encode_call,
 )
-from trader_safebox.attestd.server import AttestServer, ServiceRefusedError, peer_uid, read_call
+from trader_safebox.attestd.server import (
+    AttestServer,
+    ServiceRefusedError,
+    peer_uid,
+    read_call,
+    read_request,
+)
 from trader_safebox.attestd.slots import SlotPool, SlotRefusedError
 from trader_safebox.attestd.spawn_profile import (
     LaunchProfile,
@@ -78,6 +85,7 @@ def packet(call: CallRun) -> bytes:
 def frame(call: BoundCall) -> wire.AttestFrame:
     answer = '{"synthetic":true}'
     kind = call.request.kind
+    assert call.request.episode_id is not None
     return wire.AttestFrame(
         provider_id=call.profile.provider,
         call_id=call.request.call_id,
@@ -666,3 +674,31 @@ def test_cancelling_writer_shutdown_also_aborts_its_transport() -> None:
         assert pool.snapshot().total == 0
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("extra", [False, True])
+def test_metadata_actual_stream_frame_uses_closed_separate_parser(extra: bool) -> None:
+    async def run() -> None:
+        reader = asyncio.StreamReader()
+        row: dict[str, object] = {
+            "format": "account.operation.lookup.v1",
+            "operation_id": "a" * 64,
+            "provider_id": "claude_cli",
+            "account_id": "acc_01JABCDEFGHJKMNPQRSTVWXYZ0",
+            "session_start_nonce": "b" * 32,
+            "lookup_nonce": "c" * 32,
+        }
+        if extra:
+            row["action"] = "RUN"
+        payload = account_protocol.canonical(row)
+        reader.feed_data(len(payload).to_bytes(4, "big") + payload)
+        if extra:
+            with pytest.raises(ProtocolError):
+                await read_request(reader, frame_timeout_ms=1000)
+        else:
+            decoded = await read_request(reader, frame_timeout_ms=1000)
+            assert type(decoded) is account_protocol.AccountOperationLookup
+            assert decoded.bytes() == payload
+            assert decoded.provider_id == "claude_cli"
+
+    asyncio.run(run())

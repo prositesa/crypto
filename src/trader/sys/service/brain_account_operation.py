@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import hashlib
 import itertools
+import secrets
 import socket
 import struct
+from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import cast
+from typing import TYPE_CHECKING, Literal, cast
 
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.journal import BrainJournal
@@ -27,6 +29,7 @@ from trader_domain.brain_adminwire import AdminActionV2
 from trader_domain.brain_catalog import UID_OF, ProviderId
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_records import (
+    GENESIS_HASH,
     AccountOperationRecordV1,
     AdminVerb,
     BrainAdminRecord,
@@ -39,6 +42,11 @@ from trader_domain.brain_wire import (
     AccountOperationClaimV1,
     AccountOperationCompletionAckV1,
     AccountOperationCurrentV1,
+    AccountOperationHistoryV1,
+    AccountOperationLookupAckV1,
+    AccountOperationLookupCompleteV1,
+    AccountOperationLookupControlV1,
+    AccountOperationLookupReportV1,
     AccountOperationReportV1,
     AccountOperationRequestV1,
     AccountOperationResultV1,
@@ -46,6 +54,10 @@ from trader_domain.brain_wire import (
     LinkVerb,
 )
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable, Iterator
+
 
 _ATTESTD_UID = 1120
 
@@ -113,6 +125,9 @@ class AccountOperationOwner:
         self._installation = runtime._installation_owner  # noqa: SLF001 -- Captured actual factory-bound owner, never a desired spec.
         self.budgets = AccountOperationBudgetOwner(runtime)
         self._pending: dict[str, _PendingOperation] = {}
+        self._lookups: dict[
+            ProviderId, tuple[Session, AccountOperationLookupControlV1, int, int]
+        ] = {}
         self._closed = False
         self._recovered = False
 
@@ -377,6 +392,283 @@ class AccountOperationOwner:
         self.contexts.check_operation_retired(request)
         return related[-1]
 
+    def _lookup_check(self, started: int, deadline: int) -> Callable[[], None]:
+        last = started
+
+        def check() -> None:
+            nonlocal last
+            self._inputs()
+            _need(not self._closed and self._recovered)
+            now = self._clock.monotonic_ns()
+            _need(type(now) is int and last <= now < deadline)
+            last = now
+
+        check()
+        return check
+
+    def _lookup_budget(self) -> tuple[Callable[[], None], int, int]:
+        """One actual Core frame budget; no per-stage renewal or effect expiry reuse."""
+        self._inputs()
+        frame_ms = self.runtime.settings.frame_timeout_ms
+        started = self._clock.monotonic_ns()
+        _need(type(frame_ms) is int and frame_ms > 0 and type(started) is int and started >= 0)
+        deadline = started + frame_ms * 1_000_000
+        return self._lookup_check(started, deadline), started, deadline
+
+    @contextmanager
+    def _lookup_entry(self, provider: ProviderId) -> Iterator[tuple[Callable[[], None], int, int]]:
+        check, started, deadline = self._lookup_budget()
+        before = self._lookups.get(provider)
+        try:
+            yield check, started, deadline
+            check()
+        except BaseException:
+            current = self._lookups.get(provider)
+            if current is not None and current is not before:
+                del self._lookups[provider]
+                self.runtime._discard_lookup_control(current[0], current[1])  # noqa: SLF001 -- Exact newly queued metadata only.
+            raise
+
+    @staticmethod
+    def _lookup_rows(
+        entries: Iterable[JournalEntry], check: Callable[[], None]
+    ) -> Iterator[JournalEntry]:
+        for entry in entries:
+            check()
+            yield entry
+            check()
+
+    def _lookup_entries(self, check: Callable[[], None]) -> tuple[JournalEntry, ...]:
+        # replay() snapshots already recovered native objects; it does no read/decode.
+        # Never use eager _entries()/verify_chain() before the budgeted parse frontier.
+        check()
+        snapshot = BrainJournal.replay(self._journal)
+        check()
+        expected = GENESIS_HASH
+        entries: list[JournalEntry] = []
+        for position, source in enumerate(self._lookup_rows(snapshot, check)):
+            raw = source.line()
+            check()
+            entry = read_entry(raw, position=position)
+            check()
+            _need(entry.prev_hash == expected)
+            entries.append(entry)
+            expected = entry.record_hash
+            check()
+        _need(self._journal.tip == expected)
+        check()
+        return tuple(entries)
+
+    def _lookup_human_anchors(
+        self,
+        entries: tuple[JournalEntry, ...],
+        related: list[JournalEntry],
+        request: AccountOperationRequestV1,
+        check: Callable[[], None],
+    ) -> None:
+        """Budgeted original HUMAN/addition identity, not current account permission."""
+        positions = {
+            entry.record_hash: index
+            for index, entry in enumerate(self._lookup_rows(entries, check))
+        }
+        ancestor = next(
+            (
+                entry
+                for entry in self._lookup_rows(entries, check)
+                if entry.record_hash == request.admin_record_hash
+            ),
+            None,
+        )
+        _need(
+            ancestor is not None
+            and type(ancestor.record) is BrainAdminRecord
+            and cast("object", ancestor.record.actor) == "HUMAN"
+            and ancestor.record.provider_id is request.provider_id
+            and ancestor.record.account_id == request.account_id
+            and ancestor.record.verb
+            is (
+                AdminVerb.ACCOUNT_REMOVE
+                if request.purpose == "REMOVE"
+                else AdminVerb.ACCOUNT_SIGNOUT
+            )
+        )
+        _need(
+            ancestor is not None
+            and positions[ancestor.record_hash] < positions[related[0].record_hash]
+        )
+        first = cast("AccountOperationRecordV1", related[0].record)
+        _need(
+            all(
+                cast("AccountOperationRecordV1", e.record).account_add_record_hash
+                == first.account_add_record_hash
+                for e in self._lookup_rows(related, check)
+            )
+        )
+        addition = next(
+            (
+                entry
+                for entry in self._lookup_rows(entries, check)
+                if entry.record_hash == first.account_add_record_hash
+            ),
+            None,
+        )
+        _need(
+            addition is not None
+            and isinstance(addition.record, (BrainAdminRecord, BrainAdminRecordV2))
+            and addition.record.verb is AdminVerb.ACCOUNT_ADD
+            and addition.record.provider_id is request.provider_id
+            and addition.record.account_id == request.account_id
+        )
+        _need(
+            addition is not None
+            and ancestor is not None
+            and positions[addition.record_hash] < positions[ancestor.record_hash]
+        )
+        _need(
+            request.operation_id
+            == canonical_sha256(
+                {
+                    "format": "brain.account-operation.id.v1",
+                    "purpose": request.purpose,
+                    "provider_id": request.provider_id.value,
+                    "account_id": request.account_id,
+                    "request_id": request.request_id,
+                    "admin_record_hash": request.admin_record_hash,
+                    "account_add_record_hash": first.account_add_record_hash,
+                }
+            )
+        )
+
+    def _lookup_history(
+        self,
+        operation_id: str,
+        check: Callable[[], None],
+        entries: tuple[JournalEntry, ...] | None = None,
+    ) -> tuple[AccountOperationRequestV1, JournalEntry, JournalEntry]:
+        """Reconstruct historical identity from this journal, never a caller pending DTO."""
+        _need(not self._closed and self._recovered)
+        check()
+        entries = self._lookup_entries(check) if entries is None else entries
+        related = [
+            entry
+            for entry in self._lookup_rows(entries, check)
+            if isinstance(entry.record, AccountOperationRecordV1)
+            and entry.record.operation_id == operation_id
+        ]
+        minimum_records = 4
+        _need(len(related) >= minimum_records)
+        claim_record = cast("AccountOperationRecordV1", related[2].record)
+        _need(claim_record.stage == "DISPATCH_CLAIMED" and claim_record.request is not None)
+        if claim_record.request is None:
+            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
+        request = AccountOperationRequestV1.model_validate_json(
+            canonical_bytes(claim_record.request.model_dump(mode="json"))
+        )
+        check()
+        stages = [
+            cast("AccountOperationRecordV1", e.record).stage
+            for e in self._lookup_rows(related, check)
+        ]
+        _need(stages[:3] == ["INTENT", "PUBLISHED", "DISPATCH_CLAIMED"])
+        tail = stages[3:]
+        if tail and tail[0] == "REVOKED":
+            tail = tail[1:]
+        _need(tail == ["TERMINAL"] or (bool(tail) and all(x == "UNKNOWN" for x in tail)))
+        _need(
+            all(
+                cast("AccountOperationRecordV1", entry.record).result is None
+                for entry in self._lookup_rows(related[3:-1], check)
+            )
+        )
+        for previous, current in itertools.pairwise(self._lookup_rows(related, check)):
+            _need(
+                cast("AccountOperationRecordV1", current.record).previous_operation_record_hash
+                == previous.record_hash
+            )
+        _need(
+            related[0].record_hash == request.intent_record_hash
+            and related[1].record_hash == request.publication_record_hash
+        )
+        for entry in self._lookup_rows(related, check):
+            record = cast("AccountOperationRecordV1", entry.record)
+            _need(
+                all(
+                    getattr(record, key) == getattr(request, key)
+                    for key in (
+                        "provider_id",
+                        "account_id",
+                        "purpose",
+                        "request_id",
+                        "operation_id",
+                        "admin_record_hash",
+                    )
+                )
+            )
+            _need(record.stage == "INTENT" or record.start_nonce == request.start_nonce)
+        publication = cast("AccountOperationRecordV1", related[1].record)
+        _need(publication.context_sha256 == request.context_sha256)
+        _need(
+            all(
+                cast("AccountOperationRecordV1", entry.record).context_sha256
+                == request.context_sha256
+                for entry in self._lookup_rows(related[1:], check)
+            )
+        )
+        _need(
+            all(
+                (
+                    cast("AccountOperationRecordV1", entry.record).budget_policy_sha256,
+                    cast("AccountOperationRecordV1", entry.record).installation_sha256,
+                )
+                == (publication.budget_policy_sha256, publication.installation_sha256)
+                for entry in self._lookup_rows(related[1:], check)
+            )
+        )
+        claim = cast("AccountOperationRecordV1", related[2].record)
+        terminal = cast("AccountOperationRecordV1", related[-1].record)
+        _need(claim.request == request and terminal.request == request)
+        if terminal.result is not None:
+            _need(terminal.result.core_dispatch_claim_sha256 == related[2].record_hash)
+            for key in (
+                "provider_id",
+                "account_id",
+                "purpose",
+                "request_id",
+                "operation_id",
+                "admin_record_hash",
+                "intent_record_hash",
+                "publication_record_hash",
+                "context_sha256",
+                "start_nonce",
+            ):
+                _need(getattr(terminal.result, key) == getattr(request, key))
+        _need(terminal.stage != "TERMINAL" or terminal.result is not None)
+        self._lookup_human_anchors(entries, related, request, check)
+        for entry in self._lookup_rows(related[2:], check):
+            row = cast("AccountOperationRecordV1", entry.record)
+            _need(row.request == request)
+            if row.result is not None:
+                _need(row.result.core_dispatch_claim_sha256 == related[2].record_hash)
+                for key in (
+                    "provider_id",
+                    "account_id",
+                    "purpose",
+                    "request_id",
+                    "operation_id",
+                    "admin_record_hash",
+                    "intent_record_hash",
+                    "publication_record_hash",
+                    "context_sha256",
+                    "start_nonce",
+                ):
+                    _need(getattr(row.result, key) == getattr(request, key))
+        check()
+        self.contexts.check_operation_retired(request)
+        check()
+        _need(bool(entries) and self._journal.tip == entries[-1].record_hash)
+        check()
+        return request, related[2], related[-1]
+
     def preflight(self, action: AdminActionV2) -> None:
         """Pure admission before HUMAN metadata effect; repeat mutable fences afterward."""
         self._inputs()
@@ -402,6 +694,451 @@ class AccountOperationOwner:
                 for row in latest.values()
             )
         )
+
+    def history(self, operation_id: str, nonce: str) -> AccountOperationHistoryV1:
+        check, _started, _deadline = self._lookup_budget()
+        request, claim, last = self._lookup_history(operation_id, check)
+        record = cast("AccountOperationRecordV1", last.record)
+        reply = AccountOperationHistoryV1(
+            format="brain.account-operation.history.reply.v1",
+            nonce=nonce,
+            operation_id=request.operation_id,
+            request=request,
+            request_sha256=canonical_sha256(request.model_dump(mode="json")),
+            core_dispatch_claim_sha256=claim.record_hash,
+            record_hash=last.record_hash,
+            stage=cast("Literal['UNKNOWN', 'TERMINAL']", record.stage),
+            result=record.result,
+            result_sha256=None
+            if record.result is None
+            else canonical_sha256(record.result.model_dump(mode="json")),
+        )
+        check()
+        return reply
+
+    def complete_lookup(
+        self, peer: socket.socket, value: AccountOperationLookupCompleteV1, nonce: str
+    ) -> AccountOperationLookupAckV1:
+        check, _started, _deadline = self._lookup_budget()
+        # Only the endpoint's actual UID1120 socket may submit native Root metadata.
+        _need(type(peer) is socket.socket and peer.family == socket.AF_UNIX)
+        _need(peer.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE) == socket.SOCK_STREAM)
+        native = peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
+        _need(struct.unpack("3i", native)[1] == _ATTESTD_UID)
+        value = AccountOperationLookupCompleteV1.model_validate_json(
+            canonical_bytes(value.model_dump(mode="json"))
+        )
+        check()
+        _need(value.nonce == nonce)
+        request, claim, last = self._lookup_history(value.request.operation_id, check)
+        _need(request == value.request and claim.record_hash == value.core_dispatch_claim_sha256)
+        record = cast("AccountOperationRecordV1", last.record)
+        _need(record.stage == "UNKNOWN")
+        retained = last.record_hash != value.expected_record_hash
+        if retained:
+            _need(
+                record.previous_operation_record_hash == value.expected_record_hash
+                and record.result == value.result
+            )
+            previous = value.expected_record_hash
+        else:
+            _need(record.result is None)
+            previous = last.record_hash
+        # Re-read the whole prefix/native absence immediately before the synchronous append.
+        fresh_request, fresh_claim, fresh = self._lookup_history(request.operation_id, check)
+        _need(
+            (fresh_request, fresh_claim.record_hash, fresh.record_hash)
+            == (request, claim.record_hash, last.record_hash)
+        )
+        _need(
+            peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i")) == native
+        )
+        check()
+        if not retained:
+            last = self._journal.append(
+                AccountOperationRecordV1.model_validate(
+                    {
+                        **record.body(),
+                        "at_utc_ns": self._clock.now_utc_ns(),
+                        "previous_operation_record_hash": previous,
+                        "result": value.result,
+                    },
+                    strict=True,
+                )
+            )
+        check()
+        reply = AccountOperationLookupAckV1(
+            format="brain.account-operation.lookup-complete.reply.v1",
+            nonce=nonce,
+            operation_id=request.operation_id,
+            request_sha256=canonical_sha256(request.model_dump(mode="json")),
+            core_dispatch_claim_sha256=claim.record_hash,
+            root_claim_sha256=value.root_claim_sha256,
+            root_terminal_sha256=value.root_terminal_sha256,
+            result_sha256=canonical_sha256(value.result.model_dump(mode="json")),
+            previous_record_hash=previous,
+            record_hash=last.record_hash,
+            stage="UNKNOWN",
+            state="RETAINED_IDENTICAL" if retained else "COMMITTED",
+        )
+        check()
+        return reply
+
+    def _retained_human_identity(
+        self,
+        entries: tuple[JournalEntry, ...],
+        records: list[JournalEntry],
+        check: Callable[[], None],
+    ) -> None:
+        first = cast("AccountOperationRecordV1", records[0].record)
+        by_hash = {
+            entry.record_hash: (index, entry)
+            for index, entry in enumerate(self._lookup_rows(entries, check))
+        }
+        human = by_hash.get(first.admin_record_hash)
+        addition = by_hash.get(first.account_add_record_hash)
+        intent = by_hash.get(records[0].record_hash)
+        _need(human is not None and addition is not None and intent is not None)
+        if human is None or addition is None or intent is None:
+            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
+        _need(type(human[1].record) is BrainAdminRecord)
+        _need(isinstance(addition[1].record, (BrainAdminRecord, BrainAdminRecordV2)))
+        h = cast("BrainAdminRecord", human[1].record)
+        add = cast("BrainAdminRecord | BrainAdminRecordV2", addition[1].record)
+        _need(h.actor == "HUMAN")
+        _need(addition[0] < human[0] < intent[0])
+        _need((h.provider_id, h.account_id) == (first.provider_id, first.account_id))
+        _need(
+            h.verb
+            is (
+                AdminVerb.ACCOUNT_REMOVE if first.purpose == "REMOVE" else AdminVerb.ACCOUNT_SIGNOUT
+            )
+        )
+        _need(add.verb is AdminVerb.ACCOUNT_ADD)
+        _need((add.provider_id, add.account_id) == (first.provider_id, first.account_id))
+        _need(
+            first.operation_id
+            == canonical_sha256(
+                {
+                    "format": "brain.account-operation.id.v1",
+                    "purpose": first.purpose,
+                    "provider_id": first.provider_id.value,
+                    "account_id": first.account_id,
+                    "request_id": first.request_id,
+                    "admin_record_hash": first.admin_record_hash,
+                    "account_add_record_hash": first.account_add_record_hash,
+                }
+            )
+        )
+        check()
+
+    @staticmethod
+    def _retained_request_binding(
+        row: AccountOperationRecordV1,
+        publication: JournalEntry | None,
+        intent: JournalEntry,
+        previous_request: AccountOperationRequestV1 | None,
+    ) -> AccountOperationRequestV1 | None:
+        if row.request is None:
+            return previous_request
+        _need(publication is not None)
+        if publication is None:
+            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
+        pub = cast("AccountOperationRecordV1", publication.record)
+        request = row.request
+        _need(request.intent_record_hash == intent.record_hash)
+        _need(request.publication_record_hash == publication.record_hash)
+        _need(
+            (request.context_sha256, request.start_nonce) == (pub.context_sha256, pub.start_nonce)
+        )
+        _need(previous_request is None or previous_request == request)
+        return request
+
+    def _retained_semantic_prefix(
+        self,
+        entries: tuple[JournalEntry, ...],
+        records: list[JournalEntry],
+        check: Callable[[], None],
+    ) -> bool:
+        first = cast("AccountOperationRecordV1", records[0].record)
+        _need(first.stage == "INTENT")
+        actual = [
+            entry
+            for entry in self._lookup_rows(entries, check)
+            if isinstance(entry.record, AccountOperationRecordV1)
+            and entry.record.operation_id == first.operation_id
+        ]
+        _need(actual == records)
+        self._retained_human_identity(entries, records, check)
+        allowed = {
+            "INTENT": {"PUBLISHED", "REVOKED", "UNKNOWN"},
+            "PUBLISHED": {"DISPATCH_CLAIMED", "REVOKED", "UNKNOWN"},
+            "DISPATCH_CLAIMED": {"REVOKED", "TERMINAL", "UNKNOWN"},
+            "REVOKED": {"TERMINAL", "UNKNOWN"},
+            "UNKNOWN": {"UNKNOWN"},
+            "TERMINAL": set(),
+        }
+        publication: JournalEntry | None = None
+        request: AccountOperationRequestV1 | None = None
+        claimed = False
+        previous: JournalEntry | None = None
+        for entry in self._lookup_rows(records, check):
+            row = cast("AccountOperationRecordV1", entry.record)
+            for key in (
+                "provider_id",
+                "account_id",
+                "purpose",
+                "request_id",
+                "operation_id",
+                "admin_record_hash",
+                "account_add_record_hash",
+            ):
+                _need(getattr(row, key) == getattr(first, key))
+            if previous is not None:
+                prior = cast("AccountOperationRecordV1", previous.record)
+                _need(row.previous_operation_record_hash == previous.record_hash)
+                _need(row.stage in allowed[prior.stage] and prior.result is None)
+            if row.stage == "PUBLISHED":
+                publication = entry
+                _need(row.budget_policy_sha256 is not None and row.installation_sha256 is not None)
+            if publication is not None:
+                pub = cast("AccountOperationRecordV1", publication.record)
+                for key in (
+                    "context_sha256",
+                    "start_nonce",
+                    "budget_policy_sha256",
+                    "installation_sha256",
+                ):
+                    _need(getattr(row, key) == getattr(pub, key))
+            else:
+                _need(row.context_sha256 is None and row.request is None)
+            request = self._retained_request_binding(row, publication, records[0], request)
+            if row.stage == "DISPATCH_CLAIMED":
+                _need(publication is not None and request is not None)
+                claimed = True
+            if row.result is not None or row.stage == "TERMINAL":
+                _need(claimed and request is not None)
+            previous = entry
+        latest = cast("AccountOperationRecordV1", records[-1].record)
+        if claimed and latest.stage in {"UNKNOWN", "TERMINAL"}:
+            _request, _claim, last = self._lookup_history(first.operation_id, check, entries)
+            _need(last == records[-1])
+            if latest.stage == "TERMINAL":
+                _need(latest.result is not None and self.clean_terminal(latest.result))
+        check()
+        return claimed
+
+    def _retained_lookup_action(
+        self,
+        action: AdminActionV2,
+        *,
+        check: Callable[[], None],
+        started: int,
+        deadline: int,
+    ) -> tuple[JournalEntry, bool] | None:
+        """One budgeted HUMAN replay; absence is never inferred from a partial prefix."""
+        _need(type(action) is AdminActionV2)
+        action = AdminActionV2.model_validate_json(canonical_bytes(action.model_dump(mode="json")))
+        check()
+        entries = self._lookup_entries(check)
+        records = [
+            entry
+            for entry in self._lookup_rows(entries, check)
+            if isinstance(entry.record, AccountOperationRecordV1)
+            and entry.record.request_id == action.request_id
+        ]
+        check()
+        if not records:
+            return None
+        first = cast("AccountOperationRecordV1", records[0].record)
+        ancestor = next(
+            (
+                entry
+                for entry in self._lookup_rows(entries, check)
+                if entry.record_hash == first.admin_record_hash
+            ),
+            None,
+        )
+        _need(ancestor is not None and type(ancestor.record) is BrainAdminRecord)
+        if ancestor is None:
+            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
+        _need(cast("BrainAdminRecord", ancestor.record).actor == "HUMAN")
+        _need(
+            all(
+                getattr(ancestor.record, key) == getattr(action, key)
+                for key in ("verb", "provider_id", "account_id", "device_id")
+            )
+        )
+        _need(action.verb in {AdminVerb.ACCOUNT_SIGNOUT, AdminVerb.ACCOUNT_REMOVE})
+        _need(
+            all(
+                cast("AccountOperationRecordV1", entry.record).operation_id == first.operation_id
+                for entry in self._lookup_rows(records, check)
+            )
+        )
+        claimed = self._retained_semantic_prefix(entries, records, check)
+        latest = cast("AccountOperationRecordV1", records[-1].record)
+        if claimed and latest.stage == "UNKNOWN" and latest.result is None:
+            self._schedule_lookup(action, entries, check, started, deadline)
+        applied = (
+            latest.stage == "TERMINAL"
+            and latest.result is not None
+            and latest.result.disposition == "COMPLETED"
+        )
+        check()
+        return records[-1], applied
+
+    def request_lookup(self, action: AdminActionV2) -> None:
+        """Explicit metadata-only request; no per-stage budget or queued abort escape."""
+        _need(type(action) is AdminActionV2)
+        with self._lookup_entry(action.provider_id) as (check, started, deadline):
+            entries = self._lookup_entries(check)
+            self._schedule_lookup(action, entries, check, started, deadline)
+            check()
+
+    def _schedule_lookup(
+        self,
+        action: AdminActionV2,
+        entries: tuple[JournalEntry, ...],
+        check: Callable[[], None],
+        started: int,
+        deadline: int,
+    ) -> None:
+        _need(type(action) is AdminActionV2)
+        action = AdminActionV2.model_validate_json(canonical_bytes(action.model_dump(mode="json")))
+        check()
+        related = [
+            entry
+            for entry in self._lookup_rows(entries, check)
+            if isinstance(entry.record, AccountOperationRecordV1)
+            and entry.record.request_id == action.request_id
+        ]
+        _need(bool(related))
+        record = cast("AccountOperationRecordV1", related[-1].record)
+        _need(
+            all(
+                cast("AccountOperationRecordV1", entry.record).operation_id == record.operation_id
+                for entry in self._lookup_rows(related, check)
+            )
+        )
+        request, _claim, last = self._lookup_history(record.operation_id, check, entries)
+        _need(record.stage == "UNKNOWN" and record.result is None and last == related[-1])
+        ancestor = next(
+            (
+                entry
+                for entry in self._lookup_rows(entries, check)
+                if entry.record_hash == request.admin_record_hash
+            ),
+            None,
+        )
+        _need(ancestor is not None and type(ancestor.record) is BrainAdminRecord)
+        if ancestor is None:
+            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
+        _need(
+            all(
+                getattr(ancestor.record, key) == getattr(action, key)
+                for key in ("verb", "provider_id", "account_id", "device_id")
+            )
+        )
+        session = self.runtime.runner_session(request.provider_id)
+        _need(session.provider_id is request.provider_id)
+        now = self._clock.monotonic_ns()
+        _need(
+            not any(
+                queued.provider_id is session.provider_id
+                and type(frame.body) is AccountOperationLookupControlV1
+                for queued, frame in self.runtime._outbox  # noqa: SLF001 -- Same Core owned relay.
+            )
+        )
+        old = self._lookups.get(session.provider_id)
+        if old is not None:
+            _need(now >= old[2] and now >= old[3])
+            del self._lookups[session.provider_id]
+        control = AccountOperationLookupControlV1(
+            account_operation_version=1,
+            action="LOOKUP",
+            operation_id=record.operation_id,
+            provider_id=session.provider_id,
+            account_id=request.account_id,
+            session_start_nonce=session.hello.start_nonce,
+            lookup_nonce=secrets.token_hex(16),
+        )
+        self._lookups[session.provider_id] = (session, control, started, deadline)
+        try:
+            check()
+            self.runtime._relay(session, LinkFrame(LinkVerb.SIGNOUT, control))  # noqa: SLF001
+            check()
+        except BaseException:
+            current = self._lookups.get(session.provider_id)
+            if current is not None and current[1] is control:
+                del self._lookups[session.provider_id]
+            self.runtime._discard_lookup_control(session, control)  # noqa: SLF001 -- Exact metadata queue rollback, never physical C.
+            raise
+
+    def lookup_control_remaining(
+        self, session: Session, control: AccountOperationLookupControlV1
+    ) -> int:
+        row = self._lookups.get(control.provider_id)
+        if row is None or row[0] is not session or row[1] != control:
+            return 0
+        now = self._clock.monotonic_ns()
+        _need(row[2] <= now)
+        if now >= row[3]:
+            del self._lookups[control.provider_id]
+            return 0
+        return row[3] - now
+
+    def observe_lookup_report(
+        self, session: Session, report: AccountOperationLookupReportV1
+    ) -> None:
+        _need(type(report) is AccountOperationLookupReportV1)
+        report = AccountOperationLookupReportV1.model_validate_json(
+            canonical_bytes(report.model_dump(mode="json"))
+        )
+        row = self._lookups.get(report.provider_id)
+        if row is None:
+            return  # Late/foreign metadata never tears down unrelated current work.
+        owner, control, started, deadline = row
+        if owner is not session or self.runtime.runner_session(report.provider_id) is not session:
+            return
+        if any(
+            getattr(control, key) != getattr(report, key)
+            for key in (
+                "operation_id",
+                "provider_id",
+                "account_id",
+                "session_start_nonce",
+                "lookup_nonce",
+            )
+        ):
+            return
+        now = self._clock.monotonic_ns()
+        _need(started <= now)  # Clock rollback is a real refusal, not a renewed deadline.
+        if now >= deadline:
+            del self._lookups[report.provider_id]
+            return
+        try:
+            check = self._lookup_check(started, deadline)
+            _request, _claim, last = self._lookup_history(report.operation_id, check)
+            record = cast("AccountOperationRecordV1", last.record)
+            result_hash = (
+                None
+                if record.result is None
+                else canonical_sha256(record.result.model_dump(mode="json"))
+            )
+            check()
+        except RuntimeRefusedError:
+            # Expected metadata admission refusal gives no success or debt retirement;
+            # keep unrelated RUN/session work intact. Unexpected errors still propagate.
+            return
+        if (record.stage, last.record_hash, result_hash) != (
+            "UNKNOWN",
+            report.record_hash,
+            report.result_sha256,
+        ):
+            return
+        # Only this metadata notification is retired. No physical/Core admission debt changes.
+        del self._lookups[report.provider_id]
 
     def retained_action(self, action: AdminActionV2) -> tuple[JournalEntry, bool] | None:
         """An identical HUMAN request may read durable outcome, never reexecute it."""

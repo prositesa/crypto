@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, cast
 from trader_safebox.attestd import account_protocol as wire
 from trader_safebox.attestd.helper_client import (
     HelperClient,
+    OwnedRetainedAccountOperationResult,
     _close,
     _message,
     _read_exact,
@@ -47,6 +48,27 @@ class CoreDispatchClaim:
         return wire.digest(wire.decode(self.raw, cap=wire.RPC_BYTES)["core_dispatch_claim_sha256"])
 
 
+@dataclass(frozen=True, slots=True)
+class OwnedAccountOperationHistory:
+    """Historical DATA; its actual native Core socket owner retains identity separately."""
+
+    raw: bytes
+    request: wire.AccountOperationRequest
+    deadline_ns: int
+
+    @property
+    def values(self) -> dict[str, object]:
+        return wire.decode(self.raw, cap=wire.RPC_BYTES)
+
+
+@dataclass(frozen=True, slots=True)
+class OwnedLookupHistoryAck:
+    """UNKNOWN metadata persistence only. Never a clean terminal receipt."""
+
+    raw: bytes
+    history: OwnedAccountOperationHistory
+
+
 _CLEAN_PHASE_COUNT = 2
 _FRAME_MAX_MS = 300000  # Actual attestd_frame_timeout_ms policy ceiling, no new timeout value.
 
@@ -58,6 +80,7 @@ class AccountCoreRpc:
         )
         self.clock, self.frame_timeout_ms = clock, frame_timeout_ms
         self._current: dict[str, OwnedAccountCurrent] = {}
+        self._history: dict[str, OwnedAccountOperationHistory] = {}
         self._claims: dict[str, CoreDispatchClaim] = {}
         self._revoked: dict[str, bytes] = {}
         self._clean_terminals: dict[
@@ -65,9 +88,20 @@ class AccountCoreRpc:
         ] = {}
 
     async def _exchange(
-        self, action: str, payload: dict[str, object], *, expires_mono_ns: int | None = None
+        self,
+        action: str,
+        payload: dict[str, object],
+        *,
+        expires_mono_ns: int | None = None,
+        deadline_ns: int | None = None,
     ) -> tuple[dict[str, object], bytes, str]:
-        wire.require(condition=action in {"current", "claim", "cancel", "complete"})
+        wire.require(
+            condition=action
+            in {"current", "claim", "cancel", "complete", "history", "lookup-complete"}
+        )
+        wire.require(
+            condition=(action in {"history", "lookup-complete"}) == (deadline_ns is not None)
+        )
         token = secrets.token_hex(16)
         body = wire.canonical(
             {"format": f"brain.account-operation.{action}.request.v1", "nonce": token, **payload},
@@ -75,6 +109,11 @@ class AccountCoreRpc:
         )
         started = now(self.clock)
         deadline = started + self.frame_timeout_ms * 1_000_000
+        if deadline_ns is not None:
+            wire.require(
+                condition=type(deadline_ns) is int and started < deadline_ns <= wire.MAX_NS
+            )
+            deadline = deadline_ns
         if expires_mono_ns is not None:
             deadline = min(deadline, expires_mono_ns)
         with core_custody() as custody:
@@ -102,6 +141,69 @@ class AccountCoreRpc:
             and row.get("nonce") == token
         )
         return row, data, token
+
+    async def history(self, operation_id: str, *, deadline_ns: int) -> OwnedAccountOperationHistory:
+        row, data, token = await self._exchange(
+            "history",
+            {"operation_id": wire.digest(operation_id)},
+            deadline_ns=deadline_ns,
+        )
+        wire.history_reply(data, token, operation_id)
+        request = wire.decode_request(wire.canonical(row["request"]))
+        wire.require(condition=request.provider_id not in self._history)
+        result = OwnedAccountOperationHistory(data, request, deadline_ns)
+        self._history[request.provider_id] = result
+        return result
+
+    def owned_history(self, history: OwnedAccountOperationHistory) -> dict[str, object]:
+        wire.require(
+            condition=type(history) is OwnedAccountOperationHistory
+            and self._history.get(history.request.provider_id) is history
+            and now(self.clock) < history.deadline_ns
+        )
+        return history.values
+
+    def retire_history(self, history: OwnedAccountOperationHistory) -> None:
+        wire.require(
+            condition=type(history) is OwnedAccountOperationHistory
+            and self._history.get(history.request.provider_id) is history
+        )
+        del self._history[history.request.provider_id]
+
+    async def complete_lookup(
+        self,
+        history: OwnedAccountOperationHistory,
+        result: OwnedRetainedAccountOperationResult,
+        *,
+        helper: HelperClient,
+        deadline_ns: int,
+    ) -> OwnedLookupHistoryAck:
+        old = self.owned_history(history)
+        wire.require(
+            condition=type(helper) is HelperClient
+            and helper.clock is self.clock
+            and type(result) is OwnedRetainedAccountOperationResult
+            and result.request is history.request
+            and result.claim_hash == old["core_dispatch_claim_sha256"]
+            and deadline_ns == history.deadline_ns == result.deadline_ns
+            and old["stage"] == "UNKNOWN"
+        )
+        encoded = helper.retained_result_bytes(result)
+        public = wire.decode_result(encoded, history.request, result.claim_hash)
+        payload = {
+            "request": wire.decode(history.request.bytes()),
+            "core_dispatch_claim_sha256": result.claim_hash,
+            "expected_record_hash": old["record_hash"],
+            "root_claim_sha256": public["root_claim_sha256"],
+            "root_terminal_sha256": public["root_terminal_sha256"],
+            "result": public,
+        }
+        _, data, token = await self._exchange("lookup-complete", payload, deadline_ns=deadline_ns)
+        wire.lookup_complete_reply(data, token, old, public)
+        self.owned_history(history)
+        helper.retained_result_bytes(result)
+        # Deliberately no clean-terminals/revocation/current/claim mutation on this path.
+        return OwnedLookupHistoryAck(data, history)
 
     async def current(self, request: wire.AccountOperationRequest) -> OwnedAccountCurrent:
         row, data, token = await self._exchange(

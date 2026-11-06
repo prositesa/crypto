@@ -23,6 +23,8 @@ from tests.unit.brain.test_wire import TREE
 from trader_domain.brain_catalog import UID_OF
 from trader_domain.brain_wire import (
     AccountOperationCancelV1,
+    AccountOperationLookupControlV1,
+    AccountOperationLookupReportV1,
     AccountOperationReportV1,
     AccountOperationRequestV1,
     AccountOperationResultV1,
@@ -355,3 +357,199 @@ def test_harness_preserves_actual_trusted_finite_transport_budgets() -> None:
         cancel_timeout_ms=6000,
     )
     assert connection._active is None  # Constructing metadata mints no native permission.
+
+
+class LookupOperationData(OperationData):
+    """Independent metadata and operation barriers, no native authority or Core receipt."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.lookup_entered, self.lookup_release = asyncio.Event(), asyncio.Event()
+        self.lookups: list[AccountOperationLookupControlV1] = []
+
+    async def lookup_metadata(
+        self, control: AccountOperationLookupControlV1
+    ) -> AccountOperationLookupReportV1:
+        self.lookups.append(control)
+        self.lookup_entered.set()
+        await self.lookup_release.wait()
+        return AccountOperationLookupReportV1.model_validate(
+            {
+                **control.model_dump(mode="python"),
+                "action": "LOOKUP_RESULT",
+                "record_hash": "a" * 64,
+                "stage": "UNKNOWN",
+                "result_sha256": "b" * 64,
+            },
+            strict=True,
+        )
+
+
+def lookup_rig(
+    monkeypatch: pytest.MonkeyPatch,
+) -> tuple[owner.ControlWorker, SyntheticCore, LookupOperationData]:
+    native, core, transport = session(), SyntheticCore(), LookupOperationData()
+    core.incoming = cast("asyncio.Queue[LinkFrame]", native._controls)
+    monkeypatch.setattr(native, "send_control", core.send_control)
+    monkeypatch.setattr(native, "aclose", core.aclose)
+    worker = owner.ControlWorker(
+        native,
+        dataclasses.replace(PINNED, tree_sha256=TREE),
+        frame_timeout_ms=1000,
+        cancel_timeout_ms=1000,
+        transport=SyntheticTransport(),
+        operation_transport=transport,
+    )
+    return worker, core, transport
+
+
+def lookup_for(
+    worker: owner.ControlWorker, *, operation_id: str = "c" * 64
+) -> AccountOperationLookupControlV1:
+    value = selected(worker)
+    return AccountOperationLookupControlV1(
+        account_operation_version=1,
+        action="LOOKUP",
+        operation_id=operation_id,
+        provider_id=value.provider_id,
+        account_id=value.account_id,
+        session_start_nonce=worker._operation_start_nonce,
+        lookup_nonce="d" * 32,
+    )
+
+
+def test_real_worker_lookup_report_does_not_replace_unrelated_owned_run_or_its_cleanup(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def exercise() -> None:
+        worker, core, transport = lookup_rig(monkeypatch)
+        operation = selected(worker)
+        lookup = lookup_for(worker)
+        task = asyncio.create_task(worker.run())
+        try:
+            core.incoming.put_nowait(LinkFrame(LinkVerb.SIGNOUT, operation))
+            await transport.entered.wait()
+            original = worker._operation
+            core.incoming.put_nowait(LinkFrame(LinkVerb.SIGNOUT, lookup))
+            await transport.lookup_entered.wait()
+            assert worker._operation is original
+            assert len(transport.started) == 1
+            assert transport.cancels == []
+            transport.lookup_release.set()
+            metadata = await core.next()
+            assert type(metadata.body) is AccountOperationLookupReportV1
+            assert metadata.body.operation_id == lookup.operation_id
+            assert metadata.body.stage == "UNKNOWN"
+            assert worker._operation is original
+            assert not task.done()
+            assert transport.cancels == []
+            transport.release.set()
+            completed = await core.next()
+            assert type(completed.body) is AccountOperationReportV1
+            assert completed.body.result.operation_id == operation.operation_id
+            assert len(transport.started) == 1
+        finally:
+            transport.lookup_release.set()
+            transport.release.set()
+            worker.request_stop()
+            await task
+
+    run_unit(exercise())
+
+
+@pytest.mark.parametrize("field", ["provider_id", "session_start_nonce"])
+def test_real_worker_foreign_lookup_is_nonfatal_and_cannot_displace_current_metadata(
+    field: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from trader_domain.brain_catalog import ProviderId  # noqa: PLC0415 -- New DATA-only branch witness.
+
+    async def exercise() -> None:
+        worker, core, transport = lookup_rig(monkeypatch)
+        selected_lookup = lookup_for(worker)
+        foreign = selected_lookup.model_copy(
+            update={field: (ProviderId.CODEX_CLI if field == "provider_id" else "f" * 32)}
+        )
+        task = asyncio.create_task(worker.run())
+        try:
+            core.incoming.put_nowait(LinkFrame(LinkVerb.SIGNOUT, foreign))
+            core.incoming.put_nowait(LinkFrame(LinkVerb.SIGNOUT, selected_lookup))
+            await transport.lookup_entered.wait()
+            assert transport.lookups == [selected_lookup]
+            transport.lookup_release.set()
+            report = await core.next()
+            assert type(report.body) is AccountOperationLookupReportV1
+            assert report.body.lookup_nonce == selected_lookup.lookup_nonce
+            assert not task.done()
+            assert transport.started == []
+            assert transport.cancels == []
+        finally:
+            transport.lookup_release.set()
+            transport.release.set()
+            worker.request_stop()
+            await task
+
+    run_unit(exercise())
+
+
+def test_real_worker_retains_metadata_task_after_cleanup_timeout_until_actual_release(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def exercise() -> None:
+        worker, core, transport = lookup_rig(monkeypatch)
+        cancellation_seen = asyncio.Event()
+        actual = transport.lookup_metadata
+
+        async def ignores_first_cancel(
+            control: AccountOperationLookupControlV1,
+        ) -> AccountOperationLookupReportV1:
+            try:
+                return await actual(control)
+            except asyncio.CancelledError:
+                cancellation_seen.set()
+                await transport.lookup_release.wait()
+                return AccountOperationLookupReportV1.model_validate(
+                    {
+                        **control.model_dump(mode="python"),
+                        "action": "LOOKUP_RESULT",
+                        "record_hash": "a" * 64,
+                        "stage": "UNKNOWN",
+                        "result_sha256": "b" * 64,
+                    },
+                    strict=True,
+                )
+
+        monkeypatch.setattr(transport, "lookup_metadata", ignores_first_cancel)
+        task = asyncio.create_task(worker.run())
+        try:
+            core.incoming.put_nowait(LinkFrame(LinkVerb.SIGNOUT, lookup_for(worker)))
+            await transport.lookup_entered.wait()
+            retained = worker._lookup
+            assert retained is not None
+            worker.request_stop()
+            await cancellation_seen.wait()
+            with pytest.raises(
+                owner.ControlWorkerError, match="account_metadata_cleanup_unconfirmed"
+            ):
+                await task
+            assert worker.last_refusal == "account_metadata_cleanup_unconfirmed"
+            assert worker._lookup is retained
+            assert not retained.task.done()
+            assert not worker._closed
+            assert worker._operation is None
+            assert not worker._operation_debt
+            assert not worker._status_debt
+            assert transport.cancels == []
+            transport.lookup_release.set()
+            await retained.task
+            await worker.aclose()
+            assert vars(worker)["_lookup"] is None
+            assert vars(worker)["_closed"] is True
+            assert transport.cancels == []
+        finally:
+            transport.lookup_release.set()
+            transport.release.set()
+            worker.request_stop()
+            await asyncio.gather(task, return_exceptions=True)
+            await worker.aclose()
+
+    run_unit(exercise())

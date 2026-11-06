@@ -38,6 +38,8 @@ from trader_domain.canonical_json import canonical_sha256, content_id
 from trader_domain.clock import NS_PER_S
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable, Iterator
+
     from trader_domain.brain_catalog import ProviderId, TermsStatus, VendorPlan
 
 type _Admin = BrainAdminRecord | BrainAdminRecordV2
@@ -182,22 +184,77 @@ class _Projection:
             self.waiting[provider] = (len(history) - 1, old.account_id)
 
 
+def _abort_if_requested(abort: Callable[[], None] | None) -> None:
+    if abort is not None:
+        abort()  # Return values confer no proof and never skip a validation.
+
+
+def _checked_rows[T](rows: Iterable[T], abort: Callable[[], None] | None) -> Iterator[T]:
+    if abort is None:
+        return iter(rows)
+    return _aborting_rows(rows, abort)
+
+
+def _aborting_rows[T](rows: Iterable[T], abort: Callable[[], None]) -> Iterator[T]:
+    for row in rows:
+        abort()
+        yield row
+        abort()
+
+
+def _retry_native_prefix(
+    entries: tuple[JournalEntry, ...], abort: Callable[[], None]
+) -> tuple[JournalEntry, ...] | None:
+    """Same full chain validation with aborts OUTSIDE parse-error handling."""
+    native: list[JournalEntry] = []
+    expected = GENESIS_HASH
+    _abort_if_requested(abort)
+    for position, source in enumerate(_checked_rows(entries, abort)):
+        try:
+            raw = source.line()
+        except (ValueError, TypeError):
+            return None
+        _abort_if_requested(abort)
+        try:
+            entry = read_entry(raw, position=position)
+        except (ValueError, TypeError):
+            return None
+        _abort_if_requested(abort)
+        if entry.prev_hash != expected:
+            return None
+        native.append(entry)
+        expected = entry.record_hash
+    _abort_if_requested(abort)
+    return tuple(native)
+
+
 def _remove_retry_completion(  # noqa: C901, PLR0911, PLR0912 -- Complete ordered prefix/lineage refusal, no supplied approval flag.
     entries: tuple[JournalEntry, ...],
     provider: ProviderId,
     account: str,
     added_hash: str,
+    *,
+    abort: Callable[[], None] | None = None,
 ) -> JournalEntry | None:
     """Pure prefix-derived eligibility, never a supplied ready/result DTO.
 
     The live writer calls fresh AccountBook.of(actualJournal). A retry is consumed
     by its new HUMAN record; another needs that attempt's own native completion.
     """
-    try:
-        native = verify_chain(tuple(entry.line() for entry in entries))
-    except (ValueError, TypeError):
-        return None
-    by_hash = {entry.record_hash: (index, entry) for index, entry in enumerate(native)}
+    if abort is None:
+        try:
+            native = verify_chain(tuple(entry.line() for entry in entries))
+        except (ValueError, TypeError):
+            return None
+    else:
+        checked = _retry_native_prefix(entries, abort)
+        if checked is None:
+            return None
+        native = checked
+    by_hash = {
+        entry.record_hash: (index, entry)
+        for index, entry in enumerate(_checked_rows(native, abort))
+    }
     additions = by_hash.get(added_hash)
     if additions is None:
         return None
@@ -212,7 +269,7 @@ def _remove_retry_completion(  # noqa: C901, PLR0911, PLR0912 -- Complete ordere
         return None
     humans = [
         (index, entry)
-        for index, entry in enumerate(native)
+        for index, entry in enumerate(_checked_rows(native, abort))
         if isinstance(entry.record, _ADMIN_TYPES)
         and type(entry.record) in _ADMIN_TYPES
         and (entry.record.provider_id, entry.record.account_id) == (provider, account)
@@ -226,7 +283,7 @@ def _remove_retry_completion(  # noqa: C901, PLR0911, PLR0912 -- Complete ordere
         return None
     operations = [
         (index, entry)
-        for index, entry in enumerate(native)
+        for index, entry in enumerate(_checked_rows(native, abort))
         if isinstance(entry.record, AccountOperationRecordV1)
         and type(entry.record) is AccountOperationRecordV1
         and (entry.record.provider_id, entry.record.account_id) == (provider, account)
@@ -238,7 +295,10 @@ def _remove_retry_completion(  # noqa: C901, PLR0911, PLR0912 -- Complete ordere
     record = terminal.record
     if not isinstance(record, AccountOperationRecordV1):
         return None
-    if tuple(cast("AccountOperationRecordV1", entry.record).stage for _, entry in operations) != (
+    if tuple(
+        cast("AccountOperationRecordV1", entry.record).stage
+        for _, entry in _checked_rows(operations, abort)
+    ) != (
         "INTENT",
         "PUBLISHED",
         "DISPATCH_CLAIMED",
@@ -248,7 +308,7 @@ def _remove_retry_completion(  # noqa: C901, PLR0911, PLR0912 -- Complete ordere
     if any(
         cast("AccountOperationRecordV1", entry.record).operation_id != record.operation_id
         or cast("AccountOperationRecordV1", entry.record).admin_record_hash != human.record_hash
-        for _, entry in operations
+        for _, entry in _checked_rows(operations, abort)
     ):
         return None
     result, request = record.result, record.request
@@ -339,6 +399,7 @@ def _remove_retry_completion(  # noqa: C901, PLR0911, PLR0912 -- Complete ordere
         return None
     # Full result/request correlation is also enforced by the native record codec;
     # revalidate above through verify_chain instead of trusting model instances.
+    _abort_if_requested(abort)
     return terminal
 
 
@@ -347,12 +408,17 @@ class AccountBook:
 
     __slots__ = ("_accounts", "_activations", "_entries")
 
-    def __init__(self, entries: tuple[JournalEntry, ...]) -> None:
-        if type(entries) is not tuple or any(type(e) is not JournalEntry for e in entries):
+    def __init__(
+        self, entries: tuple[JournalEntry, ...], *, abort: Callable[[], None] | None = None
+    ) -> None:
+        _abort_if_requested(abort)
+        if type(entries) is not tuple or any(
+            type(e) is not JournalEntry for e in _checked_rows(entries, abort)
+        ):
             raise JournalBrokenError
         self._entries = entries
         projection = _Projection()
-        for index, entry in enumerate(entries):
+        for index, entry in enumerate(_checked_rows(entries, abort)):
             record = entry.record
             if isinstance(record, ProviderStateRecord):
                 projection.state(record)
@@ -372,6 +438,7 @@ class AccountBook:
                             record.provider_id,
                             existing.account_id,
                             existing.added_hash,
+                            abort=abort,
                         )
                         is not None
                     ):
@@ -381,18 +448,39 @@ class AccountBook:
                 elif record.verb is AdminVerb.ACCOUNT_ACTIVATE:
                     projection.activate(entry, record, record.provider_id)
         self._accounts = dict(
-            sorted(projection.accounts.items(), key=lambda kv: (kv[0][0].value, kv[0][1]))
+            sorted(
+                _checked_rows(projection.accounts.items(), abort),
+                key=lambda kv: (kv[0][0].value, kv[0][1]),
+            )
         )
         self._activations = {
-            provider: tuple(rows) for provider, rows in projection.activations.items()
+            provider: tuple(_checked_rows(rows, abort))
+            for provider, rows in _checked_rows(projection.activations.items(), abort)
         }
+        _abort_if_requested(abort)
 
     @classmethod
-    def of(cls, journal: BrainJournal) -> AccountBook:
-        """Fresh native validation of the actual owner's replay (class dispatch only)."""
+    def of(cls, journal: BrainJournal, *, abort: Callable[[], None] | None = None) -> AccountBook:
+        """Fresh full native replay; callbacks only abort, never replace any check."""
+        if abort is None:
+            if type(journal) is not BrainJournal:
+                raise JournalBrokenError
+            return cls(tuple(read_entry(entry.line()) for entry in BrainJournal.replay(journal)))
+        _abort_if_requested(abort)
         if type(journal) is not BrainJournal:
             raise JournalBrokenError
-        return cls(tuple(read_entry(entry.line()) for entry in BrainJournal.replay(journal)))
+        snapshot = BrainJournal.replay(journal)
+        _abort_if_requested(abort)
+        entries: list[JournalEntry] = []
+        for source in _checked_rows(snapshot, abort):
+            raw = source.line()
+            _abort_if_requested(abort)
+            entry = read_entry(raw)
+            _abort_if_requested(abort)
+            entries.append(entry)
+        result = cls(tuple(entries), abort=abort)
+        _abort_if_requested(abort)
+        return result
 
     def with_record(self, record: BrainAdminRecord | BrainAdminRecordV2) -> AccountBook:
         """The projection after appending ``record`` (pure; nothing is written)."""
@@ -452,9 +540,10 @@ class AccountBook:
             return pending, None
         return active, pending
 
-    def digest(self) -> str:
+    def digest(self, *, abort: Callable[[], None] | None = None) -> str:
         """Canonical SHA-256 of accounts and activations; journal hashes stay out."""
-        return canonical_sha256(
+        _abort_if_requested(abort)
+        result = canonical_sha256(
             {
                 "accounts": tuple(
                     (
@@ -465,7 +554,7 @@ class AccountBook:
                         row.added_utc_ns,
                         row.removed_utc_ns,
                     )
-                    for row in self._accounts.values()
+                    for row in _checked_rows(self._accounts.values(), abort)
                 ),
                 "activations": tuple(
                     (
@@ -476,11 +565,15 @@ class AccountBook:
                         a.generation,
                         a.effective_utc_ns,
                     )
-                    for provider in sorted(self._activations, key=lambda p: p.value)
-                    for a in self._activations[provider]
+                    for provider in _checked_rows(
+                        sorted(self._activations, key=lambda p: p.value), abort
+                    )
+                    for a in _checked_rows(self._activations[provider], abort)
                 ),
             }
         )
+        _abort_if_requested(abort)
+        return result
 
 
 def _account(record: _Admin) -> str:

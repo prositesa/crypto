@@ -693,6 +693,18 @@ async def _clock_frame(connection: socket.socket, deadline: int, clock: Clock) -
     return raw
 
 
+async def _lookup_frame(connection: socket.socket, deadline: int, clock: Clock) -> bytes:
+    length = _LENGTH.unpack(await _read_exact(connection, _LENGTH.size, deadline, clock))[0]
+    if not 0 < length <= account_wire.MAX_BYTES:
+        raise HelperHeldError("IMAGE lookup metadata bound refused")
+    raw = await _read_exact(connection, length, deadline, clock)
+    payload, ancillary, flags = await _message(connection, 1, deadline, clock)
+    _close(_rights(ancillary))
+    if payload or ancillary or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC):
+        raise HelperHeldError("IMAGE lookup metadata must end without rights or trailing DATA")
+    return raw
+
+
 def validate_account_binding(
     binding: AccountBinding | None, profile: LaunchProfile, *, call: BoundCall | None = None
 ) -> dict[str, object]:
@@ -923,6 +935,7 @@ class HelperClient:
             asyncio.Task[HelperSession], StatusNotStartedError | _LocalContextMismatchError | None
         ] = {}
         self._account_results: dict[str, OwnedAccountOperationResult] = {}
+        self._lookup_results: dict[str, OwnedRetainedAccountOperationResult] = {}
         self._account_sessions: set[AccountOperationSession] = set()
         self._clock_cache: _ClockProof | None = None
         self._clock_view: _LocalClockView | None = None
@@ -1063,6 +1076,138 @@ class HelperClient:
             raise
         else:
             return connection
+
+    async def _lookup_connect(self, deadline: int) -> socket.socket:
+        if sys.platform != "linux":
+            raise HelperHeldError("IMAGE transport held")
+        try:
+            before = _endpoint()
+        except OSError:
+            raise HelperHeldError("IMAGE endpoint unavailable") from None
+        connection = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        connection.settimeout(0.0)
+        try:
+            async with asyncio.timeout(max(0, deadline - now(self.clock)) / _NANOSECONDS):
+                await asyncio.get_running_loop().sock_connect(connection, str(HELPER_SOCKET))
+            authenticate_root(connection)  # MUST precede any request write.
+            after = _endpoint()
+            if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
+                raise HelperHeldError("IMAGE endpoint changed during connect")  # noqa: TRY301 - close owned socket.
+        except BaseException:
+            connection.close()
+            raise
+        else:
+            return connection
+
+    async def _lookup_clock(self, deadline_ns: int) -> ContextIdentity:
+        """Fresh native metadata measurement; never consumes or populates execution proof."""
+        generation = self._identity_generation
+        view = _LocalClockView()
+        connection: socket.socket | None = None
+        try:
+            first = view.snapshot()
+            nonce = secrets.token_hex(32)
+            data = _encode({"helper_mode": "CLOCK", "helper_version": 2, "nonce": nonce})
+            before = now(self.clock)
+            account_wire.require(condition=before < deadline_ns <= account_wire.MAX_NS)
+            connection = await self._lookup_connect(deadline_ns)
+            authenticate_root(connection)
+            sending = now(self.clock)
+            account_wire.require(condition=before <= sending < deadline_ns)
+            async with asyncio.timeout((deadline_ns - sending) / _NANOSECONDS):
+                await asyncio.get_running_loop().sock_sendall(
+                    connection, _LENGTH.pack(len(data)) + data
+                )
+                raw = await _clock_frame(connection, deadline_ns, self.clock)
+            authenticate_root(connection)
+            second = view.snapshot()
+            received = now(self.clock)
+            account_wire.require(condition=first == second and before <= received < deadline_ns)
+            row = _clock_reply(raw, nonce, second, before, received)
+            stamp = now(self.clock)
+            account_wire.require(
+                condition=received <= stamp < deadline_ns
+                and generation == self._identity_generation
+            )
+            return ContextIdentity(second.boot_id, cast("str", row["time_namespace"]), stamp)
+        finally:
+            if connection is not None:
+                connection.close()
+            view.close()
+
+    async def lookup_account_operation(
+        self,
+        request: account_wire.AccountOperationRequest,
+        claim_hash: str,
+        *,
+        deadline_ns: int,
+    ) -> OwnedRetainedAccountOperationResult:
+        """Native Root read-only reply custody, disjoint from execution completion receipts."""
+        generation = self._identity_generation
+        account_wire.require(condition=request.provider_id not in self._lookup_results)
+        before = now(self.clock)
+        first = await self._lookup_clock(deadline_ns)
+        token = secrets.token_hex(16)
+        body = account_wire.canonical(
+            {
+                "format": "helper.account-operation.lookup.request.v1",
+                "nonce": token,
+                "request": account_wire.decode(request.bytes()),
+                "core_dispatch_claim_sha256": account_wire.digest(claim_hash),
+            }
+        )
+        connection = await self._lookup_connect(deadline_ns)
+        try:
+            peer = _peer_credentials(connection)
+            authenticate_root(connection)
+            async with asyncio.timeout(max(0, deadline_ns - now(self.clock)) / _NANOSECONDS):
+                await asyncio.get_running_loop().sock_sendall(
+                    connection, _LENGTH.pack(len(body)) + body
+                )
+                raw = await _lookup_frame(connection, deadline_ns, self.clock)
+            authenticate_root(connection)
+            account_wire.require(condition=_peer_credentials(connection) == peer)
+        finally:
+            connection.close()
+        row = account_wire.root_lookup_reply(raw, token, request, claim_hash)
+        account_wire.require(condition=row["state"] == "FOUND")
+        second = await self._lookup_clock(deadline_ns)
+        last = now(self.clock)
+        account_wire.require(
+            condition=(first.boot_id, first.time_namespace)
+            == (second.boot_id, second.time_namespace)
+            and before <= first.measured_mono_ns <= second.measured_mono_ns <= last < deadline_ns
+            and generation == self._identity_generation
+        )
+        root = cast("dict[str, object]", row["terminal"])
+        public = {
+            **root,
+            "format": "brain.account-operation.result.v1",
+            "root_terminal_sha256": row["terminal_sha256"],
+        }
+        encoded = account_wire.canonical(public)
+        account_wire.decode_result(encoded, request, claim_hash)
+        result = OwnedRetainedAccountOperationResult(
+            request, claim_hash, encoded, deadline_ns, generation
+        )
+        self._lookup_results[request.provider_id] = result
+        return result
+
+    def retained_result_bytes(self, result: OwnedRetainedAccountOperationResult) -> bytes:
+        account_wire.require(
+            condition=type(result) is OwnedRetainedAccountOperationResult
+            and self._lookup_results.get(result.request.provider_id) is result
+            and result.generation == self._identity_generation
+            and now(self.clock) < result.deadline_ns
+        )
+        return result.raw
+
+    def retire_retained_result(self, result: OwnedRetainedAccountOperationResult) -> None:
+        account_wire.require(
+            condition=type(result) is OwnedRetainedAccountOperationResult
+            and self._lookup_results.get(result.request.provider_id) is result
+        )
+        del self._lookup_results[result.request.provider_id]
 
     async def _grant(
         self,
@@ -1412,6 +1557,17 @@ class OwnedAccountOperationResult:
 
     provider: str
     raw: bytes
+
+
+@dataclass(frozen=True, slots=True)
+class OwnedRetainedAccountOperationResult:
+    """DATA only; private native LOOKUP registry never participates in clean completion."""
+
+    request: account_wire.AccountOperationRequest
+    claim_hash: str
+    raw: bytes
+    deadline_ns: int
+    generation: int
 
 
 class AccountOperationSession:

@@ -10,10 +10,13 @@ from pydantic import ValidationError
 from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader_domain.brain_catalog import UID_OF, ProviderId
 from trader_domain.brain_wire import (
+    LINK_VERBS_TO_CORE,
     LINK_VERBS_TO_RUNNER,
     AccountOperationCancelV1,
     AccountOperationContextV1,
     AccountOperationCurrentV1,
+    AccountOperationLookupControlV1,
+    AccountOperationLookupReportV1,
     AccountOperationReportV1,
     AccountOperationRequestV1,
     AccountOperationResultV1,
@@ -378,3 +381,84 @@ def test_cancelled_positive_data_never_bypasses_full_physical_evidence(missing: 
         terminal["wait_status"] = 256
     result = AccountOperationResultV1.model_validate(value)
     assert not AccountOperationOwner.clean_terminal(result)
+
+
+def lookup_control_data() -> AccountOperationLookupControlV1:
+    value = request_data()
+    return AccountOperationLookupControlV1.model_validate(
+        {
+            "account_operation_version": 1,
+            "action": "LOOKUP",
+            "operation_id": value["operation_id"],
+            "provider_id": value["provider_id"],
+            "account_id": value["account_id"],
+            "session_start_nonce": "a" * 32,
+            "lookup_nonce": "b" * 32,
+        },
+        strict=True,
+    )
+
+
+def test_lookup_closed_control_and_metadata_report_roundtrip_separate_from_run() -> None:
+    control = lookup_control_data()
+    report = AccountOperationLookupReportV1.model_validate(
+        {
+            **control.model_dump(mode="python"),
+            "action": "LOOKUP_RESULT",
+            "record_hash": "c" * 64,
+            "stage": "UNKNOWN",
+            "result_sha256": "d" * 64,
+        },
+        strict=True,
+    )
+    for verb, body, accept in (
+        (LinkVerb.SIGNOUT, control, LINK_VERBS_TO_RUNNER),
+        (LinkVerb.STATUS_REPORT, report, LINK_VERBS_TO_CORE),
+    ):
+        frame = LinkFrame(verb, body)
+        assert decode_frame(encode_frame(frame), accept=accept) == frame
+    assert "expires_mono_ns" not in type(control).model_fields
+    assert "request" not in type(control).model_fields
+    assert "result" not in type(report).model_fields
+    assert "effect" not in type(report).model_fields
+    assert control.session_start_nonce != request_data()["start_nonce"]
+
+
+@pytest.mark.parametrize(
+    ("key", "invalid"),
+    [
+        ("account_operation_version", True),
+        ("action", "RUN"),
+        ("lookup_nonce", "short"),
+        ("session_start_nonce", ""),
+        ("operation_id", "foreign"),
+        ("expires_mono_ns", 30000),
+    ],
+)
+def test_lookup_control_refuses_invalid_or_effect_deadline_fields(
+    key: str, invalid: object
+) -> None:
+    value = lookup_control_data().model_dump(mode="python")
+    value[key] = invalid
+    with pytest.raises(ValidationError):
+        AccountOperationLookupControlV1.model_validate(value, strict=True)
+
+
+@pytest.mark.parametrize("stage", ["TERMINAL", "APPLIED", "DISPATCH_CLAIMED"])
+def test_lookup_report_cannot_claim_effect_or_terminal_stage(stage: str) -> None:
+    value = {
+        **lookup_control_data().model_dump(mode="python"),
+        "action": "LOOKUP_RESULT",
+        "record_hash": "c" * 64,
+        "result_sha256": "d" * 64,
+        "stage": stage,
+    }
+    with pytest.raises(ValidationError):
+        AccountOperationLookupReportV1.model_validate(value, strict=True)
+
+
+def test_unsafe_lookup_control_extra_fields_are_not_silently_lost_by_encoder() -> None:
+    control = lookup_control_data()
+    object.__setattr__(control, "__dict__", {**control.__dict__, "request": request_data()})
+    with pytest.raises(FrameError):
+        encode_frame(LinkFrame(LinkVerb.SIGNOUT, control))

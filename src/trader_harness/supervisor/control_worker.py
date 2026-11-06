@@ -17,7 +17,7 @@ import os
 import re
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
-from typing import Final, Protocol, cast
+from typing import TYPE_CHECKING, Final, Protocol, cast
 from urllib.parse import urlsplit
 
 from pydantic import TypeAdapter
@@ -28,6 +28,8 @@ from trader_domain.brain_specs import ProviderSpec, paste_code_accepted
 from trader_domain.brain_wire import (
     AccountCheck,
     AccountOperationCancelV1,
+    AccountOperationLookupControlV1,
+    AccountOperationLookupReportV1,
     AccountOperationReportV1,
     AccountOperationRequestV1,
     AccountStatusCheckV1,
@@ -47,6 +49,14 @@ from trader_domain.brain_wire import (
 from trader_harness.supervisor import attest_client
 from trader_harness.supervisor.account_control import AccountOperationClient, AccountStatusClient
 from trader_harness.supervisor.invocation import InvocationSession, InvocationSessionError
+
+if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
+
+    type _LookupCall = Callable[
+        [AccountOperationLookupControlV1], Awaitable[AccountOperationLookupReportV1]
+    ]
+
 
 _ENDPOINT: Final = "/run/brain/attestd.sock"
 _HEADER: Final = 4
@@ -438,6 +448,13 @@ class _AccountOperation:
     report: AccountOperationReportV1 | None = None
 
 
+@dataclass(slots=True)
+class _AccountLookup:
+    control: AccountOperationLookupControlV1
+    task: asyncio.Task[AccountOperationLookupReportV1]
+    report: AccountOperationLookupReportV1 | None = None
+
+
 class ControlWorker:
     """One session's sign-in consumer; the existing session remains the sole pump."""
 
@@ -502,6 +519,7 @@ class ControlWorker:
         self._operation_start_nonce = hello.start_nonce
         self._operation: _AccountOperation | None = None
         self._operation_debt = False
+        self._lookup: _AccountLookup | None = None
         self._status_debt = False
         self._pair: _Pair | None = None
         self._next: asyncio.Task[LinkFrame] | None = None
@@ -534,6 +552,7 @@ class ControlWorker:
                     tasks.add(self._operation.task)
                 elif self._operation is not None and not self._control_ready():
                     await self._advance_operation()
+                await self._lookup_wait(tasks)
                 done, _pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
                 if stop in done:
                     return
@@ -548,6 +567,7 @@ class ControlWorker:
                         tasks.clear()
                     self._next = asyncio.create_task(self._session.next_control())
                 await self._advance_operation()
+                await self._advance_lookup()
                 await self._advance()
                 done.clear()
                 tasks.clear()
@@ -693,6 +713,8 @@ class ControlWorker:
                 raise ControlWorkerError("signin_code_not_expected")
             pair.code_pending = True
             await pair.stream.code(body.code)
+        elif frame.verb is LinkVerb.SIGNOUT and isinstance(body, AccountOperationLookupControlV1):
+            self._lookup_control(body)
         elif frame.verb is LinkVerb.SIGNOUT and isinstance(
             body, (AccountOperationRequestV1, AccountOperationCancelV1)
         ):
@@ -713,6 +735,76 @@ class ControlWorker:
             # No existing Core failure frame for account.check/signout exists.
             # A status or successful sign-out must never be fabricated for them.
             raise ControlWorkerError("unsupported_core_control_abi")
+
+    async def _lookup_wait(self, tasks: set[asyncio.Task[object]]) -> None:
+        if self._lookup is not None and not self._lookup.task.done():
+            tasks.add(self._lookup.task)
+        elif self._lookup is not None and not self._control_ready():
+            await self._advance_lookup()
+
+    def _lookup_control(self, control: AccountOperationLookupControlV1) -> None:
+        if (
+            control.provider_id != self._spec.provider
+            or control.session_start_nonce != self._operation_start_nonce
+            or self._lookup is not None
+            or self._stop.is_set()
+        ):
+            self.last_refusal = "account_metadata_session_or_busy_refused"
+            return
+        lookup = getattr(self._operation_transport, "lookup_metadata", None)
+        if not callable(lookup):
+            self.last_refusal = "account_metadata_transport_unavailable"
+            return
+        operation = cast(
+            "_LookupCall",
+            lookup,
+        )
+
+        async def run() -> AccountOperationLookupReportV1:
+            return await operation(control)
+
+        self._lookup = _AccountLookup(control, asyncio.create_task(run()))
+
+    async def _advance_lookup(self) -> None:
+        metadata = self._lookup
+        if metadata is None or self._control_ready() or self._stop.is_set():
+            return
+        if metadata.report is None:
+            if not metadata.task.done():
+                return
+            try:
+                metadata.report = metadata.task.result()
+            except (OSError, ValueError, RuntimeError, TimeoutError, asyncio.CancelledError):
+                self.last_refusal = "account_metadata_unconfirmed"
+                self._lookup = None  # Only this completed metadata task is retired.
+                return
+        report = metadata.report
+        if type(report) is not AccountOperationLookupReportV1:
+            raise ControlWorkerError("account_metadata_report_refused")
+        actual = report.model_dump(mode="json", warnings="error")
+        expected = metadata.control.model_dump(mode="json", warnings="error")
+        if any(actual.get(name) != value for name, value in expected.items() if name != "action"):
+            raise ControlWorkerError("account_metadata_report_correlation_refused")
+        if self._control_ready():
+            return
+        await self._session.send_control(LinkFrame(LinkVerb.STATUS_REPORT, report))
+        if self._lookup is metadata:
+            self._lookup = None
+
+    async def _retire_lookup(self) -> None:
+        metadata = self._lookup
+        if metadata is None:
+            return
+        if not metadata.task.done():
+            metadata.task.cancel()
+        # Observe this exact task under existing transport cleanup allowance; never physical C.
+        done, _ = await asyncio.wait((metadata.task,), timeout=self._cancel_s)
+        if metadata.task not in done:
+            self.last_refusal = "account_metadata_cleanup_unconfirmed"
+            raise ControlWorkerError("account_metadata_cleanup_unconfirmed")
+        await asyncio.gather(metadata.task, return_exceptions=True)
+        if self._lookup is metadata:
+            self._lookup = None
 
     def _operation_cleanup_held(self) -> bool:
         return self._operation_debt or self._status_debt
@@ -1064,6 +1156,7 @@ class ControlWorker:
         if self._closed:
             return
         try:
+            await self._retire_lookup()
             await self._retire_operation()
         finally:
             try:
@@ -1074,6 +1167,6 @@ class ControlWorker:
                     self._next.cancel()
                     await asyncio.gather(self._next, return_exceptions=True)
                     self._next = None
-                self._closed = True
+                self._closed = self._lookup is None
             finally:
                 await self._session.aclose()

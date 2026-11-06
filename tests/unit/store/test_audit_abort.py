@@ -8,7 +8,7 @@ import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - fixture registration
-from trader.store import ReaderConnection, WriterConnection, audit_db
+from trader.store import ReaderConnection, Store, WriterConnection, audit_db
 from trader.store.audit_db import AuditContext, AuditHead, AuditIntegrityError, AuditLog
 from trader.store.writer_thread import WriterThread
 
@@ -215,11 +215,15 @@ def test_native_prefix_newer_than_real_reader_snapshot_falls_back_to_whole_verif
     owner: WriterThread,
 ) -> None:
     first = append_native(owner, "OLD_VIEW")
-    with closing(ReaderConnection.open(owner.settings)) as reader, reader.snapshot(lambda: None):
+    with (
+        Store(owner.clock) as store,
+        store.open_reader(owner.settings) as reader,
+        reader.snapshot(lambda: None),
+    ):
         assert AuditLog(reader, owner.clock).head() == first
         latest = append_native(owner, "NEW_VIEW")
         prefix = owner._audit_prefix
-        prefix.offer(reader)  # Deliberately later than this already-pinned old snapshot.
+        prefix.offer(reader, store)  # Deliberately later than this already-pinned old snapshot.
         try:
             prefix.confirm(
                 reader, owner.clock.monotonic_ns() + 500_000_000, owner.clock.monotonic_ns()
@@ -242,12 +246,12 @@ def test_native_prefix_refuses_a_real_foreign_reader_even_with_copied_settings(
     foreign = WriterThread(core_database_settings(directory), owner.clock)
     try:
         expected = append_native(foreign, "FOREIGN")
-        with closing(ReaderConnection.open(foreign.settings)) as reader:
+        with Store(owner.clock) as store, store.open_reader(foreign.settings) as reader:
             reader._settings = (
                 owner.settings
             )  # DATA attack; actual SQLite database_list stays foreign.
             with reader.snapshot(lambda: None):
-                owner._audit_prefix.offer(reader)
+                owner._audit_prefix.offer(reader, store)
                 assert reader.audit_prefix_owner is None
                 assert owner._audit_prefix.for_reader(reader) is None
                 assert AuditLog(reader, owner.clock).verify_new() == expected

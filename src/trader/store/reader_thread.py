@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Event, Lock, Thread, current_thread
 
 from trader.store import Store
+from trader.store.audit_db import NativeAuditPrefix
 from trader.store.connection import ReaderConnection
 from trader.store.database_file import DatabaseFile
 from trader.store.migrate import SchemaFact, observe_schema
@@ -21,9 +22,12 @@ class ReaderThread:
         schema: SchemaFact,
         database: DatabaseFile,
         alive: Callable[[], bool],
+        *,
+        audit_prefix: NativeAuditPrefix | None = None,
     ) -> None:
         self._settings, self._clock, self._schema = settings, clock, schema
         self._database, self._alive = database, alive
+        self._audit_prefix = audit_prefix
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="store-reader")
         self._admission, self._state = Lock(), Lock()
         self._closed = self._failed = False
@@ -103,27 +107,37 @@ class ReaderThread:
                 raise ValueError("ADMIN_READER_FILE_CHANGED")
             with Store(self._clock) as store:
                 reader = store.open_reader(self._settings)
-                with reader.snapshot(check):
-                    observed = observe_schema(reader, self._clock)
-                    if observed is None or (
-                        observed.database_name,
-                        observed.version,
-                        observed.migration_name,
-                        observed.checksum,
-                        observed.schema_sha256,
-                    ) != (
-                        self._schema.database_name,
-                        self._schema.version,
-                        self._schema.migration_name,
-                        self._schema.checksum,
-                        self._schema.schema_sha256,
-                    ):
-                        raise ValueError("ADMIN_READER_SCHEMA_CHANGED")
-                    result = operation(reader, check)
-                    check()
-                    if self._database.problems():
-                        raise ValueError("ADMIN_READER_FILE_CHANGED")
-                    return result, check
+                prefix = self._audit_prefix
+                if prefix is not None:
+                    prefix.offer(reader, store)
+                try:
+                    with reader.snapshot(check):
+                        observed = observe_schema(reader, self._clock)
+                        if observed is None or (
+                            observed.database_name,
+                            observed.version,
+                            observed.migration_name,
+                            observed.checksum,
+                            observed.schema_sha256,
+                        ) != (
+                            self._schema.database_name,
+                            self._schema.version,
+                            self._schema.migration_name,
+                            self._schema.checksum,
+                            self._schema.schema_sha256,
+                        ):
+                            raise ValueError("ADMIN_READER_SCHEMA_CHANGED")
+                        if prefix is not None:
+                            prefix.confirm(reader, deadline_ns, last)
+                            check()
+                        result = operation(reader, check)
+                        check()
+                        if self._database.problems():
+                            raise ValueError("ADMIN_READER_FILE_CHANGED")
+                        return result, check
+                finally:
+                    if prefix is not None:
+                        prefix.release(reader)
         finally:
             with self._state:
                 if self._active is cancelled:

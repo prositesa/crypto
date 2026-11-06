@@ -739,6 +739,12 @@ def test_claimed_not_started_unknown_persists_debt_without_account_effects(
             )
         )
         assert read_entry(entry.line()) == entry
+        # Retained lookup must refuse a still-admitted native context, even for UNKNOWN.
+        with pytest.raises(RuntimeRefusedError, match="ACCOUNT_CONTEXT_UNAVAILABLE"):
+            owner.history(request.operation_id, "f" * 32)
+        owner.contexts.retire_operation(request, expected=pending.witness)
+        assert not _context.exists()
+        assert not _current.exists()
         history = owner.history(request.operation_id, "f" * 32)
         assert history.record_hash == entry.record_hash
         assert history.result == result

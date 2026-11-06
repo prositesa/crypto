@@ -115,6 +115,7 @@ from trader_safebox.mail.queue import Mailer, Outbox, Transport
 from trader_safebox.mail.smtp import SmtpError, SmtpTransport
 from trader_safebox.mail.templates import MailSchemaError, TemplateError
 from trader_safebox.vault.clock import Clock, SystemClock
+from trader_safebox.vault.import_legacy import ImportOwner
 from trader_safebox.wire import CeilingView, PermissionState, Venue
 
 COMMANDS: Final = ("selftest", "serve")
@@ -688,7 +689,9 @@ class _MaintenanceEvents:
         self.observed = min(self.observed + 1, 32)
 
 
-def serve_unrestored(layout: Layout, *, clock: Clock, stop: threading.Event) -> int:
+def serve_unrestored(
+    layout: Layout, *, clock: Clock, stop: threading.Event, import_owner: ImportOwner | None = None
+) -> int:
     """Run only the native root listener; leave every private state byte alone."""
     root = Path(layout.root_address)
     if (
@@ -699,10 +702,19 @@ def serve_unrestored(layout: Layout, *, clock: Clock, stop: threading.Event) -> 
         or root.name != "root.sock"
     ):
         return 78
+    if import_owner is not None and type(import_owner) is not ImportOwner:
+        return 78
+    from trader_safebox.gate.rootsock import serve_root_import
+
+    handler = (
+        serve_root({}, clock)
+        if import_owner is None
+        else serve_root_import(import_owner.handle, clock)
+    )
     listener = Listener(
         ROOT_SOCKET,
         layout.root_address,
-        handler=serve_root({}, clock),
+        handler=handler,
         events=_MaintenanceEvents(),
         clock=clock,
         mode=ROOT_MODE,
@@ -718,7 +730,9 @@ def serve_unrestored(layout: Layout, *, clock: Clock, stop: threading.Event) -> 
     return 78
 
 
-def _unrestored_main(layout: Layout, clock: Clock) -> int:
+def _unrestored_main(
+    layout: Layout, clock: Clock, *, import_owner: ImportOwner | None = None
+) -> int:
     resource.setrlimit(resource.RLIMIT_NOFILE, (selftest.NOFILE, selftest.NOFILE))
     sys.setswitchinterval(SWITCH_INTERVAL_S)
     threading.stack_size(THREAD_STACK_BYTES)
@@ -730,15 +744,15 @@ def _unrestored_main(layout: Layout, clock: Clock) -> int:
     previous_term = signal.signal(signal.SIGTERM, terminate)
     previous_int = signal.signal(signal.SIGINT, terminate)
     try:
-        return serve_unrestored(layout, clock=clock, stop=stop)
+        return serve_unrestored(layout, clock=clock, stop=stop, import_owner=import_owner)
     finally:
         signal.signal(signal.SIGTERM, previous_term)
         signal.signal(signal.SIGINT, previous_int)
 
 
-def bootstrap_maintenance() -> int:
+def bootstrap_maintenance(*, import_owner: ImportOwner | None = None) -> int:
     """IMAGE bootstrap always takes the existing root-only path, never normal serve."""
-    return _unrestored_main(production_layout(), SystemClock())
+    return _unrestored_main(production_layout(), SystemClock(), import_owner=import_owner)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

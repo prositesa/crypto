@@ -479,3 +479,78 @@ def test_native_fill_observation_retains_original_receive_time_across_duplicate_
         assert repeated == observation
         assert db_state(current) == before
         assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
+
+
+def test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_identity(
+    tmp_path: Path,
+) -> None:
+    """Native SQL/audit identity bookkeeping, not approval or a restored account."""
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        assert runtime.journal.claim_sent(current.record)
+        sent = current.machine.read(current.record.key)
+        accepted = current.oms.acknowledge(
+            current.record.key,
+            sent,
+            native(sent, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000),
+        )
+        retained = current.risk.durable.repository.read(RiskBook.LIVE)
+        assert retained is not None
+        fill = FillRig(
+            runtime, runtime.journal, current.oms, current.record, accepted.order, retained.ledger
+        )
+        publisher = NativeOmsPublication(current.oms, current.risk.durable)
+        publisher.fill(
+            current.record.key,
+            accepted.order,
+            partial(NativeFillRig(current.risk, fill, publisher)),
+        )
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        digest = current.risk.durable.repository._digest
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+        failure = RuntimeError("DECLARED_OWNED_ABORT_DATA")
+
+        def rows() -> tuple[tuple[str, object], ...]:
+            return tuple(
+                runtime.core_writer.call(
+                    lambda writer: AuditLog(writer, runtime.clock).rows_with_prefix(
+                        "execution.native.trade."
+                    )
+                )
+            )
+
+        def abort_actual_uncommitted_append() -> None:
+            # This sees the real uncommitted audit row in the actual owning writer.
+            if rows():
+                raise failure
+
+        with pytest.raises(RuntimeError) as caught:
+            repository._associate_trade_owned(
+                current.record.key, digest, abort_check=abort_actual_uncommitted_append
+            )
+        assert caught.value is failure
+        assert rows() == ()
+        assert db_state(current) == before
+        assert current.risk.durable.repository.financial_snapshot() == financial
+        identity = repository._associate_trade_owned(
+            current.record.key,
+            digest,
+            abort_check=lambda: None,  # DATA restriction only; native lineage is mandatory.
+        )
+        assert identity == "trd_" + current.record.key.intent_id.removeprefix("ti_")
+        assert len(rows()) == 1
+        after = db_state(current)
+        assert current.risk.durable.repository.financial_snapshot() == financial
+        reader = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        repeated = reader._associate_trade_owned(
+            current.record.key, digest, abort_check=lambda: None
+        )
+        assert repeated == identity
+        assert len(rows()) == 1
+        assert db_state(current) == after
+        assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]

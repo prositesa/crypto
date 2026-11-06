@@ -346,6 +346,10 @@ class SegmentReads:
     balances: CapturedRead[tuple[VenueBalance, ...]] | None = None
     configs: CapturedRead[tuple[VenueConfig, ...]] | None = None
     income: CapturedRead[tuple[VenueIncome, ...]] | None = None
+    all_algos: CapturedRead[tuple[VenueAlgo, ...]] | None = None
+    """The allAlgoOrders window of a FULL run (7.2 L-E, S5); None when it was not read."""
+    force_orders: CapturedRead[tuple[VenueFill, ...]] | None = None
+    """The forceOrders window of a FULL run (7.2 L-E, U7); None when it was not read."""
     by_id: tuple[ReadObservation[VenueOrder], ...] = ()
     account_events: tuple[AccountEvent, ...] = ()
     """ACCOUNT_UPDATE deltas of this listing segment buffered for the read window (D5)."""
@@ -371,6 +375,8 @@ class SegmentReads:
             "balances",
             "configs",
             "income",
+            "all_algos",
+            "force_orders",
         ):
             value = getattr(self, name)
             if value is not None:
@@ -386,6 +392,8 @@ class SegmentReads:
                     "balances": VenueBalance,
                     "configs": VenueConfig,
                     "income": VenueIncome,
+                    "all_algos": VenueAlgo,
+                    "force_orders": VenueFill,
                 }
                 _rows(copied_read, row_kinds[name])
                 object.__setattr__(self, name, copied_read)
@@ -487,6 +495,8 @@ class ReadSet:
                 "balances",
                 "configs",
                 "income",
+                "all_algos",
+                "force_orders",
             ):
                 value = getattr(segment, name)
                 if value is not None and (
@@ -2210,6 +2220,18 @@ def _read_view(c: _Comparison, packet: SegmentReads) -> _ReadView:
     ):
         if rows is None:
             c.emit(rule, view.scope, None, ReconKind.UNKNOWN, "RC-02:required-read")
+    # H4-D1 (7.3 "UNKNOWN (a read failed: never 'missing', never 'flat')", 7.2 L-E): a history
+    # read that was made and failed proves nothing about its window, so the read is UNKNOWN and
+    # holds the account (fail closed); a read that was not made (None) is judged by nobody.
+    history_reads: tuple[tuple[object, object, DriftRule, str], ...] = (
+        (packet.all_orders, view.history, DriftRule.D1, "RC-02:all-orders"),
+        (packet.all_algos, _rows(packet.all_algos, VenueAlgo), DriftRule.D9, "RC-02:all-algos"),
+        (packet.force_orders, _rows(packet.force_orders, VenueFill), DriftRule.D2, "RC-02:force"),
+        (packet.income, view.income, DriftRule.D5, "RC-02:income"),
+    )
+    for captured, read_rows, rule, table_row in history_reads:
+        if captured is not None and read_rows is None:
+            c.emit(rule, view.scope, None, ReconKind.UNKNOWN, table_row)
     return view
 
 
@@ -2455,6 +2477,50 @@ def _protection_unknown_past_resolve(c: _Comparison, position: VenuePosition) ->
     )
 
 
+def _explaining_fill(c: _Comparison, v: _ReadView, key: InstrumentKey, fill: VenueFill) -> bool:
+    """D2 "explained by userTrades": our own fill, a guard close sbox SENT (AMENDMENT 5 E3),
+    or the exchange's delivery or delist settlement (H4-D4, PLAN 7.5 D15 "no alarm"; the
+    adapter's EXCHANGE_SETTLEMENT ownership of a settlement_autoclose- fill, never the prefix of
+    a foreign row)."""
+    if fill.ownership is Ownership.EXCHANGE_SETTLEMENT:
+        return True
+    owner = ownership(_binding(v.scope, key, fill.client_id), c.local, c.read)
+    return owner in {ReconOwnership.OWN, ReconOwnership.GUARD_BACKSTOP}
+
+
+def _position_elsewhere(c: _Comparison, v: _ReadView, key: InstrumentKey) -> bool:
+    """H4-D5 (PLAN 7.5 D3 "Elsewhere: record only"): the symbol is one we neither trade nor
+    hold and nothing of ours is on it, in the journal or in a complete read of the open orders,
+    the open algos, allOrders and userTrades. An unread store is never proof that nothing of
+    ours is there (fail closed: the position is then judged by D2)."""
+    local = c.local
+    if v.orders is None or v.algos is None or v.history is None or v.fills is None:
+        return False
+    if key in local.tracked_keys | local.held_keys:
+        return False
+    ours = (
+        {row.key for row in local.positions}
+        | {row.key for row in local.trades}
+        | {row.key for row in local.orders}
+        | {row.key for row in local.intent_exposures}
+        | {row.key for row in local.stop_facts}
+        | {row.request.key for row in local.algos}
+        | {row.binding.key for row in local.quarantines}
+        | {row.key for row in local.journal_clients}
+    )
+    if key in ours:
+        return False
+    rows: tuple[VenueOrder | VenueAlgo | VenueFill, ...] = (
+        *v.orders,
+        *v.algos,
+        *v.history,
+        *v.fills,
+    )
+    return not any(
+        row.key == key and classify_client_id(row.client_id) is Ownership.OWN for row in rows
+    )
+
+
 def _compare_position(c: _Comparison, v: _ReadView, key: InstrumentKey) -> None:
     old_position = next((p for p in c.local.positions if p.key == key), None)
     actual_position = (
@@ -2465,25 +2531,39 @@ def _compare_position(c: _Comparison, v: _ReadView, key: InstrumentKey) -> None:
         return
     old_qty = Decimal(0) if old_position is None else old_position.signed_quantity
     actual_qty = Decimal(0) if actual_position is None else actual_position.signed_quantity
+    if old_qty == 0 and actual_qty != 0 and _position_elsewhere(c, v, key):
+        # H4-D5 (PLAN 7.5 D3): a foreign position on a symbol we neither trade nor hold is
+        # recorded only: no freeze, no NTC, no EXCHANGE_FAULT input, never touched (N11).
+        c.emit(DriftRule.D3, v.scope, key, ReconKind.MATCH, "RC-O03:position-elsewhere")
+        return
     unexplained = False
-    if old_qty != actual_qty:
-        explained_delta = Decimal(0)
-        if v.fills is not None:
-            with localcontext(_ARITHMETIC):
-                explained_delta = sum(
-                    (
-                        f.quantity if f.side is OrderSide.BUY else -f.quantity
-                        for f in v.fills
-                        if f.key == key
-                        and (key, f.trade_id) not in c.local.fill_ids
-                        and (
-                            ownership(_binding(v.scope, key, f.client_id), c.local, c.read)
-                            in {ReconOwnership.OWN, ReconOwnership.GUARD_BACKSTOP}
-                        )
-                    ),
-                    Decimal(0),
-                )
-        explained = v.fills is not None and old_qty + explained_delta == actual_qty
+    if old_qty != actual_qty and v.fills is None:
+        # H4-D7 (PLAN 7.3 UNKNOWN, 7.5 D2): with userTrades unread the change can be neither
+        # explained nor called unexplained: D2 UNKNOWN (the symbol frozen, the position state
+        # unknown), never MISMATCH, and no EXCHANGE_FAULT input from a failed read. Repairs
+        # stay withheld as for an unexplained change (fail closed).
+        unexplained = True
+        c.emit(
+            DriftRule.D2,
+            v.scope,
+            key,
+            ReconKind.UNKNOWN,
+            "RC-O06" if actual_qty == 0 else "RC-O07",
+        )
+        c.ntc.add(RiskCode.UNKNOWN_POSITION_STATE)
+    elif old_qty != actual_qty and v.fills is not None:
+        with localcontext(_ARITHMETIC):
+            explained_delta = sum(
+                (
+                    f.quantity if f.side is OrderSide.BUY else -f.quantity
+                    for f in v.fills
+                    if f.key == key
+                    and (key, f.trade_id) not in c.local.fill_ids
+                    and _explaining_fill(c, v, key, f)
+                ),
+                Decimal(0),
+            )
+        explained = old_qty + explained_delta == actual_qty
         unexplained = not explained
         c.emit(
             DriftRule.D2,
@@ -2667,9 +2747,16 @@ def _compare_ownership(c: _Comparison, v: _ReadView) -> None:
             observed_row.order_id if isinstance(observed_row, VenueOrder) else observed_row.algo_id
         )
         if owner is ReconOwnership.FOREIGN:
-            relevant = key in c.local.tracked_keys | c.local.held_keys or any(
+            # PLAN 7.5 D3 "foreign position or order ... Elsewhere: record only": a foreign
+            # order is ours to judge on a symbol we trade or hold, or beside a position that is
+            # not one recorded only (H4-D5 ``_position_elsewhere``, which fails closed on an
+            # unread store). A foreign position's own resting order elsewhere is recorded.
+            positioned = any(
                 p.key == key and p.signed_quantity
                 for p in (() if v.positions is None else v.positions)
+            )
+            relevant = key in c.local.tracked_keys | c.local.held_keys or (
+                positioned and not _position_elsewhere(c, v, key)
             )
             c.emit(
                 DriftRule.D3,
@@ -2823,6 +2910,13 @@ def _compare_wallet(c: _Comparison, v: _ReadView) -> None:
             c.actions.append(
                 RepairAction(RepairKind.ADOPT_BALANCE, v.scope, None, pool.asset, None)
             )
+        elif v.packet.income is not None and v.income is None:
+            # PLAN 7.3 "UNKNOWN (a read failed: never 'missing')": the income read was made and
+            # failed, so a change no account event explains is neither explained nor
+            # unexplained: D5 UNKNOWN (the account held, fail closed), no EXCHANGE_INCONSISTENT
+            # and no incident from a read failure. An income read never made (a packet without
+            # one) is judged as before; a FULL run always makes it beside the balances read.
+            c.emit(DriftRule.D5, v.scope, None, ReconKind.UNKNOWN, "RC-O09")
         else:
             # Unexplained: hold, NTC.EXCHANGE_INCONSISTENT, HALTED at recon.max_resolve_s.
             c.emit(

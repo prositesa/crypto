@@ -99,7 +99,9 @@ def socket_policy(name: str) -> SocketPolicy:
             role,
             uid,
             _integer(peer["max_connections"]),
-            _words(peer["verbs"]),
+            # web.sock's pairing verbs are served without a device (4.4); sbox's handler table
+            # (gate/web.py serve_web) keeps them apart from the device verbs.
+            _words(peer["verbs"]) | _words(peer.get("no_device_verbs", [])),
             _words(peer["forward_only"]),
             local,
         )

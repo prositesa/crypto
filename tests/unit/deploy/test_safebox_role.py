@@ -232,6 +232,22 @@ def _root_sbox_role() -> None:  # noqa: PLR0915 -- One complete native Root proc
     child_pid = os.fork()
     if child_pid == 0:
         os.dup2(reader, 3, inheritable=True)
+        before_fix_inheritable = os.get_inheritable(3)
+        os.set_inheritable(3, True)  # noqa: FBT003 -- Positional-only native flag; dup2(3,3) keeps CLOEXEC.
+        os.write(
+            1,
+            (
+                "SBOX-FIXTURE-FD3 "
+                + json.dumps(
+                    {
+                        "reader": reader,
+                        "before_fix_inheritable": before_fix_inheritable,
+                        "after_fix_inheritable": os.get_inheritable(3),
+                    }
+                )
+                + "\n"
+            ).encode("ascii"),
+        )
         if reader != 3:
             os.close(reader)
         os.execve(  # noqa: S606 -- Closed native Root IMAGE test command, no shell/input command.
@@ -259,7 +275,7 @@ def _root_sbox_role() -> None:  # noqa: PLR0915 -- One complete native Root proc
             assert "CapEff:\t0000000000000000" in status
             assert "CapBnd:\t0000000000000000" in status
             assert "Groups:\t\n" in status
-            body = b'{"v":1,"verb":"init","payload":{}}'
+            body = b'{"payload":{},"v":1,"verb":"init"}'
             peer.sendall(len(body).to_bytes(4, "big") + body)
             assert peer.recv(1) == b""  # Still unavailable, never a fabricated init ACK.
     finally:

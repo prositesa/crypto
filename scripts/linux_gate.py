@@ -2773,6 +2773,105 @@ def target_answer_problems(code: int, output: str) -> list[str]:
     return [f"it did not answer the target check (exit {code}): {_tail(output)[-300:]}"]
 
 
+_ROLE_REUSE_HEAD: Final = "9d6c2484cb98eb67ac12de05b250352c95a39416"
+_ROLE_PACKET_SHA: Final = "fda22f010203f5829cf5565b52506453b43ad1f044007bedb24552d2f0ec9fdd"
+_ROLE_REUSE_INPUT_COUNT: Final = 156
+_ROLE_ARM_WHEELS: Final = {
+    "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": (
+        "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1"
+    ),
+    "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": (
+        "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04"
+    ),
+    "pycparser-3.0-py3-none-any.whl": (
+        "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992"
+    ),
+    "websockets-17.2-cp314-cp314-manylinux2014_aarch64"
+    ".manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": (
+        "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+    ),
+}
+
+
+def _role_git_bytes(*arguments: str) -> bytes:
+    """Host-side immutable Git inputs only; never used by the privileged native case."""
+    try:
+        return subprocess.run(
+            ["git", "-C", str(ROOT), *arguments],
+            check=True,
+            capture_output=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise InfraError("installed-role Git input unavailable") from error
+
+
+def _role_host_artifact(path: Path, limit: int) -> bytes:
+    """Known public fixture files only; refuse links and changing local artifact bytes."""
+    before = path.lstat()
+    if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or not 0 < before.st_size <= limit:
+        raise InfraError("installed-role artifact identity refused")
+    fields = ("st_dev", "st_ino", "st_mode", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns")
+    with path.open("rb") as stream:
+        # Compare the opened object BEFORE reading; a swapped leaf is not its old artifact.
+        opened = os.fstat(stream.fileno())
+        if any(getattr(before, key) != getattr(opened, key) for key in fields):
+            raise InfraError("installed-role artifact changed before capture")
+        data = stream.read(limit + 1)
+        after = os.fstat(stream.fileno())
+    current = path.lstat()
+    if len(data) != before.st_size or any(
+        getattr(before, key) != getattr(state, key) for state in (after, current) for key in fields
+    ):
+        raise InfraError("installed-role artifact changed during capture")
+    return data
+
+
+def _role_reused_artifacts(source: Mapping[str, bytes], cache: Path) -> dict[str, bytes]:
+    """Reuse the reviewed actual producer, without rebuild, resolution or native retest.
+
+    All 153 package inputs plus the builder, verifier and lock must still equal
+    the original immutable producer commit. A future package change refuses this
+    fixed retained cohort instead of laundering an old wheel onto new source.
+    """
+    inputs = {name for name in source if name.startswith("src/trader_safebox/")} | {
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+        "deps/locks/safebox.lock",
+    }
+    if len(inputs) != _ROLE_REUSE_INPUT_COUNT:
+        raise InfraError("installed-role retained producer input cohort changed")
+    for name in sorted(inputs):
+        if source.get(name) != _role_git_bytes("show", _ROLE_REUSE_HEAD + ":" + name):
+            raise InfraError("installed-role retained producer input changed")
+    packet = cache / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-9d6-actual-v1"
+    raw = _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024)
+    if hashlib.sha256(raw).hexdigest() != _ROLE_PACKET_SHA:
+        raise InfraError("installed-role retained producer record changed")
+    record = json.loads(raw)
+    artifacts: dict[str, bytes] = {}
+    for name in ("safebox.lock", "source.json", "trader_safebox_bootstrap-0-py3-none-any.whl"):
+        data = _role_host_artifact(packet / name, 32 * 1024 * 1024)
+        row = record["files"][name]
+        if len(data) != row["size"] or hashlib.sha256(data).hexdigest() != row["sha256"]:
+            raise InfraError("installed-role retained producer artifact changed")
+        artifacts[name] = data
+    if artifacts["safebox.lock"] != source["deps/locks/safebox.lock"]:
+        raise InfraError("installed-role native dependency lock changed")
+    wheels = (
+        cache
+        / "p6-full-closure/image-context-v1/actual-arm-context-7b556-metadata32/safe-box-wheels"
+    )
+    for name, digest in _ROLE_ARM_WHEELS.items():
+        data = _role_host_artifact(wheels / name, 32 * 1024 * 1024)
+        if (
+            hashlib.sha256(data).hexdigest() != digest
+            or digest.encode("ascii") not in artifacts["safebox.lock"]
+        ):
+            raise InfraError("installed-role retained ARM wheel changed")
+        artifacts[name] = data
+    return artifacts
+
+
 _ROOT_ROLE_MKRUN: Final = r"""
 import json, os, re, stat, sys
 run = sys.argv[1]
@@ -2829,6 +2928,255 @@ finally:
     if failed:
         raise SystemExit("ROOT_ROLE_STAGING_FD_RETIREMENT_UNCONFIRMED")
 """
+
+
+_ROOT_ROLE_START: Final = r"""
+import hashlib, io, json, os, re, select, stat, sys, tarfile, time
+run, binding_sha = sys.argv[1:]
+if os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0):
+    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
+if sys.version_info[:3] != (3, 14, 8):
+    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
+if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", run) is None:
+    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
+if re.fullmatch(r"[0-9a-f]{64}", binding_sha) is None:
+    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
+try:
+    os.fstat(3)
+except OSError as error:
+    if error.errno != 9:
+        raise
+else:
+    raise SystemExit("ROOT_ROLE_TIMER_DESCRIPTOR_REFUSED")
+owned = []
+flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+
+def refuse():
+    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
+
+def check_timer():
+    if select.select([3], [], [], 0)[0]:
+        refuse()
+
+def close_owned(fd):
+    owned.remove(fd)
+    os.close(fd)
+
+def pairs(items):
+    result = {}
+    for name, value in items:
+        if name in result:
+            refuse()
+        result[name] = value
+    return result
+
+def identity(meta):
+    return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid,
+            meta.st_nlink, meta.st_size, meta.st_mtime_ns, meta.st_ctime_ns)
+
+def read(parent, name, limit, immutable=False):
+    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK,
+                 dir_fd=parent)
+    owned.append(fd)
+    before = os.fstat(fd)
+    if not stat.S_ISREG(before.st_mode) or before.st_uid != 0 or before.st_gid != 0:
+        refuse()
+    if before.st_nlink != 1 or before.st_mode & 0o022 or not 0 < before.st_size <= limit:
+        refuse()
+    if immutable:
+        os.fchmod(fd, 0o444)
+        before = os.fstat(fd)
+    chunks = []
+    size = 0
+    while chunk := os.read(fd, 65536):
+        check_timer()
+        size += len(chunk)
+        if size > before.st_size:
+            refuse()
+        chunks.append(chunk)
+    if size != before.st_size or identity(os.fstat(fd)) != identity(before):
+        refuse()
+    if identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != identity(before):
+        refuse()
+    close_owned(fd)
+    return b"".join(chunks)
+
+def path_ok(name):
+    return (type(name) is str and name.isascii() and name and "\\" not in name
+            and all(part not in ("", ".", "..") for part in name.split("/"))
+            and all(ord(char) >= 32 and ord(char) < 127 for char in name))
+
+def rows_ok(rows):
+    if type(rows) is not dict or not rows or len(rows) > 20000:
+        refuse()
+    for name, row in rows.items():
+        if not path_ok(name) or type(row) is not dict or set(row) != {"size", "sha256"}:
+            refuse()
+        if type(row["size"]) is not int or not 0 <= row["size"] <= 33554432:
+            refuse()
+        if type(row["sha256"]) is not str or re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is None:
+            refuse()
+
+def unpack(parent, target, packed, rows, mode):
+    # No extract/extractall: every path, type, length and byte digest is closed.
+    rows_ok(rows)
+    expected_dirs = {"/".join(name.split("/")[:i]) for name in rows
+                     for i in range(1, len(name.split("/")))}
+    with tarfile.open(fileobj=io.BytesIO(packed), mode="r:gz") as archive:
+        members = archive.getmembers()
+        names = [member.name for member in members]
+        if len(names) != len(set(names)) or set(names) != set(rows) | expected_dirs:
+            refuse()
+        for member in members:
+            if member.name in expected_dirs:
+                if not member.isdir():
+                    refuse()
+            elif not member.isfile() or member.size != rows[member.name]["size"]:
+                refuse()
+            if member.linkname or member.issparse():
+                refuse()
+        check_timer()
+        os.mkdir(target, 0o700, dir_fd=parent)
+        root = os.open(target, flags, dir_fd=parent)
+        owned.append(root)
+        for name in sorted(expected_dirs, key=lambda value: (value.count("/"), value)):
+            current = root
+            for part in name.split("/"):
+                try:
+                    os.mkdir(part, 0o700, dir_fd=current)
+                except FileExistsError:
+                    pass
+                previous = current
+                current = os.open(part, flags, dir_fd=current)
+                owned.append(current)
+                if previous != root:
+                    close_owned(previous)
+            close_owned(current)
+        for member in members:
+            if member.name in expected_dirs:
+                continue
+            check_timer()
+            current = root
+            parts = member.name.split("/")
+            for part in parts[:-1]:
+                previous = current
+                current = os.open(part, flags, dir_fd=current)
+                owned.append(current)
+                if previous != root:
+                    close_owned(previous)
+            source = archive.extractfile(member)
+            if source is None:
+                refuse()
+            with source:
+                data = source.read(member.size + 1)
+            if (len(data) != member.size
+                    or hashlib.sha256(data).hexdigest() != rows[member.name]["sha256"]):
+                refuse()
+            fd = os.open(parts[-1], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW |
+                         os.O_CLOEXEC, mode, dir_fd=current)
+            owned.append(fd)
+            left = memoryview(data)
+            while left:
+                written = os.write(fd, left)
+                if written <= 0:
+                    refuse()
+                left = left[written:]
+            os.fchmod(fd, mode)
+            os.fsync(fd)
+            close_owned(fd)
+            if current != root:
+                close_owned(current)
+        os.fsync(root)
+        close_owned(root)
+try:
+    timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
+    owned.append(timer)
+    if timer != 3:
+        refuse()
+    os.timerfd_settime_ns(timer, initial=180000000000, interval=0)
+    parent = os.open("/", flags)
+    owned.append(parent)
+    for name in (None, "scratch", "linux-gate-installed-role", run):
+        if name is not None:
+            child = os.open(name, flags, dir_fd=parent)
+            owned.append(child)
+            before = os.fstat(child)
+            after = os.stat(name, dir_fd=parent, follow_symlinks=False)
+            if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
+                refuse()
+            parent = child
+        meta = os.fstat(parent)
+        if (not stat.S_ISDIR(meta.st_mode) or meta.st_uid != 0 or meta.st_gid != 0
+                or meta.st_mode & 0o022):
+            refuse()
+        if name in ("linux-gate-installed-role", run) and stat.S_IMODE(meta.st_mode) != 0o700:
+            refuse()
+    raw = read(parent, "binding.json", 4194304)
+    if hashlib.sha256(raw).hexdigest() != binding_sha:
+        refuse()
+    binding = json.loads(raw, object_pairs_hook=pairs)
+    fields = {"format", "source", "payload", "pack_sha256", "payload_sha256",
+              "role_manifest_sha256"}
+    if type(binding) is not dict or set(binding) != fields:
+        refuse()
+    if binding["format"] != "linux-gate.role-bootstrap-binding.v1":
+        refuse()
+    role_manifest = read(parent, "role-payload.json", 2097152, immutable=True)
+    if hashlib.sha256(role_manifest).hexdigest() != binding["role_manifest_sha256"]:
+        refuse()
+    source_pack = read(parent, "snapshot.tar.gz", 268435456)
+    payload_pack = read(parent, "payload.tar.gz", 134217728)
+    if hashlib.sha256(source_pack).hexdigest() != binding["pack_sha256"]:
+        refuse()
+    if hashlib.sha256(payload_pack).hexdigest() != binding["payload_sha256"]:
+        refuse()
+    unpack(parent, "source", source_pack, binding["source"], 0o644)
+    unpack(parent, "payload", payload_pack, binding["payload"], 0o444)
+    # The fixed invocation cannot run a caller-supplied command, module or descriptor.
+    os.chdir("/scratch/linux-gate-installed-role/" + run + "/source")
+    remaining = []
+    for fd in reversed(owned):
+        if fd != timer:
+            try:
+                os.close(fd)
+            except OSError:
+                remaining.append(fd)
+    owned = [timer]
+    if remaining:
+        refuse()
+    check_timer()
+    os.set_inheritable(timer, True)
+    os.execve(sys.executable, (sys.executable, "-I", "-B", "work/scripts/linux_gate.py",
+                              "router-role-inner", "--run", run),
+              {"PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C.UTF-8", "HOME": "/"})
+finally:
+    failed = False
+    for fd in reversed(owned):
+        try:
+            os.close(fd)
+        except OSError:
+            failed = True
+    if failed:
+        raise SystemExit("ROOT_ROLE_SOURCE_FD_RETIREMENT_UNCONFIRMED")
+"""
+
+
+def root_role_start_command(run: str, binding_sha256: str) -> str:
+    """Only locally pinned courier bytes can reach the new closed Root entry."""
+    if re.fullmatch(r"[0-9a-f]{64}", binding_sha256) is None:
+        raise UsageError("invalid installed-role binding hash")
+    return shlex.join(
+        (
+            "exec",
+            ROUTER_PYTHON,
+            "-I",
+            "-B",
+            "-c",
+            _ROOT_ROLE_START,
+            validate_root_role_run(run),
+            binding_sha256,
+        )
+    )
 
 
 def root_role_mkrun_command(run: str) -> str:

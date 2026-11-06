@@ -610,3 +610,89 @@ def test_owned_prefix_close_failure_still_attempts_every_owned_fd(
         for fd in (fds[0], parent):
             with suppress(OSError):
                 real_close(fd)
+
+
+def test_installed_role_subreaper_retires_actual_escaped_descendant_session() -> None:
+    """Native same-UID descendant ownership, not a Root/Role/factory approval."""
+    timer = control._timer(2)
+    sandbox = os.fork()
+    if sandbox == 0:
+        code = 1
+        owner = None
+        try:
+            os.close(timer)
+            owner = control._RoleChildren()
+            reader, writer = os.pipe2(os.O_CLOEXEC)
+            leader = os.fork()
+            if leader == 0:
+                os.close(reader)
+                descendant = os.fork()
+                if descendant == 0:
+                    os.setsid()
+                    os.write(writer, b"ready")
+                    os._exit(9)
+                os._exit(0)
+            os.close(writer)
+            assert os.read(reader, 5) == b"ready"
+            os.close(reader)
+            found, status = os.waitpid(leader, 0)
+            assert found == leader
+            assert status == 0
+            assert len(owner.children()) == 1
+            owner.retire()
+            assert not owner.enabled
+            assert owner.children() == set()
+            with pytest.raises(ChildProcessError):
+                os.waitpid(-1, os.WNOHANG)
+            code = 0
+        finally:
+            try:
+                if owner is not None and owner.enabled:
+                    owner.retire()
+            finally:
+                os._exit(code)
+    reaped = False
+    try:
+        assert control._wait(sandbox, timer) == 0
+        reaped = True
+    finally:
+        control._retire((timer,), sandbox, reaped=reaped)
+
+
+def test_installed_role_subreaper_refuses_an_existing_unowned_child() -> None:
+    """Do not adopt unrelated existing children into the new control's ownership."""
+    timer = control._timer(2)
+    sandbox = os.fork()
+    if sandbox == 0:
+        child = 0
+        code = 1
+        try:
+            os.close(timer)
+            child = os.fork()
+            if child == 0:
+                os.kill(os.getpid(), signal.SIGSTOP)
+                os._exit(7)
+            stopped, status = os.waitpid(child, os.WUNTRACED)
+            assert stopped == child
+            assert os.WIFSTOPPED(status)
+            with pytest.raises(control.ControlError):
+                control._RoleChildren()
+            os.kill(child, signal.SIGKILL)
+            expected = child
+            found, status = os.waitpid(child, 0)
+            child = 0
+            assert found == expected
+            assert os.WIFSIGNALED(status)
+            code = 0
+        finally:
+            try:
+                if child > 0:
+                    control._retire((), child, reaped=False)
+            finally:
+                os._exit(code)
+    reaped = False
+    try:
+        assert control._wait(sandbox, timer) == 0
+        reaped = True
+    finally:
+        control._retire((timer,), sandbox, reaped=reaped)

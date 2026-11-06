@@ -409,6 +409,88 @@ class _OwnedPrefix:
             raise ControlError("SBOX_ROLE_PREFIX_FD_RETIREMENT_UNCONFIRMED") from failure
 
 
+class _RoleChildren:
+    """Exclusive single-thread control process, owning only descendants it starts.
+
+    Native waitpid proves every signalled PID is still this process's unreaped
+    child. Subreaping exposes escaped descendant sessions without group guesses.
+    Unavailable census or unfinished retirement is an explicit refusal.
+    """
+
+    def __init__(self) -> None:
+        require(sys.platform == "linux")
+        self.pid = os.getpid()
+        self.previous = ctypes.c_int()
+        self.enabled = False
+        self.libc = ctypes.CDLL(None, use_errno=True)
+        require(self.libc.prctl(37, ctypes.byref(self.previous), 0, 0, 0) == 0)
+        require({path.name for path in Path("/proc/self/task").iterdir()} == {str(self.pid)})
+        require(not self.children())
+        require(self.libc.prctl(36, 1, 0, 0, 0) == 0)
+        self.enabled = True
+
+    def children(self) -> set[int]:
+        require(os.getpid() == self.pid)
+        raw = Path(f"/proc/self/task/{self.pid}/children").read_text(encoding="ascii")
+        words = raw.split()
+        require(all(word.isascii() and word.isdecimal() and int(word) > 0 for word in words))
+        require(len(words) == len(set(words)))
+        return {int(word) for word in words}
+
+    def _signal_children(self) -> tuple[bool, OSError | ControlError | None]:
+        live = False
+        failure: OSError | ControlError | None = None
+        for pid in self.children():
+            try:
+                found, _ = os.waitpid(pid, os.WNOHANG)
+                if found == 0:
+                    # The unreaped child PID cannot be reused between these calls.
+                    os.kill(pid, signal.SIGKILL)
+                    live = True
+                else:
+                    require(found == pid)
+            except ProcessLookupError:
+                live = True  # Still-owned exited children must be reaped next turn.
+            except (OSError, ControlError) as error:
+                failure = failure or error
+        return live, failure
+
+    def retire(self) -> None:
+        """Always reap direct children; killing their parents adopts deeper descendants."""
+        require(self.enabled and os.getpid() == self.pid)
+        timer = -1
+        failure: OSError | ControlError | None = None
+        try:
+            timer = _timer(2)  # Existing separate failure-containment allowance.
+        except OSError as error:
+            failure = error  # Still attempt actual owned kills and nonblocking reaps.
+        try:
+            while True:
+                live, observed_failure = self._signal_children()
+                failure = failure or observed_failure
+                try:
+                    result = os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                except ChildProcessError:
+                    require(not self.children())
+                    break
+                if result is not None:
+                    found, _ = os.waitpid(result.si_pid, os.WNOHANG)
+                    require(found == result.si_pid)
+                    continue
+                # Never consume expiration, renew the operation, or wait without a bound.
+                if timer < 0 or select.select([timer], [], [], 0)[0]:
+                    raise ControlError("SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED") from failure
+                if not live:
+                    require(bool(self.children()))
+        finally:
+            if timer >= 0:
+                os.close(timer)
+        if failure is not None:
+            raise ControlError("SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED") from failure
+        require(self.libc.prctl(36, self.previous.value, 0, 0, 0) == 0)
+        self.enabled = False
+
+
 def _child(read_fd: int, report_fd: int) -> None:
     """Only a fork of this fixed control enters here; neither FD comes from a caller."""
     fifo = os.dup(read_fd)

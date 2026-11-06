@@ -1796,3 +1796,78 @@ def test_installed_role_staging_command_never_executes_uploaded_or_uid_cached_so
 def test_installed_role_staging_command_refuses_nonclosed_names(run: str) -> None:
     with pytest.raises(UsageError):
         gate.root_role_mkrun_command(run)
+
+
+def test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec() -> None:
+    import ast  # noqa: PLC0415 - inspect, never execute, the Root bootstrap
+
+    run = "L1--role-" + "d" * 32
+    argv = shlex.split(gate.root_role_start_command(run, "e" * 64))
+    assert argv[:5] == ["exec", gate.ROUTER_PYTHON, "-I", "-B", "-c"]
+    assert argv[5:] == [gate._ROOT_ROLE_START, run, "e" * 64]
+    tree = ast.parse(argv[5])
+    compile(tree, "<trusted-root-role-start>", "exec")
+    calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
+    attributed = {node.func.attr for node in calls if isinstance(node.func, ast.Attribute)}
+    assert {
+        "timerfd_create",
+        "timerfd_settime_ns",
+        "fstat",
+        "stat",
+        "fsync",
+        "execve",
+    } <= attributed
+    assert not ({"extract", "extractall", "chown", "rmtree", "system", "monotonic_ns"} & attributed)
+    arms = [
+        node
+        for node in calls
+        if isinstance(node.func, ast.Attribute) and node.func.attr == "timerfd_settime_ns"
+    ]
+    assert len(arms) == 1
+    assert {item.arg: ast.literal_eval(item.value) for item in arms[0].keywords} == {
+        "initial": 180000000000,
+        "interval": 0,
+    }
+    strings = {
+        node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+    }
+    assert {"snapshot.tar.gz", "payload.tar.gz", "binding.json", "role-payload.json"} <= strings
+    assert "router-role-inner" in strings
+    assert not any("/data/test-venv" in item for item in strings)
+    assert "O_NOFOLLOW" in argv[5]
+    assert "sha256(source_pack).hexdigest()" in argv[5]
+    assert argv[5].index('unpack(parent, "source"') < argv[5].index("os.execve(")
+    assert argv[5].index('unpack(parent, "payload"') < argv[5].index("os.execve(")
+
+
+@pytest.mark.parametrize("digest", ["", "e" * 63, "E" * 64, "../" + "e" * 64])
+def test_installed_role_initial_unpack_refuses_nonhash_bindings(digest: str) -> None:
+    with pytest.raises(UsageError):
+        gate.root_role_start_command("L1--role-" + "d" * 32, digest)
+
+
+def test_installed_role_host_artifact_rejects_link_without_reading_target(tmp_path: Path) -> None:
+    target = tmp_path / "public-fixture"
+    target.write_bytes(b"public fixture bytes")
+    link = tmp_path / "artifact.whl"
+    link.symlink_to(target)
+    with pytest.raises(gate.InfraError, match="artifact identity refused"):
+        gate._role_host_artifact(link, 128)
+    assert target.read_bytes() == b"public fixture bytes"
+
+
+def test_installed_role_host_artifact_is_bounded_and_requires_one_native_link(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "public-artifact.whl"
+    path.write_bytes(b"public")
+    assert gate._role_host_artifact(path, 6) == b"public"
+    with pytest.raises(gate.InfraError, match="artifact identity refused"):
+        gate._role_host_artifact(path, 5)
+    linked = tmp_path / "second-link"
+    os.link(path, linked)
+    with pytest.raises(gate.InfraError, match="artifact identity refused"):
+        gate._role_host_artifact(path, 6)
+    assert linked.read_bytes() == b"public"

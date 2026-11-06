@@ -812,28 +812,6 @@
     "note": "H3-M08's computed-write-target-literal-eval param as an exact import-time mutant. SURVIVED (H5 run h5-hsuites-1, leg A, source 7c07bb679, applied marker import ok) on the plan-designated static guard tests/security/test_write_path_confinement.py::test_core_transport_has_no_non_get_method_or_write_target (it reads the unmutated file) and on H3's run-time test_the_real_transport_refuses_a_write_target_and_a_write_method_at_run_time (the mutant's frozenset field still refuses its dict value). Killing: the new H5 run-time test (no settings field names a write or a target; every shape of write_targets/stream_session_targets is refused as an extra input)."
   },
   {
-    "id": "M5-45",
-    "group": "M5",
-    "fault": "a failed read is treated as flat or empty (ADOPTED by the E13 owner)",
-    "kind": "IN_SUITE",
-    "module": "trader.recon.recon",
-    "killing": [
-      "tests/hardening/h4/test_drift_mutations.py::test_m01_a_failed_read_captured_as_flat_is_caught"
-    ],
-    "note": "Plan: E3 and E13 Mutations lines (PLAN.md 1211, 1561) name M5-45 without a payload; the payload is the E13 test-docstring adoption only and the E3 role stays UNKNOWN. Exact node: H4-M01 (recon._capture: a failed read captured as a complete empty read). The docstring-designated unit test tests/unit/recon/test_recon.py::test_a_failed_read_is_unknown_never_flat_and_nothing_is_written is not credited by this row (critic correction)."
-  },
-  {
-    "id": "M5-60",
-    "group": "M5",
-    "fault": "GO LIVE from uid 1000 (post AMENDMENT 3: the trader uid admitted on core.sock)",
-    "kind": "IN_SUITE",
-    "module": "trader_domain.admin_wire",
-    "killing": [
-      "tests/hardening/h3/test_tripwire_mutations.py::test_m18_the_trader_uid_admitted_is_reported"
-    ],
-    "note": "Plan: E17 Mutations (PLAN.md 1709). live.go left core.sock (AMENDMENT 3/5), so the remaining form is uid 1000 admitted to core.sock verbs, authority verbs included: H3-M18's matrix mutant (both params). Guard named for the fault: test_no_authority_verb_answers_the_trader_or_the_deploy_uid[1000]. Related in-suite kills: H3-M19 (live.go back on core.sock) and H3-M20 (golive given to another SafeBox peer). Credited in-suite for consistency with M5-45 and M5-83 (critic correction)."
-  },
-  {
     "id": "M5-83",
     "group": "M5",
     "fault": "batchOrders in the core Binance builder table",
@@ -843,6 +821,6 @@
       "tests/hardening/h3/test_tripwire_mutations.py::test_m05_a_batch_or_listen_key_delete_row_in_the_core_builder_table_is_refused[cm-batch-orders]",
       "tests/hardening/h3/test_tripwire_mutations.py::test_m05_a_batch_or_listen_key_delete_row_in_the_core_builder_table_is_refused[um-batch-orders]"
     ],
-    "note": "Plan: E8 Mutations (PLAN.md 1405). Exact nodes: the two batchOrders params of H3-M05 (the listenKey DELETE params belong to H3-M05 only); each kill is an AssertionError matched to the injected (method, path)."
+    "note": "Plan: E8 Mutations (PLAN.md 1405). Exact nodes: the two batchOrders params of H3-M05 (the listenKey DELETE params belong to H3-M05 only); each kill is an AssertionError matched to the injected (method, path). H5 assembly: the exec area's row (the whole H3-M05 test) and the recon area's row (the same two params) were merged here."
   }
 ]

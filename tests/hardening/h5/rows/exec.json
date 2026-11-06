@@ -314,18 +314,7 @@
     "killing": [
       "tests/unit/adapters/binance/test_trade_face.py::test_m5_27_accepted_write_reply_never_becomes_a_fill_snapshot"
     ],
-    "note": "Docstring-designated (test_trade_face.py 'M5-27'). One contiguous anchor (the end of BinanceTradeFace._run and submit_order): the place reply the gate returned is kept and submit_order builds its VenueOrder snapshot from that reply's avgPrice/executedQty. The algo and cancel cases of the test are unaffected controls."
-  },
-  {
-    "id": "M5-83",
-    "group": "M5",
-    "fault": "batchOrders in the core builder table (PLAN.md:1405)",
-    "kind": "IN_SUITE",
-    "module": "trader.adapters.binance.trade_endpoints",
-    "killing": [
-      "tests/hardening/h3/test_tripwire_mutations.py::test_m05_a_batch_or_listen_key_delete_row_in_the_core_builder_table_is_refused"
-    ],
-    "note": "Same fault as H3-M05: the in-suite H3 test injects a batchOrders row into the core Binance builder table and kills it. Train-3 run of that H3 node pending (critic item 24): design-level in-suite credit only."
+    "note": "Docstring-designated (test_trade_face.py 'M5-27'). One contiguous anchor (the end of BinanceTradeFace._run and submit_order): the place reply the gate returned is kept and submit_order builds its VenueOrder snapshot from that reply's avgPrice/executedQty. The algo and cancel cases of the test are unaffected controls. H5 assembly: the recon area filed an independent M5-27 payload on the same anchor and killing node (KILLED on its legs A and B at d3f24415f); one id is kept, this E8 row."
   },
   {
     "id": "M5-70",
@@ -455,7 +444,7 @@
     "killing": [
       "tests/unit/execution/test_execution_tools.py::test_thin_book_entry_fills_at_or_below_the_cap_while_the_emergency_close_completes"
     ],
-    "note": "E14 owner campaign payload (r6/e14/mutate.py, ADOPTED definitions of the test_execution_tools.py docstring); killing node is the docstring's. E14 plan mutation without an M5 number."
+    "note": "E14 owner campaign payload (r6/e14/mutate.py, ADOPTED definitions of the test_execution_tools.py docstring); killing node is the docstring's. E14 plan mutation without an M5 number. H5 assembly: the protect area's identical row (same anchor, replacement and killing node, group OTHER) was merged here; E14 is this area's."
   },
   {
     "id": "M5-92",

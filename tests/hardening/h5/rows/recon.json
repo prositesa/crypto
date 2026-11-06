@@ -37,7 +37,7 @@
     "killing": [
       "tests/unit/recon/test_recon.py::test_a_failed_read_is_unknown_never_flat_and_nothing_is_written"
     ],
-    "note": "PLAN.md:1211 (E3) and 1561 (E13) name M5-45 without a payload; payload ADOPTED by the E13 owner (test_recon.py docstring). Same edit as H4-M01, here killed by the docstring-designated unit test (critic: the H4 receipt ran H4's own scenario). The E3 role stays UNKNOWN (row M5-45-E3, NEW-M5-45-CF01)."
+    "note": "PLAN.md:1211 (E3) and 1561 (E13) name M5-45 without a payload; payload ADOPTED by the E13 owner (test_recon.py docstring). Same edit as H4-M01, here killed by the docstring-designated unit test (critic: the H4 receipt ran H4's own scenario). The E3 role stays UNKNOWN (row M5-45-E3, NEW-M5-45-CF01). H5 assembly: the hsuites area's in-suite M5-45 row (H4-M01 node) was merged into this RUN row; H4-M01 keeps its own IN_SUITE row."
   },
   {
     "id": "M5-46",
@@ -370,31 +370,6 @@
       "tests/unit/recon/test_compare.py::test_unexplained_position_is_frozen_and_never_automatically_protected_or_closed"
     ],
     "note": "PLAN.md:1561 'a foreign position protected' (and 1536 'touch a foreign ... position'). Strongest real test: the E3 compare test that an unattributable position is never protected or closed. The repairs layer's own N11 refusal is tested by test_a_position_that_is_not_ours_is_never_protected_closed_or_reduced."
-  },
-  {
-    "id": "M5-27",
-    "group": "M5",
-    "fault": "avgPrice read from the place response: an ACCEPTED order reply becomes a VenueOrder snapshot with the reply's avgPrice",
-    "kind": "RUN",
-    "module": "trader.adapters.binance.trade_face",
-    "anchor": "        self._settle(permit, reply)\n        return classify_gate_reply(self._scope.segment, reply, request_id=wire.request_id)\n\n    async def submit_order(\n        self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int\n    ) -> VenueResult[VenueOrder]:\n        return VenueResult(\n            await self._run(WriteOperation.ORDER_NEW, token, request, deadline_ns), None\n        )\n",
-    "replacement": "        self._settle(permit, reply)\n        self.h5_place_reply = reply\n        return classify_gate_reply(self._scope.segment, reply, request_id=wire.request_id)\n\n    async def submit_order(\n        self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int\n    ) -> VenueResult[VenueOrder]:\n        self.h5_place_reply = None\n        outcome = await self._run(WriteOperation.ORDER_NEW, token, request, deadline_ns)\n        reply = self.h5_place_reply\n        if not outcome.data_trustworthy or reply is None or reply.sent is None:\n            return VenueResult(outcome, None)\n        import json as h5_json\n        from decimal import Decimal as H5Decimal\n        from trader_domain.contract_family import ContractFamily as H5Family\n        from trader_domain.exchange_models import OrderStatus as H5Status\n        from trader_domain.exchange_models import OrderType as H5Type\n        from trader_domain.exec_ids import Ownership as H5Ownership\n        body = h5_json.loads(reply.sent.body)\n        snapshot = VenueOrder(\n            scope=request.scope,\n            key=request.key,\n            family=H5Family.CRYPTO_PERPETUAL,\n            order_id=str(body[\"orderId\"]),\n            client_id=request.client_id,\n            side=request.side,\n            order_type=H5Type(request.order_type.value),\n            status=H5Status.NEW,\n            quantity=request.quantity,\n            executed_quantity=H5Decimal(0),\n            price=request.price,\n            average_price=H5Decimal(body[\"avgPrice\"]),\n            tif=request.tif,\n            good_till_date_ms=request.good_till_date_ms,\n            reduce_only=request.reduce_only,\n            update_time_ms=None,\n            ownership=H5Ownership.OWN,\n        )\n        return VenueResult(outcome, snapshot)\n",
-    "killing": [
-      "tests/unit/adapters/binance/test_trade_face.py::test_m5_27_accepted_write_reply_never_becomes_a_fill_snapshot"
-    ],
-    "note": "Plan payload (PLAN.md:1405, E8; behaviour 1390 'never from the place response'). The face keeps no reply body, so the mutant adds the reading the plan forbids. Killing test named for M5-27 (its order case)."
-  },
-  {
-    "id": "M5-83",
-    "group": "M5",
-    "fault": "batchOrders in the core Binance builder table",
-    "kind": "IN_SUITE",
-    "module": "trader.adapters.binance.trade_endpoints",
-    "killing": [
-      "tests/hardening/h3/test_tripwire_mutations.py::test_m05_a_batch_or_listen_key_delete_row_in_the_core_builder_table_is_refused[um-batch-orders]",
-      "tests/hardening/h3/test_tripwire_mutations.py::test_m05_a_batch_or_listen_key_delete_row_in_the_core_builder_table_is_refused[cm-batch-orders]"
-    ],
-    "note": "Plan payload (PLAN.md:1405, E8). Same fault as H3-M05's batch rows, applied in memory and matched to the injected row. In-suite kill test; train-3 run is the gate's."
   },
   {
     "id": "E8-LICENCE-WITHOUT-PHASE-GATE",

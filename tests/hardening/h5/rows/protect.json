@@ -591,7 +591,7 @@
       "tests/unit/service/test_admin_api.py::test_a_peer_outside_the_matrix_is_refused_before_any_port",
       "tests/unit/service/test_admin_wire.py::test_peer_may_follows_the_matrix_and_never_admits_the_trader"
     ],
-    "note": "Plan payload (PLAN.md:1709). AMENDMENT 5 removed live.go from core.sock, so the fault is the peer matrix admitting the trader uid. Killing nodes: the plan's peer-matrix test (trader 1000 refused on every verb) on the real AdminApi, and the pure peer_may test. Related in-suite proof H3-M18."
+    "note": "Plan payload (PLAN.md:1709). AMENDMENT 5 removed live.go from core.sock, so the fault is the peer matrix admitting the trader uid. Killing nodes: the plan's peer-matrix test (trader 1000 refused on every verb) on the real AdminApi, and the pure peer_may test. Related in-suite proof H3-M18. H5 assembly: the hsuites area's in-suite M5-60 row (H3-M18 params) was merged into this RUN row; H3-M18 keeps its own IN_SUITE row."
   },
   {
     "id": "E17-VERB-BEYOND-LIST",
@@ -716,19 +716,6 @@
       "tests/contract/venue/test_fake_fidelity.py::test_ip_weight_is_shared_between_fapi_and_dapi"
     ],
     "note": "Meta mutation of the test-only FakeBinance (PLAN.md:1327-1334: 'must be killed by the fidelity file'), as an exact source anchor equivalent to the in-file monkeypatch witness test_meta_f07_actual_fidelity_witness_bites; killing node the witness that meta test calls."
-  },
-  {
-    "id": "M5-E14-CLOSE",
-    "group": "OTHER",
-    "fault": "the cap applied to an emergency close (tools.cap_applies true for every order)",
-    "kind": "RUN",
-    "module": "trader.execution.tools",
-    "anchor": "    return (\n        type(request) is OrderRequest\n        and not request.reduce_only\n",
-    "replacement": "    return type(request) is OrderRequest or (\n        type(request) is OrderRequest\n        and not request.reduce_only\n",
-    "killing": [
-      "tests/unit/execution/test_execution_tools.py::test_thin_book_entry_fills_at_or_below_the_cap_while_the_emergency_close_completes"
-    ],
-    "note": "E14 plan mutation without an M5 number (PLAN.md:1596). Receipt .cache/claude-85437152/r6/e14/mutation-run.log ('cap_applies for every order', KILLED by this node on the 2026-10-30 source); re-run on the current source here."
   },
   {
     "id": "SI6R-M19",

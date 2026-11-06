@@ -14,7 +14,11 @@ The order of one gate.write, each step refusing before the next one runs:
 3. a placement's client id is used once (G1, HSI2 "a replayed client id"; 4.4 no automatic
    retry): a PLACE whose client id the journal holds in any state but NOT_SENT, or that another
    gate.write is placing at this moment, is GUARD.ALLOWLIST (H1-D1). Only NOT_SENT (nothing
-   left: write.status NEVER_SENT) may be placed again under the same id;
+   left: write.status NEVER_SENT) may be placed again under the same id, plus G14 (6)'s one
+   plan-defined case: inside one gate.replace_stop, new_stop is placed once more after the
+   venue refused that very placement with its pinned two-stops refusal (the bridge's step (iii)
+   or the cancel-first placement), only while the journal's last row of the id is that 4xx
+   answer (``handle_move(again_after=...)``; a gate.write never carries it);
 4. G13 (cancels: CANCEL_UNKNOWN, CANCEL_TERMINAL, 3 per id a minute; then the buckets, OKX per
    instrument), checked and held as one ``RateBook.reserve`` so racing writes cannot both pass
    (H1-D2), and G18 with the lane chosen by the row: a cancel is CORE_REDUCE; a reduce-only
@@ -415,6 +419,30 @@ class GateWrite:
             self._events.record("JOURNAL_FAILED", {"venue": request.venue.value})
             raise GateWriteAbortedError("journal unreadable") from None
 
+    def _refused_before(
+        self, request: wire.WriteRequest, key: WriteKey, again_after: wire.GateOutcome | None
+    ) -> bool:
+        """G14 (6): whether this is new_stop's one placement again inside a gate.replace_stop.
+
+        ``again_after`` must be the venue's refusal (a 4xx SENT answer) of this same request,
+        and the journal's last row of ``key`` exactly that answer, with no other key of the
+        client id standing in any state but NOT_SENT. Anything unproven is False: a replay."""
+        if again_after is None:
+            return False
+        sent = again_after.sent
+        if (
+            again_after.outcome is not GateOutcomeKind.SENT
+            or sent is None
+            or again_after.request_id != request.request_id
+            or sent.status not in _HTTP_CLIENT_ERROR
+        ):
+            return False
+        try:
+            return self._journal.placement_refused(key, status=sent.status, body=sent.body)
+        except (JournalError, OSError):
+            self._events.record("JOURNAL_FAILED", {"venue": request.venue.value})
+            return False
+
     def _now_ms(self) -> int:
         return self._clock.monotonic_ns() // _NS_PER_MS
 
@@ -591,15 +619,30 @@ class GateWrite:
         return self._handle(request, role, None)
 
     def handle_move(
-        self, request: wire.WriteRequest, *, role: str, effect: GateEffect
+        self,
+        request: wire.WriteRequest,
+        *,
+        role: str,
+        effect: GateEffect,
+        again_after: wire.GateOutcome | None = None,
     ) -> wire.GateOutcome:
         """One step (the new stop, or the old stop's cancel) of a gate.replace_stop the guard
         has already decided as a whole (G14 (6)): the same order without a second guard call,
-        costed on the BACKSTOP lane of G18. Only gate/verbs.py ReplaceStop calls it."""
-        return self._handle(request, role, effect)
+        costed on the BACKSTOP lane of G18. Only gate/verbs.py ReplaceStop calls it.
+
+        ``again_after`` is the venue's answer to this same new_stop's placement earlier in the
+        move, which SI6's bridge found to be the pinned two-stops refusal: G14 (6) then places
+        new_stop once more (the bridge's step (iii), or the cancel-first placement). Its client
+        id is admitted again only while the journal's last row of it is that very refusal (4xx:
+        nothing of it stands); every other journaled state stays refused as a replay."""
+        return self._handle(request, role, effect, again_after)
 
     def _handle(
-        self, request: wire.WriteRequest, role: str, moved: GateEffect | None
+        self,
+        request: wire.WriteRequest,
+        role: str,
+        moved: GateEffect | None,
+        again_after: wire.GateOutcome | None = None,
     ) -> wire.GateOutcome:
         planned = self._plan(request, role, moved=moved)
         if isinstance(planned, GuardCode):
@@ -611,7 +654,9 @@ class GateWrite:
         if not self._claim(client_id):
             return refused(request.request_id, GuardCode.ALLOWLIST)
         try:
-            if self._placed_before(request, client_id):
+            if self._placed_before(request, client_id) and not self._refused_before(
+                request, plan.key, again_after
+            ):
                 return refused(request.request_id, GuardCode.ALLOWLIST)
             return self._limited(request, plan)
         finally:

@@ -1809,6 +1809,10 @@ class AccountOperationOwner:
                             **record.body(),
                             "at_utc_ns": self._clock.now_utc_ns(),
                             "stage": "UNKNOWN",
+                            # The original revocation intent remains in its predecessor.
+                            # Its stage-only fields cannot describe UNKNOWN history.
+                            "reason": None,
+                            "context_retirement": None,
                             "previous_operation_record_hash": original_entry.record_hash,
                             "result": None,
                         },

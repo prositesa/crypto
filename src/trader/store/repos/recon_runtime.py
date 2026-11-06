@@ -274,6 +274,15 @@ class NativeReconRepository:
                 }
                 if not set(image.entry_clients) <= entries:
                     raise RepositoryConflictError("RECON_PROTECTION_ENTRY_LINEAGE_CHANGED")
+                original_refs = {
+                    row.client_id: row.trade_ref
+                    for row in ownership.reservations
+                    if row.intent_id == image.intent_id
+                    and row.book is image.book
+                    and row.venue_id is image.venue_id
+                }
+                if not set(image.entry_clients) <= original_refs.keys():
+                    raise RepositoryConflictError("RECON_PROTECTION_RESERVATION_LINEAGE_REQUIRED")
                 fills = tuple(
                     row
                     for row in self._fills_pending(writer, image.book, image.venue_id)
@@ -281,7 +290,7 @@ class NativeReconRepository:
                 )
                 if (
                     not fills
-                    or any(row.trade_ref != intent.trade_ref for row in fills)
+                    or any(row.trade_ref != original_refs[row.client_id] for row in fills)
                     or sum((row.qty for row in fills), Decimal(0)) != image.filled_quantity
                 ):
                     raise RepositoryConflictError("RECON_PROTECTION_NATIVE_FILLS_REQUIRED")

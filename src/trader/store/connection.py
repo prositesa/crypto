@@ -18,7 +18,7 @@ stays on): the single writer task owns its thread.
 """
 
 import sqlite3
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from enum import StrEnum
 from pathlib import Path
@@ -445,6 +445,8 @@ class ReaderConnection:
         """Wrap an already configured connection. Use ``open`` instead of calling this."""
         self._settings = settings
         self._conn: sqlite3.Connection | None = conn
+        self._abort: Callable[[], None] | None = None
+        self._progress_error: Exception | None = None
 
     @classmethod
     def open(cls, settings: DatabaseSettings) -> Self:
@@ -501,21 +503,74 @@ class ReaderConnection:
             return _sqlite_error_code(exc) == sqlite3.SQLITE_AUTH
         return False
 
+    @contextmanager
+    def snapshot(self, check: Callable[[], None]) -> Iterator[None]:
+        """One cancellable read transaction; rollback bypasses the expired read check."""
+        conn = self._connection()
+        if self._abort is not None or _in_transaction(conn):
+            raise ValueError("READER_SNAPSHOT_NESTED")
+
+        def progress() -> int:
+            try:
+                check()
+            except Exception as error:  # noqa: BLE001 - re-raised unchanged by query
+                self._progress_error = error
+                return 1
+            return 0
+
+        check()
+        conn.execute("BEGIN")
+        self._abort = check
+        try:
+            conn.set_progress_handler(progress, 1000)
+            yield
+        finally:
+            try:
+                conn.set_progress_handler(None, 0)
+            except Exception:
+                self.close()
+                raise
+            finally:
+                self._abort = None
+                self._progress_error = None
+                if not self.closed and _in_transaction(conn):
+                    try:
+                        conn.execute("ROLLBACK")
+                    except Exception as rollback_error:
+                        try:
+                            self.close()
+                        except Exception as close_error:
+                            raise rollback_error from close_error
+                        raise
+
     def query(self, sql: str, params: Params = ()) -> list[Row]:
         """Run a read statement and return all rows.
 
         Raises:
             ReadOnlyViolationError: the statement is denied by the read-only authorizer.
         """
+        if self._abort is not None:
+            self._abort()
+        self._progress_error = None
         conn = self._connection()
         try:
             cursor = conn.execute(sql, params)
         except sqlite3.DatabaseError as exc:
+            if self._progress_error is not None:
+                raise self._progress_error from None
             if _is_authorization_error(exc):
                 raise ReadOnlyViolationError(f"read-only connection refused: {sql!r}") from exc
             raise
         try:
-            return [tuple(row) for row in cursor.fetchall()]
+            try:
+                rows = [tuple(row) for row in cursor.fetchall()]
+            except sqlite3.DatabaseError:
+                if self._progress_error is not None:
+                    raise self._progress_error from None
+                raise
+            if self._abort is not None:
+                self._abort()
+            return rows
         finally:
             cursor.close()
 

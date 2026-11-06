@@ -1,12 +1,14 @@
 """Additional real audit-chain verification/abort controls, independent of admin APIs."""
 
+import asyncio
 import sqlite3
 from contextlib import closing
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - fixture registration
-from trader.store import ReaderConnection, audit_db
+from trader.store import ReaderConnection, WriterConnection, audit_db
 from trader.store.audit_db import AuditContext, AuditHead, AuditIntegrityError, AuditLog
 from trader.store.writer_thread import WriterThread
 
@@ -126,3 +128,154 @@ def test_optional_check_never_bypasses_real_tampered_chain(
     assert (calls > 0) is use_check
     # Cache identity remains the original completed head, never the corrupt candidate.
     assert owner.call(lambda writer: audit_db._VERIFIED_HEADS[writer]) == latest
+
+
+def append_native(owner: WriterThread, action: str) -> AuditHead:
+    return owner.call(
+        lambda writer: AuditLog(writer, owner.clock).append(
+            action, {"observed": action}, AuditContext("SYSTEM", "test.audit_native_prefix")
+        ),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+
+
+async def native_snapshot_head(owner: WriterThread) -> AuditHead:
+    return await owner.read_snapshot(
+        lambda reader, check: AuditLog(reader, owner.clock, abort_check=check).verify_new(),
+        timeout_ms=500,
+    )
+
+
+@pytest.mark.parametrize("moment", ["before-read", "after-snapshot"])
+def test_native_prefix_does_not_hide_external_drop_restore_and_cookie_reset(
+    owner: WriterThread, monkeypatch: pytest.MonkeyPatch, moment: str
+) -> None:
+    append_native(owner, "ONE")
+    append_native(owner, "TWO")
+    latest = append_native(owner, "THREE")
+    assert asyncio.run(native_snapshot_head(owner)) == latest
+    changed = False
+
+    def damage() -> None:
+        nonlocal changed
+        if changed:
+            return
+        with closing(sqlite3.connect(owner.settings.path, autocommit=True)) as raw:
+            definition = raw.execute(
+                "SELECT sql FROM sqlite_master WHERE name='audit_log_no_update'"
+            ).fetchone()[0]
+            version = raw.execute("PRAGMA schema_version").fetchone()[0]
+            assert type(version) is int
+            raw.execute("BEGIN IMMEDIATE")
+            raw.execute("DROP TRIGGER audit_log_no_update")
+            raw.execute("UPDATE audit_log SET action='FORGED' WHERE seq=1")
+            raw.execute(definition)
+            raw.execute(f"PRAGMA schema_version={version}")
+            raw.execute("COMMIT")
+        changed = True
+
+    if moment == "before-read":
+        damage()
+        with pytest.raises(AuditIntegrityError):
+            asyncio.run(native_snapshot_head(owner))
+    else:
+        original = owner.observe_audit_prefix
+
+        def after_snapshot(deadline_ns: int, *, not_before_ns: int) -> object | None:
+            damage()  # Native reader schema query has already pinned the old WAL view.
+            return original(deadline_ns, not_before_ns=not_before_ns)
+
+        monkeypatch.setattr(owner, "observe_audit_prefix", after_snapshot)
+        assert asyncio.run(native_snapshot_head(owner)) == latest
+        with pytest.raises(AuditIntegrityError):
+            asyncio.run(native_snapshot_head(owner))
+    assert changed
+
+
+def test_native_prefix_never_publishes_rolled_back_authored_rows(owner: WriterThread) -> None:
+    first = append_native(owner, "COMMITTED")
+
+    def rollback(writer: WriterConnection) -> None:
+        with writer.transaction():
+            AuditLog(writer, owner.clock).append_pending(
+                "ROLLBACK", {"never": "committed"}, AuditContext("SYSTEM", "test.rollback-prefix")
+            )
+            raise RuntimeError("ROLLBACK_NATIVE_UNIT")
+
+    with pytest.raises(RuntimeError, match="ROLLBACK_NATIVE_UNIT"):
+        owner.call(rollback, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    assert asyncio.run(native_snapshot_head(owner)) == first
+    actual = append_native(owner, "AFTER_ROLLBACK")
+    assert actual.sequence == first.sequence + 1
+    assert asyncio.run(native_snapshot_head(owner)) == actual
+    assert owner.call(lambda writer: AuditLog(writer, owner.clock).verify()) == actual
+
+
+def test_native_prefix_newer_than_real_reader_snapshot_falls_back_to_whole_verification(
+    owner: WriterThread,
+) -> None:
+    first = append_native(owner, "OLD_VIEW")
+    with closing(ReaderConnection.open(owner.settings)) as reader, reader.snapshot(lambda: None):
+        assert AuditLog(reader, owner.clock).head() == first
+        latest = append_native(owner, "NEW_VIEW")
+        prefix = owner._audit_prefix
+        prefix.offer(reader)  # Deliberately later than this already-pinned old snapshot.
+        try:
+            prefix.confirm(
+                reader, owner.clock.monotonic_ns() + 500_000_000, owner.clock.monotonic_ns()
+            )
+            assert AuditLog(reader, owner.clock).verify_new() == first
+            assert latest.sequence == first.sequence + 1
+        finally:
+            prefix.release(reader)
+    assert asyncio.run(native_snapshot_head(owner)) == latest
+
+
+def test_native_prefix_refuses_a_real_foreign_reader_even_with_copied_settings(
+    owner: WriterThread,
+) -> None:
+    from trader.store import core_database_settings  # noqa: PLC0415 - actual second SQLite file
+
+    append_native(owner, "NATIVE")
+    directory = owner.settings.path.parent / "foreign-prefix"
+    directory.mkdir()
+    foreign = WriterThread(core_database_settings(directory), owner.clock)
+    try:
+        expected = append_native(foreign, "FOREIGN")
+        with closing(ReaderConnection.open(foreign.settings)) as reader:
+            reader._settings = (
+                owner.settings
+            )  # DATA attack; actual SQLite database_list stays foreign.
+            with reader.snapshot(lambda: None):
+                owner._audit_prefix.offer(reader)
+                assert reader.audit_prefix_owner is None
+                assert owner._audit_prefix.for_reader(reader) is None
+                assert AuditLog(reader, owner.clock).verify_new() == expected
+    finally:
+        foreign.close()
+
+
+def test_native_schema_epoch_observes_real_actions_without_weakening_audit_authorizer(
+    owner: WriterThread,
+) -> None:
+    from trader.store import StatementRefusedError  # noqa: PLC0415 - original public refusal
+
+    append_native(owner, "IMMUTABLE")
+    before = owner.call(lambda writer: writer.audit_schema_epoch)
+    owner.call(
+        lambda writer: writer.execute("CREATE TABLE native_prefix_probe(value INTEGER)"),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    owner.call(
+        lambda writer: writer.execute("DROP TABLE native_prefix_probe"),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    assert owner.call(lambda writer: writer.audit_schema_epoch) > before
+    for sql in ("UPDATE audit_log SET action='FORGED'", "DELETE FROM audit_log"):
+
+        def refused(writer: WriterConnection, statement: str = sql) -> None:
+            writer.execute(statement)
+
+        with pytest.raises(StatementRefusedError):
+            owner.call(refused, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    assert asyncio.run(native_snapshot_head(owner)).sequence == 1

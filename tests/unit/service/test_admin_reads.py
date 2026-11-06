@@ -7,29 +7,38 @@ from typing import cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_record
+from tests.unit.recon.test_compare import fill
 from tests.unit.store.conftest import clock as clock  # noqa: PLC0414 - fixture registration
 from tests.unit.store.conftest import data_dir as data_dir  # noqa: PLC0414 - fixture registration
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - fixture registration
 from tests.unit.store.support import timeout_s
 from tests.unit.store.test_amendments import observed
 from trader.admin.api.api import ReadResult
-from trader.store.audit_db import AuditLog
+from trader.store import audit_db, core_database_settings
+from trader.store.audit_db import AuditContext, AuditLog
+from trader.store.connection import WriterConnection
 from trader.store.journal_db import DbJournal
 from trader.store.migrate import paper_database_settings
 from trader.store.repos.admin import AdminReadError, AdminReadRepository
+from trader.store.repos.portfolio import PortfolioRepository
+from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
+from trader.sys.service.admin_composition import compose_admin
 from trader.sys.service.admin_reads import StoreAdminReads, _order
 from trader_domain.admin_wire import (
     AdminRequest,
+    FillsListRequest,
     JournalTailRequest,
     OrdersListRequest,
     ReadReply,
     encode_reply,
 )
-from trader_domain.clock import ManualClock
+from trader_domain.clock import ManualClock, SystemClock
 from trader_domain.health_wire import WireError
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_records import JsonObject
 
 
 def orders(limit: int = 5, book: RiskBook = RiskBook.LIVE) -> OrdersListRequest:
@@ -232,3 +241,71 @@ def test_full_frame_cap_refuses_actual_large_safe_order_rows(owner: WriterThread
     adapter = StoreAdminReads(owner, timeout_ms=int(timeout_s() * 1000))
     assert read(adapter, orders(500)) is None
     assert changes(owner) == before
+
+
+def test_real_service_long_committed_history_keeps_original_500ms_read_budget(
+    data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Real SystemClock/SQLite and actual AdminApi; no exchange or live authority."""
+
+    clock = SystemClock()
+    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    try:
+        runtime.open_writer(core_database_settings(data_dir), wait_for_dead_holder=True)
+        owner = runtime.core_writer
+        record = make_record(1)
+        DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(record)
+        owner.call(
+            lambda _writer: PortfolioRepository(owner).fill(fill(trade_id="long-history-fill")),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+
+        def seed(writer: WriterConnection) -> None:
+            audit = AuditLog(writer, clock)
+            with writer.transaction():
+                for index in range(20_000):
+                    audit.append_pending(
+                        "LONG_HISTORY",
+                        {"index": index},
+                        AuditContext("SYSTEM", "test.long-history"),
+                    )
+
+        owner.call(seed, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        original = audit_db._body
+        checked: list[object] = []
+
+        def rows(values: dict[str, object]) -> JsonObject:
+            checked.append(values["seq"])
+            return original(values)
+
+        monkeypatch.setattr(audit_db, "_body", rows)
+        api = compose_admin(runtime)
+        assert runtime.journal_timeout_ms == 500
+        before = changes(owner)
+
+        async def scenario() -> None:
+            order_reply = await api.handle(1002, orders())
+            fill_reply = await api.handle(
+                1002,
+                FillsListRequest(
+                    v=1, request_id="long-fill", verb="fills.list", book=RiskBook.LIVE, limit=5
+                ),
+            )
+            journal_reply = await api.handle(
+                1002, JournalTailRequest(v=1, request_id="long-audit", verb="journal.tail", limit=5)
+            )
+            assert isinstance(order_reply, ReadReply)
+            assert isinstance(fill_reply, ReadReply)
+            assert isinstance(journal_reply, ReadReply)
+            assert len(order_reply.rows) == 1
+            assert dict(order_reply.rows[0])["client_id"] == record.client_id
+            assert len(fill_reply.rows) == 1
+            assert dict(fill_reply.rows[0])["trade_id"] == "long-history-fill"
+            assert len(journal_reply.rows) == 5
+
+        asyncio.run(scenario())
+        assert len(checked) == 3  # Complete native anchor body once per real request.
+        assert len(set(checked)) == 1
+        assert changes(owner) == before
+    finally:
+        runtime.close()

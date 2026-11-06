@@ -8,12 +8,14 @@ from typing import Any
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.store.conftest import data_dir as data_dir  # noqa: PLC0414
 from tests.unit.store.support import timeout_s
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
 from trader.store.connection import ReaderConnection, WriterConnection
+from trader.store.journal_db import DbJournal
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.admin_composition import compose_admin
 from trader_domain.admin_wire import OrdersListRequest, ReadReply, RefusedReply
@@ -26,7 +28,7 @@ def runtime(data_dir: Path) -> Iterator[ExecutionStoreRuntime]:
     store = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=500)
     try:
         store.open_writer(core_database_settings(data_dir), wait_for_dead_holder=True)
-        store.journal.reserve(make_record())
+        DbJournal(store.core_writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(make_record())
         yield store
     finally:
         store.close()
@@ -154,7 +156,10 @@ def test_active_read_retires_without_late_result_and_writer_stays_usable(
                         await asyncio.sleep(0)
             assert handles == [ReaderConnection]
             if finish != "close":
-                await asyncio.to_thread(runtime.journal.reserve, make_record(2))
+                await asyncio.to_thread(
+                    DbJournal(runtime.core_writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve,
+                    make_record(2),
+                )
         finally:
             release.set()
             if not pending.cancelled():
@@ -204,7 +209,10 @@ def test_readonly_snapshot_keeps_audit_and_rows_together_during_real_commit(
         pending = asyncio.create_task(api.handle(1002, orders()))
         try:
             assert await asyncio.to_thread(entered.wait, timeout_s())
-            await asyncio.to_thread(runtime.journal.reserve, make_record(3))
+            await asyncio.to_thread(
+                DbJournal(runtime.core_writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve,
+                make_record(3),
+            )
         finally:
             release.set()
         first = await pending

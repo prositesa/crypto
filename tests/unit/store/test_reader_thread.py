@@ -12,8 +12,15 @@ from typing import Never, cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_record
-from trader.store import DatabaseSettings, ReaderConnection, ReadOnlyViolationError, Row
+from trader.store import (
+    DatabaseSettings,
+    ReaderConnection,
+    ReadOnlyViolationError,
+    Row,
+    WriterConnection,
+)
 from trader.store.journal_db import DbJournal
 from trader.store.migrate import MigrationError
 from trader.store.writer_thread import WriterClosedError, WriterThread
@@ -266,7 +273,10 @@ def test_operation_or_submit_errors_release_real_resources_and_recover(
         if fault == "submit":
             with pytest.raises(TimeoutError, match="UNAVAILABLE"):
                 await owner.read_snapshot(one, timeout_ms=500)
-            journal, record = DbJournal(owner, timeout_ms=500), make_record(12)
+            journal, record = (
+                DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
+                make_record(12),
+            )
             await asyncio.to_thread(journal.reserve, record)
             assert tuple(journal.load_keys()) == (record.key,)
             owner.close()
@@ -427,7 +437,7 @@ def test_native_thread_start_failure_after_enqueue_retires_only_reader_until_own
         assert calls == []
         assert owner._reader._active is None
         assert not owner._reader._admission.locked()
-        journal, record = DbJournal(owner, timeout_ms=500), make_record(13)
+        journal, record = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), make_record(13)
         await asyncio.to_thread(journal.reserve, record)
         assert tuple(journal.load_keys()) == (record.key,)
         owner.close()
@@ -443,5 +453,184 @@ def test_native_thread_start_failure_after_enqueue_retires_only_reader_until_own
             ) == [(1,)]
         finally:
             reopened.close()
+
+    asyncio.run(scenario())
+
+
+def test_held_financial_writer_does_not_consume_reader_budget_waiting_for_metadata(
+    owner: WriterThread,
+) -> None:
+    from trader.store.audit_db import AuditContext, AuditLog  # noqa: PLC0415 - actual audit path
+
+    expected = owner.call(
+        lambda writer: AuditLog(writer, owner.clock).append(
+            "ONE", {}, AuditContext("SYSTEM", "test.metadata-busy")
+        ),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    gate = Gate()
+
+    async def scenario() -> None:
+        blocked = asyncio.create_task(owner.run(lambda _writer: gate.pause()))
+        try:
+            await gate.started()
+            actual = await owner.read_snapshot(
+                lambda reader, check: AuditLog(reader, owner.clock, abort_check=check).verify_new(),
+                timeout_ms=500,
+            )
+            assert actual == expected
+            assert not gate.release.is_set()
+            assert not blocked.done()
+            assert owner._audit_future is None
+        finally:
+            gate.release.set()
+            await blocked
+        assert await owner.read_snapshot(one, timeout_ms=500) == [(41,)]
+
+    asyncio.run(scenario())
+
+
+def test_running_old_metadata_cannot_attest_a_later_snapshot(
+    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from trader.store import audit_db  # noqa: PLC0415 - transparent native codec instrumentation
+    from trader.store.audit_db import AuditContext, AuditLog  # noqa: PLC0415
+    from trader_domain.risk_records import JsonObject  # noqa: PLC0415
+
+    for action in ("ONE", "TWO", "THREE"):
+
+        def append_row(writer: WriterConnection, name: str = action) -> None:
+            AuditLog(writer, owner.clock).append(
+                name, {}, AuditContext("SYSTEM", "test.started-metadata")
+            )
+
+        owner.call(append_row, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    gate = Gate()
+    prefix = owner._audit_prefix
+    original_observe, original_body = prefix.observe, audit_db._body
+    checked: list[object] = []
+
+    def held() -> object | None:
+        gate.pause()  # The actual metadata worker has already marked itself started.
+        return original_observe()
+
+    def counted(values: dict[str, object]) -> JsonObject:
+        checked.append(values["seq"])
+        return original_body(values)
+
+    monkeypatch.setattr(prefix, "observe", held)
+    monkeypatch.setattr(audit_db, "_body", counted)
+
+    async def read_head() -> object:
+        return await owner.read_snapshot(
+            lambda reader, check: AuditLog(reader, owner.clock, abort_check=check).verify_new(),
+            timeout_ms=500,
+        )
+
+    async def scenario() -> None:
+        first = asyncio.create_task(read_head())
+        retained = None
+        try:
+            await gate.started()
+            first.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await first
+            await asyncio.to_thread(drained, owner)
+            retained = owner._audit_future
+            assert retained is not None
+            assert not retained.done()
+            # Independent original full verification remains usable. A running
+            # observation from the old snapshot supplies no freshness authority.
+            assert await read_head() is not None
+            assert len(checked) == 3
+            assert owner._audit_future is retained
+            assert not retained.done()
+        finally:
+            gate.release.set()
+            if not first.done():
+                first.cancel()
+            await asyncio.gather(first, return_exceptions=True)
+            await asyncio.to_thread(drained, owner)
+        assert retained is not None
+        assert await asyncio.to_thread(retained.result, 5) is None
+        monkeypatch.setattr(prefix, "observe", original_observe)
+        checked.clear()
+        assert await read_head() is not None
+        assert len(checked) == 1
+
+    asyncio.run(scenario())
+
+
+def test_prestart_metadata_pause_coalesces_canceled_readers_into_one_owned_future(
+    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DATA scheduler pause before the real metadata observer's first instruction."""
+    from trader.store.audit_db import AuditContext, AuditLog  # noqa: PLC0415
+
+    expected = owner.call(
+        lambda writer: AuditLog(writer, owner.clock).append(
+            "ONE", {}, AuditContext("SYSTEM", "test.metadata-coalesce")
+        ),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    gate, requested = Gate(), threading.Event()
+    original_worker, original_request = owner._observe_audit_prefix, owner.observe_audit_prefix
+
+    def prestart(started: threading.Event) -> object | None:
+        gate.pause()
+        return original_worker(started)
+
+    def notified(deadline_ns: int, *, not_before_ns: int) -> object | None:
+        requested.set()
+        return original_request(deadline_ns, not_before_ns=not_before_ns)
+
+    monkeypatch.setattr(owner, "_observe_audit_prefix", prestart)
+    monkeypatch.setattr(owner, "observe_audit_prefix", notified)
+
+    async def scenario() -> None:
+        retained = None
+        tasks: list[asyncio.Task[object]] = []
+        try:
+            for _index in range(3):
+                requested.clear()
+                task = asyncio.create_task(
+                    owner.read_snapshot(
+                        lambda reader, check: AuditLog(
+                            reader, owner.clock, abort_check=check
+                        ).verify_new(),
+                        timeout_ms=20,
+                    )
+                )
+                tasks.append(task)
+                assert await asyncio.to_thread(requested.wait, 5)
+                await gate.started()
+                task.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+                await asyncio.to_thread(drained, owner)
+                if retained is None:
+                    retained = owner._audit_future
+                assert retained is not None
+                assert owner._audit_future is retained
+                assert not retained.done()
+        finally:
+            gate.release.set()
+            for pending in tasks:
+                if not pending.done():
+                    pending.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+            await asyncio.to_thread(drained, owner)
+        assert retained is not None
+        assert await asyncio.to_thread(retained.result, 5) is None
+        monkeypatch.setattr(owner, "_observe_audit_prefix", original_worker)
+        actual = await owner.read_snapshot(
+            lambda reader, check: AuditLog(reader, owner.clock, abort_check=check).verify_new(),
+            timeout_ms=500,
+        )
+        assert actual == expected
+        current = owner._audit_future
+        assert current is not None
+        assert current is not retained
+        assert current.done()
 
     asyncio.run(scenario())

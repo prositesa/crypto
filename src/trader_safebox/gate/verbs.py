@@ -33,9 +33,11 @@ Every payload is a closed schema: exactly the named keys, of the named types.
   the venue answers place-first with its pinned two-stops refusal (the U8 code, pinned as data
   by SI6's ``ReplaceBridge``), Binance runs the zero-gap BRIDGE and other venues cancel first
   (Kraken's branch stays OFF, RS-KR); either places new_stop once more under its own client id,
-  the one re-placement gate.write's used-once rule (H1-D1) admits, and only while the journal's
-  last row of the id is that refusal. Any other refused placement answers NOT_MOVED and both
-  stops stay. SI6's B1 hears how every move ended before the lock is released.
+  the one re-placement gate.write's used-once rule (H1-D1) admits: the gate itself reads the
+  answer with the same pinned data (sbx composes the shell as its ``TwoStopsRefusal``), only
+  while the journal's last row of the id is that refusal, and once. Any other refused
+  placement answers NOT_MOVED and both stops stay. SI6's B1 hears how every move ended before
+  the lock is released.
 - halt and venue.stop: portal, deploy and root directly; core only when it forwards one of his
   presses (payload {"source_verb"}: live.stop or emergency.stop for halt, venue.stop for
   venue.stop). Recorded with the actor, the source peer and the source verb (stops.py).
@@ -575,8 +577,9 @@ class ReplaceStop:
                 "result": "CANCEL_FAILED",
             }
             return failed, refused_place
-        # (iii) new_stop once more, under its own id: the venue refused it above (H1-D1 admits
-        # exactly this re-placement while the journal's last row of the id is that refusal).
+        # (iii) new_stop once more, under its own id: the venue refused it above with the
+        # pinned two-stops refusal (H1-D1 admits exactly this re-placement, once, while the
+        # journal's last row of the id is that refusal; the gate checks the pinned data itself).
         placed = self._pipeline.handle_move(
             new_stop, role=role, effect=effect, again_after=refused_place
         )
@@ -609,7 +612,7 @@ class ReplaceStop:
         sends ONE read: a whole VALID_STOP cover of ours is adopted (MOVE_NOT_APPLIED, no retry);
         otherwise, and on any other error, a reduce-only close of the whole position (gfl).
         ``refused_place`` is the venue's two-stops refusal of new_stop's first placement: it is
-        placed once more under its own id (H1-D1 admits exactly this re-placement)."""
+        placed once more under its own id (H1-D1 admits exactly this re-placement, once)."""
         symbol = new_stop.params.get("symbol") or new_stop.params.get("instId") or ""
         cancelled = self._pipeline.handle_move(cancel, role=role, effect=effect)
         if not _sent_2xx(cancelled):

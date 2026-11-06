@@ -17,8 +17,11 @@ The order of one gate.write, each step refusing before the next one runs:
    left: write.status NEVER_SENT) may be placed again under the same id, plus G14 (6)'s one
    plan-defined case: inside one gate.replace_stop, new_stop is placed once more after the
    venue refused that very placement with its pinned two-stops refusal (the bridge's step (iii)
-   or the cancel-first placement), only while the journal's last row of the id is that 4xx
-   answer (``handle_move(again_after=...)``; a gate.write never carries it);
+   or the cancel-first placement; ``handle_move(again_after=...)``, a gate.write never carries
+   it). The gate proves that case itself: the answer must be the two-stops refusal by SI6's
+   pinned data (the U8 code, Kraken's KR24 D4 status; the ``TwoStopsRefusal`` seam), the
+   journal's last row of the id exactly that 4xx answer, and the key not admitted again before
+   (once: a later identical refusal of the re-placement admits nothing more);
 4. G13 (cancels: CANCEL_UNKNOWN, CANCEL_TERMINAL, 3 per id a minute; then the buckets, OKX per
    instrument), checked and held as one ``RateBook.reserve`` so racing writes cannot both pass
    (H1-D2), and G18 with the lane chosen by the row: a cancel is CORE_REDUCE; a reduce-only
@@ -212,6 +215,14 @@ class NoView:
         return None
 
 
+class TwoStopsRefusal(Protocol):
+    """SI6's pinned two-stops refusal (4.5 G14 (6), QR2-08: Binance's U8 code; Kraken's KR24 D4
+    status, none until U-KR-30 pins it) as data: the one venue answer after which a
+    gate.replace_stop places its new_stop once more. The guard shell is composed as it."""
+
+    def two_stops_refused(self, venue: Venue, placed: wire.GateOutcome) -> bool: ...
+
+
 class Guard(Protocol):
     def decide(
         self, request: wire.WriteRequest, canonical: venues.CanonicalRequest
@@ -261,6 +272,16 @@ def _reduce_only(request: wire.WriteRequest) -> bool:
 _ENTRY_RETRY_MS: Final = 1_000
 _HTTP_OK: Final = range(200, 300)
 _HTTP_CLIENT_ERROR: Final = range(400, 500)
+
+
+def _refusal_ended(outcome: wire.GateOutcome) -> bool:
+    """Whether a re-placement's answer left a journal row no later ``again_after`` can match:
+    SENT with a 2xx or 5xx status, or a FAULT (its FAULT row, or NOT_SENT after CONNECT). A 4xx
+    answer, or a REFUSED or NOT_READY that may have written no row, can leave the key's last row
+    a refusal: the key then stays in ``GateWrite._placed_again``."""
+    if outcome.outcome is GateOutcomeKind.FAULT:
+        return True
+    return outcome.sent is not None and outcome.sent.status not in _HTTP_CLIENT_ERROR
 
 
 def _placed(outcome: wire.GateOutcome) -> bool | None:
@@ -384,7 +405,10 @@ class GateWrite:
         events: Events,
         clock: Clock,
         entries: SignedEntries | None = None,
+        two_stops: TwoStopsRefusal | None = None,
     ) -> None:
+        """``two_stops`` is SI6's pinned two-stops refusal (sbx composes the guard shell); without
+        it no client id is ever placed again (G14 (6)'s re-placement needs the shell's bridge)."""
         self._journal = journal
         self._clocks = clocks
         self._weights = weights
@@ -395,8 +419,12 @@ class GateWrite:
         self._events = events
         self._clock = clock
         self._entries = entries
+        self._two_stops = two_stops
         self._placing: set[str] = set()
         """The client ids a gate.write is placing now (claimed before the journal is read)."""
+        self._placed_again: set[WriteKey] = set()
+        """The keys whose one G14 (6) re-placement was admitted while their last journal row may
+        still read as that refusal (``_refusal_ended``): a second ``again_after`` is a replay."""
         self._placing_lock = threading.Lock()
 
     def _claim(self, client_id: str) -> bool:
@@ -424,10 +452,13 @@ class GateWrite:
     ) -> bool:
         """G14 (6): whether this is new_stop's one placement again inside a gate.replace_stop.
 
-        ``again_after`` must be the venue's refusal (a 4xx SENT answer) of this same request,
-        and the journal's last row of ``key`` exactly that answer, with no other key of the
-        client id standing in any state but NOT_SENT. Anything unproven is False: a replay."""
-        if again_after is None:
+        ``again_after`` must be the venue's refusal (a 4xx SENT answer) of this same request
+        that SI6's pinned data reads as the two-stops refusal (``TwoStopsRefusal``; any other
+        error, -2021 say, goes to the gfl close and is never placed again), the journal's last
+        row of ``key`` exactly that answer, with no other key of the client id standing in any
+        state but NOT_SENT, and ``key`` not admitted again before (once). The caller holds the
+        client id's claim. Anything unproven is False: a replay."""
+        if again_after is None or self._two_stops is None:
             return False
         sent = again_after.sent
         if (
@@ -435,13 +466,21 @@ class GateWrite:
             or sent is None
             or again_after.request_id != request.request_id
             or sent.status not in _HTTP_CLIENT_ERROR
+            or not self._two_stops.two_stops_refused(request.venue, again_after)
         ):
             return False
+        with self._placing_lock:
+            if key in self._placed_again:
+                return False
         try:
-            return self._journal.placement_refused(key, status=sent.status, body=sent.body)
+            refused_now = self._journal.placement_refused(key, status=sent.status, body=sent.body)
         except (JournalError, OSError):
             self._events.record("JOURNAL_FAILED", {"venue": request.venue.value})
             return False
+        if refused_now:
+            with self._placing_lock:
+                self._placed_again.add(key)
+        return refused_now
 
     def _now_ms(self) -> int:
         return self._clock.monotonic_ns() // _NS_PER_MS
@@ -633,8 +672,9 @@ class GateWrite:
         ``again_after`` is the venue's answer to this same new_stop's placement earlier in the
         move, which SI6's bridge found to be the pinned two-stops refusal: G14 (6) then places
         new_stop once more (the bridge's step (iii), or the cancel-first placement). Its client
-        id is admitted again only while the journal's last row of it is that very refusal (4xx:
-        nothing of it stands); every other journaled state stays refused as a replay."""
+        id is admitted again only when the gate's own ``TwoStopsRefusal`` reads that answer as
+        the pinned refusal, while the journal's last row of it is that very refusal (4xx:
+        nothing of it stands), and once per key; every other state stays refused as a replay."""
         return self._handle(request, role, effect, again_after)
 
     def _handle(
@@ -654,11 +694,15 @@ class GateWrite:
         if not self._claim(client_id):
             return refused(request.request_id, GuardCode.ALLOWLIST)
         try:
-            if self._placed_before(request, client_id) and not self._refused_before(
-                request, plan.key, again_after
-            ):
+            if not self._placed_before(request, client_id):
+                return self._limited(request, plan)
+            if not self._refused_before(request, plan.key, again_after):
                 return refused(request.request_id, GuardCode.ALLOWLIST)
-            return self._limited(request, plan)
+            outcome = self._limited(request, plan)
+            if _refusal_ended(outcome):
+                with self._placing_lock:
+                    self._placed_again.discard(plan.key)
+            return outcome
         finally:
             self._unclaim(client_id)
 

@@ -7,8 +7,11 @@ GUARD.RATE retry racing the original"). The two defects were found by the non-au
 (reproducers .cache/hardening/h1/defects/gate_replayed_client_id.py and gate_cancel_rate_race.py);
 the scenarios below are those reproducers as regression tests. The one re-placement the plan
 defines (4.5 G14 (6): gate.replace_stop places new_stop again after the venue's pinned
-two-stops refusal, in the bridge's step (iii) or cancel-first) is admitted exactly while the
-journal's last row of the id is that refusal; every other journaled state stays a replay.
+two-stops refusal, in the bridge's step (iii) or cancel-first) is admitted exactly when the
+gate's own pinned data (SI6's U8 code, the ``TwoStopsRefusal`` seam) reads the first answer as
+that refusal, while the journal's last row of the id is that refusal, and once per key; every
+other journaled state, and every other 4xx (-2021 goes to the gfl close, never a retry), stays
+a replay.
 
 Every race is driven by the test's own threads and events (a journal that holds one INTENT row
 until it is released, or a barrier): no sleep and no host clock. Each fix is also shown to be
@@ -18,6 +21,7 @@ disk) and require the same scenario to show the old defect again.
 
 import dataclasses
 import functools
+import json
 import sys
 import threading
 from collections.abc import Callable
@@ -43,6 +47,7 @@ from trader_safebox.gate.server import (
     Delivered,
     GateWrite,
     GateWriteAbortedError,
+    TwoStopsRefusal,
     Undelivered,
 )
 from trader_safebox.gate.weight import (
@@ -527,8 +532,47 @@ def test_a_cancel_refused_by_g18_holds_no_cancel_count(tmp_path: Path) -> None:
 # G14 (6): gate.replace_stop places its new_stop once more after the venue refused it
 # ---------------------------------------------------------------------------------------------
 
+TWO_STOPS_CODE = -4999
 TWO_STOPS = Delivered(400, {}, b'{"code":-4999,"msg":"uniqueness"}')
 """The venue's refusal of new_stop's first placement (SI6's bridge pins the U8 code)."""
+OTHER_REFUSALS: dict[str, Delivered] = {
+    "would-trigger-2021": Delivered(400, {}, b'{"code":-2021,"msg":"would immediately trigger"}'),
+    "rejected-2010": Delivered(400, {}, b'{"code":-2010,"msg":"rejected"}'),
+    "timeout-408": Delivered(408, {}, b'{"code":-1007,"msg":"timeout"}'),
+}
+"""4xx first answers that are not the pinned two-stops refusal: G14 (6) closes (gfl), never
+places new_stop again (4.4 no automatic retry)."""
+
+
+class PinnedTwoStops:
+    """The gate's ``TwoStopsRefusal`` as sbx composes it (the guard shell's pinned U8 data):
+    here TWO_STOPS_CODE on Binance only."""
+
+    def two_stops_refused(self, venue: Venue, placed: wire.GateOutcome) -> bool:
+        if venue is not Venue.BINANCE or placed.sent is None:
+            return False
+        try:
+            answer = json.loads(placed.sent.body)
+        except ValueError:
+            return False
+        return isinstance(answer, dict) and answer.get("code") == TWO_STOPS_CODE
+
+
+class AnyRefusal:
+    """The mutant's predicate: every 4xx reads as the two-stops refusal (7ec1cc16a's gate)."""
+
+    def two_stops_refused(self, venue: Venue, placed: wire.GateOutcome) -> bool:  # noqa: ARG002
+        return True
+
+
+class NeverHeld(set[WriteKey]):
+    """The mutant's ``_placed_again``: it never remembers an admitted re-placement."""
+
+    def __contains__(self, key: object) -> bool:
+        return False
+
+
+PINNED = PinnedTwoStops()
 MAY_STAND: dict[str, Delivered | Undelivered] = {
     "sent-2xx": Delivered(200, {}, b'{"ok":true}'),
     "sent-5xx": Delivered(503, {}, b'{"code":-1007}'),
@@ -539,10 +583,10 @@ MAY_STAND: dict[str, Delivered | Undelivered] = {
 
 
 def first_move(
-    root: Path, answer: Delivered | Undelivered
+    root: Path, answer: Delivered | Undelivered, two_stops: TwoStopsRefusal | None = PINNED
 ) -> tuple[Gate, wire.WriteRequest, wire.GateOutcome]:
     """new_stop's first placement inside a gate.replace_stop, answered ``answer``."""
-    gate = make_gate(root, guard=ReducingGuard())
+    gate = make_gate(root, guard=ReducingGuard(), two_stops=two_stops)
     gate.dispatcher.answer = answer
     request = reduce_close(own_id("stp", 50))
     first = gate.pipeline.handle_move(request, role="core", effect=GateEffect.RISK_REDUCING)
@@ -565,6 +609,7 @@ def test_a_move_places_its_refused_new_stop_once_more(tmp_path: Path) -> None:
     assert len(gate.dispatcher.sent) == 2
     assert journal_rows(tmp_path) == rows + 2  # INTENT before the signature, then SENT
     assert gate.pipeline._placing == set()
+    assert gate.pipeline._placed_again == set()  # its 2xx row ends the refusal in the journal
     # Placed now: neither the same refusal, nor a new move, nor a gate.write places it again.
     for replay in (
         move_again(gate, request, first),
@@ -592,6 +637,9 @@ def test_a_move_admits_only_the_refusal_the_journal_holds(tmp_path: Path) -> Non
     for forged in (
         dataclasses.replace(first, request_id="OTHER"),
         dataclasses.replace(first, sent=dataclasses.replace(first.sent, body='{"code":-2010}')),
+        dataclasses.replace(  # the pinned code, but not the body the journal holds
+            first, sent=dataclasses.replace(first.sent, body='{"code":-4999,"msg":"forged"}')
+        ),
         dataclasses.replace(first, sent=dataclasses.replace(first.sent, status=401)),
     ):
         assert code_of(move_again(gate, request, forged))[0] is GuardCode.ALLOWLIST
@@ -618,10 +666,73 @@ def test_a_folded_refusal_is_read_back_from_its_day_file(tmp_path: Path) -> None
     )  # fmt: skip
     gate.journal.sync()  # the refusal's day is folded into the index and forgotten in memory
     gate.journal.close()
-    gate = make_gate(tmp_path, clock=clock, guard=ReducingGuard())  # exchange clocks known now
+    gate = make_gate(tmp_path, clock=clock, guard=ReducingGuard(), two_stops=PINNED)
     assert request.client_id not in {key.client_id for key in gate.journal._recent}
     assert move_again(gate, request, first).outcome is GateOutcomeKind.SENT
     assert len(gate.dispatcher.sent) == 1
+
+
+@pytest.mark.parametrize("answer_name", sorted(OTHER_REFUSALS))
+def test_a_move_never_places_again_after_any_other_refusal(
+    answer_name: str, tmp_path: Path
+) -> None:
+    gate, request, first = first_move(tmp_path, OTHER_REFUSALS[answer_name])
+    assert first.sent is not None
+    key = WriteKey("BINANCE", "USD_M", "BTCUSDT", request.client_id)
+    # The journal holds exactly that refusal: only the gate's pinned data refuses it.
+    assert gate.journal.placement_refused(key, status=first.sent.status, body=first.sent.body)
+    rows = journal_rows(tmp_path)
+    assert code_of(move_again(gate, request, first)) == (
+        GuardCode.ALLOWLIST, RefusalKind.CATEGORICAL, None,
+    )  # fmt: skip
+    assert len(gate.dispatcher.sent) == 1  # zero bytes for the re-placement
+    assert journal_rows(tmp_path) == rows  # and no journal row
+    assert gate.pipeline._placed_again == set()
+
+
+def test_a_gate_without_the_pinned_refusal_places_no_id_again(tmp_path: Path) -> None:
+    gate, request, first = first_move(tmp_path, TWO_STOPS, two_stops=None)
+    rows = journal_rows(tmp_path)
+    assert code_of(move_again(gate, request, first))[0] is GuardCode.ALLOWLIST
+    assert len(gate.dispatcher.sent) == 1
+    assert journal_rows(tmp_path) == rows
+
+
+def test_the_re_placement_is_admitted_once_even_when_refused_alike(tmp_path: Path) -> None:
+    gate, request, first = first_move(tmp_path, TWO_STOPS)
+    gate.dispatcher.answer = TWO_STOPS  # B1's stop won the race: the uniqueness error again
+    second = move_again(gate, request, first)
+    assert second.sent is not None
+    assert (second.outcome, second.sent.status, second.sent.body) == (
+        GateOutcomeKind.SENT, 400, TWO_STOPS.body.decode(),
+    )  # fmt: skip
+    key = WriteKey("BINANCE", "USD_M", "BTCUSDT", request.client_id)
+    # The journal's last row reads as that refusal once more; only the gate's once refuses.
+    assert gate.journal.placement_refused(key, status=400, body=second.sent.body)
+    assert gate.pipeline._placed_again == {key}
+    rows = journal_rows(tmp_path)
+    for after in (first, second):
+        assert code_of(move_again(gate, request, after)) == (
+            GuardCode.ALLOWLIST, RefusalKind.CATEGORICAL, None,
+        )  # fmt: skip
+    assert len(gate.dispatcher.sent) == 2  # zero bytes for a third placement
+    assert journal_rows(tmp_path) == rows  # and no journal row
+    assert gate.pipeline._placing == set()
+
+
+def test_a_re_placement_that_never_left_keeps_its_one_admission(tmp_path: Path) -> None:
+    gate, request, first = first_move(tmp_path, TWO_STOPS)
+    gate.dispatcher.is_ready = False
+    rows = journal_rows(tmp_path)
+    unready = move_again(gate, request, first)
+    assert (unready.outcome, unready.not_ready) == (
+        GateOutcomeKind.NOT_READY, NotReadyReason.KEY_MISSING,
+    )  # fmt: skip
+    assert journal_rows(tmp_path) == rows  # the journal's last row is still the refusal
+    gate.dispatcher.is_ready = True
+    assert code_of(move_again(gate, request, first))[0] is GuardCode.ALLOWLIST
+    assert len(gate.dispatcher.sent) == 1
+    assert journal_rows(tmp_path) == rows
 
 
 # ---------------------------------------------------------------------------------------------
@@ -650,6 +761,22 @@ def test_mutant_without_the_refusal_check_places_a_standing_id_again(
     )  # fmt: skip
     assert move_again(gate, request, first).outcome is GateOutcomeKind.SENT
     assert len(gate.dispatcher.sent) == 2  # a standing id placed again under the move's pass
+
+
+def test_mutant_without_the_pinned_refusal_places_a_2021_refusal_again(tmp_path: Path) -> None:
+    gate, request, first = first_move(tmp_path, OTHER_REFUSALS["would-trigger-2021"])
+    gate.pipeline._two_stops = AnyRefusal()  # the gate trusts any journaled 4xx (7ec1cc16a)
+    assert move_again(gate, request, first).outcome is GateOutcomeKind.SENT
+    assert len(gate.dispatcher.sent) == 2  # a -2021 refusal placed again: a retry
+
+
+def test_mutant_without_once_places_a_refused_re_placement_a_third_time(tmp_path: Path) -> None:
+    gate, request, first = first_move(tmp_path, TWO_STOPS)
+    gate.pipeline._placed_again = NeverHeld()
+    gate.dispatcher.answer = TWO_STOPS
+    assert move_again(gate, request, first).outcome is GateOutcomeKind.SENT
+    assert move_again(gate, request, first).outcome is GateOutcomeKind.SENT
+    assert len(gate.dispatcher.sent) == 3  # the same id placed a third time
 
 
 def test_mutant_without_the_claim_sends_a_concurrent_replay_twice(

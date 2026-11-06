@@ -56,9 +56,11 @@ NO_DATABASE_PACKAGES = ("trader_shim", "trader_harness", "trader_lab")
 # looks up sha256(cookie) in sbox.db.device itself"; 4.18 "sbox.db (/data/sb/state/sbox.db on
 # trader-sbox's private data mount (SF-P), sbox 0700, hash chain)" with its "journal index" and
 # "sbox journal"; task SI5 Perf "the sbox.db WAL commit included"; 4.18 table s_star "written
-# with synchronous=FULL in the backstop thread, off the gate.write path" (QR2-09, task SI6). Each
-# file is pinned with its exact number of openers, so a new opener anywhere in trader_safebox, or
-# one more in these files, is a violation.
+# with synchronous=FULL in the backstop thread, off the gate.write path" (QR2-09, task SI6); 4.18
+# "device (sha256 of each device cookie), pair_request, phrase, approval" with 4.8 "Pairing" (task
+# SI8: sbox keeps the pending pairing requests beside sbox.db.device). Each file is pinned with its
+# exact number of openers, so a new opener anywhere in trader_safebox, or one more in these files,
+# is a violation.
 SAFE_BOX_OWN_DATABASE_OPENERS = {
     SRC
     / "trader_safebox"
@@ -68,6 +70,7 @@ SAFE_BOX_OWN_DATABASE_OPENERS = {
     SRC / "trader_safebox" / "gate" / "attest.py": 1,  # SI6A existing owned sbox.db DATA receipts
     SRC / "trader_safebox" / "gate" / "bench.py": 2,  # SI5 Perf: its sbox.db commit and 1 s tick
     SRC / "trader_safebox" / "guard" / "backstops.py": 1,  # SI6: sbox.db s_star (QR2-09, 4.18)
+    SRC / "trader_safebox" / "approve" / "pairing.py": 1,  # SI8: sbox.db pair_request (4.8, 4.18)
 }
 CORE_DATABASE_NAMES = ("core.db", "market.db")
 

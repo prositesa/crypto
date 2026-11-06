@@ -14,6 +14,12 @@ Every request's payload is {"args": {...}, "cookie": <the raw device cookie>}. T
 runs before anything else; a mismatch answers {"refused": "DEVICE"} and records SECURITY_EVENT.
 The other verbs of sbweb's row (keys, his numbers, trading, the pipeline, devices, pairing) are
 their own tasks (SI7, SI8): with no handler the connection closes with no answer.
+
+SI8 adds the pairing verbs, served WITHOUT a device (payload {"args": {...}} only, the
+``no_device`` table of ``serve_web``: approve/pairing.py), the device lifetime (180 days from
+pair.finish, 4.8), the device listing and removal, and the composed view sections
+(``WebActs(sections=...)``): sbox answers each section itself, and header (his phrase) only after
+the device check above.
 """
 
 import hashlib
@@ -26,7 +32,7 @@ from types import MappingProxyType
 from typing import Final, cast
 
 from trader_safebox.gate.admission import AcceptedConnection, AdmissionError
-from trader_safebox.gate.conn import FrameError, read_request, send_answer
+from trader_safebox.gate.conn import FrameError, Request, read_request, send_answer
 from trader_safebox.gate.server import ConnectionHandler, Events
 from trader_safebox.gate.stops import ALL_VENUES, Stops, UnstableLatch
 from trader_safebox.ledger import LedgerError, LedgerTransaction
@@ -47,6 +53,10 @@ VIEW_SECTIONS: Final = frozenset(
 COOKIE_MAX: Final = 256
 DEVICE_LIFETIME_NS: Final = 180 * 24 * 60 * 60 * 1_000_000_000
 _MAX_STAMP: Final = (1 << 63) - 1
+NO_DEVICE_VERBS: Final = frozenset({"pair.start", "pair.status", "pair.finish"})
+"""4.4: the only web.sock verbs served without a device (peers.toml no_device_verbs)."""
+DEVICE_TTL_NS: Final = 180 * 86_400 * 1_000_000_000
+"""4.8: the device cookie lives 180 days."""
 RELEASE_ID_MAX: Final = 64
 _SCHEMA: Final = (
     "CREATE TABLE IF NOT EXISTS device ("
@@ -57,6 +67,7 @@ WebHandler = Callable[[Mapping[str, object]], Mapping[str, object] | None]
 LeaseWebHandler = Callable[
     [AcceptedConnection, str, Mapping[str, object]], Mapping[str, object] | None
 ]
+SectionView = Callable[[Mapping[str, object]], Mapping[str, object] | None]
 
 
 class DeviceError(ValueError):
@@ -102,18 +113,50 @@ class Devices:
                 (cookie_sha(cookie), label, now_ns),
             )
 
-    def known(self, cookie: object) -> bool:
+    def known(self, cookie: object, now_ns: int | None = None) -> bool:
+        """A paired, not removed device; with ``now_ns`` also one younger than 180 days."""
         if type(cookie) is not str or not 0 < len(cookie) <= COOKIE_MAX or not cookie.isascii():
             return False
         with self._lock:
             try:
                 found = self._db.execute(
-                    "SELECT 1 FROM device WHERE sha = ? AND removed_ns IS NULL",
+                    "SELECT added_ns FROM device WHERE sha = ? AND removed_ns IS NULL",
                     (cookie_sha(cookie),),
                 ).fetchone()
             except sqlite3.Error:
                 return False
-        return found is not None
+        if found is None:
+            return False
+        return now_ns is None or now_ns < int(found[0]) + DEVICE_TTL_NS
+
+    def listing(self, now_ns: int) -> list[dict[str, object]]:
+        """The paired devices in force: {id, label, added_ns, expires_ns}; never a hash."""
+        with self._lock:
+            try:
+                rows = self._db.execute(
+                    "SELECT rowid, label, added_ns FROM device WHERE removed_ns IS NULL "
+                    "AND added_ns > ? ORDER BY added_ns",
+                    (now_ns - DEVICE_TTL_NS,),
+                ).fetchall()
+            except sqlite3.Error:
+                raise DeviceError("device store unavailable") from None
+        return [
+            {"id": int(row[0]), "label": str(row[1]), "added_ns": int(row[2]),
+             "expires_ns": int(row[2]) + DEVICE_TTL_NS}
+            for row in rows
+        ]  # fmt: skip
+
+    def remove(self, device_id: int, now_ns: int) -> bool:
+        """device.remove: True when a device in force was removed."""
+        with self._lock:
+            try:
+                done = self._db.execute(
+                    "UPDATE device SET removed_ns = ? WHERE rowid = ? AND removed_ns IS NULL",
+                    (now_ns, device_id),
+                ).rowcount
+            except sqlite3.Error:
+                raise DeviceError("device store unavailable") from None
+        return done == 1
 
     def require_in(
         self, transaction: LedgerTransaction, cookie: object, now_ns: int
@@ -182,11 +225,20 @@ class WebActs:
     """The SI5 verbs of web.sock, each after the device check."""
 
     def __init__(
-        self, stops: Stops, unstable: UnstableLatch, *, pass_freeze: Callable[[], None]
+        self,
+        stops: Stops,
+        unstable: UnstableLatch,
+        *,
+        pass_freeze: Callable[[], None],
+        sections: Mapping[str, SectionView] | None = None,
     ) -> None:
         self._stops = stops
         self._unstable = unstable
         self._pass_freeze = pass_freeze
+        composed = dict(sections or {})
+        if not set(composed) <= VIEW_SECTIONS - {"venue"}:
+            raise ValueError("unknown view section")
+        self._sections = MappingProxyType(composed)
 
     def handlers(self) -> Mapping[str, WebHandler]:
         return MappingProxyType(
@@ -219,7 +271,10 @@ class WebActs:
                 "v": venue.value,
                 "venue_switch": self._stops.switch(venue).value,
             }
-        # The other sections read data of later tasks (SI7, SI8, SI23): not available yet.
+        composed = self._sections.get(section)
+        if composed is not None:
+            return composed(args)
+        # A section whose data is not composed yet (a later task's): not available.
         return {"available": False, "section": section}
 
     def halt(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
@@ -259,6 +314,45 @@ class WebActs:
         return {"release_suspect": release, "trigger": "R3"}
 
 
+def _lease_web_reply(
+    handler: LeaseWebHandler,
+    lease: AcceptedConnection,
+    request: Request,
+    args: Mapping[str, object],
+    events: Events,
+) -> Mapping[str, object] | None:
+    try:
+        return _leased_answer(handler, lease, request.verb, request.payload.get("cookie"), args)
+    except AdmissionError:
+        return None
+    except DeviceError:
+        events.record(
+            "SECURITY_EVENT",
+            {"reason": "DEVICE_MISMATCH", "socket": WEB_SOCKET, "verb": request.verb},
+        )
+        return {"refused": "DEVICE"}
+
+
+def _web_connection(
+    lease: AcceptedConnection,
+    clock: Clock,
+    answer: Callable[[Request, AcceptedConnection], Mapping[str, object] | None],
+) -> None:
+    while True:
+        try:
+            request = read_request(lease, clock=clock)
+        except (FrameError, AdmissionError):
+            return
+        reply = answer(request, lease)
+        if reply is None:
+            lease.close()
+            return
+        try:
+            send_answer(lease, request.verb, reply)
+        except FrameError:
+            return
+
+
 def serve_web(
     handlers: Mapping[str, WebHandler],
     devices: Devices,
@@ -266,62 +360,50 @@ def serve_web(
     clock: Clock,
     *,
     lease_handlers: Mapping[str, LeaseWebHandler] | None = None,
+    no_device: Mapping[str, WebHandler] | None = None,
 ) -> ConnectionHandler:
-    """One generic request after another; the device cookie is checked before every verb."""
+    """Authenticate every device verb; only the closed pairing verbs omit a cookie.
+
+    Consent handlers retain the actual accepted lease and recheck the device in
+    their ledger transaction. Ordinary device handlers retain SI8's UTC expiry.
+    """
     table = MappingProxyType(dict(handlers))
     leased = MappingProxyType({} if lease_handlers is None else dict(lease_handlers))
     if set(table) & set(leased):
         raise DeviceError("duplicate web handler")
+    open_table = MappingProxyType(dict(no_device or {}))
+    if not set(open_table) <= NO_DEVICE_VERBS or set(open_table) & (set(table) | set(leased)):
+        raise ValueError("only the pairing verbs are served without a device")
+
+    def answer(request: Request, lease: AcceptedConnection) -> Mapping[str, object] | None:
+        payload = request.payload
+        args = payload.get("args")
+        if not isinstance(args, dict):
+            return None
+        opened = open_table.get(request.verb)
+        if opened is not None:
+            return opened(cast("dict[str, object]", args)) if set(payload) == {"args"} else None
+        handler = table.get(request.verb)
+        lease_handler = leased.get(request.verb)
+        if (handler is None and lease_handler is None) or set(payload) != {"args", "cookie"}:
+            return None
+        if lease_handler is not None:
+            return _lease_web_reply(
+                lease_handler,
+                lease,
+                request,
+                cast("dict[str, object]", args),
+                events,
+            )
+        if not devices.known(payload.get("cookie"), clock.now_utc_ns()):
+            events.record(
+                "SECURITY_EVENT",
+                {"reason": "DEVICE_MISMATCH", "socket": WEB_SOCKET, "verb": request.verb},
+            )
+            return {"refused": "DEVICE"}
+        return cast("WebHandler", handler)(cast("dict[str, object]", args))
 
     def handle(lease: AcceptedConnection) -> None:
-        while True:
-            try:
-                request = read_request(lease, clock=clock)
-            except (FrameError, AdmissionError):
-                return
-            handler = table.get(request.verb)
-            lease_handler = leased.get(request.verb)
-            payload = request.payload
-            args = payload.get("args")
-            if (
-                (handler is None and lease_handler is None)
-                or set(payload) != {"args", "cookie"}
-                or not isinstance(args, dict)
-            ):
-                lease.close()
-                return
-            if lease_handler is not None:
-                try:
-                    answer = _leased_answer(
-                        lease_handler,
-                        lease,
-                        request.verb,
-                        payload.get("cookie"),
-                        cast("dict[str, object]", args),
-                    )
-                except AdmissionError:
-                    lease.close()
-                    return
-                except DeviceError:
-                    events.record(
-                        "SECURITY_EVENT",
-                        {"reason": "DEVICE_MISMATCH", "socket": WEB_SOCKET, "verb": request.verb},
-                    )
-                    answer = {"refused": "DEVICE"}
-            elif not devices.known(payload.get("cookie")):
-                events.record(
-                    "SECURITY_EVENT",
-                    {"reason": "DEVICE_MISMATCH", "socket": WEB_SOCKET, "verb": request.verb},
-                )
-                answer = {"refused": "DEVICE"}
-            else:
-                answer = cast("WebHandler", handler)(cast("dict[str, object]", args))
-            if answer is None:
-                lease.close()
-                return
-            try:
-                send_answer(lease, request.verb, answer)
-            except FrameError:
-                return
+        _web_connection(lease, clock, answer)
 
     return handle

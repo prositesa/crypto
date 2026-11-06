@@ -7,7 +7,10 @@ VenueBundle of MV21: each turns one LegOrder or LegStop into the venue's own wri
 FakeOKX /api/v5/trade/order and /order-algo, signed) and reads the answers back from the venue's
 own read endpoints, so a test asserts what each Fake recorded, never what the coordinator
 believes. A transport fault (faults.WireFaultError) is the venue being unreachable: CONNECT means
-nothing left (NOT_SENT), a lost answer means UNKNOWN; a refusal answer is NOT_SENT.
+nothing left (NOT_SENT), a lost answer means UNKNOWN; a refusal answer is NOT_SENT. Each stop's
+trigger type comes from ``LegStop.working_type`` (MARK_PRICE: the venue's mark), and a CLEANUP
+cancel (``LegCancel``) is answered KNOWN once the stop's client id no longer rests (cancelled, or
+absent, or already triggered). The Fakes answer at once, so ``deadline_ns`` bounds nothing here.
 
 Liquidity scripts: FakeBinance and FakeOKX match only scripted fills, so a reduce-only close
 scripts its own fill of what the position can close at the mark (a liquid book for the SYSTEM
@@ -23,16 +26,24 @@ from fractions import Fraction
 from typing import Final, cast
 
 from tests.contract.venue.binance_venue import FakeBinance
-from tests.contract.venue.bybit_venue import CREATE, POSITIONS, REALTIME, FakeBybit
+from tests.contract.venue.bybit_venue import CANCEL, CREATE, POSITIONS, REALTIME, FakeBybit
 from tests.contract.venue.bybit_wire_facts import NS_PER_MS as BYBIT_NS_PER_MS
 from tests.contract.venue.bybit_wire_facts import BybitRequest, signed_get, signed_post
 from tests.contract.venue.faults import WireFaultError
 from tests.contract.venue.fixtures import request
-from tests.contract.venue.okx_venue import WRITE_ALGO, WRITE_ORDER, FakeOKX, ScriptFill, world_ms
+from tests.contract.venue.okx_venue import (
+    WRITE_ALGO,
+    WRITE_CANCEL_ALGOS,
+    WRITE_ORDER,
+    FakeOKX,
+    ScriptFill,
+    world_ms,
+)
 from tests.contract.venue.okx_wire_facts import OkxKey, OkxRequest, signed_request, signed_write
 from tests.contract.venue.wire_facts import ScriptFill as BinanceFill
 from tests.contract.venue.wire_facts import WireReply
 from trader.execution.two_leg import (
+    LegCancel,
     LegFill,
     LegOrder,
     LegOutcome,
@@ -41,12 +52,17 @@ from trader.execution.two_leg import (
     LegView,
     VenueHealth,
 )
-from trader_domain.exchange_models import Side
+from trader_domain.exchange_models import Side, WorkingType
 from trader_domain.venues import InstrumentKey
 
 HTTP_OK: Final = 200
 BINANCE_ABSENT: Final = -2013
 """Binance "Order does not exist"."""
+BINANCE_NOT_WORKING: Final = -2011
+"""Binance "Unknown order sent" (the algo order is no longer working)."""
+_BINANCE_WORKING: Final = {WorkingType.MARK_PRICE: "MARK_PRICE"}
+_BYBIT_TRIGGER: Final = {WorkingType.MARK_PRICE: "MarkPrice"}
+_OKX_TRIGGER: Final = {WorkingType.MARK_PRICE: "mark"}
 OKX_ABSENT: Final = "51603"
 """OKX "Order does not exist."."""
 
@@ -89,7 +105,8 @@ class BinanceLegs:
     def _send(self, method: str, leaf: str, params: dict[str, str], version: str = "v1") -> object:
         return _json(self.venue.handle(request(method, leaf, params, version=version)))
 
-    async def depth(self, leg: LegPlan) -> Decimal | None:
+    async def depth(self, leg: LegPlan, *, deadline_ns: int) -> Decimal | None:
+        del deadline_ns
         return self.visible.get(leg.instrument)
 
     def _answer(self, order: LegOrder, params: dict[str, str]) -> LegFill:
@@ -106,7 +123,8 @@ class BinanceLegs:
             filled=_decimal(body["executedQty"]).normalize(),
         )
 
-    async def enter(self, order: LegOrder) -> LegFill:
+    async def enter(self, order: LegOrder, *, deadline_ns: int) -> LegFill:
+        del deadline_ns
         assert order.cap_price is not None
         return self._answer(
             order,
@@ -122,7 +140,8 @@ class BinanceLegs:
             },
         )
 
-    async def reduce(self, order: LegOrder) -> LegFill:
+    async def reduce(self, order: LegOrder, *, deadline_ns: int) -> LegFill:
+        del deadline_ns
         key = ("fapi", order.instrument.symbol)
         closable = min(order.quantity, abs(_exact(self.venue.positions.get(key, Fraction(0)))))
         if closable > 0:
@@ -142,7 +161,8 @@ class BinanceLegs:
             },
         )
 
-    async def protect(self, stop: LegStop) -> LegFill:
+    async def protect(self, stop: LegStop, *, deadline_ns: int) -> LegFill:
+        del deadline_ns
         params = {
             "algoType": "CONDITIONAL",
             "symbol": stop.instrument.symbol,
@@ -150,7 +170,7 @@ class BinanceLegs:
             "type": "STOP_MARKET",
             "quantity": _text(stop.quantity),
             "triggerPrice": _text(stop.trigger_price),
-            "workingType": "MARK_PRICE",
+            "workingType": _BINANCE_WORKING[stop.working_type],
             "reduceOnly": "true",
             "clientAlgoId": stop.client_id,
         }
@@ -161,7 +181,20 @@ class BinanceLegs:
         outcome = LegOutcome.KNOWN if reply.status == HTTP_OK else LegOutcome.NOT_SENT
         return LegFill(client_id=stop.client_id, outcome=outcome)
 
-    async def resolve(self, order: LegOrder) -> LegFill:
+    async def cancel(self, cancel: LegCancel, *, deadline_ns: int) -> LegFill:
+        del deadline_ns
+        params = {"symbol": cancel.instrument.symbol, "clientAlgoId": cancel.client_id}
+        try:
+            reply = self.venue.handle(request("DELETE", "algoOrder", params))
+        except WireFaultError as error:
+            return LegFill(client_id=cancel.client_id, outcome=_fault(error))
+        body = cast("dict[str, object]", _json(reply))
+        gone = reply.status == HTTP_OK or body.get("code") in {BINANCE_ABSENT, BINANCE_NOT_WORKING}
+        outcome = LegOutcome.KNOWN if gone else LegOutcome.UNKNOWN
+        return LegFill(client_id=cancel.client_id, outcome=outcome)
+
+    async def resolve(self, order: LegOrder, *, deadline_ns: int) -> LegFill:
+        del deadline_ns
         params = {"symbol": order.instrument.symbol, "origClientOrderId": order.client_id}
         try:
             reply = self.venue.handle(request("GET", "order", params))
@@ -178,7 +211,8 @@ class BinanceLegs:
             filled=_decimal(body["executedQty"]).normalize(),
         )
 
-    async def observe(self, leg: LegPlan, stop: LegStop | None) -> LegView:
+    async def observe(self, leg: LegPlan, stop: LegStop | None, *, deadline_ns: int) -> LegView:
+        del deadline_ns
         symbol = leg.instrument.symbol
         try:
             risk = self._send("GET", "positionRisk", {"symbol": symbol}, "v3")
@@ -223,7 +257,8 @@ class BybitLegs:
         rows = cast("list[dict[str, object]]", cast("dict[str, object]", body["result"])["list"])
         return rows[0] if rows else None
 
-    async def depth(self, leg: LegPlan) -> Decimal | None:
+    async def depth(self, leg: LegPlan, *, deadline_ns: int) -> Decimal | None:
+        del deadline_ns
         bids, asks = self.venue.depth.get(leg.instrument.symbol, ([], []))
         buy = leg.side is Side.BUY
         cap = Fraction(str(leg.cap_price))
@@ -264,7 +299,8 @@ class BybitLegs:
             "reduceOnly": order.reduce_only,
         }
 
-    async def enter(self, order: LegOrder) -> LegFill:
+    async def enter(self, order: LegOrder, *, deadline_ns: int) -> LegFill:
+        del deadline_ns
         assert order.cap_price is not None
         body = self._order_body(order) | {
             "orderType": "Limit",
@@ -273,10 +309,12 @@ class BybitLegs:
         }
         return self._create(order.client_id, body)
 
-    async def reduce(self, order: LegOrder) -> LegFill:
+    async def reduce(self, order: LegOrder, *, deadline_ns: int) -> LegFill:
+        del deadline_ns
         return self._create(order.client_id, self._order_body(order) | {"orderType": "Market"})
 
-    async def protect(self, stop: LegStop) -> LegFill:
+    async def protect(self, stop: LegStop, *, deadline_ns: int) -> LegFill:
+        del deadline_ns
         body: dict[str, object] = {
             "category": "linear",
             "symbol": stop.instrument.symbol,
@@ -285,7 +323,7 @@ class BybitLegs:
             "qty": _text(stop.quantity),
             "triggerPrice": _text(stop.trigger_price),
             "triggerDirection": 1 if stop.side is Side.BUY else 2,
-            "triggerBy": "MarkPrice",
+            "triggerBy": _BYBIT_TRIGGER[stop.working_type],
             "orderLinkId": stop.client_id,
             "positionIdx": 0,
             "reduceOnly": True,
@@ -296,7 +334,27 @@ class BybitLegs:
             return LegFill(client_id=stop.client_id, outcome=LegOutcome.KNOWN)
         return fill
 
-    async def resolve(self, order: LegOrder) -> LegFill:
+    async def cancel(self, cancel: LegCancel, *, deadline_ns: int) -> LegFill:
+        """order/cancel by orderLinkId (asynchronous: read back after the ack lag)."""
+        del deadline_ns
+        symbol = cancel.instrument.symbol
+        body: dict[str, object] = {
+            "category": "linear",
+            "symbol": symbol,
+            "orderLinkId": cancel.client_id,
+        }
+        try:
+            self._handle(signed_post(CANCEL, body, timestamp_ms=self.venue.server_ms()))
+            self._settle()
+            row = self._row(symbol, cancel.client_id)
+        except WireFaultError as error:
+            return LegFill(client_id=cancel.client_id, outcome=_fault(error))
+        resting = row is not None and row["orderStatus"] == "Untriggered"
+        outcome = LegOutcome.UNKNOWN if resting else LegOutcome.KNOWN
+        return LegFill(client_id=cancel.client_id, outcome=outcome)
+
+    async def resolve(self, order: LegOrder, *, deadline_ns: int) -> LegFill:
+        del deadline_ns
         try:
             self._settle()
             fill = self._known(order.client_id, order.instrument.symbol)
@@ -306,7 +364,8 @@ class BybitLegs:
             return LegFill(client_id=order.client_id, outcome=LegOutcome.NOT_SENT)
         return fill
 
-    async def observe(self, leg: LegPlan, stop: LegStop | None) -> LegView:
+    async def observe(self, leg: LegPlan, stop: LegStop | None, *, deadline_ns: int) -> LegView:
+        del deadline_ns
         symbol = leg.instrument.symbol
         pairs = (("category", "linear"), ("symbol", symbol))
         try:
@@ -352,7 +411,8 @@ class OkxLegs:
         built = signed_write(path, document, key=self.key, timestamp_ms=world_ms(self.venue))
         return cast("dict[str, object]", _json(self.venue.handle(built)))
 
-    async def depth(self, leg: LegPlan) -> Decimal | None:
+    async def depth(self, leg: LegPlan, *, deadline_ns: int) -> Decimal | None:
+        del deadline_ns
         return self.visible.get(leg.instrument)
 
     def _contracts(self, instrument: InstrumentKey, quantity: Decimal) -> str:
@@ -390,12 +450,14 @@ class OkxLegs:
             "tdMode": "cross",
         }
 
-    async def enter(self, order: LegOrder) -> LegFill:
+    async def enter(self, order: LegOrder, *, deadline_ns: int) -> LegFill:
+        del deadline_ns
         assert order.cap_price is not None
         document = self._document(order) | {"ordType": "ioc", "px": _text(order.cap_price)}
         return self._place(order, document)
 
-    async def reduce(self, order: LegOrder) -> LegFill:
+    async def reduce(self, order: LegOrder, *, deadline_ns: int) -> LegFill:
+        del deadline_ns
         position = self.venue.positions.get(order.instrument.symbol)
         held = abs(position.pos) if position is not None else Fraction(0)
         wanted = Fraction(self._contracts(order.instrument, order.quantity))
@@ -406,7 +468,8 @@ class OkxLegs:
         document = self._document(order) | {"ordType": "market", "reduceOnly": True}
         return self._place(order, document)
 
-    async def protect(self, stop: LegStop) -> LegFill:
+    async def protect(self, stop: LegStop, *, deadline_ns: int) -> LegFill:
+        del deadline_ns
         document: dict[str, object] = {
             "algoClOrdId": stop.client_id,
             "instId": stop.instrument.symbol,
@@ -417,7 +480,7 @@ class OkxLegs:
             "reduceOnly": True,
             "slTriggerPx": _text(stop.trigger_price),
             "slOrdPx": "-1",
-            "slTriggerPxType": "mark",
+            "slTriggerPxType": _OKX_TRIGGER[stop.working_type],
         }
         try:
             answer = self._post(WRITE_ALGO, document)
@@ -428,13 +491,35 @@ class OkxLegs:
         outcome = LegOutcome.KNOWN if accepted else LegOutcome.NOT_SENT
         return LegFill(client_id=stop.client_id, outcome=outcome)
 
-    async def resolve(self, order: LegOrder) -> LegFill:
+    async def cancel(self, cancel: LegCancel, *, deadline_ns: int) -> LegFill:
+        """cancel-algos by algoClOrdId, then the pending algo list decides."""
+        del deadline_ns
+        inst = cancel.instrument.symbol
+        document = [{"instId": inst, "algoClOrdId": cancel.client_id}]
+        try:
+            built = signed_write(
+                WRITE_CANCEL_ALGOS, document, key=self.key, timestamp_ms=world_ms(self.venue)
+            )
+            self.venue.handle(built)
+            pending = self._get(
+                "/api/v5/trade/orders-algo-pending", (("ordType", "conditional"), ("instId", inst))
+            )
+        except WireFaultError as error:
+            return LegFill(client_id=cancel.client_id, outcome=_fault(error))
+        algos = cast("list[dict[str, object]]", pending.get("data", []))
+        resting = any(algo.get("algoClOrdId") == cancel.client_id for algo in algos)
+        outcome = LegOutcome.UNKNOWN if resting else LegOutcome.KNOWN
+        return LegFill(client_id=cancel.client_id, outcome=outcome)
+
+    async def resolve(self, order: LegOrder, *, deadline_ns: int) -> LegFill:
+        del deadline_ns
         try:
             return self._known(order)
         except WireFaultError:
             return LegFill(client_id=order.client_id, outcome=LegOutcome.UNKNOWN)
 
-    async def observe(self, leg: LegPlan, stop: LegStop | None) -> LegView:
+    async def observe(self, leg: LegPlan, stop: LegStop | None, *, deadline_ns: int) -> LegView:
+        del deadline_ns
         inst = leg.instrument.symbol
         try:
             positions = self._get("/api/v5/account/positions", (("instId", inst),))

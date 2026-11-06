@@ -2,9 +2,11 @@
 
 - SL-C2 on FakeBinance: the USD-M perpetual against the current quarter (BTCUSDT_261225, from the
   retained exchangeInfo capture) on the one account; both stops rest on the algo service; ADL on
-  the quarter closes the perpetual at once (the coupled exit).
+  the quarter closes the perpetual at once (the coupled exit), and both stops are cancelled by
+  their client ids before the pair is DONE (Close All step 4).
 - SL-C7 on FakeBybit plus FakeOKX: a partial second leg on OKX, its shortfall unwound on Bybit by
-  role lgu; and OKX down mid-legging (every request refused at CONNECT), the Bybit leg unwound.
+  role lgu; and OKX down mid-legging (every request refused at CONNECT): ONE OKX entry attempt
+  (N3), the Bybit leg unwound and its stop cancelled.
 
 The coordinator speaks to each Fake only through the test adapters of two_leg_wire (no src adapter
 is imported by the Fakes). Assertions read each Fake's own state and request log.
@@ -41,10 +43,11 @@ from tests.unit.execution.two_leg_support import (
     START_UTC_NS,
     Alerts,
     Authority,
-    ClockPause,
+    ClockWaiter,
     MemoryJournal,
     Review,
     calendar_plan,
+    intent_id,
 )
 from trader.execution.two_leg import (
     ExitReason,
@@ -53,6 +56,7 @@ from trader.execution.two_leg import (
     LegVenue,
     PairPhase,
     PairPlan,
+    PairReport,
     TwoLegCoordinator,
     WriteKind,
     leg_client_id,
@@ -72,12 +76,24 @@ def _coordinator(venues: dict[VenueId, LegVenue]) -> tuple[TwoLegCoordinator, Me
         venues=venues,
         journal=journal,
         clock=clock,
-        pause=ClockPause(clock),
+        waiter=ClockWaiter(clock),
         authority=Authority(),
         review=Review(),
         alerts=Alerts(),
     )
     return coordinator, journal
+
+
+def _open(coordinator: TwoLegCoordinator, plan: PairPlan) -> PairReport:
+    """The start sequence first (restore), then the pair."""
+
+    async def run() -> PairReport:
+        await coordinator.restore()
+        return await coordinator.open(plan)
+
+    report = asyncio.run(run())
+    assert report.fault is None
+    return report
 
 
 # -- SL-C2 on FakeBinance --------------------------------------------------------------------------
@@ -138,7 +154,7 @@ def test_sl_c2_perpetual_against_the_quarter_and_adl_on_one_leg() -> None:
             leg_client_id(plan, index, WriteKind.ENTRY, 0),
             (BinanceFill("0.5", price, None, None),),
         )
-    report = asyncio.run(coordinator.open(plan))
+    report = _open(coordinator, plan)
     assert report.first == 1  # the quarter shows the thinner book
     assert report.phase is PairPhase.OPEN
     assert [leg.state for leg in report.legs] == [LegState.PROTECTED, LegState.PROTECTED]
@@ -158,6 +174,9 @@ def test_sl_c2_perpetual_against_the_quarter_and_adl_on_one_leg() -> None:
     assert sorted(entries) == sorted(
         leg_client_id(plan, index, WriteKind.ENTRY, 0) for index in (0, 1)
     )
+    assert {algo.client_id: algo.status for algo in venue.algos.values()} == {
+        leg_client_id(plan, index, WriteKind.STOP, 0): "CANCELED" for index in (0, 1)
+    }
 
 
 # -- SL-C7 on FakeBybit plus FakeOKX ---------------------------------------------------------------
@@ -171,6 +190,7 @@ def _carry(quantity: str = "0.05") -> PairPlan:
         book=RiskBook.PAPER,
         legs=(
             LegPlan(
+                intent_id=intent_id("xv-carry-1", 0),
                 instrument=BYBIT_BTC,
                 side=Side.BUY,
                 quantity=Decimal(quantity),
@@ -178,6 +198,7 @@ def _carry(quantity: str = "0.05") -> PairPlan:
                 stop_price=Decimal(78000),
             ),
             LegPlan(
+                intent_id=intent_id("xv-carry-1", 1),
                 instrument=OKX_BTC,
                 side=Side.SELL,
                 quantity=Decimal(quantity),
@@ -213,7 +234,7 @@ def test_sl_c7_a_partial_second_leg_is_unwound_on_the_first_venue() -> None:
     plan = _carry()
     okx_entry = leg_client_id(plan, 1, WriteKind.ENTRY, 0)
     okx.script_fills(okx_entry, (ScriptFill(Fraction(2), Fraction(82000)),))  # 0.02 BTC
-    report = asyncio.run(coordinator.open(plan))
+    report = _open(coordinator, plan)
     assert report.first == 0  # Bybit's captured book inside the cap is thinner than OKX's 50
     assert report.phase is PairPhase.OPEN
     assert [leg.open for leg in report.legs] == [Decimal("0.02"), Decimal("0.02")]
@@ -236,13 +257,16 @@ def test_sl_c7_a_venue_down_mid_legging_unwinds_the_first_leg() -> None:
     for _ in range(64):
         okx.faults.append(Fault(FaultKind.CONNECT_FAIL))
     plan = _carry()
-    report = asyncio.run(coordinator.open(plan))
+    report = _open(coordinator, plan)
     assert (report.phase, report.reason) == (PairPhase.DONE, ExitReason.SHORTFALL)
     assert _bybit_size(bybit) == 0
     assert not okx.positions.get(INST_ID)
-    assert okx.log
+    assert len(okx.log) == 1  # N3: the one entry, refused at CONNECT, never retried
     assert all(row.phase == "CONNECT" for row in okx.log)
     unwind = leg_client_id(plan, 0, WriteKind.UNWIND, 0)
     assert [order.cum_qty for order in bybit.orders if order.link_id == unwind] == [
         Fraction(5, 100)
     ]
+    stop = leg_client_id(plan, 0, WriteKind.STOP, 0)
+    (row,) = [order for order in bybit.orders if order.link_id == stop]
+    assert row.status != "Untriggered"

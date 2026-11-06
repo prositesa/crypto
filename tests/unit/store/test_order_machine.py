@@ -12,7 +12,7 @@ import weakref
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 import pytest
 
@@ -22,7 +22,12 @@ from tests.unit.execution.test_native_tx1 import dispatch_data, publication
 from tests.unit.execution.test_oms import audit_head, outbox, stored_order
 from tests.unit.execution.test_oms_fills import FillRig
 from tests.unit.execution.test_order_table import native
-from tests.unit.execution.test_reservations_handoff import HandoffRig, handoff_rig
+from tests.unit.execution.test_reservations_handoff import (
+    HandoffRig,
+    HandoffSource,
+    clock_config,
+    live_world,
+)
 from trader.execution.oms import OMS
 from trader.risk.prepared import EntryCommitted
 from trader.store import core_database_settings
@@ -47,8 +52,8 @@ from trader_domain.exec_machine import (
     OrderState,
 )
 from trader_domain.guard_wire import GateOrigin
-from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_reservations import ReservationPhase
+from trader_domain.risk_intent import RiskBook, parse_intent_json
+from trader_domain.risk_reservations import ReservationPhase, empty_ledger
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -59,7 +64,65 @@ if TYPE_CHECKING:
     from trader.store.repos.models import Record
     from trader_domain.clock import Clock
 
+from tests.unit.risk.test_engine_evaluate import RELEASE
+from trader.risk.engine import RiskEngine
+from trader.risk.memory_store import PreparedStateEvents, StateEventsCommitted
+from trader.store.repos.native import intent_copy
+from trader.sys.service.risk_wiring import DurableRiskPublication
+from trader_domain.risk_records import canonical_json, plain_object
+from trader_domain.risk_state import establish_restored, transition_records
+
 SETTLE_NS = 1_000_000_000
+
+
+@contextmanager
+def native_machine_risk(
+    tmp_path: Path, *, requested_leverage: Literal[1] | None = None
+) -> Iterator[HandoffRig]:
+    world = live_world()
+    if requested_leverage is not None:
+        if type(requested_leverage) is not int or requested_leverage != 1:
+            raise ValueError("fixture request is exactly leverage one")
+        original = world.intents[0]
+        document = plain_object(intent_copy(original))
+        document["leverage_request"] = requested_leverage
+        world = replace(world, intents=(parse_intent_json(canonical_json(document)),))
+    runtime = ExecutionStoreRuntime(ManualClock(world.inputs.now_utc_ns), journal_timeout_ms=500)
+    try:
+        runtime.open_writer(
+            core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
+        )
+        durable = DurableRiskPublication(
+            runtime.journal.owner,
+            states=(world.state,),
+            ledgers=(empty_ledger(RiskBook.LIVE),),
+            clock_config=replace(clock_config(world), clock=runtime.clock),
+        )
+        repository = durable.repository
+        before = repository.read(RiskBook.LIVE)
+        assert before is not None
+        # A declared clean fixture baseline through the original native transition.
+        transition = establish_restored(
+            world.state,
+            ledger=world.state.ledger,
+            day=world.state.day,
+            now_ns=world.inputs.now_utc_ns,
+            reconciled=True,
+        )
+        unit = PreparedStateEvents(
+            before.stamp,
+            (transition.state,),
+            transition_records(
+                transition, at_utc_ns=world.inputs.now_utc_ns, prev_hash=before.stamp.audit_head
+            ),
+        )
+        result = repository.commit_state_events(unit)
+        assert isinstance(result, StateEventsCommitted)
+        asyncio.run(repository.clock_source().probe_once())
+        engine = RiskEngine(repository, HandoffSource(world, repository), release_sha256=RELEASE)
+        yield HandoffRig(runtime, durable, engine, world)
+    finally:
+        runtime.close()
 
 
 @dataclass(frozen=True)
@@ -89,7 +152,7 @@ def baseline(record: DispatchRecord) -> OrderRecord:
 
 @contextmanager
 def machine_rig(tmp_path: Path) -> Iterator[MachineRig]:
-    with handoff_rig(tmp_path, requested_leverage=1) as risk:
+    with native_machine_risk(tmp_path, requested_leverage=1) as risk:
         journal = risk.runtime.journal
         actual_boot = read_boot_id()
         machine = OrderMachineRepository(

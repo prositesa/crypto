@@ -44,7 +44,13 @@ from trader.config.settings import Settings, load_settings
 from trader.execution.engine import ExecEngine
 from trader.execution.intake import IntentIntake
 from trader.risk.engine import RiskEngine
-from trader.store import DatabaseSettings, SqliteGrade, SqliteGradeRecord, SynchronousMode
+from trader.store import (
+    DatabaseSettings,
+    SqliteGrade,
+    SqliteGradeRecord,
+    SynchronousMode,
+    core_database_settings,
+)
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import app
 from trader.sys.service.entry_admission import NativeEntryAdmission
@@ -674,3 +680,56 @@ def test_actual_run_service_invokes_native_factory_after_open_and_reaps_before_d
     assert type(owner) is AsyncOmsRuntime
     assert owner.physical_reaped
     assert store._closed
+
+
+@pytest.mark.parametrize("vault_failure", [False, True])
+def test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, vault_failure: bool
+) -> None:
+    """Actual SQLite owner close; vault retirement is an explicit unit port seam."""
+    clock = ManualClock(1_800_000_000_000_000_000)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    store.open_writer(
+        core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
+    )
+    events: list[str] = []
+    original_close = ExecutionStoreRuntime.close
+
+    def close_store(actual: ExecutionStoreRuntime) -> None:
+        assert actual is store
+        original_close(actual)
+        events.append("store.close")
+        raise OSError("injected post-close failure")
+
+    class ClosingVault(FakeVault):
+        def close(self) -> None:
+            super().close()
+            if vault_failure:
+                raise ValueError("injected vault-close failure")
+
+    resources = app._ResourceClose(
+        replace(
+            make_ports(events, clock=clock), store=store, vault=ClosingVault(events, "KEY_MISSING")
+        )
+    )
+
+    async def case() -> None:
+        if vault_failure:
+            with pytest.raises(BaseExceptionGroup) as failure:
+                await resources.close()
+            assert [type(error) for error in failure.value.exceptions] == [OSError, ValueError]
+        else:
+            with pytest.raises(OSError, match="injected post-close failure"):
+                await resources.close()
+        assert events == ["store.close", "vault.close"]
+        assert store._closed
+        assert not resources.closed
+        assert resources in app._RETAINED_RESOURCE_CLOSES
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(ExecutionStoreRuntime, "close", close_store)
+            asyncio.run(case())
+    finally:
+        original_close(store)
+        app._RETAINED_RESOURCE_CLOSES.discard(resources)

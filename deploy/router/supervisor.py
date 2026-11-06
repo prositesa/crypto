@@ -580,6 +580,48 @@ def heartbeat_fresh(directory: SafeDirectory, now: int, started: int) -> bool:
         return False
 
 
+def _mark_value(mark: bytes | None) -> int:
+    if mark is None:
+        return 0
+    if not mark.isdigit() or not mark.isascii():
+        raise SupervisorError("clock mark refused")
+    try:
+        return int(mark)
+    except ValueError:
+        raise SupervisorError("clock mark refused") from None
+
+
+def _persisted_mark(state: SafeDirectory) -> int | None:
+    """Actual L9 floor; None holds product starts when Core-writable state refuses it."""
+    try:
+        return _mark_value(state.read("clock.mark", LINE_LIMIT))
+    except (OSError, SupervisorError):
+        # Core can write /data/state: its damage never stops SSH supervision and is
+        # never repaired. Root- or self-owned state still refuses the bad mark.
+        if state.uid != CORE_UID:
+            raise
+        return None
+
+
+def _failure(error: Exception) -> str:
+    """Error class (and errno name) of a dropped write; never a path or a payload."""
+    name = type(error).__name__
+    if isinstance(error, OSError) and error.errno is not None:
+        code = errno.errorcode.get(error.errno)
+        if code is not None:
+            return f"{name} {code}"
+    return name
+
+
+@dataclass(slots=True)
+class _Episode:
+    """One write-failure episode: named once on stdout, then its recovery once."""
+
+    warning: str
+    reported: bool = False
+    recovered: bool = False
+
+
 class LogSink:
     """Eight total files; sanitized complete records and 20 stdout lines/min/service."""
 
@@ -594,6 +636,7 @@ class LogSink:
         )
         self._raw_patterns = keys.byte_patterns()
         self._window: dict[str, tuple[int, int]] = {}
+        self._episodes: dict[tuple[str, str], _Episode] = {}
 
     def clean(self, text: str) -> str:
         text = _CONTROL.sub("", text)
@@ -631,7 +674,59 @@ class LogSink:
     def emit(self, name: _Name, text: str, now: int, *, transition: bool = False) -> None:
         cleaned = self.clean(text)
         line = (cleaned[:LINE_LIMIT] + "\n").encode("utf-8", errors="replace")
-        filename = f"{name}.log"
+        try:
+            self._append(f"{name}.log", line)
+        except (OSError, SupervisorError) as error:
+            # A full or failing log volume drops this record; supervision goes on and
+            # report() names the episode once on stdout.
+            self.failed(name, "log", error, "records dropped")
+        else:
+            self.succeeded(name, "log")
+        warning = bool(re.search(r"\b(?:WARNING|ERROR|CRITICAL|FATAL)\b", cleaned, re.IGNORECASE))
+        if not transition and not warning:
+            return
+        self.notice(name, cleaned[:LINE_LIMIT], now)
+
+    def notice(self, name: _Name, text: str, now: int) -> bool:
+        """One stdout line under the per-name rate limit; False when the limit drops it."""
+        began, count = self._window.get(name, (now, 0))
+        if now - began >= MINUTE * NS:
+            began, count = now, 0
+        allowed = count < STDOUT_LINES
+        if allowed:
+            with suppress(OSError):
+                self.stdout.write(f"supervisor {name}: {text}\n")
+                self.stdout.flush()
+            count += 1
+        self._window[name] = began, count
+        return allowed
+
+    def failed(self, name: _Name, what: str, error: Exception, effect: str) -> None:
+        """Open or continue one write-failure episode; report() names it once."""
+        episode = self._episodes.get((name, what))
+        if episode is None:
+            warning = f"WARNING {what} write failed ({_failure(error)}); {effect}"
+            self._episodes[name, what] = _Episode(warning)
+        else:
+            episode.recovered = False
+
+    def succeeded(self, name: _Name, what: str) -> None:
+        episode = self._episodes.get((name, what))
+        if episode is not None:
+            episode.recovered = True
+
+    def report(self, now: int) -> None:
+        """Each write-failure episode once on stdout, then its recovery once, rate limited."""
+        for key, episode in list(self._episodes.items()):
+            name, what = key
+            if not episode.reported:
+                episode.reported = self.notice(name, episode.warning, now)
+                if not episode.reported:
+                    continue
+            if episode.recovered and self.notice(name, f"{what} write recovered", now):
+                del self._episodes[key]
+
+    def _append(self, filename: str, line: bytes) -> None:
         self.directory.target(filename, mode=0o600)
         try:
             size = os.stat(filename, dir_fd=self.directory.fd, follow_symlinks=False).st_size
@@ -646,25 +741,21 @@ class LogSink:
             dir_fd=self.directory.fd,
         )
         try:
+            start = os.fstat(descriptor).st_size
             view = memoryview(line)
-            while view:
-                written = os.write(descriptor, view)
-                if written <= 0:
-                    raise SupervisorError("log write refused")
-                view = view[written:]
+            try:
+                while view:
+                    written = os.write(descriptor, view)
+                    if written <= 0:
+                        raise SupervisorError("log write refused")  # noqa: TRY301 -- Truncated below.
+                    view = view[written:]
+            except BaseException:
+                # A failed append never leaves a partial record for the next one to join.
+                with suppress(OSError):
+                    os.ftruncate(descriptor, start)
+                raise
         finally:
             os.close(descriptor)
-        warning = bool(re.search(r"\b(?:WARNING|ERROR|CRITICAL|FATAL)\b", cleaned, re.IGNORECASE))
-        if not transition and not warning:
-            return
-        began, count = self._window.get(name, (now, 0))
-        if now - began >= MINUTE * NS:
-            began, count = now, 0
-        if count < STDOUT_LINES:
-            self.stdout.write(f"supervisor {name}: {cleaned[:LINE_LIMIT]}\n")
-            self.stdout.flush()
-            count += 1
-        self._window[name] = began, count
 
     def close(self) -> None:
         self._patterns = ()
@@ -1877,13 +1968,16 @@ class Supervisor:
         self.logs, self.state_dir, self.heartbeat = logs, state, heartbeat
         self.poll_ns = None if watchdog_poll_s is None else watchdog_poll_s * NS
         self.jitter = random.SystemRandom().random if jitter is None else jitter
-        mark = state.read("clock.mark", LINE_LIMIT)
-        if mark is not None and (not mark.isdigit() or not mark.isascii()):
-            raise SupervisorError("clock mark refused")
-        persisted = 0 if mark is None else int(mark)
+        persisted = _persisted_mark(state)
+        # A refused Core-writable mark holds product starts for this supervisor's
+        # lifetime and is never rewritten; a failed mark write holds them until a
+        # later write succeeds. Neither stops sshd nor touches a running child.
+        self._mark_refused, self._mark_unwritten = persisted is None, False
         now = clock.mono_ns()
-        self.gate = ClockGate(max(build_utc_ns, persisted), now)
-        self.mark = persisted
+        self.gate = ClockGate(max(build_utc_ns, persisted or 0), now)
+        self.mark = persisted or 0
+        if self._mark_refused:
+            self._log_mark_held(now)
         self.next_mark, self.next_status, self.next_watchdog = now, now, now
         self.stopping_at: int | None = None
         self.ssh_stop_at: int | None = None
@@ -2396,6 +2490,9 @@ class Supervisor:
             "schema": 1,
             "ts_mono_ns": now,
             "clock_timeout": self.gate.timed_out,
+            "clock_mark": (
+                "REFUSED" if self._mark_refused else "UNWRITTEN" if self._mark_unwritten else "OK"
+            ),
             "stopping": self.stopping_at is not None,
             "services": {
                 name: {
@@ -2680,7 +2777,10 @@ class Supervisor:
                 if (
                     row.child is None
                     and now >= row.retry_at
-                    and (row.spec.name == "sshd" or ready)
+                    and (
+                        row.spec.name == "sshd"
+                        or (ready and not (self._mark_refused or self._mark_unwritten))
+                    )
                     and self._helper_allows(row.spec.name, now)
                 ):
                     self._start_tick(row, now)
@@ -2688,15 +2788,40 @@ class Supervisor:
                     _signal_group(row.child.pid, signal.SIGKILL)
             self._watchdog(now)
         self._stop_tick(now)
-        if now >= self.next_status:
-            self.run_dir.write(
-                "status.json", json.dumps(self.status(now), separators=(",", ":")).encode()
-            )
-            self.next_status = now + STATUS_INTERVAL * NS
-        if now >= self.next_mark:
-            self.mark = max(self.mark, wall)
-            self.state_dir.write("clock.mark", str(self.mark).encode("ascii"))
+        self._persist(now, wall)
+
+    def _persist(self, now: int, wall: int) -> None:
+        """A failed write never stops sshd: status goes stale, product starts stay HELD.
+
+        The mark is written first so the same tick's status names its hold; each failed
+        status or log write episode is named once on stdout (LogSink.report).
+        """
+        if now >= self.next_mark and not self._mark_refused:
             self.next_mark = now + MINUTE * NS
+            self.mark = max(self.mark, wall)
+            try:
+                self.state_dir.write("clock.mark", str(self.mark).encode("ascii"))
+            except (OSError, SupervisorError):
+                if not self._mark_unwritten:
+                    self._mark_unwritten = True
+                    self._log_mark_held(now)
+            else:
+                self._mark_unwritten = False
+        if now >= self.next_status:
+            self.next_status = now + STATUS_INTERVAL * NS
+            status = json.dumps(self.status(now), separators=(",", ":")).encode()
+            try:
+                self.run_dir.write("status.json", status)
+            except (OSError, SupervisorError) as error:
+                self.logs.failed("status", "status", error, "status stale")
+            else:
+                self.logs.succeeded("status", "status")
+        self.logs.report(now)
+
+    def _log_mark_held(self, now: int) -> None:
+        for name in self.services:
+            if name != "sshd":
+                self.logs.emit(name, "clock mark HELD", now, transition=True)
 
     def _owns_helper_group(self) -> bool:
         return self._helper_group is not None

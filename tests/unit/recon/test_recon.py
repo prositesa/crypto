@@ -708,7 +708,7 @@ def test_the_history_cursors_move_only_with_a_judged_read_and_keep_the_resolve_h
     rig = recon_rig()
     settled(rig)
     cursors = dict(rig.recon._cursor_ms)
-    income = rig.recon._income_since_ms
+    income = dict(rig.recon._income_since_ms)
     rig.advance_s(300)
     rig.recon._corrected = _LateClock(rig, usable=2)  # both segments read, then K3 fails
     assert asyncio.run(rig.recon.full("TEST")) is None
@@ -719,7 +719,10 @@ def test_the_history_cursors_move_only_with_a_judged_read_and_keep_the_resolve_h
     now_ms = rig.clock.now_utc_ns() // 1_000_000
     horizon = rig.recon.keys.max_resolve_s * 1000
     assert rig.recon._cursor_ms[rig.key] == now_ms - horizon
-    assert rig.recon._income_since_ms == now_ms - horizon
+    assert rig.recon._income_since_ms == {
+        ContractVenue.USD_M: now_ms - horizon,
+        ContractVenue.COIN_M: now_ms - horizon,
+    }
 
 
 # --- N13 ----

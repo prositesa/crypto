@@ -295,6 +295,7 @@ def test_native_source_reaps_its_actual_job_after_public_job_reference_is_replac
                 )
                 assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
                 source._jobs = cast("RetainedJob[str]", object())
+                replaced = True
                 with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_JOB_OWNER_CHANGED"):
                     source.local_state()
                 retiring = asyncio.create_task(source.quiesce())

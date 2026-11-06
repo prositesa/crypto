@@ -1009,7 +1009,7 @@ def test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close
     resting_entry(rig.venue, serial=7, price="80000.00")
     original = close_request(rig.rig.binding, CloseRole.EMERGENCY, D("0.010"), long=True, attempt=0)
     dispatch = DispatchKey(original.dispatch_key.intent_id, purpose, 0, 3)
-    cid = client_id(dispatch, ClientIdRole.LGU, BookLetter.LIVE, rig.key.segment, 0)
+    cid = client_id(dispatch, ClientIdRole.LGU, BookLetter.SIMULATION, rig.key.segment, 0)
     fields = {name: getattr(original, name) for name in OrderRequest.model_fields}
     fields.update(dispatch_key=dispatch, client_id=cid)
     close = OrderRequest.model_validate(fields, strict=True)

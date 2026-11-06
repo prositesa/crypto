@@ -175,10 +175,9 @@
     "anchor": "        if type(protected) is not Protected:\n            raise ProtectError(\"listen only after protect\")\n        if self._socket is not None:\n            raise ServerError(\"already listening\")\n        self._socket = _bind(self._address, self._mode)\n",
     "replacement": "        if self._socket is not None:\n            raise ServerError(\"already listening\")\n        self._socket = _bind(self._address, self._mode)\n        if type(protected) is not Protected:\n            raise ProtectError(\"listen only after protect\")\n",
     "killing": [
-      "tests/safebox/gate/test_server.py::test_no_socket_opens_before_the_protect_phase",
-      "tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project"
+      "tests/hardening/h5/test_gate_kills.py::test_no_socket_is_bound_before_the_protect_phase"
     ],
-    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test. The last node never kills: it only roots the child run at the project (given tests/safebox nodes alone, pytest roots at tests/safebox/pytest.ini and the JUnit classnames stop matching the node ids: H5 leg A run 1 BASELINE_RED 'not collected')."
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937). The inventory's name-matched test_server.py::test_no_socket_opens_before_the_protect_phase binds a tmp_path socket: under an H5 child's basetemp that path is over AF_UNIX's 108 bytes, so the mutant's bind raised OSError there (leg A run 2: ZERO_CREDIT:other, no credit); the H5 test checks the same rule on an abstract address."
   },
   {
     "id": "GATE-SI5-14",

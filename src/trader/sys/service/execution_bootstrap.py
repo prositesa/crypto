@@ -11,6 +11,7 @@ import asyncio
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING
 
+from trader.adapters.base.sbox_verbs import SboxGateReader, StreamHub
 from trader.adapters.base.transport import (
     HttpTransport,
     PatternScrubber,
@@ -46,6 +47,7 @@ from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.oms_runtime import ExecutionFactory, ExecutionInputs
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.runtime_inputs import RuntimeInputs, RuntimeInputsUnavailableError
+from trader.sys.service.sbox_channel import NativeReadOpener
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -86,6 +88,15 @@ class ProductionExecutionBootstrap:
         self._config = self._public.market_settings()
         self._read = production_read_settings(settings)
         self.factory = ExecutionFactory(self.open_inputs)
+        # The actual Root IMAGE profile producer is not yet supplied. These
+        # consumed keyless clients fail before I/O until that producer exists;
+        # a role marker or caller peer-pin DTO is never substituted.
+        self._read_opener = NativeReadOpener(store.clock, profile_source=None, purpose="gate.read")
+        self._stream_opener = NativeReadOpener(
+            store.clock, profile_source=None, purpose="stream.attach"
+        )
+        self.reads = SboxGateReader(self._read_opener, store.clock)
+        self.streams = StreamHub(self._stream_opener, store.clock)
         self._restore: RetainedJob[DurableBinanceClockBundle | None] | None = None
         self._inputs_job: RetainedJob[RuntimeInputs] | None = None
         self.inputs: RuntimeInputs | None = None
@@ -269,6 +280,12 @@ class ProductionExecutionBootstrap:
     async def _reap(self) -> None:
         self.revoke()
         failures: list[BaseException] = []
+        self.streams.close()
+        for channel in (self._stream_opener, self._read_opener):
+            try:
+                await channel.close()
+            except BaseException as error:  # noqa: BLE001 -- Retain each actual channel debt.
+                failures.append(error)
         for job in (self._inputs_job, self._restore):
             if job is not None:
                 try:
@@ -286,7 +303,11 @@ class ProductionExecutionBootstrap:
 
     @property
     def workers_retired(self) -> bool:
-        return all(job is None or job.physical_reaped for job in (self._restore, self._inputs_job))
+        return (
+            all(job is None or job.physical_reaped for job in (self._restore, self._inputs_job))
+            and self._read_opener.release_ready
+            and self._stream_opener.release_ready
+        )
 
     @property
     def disposal_ready(self) -> bool:

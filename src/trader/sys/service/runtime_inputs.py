@@ -242,6 +242,12 @@ class RuntimeInputs:
             hub,
         )
         self.financial, self.registry = bundle.financial, registry
+        if startup is not None and (
+            type(startup) is not VenueStart
+            or startup._registry is not registry
+            or startup._ports.clock is not store.clock
+        ):
+            raise ValueError("NATIVE_REGISTRY_STARTUP_OWNER_CHANGED")
         self._startup = startup
         self._admissions: list[NativeEntryAdmission] = []
         self._venues = MappingProxyType(dict(venues or {}))
@@ -295,6 +301,8 @@ class RuntimeInputs:
             raise RuntimeInputsUnavailableError(
                 "NATIVE_ACCOUNT_READ_GUARD_REGISTRY_BINDINGS_REQUIRED"
             )
+        if startup._registry is not registry or startup._ports.clock is not self.store.clock:
+            raise RuntimeInputsUnavailableError("NATIVE_REGISTRY_STARTUP_OWNER_CHANGED")
         if scope is not None and type(scope) is not VenueScope:
             raise TypeError("NATIVE_EXECUTION_SCOPE_REQUIRED")
         if scope is None or writes is None or capabilities is None:

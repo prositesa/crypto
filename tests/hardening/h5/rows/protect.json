@@ -5,8 +5,8 @@
     "fault": "the stop is placed before the first fill or not at all (first fill records the cover but never places the stop)",
     "kind": "RUN",
     "module": "trader.execution.protection",
-    "anchor": "        self._covers[trade_id] = cover\n        await self._place_stop(cover)\n        return cover.status\n",
-    "replacement": "        self._covers[trade_id] = cover\n        return cover.status\n",
+    "anchor": "        self._covers[trade_id] = cover\n        await self._checkpoint(cover)\n        await self._place_stop(cover)\n        await self._checkpoint(cover)\n        return cover.status\n",
+    "replacement": "        self._covers[trade_id] = cover\n        await self._checkpoint(cover)\n        await self._checkpoint(cover)\n        return cover.status\n",
     "killing": [
       "tests/unit/execution/test_protection.py::test_first_fill_places_one_pinned_whole_position_stop_and_verifies"
     ],
@@ -57,8 +57,8 @@
     "fault": "a vanished stop is not re-placed inside the deadline (RC-FT08: a MISSING join inside the deadline places nothing)",
     "kind": "RUN",
     "module": "trader.execution.protection",
-    "anchor": "        await self._replace_soon(cover)\n        return cover.status\n",
-    "replacement": "        return cover.status\n",
+    "anchor": "        await self._replace_soon(cover)\n        await self._checkpoint(cover)\n        return cover.status\n",
+    "replacement": "        await self._checkpoint(cover)\n        return cover.status\n",
     "killing": [
       "tests/unit/execution/test_protection.py::test_rc_ft08_vanished_stop_is_replaced_inside_the_deadline"
     ],

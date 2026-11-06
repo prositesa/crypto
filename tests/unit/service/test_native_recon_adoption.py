@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import asyncio
+from threading import Event
+from typing import TYPE_CHECKING, cast
 
 import pytest
+from pydantic import TypeAdapter, ValidationError
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_native_oms_outcome import NativeFillRig, partial
 from tests.unit.execution.test_oms_fills import FillRig
 from tests.unit.execution.test_order_table import native
+from tests.unit.service.test_app import settings_at
 from tests.unit.store.test_order_machine import db_state, machine_rig
 from trader.store.audit_db import AuditLog
 from trader.store.repos.base import RepositoryConflictError
@@ -20,12 +24,19 @@ from trader.store.repos.recon_runtime import (
 )
 from trader.sys.service.oms_publication import NativeOmsPublication
 from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
+from trader.sys.service.retained_job import RetainedJob
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_machine import EvidenceSource
-from trader_domain.recon_model import ReconLocalState
+from trader_domain.exec_publication import (
+    PreparedReconPublication,
+    ReconPublicationData,
+    _issue_prepared_recon,
+)
+from trader_domain.recon_model import ReadSet, ReconLocalState, ReconPolicy, compare
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_reservations import empty_ledger
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
@@ -208,3 +219,107 @@ def test_actual_financial_fill_is_not_reconstructed_as_an_empty_protected_trade(
         with pytest.raises(NativeReconHeldError, match="RECON_COMPLETE_EXECUTION_HISTORY_REQUIRED"):
             source.local_state()
         assert db_state(current) == before
+
+
+def test_reconciliation_batch_is_closed_data_and_preparation_cannot_grant_adoption() -> None:
+    """Pure DATA seal/codec control, not a real reader or Store publication proof."""
+    local = ReconLocalState(book=RiskBook.LIVE, venue_id=VenueId.BINANCE)
+    read = ReadSet(
+        book=local.book,
+        venue_id=local.venue_id,
+        boot_id="DECLARED_DATA_ONLY",
+        started_mono_ns=1,
+        observed_mono_ns=2,
+        as_of_utc_ns=3,
+        full=False,
+        segments=(),
+        sbox_sent_cids=frozenset(),
+    )
+    policy = ReconPolicy()
+    ledger = empty_ledger(local.book)
+    data = ReconPublicationData(
+        "a" * 64, local, read, policy, compare(local, read, policy), (), (), ledger, ledger, ()
+    )
+    assert data.verdicts.account_entry_hold
+    with pytest.raises(ValueError, match="preparation issuer refused"):
+        PreparedReconPublication(object(), data, seal=object())
+    writer_data = object()
+    prepared = _issue_prepared_recon(writer_data, data)
+    assert prepared.data == data
+    assert prepared.data is not data
+    with pytest.raises(ValueError, match="owner or DATA changed"):
+        prepared.check(object())
+    adapter = TypeAdapter(ReconPublicationData)
+    document = loads_strict(adapter.dump_json(data, warnings="error"))
+    assert isinstance(document, dict)
+    document["restored"] = True
+    with pytest.raises(ValidationError):
+        adapter.validate_json(canonical_bytes(document), strict=True)
+
+
+def test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced(
+    tmp_path: Path,
+) -> None:
+    """Real owned worker/Store; hostile field replacement is an explicit DATA seam."""
+    config = settings_at(tmp_path / "settings-DATA")
+    native_directory = tmp_path / "native"
+    native_directory.mkdir(mode=0o700)
+    with machine_rig(native_directory) as current:
+        runtime = current.risk.runtime
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        entered, release = Event(), Event()
+
+        def hold() -> str:
+            entered.set()
+            release.wait()
+            return "DECLARED_RESOURCE_DATA"
+
+        async def scenario() -> None:
+            await source.start(config)
+            actual = source._owned_jobs
+            assert type(actual) is RetainedJob
+            retiring: asyncio.Task[None] | None = None
+            replaced = False
+            try:
+                actual.start(
+                    hold,
+                    deadline_ns=runtime.clock.monotonic_ns()
+                    + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                )
+                assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                source._jobs = cast("RetainedJob[str]", object())
+                with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_JOB_OWNER_CHANGED"):
+                    source.local_state()
+                retiring = asyncio.create_task(source.quiesce())
+                await asyncio.sleep(0)
+                assert not retiring.done()
+                assert not actual.physical_reaped
+            finally:
+                release.set()
+                if retiring is None:
+                    retiring = asyncio.create_task(source.quiesce())
+                if replaced:
+                    with pytest.raises(
+                        NativeReconHeldError, match="RECON_NATIVE_JOB_OWNER_CHANGED"
+                    ):
+                        await retiring
+                else:
+                    await retiring
+
+            def actually_reaped() -> bool:
+                # Re-read the mutable resource after the awaited native join.
+                return actual.physical_reaped
+
+            assert actually_reaped()
+            assert not actual.pending
+
+        asyncio.run(scenario())
+        assert db_state(current) == before
+        assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]

@@ -190,6 +190,8 @@ _REDUCE_ONLY_CANDIDATES: Final = (
     (DispatchPurpose.LIQ_REDUCE, ClientIdRole.LQR, 0),
     (DispatchPurpose.KILL_FLATTEN, ClientIdRole.KFL, 0),
     (DispatchPurpose.EXCESS_CLOSE, ClientIdRole.XSC, 0),
+    (DispatchPurpose.EXCESS_CLOSE, ClientIdRole.LGU, 3),
+    (DispatchPurpose.EMERGENCY, ClientIdRole.LGU, 3),
 )
 """N13: the order-store client ids a surviving intent may have used (its reduce-only and
 closing roles), recomputed for attempts 0..exec.retry.reduce_only_attempts."""

@@ -189,6 +189,7 @@ async def _root_native_gate_data_case(  # noqa: C901, PLR0912, PLR0915 -- Keep t
     scratch: object, case: str, directory: "Path", risk: "HandoffRig"
 ) -> dict[str, object]:
     import hashlib  # noqa: PLC0415 -- Root-only fixture; no product import/capability added.
+    import json  # noqa: PLC0415 -- Fixed enum-only diagnostic; no verdict payload.
     import os  # noqa: PLC0415
     import stat  # noqa: PLC0415
     import sys  # noqa: PLC0415
@@ -342,6 +343,21 @@ async def _root_native_gate_data_case(  # noqa: C901, PLR0912, PLR0915 -- Keep t
                     second_intent = parse_intent_json(canonical_json(document))
                     answered = await engine._intake.evaluate(second_intent, OccupiedInstruments({}))
                     assert answered.answer is not None
+                    if answered.answer.approval is None:
+                        print(  # noqa: T201 -- Explicit closed enum-only native diagnostic.
+                            "NATIVE_PEER_RISK_ENUM "
+                            + json.dumps(
+                                {
+                                    "case": "unknown_hold",
+                                    "decision": answered.answer.verdict.decision.value,
+                                    "reason_codes": [
+                                        code.value for code in answered.answer.verdict.reason_codes
+                                    ],
+                                },
+                                sort_keys=True,
+                            ),
+                            flush=True,
+                        )
                     assert answered.answer.approval is not None
                     approved_b = await engine._preconditions(second_intent)
                     assert type(approved_b) is ApprovedOrderIntent

@@ -361,3 +361,221 @@ def _root_image_channel_policy_native_case() -> dict[str, object]:
         if errors:
             raise BaseExceptionGroup("native channel fixture retirement failed", errors)
     return result
+
+
+def _withdraw_data(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    observed: object,
+    read_error: bool = False,
+    fsync_error: bool = False,
+    replacement_after_unlink: bool = False,
+) -> tuple[image._ImageChannelPolicy, list[str]]:
+    """Only the conditional-retirement algorithm: synthetic ports confer no Root proof."""
+    policy = image._ImageChannelPolicy.__new__(image._ImageChannelPolicy)
+    policy.publication = (1, 2, stat.S_IFREG | 0o440, 0, 1001, 1)
+    policy.directory = 41
+    events: list[str] = []
+
+    def check() -> None:
+        events.append("check.DATA_ONLY")
+
+    def read() -> object:
+        events.append("read")
+        if read_error:
+            raise PermissionError("DATA read uncertainty")
+        return observed
+
+    def unlink(name: str, *, dir_fd: int) -> None:
+        assert name == "policy.json"
+        assert dir_fd == 41
+        events.append("unlink")
+
+    def fsync(fd: int) -> None:
+        assert fd == 41
+        events.append("fsync")
+        if fsync_error:
+            raise OSError("DATA durability uncertainty")
+
+    def after(name: str, *, dir_fd: int, follow_symlinks: bool) -> object:
+        assert name == "policy.json"
+        assert dir_fd == 41
+        assert follow_symlinks is False
+        events.append("poststat")
+        if replacement_after_unlink:
+            return object()
+        raise FileNotFoundError("DATA confirmed name absence")
+
+    monkeypatch.setattr(policy, "_check", check)
+    monkeypatch.setattr(policy, "_read", read)
+    monkeypatch.setattr(image, "os", SimpleNamespace(unlink=unlink, fsync=fsync, stat=after))
+    return policy, events
+
+
+@pytest.mark.parametrize("foreign", ["inode", "bytes"])
+def test_data_withdrawal_preserves_foreign_or_newer_publication(
+    monkeypatch: pytest.MonkeyPatch, foreign: str
+) -> None:
+    own = (1, 2, stat.S_IFREG | 0o440, 0, 1001, 1)
+    observed = (image._CHANNEL_BYTES, (1, 3, stat.S_IFREG | 0o440, 0, 1001, 1))
+    if foreign == "bytes":
+        observed = (b"DATA foreign bytes", own)
+    policy, events = _withdraw_data(monkeypatch, observed=observed)
+    with pytest.raises(image.ImageError, match="foreign publication preserved"):
+        policy._withdraw()
+    assert events == ["check.DATA_ONLY", "read"]
+    assert policy.publication == own
+
+
+def test_data_withdrawal_never_treats_read_uncertainty_as_absence(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    policy, events = _withdraw_data(monkeypatch, observed=None, read_error=True)
+    with pytest.raises(PermissionError, match="DATA read uncertainty"):
+        policy._withdraw()
+    assert events == ["check.DATA_ONLY", "read"]
+    assert policy.publication is not None
+
+
+@pytest.mark.parametrize("already_absent", [False, True])
+def test_data_withdrawal_confirms_owned_name_absence_and_directory_fsync(
+    monkeypatch: pytest.MonkeyPatch, already_absent: bool
+) -> None:
+    own = (1, 2, stat.S_IFREG | 0o440, 0, 1001, 1)
+    observed = None if already_absent else (image._CHANNEL_BYTES, own)
+    policy, events = _withdraw_data(monkeypatch, observed=observed)
+    policy._withdraw()
+    assert events == ["check.DATA_ONLY", "read"] + ([] if already_absent else ["unlink"]) + [
+        "fsync",
+        "poststat",
+    ]
+    assert policy.publication is None
+
+
+def test_data_postunlink_fsync_failure_retains_retirement_uncertainty(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    own = (1, 2, stat.S_IFREG | 0o440, 0, 1001, 1)
+    policy, events = _withdraw_data(
+        monkeypatch, observed=(image._CHANNEL_BYTES, own), fsync_error=True
+    )
+    with pytest.raises(OSError, match="DATA durability uncertainty"):
+        policy._withdraw()
+    assert events == ["check.DATA_ONLY", "read", "unlink", "fsync"]
+    assert policy.publication == own
+
+
+def test_data_new_name_after_unlink_is_preserved_without_second_delete(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    own = (1, 2, stat.S_IFREG | 0o440, 0, 1001, 1)
+    policy, events = _withdraw_data(
+        monkeypatch, observed=(image._CHANNEL_BYTES, own), replacement_after_unlink=True
+    )
+    with pytest.raises(image.ImageError, match="retirement unconfirmed"):
+        policy._withdraw()
+    assert events.count("unlink") == 1
+    assert policy.publication == own
+
+
+def test_data_temporary_fstat_failure_still_closes_its_actual_owned_fd_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    policy = image._ImageChannelPolicy.__new__(image._ImageChannelPolicy)
+    policy.publication = None
+    policy.directory = 41
+    closed: list[int] = []
+
+    def fail_metadata(_fd: int) -> None:
+        raise OSError("DATA descriptor metadata unavailable")
+
+    def absent(*_args: object, **_kwargs: object) -> None:
+        raise FileNotFoundError("DATA temporary name absent")
+
+    monkeypatch.setattr(policy, "_check", lambda: None)  # DATA only, no native admission.
+    monkeypatch.setattr(policy, "_read", lambda: None)
+    monkeypatch.setattr(
+        image,
+        "os",
+        SimpleNamespace(
+            open=lambda *_args, **_kwargs: 77,
+            fstat=fail_metadata,
+            close=closed.append,
+            stat=absent,
+            O_WRONLY=os.O_WRONLY,
+            O_CREAT=os.O_CREAT,
+            O_EXCL=os.O_EXCL,
+            O_NOFOLLOW=os.O_NOFOLLOW,
+            O_CLOEXEC=os.O_CLOEXEC,
+        ),
+    )
+    with pytest.raises(OSError, match="DATA descriptor metadata unavailable"):
+        policy.publish()
+    assert closed == [77]
+    assert policy.publication is None
+
+
+def test_data_fresh_directory_link_count_change_is_not_parent_replacement(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Actual mkdir/nlink transition with explicit DATA owner projection, not Root proof."""
+    policy = image._ImageChannelPolicy.__new__(image._ImageChannelPolicy)
+    policy.closed, policy.cleanup_failed, policy.publication = False, False, None
+    policy.fds, policy.directories = [], []
+    policy.lock_identity = None
+    policy.native = ("DATA_BOOT", 1, 2, 3, "DATA_NAMESPACE")
+    policy.role = b"DATA_ROLE_NOT_AUTHORITY"
+    policy.kernel = cast("image.Kernel", object())
+
+    def root_owner_projection(info: os.stat_result) -> os.stat_result:
+        fields = list(info)
+        fields[4], fields[5] = 0, 0  # DATA only: native Root is not asserted.
+        return os.stat_result(fields)
+
+    ports = SimpleNamespace(
+        open=os.open,
+        close=os.close,
+        fstat=lambda fd: root_owner_projection(os.fstat(fd)),
+        stat=lambda name, **kwargs: root_owner_projection(os.stat(name, **kwargs)),  # noqa: PTH116 -- Preserve native dir_fd/follow_symlinks test port.
+        O_RDONLY=os.O_RDONLY,
+        O_DIRECTORY=os.O_DIRECTORY,
+        O_NOFOLLOW=os.O_NOFOLLOW,
+        O_CLOEXEC=os.O_CLOEXEC,
+    )
+    monkeypatch.setattr(image, "os", ports)
+    monkeypatch.setattr(image, "_channel_native", lambda _kernel: (policy.native, policy.role))
+    before = tmp_path.stat().st_nlink
+    assert not (tmp_path / "fresh-child").exists()
+    parent_fd = os.open(
+        tmp_path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    )
+    try:
+        policy._directory(tmp_path.name, parent_fd)
+        (tmp_path / "fresh-child").mkdir()
+        assert tmp_path.stat().st_nlink > before
+        policy._check()
+        assert policy.directories[0][3] == image._channel_directory_identity(
+            root_owner_projection(tmp_path.stat())
+        )
+    finally:
+        try:
+            policy.close()
+        finally:
+            os.close(parent_fd)
+    assert policy.fds == []
+
+
+def test_directory_identity_keeps_type_mode_uid_gid_and_device_inode() -> None:
+    first = os.stat_result((stat.S_IFDIR | 0o750, 1, 2, 2, 0, 1001, 0, 0, 0, 0))
+    additional_child = os.stat_result((stat.S_IFDIR | 0o750, 1, 2, 3, 0, 1001, 0, 0, 0, 0))
+    assert image._channel_directory_identity(first) == image._channel_directory_identity(
+        additional_child
+    )
+    assert image._role_stat(first) != image._role_stat(additional_child)
+    for index in (0, 1, 2, 4, 5):
+        fields = list(first)
+        fields[index] += 1
+        assert image._channel_directory_identity(os.stat_result(fields)) != (
+            image._channel_directory_identity(first)
+        )

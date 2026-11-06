@@ -2106,6 +2106,12 @@ _CHANNEL_BYTES: Final = (
 )
 
 
+def _channel_directory_identity(info: os.stat_result) -> tuple[int, ...]:
+    # Child directory creation changes nlink; regular policy/lock/temp files
+    # keep their separate mandatory single-link identity and validation.
+    return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid
+
+
 def _channel_native(k: Kernel) -> tuple[tuple[str, int, int, int, str], bytes]:
     """Use the actual own IMAGE Role; no body field can supply this provenance."""
     require_root()
@@ -2167,7 +2173,9 @@ class _ImageChannelPolicy:
             self.fds.append(fd)
             before = os.fstat(fd)
             named = os.stat("trader-sbox-channel", dir_fd=run, follow_symlinks=False)
-            if not stat.S_ISDIR(before.st_mode) or _role_stat(before) != _role_stat(named):
+            if not stat.S_ISDIR(before.st_mode) or _channel_directory_identity(
+                before
+            ) != _channel_directory_identity(named):
                 raise ImageError("IMAGE channel directory identity refused")  # noqa: TRY301 -- Refusal must retire this same owned descriptor set.
             if created:
                 if before.st_uid != 0 or before.st_gid != 0 or before.st_mode & 0o027:
@@ -2179,7 +2187,9 @@ class _ImageChannelPolicy:
             info = os.fstat(fd)
             if (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) != (0, CORE_UID, 0o750):
                 raise ImageError("IMAGE channel protected directory refused")  # noqa: TRY301 -- Refusal must retire this same owned descriptor set.
-            self.directories.append((fd, "trader-sbox-channel", run, _role_stat(info)))
+            self.directories.append(
+                (fd, "trader-sbox-channel", run, _channel_directory_identity(info))
+            )
             self.directory = fd
             try:
                 existing_lock = os.stat("policy.lock", dir_fd=fd, follow_symlinks=False)
@@ -2237,10 +2247,10 @@ class _ImageChannelPolicy:
             not stat.S_ISDIR(info.st_mode)
             or info.st_uid != 0
             or info.st_mode & 0o022
-            or _role_stat(info) != _role_stat(named)
+            or _channel_directory_identity(info) != _channel_directory_identity(named)
         ):
             raise ImageError("IMAGE channel ancestor refused")
-        self.directories.append((fd, name, parent, _role_stat(info)))
+        self.directories.append((fd, name, parent, _channel_directory_identity(info)))
         return fd
 
     def _check(self) -> None:
@@ -2252,7 +2262,10 @@ class _ImageChannelPolicy:
                 if parent is None
                 else os.stat(name, dir_fd=parent, follow_symlinks=False)
             )
-            if _role_stat(os.fstat(fd)) != expected or _role_stat(named) != expected:
+            if (
+                _channel_directory_identity(os.fstat(fd)) != expected
+                or _channel_directory_identity(named) != expected
+            ):
                 raise ImageError("IMAGE channel directory changed")
         if self.lock_identity is not None and (
             _role_stat(os.fstat(self.lock)) != self.lock_identity

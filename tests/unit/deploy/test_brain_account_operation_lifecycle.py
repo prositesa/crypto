@@ -761,7 +761,121 @@ def _root_lookup_before_start_case(cleanup: str) -> None:
         shutil.rmtree(root)
 
 
+def _root_claimed_not_started_case(purpose: str, stage: str, damage: str) -> None:  # noqa: C901, PLR0912, PLR0915 -- One real protected Root prefix/FD lifetime.
+    """Native storage plus negative terminal DATA, never a run/factory approval."""
+    homes.require_root()
+    root = Path(tempfile.mkdtemp(prefix="brain-operation-lookup-", dir="/run"))
+    root.chmod(0o755)
+    patcher = pytest.MonkeyPatch()
+    parent = None
+    owned_claim = None
+    try:
+        area = root / "catalog"
+        area.mkdir(mode=0o700)
+        claims = area / "claims"
+        claims.mkdir(mode=0o700)
+        patcher.setattr(homes, "CATALOG_ROOT", area)
+        parent = os.open(claims, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        original = {**_lookup_original_data(), "purpose": purpose}
+        name = "operation." + str(original["operation_id"]) + ".json"
+        claim: dict[str, object] = {
+            "format": "brain.account-operation.root-claim.v1",
+            "root_claim_id": "c" * 32,
+            "request": original,
+            "core_dispatch_claim_sha256": "b" * 64,
+            "home_custody_sha256": "d" * 64,
+        }
+        raw = homes._publish_new(parent, name, claim)
+        # The same storage token used by the old RootFS fixture grants no run admission.
+        owned_claim = operations.RootAccountClaim(
+            operations._KEY,
+            homes,
+            os.dup(parent),
+            name,
+            raw,
+            "c" * 32,
+            cast("operations.AccountOperationLease", None),
+        )
+        terminal = _lookup_terminal_data(original, claim, raw)
+        if stage == "LOGOUT_STARTED" or damage == "recorded-logout":
+            owned_claim.record("LOGOUT_STARTED")
+        if damage == "recorded-logout":
+            phases = cast("list[dict[str, object]]", terminal["phases"])
+            owned_claim.record("LOGOUT_FINISHED", phases[0])
+        terminal.update(
+            disposition="UNKNOWN",
+            effect="UNKNOWN",
+            cleanup="NOT_STARTED",
+            reason="EFFECT_UNKNOWN",
+            phases=[],
+            home_outcome="UNCHANGED" if purpose == "LOGOUT" else "UNKNOWN",
+        )
+        if damage == "home":
+            terminal["home_outcome"] = "UNKNOWN" if purpose == "LOGOUT" else "UNCHANGED"
+        elif damage == "reason":
+            terminal["reason"] = "REQUEST_REPLAYED"
+        elif damage == "effect":
+            terminal["effect"] = "NONE_PROVEN"
+        elif damage == "claim":
+            terminal["root_claim_sha256"] = "f" * 64
+        elif damage == "phase":
+            terminal["phases"] = _lookup_terminal_data(original, claim, raw)["phases"]
+        if damage == "torn":
+            leaf = name.removesuffix(".json") + f".{owned_claim.phase_index:02d}.json"
+            descriptor = os.open(leaf, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=parent)
+            try:
+                os.write(descriptor, b"{")
+                os.fchmod(descriptor, 0o444)
+                os.fsync(descriptor)
+            finally:
+                os.close(descriptor)
+            os.fsync(parent)
+        elif damage != "partial":
+            owned_claim.record("UNKNOWN", terminal)
+        before = {f.name: f.read_bytes() for f in claims.iterdir()}
+        if damage in {"none", "partial"}:
+            actual = operations._lookup_prefix(homes, original, "b" * 64, lambda: None)
+            assert actual == (
+                hashlib.sha256(raw).hexdigest(),
+                None if damage == "partial" else terminal,
+            )
+        else:
+            with pytest.raises(operations.OperationRefusedError):
+                operations._lookup_prefix(homes, original, "b" * 64, lambda: None)
+        assert {f.name: f.read_bytes() for f in claims.iterdir()} == before
+        assert homes._read(parent, name, 0) == raw
+    finally:
+        if owned_claim is not None:
+            owned_claim.close()
+        if parent is not None:
+            os.close(parent)
+        patcher.undo()
+        assert root.parent == Path("/run")
+        assert root.name.startswith("brain-operation-lookup-")
+        shutil.rmtree(root)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--root-claimed-not-started-remaining2"]:
+        for damage in ("torn", "recorded-logout"):
+            _root_claimed_not_started_case("LOGOUT", "START", damage)
+        raise SystemExit(0)
+    if sys.argv[1:] == ["--root-claimed-not-started"]:
+        for purpose in ("LOGOUT", "REMOVE"):
+            for stage in ("START", "LOGOUT_STARTED"):
+                _root_claimed_not_started_case(purpose, stage, "none")
+        for damage in (
+            "home",
+            "reason",
+            "effect",
+            "claim",
+            "phase",
+            "partial",
+            "torn",
+            "recorded-logout",
+        ):
+            _root_claimed_not_started_case("LOGOUT", "START", damage)
+        raise SystemExit(0)
     if sys.argv[1:] == ["--root-lookup-before-start"]:
         for cleanup in ("COMPLETE", "UNCONFIRMED"):
             _root_lookup_before_start_case(cleanup)

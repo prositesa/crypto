@@ -13,7 +13,7 @@ import sys
 import tempfile
 from dataclasses import replace
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -1117,3 +1117,66 @@ def test_lookup_clock_refuses_expired_or_rolled_back_connect_before_request_writ
         _assert_clock_metadata_never_approved(native)
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize("purpose", ["LOGOUT", "REMOVE"])
+@pytest.mark.parametrize("timing", ["before-ready", "after-ready"])
+def test_claimed_not_started_ready_dispatch_data_never_mints_native_custody(
+    purpose: str, timing: str
+) -> None:
+    """Actual ready dispatch with DATA bytes; no fake peer/Clock/factory approval."""
+
+    async def exercise() -> None:
+        request = operation(purpose=purpose)
+        value = {
+            **root_terminal(),
+            "purpose": purpose,
+            "disposition": "UNKNOWN",
+            "effect": "UNKNOWN",
+            "cleanup": "NOT_STARTED",
+            "reason": "EFFECT_UNKNOWN",
+            "phases": [],
+            "home_outcome": "UNCHANGED" if purpose == "LOGOUT" else "UNKNOWN",
+        }
+        ready = {
+            "format": "helper.account-operation.ready.v1",
+            "operation_id": request.operation_id,
+            "start_nonce": request.start_nonce,
+        }
+
+        class DispatchData:
+            _first: bytes | None = None
+            _claim_hash = "4" * 64
+
+            def __init__(self) -> None:
+                self.request = request
+
+            async def _body(self) -> bytes:
+                return operation_wire.canonical(value if timing == "before-ready" else ready)
+
+        data = DispatchData()
+        if timing == "before-ready":
+            with pytest.raises(operation_wire.AccountProtocolError):
+                await owner.AccountOperationSession.ready(
+                    cast("owner.AccountOperationSession", data)
+                )
+            assert data._first is None
+        else:
+            await owner.AccountOperationSession.ready(cast("owner.AccountOperationSession", data))
+            assert data._first is None
+            # _terminal calls this same strict decoder only after the ready stage.
+            assert (
+                operation_wire.terminal(operation_wire.canonical(value), request, "4" * 64) == value
+            )
+        public = {
+            **value,
+            "format": "brain.account-operation.result.v1",
+            "root_terminal_sha256": "8" * 64,
+        }
+        forged = owner.OwnedAccountOperationResult(
+            request.provider_id, operation_wire.canonical(public)
+        )
+        with pytest.raises(owner.HelperHeldError, match="actual account operation result owner"):
+            client().account_result_bytes(forged)
+
+    asyncio.run(exercise())

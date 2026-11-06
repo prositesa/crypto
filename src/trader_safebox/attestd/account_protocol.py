@@ -340,8 +340,19 @@ def terminal(data: bytes, request: AccountOperationRequest, claim_hash: str) -> 
         condition=[item["phase"] for item in phases]
         in [[], ["LOGOUT"], ["LOGOUT", "POST_LOGOUT_STATUS"]]
     )
+    claimed_not_started = (
+        row["disposition"] == "UNKNOWN"
+        and row["effect"] == "UNKNOWN"
+        and row["cleanup"] == "NOT_STARTED"
+        and not phases
+        and row["root_claim_id"] is not None
+        and row["root_claim_sha256"] is not None
+        and row["home_custody_sha256"] is not None
+        and row["reason"] in {"EFFECT_UNKNOWN", "ROOT_IO_REFUSED"}
+        and row["home_outcome"] == ("UNCHANGED" if request.purpose == "LOGOUT" else "UNKNOWN")
+    )
     if row["cleanup"] == "NOT_STARTED":
-        require(condition=row["root_claim_id"] is None)
+        require(condition=row["root_claim_id"] is None or claimed_not_started)
     if row["root_claim_id"] is None:
         require(
             condition=row["root_claim_sha256"] is None

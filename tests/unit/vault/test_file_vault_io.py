@@ -31,6 +31,7 @@ from trader.admin.vault.errors import (
     VaultCommitUncertainError,
     VaultExistsError,
     VaultFileAbsentError,
+    VaultFileCorruptError,
     VaultPermissionError,
     VaultStorageError,
     VaultUnavailableError,
@@ -1479,14 +1480,21 @@ def test_private_source_preparation_single_link_retry_is_no_write_or_entropy(
     assert _source_preparation_history(world.directory) == history
 
 
-def test_later_native_backup_relinks_source_without_receipt_grant(world: World) -> None:
+def test_later_native_backup_refuses_preserved_generation_inode(world: World) -> None:
     prepared = world.vault.prepare_sbox_source()
     primary = world.directory / "vault.tv1"
     image = primary.read_bytes()
+    history = _source_preparation_history(world.directory)
+    metadata = _source_preparation_metadata(primary)
     assert prepared.generation == 1
     assert primary.stat().st_nlink == 1
-    world.vault.backup()
-    assert primary.stat().st_nlink == 2
+    # The retained generation backup still owns the original inode. The original
+    # backup API must refuse its mismatch, never replace that encrypted history.
+    with pytest.raises(VaultFileCorruptError):
+        world.vault.backup()
+    assert primary.stat().st_nlink == 1
+    assert _source_preparation_metadata(primary) == metadata
+    assert _source_preparation_history(world.directory) == history
     assert primary.read_bytes() == image
     assert world.vault.generation() == 1
 
@@ -1595,7 +1603,7 @@ def test_private_source_full_cardinality_near_byte_cap_uses_real_clock(
                 seal_entry_record(
                     world.keys.current,
                     NAMESPACE,
-                    f"source-{index:03d}",
+                    f"source_{index:03d}",
                     secret,
                     os.urandom,
                     created_utc_ns=stamp,
@@ -1631,7 +1639,7 @@ def test_private_source_full_cardinality_near_byte_cap_uses_real_clock(
         receipt = native.prepare_sbox_source()
         assert receipt.generation == 1
         assert primary.stat().st_nlink == 1
-        with native.fetch("source-511") as fetched:
+        with native.fetch("source_511") as fetched:
             assert fetched.reveal() == value
     elapsed = clock.monotonic_ns() - started
     assert elapsed >= 0

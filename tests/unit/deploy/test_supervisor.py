@@ -2176,6 +2176,9 @@ def test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick(  
             assert source_data.group_cleanup_unconfirmed
             assert source_data.groups == {}
             signals: list[int] = []
+            # Ordinary DATA has no Root launch authority. Defer only unrelated
+            # SSH startup; keep the real next-tick kill-authority branch active.
+            owner.services["sshd"].retry_at = owner.clock.mono_ns() + sup.APPLICATION_GRACE * sup.NS
             with monkeypatch.context() as observation:
                 observation.setattr(sup, "_signal_group", lambda pid, _signal: signals.append(pid))
                 owner.tick()

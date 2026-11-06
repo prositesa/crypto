@@ -2466,3 +2466,118 @@ def test_current_courier_provenance_separates_retained_dependencies_from_current
     assert result["retained_arm_wheel_sha256"] == gate._ROLE_ARM_WHEELS
     assert not {"producer_head", "producer_packet_sha256", "producer_equal_inputs"} & result.keys()
     assert result["sidecar_files"] == 7
+
+
+@pytest.fixture
+def _host_reader_git_data(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Closed public Git DATA for snapshots without .git; no source/Root authority."""
+    head = b"a" * 40
+    relatives = (
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+        "scripts/deploy/build_image_context.py",
+    )
+    captured = {name: (PROJECT_ROOT / name).read_bytes() for name in relatives}
+
+    def data(*args: str) -> bytes:
+        if args == ("rev-parse", "HEAD"):
+            return head
+        if len(args) == 2 and args[0] == "show":
+            prefix, separator, relative = args[1].partition(":")
+            if prefix == head.decode("ascii") and separator and relative in captured:
+                return captured[relative]
+        raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+
+    monkeypatch.setattr(gate, "_role_git_bytes", data)
+
+
+@pytest.mark.usefixtures("_host_reader_git_data")
+def test_host_reader_executes_captured_b10_with_closed_project_dependencies(tmp_path: Path) -> None:
+    """Actual local public file/reader; no installed package or native Root approval."""
+    names = ("_role_context_reader", "_role_pure_builder", "_role_wheel_verifier")
+    before = {name: (name in sys.modules, sys.modules.get(name)) for name in names}
+    path_before = tuple(sys.path)
+    reader, head = gate._role_windows_artifact_reader()
+    public = tmp_path / "public-artifact"
+    public.write_bytes(b"public immutable artifact")
+    assert len(head) == 40
+    assert reader._directory(tmp_path) == tmp_path
+    assert reader._read(public, 128) == b"public immutable artifact"
+    assert reader.rm.__name__ == "_role_wheel_verifier"
+    assert reader.distribution.__module__ == "_role_pure_builder"
+    assert {name: (name in sys.modules, sys.modules.get(name)) for name in names} == before
+    assert reader.__package__ == "_role_captured"
+    assert tuple(sys.path) == path_before
+
+
+@pytest.mark.usefixtures("_host_reader_git_data")
+def test_host_reader_rejects_git_head_change_before_return(monkeypatch: pytest.MonkeyPatch) -> None:
+    original = gate._role_git_bytes
+    heads = iter((original("rev-parse", "HEAD"), b"b" * 40))
+
+    def changed(*args: str) -> bytes:
+        if args == ("rev-parse", "HEAD"):
+            return next(heads)
+        return original(*args)
+
+    monkeypatch.setattr(gate, "_role_git_bytes", changed)
+    with pytest.raises(gate.InfraError, match="Git identity changed"):
+        gate._role_windows_artifact_reader()
+
+
+@pytest.mark.parametrize("dependency", ["missing", "extra"])
+def test_host_reader_refuses_unowned_project_imports(dependency: str) -> None:
+    owned = {"scripts.deploy.build_sbox_bootstrap": ModuleType("builder")}
+    if dependency == "extra":
+        owned["deploy.router.release_manifest"] = ModuleType("verifier")
+        owned["foreign"] = ModuleType("foreign")
+    with pytest.raises(gate.InfraError, match="dependency refused"):
+        gate._role_captured_helper(
+            "scripts/deploy/build_image_context.py",
+            b"from deploy.router import release_manifest as rm\n",
+            dependencies=owned,
+        )
+
+
+@pytest.mark.usefixtures("_host_reader_git_data")
+def test_host_reader_preserves_native_metadata_and_link_refusals(tmp_path: Path) -> None:
+    reader, _head = gate._role_windows_artifact_reader()
+    public = tmp_path / "public"
+    public.write_bytes(b"immutable")
+    with pytest.raises(reader.ContextError):
+        reader._read(public, 8)
+    alias = tmp_path / "alias"
+    os.link(public, alias)
+    with pytest.raises(reader.ContextError):
+        reader._read(public, 9)
+    assert public.read_bytes() == b"immutable"
+    assert alias.read_bytes() == b"immutable"
+
+
+@pytest.mark.parametrize("field", ["creation", "write", "change"])
+@pytest.mark.usefixtures("_host_reader_git_data")
+def test_host_reader_keeps_native_windows_metadata_change_detection(field: str) -> None:
+    """Native metadata representation DATA, not a Windows/Root admission receipt."""
+    reader, _head = gate._role_windows_artifact_reader()
+    epoch = reader._FILETIME_UNIX_EPOCH
+    values = {"creation": epoch + 10, "write": epoch + 20, "change": epoch + 30}
+    original = (*values.values(), 0)
+    info = SimpleNamespace(
+        st_mode=stat.S_IFREG | 0o644,
+        st_nlink=1,
+        st_size=9,
+        st_dev=1,
+        st_ino=2,
+        st_mtime_ns=2000,
+        st_birthtime_ns=1000,
+        st_file_attributes=0,
+        st_reparse_tag=0,
+    )
+    first = reader._windows_metadata(info, original, 9)
+    values[field] += 1
+    modified = (*values.values(), 0)
+    if field == "change":
+        assert reader._windows_metadata(info, modified, 9) != first
+    else:
+        with pytest.raises(reader.ContextError, match="metadata correlation refused"):
+            reader._windows_metadata(info, modified, 9)

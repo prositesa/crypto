@@ -3073,6 +3073,18 @@ def _role_git_bytes(*arguments: str) -> bytes:
 
 def _role_host_artifact(path: Path, limit: int) -> bytes:
     """Known public fixture files only; refuse links and changing local artifact bytes."""
+    if sys.platform == "win32":
+        reader, head = _role_windows_artifact_reader()
+        try:
+            reader._directory(path.parent)  # noqa: SLF001 - exact captured B10 input guard
+            data = reader._read(path, limit)  # noqa: SLF001 - exact captured B10 native reader
+        except (OSError, ValueError) as error:
+            raise InfraError("installed-role artifact identity refused") from error
+        if not data:
+            raise InfraError("installed-role artifact identity refused")
+        if _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip() != head:
+            raise InfraError("installed-role reader Git identity changed")
+        return cast("bytes", data)
     before = path.lstat()
     if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or not 0 < before.st_size <= limit:
         raise InfraError("installed-role artifact identity refused")
@@ -3168,6 +3180,29 @@ def _role_packet_files(
 
 
 _ROLE_HELPER_IMPORTS: Final = {
+    "scripts/deploy/build_image_context.py": (
+        "_role_context_reader",
+        frozenset(
+            {
+                "__future__",
+                "argparse",
+                "ctypes",
+                "ctypes._layout",
+                "errno",
+                "json",
+                "os",
+                "re",
+                "shutil",
+                "stat",
+                "sys",
+                "tempfile",
+                "pathlib",
+                "typing",
+                "collections.abc",
+                "msvcrt",
+            }
+        ),
+    ),
     "scripts/deploy/build_sbox_bootstrap.py": (
         "_role_pure_builder",
         frozenset(
@@ -3211,10 +3246,12 @@ _ROLE_HELPER_IMPORTS: Final = {
 }
 
 
-def _role_captured_helper(relative: str, data: bytes) -> ModuleType:
+def _role_captured_helper(
+    relative: str, data: bytes, *, dependencies: Mapping[str, ModuleType] | None = None
+) -> ModuleType:
     """Execute the already captured helper bytes, never a path or timestamp pyc.
 
-    The two audited helpers have only this fixed stdlib import closure. This is
+    The audited helpers have only this fixed stdlib or captured dependency closure. This is
     execution provenance, not a sandbox or permission to execute caller code.
     """
     if relative not in _ROLE_HELPER_IMPORTS or type(data) is not bytes:
@@ -3224,6 +3261,7 @@ def _role_captured_helper(relative: str, data: bytes) -> ModuleType:
     code = compile(data, logical_name, "exec", dont_inherit=True)
     module = ModuleType(name)
     module.__file__ = logical_name
+    module.__package__ = "_role_captured"
 
     def owned_import(
         imported: str,
@@ -3232,6 +3270,28 @@ def _role_captured_helper(relative: str, data: bytes) -> ModuleType:
         fromlist: Sequence[str] = (),
         level: int = 0,
     ) -> ModuleType:
+        if relative == "scripts/deploy/build_image_context.py" and not level:
+            if imported == "deploy.router" and tuple(fromlist) == ("release_manifest",):
+                if dependencies is None or set(dependencies) != {
+                    "deploy.router.release_manifest",
+                    "scripts.deploy.build_sbox_bootstrap",
+                }:
+                    raise InfraError("installed-role captured helper dependency refused")
+                package = ModuleType("_role_captured_router")
+                package.__dict__["release_manifest"] = dependencies[
+                    "deploy.router.release_manifest"
+                ]
+                return package
+            if imported == "scripts.deploy.build_sbox_bootstrap" and tuple(fromlist) == (
+                "WHEEL_NAME",
+                "distribution",
+            ):
+                if dependencies is None or set(dependencies) != {
+                    "deploy.router.release_manifest",
+                    "scripts.deploy.build_sbox_bootstrap",
+                }:
+                    raise InfraError("installed-role captured helper dependency refused")
+                return dependencies[imported]
         if level or imported not in imports:
             raise InfraError("installed-role captured helper dependency refused")
         return builtins.__import__(imported, namespace, local_namespace, fromlist, level)
@@ -3248,6 +3308,32 @@ def _role_captured_helper(relative: str, data: bytes) -> ModuleType:
         else:
             sys.modules.pop(name, None)
     return module
+
+
+def _role_windows_artifact_reader() -> tuple[ModuleType, str]:
+    """Fresh committed B10 reader and its exact captured two-module dependency closure."""
+    head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
+    if re.fullmatch(r"[0-9a-f]{40}", head) is None:
+        raise InfraError("installed-role reader Git identity refused")
+    relatives = (
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+        "scripts/deploy/build_image_context.py",
+    )
+    captured = {name: _role_git_bytes("show", head + ":" + name) for name in relatives}
+    builder = _role_captured_helper(relatives[0], captured[relatives[0]])
+    verifier = _role_captured_helper(relatives[1], captured[relatives[1]])
+    reader = _role_captured_helper(
+        relatives[2],
+        captured[relatives[2]],
+        dependencies={
+            "scripts.deploy.build_sbox_bootstrap": builder,
+            "deploy.router.release_manifest": verifier,
+        },
+    )
+    if _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip() != head:
+        raise InfraError("installed-role reader Git identity changed")
+    return reader, head
 
 
 def _role_verify_distributions(source: Mapping[str, bytes], artifacts: Mapping[str, bytes]) -> None:

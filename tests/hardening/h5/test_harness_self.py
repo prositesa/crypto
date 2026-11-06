@@ -34,6 +34,7 @@ from tests.hardening.h5.runner import (
     BASELINE_RED,
     DISK_CHANGED,
     KILLED,
+    SHORT_PREFIX,
     SURVIVED,
     Case,
     ChildRun,
@@ -377,12 +378,18 @@ def test_a_target_whose_bytes_changed_during_the_round_earns_nothing(
     assert file_sha256(TARGET) == before
 
 
-def test_a_safebox_node_alone_runs_under_the_project_configuration(tmp_path: Path) -> None:
+def test_a_safebox_node_alone_runs_under_the_project_configuration(
+    tmp_path: Path, tmp_path_factory: pytest.TempPathFactory
+) -> None:
     """Given tests/safebox nodes alone, pytest would root a child at tests/safebox/pytest.ini and
-    its JUnit classnames would stop matching the node ids; the runner pins the project's."""
+    its JUnit classnames would stop matching the node ids; the runner pins the project's. The
+    child's short basetemp under this run's basetemp is removed after it."""
     nodes = (SAFEBOX_NODE,)
-    run = run_child(nodes, tmp_path / "child")
+    root = tmp_path_factory.getbasetemp()
+    before = set(root.glob(f"{SHORT_PREFIX}*"))
+    run = run_child(nodes, tmp_path / "child", short_root=root)
     assert baseline_problems(run, nodes) == [], run.output
-    status, lines = collected(nodes, tmp_path / "collect")
+    status, lines = collected(nodes, tmp_path / "collect", short_root=root)
     assert status == 0, lines
     assert SAFEBOX_NODE in lines
+    assert set(root.glob(f"{SHORT_PREFIX}*")) == before

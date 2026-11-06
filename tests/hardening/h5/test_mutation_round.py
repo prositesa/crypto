@@ -73,20 +73,26 @@ def test_run_row_anchor_occurs_exactly_once_in_its_target(row: Row) -> None:
 
 
 @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
-def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
-    result = mutation_round(row, tmp_path)
+def test_run_row_is_killed_in_the_call_phase(
+    row: Row, tmp_path: Path, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    result = mutation_round(row, tmp_path, short_root=tmp_path_factory.getbasetemp())
     assert result.verdict == KILLED, result.describe()
 
 
 @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.IN_SUITE), ids=_row_id)
-def test_in_suite_row_names_a_collected_hardening_mutation_test(row: Row, tmp_path: Path) -> None:
+def test_in_suite_row_names_a_collected_hardening_mutation_test(
+    row: Row, tmp_path: Path, tmp_path_factory: pytest.TempPathFactory
+) -> None:
     for node in row.killing:
         path_text, _, address = node.partition("::")
         assert path_text.startswith(IN_SUITE_ROOT)
         path = PROJECT_ROOT / path_text
         assert path.is_file(), node
         assert _defines(path, address.split("[", 1)[0].split("::")), node
-    status, lines = collected(row.killing, tmp_path / "collect")
+    status, lines = collected(
+        row.killing, tmp_path / "collect", short_root=tmp_path_factory.getbasetemp()
+    )
     assert status == 0, lines
     for node in row.killing:
         assert any(line == node or line.startswith(node + "[") for line in lines), (node, lines)

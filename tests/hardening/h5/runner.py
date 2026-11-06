@@ -28,10 +28,11 @@ the project root, with the parent's environment (the leg's) minus the H5 variabl
 the mutant; every child has a timeout. The configuration is pinned to the project's (the one the
 whole gate runs under): given tests/safebox nodes alone, pytest would otherwise take
 tests/safebox/pytest.ini and root the run there, and the JUnit classnames would stop matching
-the node ids. The basetemp is a fresh short directory under the leg's temporary directory
-(removed after the child), so an AF_UNIX socket path in a child test's tmp_path stays within the
-108 bytes of sun_path as it does in the leg itself. The child ``--collect-only`` of an IN_SUITE
-row runs under the same pinned configuration and short basetemp. The
+the node ids. Given ``short_root`` (test_mutation_round.py hands in the parent run's own
+basetemp, on the leg's local disk), the basetemp is a fresh short directory there (removed
+after the child), so an AF_UNIX socket path in a child test's tmp_path stays within the 108
+bytes of sun_path as it does in the leg itself; without it, ``<work>/basetemp``. The child
+``--collect-only`` of an IN_SUITE row runs under the same pinned configuration. The
 verdict is read from the JUnit XML pytest wrote: a call-phase failure is a ``<failure>`` whose
 message is pytest's crash line (``assert ...`` for a rewritten assertion, ``AssertionError...``,
 ``Failed: ...``), a setup error an ``<error>`` "failed on setup", a collection error an
@@ -197,9 +198,17 @@ def _writable(function: Callable[..., object], path: str, _error: BaseException)
 
 
 @contextmanager
-def short_basetemp() -> Iterator[Path]:
-    """A child's basetemp in a fresh short directory of the leg's TMPDIR, removed afterwards."""
-    holder = Path(tempfile.mkdtemp(prefix=SHORT_PREFIX))
+def child_basetemp(work: Path, short_root: Path | None) -> Iterator[Path]:
+    """The basetemp of one child: ``work/basetemp`` or, given ``short_root``, a fresh short
+    directory there, removed with everything in it afterwards.
+
+    ``short_root`` is the parent run's own basetemp (``tmp_path_factory.getbasetemp()``): on the
+    leg's local disk (a Store refuses a database on the container's overlay, so never /tmp), and
+    short enough that an AF_UNIX path in a child test's tmp_path fits the 108 bytes of sun_path."""
+    if short_root is None:
+        yield work / "basetemp"
+        return
+    holder = Path(tempfile.mkdtemp(prefix=SHORT_PREFIX, dir=short_root))
     try:
         yield holder / "t"
     finally:
@@ -223,12 +232,13 @@ def run_child(
     row: Row | None = None,
     catalogue: Path = ROWS,
     timeout_s: float = CHILD_TIMEOUT_S,
+    short_root: Path | None = None,
 ) -> ChildRun:
     """One child pytest run of ``nodes`` in ``work`` (a fresh directory); a mutant when ``row``."""
     work.mkdir(parents=True)
     junit = work / "junit.xml"
     mark = work / "applied.json"
-    with short_basetemp() as basetemp:
+    with child_basetemp(work, short_root) as basetemp:
         command = child_command(nodes, basetemp, "-p", PLUGIN, f"--junitxml={junit}")
         try:
             done = subprocess.run(
@@ -260,11 +270,15 @@ def run_child(
 
 
 def collected(
-    nodes: Sequence[str], work: Path, *, timeout_s: float = CHILD_TIMEOUT_S
+    nodes: Sequence[str],
+    work: Path,
+    *,
+    timeout_s: float = CHILD_TIMEOUT_S,
+    short_root: Path | None = None,
 ) -> tuple[int, tuple[str, ...]]:
     """Exit status and node ids of a child ``--collect-only`` of ``nodes`` (the project config)."""
     work.mkdir(parents=True)
-    with short_basetemp() as basetemp:
+    with child_basetemp(work, short_root) as basetemp:
         done = subprocess.run(
             child_command(nodes, basetemp, "--collect-only"),
             capture_output=True,
@@ -410,19 +424,31 @@ class RoundResult:
 
 
 def mutation_round(
-    row: Row, work: Path, *, catalogue: Path = ROWS, timeout_s: float = CHILD_TIMEOUT_S
+    row: Row,
+    work: Path,
+    *,
+    catalogue: Path = ROWS,
+    timeout_s: float = CHILD_TIMEOUT_S,
+    short_root: Path | None = None,
 ) -> RoundResult:
     """Baseline, mutant and baseline again of ``row`` in ``work``, judged by the kill rules."""
     mutant = prepare(row)
     origin = Path(mutant.origin)
     nodes = row.killing
-    before = run_child(nodes, work / "before", timeout_s=timeout_s)
+    before = run_child(nodes, work / "before", timeout_s=timeout_s, short_root=short_root)
     problems = baseline_problems(before, nodes)
     if problems:
         return RoundResult(row.row_id, BASELINE_RED, "; ".join(problems), (before,))
-    mutated = run_child(nodes, work / "mutant", row=row, catalogue=catalogue, timeout_s=timeout_s)
+    mutated = run_child(
+        nodes,
+        work / "mutant",
+        row=row,
+        catalogue=catalogue,
+        timeout_s=timeout_s,
+        short_root=short_root,
+    )
     verdict = classify(mutated, nodes, mutant)
-    after = run_child(nodes, work / "after", timeout_s=timeout_s)
+    after = run_child(nodes, work / "after", timeout_s=timeout_s, short_root=short_root)
     runs = (before, mutated, after)
     problems = baseline_problems(after, nodes)
     if problems:

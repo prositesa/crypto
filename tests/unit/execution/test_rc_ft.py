@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.e11_support import (
     CrashPoint,
     SimRig,
@@ -41,7 +42,7 @@ from trader_domain.venue_ports import DispatchToken
 @contextmanager
 def store_rig(tmp_path: Path, *, liquid: bool = True) -> Iterator[SimRig]:
     clock = sim_clock()
-    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         runtime.open_writer(
             core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True

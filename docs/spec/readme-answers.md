@@ -1690,3 +1690,19 @@ Reading a Codex progress message (formal, compressed, internal terms), the user 
 ## 2026-11-06 — Claude also takes the integration of Codex's stuck PRs, and B2 then B3
 
 Asked «وش كمان تقدر تستلم عشان تسرع العمليه لخمسه وسته ومو ماسكها كوديكس الحين», then offered three items, the user chose two: (1) Claude integrates Codex's stuck draft PRs through gated integration trains, merging each PR only with Codex's ACK, never pushing to Codex's branches; (2) Claude takes over B2 (Codex's PR102, idle since 2026-11-05) and then does B3 in the same Bybit file. MV23 was offered and not chosen; it stays with Codex.
+
+## 2026-11-06 — Codex is told not to repeat the integration mistakes the train reviews found
+
+Told that the integrated reviews of trains 5 and 6 found Codex's PRs reintroducing 500 ms functional writer waits after the DB_WRITE_FAILED repair, breaking the hardening mutants and H5 anchors by moving product code without running the hardening suites, and making admin reads re-verify the whole audit chain within the 500 ms budget, the user said to Claude 85437152: «علمه ماعاد يعيد نفس الخطا». Decision: these three become working rules for every assistant's PRs (AGENTS.md section 4, Test authoring): functional tests use FUNCTIONAL_JOURNAL_WAIT_MS; moving or splitting product code is checked against tests/hardening in the same PR; read paths are tested with a real clock at production-sized data.
+
+## 2026-11-06 — Kimi takes independent work from phases 7–9 in parallel
+
+The user said: «خل كيمي يستلم شي من ٧-٩ عشان نقفل بدري». Kimi Code may resume a concrete independent task from phases 7–9 while Root Codex and Claude continue full closure of phases 5 and 6. Root assigns the preserved Phase8 Gemini continuation and PR53 first. This supersedes the old source-work pause for this claimed parallel assignment only; it does not waive actual dependencies, phase acceptance order, gates, integrated review, verified merges or required deployment. Preserve Kimi's old17–20 work and all passed evidence. Claim disjoint files before editing, reuse existing branches/PRs and shared memory, and do not touch another active session's files or repeat GREEN checks. No LIVE, paid requests, sign-in/credentials, RouterOS act or new schedule is authorized.
+
+## 2026-11-06 — MV21, MV23 and MV24 move from Codex to Claude
+
+Asked «كوديكس كم باقيله ويخلص كل شغله» and told that the multi-venue tasks MV21-MV24 were not started while Codex works on E17, SI9 and Phase 6, the user said to Claude 85437152: «خذهم كلهم اللي اقترحتهم وعلمه». Decision: Claude owns MV21, MV23 and MV24 (MV22 stays with Codex, after SI9), starting with new files and wiring into Codex's service composition only after it is on main; no gate, review or ownership rule is waived.
+
+## 2026-11-07 — Claude and Codex close phases 5 and 6 together, in parallel, handing work to each other
+
+The user said: «كملو انت وموديلي لازم تقفلون ٥ و ٦ اليوم كملو مع بعض وبالتوازي وعلمه وخله يعلمك وسلمو بعض عشان تنجزون اسرع». Decision: Claude 85437152 and Codex 01a187fc keep working on phases 5 and 6 at the same time, each tells the other in HANDOFF what he is doing, what he hands over and what he needs, and the receiver takes a handed-over piece without asking the user again. Disjoint file ownership, gates, integrated review, verified merges and phase acceptance are not waived; no LIVE, paid request, sign-in or RouterOS act is authorized.

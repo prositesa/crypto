@@ -46,6 +46,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Final
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.e11_support import (
     START_MONO,
     CrashPoint,
@@ -193,7 +194,7 @@ def test_the_kill_loop_200_deaths_never_duplicate_never_lose_an_unknown() -> Non
 @contextmanager
 def store(directory: Path, clock: ManualClock) -> Iterator[ExecutionStoreRuntime]:
     """One process's FULL Store over ``directory`` (core.db survives the process)."""
-    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         runtime.open_writer(
             core_database_settings(directory, busy_timeout_ms=500), wait_for_dead_holder=True

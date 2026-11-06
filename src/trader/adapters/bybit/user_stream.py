@@ -58,7 +58,6 @@ from trader.adapters.bybit.recon_reads import (
     _ALGO_STATUS,
     _ORDER_STATUS,
     _TIF,
-    _TRADE_MODE,
     _TRIGGER_BY,
     CATEGORY,
     SEGMENT,
@@ -331,8 +330,6 @@ def _position(row: Mapping[str, object], key: InstrumentKey) -> AccountPositionU
     side = text(row, "side")
     if side not in {"Buy", "Sell", ""} or (side == "" and size != 0) or size < 0:
         raise ReadShapeError("side")
-    mode = row.get("tradeMode")
-    margin = _TRADE_MODE.get(mode, MarginType.UNKNOWN) if type(mode) is int else MarginType.UNKNOWN
     return AccountPositionUpdate(
         key=key,
         position_side=_position_side(row),
@@ -341,8 +338,9 @@ def _position(row: Mapping[str, object], key: InstrumentKey) -> AccountPositionU
         break_even_price=decimal(row, "breakEvenPrice"),
         cumulative_realized=decimal(row, "cumRealisedPnl"),
         unrealized_pnl=decimal(row, "unrealisedPnl"),
-        margin_type=margin,
-        isolated_wallet=decimal(row, "positionBalance") if margin is MarginType.ISOLATED else None,
+        # Frames carry no current account margin mode; initial margin is not a wallet fact.
+        margin_type=MarginType.UNKNOWN,
+        isolated_wallet=None,
     )
 
 

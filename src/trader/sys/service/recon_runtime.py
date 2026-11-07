@@ -925,12 +925,10 @@ class NativeLocalStateSource:
             self._check()
             root = self._repository._root
             if owned:
-                inventory = self._native._inventory_owned(
+                census = self._native._local_census_owned(
                     self._book, self._venue, self._repository._digest
                 )
-                checkpoint = self._native._checkpoint_owned(
-                    self._book, self._venue, expected_audit=inventory.audit
-                )
+                inventory, checkpoint = census.inventory, census.checkpoint
             else:
                 inventory = self._native.inventory(
                     self._book, self._venue, self._repository._digest

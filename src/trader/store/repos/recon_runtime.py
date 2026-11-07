@@ -20,6 +20,7 @@ from trader.store.repos.execution import IntentRepository, OwnershipSnapshot
 from trader.store.repos.models import (
     DispatchRow,
     FillRow,
+    GuardJobRow,
     OrderEventRow,
     OrderMachineRow,
     QuarantineRow,
@@ -54,6 +55,7 @@ class NativeReconInventory:
     orders: tuple[OrderRecord, ...]
     quarantines: tuple[QuarantineRow, ...]
     fills: tuple[FillRow, ...]
+    guard_jobs: tuple[GuardJobRow, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,6 +89,15 @@ class NativeProtectionSnapshot:
     boot_id: str
     image: bytes
     financial_sha256: str
+
+
+@dataclass(frozen=True, slots=True)
+class NativeLocalCensus:
+    """One native writer-turn inventory; DATA, never restoration authority."""
+
+    inventory: NativeReconInventory
+    checkpoint: ReconLocalState | None
+    covers: tuple[NativeProtectionSnapshot, ...]
 
 
 class NativeReconRepository:
@@ -172,6 +183,31 @@ class NativeReconRepository:
         self._check()
         return result
 
+    def _local_census_owned(
+        self, book: RiskBook, venue_id: VenueId, expected_financial: str
+    ) -> NativeLocalCensus:
+        """Retain all existing native readers in ONE original Writer turn.
+
+        Their original FULL transactions and hash/row checks remain intact.
+        No queued writer can run between inventory, checkpoint and cover reads.
+        """
+        self._check()
+
+        def read(writer: WriterConnection) -> NativeLocalCensus:
+            inventory = self._inventory_pending(writer, book, venue_id, expected_financial)
+            checkpoint = self._checkpoint_read_pending(writer, book, venue_id)
+            # This call stays on its actual owner thread, so the original read
+            # budget is not repurposed as an outer startup/report wait.
+            covers = self.protection_snapshots(book, venue_id, expected_financial)
+            self._check()
+            if AuditLog(writer, self._clock).head() != inventory.audit:
+                raise RepositoryConflictError("RECON_LOCAL_CENSUS_PREDECESSOR_CHANGED")
+            return NativeLocalCensus(inventory, checkpoint, covers)
+
+        result = self._owner.call(read)
+        self._check()
+        return result
+
     def _inventory_pending(
         self,
         writer: WriterConnection,
@@ -232,12 +268,27 @@ class NativeReconRepository:
                 ):
                     raise RepositoryConflictError("RECON_QUARANTINE_DISAPPEARED")
                 quarantines.append(quarantine)
+            guard_jobs: list[GuardJobRow] = []
+            for (job_id,) in writer.query(
+                "SELECT job_id FROM guard_job WHERE book=? AND venue_id=? ORDER BY job_id",
+                (book.value, venue_id.value),
+            ):
+                job = load_row(writer, GuardJobRow, (job_id,), self._clock)
+                if job is None or job.book is not book or job.venue_id is not venue_id:
+                    raise RepositoryConflictError("RECON_GUARD_JOB_DISAPPEARED")
+                guard_jobs.append(job)
             fills = self._fills_pending(writer, book, venue_id)
             self._check()
             if audit.head() != head:
                 raise RepositoryConflictError("RECON_INVENTORY_CHANGED_DURING_READ")
             return NativeReconInventory(
-                ownership, head, tuple(machines), tuple(orders), tuple(quarantines), fills
+                ownership,
+                head,
+                tuple(machines),
+                tuple(orders),
+                tuple(quarantines),
+                fills,
+                tuple(guard_jobs),
             )
 
     def _fill_observation_owned(

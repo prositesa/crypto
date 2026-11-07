@@ -22,6 +22,7 @@ from trader.sys.control.authority import (
     AuthorityState,
     LiveAuthorization,
     VenueIdentity,
+    VoidReason,
 )
 from trader_domain.venues import VenueId
 
@@ -186,3 +187,71 @@ def test_reentrant_audit_end_cannot_be_followed_by_ram_revival(kind: str) -> Non
     assert target.lva is None
     assert not target.venue_authorized(VenueId.BINANCE)
     assert target.vau(VenueId.BINANCE) is None
+
+
+def test_nonblocking_status_reads_original_flags_without_ports_or_clock(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    state, audit, fallback, _record = active()
+    before = list(audit.rows)
+
+    def forbidden(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("status metadata must not call a durable or clock port")
+
+    with monkeypatch.context() as patch:
+        for port, names in (
+            (audit, ("append", "control_rows")),
+            (fallback, ("note", "control_rows")),
+            (state._clock, ("now_utc_ns", "monotonic_ns")),
+        ):
+            for name in names:
+                patch.setattr(port, name, forbidden)
+        assert state.status_nowait() == (True, False, False)
+    assert audit.rows == before
+    assert fallback.rows == []
+    state.end_lifetime()
+    assert state.status_nowait() == (False, False, False)
+
+
+def test_nonblocking_status_refuses_busy_original_lock_without_ending_owner() -> None:
+    state, audit, fallback, _record = active()
+    before = list(audit.rows)
+    entered, release = Event(), Event()
+    errors: list[BaseException] = []
+
+    def hold() -> None:
+        try:
+            with state._lifetime_lock:
+                entered.set()
+                assert release.wait(5), "bounded DATA lock barrier not released"
+        except BaseException as error:  # noqa: BLE001 -- The owning thread must observe every worker failure.
+            errors.append(error)
+
+    worker = Thread(target=hold, daemon=True)
+    worker.start()
+    try:
+        assert entered.wait(5)
+        assert state.status_nowait() is None
+        assert not release.is_set()
+        assert worker.is_alive()
+    finally:
+        release.set()
+        worker.join(5)
+    assert not worker.is_alive()
+    assert errors == []
+    assert state.status_nowait() == (True, False, False)
+    assert audit.rows == before
+    assert fallback.rows == []
+
+
+@pytest.mark.parametrize("reason", [VoidReason.STOP_LIVE, VoidReason.EMERGENCY_STOP])
+def test_nonblocking_status_preserves_original_void_and_ended_flags(reason: VoidReason) -> None:
+    state, audit, fallback, _record = active()
+    state.void(reason, actor="unit.DATA")
+    before = list(audit.rows)
+    expected = (False, True, reason is VoidReason.EMERGENCY_STOP)
+    assert state.status_nowait() == expected
+    state.end_lifetime()
+    assert state.status_nowait() == expected
+    assert audit.rows == before
+    assert fallback.rows == []

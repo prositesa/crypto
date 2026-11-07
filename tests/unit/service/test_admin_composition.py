@@ -22,7 +22,7 @@ from tests.unit.config.support import row
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.service.test_execution_store import configured
 from tests.unit.service.test_server import FakePublicHub, health
-from trader.admin.api.api import AdminApi
+from trader.admin.api.api import AdminApi, AdminApiError
 from trader.config import build_settings
 from trader.config.keys import PHASE_5_JOURNAL_KEYS
 from trader.config.settings import Settings
@@ -921,6 +921,75 @@ def test_post_open_held_parent_close_fault_retains_actual_safety_owner_for_retir
             await server.close()
             with pytest.raises(BaseExceptionGroup):
                 await factory.reap()
+            await bootstrap.reap()
+
+    try:
+        asyncio.run(case())
+    finally:
+        store.close()
+
+
+@pytest.mark.parametrize("existing", [False, True])
+def test_controls_replace_one_actual_native_snapshot_and_keep_authority_identity(  # noqa: PLR0915 -- One actual native owner/snapshot replacement and physical retirement schedule.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, existing: bool
+) -> None:
+    """Native ownership is real; empty effect ports prove no invented capability."""
+    settings = native_admin_settings(tmp_path)
+    store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    store.open_writer(
+        core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+    )
+    directory = tmp_path / "controls-emergency-DATA"
+    directory.mkdir(mode=0o700)
+    monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", directory)
+    if existing:
+        SafetyRuntime.provision_fresh(settings, store, directory).close()
+    else:
+        directory.rmdir()
+    bootstrap = ProductionExecutionBootstrap(settings, store)
+    factory = composition.AdminServerFactory(store, settings=settings, bootstrap=bootstrap)
+
+    async def case() -> None:
+        factory.bind_lifetime(asyncio.Event())
+        server = factory(
+            FakePublicHub(),
+            health,
+            path=tmp_path / "controls.sock",
+            socket_gid=os.getgid(),
+            allowed_uids=frozenset({0, 1002, 1003}),
+        )
+        lifetime = factory._lifetime
+        assert type(lifetime) is composition._AdminLifetime
+        try:
+            await asyncio.shield(lifetime._startup)
+            original = current_admin(lifetime)
+            assert type(original) is AdminApi
+            if existing:
+                authority = await factory.require_execution_authority(bootstrap)
+                assert lifetime._safety is not None
+                assert authority is lifetime._safety.authority
+            else:
+                with pytest.raises(
+                    RuntimeInputsPendingError, match="NATIVE_SAFETY_OWNER_UNAVAILABLE"
+                ):
+                    await factory.require_execution_authority(bootstrap)
+            await factory.bind_controls(bootstrap, composition.AdminControls())
+            replacement = current_admin(lifetime)
+            assert type(replacement) is AdminApi
+            assert replacement is not original
+            assert original._ports.desk is None
+            assert replacement._ports.desk is None
+            assert replacement._ports.recon is None
+            assert isinstance(await lifetime.handle(1002, orders()), ReadReply)
+            with pytest.raises(AdminApiError, match="ADMIN_CONTROLS_ALREADY_BOUND"):
+                await factory.bind_controls(bootstrap, composition.AdminControls())
+            await factory.reap()
+            assert current_admin(lifetime) is None
+            assert all(job.physical_reaped for job in lifetime._jobs)
+            assert not store.core_writer.closed
+        finally:
+            await server.close()
+            await factory.reap()
             await bootstrap.reap()
 
     try:

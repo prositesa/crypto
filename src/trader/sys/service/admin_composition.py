@@ -12,7 +12,7 @@ import inspect
 import os
 from collections.abc import Callable
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -171,6 +171,7 @@ class _AdminLifetime:
         self._clock = store.clock
         self._writer: WriterThread | None = None
         self._bootstrap, self._halted = bootstrap, halted
+        self._controls: AdminControls | None = None
         self._api: AdminApi | None = None
         self._publication: DurableRiskPublication | None = None
         self._safety: _SafetySnapshot | None = None
@@ -299,6 +300,54 @@ class _AdminLifetime:
             raise RuntimeInputsPendingError("NATIVE_SAFETY_OWNER_UNAVAILABLE")
         return snapshot.owner
 
+    async def require_execution_authority(self) -> AuthorityState:
+        """Borrow only the authority captured by this lifetime's original worker."""
+        await asyncio.shield(self._startup)
+        if not self._current():
+            raise SafetyLifetimeRevokedError("ADMIN_SAFETY_LIFETIME_REVOKED")
+        snapshot = self._safety
+        if snapshot is None:
+            raise RuntimeInputsPendingError("NATIVE_SAFETY_OWNER_UNAVAILABLE")
+        return snapshot.authority
+
+    async def bind_controls(self, controls: AdminControls) -> None:
+        """Replace one complete snapshot, only while its native owners remain current."""
+        if type(controls) is not AdminControls:
+            raise ValueError("Admin lifetime needs exact AdminControls")
+        if self._controls is not None:
+            raise AdminApiError("ADMIN_CONTROLS_ALREADY_BOUND")
+        self._controls = controls
+        await asyncio.shield(self._startup)
+        if not self._current():
+            raise SafetyLifetimeRevokedError("ADMIN_SAFETY_LIFETIME_REVOKED")
+        snapshot = self._safety
+        authority = None if snapshot is None else snapshot.authority
+        desk = controls.desk
+        if desk is not None:
+            if authority is None:
+                controls = replace(controls, desk=None)
+            elif desk.authority is not authority:
+                raise AdminApiError("ADMIN_DESK_AUTHORITY_MISMATCH")
+        publication = self._publication
+
+        def recompose() -> AdminApi:
+            return compose_admin(
+                self._store,
+                authority=authority,
+                publication=publication,
+                integrity=self.integrity_failed,
+                controls=controls,
+            )
+
+        api = await self._native(recompose)
+        if type(api) is not AdminApi:
+            raise TypeError("ADMIN_NATIVE_SNAPSHOT_REQUIRED")
+        if not self._current() or self._safety is not snapshot:
+            return
+        if snapshot is not None:
+            self._safety = _SafetySnapshot(snapshot.owner, snapshot.authority, api)
+        self._api = api
+
     def integrity_failed(self, verb: str) -> None:
         # Called by the original read verifier, on this service loop. This is
         # immediate restrictive withdrawal, NOT durable void or physical reap.
@@ -403,6 +452,7 @@ class AdminServerFactory:
         self._bootstrap = bootstrap
         self._halted: asyncio.Event | None = None
         self._lifetime: _AdminLifetime | None = None
+        self._controls_bound = False
 
     def bind_lifetime(self, halted: asyncio.Event) -> None:
         if self._bootstrap is None or self._halted is not None or type(halted) is not asyncio.Event:
@@ -416,6 +466,25 @@ class AdminServerFactory:
         if self._bootstrap is not bootstrap or self._lifetime is None:
             raise TypeError("ADMIN_EXECUTION_LIFETIME_CHANGED")
         return await self._lifetime.require_execution_safety()
+
+    async def require_execution_authority(
+        self, bootstrap: ProductionExecutionBootstrap
+    ) -> AuthorityState:
+        if self._bootstrap is not bootstrap or self._lifetime is None:
+            raise TypeError("ADMIN_EXECUTION_LIFETIME_CHANGED")
+        return await self._lifetime.require_execution_authority()
+
+    async def bind_controls(
+        self, bootstrap: ProductionExecutionBootstrap, controls: AdminControls
+    ) -> None:
+        if type(controls) is not AdminControls:
+            raise ValueError("Admin server factory needs exact AdminControls")
+        if self._bootstrap is not bootstrap or self._lifetime is None:
+            raise TypeError("ADMIN_EXECUTION_LIFETIME_CHANGED")
+        if self._controls_bound:
+            raise AdminApiError("ADMIN_CONTROLS_ALREADY_BOUND")
+        self._controls_bound = True
+        await self._lifetime.bind_controls(controls)
 
     async def reap(self) -> None:
         if self._lifetime is not None:

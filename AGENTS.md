@@ -344,6 +344,7 @@ they stay where Claude Code keeps them and on claude.ai.
   reduction it allows; a history read or one sink's prefix lock does not fence another sink. The short in-memory lock
   never waits on the database or other I/O, and a test proves STOP at the final publication boundary with the actual
   owners, not stand-ins.
+  (36) A shared development venv can still import the canonical checkout when a tool runs in a task worktree. Qualify the actual module/source origin and set the tool process task source explicitly for import-graph checks; the working directory alone proves nothing. Preserve the failed/foreign-source result and never call it a product pass or replay native work to diagnose it.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

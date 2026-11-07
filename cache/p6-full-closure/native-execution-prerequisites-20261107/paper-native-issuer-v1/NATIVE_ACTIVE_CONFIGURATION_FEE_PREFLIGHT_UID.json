@@ -1,0 +1,120 @@
+{
+  "format": "native-paper-active-configuration-fee.preflight.v1",
+  "status": "READ_ONLY_PROPOSAL_NOT_SOURCE_AUTHORIZATION",
+  "head": "f1d34c0b6e1a7f74a5f9023a36fa4939ed4d618e",
+  "plan": {
+    "path": ".cache/p5-design/PLAN.md",
+    "sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "anchors": [
+      "section8:956 fees981",
+      "E15:1603 keys1615",
+      "E17:1682-1713",
+      "AM5:2187,2192,2243-2251"
+    ],
+    "scope": "Actual PAPER configured model/fees; no later general config ingress or LIVE write authority."
+  },
+  "findings": [
+    {
+      "path": "src/trader/risk/inputs.py",
+      "node": "RiskCollector._fee_model:1890",
+      "fact": "Exact legacy ACTIVE PaperConfigView/PaperConfigActivation only. Native source currently supplies none."
+    },
+    {
+      "path": "src/trader_domain/paper_config.py",
+      "node": "PaperConfigActivationPayload:289",
+      "fact": "Requires real VirtualGenesis/VirtualSeedOrigin. Native financial/risk GENESIS is different; no truthful adapter shell."
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "node": "_NativePaperConfiguration.__init__:2064; _fee_origin/_fee_selection/_risk_selection",
+      "fact": "Original constructor copies actual BootstrapConfig and full ConfigRows, runs original build_settings, retains full selected origins/versions. Constructor itself has not allocated Memory repository; later _build_bundle/_materialize do. Reuse only original LOADED compiler invocation, never invoke its Memory materialization or borrow VirtualGenesis."
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "node": "_prepare/_publish_initial; reload",
+      "fact": "Original compile_plan/check_plan SystemClock bracket algorithms reusable; current owner requires Memory _OwnedVirtual and root swap. reload unsupported, preserve."
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "node": "_fee_association:1585; NativeRiskRepository:442",
+      "fact": "Original V3 executable publication refusal remains. Native owner needs its own genuine ACTIVE association checks; mere fee model DTO does not replace the original custody obligation. Repository Protocol currently names legacy PaperConfigurationOwner, so explicit additive union required."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "node": "_make_configuration_reader/_make_configured_owner_reader",
+      "fact": "StageA exact original virtual registration source, not just method/settings. Native branch must authenticate same actual native active owner before returning original settings/method; no reused virtual root."
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "node": "_consume:720; initialize_native_risk:986; _publish_native_decision:485",
+      "fact": "One existing paper.db Writer/FULL/audit/outbox. Activation must replay through it; no second ledger/writer or financial transition."
+    }
+  ],
+  "proposed_contract": {
+    "composition": "New service NativePaperConfiguration owns one original _NativePaperConfiguration(bootstrap, rows, PAPER) LOADED compiler invocation and same started NativePaperRuntime. Actual original config history comes from existing NativeConfigurationRepository capture paired public startup owner; no caller Settings-as-authority. Validate original loader class/functions/invocation and exact originals, then retain original rows/settings/selections.",
+    "activation": "NativePaperConfiguration.activate_initial_async() owns one native activation attempt; delegates original compile_plan/check_plan and actual SystemClock bracket primitive against SAME current repository clock snapshot. One fixed native work kind CONFIGURATION, once-captured registered journal observation horizon; original paper.db FULL publishes distinct closed PAPER_CONFIG_ACTIVATION_V1 audit/outbox event. No fake venue event, no mutation/reencoding of legacy eighteen-key PaperRiskEvent.",
+    "data": "Add distinct NativePaperConfigActivationPayload/Activation/View in existing Domain paper_config.py, preserving every legacy type/slot/codec. Evidence anchors actual native economic GENESIS and native risk GENESIS/event/source digests; full original fee/risk origins, original clock snapshot/preparation/final brackets. DATA shape never issuance.",
+    "replay": "Store verifies canonical originals, original key compiler agreement, source/epoch/predecessor and current actual owner before effect; activation event replay retains real native active config. Risk/financial economics remain exact; configuration has separate owned generation. Actual FULL receipt accounts activation even if observer canceled; no current ACTIVE exposure on canceled/revoked lifetime.",
+    "consumption": "NativePaperRiskRepository.paper_configuration returns exact native owner on PAPER only. Explicit additive Collector branch reads native ACTIVE model/time. Native fee reader returns configured FeeRates with ORIGINAL activation time. Native StageA exact owner path yields same compiled original settings/method. Native decision work captures same config identity; executable native publication verifies model/risk selections and original fee rows before FULL. Guard association remains real separate prerequisite, never implied ACTIVE.",
+    "lifetime": "No reload/new verbs. Close immediately withdraws active exposure, invalidates captured generation; same retained work physically reaps before borrowed Store/config/clock retirement. Restart verifies actual original activation history and current governed versions, never re-stamps activation time or prices.",
+    "layering": "Concrete Risk native configuration owner is defined in risk/paper_config.py; Sys service owns actual compiler/runtime lifecycle and issues original binding through canonical loaded-module composition/closed original-instance registration. No Risk import of Sys/admin, no generic registration or Settings DTO authority."
+  },
+  "proposed_source_lease": [
+    "NEW src/trader/sys/service/paper_configuration.py",
+    "src/trader_domain/paper_config.py (additive distinct native DATA only)",
+    "src/trader/risk/paper_config.py (additive concrete NativePaperConfigurationOwner/original pure helper reuse; legacy owner body exact)",
+    "src/trader/risk/native_paper.py (actual owner/config work/custody)",
+    "src/trader/risk/memory_store.py (NativeRiskRepository annotations only; old algorithms/refusals exact)",
+    "src/trader/risk/inputs.py (explicit native _fee_model branch only)",
+    "src/trader/admin/ctl/market_source.py (explicit native configuration reader branch only)",
+    "src/trader/store/repos/paper.py (same FULL activation/replay/receipt path)",
+    "src/trader/sys/service/paper_runtime.py (retained activation work)",
+    "src/trader/store/repos/paper_risk.py (closed activation event codec/replay IF actual module ownership confirmed; no source yet)"
+  ],
+  "proposed_tests": [
+    "NEW tests/unit/service/test_paper_configuration.py",
+    "existing tests/unit/risk/test_paper_native_issuer.py",
+    "existing tests/unit/service/test_paper_runtime.py",
+    "existing tests/unit/store/test_e4_paper.py"
+  ],
+  "pending_decisions": [
+    "Exact original full-history config capture/current-generation paired startup producer available in current PAPER union must be qualified; no new ingress requested.",
+    "Approval of distinct activation event schema and native DATA types before implementation.",
+    "Actual src/trader/store/repos/paper_risk.py exists (PaperRiskEvent:68, PaperRiskRepository.verify:480). Propose activation codec/replay there, subject to precise source lease; no source edit.",
+    "Root paper_clock final handback dependency and real StageA/fee lifetime required; clock producer alone not S9/factory."
+  ],
+  "checks": {
+    "source_edits": false,
+    "native_runs": false,
+    "TRAIN7_hold": true,
+    "first77_launched": false,
+    "all_acceptance_flags": false
+  },
+  "source_sha256": {
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "src/trader/admin/ctl/market_source.py": "380229deaa9c58073ab7ed36091074f3c4ec91166c99ea5fcdbc3e10ded9a58b",
+    "src/trader/admin/ctl/virtual_account.py": "7a0f6703801da32f82982b68ec092c97e14c67bca2493783a03179556dbb021e",
+    "src/trader/config/keys.py": "9a9a03934bd83a889acf2f6837a93b3071a9d35c1ebde07312c8224a0216f7a8",
+    "src/trader/config/native_runtime.py": "a2f4f59cbe689b71bbfc604b26bd7213581b4f8584927540ccd5b03c17bca276",
+    "src/trader/config/settings.py": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+    "src/trader/risk/inputs.py": "f5115dcaa442ffd7bd8994385c8cb53f6060bd2b7bba65a7544d7cd7f650728c",
+    "src/trader/risk/memory_store.py": "fc584068800290933198e6da8db157f906a490180313b17236a638a10b03a085",
+    "src/trader/risk/paper_config.py": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461",
+    "src/trader/store/repos/configuration.py": "cf90aaba4d070d0d9927bc9ad4a86c4881c139f5dbfc843e3630a7b336fcf268",
+    "src/trader/store/repos/paper.py": "c67ae35e99a0c15ffcf772bde9db96a417a238caa7e2404c77701d4b21c5aef6",
+    "src/trader/store/repos/paper_risk.py": "28b7594b39ecdd899a1a7dfab73719cdcef19b0df09f8a57910e6ec0e66aca36",
+    "src/trader_domain/paper_config.py": "fb14301836ac729dfcd60b1acf05f04fc5b52af7c6295d53181b79244f166456"
+  },
+  "delivered_dependency": {
+    "head": "0957a7ae5",
+    "path": "src/trader/store/runtime.py",
+    "sha256": "5e2168b14e87adbff5892eb6a09bc202884abc5f172c36695c466da4df9c59db",
+    "current_tree_contains_api": false,
+    "actual_APIs": [
+      "startup_call(operation: Callable[[WriterThread, WriterConnection], T])->T",
+      "configuration_generation(writer)->ConfigurationGeneration",
+      "observe_configuration(baseline, *, deadline_ns)->ConfigurationGeneration|None"
+    ],
+    "capture_order": "ONE retained startup_call: generation_before; NativeConfigurationRepository(actual owner).capture() (original call inline); generation_after; require exact generation agreement. capture None is genuinely observed zero rows only within this owned callback, not a donated empty tuple. Every current observe uses same lifetime baseline and original once-captured deadline; unavailable invalidates exposure, never queues behind finance."
+  }
+}

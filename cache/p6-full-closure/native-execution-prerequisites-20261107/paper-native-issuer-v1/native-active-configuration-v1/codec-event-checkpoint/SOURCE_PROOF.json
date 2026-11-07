@@ -1,0 +1,53 @@
+{
+  "src/trader_domain/paper_config.py": {
+    "old_function_nodes": 53,
+    "all_old_nodes_exact_after_explicit_only_new_field_and_event_branch_inverse": true
+  },
+  "src/trader/store/repos/paper.py": {
+    "old_function_nodes": 51,
+    "all_old_nodes_exact_after_explicit_only_new_field_and_event_branch_inverse": true
+  },
+  "src/trader/store/repos/paper_risk.py": {
+    "old_function_nodes": 29,
+    "all_old_nodes_exact_after_explicit_only_new_field_and_event_branch_inverse": true
+  },
+  "checks": [
+    {
+      "name": "ruff",
+      "exit_code": 0
+    },
+    {
+      "name": "format",
+      "exit_code": 0
+    },
+    {
+      "name": "mypy",
+      "exit_code": 0
+    },
+    {
+      "name": "imports",
+      "exit_code": 0
+    }
+  ],
+  "new_literal_cases_UNRUN": 13,
+  "selectors": [
+    "test_native_activation_roundtrip_retains_original_default_origins_without_virtual_genesis",
+    "test_native_activation_refuses_extra_fields_at_each_original_nesting",
+    "test_native_activation_event_is_distinct_and_cannot_mint_original_risk_step",
+    "test_native_activation_rejects_foreign_or_incoherent_data"
+  ],
+  "input_sha256": {
+    "src/trader_domain/paper_config.py": "81b726b58861765e8fc3e0934f56cbecef422560951581f47a228a05ebe1a66a",
+    "src/trader/store/repos/paper.py": "0d22bff756605873a2000b06dd8f682eeb8b17e6b1b67dd0099c29a638c2fa1a",
+    "src/trader/store/repos/paper_risk.py": "3bbd3fe7577cd28b40dc037e32b93240cce544a79430963388197a1a7fcd62bb",
+    "tests/unit/service/test_paper_configuration.py": "ce6cb6f0916fbf05d7c227be48ac9e43321581bb6b87208c0056dee96043544b"
+  },
+  "native_run": false,
+  "status": "PARTIAL_SOURCE_WIP_NO_ACTIVE_OWNER_OR_ISSUED_PUBLICATION_YET",
+  "retained_author_failures": [
+    "initial new formatting/magic64 constants",
+    "test composite assertion",
+    "SQL genesis event scalar typing",
+    "new event branch complexity; new-only helper authored, no old function moved"
+  ]
+}

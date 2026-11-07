@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "check": "ruff",
+      "exit_code": 0
+    },
+    {
+      "check": "format",
+      "exit_code": 0
+    },
+    {
+      "check": "mypy",
+      "exit_code": 0
+    },
+    {
+      "check": "imports",
+      "exit_code": 0
+    }
+  ],
+  "exact_source_sha256": {
+    "src/trader/sys/service/paper_clock.py": "46b7065a14c6c6761957bc54eb70f3704643c2ff8adffa21a836706f3dbbffb9",
+    "tests/unit/service/test_paper_clock.py": "e2aaacfbbc6430dce9e993cdca3437d957e035326a96707a31b372823e19128d"
+  },
+  "native": false
+}

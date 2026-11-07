@@ -8,11 +8,15 @@ changed .py (unless --no-mypy); 4 the safe-box MANIFEST (TW1) against the commit
 sha256 and the exact file set; 5 every literal sha256 pin of a CHANGED file found anywhere in tests/
 or scripts/ equals that file's committed sha256; 6 affected tests: the changed test files, every test
 file that imports a changed module (import graph), tests/architecture when src/ changed, tests/hardening
-when a changed product file is named in it, tests/safebox/frozen when a safe-box file changed.
-Exit 0 only when 1-5 pass; it then prints the focused-leg command for the affected tests (run it with
+when a changed product file is named in it, tests/safebox/frozen when a safe-box file changed; 7 async
+fixture loops (AGENTS.md lesson 41, Root's _wf/codex-01a187fc/check_async_fixture_loops.py, owner copy
+here): in every tracked tests/ file, no call inside an async def reaches asyncio.run / run_until_complete,
+directly or through module-level helpers resolved across the task tree (local, from-imports, relative
+imports, module aliases, re-exports; transitive), AST only, no imports or Docker.
+Exit 0 only when 1-5 and 7 pass; it then prints the focused-leg command for the affected tests (run it with
 _wf/claude-85437152/run_with_receipt.py) which must be GREEN before the full gate starts.
 """
-import hashlib, re, subprocess, sys, tomllib
+import ast, hashlib, re, subprocess, sys, tomllib
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -27,6 +31,131 @@ PIN = re.compile(r"""["']([\w./-]+\.(?:py|toml|json|lock|txt|sh|cfg|ini|md|yaml|
 def git(wt, *args, binary=False):
     r = subprocess.run(["git", "-C", wt, *args], capture_output=True, check=True)
     return r.stdout if binary else r.stdout.decode("utf-8", errors="replace")
+
+
+def _scoped_calls(node):
+    """Calls executed by this function body itself (nested defs, classes and lambdas excluded)."""
+    for child in ast.iter_child_nodes(node):
+        if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            continue
+        if isinstance(child, ast.Call):
+            yield child
+        yield from _scoped_calls(child)
+
+
+def async_loop_findings(paths, tracked, text, depth_cap=8):
+    """Lesson 41: async scope -> (helper ->)* asyncio.run / run_until_complete, by AST over the task tree."""
+    parsed, scopes, memo = {}, {}, {}
+
+    def tree_of(path):
+        if path not in parsed:
+            try:
+                parsed[path] = ast.parse(text(path))
+            except (SyntaxError, ValueError):
+                parsed[path] = None
+        return parsed[path]
+
+    def module_path(module, level, here):
+        if level:
+            parts = list(Path(here).parent.parts)
+            parts = parts[: len(parts) - (level - 1)] if level > 1 else parts
+            parts += module.split(".") if module else []
+        else:
+            parts = module.split(".")
+        rel = "/".join(parts)
+        for cand in (rel + ".py", rel + "/__init__.py", "src/" + rel + ".py", "src/" + rel + "/__init__.py"):
+            if cand in tracked:
+                return cand
+        return None
+
+    def scope_of(path):
+        if path in scopes:
+            return scopes[path]
+        funcs, mods, runs, imported = {}, {}, set(), {}
+        tree = tree_of(path)
+        for node in tree.body if tree is not None else ():
+            if isinstance(node, ast.FunctionDef):
+                funcs[node.name] = node
+            elif isinstance(node, ast.ImportFrom):
+                if node.module == "asyncio" and node.level == 0:
+                    runs.update(a.asname or a.name for a in node.names if a.name == "run")
+                    continue
+                target = module_path(node.module or "", node.level, path)
+                for a in node.names:
+                    sub = module_path((node.module + "." if node.module else "") + a.name, node.level, path)
+                    if sub:
+                        mods[a.asname or a.name] = sub
+                    elif target:
+                        imported[a.asname or a.name] = (target, a.name)
+            elif isinstance(node, ast.Import):
+                for a in node.names:
+                    target = module_path(a.name, 0, path)
+                    if target and a.asname:
+                        mods[a.asname] = target
+        scopes[path] = (funcs, mods, runs, imported)
+        return scopes[path]
+
+    def resolve(path, name, hops=0):
+        funcs, _, _, imported = scope_of(path)
+        if name in funcs:
+            return path, funcs[name]
+        if name in imported and hops < depth_cap:
+            target, original = imported[name]
+            return resolve(target, original, hops + 1)
+        return None
+
+    def callee(path, call):
+        f = call.func
+        if isinstance(f, ast.Name):
+            return resolve(path, f.id)
+        if isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and f.value.id in scope_of(path)[1]:
+            return resolve(scope_of(path)[1][f.value.id], f.attr)
+        return None
+
+    def runs_loop(path, call):
+        f = call.func
+        if isinstance(f, ast.Attribute):
+            if f.attr == "run_until_complete":
+                return True
+            return f.attr == "run" and isinstance(f.value, ast.Name) and f.value.id == "asyncio"
+        return isinstance(f, ast.Name) and f.id in scope_of(path)[2]
+
+    def chain(path, fn, depth):
+        key = (path, fn.lineno, fn.name)
+        if key in memo:
+            return memo[key]
+        memo[key] = None  # cuts recursion cycles
+        found = None
+        for call in _scoped_calls(fn):
+            if runs_loop(path, call):
+                found = [f"{path}:{call.lineno}"]
+                break
+            target = callee(path, call) if depth < depth_cap else None
+            if target is not None:
+                sub = chain(target[0], target[1], depth + 1)
+                if sub:
+                    found = [f"{target[1].name}()"] + sub
+                    break
+        memo[key] = found
+        return found
+
+    findings = []
+    for path in paths:
+        tree = tree_of(path)
+        if tree is None:
+            continue
+        for scope in ast.walk(tree):
+            if not isinstance(scope, ast.AsyncFunctionDef):
+                continue
+            for call in _scoped_calls(scope):
+                if runs_loop(path, call):
+                    findings.append(f"{path}:{call.lineno}: async {scope.name} runs a nested event loop directly")
+                    continue
+                target = callee(path, call)
+                sub = chain(target[0], target[1], 1) if target is not None else None
+                if sub:
+                    findings.append(f"{path}:{call.lineno}: async {scope.name} -> {target[1].name}() -> " + " -> ".join(sub[:-1] + ["loop at " + sub[-1]]))
+    return findings
 
 
 def main():
@@ -159,6 +288,10 @@ def main():
     if any(p.startswith(SAFEBOX_TREES) or p in SAFEBOX_SINGLE for p in changed):
         affected.add("tests/safebox/frozen")
     affected = sorted(a for a in affected if not any(a.startswith(b + "/") for b in affected if b != a))
+    # 7 async fixture loops (lesson 41) over every tracked test-tree file, committed bytes
+    test_files = sorted(p for p in tracked if p.startswith("tests/") and p.endswith(".py"))
+    for finding in async_loop_findings(test_files, tracked, text):
+        failures.append("async fixture loop (lesson 41): " + finding)
     for n in notes:
         print("note:", n)
     if failures:

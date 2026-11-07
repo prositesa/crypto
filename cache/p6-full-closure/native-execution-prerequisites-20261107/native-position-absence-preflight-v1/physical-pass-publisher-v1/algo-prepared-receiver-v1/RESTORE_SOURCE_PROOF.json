@@ -1,0 +1,68 @@
+{
+  "status": "SOURCE_RESTORE_WIP/NATIVE14UNRUN/UNKNOWN_BOOT_AND_SYSTEM_RECOVERY_HELD",
+  "base_claim": "5d76b491168936326ba4856a6cfefef54c2a3f4f",
+  "owner": "/root/recon_takeover",
+  "source_commit": "bc0bcffb7b568ff60ef0fc99221ce7e16c641508",
+  "files": {
+    "src/trader/execution/protection.py": "2446be6fec3352fad9fc1a56a7bfcad725c55221781589abab7987c1fe3c888c",
+    "src/trader/store/repos/recon_runtime.py": "2612d2008a80d741b2e1e0e1f1bcbef50dd9b7dc2e6b41cb1a9012c545c3f619",
+    "src/trader/sys/service/recon_runtime.py": "627e91ad5e479960e696381d0ef380f964e48665839f1d7e92c891c571413d62",
+    "tests/unit/service/test_native_recon_algo_receiver.py": "7ee65daa67abf9bc424800c398ca28c58714b84a6d91a4949a4a29137edde67e"
+  },
+  "changed_original_methods": {
+    "src/trader/execution/protection.py": [],
+    "src/trader/store/repos/recon_runtime.py": [
+      "NativeReconRepository._local_census_owned"
+    ],
+    "src/trader/sys/service/recon_runtime.py": [
+      "NativeLocalStateSource.__init__",
+      "NativeLocalStateSource._check",
+      "NativeLocalStateSource._check_desk",
+      "NativeLocalStateSource._read_local_state",
+      "NativeLocalStateSource.read_local_state"
+    ],
+    "tests/unit/service/test_native_recon_algo_receiver.py": []
+  },
+  "added_methods": {
+    "src/trader/execution/protection.py": [
+      "ProtectionDesk._restore_native_recon_cover",
+      "_NativeReconCoverRestoreOwner._validate_native_cover_restore"
+    ],
+    "src/trader/store/repos/recon_runtime.py": [],
+    "src/trader/sys/service/recon_runtime.py": [
+      "NativeLocalStateSource._load_native_cover_census",
+      "NativeLocalStateSource._native_cover_projection",
+      "NativeLocalStateSource._restore_native_covers",
+      "NativeLocalStateSource._validate_native_cover_restore"
+    ],
+    "tests/unit/service/test_native_recon_algo_receiver.py": [
+      "test_actual_retained_empty_census_never_grants_a_desk_restore"
+    ]
+  },
+  "effective_scope": {
+    "p5_plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "owners": "E13/E17 and P5 Amendment5 unchanged; Root explicit restore release; PR153 Root frozen and UID149 no-active-writer protection releases; runtime_inputs Root/E11 read-only",
+    "claim": "5d76b491168936326ba4856a6cfefef54c2a3f4f"
+  },
+  "authentic_custody": "Original Source-owned RetainedJob reads actual native same-Writer census+association map+financial root; all complete canonical images/risk/entry/fills/reductions/association/algo bindings validated before private issued census/owner/Task registry. Repeat actual census equality after original plan/fill I/O; same financial frame required. Loop acquires sorted original scoped Desk locks then validates ALL images/current scopes before any no-I/O/no-await missing-cover installation. DTO equality is never authority.",
+  "projection": "Only actual bound Desk cover bytes identical to current native census enter local trade/algo DATA. Actual Desk census must be complete, no disappearing extra cover. Historical checkpoint entries retained; original inventory/fill/quantity/absence checks remain. Full5field marker/physical COMMIT/finalization/ALGO pending code unchanged from d7f.",
+  "unknown_boot": "A cover or machine boot never donates the first reception boot. first_reception_boot_id must equal actual boot; foreign/None remains UNKNOWN and blocks ALL installations, preserving original timestamps/deadlines. Original STREAM notes currently emit None; no original immutable THIS receive boot join proven. Original initial first_cover_owned also consumes unknown STREAM mono; unchanged and reported to Root as producer gap.",
+  "statics": {
+    "ruff_check": "exit0 current whole4 plus changed Source after completeness guard",
+    "ruff_format": "exit0 current whole4 plus changed Source check after completeness guard",
+    "strict_mypy": "exit0 current whole4 plus changed Source/test2 after completeness guard; no source imports via find_spec",
+    "import_contracts": "actual task PYTHONPATH;779 files/7673dependencies,32kept/0broken exit0",
+    "async_fixture_AST": "actual task source whole receiver exit0, no test/product imports or native",
+    "initial_authoring_findings": "Unused initial complexity noqa/line format, import organization/composite assert, and actual TradeRecord.fill_ids ABI is (order_id,trade_id) not str. Fixed before native; no measured runtime failure or fix claim."
+  },
+  "native": {
+    "dispatches": 0,
+    "ALGO_unrun": 14,
+    "old": "original6 DATA lock +5 nativeSQL/collector unchanged",
+    "new3": "actual native same-turn empty census/root/Source-owned retained job; original issued/copy/no actor refusal and actual financial predecessor change. Explicitly not positive complete Source installation/health/authority acceptance.",
+    "QUERY": "11UNRUN, d860 reviewOPEN1/causal6ebe; product earliest pass bug held pending original measured cause",
+    "absence": "6UNRUN; original execution fence unchanged pending actual Source corrected-cut cause",
+    "mandatory_pregate": "historical a2d RED10 outside scope remains RED; Root/E11 own current-parent remedies. No current native, supporting gate, ready push, merge, deployment or phase5+6 closure"
+  },
+  "remaining": "Actual SYSTEM startup producer/retained original reports (Root/E11); unknown first reception provenance; actual complete native Source positive receiver/install/cancel/commit controls; original pending effect recovery through real SYSTEM; actual opaque FOLLOW_ENGINE_ORDER via existing bounded order_by_id; retired cover support; PAPER/default/fullRuntime/independent integrated review/gates/deployment/phase acceptance"
+}

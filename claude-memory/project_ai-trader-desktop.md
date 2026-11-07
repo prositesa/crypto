@@ -30,3 +30,5 @@ Non-obvious technical lessons (not recorded in AGENTS.md, readme-answers or HAND
 - Portal look reference: the design canvas artifact https://claude.ai/artifact/A6w635s3JJ1HGJRQvGDuKK (last published 2026-10-16, light developer-console style, Arabic first); the binding portal decisions are the readme-answers rows.
 
 Related: [[continue-without-asking]], [[secret-output-isolation]], [[project_pr-workflow]].
+
+- External components: EXTERNAL-COMPONENTS-20261107 in docs/spec/readme-answers.md and RULES-PRECEDENCE allocates all eleven candidate projects to the existing phase plans. Reuse those amendments; keep one financial/order/risk authority and no-tools brains. Selective integration is approved, not blanket installation. Lightweight Charts has a scoped P17 attribution/local-packaging exception; React/Electron wholesale migration is not approved by this allocation. Library qualification and license dispositions remain mandatory; current owners/status are only in HANDOFF.

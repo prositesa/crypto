@@ -1,0 +1,19 @@
+{
+  "status": "READONLY_SOURCE_TRACE/NO_NATIVE_CAUSE/UNKNOWN_RETAINED",
+  "files": {
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "src/trader/store/repos/models.py": "d620daaec1bcb5c0ebee69a0f9057d999df737f859dfb1e05242d4bfc151e3d3",
+    "src/trader/store/journal_db.py": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+    "src/trader/store/repos/order_machine.py": "31d074e511dbf5bcfe83493a1bc8509ad83e925d98de6d171cf61392682c0fc8",
+    "src/trader/store/repos/recon_runtime.py": "2612d2008a80d741b2e1e0e1f1bcbef50dd9b7dc2e6b41cb1a9012c545c3f619",
+    "src/trader/sys/service/recon_runtime.py": "627e91ad5e479960e696381d0ef380f964e48665839f1d7e92c891c571413d62"
+  },
+  "chain": [
+    "EventStamp: original received_mono_ns/received_utc_ns/context; no boot field.",
+    "DbJournal._note_pending: event_hash content hashes exact DispatchKey+evidence; OrderEventRow has evidence_json/hash and DISPATCH_EVIDENCE authenticates actual row. Neither records first reception boot.",
+    "OrderMachine._stored_history: row.boot_id==DispatchRecord.tx2_boot_id plus native baseline/original clock/financial checks; _stored currentboot equality is current machine custody, not an explicit firstreceive boot producer.",
+    "NativeReconRepository._fill_observation_owned STREAM branch authenticates original event/fill fields and observed_mono==event.stamp.received_mono, emits _NativeFillReception(...,None,event_id). This nullable historical boot is retained unchanged.",
+    "QUERY branch has separately original Source boot-bearing receipt/audit causal join; earliest discarded-pass/current effect OPEN1 remains separately held.",
+    "Restore refuses None/foreign first reception boot before any installation, no age-based effects/restamp/default. Initial _first_cover_owned unchanged and gap reported Root."
+  ]
+}

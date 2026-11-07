@@ -1,0 +1,134 @@
+{
+  "status": "SOURCE_FULL_WIRING_WIP/NATIVE11UNRUN/EXTERNAL_RECOVERY_HELD",
+  "head": "d7f0c65d204eb12fef4f00c10591b209a36dee97",
+  "base": "b95e8b3a6a93725f9f56a744ca4f0c3fc4fea7c7",
+  "owner": "/root/recon_takeover",
+  "files": {
+    "src/trader/execution/protection.py": "663633e9d04772ef16538e2f920f75414ff17e55a398665b607cc71ad73f957a",
+    "src/trader/store/repos/recon_runtime.py": "39fbf6fdff9ae02080a0da7736875d330b2d087d03ae4105c18e14b542ed5c89",
+    "src/trader/sys/service/recon_runtime.py": "34ce0061e401ad91c3e3c1e8290d60ee0f035e062a913b9982f31760f26b5778",
+    "tests/unit/service/test_native_recon_algo_receiver.py": "3cdabd049ae555fa8c071d59bd9d54d3db35a4df0d6b350c1b9d2d27265ce4fe"
+  },
+  "changed_original_methods": {
+    "src/trader/execution/protection.py": [],
+    "src/trader/store/repos/recon_runtime.py": [
+      "NativeReconRepository._local_census_owned"
+    ],
+    "src/trader/sys/service/recon_runtime.py": [
+      "NativeLocalStateSource.__init__",
+      "NativeLocalStateSource._check",
+      "NativeLocalStateSource._check_desk",
+      "NativeLocalStateSource._first_cover_owned",
+      "NativeLocalStateSource._publish_full_owned",
+      "NativeLocalStateSource._query_orders",
+      "NativeLocalStateSource._read_local_state",
+      "NativeLocalStateSource.capture_pass",
+      "NativeLocalStateSource.close",
+      "NativeLocalStateSource.projection_facts",
+      "NativeLocalStateSource.publish_pass",
+      "NativeLocalStateSource.quiesce",
+      "NativeLocalStateSource.retire_pass"
+    ]
+  },
+  "added_methods": {
+    "src/trader/execution/protection.py": [
+      "ProtectionDesk._retire_native_recon_algo"
+    ],
+    "src/trader/store/repos/recon_runtime.py": [
+      "NativeReconRepository._algo_checkpoint_pending",
+      "NativeReconRepository._algo_pending_owned",
+      "_native_algo_checkpoint_bytes",
+      "_native_algo_cover_reference",
+      "_native_algo_pending_data"
+    ],
+    "src/trader/sys/service/recon_runtime.py": [
+      "NativeLocalStateSource._collect_native_full_physical",
+      "NativeLocalStateSource._complete_native_algo_publication",
+      "NativeLocalStateSource._observe_native_algo_completion",
+      "NativeLocalStateSource._prepare_native_algo_batch",
+      "NativeLocalStateSource._validate_native_algo_commit"
+    ]
+  },
+  "old_core_actual_commit_validate_owner_unchanged": true,
+  "original_fullmarker5fields_exact": true,
+  "whole_source_receipt": "Actual original _publish_full_owned issues after Writer transaction exit; _commit_full_owned finalizes real financial frame; native Source completion Task installs exact expected Cover after images and retires original locks independently of observer",
+  "pending": "Closed execution.native.algo.pending, actual audit owner/cover seq adjacency/unique outbox/subsequent matching actual original marker/pass/financial roots; native census replay refuses dangling or changed lineage, no row-as-authority",
+  "tests": "6 corrected original lock DATA nodes +5 new native actual SQL/Source-owned collector nodes; no healthy full Source factory/pass proof or LIVE/ARM native result claimed",
+  "all_native": "UNRUN/no dispatch",
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/execution/protection.py",
+        "src/trader/store/repos/recon_runtime.py",
+        "src/trader/sys/service/recon_runtime.py",
+        "tests/unit/service/test_native_recon_algo_receiver.py"
+      ],
+      "exit": 0,
+      "log": "FULL_WIRING_STATIC_0.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/execution/protection.py",
+        "src/trader/store/repos/recon_runtime.py",
+        "src/trader/sys/service/recon_runtime.py",
+        "tests/unit/service/test_native_recon_algo_receiver.py"
+      ],
+      "exit": 0,
+      "log": "FULL_WIRING_STATIC_1.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "src/trader/execution/protection.py",
+        "src/trader/store/repos/recon_runtime.py",
+        "src/trader/sys/service/recon_runtime.py",
+        "tests/unit/service/test_native_recon_algo_receiver.py"
+      ],
+      "exit": 0,
+      "log": "FULL_WIRING_STATIC_2.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\lint-imports.exe",
+        "--no-cache"
+      ],
+      "exit": 0,
+      "log": "FULL_WIRING_STATIC_3.log"
+    }
+  ],
+  "fixture_fix_measured": {
+    "before": {
+      "source": "b95e8b3a6a93725f9f56a744ca4f0c3fc4fea7c7",
+      "exit": 1,
+      "log": "ASYNC_FIXTURE_BEFORE.log"
+    },
+    "after": {
+      "exit": 0,
+      "log": "ASYNC_FIXTURE_AFTER.log"
+    },
+    "cause": "Original async _case called synchronous filled_rig containing asyncio.run; fixed actual synchronous setup before loop, same real objects passed; no mocks",
+    "rule41": "(41) Before calling a fixture from an async test/helper, trace its real helper calls for asyncio.run. Create such a fixture synchronously before entering the running loop and pass its actual objects into the coroutine; never nest asyncio.run, replace the real owner with a mock, or count a setup error as a product failure. Run the cheap async-fixture AST check against the actual task source before native execution.",
+    "checker": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\check_async_fixture_loops.py",
+    "checker_sha256": "4c908b70fedd4589bbd76eeb28c5c0ce4d1ba7d9d2fda1daaaff45449706c46b",
+    "product_failure_claim": false
+  },
+  "initial_static_findings": [
+    "New lifecycle C901/statement-count and cleanup TRY301 annotations narrowed to actual full custody/retirement; no old algorithm move/refactor",
+    "New SQL fixture AlgoRequest is Pydantic, not dataclass: original strict model_validate used; actual optional entry CID explicitly type-checked before binding; fill size derives from original native quantity",
+    "Initial simple stdlib nested-loop diagnostic reproduced exact RuntimeError and unawaited-coroutine warning; no product/native imports, native result not inferred"
+  ],
+  "remaining": [
+    "genuine startup original SYSTEM report producer routed Root/E11, runtime_inputs.py untouched",
+    "approved complete native Cover/census restore and genuine local trade/algo projection consumer, original same boot/deadline only",
+    "original SYSTEM report consumption without sent-time renewal; external effects held until genuine provenance",
+    "actual opaque child producer/original AlgoEngineEvidence handling/retired support",
+    "queryOPEN1 and absence original-source causal tests before product fixes",
+    "mandatory exactclean pregate/current-parent owner remedies +printed all-owner affected receipts, integrated review/native/ARM/verified merge/release/phaseOPEN"
+  ]
+}

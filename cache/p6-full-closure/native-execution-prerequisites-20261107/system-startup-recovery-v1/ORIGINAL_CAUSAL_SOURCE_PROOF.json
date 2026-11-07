@@ -1,0 +1,34 @@
+{
+  "utc": "2026-11-07T18:52:13.527236+00:00",
+  "state": "TEST_ONLY_ORIGINAL_SOURCE_CAUSAL_CONTROL_PREPARED_STATICS_GREEN_NATIVE_UNRUN",
+  "claim": "d3c2431a2a4413e8019d68956cdcaeddc3e0c67f",
+  "test_sha256": "4e01718ef01b4aa47da24b5305e5a4a05b4f1768ac223849d26caf4883b48d58",
+  "selector": "tests/unit/service/test_system_startup_recovery.py::test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held",
+  "input_sha256": {
+    "src/trader/execution/engine.py": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+    "src/trader/sys/service/oms_runtime.py": "d37b3dd3c26f6806b394304370ca593624c8843d05e92c1d516d3e1bbc9bf329",
+    "src/trader/sys/service/order_records.py": "b6e7f248cc4040c0fa9539ed8f758640637ec7ec349454bb3b9338203dd93d19",
+    "src/trader/sys/service/runtime_inputs.py": "863dba104a4fce654601c45f8681c279a1fbe56f103a58153222ffc79a9785ab",
+    "src/trader/store/journal_db.py": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+    "src/trader/store/runtime.py": "f4d471c7590aaa2369df2517d82ba70d57e925fc6c44ede2fd2ab622c8dba805",
+    "src/trader/sys/service/retained_job.py": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+    "tests/support/journal_wait.py": "504cf0f16d05a226ad214ed830d2ee1439030100145ed4c1ceb69f074e9dc418",
+    "tests/unit/execution/test_crash_points.py": "a1f09e15f18336f06636f2534d8b09a2e4eeb160cb1766602794cb644a45ca3c",
+    "tests/unit/recon/test_recovery.py": "bcc4b985b34a45f239d5c8ec17eb9fd913dee108271db3946ba27aba804fbaae"
+  },
+  "product_oldtests_and_input_graph": "ALL existing src/tests/config/package/import inputs byte exact frozenqueryb9; only new test and ownHANDOFF. No product methods moved/split/renamed or native authority/cache/factory introduced.",
+  "fixture": "Actual SystemClock/runtime Writer/financial/native Risk and original ExecutionFactory off-loop constructor; actual two distinct scoped ExecEngines share original NativeOrderRecords/machine/intake and exact original DbJournal as SystemLedger before real bind/seal; no direct user insertion or postbinding actor mutation. Entry/clock/market/registry business DATA grants no LIVE/peer/source authority.",
+  "history": "20000 real SystemWrite cancellation requests use exact six-field CancelRequest, original operation/envelope/system_record/WRITE_TABLE/native builder/hash/boot. Original reserve_pending+close_pending create audited historical NOT_SENT dispatches in one actual FULL. Actual ownSENT/foreignCREATED+SENT retained; unheld positive scan is original algorithm; fresh ownCREATED reserved only after baseline.",
+  "causal": "Actual same Writer held under original FULL/publication boundary; external2s subject-only release watchdog, real1ms tick, actual ORIGINAL Engine.resume_system Task. First assertion after realtick targets Core SYSTEM recovery waited on held Writer before an outer wait may mask it. No fix or fail-before/pass-after claim: actual native result UNRUN.",
+  "cleanup": "Unconditional Writer release/Timer cancel+join; pulse finally always awaits original recovery Task; outer finally awaits actual Writer-call future; original AsyncOmsRuntime.reap joins owned startup/claims/read/ack/financial pools before borrowed Store closes. Correct native report/state/foreign/financial assertions remain unchanged.",
+  "statics": {
+    "actual_tool_chunk": "31241b",
+    "ruff": "GREEN",
+    "format": "GREEN",
+    "mypy_strict": "GREEN1",
+    "initial_refusals": "INITIAL_STATIC_PREPARATION_REFUSALS.json preserved exact tool e1e63b/9dc4d0; import sort/keyword bool and same concrete-journal identity typing only corrected; no native was launched.",
+    "import32": "Reuse actualtask444 import32 source proof only after ALL src/config/package/import inputs byteexactb9; new test is outside product grimp graph. Current defaultpregate remains next, no source result upgraded."
+  },
+  "native": "UNRUN / Docker-router0 under ClaudeTRAIN7 exclusive",
+  "next": "Clean test-only WIP commit and default current-main pregate; Root nonauthor source/caller preparation review then coordinated ORIGINAL diagnostic only after native release. No product change until actual causal measurement and explicit file lease. Printed all-owner affected/native/whole/train/main/router/phase5-6 acceptance OPEN."
+}

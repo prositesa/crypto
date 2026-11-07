@@ -906,3 +906,80 @@ def test_ownership_history_projects_only_audit_rows_after_its_verified_head(
         assert projected  # the order history exists and the full projection reads it
         assert full.position_history == first.position_history
         assert full.order_economic_sequences == first.order_economic_sequences
+
+
+def _absence_codec_data() -> execution_repository.PositionAbsenceProof:
+    """Untrusted codec DATA only; no read, native pass or financial owner is minted."""
+    intent = make_intent()
+    before = PositionRow(
+        book=intent.book,
+        venue_id=intent.instrument_key.venue,
+        venue=intent.venue,
+        symbol=intent.symbol,
+        family=ContractFamily.CRYPTO_PERPETUAL,
+        signed_qty=Decimal(2),
+        qty_unit="BASE",
+        margin_type="ISOLATED",
+        margin_asset="USDT",
+        ts_utc_ns=1,
+    )
+    projection = PositionRow.model_validate(
+        {
+            **vars(before),
+            "signed_qty": Decimal(0),
+            "margin_type": "UNKNOWN",
+            "revision": before.revision + 1,
+            "ts_utc_ns": 2,
+        },
+        strict=True,
+    )
+    return execution_repository.PositionAbsenceProof(
+        before,
+        1,
+        projection,
+        "1" * 64,
+        "2" * 64,
+        "3" * 64,
+        "4" * 64,
+        "codec-data-only",
+        1,
+        2,
+        2,
+    )
+
+
+def test_position_absence_codec_distinguishes_projection_from_exchange_observation() -> None:
+    proof = _absence_codec_data()
+    body = proof.body()
+    decoded = execution_repository.position_absence_proof(body, proof.projection)
+    assert decoded == proof
+    assert decoded.before.signed_qty == Decimal(2)
+    assert decoded.projection.signed_qty == Decimal(0)
+    assert decoded.projection.update_time_ms is None
+    assert decoded.projection.mark_price is None
+    assert decoded.projection.unrealized_pnl is None
+    assert decoded.projection.margin_type == "UNKNOWN"
+    assert body["before_hash"] == effect_hash(proof.before)
+    assert body["projection_hash"] == effect_hash(proof.projection)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("signed_qty", Decimal(1)),
+        ("mark_price", Decimal(1)),
+        ("unrealized_pnl", Decimal(0)),
+        ("update_time_ms", 1),
+        ("margin_type", "ISOLATED"),
+        ("symbol", "FOREIGN"),
+        ("revision", 1),
+        ("ts_utc_ns", 3),
+    ],
+)
+def test_position_absence_codec_refuses_donated_exchange_or_foreign_facts(
+    field: str, value: object
+) -> None:
+    proof = _absence_codec_data()
+    projection = PositionRow.model_validate({**vars(proof.projection), field: value}, strict=True)
+    with pytest.raises(RepositoryConflictError, match="OWNERSHIP_POSITION_ABSENCE_DATA_CHANGED"):
+        replace(proof, projection=projection).body()

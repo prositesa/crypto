@@ -333,6 +333,10 @@ they stay where Claude Code keeps them and on claude.ai.
   equality test; it never keeps its own defaults or a narrower domain than the config accepts (train-6c review:
   MV21/MV23 copies vs PR95's keys). (11) Before removing a HANDOFF or memory entry because another entry keeps its
   fact, check that the other entry survives the same cleanup (two paired deletions nearly lost PR106's FIRST36 result).
+  (12) Every gate or router run whose result may support a merge records its source identity before and after
+  (HEAD, tree, git status with untracked files, tracked count and index digest), e.g. through
+  `_wf/claude-85437152/run_with_receipt.py`; a summary that says `head: unknown` cannot carry an exact-head ACK, and a
+  receipt is never written after the fact.
 
 - Test authoring: pytest reserves the parameter name `request`; never use it in
   `@pytest.mark.parametrize`. Check new literal parametrize names before the first native run. On a

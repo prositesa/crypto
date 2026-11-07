@@ -439,6 +439,9 @@ they stay where Claude Code keeps them and on claude.ai.
   stops biting, measure each single mutant and the combined one with a probe, then mutate the whole refusal with
   the same check and assertion. Never delete or weaken the mutant. Build backslash escapes in probe strings
   with chr(92) or write the file with an editor tool: a shell heredoc can strip one escape level.
+  (47) A test isolating a downstream policy supplies newly mandatory upstream metadata explicitly and
+  proves the intended subject is reached. Synthetic role/account fixture input stays DATA, with its own
+  retirement assertion; it never relaxes product guards or counts as native role, permission or process proof.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

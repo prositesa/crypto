@@ -738,8 +738,8 @@ def test_role_proc_record_refuses_malformed_data(tmp_path: Path, damage: str) ->
         fields = fields[:2]
     else:
         ending = ""
-    (process / "stat").write_text(
-        f"{prefix} (DATA ) name) {' '.join(fields)}{ending}", encoding="ascii"
+    (process / "stat").write_bytes(
+        f"{prefix} (DATA ) name) {' '.join(fields)}{ending}".encode("ascii")
     )
     root = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
     try:

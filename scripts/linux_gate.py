@@ -4976,7 +4976,7 @@ def _root_role_initial_owner(directory: int, run: str) -> dict[str, Any]:
         "pgid": os.getpgrp(),
         "session": os.getsid(0),
         "start_ticks": process_start(os.getpid()),
-        "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip(),
+        "boot_id": Path("/proc/sys/kernel/random/boot_id").read_bytes().decode("ascii").strip(),
         "namespaces": _root_role_native_namespaces(),
     }
     if (

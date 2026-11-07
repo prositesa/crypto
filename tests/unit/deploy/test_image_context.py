@@ -214,7 +214,7 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
         "sbox-bootstrap/source.json",
         build.CORE_SUBSETS,
     } | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
-    assert len(output) == 29
+    assert len(output) == 30
     document = json.loads(output[build.MANIFEST])
     for name, expected in pins.items():
         assert output[name] == source["deploy/router/" + name]

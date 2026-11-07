@@ -1349,7 +1349,7 @@ def _role_uid_preabsence() -> None:
         if not path.name.isdecimal():
             continue
         try:
-            lines = (path / "status").read_text(encoding="ascii").splitlines()
+            lines = (path / "status").read_bytes().decode("ascii").splitlines()
         except FileNotFoundError:
             continue  # A native process exited; no inferred owner or numeric kill.
         rows = [line.split()[1:] for line in lines if line.startswith("Uid:")]

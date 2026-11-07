@@ -130,7 +130,7 @@ def test_actual_native_public_boot_is_not_root_or_import_authority() -> None:
     try:
         observed = state._boot_identity(descriptor)
         assert (
-            observed == Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip()
+            observed == Path("/proc/sys/kernel/random/boot_id").read_bytes().decode("ascii").strip()
         )
         assert os.fstat(descriptor).st_ino == Path("/proc").stat().st_ino
     finally:
@@ -144,7 +144,7 @@ def test_observed_public_owner_mapping_is_not_a_fixed_root_uid(
     data = ProcData(mapped_uid=mapped_uid)
     assert (
         data.boot(monkeypatch)
-        == Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip()
+        == Path("/proc/sys/kernel/random/boot_id").read_bytes().decode("ascii").strip()
     )
     assert len(data.opened) == 5
     assert set(data.observed) == set(data.opened)

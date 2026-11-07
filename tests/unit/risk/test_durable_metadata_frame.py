@@ -153,7 +153,9 @@ def test_real_clock_metadata_stays_responsive_during_full_publication_after_2000
             assert repository._capture_published() == before
             assert repository.financial_digest() == before[1]
             assert repository.read(RiskBook.LIVE) == snapshot
-            assert repository.clock_source().capture().snapshot is before[0].clock.snapshot
+            clock_view = repository.clock_source().capture()
+            assert clock_view.snapshot == before[0].clock.snapshot
+            assert clock_view.snapshot is not before[0].clock.snapshot
             await task
             elapsed = current.clock.monotonic_ns() - started
             assert ticks

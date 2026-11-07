@@ -197,11 +197,19 @@ def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, P
                 not isinstance(call, ast.Call)
                 or not isinstance(call.func, ast.Name)
                 or call.func.id != "WriteRow"
-                or call.keywords
-                or len(call.args) != len(_CORE_ROW_FIELDS)
             ):
                 raise ContextError("Core subset row refused")
-            values = [_core_literal(value, aliases) for value in call.args]
+            if len(call.args) == len(_CORE_ROW_FIELDS) and not call.keywords:
+                arguments = call.args
+            elif (
+                len(call.args) == len(_CORE_ROW_FIELDS) - 1
+                and len(call.keywords) == 1
+                and call.keywords[0].arg == "algo_params_verified"
+            ):
+                arguments = [*call.args, call.keywords[0].value]
+            else:
+                raise ContextError("Core subset row refused")
+            values = [_core_literal(value, aliases) for value in arguments]
             if (
                 any(type(values[i]) is not str for i in range(len(values) - 1))
                 or values[1] not in _CORE_SEGMENTS

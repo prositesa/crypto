@@ -119,6 +119,10 @@ def test_actual_dockerignore_admits_only_fixed_generated_bootstrap_and_registry_
 @pytest.mark.parametrize("damage", ["missing", "call", "integer", "duplicate", "alias"])
 def test_closed_build_decoder_never_executes_or_accepts_malformed_vocabulary(damage: str) -> None:
     source = _source()
+    # Establish the genuine original table reaches this decoder before damage.
+    assert (
+        json.loads(build.core_builder_subsets(source))["format"] == "trader.core-builder-subsets.v1"
+    )
     name = build.CORE_TABLES["BYBIT"]
     if damage == "missing":
         del source[name]
@@ -134,6 +138,39 @@ def test_closed_build_decoder_never_executes_or_accepts_malformed_vocabulary(dam
         )
     else:
         source[name] = b"_SEGMENT: str = __import__('os').getcwd()\nWRITE_TABLE: tuple = ()\n"
+    with pytest.raises(build.ContextError):
+        build.core_builder_subsets(source)
+
+
+def test_actual_original_coin_m_algo_keyword_false_is_preserved_without_proof_promotion() -> None:
+    source = _source()
+    assert source[build.CORE_TABLES["BINANCE"]].count(b"algo_params_verified=False") == 2
+    body = json.loads(build.core_builder_subsets(source))
+    rows = body["registries"][0]["rows"]
+    original = [
+        row for row in rows if row["endpoint_id"] in {"BN-CM-ALGO-NEW", "BN-CM-ALGO-CANCEL"}
+    ]
+    assert [row["endpoint_id"] for row in original] == ["BN-CM-ALGO-NEW", "BN-CM-ALGO-CANCEL"]
+    assert all(row["algo_params_verified"] is False for row in original)
+
+
+@pytest.mark.parametrize("damage", ["wrong-keyword", "duplicate", "unpack", "call", "integer"])
+def test_original_keyword_shape_refuses_unknown_duplicate_dynamic_or_integer_arguments(
+    damage: str,
+) -> None:
+    source = _source()
+    assert (
+        json.loads(build.core_builder_subsets(source))["format"] == "trader.core-builder-subsets.v1"
+    )
+    replacement = {
+        "wrong-keyword": b"unknown=False",
+        "duplicate": b"None, algo_params_verified=False",
+        "unpack": b"**{'algo_params_verified':False}",
+        "call": b"algo_params_verified=unknown()",
+        "integer": b"algo_params_verified=0",
+    }[damage]
+    name = build.CORE_TABLES["BINANCE"]
+    source[name] = source[name].replace(b"algo_params_verified=False", replacement, 1)
     with pytest.raises(build.ContextError):
         build.core_builder_subsets(source)
 

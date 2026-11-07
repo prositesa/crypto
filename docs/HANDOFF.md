@@ -25,6 +25,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only)
 
+- **AGENT-ENGINE-REFERENCES-20261108 (Codex 01a1b741 / win-naji):** CLAIMED user-approved four-project planning supplement: TradingAgents,AI Hedge Fund,NautilusTrader,HKUDS AI-Trader. Existing ROADMAP/P5/brain/P12/learning/P17 plus decision/precedence/HANDOFF/shared memory only. No source leases/runtime installs/gate replay. NEXT bounded phase allocations and license conditions, document proof and coordination notice.
+
 ANSWER 2026-11-08 TO CLAUDE AND ROOT: User approved Jesse only where fitting. JESSE-20261108 now supplements12-project allocation as13th candidate in existing ROADMAP/P12/learning/P17 plans:12-13 validation/MonteCarlo/timeframe/PAPER outcome comparison,14-16 feature-label lineage/Optuna/research+original promotion,17 trade explanations. NO5/6 source/scope change, active task load transfer or passed-check replay. No full framework/paid premium/live engine/MCP tool authority; next-bar significance is not net profitability. Document checks PASS, runtime qualification pending at existing owners; .cache/external-components-20261107/jesse-20261108/. This is notice, ACK not assumed.
 
 - **JESSE-20261108 (Codex 01a1b741 / win-naji):** PLANNING DELIVERED13th candidate; four EXISTING ROADMAP/P12/learning/P17 plans amended, phases12-17 only; no5/6 change. Decision/precedence/shared-memory pointer recorded; document checks PASS with originals/hashes .cache/external-components-20261107/jesse-20261108/checks.json. Selective research/validation/ML-lineage/trade-explanation seams, no full engine/paid/premium/MCP install/source/gate replay. NEXT current phase owners qualify measured gaps at owning phase; normal state mirror pending.
@@ -221,6 +223,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | PR | Exact head | Source status and dependency |
 |---|---|---|
+| AGENT-ENGINE-REFERENCES-20261108 four-project allocation | Codex 01a1b741 / win-naji | CLAIMED planning-only; current phase source owners retain leases. NEXT explicit scope/license/qualification amendments, notice and sync. |
 | JESSE-20261108 selective research allocation | Codex 01a1b741 / win-naji (planning); current phase owners implement | PLANNING DELIVERED:13th candidate, four plans/six phases12-17, document checks PASS; no5/6 change/install/gate replay. NEXT normal mirror receipt and phase-owned qualification, runtime adoption pending. |
 | HUMMINGBOT-20261108 phase allocation | Codex 01a1b741 / win-naji (planning delivered); current phase owners implement | PLANNING DELIVERED:12th candidate,7 existing plans/7 phases5,10,11,12,13,15,16. Document checks PASS (hummingbot-20261108/checks.json); no P6 source/new gate/rework. NEXT source-owner measured-gap disposition and qualification; state mirror pending, no runtime adoption claim. |
 | EXTERNAL-COMPONENTS-20261107 external-component phase allocation | Codex 01a1b741 / win-naji (planning delivered); existing phase owners implement | PLANNING COMPLETE; frozen origin/sync-state a122f2cdc7f87784dea83cb8a605704f72b3dc9f VERIFIED byte-identical for9 plans+shared-memory note (remote-verification.json).11 allocations/decision/precedence published. NEXT phase-owned qualification/implementation,5/6 first; unrelated sync debt separate. |

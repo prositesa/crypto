@@ -606,30 +606,24 @@ class NativeLocalStateSource:
             raise NativeReconHeldError("RECON_PROTECTION_CHECKPOINT_UNCONFIRMED")
         if (
             self._store.clock is not self._clock
-            or not native_method_matches(
-                self.capture_fills, self, NativeLocalStateSource.capture_fills
-            )
-            or not native_method_matches(
-                self.capture_pass, self, NativeLocalStateSource.capture_pass
-            )
-            or not native_method_matches(self.retire_pass, self, NativeLocalStateSource.retire_pass)
+            or not native_method_matches(self.capture_fills, self, _SOURCE_ORIGINAL_CAPTURE_FILLS)
+            or not native_method_matches(self.capture_pass, self, _SOURCE_ORIGINAL_CAPTURE_PASS)
+            or not native_method_matches(self.retire_pass, self, _SOURCE_ORIGINAL_RETIRE_PASS)
             or not native_method_matches(
                 self._prepare_native_projection,
                 self,
-                NativeLocalStateSource._prepare_native_projection,
+                _SOURCE_ORIGINAL_PREPARE_NATIVE_PROJECTION,
             )
             or not native_method_matches(
-                self._capture_guard_binding, self, NativeLocalStateSource._capture_guard_binding
+                self._capture_guard_binding, self, _SOURCE_ORIGINAL_CAPTURE_GUARD_BINDING
             )
-            or not native_method_matches(self._guard_work, self, NativeLocalStateSource._guard_work)
+            or not native_method_matches(self._guard_work, self, _SOURCE_ORIGINAL_GUARD_WORK)
+            or not native_method_matches(self._query_orders, self, _SOURCE_ORIGINAL_QUERY_ORDERS)
             or not native_method_matches(
-                self._query_orders, self, NativeLocalStateSource._query_orders
-            )
-            or not native_method_matches(
-                self._flush_receptions_owned, self, NativeLocalStateSource._flush_receptions_owned
+                self._flush_receptions_owned, self, _SOURCE_ORIGINAL_FLUSH_RECEPTIONS_OWNED
             )
             or not native_method_matches(
-                self._wait_receptions, self, NativeLocalStateSource._wait_receptions
+                self._wait_receptions, self, _SOURCE_ORIGINAL_WAIT_RECEPTIONS
             )
             or self._writer.clock is not self._clock
             or self._store._core is not self._writer
@@ -664,26 +658,26 @@ class NativeLocalStateSource:
             or any(
                 not native_method_matches(getattr(self, method.__name__), self, method)
                 for method in (
-                    NativeLocalStateSource.publish_pass,
-                    NativeLocalStateSource.projection_facts,
-                    NativeLocalStateSource._verify_full_owner,
-                    NativeLocalStateSource._validate_full_pass,
-                    NativeLocalStateSource._publish_full_owned,
-                    NativeLocalStateSource._commit_full_owned,
-                    NativeLocalStateSource._recon_policy,
-                    NativeLocalStateSource._desk_images,
-                    NativeLocalStateSource._financial_frame,
-                    NativeLocalStateSource.corrected_utc_ns,
-                    NativeLocalStateSource.capture_clock_cut,
-                    NativeLocalStateSource._prepare_native_algo_batch,
-                    NativeLocalStateSource._complete_native_algo_publication,
-                    NativeLocalStateSource._validate_native_algo_commit,
-                    NativeLocalStateSource._collect_native_full_physical,
-                    NativeLocalStateSource._observe_native_algo_completion,
-                    NativeLocalStateSource._load_native_cover_census,
-                    NativeLocalStateSource._restore_native_covers,
-                    NativeLocalStateSource._validate_native_cover_restore,
-                    NativeLocalStateSource._native_cover_projection,
+                    _SOURCE_ORIGINAL_PUBLISH_PASS,
+                    _SOURCE_ORIGINAL_PROJECTION_FACTS,
+                    _SOURCE_ORIGINAL_VERIFY_FULL_OWNER,
+                    _SOURCE_ORIGINAL_VALIDATE_FULL_PASS,
+                    _SOURCE_ORIGINAL_PUBLISH_FULL_OWNED,
+                    _SOURCE_ORIGINAL_COMMIT_FULL_OWNED,
+                    _SOURCE_ORIGINAL_RECON_POLICY,
+                    _SOURCE_ORIGINAL_DESK_IMAGES,
+                    _SOURCE_ORIGINAL_FINANCIAL_FRAME,
+                    _SOURCE_ORIGINAL_CORRECTED_UTC_NS,
+                    _SOURCE_ORIGINAL_CAPTURE_CLOCK_CUT,
+                    _SOURCE_ORIGINAL_PREPARE_NATIVE_ALGO_BATCH,
+                    _SOURCE_ORIGINAL_COMPLETE_NATIVE_ALGO_PUBLICATION,
+                    _SOURCE_ORIGINAL_VALIDATE_NATIVE_ALGO_COMMIT,
+                    _SOURCE_ORIGINAL_COLLECT_NATIVE_FULL_PHYSICAL,
+                    _SOURCE_ORIGINAL_OBSERVE_NATIVE_ALGO_COMPLETION,
+                    _SOURCE_ORIGINAL_LOAD_NATIVE_COVER_CENSUS,
+                    _SOURCE_ORIGINAL_RESTORE_NATIVE_COVERS,
+                    _SOURCE_ORIGINAL_VALIDATE_NATIVE_COVER_RESTORE,
+                    _SOURCE_ORIGINAL_NATIVE_COVER_PROJECTION,
                 )
             )
         ):
@@ -4162,3 +4156,41 @@ _NATIVE_ALGO_SELECTION_CHECK = NativeLocalStateSource._check_native_algo_selecti
 _NATIVE_CHILD_CAPTURE = NativeLocalStateSource._capture_native_algo_children
 _NATIVE_CHILD_REDUCER = apply_algo_evidence
 _NATIVE_CHILD_VALIDATE = NativeLocalStateSource._validate_native_algo_children
+
+
+# Original class-defined producer functions, captured before any caller binding.
+_SOURCE_ORIGINAL_CAPTURE_FILLS = NativeLocalStateSource.capture_fills
+_SOURCE_ORIGINAL_CAPTURE_PASS = NativeLocalStateSource.capture_pass
+_SOURCE_ORIGINAL_RETIRE_PASS = NativeLocalStateSource.retire_pass
+_SOURCE_ORIGINAL_PREPARE_NATIVE_PROJECTION = NativeLocalStateSource._prepare_native_projection
+_SOURCE_ORIGINAL_CAPTURE_GUARD_BINDING = NativeLocalStateSource._capture_guard_binding
+_SOURCE_ORIGINAL_GUARD_WORK = NativeLocalStateSource._guard_work
+_SOURCE_ORIGINAL_QUERY_ORDERS = NativeLocalStateSource._query_orders
+_SOURCE_ORIGINAL_FLUSH_RECEPTIONS_OWNED = NativeLocalStateSource._flush_receptions_owned
+_SOURCE_ORIGINAL_WAIT_RECEPTIONS = NativeLocalStateSource._wait_receptions
+_SOURCE_ORIGINAL_PUBLISH_PASS = NativeLocalStateSource.publish_pass
+_SOURCE_ORIGINAL_PROJECTION_FACTS = NativeLocalStateSource.projection_facts
+_SOURCE_ORIGINAL_VERIFY_FULL_OWNER = NativeLocalStateSource._verify_full_owner
+_SOURCE_ORIGINAL_VALIDATE_FULL_PASS = NativeLocalStateSource._validate_full_pass
+_SOURCE_ORIGINAL_PUBLISH_FULL_OWNED = NativeLocalStateSource._publish_full_owned
+_SOURCE_ORIGINAL_COMMIT_FULL_OWNED = NativeLocalStateSource._commit_full_owned
+_SOURCE_ORIGINAL_RECON_POLICY = NativeLocalStateSource._recon_policy
+_SOURCE_ORIGINAL_DESK_IMAGES = NativeLocalStateSource._desk_images
+_SOURCE_ORIGINAL_FINANCIAL_FRAME = NativeLocalStateSource._financial_frame
+_SOURCE_ORIGINAL_CORRECTED_UTC_NS = NativeLocalStateSource.corrected_utc_ns
+_SOURCE_ORIGINAL_CAPTURE_CLOCK_CUT = NativeLocalStateSource.capture_clock_cut
+_SOURCE_ORIGINAL_PREPARE_NATIVE_ALGO_BATCH = NativeLocalStateSource._prepare_native_algo_batch
+_SOURCE_ORIGINAL_COMPLETE_NATIVE_ALGO_PUBLICATION = (
+    NativeLocalStateSource._complete_native_algo_publication
+)
+_SOURCE_ORIGINAL_VALIDATE_NATIVE_ALGO_COMMIT = NativeLocalStateSource._validate_native_algo_commit
+_SOURCE_ORIGINAL_COLLECT_NATIVE_FULL_PHYSICAL = NativeLocalStateSource._collect_native_full_physical
+_SOURCE_ORIGINAL_OBSERVE_NATIVE_ALGO_COMPLETION = (
+    NativeLocalStateSource._observe_native_algo_completion
+)
+_SOURCE_ORIGINAL_LOAD_NATIVE_COVER_CENSUS = NativeLocalStateSource._load_native_cover_census
+_SOURCE_ORIGINAL_RESTORE_NATIVE_COVERS = NativeLocalStateSource._restore_native_covers
+_SOURCE_ORIGINAL_VALIDATE_NATIVE_COVER_RESTORE = (
+    NativeLocalStateSource._validate_native_cover_restore
+)
+_SOURCE_ORIGINAL_NATIVE_COVER_PROJECTION = NativeLocalStateSource._native_cover_projection

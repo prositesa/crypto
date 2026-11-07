@@ -913,10 +913,44 @@ def test_closed_retired_image_data_refuses_any_unselected_cover_change(corruptio
     asyncio.run(scenario())
 
 
+@pytest.mark.parametrize(
+    "method_name",
+    [
+        "capture_fills",
+        "capture_pass",
+        "retire_pass",
+        "_prepare_native_projection",
+        "_capture_guard_binding",
+        "_guard_work",
+        "_query_orders",
+        "_flush_receptions_owned",
+        "_wait_receptions",
+        "publish_pass",
+        "projection_facts",
+        "_verify_full_owner",
+        "_validate_full_pass",
+        "_publish_full_owned",
+        "_commit_full_owned",
+        "_recon_policy",
+        "_desk_images",
+        "_financial_frame",
+        "corrected_utc_ns",
+        "capture_clock_cut",
+        "_prepare_native_algo_batch",
+        "_complete_native_algo_publication",
+        "_validate_native_algo_commit",
+        "_collect_native_full_physical",
+        "_observe_native_algo_completion",
+        "_load_native_cover_census",
+        "_restore_native_covers",
+        "_validate_native_cover_restore",
+        "_native_cover_projection",
+    ],
+)
 def test_original_native_source_refuses_class_replaced_fill_capture_before_any_authority(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, method_name: str
 ) -> None:
-    """Original native Source causal control FIRST; no guard remedy/native result yet.
+    """Original native Source binding control: healthy baseline, then one class replacement.
 
     This checks the real original owner fence against a class replacement. An
     observation-only Source grants no execution/restore/READY permission here.
@@ -942,20 +976,24 @@ def test_original_native_source_refuses_class_replaced_fill_capture_before_any_a
             book=RiskBook.LIVE,
             venue_id=VenueId.BINANCE,
         )
-        original = NativeLocalStateSource.capture_fills
+        original = getattr(NativeLocalStateSource, method_name)
         before = current.publication.repository._capture_published()
 
+        calls: list[bool] = []
+
         def substituted(*_args: object, **_kwargs: object) -> None:
+            calls.append(True)
             raise AssertionError("CLASS_REPLACEMENT_MUST_NEVER_BE_CONSUMED")
 
         try:
             source._check()
             with monkeypatch.context() as changed:
-                changed.setattr(NativeLocalStateSource, "capture_fills", substituted)
-                assert NativeLocalStateSource.capture_fills is not original
+                changed.setattr(NativeLocalStateSource, method_name, substituted)
+                assert getattr(NativeLocalStateSource, method_name) is not original
                 with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_BINDING_CHANGED"):
                     source._check()
-            assert NativeLocalStateSource.capture_fills is original
+                assert calls == []
+            assert getattr(NativeLocalStateSource, method_name) is original
             assert current.publication.repository._capture_published() == before
         finally:
             source.close()

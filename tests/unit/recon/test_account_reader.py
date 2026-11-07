@@ -154,6 +154,7 @@ def _v3_projection_inputs(
     public = VenuePosition.model_validate(
         {
             **row.model_dump(mode="python"),
+            "key": row.key,
             "margin_type": MarginType.CROSSED if fault == "known-position" else MarginType.UNKNOWN,
             "leverage": 1 if fault == "known-leverage" else None,
         },
@@ -240,7 +241,12 @@ def test_same_read_config_helper_cannot_borrow_a_row_from_a_different_read() -> 
     with pytest.raises(ValueError, match="RECON_POSITION_FACT_MISMATCH"):
         model.same_read_position_config(absent, row)
     changed = VenuePosition.model_validate(
-        {**row.model_dump(mode="python"), "signed_quantity": row.signed_quantity + 1}, strict=True
+        {
+            **row.model_dump(mode="python"),
+            "key": row.key,
+            "signed_quantity": row.signed_quantity + 1,
+        },
+        strict=True,
     )
     with pytest.raises(ValueError, match="RECON_POSITION_FACT_MISMATCH"):
         model.same_read_position_config(read, changed)

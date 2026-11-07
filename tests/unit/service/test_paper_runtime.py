@@ -13,7 +13,7 @@ from contextlib import contextmanager
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
-from types import FrameType, FunctionType
+from types import CodeType, FrameType, FunctionType
 
 import pytest
 
@@ -1827,6 +1827,12 @@ def test_native_configuration_positive_diagnostic_profile(tmp_path: Path) -> Non
     for label, original in selected:
         assert isinstance(original, FunctionType)
         codes.append((label, original.__code__))
+    codes.extend(
+        ("store_" + nested.co_name, nested)
+        for nested in PaperRepository._publish_native_configuration.__code__.co_consts
+        if isinstance(nested, CodeType) and nested.co_name in ("preflight", "publish")
+    )
+    assert sum(label.startswith("store_") for label, _code in codes) == 3
     fixed_codes = tuple(codes)
     events: list[tuple[str, str, int, int]] = []
     overflow = False

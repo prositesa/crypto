@@ -5,7 +5,8 @@ in every fixture except the explicit all-phases-passed producer used for the pac
 truth table (which never reaches a write path).
 """
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Literal
@@ -30,6 +31,7 @@ from trader.sys.control.golive_package import (
     VenueFigures,
     build_golive_package,
 )
+from trader_domain.canonical_json import canonical_sha256
 from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import OrderKind, PositionSide
@@ -93,6 +95,48 @@ class RecordingFallback:
         if self.unreadable:
             raise AuditDownError("emergency journal unreadable")
         return tuple((action, payload) for action, payload, _actor in self.rows)
+
+    def prefix_snapshot(self) -> dict[str, object]:
+        rows = self.control_rows()
+        return {
+            "format": "control.fallback.prefix.v1",
+            "device": 0,
+            "inode": id(self),
+            "capacity": 1,
+            "seq": len(rows),
+            "head": canonical_sha256(list(rows)),
+            "end": len(rows),
+        }
+
+    def prefix_suffix(
+        self, prefix: Mapping[str, object]
+    ) -> tuple[tuple[str, Mapping[str, object]], ...]:
+        rows = self.control_rows()
+        sequence = prefix.get("seq")
+        if (
+            any(
+                type(prefix.get(key)) is not int
+                for key in ("device", "inode", "capacity", "seq", "end")
+            )
+            or type(sequence) is not int
+            or not 0 <= sequence <= len(rows)
+        ):
+            raise AuditDownError("DATA prefix refused")
+        expected = {
+            **self.prefix_snapshot(),
+            "seq": sequence,
+            "head": canonical_sha256(list(rows[:sequence])),
+            "end": sequence,
+        }
+        if expected != prefix:
+            raise AuditDownError("DATA prefix differs")
+        return rows[sequence:]
+
+    @contextmanager
+    def prefix_guard(self, prefix: Mapping[str, object]) -> Iterator[None]:
+        if self.prefix_snapshot() != prefix:
+            raise AuditDownError("DATA prefix changed")
+        yield
 
 
 @dataclass

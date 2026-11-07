@@ -7,6 +7,7 @@ is detected, privileged rollback of BOTH files is outside this guarantee.
 # ruff: noqa: SLF001 -- The native companion owns its actual EJ lifetime/mutex.
 from __future__ import annotations
 
+from contextlib import contextmanager
 from typing import TYPE_CHECKING, cast
 
 from trader.execution.ejournal import EmergencyJournal
@@ -16,7 +17,7 @@ from trader_domain.canonical_json import canonical_bytes
 from trader_domain.exec_journal import SinkFailureError
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Iterator, Mapping
 
     from trader.execution.ejournal import StateDirectory
     from trader.sys.control.authority import ControlAudit, ControlRow
@@ -77,6 +78,39 @@ class ControlFallback:
             except (OSError, ValueError, SinkFailureError):
                 self._files._failed = True
                 raise SinkFailureError("CONTROL_FALLBACK_HELD") from None
+
+    def prefix_snapshot(self) -> dict[str, object]:
+        with self._files._mutex, self.owner._mutex:
+            self._files.read(self._head)
+            return self._files.verified_prefix()
+
+    def prefix_suffix(self, prefix: Mapping[str, object]) -> tuple[ControlRow, ...]:
+        """Authenticate an old native prefix and return its actually verified suffix."""
+        with self._files._mutex, self.owner._mutex:
+            head, rows = self._files.read(self._head)
+            sequence = prefix.get("seq")
+            if (
+                set(prefix) != {"format", "device", "inode", "capacity", "seq", "head", "end"}
+                or prefix.get("format") != "control.fallback.prefix.v1"
+                or any(
+                    type(prefix.get(key)) is not int
+                    for key in ("device", "inode", "capacity", "seq", "end")
+                )
+                or type(sequence) is not int
+                or self._files.verified_prefix(sequence) != prefix
+            ):
+                raise SinkFailureError("CONTROL_PREFIX_REFUSED")
+            self._files.read(head)
+            return rows[sequence:]
+
+    @contextmanager
+    def prefix_guard(self, prefix: Mapping[str, object]) -> Iterator[None]:
+        """Short RAM-publication guard only: callers must perform no DB wait here."""
+        with self._files._mutex, self.owner._mutex:
+            self._files.read(self._head)
+            if self._files.verified_prefix() != prefix:
+                raise SinkFailureError("CONTROL_PREFIX_CHANGED")
+            yield
 
     def close(self) -> None:
         self._files.close()

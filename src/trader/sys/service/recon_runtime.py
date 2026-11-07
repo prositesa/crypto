@@ -25,29 +25,38 @@ from trader.config.keys import REGISTERED_KEYS
 from trader.config.settings import Settings
 from trader.execution.engine import ExecEngine
 from trader.execution.guard import Guard, GuardBatchCoordinator, GuardWorkSnapshot
+from trader.execution.oms import OMS, NativeReconPreparation
 from trader.execution.protection import Cover, ProtectionDesk, TradeBinding, system_envelope
 from trader.recon.recon import Recon, ReconKeys, _scoped_local
 from trader.recon.repairs import RepairExecutor
-from trader.risk.durable_repository import DurableRiskRepository, native_method_matches
+from trader.risk.durable_repository import (
+    DurableRiskRepository,
+    _issue_native_recon_store,
+    native_method_matches,
+)
+from trader.risk.durable_state import body_digest
 from trader.risk.inputs import RepositoryClock
-from trader.risk.memory_store import EvaluationRequest, RecheckRequest
+from trader.risk.memory_store import EvaluationRequest, RecheckRequest, Stale
 from trader.risk.virtual_account import _owned_reading
 from trader.store.journal_db import DbJournal
 from trader.store.repos.execution import IntentRepository
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.recon_runtime import (
     NativeProtectionImage,
+    NativeProtectionSnapshot,
     NativeQueryFillReception,
     NativeReconInventory,
     NativeReconRepository,
     _query_reception_digest,
+    encode_local_state,
 )
 from trader.store.repos.reconciliation import ReconciliationRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
 from trader.sys.service.entry_admission import NativeEntryAdmission, _NativeStartupFence
+from trader.sys.service.financial_owner import FinancialOwner
 from trader.sys.service.guard_group import GuardGroup
-from trader.sys.service.oms_runtime import AsyncOmsRuntime
+from trader.sys.service.oms_runtime import AsyncOmsRuntime, OmsRuntime
 from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
@@ -68,7 +77,7 @@ from trader_domain.exec_machine import (
     trade_step,
 )
 from trader_domain.exec_plan import PlanFacts
-from trader_domain.exec_publication import ReconOrderData
+from trader_domain.exec_publication import PreparedReconPublication, ReconOrderData
 from trader_domain.recon_model import (
     AccountProjection,
     AccountProjectionFacts,
@@ -76,6 +85,7 @@ from trader_domain.recon_model import (
     Quarantine,
     ReadSet,
     ReconLocalState,
+    ReconPolicy,
     ReconVerdicts,
     ReportIdentity,
     build_account_state,
@@ -110,6 +120,7 @@ if TYPE_CHECKING:
         TermsSink,
     )
     from trader.risk.memory_store import DecisionReceipt
+    from trader.store.connection import WriterConnection
     from trader_domain.exec_machine import OrderEvidence, OrderRecord
     from trader_domain.venue_ports import VenueReads
 
@@ -118,6 +129,7 @@ _NATIVE_RECON_STORE_OPERATIONS = (
     NativeReconRepository._check,
     NativeReconRepository._record_report_owned,
     NativeReconRepository._record_query_receptions_owned,
+    NativeReconRepository._publication_marker_pending,
     NativeReconRepository.inventory,
     NativeReconRepository._inventory_owned,
     NativeReconRepository._inventory_pending,
@@ -201,6 +213,7 @@ class _NativeLocalResult:
     financial_sha256: str
     inventory: NativeReconInventory
     checkpoint: ReconLocalState | None
+    covers: tuple[NativeProtectionSnapshot, ...]
     local: ReconLocalState
 
 
@@ -245,6 +258,7 @@ class _NativeCapturedPass:
     fill_receipts: tuple[_NativeFillReceipt, ...]
     receptions: tuple[NativeQueryFillReception, ...]
     orders: tuple[ReconOrderData, ...]
+    desk_images: tuple[tuple[VenueScope, tuple[tuple[str, bytes], ...]], ...]
     projection: _NativeProjectionCapture | None
 
 
@@ -257,6 +271,40 @@ class _NativeProjectionCapture:
     facts: AccountProjectionFacts
     positions: tuple[VenuePosition, ...]
     account: AccountProjection
+
+
+@dataclass(slots=True, eq=False)
+class _NativePhysicalPass:
+    """Strong physical ownership, not an observer-success or readiness receipt."""
+
+    source: NativeLocalStateSource
+    captured: _NativeCapturedPass
+    oms: OMS
+    journal: DbJournal
+    checkpoint: ReconLocalState
+    deadline_ns: int
+    preparation: NativeReconPreparation | None = None
+    receipt: _NativeCommittedPass | None = None
+    finalized: _NativeFinalizedPass | None = None
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeCommittedPass:
+    """Issued by the original callback only after its actual transaction exits."""
+
+    physical: _NativePhysicalPass
+    writer: WriterThread
+    prepared: PreparedReconPublication
+    before: str
+    after: str
+    marker_sequence: int
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeFinalizedPass:
+    committed: _NativeCommittedPass
+    root: object
+    financial_sha256: str
 
 
 class NativeLocalStateSource:
@@ -291,6 +339,8 @@ class NativeLocalStateSource:
         # The original native callbacks still verify FULL/file/lock ownership.
         intents = store.intents
         self._writer, self._clock = intents.owner, store.clock
+        self._owner = self._writer
+        self._journal: DbJournal | None = None
         self._repository, self._financial_store = financial.repository, financial._store
         self._machine, self._book, self._venue = machine, book, venue_id
         self._boot_id = machine.boot_id
@@ -343,6 +393,7 @@ class NativeLocalStateSource:
         self._reception_failure: BaseException | None = None
         self._pass_retirement: asyncio.Future[None] | None = None
         self._pass_observer: asyncio.Task[object] | None = None
+        self._physical_pass: _NativePhysicalPass | None = None
         self._native = NativeReconRepository(intents, machine, timeout_ms=self._budget)
         self._check()
 
@@ -448,6 +499,19 @@ class NativeLocalStateSource:
             or self._machine.owner is not self._writer
             or self._machine.clock is not self._clock
             or self._machine.boot_id != self._boot_id
+            or any(
+                not native_method_matches(getattr(self, method.__name__), self, method)
+                for method in (
+                    NativeLocalStateSource.publish_pass,
+                    NativeLocalStateSource.projection_facts,
+                    NativeLocalStateSource._verify_full_owner,
+                    NativeLocalStateSource._validate_full_pass,
+                    NativeLocalStateSource._publish_full_owned,
+                    NativeLocalStateSource._commit_full_owned,
+                    NativeLocalStateSource._recon_policy,
+                    NativeLocalStateSource._desk_images,
+                )
+            )
         ):
             raise NativeReconHeldError("RECON_NATIVE_BINDING_CHANGED")
         self._check_native_repository()
@@ -520,6 +584,7 @@ class NativeLocalStateSource:
             or recon._async_local is not self
             or recon._async_reports is not self
             or recon._pass_capture is not self
+            or recon._async_publication is not self
             or recon._account is not account
             or recon._clock is not self._clock
             or recon._book is not self._book
@@ -544,6 +609,8 @@ class NativeLocalStateSource:
             (recon._capture_fill_receipt, recon, Recon._capture_fill_receipt),
             (recon._capture_position_receipt, recon, Recon._capture_position_receipt),
             (recon._judge, recon, Recon._judge),
+            (recon._step_quarantines, recon, Recon._step_quarantines),
+            (recon._project, recon, Recon._project),
             (recon._segment, recon, Recon._segment),
             (account.update, account, RetainedAccountReader.update),
             (account.account, account, RetainedAccountReader.account),
@@ -662,6 +729,7 @@ class NativeLocalStateSource:
             raise NativeReconHeldError("RECON_NATIVE_SCOPED_DESK_CHANGED")
         for operation, owner, original in (
             (desk.protect, desk, ProtectionDesk.protect),
+            (desk.covers, desk, ProtectionDesk.covers),
             (desk._checkpoint, desk, ProtectionDesk._checkpoint),
             (desk.move_stop, desk, ProtectionDesk.move_stop),
             (desk._move_stop, desk, ProtectionDesk._move_stop),
@@ -1640,11 +1708,13 @@ class NativeLocalStateSource:
         with self._lock, self._repository._publication:
             self._check()
             root = self._repository._root
+            covers: tuple[NativeProtectionSnapshot, ...] = ()
             if owned:
                 census = self._native._local_census_owned(
                     self._book, self._venue, self._repository._digest
                 )
                 inventory, checkpoint = census.inventory, census.checkpoint
+                covers = census.covers
             else:
                 inventory = self._native.inventory(
                     self._book, self._venue, self._repository._digest
@@ -1753,6 +1823,7 @@ class NativeLocalStateSource:
                     self._repository._digest,
                     inventory,
                     retained_checkpoint,
+                    covers,
                     local,
                 )
             return local
@@ -1843,7 +1914,7 @@ class NativeLocalStateSource:
             observation,
             state,
             read,
-            compared,
+            verdicts,
             targets,
             observation.account,
             observation.retained_account,
@@ -1852,6 +1923,7 @@ class NativeLocalStateSource:
             tuple(fill_receipts),
             tuple(receptions),
             orders,
+            self._desk_images(),
             projection,
         )
 
@@ -2173,6 +2245,386 @@ class NativeLocalStateSource:
         if retired is not None and not retired.done():
             retired.set_result(None)  # Logical retirement only, never pass success.
         self._pass_observer = None
+        physical, jobs = self._physical_pass, self._owned_jobs
+        if (
+            physical is not None
+            and physical.finalized is not None
+            and jobs is not None
+            and not jobs.uncollected
+        ):
+            self._physical_pass = None  # Actual callback and financial installation finished.
+
+    def _verify_full_owner(self) -> None:
+        """Original FULL custody only; observer expiry cannot revoke an actual COMMIT."""
+        lease = self._physical_pass
+        if (
+            lease is None
+            or lease.source is not self
+            or self._owner is not self._writer
+            or self._journal is not lease.journal
+            or type(lease.oms) is not OMS
+            or lease.oms._owner is not self._writer
+            or lease.oms._journal is not lease.journal
+            or not native_method_matches(
+                lease.oms.verify_native_owner, lease.oms, OMS.verify_native_owner
+            )
+        ):
+            raise NativeReconHeldError("RECON_PHYSICAL_FULL_OWNER_CHANGED")
+        lease.oms.verify_native_owner()
+
+    def _validate_full_pass(self, value: object, prepared: PreparedReconPublication) -> None:
+        """Current admission before effects; immutable native receipt after physical commit."""
+        if (
+            type(value) is not _NativePhysicalPass
+            or value is not self._physical_pass
+            or value.source is not self
+            or type(value.preparation) is not NativeReconPreparation
+            or value.preparation.prepared is not prepared
+            or not native_method_matches(
+                value.preparation.check, value.preparation, NativeReconPreparation.check
+            )
+        ):
+            raise NativeReconHeldError("RECON_PHYSICAL_PASS_BINDING_CHANGED")
+        value.preparation.check(value.oms)
+        receipt = value.receipt
+        if receipt is not None:
+            # This object is issued only after the original Writer transaction
+            # exits. No account, observer, clock-age or logical-pass check here:
+            # the committed financial head still must be installed in memory.
+            if (
+                type(receipt) is not _NativeCommittedPass
+                or receipt.physical is not value
+                or receipt.writer is not self._writer
+                or receipt.prepared is not prepared
+                or receipt.before != value.captured.observation.physical.financial_sha256
+                or type(receipt.marker_sequence) is not int
+                or receipt.marker_sequence <= 0
+            ):
+                raise NativeReconHeldError("RECON_NATIVE_COMMIT_RECEIPT_CHANGED")
+            return
+        self._check()
+        self._check_recon()
+        captured = value.captured
+        physical = captured.observation.physical
+        account, execution = self._account, self._execution
+        if (
+            self._captured_pass is not captured
+            or self._admission_closed
+            or self._sample_now() >= value.deadline_ns
+            or self._repository._root is not physical.root
+            or self._repository._digest != physical.financial_sha256
+            or self._desk_images() != captured.desk_images
+            or account is None
+            or account._held.get((self._book, self._venue)) is not captured.account
+            or account._last.get(self._book) is not captured.retained_account
+            or execution is None
+            or execution._users
+            or execution._active is not None
+            or execution._cleaning is not None
+            or not execution._registration_closed
+            or any(
+                type(job) is not RetainedJob or job.uncollected or job.last_error is not None
+                for job in (
+                    execution._startup,
+                    execution._claims,
+                    execution._reads,
+                    execution._acks,
+                )
+            )
+            or type(execution._settlement) is not FinancialOwner
+            or execution._settlement.uncollected
+            or execution._settlement.last_error is not None
+            or type(execution._orders) is not NativeOrderRecords
+            or execution._orders._recovery_task is not None
+            or self._repository._entry_leases
+        ):
+            raise NativeReconHeldError("RECON_PHYSICAL_PASS_PREDECESSOR_CHANGED")
+        guards = self._guard_work()
+        if len(guards) != len(captured.guards):
+            raise NativeReconHeldError("RECON_PHYSICAL_GUARD_WORK_CHANGED")
+        for (scope, current), (old_scope, old) in zip(guards, captured.guards, strict=True):
+            if scope != old_scope or current.owner is not old.owner:
+                raise NativeReconHeldError("RECON_PHYSICAL_GUARD_WORK_CHANGED")
+            for name in ("queued", "active", "uncertain", "faulted"):
+                current_work, original_work = getattr(current, name), getattr(old, name)
+                if len(current_work) != len(original_work) or any(
+                    actual is not original
+                    for actual, original in zip(current_work, original_work, strict=True)
+                ):
+                    raise NativeReconHeldError("RECON_PHYSICAL_GUARD_WORK_CHANGED")
+
+    def _publish_full_owned(
+        self,
+        writer_owner: object,
+        before: str,
+        candidates: tuple[bytes, ...],
+        prepared: PreparedReconPublication,
+    ) -> _NativeCommittedPass:
+        """Compose only typed native pending acts in one original Writer transaction."""
+        lease = self._physical_pass
+        if lease is None or writer_owner is not self._writer:
+            raise NativeReconHeldError("RECON_PHYSICAL_WRITER_REQUIRED")
+        self._validate_full_pass(lease, prepared)
+        preparation = lease.preparation
+        if preparation is None:
+            raise NativeReconHeldError("RECON_NATIVE_QUERY_PREPARATION_REQUIRED")
+        data = prepared.data
+        after = before if not candidates else body_digest(candidates[-1])
+        physical = lease.captured.observation.physical
+
+        def write(writer: WriterConnection) -> _NativeCommittedPass:
+            self._validate_full_pass(lease, prepared)
+            # These original census readers own read transactions. Run them in
+            # this SAME Writer turn before BEGIN, never nested inside the FULL.
+            census = self._native._local_census_owned(self._book, self._venue, before)
+            current = census.inventory
+            old = physical.inventory
+            observed = replace(
+                current.ownership,
+                observed_monotonic_ns=old.ownership.observed_monotonic_ns,
+                observed_utc_ns=old.ownership.observed_utc_ns,
+            )
+            if (
+                replace(current, ownership=observed, audit=old.audit) != old
+                or census.checkpoint != physical.checkpoint
+                or census.covers != physical.covers
+            ):
+                raise NativeReconHeldError("RECON_NATIVE_FULL_PREDECESSOR_CHANGED")
+            with writer.transaction():
+                self._validate_full_pass(lease, prepared)
+                lease.oms.reconciliation_pending(writer, before, candidates, preparation)
+                previous = (
+                    None
+                    if physical.checkpoint is None
+                    else sha256(encode_local_state(physical.checkpoint)).hexdigest()
+                )
+                self._native._checkpoint_pending(writer, lease.checkpoint, previous)
+                self._financial_store.complete_reconciliation_pending(
+                    writer, before, candidates, data
+                )
+                for change in data.orders:
+                    lease.oms._advance_machine(writer, change.key, change.before, change.evidence)
+                self._validate_full_pass(lease, prepared)
+                marker = self._native._publication_marker_pending(
+                    writer, data.read.book, prepared._sha256, before, after
+                )
+                self._validate_full_pass(lease, prepared)
+            # No observer-dependent check after this point. The actual COMMIT
+            # has happened, even if its original caller stopped waiting.
+            return _NativeCommittedPass(lease, self._writer, prepared, before, after, marker)
+
+        operation = self._writer.call
+        if not native_method_matches(operation, self._writer, _NATIVE_WRITER_CALL):
+            raise NativeReconHeldError("RECON_PHYSICAL_WRITER_OPERATION_CHANGED")
+        receipt = operation(write)
+        lease.receipt = receipt
+        return receipt
+
+    def _commit_full_owned(self, lease: _NativePhysicalPass) -> str:
+        """The retained worker owns preparation, physical commit and frame installation."""
+        self._check()
+        captured = lease.captured
+        preparation = lease.oms.prepare_reconciliation(
+            captured.observation.physical.financial_sha256,
+            captured.local,
+            captured.read,
+            self._recon_policy(),
+            captured.verdicts,
+            captured.orders,
+            captured.receptions,
+        )
+        lease.preparation = preparation
+        binding = _issue_native_recon_store(
+            self._publish_full_owned,
+            self._verify_full_owner,
+            self._validate_full_pass,
+            lease,
+            self._writer,
+        )
+        result = self._repository.commit_reconciliation(preparation.prepared, binding)
+        if isinstance(result, Stale):
+            raise NativeReconHeldError("RECON_PHYSICAL_FINANCIAL_ROOT_CHANGED")
+        receipt = lease.receipt
+        root, digest = self._repository._capture_published()
+        if receipt is None or digest != receipt.after:
+            raise NativeReconHeldError("RECON_PHYSICAL_FRAME_NOT_FINALIZED")
+        finalized = _NativeFinalizedPass(receipt, root, digest)
+        lease.finalized = finalized
+        return digest
+
+    def _recon_policy(self) -> ReconPolicy:
+        recon = self._recon
+        if recon is None or recon._policy is not self._bound_policy:
+            raise NativeReconHeldError("RECON_PHYSICAL_POLICY_CHANGED")
+        return recon._policy
+
+    def _desk_images(self) -> tuple[tuple[VenueScope, tuple[tuple[str, bytes], ...]], ...]:
+        """Retain actual mutable cover contents, never infer them from a financial hash."""
+        return tuple(
+            (
+                scope,
+                tuple(
+                    sorted(
+                        (cover.binding.trade.trade_id, _cover_bytes(cover))
+                        for cover in desk.covers()
+                    )
+                ),
+            )
+            for scope, desk in self._owned_desks
+        )
+
+    async def publish_pass(
+        self,
+        verdicts: ReconVerdicts,
+        read: ReadSet,
+        algos: tuple[VenueAlgo, ...],
+        quarantines: tuple[Quarantine, ...],
+    ) -> None:
+        """Retain one actual pass through SQL completion, independently of its observer."""
+        self._check()
+        self._check_recon()
+        captured, recon, execution = self._captured_pass, self._recon, self._execution
+        task = asyncio.current_task()
+        if (
+            captured is None
+            or recon is None
+            or execution is None
+            or task is None
+            or captured.observation.task is not task
+            or recon._pass_task is not task
+            or captured.read is not read
+            or captured.verdicts is not verdicts
+            or self._physical_pass is not None
+            or type(algos) is not tuple
+            or type(quarantines) is not tuple
+        ):
+            raise NativeReconHeldError("RECON_ACTUAL_PUBLICATION_PASS_REQUIRED")
+        execution.check_local_idle()
+        physical = captured.observation.physical
+        if algos or verdicts.algo_updates:
+            raise NativeReconHeldError("RECON_NATIVE_ALGO_PUBLICATION_REQUIRED")
+        if quarantines != physical.local.quarantines:
+            raise NativeReconHeldError("RECON_NATIVE_QUARANTINE_PUBLICATION_REQUIRED")
+        if (
+            captured.projection is not None
+            and captured.projection.positions != physical.local.positions
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_POSITION_PUBLICATION_REQUIRED")
+        native = execution.native_composition()
+        if (
+            type(native) is not OmsRuntime
+            or native._writer is not self._writer
+            or type(native._oms) is not OMS
+            or native._oms._journal is not native._journal
+            or native._oms._owner is not self._writer
+            or (self._journal is not None and self._journal is not native._journal)
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_FULL_COMPOSITION_CHANGED")
+        updates = {change.before.client_id: change.after for change in captured.orders}
+        checkpoint = replace(
+            physical.local,
+            orders=tuple(updates.get(row.client_id, row) for row in physical.local.orders),
+            fill_ids=physical.local.fill_ids
+            | frozenset(
+                (fill.key, fill.trade_id)
+                for reception in captured.receptions
+                for fill in reception.fills
+            ),
+            quarantines=quarantines,
+        )
+        deadline = self._checkpoint_deadline()
+        self._journal = native._journal
+        lease = _NativePhysicalPass(
+            self, captured, native._oms, native._journal, checkpoint, deadline
+        )
+        self._physical_pass = lease
+        jobs, lock = self._owned_jobs, self._job_lock
+        if jobs is None or lock is None:
+            raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_NOT_STARTED")
+        try:
+            await self._wait_receptions(deadline_ns=deadline)
+            remaining = deadline - self._sample_now()
+            if remaining <= 0:
+                raise TimeoutError("RECON_PUBLICATION_OBSERVATION_EXPIRED")  # noqa: TRY301 -- Retain the actual job and sticky observer debt.
+            async with asyncio.timeout(remaining / 1_000_000_000), lock:
+                self._check()
+                execution.check_local_idle()
+                jobs.start(partial(self._commit_full_owned, lease), deadline_ns=deadline)
+                result = await jobs.collect(deadline_ns=deadline)
+                finalized = lease.finalized
+                if (
+                    type(result) is not str
+                    or finalized is None
+                    or result != finalized.financial_sha256
+                ):
+                    raise NativeReconHeldError("RECON_NATIVE_PUBLICATION_RESULT_CHANGED")  # noqa: TRY301 -- A changed result cannot authorize account publication.
+                self._check()
+                execution.check_local_idle()
+                root, digest = self._repository._capture_published()
+                if (
+                    self._admission_closed
+                    or root is not finalized.root
+                    or digest != finalized.financial_sha256
+                ):
+                    raise NativeReconHeldError("RECON_PUBLISHED_ACCOUNT_PREDECESSOR_CHANGED")  # noqa: TRY301 -- Actual financial installation survives this observer refusal.
+        except BaseException:
+            self._observation_failed = True
+            raise
+
+    def projection_facts(self, read: ReadSet) -> AccountProjectionFacts | None:
+        """Release the once-converted facts only after current native completion."""
+        from trader.sys.service.runtime_inputs import NativeBinanceProjection  # noqa: PLC0415 -- Original same-layer concrete producer, after initialization.
+
+        self._check()
+        self._check_recon()
+        lease, captured, task = self._physical_pass, self._captured_pass, asyncio.current_task()
+        account, execution = self._account, self._execution
+        if (
+            self._admission_closed
+            or lease is None
+            or captured is None
+            or lease.captured is not captured
+            or captured.read is not read
+            or captured.observation.task is not task
+            or lease.finalized is None
+            or lease.receipt is not lease.finalized.committed
+            or account is None
+            or account._held.get((self._book, self._venue)) is not captured.account
+            or account._last.get(self._book) is not captured.retained_account
+            or execution is None
+        ):
+            raise NativeReconHeldError("RECON_CURRENT_NATIVE_ACCOUNT_PUBLICATION_REQUIRED")
+        execution.check_local_idle()
+        root, digest = self._repository._capture_published()
+        if root is not lease.finalized.root or digest != lease.finalized.financial_sha256:
+            raise NativeReconHeldError("RECON_CURRENT_NATIVE_ACCOUNT_ROOT_CHANGED")
+        if self._desk_images() != captured.desk_images:
+            raise NativeReconHeldError("RECON_CURRENT_NATIVE_ACCOUNT_PROTECTION_CHANGED")
+        current_guards = self._guard_work()
+        if len(current_guards) != len(captured.guards):
+            raise NativeReconHeldError("RECON_CURRENT_NATIVE_ACCOUNT_GUARDS_CHANGED")
+        for (scope, current), (old_scope, old) in zip(current_guards, captured.guards, strict=True):
+            if scope != old_scope or current.owner is not old.owner:
+                raise NativeReconHeldError("RECON_CURRENT_NATIVE_ACCOUNT_GUARDS_CHANGED")
+            for name in ("queued", "active", "uncertain", "faulted"):
+                now_work, old_work = getattr(current, name), getattr(old, name)
+                if len(now_work) != len(old_work) or any(
+                    actual is not original
+                    for actual, original in zip(now_work, old_work, strict=True)
+                ):
+                    raise NativeReconHeldError("RECON_CURRENT_NATIVE_ACCOUNT_GUARDS_CHANGED")
+        projection = captured.projection
+        if projection is None:
+            return None
+        owner = projection.owner
+        if type(owner) is not NativeBinanceProjection or not native_method_matches(
+            owner.retained_facts, owner, NativeBinanceProjection.retained_facts
+        ):
+            raise NativeReconHeldError("RECON_CURRENT_NATIVE_ACCOUNT_PRODUCER_CHANGED")
+        facts = owner.retained_facts(read, projection.opaque)
+        if facts is not projection.facts:
+            raise NativeReconHeldError("RECON_CURRENT_NATIVE_ACCOUNT_FACTS_CHANGED")
+        return facts
 
     def adopt(self, verdicts: ReconVerdicts, read: ReadSet) -> None:
         """Native mutations require the owned async pass, never this sync DATA port."""

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from decimal import Decimal
@@ -2143,4 +2144,84 @@ def test_native_query_evidence_data_binds_the_actual_read_and_audited_dispatch(
                 await profile.close()
 
         asyncio.run(scenario())
+        assert db_state(current) == before
+
+
+@pytest.mark.parametrize("abort", [False, True])
+def test_native_full_marker_and_checkpoint_are_one_atomic_metadata_act(
+    tmp_path: Path, *, abort: bool
+) -> None:
+    """Actual FULL primitive mechanics; DATA hashes grant no Source/adoption authority."""
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=runtime.journal_timeout_ms
+        )
+        state = ReconLocalState(
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+            orders=(current.initial,),
+        )
+        digest = current.risk.durable.repository._digest
+        pass_digest = hashlib.sha256(encode_local_state(state)).hexdigest()
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+        failure = RuntimeError("DECLARED_METADATA_ROLLBACK")
+
+        def write(writer: WriterConnection) -> int:
+            with writer.transaction():
+                repository._checkpoint_pending(writer, state, None)
+                sequence = repository._publication_marker_pending(
+                    writer, state.book, pass_digest, digest, digest
+                )
+                if abort:
+                    raise failure
+            return sequence
+
+        if abort:
+            with pytest.raises(RuntimeError) as caught:
+                runtime.intents.owner.call(write, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+            assert caught.value is failure
+            assert db_state(current) == before
+        else:
+            sequence = runtime.intents.owner.call(write, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+            payload = runtime.intents.owner.call(
+                lambda writer: AuditLog(writer, runtime.clock).payload(sequence),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+            assert payload == {
+                "format": "trader.native-reconciliation-publication.v1",
+                "native_pass_sha256": pass_digest,
+                "financial_before_sha256": digest,
+                "financial_after_sha256": digest,
+                "position_absence_effects": [],
+            }
+            # The original strict ownership/history reader accepts the exact
+            # empty-reference marker; it is no proof of a remote flat account.
+            inventory = repository.inventory(state.book, state.venue_id, digest)
+            assert inventory.fills == ()
+            assert (
+                repository.checkpoint(state.book, state.venue_id, expected_audit=inventory.audit)
+                == state
+            )
+        assert current.risk.durable.repository.financial_snapshot() == financial
+
+
+def test_native_full_marker_refuses_without_its_own_active_transaction(tmp_path: Path) -> None:
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=runtime.journal_timeout_ms
+        )
+        digest = current.risk.durable.repository._digest
+        before = db_state(current)
+        with pytest.raises(
+            RepositoryConflictError, match="RECON_NATIVE_PUBLICATION_TRANSACTION_REQUIRED"
+        ):
+            runtime.intents.owner.call(
+                lambda writer: repository._publication_marker_pending(
+                    writer, current.record.scope.book, digest, digest, digest
+                ),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
         assert db_state(current) == before

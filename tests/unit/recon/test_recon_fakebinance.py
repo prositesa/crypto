@@ -28,7 +28,7 @@ from trader.config.keys import (
     EXEC_RETRY_REDUCE_ONLY_ATTEMPTS,
     EXEC_SETTLE_WINDOW_MS,
 )
-from trader.recon.recon import Recon, ReconError, ReconKeys
+from trader.recon.recon import Recon, ReconError, ReconKeys, _QuarantineProposal
 from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.guard_wire import GateOutcome
@@ -49,6 +49,74 @@ if TYPE_CHECKING:
 
 
 BTC = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+
+
+@pytest.mark.parametrize("effect", ["release", "halt", "adopt"])
+def test_quarantine_proposal_stages_original_effects_without_releasing_memory_holds(
+    effect: str,
+) -> None:
+    """Original pure quarantine DATA, no native SQL or publication authority."""
+    from tests.unit.recon import test_compare as facts  # noqa: PLC0415
+    from tests.unit.recon import test_quarantine as cases  # noqa: PLC0415
+    from trader_domain.recon_model import ReconPolicy, quarantine_step  # noqa: PLC0415
+
+    _venue, clock = world()
+
+    class QuarantineBelief(Belief):
+        def __init__(self) -> None:
+            super().__init__()
+            self.updated: tuple[object, ...] = ()
+
+        def update_quarantines(self, quarantines: object) -> None:
+            assert type(quarantines) is tuple
+            self.updated = quarantines
+
+        def observed_quarantines(self) -> tuple[object, ...]:
+            return self.updated
+
+    belief = QuarantineBelief()
+    runtime = Recon(
+        book=RiskBook.LIVE,
+        venue_id=VenueId.BINANCE,
+        reads={},
+        clock=clock,
+        corrected=Corrected(clock),
+        local=belief,
+        keys=ReconKeys(),
+        boot_id="boot-a",
+    )
+    old = cases.quarantine()
+    if effect == "release":
+        old, _ = quarantine_step(old, cases.clear_read(59 * facts.NS), 59 * facts.NS, ReconPolicy())
+        observed = cases.clear_read(60 * facts.NS)
+    elif effect == "halt":
+        observed = cases.clear_read(ReconPolicy().max_resolve_ns)
+    else:
+        observed = facts.read(segments=(facts.packet(orders=facts.capture((facts.own_order(),))),))
+    local = ReconLocalState(book=RiskBook.LIVE, venue_id=VenueId.BINANCE, quarantines=(old,))
+    runtime._quarantined = frozenset({BTC})
+    proposals: list[_QuarantineProposal] = []
+    staged_effects = runtime._step_quarantines(
+        local, observed, observed.observed_mono_ns, None, stage=proposals
+    )
+    assert len(proposals) == 1
+    proposal = proposals[0]
+    assert runtime._quarantined == frozenset({BTC})
+    assert not runtime._quarantine_halt
+    assert runtime.incidents == []
+    assert belief.updated == ()
+    expected, _effects = quarantine_step(old, observed, observed.observed_mono_ns, ReconPolicy())
+    assert proposal.updated == (expected,)
+    assert (
+        expected.state.value
+        == {"release": "RELEASED", "halt": "HALTED", "adopt": "ADOPTED"}[effect]
+    )
+    legacy_effects = runtime._step_quarantines(local, observed, observed.observed_mono_ns, None)
+    assert legacy_effects == staged_effects
+    assert runtime._quarantined == proposal.quarantined
+    assert runtime._quarantine_halt == proposal.halted
+    assert tuple(runtime.incidents) == proposal.incidents
+    assert belief.observed_quarantines() == proposal.updated
 
 
 class ReadOnlyGate:

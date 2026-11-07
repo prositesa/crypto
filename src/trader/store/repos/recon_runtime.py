@@ -16,6 +16,7 @@ from pydantic import TypeAdapter
 
 from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.journal_db import key_text
+from trader.store.migrate import require_full
 from trader.store.repos.base import RepositoryConflictError, load_row
 from trader.store.repos.execution import IntentRepository, OwnershipSnapshot
 from trader.store.repos.models import (
@@ -170,6 +171,49 @@ class NativeReconRepository:
             or self._owner.schema is not self._schema
         ):
             raise RepositoryConflictError("RECON_NATIVE_OWNER_CHANGED")
+
+    def _publication_marker_pending(
+        self,
+        writer: WriterConnection,
+        book: RiskBook,
+        native_pass_sha256: str,
+        financial_before: str,
+        financial_after: str,
+    ) -> int:
+        """Append the closed marker, not an exchange/read or adoption capability.
+
+        The Source owns the actual pass and physical FULL transaction. This
+        initial marker cannot cite an absence effect or grant capacity.
+        """
+        self._check()
+        if (
+            not self._owner.audit_connection_is_owned(writer)
+            or not writer.transaction_active
+            or type(book) is not RiskBook
+            or any(
+                type(value) is not str
+                or len(value) != _SHA256_HEX_LENGTH
+                or any(character not in "0123456789abcdef" for character in value)
+                for value in (native_pass_sha256, financial_before, financial_after)
+            )
+        ):
+            raise RepositoryConflictError("RECON_NATIVE_PUBLICATION_TRANSACTION_REQUIRED")
+        require_full(writer)
+        return (
+            AuditLog(writer, self._clock)
+            .append_pending(
+                "reconciliation.native.full_pass",
+                {
+                    "format": "trader.native-reconciliation-publication.v1",
+                    "native_pass_sha256": native_pass_sha256,
+                    "financial_before_sha256": financial_before,
+                    "financial_after_sha256": financial_after,
+                    "position_absence_effects": [],
+                },
+                AuditContext("SYSTEM", "reconciliation.native.publication", book),
+            )
+            .sequence
+        )
 
     def _record_query_receptions_owned(
         self,

@@ -1,0 +1,50 @@
+{
+  "status": "CALLER_V3_READONLY_NORMAL_AND_ACTUAL_POSTGUARD_FRONTIER_CONTROLS_GREEN",
+  "caller_sha256": "aa327f17bb886ca7bee4ba8139566ed113d59e34da3524c3fec9a3aed1fed283",
+  "head": "9c90171328a650b17488e5e059b8c5ab129c4d57",
+  "source_files": 2412,
+  "packet_sha256": "dbd14580dfef3dfd382bb5c105b7e89efa906b0f6d9e0203644b0431d2e6d691",
+  "projected_source_sha256": "a46e58e9401338c9259d2f020d89f5f460f7731bb18569786a5671498bd4885d",
+  "actual_source_and_packet_postguard_AST_exercised_with_failure_classes": [
+    "FileNotFoundError",
+    "JSONDecodeError",
+    "TypeError",
+    "KeyError"
+  ],
+  "actual_independent_caller_postguard_executed_after_each": true,
+  "synthetic_missing_corrupt_wrongshape_manifest_never_mutated_held_source": true,
+  "pinned_hash_refuses_wrongshape_before_parse": true,
+  "pure_qualifier_no_late_filesystem_read": true,
+  "guarded_result_parser_failure_recorded": true,
+  "control_DATA_not_nativeRoot_or_cleanup_authority": true,
+  "ordinary": {
+    "head": "a1a57aac8b35b8f7680c125bb738eadd0d527d5c",
+    "passed": 20,
+    "raw_inner_head": "unknown",
+    "receipt_sha256": "7e932f4b0097515da5b757d6433d0996d43e52ca6bbbaff349d0e01c7ac6f573",
+    "guards_sha256": "9eb4f159077b5fce675bfe89b448f402df39a5f9ac0f3511b441fe89cb0818d5",
+    "scope": "ordinary DATA and default compatibility only; no native Root approval"
+  },
+  "source_review": {
+    "source_review_sha256": "1aee4c2e51b9bfa81b712338dd446261e66728429717a30c7286fee4a72fd93b",
+    "current_packet_preflight_sha256": "773cf3480e0fdfb5107b1aea51b704bff03540e3a23e3b577d6fc305e6fd3d8f",
+    "coordination_only": true,
+    "prior_maintenance_or_native35_not_relabelled": true,
+    "phase_accepted": false
+  },
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-installed-registry-control\\scripts\\linux_gate.py",
+    "router-pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-INSTALLED-METADATA-9C901-ARM",
+    "--root-control",
+    "sbox-installed-metadata"
+  ],
+  "no_attempt_fence_created": true,
+  "native_executed": false,
+  "phase_accepted": false
+}

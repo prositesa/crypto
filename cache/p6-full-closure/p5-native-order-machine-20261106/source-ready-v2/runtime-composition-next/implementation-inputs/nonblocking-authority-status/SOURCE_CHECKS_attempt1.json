@@ -1,0 +1,17 @@
+{
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/sys/control/authority.py",
+        "src/trader/sys/service/admin_reads.py",
+        "tests/unit/control/test_authority_lifetime.py",
+        "tests/unit/service/test_admin_live_status.py"
+      ],
+      "exit": 1,
+      "output": "too-many-statements: Too many statements (86 > 50)\n   --> tests\\unit\\service\\test_admin_live_status.py:218:5\n    |\n218 | def test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop_nonblocking(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n219 |     tmp_path: Path,\n220 | ) -> None:\n    |\n\ncomplex-structure: `test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop_nonblocking` is too complex (14 > 12)\n   --> tests\\unit\\service\\test_admin_live_status.py:218:5\n    |\n218 | def test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop_nonblocking(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n219 |     tmp_path: Path,\n220 | ) -> None:\n    |\n\nFound 2 errors.\n"
+    }
+  ],
+  "native_run": false
+}

@@ -1,0 +1,80 @@
+{
+  "head": "0a806e6b4b8e79d07560caed6e85b654f34699e7",
+  "archive_sha256": "7ab19a4185996a233ff34c8f7580387882af92f399d015ca2934d434a952b6a8",
+  "file_count": 2213,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-PAPER-MODEL-KEYS-0A806-B",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/config/test_deferred_keys.py",
+    "tests/unit/config/test_defaults.py",
+    "tests/unit/config/test_registry.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-paper-model-keys-20261107\\frozen-0a806\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-PAPER-MODEL-KEYS-0A806-B",
+    "--",
+    "tests/unit/config/test_deferred_keys.py",
+    "tests/unit/config/test_defaults.py",
+    "tests/unit/config/test_registry.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 67.33849879982881,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-PAPER-MODEL-KEYS-0A806-B",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-07T03:26:59.959167+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 106704,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 27.2,
+        "tail": "{\"files\": 2213, \"directories\": 202, \"skipped\": 0}",
+        "files": 2213,
+        "directories": 202,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 32.8,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 483
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "02bafb3ca654373ee0ad04c91a02d0039380a540f9b15fc3f14fb7947a9e9c07"
+}

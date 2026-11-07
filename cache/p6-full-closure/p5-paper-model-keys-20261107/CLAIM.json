@@ -1,0 +1,28 @@
+{
+  "owner": "Root01a187fc / win-naji",
+  "branch": "codex/p5-paper-model-keys",
+  "base": "edbad2cc14b509e300fb2944f93397ad73105a5f",
+  "scope": [
+    "src/trader/config/keys.py",
+    "src/trader/config/deferred.py",
+    "config/settings/defaults.export.toml",
+    "tests/unit/config/test_deferred_keys.py",
+    "tests/unit/config/test_defaults.py",
+    "tests/unit/config/test_registry.py",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md"
+  ],
+  "plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "goal": "Register exactly the five original E15 PAPER model settings, removing corresponding deferred rows and updating exact export/evidence/whole existing tests.",
+  "defaults": {
+    "paper.latency.source": "MEASURED_REST_RTT",
+    "paper.impact.coefficient": "0",
+    "paper.queue.ahead_factor": "1.0",
+    "paper.fault.rate": "0.002",
+    "paper.seed": 1
+  },
+  "constraints": "Original H/NEVER namespace; no new financial pool, allocation, leverage, readiness, native issuer, KeyManager or LIVE authority. Reuse original PaperSettings v1 constraints.",
+  "UID_confirmed_no_unfinished_edits": true,
+  "integrates_into": "SAME existing PR134 continuation, no new PR",
+  "extra_companion_discovered": "Existing deferred-key test asserts rendered evidence table exactly; the one original evidence file is required, not a new replacement.",
+  "phase_accepted": false
+}

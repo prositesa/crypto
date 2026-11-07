@@ -1,0 +1,53 @@
+{
+ "label": "P5-NATIVE-FAILED14-49D",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference"
+ ],
+ "started_utc": "2026-11-07T03:05:07.233727+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 190156,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 36.2,
+   "tail": "{\"files\": 2213, \"directories\": 202, \"skipped\": 0}",
+   "files": 2213,
+   "directories": 202,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.7,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 31.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 13
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference",
+      "kind": "failed",
+      "fingerprint": "f08509710851d1572e2c0177ea858b58f6c142b7f45c42c9f63fd738e75ac5d9",
+      "lines": [
+       "E               assert None is not None"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

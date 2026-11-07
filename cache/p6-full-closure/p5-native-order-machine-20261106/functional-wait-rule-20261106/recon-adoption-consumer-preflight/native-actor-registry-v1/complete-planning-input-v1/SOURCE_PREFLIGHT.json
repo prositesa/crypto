@@ -1,0 +1,38 @@
+{
+  "basis": "14d12b9ecc4d6bc53777292b1ff66a45e7023780",
+  "candidate_sha256": "df0a24ce134e7f4668167843ff230f047aaff8991a51fd32bb805e7e755bd0e5",
+  "other_named_nodes_exact": 14,
+  "old_assertions_retained": 23,
+  "native": "UNRUN",
+  "input_chain": [
+    {
+      "stage": "risk listing",
+      "source": "actual bundle.market.fetch_instrument_risk -> native source capture -> OwnedInstruments; original parsed timestamp preserved"
+    },
+    {
+      "stage": "original risk context",
+      "source": "same captured native spec inserted into original typed RiskInputs BEFORE actual evaluate; all non-time filter fields asserted exact against historical fixture; original intent/limits/leverage/market unchanged"
+    },
+    {
+      "stage": "held answer",
+      "source": "same actual IntentIntake.latest and NativeMarketPlans._held_result identity before submit; original method rechecks after capability awaits"
+    },
+    {
+      "stage": "capability",
+      "source": "actual NativeBinanceCapabilities.snapshot inside original submit, fixed registry DATA seam only; no second donated snapshot"
+    },
+    {
+      "stage": "market/clock/guard",
+      "source": "actual Hub ingestion/captured mark/top, same Clock corrected time, original receipt ages, expiry and read_guard selection asserted before submit; no clock mutation added"
+    },
+    {
+      "stage": "same native TX1",
+      "source": "unchanged encoded origin assertion and original stored payload checks; all historical failures retained"
+    }
+  ],
+  "limits": [
+    "No Root/LIVE/installed/default-factory/PAPER authority",
+    "Protection source full original-spec equality remains unchanged",
+    "New30 dependency inputs are current union, no previous GREEN transfer"
+  ]
+}

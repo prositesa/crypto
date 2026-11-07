@@ -1,0 +1,63 @@
+{
+  "basis": "25915cd6fa094d9061c9c5b1bcfa6788084eea7e",
+  "native": "UNRUN",
+  "scope": "concrete finite scoped repairs and one venue source lifecycle",
+  "files": {
+    "src/trader/recon/repairs.py": {
+      "before_sha256": "0297e818e0819ce7d99161fe93bb1b23221e318659edd634e5f64eb7fd945524",
+      "candidate_sha256": "f15bbda2714a3166a8a3fa0deb199f0ff5bee4986756c88ba3ecaf335358e1ca",
+      "old_named_nodes": 11,
+      "unchanged_named_nodes": [
+        "RepairResult",
+        "RepairOutcome",
+        "TradeBindings",
+        "WorkingEntry",
+        "excess_request",
+        "working_entries",
+        "_slice",
+        "_position",
+        "_row",
+        "entries_by_key"
+      ]
+    },
+    "src/trader/sys/service/recon_runtime.py": {
+      "before_sha256": "1f41e969d67a9135ca066ed6c5ccf4b8339b3d98f23a6be02793f58407921e8d",
+      "candidate_sha256": "2f644f7c18f8689b45a5b416b7112390b1a1205ccd9e122791b64b3a73a86f11",
+      "old_named_nodes": 8,
+      "unchanged_named_nodes": [
+        "NativeReconHeldError",
+        "_native_leverage",
+        "_survivors_digest",
+        "_registered_int",
+        "_cover_bytes",
+        "_native_read_graph"
+      ]
+    },
+    "tests/unit/recon/test_recon_fakebinance.py": {
+      "before_sha256": "395b507180cbd97323866a69012645cd597d3a06c643f2b33e80f5208f9cc429",
+      "candidate_sha256": "46ea90fbc56a5d6591f92c2fcf540db858df47be663343b97c89a38c931bd32c",
+      "old_named_nodes": 4,
+      "unchanged_named_nodes": [
+        "ReadOnlyGate",
+        "Belief",
+        "Corrected",
+        "test_a_live_full_run_is_reads_only_and_a_foreign_order_freezes_its_symbol"
+      ]
+    }
+  },
+  "new_selectors": [
+    "tests/unit/recon/test_recon_fakebinance.py::test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime"
+  ],
+  "literal_cases": [
+    "order",
+    "replaced-clock",
+    "frozen-scope",
+    "source-map"
+  ],
+  "limits": [
+    "Trade/read/corrected-time DATA explicitly unavailable; no healthy snapshot or financial adoption approval",
+    "All old named whole-test nodes exact",
+    "No native source/phase acceptance",
+    "Original formatter-only refusal preserved in tool output; formatted candidate static checks passed"
+  ]
+}

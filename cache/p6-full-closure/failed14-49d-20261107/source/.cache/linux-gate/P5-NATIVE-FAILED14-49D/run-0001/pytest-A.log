@@ -1,0 +1,290 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_binance_capabilities.py::test_same_native_graph_preserves_unproven_capabilities tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_closed_registry_and_foreign_hub tests/unit/service/test_binance_capabilities.py::test_coin_segment_does_not_borrow_usd_algo_declaration tests/unit/service/test_binance_capabilities.py::test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference tests/unit/service/test_order_records.py::test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned
+............F.                                                           [100%]
+=================================== FAILURES ===================================
+_ test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_native_market_plan0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7efad40d3110>
+
+    def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference(  # noqa: PLR0915 -- Keep actual producer, native TX1 and complete owner retirement in one witness.
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Real restored producers/Store with public scripted market and Guard DATA.
+    
+        This is no Root registry, native SafeBox Guard, LIVE permission or default
+        RuntimeInputs readiness proof. The original Risk/Engine/admission/TX1 run.
+        """
+        from tests.unit.marketdata.support import mark_event, receipt_at, tick, top_event  # noqa: PLC0415
+        from tests.unit.risk.fakes import StaticGuard, StaticLeverage  # noqa: PLC0415
+        from tests.unit.risk.test_collector import _terms  # noqa: PLC0415
+        from tests.unit.service.test_binance_capabilities import _native_parts, _publish_data  # noqa: PLC0415
+        from trader.marketdata.state import SourceClass  # noqa: PLC0415
+        from trader.risk.inputs import GuardSources  # noqa: PLC0415
+        from trader.store.repos.native import intent_copy  # noqa: PLC0415
+        from trader.sys.service.runtime_inputs import NativeMarketPlans  # noqa: PLC0415
+        from trader.sys.service.sbox_channel import NativeImageRegistry  # noqa: PLC0415
+        from trader_domain.exec_plan import PlanFacts  # noqa: PLC0415
+        from trader_domain.guard_wire import GuardFacts  # noqa: PLC0415
+        from trader_domain.risk_intent import parse_intent_json  # noqa: PLC0415
+        from trader_domain.risk_records import plain_object  # noqa: PLC0415
+        from trader_domain.risk_verdict import ApprovedOrderIntent  # noqa: PLC0415
+        from trader_domain.venues import InstrumentKey  # noqa: PLC0415
+    
+        _publish_data(monkeypatch)  # DATA file seam, explicitly not Root source custody.
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        with native_machine_risk(directory, requested_leverage=1) as baseline:
+            # Choose the original legal LIMIT/IOC input before evaluation/approval.
+            # Actual Binance capability evidence does not establish GTD support.
+            intent_data = plain_object(intent_copy(baseline.world.intents[0]))
+            assert isinstance(intent_data, dict)
+            intent_data["time_in_force"] = "IOC"
+            initial = baseline.world.intents[0]
+            original_market = next(
+                row
+                for row in baseline.world.inputs.markets
+                if row.key == InstrumentKey(initial.venue, initial.symbol)
+            )
+            original_top = original_market.liquidity.top
+            assert original_top is not None
+            # The initial IOC must reach its own original captured ask. No market,
+            # approval, limit or clock input is changed after Risk evaluates it.
+            intent_data["entry_price"] = str(original_top.best_ask)
+            original = replace(
+                baseline,
+                world=replace(
+                    baseline.world,
+                    intents=(parse_intent_json(canonical_bytes(intent_data)),),
+                ),
+            )
+            clock = original.runtime.clock
+            assert type(clock) is ManualClock
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+    
+            async def run() -> None:
+                async with _native_parts(tmp_path / "market", original) as (capabilities, _clock):
+                    bundle, source, hub = (
+                        capabilities._bundle,
+                        capabilities._source,
+                        capabilities._hub,
+                    )
+                    financial = bundle.financial
+                    assert type(financial) is DurableRiskPublication
+                    actual = HandoffRig(
+                        original.runtime,
+                        financial,
+                        RiskEngine(
+                            bundle.repository,
+                            HandoffSource(original.world, bundle.repository),
+                            release_sha256=RELEASE,
+                        ),
+                        original.world,
+                    )
+                    intent = actual.world.intents[0]
+                    market = next(
+                        row
+                        for row in actual.world.inputs.markets
+                        if row.key == InstrumentKey(intent.venue, intent.symbol)
+                    )
+                    assert market.mark is not None
+                    assert market.liquidity.top is not None
+                    original_reference = market.mark.mark_price
+                    event_ms = clock.now_utc_ns() // 1_000_000
+                    hub._store.apply_book_top(
+                        top_event(
+                            symbol=intent.symbol,
+                            event_ms=event_ms,
+                            bid=str(market.liquidity.top.best_bid),
+                            ask=str(market.liquidity.top.best_ask),
+                        ),
+                        receipt_at(clock),
+                        source_class=SourceClass.REALTIME,
+                        connection="fstream/public",
+                    )
+                    hub._store.apply_mark(
+                        mark_event(
+                            tick(symbol=intent.symbol, event_ms=event_ms, mark=original_reference)
+                        ),
+                        receipt_at(clock),
+                        connection="fstream/market",
+                    )
+                    policy = actual.world.policy_of(intent)
+                    assert policy.ceiling is not None
+                    assert type(policy.guard) is GuardFacts
+                    assert policy.guard_leverage is not None
+                    guard_data = StaticGuard(view=policy.ceiling, snapshot=policy.guard)
+                    registry_source = capabilities._registry.source
+                    assert type(registry_source) is NativeImageRegistry
+                    settings = registry_source._settings
+                    actual_intake = IntentIntake(actual.engine)
+                    plans = NativeMarketPlans(
+                        settings,
+                        bundle,
+                        source,
+                        hub,
+                        scope=capabilities._scope,
+                        intake=actual_intake,
+                        capabilities=capabilities,
+                        guards=GuardSources(
+                            live_ceilings=guard_data,
+                            live_facts=guard_data,
+                            live_leverage=StaticLeverage(
+                                {policy.guard_leverage.key: policy.guard_leverage}
+                            ),
+                        ),
+                        terms=_terms(policy),
+                    )
+                    async with compose_records(
+                        settings, actual, plans=plans, intake=actual_intake
+                    ) as current:
+                        assert current.engine._plans is plans
+                        assert current.records._financial is bundle.financial
+                        report = await current.engine.submit(intent, deadline_ns=DEADLINE)
+                        assert report.intent_id == intent.intent_id
+                        encoded = await asyncio.to_thread(
+                            current.records._machine._plan_origin_owned, current.key
+                        )
+                        assert encoded is not None
+                        payload = loads_strict(encoded)
+                        assert isinstance(payload, dict)
+                        assert payload["format"] == "trader.native-plan-origin.v1"
+                        facts = TypeAdapter(PlanFacts).validate_json(payload["facts_json"], strict=True)
+                        approved = ApprovedOrderIntent.model_validate_json(payload["approval_json"])
+                        approved.verify()
+                        assert facts.reference_price == original_reference
+                        assert facts.dispatch_key == current.key
+                        assert approved.intent_id == intent.intent_id
+                        assert facts.capabilities.scope == capabilities._scope
+                        task = asyncio.current_task()
+                        assert task not in plans._planned
+                        assert task not in plans._origins
+                        clock.advance_ns(1)
+                        hub._store.apply_mark(
+                            mark_event(
+                                tick(
+                                    symbol=intent.symbol,
+                                    event_ms=event_ms + 1,
+                                    mark=original_reference + 1,
+                                )
+                            ),
+                            receipt_at(clock),
+                            connection="fstream/market",
+                        )
+                        assert (
+                            await asyncio.to_thread(
+                                current.records._machine._plan_origin_owned, current.key
+                            )
+                            == encoded
+                        )
+    
+>           asyncio.run(run())
+
+tests/unit/service/test_order_records.py:766: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        async with _native_parts(tmp_path / "market", original) as (capabilities, _clock):
+            bundle, source, hub = (
+                capabilities._bundle,
+                capabilities._source,
+                capabilities._hub,
+            )
+            financial = bundle.financial
+            assert type(financial) is DurableRiskPublication
+            actual = HandoffRig(
+                original.runtime,
+                financial,
+                RiskEngine(
+                    bundle.repository,
+                    HandoffSource(original.world, bundle.repository),
+                    release_sha256=RELEASE,
+                ),
+                original.world,
+            )
+            intent = actual.world.intents[0]
+            market = next(
+                row
+                for row in actual.world.inputs.markets
+                if row.key == InstrumentKey(intent.venue, intent.symbol)
+            )
+            assert market.mark is not None
+            assert market.liquidity.top is not None
+            original_reference = market.mark.mark_price
+            event_ms = clock.now_utc_ns() // 1_000_000
+            hub._store.apply_book_top(
+                top_event(
+                    symbol=intent.symbol,
+                    event_ms=event_ms,
+                    bid=str(market.liquidity.top.best_bid),
+                    ask=str(market.liquidity.top.best_ask),
+                ),
+                receipt_at(clock),
+                source_class=SourceClass.REALTIME,
+                connection="fstream/public",
+            )
+            hub._store.apply_mark(
+                mark_event(
+                    tick(symbol=intent.symbol, event_ms=event_ms, mark=original_reference)
+                ),
+                receipt_at(clock),
+                connection="fstream/market",
+            )
+            policy = actual.world.policy_of(intent)
+            assert policy.ceiling is not None
+            assert type(policy.guard) is GuardFacts
+            assert policy.guard_leverage is not None
+            guard_data = StaticGuard(view=policy.ceiling, snapshot=policy.guard)
+            registry_source = capabilities._registry.source
+            assert type(registry_source) is NativeImageRegistry
+            settings = registry_source._settings
+            actual_intake = IntentIntake(actual.engine)
+            plans = NativeMarketPlans(
+                settings,
+                bundle,
+                source,
+                hub,
+                scope=capabilities._scope,
+                intake=actual_intake,
+                capabilities=capabilities,
+                guards=GuardSources(
+                    live_ceilings=guard_data,
+                    live_facts=guard_data,
+                    live_leverage=StaticLeverage(
+                        {policy.guard_leverage.key: policy.guard_leverage}
+                    ),
+                ),
+                terms=_terms(policy),
+            )
+            async with compose_records(
+                settings, actual, plans=plans, intake=actual_intake
+            ) as current:
+                assert current.engine._plans is plans
+                assert current.records._financial is bundle.financial
+                report = await current.engine.submit(intent, deadline_ns=DEADLINE)
+                assert report.intent_id == intent.intent_id
+                encoded = await asyncio.to_thread(
+                    current.records._machine._plan_origin_owned, current.key
+                )
+>               assert encoded is not None
+E               assert None is not None
+
+tests/unit/service/test_order_records.py:733: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference
+1 failed, 13 passed in 28.17s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T03:05:07.233727+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 190156, "steps": {"snapshot": {"exit": 0, "seconds": 36.2, "tail": "{\"files\": 2213, \"directories\": 202, \"skipped\": 0}", "files": 2213, "directories": 202, "skipped": 0}, "install": {"exit": 0, "seconds": 3.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 31.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 13}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference", "kind": "failed", "fingerprint": "f08509710851d1572e2c0177ea858b58f6c142b7f45c42c9f63fd738e75ac5d9", "lines": ["E               assert None is not None"]}], "skips": {}, "skip_ids": {}}}}}

@@ -1,0 +1,40 @@
+{
+  "basis": "cabe8db0405e2f214d21d7e78e286e7c404f2495",
+  "causal": "P6 actual fixed bridge REFUSED/NTC.STALE_MARKET_DATA; OwnedInstruments only native root RISK_LISTING, universe alone is insufficient",
+  "repair": "fixture-only prepare_risk opt-in calls original bundle.market.fetch_instrument_risk with existing captured public bytes; actual owned projection asserted, no donated spec",
+  "completed_cap12_default_path_changed": false,
+  "all_old_assertions_preserved": 54,
+  "all_other_named_nodes_AST_exact": true,
+  "candidate_sha256": "504e76fc4023bc638f4e1bf7354f6b6be287bd0fe781331bfabfbf0331f4ca0c",
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "tests/unit/service/test_binance_capabilities.py"
+      ],
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/service/test_binance_capabilities.py"
+      ],
+      "exit": 0,
+      "output": "1 file already formatted\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "tests/unit/service/test_binance_capabilities.py"
+      ],
+      "exit": 0,
+      "output": "Success: no issues found in 1 source file\n"
+    }
+  ],
+  "native_run": false
+}

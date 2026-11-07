@@ -1,0 +1,118 @@
+{
+  "config_sections_equal": {
+    "dependencies": true,
+    "optional_dependencies": true,
+    "pytest_ini": true,
+    "ruff": false,
+    "mypy": true,
+    "importlinter": true
+  },
+  "runner_ast": {
+    "ContainerSpec": {
+      "present_current": true,
+      "present_PR146": true,
+      "exact_AST": true
+    },
+    "create_args": {
+      "present_current": true,
+      "present_PR146": true,
+      "exact_AST": true
+    },
+    "inner_command": {
+      "present_current": true,
+      "present_PR146": true,
+      "exact_AST": true
+    },
+    "source_mount": {
+      "present_current": true,
+      "present_PR146": true,
+      "exact_AST": true
+    },
+    "leg_spec": {
+      "present_current": true,
+      "present_PR146": true,
+      "exact_AST": true
+    },
+    "_labels": {
+      "present_current": true,
+      "present_PR146": true,
+      "exact_AST": true
+    },
+    "_pytest_findings": {
+      "present_current": true,
+      "present_PR146": true,
+      "exact_AST": true
+    },
+    "pytest_addoption": {
+      "present_current": true,
+      "present_PR146": true,
+      "exact_AST": true
+    },
+    "pytest_configure": {
+      "present_current": true,
+      "present_PR146": true,
+      "exact_AST": true
+    },
+    "pytest_collectreport": {
+      "present_current": true,
+      "present_PR146": true,
+      "exact_AST": true
+    },
+    "pytest_runtest_logreport": {
+      "present_current": true,
+      "present_PR146": true,
+      "exact_AST": true
+    },
+    "pytest_deselected": {
+      "present_current": true,
+      "present_PR146": true,
+      "exact_AST": true
+    },
+    "pytest_sessionfinish": {
+      "present_current": true,
+      "present_PR146": true,
+      "exact_AST": true
+    },
+    "inner_main": {
+      "present_current": true,
+      "present_PR146": true,
+      "exact_AST": true
+    },
+    "_gate": {
+      "present_current": false,
+      "present_PR146": false,
+      "exact_AST": false
+    },
+    "_single": {
+      "present_current": true,
+      "present_PR146": true,
+      "exact_AST": true
+    },
+    "gate_main": {
+      "present_current": true,
+      "present_PR146": true,
+      "exact_AST": true
+    }
+  },
+  "runner_constants": {
+    "eca7eefcd94b741fbd4e5f3f3238832a36bd191e": {
+      "HYPOTHESIS_DIRECTORY": "Constant(value='/work/.cache/hypothesis')",
+      "MEMORY_LIMIT": "Constant(value='4g')",
+      "HYPOTHESIS_VOLUME_PREFIX": "Constant(value='trader-linux-hyp-')",
+      "SLOT_COUNT": "Constant(value=6)",
+      "PYTEST_TIMEOUT_S": "Constant(value=10800)",
+      "TOOLS_TIMEOUT_S": "Constant(value=2400)"
+    },
+    "6abc1f5f01ddad1126f91f0841449abce8b5fb36": {
+      "HYPOTHESIS_DIRECTORY": "Constant(value='/work/.cache/hypothesis')",
+      "MEMORY_LIMIT": "Constant(value='4g')",
+      "HYPOTHESIS_VOLUME_PREFIX": "Constant(value='trader-linux-hyp-')",
+      "SLOT_COUNT": "Constant(value=6)",
+      "PYTEST_TIMEOUT_S": "Constant(value=10800)",
+      "TOOLS_TIMEOUT_S": "Constant(value=2400)"
+    }
+  },
+  "whole_runner_bytes_equal": false,
+  "whole_test_conftest_equal": true,
+  "whole_SystemClock_module_equal": true
+}

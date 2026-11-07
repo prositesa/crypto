@@ -1,0 +1,79 @@
+{
+ "label": "P6-CURRENT-FOUNDATION-AFFECTED24-2B46-X86",
+ "head": "2b46f7642703b12dc522384efe35a4d1cae73207",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+  "failed: tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels"
+ ],
+ "started_utc": "2026-11-07T03:55:35.460031+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 129852,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 36.0,
+   "tail": "{\"files\": 2420, \"directories\": 200, \"skipped\": 0}",
+   "files": 2420,
+   "directories": 200,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 65.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 22
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "kind": "failed",
+      "fingerprint": "f23a86ac1bea6214013b6fd05f01bd8b57eb16d5c74f9944be79cc1064411631",
+      "lines": [
+       "E       assert [\"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\", \"scripts/linux_si9_root_control.py:N [ENC-3] .read_text(): encoding 'ascii'\", \"tests/unit/deploy/test_safebox_proc_metadata.py:N [ENC-3] .read_text(): encoding 'ascii'\", \"tests/unit/deploy/test_safebox_proc_metadata.py:N [ENC-3] .read_text(): encoding 'ascii'\", \"tests/unit/scaffold/test_linux_si9_root_control.py:N [E",
+       "E",
+       "E         Left contains 5 more items, first extra item: \"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\"",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     \"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\",",
+       "E         +     'scripts/linux_si9_root_control.py:N [ENC-3] .read_text(): encoding '",
+       "E         +     \"'ascii'\",",
+       "E         +     'tests/unit/deploy/test_safebox_proc_metadata.py:N [ENC-3] .read_text(): '",
+       "E         +     \"encoding 'ascii'\",",
+       "E         +     'tests/unit/deploy/test_safebox_proc_metadata.py:N [ENC-3] .read_text(): '",
+       "E         +     \"encoding 'ascii'\",",
+       "E         +     'tests/unit/scaffold/test_linux_si9_root_control.py:N [ENC-3] '",
+       "E         +     \".write_text(): encoding 'ascii'\",",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels",
+      "kind": "failed",
+      "fingerprint": "96acf0ab73e93d4b8f8b4bb7cc90106bce2c7ba4ec0e5034133261c1bd807cd8",
+      "lines": [
+       "E       assert 30 == 29",
+       "E        +  where 30 = len({'.dockerignore': b'synthetic .dockerignore\\n', 'Dockerfile': b'synthetic Dockerfile\\n', 'bootstrap.toml': b'synthetic bootstrap.toml\\n', 'brain_account_homes.py': b'# IMAGE is a standalone, stdlib-only script namespace.\\n# ruff: noqa: INP001\\n\"\"\"Core operation context and root-owned per-account HOME custody (Brain171/AMD6).\\n\\nThe native root composition supplies its ac"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

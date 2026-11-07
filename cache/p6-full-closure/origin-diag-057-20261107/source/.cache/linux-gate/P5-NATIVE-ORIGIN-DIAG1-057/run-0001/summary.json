@@ -1,0 +1,54 @@
+{
+ "label": "P5-NATIVE-ORIGIN-DIAG1-057",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference"
+ ],
+ "started_utc": "2026-11-07T03:11:26.236763+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 183928,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 39.2,
+   "tail": "{\"files\": 2213, \"directories\": 202, \"skipped\": 0}",
+   "files": 2213,
+   "directories": 202,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 12.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference",
+      "kind": "failed",
+      "fingerprint": "dc95b9c74e468ef2ed9fd04a1eaee7adea89d69cc83800f6381980f4ba15fcd2",
+      "lines": [
+       "E               AssertionError: ('REFUSED', 'NTC.STALE_MARKET_DATA', 'APPROVED', ())",
+       "E               assert None is not None"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

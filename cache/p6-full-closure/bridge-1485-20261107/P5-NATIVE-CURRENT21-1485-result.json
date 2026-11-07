@@ -1,0 +1,228 @@
+{
+  "head": "1485d86d0cd424f69ec6d552ab69df4c0f3bdbac",
+  "archive_sha256": "bc2e470ee29677a2bb3f113cc5dd8a0ed4f2bb1fc94a0c167b8f5fd0cdb893c7",
+  "file_count": 2208,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-NATIVE-CURRENT21-1485",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/service/test_binance_capabilities.py::test_same_native_graph_preserves_unproven_capabilities",
+    "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation",
+    "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_closed_registry_and_foreign_hub",
+    "tests/unit/service/test_binance_capabilities.py::test_coin_segment_does_not_borrow_usd_algo_declaration",
+    "tests/unit/service/test_binance_capabilities.py::test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline",
+    "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data",
+    "tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference",
+    "tests/unit/service/test_order_records.py::test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned",
+    "tests/unit/service/test_order_records.py::test_duplicate_native_scope_refuses_without_replacing_original_actor",
+    "tests/unit/service/test_order_records.py::test_finite_native_builder_refuses_duplicate_scope_before_publication",
+    "tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing",
+    "tests/unit/service/test_native_recon_adoption.py::test_actual_async_observed_stream_fill_commits_native_financial_state_once"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\bridge-1485-20261107\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-NATIVE-CURRENT21-1485",
+    "--",
+    "tests/unit/service/test_binance_capabilities.py::test_same_native_graph_preserves_unproven_capabilities",
+    "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation",
+    "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_closed_registry_and_foreign_hub",
+    "tests/unit/service/test_binance_capabilities.py::test_coin_segment_does_not_borrow_usd_algo_declaration",
+    "tests/unit/service/test_binance_capabilities.py::test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline",
+    "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data",
+    "tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference",
+    "tests/unit/service/test_order_records.py::test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned",
+    "tests/unit/service/test_order_records.py::test_duplicate_native_scope_refuses_without_replacing_original_actor",
+    "tests/unit/service/test_order_records.py::test_finite_native_builder_refuses_duplicate_scope_before_publication",
+    "tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing",
+    "tests/unit/service/test_native_recon_adoption.py::test_actual_async_observed_stream_fill_commits_native_financial_state_once"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 85.14570019999519,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-NATIVE-CURRENT21-1485",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "failed: tests/unit/service/test_binance_capabilities.py::test_same_native_graph_preserves_unproven_capabilities",
+      "failed: tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation[expired]",
+      "failed: tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation[stale-listing]",
+      "failed: tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation[future-listing]",
+      "failed: tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation[foreign-key]",
+      "failed: tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_closed_registry_and_foreign_hub",
+      "failed: tests/unit/service/test_binance_capabilities.py::test_coin_segment_does_not_borrow_usd_algo_declaration",
+      "failed: tests/unit/service/test_binance_capabilities.py::test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline",
+      "failed: tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[approval-copy]",
+      "failed: tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[result-after-await]",
+      "failed: tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-owner]",
+      "failed: tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-method]",
+      "failed: tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference",
+      "failed: tests/unit/service/test_order_records.py::test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned"
+    ],
+    "started_utc": "2026-11-07T02:56:13.403918+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 191016,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 32.9,
+        "tail": "{\"files\": 2208, \"directories\": 201, \"skipped\": 0}",
+        "files": 2208,
+        "directories": 201,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.0,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 39.4,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 14,
+            "passed": 7
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_binance_capabilities.py::test_same_native_graph_preserves_unproven_capabilities",
+              "kind": "failed",
+              "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49",
+              "lines": [
+                "E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation[expired]",
+              "kind": "failed",
+              "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49",
+              "lines": [
+                "E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation[stale-listing]",
+              "kind": "failed",
+              "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49",
+              "lines": [
+                "E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation[future-listing]",
+              "kind": "failed",
+              "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49",
+              "lines": [
+                "E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation[foreign-key]",
+              "kind": "failed",
+              "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49",
+              "lines": [
+                "E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_closed_registry_and_foreign_hub",
+              "kind": "failed",
+              "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49",
+              "lines": [
+                "E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_binance_capabilities.py::test_coin_segment_does_not_borrow_usd_algo_declaration",
+              "kind": "failed",
+              "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49",
+              "lines": [
+                "E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_binance_capabilities.py::test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline",
+              "kind": "failed",
+              "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49",
+              "lines": [
+                "E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[approval-copy]",
+              "kind": "failed",
+              "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49",
+              "lines": [
+                "E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[result-after-await]",
+              "kind": "failed",
+              "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49",
+              "lines": [
+                "E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-owner]",
+              "kind": "failed",
+              "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49",
+              "lines": [
+                "E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-method]",
+              "kind": "failed",
+              "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49",
+              "lines": [
+                "E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference",
+              "kind": "failed",
+              "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49",
+              "lines": [
+                "E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_order_records.py::test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned",
+              "kind": "failed",
+              "fingerprint": "3eaf10cda8d7e24966a2ce7c4428b4642b76d490f8af341295adec1aa94b7efe",
+              "lines": [
+                "E           RuntimeError: ASYNC_OMS_OWNED_ACTOR_REQUIRED"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "7b16bd84d350e27be6303aafb166ad63889e842975cd92f1fcc4d0bf68ac75d5"
+}

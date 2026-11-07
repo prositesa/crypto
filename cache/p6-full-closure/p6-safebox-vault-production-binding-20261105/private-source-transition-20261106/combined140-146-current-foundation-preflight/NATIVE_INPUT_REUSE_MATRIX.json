@@ -1,0 +1,91 @@
+{
+  "files": {
+    "scripts/linux_gate.py": {
+      "prospective_sha256": "6a8e5ebf91596afba39f3583c6146999fc59460393a32f83f216466d1d6c5f99",
+      "expected_exact_head": "def99b3c154b0f919434a76ac99a2331dc47e1b5",
+      "exact": true
+    },
+    "scripts/linux_si9_root_control.py": {
+      "prospective_sha256": "d086af8a1e05ce2acb790dd6f37b2d2dbb451d5b29ab623a8e66ad22d97537b6",
+      "expected_exact_head": "def99b3c154b0f919434a76ac99a2331dc47e1b5",
+      "exact": true
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "prospective_sha256": "f1e804997881e857709aa8151a4aadb768903a738c57fa2f6eac9b3c279c9811",
+      "expected_exact_head": "def99b3c154b0f919434a76ac99a2331dc47e1b5",
+      "exact": true
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "prospective_sha256": "a1b2ae667191376c50e134e1a6022e5bf2038d6fbd4cefd0a681134433d53211",
+      "expected_exact_head": "def99b3c154b0f919434a76ac99a2331dc47e1b5",
+      "exact": true
+    },
+    "deploy/router/safebox_state.py": {
+      "prospective_sha256": "91c6309067c3f94c9bc1952c961a7d2c15e5420ecaefbca158ebce8df0a5de3a",
+      "expected_exact_head": "eca7eefcd94b741fbd4e5f3f3238832a36bd191e",
+      "exact": true
+    },
+    "tests/unit/deploy/test_safebox_proc_metadata.py": {
+      "prospective_sha256": "4447696117630c6034c59b85b398794677baf708508645501bfcd350c62c40c1",
+      "expected_exact_head": "eca7eefcd94b741fbd4e5f3f3238832a36bd191e",
+      "exact": true
+    }
+  },
+  "merged_kernel_sha256": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+  "current_package_files": 162,
+  "native140_package_files": 161,
+  "package_changed_inputs": [
+    "src/trader_safebox/bootstrap.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "src/trader_safebox/gate/admission.py",
+    "src/trader_safebox/gate/conn.py",
+    "src/trader_safebox/gate/rootsock.py",
+    "src/trader_safebox/gate/server.py",
+    "src/trader_safebox/sbx.py",
+    "src/trader_safebox/vault/filevault.py",
+    "src/trader_safebox/vault/import_legacy.py"
+  ],
+  "actual_registry_parser_closure_exact": {
+    "src/trader_safebox/__init__.py": true,
+    "src/trader_safebox/venues/__init__.py": true,
+    "src/trader_safebox/venues/common.py": true,
+    "src/trader_safebox/wire.py": true,
+    "src/trader_safebox/data/allowlist/__init__.py": true,
+    "src/trader_safebox/data/allowlist/binance.json": true,
+    "src/trader_safebox/data/allowlist/bybit.json": true,
+    "src/trader_safebox/data/allowlist/kraken.json": true,
+    "src/trader_safebox/data/allowlist/okx.json": true
+  },
+  "kernel_consumed_named_API_relation": {
+    "image_role_identity": {
+      "present_merged": true,
+      "present_native140": true,
+      "exact_AST": true
+    },
+    "ServiceSpec": {
+      "present_merged": true,
+      "present_native140": true,
+      "exact_AST": true
+    },
+    "NativeClock": {
+      "present_merged": true,
+      "present_native140": true,
+      "exact_AST": true
+    },
+    "_fork_exec": {
+      "present_merged": true,
+      "present_native140": true,
+      "exact_AST": true
+    },
+    "Child": {
+      "present_merged": true,
+      "present_native140": true,
+      "exact_AST": true
+    },
+    "_ProcCensus": {
+      "present_merged": true,
+      "present_native140": true,
+      "exact_AST": true
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "head": "edbad2cc14b509e300fb2944f93397ad73105a5f",
+  "native_run": false,
+  "fields": {
+    "VenueProfile": {
+      "profile_id": "Text",
+      "key": "InstrumentKey",
+      "family": "ContractFamily",
+      "qty_unit": "QuantityUnit",
+      "contract_value": "Positive",
+      "margin_asset": "Text",
+      "commission_asset": "Text",
+      "quantity_step": "Positive",
+      "minimum_quantity": "Positive",
+      "maximum_quantity": "Positive",
+      "price_tick": "Positive",
+      "minimum_notional": "Nonnegative",
+      "percent_price_down": "Positive",
+      "percent_price_up": "Positive",
+      "trigger_protect": "Nonnegative",
+      "market_take_bound": "Annotated[Number, Field(gt=0, lt=1)]",
+      "maker_fee": "Rate",
+      "taker_fee": "Rate",
+      "liquidation_fee": "Annotated[Number, Field(ge=0, lt=1)]",
+      "fee_source": "Text",
+      "funding_source": "Text",
+      "liquidation_model": "Literal['SYNTHETIC_PAPER_ISOLATED']",
+      "brackets": "BracketTable",
+      "capabilities": "VenueCapabilities",
+      "latency_ns": "Annotated[StrictInt, Field(ge=0)]"
+    },
+    "PaperPoolGenesis": {
+      "venue": "VenueId",
+      "segment": "ContractVenue",
+      "asset": "Text",
+      "seed_id": "Text",
+      "wallet": "NativePositive",
+      "usd_price": "NativePositive"
+    },
+    "PaperInstrumentGenesis": {
+      "profile": "VenueProfile",
+      "initial_wallet": "NativePositive",
+      "isolated_collateral": "NativePositive",
+      "leverage": "StrictInt"
+    }
+  },
+  "profile_source": {
+    "instrument_filters": "same exact original repository-owned InstrumentRiskSpec; known liquidation_fee/trigger_protect/market_take_bound/minimums required, unknown refuses",
+    "fees": "actual registered PAPER fees with original FeeSource label, never signed LIVE account commission reuse",
+    "synthetic_brackets": "actual original SyntheticBrackets owned by the retained VirtualAccount native instrument source",
+    "capabilities": "actual original PaperVenue/VenueCore implementation facts for its PAPER scope, not NativeBinanceCapabilities LIVE donation",
+    "latency": "same real native per-host RestRttWindow, no zero latency or restamp",
+    "profile_id": "closed content/source identity only, never authority"
+  },
+  "capital_source_gap": "Original selected total USD capital and per-venue seed do not themselves supply explicit per-key isolated allocation/leverage or real per-asset funding conversions; keep unavailable until actual source chosen under contract",
+  "startup_ordering": {
+    "actual": "Production start_owned waits complete _start_execution before CoreServer construction; absent native LIVE financial input currently closes lawful public market/read service",
+    "proposed_not_authored": "separate actual readonly CoreServer lifetime after native Store/grade+public hub from genuine optional execution roots; retain unavailable effect ports and STARTING/PENDING; requires Root technical distinction from earlier no-pending-socket-authority instruction"
+  },
+  "admin_public_ABI": {
+    "actual_checked_refs": [
+      "own edbad2cc1",
+      "origin/main",
+      "claude/p5-read-surface",
+      "claude/train-20261107a"
+    ],
+    "AdminServerFactory_init": [
+      "store"
+    ],
+    "no_nonexistent_kwargs_written": true,
+    "Root_Claude_hook_request_pending": true
+  }
+}

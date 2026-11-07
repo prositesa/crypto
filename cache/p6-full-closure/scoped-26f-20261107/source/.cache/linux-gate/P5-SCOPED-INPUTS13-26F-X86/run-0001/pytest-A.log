@@ -1,0 +1,343 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/recon/test_recon_fakebinance.py::test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 tests/architecture/test_tripwires.py::test_no_float_in_a_money_field tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+F...........F                                                            [100%]
+=================================== FAILURES ===================================
+_ test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime[order] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_native_scoped_repa0')
+mode = 'order'
+
+    @pytest.mark.parametrize("mode", ["order", "replaced-clock", "frozen-scope", "source-map"])
+    def test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime(  # noqa: PLR0915 -- Preserve native actor/read/source and all cleanup in one witness.
+        tmp_path: Path,
+        mode: str,
+    ) -> None:
+        """Native ownership/routing with explicit unavailable trade/read DATA, no effects."""
+        from tests.unit.service.test_app import settings_at  # noqa: PLC0415
+        from tests.unit.service.test_order_records import compose_records  # noqa: PLC0415
+        from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
+        from trader.recon.recon import ReconError  # noqa: PLC0415
+        from trader.recon.repairs import RepairResult  # noqa: PLC0415
+        from trader.sys.service.recon_runtime import NativeReconHeldError, NativeReconRuntime  # noqa: PLC0415
+        from trader.sys.venues.registry import RetainedAccountReader  # noqa: PLC0415
+        from trader_domain.recon_model import RepairAction, RepairKind  # noqa: PLC0415
+        from trader_domain.venue_models import OrderStore  # noqa: PLC0415
+    
+        settings = settings_at(tmp_path / "settings")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        with native_machine_risk(directory, requested_leverage=1) as risk:
+            inverse = VenueScope(
+                book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.COIN_M
+            )
+    
+            async def scenario() -> None:  # noqa: PLR0915 -- One complete native ownership and refusal case.
+                async with (
+                    compose_records(
+                        settings, risk, evaluate=False, additional_scopes=(inverse,)
+                    ) as current,
+                    _actual_scoped_repair_graph(current, settings) as parts,
+                ):
+                    root, children, readers, calls = parts
+                    usd = current.engine._writes.scope
+                    usd_key = InstrumentKey(usd.segment, "BTCUSDT")
+                    coin_key = InstrumentKey(inverse.segment, "BTCUSD_PERP")
+                    foreign = VenueScope(
+                        book=RiskBook.LIVE, venue_id=VenueId.OKX, segment=ContractVenue.OKX_SWAP
+                    )
+                    actions = (
+                        RepairAction(RepairKind.REDUCE_EXCESS, inverse, coin_key, None, Decimal(1)),
+                        RepairAction(RepairKind.CANCEL_BY_ID, usd, usd_key, "foreign", None),
+                        RepairAction(RepairKind.PROTECT, usd, usd_key, None, None),
+                        RepairAction(RepairKind.LIQ_REDUCE, usd, usd_key, None, None),
+                        RepairAction(RepairKind.EMERGENCY_CLOSE, inverse, coin_key, None, None),
+                        RepairAction(RepairKind.PROTECT, foreign, None, None, None),
+                    )
+                    verdicts = ReconVerdicts(
+                        book=RiskBook.LIVE,
+                        venue_id=VenueId.BINANCE,
+                        as_of_utc_ns=risk.runtime.clock.now_utc_ns(),
+                        verdicts=(),
+                        blocked_keys=frozenset(),
+                        account_entry_hold=True,
+                        ntc=(),
+                        halted=False,
+                        void_live_authorization=False,
+                        actions=actions,
+                        read_keys=(),
+                    )
+                    read = ReadSet(
+                        book=RiskBook.LIVE,
+                        venue_id=VenueId.BINANCE,
+                        boot_id=current.records._kernel_boot,
+                        started_mono_ns=risk.runtime.clock.monotonic_ns(),
+                        observed_mono_ns=risk.runtime.clock.monotonic_ns(),
+                        as_of_utc_ns=risk.runtime.clock.now_utc_ns(),
+                        full=False,
+                        segments=(),
+                        sbox_sent_cids=frozenset(),
+                    )
+                    before = risk.durable.repository.financial_snapshot()
+                    if mode == "order":
+                        outcomes = await root.execute(verdicts, read, trigger="fixture")
+                        assert tuple(item.kind for item in outcomes) == (
+                            RepairKind.PROTECT,
+                            RepairKind.EMERGENCY_CLOSE,
+                            RepairKind.PROTECT,
+                            RepairKind.LIQ_REDUCE,
+                            RepairKind.REDUCE_EXCESS,
+                            RepairKind.CANCEL_BY_ID,
+                        )
+                        assert calls == [usd, inverse, usd, inverse]
+                        assert outcomes[2].result is RepairResult.HELD
+                        assert all(
+                            item.result is RepairResult.REFUSED
+                            for i, item in enumerate(outcomes)
+                            if i != 2
+                        )
+                        assert (
+                            await root.adopt_and_verify(foreign, usd_key)
+                        ).result is RepairResult.HELD
+                        assert (
+                            await children[1].cancel_by_client_id(
+                                usd,
+                                usd_key,
+                                risk.world.inputs.instruments[0].family,
+                                "foreign",
+                                OrderStore.ORDER,
+                                entry=True,
+                            )
+                        ).result is RepairResult.HELD
+                    elif mode == "replaced-clock":
+                        child = children[1]
+                        original = child._clock
+                        child._clock = ManualClock(original.now_utc_ns(), original.monotonic_ns())
+                        try:
+                            with pytest.raises(ReconError, match="REPAIR_SCOPED_CHILD_CHANGED"):
+                                await root.execute(verdicts, read, trigger="fixture")
+                            assert calls == []
+                        finally:
+                            child._clock = original
+                    elif mode == "frozen-scope":
+                        with pytest.raises(ReconError, match="REPAIR_SCOPE_BINDING_REFUSED"):
+                            root.bind_scopes(children)
+                        with pytest.raises(ReconError, match="EXPLICIT_SCOPED_DESK_REQUIRED"):
+                            _ = root.desk
+                        assert root.desks == tuple(item._desk for item in children)
+                    else:
+                        keys = ReconKeys.from_settings(
+                            settings,
+                            settle_window_ms=settings.get(EXEC_SETTLE_WINDOW_MS),
+                            indeterminate_recheck_ms=settings.get(EXEC_INDETERMINATE_RECHECK_MS),
+                            reduce_only_attempts=settings.get(EXEC_RETRY_REDUCE_ONLY_ATTEMPTS),
+                        )
+                        account = RetainedAccountReader(
+                            venue=VenueId.BINANCE,
+                            clock=risk.runtime.clock,
+                            max_age_ms=keys.account_max_age_ms,
+                        )
+    
+                        class NoCorrectedTime:
+                            def corrected_utc_ns(self) -> None:
+                                return None
+    
+                        lane = NativeReconRuntime(
+                            settings,
+                            risk.runtime,
+                            risk.durable,
+                            current.records._machine,
+                            book=RiskBook.LIVE,
+                            venue_id=VenueId.BINANCE,
+                            reads=readers,
+                            corrected=NoCorrectedTime(),
+                            boot_id=current.records._kernel_boot,
+                            desk=root.desks,
+                            repairs=root,
+                            account=account,
+                        )
+                        try:
+                            await lane.start(execution=current.owner)
+                            assert len(lane.local._owned_desks) == 2
+                            assert lane.local._desks_frozen
+                            with pytest.raises(NativeReconHeldError, match="DESK_REGISTRATION_CLOSED"):
+                                lane.local.bind_desk(root.desks[0], execution=current.owner)
+                            with pytest.raises(
+                                NativeReconHeldError, match="EXPLICIT_SCOPED_DESK_REQUIRED"
+                            ):
+                                _ = lane.desk
+                            scope, original_desk = lane.local._owned_desks[0]
+                            lane.local._desks[scope] = root.desks[1]
+                            try:
+                                with pytest.raises(NativeReconHeldError, match="DESK_MAP_CHANGED"):
+                                    lane.local.local_state()
+                            finally:
+                                lane.local._desks[scope] = original_desk
+                        finally:
+                            await lane.close()
+                    assert risk.durable.repository.financial_snapshot() == before
+                    assert current.owner._users == {}
+    
+>           asyncio.run(scenario())
+
+tests/unit/recon/test_recon_fakebinance.py:394: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:  # noqa: PLR0915 -- One complete native ownership and refusal case.
+        async with (
+            compose_records(
+                settings, risk, evaluate=False, additional_scopes=(inverse,)
+            ) as current,
+            _actual_scoped_repair_graph(current, settings) as parts,
+        ):
+            root, children, readers, calls = parts
+            usd = current.engine._writes.scope
+            usd_key = InstrumentKey(usd.segment, "BTCUSDT")
+            coin_key = InstrumentKey(inverse.segment, "BTCUSD_PERP")
+            foreign = VenueScope(
+                book=RiskBook.LIVE, venue_id=VenueId.OKX, segment=ContractVenue.OKX_SWAP
+            )
+            actions = (
+                RepairAction(RepairKind.REDUCE_EXCESS, inverse, coin_key, None, Decimal(1)),
+                RepairAction(RepairKind.CANCEL_BY_ID, usd, usd_key, "foreign", None),
+                RepairAction(RepairKind.PROTECT, usd, usd_key, None, None),
+                RepairAction(RepairKind.LIQ_REDUCE, usd, usd_key, None, None),
+                RepairAction(RepairKind.EMERGENCY_CLOSE, inverse, coin_key, None, None),
+                RepairAction(RepairKind.PROTECT, foreign, None, None, None),
+            )
+            verdicts = ReconVerdicts(
+                book=RiskBook.LIVE,
+                venue_id=VenueId.BINANCE,
+                as_of_utc_ns=risk.runtime.clock.now_utc_ns(),
+                verdicts=(),
+                blocked_keys=frozenset(),
+                account_entry_hold=True,
+                ntc=(),
+                halted=False,
+                void_live_authorization=False,
+                actions=actions,
+                read_keys=(),
+            )
+            read = ReadSet(
+                book=RiskBook.LIVE,
+                venue_id=VenueId.BINANCE,
+                boot_id=current.records._kernel_boot,
+                started_mono_ns=risk.runtime.clock.monotonic_ns(),
+                observed_mono_ns=risk.runtime.clock.monotonic_ns(),
+                as_of_utc_ns=risk.runtime.clock.now_utc_ns(),
+                full=False,
+                segments=(),
+                sbox_sent_cids=frozenset(),
+            )
+            before = risk.durable.repository.financial_snapshot()
+            if mode == "order":
+                outcomes = await root.execute(verdicts, read, trigger="fixture")
+                assert tuple(item.kind for item in outcomes) == (
+                    RepairKind.PROTECT,
+                    RepairKind.EMERGENCY_CLOSE,
+                    RepairKind.PROTECT,
+                    RepairKind.LIQ_REDUCE,
+                    RepairKind.REDUCE_EXCESS,
+                    RepairKind.CANCEL_BY_ID,
+                )
+                assert calls == [usd, inverse, usd, inverse]
+                assert outcomes[2].result is RepairResult.HELD
+>               assert all(
+                    item.result is RepairResult.REFUSED
+                    for i, item in enumerate(outcomes)
+                    if i != 2
+                )
+E               assert False
+E                +  where False = all(<generator object test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime.<locals>.scenario.<locals>.<genexpr> at 0x74b107425c40>)
+
+tests/unit/recon/test_recon_fakebinance.py:307: AssertionError
+___________________ test_the_real_tree_keeps_every_contract ____________________
+
+real_tree_run = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: sate.../work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n')
+
+    def test_the_real_tree_keeps_every_contract(real_tree_run: LinterRun) -> None:
+>       assert real_tree_run.returncode == 0, real_tree_run.output
+E       AssertionError: IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}
+E         
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 708 files, 6682 dependencies.
+E         --------------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: credential backends stay within the admin package KEPT
+E         AR-D-01: core sub-packages form no import cycle KEPT
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         AR-B-01: cipher and KDF primitives stay in admin KEPT
+E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E         AR-P-05: protection and reconciliation never call the risk engine BROKEN
+E         AR-P-05: only the service composes the private Binance faces KEPT
+E         AR-P-05: simulation and paper never reach Binance or a database KEPT
+E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E         AR-B-10: the Core brain stays within its declared import boundary KEPT
+E         AR-P-10: intelligence imports only its own package and L0 ports KEPT
+E         AR-P-10: plans import only their own package and L0 ports KEPT
+E         AR-P-10: only the service composes intelligence and plans KEPT
+E         
+E         Contracts: 31 kept, 1 broken.
+E         
+E         
+E         ----------------
+E         Broken contracts
+E         ----------------
+E         
+E         AR-P-05: protection and reconciliation never call the risk engine
+E         -----------------------------------------------------------------
+E         
+E         trader.recon is not allowed to import trader.risk:
+E         
+E         -   trader.recon.repairs -> trader.execution.engine (l.30)
+E             trader.execution.engine -> trader.execution.oms (l.79)
+E             trader.execution.oms -> trader.store.repos.risk_publication (l.26)
+E             trader.store.repos.risk_publication -> trader.risk.durable_repository (l.29)
+E         
+E         
+E         P5 E0 / P4 H5-06: protective Guard and Recon use the independent L0 reduce-only validity helper, never trader.risk or evaluate.
+E         
+E         LINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "2f084eba6b78588309920ae998f118687b8db47731b4c058f7feb60fe8ba794b"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}
+E         
+E       assert 1 == 0
+E        +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'KEPT', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: credential backends stay within the admin package': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'KEPT', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'KEPT', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the four venue adapters do not import each other': 'KEPT', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam': 'KEPT', 'AR-D-06: the Kraken adapter does not speak WebSocket itself': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT', 'AR-B-01: cipher and KDF primitives stay in admin': 'KEPT', 'AR-P-05: dispatch and emergency never reach durable services or engines': 'KEPT', 'AR-P-05: protection and reconciliation never call the risk engine': 'BROKEN', 'AR-P-05: only the service composes the private Binance faces': 'KEPT', 'AR-P-05: simulation and paper never reach Binance or a database': 'KEPT', 'AR-P-05: AI-facing code ends at an intent and never reaches execution': 'KEPT', 'AR-B-10: the Core brain stays within its declared import boundary': 'KEPT', 'AR-P-10: intelligence imports only its own package and L0 ports': 'KEPT', 'AR-P-10: plans import only their own package and L0 ports': 'KEPT', 'AR-P-10: only the service composes intelligence and plans': 'KEPT'}, files=708, edges=6682, output='IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}\n\n---------\nContracts\n---------\n\nAnalyzed 708 files, 6682 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine BROKEN\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 31 kept, 1 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-P-05: protection and reconciliation never call the risk engine\n-----------------------------------------------------------------\n\ntrader.recon is not allowed to import trader.risk:\n\n-   trader.recon.repairs -> trader.execution.engine (l.30)\n    trader.execution.engine -> trader.execution.oms (l.79)\n    trader.execution.oms -> trader.store.repos.risk_publication (l.26)\n    trader.store.repos.risk_publication -> trader.risk.durable_repository (l.29)\n\n\nP5 E0 / P4 H5-06: protective Guard and Recon use the independent L0 reduce-only validity helper, never trader.risk or evaluate.\n\nLINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "2f084eba6b78588309920ae998f118687b8db47731b4c058f7feb60fe8ba794b"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n').returncode
+
+tests/architecture/test_import_contracts.py:172: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/recon/test_recon_fakebinance.py::test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime[order]
+FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+2 failed, 11 passed in 180.39s (0:03:00)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T03:42:25.771129+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 214772, "steps": {"snapshot": {"exit": 0, "seconds": 36.2, "tail": "{\"files\": 2226, \"directories\": 202, \"skipped\": 0}", "files": 2226, "directories": 202, "skipped": 0}, "install": {"exit": 0, "seconds": 3.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 183.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 11}, "deselected": 0, "failures": [{"id": "tests/unit/recon/test_recon_fakebinance.py::test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime[order]", "kind": "failed", "fingerprint": "abadc1a0e1d39ddfe4ceec885a7cd88fcb25b261367bb702384768b0be926d1d", "lines": ["E               assert False", "E                +  where False = all(<generator object test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime.<locals>.scenario.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract", "kind": "failed", "fingerprint": "6ad6bb951f4af50788b8260cc24a51691047cd4e2c0515e482d03711e588ee95", "lines": ["E       AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"tra", "E", "E         ---------", "E         Contracts", "E         ---------", "E", "E         Analyzed 708 files, 6682 dependencies.", "E         --------------------------------------", "E", "E         AR-R-01: satellite processes never import the process core KEPT", "E         AR-R-01: satellite processes do not import each other KEPT", "E         AR-D-01: trader_domain (L0) imports no other project package KEPT", "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E         AR-R-01: engines never import adapters KEPT", "E         AR-R-01: SQL lives in the store package only KEPT", "E         AR-B-01: credential backends stay within the admin package KEPT", "E         AR-D-01: core sub-packages form no import cycle KEPT", "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E         AR-D-06: only the transport package speaks WebSocket KEPT", "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E         AR-P-04: the risk engine imports no other core package and no satellite KEPT", "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E         AR-MV: the four venue adapters do not import each other KEPT", "E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E         AR-SB-01: the safe box imports no trader package KEPT", "E         AR-SB-02: no trader package imports the safe box KEPT", "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E         AR-B-01: cipher and KDF primitives stay in admin KEPT", "E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E         AR-P-05: protection and reconciliation never call the risk engine BROKEN", "E         AR-P-05: only the service composes the private Binance faces KEPT", "E         AR-P-05: simulation and paper never reach Binance or a database KEPT", "E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E         AR-B-10: the Core brain stays within its declared import boundary KEPT", "E         AR-P-10: intelligence imports only its own package and L0 ports KEPT", "E         AR-P-10: plans import only their own package and L0 ports KEPT", "E         AR-P-10: only the service composes intelligence and plans KEPT", "E", "E         Contracts: 31 kept, 1 broken.", "E", "E", "E         ----------------", "E         Broken contracts", "E         ----------------", "E", "E         AR-P-05: protection and reconciliation never call the risk engine", "E         -----------------------------------------------------------------", "E", "E         trader.recon is not allowed to import trader.risk:", "E", "E         -   trader.recon.repairs -> trader.execution.engine (l.30)", "E             trader.execution.engine -> trader.execution.oms (l.79)", "E             trader.execution.oms -> trader.store.repos.risk_publication (l.26)", "E             trader.store.repos.risk_publication -> trader.risk.durable_repository (l.29)", "E", "E", "E         P5 E0 / P4 H5-06: protective Guard and Recon use the independent L0 reduce-only validity helper, never trader.risk or evaluate.", "E", "E         LINTER-PROVENANCE {\"plugin\": {\"path\": \"/work/tests/architecture/rules/exec_static.py\", \"sha256\": \"2f084eba6b78588309920ae998f118687b8db47731b4c058f7feb60fe8ba794b\"}, \"pythonpath\": [\"/work/src\", \"/work\"], \"roots\": {\"trader\": {\"locations\": [\"/work/src/trader\"], \"origin\": \"/work/src/trader/__init__.py\", \"sha256\": \"56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559\"}, \"trader_c", "E", "E       assert 1 == 0", "E        +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared do"]}], "skips": {}, "skip_ids": {}}}}}

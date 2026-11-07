@@ -1,0 +1,11 @@
+{
+  "source": "d6e07ebc7",
+  "parent": "1485d86d0",
+  "before_sha256": "4da8835345997b4e9ebabc56a4d117122f37d144bc02e0a05f52c99d943e5018",
+  "after_sha256": "9652436d31e52df5182f3521a17a812490234c49f9408293edba9ae764511cb2",
+  "all_asserts_AST_exact": true,
+  "all_other_named_nodes_exact": true,
+  "production_unchanged": true,
+  "native": "UNRUN",
+  "actual_contract": "Original Engine.submit/resume wraps enter_primary/leave. The direct native TX1 test now owns that same actual registered Engine task scope, preserving real admission/prepare/commit and actual finally retirement. No fake actor/boolean or product guard change."
+}

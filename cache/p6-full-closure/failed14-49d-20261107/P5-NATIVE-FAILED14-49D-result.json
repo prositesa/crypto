@@ -1,0 +1,103 @@
+{
+  "head": "49d109ffe2bec28d0e98cf11ff893586c2fb337d",
+  "archive_sha256": "c403dde5a4a8235ae6e70e449a2e2085a8933e6f2e3c42e5906ca62ed9e82c90",
+  "file_count": 2213,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-NATIVE-FAILED14-49D",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/service/test_binance_capabilities.py::test_same_native_graph_preserves_unproven_capabilities",
+    "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation",
+    "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_closed_registry_and_foreign_hub",
+    "tests/unit/service/test_binance_capabilities.py::test_coin_segment_does_not_borrow_usd_algo_declaration",
+    "tests/unit/service/test_binance_capabilities.py::test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline",
+    "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data",
+    "tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference",
+    "tests/unit/service/test_order_records.py::test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\failed14-49d-20261107\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-NATIVE-FAILED14-49D",
+    "--",
+    "tests/unit/service/test_binance_capabilities.py::test_same_native_graph_preserves_unproven_capabilities",
+    "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation",
+    "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_closed_registry_and_foreign_hub",
+    "tests/unit/service/test_binance_capabilities.py::test_coin_segment_does_not_borrow_usd_algo_declaration",
+    "tests/unit/service/test_binance_capabilities.py::test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline",
+    "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data",
+    "tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference",
+    "tests/unit/service/test_order_records.py::test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 82.91670680022798,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-NATIVE-FAILED14-49D",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "failed: tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference"
+    ],
+    "started_utc": "2026-11-07T03:05:07.233727+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 190156,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 36.2,
+        "tail": "{\"files\": 2213, \"directories\": 202, \"skipped\": 0}",
+        "files": 2213,
+        "directories": 202,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.7,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 31.2,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 13
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference",
+              "kind": "failed",
+              "fingerprint": "f08509710851d1572e2c0177ea858b58f6c142b7f45c42c9f63fd738e75ac5d9",
+              "lines": [
+                "E               assert None is not None"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "5ee1a6a112fd3f1e995a228d831bbc7bd62c058edd72b8d8d4fa94f85d52df93"
+}

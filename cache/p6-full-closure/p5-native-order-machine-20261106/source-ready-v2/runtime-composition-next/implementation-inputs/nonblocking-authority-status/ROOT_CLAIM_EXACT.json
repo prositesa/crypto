@@ -1,0 +1,17 @@
+{
+  "owner": "UID / existing PR134 continuation / win-naji; Root technical reviewer",
+  "paths": [
+    "src/trader/sys/control/authority.py",
+    "tests/unit/control/test_authority_lifetime.py",
+    "src/trader/sys/service/admin_reads.py",
+    "tests/unit/service/test_admin_live_status.py"
+  ],
+  "cause": "Real delivered read-surface + original Root safety dependency makes actual live_authorized wait on native lifetime RLock held across grant audit. Earlier2166 old-input pass does not qualify this graph edge.",
+  "public_API": "AuthorityState.status_nowait() -> tuple[bool,bool,bool] | None",
+  "algorithm": "Acquire SAME native lifetime RLock with blocking=False. Busy returnsNone. While held capture unchanged original live_authorized, stop_live_active, emergency_active properties exactly once, finallyrelease. No await/Writer/clock/permission or altered grant/getter.",
+  "consumer_delta": "ONLY _authority and LiveStatusRequest _status branch consume this real original-owner snapshot once; busy returns original UNAVAILABLE. All remaining Claude reader algorithms/peer checks/wire unchanged.",
+  "tests": "Whole original test_authority_lifetime.py and test_admin_live_status.py. Actual blocked grant audit/RLock thread, event-loop progress, current flags and original refusal/retirement. No increased product budgets.",
+  "rejected_alternative": "No coroutine.send/close pump: an unknown future callee can start owned I/O beforeyield, and forcedclose cannot prove physicalretirement.",
+  "source_authoring": "Claim before this supplemental four-file edit; existing source integration stages remain preserved.",
+  "phase_accepted": false
+}

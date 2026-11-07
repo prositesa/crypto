@@ -1,0 +1,49 @@
+{
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/admin_composition.py",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "tests/unit/config/test_defaults.py",
+        "tests/unit/service/test_app.py",
+        "tests/unit/service/test_admin_composition.py"
+      ],
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/admin_composition.py",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "tests/unit/config/test_defaults.py",
+        "tests/unit/service/test_app.py",
+        "tests/unit/service/test_admin_composition.py"
+      ],
+      "exit": 0,
+      "output": "6 files already formatted\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/admin_composition.py",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "tests/unit/config/test_defaults.py",
+        "tests/unit/service/test_app.py",
+        "tests/unit/service/test_admin_composition.py"
+      ],
+      "exit": 1,
+      "output": "tests\\unit\\service\\test_app.py:526: error: Module \"trader.sys.service.app\" does not explicitly export attribute \"ProductionExecutionBootstrap\"  [attr-defined]\nFound 1 error in 1 file (checked 6 source files)\n"
+    }
+  ],
+  "native_run": false,
+  "binding_not_yet_authored": true
+}

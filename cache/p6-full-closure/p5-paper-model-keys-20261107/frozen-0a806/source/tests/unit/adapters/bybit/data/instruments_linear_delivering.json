@@ -1,0 +1,35 @@
+{
+ "header": {
+  "source_url": "https://api.bybit.com/v5/market/instruments-info?category=linear&status=Delivering&limit=1000",
+  "params": {
+   "category": "linear",
+   "status": "Delivering",
+   "limit": "1000"
+  },
+  "captured_utc": "2026-10-15T23:06:56.638Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Content-Type": "application/json; charset=utf-8",
+   "Content-Length": "119",
+   "Connection": "close",
+   "Date": "Thu, 15 Oct 2026 23:06:55 GMT",
+   "x-cld-src": "Loc-A",
+   "Ret_code": "0",
+   "Traceid": "75c8d4c47986c5c51c150aeecefad910",
+   "Timenow": "1792105615640",
+   "Server": "Openresty",
+   "X-Cache": "Miss from cloudfront",
+   "X-Amz-Cf-Pop": "JED50-P4"
+  },
+  "trimmed": false,
+  "note": "status=Delivering: empty list at capture time; result.category is the EMPTY string on an empty answer.",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105616638,
+  "local_recv_ms": 1792105616914,
+  "rtt_ms": 275.6,
+  "original_body_bytes": 119,
+  "body_vs_wire": "byte-identical"
+ },
+ "body": {"retCode":0,"retMsg":"OK","result":{"category":"","list":[],"nextPageCursor":""},"retExtInfo":{},"time":1792105615640}
+}

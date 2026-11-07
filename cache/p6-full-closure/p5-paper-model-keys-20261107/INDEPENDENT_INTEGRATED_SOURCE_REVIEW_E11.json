@@ -1,0 +1,110 @@
+{
+  "status": "CLOSED0_BOUNDED_INTEGRATED_SOURCE",
+  "reviewer": "E11 nonauthor",
+  "head": "0a806e6b4b8e79d07560caed6e85b654f34699e7",
+  "base": "edbad2cc14b509e300fb2944f93397ad73105a5f",
+  "scope": [
+    "src/trader/config/keys.py",
+    "src/trader/config/deferred.py",
+    "config/settings/defaults.export.toml",
+    "tests/unit/config/test_deferred_keys.py",
+    "tests/unit/config/test_defaults.py",
+    "tests/unit/config/test_registry.py",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md"
+  ],
+  "pins_before": {
+    "src/trader/config/keys.py": "2c0a4a4b2c7fdb74bf3defe5d3e37e2e8dde852eeab90a7c465c512aa803fc08",
+    "src/trader/config/deferred.py": "382693951ecc4ae3b7b87409b0115469e35d408d593195f1a166f8412d52b3b4",
+    "config/settings/defaults.export.toml": "c8334e355d3b054bf837f6f1a243463853aba7e423a2e486404325320bed637c",
+    "tests/unit/config/test_deferred_keys.py": "91cdccc4066f498694835fa230e52d580a57ce4bbda2c6f0a3b1dc58a50680ed",
+    "tests/unit/config/test_defaults.py": "3b39c489b4c20d046019285319cdd5281eabae6664b8dbbeff698ae02fda6037",
+    "tests/unit/config/test_registry.py": "064a490692ccf8dc1ecf5a291fef99fba09a4c28b9bb49d4e0d12d14cd844996",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": "c81caa78400814991029d13e3c323f98acfa0056744ab030863dc8a69e68264e"
+  },
+  "pins_after": {
+    "src/trader/config/keys.py": "2c0a4a4b2c7fdb74bf3defe5d3e37e2e8dde852eeab90a7c465c512aa803fc08",
+    "src/trader/config/deferred.py": "382693951ecc4ae3b7b87409b0115469e35d408d593195f1a166f8412d52b3b4",
+    "config/settings/defaults.export.toml": "c8334e355d3b054bf837f6f1a243463853aba7e423a2e486404325320bed637c",
+    "tests/unit/config/test_deferred_keys.py": "91cdccc4066f498694835fa230e52d580a57ce4bbda2c6f0a3b1dc58a50680ed",
+    "tests/unit/config/test_defaults.py": "3b39c489b4c20d046019285319cdd5281eabae6664b8dbbeff698ae02fda6037",
+    "tests/unit/config/test_registry.py": "064a490692ccf8dc1ecf5a291fef99fba09a4c28b9bb49d4e0d12d14cd844996",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": "c81caa78400814991029d13e3c323f98acfa0056744ab030863dc8a69e68264e"
+  },
+  "findings": [],
+  "whole_seven_file_delta_read": true,
+  "primary": {
+    "plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "clause": "P5 PLAN E15 line1615 / section8",
+    "short_quote": "Keys (class H, AI NEVER; move from deferred owner 13): paper.latency.source MEASURED_REST_RTT; paper.impact.coefficient 0 (pure walk); paper.queue.ahead_factor 1.0; paper.fault.rate 0.002; paper.seed 1."
+  },
+  "source_contract": [
+    "Exactly five original defaults enter the actual default_registry and build_settings path, and the canonical export contains them with every old value preserved.",
+    "All five use the existing paper namespace H/NEVER; real Registry read/write refusal tests prohibit AI reach. No grant, namespace, financial allocation, leverage, LIVE or issuer API is widened.",
+    "Literal latency accepts only MEASURED_REST_RTT; it supplies no fake numeric RTT, zero-latency or calibration claim.",
+    "Impact ge=le=0 and queue ge=le=1 are the actual unchanged PaperSettings v1 invariants. Fault0..1 and strict nonnegative seed match the old model; seed retains only the preexisting MAX_SAFE_INT registry technical bound.",
+    "Shared decimal plain-string/finite/strict and strict integer validators are unchanged; JSON float/int/bool/coercion and unsupported-model negatives call actual parse_value.",
+    "Exactly five deferred rows are promoted; unregistered fee family stays deferred and original Phase4 maker/taker fees remain unchanged. Other unknown paper keys remain refused.",
+    "Evidence table is the original retained file, adjusted to exactly the new deferred catalogue.",
+    "Original source functions/classes and all old test nodes remain exact except legitimate catalogue44to39 and adding independent five-key default coverage. No old assertion was dropped.",
+    "New27 literal cases use real registry/Settings constructors and independent expected types/defaults, not mock approval."
+  ],
+  "named_node_inverse_proof": {
+    "src/trader/config/keys.py": {
+      "old": 30,
+      "changed": [],
+      "new": []
+    },
+    "src/trader/config/deferred.py": {
+      "old": 4,
+      "changed": [],
+      "new": []
+    },
+    "tests/unit/config/test_deferred_keys.py": {
+      "old": 32,
+      "changed": [
+        "test_the_table_is_not_empty_and_has_no_duplicate_name"
+      ],
+      "new": []
+    },
+    "tests/unit/config/test_defaults.py": {
+      "old": 30,
+      "changed": [
+        "test_every_registered_default_is_covered_by_a_decision_row"
+      ],
+      "new": [
+        "test_paper_model_defaults_reach_settings_without_an_execution_owner"
+      ]
+    },
+    "tests/unit/config/test_registry.py": {
+      "old": 50,
+      "changed": [],
+      "new": [
+        "test_paper_model_keys_keep_original_native_types_and_no_ai_reach",
+        "test_paper_model_refuses_coercion_or_unsupported_v1_settings"
+      ]
+    }
+  },
+  "default_export_old_values_exact": true,
+  "registered_defaults": {
+    "paper.latency.source": "MEASURED_REST_RTT",
+    "paper.impact.coefficient": "0",
+    "paper.queue.ahead_factor": "1.0",
+    "paper.fault.rate": "0.002",
+    "paper.seed": 1
+  },
+  "new_cases": 27,
+  "native_component_evidence": {
+    "status": "Author actual original LinuxB whole3 config modules483PASS independently acknowledged; no reviewer rerun.",
+    "raw_sha256": "02bafb3ca654373ee0ad04c91a02d0039380a540f9b15fc3f14fb7947a9e9c07",
+    "result_sha256": "17d5e0ef44a709f836ee88b8b4d63925eb027685ca45acb75664a60b21128a74",
+    "qualified": true,
+    "after": []
+  },
+  "review_preflight_correction": "Initial read-only export comparison correctly stopped because TOML values are under [config], not the root object. No source defect or native failure was inferred; corrected comparison preserves all old config values.",
+  "remaining": [
+    "Current-source integration into SAME PR134 and affected dependency qualification",
+    "Required authoritative whole gates/review/verified merge",
+    "Actual runtime PAPER composition/issuer/calibration/Root acceptance and full E15/P5/P6 scope are not supplied by these keys"
+  ],
+  "phase_accepted": false
+}

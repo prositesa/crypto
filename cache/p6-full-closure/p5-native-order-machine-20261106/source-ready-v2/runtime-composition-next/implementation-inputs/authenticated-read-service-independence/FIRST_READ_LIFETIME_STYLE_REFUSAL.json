@@ -1,0 +1,17 @@
+{
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/runtime_inputs.py",
+        "src/trader/sys/service/execution_bootstrap.py"
+      ],
+      "exit": 1,
+      "output": "too-many-return-statements: Too many return statements (7 > 6)\n   --> src\\trader\\sys\\service\\app.py:590:19\n    |\n588 |             return EXIT_OK\n589 |\n590 |         async def start_owned() -> None:\n    |                   ^^^^^^^^^^^\n591 |             if ports.bootstrap is not None:\n592 |                 actual = await ports.bootstrap.prepare(ports.vault)\n    |\n\nFound 1 error.\n"
+    }
+  ],
+  "native_run": false,
+  "new_native_controls_not_yet_authored": true
+}

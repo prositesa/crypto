@@ -1,0 +1,83 @@
+{
+  "status": "COMPLETE_CONSUMED_CONTRACT_PREFLIGHT_NOT_IMPLEMENTED",
+  "head": "968441bd28969c3d1ed756be21c9125fd8fc7fa4",
+  "plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "fixed_five_key_clause_line": 1615
+  },
+  "pins": {
+    "src/trader/adapters/paper/settings.py": "e703038571da0292fb9eb8f94f604dae1355100cbd169e31188f00b24ecc25cd",
+    "src/trader_domain/venue_profile.py": "245cae4d247b379d4ce6905d53d7ee873a4f1ca37bc8c29da82ce54016ecef4f",
+    "src/trader_domain/paper_financial.py": "19e0825e1cd9a62243129a23fa174ad1a0eaacdc0232675df69110a6a70f8748",
+    "src/trader/risk/memory_store.py": "d05a0c572696575ed321ec26fcc07774e07880221c1ba71efb4ab4960e832e8a",
+    "src/trader/risk/paper_financial.py": "fea26b0e48494f402b2f8ea3000f61834c106cff53531a9f24d26b996ef516f1",
+    "src/trader/admin/ctl/virtual_account.py": "d05cd1b913922e8d3618f3c5c1af0f57fe2e4a8a1df816ce1761f5ca6a20f1f1",
+    "src/trader/config/deferred.py": "83630e2cff6434b286195e524f7a1566d34fe5fa34787efd57094742e8bdd6a2",
+    "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+    "tests/unit/risk/test_paper_native_context.py": "7d1f3c656a6e58f51577a1492d3bb8b72393a9f611c5fe135415401dd7b30f22",
+    "tests/unit/risk/test_paper_native_inputs.py": "013ee56b0065c89bdb483a2bd5879a3e70a55f0e8bb1d2babfc873c9fc15eff9"
+  },
+  "PaperSettings": {
+    "scope": "actual PAPER Binance USD_M/COIN_M original finite scope, not LIVE relabel; other venues not supported by original PaperSettings",
+    "profiles": "construct original VenueProfile from retained exact InstrumentRiskSpec + native synthetic brackets/registered PAPER fees + actual Paper implementation capabilities; unknown required filters refuse; no LIVE capability donation",
+    "capital": "same original VirtualGenesisReceipt/selected capital + real per-asset funding/initial allocation/leverage; existing PaperCapital requires explicit positive collateral and leverage; original selected USD total alone does not select per-instrument collateral/leverage",
+    "dual_side_position": "False fixed by original PaperSettings one-way implementation, not signed-account observation",
+    "multi_assets_margin": "False fixed by original isolated PaperSettings implementation",
+    "latency_source": "P5 E15 line1615 literal MEASURED_REST_RTT; register deferred key",
+    "rest_host": "fixed segment mapping _RTT_HOSTS in original PaperSettings fapi/dapi",
+    "rtt_max_age_ns": "same native hub QualityPolicy.verify_max_age_s converted to ns; original evaluate_rest_rtt uses that exact threshold, never invented timeout",
+    "market_max_age_ns": "original PaperMarket has one age for mark/top/contract; preserve each original native publication; need exact restrictive minimum of applicable registered native mark/book-top/contract-print freshness, no new default",
+    "impact_bps": "P5 E15 literal0, original settings validator implements only0; key still deferred",
+    "queue_factor": "P5 E15 literal1.0, original settings implements only1; key still deferred",
+    "fault_rate": "P5 section8 and E15 literal Decimal0.002; key still deferred",
+    "seed": "P5 E15 literal1; key still deferred, no entropy or fake unknown default",
+    "fill_model_version": "original implementation literal1",
+    "calibration": "original model literal UNCALIBRATED",
+    "financial_policy_sha256": "actual canonical policy_hash of same original PaperRepository financial policy; same physical repository object required by PaperVenue"
+  },
+  "PaperFinancialPolicy": {
+    "version": "original model literal1",
+    "policy_id": "content identity of exact selected native policy, not approval",
+    "pools": "same original funded virtual pool genesis/asset/valuation/seed receipt; never repeated capital per instrument",
+    "instruments": "exact captured profiles and original funding/allocation/leverage; incomplete inputs refuse",
+    "ceilings": "original retained PaperGuardProfile.ceilings from actual VirtualAccountRuntime guard activation, not a new permission DTO",
+    "steps": "same original native PaperGuardProfile.steps, preserving exact venue scope"
+  },
+  "PaperFinancialInputs": {
+    "utc_ns": "exact transition.utc_ns from original OwnedExchangeTime, not wall-clock restamp",
+    "source": "closed actual producer identity, not caller authority",
+    "prices": "fresh original same-capture pool conversion observations (no USDT=1 or unknown FX default)",
+    "funding": "actual original forecast/last-rate per key and time; unknown never0",
+    "intents": "original retained intent/approved stop/FAST facts keyed exact dispatch, not public supplied labels",
+    "reservation_ledger": "same actual original PAPER risk publication root ledger, not a fresh empty ledger on restart",
+    "flows": "actual committed virtual-capital flow records only, no inferred deposits",
+    "day_openings": "real retained UTC midnight observations/window proof/state prefix; no sampled current mark as opening",
+    "registered_authorities": "original native Guard registration facts if present; no wire DTO/guessed authority"
+  },
+  "precise_key_scope_needed": [
+    "src/trader/config/keys.py",
+    "src/trader/config/deferred.py",
+    "config/settings/defaults.export.toml",
+    "tests/unit/config/test_deferred_keys.py",
+    "tests/unit/config/test_defaults.py",
+    "tests/unit/config/test_registry.py"
+  ],
+  "native_paper_issuer": {
+    "existing_positive": "real pure v3 answer/context/collector cut and H1 exact cash evidence",
+    "actual_missing": "MemoryRiskRepository _check_executable_context1234 and _source_association1602 unconditionally refuse executable DecisionContextV3; public positive explicitly proves unchanged native root",
+    "not_permission": "cannot remove guards or treat native financial cut as RESTORED/PreparedEntry; need genuine PAPER native risk/CAS/context/cash issuer on original owned paper transaction and restart before executable completion",
+    "LIVE_unchanged": true
+  },
+  "service_lifetime": "independent PAPER owners must not await NativeVault/LIVE roots; owned startup capture ->same result reuse->real PaperVenue/repository/financial->original engine/OMS/restart; all jobs/stream/venue/risk owned until physical quiescence; no fake Engine or root alias",
+  "AdminServerFactory": {
+    "current_actual_parameters": [
+      "store"
+    ],
+    "control_kwargs_delivered": false,
+    "root_will_request_Claude_hook": true
+  },
+  "seed_dependency": "reuse exact AccountSeedStore2cb6df9c7; no second account persistence; review debt for handed-off uncommitted update retained",
+  "source_authoring": false,
+  "native_run": false
+}

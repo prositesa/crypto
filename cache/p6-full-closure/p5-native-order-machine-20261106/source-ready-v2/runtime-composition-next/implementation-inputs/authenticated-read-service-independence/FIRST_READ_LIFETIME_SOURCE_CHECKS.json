@@ -1,0 +1,40 @@
+{
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/runtime_inputs.py",
+        "src/trader/sys/service/execution_bootstrap.py"
+      ],
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/runtime_inputs.py",
+        "src/trader/sys/service/execution_bootstrap.py"
+      ],
+      "exit": 0,
+      "output": "3 files already formatted\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/runtime_inputs.py",
+        "src/trader/sys/service/execution_bootstrap.py"
+      ],
+      "exit": 0,
+      "output": "Success: no issues found in 3 source files\n"
+    }
+  ],
+  "native_run": false,
+  "new_native_controls_not_yet_authored": true
+}

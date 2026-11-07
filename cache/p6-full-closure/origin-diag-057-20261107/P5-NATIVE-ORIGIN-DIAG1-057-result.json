@@ -1,0 +1,90 @@
+{
+  "head": "057145ef15abe98f5faec81e6f6356c6b60cb449",
+  "archive_sha256": "2341d3c2359638d8f912595c6bcef105efc6d66d83c62c214444c10576662dc0",
+  "file_count": 2213,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-NATIVE-ORIGIN-DIAG1-057",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\origin-diag-057-20261107\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-NATIVE-ORIGIN-DIAG1-057",
+    "--",
+    "tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 61.60184250003658,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-NATIVE-ORIGIN-DIAG1-057",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference"
+    ],
+    "started_utc": "2026-11-07T03:11:26.236763+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 183928,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 39.2,
+        "tail": "{\"files\": 2213, \"directories\": 202, \"skipped\": 0}",
+        "files": 2213,
+        "directories": 202,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.0,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 12.4,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference",
+              "kind": "failed",
+              "fingerprint": "dc95b9c74e468ef2ed9fd04a1eaee7adea89d69cc83800f6381980f4ba15fcd2",
+              "lines": [
+                "E               AssertionError: ('REFUSED', 'NTC.STALE_MARKET_DATA', 'APPROVED', ())",
+                "E               assert None is not None"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "06ba7aa083ab63c9a23e2f434510bf0dae2ce31ae14206cf669b7f6d8a244d8e"
+}

@@ -1,0 +1,25 @@
+{
+  "Claude_compose_admin_AST_exact": true,
+  "Root_Admin_factory_AST_exact_before_extension": true,
+  "own_ResourceClose_and_start_execution_AST_exact": true,
+  "Root_start_brain_AST_exact": true,
+  "test_app": {
+    "2": {
+      "old_nodes": 28,
+      "missing": [],
+      "changed": [
+        "FakeWiring",
+        "test_actual_public_factory_receives_same_settings_and_resolves_real_group"
+      ]
+    },
+    "3": {
+      "old_nodes": 27,
+      "missing": [],
+      "changed": [
+        "test_actual_public_factory_receives_same_settings_and_resolves_real_group"
+      ]
+    }
+  },
+  "changed_input": "Root MarketRuntime.exchange_time is required; real bootstrap supplies exact bundle.exchange_time; FakeWiring gains explicit UnavailableExchangeTime fixture. Original factory predicate now checks actual bootstrap._public class and same owner, all other assertions retained",
+  "native_run": false
+}

@@ -1,0 +1,30 @@
+{
+  "basis": "4ba918bcad2286da5ef9d294cbf2c37befc1c322",
+  "native": "UNRUN",
+  "files": {
+    "src/trader/recon/repairs.py": {
+      "before_sha256": "f15bbda2714a3166a8a3fa0deb199f0ff5bee4986756c88ba3ecaf335358e1ca",
+      "candidate_sha256": "559df59e1eba5f28f15c87a764780e05d9f8c88dae53c6cb9fcd4b87840a5915"
+    },
+    "src/trader/sys/service/recon_runtime.py": {
+      "before_sha256": "2f644f7c18f8689b45a5b416b7112390b1a1205ccd9e122791b64b3a73a86f11",
+      "candidate_sha256": "6f4a26439ebde8773d416b456367ed51a378f004abfa2496e0c0cbb7518b72d2"
+    },
+    "tests/unit/recon/test_recon_fakebinance.py": {
+      "before_sha256": "46ea90fbc56a5d6591f92c2fcf540db858df47be663343b97c89a38c931bd32c",
+      "candidate_sha256": "afb833e32f6efc435412750b2b180a847f47a1cb36d891652ae4435df2790fe8"
+    }
+  },
+  "causes": [
+    "Original unread cancel target yields HELD/TARGET_NOT_IN_READ; exact original contract restored in new oracle",
+    "Real AR-P-05 recon->Engine->OMS->risk import breach; no exemption or lazy import"
+  ],
+  "next_selection": [
+    "tests/unit/recon/test_recon_fakebinance.py::test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ],
+  "next_cases": 6,
+  "selection_reason": "Failed order/import2; changed service binder and route metadata are physically constructed in every native ownership fixture mode; source-map, replaced-clock, frozen-scope now qualify that new consumer boundary, plus new service-custody negative. Native bridge and seven passing source scans are excluded.",
+  "all_original_named_nodes_exact": 4,
+  "native_authority_boundary": "Recon stores only finite scope+actual existing writer/desk/clock routing references. SysService validates exact concrete native Engine/Store/Clock/machine/settlement/sealed actors and rechecks routes on actual source lifecycle. Original Engine commit guards unchanged; no validator callback or donated approval."
+}

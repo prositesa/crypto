@@ -1,0 +1,1539 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_binance_capabilities.py::test_same_native_graph_preserves_unproven_capabilities tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_closed_registry_and_foreign_hub tests/unit/service/test_binance_capabilities.py::test_coin_segment_does_not_borrow_usd_algo_declaration tests/unit/service/test_binance_capabilities.py::test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference tests/unit/service/test_order_records.py::test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned tests/unit/service/test_order_records.py::test_duplicate_native_scope_refuses_without_replacing_original_actor tests/unit/service/test_order_records.py::test_finite_native_builder_refuses_duplicate_scope_before_publication tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing tests/unit/service/test_native_recon_adoption.py::test_actual_async_observed_stream_fill_commits_native_financial_state_once
+FFFFFFFFFFFFFF.......                                                    [100%]
+=================================== FAILURES ===================================
+____________ test_same_native_graph_preserves_unproven_capabilities ____________
+
+tmp_path = PosixPath('/scratch/basetemp/test_same_native_graph_preserv0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c49048da190>
+
+    def test_same_native_graph_preserves_unproven_capabilities(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        with handoff_rig(tmp_path) as current:
+    
+            async def scenario() -> None:
+                _publish_data(monkeypatch)
+                async with _native_parts(tmp_path, current) as (source, clock):
+                    before = source._bundle.repository.financial_snapshot()
+                    actual = await source.snapshot(
+                        InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+                        deadline_ns=clock.monotonic_ns() + 5_000_000_000,
+                    )
+                    assert actual is not None
+                    assert actual.algo_query_by_id
+                    assert actual.conditional_store is ConditionalStore.SEPARATE_ALGO
+                    assert actual.qty_unit is quantity_unit_of(ContractVenue.USD_M)
+                    assert not actual.algo_params_verified
+                    assert actual.close_position_stop is CapabilityStatus.UNVERIFIED
+                    assert not actual.gtd
+                    assert actual.post_only_tif is None
+                    assert not actual.algo_push
+                    assert not actual.amend
+                    assert not actual.attached_stop
+                    assert actual.ack_semantics is None
+                    assert actual.preplaced_stop == "UNPROVEN"
+                    assert actual.dead_man is False
+                    assert source._bundle._raw_client._signer is None
+                    assert source._bundle.repository.financial_snapshot() == before
+    
+>           asyncio.run(scenario())
+
+tests/unit/service/test_binance_capabilities.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:115: in scenario
+    async with _native_parts(tmp_path, current) as (source, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:57: in _native_parts
+    bundle = restore_durable_binance_clock_bundle(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = BinanceReadSettings(futures_origin='https://native-market.example.invalid', spot_origin=None, coin_m_origin='https://n...500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100))
+transport = ScriptedTransport(clock=<trader_domain.clock.ManualClock object at 0x7c48ffd001a0>, uplink_ns=0, downlink_ns=0, server..._utc_ns=[], deadlines_seen=[], closed=False, hold=None, arrived=<asyncio.locks.Event object at 0x7c48ffc81810 [unset]>)
+clock = <trader_domain.clock.ManualClock object at 0x7c48ffd001a0>
+budgets = mappingproxy({<HostKind.FUTURES: 'FUTURES'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffc81a90>, <... 0x7c48ffd14c30>, <HostKind.COIN_M: 'COIN_M'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffc81a90>})
+store = <trader.store.runtime.ExecutionStoreRuntime object at 0x7c48ffd002f0>
+
+    def restore_durable_binance_clock_bundle(
+        *,
+        settings: BinanceReadSettings,
+        transport: HttpTransport,
+        clock: Clock,
+        budgets: Mapping[HostKind, WeightBudget],
+        store: ExecutionStoreRuntime,
+    ) -> DurableBinanceClockBundle:
+        """Actual service native restoration, never a lower-layer callback or donated root."""
+        if type(store) is not ExecutionStoreRuntime or store.clock is not clock:
+            raise TypeError("NATIVE_CLOCK_SAME_STORE_REQUIRED")
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+>           raise ValueError("DURABLE_CLOCK_STARTUP_WORKER_REQUIRED")
+E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED
+
+src/trader/sys/service/execution_bootstrap.py:116: ValueError
+_ test_native_capabilities_refuse_expired_stale_or_foreign_observation[expired] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_capabilities_refus0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c48ffd15220>
+changed = 'expired'
+
+    @pytest.mark.parametrize("changed", ["expired", "stale-listing", "future-listing", "foreign-key"])
+    def test_native_capabilities_refuse_expired_stale_or_foreign_observation(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, changed: str
+    ) -> None:
+        with handoff_rig(tmp_path) as current:
+    
+            async def scenario() -> None:
+                _publish_data(monkeypatch)
+                async with _native_parts(tmp_path, current) as (source, clock):
+                    deadline = clock.monotonic_ns() + 5_000_000_000
+                    key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+                    if changed == "expired":
+                        deadline = clock.monotonic_ns()
+                    elif changed == "stale-listing":
+                        clock.advance_ns(source._hub._tracker.listing_max_age_ns + 1)
+                        deadline = clock.monotonic_ns() + 5_000_000_000
+                    elif changed == "future-listing":
+                        source._hub._tracker._fetched_mono[ContractVenue.USD_M] = (
+                            clock.monotonic_ns() + 1
+                        )
+                    else:
+                        key = InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP")
+                    assert await source.snapshot(key, deadline_ns=deadline) is None
+    
+>           asyncio.run(scenario())
+
+tests/unit/service/test_binance_capabilities.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:149: in scenario
+    async with _native_parts(tmp_path, current) as (source, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:57: in _native_parts
+    bundle = restore_durable_binance_clock_bundle(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = BinanceReadSettings(futures_origin='https://native-market.example.invalid', spot_origin=None, coin_m_origin='https://n...500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100))
+transport = ScriptedTransport(clock=<trader_domain.clock.ManualClock object at 0x7c48ffd156e0>, uplink_ns=0, downlink_ns=0, server..._utc_ns=[], deadlines_seen=[], closed=False, hold=None, arrived=<asyncio.locks.Event object at 0x7c48ffd16fd0 [unset]>)
+clock = <trader_domain.clock.ManualClock object at 0x7c48ffd156e0>
+budgets = mappingproxy({<HostKind.FUTURES: 'FUTURES'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48fe900f30>, <... 0x7c48fe900e20>, <HostKind.COIN_M: 'COIN_M'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48fe900f30>})
+store = <trader.store.runtime.ExecutionStoreRuntime object at 0x7c48ffc820d0>
+
+    def restore_durable_binance_clock_bundle(
+        *,
+        settings: BinanceReadSettings,
+        transport: HttpTransport,
+        clock: Clock,
+        budgets: Mapping[HostKind, WeightBudget],
+        store: ExecutionStoreRuntime,
+    ) -> DurableBinanceClockBundle:
+        """Actual service native restoration, never a lower-layer callback or donated root."""
+        if type(store) is not ExecutionStoreRuntime or store.clock is not clock:
+            raise TypeError("NATIVE_CLOCK_SAME_STORE_REQUIRED")
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+>           raise ValueError("DURABLE_CLOCK_STARTUP_WORKER_REQUIRED")
+E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED
+
+src/trader/sys/service/execution_bootstrap.py:116: ValueError
+_ test_native_capabilities_refuse_expired_stale_or_foreign_observation[stale-listing] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_capabilities_refus1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c48ffd99370>
+changed = 'stale-listing'
+
+    @pytest.mark.parametrize("changed", ["expired", "stale-listing", "future-listing", "foreign-key"])
+    def test_native_capabilities_refuse_expired_stale_or_foreign_observation(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, changed: str
+    ) -> None:
+        with handoff_rig(tmp_path) as current:
+    
+            async def scenario() -> None:
+                _publish_data(monkeypatch)
+                async with _native_parts(tmp_path, current) as (source, clock):
+                    deadline = clock.monotonic_ns() + 5_000_000_000
+                    key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+                    if changed == "expired":
+                        deadline = clock.monotonic_ns()
+                    elif changed == "stale-listing":
+                        clock.advance_ns(source._hub._tracker.listing_max_age_ns + 1)
+                        deadline = clock.monotonic_ns() + 5_000_000_000
+                    elif changed == "future-listing":
+                        source._hub._tracker._fetched_mono[ContractVenue.USD_M] = (
+                            clock.monotonic_ns() + 1
+                        )
+                    else:
+                        key = InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP")
+                    assert await source.snapshot(key, deadline_ns=deadline) is None
+    
+>           asyncio.run(scenario())
+
+tests/unit/service/test_binance_capabilities.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:149: in scenario
+    async with _native_parts(tmp_path, current) as (source, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:57: in _native_parts
+    bundle = restore_durable_binance_clock_bundle(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = BinanceReadSettings(futures_origin='https://native-market.example.invalid', spot_origin=None, coin_m_origin='https://n...500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100))
+transport = ScriptedTransport(clock=<trader_domain.clock.ManualClock object at 0x7c48ffe92cf0>, uplink_ns=0, downlink_ns=0, server..._utc_ns=[], deadlines_seen=[], closed=False, hold=None, arrived=<asyncio.locks.Event object at 0x7c48ffa757f0 [unset]>)
+clock = <trader_domain.clock.ManualClock object at 0x7c48ffe92cf0>
+budgets = mappingproxy({<HostKind.FUTURES: 'FUTURES'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffd4f110>, <... 0x7c48ffd4c7d0>, <HostKind.COIN_M: 'COIN_M'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffd4f110>})
+store = <trader.store.runtime.ExecutionStoreRuntime object at 0x7c48ffc839d0>
+
+    def restore_durable_binance_clock_bundle(
+        *,
+        settings: BinanceReadSettings,
+        transport: HttpTransport,
+        clock: Clock,
+        budgets: Mapping[HostKind, WeightBudget],
+        store: ExecutionStoreRuntime,
+    ) -> DurableBinanceClockBundle:
+        """Actual service native restoration, never a lower-layer callback or donated root."""
+        if type(store) is not ExecutionStoreRuntime or store.clock is not clock:
+            raise TypeError("NATIVE_CLOCK_SAME_STORE_REQUIRED")
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+>           raise ValueError("DURABLE_CLOCK_STARTUP_WORKER_REQUIRED")
+E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED
+
+src/trader/sys/service/execution_bootstrap.py:116: ValueError
+_ test_native_capabilities_refuse_expired_stale_or_foreign_observation[future-listing] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_capabilities_refus2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c48fe901f20>
+changed = 'future-listing'
+
+    @pytest.mark.parametrize("changed", ["expired", "stale-listing", "future-listing", "foreign-key"])
+    def test_native_capabilities_refuse_expired_stale_or_foreign_observation(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, changed: str
+    ) -> None:
+        with handoff_rig(tmp_path) as current:
+    
+            async def scenario() -> None:
+                _publish_data(monkeypatch)
+                async with _native_parts(tmp_path, current) as (source, clock):
+                    deadline = clock.monotonic_ns() + 5_000_000_000
+                    key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+                    if changed == "expired":
+                        deadline = clock.monotonic_ns()
+                    elif changed == "stale-listing":
+                        clock.advance_ns(source._hub._tracker.listing_max_age_ns + 1)
+                        deadline = clock.monotonic_ns() + 5_000_000_000
+                    elif changed == "future-listing":
+                        source._hub._tracker._fetched_mono[ContractVenue.USD_M] = (
+                            clock.monotonic_ns() + 1
+                        )
+                    else:
+                        key = InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP")
+                    assert await source.snapshot(key, deadline_ns=deadline) is None
+    
+>           asyncio.run(scenario())
+
+tests/unit/service/test_binance_capabilities.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:149: in scenario
+    async with _native_parts(tmp_path, current) as (source, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:57: in _native_parts
+    bundle = restore_durable_binance_clock_bundle(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = BinanceReadSettings(futures_origin='https://native-market.example.invalid', spot_origin=None, coin_m_origin='https://n...500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100))
+transport = ScriptedTransport(clock=<trader_domain.clock.ManualClock object at 0x7c48ffa36150>, uplink_ns=0, downlink_ns=0, server..._utc_ns=[], deadlines_seen=[], closed=False, hold=None, arrived=<asyncio.locks.Event object at 0x7c48fe903680 [unset]>)
+clock = <trader_domain.clock.ManualClock object at 0x7c48ffa36150>
+budgets = mappingproxy({<HostKind.FUTURES: 'FUTURES'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c4900887ad0>, <... 0x7c48ffcfe810>, <HostKind.COIN_M: 'COIN_M'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c4900887ad0>})
+store = <trader.store.runtime.ExecutionStoreRuntime object at 0x7c48ffd15f30>
+
+    def restore_durable_binance_clock_bundle(
+        *,
+        settings: BinanceReadSettings,
+        transport: HttpTransport,
+        clock: Clock,
+        budgets: Mapping[HostKind, WeightBudget],
+        store: ExecutionStoreRuntime,
+    ) -> DurableBinanceClockBundle:
+        """Actual service native restoration, never a lower-layer callback or donated root."""
+        if type(store) is not ExecutionStoreRuntime or store.clock is not clock:
+            raise TypeError("NATIVE_CLOCK_SAME_STORE_REQUIRED")
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+>           raise ValueError("DURABLE_CLOCK_STARTUP_WORKER_REQUIRED")
+E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED
+
+src/trader/sys/service/execution_bootstrap.py:116: ValueError
+_ test_native_capabilities_refuse_expired_stale_or_foreign_observation[foreign-key] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_capabilities_refus3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c48ffe938a0>
+changed = 'foreign-key'
+
+    @pytest.mark.parametrize("changed", ["expired", "stale-listing", "future-listing", "foreign-key"])
+    def test_native_capabilities_refuse_expired_stale_or_foreign_observation(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, changed: str
+    ) -> None:
+        with handoff_rig(tmp_path) as current:
+    
+            async def scenario() -> None:
+                _publish_data(monkeypatch)
+                async with _native_parts(tmp_path, current) as (source, clock):
+                    deadline = clock.monotonic_ns() + 5_000_000_000
+                    key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+                    if changed == "expired":
+                        deadline = clock.monotonic_ns()
+                    elif changed == "stale-listing":
+                        clock.advance_ns(source._hub._tracker.listing_max_age_ns + 1)
+                        deadline = clock.monotonic_ns() + 5_000_000_000
+                    elif changed == "future-listing":
+                        source._hub._tracker._fetched_mono[ContractVenue.USD_M] = (
+                            clock.monotonic_ns() + 1
+                        )
+                    else:
+                        key = InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP")
+                    assert await source.snapshot(key, deadline_ns=deadline) is None
+    
+>           asyncio.run(scenario())
+
+tests/unit/service/test_binance_capabilities.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:149: in scenario
+    async with _native_parts(tmp_path, current) as (source, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:57: in _native_parts
+    bundle = restore_durable_binance_clock_bundle(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = BinanceReadSettings(futures_origin='https://native-market.example.invalid', spot_origin=None, coin_m_origin='https://n...500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100))
+transport = ScriptedTransport(clock=<trader_domain.clock.ManualClock object at 0x7c48ffa0ea50>, uplink_ns=0, downlink_ns=0, server..._utc_ns=[], deadlines_seen=[], closed=False, hold=None, arrived=<asyncio.locks.Event object at 0x7c48ffa37550 [unset]>)
+clock = <trader_domain.clock.ManualClock object at 0x7c48ffa0ea50>
+budgets = mappingproxy({<HostKind.FUTURES: 'FUTURES'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffcfd610>, <... 0x7c48ffcfea50>, <HostKind.COIN_M: 'COIN_M'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffcfd610>})
+store = <trader.store.runtime.ExecutionStoreRuntime object at 0x7c48ffd14c30>
+
+    def restore_durable_binance_clock_bundle(
+        *,
+        settings: BinanceReadSettings,
+        transport: HttpTransport,
+        clock: Clock,
+        budgets: Mapping[HostKind, WeightBudget],
+        store: ExecutionStoreRuntime,
+    ) -> DurableBinanceClockBundle:
+        """Actual service native restoration, never a lower-layer callback or donated root."""
+        if type(store) is not ExecutionStoreRuntime or store.clock is not clock:
+            raise TypeError("NATIVE_CLOCK_SAME_STORE_REQUIRED")
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+>           raise ValueError("DURABLE_CLOCK_STARTUP_WORKER_REQUIRED")
+E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED
+
+src/trader/sys/service/execution_bootstrap.py:116: ValueError
+_______ test_native_capabilities_refuse_closed_registry_and_foreign_hub ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_capabilities_refus4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c48ffa37d50>
+
+    def test_native_capabilities_refuse_closed_registry_and_foreign_hub(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        with handoff_rig(tmp_path) as current:
+    
+            async def scenario() -> None:
+                _publish_data(monkeypatch)
+                async with _native_parts(tmp_path, current) as (source, clock):
+                    hub = source._hub
+                    source._hub = native_world().hub
+                    with pytest.raises(RuntimeError, match="GRAPH_CHANGED"):
+                        await source.snapshot(
+                            InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+                            deadline_ns=clock.monotonic_ns() + 5_000_000_000,
+                        )
+                    source._hub = hub
+                    registry = source._registry.source
+                    assert type(registry) is sbox_channel.NativeImageRegistry
+                    await registry.close()
+                    with pytest.raises(RuntimeError, match="GRAPH_CHANGED"):
+                        await source.snapshot(
+                            InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+                            deadline_ns=clock.monotonic_ns() + 5_000_000_000,
+                        )
+    
+>           asyncio.run(scenario())
+
+tests/unit/service/test_binance_capabilities.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:175: in scenario
+    async with _native_parts(tmp_path, current) as (source, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:57: in _native_parts
+    bundle = restore_durable_binance_clock_bundle(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = BinanceReadSettings(futures_origin='https://native-market.example.invalid', spot_origin=None, coin_m_origin='https://n...500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100))
+transport = ScriptedTransport(clock=<trader_domain.clock.ManualClock object at 0x7c48ffcfd3d0>, uplink_ns=0, downlink_ns=0, server..._utc_ns=[], deadlines_seen=[], closed=False, hold=None, arrived=<asyncio.locks.Event object at 0x7c48ffa5f890 [unset]>)
+clock = <trader_domain.clock.ManualClock object at 0x7c48ffcfd3d0>
+budgets = mappingproxy({<HostKind.FUTURES: 'FUTURES'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffcff290>, <... 0x7c48ffcff350>, <HostKind.COIN_M: 'COIN_M'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffcff290>})
+store = <trader.store.runtime.ExecutionStoreRuntime object at 0x7c48ffa745f0>
+
+    def restore_durable_binance_clock_bundle(
+        *,
+        settings: BinanceReadSettings,
+        transport: HttpTransport,
+        clock: Clock,
+        budgets: Mapping[HostKind, WeightBudget],
+        store: ExecutionStoreRuntime,
+    ) -> DurableBinanceClockBundle:
+        """Actual service native restoration, never a lower-layer callback or donated root."""
+        if type(store) is not ExecutionStoreRuntime or store.clock is not clock:
+            raise TypeError("NATIVE_CLOCK_SAME_STORE_REQUIRED")
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+>           raise ValueError("DURABLE_CLOCK_STARTUP_WORKER_REQUIRED")
+E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED
+
+src/trader/sys/service/execution_bootstrap.py:116: ValueError
+____________ test_coin_segment_does_not_borrow_usd_algo_declaration ____________
+
+tmp_path = PosixPath('/scratch/basetemp/test_coin_segment_does_not_bor0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c48ffab9050>
+
+    def test_coin_segment_does_not_borrow_usd_algo_declaration(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        with handoff_rig(tmp_path) as current:
+            _publish_data(monkeypatch)
+    
+            async def scenario() -> None:
+                async with _native_parts(tmp_path, current, segment=ContractVenue.COIN_M) as (
+                    source,
+                    clock,
+                ):
+                    actual = await source.snapshot(
+                        InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP"),
+                        deadline_ns=clock.monotonic_ns() + 5_000_000_000,
+                    )
+                    assert actual is not None
+                    assert not actual.algo_query_by_id
+                    assert actual.conditional_store is None
+                    assert not actual.algo_params_verified
+                    assert actual.qty_unit is quantity_unit_of(ContractVenue.COIN_M)
+                    assert not actual.gtd
+                    assert actual.post_only_tif is None
+                    assert actual.close_position_stop is CapabilityStatus.UNVERIFIED
+    
+>           asyncio.run(scenario())
+
+tests/unit/service/test_binance_capabilities.py:220: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:203: in scenario
+    async with _native_parts(tmp_path, current, segment=ContractVenue.COIN_M) as (
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:57: in _native_parts
+    bundle = restore_durable_binance_clock_bundle(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = BinanceReadSettings(futures_origin='https://native-market.example.invalid', spot_origin=None, coin_m_origin='https://n...500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100))
+transport = ScriptedTransport(clock=<trader_domain.clock.ManualClock object at 0x7c48ffd49180>, uplink_ns=0, downlink_ns=0, server..._utc_ns=[], deadlines_seen=[], closed=False, hold=None, arrived=<asyncio.locks.Event object at 0x7c48ffb02eb0 [unset]>)
+clock = <trader_domain.clock.ManualClock object at 0x7c48ffd49180>
+budgets = mappingproxy({<HostKind.FUTURES: 'FUTURES'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffcff950>, <... 0x7c48ffcfcad0>, <HostKind.COIN_M: 'COIN_M'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffcff950>})
+store = <trader.store.runtime.ExecutionStoreRuntime object at 0x7c48fe9018c0>
+
+    def restore_durable_binance_clock_bundle(
+        *,
+        settings: BinanceReadSettings,
+        transport: HttpTransport,
+        clock: Clock,
+        budgets: Mapping[HostKind, WeightBudget],
+        store: ExecutionStoreRuntime,
+    ) -> DurableBinanceClockBundle:
+        """Actual service native restoration, never a lower-layer callback or donated root."""
+        if type(store) is not ExecutionStoreRuntime or store.clock is not clock:
+            raise TypeError("NATIVE_CLOCK_SAME_STORE_REQUIRED")
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+>           raise ValueError("DURABLE_CLOCK_STARTUP_WORKER_REQUIRED")
+E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED
+
+src/trader/sys/service/execution_bootstrap.py:116: ValueError
+__ test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_plan_spent_metadata_await0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c48ffa5df40>
+
+    def test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        with handoff_rig(tmp_path) as current:
+            _publish_data(monkeypatch)
+    
+            async def scenario() -> None:
+                async with _native_parts(tmp_path, current) as (source, clock):
+                    registry = source._registry.source
+                    assert type(registry) is sbox_channel.NativeImageRegistry
+                    settings = registry._settings
+                    intake, answer = await _evaluated_native_intake(source, current)
+                    assert answer.answer is not None
+                    approved = answer.answer.approval
+                    assert approved is not None
+                    plans = NativeMarketPlans(
+                        settings,
+                        source._bundle,
+                        source._source,
+                        source._hub,
+                        scope=source._scope,
+                        intake=intake,
+                        capabilities=source,
+                        guards=GuardSources(),
+                        terms=policy_terms_from_settings(settings),
+                    )
+                    calls: list[int] = []
+    
+                    async def spent_metadata(
+                        _key: InstrumentKey, *, deadline_ns: int
+                    ) -> VenueCapabilities:
+                        # Explicit callback DATA tests elapsed-await ordering only.
+                        calls.append(deadline_ns)
+                        clock.advance_ns(11)
+                        return VenueCapabilities(scope=source._scope)
+    
+                    monkeypatch.setattr(source, "snapshot", spent_metadata)
+                    deadline = clock.monotonic_ns() + 10
+                    assert (
+                        await plans.inputs(
+                            approved,
+                            DispatchKey(approved.intent_id, DispatchPurpose.PRIMARY, 0, 0),
+                            deadline_ns=deadline,
+                        )
+                        is None
+                    )
+                    assert calls == [deadline]
+                    assert not plans._planned
+                    assert not plans._origins
+    
+>           asyncio.run(scenario())
+
+tests/unit/service/test_binance_capabilities.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:246: in scenario
+    async with _native_parts(tmp_path, current) as (source, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:57: in _native_parts
+    bundle = restore_durable_binance_clock_bundle(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = BinanceReadSettings(futures_origin='https://native-market.example.invalid', spot_origin=None, coin_m_origin='https://n...500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100))
+transport = ScriptedTransport(clock=<trader_domain.clock.ManualClock object at 0x7c4900b7a330>, uplink_ns=0, downlink_ns=0, server..._utc_ns=[], deadlines_seen=[], closed=False, hold=None, arrived=<asyncio.locks.Event object at 0x7c48ffcfcf50 [unset]>)
+clock = <trader_domain.clock.ManualClock object at 0x7c4900b7a330>
+budgets = mappingproxy({<HostKind.FUTURES: 'FUTURES'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffcfce90>, <... 0x7c48ffcfd0d0>, <HostKind.COIN_M: 'COIN_M'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffcfce90>})
+store = <trader.store.runtime.ExecutionStoreRuntime object at 0x7c48ffe938a0>
+
+    def restore_durable_binance_clock_bundle(
+        *,
+        settings: BinanceReadSettings,
+        transport: HttpTransport,
+        clock: Clock,
+        budgets: Mapping[HostKind, WeightBudget],
+        store: ExecutionStoreRuntime,
+    ) -> DurableBinanceClockBundle:
+        """Actual service native restoration, never a lower-layer callback or donated root."""
+        if type(store) is not ExecutionStoreRuntime or store.clock is not clock:
+            raise TypeError("NATIVE_CLOCK_SAME_STORE_REQUIRED")
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+>           raise ValueError("DURABLE_CLOCK_STARTUP_WORKER_REQUIRED")
+E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED
+
+src/trader/sys/service/execution_bootstrap.py:116: ValueError
+_ test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[approval-copy] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_plan_original_held_result0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c48ffa5da90>
+replacement = 'approval-copy'
+
+    @pytest.mark.parametrize(
+        "replacement", ["approval-copy", "result-after-await", "risk-owner", "risk-method"]
+    )
+    def test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, replacement: str
+    ) -> None:
+        with handoff_rig(tmp_path) as current:
+            _publish_data(monkeypatch)
+    
+            async def scenario() -> None:
+                async with _native_parts(tmp_path, current) as (source, clock):
+                    registry = source._registry.source
+                    assert type(registry) is sbox_channel.NativeImageRegistry
+                    settings = registry._settings
+                    intake, held = await _evaluated_native_intake(source, current)
+                    assert held.answer is not None
+                    approved = held.answer.approval
+                    assert approved is not None
+                    plans = NativeMarketPlans(
+                        settings,
+                        source._bundle,
+                        source._source,
+                        source._hub,
+                        scope=source._scope,
+                        intake=intake,
+                        capabilities=source,
+                        guards=GuardSources(),
+                        terms=policy_terms_from_settings(settings),
+                    )
+                    assert plans._held_result(approved) is held
+                    assert held.answer.verdict.verdict_hash == approved.verdict_hash
+                    assert held.answer.verdict.dry_run is False
+                    original = intake._records[approved.intent_id]
+                    calls: list[int] = []
+    
+                    async def metadata(_key: InstrumentKey, *, deadline_ns: int) -> VenueCapabilities:
+                        calls.append(deadline_ns)
+                        if replacement == "result-after-await":
+                            original.result = replace(held)
+                        return VenueCapabilities(scope=source._scope)
+    
+                    def no_market_capture(_key: InstrumentKey) -> None:
+                        pytest.fail("foreign or superseded planning result reached market capture")
+    
+                    monkeypatch.setattr(source, "snapshot", metadata)
+                    monkeypatch.setattr(plans._instruments, "instrument", no_market_capture)
+                    chosen = approved
+                    if replacement == "approval-copy":
+                        chosen = approved.model_copy()
+                        assert chosen is not approved
+                        assert chosen == approved
+                    elif replacement == "risk-owner":
+                        intake._risk_gate = RiskEngine(
+                            source._bundle.repository,
+                            HandoffSource(current.world, source._bundle.repository),
+                            release_sha256=RELEASE,
+                        )
+                    elif replacement == "risk-method":
+                        monkeypatch.setattr(plans._risk, "evaluate", plans._risk.recheck)
+                    deadline = clock.monotonic_ns() + 5_000_000_000
+                    before = source._bundle.repository.financial_snapshot()
+                    assert (
+                        await plans.inputs(
+                            chosen,
+                            DispatchKey(chosen.intent_id, DispatchPurpose.PRIMARY, 0, 0),
+                            deadline_ns=deadline,
+                        )
+                        is None
+                    )
+                    assert calls == ([deadline] if replacement == "result-after-await" else [])
+                    assert not plans._planned
+                    assert not plans._origins
+                    assert source._bundle.repository.financial_snapshot() == before
+    
+>           asyncio.run(scenario())
+
+tests/unit/service/test_binance_capabilities.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:302: in scenario
+    async with _native_parts(tmp_path, current) as (source, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:57: in _native_parts
+    bundle = restore_durable_binance_clock_bundle(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = BinanceReadSettings(futures_origin='https://native-market.example.invalid', spot_origin=None, coin_m_origin='https://n...500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100))
+transport = ScriptedTransport(clock=<trader_domain.clock.ManualClock object at 0x7c48ffb71a90>, uplink_ns=0, downlink_ns=0, server..._utc_ns=[], deadlines_seen=[], closed=False, hold=None, arrived=<asyncio.locks.Event object at 0x7c48ffd4ba10 [unset]>)
+clock = <trader_domain.clock.ManualClock object at 0x7c48ffb71a90>
+budgets = mappingproxy({<HostKind.FUTURES: 'FUTURES'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffcffdd0>, <... 0x7c48ffcffe90>, <HostKind.COIN_M: 'COIN_M'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffcffdd0>})
+store = <trader.store.runtime.ExecutionStoreRuntime object at 0x7c48ffa37d50>
+
+    def restore_durable_binance_clock_bundle(
+        *,
+        settings: BinanceReadSettings,
+        transport: HttpTransport,
+        clock: Clock,
+        budgets: Mapping[HostKind, WeightBudget],
+        store: ExecutionStoreRuntime,
+    ) -> DurableBinanceClockBundle:
+        """Actual service native restoration, never a lower-layer callback or donated root."""
+        if type(store) is not ExecutionStoreRuntime or store.clock is not clock:
+            raise TypeError("NATIVE_CLOCK_SAME_STORE_REQUIRED")
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+>           raise ValueError("DURABLE_CLOCK_STARTUP_WORKER_REQUIRED")
+E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED
+
+src/trader/sys/service/execution_bootstrap.py:116: ValueError
+_ test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[result-after-await] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_plan_original_held_result1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c48ffbb02f0>
+replacement = 'result-after-await'
+
+    @pytest.mark.parametrize(
+        "replacement", ["approval-copy", "result-after-await", "risk-owner", "risk-method"]
+    )
+    def test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, replacement: str
+    ) -> None:
+        with handoff_rig(tmp_path) as current:
+            _publish_data(monkeypatch)
+    
+            async def scenario() -> None:
+                async with _native_parts(tmp_path, current) as (source, clock):
+                    registry = source._registry.source
+                    assert type(registry) is sbox_channel.NativeImageRegistry
+                    settings = registry._settings
+                    intake, held = await _evaluated_native_intake(source, current)
+                    assert held.answer is not None
+                    approved = held.answer.approval
+                    assert approved is not None
+                    plans = NativeMarketPlans(
+                        settings,
+                        source._bundle,
+                        source._source,
+                        source._hub,
+                        scope=source._scope,
+                        intake=intake,
+                        capabilities=source,
+                        guards=GuardSources(),
+                        terms=policy_terms_from_settings(settings),
+                    )
+                    assert plans._held_result(approved) is held
+                    assert held.answer.verdict.verdict_hash == approved.verdict_hash
+                    assert held.answer.verdict.dry_run is False
+                    original = intake._records[approved.intent_id]
+                    calls: list[int] = []
+    
+                    async def metadata(_key: InstrumentKey, *, deadline_ns: int) -> VenueCapabilities:
+                        calls.append(deadline_ns)
+                        if replacement == "result-after-await":
+                            original.result = replace(held)
+                        return VenueCapabilities(scope=source._scope)
+    
+                    def no_market_capture(_key: InstrumentKey) -> None:
+                        pytest.fail("foreign or superseded planning result reached market capture")
+    
+                    monkeypatch.setattr(source, "snapshot", metadata)
+                    monkeypatch.setattr(plans._instruments, "instrument", no_market_capture)
+                    chosen = approved
+                    if replacement == "approval-copy":
+                        chosen = approved.model_copy()
+                        assert chosen is not approved
+                        assert chosen == approved
+                    elif replacement == "risk-owner":
+                        intake._risk_gate = RiskEngine(
+                            source._bundle.repository,
+                            HandoffSource(current.world, source._bundle.repository),
+                            release_sha256=RELEASE,
+                        )
+                    elif replacement == "risk-method":
+                        monkeypatch.setattr(plans._risk, "evaluate", plans._risk.recheck)
+                    deadline = clock.monotonic_ns() + 5_000_000_000
+                    before = source._bundle.repository.financial_snapshot()
+                    assert (
+                        await plans.inputs(
+                            chosen,
+                            DispatchKey(chosen.intent_id, DispatchPurpose.PRIMARY, 0, 0),
+                            deadline_ns=deadline,
+                        )
+                        is None
+                    )
+                    assert calls == ([deadline] if replacement == "result-after-await" else [])
+                    assert not plans._planned
+                    assert not plans._origins
+                    assert source._bundle.repository.financial_snapshot() == before
+    
+>           asyncio.run(scenario())
+
+tests/unit/service/test_binance_capabilities.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:302: in scenario
+    async with _native_parts(tmp_path, current) as (source, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:57: in _native_parts
+    bundle = restore_durable_binance_clock_bundle(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = BinanceReadSettings(futures_origin='https://native-market.example.invalid', spot_origin=None, coin_m_origin='https://n...500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100))
+transport = ScriptedTransport(clock=<trader_domain.clock.ManualClock object at 0x7c48ffad5cd0>, uplink_ns=0, downlink_ns=0, server..._utc_ns=[], deadlines_seen=[], closed=False, hold=None, arrived=<asyncio.locks.Event object at 0x7c48ffad09b0 [unset]>)
+clock = <trader_domain.clock.ManualClock object at 0x7c48ffad5cd0>
+budgets = mappingproxy({<HostKind.FUTURES: 'FUTURES'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffcffdd0>, <... 0x7c48ffcffe90>, <HostKind.COIN_M: 'COIN_M'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffcffdd0>})
+store = <trader.store.runtime.ExecutionStoreRuntime object at 0x7c48ffa35550>
+
+    def restore_durable_binance_clock_bundle(
+        *,
+        settings: BinanceReadSettings,
+        transport: HttpTransport,
+        clock: Clock,
+        budgets: Mapping[HostKind, WeightBudget],
+        store: ExecutionStoreRuntime,
+    ) -> DurableBinanceClockBundle:
+        """Actual service native restoration, never a lower-layer callback or donated root."""
+        if type(store) is not ExecutionStoreRuntime or store.clock is not clock:
+            raise TypeError("NATIVE_CLOCK_SAME_STORE_REQUIRED")
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+>           raise ValueError("DURABLE_CLOCK_STARTUP_WORKER_REQUIRED")
+E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED
+
+src/trader/sys/service/execution_bootstrap.py:116: ValueError
+_ test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-owner] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_plan_original_held_result2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c48ffb6c9f0>
+replacement = 'risk-owner'
+
+    @pytest.mark.parametrize(
+        "replacement", ["approval-copy", "result-after-await", "risk-owner", "risk-method"]
+    )
+    def test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, replacement: str
+    ) -> None:
+        with handoff_rig(tmp_path) as current:
+            _publish_data(monkeypatch)
+    
+            async def scenario() -> None:
+                async with _native_parts(tmp_path, current) as (source, clock):
+                    registry = source._registry.source
+                    assert type(registry) is sbox_channel.NativeImageRegistry
+                    settings = registry._settings
+                    intake, held = await _evaluated_native_intake(source, current)
+                    assert held.answer is not None
+                    approved = held.answer.approval
+                    assert approved is not None
+                    plans = NativeMarketPlans(
+                        settings,
+                        source._bundle,
+                        source._source,
+                        source._hub,
+                        scope=source._scope,
+                        intake=intake,
+                        capabilities=source,
+                        guards=GuardSources(),
+                        terms=policy_terms_from_settings(settings),
+                    )
+                    assert plans._held_result(approved) is held
+                    assert held.answer.verdict.verdict_hash == approved.verdict_hash
+                    assert held.answer.verdict.dry_run is False
+                    original = intake._records[approved.intent_id]
+                    calls: list[int] = []
+    
+                    async def metadata(_key: InstrumentKey, *, deadline_ns: int) -> VenueCapabilities:
+                        calls.append(deadline_ns)
+                        if replacement == "result-after-await":
+                            original.result = replace(held)
+                        return VenueCapabilities(scope=source._scope)
+    
+                    def no_market_capture(_key: InstrumentKey) -> None:
+                        pytest.fail("foreign or superseded planning result reached market capture")
+    
+                    monkeypatch.setattr(source, "snapshot", metadata)
+                    monkeypatch.setattr(plans._instruments, "instrument", no_market_capture)
+                    chosen = approved
+                    if replacement == "approval-copy":
+                        chosen = approved.model_copy()
+                        assert chosen is not approved
+                        assert chosen == approved
+                    elif replacement == "risk-owner":
+                        intake._risk_gate = RiskEngine(
+                            source._bundle.repository,
+                            HandoffSource(current.world, source._bundle.repository),
+                            release_sha256=RELEASE,
+                        )
+                    elif replacement == "risk-method":
+                        monkeypatch.setattr(plans._risk, "evaluate", plans._risk.recheck)
+                    deadline = clock.monotonic_ns() + 5_000_000_000
+                    before = source._bundle.repository.financial_snapshot()
+                    assert (
+                        await plans.inputs(
+                            chosen,
+                            DispatchKey(chosen.intent_id, DispatchPurpose.PRIMARY, 0, 0),
+                            deadline_ns=deadline,
+                        )
+                        is None
+                    )
+                    assert calls == ([deadline] if replacement == "result-after-await" else [])
+                    assert not plans._planned
+                    assert not plans._origins
+                    assert source._bundle.repository.financial_snapshot() == before
+    
+>           asyncio.run(scenario())
+
+tests/unit/service/test_binance_capabilities.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:302: in scenario
+    async with _native_parts(tmp_path, current) as (source, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:57: in _native_parts
+    bundle = restore_durable_binance_clock_bundle(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = BinanceReadSettings(futures_origin='https://native-market.example.invalid', spot_origin=None, coin_m_origin='https://n...500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100))
+transport = ScriptedTransport(clock=<trader_domain.clock.ManualClock object at 0x7c48ffb975f0>, uplink_ns=0, downlink_ns=0, server..._utc_ns=[], deadlines_seen=[], closed=False, hold=None, arrived=<asyncio.locks.Event object at 0x7c48ffd88b00 [unset]>)
+clock = <trader_domain.clock.ManualClock object at 0x7c48ffb975f0>
+budgets = mappingproxy({<HostKind.FUTURES: 'FUTURES'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffcfde50>, <... 0x7c48ffcffb90>, <HostKind.COIN_M: 'COIN_M'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffcfde50>})
+store = <trader.store.runtime.ExecutionStoreRuntime object at 0x7c48ffa8f200>
+
+    def restore_durable_binance_clock_bundle(
+        *,
+        settings: BinanceReadSettings,
+        transport: HttpTransport,
+        clock: Clock,
+        budgets: Mapping[HostKind, WeightBudget],
+        store: ExecutionStoreRuntime,
+    ) -> DurableBinanceClockBundle:
+        """Actual service native restoration, never a lower-layer callback or donated root."""
+        if type(store) is not ExecutionStoreRuntime or store.clock is not clock:
+            raise TypeError("NATIVE_CLOCK_SAME_STORE_REQUIRED")
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+>           raise ValueError("DURABLE_CLOCK_STARTUP_WORKER_REQUIRED")
+E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED
+
+src/trader/sys/service/execution_bootstrap.py:116: ValueError
+_ test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-method] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_plan_original_held_result3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c490086a1a0>
+replacement = 'risk-method'
+
+    @pytest.mark.parametrize(
+        "replacement", ["approval-copy", "result-after-await", "risk-owner", "risk-method"]
+    )
+    def test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, replacement: str
+    ) -> None:
+        with handoff_rig(tmp_path) as current:
+            _publish_data(monkeypatch)
+    
+            async def scenario() -> None:
+                async with _native_parts(tmp_path, current) as (source, clock):
+                    registry = source._registry.source
+                    assert type(registry) is sbox_channel.NativeImageRegistry
+                    settings = registry._settings
+                    intake, held = await _evaluated_native_intake(source, current)
+                    assert held.answer is not None
+                    approved = held.answer.approval
+                    assert approved is not None
+                    plans = NativeMarketPlans(
+                        settings,
+                        source._bundle,
+                        source._source,
+                        source._hub,
+                        scope=source._scope,
+                        intake=intake,
+                        capabilities=source,
+                        guards=GuardSources(),
+                        terms=policy_terms_from_settings(settings),
+                    )
+                    assert plans._held_result(approved) is held
+                    assert held.answer.verdict.verdict_hash == approved.verdict_hash
+                    assert held.answer.verdict.dry_run is False
+                    original = intake._records[approved.intent_id]
+                    calls: list[int] = []
+    
+                    async def metadata(_key: InstrumentKey, *, deadline_ns: int) -> VenueCapabilities:
+                        calls.append(deadline_ns)
+                        if replacement == "result-after-await":
+                            original.result = replace(held)
+                        return VenueCapabilities(scope=source._scope)
+    
+                    def no_market_capture(_key: InstrumentKey) -> None:
+                        pytest.fail("foreign or superseded planning result reached market capture")
+    
+                    monkeypatch.setattr(source, "snapshot", metadata)
+                    monkeypatch.setattr(plans._instruments, "instrument", no_market_capture)
+                    chosen = approved
+                    if replacement == "approval-copy":
+                        chosen = approved.model_copy()
+                        assert chosen is not approved
+                        assert chosen == approved
+                    elif replacement == "risk-owner":
+                        intake._risk_gate = RiskEngine(
+                            source._bundle.repository,
+                            HandoffSource(current.world, source._bundle.repository),
+                            release_sha256=RELEASE,
+                        )
+                    elif replacement == "risk-method":
+                        monkeypatch.setattr(plans._risk, "evaluate", plans._risk.recheck)
+                    deadline = clock.monotonic_ns() + 5_000_000_000
+                    before = source._bundle.repository.financial_snapshot()
+                    assert (
+                        await plans.inputs(
+                            chosen,
+                            DispatchKey(chosen.intent_id, DispatchPurpose.PRIMARY, 0, 0),
+                            deadline_ns=deadline,
+                        )
+                        is None
+                    )
+                    assert calls == ([deadline] if replacement == "result-after-await" else [])
+                    assert not plans._planned
+                    assert not plans._origins
+                    assert source._bundle.repository.financial_snapshot() == before
+    
+>           asyncio.run(scenario())
+
+tests/unit/service/test_binance_capabilities.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:302: in scenario
+    async with _native_parts(tmp_path, current) as (source, clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:57: in _native_parts
+    bundle = restore_durable_binance_clock_bundle(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = BinanceReadSettings(futures_origin='https://native-market.example.invalid', spot_origin=None, coin_m_origin='https://n...500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100))
+transport = ScriptedTransport(clock=<trader_domain.clock.ManualClock object at 0x7c48ffb9bb30>, uplink_ns=0, downlink_ns=0, server..._utc_ns=[], deadlines_seen=[], closed=False, hold=None, arrived=<asyncio.locks.Event object at 0x7c48ffb4b350 [unset]>)
+clock = <trader_domain.clock.ManualClock object at 0x7c48ffb9bb30>
+budgets = mappingproxy({<HostKind.FUTURES: 'FUTURES'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffcfd850>, <... 0x7c48ffcfd490>, <HostKind.COIN_M: 'COIN_M'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48ffcfd850>})
+store = <trader.store.runtime.ExecutionStoreRuntime object at 0x7c48ffba5040>
+
+    def restore_durable_binance_clock_bundle(
+        *,
+        settings: BinanceReadSettings,
+        transport: HttpTransport,
+        clock: Clock,
+        budgets: Mapping[HostKind, WeightBudget],
+        store: ExecutionStoreRuntime,
+    ) -> DurableBinanceClockBundle:
+        """Actual service native restoration, never a lower-layer callback or donated root."""
+        if type(store) is not ExecutionStoreRuntime or store.clock is not clock:
+            raise TypeError("NATIVE_CLOCK_SAME_STORE_REQUIRED")
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+>           raise ValueError("DURABLE_CLOCK_STARTUP_WORKER_REQUIRED")
+E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED
+
+src/trader/sys/service/execution_bootstrap.py:116: ValueError
+_ test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_native_market_plan0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c48ffcffb90>
+
+    def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference(  # noqa: PLR0915 -- Keep actual producer, native TX1 and complete owner retirement in one witness.
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Real restored producers/Store with public scripted market and Guard DATA.
+    
+        This is no Root registry, native SafeBox Guard, LIVE permission or default
+        RuntimeInputs readiness proof. The original Risk/Engine/admission/TX1 run.
+        """
+        from tests.unit.marketdata.support import mark_event, receipt_at, tick, top_event  # noqa: PLC0415
+        from tests.unit.risk.fakes import StaticGuard, StaticLeverage  # noqa: PLC0415
+        from tests.unit.risk.test_collector import _terms  # noqa: PLC0415
+        from tests.unit.service.test_binance_capabilities import _native_parts, _publish_data  # noqa: PLC0415
+        from trader.marketdata.state import SourceClass  # noqa: PLC0415
+        from trader.risk.inputs import GuardSources  # noqa: PLC0415
+        from trader.store.repos.native import intent_copy  # noqa: PLC0415
+        from trader.sys.service.runtime_inputs import NativeMarketPlans  # noqa: PLC0415
+        from trader.sys.service.sbox_channel import NativeImageRegistry  # noqa: PLC0415
+        from trader_domain.exec_plan import PlanFacts  # noqa: PLC0415
+        from trader_domain.guard_wire import GuardFacts  # noqa: PLC0415
+        from trader_domain.risk_intent import parse_intent_json  # noqa: PLC0415
+        from trader_domain.risk_records import plain_object  # noqa: PLC0415
+        from trader_domain.risk_verdict import ApprovedOrderIntent  # noqa: PLC0415
+        from trader_domain.venues import InstrumentKey  # noqa: PLC0415
+    
+        _publish_data(monkeypatch)  # DATA file seam, explicitly not Root source custody.
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        with native_machine_risk(directory, requested_leverage=1) as baseline:
+            # Choose the original legal LIMIT/IOC input before evaluation/approval.
+            # Actual Binance capability evidence does not establish GTD support.
+            intent_data = plain_object(intent_copy(baseline.world.intents[0]))
+            assert isinstance(intent_data, dict)
+            intent_data["time_in_force"] = "IOC"
+            initial = baseline.world.intents[0]
+            original_market = next(
+                row
+                for row in baseline.world.inputs.markets
+                if row.key == InstrumentKey(initial.venue, initial.symbol)
+            )
+            original_top = original_market.liquidity.top
+            assert original_top is not None
+            # The initial IOC must reach its own original captured ask. No market,
+            # approval, limit or clock input is changed after Risk evaluates it.
+            intent_data["entry_price"] = str(original_top.best_ask)
+            original = replace(
+                baseline,
+                world=replace(
+                    baseline.world,
+                    intents=(parse_intent_json(canonical_bytes(intent_data)),),
+                ),
+            )
+            clock = original.runtime.clock
+            assert type(clock) is ManualClock
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+    
+            async def run() -> None:
+                async with _native_parts(tmp_path / "market", original) as (capabilities, _clock):
+                    bundle, source, hub = (
+                        capabilities._bundle,
+                        capabilities._source,
+                        capabilities._hub,
+                    )
+                    financial = bundle.financial
+                    assert type(financial) is DurableRiskPublication
+                    actual = HandoffRig(
+                        original.runtime,
+                        financial,
+                        RiskEngine(
+                            bundle.repository,
+                            HandoffSource(original.world, bundle.repository),
+                            release_sha256=RELEASE,
+                        ),
+                        original.world,
+                    )
+                    intent = actual.world.intents[0]
+                    market = next(
+                        row
+                        for row in actual.world.inputs.markets
+                        if row.key == InstrumentKey(intent.venue, intent.symbol)
+                    )
+                    assert market.mark is not None
+                    assert market.liquidity.top is not None
+                    original_reference = market.mark.mark_price
+                    event_ms = clock.now_utc_ns() // 1_000_000
+                    hub._store.apply_book_top(
+                        top_event(
+                            symbol=intent.symbol,
+                            event_ms=event_ms,
+                            bid=str(market.liquidity.top.best_bid),
+                            ask=str(market.liquidity.top.best_ask),
+                        ),
+                        receipt_at(clock),
+                        source_class=SourceClass.REALTIME,
+                        connection="fstream/public",
+                    )
+                    hub._store.apply_mark(
+                        mark_event(
+                            tick(symbol=intent.symbol, event_ms=event_ms, mark=original_reference)
+                        ),
+                        receipt_at(clock),
+                        connection="fstream/market",
+                    )
+                    policy = actual.world.policy_of(intent)
+                    assert policy.ceiling is not None
+                    assert type(policy.guard) is GuardFacts
+                    assert policy.guard_leverage is not None
+                    guard_data = StaticGuard(view=policy.ceiling, snapshot=policy.guard)
+                    registry_source = capabilities._registry.source
+                    assert type(registry_source) is NativeImageRegistry
+                    settings = registry_source._settings
+                    actual_intake = IntentIntake(actual.engine)
+                    plans = NativeMarketPlans(
+                        settings,
+                        bundle,
+                        source,
+                        hub,
+                        scope=capabilities._scope,
+                        intake=actual_intake,
+                        capabilities=capabilities,
+                        guards=GuardSources(
+                            live_ceilings=guard_data,
+                            live_facts=guard_data,
+                            live_leverage=StaticLeverage(
+                                {policy.guard_leverage.key: policy.guard_leverage}
+                            ),
+                        ),
+                        terms=_terms(policy),
+                    )
+                    async with compose_records(
+                        settings, actual, plans=plans, intake=actual_intake
+                    ) as current:
+                        assert current.engine._plans is plans
+                        assert current.records._financial is bundle.financial
+                        report = await current.engine.submit(intent, deadline_ns=DEADLINE)
+                        assert report.intent_id == intent.intent_id
+                        encoded = await asyncio.to_thread(
+                            current.records._machine._plan_origin_owned, current.key
+                        )
+                        assert encoded is not None
+                        payload = loads_strict(encoded)
+                        assert isinstance(payload, dict)
+                        assert payload["format"] == "trader.native-plan-origin.v1"
+                        facts = TypeAdapter(PlanFacts).validate_json(payload["facts_json"], strict=True)
+                        approved = ApprovedOrderIntent.model_validate_json(payload["approval_json"])
+                        approved.verify()
+                        assert facts.reference_price == original_reference
+                        assert facts.dispatch_key == current.key
+                        assert approved.intent_id == intent.intent_id
+                        assert facts.capabilities.scope == capabilities._scope
+                        task = asyncio.current_task()
+                        assert task not in plans._planned
+                        assert task not in plans._origins
+                        clock.advance_ns(1)
+                        hub._store.apply_mark(
+                            mark_event(
+                                tick(
+                                    symbol=intent.symbol,
+                                    event_ms=event_ms + 1,
+                                    mark=original_reference + 1,
+                                )
+                            ),
+                            receipt_at(clock),
+                            connection="fstream/market",
+                        )
+                        assert (
+                            await asyncio.to_thread(
+                                current.records._machine._plan_origin_owned, current.key
+                            )
+                            == encoded
+                        )
+    
+>           asyncio.run(run())
+
+tests/unit/service/test_order_records.py:766: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_order_records.py:651: in run
+    async with _native_parts(tmp_path / "market", original) as (capabilities, _clock):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_binance_capabilities.py:57: in _native_parts
+    bundle = restore_durable_binance_clock_bundle(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = BinanceReadSettings(futures_origin='https://native-market.example.invalid', spot_origin=None, coin_m_origin='https://n...500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100))
+transport = ScriptedTransport(clock=<trader_domain.clock.ManualClock object at 0x7c48ffa604d0>, uplink_ns=0, downlink_ns=0, server..._utc_ns=[], deadlines_seen=[], closed=False, hold=None, arrived=<asyncio.locks.Event object at 0x7c48ffaf1630 [unset]>)
+clock = <trader_domain.clock.ManualClock object at 0x7c48ffa604d0>
+budgets = mappingproxy({<HostKind.FUTURES: 'FUTURES'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48fe78e450>, <... 0x7c48fe78e510>, <HostKind.COIN_M: 'COIN_M'>: <trader.adapters.binance.budget.WeightBudget object at 0x7c48fe78e450>})
+store = <trader.store.runtime.ExecutionStoreRuntime object at 0x7c48ffdae430>
+
+    def restore_durable_binance_clock_bundle(
+        *,
+        settings: BinanceReadSettings,
+        transport: HttpTransport,
+        clock: Clock,
+        budgets: Mapping[HostKind, WeightBudget],
+        store: ExecutionStoreRuntime,
+    ) -> DurableBinanceClockBundle:
+        """Actual service native restoration, never a lower-layer callback or donated root."""
+        if type(store) is not ExecutionStoreRuntime or store.clock is not clock:
+            raise TypeError("NATIVE_CLOCK_SAME_STORE_REQUIRED")
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+>           raise ValueError("DURABLE_CLOCK_STARTUP_WORKER_REQUIRED")
+E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED
+
+src/trader/sys/service/execution_bootstrap.py:116: ValueError
+_ test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned _
+
+tmp_path = PosixPath('/scratch/basetemp/test_two_actual_native_engines0')
+
+    def test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned(  # noqa: PLR0915 -- Keep actual shared ownership, scope refusal and complete retirement in one witness.
+        tmp_path: Path,
+    ) -> None:
+        """Actual native registration/recovery; no market approval or keyed send claim."""
+        settings = settings_at(tmp_path / "settings")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        with native_machine_risk(directory, requested_leverage=1) as risk:
+            clock = cast("ManualClock", risk.runtime.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+    
+            async def scenario() -> None:
+                scope = VenueScope(
+                    book=risk.world.intents[0].book,
+                    venue_id=VenueId.BINANCE,
+                    segment=ContractVenue.COIN_M,
+                )
+                async with compose_records(settings, risk, additional_scopes=(scope,)) as current:
+                    record = await commit_created(current)
+                    assert record.scope != scope
+                    other = current.owner._engine_scopes[scope]
+                    machine, token = current.records._machine, current.records._token
+                    assert current.owner._registration_closed
+                    assert other._orders is current.records
+                    assert other._machine_port is current.records
+                    assert current.records._machine is machine
+                    assert current.records._token is token
+                    first = current.records._actors[current.engine]
+                    second = current.records._actors[other]
+                    assert first.data is not second.data
+                    assert first.data._signed_slot is second.data._signed_slot
+                    assert first.data._signed_token is second.data._signed_token
+                    financial = risk.durable.repository.financial_snapshot()
+                    assert await other.resume() == ()
+                    stored = await asyncio.to_thread(snapshot, current)
+                    assert stored.stage == "CREATED"
+                    assert risk.durable.repository.financial_snapshot() == financial
+                    current.owner.enter_system(other)
+                    try:
+                        assert current.owner.task_engine() is other
+                        current.owner.enter_system(other)
+                        try:
+                            with pytest.raises(RuntimeError, match="ASYNC_OMS_NESTED_ACTOR_CHANGED"):
+                                current.owner.enter_system(current.engine)
+                        finally:
+                            current.owner.leave(other)
+                        assert current.owner.task_engine() is other
+                    finally:
+                        current.owner.leave(other)
+                    with pytest.raises(RuntimeError, match="ASYNC_OMS_OWNED_ACTOR_REQUIRED"):
+                        current.owner.task_engine()
+                    from tests.unit.execution.test_order_table import native as native_evidence  # noqa: PLC0415
+                    from trader_domain.exchange_models import OrderStatus  # noqa: PLC0415
+                    from trader_domain.exec_machine import EvidenceSource  # noqa: PLC0415
+    
+                    order = await asyncio.to_thread(current.records._machine.read, record.key)
+                    evidence = native_evidence(
+                        order, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000
+                    )
+                    with pytest.raises(RuntimeError, match="ASYNC_OMS_OWNED_ACTOR_REQUIRED"):
+                        await current.owner.acknowledge(record.key, order, evidence)
+                    assert not current.owner._acks.uncollected
+                    assert risk.durable.repository.financial_snapshot() == financial
+                    assert current.owner._users == {}
+    
+>           asyncio.run(scenario())
+
+tests/unit/service/test_order_records.py:873: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_order_records.py:826: in scenario
+    record = await commit_created(current)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_order_records.py:210: in commit_created
+    assert rig.records.commit(admitted, record) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/order_records.py:463: in commit
+    actor = self._task_actor()
+            ^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/order_records.py:378: in _task_actor
+    engine = runtime.task_engine()
+             ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.oms_runtime.AsyncOmsRuntime object at 0x7c48ffd001a0>
+
+    def task_engine(self) -> ExecEngine:
+        """Capture the original actual actor; singleton retains its legacy API."""
+        task = asyncio.current_task()
+        owned = self._users.get(task) if task is not None else None
+        if owned is not None:
+            engine = owned[2]
+        elif len(self._engine_actors) == 1:
+            engine = next(iter(self._engine_actors))
+        else:
+>           raise RuntimeError("ASYNC_OMS_OWNED_ACTOR_REQUIRED")
+E           RuntimeError: ASYNC_OMS_OWNED_ACTOR_REQUIRED
+
+src/trader/sys/service/oms_runtime.py:426: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_binance_capabilities.py::test_same_native_graph_preserves_unproven_capabilities
+FAILED tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation[expired]
+FAILED tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation[stale-listing]
+FAILED tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation[future-listing]
+FAILED tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation[foreign-key]
+FAILED tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_closed_registry_and_foreign_hub
+FAILED tests/unit/service/test_binance_capabilities.py::test_coin_segment_does_not_borrow_usd_algo_declaration
+FAILED tests/unit/service/test_binance_capabilities.py::test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline
+FAILED tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[approval-copy]
+FAILED tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[result-after-await]
+FAILED tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-owner]
+FAILED tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-method]
+FAILED tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference
+FAILED tests/unit/service/test_order_records.py::test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned
+14 failed, 7 passed in 36.00s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T02:56:13.403918+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 191016, "steps": {"snapshot": {"exit": 0, "seconds": 32.9, "tail": "{\"files\": 2208, \"directories\": 201, \"skipped\": 0}", "files": 2208, "directories": 201, "skipped": 0}, "install": {"exit": 0, "seconds": 4.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 39.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 14, "passed": 7}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_binance_capabilities.py::test_same_native_graph_preserves_unproven_capabilities", "kind": "failed", "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49", "lines": ["E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"]}, {"id": "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation[expired]", "kind": "failed", "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49", "lines": ["E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"]}, {"id": "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation[stale-listing]", "kind": "failed", "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49", "lines": ["E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"]}, {"id": "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation[future-listing]", "kind": "failed", "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49", "lines": ["E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"]}, {"id": "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation[foreign-key]", "kind": "failed", "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49", "lines": ["E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"]}, {"id": "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_closed_registry_and_foreign_hub", "kind": "failed", "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49", "lines": ["E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"]}, {"id": "tests/unit/service/test_binance_capabilities.py::test_coin_segment_does_not_borrow_usd_algo_declaration", "kind": "failed", "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49", "lines": ["E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"]}, {"id": "tests/unit/service/test_binance_capabilities.py::test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline", "kind": "failed", "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49", "lines": ["E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"]}, {"id": "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[approval-copy]", "kind": "failed", "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49", "lines": ["E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"]}, {"id": "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[result-after-await]", "kind": "failed", "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49", "lines": ["E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"]}, {"id": "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-owner]", "kind": "failed", "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49", "lines": ["E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"]}, {"id": "tests/unit/service/test_binance_capabilities.py::test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data[risk-method]", "kind": "failed", "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49", "lines": ["E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"]}, {"id": "tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference", "kind": "failed", "fingerprint": "ee0bfbd4d37e690a11040aabad8f5bebddb21c2e7c3ab54f6f3b35d22d49fa49", "lines": ["E           ValueError: DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"]}, {"id": "tests/unit/service/test_order_records.py::test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned", "kind": "failed", "fingerprint": "3eaf10cda8d7e24966a2ce7c4428b4642b76d490f8af341295adec1aa94b7efe", "lines": ["E           RuntimeError: ASYNC_OMS_OWNED_ACTOR_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}

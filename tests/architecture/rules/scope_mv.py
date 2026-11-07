@@ -159,6 +159,15 @@ _TRADE_FACE_ROWS: tuple[Grant, ...] = (
 )
 MV_GRANTS += _TRADE_FACE_ROWS
 
+_TWO_LEG = "src/trader/execution/two_leg.py"
+_MV23 = f"{MV_PLAN} task MV23 (the two-leg coordinator, section 4.7; public name TwoLegCoordinator)"
+_TWO_LEG_REASON = (
+    "the reserved MV23 class: it orders the legs of one approved pair through injected LegVenue "
+    "ports only (entries under the pair's approval, reduce-only SYSTEM closes); no HTTP, signing, "
+    "credential, risk arithmetic or default authority"
+)
+MV_GRANTS += (Grant(_TWO_LEG, "SCOPE-LATER", "class TwoLegCoordinator", _MV23, _TWO_LEG_REASON),)
+
 PINNED_MV_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     (_BYBIT_TABLE, "SCOPE-STREAM", "literal 'POST'"),
     (_BYBIT_TABLE, "SCOPE-STREAM", "literal '/v5/order/create'"),
@@ -186,9 +195,11 @@ PINNED_MV_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     (_OKX_FACE, "SCOPE-TRADE", "defines amend_order"),
     (_OKX_FACE, "SCOPE-TRADE", "defines set_leverage"),
     (_OKX_FACE, "SCOPE-TRADE", "defines set_margin_type"),
+    ("src/trader/execution/two_leg.py", "SCOPE-LATER", "class TwoLegCoordinator"),
 )
 """The restricted-rule rows of ``MV_GRANTS``, as (path, rule, detail): empty after task MV0; the
-exact rows of the MV17 and MV18 trade faces, written out literally (not derived from the table)."""
+exact rows of the MV17 and MV18 trade faces and MV23's coordinator class, written out literally
+(not derived from the table)."""
 
 
 def pinned_mv_stream_grants() -> tuple[Grant, ...]:

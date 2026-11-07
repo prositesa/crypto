@@ -48,7 +48,7 @@ def probe_of(row: DeferredKey) -> str:
 # --- the table itself ----------------------------------------------------------------------------
 def test_the_table_is_not_empty_and_has_no_duplicate_name() -> None:
     names = [row.name for row in DEFERRED_KEYS]
-    assert len(names) == 44  # Original 52 rows minus the eight rows promoted by P5 E11.
+    assert len(names) == 39  # Original 52 minus E11 eight and E15 five promoted rows.
     assert len(set(names)) == len(names)
 
 

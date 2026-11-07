@@ -32,7 +32,6 @@ What the tests (`tests/unit/config/test_deferred_keys.py`) hold true:
 The owner phase is PROPOSED: it is the first phase whose deliverable column in ARCHITECTURE section 9 names the component that reads the key. That phase's Design step confirms or moves it. `Answer` names the user answer (`spec/readme-answers.md`) that fixes or limits the row (RD-Q-33 fixes the default of `exec.entry.resting_allowed`; RD-Q-29 makes `protect.preplace.enabled` inert; RD-Q-19 takes the second factor away from `runtime.dash.stepup_validity_s`); it is empty where only the document's own proposed default applies ("proposed default - to be calibrated by evidence", GL 0.1 rule 4).
 
 <!-- deferred-keys:start -->
-
 | Key | Owner phase | Default | Answer | Source |
 |---|---|---|---|---|
 | `exec.http.write_timeout_ms` | 5 | 10000 |  | EX section 13, BX-CFG-02 |
@@ -48,12 +47,7 @@ The owner phase is PROPOSED: it is the first phase whose deliverable column in A
 | `recon.poll_s.api_permissions` | 5 | 900 |  | EX section 13, EX-75, EX-76, BX-PROBE-15 (recon.* is requested of RC, section 15) |
 | `exec.perm.poll_enabled` | 5 | true |  | EX section 13, EX-75, EX-76, BX-PROBE-15 (recon.* is requested of RC, section 15) |
 | `exec.perm.unknown_alert_s` | 5 | 3600 |  | EX section 13, EX-75, EX-76, BX-PROBE-15 (recon.* is requested of RC, section 15) |
-| `paper.latency.*` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |
-| `paper.fee.*` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |
-| `paper.impact.coefficient` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |
-| `paper.queue.ahead_factor` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |
-| `paper.fault.rate` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |
-| `paper.seed` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |
+| `paper.fee.*` | 13 | none fixed |  | EX section 13, section 11; open fee-family names beyond the Phase 4 registered PAPER maker/taker rates; P5 E15 promotes its five concrete model settings separately |
 | `sim.*` | 5 | none fixed |  | EX section 13, section 11 (SimExchange); the document fixes no literal and marks it UNCALIBRATED |
 | `runtime.autostart.enabled` | 19 | true |  | DP section 6, DP 8.1 |
 | `runtime.restart.interval_s` | 19 | 60 |  | DP section 6, DP 8.1 |
@@ -79,7 +73,6 @@ The owner phase is PROPOSED: it is the first phase whose deliverable column in A
 | `notify.offpc.test_max_age_d` | 17 | 30 |  | DP section 6 (notification thresholds are R multiples, so they never touch the dollar benchmarks, INV-17) |
 | `notify.alive.interval_h` | 17 | 0 |  | DP section 6 (notification thresholds are R multiples, so they never touch the dollar benchmarks, INV-17) |
 | `ui.default_book` | 17 | none fixed |  | DP section 6; the document's default is a rule, not a literal: the highest running book |
-
 <!-- deferred-keys:end -->
 
 Not listed (a stated limit, not a claim of completeness): the key tables of RISK_PORTFOLIO, AI_AGENT, AI_PROVIDERS, MARKET_INTELLIGENCE, LEARNING_RESEARCH, RECONCILIATION, TOOLS and ARCHITECTURE. Their names stay refused as unknown until the owning phase registers them; no test compares those documents with the registry. The table is not a second registry: it is documentation that the tests keep honest, and `Settings` never reads it.

@@ -21,6 +21,7 @@ dead-man switch (deadman.* stays inert). COIN-M protection is polled every
 recon.poll_s.coinm_algo. Every write is the ExecEngine's (ExecEngine.submit_system).
 """
 
+# ruff: noqa: SLF001 -- Shared executor preserves the original Guard's private work ownership.
 import asyncio
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
@@ -167,7 +168,14 @@ class GuardWorkSnapshot:
 
 @dataclass(slots=True)
 class _Queue:
-    jobs: list[GuardJob] = field(default_factory=list)
+    jobs: list["_Occurrence"] = field(default_factory=list)
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _Occurrence:
+    """One original queue entry, including repeated references to the same job."""
+
+    job: GuardJob
 
 
 class Guard:
@@ -195,6 +203,7 @@ class Guard:
         self._keys = keys
         self._outage = outage_policy
         self._queue = _Queue()
+        self._batch_coordinator: GuardBatchCoordinator | None = None
         self._active_work: list[GuardWork] = []
         self._uncertain_work: list[GuardWork] = []
         # Values retain every key's actual objects: Python identity cannot be reused.
@@ -208,12 +217,12 @@ class Guard:
         return self._desk
 
     def pending(self) -> tuple[GuardJob, ...]:
-        return tuple(self._queue.jobs)
+        return tuple(entry.job for entry in self._queue.jobs)
 
     def work_snapshot(self) -> GuardWorkSnapshot:
         return GuardWorkSnapshot(
             self,
-            tuple(self._queue.jobs),
+            self.pending(),
             tuple(self._active_work),
             tuple(self._uncertain_work),
             tuple(self._faulted_work.values()),
@@ -226,7 +235,7 @@ class Guard:
     def enqueue(self, job: GuardJob) -> None:
         if type(job) is not GuardJob:
             raise ProtectionError("GUARD_JOB_REFUSED")
-        self._queue.jobs.append(job)
+        self._queue.jobs.append(_Occurrence(job))
 
     def kill_command(
         self, event: KillSwitchEngaged, entries: tuple[EntryTarget, ...]
@@ -283,39 +292,10 @@ class Guard:
         Each job runs in its own fault boundary: a job that raises is recorded as an incident
         and kept (run again later, at most MAX_JOB_FAULTS times); every other due job still
         runs, so one trade's fault never stops another trade's protection."""
-        now = self._now()
-        due = sorted(
-            (job for job in self._queue.jobs if job.due_mono_ns <= now),
-            key=lambda job: (_PRIORITY[job.kind], job.due_mono_ns),
-        )
-        self._queue.jobs = [job for job in self._queue.jobs if job.due_mono_ns > now]
-        results: list[GuardResult] = []
-        remaining = tuple(due)
-        work = GuardWork(asyncio.current_task(), remaining)
-        self._active_work.append(work)
-        try:
-            for job in due:
-                try:
-                    results.append(await self._run(job))
-                except Exception as error:  # noqa: BLE001 - one job's fault never drops the others
-                    code = f"GUARD_JOB_FAULT:{job.kind.value}:{type(error).__name__}"
-                    self.incidents.append(code)
-                    if job.faults + 1 < MAX_JOB_FAULTS:
-                        self.enqueue(replace(job, due_mono_ns=self._later(), faults=job.faults + 1))
-                    else:
-                        self.incidents.append(f"GUARD_JOB_DROPPED:{job.kind.value}")
-                        self._retain_fault(GuardWork(work.task, (job,)))
-                    results.append(GuardResult(job, error=code))
-                remaining = remaining[1:]
-                replacement = GuardWork(work.task, remaining)
-                self._active_work[self._active_work.index(work)] = replacement
-                work = replacement
-        finally:
-            self._active_work.remove(work)
-            if remaining:
-                # BaseException propagates unchanged. No popped job silently disappears.
-                self._uncertain_work.append(GuardWork(work.task, remaining))
-        return tuple(results)
+        coordinator = self._batch_coordinator
+        if coordinator is not None:
+            return tuple(result for owner, result in await coordinator.run_due() if owner is self)
+        return tuple(row.result for row in await _execute_due((self,)))
 
     async def _run(self, job: GuardJob) -> GuardResult:  # noqa: PLR0911 - one branch per kind
         desk = self._desk
@@ -423,9 +403,179 @@ class Guard:
         return tuple(polled)
 
 
+@dataclass(slots=True)
+class _DueBatch:
+    owner: Guard
+    remaining: tuple[_Occurrence, ...]
+    work: GuardWork
+
+
+@dataclass(frozen=True, slots=True)
+class _Completed:
+    owner: Guard
+    occurrence: _Occurrence
+    result: GuardResult
+
+
+@dataclass(slots=True, eq=False)
+class _BatchObserver:
+    """Actual overlapping call metadata, not a runnable queue or permission."""
+
+    targets: tuple[_Occurrence, ...]
+    results: list[_Completed] = field(default_factory=list)
+
+
+async def _execute_due(
+    guards: tuple[Guard, ...], coordinator: "GuardBatchCoordinator | None" = None
+) -> tuple[_Completed, ...]:
+    batches: list[_DueBatch] = []
+    results: list[_Completed] = []
+    try:
+        # All original popped work is visible on its owner before the first await.
+        for owner in guards:
+            now = owner._now()
+            due = tuple(
+                sorted(
+                    (entry for entry in owner._queue.jobs if entry.job.due_mono_ns <= now),
+                    key=lambda entry: (_PRIORITY[entry.job.kind], entry.job.due_mono_ns),
+                )
+            )
+            owner._queue.jobs = [
+                entry for entry in owner._queue.jobs if entry.job.due_mono_ns > now
+            ]
+            work = GuardWork(asyncio.current_task(), tuple(entry.job for entry in due))
+            owner._active_work.append(work)
+            batches.append(_DueBatch(owner, due, work))
+        if coordinator is not None:
+            coordinator._inflight = tuple(
+                (batch.owner, entry) for batch in batches for entry in batch.remaining
+            )
+        # This temporary view orders the original queue occurrences; it owns no queue.
+        ordered = sorted(
+            ((batch, entry) for batch in batches for entry in batch.remaining),
+            key=lambda item: (_PRIORITY[item[1].job.kind], item[1].job.due_mono_ns),
+        )
+        for batch, entry in ordered:
+            owner, job, work = batch.owner, entry.job, batch.work
+            try:
+                result = await owner._run(job)
+            except Exception as error:  # noqa: BLE001 - Original per-job fault boundary.
+                code = f"GUARD_JOB_FAULT:{job.kind.value}:{type(error).__name__}"
+                owner.incidents.append(code)
+                if job.faults + 1 < MAX_JOB_FAULTS:
+                    owner.enqueue(replace(job, due_mono_ns=owner._later(), faults=job.faults + 1))
+                else:
+                    owner.incidents.append(f"GUARD_JOB_DROPPED:{job.kind.value}")
+                    owner._retain_fault(GuardWork(work.task, (job,)))
+                result = GuardResult(job, error=code)
+            results.append(_Completed(owner, entry, result))
+            if not batch.remaining or batch.remaining[0] is not entry:
+                raise ProtectionError("GUARD_BATCH_OCCURRENCE_ORDER_REFUSED")
+            batch.remaining = batch.remaining[1:]
+            replacement = GuardWork(work.task, tuple(item.job for item in batch.remaining))
+            owner._active_work[owner._active_work.index(work)] = replacement
+            batch.work = replacement
+    finally:
+        for batch in batches:
+            batch.owner._active_work.remove(batch.work)
+            if batch.remaining:
+                batch.owner._uncertain_work.append(
+                    GuardWork(batch.work.task, tuple(entry.job for entry in batch.remaining))
+                )
+    return tuple(results)
+
+
+class GuardBatchCoordinator:
+    """One finite scheduler shared by group and original primitive callers.
+
+    It creates no Task and grants no authority. Only overlapping actual callers
+    retain completed result references, until those calls themselves quiesce.
+    """
+
+    def __init__(self, guards: tuple[Guard, ...], clock: Clock) -> None:
+        if type(guards) is not tuple or not guards or clock is None:
+            raise ProtectionError("GUARD_BATCH_BINDING_REFUSED")
+        captured: list[tuple[Guard, ProtectionDesk, SystemWriter, ProtectionKeys]] = []
+        for guard in guards:
+            if (
+                type(guard) is not Guard
+                or guard._batch_coordinator is not None
+                or guard._clock is not clock
+                or guard._desk._clock is not clock
+                or guard._desk._writer is not guard._writer
+                or any(guard is row[0] or guard._desk is row[1] for row in captured)
+            ):
+                raise ProtectionError("GUARD_BATCH_BINDING_REFUSED")
+            captured.append((guard, guard._desk, guard._writer, guard._keys))
+        self._clock, self._bindings = clock, tuple(captured)
+        self._lock = asyncio.Lock()
+        self._owner: asyncio.Task[object] | None = None
+        self._inflight: tuple[tuple[Guard, _Occurrence], ...] = ()
+        self._observers: list[_BatchObserver] = []
+        for guard in guards:
+            guard._batch_coordinator = self
+
+    def check(self) -> None:
+        for guard, desk, writer, keys in self._bindings:
+            if (
+                guard._batch_coordinator is not self
+                or guard._desk is not desk
+                or guard._writer is not writer
+                or guard._keys is not keys
+                or guard._clock is not self._clock
+                or desk._clock is not self._clock
+                or desk._writer is not writer
+            ):
+                raise ProtectionError("GUARD_BATCH_OWNER_CHANGED")
+
+    async def run_due(self) -> tuple[tuple[Guard, GuardResult], ...]:
+        self.check()
+        task = asyncio.current_task()
+        if task is None or task is self._owner:
+            raise ProtectionError("GUARD_BATCH_REENTRANT")
+        guards = tuple(row[0] for row in self._bindings)
+        targets: list[_Occurrence] = []
+        waiting: list[tuple[Guard, GuardWork]] = []
+        for guard in guards:
+            now = guard._now()
+            entries = tuple(entry for entry in guard._queue.jobs if entry.job.due_mono_ns <= now)
+            entries += tuple(entry for owner, entry in self._inflight if owner is guard)
+            targets.extend(entries)
+            work = GuardWork(task, tuple(entry.job for entry in entries))
+            waiting.append((guard, work))
+        observer = _BatchObserver(tuple(targets))
+        self._observers.append(observer)
+        for guard, work in waiting:
+            guard._active_work.append(work)
+        try:
+            async with self._lock:
+                self.check()
+                self._owner = task
+                for guard, work in waiting:
+                    guard._active_work.remove(work)
+                waiting.clear()
+                try:
+                    completed = await _execute_due(guards, self)
+                    for registered in self._observers:
+                        registered.results.extend(
+                            row
+                            for row in completed
+                            if registered is observer or row.occurrence in registered.targets
+                        )
+                    return tuple((row.owner, row.result) for row in observer.results)
+                finally:
+                    self._owner = None
+                    self._inflight = ()
+        finally:
+            for guard, work in waiting:
+                guard._active_work.remove(work)
+            self._observers.remove(observer)
+
+
 __all__ = (
     "EntryTarget",
     "Guard",
+    "GuardBatchCoordinator",
     "GuardJob",
     "GuardJobKind",
     "GuardResult",

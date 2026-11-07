@@ -982,3 +982,54 @@ def test_native_inventory_captures_guard_jobs_in_all_owned_segments_without_effe
         assert rows.get(GuardJobRow, "job-foreign") == jobs[2]
         assert owner.call(lambda writer: AuditLog(writer, runtime.clock).head()) == before
         assert current.risk.durable.repository.financial_snapshot() == financial
+
+
+def test_native_owned_census_retains_actual_recovery_owner_without_effect(tmp_path: Path) -> None:
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+
+        async def scenario() -> None:
+            async with compose_records(settings, risk, evaluate=False) as current:
+                repository = NativeReconRepository(
+                    risk.runtime.intents,
+                    current.records._machine,
+                    timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+                financial = risk.durable.repository.financial_snapshot()
+                writer = risk.runtime.core_writer
+                before = writer.call(
+                    lambda connection: AuditLog(connection, risk.runtime.clock).head(),
+                    wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+                current.owner.enter_primary(current.engine)
+                try:
+                    current.records.begin_recovery(current.engine)
+                    try:
+                        with pytest.raises(
+                            RepositoryConflictError, match="RECON_NATIVE_MACHINE_WORK_HELD"
+                        ):
+                            repository._local_census_owned(
+                                RiskBook.LIVE, VenueId.BINANCE, risk.durable.repository._digest
+                            )
+                        assert current.records._recovery_task is asyncio.current_task()
+                        assert risk.durable.repository.financial_snapshot() == financial
+                    finally:
+                        current.records.end_recovery(current.engine)
+                finally:
+                    current.owner.leave(current.engine)
+                observed = repository._local_census_owned(
+                    RiskBook.LIVE, VenueId.BINANCE, risk.durable.repository._digest
+                )
+                assert observed.inventory.orders == ()
+                assert observed.checkpoint is None
+                assert observed.covers == ()
+                after = writer.call(
+                    lambda connection: AuditLog(connection, risk.runtime.clock).head(),
+                    wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+                assert after == before
+                assert risk.durable.repository.financial_snapshot() == financial
+
+        asyncio.run(scenario())

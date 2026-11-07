@@ -194,6 +194,20 @@ class NativeReconRepository:
         self._check()
 
         def read(writer: WriterConnection) -> NativeLocalCensus:
+            machine = self._machine
+            # Original queue -> sign lock order; do not drain, acknowledge or
+            # erase an unconsumed native sign cell to obtain an empty census.
+            with machine._gate_slot.mutex, machine._sign_lock:  # noqa: SLF001 -- Actual native owners.
+                if machine._gate_slot.queue or machine._sign is not None:  # noqa: SLF001
+                    raise RepositoryConflictError("RECON_NATIVE_SIGN_WORK_HELD")
+            if (
+                machine._recovery_token is not None  # noqa: SLF001
+                or machine._recovery_proof is not None  # noqa: SLF001
+                or machine._plan_origin is not None  # noqa: SLF001
+                or machine._primary is not None  # noqa: SLF001
+                or machine._primary_fingerprint is not None  # noqa: SLF001
+            ):
+                raise RepositoryConflictError("RECON_NATIVE_MACHINE_WORK_HELD")
             inventory = self._inventory_pending(writer, book, venue_id, expected_financial)
             checkpoint = self._checkpoint_read_pending(writer, book, venue_id)
             covers = self._protection_snapshots_pending(writer, book, venue_id, expected_financial)

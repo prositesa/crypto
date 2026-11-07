@@ -1,0 +1,11 @@
+{
+  "reviewer": "Root01a187fc",
+  "source": "facd48c5de2951c92dd6a4a835c0df3ad2056482",
+  "disposition": "OPEN1_SOURCE_CONSISTENCY_BEFORE_FIRST_NATIVE",
+  "id": "QUERY-EVIDENCE-01",
+  "finding": "ReconPublicationData matches the reduced OrderRecord after-state against original compare verdicts; OrderRecord has no average_price, while OMS._query_order_row writes average_price from ReconOrderData.evidence.result.snapshot. A changed average can keep apply_evidence(after/effects) identical, so reduced-state equality does not bind the complete selected QUERY observation to actual ReadSet.",
+  "owner": "E11 OMS remedy / P6 original comparator DATA sink producer",
+  "remedy": "Reuse original comparison once-selected evidence, no copied lookup/open/history priority. Optional exact empty built-in list sink order_evidence holds same before/after/evidence references beside emitted updates; complete original evidence tuple compared before native effects. Add actual refusal control varying only avg_price with equal after/effects; no SQL/fill changes.",
+  "state": "E11 preclaimed c1de0c22d; P6 exact comparator supplement approved/claimed. facd full2479 frozen packet retained UNRUN; old first17 caller is NOT released. Native remains held until current remedy/input qualification and Claude TRAIN6E turn release.",
+  "scope_limits": "Source is still sole actual private reader/pass/Task/Clock/Writer authority. Normal reservation-bound LIVE QUERY is not complete SYSTEM/ALGO/PAPER/TWAP/absence publication or phase acceptance."
+}

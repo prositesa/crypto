@@ -1,0 +1,19 @@
+{
+  "base": "8352c0df0",
+  "inverse_whole_product_AST": "EXACT_AFTER_ONLY_DECLARED_THREE_NODE_RETENTION",
+  "old_test_nodes_exact": 100,
+  "new_test_nodes": [
+    "_UntrustedEvidenceList",
+    "test_missing_order_observation_does_not_mint_query_evidence",
+    "test_query_evidence_sink_refuses_non_builtin_list_data",
+    "test_query_evidence_sink_uses_original_selected_result_without_changing_verdicts",
+    "test_same_after_does_not_erase_the_original_query_average_price_evidence"
+  ],
+  "affected_anchor_count_changes": [],
+  "all_catalogue_rows_examined": 222,
+  "native": "UNRUN_TRAIN6E_HOLD",
+  "files": {
+    "src/trader_domain/recon_model.py": "3b49bd12fad1c959921fbff05462f2ff7b1dd4da8ddac8dbb2290c10b3fe32c2",
+    "tests/unit/recon/test_compare.py": "1525f607963273daa3b13eacab1f590c4e4b19dcf1f52f9e7bac8d2cec346772"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "scope": "HOST_PUBLIC_DATA_ONLY_NOT_NATIVE_OR_ACCEPTANCE",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\paper-native-issuer-v1\\native-decision-kernel-v1\\HOST_PUBLIC_DATA_KERNEL.py\", line 27, in <module>\n    record=context.cited_record();spec=reservation_spec_from_context(context.to_bytes(),**anchors(context))\n                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\reservations.py\", line 185, in reservation_spec_from_context\n    return _reservation_from_replayed(context, result)\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\reservations.py\", line 203, in _reservation_from_replayed\n    raise ReservationInputError(\"reservation factory accepts only an admitted ENTRY\")\ntrader_domain.risk_reservations.ReservationInputError: reservation factory accepts only an admitted ENTRY\n",
+  "source_before_after": {
+    "src/trader/risk/native_paper.py": "281b2f44d25c42935e8feaff77fadceae562011da64ef6115755e96447b8f4bc",
+    "tests/unit/risk/test_paper_native_issuer.py": "392231dc106d0ba1c821f99111cf843533867db6e6ddd1808156ce99d8c6868c"
+  },
+  "native_executed": false
+}

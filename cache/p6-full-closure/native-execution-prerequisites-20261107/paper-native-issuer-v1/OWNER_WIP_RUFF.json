@@ -1,0 +1,1557 @@
+[
+  {
+    "cell": null,
+    "code": "TC003",
+    "end_location": {
+      "column": 38,
+      "row": 12
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 13
+          },
+          "location": {
+            "column": 1,
+            "row": 12
+          }
+        },
+        {
+          "content": "from typing import TYPE_CHECKING, ClassVar, Final, Literal",
+          "end_location": {
+            "column": 59,
+            "row": 17
+          },
+          "location": {
+            "column": 1,
+            "row": 17
+          }
+        },
+        {
+          "content": "    from collections.abc import Awaitable, Callable\n",
+          "end_location": {
+            "column": 1,
+            "row": 87
+          },
+          "location": {
+            "column": 1,
+            "row": 87
+          }
+        }
+      ],
+      "message": "Move into type-checking block"
+    },
+    "location": {
+      "column": 29,
+      "row": 12
+    },
+    "message": "Move standard library import `collections.abc.Awaitable` into a type-checking block",
+    "name": "typing-only-standard-library-import",
+    "noqa_row": 12,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/typing-only-standard-library-import"
+  },
+  {
+    "cell": null,
+    "code": "TC003",
+    "end_location": {
+      "column": 48,
+      "row": 12
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 13
+          },
+          "location": {
+            "column": 1,
+            "row": 12
+          }
+        },
+        {
+          "content": "from typing import TYPE_CHECKING, ClassVar, Final, Literal",
+          "end_location": {
+            "column": 59,
+            "row": 17
+          },
+          "location": {
+            "column": 1,
+            "row": 17
+          }
+        },
+        {
+          "content": "    from collections.abc import Awaitable, Callable\n",
+          "end_location": {
+            "column": 1,
+            "row": 87
+          },
+          "location": {
+            "column": 1,
+            "row": 87
+          }
+        }
+      ],
+      "message": "Move into type-checking block"
+    },
+    "location": {
+      "column": 40,
+      "row": 12
+    },
+    "message": "Move standard library import `collections.abc.Callable` into a type-checking block",
+    "name": "typing-only-standard-library-import",
+    "noqa_row": 12,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/typing-only-standard-library-import"
+  },
+  {
+    "cell": null,
+    "code": "UP037",
+    "end_location": {
+      "column": 44,
+      "row": 319
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "ReservationLedger",
+          "end_location": {
+            "column": 44,
+            "row": 319
+          },
+          "location": {
+            "column": 25,
+            "row": 319
+          }
+        }
+      ],
+      "message": "Remove quotes"
+    },
+    "location": {
+      "column": 25,
+      "row": 319
+    },
+    "message": "Remove quotes from type annotation",
+    "name": "quoted-annotation",
+    "noqa_row": 319,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/quoted-annotation"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 586
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 586
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 586,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 688
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 688
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 688,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 33,
+      "row": 714
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 714
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 714,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 37,
+      "row": 760
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 18,
+      "row": 760
+    },
+    "message": "Private member accessed: `_capture_root`",
+    "name": "private-member-access",
+    "noqa_row": 760,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 38,
+      "row": 761
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 24,
+      "row": 761
+    },
+    "message": "Private member accessed: `_current`",
+    "name": "private-member-access",
+    "noqa_row": 761,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 51,
+      "row": 764
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 39,
+      "row": 764
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 764,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 73,
+      "row": 764
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 53,
+      "row": 764
+    },
+    "message": "Private member accessed: `_configuration`",
+    "name": "private-member-access",
+    "noqa_row": 764,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 35,
+      "row": 765
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 23,
+      "row": 765
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 765,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 42,
+      "row": 765
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 23,
+      "row": 765
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 765,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 21,
+      "row": 789
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 789
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 789,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 29,
+      "row": 793
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 793
+    },
+    "message": "Private member accessed: `_closed`",
+    "name": "private-member-access",
+    "noqa_row": 793,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 28,
+      "row": 794
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 794
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 794,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 36,
+      "row": 795
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 795
+    },
+    "message": "Private member accessed: `_configuration`",
+    "name": "private-member-access",
+    "noqa_row": 795,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 28,
+      "row": 796
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 796
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 796,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 35,
+      "row": 796
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 796
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 796,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 35,
+      "row": 797
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 797
+    },
+    "message": "Private member accessed: `_capture_root`",
+    "name": "private-member-access",
+    "noqa_row": 797,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 48,
+      "row": 815
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 36,
+      "row": 815
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 815,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 20,
+      "row": 850
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 850
+    },
+    "message": "Private member accessed: `_bind`",
+    "name": "private-member-access",
+    "noqa_row": 850,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "ARG002",
+    "end_location": {
+      "column": 26,
+      "row": 931
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 22,
+      "row": 931
+    },
+    "message": "Unused method argument: `unit`",
+    "name": "unused-method-argument",
+    "noqa_row": 931,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-method-argument"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 46,
+      "row": 942
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 942
+    },
+    "message": "Private member accessed: `_publish`",
+    "name": "private-member-access",
+    "noqa_row": 942,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 33,
+      "row": 945
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 945
+    },
+    "message": "Private member accessed: `_current`",
+    "name": "private-member-access",
+    "noqa_row": 945,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 37,
+      "row": 946
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 946
+    },
+    "message": "Private member accessed: `_physical_result`",
+    "name": "private-member-access",
+    "noqa_row": 946,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 88,
+      "row": 946
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 76,
+      "row": 946
+    },
+    "message": "Private member accessed: `_before`",
+    "name": "private-member-access",
+    "noqa_row": 946,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 79,
+      "row": 947
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 947
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 947,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+  },
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 81,
+      "row": 950
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 21,
+      "row": 950
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 950,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 54,
+      "row": 952
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 42,
+      "row": 952
+    },
+    "message": "Private member accessed: `_before`",
+    "name": "private-member-access",
+    "noqa_row": 952,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 84,
+      "row": 953
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 25,
+      "row": 953
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 953,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 27,
+      "row": 955
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 955
+    },
+    "message": "Private member accessed: `_consumed`",
+    "name": "private-member-access",
+    "noqa_row": 955,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 33,
+      "row": 957
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 957
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 957,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 46,
+      "row": 970
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 970
+    },
+    "message": "Private member accessed: `_capture`",
+    "name": "private-member-access",
+    "noqa_row": 970,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 33,
+      "row": 973
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 973
+    },
+    "message": "Private member accessed: `_current`",
+    "name": "private-member-access",
+    "noqa_row": 973,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 37,
+      "row": 974
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 974
+    },
+    "message": "Private member accessed: `_physical_result`",
+    "name": "private-member-access",
+    "noqa_row": 974,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 74,
+      "row": 975
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 975
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 975,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 27,
+      "row": 976
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 976
+    },
+    "message": "Private member accessed: `_consumed`",
+    "name": "private-member-access",
+    "noqa_row": 976,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 26,
+      "row": 978
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 978
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 978,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  },
+  {
+    "cell": null,
+    "code": "TRY203",
+    "end_location": {
+      "column": 18,
+      "row": 981
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 979
+    },
+    "message": "Remove exception handler; error is immediately re-raised",
+    "name": "useless-try-except",
+    "noqa_row": 979,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/useless-try-except"
+  },
+  {
+    "cell": null,
+    "code": "ARG002",
+    "end_location": {
+      "column": 19,
+      "row": 984
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 15,
+      "row": 984
+    },
+    "message": "Unused method argument: `book`",
+    "name": "unused-method-argument",
+    "noqa_row": 984,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-method-argument"
+  },
+  {
+    "cell": null,
+    "code": "ARG002",
+    "end_location": {
+      "column": 39,
+      "row": 984
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 31,
+      "row": 984
+    },
+    "message": "Unused method argument: `expected`",
+    "name": "unused-method-argument",
+    "noqa_row": 984,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-method-argument"
+  },
+  {
+    "cell": null,
+    "code": "ARG002",
+    "end_location": {
+      "column": 62,
+      "row": 984
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 57,
+      "row": 984
+    },
+    "message": "Unused method argument: `event`",
+    "name": "unused-method-argument",
+    "noqa_row": 984,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-method-argument"
+  },
+  {
+    "cell": null,
+    "code": "ARG002",
+    "end_location": {
+      "column": 39,
+      "row": 988
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 35,
+      "row": 988
+    },
+    "message": "Unused method argument: `unit`",
+    "name": "unused-method-argument",
+    "noqa_row": 988,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-method-argument"
+  },
+  {
+    "cell": null,
+    "code": "ARG002",
+    "end_location": {
+      "column": 30,
+      "row": 991
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 26,
+      "row": 991
+    },
+    "message": "Unused method argument: `book`",
+    "name": "unused-method-argument",
+    "noqa_row": 991,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-method-argument"
+  },
+  {
+    "cell": null,
+    "code": "ARG002",
+    "end_location": {
+      "column": 52,
+      "row": 991
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 42,
+      "row": 991
+    },
+    "message": "Unused method argument: `now_utc_ns`",
+    "name": "unused-method-argument",
+    "noqa_row": 991,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-method-argument"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 36,
+      "row": 1002
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py",
+    "fix": null,
+    "location": {
+      "column": 19,
+      "row": 1002
+    },
+    "message": "Private member accessed: `_retire`",
+    "name": "private-member-access",
+    "noqa_row": 1002,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 33,
+      "row": 374
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 374
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 374,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 378
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 378
+    },
+    "message": "Private member accessed: `_digest`",
+    "name": "private-member-access",
+    "noqa_row": 378,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 75,
+      "row": 378
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 57,
+      "row": 378
+    },
+    "message": "Private member accessed: `_source`",
+    "name": "private-member-access",
+    "noqa_row": 378,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 27,
+      "row": 386
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 386
+    },
+    "message": "Private member accessed: `_owner`",
+    "name": "private-member-access",
+    "noqa_row": 386,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 29,
+      "row": 387
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 387
+    },
+    "message": "Private member accessed: `_backend`",
+    "name": "private-member-access",
+    "noqa_row": 387,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 33,
+      "row": 388
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 388
+    },
+    "message": "Private member accessed: `_publication`",
+    "name": "private-member-access",
+    "noqa_row": 388,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 25,
+      "row": 389
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 389
+    },
+    "message": "Private member accessed: `_cut`",
+    "name": "private-member-access",
+    "noqa_row": 389,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 27,
+      "row": 399
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 399
+    },
+    "message": "Private member accessed: `_owner`",
+    "name": "private-member-access",
+    "noqa_row": 399,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 29,
+      "row": 400
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 400
+    },
+    "message": "Private member accessed: `_backend`",
+    "name": "private-member-access",
+    "noqa_row": 400,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 61,
+      "row": 414
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 50,
+      "row": 414
+    },
+    "message": "Private member accessed: `_owner`",
+    "name": "private-member-access",
+    "noqa_row": 414,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 69,
+      "row": 414
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 50,
+      "row": 414
+    },
+    "message": "Private member accessed: `_digest`",
+    "name": "private-member-access",
+    "noqa_row": 414,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 53,
+      "row": 418
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 41,
+      "row": 418
+    },
+    "message": "Private member accessed: `_before`",
+    "name": "private-member-access",
+    "noqa_row": 418,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 419
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 46,
+      "row": 419
+    },
+    "message": "Private member accessed: `_before`",
+    "name": "private-member-access",
+    "noqa_row": 419,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 61,
+      "row": 420
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 49,
+      "row": 420
+    },
+    "message": "Private member accessed: `_before`",
+    "name": "private-member-access",
+    "noqa_row": 420,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 29,
+      "row": 424
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 424
+    },
+    "message": "Private member accessed: `_before`",
+    "name": "private-member-access",
+    "noqa_row": 424,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 35,
+      "row": 427
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 24,
+      "row": 427
+    },
+    "message": "Private member accessed: `_owner`",
+    "name": "private-member-access",
+    "noqa_row": 427,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 427
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 24,
+      "row": 427
+    },
+    "message": "Private member accessed: `_digest`",
+    "name": "private-member-access",
+    "noqa_row": 427,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 471
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 471
+    },
+    "message": "Private member accessed: `_publication`",
+    "name": "private-member-access",
+    "noqa_row": 471,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 471
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 32,
+      "row": 471
+    },
+    "message": "Private member accessed: `_cut`",
+    "name": "private-member-access",
+    "noqa_row": 471,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 476
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 476
+    },
+    "message": "Private member accessed: `_physical_result`",
+    "name": "private-member-access",
+    "noqa_row": 476,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 27,
+      "row": 483
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 483
+    },
+    "message": "Private member accessed: `_owner`",
+    "name": "private-member-access",
+    "noqa_row": 483,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 29,
+      "row": 484
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 484
+    },
+    "message": "Private member accessed: `_backend`",
+    "name": "private-member-access",
+    "noqa_row": 484,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 31,
+      "row": 485
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 485
+    },
+    "message": "Private member accessed: `_unit_json`",
+    "name": "private-member-access",
+    "noqa_row": 485,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 65,
+      "row": 499
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 54,
+      "row": 499
+    },
+    "message": "Private member accessed: `_owner`",
+    "name": "private-member-access",
+    "noqa_row": 499,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 73,
+      "row": 499
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 54,
+      "row": 499
+    },
+    "message": "Private member accessed: `_digest`",
+    "name": "private-member-access",
+    "noqa_row": 499,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 507
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 507
+    },
+    "message": "Private member accessed: `_publication`",
+    "name": "private-member-access",
+    "noqa_row": 507,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 507
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 32,
+      "row": 507
+    },
+    "message": "Private member accessed: `_cut`",
+    "name": "private-member-access",
+    "noqa_row": 507,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 511
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\store\\repos\\paper.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 511
+    },
+    "message": "Private member accessed: `_physical_result`",
+    "name": "private-member-access",
+    "noqa_row": 511,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 66,
+      "row": 140
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\sys\\service\\paper_runtime.py",
+    "fix": null,
+    "location": {
+      "column": 55,
+      "row": 140
+    },
+    "message": "Private member accessed: `_owner`",
+    "name": "private-member-access",
+    "noqa_row": 140,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 66,
+      "row": 152
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\sys\\service\\paper_runtime.py",
+    "fix": null,
+    "location": {
+      "column": 55,
+      "row": 152
+    },
+    "message": "Private member accessed: `_owner`",
+    "name": "private-member-access",
+    "noqa_row": 152,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 62,
+      "row": 155
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\sys\\service\\paper_runtime.py",
+    "fix": null,
+    "location": {
+      "column": 46,
+      "row": 155
+    },
+    "message": "Private member accessed: `_capture`",
+    "name": "private-member-access",
+    "noqa_row": 155,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  }
+]

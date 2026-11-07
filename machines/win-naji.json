@@ -11,9 +11,9 @@
   "sync-backup/win-naji/c85-pr49-ws",
   "sync-backup/win-naji/c85-pr52",
   "sync-backup/win-naji/c85-pr69-uid",
-  "sync-backup/win-naji/claude/p5-web-pins-hold",
   "sync-backup/win-naji/codex/p6-native-validation-retained",
   "sync-backup/win-naji/diag/dbw-local",
+  "sync-backup/win-naji/dsa-review-fix",
   "sync-backup/win-naji/e12-fix-r18",
   "sync-backup/win-naji/e13-fix",
   "sync-backup/win-naji/e16-fix",
@@ -270,6 +270,7 @@
   "sync-backup/win-naji/worktree-wf_cdbf6774-8c9-8",
   "sync-backup/win-naji/worktree-wf_cdbf6774-8c9-9",
   "sync-backup/win-naji/worktree-wf_d074d50c-3cb-1",
+  "sync-backup/win-naji/worktree-wf_d074d50c-3cb-3",
   "sync-backup/win-naji/worktree-wf_e06817c7-b00-1",
   "sync-backup/win-naji/worktree-wf_e896ab1d-cf7-1",
   "sync-backup/win-naji/worktree-wf_e896ab1d-cf7-2",
@@ -281,7 +282,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "f2f1ef691afaff3a5d67992d377454009d872d8a",
+ "commit": "53aa97b51be1fc819e2fa98fd38597f54d7ae5de",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -58677,6 +58678,186 @@
   {
    "bytes": 7211,
    "path": "cache/continuation-20261024/linux-archives/P5-E15-TYPED-CODEC-INVERSE-REPAIR-SOURCE-20261029/source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 13090022,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/frozen.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 475,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/deploy/router/bootstrap.toml",
+   "reason": "secret name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 14025,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 57825,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/continuation-20261024/linux-archives/P5-E17-B975-20261107/source/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
   },
   {
@@ -133650,14 +133831,19 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 12994064,
-   "path": "cache/hist227/query-h1/current.zip",
+   "bytes": 13006010,
+   "path": "cache/hist227/query-first17/current.zip",
    "reason": "excluded suffix"
   },
   {
-   "bytes": 709,
-   "path": "cache/hist227/query-h1/h/run.log",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 13018334,
+   "path": "cache/hist227/query-first18/current.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 12994064,
+   "path": "cache/hist227/query-h1/current.zip",
+   "reason": "excluded suffix"
   },
   {
    "bytes": 0,
@@ -135582,6 +135768,11 @@
   {
    "bytes": 0,
    "path": "cache/import-linter/",
+   "reason": "excluded directory"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/integration/watch-inbox-ack-repair-20261107/host-control/client/.git/",
    "reason": "excluded directory"
   },
   {
@@ -199265,14 +199456,9 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 9421,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/guard_consumer_methods.txt",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 5590,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-query-publication-producer-v1/QUERY_PREPARATION_ABI.json",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 13006010,
+   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-query-publication-producer-v1/SOURCE_CHECKPOINT.zip",
+   "reason": "excluded suffix"
   },
   {
    "bytes": 12524566,
@@ -216223,6 +216409,26 @@
    "bytes": 31162,
    "path": "cache/p6-full-closure/p5-native-order-machine-20261106/source-ready-v2/hyg2-parent-integration/test_app.py.stage3",
    "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 13090022,
+   "path": "cache/p6-full-closure/p5-native-order-machine-20261106/source-ready-v2/runtime-composition-next/e17-delivery-integration-20261107/native-first10/frozen-source/frozen.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 475,
+   "path": "cache/p6-full-closure/p5-native-order-machine-20261106/source-ready-v2/runtime-composition-next/e17-delivery-integration-20261107/native-first10/frozen-source/source/deploy/router/bootstrap.toml",
+   "reason": "secret name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/p6-full-closure/p5-native-order-machine-20261106/source-ready-v2/runtime-composition-next/e17-delivery-integration-20261107/native-first10/frozen-source/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/p6-full-closure/p5-native-order-machine-20261106/source-ready-v2/runtime-composition-next/e17-delivery-integration-20261107/native-first10/frozen-source/source/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
   },
   {
    "bytes": 50668,
@@ -274978,32 +275184,10 @@
    "bytes": 0,
    "path": "cache/verify/__pycache__/",
    "reason": "excluded directory"
-  },
-  {
-   "bytes": 1258,
-   "path": "wf/claude-85437152/inbox/inbox_new.txt",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 1230,
-   "path": "wf/claude-85437152/inbox/seen.txt",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 28090,
-   "path": "wf/codex-01a187fc/inbox/inbox_new.txt",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 1538,
-   "path": "wf/codex-01a187fc/inbox/seen.txt",
-   "reason": "ChangedWhileReadingError"
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/claude/p5-web-pins-hold",
-  "sync-wip/win-naji/codex/p5-native-async-publication",
-  "sync-wip/win-naji/codex/p5-native-reconciliation-runtime",
+  "sync-wip/win-naji/codex/p5-native-paper-issuer",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
@@ -275012,7 +275196,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "f2f1ef691afaff3a5d67992d377454009d872d8a",
+   "commit": "53aa97b51be1fc819e2fa98fd38597f54d7ae5de",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -275407,10 +275591,22 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-train6d"
   },
   {
+   "branch": "claude/train-20261107e",
+   "commit": "f8bc009c9bfd27b12bff62c42cf313e5f14567ad",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-train6e"
+  },
+  {
    "branch": "",
    "commit": "0c1fbe40193a317bcb88711fe1d15d78f2905f52",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-trial5"
+  },
+  {
+   "branch": "",
+   "commit": "d14fad0c886c289993da2d5735c96ab9da907333",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-webpins"
   },
   {
    "branch": "codex/kr1-risk-recovery",
@@ -275683,6 +275879,12 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-control-prefix-integration"
   },
   {
+   "branch": "codex/p5-durable-metadata-frame",
+   "commit": "bed6376ec267f2cc831cf261633d8231775fab0b",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-durable-metadata-frame"
+  },
+  {
    "branch": "codex/p5-engine-async-composition",
    "commit": "c20b0053de2330c00c3c17d6b870d33850fac953",
    "dirty": false,
@@ -275696,14 +275898,14 @@
   },
   {
    "branch": "codex/p5-live-runtime-inputs",
-   "commit": "eec49929e74bd31071ec933ae2186ae0fa3ce055",
+   "commit": "b626096b38dbdcd3af238d9e76c4754ac59c4133",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs"
   },
   {
    "branch": "codex/p5-native-async-publication",
-   "commit": "529d041edcdd25f0400bee8c4499d76f58bdf6bd",
-   "dirty": true,
+   "commit": "fb29ff70b1ffe2a29028356a4c97b7813d0734ec",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-async-publication"
   },
   {
@@ -275732,8 +275934,8 @@
   },
   {
    "branch": "codex/p5-native-paper-issuer",
-   "commit": "03269f49401927660b28822c8804c7545db706f9",
-   "dirty": false,
+   "commit": "5a0fd997cbcfaa647bad2e5eef2a0c5cc54fcc52",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer"
   },
   {
@@ -275749,9 +275951,15 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-protection-adjustment-lineage"
   },
   {
+   "branch": "codex/p5-native-query-publication",
+   "commit": "facd48c5de2951c92dd6a4a835c0df3ad2056482",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-query-publication"
+  },
+  {
    "branch": "codex/p5-native-reconciliation-runtime",
-   "commit": "28e3ef69067d2df06c06fe35d3aef3a32ff58e50",
-   "dirty": true,
+   "commit": "0f82fa084e6c02c94b96231637284e1f73fc404b",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime"
   },
   {
@@ -276416,8 +276624,8 @@
   },
   {
    "branch": "claude/p5-web-pins-hold",
-   "commit": "f2f1ef691afaff3a5d67992d377454009d872d8a",
-   "dirty": true,
+   "commit": "54acf19a7c0b397fbb450077c8c35268ead0b481",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_40fa4443-24e-1"
   },
   {
@@ -276917,6 +277125,12 @@
    "commit": "ed4fc8d80b01356360a5b5cd74775df57fb7ef45",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_d074d50c-3cb-1"
+  },
+  {
+   "branch": "dsa-review-fix",
+   "commit": "4bb6e00a262f1ce563fe9786a157b11056a730b6",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_d074d50c-3cb-3"
   },
   {
    "branch": "claude/p5-si8-page",

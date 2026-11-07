@@ -1,0 +1,38 @@
+{
+  "source": "f8bc009c9bfd27b12bff62c42cf313e5f14567ad",
+  "receipt_sha256": "5b4a1297860557c413ac860ee16e418eaa50382eddb288d74570decfc12309d7",
+  "summary_sha256": "f651db8a3dd8079fe647d22db7f0fd584cdddcfa9927af89023fde41c23957c5",
+  "qualification": "BOUNDED_NATIVE_DELTA_GREEN_1449",
+  "strict_report": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 1449
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "pack": {
+    "files": 2211,
+    "directories": 202,
+    "skipped": 0,
+    "refused": {}
+  },
+  "router": {
+    "run": "/data/test-runs/train6e-delta-arm-20261107T113029Z",
+    "stale_lock": "",
+    "swept": [],
+    "host": "root@172.31.0.3",
+    "removed": true
+  },
+  "summary_head_unknown_retained": "unknown",
+  "exact_source_authority": "contemporaneous clean before/after wrapper",
+  "review": "Root read exact d14fad0c8 vs021 test diff, original PC2-12 plan, both actual diagnostic drivers/logs, A/B1915 source receipts, all four CPU5.2ms/GIL-heldsleep6ms mutant failures. Accept bounded decoder-work oracle disposition; no product Clock/latency threshold changed.",
+  "limitations": [
+    "Adjusted decoder interval is wall less measured kernel run-queue delay, not a raw end-to-end latency acceptance metric.",
+    "Actual original TRAIN6D cause remains matched signature, not proved sole cause; WSL host steal remains possible and full gates run quiet.",
+    "Test-only scheduler accounting grants no product host-timer/custody authority and does not waive CLK-1 or raw SI5/SI10 latency gates.",
+    "TRAIN6E full gate still RUNNING; per-head merge ACK WAIT."
+  ]
+}

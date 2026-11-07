@@ -1,0 +1,40 @@
+{
+ "label": "P5-E17-INPUTS-10-B975-B-20261107",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-07T11:39:08.775425+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 234580,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 32.2,
+   "tail": "{\"files\": 2496, \"directories\": 203, \"skipped\": 0}",
+   "files": 2496,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 26.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 10
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

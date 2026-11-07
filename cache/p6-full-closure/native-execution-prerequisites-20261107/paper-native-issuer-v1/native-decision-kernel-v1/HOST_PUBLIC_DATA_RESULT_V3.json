@@ -1,0 +1,11 @@
+{
+  "scope": "HOST_PUBLIC_DATA_ONLY_NOT_NATIVE_OR_ACCEPTANCE; original establish_restored uses explicit reconciled DATA, not native S9 proof",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\paper-native-issuer-v1\\native-decision-kernel-v1\\HOST_PUBLIC_DATA_KERNEL_V3.py\", line 37, in <module>\n    result=prepare_native_paper_decision(before,unit,source,parent=parent)\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\native_paper.py\", line 418, in prepare_native_paper_decision\n    candidate, result = _decision_candidate(base, parts)\n                        ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\memory_store.py\", line 1788, in _decision_candidate\n    _receipt(receipt) if state_copy is None else _receipt(receipt, state_copy=state_copy),\n    ~~~~~~~~^^^^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\memory_store.py\", line 917, in _receipt\n    tuple(\n    ^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\memory_store.py\", line 918, in <genexpr>\n    _state(state) if state_copy is None else state_copy(state)\n    ~~~~~~^^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src\\trader\\risk\\memory_store.py\", line 527, in _state\n    raise InvalidCommit(\"memory cannot establish a restored durable baseline\")\ntrader.risk.memory_store.InvalidCommit: memory cannot establish a restored durable baseline\n",
+  "source_before_after": {
+    "src/trader/risk/native_paper.py": "baaef1d2be9ea7e0d1253720252cc55f7c03944624441936d43a189dfe1ef528",
+    "src/trader_domain/risk_verify.py": "9ca7dc7d85fd8ac00a64948b68808604254f0a128c606ff94604684d4d43ac49"
+  },
+  "native_executed": false
+}

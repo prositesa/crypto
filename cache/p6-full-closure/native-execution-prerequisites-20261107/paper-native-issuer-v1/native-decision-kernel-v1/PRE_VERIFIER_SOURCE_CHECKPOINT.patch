@@ -1,0 +1,351 @@
+diff --git a/src/trader/risk/native_paper.py b/src/trader/risk/native_paper.py
+index 2e0ce0d1a..7befa78bb 100644
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -32,16 +32,32 @@ from trader.risk.durable_state import (
+ )
+ from trader.risk.memory_store import (
+     AnchoredDecision,
++    CashBudgetRejected,
++    Committed,
+     DecisionReceipt,
+     InvalidCommit,
++    MemoryRiskRepository,
++    PreparedDecision,
++    RecheckRequest,
+     RequestKey,
++    Stale,
+     _Book,
++    _decision_candidate,
++    _decision_parts,
++    _executable_context_kernel,
+     _ledger,
++    _prior_receipt,
++    _receipt,
++    _replayed_context,
++    _request,
+     _Root,
++    _stamp,
+ )
+ from trader.risk.replay_scope import _snapshot_replay_scope
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+-from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_inputs import NativePaperSourceV2
++from trader_domain.risk_intent import IntentEffect, RiskBook
++from trader_domain.risk_replay import DecisionContextV3
+ 
+ if TYPE_CHECKING:
+     from trader_domain.risk_reservations import ReservationLedger
+@@ -309,3 +325,117 @@ class PaperRiskGraph:
+         data = _root_bytes(value)
+         decode_paper_root(data)
+         return data
++
++
++@dataclass(frozen=True, slots=True)
++class PaperDecisionCalculation:
++    """Original calculated successor DATA; not an issued or committed native receipt."""
++
++    before: _Root
++    after: _Root | None
++    result: Committed | Stale | CashBudgetRejected
++    step: bytes | None
++
++
++def prepare_native_paper_decision(  # noqa: C901, PLR0912 -- One closed native source/original request/context calculation; no publication.
++    base: _Root, unit: PreparedDecision, source: NativePaperSourceV2, *, parent: str
++) -> PaperDecisionCalculation:
++    """Recalculate against the native owner's actual current root/source inside its FULL unit.
++
++    The caller must supply these from the ORIGINAL paper.db owner and revalidate
++    its physical publication. This pure function cannot install a root or mint a
++    prepared-entry lease. Memory and LIVE entrypoints are deliberately unchanged.
++    """
++    book = _paper_root_book(base)
++    if (
++        type(unit) is not PreparedDecision
++        or type(source) is not NativePaperSourceV2
++        or source.recheck is not None
++        or source.risk_revision != book.revision
++        or source.risk_audit_head != base.head
++        or source.reservation_ledger != book.ledger
++        or not _digest_text(parent)
++    ):
++        raise InvalidCommit("native PAPER current source/root association changed")
++    request, key, content = _request(unit.request)
++    if key[0] is not RiskBook.PAPER:
++        raise InvalidCommit("native PAPER decision names another book")
++    previous = MemoryRiskRepository._find(base, key, content)  # noqa: SLF001 -- Original exact request identity algorithm.
++    if previous is not None:
++        return PaperDecisionCalculation(
++            base, None, Committed(_receipt(previous), duplicate=True), None
++        )
++    expected = _stamp(unit.expected)
++    current = MemoryRiskRepository._current(base, RiskBook.PAPER)  # noqa: SLF001 -- Original admission stamp algorithm.
++    if expected.book is not RiskBook.PAPER:
++        raise InvalidCommit("native PAPER decision stamp names another book")
++    if expected != current:
++        return PaperDecisionCalculation(base, None, Stale(current), None)
++    parts = _decision_parts(base, unit, request, key, content, expected)
++    executable = parts.answer.verdict.effect is IntentEffect.RISK_INCREASING and (
++        parts.answer.approval is not None or parts.answer.protection_approval is not None
++    )
++    binding = parts.binding
++    if binding is None:
++        if executable:
++            raise InvalidCommit("native PAPER executable decision requires original full context")
++    else:
++        final = parts.records[-1]
++        if binding.record_hash != final.record_hash:
++            raise InvalidCommit("native PAPER context names another final record")
++        context = _replayed_context(binding, final, parts.answer)
++        if type(context) is not DecisionContextV3:
++            raise InvalidCommit("native PAPER decision requires its original v3 context")
++        supplied = context.payload.decision.inputs.native_paper
++        if type(supplied) is not NativePaperSourceV2 or (
++            canonical_bytes(supplied.model_dump(exclude={"recheck"}))
++            != canonical_bytes(source.model_dump())
++        ):
++            raise InvalidCommit("native PAPER decision changes its current physical source")
++        view = supplied.recheck
++        if isinstance(request, RecheckRequest):
++            prior = _prior_receipt(base, request, content)
++            if prior is None:
++                raise InvalidCommit("native PAPER recheck lacks its original committed receipt")
++            approval = prior.answer.approval
++            if approval is not None and approval.reservation_id is not None:
++                if (
++                    view is None
++                    or view.prior_answer != prior.answer
++                    or view.prior_record.to_json() != prior.records[-1].to_json()
++                ):
++                    raise InvalidCommit("native PAPER recheck changes its original receipt pair")
++            elif view is not None:
++                raise InvalidCommit("native PAPER recheck invents an original reservation")
++        elif view is not None:
++            raise InvalidCommit("native PAPER evaluation cannot carry a recheck view")
++        if supplied.evaluation_ledger != parts.prior:
++            raise InvalidCommit("native PAPER context differs from original supersession ledger")
++        if executable:
++            _executable_context_kernel(
++                context, binding, final, parts.answer, parts.states, parts.prior, parts.ledger
++            )
++    candidate, result = _decision_candidate(base, parts)
++    step = None if candidate is None else encode_paper_step(base, candidate, parent)
++    return PaperDecisionCalculation(base, candidate, result, step)
++
++
++@dataclass(frozen=True, slots=True)
++class NativePaperRestoreData:
++    """One original committed startup capture; its shape never establishes ownership."""
++
++    risk_snapshot: bytes
++    source: NativePaperSourceV2
++
++    def __post_init__(self) -> None:
++        if type(self.risk_snapshot) is not bytes or type(self.source) is not NativePaperSourceV2:
++            raise InvalidCommit("native PAPER restore requires exact original model DATA")
++        restored = decode_paper_root(self.risk_snapshot)
++        book = restored.financial.books[0]
++        if (
++            self.source.recheck is not None
++            or self.source.risk_revision != book.revision
++            or self.source.risk_audit_head != restored.financial.head
++            or self.source.reservation_ledger != book.ledger
++        ):
++            raise InvalidCommit("native PAPER restore risk/source coordinates differ")
+diff --git a/src/trader/store/repos/paper.py b/src/trader/store/repos/paper.py
+index 2fa82aa44..3794bc37d 100644
+--- a/src/trader/store/repos/paper.py
++++ b/src/trader/store/repos/paper.py
+@@ -37,6 +37,7 @@ from decimal import Decimal
+ from hashlib import sha256
+ from typing import TYPE_CHECKING, Final
+ 
++from trader.risk.native_paper import NativePaperRestoreData
+ from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+ from trader.store.migrate import require_full
+ from trader.store.repos import paper_delta
+@@ -661,6 +662,31 @@ class PaperRepository:
+ 
+     # -- reads -----------------------------------------------------------------------
+ 
++    def restore_native_risk(self) -> NativePaperRestoreData:
++        """One off-loop actual paper.db capture, never a full ROOT per event."""
++        try:
++            get_running_loop()
++        except RuntimeError:
++            pass
++        else:
++            raise RepositoryError("PAPER_NATIVE_RESTORE_WORKER_REQUIRED")
++
++        def restore(writer: WriterConnection) -> NativePaperRestoreData:
++            if writer.transaction_active:
++                raise RepositoryError("PAPER_NATIVE_COMMITTED_SNAPSHOT_REQUIRED")
++            before = self._fingerprint(writer)
++            self._sync(writer, self._financial_scopes)
++            if self._risk is None or self._financial_cut is None:
++                raise RepositoryError("PAPER_NATIVE_RISK_OWNER_NOT_BOUND")
++            risk = self._risk.restore_snapshot(writer)
++            source = self._risk.capture_source(writer, self._financial_cut)
++            if self._fingerprint(writer) != before:
++                self._trust = None
++                raise AuditIntegrityError("PAPER_NATIVE_RESTORE_CAPTURE_CHANGED")
++            return NativePaperRestoreData(risk, source)
++
++        return self.owner.call(restore)
++
+     def native_risk_source(self) -> NativePaperSourceV2:
+         """Capture only actual audited economic/risk roots in the same Writer view."""
+         try:
+diff --git a/src/trader/store/repos/paper_risk.py b/src/trader/store/repos/paper_risk.py
+index ef76db889..a611c2bbb 100644
+--- a/src/trader/store/repos/paper_risk.py
++++ b/src/trader/store/repos/paper_risk.py
+@@ -592,6 +592,17 @@ class PaperRiskRepository:
+             graph.commit(prepared, raw)
+             self._risk_graph = graph
+ 
++    def restore_snapshot(self, writer: WriterConnection) -> bytes:
++        """Complete graph only for the original owned startup/restart operation."""
++        self._home(writer)
++        if writer.transaction_active:
++            raise RepositoryError("PAPER_NATIVE_COMMITTED_SNAPSHOT_REQUIRED")
++        self.check_complete(writer)
++        graph = self._risk_graph
++        if graph is None or self._publication is None:
++            raise RepositoryError("PAPER_NATIVE_RISK_GENESIS_MISSING")
++        return graph.snapshot()
++
+     def capture_source(
+         self, writer: WriterConnection, cut: PaperFinancialCut
+     ) -> NativePaperSourceV2:
+diff --git a/tests/unit/risk/test_paper_native_issuer.py b/tests/unit/risk/test_paper_native_issuer.py
+index d4b04a1ff..32af2aac6 100644
+--- a/tests/unit/risk/test_paper_native_issuer.py
++++ b/tests/unit/risk/test_paper_native_issuer.py
+@@ -17,12 +17,22 @@ from tests.unit.risk.test_paper_native_context import (
+ )
+ from tests.unit.risk.test_paper_native_inputs import native_source
+ from trader.risk.cash import opening_cash_requirement_from_context
+-from trader.risk.memory_store import InvalidCommit, _Book, _Root
++from trader.risk.memory_store import (
++    AdmissionStamp,
++    Committed,
++    ContextBinding,
++    EvaluationRequest,
++    InvalidCommit,
++    PreparedDecision,
++    _Book,
++    _Root,
++)
+ from trader.risk.native_paper import (
+     PaperRiskGraph,
+     decode_paper_step,
+     encode_paper_root,
+     encode_paper_step,
++    prepare_native_paper_decision,
+     replay_paper_step,
+ )
+ from trader.risk.reservations import reservation_spec_from_context
+@@ -47,7 +57,13 @@ from trader_domain.risk_ceilings import (
+ from trader_domain.risk_inputs import NativePaperRecheckData, NativePaperSourceV2, RiskInputs
+ from trader_domain.risk_intent import RiskBook
+ from trader_domain.risk_ports import GateAnswer
+-from trader_domain.risk_reservations import ReservationLedger, empty_ledger, reserve, revoke
++from trader_domain.risk_reservations import (
++    ReservationLedger,
++    empty_ledger,
++    reservation_views,
++    reserve,
++    revoke,
++)
+ from trader_domain.venue_models import VenueScope
+ 
+ 
+@@ -526,3 +542,85 @@ def test_recheck_original_seal_is_checked_and_cannot_be_an_exclusion_flag() -> N
+             view.model_dump() | {"excluded_id": "caller-data"}, strict=True
+         )
+     assert "recheck" not in base.model_dump()
++
++
++def _native_decision_calculation_data() -> tuple[_Root, PreparedDecision, NativePaperSourceV2]:
++    """Pure DATA, not a native owner or a durable prepared-entry lease."""
++    before = _paper_graph_data()
++    source = _source()
++    supplied = paper_native_case(source.economic_source)
++    projection = native_paper_projection(source)
++    inputs = RiskInputs.model_validate(
++        supplied[1].model_dump()
++        | {
++            "native_paper": source,
++            "accounts": projection.accounts,
++            "reservations": reservation_views(projection.reservation_ledger).views,
++        },
++        strict=True,
++    )
++    guard = native_paper_guard_facts(source, None)
++    original_origin = supplied[5].guard_origin
++    assert original_origin is not None
++    origin = type(original_origin).model_validate(
++        original_origin.model_dump() | {"virtual_account_hash": guard.virtual_account_hash}, strict=True)
++    policy = replace(supplied[5], guard=guard, guard_origin=origin)
++    context = native_context((supplied[0], inputs, supplied[2], supplied[3], supplied[4], policy))
++    answer = context.replay(**anchors(context)).answer
++    record = context.cited_record()
++    spec = reservation_spec_from_context(context.to_bytes(), **anchors(context))
++    ledger = reserve(before.books[RiskBook.PAPER].ledger, spec).ledger
++    unit = PreparedDecision(
++        EvaluationRequest(supplied[0]),
++        AdmissionStamp(RiskBook.PAPER, 0, before.head),
++        answer,
++        (),
++        (record,),
++        ContextBinding(
++            context.to_bytes(),
++            context.context_hash,
++            context.payload.release_sha256,
++            record.record_hash,
++        ),
++        spec,
++        ledger,
++    )
++    return before, unit, source
++
++
++def test_native_paper_calculation_uses_original_context_cash_and_bounded_step_only() -> None:
++    before, unit, source = _native_decision_calculation_data()
++    parent = sha256(encode_paper_root(before)).hexdigest()
++    calculated = prepare_native_paper_decision(before, unit, source, parent=parent)
++    assert calculated.before is before
++    assert isinstance(calculated.result, Committed)
++    assert calculated.after is not None
++    assert calculated.step is not None
++    assert before.books[RiskBook.PAPER].revision == 0
++    assert calculated.after.books[RiskBook.PAPER].revision == 1
++    assert calculated.result.receipt.cash is not None
++    assert calculated.result.receipt.context is not None
++    assert calculated.result.receipt.answer == unit.answer
++    replayed = replay_paper_step(before, calculated.step, parent)
++    assert encode_paper_root(replayed) == encode_paper_root(calculated.after)
++    assert replayed.clock is before.clock
++    assert replayed.market is before.market
++
++
++@pytest.mark.parametrize("changed", ["revision", "head", "book", "memory"])
++def test_native_paper_calculation_refuses_foreign_root_or_current_source(changed: str) -> None:
++    before, unit, source = _native_decision_calculation_data()
++    if changed == "revision":
++        source = NativePaperSourceV2.model_validate(
++            source.model_dump() | {"risk_revision": 1}, strict=True
++        )
++    elif changed == "head":
++        source = NativePaperSourceV2.model_validate(
++            source.model_dump() | {"risk_audit_head": "f" * 64}, strict=True
++        )
++    elif changed == "book":
++        unit = replace(unit, expected=replace(unit.expected, book=RiskBook.LIVE))
++    else:
++        before = _repo(_case())._capture_root()
++    with pytest.raises(InvalidCommit):
++        prepare_native_paper_decision(before, unit, source, parent="a" * 64)

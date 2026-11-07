@@ -1,0 +1,52 @@
+{
+  "scope": "Precise async actual Source2 consumer request; no await hooks edited yet",
+  "actual_calls": [
+    {
+      "path": "src/trader/risk/inputs.py",
+      "node": "RiskCollector._collect",
+      "line": 1577,
+      "call": "projection = self._capture_native_paper(book)"
+    },
+    {
+      "path": "src/trader/risk/inputs.py",
+      "node": "RiskCollector.collect_book",
+      "line": 1748,
+      "call": "native = self._capture_native_paper(book)"
+    },
+    {
+      "path": "src/trader/risk/inputs.py",
+      "node": "RiskCollector._capture_native_paper",
+      "line": 1782,
+      "current": "synchronous reader.capture_source() then original native_paper_projection"
+    }
+  ],
+  "proposed_abi": {
+    "native_repository": "NativePaperRiskRepository.capture_source_async(expected: AdmissionStamp) -> NativePaperSourceV2",
+    "publisher": "sealed same actual runtime Source work retains root pointer/expected stamp/original Task/Clock/settings+configuration identity before first await; performs actual PaperRepository.native_risk_source on original retained job",
+    "collector": "await _capture_native_paper(book, expected) at the two existing async callsites; helper exact NativePaperRiskRepository branch awaits its actual producer; old non-native/v1 reader branch calls ORIGINAL sync capture_source unchanged",
+    "protocol": "NativePaperReader existing public v1 sync API/body unchanged; no generic asynchronous DTO reader needed; actual native repository exact type must be added to original is_native_repository helper only after concrete owner exists"
+  },
+  "deadline_contract": {
+    "existing_caller_has_no_absolute_deadline_argument": true,
+    "proposal_for_root_disposition": "same actual native runtime captures registered exec.journal.db_timeout_ms (original default500) once into Source work before first await; no new default/raised budget/report_wait substitution; no renewal after queue/await",
+    "pending": "bounded caller observation; same original read job/borrowed owner retained to actual completion/reap, result of canceled/expired/foreign pass discarded, no duplicate capture/read donation",
+    "financial_to_stage_a": "same exact captured Source2 retained across subsequent read/StageA; original cut UTC/asof preserved. StageA uses actual clock, never copied cut UTC. Original cash same-epoch eligibility remains and addback stays refused/conservative when unavailable"
+  },
+  "custody_after_await": [
+    "same actual original Task and native runtime/repository",
+    "same immutable native root pointer and expected stamp/current configuration owner",
+    "same Store native backend/writer/Clock identities and source method code",
+    "same actual source work/cut and original native publication generation",
+    "no new GET/pool/cache/healthy or ready flag"
+  ],
+  "risk_layer": "No Sys/Store imports. Concrete native repository +sealed actual publisher follows original native binding boundary.",
+  "unresolved": "Root disposition of exact read-budget loan and native source branch before editing. Actual configuration/fee owner branch remains separately requested.",
+  "pins": {
+    "src/trader/risk/inputs.py": "6e31a9e9e7e56e2a31e3816bb45f21a0edef00503de0565528a45561dd365dcd",
+    "src/trader_domain/risk_ports.py": "756ee345ff834bb55ccffbb4dc2c0eecbf409e435f483bd6bfef25222d3ab347",
+    "src/trader/risk/native_paper.py": "d63c54c2001e2524cf8a450ef1ccb1c830dccf5ba67d92375cf4f58ee0b8db1a",
+    "src/trader/risk/paper_financial.py": "baeb20de8865f578f7b6ad88055cc0023605ff2fe4df1de159ced815019403b7",
+    "src/trader/store/repos/paper.py": "d3b08a678297d93f6b71426c8a36740336307f8ef7604e5604a84bcf78fa0aab"
+  },
+  "native_executed": false
+}

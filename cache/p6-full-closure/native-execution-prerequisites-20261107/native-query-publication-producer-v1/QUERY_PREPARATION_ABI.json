@@ -1,0 +1,62 @@
+{
+  "status": "Exact two-method ABI and SAME-FULL ordering agreed with P6 and Root before product edits; current H1-H5 baseline running.",
+  "base": "d6dc7bc9c48623dbc7c449dc8eae9ee572d73826",
+  "producer": "trader.execution.oms.OMS",
+  "prepare": "prepare_reconciliation(financial_before: str, local: ReconLocalState, read: ReadSet, policy: ReconPolicy, verdicts: ReconVerdicts, orders: tuple[ReconOrderData, ...], receptions: tuple[NativeQueryFillReception, ...]) -> NativeReconPreparation",
+  "pending": "reconciliation_pending(writer: WriterConnection, before: str, candidates: tuple[bytes, ...], prepared: NativeReconPreparation) -> None",
+  "native_wrapper": {
+    "prepared": "Read-only PreparedReconPublication, canonical DATA copy at .data as in existing original API.",
+    "private_retained_inputs": "Exact original OMS, WriterThread, same Clock, immutable native SQL anchors and exact captured receptions. Private issuer seal is preparation provenance only, not actual pass or permission authority.",
+    "source_binding": "P6 Source must retain the SAME wrapper and wrapper.prepared in its actual captured pass lease, authenticated against original Task/reader/result/ReadSet/current account/Store before entry into the FULL callback. Reconstructed DATA is not original owner identity."
+  },
+  "same_FULL_order": [
+    "Source verifies actual original captured pass, current financial predecessor, current account/Store and native Writer ownership.",
+    "Source owns original Writer callback/require_full/transaction. OMS reconciliation_pending refuses outside an existing active transaction and never opens or commits another transaction.",
+    "OMS revalidates native financial and order/fill/reservation anchors and writes original QUERY evidence, exact fill rows and original pure reservation lifecycle effects. Machine advancement cannot occur yet: its original _advance_pending independently verifies the final financial head.",
+    "Source applies real positions/absence/quarantine/checkpoint state.",
+    "Source invokes RiskPublicationRepository.complete_reconciliation_pending on the SAME before/candidates and wrapper.prepared.data; final physical ledger is checked once after all original per-step pure math/parent checks.",
+    "After financial completion, Source invokes SAME actual captured OMS._advance_machine(writer,key,before,evidence) for each exact prepared QUERY order, preserving original PRIMARY/LIVE vs SYSTEM routing. Source checks native OMS identity and original bound method identity. No copied conditional or provisional financial proof.",
+    "Source writes final full-pass marker. Any failure rolls back ALL preceding effects; no bool return or DTO can authorize restoration."
+  ],
+  "original_algorithms": [
+    "Use apply_evidence(before, original QUERY OrderEvidence) and require exact proposed after; never fabricate STREAM OrderEvent or inject private machine state.",
+    "Reuse original apply_reservation_fill / confirm_terminal / mark_unknown and native _current/_reservation/_updated_row/_state_payload/_same_fill/keep_pending/note_pending/_advance_machine mechanisms. Do not copy price/risk arithmetic or weaken original STREAM producer.",
+    "Each original VenueFill preserves exact price, quantity, signed commission, asset, realized PnL and exchange event time. All newly materialized unique fills must account for the exact query cumulative delta; absent/inconsistent facts stay HELD.",
+    "Existing scoped fill identity deduplication uses actual audited SQL FillRow equality; changed same identity refuses. Captured original received monotonic time/boot are never reconstructed from current time.",
+    "QUERY evidence note and fill causal audit must bind the actual native row and original captured query-fill reception. P6 owns the matching inventory/first-fill/protection consumer extension, which currently accepts STREAM only."
+  ],
+  "source_custody_and_limits": [
+    "NativeQueryFillReception from trader.store.repos.recon_runtime is existing L1 DATA, not an authority capability. Layer has no OMS import cycle.",
+    "The original Source private _NativeFillReceipt authenticates exact Task/reader/result immediately after original await; helper cannot replace that provenance with a hash or native-looking dataclass.",
+    "No network request, new default, deadline renewal, schema/table, standalone transaction, Writer, fallback, financial approval or real account credential is introduced.",
+    "Production-sized read and actual retained worker/caller acceptance remain distinct from functional test waits. No current H1-H5 or phase GREEN is inferred from earlier component passes.",
+    "Reservation-bound normal Order QUERY producer is this bounded delivery. No native SYSTEM/ALGO reservation is invented, no global gate is added to risk reduction, and missing SYSTEM/ALGO native financial producer remains an explicit overall QUERY/Phase5/6 prerequisite after actual binding audit."
+  ],
+  "meaningful_native_controls_after_source": [
+    "Actual QUERY ACK with no new fill, same FULL without synthetic STREAM.",
+    "Partial QUERY with multiple unique VenueFill rows and exact signed fee/PnL/time preservation; original lifecycle chain and final native ledger agree.",
+    "FILLED or partial terminal QUERY with fill and terminal events in one FULL; unfilled hold release follows original math exactly.",
+    "UNKNOWN/query ambiguity retains holds; missing native unique fills never becomes ACK-only success.",
+    "Duplicate/restart query and repeated exact fill identity produce no duplicate effects or releases; conflicting price/fees/identity refuses.",
+    "Same FULL rollback after OMS, financial and final marker boundaries leaves complete audited SQL unchanged.",
+    "Changed native row/financial predecessor/Writer/Clock/receptions rejects without partial effects. Native wrapper alone is no Source lease."
+  ],
+  "independently_owned": {
+    "E11": [
+      "src/trader/execution/oms.py",
+      "tests/unit/execution/test_native_query_reconciliation.py"
+    ],
+    "P6": "Captured Source/pass/reader provenance; native query-reception inventory/protection; positions/quarantine/checkpoint; financial multi-event completion and account/full publisher.",
+    "Root": "Coordinator, exact scope extensions and integrated nonauthor review."
+  },
+  "query_fill_causal_audit": {
+    "action": "OMS_QUERY_FILL_RECORDED",
+    "payload": "Original _fill_payload plus dispatch_key/effects/order; add query_event_id/query_evidence_json and reception with exact existing trader.native-query-fill-observation.v1 eight fields. FillRow.audit_seq references that same native audit.",
+    "outbox": "EXACT SAME payload bytes as referenced audit, as original read_events requires. Original STREAM payload and parser branch remain unchanged; QUERY-specific parser handles the new closed payload.",
+    "superseded_design": "An early cache proposal used different augmented audit and original-shape outbox body on one audit_seq. Actual read_events source disproves it; no product code or native run used that proposal.",
+    "chronology": "QUERY order observed time and independent original fills received_mono_ns remain distinct; no EventStamp fabrication or restamp."
+  },
+  "whole_batch_validation": "Recompute and validate ALL native OMS/machine/financial/fill/reservation anchors before the first physical effect. Machine _current also calls financial._verified; do not re-enter it after ledger changes before financial completion.",
+  "native_materialization": "Use original keep_pending for the final pure ledger with expected original revision. Its actual contract permits any strictly greater verified ledger revision and preserves immutable event prefix/tombstones; all individual pure lifecycle steps remain in PreparedReconPublication and financial candidate chain. No copied arithmetic or weakened verifier.",
+  "postcommit_check": "Native wrapper invariant checks after genuine COMMIT are seal/canonical bytes/native identity only. Do not re-test old SQL-before anchors or demand old observer freshness after committed truth; Source retains actual physical result separately."
+}

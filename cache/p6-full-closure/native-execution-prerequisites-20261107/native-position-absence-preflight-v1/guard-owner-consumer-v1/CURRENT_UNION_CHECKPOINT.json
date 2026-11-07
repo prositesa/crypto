@@ -1,0 +1,23 @@
+{
+  "head": "e6fbc66760ab382515c56ae6cb9dd544c44a6aaa",
+  "files": {
+    "src/trader/sys/service/recon_runtime.py": "386b064e7cd4ced512d21b4a860a61a4dacb694085d321b65b1c0b3496f1a0f2",
+    "src/trader/store/repos/recon_runtime.py": "57c2b0aa25808e85bd7d9c2a315913770a3e593cf6e9685af8a79d0e386acb98",
+    "tests/unit/service/test_native_recon_adoption.py": "ba2b8b1e6077a944af99f747cf8ee823333047526f86f70b40f6bd83b944f7f8",
+    "src/trader/risk/durable_repository.py": "42be6a09b8aa9748d2bafba8bc69ef4d45000d58a66eb1376bf5afa2993b611a",
+    "tests/unit/risk/test_durable_metadata_frame.py": "bd2d138197ad21f265602d451a421c708dee23e326d0e4f9b9b338b592bc660d"
+  },
+  "source_status": "CLEAN_PUSHED_RUNNING_NOT_READY",
+  "native": "UNRUN_TRAIN6E_HOLD",
+  "next_scope": {
+    "new_source_cases": 12,
+    "metadata_cases": 4,
+    "old_cases": "Only concretely affected scope after execution preflight; no prior6/23/2 replay"
+  },
+  "sync": "4398 terminal1 LOCK_HELD; no retry or override",
+  "full_publisher_dependencies": [
+    "E11 frozen complete QUERY preparation/pending and augmented causal schema",
+    "Source same-FULL composition and true physical postCOMMIT receipt",
+    "Account-only publication after current owner check; committed financial frame survives expired observer"
+  ]
+}

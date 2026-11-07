@@ -1,0 +1,61 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--select",
+      "I",
+      "--fix",
+      "src/trader/risk/native_paper.py",
+      "src/trader/store/repos/paper.py",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader_domain/risk_verify.py",
+      "tests/unit/risk/test_paper_native_issuer.py",
+      "tests/unit/store/test_e4_paper.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "src/trader/risk/native_paper.py",
+      "src/trader/store/repos/paper.py",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader_domain/risk_verify.py",
+      "tests/unit/risk/test_paper_native_issuer.py",
+      "tests/unit/store/test_e4_paper.py"
+    ],
+    "exit": 0,
+    "output": "1 file reformatted, 5 files left unchanged\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/risk/native_paper.py",
+      "src/trader/store/repos/paper.py",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader_domain/risk_verify.py",
+      "tests/unit/risk/test_paper_native_issuer.py",
+      "tests/unit/store/test_e4_paper.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "src/trader/risk/native_paper.py",
+      "src/trader/store/repos/paper.py",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader_domain/risk_verify.py",
+      "tests/unit/risk/test_paper_native_issuer.py",
+      "tests/unit/store/test_e4_paper.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 6 source files\n"
+  }
+]

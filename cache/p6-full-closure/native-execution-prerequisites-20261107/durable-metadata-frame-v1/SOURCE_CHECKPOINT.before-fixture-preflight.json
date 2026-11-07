@@ -1,0 +1,38 @@
+{
+  "status": "SOURCE_WIP_NATIVE_UNRUN",
+  "base": "fee53cbdf081717658fb4c3144a3c13b594e0a12",
+  "source_sha256": {
+    "src/trader/risk/durable_repository.py": "42be6a09b8aa9748d2bafba8bc69ef4d45000d58a66eb1376bf5afa2993b611a",
+    "tests/unit/risk/test_durable_metadata_frame.py": "b860434c896d1f34bdb7e00426504afe40acc76f3e1c3974815c4f2d2a6d92ff"
+  },
+  "changed_existing_methods": [
+    "__init__",
+    "_capture_root",
+    "_capture_published",
+    "financial_digest",
+    "_commit_known_entry",
+    "commit_entry",
+    "commit_fill",
+    "commit_order_outcome",
+    "commit_reconciliation"
+  ],
+  "all_other_existing_methods_ast_exact": true,
+  "new_literal_selectors": [
+    "test_real_clock_metadata_stays_responsive_during_full_publication_after_20000_audit_rows",
+    "test_failed_actual_full_transaction_does_not_publish_candidate_metadata",
+    "test_actual_clock_invalidation_installs_new_root_with_same_finalized_financial_digest",
+    "test_metadata_is_detached_and_external_real_full_winner_still_refuses_stale_owner"
+  ],
+  "observed_static_checks": {
+    "ruff_check": "GREEN2",
+    "ruff_format_check": "GREEN2",
+    "mypy_strict": "GREEN2"
+  },
+  "pre_native_static_repair": "First new-test ruff check flagged TYPE_CHECKING import placement, composite asserts and whole-lifecycle statement count; corrected before any native dispatch, original product source ruff/mypy stayed GREEN.",
+  "native": "UNRUN, no new Docker/native until explicit Claude TRAIN6E terminal/release",
+  "limits": [
+    "Only read-side metadata liveness; original controller write publication can still wait on FULL write lock.",
+    "Original read clone cost retained; 20k fixture is actual Store audit history, not a claim of bounded arbitrary financial ledger cloning.",
+    "Genuine postCOMMIT Source lease, account/entry denial and full reconciliation remain P6 ownership."
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "status": "HOST_WORKFLOW_CONTROLS_GREEN",
+  "source_sha256_before_after": "6fc5a4c3a15477b2ad5d62000299e2be0bcc3c87fa942e22a7514500f6476af1",
+  "actual_local_git": true,
+  "actual_windows_state_lock_two_processes": true,
+  "controls": [
+    "post-read arrival not ACKed",
+    "pending snapshot immutable across newer poll",
+    "concurrent once/ACK never ACKs later message",
+    "changed existing line remains unread",
+    "fetch failure exit2 preserves seen/pending",
+    "show failure exit2 preserves state",
+    "ACK works offline on exact read only",
+    "empty ACK idempotent"
+  ],
+  "observations": [
+    {
+      "args": [
+        "--once"
+      ],
+      "exit": 0,
+      "stdout": "1 new or pending line(s) addressed to Codex/Root:\n- TO CODEX: alpha\nREAD FULL immutable pending snapshot: C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\watch-inbox-ack-repair-20261107\\host-control\\state\\inbox_new.txt\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "--ack"
+      ],
+      "exit": 0,
+      "stdout": "acknowledged exact pending snapshot (1 unread line(s)); later messages stay unread\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "--once"
+      ],
+      "exit": 0,
+      "stdout": "1 new or pending line(s) addressed to Codex/Root:\n- TO ROOT: beta\nREAD FULL immutable pending snapshot: C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\watch-inbox-ack-repair-20261107\\host-control\\state\\inbox_new.txt\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "--once"
+      ],
+      "exit": 0,
+      "stdout": "1 new or pending line(s) addressed to Codex/Root:\n- TO ROOT: beta\nREAD FULL immutable pending snapshot: C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\watch-inbox-ack-repair-20261107\\host-control\\state\\inbox_new.txt\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "--once"
+      ],
+      "exit": 0,
+      "stdout": "1 new or pending line(s) addressed to Codex/Root:\n- FOR CODEX: gamma\nREAD FULL immutable pending snapshot: C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\watch-inbox-ack-repair-20261107\\host-control\\state\\inbox_new.txt\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "--ack"
+      ],
+      "exit": 0,
+      "stdout": "acknowledged exact pending snapshot (1 unread line(s)); later messages stay unread\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "--once"
+      ],
+      "exit": 1,
+      "stdout": "nothing new\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "--ack"
+      ],
+      "exit": 0,
+      "stdout": "nothing pending to acknowledge; no Git snapshot fetched\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "--once"
+      ],
+      "exit": 0,
+      "stdout": "1 new or pending line(s) addressed to Codex/Root:\n- TO CODEX: alpha changed while already read\nREAD FULL immutable pending snapshot: C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\watch-inbox-ack-repair-20261107\\host-control\\state\\inbox_new.txt\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "--once"
+      ],
+      "exit": 2,
+      "stdout": "",
+      "stderr": "inbox git fetch failed (exit 128); no acknowledgement made\n"
+    },
+    {
+      "args": [
+        "--ack"
+      ],
+      "exit": 0,
+      "stdout": "acknowledged exact pending snapshot (1 unread line(s)); later messages stay unread\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "--once"
+      ],
+      "exit": 1,
+      "stdout": "nothing new\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "--once"
+      ],
+      "exit": 2,
+      "stdout": "",
+      "stderr": "inbox git show failed (exit 128); no acknowledgement made\n"
+    }
+  ],
+  "limits": "Workflow host controls only; no Docker, target native, product or whole-phase acceptance.",
+  "preparation": "An attempted multi-operation apply_patch was refused atomically before source change; preserved old source hash stayed a7cab27a. Parsed separate candidate installed by exact-old-hash checked copy."
+}

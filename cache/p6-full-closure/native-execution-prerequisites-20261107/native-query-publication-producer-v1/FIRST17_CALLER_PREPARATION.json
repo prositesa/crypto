@@ -1,0 +1,22 @@
+{
+  "status": "PREPARED_NOT_INVOKED",
+  "source": "facd48c5de2951c92dd6a4a835c0df3ad2056482",
+  "scope": "new17 only",
+  "caller": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\hist227\\query-first17\\run_query17_once.py",
+  "caller_sha256": "9b0a5abdbb479f0ab882239ce4d423b69acf96079e4bd2610ce05cb15b6c594a",
+  "literal_selectors": [
+    "tests/unit/execution/test_native_query_reconciliation.py::test_actual_query_order_and_unique_fills_share_native_financial_full_transaction",
+    "tests/unit/execution/test_native_query_reconciliation.py::test_query_failure_rolls_back_original_order_fill_ledger_audit_and_machine",
+    "tests/unit/execution/test_native_query_reconciliation.py::test_missing_unique_query_fills_refuses_before_any_native_effect",
+    "tests/unit/execution/test_native_query_reconciliation.py::test_query_same_trade_with_changed_price_cannot_rewrite_original_native_fill",
+    "tests/unit/execution/test_native_query_reconciliation.py::test_existing_full_transaction_and_exact_original_oms_are_required",
+    "tests/unit/execution/test_native_query_reconciliation.py::test_query_fill_can_be_retained_by_later_original_stream_without_repeating_effects",
+    "tests/unit/execution/test_native_query_reconciliation.py::test_second_actual_query_retains_unique_fill_rows_cash_and_original_reception",
+    "tests/unit/execution/test_native_query_reconciliation.py::test_older_native_query_with_actual_new_fills_keeps_unknown_and_all_original_holds",
+    "tests/unit/execution/test_native_query_reconciliation.py::test_missing_original_query_fill_receptions_never_become_a_financial_preparation",
+    "tests/unit/execution/test_native_query_reconciliation.py::test_unsafe_changed_prepared_fill_is_refused_before_the_real_writer_effect"
+  ],
+  "expected": 17,
+  "native": "UNRUN; explicit quiet-turn release required",
+  "no_full_gate_phase_factory_or_read_authority": true
+}

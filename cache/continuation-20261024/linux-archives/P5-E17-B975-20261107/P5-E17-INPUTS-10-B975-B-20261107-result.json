@@ -1,0 +1,90 @@
+{
+  "head": "b975157cafd47754eb5f3283b6e71ac11e7bce34",
+  "archive_sha256": "2dd5b28a2166f1e9987483f3755426443c3f3a03cb611641a72964fce88ae745",
+  "file_count": 2496,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-E17-INPUTS-10-B975-B-20261107",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_admin_composition.py::test_controls_replace_one_actual_native_snapshot_and_keep_authority_identity",
+    "tests/unit/service/test_admin_composition.py::test_control_recomposition_cancellation_never_publishes_late_snapshot",
+    "tests/unit/service/test_production_execution_inputs.py::test_retained_restore_waits_for_paired_native_writer_without_finite_probe",
+    "tests/unit/service/test_runtime_inputs.py::test_failed_connected_seed_exposure_is_not_lost_by_ready_bundle_iteration",
+    "tests/unit/service/test_runtime_inputs.py::test_failed_unseeded_book_refuses_aggregate_increase_without_mutating_native_root",
+    "tests/unit/service/test_runtime_inputs.py::test_real_clock_existing_native_restore_preserves_twenty_thousand_audit_rows",
+    "tests/unit/ctl/test_clock_service.py::test_durable_clock_restores_actual_existing_store_and_measures_fresh_source",
+    "tests/unit/ctl/test_clock_service.py::test_durable_clock_refuses_missing_publication_without_creating_genesis"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E17-B975-20261107\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E17-INPUTS-10-B975-B-20261107",
+    "--",
+    "tests/unit/service/test_admin_composition.py::test_controls_replace_one_actual_native_snapshot_and_keep_authority_identity",
+    "tests/unit/service/test_admin_composition.py::test_control_recomposition_cancellation_never_publishes_late_snapshot",
+    "tests/unit/service/test_production_execution_inputs.py::test_retained_restore_waits_for_paired_native_writer_without_finite_probe",
+    "tests/unit/service/test_runtime_inputs.py::test_failed_connected_seed_exposure_is_not_lost_by_ready_bundle_iteration",
+    "tests/unit/service/test_runtime_inputs.py::test_failed_unseeded_book_refuses_aggregate_increase_without_mutating_native_root",
+    "tests/unit/service/test_runtime_inputs.py::test_real_clock_existing_native_restore_preserves_twenty_thousand_audit_rows",
+    "tests/unit/ctl/test_clock_service.py::test_durable_clock_restores_actual_existing_store_and_measures_fresh_source",
+    "tests/unit/ctl/test_clock_service.py::test_durable_clock_refuses_missing_publication_without_creating_genesis"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 66.18660539994016,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-E17-INPUTS-10-B975-B-20261107",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-07T11:39:08.775425+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 234580,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 32.2,
+        "tail": "{\"files\": 2496, \"directories\": 203, \"skipped\": 0}",
+        "files": 2496,
+        "directories": 203,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 26.9,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 10
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "c33a8c07e1627c26daf9f4b125a4d5aa46845634d9281d9bad5db98faa1cd0fe"
+}

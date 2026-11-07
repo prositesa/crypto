@@ -1,0 +1,173 @@
+    def _capture_guard_binding(self) -> _NativeGuardBinding:
+        from trader.sys.service.runtime_inputs import RuntimeInputs  # noqa: PLC0415 -- Exact consumed same-layer owner after initialization.
+
+        self._check_all_desks()
+        execution, recon = self._execution, self._recon
+        if execution is None or recon is None or not execution._registration_closed:
+            raise NativeReconHeldError("RECON_ACTUAL_GUARD_OWNER_REQUIRED")
+        engines = tuple(
+            engine for scope, engine in execution._engine_scopes.items()
+            if (scope.book, scope.venue_id) == (self._book, self._venue)
+        )
+        if not engines:
+            raise NativeReconHeldError("RECON_ACTUAL_GUARD_ACTORS_REQUIRED")
+        owner: RuntimeInputs | None = None
+        for engine in engines:
+            admission = engine._admission
+            if type(admission) is not NativeEntryAdmission:
+                raise NativeReconHeldError("RECON_ACTUAL_GUARD_STARTUP_OWNER_REQUIRED")
+            fence = admission._entry_fence
+            if (
+                type(fence) is not _NativeStartupFence
+                or admission._owned_entry_fence is not fence
+                or fence._admission is not admission
+                or type(fence._owner) is not RuntimeInputs
+                or (owner is not None and fence._owner is not owner)
+            ):
+                raise NativeReconHeldError("RECON_ACTUAL_GUARD_STARTUP_OWNER_REQUIRED")
+            if not native_method_matches(admission._check, admission, NativeEntryAdmission._check):
+                raise NativeReconHeldError("RECON_ACTUAL_GUARD_STARTUP_OWNER_CHANGED")
+            admission._check()
+            owner = fence._owner
+            if (
+                owner._closed or owner.store is not self._store
+                or owner.financial is not self._financial
+                or owner.settings is not self._bound_settings
+                or owner._execution is not execution
+                or owner._admission is not admission
+                or engine._intake is not owner.intake
+                or owner.risk is not admission._engine
+                or not native_method_matches(owner.require_entry, owner, RuntimeInputs.require_entry)
+                or not native_method_matches(fence._require, owner, RuntimeInputs.require_entry)
+            ):
+                raise NativeReconHeldError("RECON_ACTUAL_GUARD_STARTUP_OWNER_CHANGED")
+        if owner is None:
+            raise NativeReconHeldError("RECON_ACTUAL_GUARD_OWNER_REQUIRED")
+        registry, startup = owner.registry, owner._startup
+        if (
+            type(registry) is not VenueRegistry or type(startup) is not VenueStart
+            or startup._registry is not registry or startup._ports.clock is not self._clock
+            or not native_method_matches(registry.bundle, registry, VenueRegistry.bundle)
+        ):
+            raise NativeReconHeldError("RECON_ACTUAL_GUARD_REGISTRY_REQUIRED")
+        bundle = registry.bundle(self._venue)
+        lane = bundle.lanes.get(self._book)
+        group = bundle.guard
+        if (
+            type(bundle) is not VenueBundle or type(lane) is not ReconStartLane
+            or lane._recon is not recon or lane._executor is not recon._repairs
+            or bundle.accounts is not self._account or type(group) is not GuardGroup
+            or group.clock is not self._clock
+            or type(group._coordinator) is not GuardBatchCoordinator
+            or group._coordinator._clock is not self._clock
+        ):
+            raise NativeReconHeldError("RECON_ACTUAL_GUARD_BUNDLE_CHANGED")
+        for operation, target, original in (
+            (group.work_snapshots, group, GuardGroup.work_snapshots),
+            (group.pending, group, GuardGroup.pending),
+            (group.run_due, group, GuardGroup.run_due),
+            (group.poll, group, GuardGroup.poll),
+            (group._coordinator.check, group._coordinator, GuardBatchCoordinator.check),
+        ):
+            if not native_method_matches(operation, target, original):
+                raise NativeReconHeldError("RECON_ACTUAL_GUARD_OPERATION_CHANGED")
+        group._coordinator.check()
+        routes: list[tuple[VenueScope, RepairExecutor, Guard, ProtectionDesk, object]] = []
+        for book, current_lane in bundle.lanes.items():
+            if (
+                type(current_lane) is not ReconStartLane
+                or current_lane.book is not book or current_lane.venue_id is not self._venue
+                or current_lane._recon._clock is not self._clock
+                or type(current_lane._executor) is not RepairExecutor
+                or current_lane._recon._repairs is not current_lane._executor
+                or current_lane._executor._clock is not self._clock
+                or current_lane._executor._scoped is None
+            ):
+                raise NativeReconHeldError("RECON_COMPLETE_GUARD_LANES_REQUIRED")
+            root = current_lane._executor
+            captured_routes = root._scoped
+            if captured_routes is None:
+                raise NativeReconHeldError("RECON_COMPLETE_GUARD_LANES_REQUIRED")
+            for scope, child, writer, desk in captured_routes:
+                guard = child._guard
+                if (
+                    (scope.book, scope.venue_id) != (book, self._venue)
+                    or scope.segment not in current_lane._recon._reads
+                    or child._scope_parent is not root or child._clock is not self._clock
+                    or child._writer is not writer or child._desk is not desk
+                    or type(guard) is not Guard or guard._clock is not self._clock
+                    or guard._writer is not writer or guard._desk is not desk
+                    or guard._batch_coordinator is not group._coordinator
+                    or desk._writer is not writer or desk._clock is not self._clock
+                    or any(scope == prior[0] or guard is prior[2] for prior in routes)
+                    or not native_method_matches(guard.work_snapshot, guard, Guard.work_snapshot)
+                    or not native_method_matches(guard.pending, guard, Guard.pending)
+                ):
+                    raise NativeReconHeldError("RECON_ACTUAL_SCOPED_GUARD_CHANGED")
+                if book is self._book:
+                    self._check_desk(bound=True, desk=desk)
+                    if self._desks.get(scope) is not desk:
+                        raise NativeReconHeldError("RECON_ACTUAL_SCOPED_GUARD_CHANGED")
+                routes.append((scope, child, guard, desk, writer))
+        children = group.children
+        if (
+            type(children) is not tuple or len(children) != len(routes)
+            or {scope for scope, _ in children} != {row[0] for row in routes}
+            or any(not any(scope == row[0] and guard is row[2] for row in routes)
+                   for scope, guard in children)
+            or {row[0] for row in routes if row[0].book is self._book} != set(self._desks)
+        ):
+            raise NativeReconHeldError("RECON_COMPLETE_GUARD_SCOPE_SET_REQUIRED")
+        bindings = group._coordinator._bindings
+        if len(bindings) != len(children) or any(
+            not any(
+                guard is bound_guard and guard._desk is desk and guard._writer is writer
+                and guard._keys is keys
+                for bound_guard, desk, writer, keys in bindings
+            )
+            for _, guard in children
+        ):
+            raise NativeReconHeldError("RECON_COMPLETE_GUARD_COORDINATOR_REQUIRED")
+        guard_states = tuple(
+            (guard, guard._queue, guard._active_work, guard._uncertain_work,
+             guard._faulted_work, guard._keys)
+            for _, guard in children
+        )
+        return _NativeGuardBinding(
+            owner, registry, startup, bundle, bundle.lanes, group, children,
+            group._coordinator, bindings, group._coordinator._lock, guard_states, tuple(routes),
+        )
+
+    def _guard_work(self) -> tuple[tuple[VenueScope, GuardWorkSnapshot], ...]:
+        self._check()
+        captured = self._guard_binding
+        if captured is None:
+            raise NativeReconHeldError("RECON_ACTUAL_GUARD_CENSUS_UNAVAILABLE")
+        actual = self._capture_guard_binding()
+        if (
+            actual.owner is not captured.owner or actual.registry is not captured.registry
+            or actual.startup is not captured.startup or actual.bundle is not captured.bundle
+            or actual.lanes is not captured.lanes or actual.group is not captured.group
+            or actual.children is not captured.children
+            or actual.coordinator is not captured.coordinator
+            or actual.coordinator_bindings is not captured.coordinator_bindings
+            or actual.coordinator_lock is not captured.coordinator_lock
+            or len(actual.guard_states) != len(captured.guard_states)
+            or any(any(x is not y for x, y in zip(a, b, strict=True))
+                   for a, b in zip(actual.guard_states, captured.guard_states, strict=True))
+            or len(actual.routes) != len(captured.routes)
+            or any(a[0] != b[0] or any(x is not y for x, y in zip(a[1:], b[1:], strict=True))
+                   for a, b in zip(actual.routes, captured.routes, strict=True))
+        ):
+            raise NativeReconHeldError("RECON_ACTUAL_GUARD_CENSUS_CHANGED")
+        snapshots = captured.group.work_snapshots()
+        if len(snapshots) != len(captured.children) or any(
+            scope != own_scope or type(snapshot) is not GuardWorkSnapshot
+            or snapshot.owner is not guard
+            for (scope, snapshot), (own_scope, guard) in zip(
+                snapshots, captured.children, strict=True
+            )
+        ):
+            raise NativeReconHeldError("RECON_COMPLETE_GUARD_SNAPSHOTS_REQUIRED")
+        return tuple((scope, snapshot) for scope, snapshot in snapshots
+                     if (scope.book, scope.venue_id) == (self._book, self._venue))

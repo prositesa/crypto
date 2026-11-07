@@ -1,0 +1,49 @@
+{
+  "status": "CLOSED0_BOUNDED_ASYNC_SOURCE_BATCH",
+  "executed_source": "8476f08b4cd730b1ad08fa0c5a35ba1c0e48ba75",
+  "root_review_scope": "E11-authored dispatch.py and new whole test_async_dispatch_uncertainty.py; Root read actual complete diff and original dispatch handoff/CAS semantics",
+  "root_dispatch_findings": [],
+  "relations": [
+    "Optional uncertainty metadata can only deny after actual claimedTrue and original time checks; no caller receipt/permission flag.",
+    "Strict None/bool/negative/float/string/above-bound refuses; exact integer boundary preserves one actual journal claim/write.",
+    "New refusal retains durable SENT, correct rule and CLOCK_SKEW; never O2/POST/retry/renewal.",
+    "Original dispatcher canonical clone, claim/no-claim, monotonic and legacy optionalNone behavior preserved.",
+    "Tests use original real DbJournal and controlled async barrier/ObservedWrites, not financial/native authority."
+  ],
+  "independent_root_engine_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\async-publication-seam-v1\\INDEPENDENT_ROOT_ENGINE_K3_CONTROL_CLOSURE_847.json",
+    "sha256": "f56412da9b944e0f0fa1ab560ab5baa256e874b11d81096324e4d54d9ffb30b1",
+    "reviewer": "E11 nonauthor for Root Engine/test delta; own dispatch excluded"
+  },
+  "coherent_actual_report": {
+    "status": "QUALIFIED_FOCUSED_COMPONENT_ONLY",
+    "original_exit": 0,
+    "source_head": "8476f08b4cd730b1ad08fa0c5a35ba1c0e48ba75",
+    "caller_sha256": "651211b7280795bcefa8bc23f4ca6aba7f8e2314027905befdc7fe5c7c58219a",
+    "runner_sha256": "5886dc85edd81a6edee34fe6f15dc74112b6eba6fde2695fd998162669d76608",
+    "literal_test_cases": 27,
+    "actual_report": {
+      "exit_status": 0,
+      "outcomes": {
+        "passed": 27
+      },
+      "deselected": 0,
+      "failures": [],
+      "skips": {},
+      "skip_ids": {}
+    },
+    "after": [],
+    "own_observed_container_images_and_users": {
+      "7e181931f4e56a7450d9d5148e34559f1439f936fcb28a0f3e797fa9392acf14": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba 0:0"
+    },
+    "monitor_errors": [],
+    "own_remaining_containers": [],
+    "raw_result_sha256": "7fc3d64952730f76ae59a4e48367ca49603d004156fc5a48f6bf213d384a7c3c",
+    "raw_log_sha256": "eabf3fa6c986a61df726fe1fbff04708016d66ad464d1787ceba5fa8ab33554c",
+    "qualified": true,
+    "native_Root_import_accepted": false,
+    "phase_accepted": false
+  },
+  "historical": "Original91d 35PASS1fixtureFAIL plus isolated1cbb1PASS retained separately; no fresh36",
+  "full_native_receiver_factory_ARM_full_gates_MAIN_phase_accepted": false
+}

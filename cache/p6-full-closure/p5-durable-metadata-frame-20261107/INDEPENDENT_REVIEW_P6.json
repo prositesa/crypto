@@ -1,0 +1,21 @@
+{
+  "reviewer": "p6_parent_failure_cleanup",
+  "head": "bed6376ec267f2cc831cf261633d8231775fab0b",
+  "files": {
+    "src/trader/risk/durable_repository.py": "42be6a09b8aa9748d2bafba8bc69ef4d45000d58a66eb1376bf5afa2993b611a",
+    "tests/unit/risk/test_durable_metadata_frame.py": "bd2d138197ad21f265602d451a421c708dee23e326d0e4f9b9b338b592bc660d"
+  },
+  "findings": [],
+  "disposition": "CLOSED0_SOURCE_REVIEW_NATIVE_UNRUN",
+  "checks": [
+    "Constructor initializes metadata lock before first root setter; no public digest until original native construction finishes.",
+    "All original financial write sites retain publication lock and native Store-head/CAS checks; final digest precedes atomic frame publication after physical callback.",
+    "Clock and market assignments pass through the same setter; no lock inversion from metadata capture into publication/Writer.",
+    "Four tests retain actual native Writer/Store/Clock, physical barrier, abort, detached DATA and foreign FULL winner; latest clone expectation correctly uses content plus distinct identity."
+  ],
+  "limits": [
+    "Prior finalized frame during pending FULL is observation only; original commit checks remain authority.",
+    "Actual physical commit must finalize memory even if Source observer expires or account is revoked; account/entry denial is separate.",
+    "Native controls and integrated current-source acceptance remain unrun."
+  ]
+}

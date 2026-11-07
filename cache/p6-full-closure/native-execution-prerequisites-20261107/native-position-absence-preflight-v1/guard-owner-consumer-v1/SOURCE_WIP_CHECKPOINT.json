@@ -1,0 +1,23 @@
+{
+  "base": "fee53cbdf081717658fb4c3144a3c13b594e0a12",
+  "status": "SOURCE_WIP_NATIVE_UNRUN_TRAIN6E_HOLD",
+  "old_test_nodes_exact": 36,
+  "new_test_nodes": [
+    "_early_query_reception_data",
+    "test_native_early_query_metadata_keeps_original_time_without_later_pass_authority",
+    "test_native_guard_census_refuses_missing_consumed_owner_instead_of_empty_work",
+    "test_native_guard_census_rejects_replaced_owner_method_before_callback",
+    "test_native_source_cancelled_quiesce_observer_does_not_claim_physical_close"
+  ],
+  "files": {
+    "src/trader/sys/service/recon_runtime.py": "386b064e7cd4ced512d21b4a860a61a4dacb694085d321b65b1c0b3496f1a0f2",
+    "src/trader/store/repos/recon_runtime.py": "57c2b0aa25808e85bd7d9c2a315913770a3e593cf6e9685af8a79d0e386acb98",
+    "tests/unit/service/test_native_recon_adoption.py": "ff12f972017a507f26ce1d999b98ed6d5298ab1950babf338b27e5860dae0726"
+  },
+  "remaining": [
+    "Actual per-pass retirement causal control",
+    "Full native physical lease and postCOMMIT financial finalization",
+    "Genuine QUERY producer integration and historical query reception replay",
+    "Current H1-H5 and integrated acceptance"
+  ]
+}

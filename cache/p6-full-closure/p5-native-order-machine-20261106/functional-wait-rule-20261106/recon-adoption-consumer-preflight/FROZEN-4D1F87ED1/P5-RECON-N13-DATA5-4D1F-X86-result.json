@@ -1,0 +1,117 @@
+{
+  "head": "4d1f87ed106b4616c5c112b37902cfd230d580a4",
+  "archive_sha256": "961b33f8f8263a2ff728dc724fe906935ec718d8919972cb8baa59b67063b392",
+  "file_count": 2191,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-RECON-N13-DATA5-4D1F-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/recon/test_recon.py::test_rc_ft18_old_backup_orphan_is_cancelled_by_id_after_n13_and_foreign_is_untouched",
+    "tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close",
+    "tests/unit/service/test_native_recon_adoption.py::test_reconciliation_batch_is_closed_data_and_preparation_cannot_grant_adoption",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\functional-wait-rule-20261106\\recon-adoption-consumer-preflight\\FROZEN-4D1F87ED1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-RECON-N13-DATA5-4D1F-X86",
+    "--",
+    "tests/unit/recon/test_recon.py::test_rc_ft18_old_backup_orphan_is_cancelled_by_id_after_n13_and_foreign_is_untouched",
+    "tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close",
+    "tests/unit/service/test_native_recon_adoption.py::test_reconciliation_batch_is_closed_data_and_preparation_cannot_grant_adoption",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 55.89921679999679,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-RECON-N13-DATA5-4D1F-X86",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "failed: tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close[EXCESS_CLOSE]",
+      "failed: tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close[EMERGENCY]",
+      "failed: tests/unit/service/test_native_recon_adoption.py::test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced"
+    ],
+    "started_utc": "2026-11-06T23:15:03.421421+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 171696,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 33.1,
+        "tail": "{\"files\": 2191, \"directories\": 201, \"skipped\": 0}",
+        "files": 2191,
+        "directories": 201,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.3,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 14.4,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 3,
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close[EXCESS_CLOSE]",
+              "kind": "failed",
+              "fingerprint": "ec07b9d41a49809943c048d2220e374a84da316d2d1a98ca5fcaef5b458226d6",
+              "lines": [
+                "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for OrderRequest",
+                "E         Value error, client id and request must name the same book [type=value_error, input_value={'scope': VenueScope(book...ne, 'reduce_only': True}, input_type=dict]",
+                "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+              ]
+            },
+            {
+              "id": "tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close[EMERGENCY]",
+              "kind": "failed",
+              "fingerprint": "ec07b9d41a49809943c048d2220e374a84da316d2d1a98ca5fcaef5b458226d6",
+              "lines": [
+                "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for OrderRequest",
+                "E         Value error, client id and request must name the same book [type=value_error, input_value={'scope': VenueScope(book...ne, 'reduce_only': True}, input_type=dict]",
+                "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_native_recon_adoption.py::test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced",
+              "kind": "failed",
+              "fingerprint": "4e691fa66f79f681ea2236adc8f85d25dfec6ecbd3516ca1d00b7abf706b5c8a",
+              "lines": [
+                "E           trader.sys.service.recon_runtime.NativeReconHeldError: RECON_NATIVE_JOB_OWNER_CHANGED"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "f7cfbfaf13610092c8a14597799b9cbd0f2521350c9de73490398d137c62be94"
+}

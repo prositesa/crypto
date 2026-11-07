@@ -1,0 +1,29 @@
+{
+  "status": "PROPOSED_API_FOR_CURRENT_RUNTIME_OWNER_NOT_IMPLEMENTED",
+  "consumer_branch": "codex/p5-live-runtime-inputs",
+  "consumer_source_checkpoint": "fc563dfa6",
+  "owned_file": "src/trader/store/runtime.py",
+  "ordinary_core_writer": "UNCHANGED including registered finite observation and native FULL/file/lock validation",
+  "proposed_api": "startup_call(operation: Callable[[WriterConnection], T]) -> T",
+  "calling_context": "Only actual retained startup worker; never asyncio loop thread",
+  "algorithm": [
+    "Under original Store lock, capture actual opened native owner and same Store Clock; reject closed/unopened/foreign ownership. Release Store lock before any queued Writer wait.",
+    "Invoke the same original owner.call wrapper without wait_timeout_ms. This invokes original WriterThread FULL/file/lock/custody checks, not a raw connection or replacement writer.",
+    "Inside the actual Writer callback, revalidate exact captured owner/Clock against Store current lifetime under its lock, then release that lock before operation. No constructor rerun on caller observation timeout.",
+    "Return the exact operation result to the same retained startup job; late/revoked/closed consumer must refuse publication and still reap its actual resources."
+  ],
+  "not_authority": [
+    "No new approval, native read result, entry permission, current account, key, clock estimate or timeout default.",
+    "Unbounded startup work does not extend any product500ms read/write budget.",
+    "Closing the service retains actual in-flight work; Store disposal follows physical borrower retirement."
+  ],
+  "controls_required": [
+    "Real Writer blocked: caller report_wait returns PENDING while same constructor remains exactly once and worker owns Store/provider.",
+    "Release same Writer: same result collected once, original native custody validated.",
+    "Cancel/close observer: retained task drains original native callback before transport/Store disposal.",
+    "Closed/replaced Store owner or Clock before actual callback: refuse; no publication.",
+    "Ordinary core_writer retains original finite timeout behavior; no private _core_owner bypass."
+  ],
+  "native_status": "UNRUN",
+  "implementation_owner": "Claude runtime.py owner; UID does not edit this active path"
+}

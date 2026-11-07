@@ -1,0 +1,25 @@
+{
+  "status": "SOURCE_REMEDY_NATIVE_UNRUN",
+  "production_inverse_AST_exact_after_only_two_redundant_prechecks_removed": true,
+  "all_original_test_function_AST_exact": true,
+  "original_test_assert_count": 34,
+  "product_sha256": "c9f78c3791743a602bc3cc49967416c60062190ad188dd73c6c451d7f583a41a",
+  "whole_test_sha256": "275be63655a52ec787b851f50abd94faba083658258f97c7aa4ecc35c58be737",
+  "prepare_read_callgraph": [
+    "OMS.prepare_fill -> original _read_budget -> bounded verify_native_owner -> bounded writer.call(read) -> _current/_reservation/_existing_fill/_duplicate_fill or pure _reservation_outcome -> issue PreparedFill; no note_pending/replace/insert/outbox/publish.",
+    "OMS.prepare_order_outcome -> original _read_budget -> bounded verify_native_owner -> bounded writer.call(read) -> load rows/durable effect reconstruction/pure mark_unknown or confirm_terminal -> issue PreparedOrderOutcome; no mutation."
+  ],
+  "retained_fences": [
+    "DurableRiskRepository.commit_fill lines817+ outcome.check(writer), prepared.check(writer) BEFORE capturing/proposing financial successor and before actual publish.",
+    "commit_order_outcome lines862+ keeps same sealed outcome/check/prepared check before any financial/order mutation.",
+    "NativeOutcomeStore.publish and NativeOrderOutcomeStore.publish retain actual ownership checks before and after original full Store publication.",
+    "OMS.verify_native_owner zeroarg/write semantics unchanged; no read budget value check added to that path."
+  ],
+  "fixture_disposition": "Only this whole leased test composes a fresh actual same-owner DbJournal(timeout_ms=500), OMS and NativeOmsPublication AFTER patient native fixture setup. All old payloads/assertions/budgets/test bodies exact; no private capture seed.",
+  "new_causal_selector": "tests/unit/service/test_financial_read_wait.py::test_native_publication_reaches_bounded_prepare_before_any_commit_fence",
+  "literal_cases": [
+    "fill",
+    "outcome"
+  ],
+  "acceptance": "Source/static only; PR91 not superseded, full E13/E17 and old peer failure remain open."
+}

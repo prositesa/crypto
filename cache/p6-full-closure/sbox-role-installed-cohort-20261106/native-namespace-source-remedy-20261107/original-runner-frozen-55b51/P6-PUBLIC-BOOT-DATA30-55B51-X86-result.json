@@ -1,0 +1,94 @@
+{
+  "head": "55b51789d163ecbec5c4be3eea8a622ac9a066c3",
+  "archive_sha256": "d4c57bc107137b5971227e80e29a2f4443c7d804b57975fd4a49bf0bdde8452e",
+  "file_count": 2410,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-PUBLIC-BOOT-DATA30-55B51-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_public_kernel_owner_is_observed_not_root_authority",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_actual_process_directory_still_requires_root",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_public_metadata_must_remain_identical_through_read",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_wrong_public_file_type_or_permissions_refuse",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_public_file_must_be_single_link",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_native_procfs_magic_is_still_mandatory",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_named_public_inode_replacement_refuses",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_boot_uuid_remains_bounded_and_canonical",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_terminal_pidfd_cannot_become_live_role",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_namespace_grammar_is_not_relaxed"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\sbox-role-installed-cohort-20261106\\native-namespace-source-remedy-20261107\\original-runner-frozen-55b51\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-PUBLIC-BOOT-DATA30-55B51-X86",
+    "--",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_public_kernel_owner_is_observed_not_root_authority",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_actual_process_directory_still_requires_root",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_public_metadata_must_remain_identical_through_read",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_wrong_public_file_type_or_permissions_refuse",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_public_file_must_be_single_link",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_native_procfs_magic_is_still_mandatory",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_named_public_inode_replacement_refuses",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_boot_uuid_remains_bounded_and_canonical",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_terminal_pidfd_cannot_become_live_role",
+    "tests/unit/deploy/test_image_role_kernel_view.py::test_data_namespace_grammar_is_not_relaxed"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 50.0841573998332,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-PUBLIC-BOOT-DATA30-55B51-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T23:24:25.173057+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 66688,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 36.8,
+        "tail": "{\"files\": 2410, \"directories\": 200, \"skipped\": 0}",
+        "files": 2410,
+        "directories": 200,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.6,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 2.8,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 30
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "f143b82fe3f1f67681343d2f4c6a29bcc6095fdd021486918a8a4f8a6a970bab"
+}

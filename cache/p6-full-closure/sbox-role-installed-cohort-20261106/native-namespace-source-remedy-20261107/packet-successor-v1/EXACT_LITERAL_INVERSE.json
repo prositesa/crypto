@@ -1,0 +1,24 @@
+{
+  "source_function": "_role_fresh_artifacts",
+  "same_closed_eight_field_codec": true,
+  "no_caller_path_API": true,
+  "old_packet_untouched": true,
+  "files": {
+    "scripts/linux_gate.py": {
+      "old": "ae380033c688867496256c24f582630fe2ccb6b21349d07e2a76605d5e58a4dc",
+      "new": "dd363a78e892c054bf6f55bd4f9c1ed54c6449bc9cd6a546722d3ab9ac7e2bc7",
+      "inverse_whole_AST_exact": true,
+      "literal_replacements": 1
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "old": "b8a6f14c0f38c563d271e658d7c696ca063ec2d8927ed821befdd46fb08f87db",
+      "new": "f5875515d627f3337094e410be5091c71d8ee9afb68f25fa075edbfde67ae0e7",
+      "inverse_whole_AST_exact": true,
+      "literal_replacements": 1
+    }
+  },
+  "affected_selector": "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_current_packet_rejects_foreign_or_expanded_target",
+  "literal_cases": 2,
+  "unchanged35_replay_required": false,
+  "static": "Ruff check/format and whole two-file mypy GREEN after formatting-only wrap; initial long-line failure preserved in current command output"
+}

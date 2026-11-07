@@ -1,0 +1,14 @@
+{
+  "exit": 1,
+  "tool": "Ruff check",
+  "findings": {
+    "complex-structure": 1,
+    "too-many-branches": 1,
+    "os-stat": 4,
+    "magic-value-comparison": 1,
+    "pytest-raises-too-broad": 1
+  },
+  "native_run": false,
+  "preserved_source": "initial-static-source.py",
+  "preserved_test": "initial-static-test.py"
+}

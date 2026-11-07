@@ -1,0 +1,14 @@
+{
+  "owner": "E11 author / Root independent reviewer",
+  "base": "b42ef95618e3a52651b54d889457e94433b35f3d",
+  "claim": "PUBLIC_BOOT_KERNEL_COMPATIBILITY_CLAIM.json",
+  "paths": [
+    "deploy/router/supervisor.py::image_role_identity public boot only",
+    "deploy/router/supervisor_image.py::KERNEL_SHA only",
+    "NEW tests/unit/deploy/test_image_role_kernel_view.py"
+  ],
+  "before_source_edits": true,
+  "job_leaf_actual": "1PASS53032cf6",
+  "PR131_WIP_preserved": "63f87d9ec",
+  "native_installed_release": false
+}

@@ -1,0 +1,86 @@
+{
+  "head": "d076601f32203d0b2d50383aea2244cca3f213b0",
+  "archive_sha256": "fb70aeae0620ee61eeda4e67a5cdc1c36ad4125d234f12da169e9bac2804d28c",
+  "file_count": 2188,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-RECON-PROTECTION6-D076-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/service/test_native_recon_adoption.py::test_actual_financial_fill_is_not_reconstructed_as_an_empty_protected_trade",
+    "tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+    "tests/unit/execution/test_protection.py::test_failed_checkpoint_keeps_original_error_and_refuses_before_system_write",
+    "tests/unit/execution/test_protection.py::test_first_fill_places_one_pinned_whole_position_stop_and_verifies",
+    "tests/unit/execution/test_protection_closes.py::test_two_concurrent_protect_calls_place_one_stop",
+    "tests/unit/execution/test_protection_closes.py::test_two_concurrent_emergency_calls_send_one_close"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\functional-wait-rule-20261106\\recon-adoption-consumer-preflight\\FROZEN-D076601F3\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-RECON-PROTECTION6-D076-X86",
+    "--",
+    "tests/unit/service/test_native_recon_adoption.py::test_actual_financial_fill_is_not_reconstructed_as_an_empty_protected_trade",
+    "tests/unit/execution/test_protection.py::test_checkpoint_data_port_observes_actual_cover_before_any_system_write",
+    "tests/unit/execution/test_protection.py::test_failed_checkpoint_keeps_original_error_and_refuses_before_system_write",
+    "tests/unit/execution/test_protection.py::test_first_fill_places_one_pinned_whole_position_stop_and_verifies",
+    "tests/unit/execution/test_protection_closes.py::test_two_concurrent_protect_calls_place_one_stop",
+    "tests/unit/execution/test_protection_closes.py::test_two_concurrent_emergency_calls_send_one_close"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 56.25096739991568,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-RECON-PROTECTION6-D076-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T22:09:41.008948+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 153076,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 34.7,
+        "tail": "{\"files\": 2188, \"directories\": 201, \"skipped\": 0}",
+        "files": 2188,
+        "directories": 201,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.2,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 11.5,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 6
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "7f15728b353e0a1807204dd1d7a0949eeb47c3fcf165e21a2dc09afaafd2e8e1"
+}

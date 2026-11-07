@@ -1,0 +1,40 @@
+{
+ "label": "P6-NAMESPACE-SOURCE-95832-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-06T22:34:08.134061+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 86824,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 40.4,
+   "tail": "{\"files\": 2409, \"directories\": 200, \"skipped\": 0}",
+   "files": 2409,
+   "directories": 200,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 35
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

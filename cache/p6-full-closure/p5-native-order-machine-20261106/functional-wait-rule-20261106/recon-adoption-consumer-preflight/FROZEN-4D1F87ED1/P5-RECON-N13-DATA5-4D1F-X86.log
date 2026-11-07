@@ -1,0 +1,164 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/recon/test_recon.py::test_rc_ft18_old_backup_orphan_is_cancelled_by_id_after_n13_and_foreign_is_untouched tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close tests/unit/service/test_native_recon_adoption.py::test_reconciliation_batch_is_closed_data_and_preparation_cannot_grant_adoption tests/unit/service/test_native_recon_adoption.py::test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced
+.FF.F                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close[EXCESS_CLOSE] _
+
+purpose = <DispatchPurpose.EXCESS_CLOSE: 'EXCESS_CLOSE'>
+
+    @pytest.mark.parametrize("purpose", [DispatchPurpose.EXCESS_CLOSE, DispatchPurpose.EMERGENCY])
+    def test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close(
+        purpose: DispatchPurpose,
+    ) -> None:
+        """Real Recon/Sim public APIs; synthetic exchange DATA, no native custody claim."""
+        rig = recon_rig(wrap=True)
+        resting_entry(rig.venue, serial=7, price="80000.00")
+        original = close_request(rig.rig.binding, CloseRole.EMERGENCY, D("0.010"), long=True, attempt=0)
+        dispatch = DispatchKey(original.dispatch_key.intent_id, purpose, 0, 3)
+        cid = client_id(dispatch, ClientIdRole.LGU, BookLetter.LIVE, rig.key.segment, 0)
+        fields = {name: getattr(original, name) for name in OrderRequest.model_fields}
+        fields.update(dispatch_key=dispatch, client_id=cid)
+>       close = OrderRequest.model_validate(fields, strict=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for OrderRequest
+E         Value error, client id and request must name the same book [type=value_error, input_value={'scope': VenueScope(book...ne, 'reduce_only': True}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/recon/test_recon.py:1015: ValidationError
+_ test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close[EMERGENCY] _
+
+purpose = <DispatchPurpose.EMERGENCY: 'EMERGENCY'>
+
+    @pytest.mark.parametrize("purpose", [DispatchPurpose.EXCESS_CLOSE, DispatchPurpose.EMERGENCY])
+    def test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close(
+        purpose: DispatchPurpose,
+    ) -> None:
+        """Real Recon/Sim public APIs; synthetic exchange DATA, no native custody claim."""
+        rig = recon_rig(wrap=True)
+        resting_entry(rig.venue, serial=7, price="80000.00")
+        original = close_request(rig.rig.binding, CloseRole.EMERGENCY, D("0.010"), long=True, attempt=0)
+        dispatch = DispatchKey(original.dispatch_key.intent_id, purpose, 0, 3)
+        cid = client_id(dispatch, ClientIdRole.LGU, BookLetter.LIVE, rig.key.segment, 0)
+        fields = {name: getattr(original, name) for name in OrderRequest.model_fields}
+        fields.update(dispatch_key=dispatch, client_id=cid)
+>       close = OrderRequest.model_validate(fields, strict=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for OrderRequest
+E         Value error, client id and request must name the same book [type=value_error, input_value={'scope': VenueScope(book...ne, 'reduce_only': True}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/recon/test_recon.py:1015: ValidationError
+_ test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_source_reaps_its_a0')
+
+    def test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced(
+        tmp_path: Path,
+    ) -> None:
+        """Real owned worker/Store; hostile field replacement is an explicit DATA seam."""
+        config = settings_at(tmp_path / "settings-DATA")
+        native_directory = tmp_path / "native"
+        native_directory.mkdir(mode=0o700)
+        with machine_rig(native_directory) as current:
+            runtime = current.risk.runtime
+            source = NativeLocalStateSource(
+                runtime,
+                current.risk.durable,
+                current.machine,
+                book=current.record.scope.book,
+                venue_id=current.record.scope.venue_id,
+            )
+            before = db_state(current)
+            entered, release = Event(), Event()
+    
+            def hold() -> str:
+                entered.set()
+                release.wait()
+                return "DECLARED_RESOURCE_DATA"
+    
+            async def scenario() -> None:
+                await source.start(config)
+                actual = source._owned_jobs
+                assert type(actual) is RetainedJob
+                retiring: asyncio.Task[None] | None = None
+                replaced = False
+                try:
+                    actual.start(
+                        hold,
+                        deadline_ns=runtime.clock.monotonic_ns()
+                        + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                    )
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    source._jobs = cast("RetainedJob[str]", object())
+                    with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_JOB_OWNER_CHANGED"):
+                        source.local_state()
+                    retiring = asyncio.create_task(source.quiesce())
+                    await asyncio.sleep(0)
+                    assert not retiring.done()
+                    assert not actual.physical_reaped
+                finally:
+                    release.set()
+                    if retiring is None:
+                        retiring = asyncio.create_task(source.quiesce())
+                    if replaced:
+                        with pytest.raises(
+                            NativeReconHeldError, match="RECON_NATIVE_JOB_OWNER_CHANGED"
+                        ):
+                            await retiring
+                    else:
+                        await retiring
+    
+                def actually_reaped() -> bool:
+                    # Re-read the mutable resource after the awaited native join.
+                    return actual.physical_reaped
+    
+                assert actually_reaped()
+                assert not actual.pending
+    
+>           asyncio.run(scenario())
+
+tests/unit/service/test_native_recon_adoption.py:323: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_recon_adoption.py:314: in scenario
+    await retiring
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.recon_runtime.NativeLocalStateSource object at 0x7acfb9cabcb0>
+
+    async def quiesce(self) -> None:
+        """Stop admission, retain actual work and join only this owned executor."""
+        self._admission_closed = True
+        jobs = self._owned_jobs
+        changed = self._jobs is not jobs
+        try:
+            if jobs is not None:
+                await jobs.reap()
+        finally:
+            self._closed = True
+        if changed:
+>           raise NativeReconHeldError("RECON_NATIVE_JOB_OWNER_CHANGED")
+E           trader.sys.service.recon_runtime.NativeReconHeldError: RECON_NATIVE_JOB_OWNER_CHANGED
+
+src/trader/sys/service/recon_runtime.py:328: NativeReconHeldError
+=========================== short test summary info ============================
+FAILED tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close[EXCESS_CLOSE]
+FAILED tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close[EMERGENCY]
+FAILED tests/unit/service/test_native_recon_adoption.py::test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced
+3 failed, 2 passed in 10.73s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T23:15:03.421421+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 171696, "steps": {"snapshot": {"exit": 0, "seconds": 33.1, "tail": "{\"files\": 2191, \"directories\": 201, \"skipped\": 0}", "files": 2191, "directories": 201, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 14.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close[EXCESS_CLOSE]", "kind": "failed", "fingerprint": "ec07b9d41a49809943c048d2220e374a84da316d2d1a98ca5fcaef5b458226d6", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for OrderRequest", "E         Value error, client id and request must name the same book [type=value_error, input_value={'scope': VenueScope(book...ne, 'reduce_only': True}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close[EMERGENCY]", "kind": "failed", "fingerprint": "ec07b9d41a49809943c048d2220e374a84da316d2d1a98ca5fcaef5b458226d6", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for OrderRequest", "E         Value error, client id and request must name the same book [type=value_error, input_value={'scope': VenueScope(book...ne, 'reduce_only': True}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_native_recon_adoption.py::test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced", "kind": "failed", "fingerprint": "4e691fa66f79f681ea2236adc8f85d25dfec6ecbd3516ca1d00b7abf706b5c8a", "lines": ["E           trader.sys.service.recon_runtime.NativeReconHeldError: RECON_NATIVE_JOB_OWNER_CHANGED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close[EXCESS_CLOSE]
+  - failed: tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close[EMERGENCY]
+  - failed: tests/unit/service/test_native_recon_adoption.py::test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced
+RED P5-RECON-N13-DATA5-4D1F-X86: pytest-A: 4 finding(s)

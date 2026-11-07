@@ -1,0 +1,53 @@
+{
+  "status": "WIP_NATIVE_BRIDGE_SOURCE_STATIC_GREEN_NOT_CONSUMED_YET",
+  "base": "8a025f6cdeec461b759ea91a761a338ec44c7648",
+  "files": {
+    "src/trader/admin/ctl/clock_service.py": {
+      "old_sha256": "4e3f9a9256818e8796e7d9ce18d06ccecc3c5295282934b6627dad7695354e57",
+      "current_sha256": "e5765530a19293b799b0103b378bd7771f3539dc402a57da05fb4b3d799a5dee"
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "old_sha256": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+      "current_sha256": "e6815837a6cc4ec65e497e27274ac68ca139a65db63a844c521e1c8bc18d77dd"
+    },
+    "tests/unit/ctl/test_clock_service.py": {
+      "old_sha256": "af664b5b3a4f15abd57198cefac506addda8bf848a99a1cfdb14c9192a687d4a",
+      "current_sha256": "019257c0808a818638919590c569748b2006bef81bc3c57f232569433e5f7ba7"
+    },
+    "tests/unit/ctl/test_market_source_wiring.py": {
+      "old_sha256": "64cc5968e400ccf06c9787495288b73ed2faa725fddc8dd44149e0a839dec7ec",
+      "current_sha256": "85bfd6767da734bc3f680d703d62dcdec0f6d64283b9cef433748824680ea637"
+    }
+  },
+  "original_memory_class_AST_exact": true,
+  "old_whole_test_named_nodes_AST_exact": {
+    "tests/unit/ctl/test_clock_service.py": 42,
+    "tests/unit/ctl/test_market_source_wiring.py": 8
+  },
+  "moves_renames_or_splits": [],
+  "H1_H5": "Bounded literal audit found no direct clock_service/BinanceClockBundle/market_source anchors under tests/hardening. Original memory class/function bodies and old test nodes retained. New exact native kinds/Store restore/namespace fences require affected architecture and integrated review; no hardening pass inferred.",
+  "AM5": "Native bundle is public keyless only; no new_signed_read_client/new_adapter methods. Private account reads must be real SboxGateReader; no Core credential fallback.",
+  "source_checks": [
+    {
+      "argv": [
+        "check",
+        "--no-cache"
+      ],
+      "exit": 0,
+      "output": "All checks passed!"
+    },
+    {
+      "argv": [
+        "format",
+        "--check",
+        "--no-cache"
+      ],
+      "exit": 0,
+      "output": "4 files already formatted"
+    }
+  ],
+  "mypy_first4": "PASS before additive startup-thread refusal; final current mypy pending",
+  "native_new5": "UNRUN",
+  "consumer": "runtime_inputs/execution_bootstrap/app default integration still being implemented; not an unused factory delivery/phase claim",
+  "sync": "Initial sync session21626 terminal LOCK_BUSY, no override; own branch commits explicitly pushed."
+}

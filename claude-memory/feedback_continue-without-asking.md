@@ -1,42 +1,21 @@
 ---
 name: continue-without-asking
-description: The user wants me to keep working through the phases without stopping to ask; take the recommended default and report
+description: The user wants the work to continue through the phases without routine questions; take the recommended default, reuse finished work, record and report briefly
 metadata:
   node_type: memory
   type: feedback
   originSessionId: 4dacd28e-6ae5-461e-8ef4-26ff2367b9c7
-  modified: 2026-10-22T14:03:34.597Z
+  modified: 2026-11-07T00:00:00.000Z
 ---
 
-On 2026-10-15 the user said "كمل لاتسالني او توقف" (continue, don't ask me or stop) and then "المراحل كملها" (complete the phases).
+The user, 2026-10-15: «كمل لاتسالني او توقف» (continue, don't ask me or stop) and «المراحل كملها» (complete the phases). On 2026-10-19 he said not to ask him again for routine approvals. On 2026-11-04 he told Codex 01a187fc to continue every remaining phase through full closure without routine questions (readme-answers row of that date), and on 2026-11-07 that Claude and Codex hand work to each other and the receiver takes a handed-over piece without asking him again (readme-answers 2026-11-07).
 
-On 2026-10-18 the user clarified the shared handoff between Claude, Codex and Gemini:
-continue the SAME unfinished work in C:/Users/NSDAA/CRYPTO when the preceding assistant
-hits its usage limit. No separate checkout, worktree, branch, task lane or replacement memory.
+**Why:** he was frustrated by repeated confirmation questions while long work waited on him, and he trusts the recommended defaults. He also objected (2026-10-22) when Claude re-mapped code that HANDOFF and the plans already described.
 
-**Reuse completed work and evidence:** before any work or check, read the existing memory,
-HANDOFF and saved results; distinguish completed steps from missing ones. Accept completed
-implementation and saved successful checks, and continue from the FIRST unfinished step.
-Do not rebuild or retest completed work merely because a different assistant took over.
-Repeat a check only after a relevant change, a failure, or a concrete unresolved concern,
-and state the reason. Record completed work, result locations and the exact next unfinished
-step in the SAME HANDOFF before stopping so the next assistant does not repeat discovery.
+**How to apply:**
+- Take the recommended option yourself, record any decision in `docs/spec/readme-answers.md` in the same commit as the work, and report it briefly in Arabic afterwards.
+- Start from HANDOFF's exact next step and the existing plan files; read only what the step changes. Accept completed work and saved passing checks; repeat a check only after a relevant change, a failure or a concrete unresolved concern, and say why.
+- When another assistant stops (usage limit, the user moves the task), continue its SAME task in place (AGENTS.md section 3, Takeover); parallel task branches/worktrees follow AGENTS.md sections 3 and 4.
+- Router deploys through the official tools for source whose gates are GREEN are delegated (readme-answers 2026-11-05). Still stop only for what needs him personally: downloads not yet approved, RouterOS changes, his accounts and provider sign-ins, credentials, paid requests, GO LIVE/real money, and prohibited actions.
 
-**Why:** he was frustrated by repeated confirmation questions while long workflows waited on him; he trusts the recommended defaults.
-
-**How to apply:** chain the work (workflow after workflow, phase after phase) and take the recommended option yourself, recording each decision in docs/spec/readme-answers.md and reporting it briefly afterwards. Local git commits at clean checkpoints are covered. Still stop only for what the safety rules require from him personally: new downloads not yet approved, anything on his router or accounts (he runs those commands), real money / GO LIVE, credentials, and prohibited actions. See [[ai-trader-desktop]].
-
-2026-10-19: user explicitly confirms cloud work is expected to reach GitHub and the laptop
-through the existing sync; continue the same project files and same shared memory. Always
-record completed/unfinished work, saved results, blockers and exact next step in the existing
-HANDOFF before every pause. He explicitly says not to ask him again for routine approvals.
-
-2026-10-22: he objected when Claude re-mapped code that HANDOFF and the existing plan already
-described ("everything is on GitHub and local"), and said Claude must do exactly what Codex does:
-after EVERY step write in HANDOFF what was finished and the exact next step, then commit and sync.
-Start from HANDOFF's NEXT line and the existing plan files; read only the files a step changes.
-
-2026-10-23: Claude and Codex BALANCE the work in parallel without asking him for hand-overs
-(«انت وياه تتوازنون مع بعض كافي هالكلام وحتى هو لازم تعلمه هالشي»). Rule in AGENTS.md section 3:
-claims on the HANDOFF board; a claim idle 6 hours may be taken over (say so in "Now"); never the
-same files at once. He also said "work more in parallel", including other phases.
+See [[ai-trader-desktop]], [[feedback_lean-agent-use]].

@@ -1,0 +1,42 @@
+{
+  "status": "ROOT_ACK_LITERAL_CONTRACT_SOURCE_NOT_NATIVE_ACCEPTED",
+  "profile_dto_path": "src/trader/adapters/base/sbox_client.py",
+  "profile_dto_sha256": "d34c8472284657ccbd14a8477db106d65bbc837b34bac34c73c0f42c8d43310d",
+  "consumer_head": "56fe0b630156f4239e86ee77f49df60c2cb1731c",
+  "format": "trader.sbox-channel.policy.v1",
+  "body": {
+    "format": "trader.sbox-channel.policy.v1",
+    "peer_mode": "uid",
+    "peer_uid": 1010,
+    "socket_path": "/run/trader-sbox/sbox.sock",
+    "frame_deadline_ms": 1000,
+    "max_frame_bytes": 65536,
+    "core_connections": 6,
+    "purposes": [
+      "gate.read",
+      "stream.attach"
+    ]
+  },
+  "native_policy_path": "/run/trader-sbox-channel/policy.json",
+  "directory": {
+    "uid": 0,
+    "gid": 1001,
+    "mode": "0750"
+  },
+  "file": {
+    "uid": 0,
+    "gid": 1001,
+    "mode": "0440",
+    "nlink": 1
+  },
+  "guards": [
+    "Fixed path only; Root held ancestry and file descriptors, nofollow, canonical exact keys and native owner/mode/link/identity before+after bounded reads",
+    "Original registered read timeout provides connection cap and one original absolute deadline; no connect default",
+    "Original native kernel UID1010; PA1 cross-container PID0 permitted, no process adoption or syntheticPID",
+    "Root actual protected IMAGE publisher/census/lifetime is source proof, not a self-declared body authority",
+    "No active-slot, consent, GO-LIVE or new HELLO wire field"
+  ],
+  "producer_owner": "E11 supervisor_image.py on PR131 per Root claim; consumer UID has no edit ownership there",
+  "consumer_owner": "UID same E17 branch",
+  "source_status": "WIP: new fixed opener implemented; native policy reader pending controlled PR98 dependency merge; no target/native test executed"
+}

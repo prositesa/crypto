@@ -12,4 +12,4 @@ Every message to the user is in Arabic (plain Gulf-friendly Arabic, short), incl
 
 **Why:** he reads and decides in Arabic; English answers cost him time and trust.
 
-**How to apply:** write every user-facing text in Arabic; code, commands, file names and identifiers stay as they are inside code blocks. Check the language before sending. Related: AGENTS.md section 3 ("Talk to the user in Arabic"), [[feedback_lean-agent-use]].
+**How to apply:** write every user-facing text in Arabic; code, commands, file names and identifiers stay as they are inside code blocks. Check the language before sending. Related: AGENTS.md section 4 ("Talk to the user in Arabic"), [[feedback_lean-agent-use]].

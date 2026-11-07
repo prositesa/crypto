@@ -1,0 +1,25 @@
+{
+  "status": "WIP_SOURCE_STATIC_GREEN_NOT_NATIVE_READY",
+  "L0_original_named_nodes_AST_exact": true,
+  "risk_and_Store_original_methods_AST_exact": true,
+  "N13_production_inverse_AST_exact_only_two_existing_LGU_slice3_candidates_added": true,
+  "N13_old_oracle_supersession": {
+    "function": "test_rc_ft18_old_backup_orphan_is_cancelled_by_id_after_n13_and_foreign_is_untouched",
+    "old": "4 * 7",
+    "new": "4 * 9",
+    "all_other_old_function_AST_exact": true
+  },
+  "actual_two_leg_producer": "519f37da5",
+  "constructor_ABI": "NativeReconRuntime(settings, store, financial, machine, *, book, venue_id, reads, corrected, boot_id, desk, repairs, sent_status=None, permissions=None, streams=None, rate=None, projection=None, history_start_ms=None, live_void=None, terms=None)",
+  "fields": [
+    "local",
+    "account",
+    "recon",
+    "lane",
+    "desk",
+    "repairs"
+  ],
+  "lifecycle": "After actual runtime.bind_engine: await start(execution=runtime); aggregate VenueStart drives real lane; tick and close own actual recon/source lifecycle.",
+  "unfinished": "Owned async pass authentication/OMS SQL adoption, full protection replay and actual consumer acceptance still unfinished. Sync mutation APIs deliberately deny direct DATA mutation. No native/factory/phase approval.",
+  "new_native_status": "UNRUN"
+}

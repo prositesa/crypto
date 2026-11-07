@@ -1,0 +1,76 @@
+{
+  "head": "b42ef95618e3a52651b54d889457e94433b35f3d",
+  "archive_sha256": "443607deb2a2e8d7baf55b161c677d4a607865365d17319b662ba587bf866147",
+  "file_count": 2409,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-ROLE-JOB-LEAF-B42EF-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_data_job_leaf_reaches_real_closed_job_refusal"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\sbox-role-installed-cohort-20261106\\native-namespace-source-remedy-20261107\\original-runner-frozen-b42ef\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-ROLE-JOB-LEAF-B42EF-X86",
+    "--",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_data_job_leaf_reaches_real_closed_job_refusal"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 51.57628590008244,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-ROLE-JOB-LEAF-B42EF-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T23:07:11.570653+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 86040,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 36.7,
+        "tail": "{\"files\": 2409, \"directories\": 200, \"skipped\": 0}",
+        "files": 2409,
+        "directories": 200,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.1,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 3.1,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "53032cf65e1e25822190193d31fc8b9a50c2a74095522a9de6db786dbbcc85bf"
+}

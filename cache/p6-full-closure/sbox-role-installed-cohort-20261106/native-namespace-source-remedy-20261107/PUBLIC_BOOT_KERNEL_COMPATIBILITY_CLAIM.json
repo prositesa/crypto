@@ -1,0 +1,33 @@
+{
+  "status": "CONCRETE_NEXT_NATIVE_FRONTIER_CLAIMED_BEFORE_EDITS",
+  "owner": "E11 author / Root independent review / win-naji",
+  "branch": "codex/p6-arm-installed-role-control / SAME PR140 actual installed goal",
+  "source_checkpoint": "b42ef95618e3a52651b54d889457e94433b35f3d",
+  "source_files": [
+    "deploy/router/supervisor.py (only image_role_identity fixed public boot metadata)",
+    "deploy/router/supervisor_image.py (coupled KERNEL_SHA only on PR140)",
+    "NEW tests/unit/deploy/test_image_role_kernel_view.py"
+  ],
+  "actual_metadata_receipt_sha256": "70b838167616beeea44cf69029a3d017af0167c3df462b1306ff140d85e2ccfa",
+  "actual_public_boot_metadata": {
+    "fstatfs_type": 40864,
+    "identity": [
+      32,
+      1345878,
+      33060,
+      65534,
+      65534,
+      1,
+      0,
+      1793893993194558969,
+      1793893993194558969
+    ]
+  },
+  "source_sha256": "7fcd9178e68b048ed5ab704f7b6c52a823101e4c5d04990377b8b4a25efc3407",
+  "finding": "image_role_identity requires kernel public boot_id st_uid0, but already measured real native procfs boot_id UID/GID65534. This would reject actual IMAGE Role and the new expected-peer policy producer. Do not spend a native retry to rediscover it.",
+  "effective_scope": "Narrow public kernel-proc boot metadata compatibility, not ordinary Root file/process custody. Preserve _ProcCensus/native procfs magic/anchored fixed nofollow path, held/named stability, single link/read-only regular mode, canonical bounded UUID and native same Root PID/birth/namespace/pidfd checks. Actual Root process directory remains UID0. Do not hardcode65534 or infer CONFIG/time/global-clock/slot approval.",
+  "sequence": "Existing b42 focused real-job-leaf source check must finish all source afterguards before any branch HEAD/source edit. Then commit this supplemental claim on the branch before source. PR131 has the same E11 author in a different tree: preserve its actual WIP first, ordinary merge genuine new kernel/coupled pin dependency without losing its new IMAGE policy source. No edits to frozen running PR142.",
+  "tests": "Meaningful syscall metadata DATA controls for mapped public boot metadata, wrong fs/type/link/replacement and mandatory Root process custody; DATA is no Root authority. Actual installed native case later must still prove itself. Original35/19 unchanged tests are not replayed merely for the new fixed kernel input.",
+  "native_release": false,
+  "phase_accepted": false
+}

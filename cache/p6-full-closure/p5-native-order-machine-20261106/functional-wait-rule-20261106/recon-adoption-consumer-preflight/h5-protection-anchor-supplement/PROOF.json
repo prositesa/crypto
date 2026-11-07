@@ -1,0 +1,23 @@
+{
+  "original_file_bytes_recovered_by_exact_inverse": true,
+  "all_other_rows_exact": true,
+  "fault_identity_killers_semantics_held": true,
+  "required_checkpoint_awaits_retained_in_both_mutants": true,
+  "changes": [
+    {
+      "row": "M5-28",
+      "old_anchor": "        self._covers[trade_id] = cover\n        await self._place_stop(cover)\n        return cover.status\n",
+      "old_replacement": "        self._covers[trade_id] = cover\n        return cover.status\n",
+      "anchor": "        self._covers[trade_id] = cover\n        await self._checkpoint(cover)\n        await self._place_stop(cover)\n        await self._checkpoint(cover)\n        return cover.status\n",
+      "replacement": "        self._covers[trade_id] = cover\n        await self._checkpoint(cover)\n        await self._checkpoint(cover)\n        return cover.status\n"
+    },
+    {
+      "row": "M5-33",
+      "old_anchor": "        await self._replace_soon(cover)\n        return cover.status\n",
+      "old_replacement": "        return cover.status\n",
+      "anchor": "        await self._replace_soon(cover)\n        await self._checkpoint(cover)\n        return cover.status\n",
+      "replacement": "        await self._checkpoint(cover)\n        return cover.status\n"
+    }
+  ],
+  "new_sha256": "8fbad7a5f278c6c6718f250bd6baa7a9196752f5be85663173f80c008905241e"
+}

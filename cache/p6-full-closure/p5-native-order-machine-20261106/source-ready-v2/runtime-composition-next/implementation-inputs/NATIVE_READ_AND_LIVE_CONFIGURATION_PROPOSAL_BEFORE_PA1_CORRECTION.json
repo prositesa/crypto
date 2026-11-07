@@ -1,0 +1,81 @@
+{
+  "status": "PRECISE_SOURCE_PRODUCER_EXTENSION_PROPOSAL_NOT_IMPLEMENTED",
+  "consumer_head": "86e97ece3355558e504a969fb17465f8d2cf96d0",
+  "actual_source_pins": {
+    "src/trader/adapters/base/sbox_client.py": "d34c8472284657ccbd14a8477db106d65bbc837b34bac34c73c0f42c8d43310d",
+    "src/trader/adapters/base/sbox_verbs.py": "7b08e5267964b3a2ccc89e6b9c25cb81fb34fd0f7159b4406d5d20f1cebab596",
+    "src/trader/config/settings.py": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+    "src/trader/config/rows.py": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b",
+    "src/trader/store/repos/models.py": "d620daaec1bcb5c0ebee69a0f9057d999df737f859dfb1e05242d4bfc151e3d3",
+    "src/trader/admin/ctl/market_source.py": "e6815837a6cc4ec65e497e27274ac68ca139a65db63a844c521e1c8bc18d77dd",
+    "src/trader/sys/venues/registry.py": "82a34f6da3fb1ae12702aac6ce53687823a41b1bf5a5c4b0489a07f12ad9f1f4",
+    "src/trader/sys/venues/start.py": "560d01cc8ddf5353b7302b1b01ddadb2cdf754b6a38219126968b39255ac7ff1"
+  },
+  "root_image_basis": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-sbox-role-bootstrap",
+    "head": "db228d82d6cb3bd5900e782565c3baec5ee21de2",
+    "supervisor_sha256": "7464e62b4d1e5b0d3888cdd4838052d6638b2db577bb3c484e2942ccc100c892",
+    "not_in_PR134_current_tree": true
+  },
+  "read_transport": {
+    "new_path": "src/trader/sys/service/sbox_channel.py",
+    "test_path": "tests/unit/service/test_sbox_channel.py",
+    "actual_existing_receivers": [
+      "trader.adapters.base.sbox_verbs.LinkOpener",
+      "StreamLink",
+      "SboxGateReader",
+      "StreamHub",
+      "trader.adapters.base.sbox_client.ChannelProfileSource",
+      "ChannelProfile",
+      "ChannelLimits"
+    ],
+    "fixed_endpoint": "/run/trader-sbox/sbox.sock",
+    "sbox_local_endpoint": "/run/sbox-local/sbox.sock; actual image mount/topology must bind it, never path fallback",
+    "native_guards": [
+      "Same captured actual service Clock/deadline/rollback domain",
+      "Linux real SO_PEERCRED UID1010 and positive PID, birth and native namespace identity before bytes",
+      "Retained nofollow parent and endpoint identities, correct type/mode/owner/link count per actual producer",
+      "One actual protected profile producer read; no caller ImagePeerPin, environment, Role marker, default UID or cached readiness as authority",
+      "Original frame/connection caps and original GateTimeouts registered read deadline; no write-client purpose laundering",
+      "Actual owned transport close with retained uncertainty and no unrelated process actions"
+    ],
+    "root_producer_path": "deploy/router/supervisor_image.py",
+    "missing_actual_input": "Concrete installed/active SafeBox slot and runtime profile publication must be supplied by the Root/SI9 owner. Existing Role maintenance marker is explicitly insufficient. No profile or slot is fabricated by the consumer.",
+    "root_schema": "Root to pin exact fixed protected native publication path/format from actual producer before implementation; no undocumented file adopted."
+  },
+  "live_configuration": {
+    "new_store_path": "src/trader/store/repos/configuration.py",
+    "new_owner_path": "src/trader/sys/service/runtime_config.py",
+    "existing_consumer_path": "src/trader/admin/ctl/market_source.py",
+    "new_test_paths": [
+      "tests/unit/store/test_native_configuration.py",
+      "tests/unit/service/test_runtime_config.py"
+    ],
+    "existing_table": "config; existing native ConfigRow key/version/class_tag/value_json/value_hash/actor/ts_utc_ns; no new schema or database",
+    "actual_algorithm": [
+      "Same existing-only Store Writer native callback verifies full audit chain and paired ConfigRows, sequence, value hashes and actual actor/class semantics.",
+      "Feed detached exact validated original ConfigRow values into original load_settings registry validation; retain actual native row prefix and same physical Store/generation provenance.",
+      "Native LIVE configuration owner binds actual durable financial root and current native config prefix, not _OwnedVirtual or a caller Settings/hash.",
+      "LIVE Stage A reads only same bound configuration/method and actual current native account inventory. Existing PAPER/REPLAY _OwnedVirtual algorithm remains exact.",
+      "Snapshot/config changes, missing original HUMAN rows, rollback, external mutation or foreign Store remain unavailable."
+    ],
+    "missing_actual_input": "Existing startup load_configuration passes no rows; no actual production ConfigRow-to-Settings owner or protected LIVE method binding exists here. Initial HUMAN publication route/actor encoding must be bound to its actual audited producer, not inferred from a caller actor string.",
+    "beyond_lease": "Any actual new HUMAN write ingress overlaps Claude admin/api ownership and must be separately coordinated. This proposal does not quietly claim it."
+  },
+  "order": [
+    "Claude startup Store hook",
+    "Root installed/slot/channel publication and exact topology contract",
+    "Native read opener and LIVE configuration owner with original registry/ConfigRow custody",
+    "P6 actual per-lane source/desk/Recon/reader consumed by VenueSpec factories",
+    "Private real engine bind, actual native source.start, actual VenueStart, then guarded entry exposure"
+  ],
+  "forbidden": [
+    "Core signer/private HTTP fallback",
+    "Role marker as slot approval",
+    "Donated clocks/market frames/account readiness",
+    "Faked HUMAN actor, current boot, active slot or namespace facts",
+    "New blanket operating gate on protective/reducing obligations"
+  ],
+  "native_status": "UNRUN",
+  "scope": "Root ACK/precise supplemental lease required before these additional source files are edited"
+}

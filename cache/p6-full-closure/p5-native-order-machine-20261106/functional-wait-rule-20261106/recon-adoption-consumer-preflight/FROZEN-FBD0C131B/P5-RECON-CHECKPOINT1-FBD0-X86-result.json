@@ -1,0 +1,76 @@
+{
+  "head": "fbd0c131bfdfd4f73f20547b0fd27b7e7d75af9c",
+  "archive_sha256": "eef5de77fbe981da81161cec60d5f9598fde73d3f425dbf62a40c414ba9df4b5",
+  "file_count": 2187,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-RECON-CHECKPOINT1-FBD0-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/service/test_native_recon_adoption.py::test_complete_checkpoint_persists_exact_native_order_data_without_financial_effect"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\functional-wait-rule-20261106\\recon-adoption-consumer-preflight\\FROZEN-FBD0C131B\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-RECON-CHECKPOINT1-FBD0-X86",
+    "--",
+    "tests/unit/service/test_native_recon_adoption.py::test_complete_checkpoint_persists_exact_native_order_data_without_financial_effect"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 80.7245631001424,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-RECON-CHECKPOINT1-FBD0-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T21:46:17.280712+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 142924,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 40.6,
+        "tail": "{\"files\": 2187, \"directories\": 201, \"skipped\": 0}",
+        "files": 2187,
+        "directories": 201,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.5,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 15.7,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "38b54337b2fdfd619e2b8a1ed2cd3a23d1f66a4b8edf70f52b582ce7df1243b6"
+}

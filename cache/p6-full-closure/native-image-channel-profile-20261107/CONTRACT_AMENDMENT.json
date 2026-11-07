@@ -1,0 +1,43 @@
+{
+  "status": "ROOT_LITERAL_INTEROP_ACK_BEFORE_SOURCE",
+  "original_claim_sha256": "fface09cd128bfdb6f48c3eb14742e508ec9d87792f54c072f7fab8de33d4b8c",
+  "successor_claim_sha256": "ea1f2f0471d7a2aabf177360a2e615a9a599c87f98165347fa3760b69bc61c2f",
+  "refines_old_format_and_semantic_field_names_only": true,
+  "closed_body": {
+    "format": "trader.sbox-channel.policy.v1",
+    "peer_mode": "uid",
+    "peer_uid": 1010,
+    "socket_path": "/run/trader-sbox/sbox.sock",
+    "frame_deadline_ms": 1000,
+    "max_frame_bytes": 65536,
+    "core_connections": 6,
+    "purposes": [
+      "gate.read",
+      "stream.attach"
+    ]
+  },
+  "canonical_encoding": "json.dumps(sort_keys=True,separators=(comma,colon)) + newline, ASCII",
+  "fixed_directory": "/run/trader-sbox-channel",
+  "directory_uid_gid_mode": [
+    0,
+    1001,
+    "0750"
+  ],
+  "file": "policy.json",
+  "file_uid_gid_mode": [
+    0,
+    1001,
+    "0440"
+  ],
+  "lock": "policy.lock",
+  "lock_uid_gid_mode": [
+    0,
+    0,
+    "0600"
+  ],
+  "root_provenance": "actual native IMAGE own LIVE vps Role and supervisor lifetime; not body PID/ready assertions",
+  "no_added_connect_default": true,
+  "no_slot_consent_or_live_authority": true,
+  "normative_source": "src/trader_safebox/data/peers.toml:35-44",
+  "implementation_unrun": true
+}

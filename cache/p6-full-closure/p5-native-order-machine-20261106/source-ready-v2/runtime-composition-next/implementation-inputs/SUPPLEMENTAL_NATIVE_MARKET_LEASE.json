@@ -1,0 +1,17 @@
+{
+  "status": "SUPPLEMENTAL_SAME_GOAL_PRODUCER_LEASE_BEFORE_EDITS",
+  "root_ack": "Root direct instruction 2026-11-07 under main7fa212b6c task",
+  "paths": {
+    "src/trader/admin/ctl/clock_service.py": "4e3f9a9256818e8796e7d9ce18d06ccecc3c5295282934b6627dad7695354e57",
+    "src/trader/admin/ctl/market_source.py": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+    "tests/unit/ctl/test_clock_service.py": "af664b5b3a4f15abd57198cefac506addda8bf848a99a1cfdb14c9192a687d4a",
+    "tests/unit/ctl/test_market_source_wiring.py": "64cc5968e400ccf06c9787495288b73ed2faa725fddc8dd44149e0a839dec7ec"
+  },
+  "owner": "UID / uid_peer_causal_repair / win-naji",
+  "definitions": {
+    "clock_service.py": "BinanceClockBundle",
+    "market_source.py": "BinanceMarketSource"
+  },
+  "prohibited": "No trader_domain/risk or Claude registry/clockprobe/root-policy edits; no native source donation; preserve memory-backed path",
+  "source_parent": "442b95ee44bcc87f3bdd06dd31ee544c874293c9"
+}

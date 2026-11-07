@@ -1,0 +1,17 @@
+{
+  "base_sha256": "367ed6085bece8d8a01c89fabc2280d7f437d56a7c3cc57e2dea4b0bf1d05f7b",
+  "driver_sha256": "cf1619593ee032bc7505fa6f5afd797f77c4a2ec057ac65cca045708bc8cb2b8",
+  "inverse_all_other_bytes_exact": true,
+  "original_source_zip_image_result_cleanup_max6_code_exact": true,
+  "positive_literal_AST_preflight": [
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-28]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-33]"
+  ],
+  "strict_negative_probes": [
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-29]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[M5-28]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[WRONG]"
+  ],
+  "native_status": "UNRUN",
+  "scope": "Only these two actual changed H5 rows; no generic parameter ID relaxation"
+}

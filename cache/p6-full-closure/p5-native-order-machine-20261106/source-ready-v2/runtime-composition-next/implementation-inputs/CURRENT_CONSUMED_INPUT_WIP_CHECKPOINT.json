@@ -1,0 +1,69 @@
+{
+  "status": "WIP_CURRENT_SOURCE_STATIC_QUALIFIED_NATIVE_UNRUN",
+  "head": "7f8fbb30f44e66c68a0b0d2c82c66fb0bc3216d0",
+  "pins": {
+    "src/trader/admin/ctl/clock_service.py": "f1ea97158c6f3ba71930cd1f879ab3ed52cb8241016958e0d6bb48f7e307f76e",
+    "src/trader/admin/ctl/market_source.py": "e6815837a6cc4ec65e497e27274ac68ca139a65db63a844c521e1c8bc18d77dd",
+    "src/trader/sys/service/app.py": "d6098260ffb3720983cabc1768cc5318948d523fe9cc6fc5480161d0f627f85b",
+    "src/trader/sys/service/runtime_inputs.py": "e6468b10adc38af4cd6e84afdb9ec75463993191149acc2c5137a9d343f61072",
+    "src/trader/sys/service/execution_bootstrap.py": "779bb81425cf4b185ae560270766f4bf75daad6ed4a3159cbc37198d42723a46",
+    "tests/unit/service/test_runtime_inputs.py": "ef93731e4b6061f514820ef5f71029ed296d554ed1128a2e9b59e36c3c8ff9fa",
+    "tests/unit/service/test_production_execution_inputs.py": "d2f8dfbebb4ac5465c1207f642afe66d4655a7b16689af186b68b42f91722f54",
+    "tests/unit/ctl/test_clock_service.py": "019257c0808a818638919590c569748b2006bef81bc3c57f232569433e5f7ba7",
+    "tests/unit/ctl/test_market_source_wiring.py": "85bfd6767da734bc3f680d703d62dcdec0f6d64283b9cef433748824680ea637"
+  },
+  "old_test_nodes": {
+    "tests/unit/service/test_runtime_inputs.py": {
+      "old_named_nodes_exact": 0,
+      "new_functions": [
+        "test_real_clock_existing_native_restore_preserves_twenty_thousand_audit_rows"
+      ]
+    },
+    "tests/unit/service/test_production_execution_inputs.py": {
+      "old_named_nodes_exact": 0,
+      "new_functions": [
+        "test_default_factory_calls_actual_owner_and_keeps_missing_inputs_unavailable",
+        "test_revoked_default_owner_cannot_create_late_execution_inputs",
+        "test_service_pending_observation_retains_same_startup_on_cancel_until_release"
+      ]
+    },
+    "tests/unit/ctl/test_clock_service.py": {
+      "old_named_nodes_exact": 42,
+      "new_functions": [
+        "test_durable_clock_restores_actual_existing_store_and_measures_fresh_source",
+        "test_durable_clock_refuses_missing_publication_without_creating_genesis",
+        "test_durable_clock_refuses_foreign_store_clock_before_read_or_transport",
+        "test_durable_clock_cannot_block_event_loop_with_store_verification"
+      ]
+    },
+    "tests/unit/ctl/test_market_source_wiring.py": {
+      "old_named_nodes_exact": 8,
+      "new_functions": [
+        "test_native_market_binds_to_same_restored_durable_root_without_donating_frames"
+      ]
+    }
+  },
+  "reserved_request": false,
+  "new_literal_function_selectors": [
+    "tests/unit/service/test_runtime_inputs.py::test_real_clock_existing_native_restore_preserves_twenty_thousand_audit_rows",
+    "tests/unit/service/test_production_execution_inputs.py::test_default_factory_calls_actual_owner_and_keeps_missing_inputs_unavailable",
+    "tests/unit/service/test_production_execution_inputs.py::test_revoked_default_owner_cannot_create_late_execution_inputs",
+    "tests/unit/service/test_production_execution_inputs.py::test_service_pending_observation_retains_same_startup_on_cancel_until_release",
+    "tests/unit/ctl/test_clock_service.py::test_durable_clock_restores_actual_existing_store_and_measures_fresh_source",
+    "tests/unit/ctl/test_clock_service.py::test_durable_clock_refuses_missing_publication_without_creating_genesis",
+    "tests/unit/ctl/test_clock_service.py::test_durable_clock_refuses_foreign_store_clock_before_read_or_transport",
+    "tests/unit/ctl/test_clock_service.py::test_durable_clock_cannot_block_event_loop_with_store_verification",
+    "tests/unit/ctl/test_market_source_wiring.py::test_native_market_binds_to_same_restored_durable_root_without_donating_frames"
+  ],
+  "new_functions": 9,
+  "statics": "Ruff/check-format ninefiles PASS; strict mypy seven production/newservice files PASS, current supplemental tests earlier qualified",
+  "remaining": [
+    "Claude startup-only Store API actual implementation",
+    "Real blocked-Writer retained startup control",
+    "Same actual P6 native Recon/desk/checkpoint aggregate and Claude persisted account seed producer",
+    "Genuine per-venue Sbox signed reads/current HUMAN configuration/Guard/slot inputs",
+    "PR98 released timeout input integration",
+    "Current affected architecture and meaningful original native checks; integrated source review/full gates"
+  ],
+  "no_acceptance_inferred": true
+}

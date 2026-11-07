@@ -1,0 +1,56 @@
+{
+  "status": "SECOND_PRECISE_CLAUDE_API_REQUEST_NOT_IMPLEMENTED",
+  "owner": "Claude current Store runtime/connection owner; UID does not edit those active files",
+  "existing_consumer_goal": "Native audited LIVE configuration owner, same E17 default startup",
+  "paths_to_inspect": [
+    "src/trader/store/runtime.py",
+    "src/trader/store/connection.py",
+    "src/trader/store/authorizer.py"
+  ],
+  "existing_reader_paths_UID": [
+    "src/trader/store/repos/configuration.py",
+    "src/trader/sys/service/runtime_config.py"
+  ],
+  "requirements": [
+    "Store-owned singleton configuration generation, captured from actual same Writer/Clock/file; not a caller watermark or Ready flag.",
+    "Full original configuration/audit baseline loaded once under native startup owner. Before current use, fresh actual same-connection PRAGMA data_version attestation detects external commits; do not compare counters from different connections.",
+    "Accepted config mutation/DDL must make the baseline unavailable before it can be used and publish a successor only after real commit/rollback and exact original-row proof. Other financial writes must not invalidate config merely because total_changes/mtime changed.",
+    "No Store lock while waiting on Writer; at most one coalesced O(1) metadata job, no configuration/audit scan on financial hot path. Busy/unknown returns unavailable without spending financial product budget or growing unbounded metadata queue.",
+    "All original authorizer decisions and SQL permissions remain enforced; no new config write grant or direct SQLite alias in Core."
+  ],
+  "critical_native_detail": "SQLite authorizer callbacks happen at statement preparation. A compile-only INSERT-config epoch can miss repeated execution of a cached statement; do not treat it as complete DML observation. Reuse actual native publisher begin/commit generation or a genuinely per-execution connection-owned observer. DDL/external data_version checks remain independent.",
+  "needed_API_semantics": [
+    "Capture original native configuration observation baseline on the exact Writer.",
+    "Try fresh metadata observation without queueing behind blocked finance; returns only actual data_version/config generation/schema identity, not configuration or approval.",
+    "Actual authenticated configuration publisher owns invalidation/commit retirement; if absent, current LIVE configuration remains unavailable."
+  ],
+  "causal_controls": [
+    "Same prepared config INSERT executed twice must invalidate the first baseline on both real executions.",
+    "Rollback cannot publish uncommitted rows or retire unknown publication debt.",
+    "External config/schema mutation/drop-restore detected even when file mtime/size restored.",
+    "Unrelated native financial commit does not invalidate config as if it changed.",
+    "Held financial Writer: observer returns unavailable promptly; no full scan, no starvation, no metadata queue growth.",
+    "Foreign Writer/Store/Clock/baseline rejected; close/cancel retains actual native metadata job until physical retirement."
+  ],
+  "existing_authority_receiver_facts": [
+    "Generic Repository explicitly denies config/phase_gate/live_authorization writes and states AuditContext actor strings are not authority.",
+    "Current production _load_configuration calls load_settings with no rows.",
+    "Current ConfigRow consumers are parser/default registry plus PAPER/REPLAY/configured diagnostic loaders; no native authenticated original-row LIVE publisher found in bounded src inventory.",
+    "Original ConfigRow loader requires type label, ActorRef and governance rationale/evidence. Native Store ConfigRow alone lacks several fields; no actor inference or schema relaxation is authorized."
+  ],
+  "minimal_missing_bridge": "Historical general authenticated original-config ingress proposal is UNQUALIFIED_OUT_OF_SCOPE for E17; no such source is requested here. Preserve reader/current-generation API and later-phase dependency explicitly.",
+  "native": "UNRUN",
+  "no_schema_model_or_ingress_edit_by_UID": true,
+  "effective_scope_correction": {
+    "status": "GENERAL_INGRESS_PROPOSAL_UNQUALIFIED_OUT_OF_SCOPE_ONLY",
+    "source": "Root effective P5 E17 lines1682-1713 /4.3; main user-directed existing plan ownership",
+    "prohibited": [
+      "configuration verbs other than limits",
+      "manual order verb before Phase17",
+      "GO LIVE before its phase lock"
+    ],
+    "valid_remaining": "Read existing audited original configuration and native current generation; consume actual defaults with truthful provenance. Missing later HUMAN publisher does not block lawful PAPER/readonly/protect/reduce obligations. New LIVE increases remain gated.",
+    "no_ingress_schema_model_or_verb_source_written": true,
+    "old_sha256": "d4f5a448b5d225d3b80cf6ed66f4f12df120b7c1b7e8d682d4550a3fb46f8705"
+  }
+}

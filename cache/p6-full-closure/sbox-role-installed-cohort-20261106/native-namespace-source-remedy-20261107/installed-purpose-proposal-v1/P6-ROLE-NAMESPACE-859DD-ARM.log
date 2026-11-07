@@ -1,0 +1,6 @@
+usage: the job document /scratch/linux-gate-installed-role/P6-ROLE-NAMESPACE-859DD-ARM--role-5e234a21b519ebe327c90decb25882fb/source cannot be read: [Errno 21] Is a directory: '/scratch/linux-gate-installed-role/P6-ROLE-NAMESPACE-859DD-ARM--role-5e234a21b519ebe327c90decb25882fb/source'
+Traceback (most recent call last):
+  File "<string>", line 307, in <module>
+    census_identity = identity(os.stat("namespace-census.json", dir_fd=base, follow_symlinks=False))
+                               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'namespace-census.json'

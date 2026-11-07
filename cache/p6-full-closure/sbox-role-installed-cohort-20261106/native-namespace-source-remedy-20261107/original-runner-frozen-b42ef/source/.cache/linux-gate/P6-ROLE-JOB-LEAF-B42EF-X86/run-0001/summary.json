@@ -1,0 +1,40 @@
+{
+ "label": "P6-ROLE-JOB-LEAF-B42EF-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-06T23:07:11.570653+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 86040,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 36.7,
+   "tail": "{\"files\": 2409, \"directories\": 200, \"skipped\": 0}",
+   "files": 2409,
+   "directories": 200,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.1,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

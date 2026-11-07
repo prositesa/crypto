@@ -1,0 +1,40 @@
+{
+ "label": "P6-PRIVATE-SOURCE-CURRENT-H1-H5-8364-X86",
+ "head": "8364e47accd69877e64e6f1d377309c40947a287",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-06T21:01:39.277053+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 316028,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 50.9,
+   "tail": "{\"files\": 2415, \"directories\": 200, \"skipped\": 0}",
+   "files": 2415,
+   "directories": 200,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 2427.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1320
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

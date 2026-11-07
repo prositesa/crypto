@@ -1,0 +1,20 @@
+{
+  "status": "CLAIMED_BEFORE_EDIT",
+  "owner": "P6 author / p6_parent_failure_cleanup / win-naji",
+  "authorization": "Root explicit supplemental producer hook task message 2026-11-07; same full E13/E17 goal",
+  "branch": "codex/p5-native-reconciliation-runtime",
+  "paths": [
+    "src/trader/execution/protection.py",
+    "tests/unit/execution/test_protection.py",
+    "tests/unit/execution/test_protection_closes.py"
+  ],
+  "base_head": "6a8d7d545be871d381cc473812e69217f28f6724",
+  "original_pins": {
+    "src/trader/execution/protection.py": "8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2",
+    "tests/unit/execution/test_protection.py": "cc3602bd223654e17f6a216431eac45a208d08756e7e9281a4f3bd1ff108287c",
+    "tests/unit/execution/test_protection_closes.py": "22d8880c15f950102ce09dd52e598e4de3835329b6b2d8f7ef36abcb5a2355ad"
+  },
+  "contract": "Checkpoint actual owning ProtectionDesk / TradeBinding and native entry lineage through same Store. No arbitrary seed/healthy callback; memory/simulation default unchanged. Failed/late/cancelled checkpoint does not imply restoration or clear holds. Existing risk/protection/write ordering remains strict.",
+  "disjoint": "No app/runtime_inputs/Claude registry/two_leg/campaign edits. Current canonical HANDOFF checked; Root confirmed MV23 does not own protection.py.",
+  "native": "UNRUN; no acceptance"
+}

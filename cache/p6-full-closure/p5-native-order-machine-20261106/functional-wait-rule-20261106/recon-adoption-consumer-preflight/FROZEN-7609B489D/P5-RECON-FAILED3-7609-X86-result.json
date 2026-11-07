@@ -1,0 +1,78 @@
+{
+  "head": "7609b489dd23b06147811f9ab5ad494ffd7817c0",
+  "archive_sha256": "0cf360007fbbf9bf9d7f11912efc8721148ebc1cfa259299e6750600c3036a1b",
+  "file_count": 2191,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-RECON-FAILED3-7609-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\functional-wait-rule-20261106\\recon-adoption-consumer-preflight\\FROZEN-7609B489D\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-RECON-FAILED3-7609-X86",
+    "--",
+    "tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 58.63371299998835,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-RECON-FAILED3-7609-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T23:18:43.419820+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 166668,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 34.4,
+        "tail": "{\"files\": 2191, \"directories\": 201, \"skipped\": 0}",
+        "files": 2191,
+        "directories": 201,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 5.0,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 13.1,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 3
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "308ea985e30c9e32450c8d2dc4536416ce46b4e477bfa84d7ce7754b75b89474"
+}

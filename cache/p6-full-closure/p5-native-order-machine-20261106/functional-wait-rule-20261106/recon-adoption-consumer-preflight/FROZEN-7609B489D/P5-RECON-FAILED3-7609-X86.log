@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/recon/test_recon.py::test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close tests/unit/service/test_native_recon_adoption.py::test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced
+...                                                                      [100%]
+3 passed in 9.92s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T23:18:43.419820+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 166668, "steps": {"snapshot": {"exit": 0, "seconds": 34.4, "tail": "{\"files\": 2191, \"directories\": 201, \"skipped\": 0}", "files": 2191, "directories": 201, "skipped": 0}, "install": {"exit": 0, "seconds": 5.0, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 13.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 3}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P5-RECON-FAILED3-7609-X86: pytest-A

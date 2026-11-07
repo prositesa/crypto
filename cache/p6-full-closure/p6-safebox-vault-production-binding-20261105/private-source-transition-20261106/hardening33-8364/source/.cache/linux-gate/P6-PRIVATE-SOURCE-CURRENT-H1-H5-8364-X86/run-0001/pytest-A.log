@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/hardening/h1/test_concurrency.py tests/hardening/h1/test_crash_matrix.py tests/hardening/h1/test_gate_path.py tests/hardening/h1/test_instances.py tests/hardening/h1/test_mutations.py tests/hardening/h1/test_paper.py tests/hardening/h2/test_ejournal_tail.py tests/hardening/h2/test_emergency_store.py tests/hardening/h2/test_kill_loop.py tests/hardening/h2/test_lying_flush.py tests/hardening/h2/test_mutations.py tests/hardening/h2/test_paper_gap.py tests/hardening/h2/test_power_cut.py tests/hardening/h2/test_safebox_boot.py tests/hardening/h3/test_gate_adversary.py tests/hardening/h3/test_secret_canary.py tests/hardening/h3/test_spies.py tests/hardening/h3/test_tripwire_mutations.py tests/hardening/h3/test_write_paths.py tests/hardening/h4/test_divergences.py tests/hardening/h4/test_drift_mutations.py tests/hardening/h4/test_failed_reads.py tests/hardening/h4/test_guard_backstop.py tests/hardening/h5/fixtures/test_target.py tests/hardening/h5/test_assembly_kills.py tests/hardening/h5/test_exec_kills.py tests/hardening/h5/test_gate_kills.py tests/hardening/h5/test_harness_self.py tests/hardening/h5/test_hsuites_kills.py tests/hardening/h5/test_mutation_round.py tests/hardening/h5/test_patient_kills.py tests/hardening/h5/test_protect_kills.py tests/hardening/h5/test_recon_kills.py
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 16%]
+........................................................................ [ 21%]
+........................................................................ [ 27%]
+........................................................................ [ 32%]
+........................................................................ [ 38%]
+........................................................................ [ 43%]
+........................................................................ [ 49%]
+........................................................................ [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 65%]
+........................................................................ [ 70%]
+........................................................................ [ 76%]
+........................................................................ [ 81%]
+........................................................................ [ 87%]
+........................................................................ [ 92%]
+........................................................................ [ 98%]
+........................                                                 [100%]
+1320 passed in 2423.55s (0:40:23)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T21:01:39.277053+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 316028, "steps": {"snapshot": {"exit": 0, "seconds": 50.9, "tail": "{\"files\": 2415, \"directories\": 200, \"skipped\": 0}", "files": 2415, "directories": 200, "skipped": 0}, "install": {"exit": 0, "seconds": 3.9, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 2427.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1320}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

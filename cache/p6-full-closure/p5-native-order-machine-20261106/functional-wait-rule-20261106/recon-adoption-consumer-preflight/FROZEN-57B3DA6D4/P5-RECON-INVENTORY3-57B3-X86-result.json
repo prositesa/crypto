@@ -1,0 +1,80 @@
+{
+  "head": "57b3da6d49e80fa241c9cc3e5d49ca8acc8bda15",
+  "archive_sha256": "505a219c75df231c08863c15583636dd50464fe66045838fa4e46581da6ef2b3",
+  "file_count": 2187,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-RECON-INVENTORY3-57B3-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/service/test_native_recon_adoption.py::test_native_inventory_reads_exact_machine_without_writing_or_releasing_risk",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_inventory_rejects_foreign_financial_predecessor_without_effect",
+    "tests/unit/service/test_native_recon_adoption.py::test_closed_local_codec_round_trips_and_refuses_unknown_or_missing_fields"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\functional-wait-rule-20261106\\recon-adoption-consumer-preflight\\FROZEN-57B3DA6D4\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-RECON-INVENTORY3-57B3-X86",
+    "--",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_inventory_reads_exact_machine_without_writing_or_releasing_risk",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_inventory_rejects_foreign_financial_predecessor_without_effect",
+    "tests/unit/service/test_native_recon_adoption.py::test_closed_local_codec_round_trips_and_refuses_unknown_or_missing_fields"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 52.66387480008416,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-RECON-INVENTORY3-57B3-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T21:40:11.331893+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 143488,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 30.7,
+        "tail": "{\"files\": 2187, \"directories\": 201, \"skipped\": 0}",
+        "files": 2187,
+        "directories": 201,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.2,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 12.0,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 3
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "21c09b06a4c3b4338a9edf6cf25052ccec2268aa888ec9783ecbf5538ad370ae"
+}

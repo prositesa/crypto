@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now
 
+UID ordinarily integrates exact approved staged dependency5267b46ee as DEVELOPMENT input. All seven incoming paths are byte-exact; no conflicts, local settings/snapshot extras were not read or copied. Original A/B3070 evidence remains bounded and is not replayed or promoted to whole acceptance. Actual stage_registry/finalize now exists for consumer authoring. Consumer order remains actual private Engine tuple bind/seal, then registry finalize, then source/VenueStart; failed/unseeded books retain UNKNOWN aggregate increase holds while original protection/reduction remain. P6 GuardGroup/current Source union is a separate pending development input. Next implement actual finite producer graph, not a dummy registry or ready flag.
+
 UID AdminControls source is authored on current delivered E17 mergecfec600ee: same worker-captured AuthorityState, original retained worker, one-shot immutable whole API replacement and postawait native lifetime/snapshot checks. Four new actual Store/Safety controls (present/absent +cancel/withdraw while Writer blocked) are UNRUN. Two-file Ruff/format/strict mypy PASS; old named tests exact. Actual effect-owner construction, foreign desk controls, complete aggregate/current native/full gates remain OPEN. No earlier Safety15 or passed-cohort replay. Evidence e17-delivery-integration-20261107/CONTROL_BINDING_SOURCE_PROOF.json.
 
 

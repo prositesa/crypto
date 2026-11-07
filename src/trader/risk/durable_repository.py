@@ -38,6 +38,7 @@ from trader.risk.memory_store import (
     OwnedClockController,
     PreparedDecision,
     PreparedStateEvents,
+    RecheckRequest,
     RequestConflict,
     Stale,
     StateEventsCommitted,
@@ -83,6 +84,7 @@ from trader_domain.risk_reservations import (
     expire,
 )
 from trader_domain.risk_state import StateStatus
+from trader_domain.risk_verdict import ApprovedProtectionIntent
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -684,6 +686,35 @@ class DurableRiskRepository:
         root = self._capture_root()
         receipt = self._find(root, key, content)
         return None if receipt is None else _receipt(receipt, state_copy=durable_state)
+
+    def protection_receipt(self, approval: ApprovedProtectionIntent) -> DecisionReceipt | None:
+        """Return actual retained management provenance, never a fresh approval.
+
+        Management has no entry TX1 or reservation. Its original request is
+        retained here, not reconstructed from execution order rows. A caller's
+        sealed-looking DATA has no receipt unless this native root committed it.
+        """
+        if type(approval) is not ApprovedProtectionIntent:
+            raise InvalidCommit("actual protection approval model required")
+        approval.verify()
+        root = self._capture_root()
+        receipt = root.receipts.get((approval.book, approval.intent_id))
+        matched = None
+        seen: set[str] = set()
+        while receipt is not None:
+            if receipt.answer.protection_approval == approval:
+                matched = receipt
+            parent = receipt.records[-1].record_hash
+            if parent in seen:
+                raise InvalidCommit("native management receipt chain repeats")
+            seen.add(parent)
+            _, key, _ = _request(RecheckRequest(receipt.request.intent, parent))
+            receipt = root.receipts.get(key)
+        if matched is None:
+            return None
+        # A same-content recheck may retain the same sealed answer. Preserve the
+        # most recent actual committed coordinates; never renew their TTL.
+        return _receipt(matched, state_copy=durable_state)
 
     def load_context(self, record_hash: str) -> AnchoredDecision | None:
         """Read references retained independently in the committed association index."""

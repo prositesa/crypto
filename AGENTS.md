@@ -27,23 +27,37 @@ every change on GitHub reaches every place, the router stays in step, and nothin
 
 ## 2. Who owns what (the latest is always in HANDOFF "Now")
 
-- Current ownership/order (user 2026-10-31): Claude has stopped; Codex (session
-  01a187fc) takes over his SAME unfinished Phase5 through full closure. The user then
-  explicitly asks «اشتغل بالتوازي عليهم»: independent Phase5 andPhase6 work runs in
-  parallel with disjoint file ownership. Dependencies and all phase acceptance gates
-  remain; complete5 and6 fully before continuing the saved7, then8 work.
-- Phase5: Codex01a187fc, successor to Claude85437152. Continue existing PR76 and its
-  branch/evidence; E17 reads/service composition follow the saved audit-port slice,
-  then SI9 under the existing E17-before-SI9 decision. No completed checks are replayed
+- Current ownership (user 2026-10-31 to 2026-11-07; readme-answers "Claude and Codex take turns
+  until phases 5 and 6 are fully closed" and "Claude and Codex close phases 5 and 6 together, in
+  parallel, handing work to each other"): Claude 85437152 and Codex 01a187fc share the rest of
+  Phases 5 and 6, working at the same time with disjoint file leases. Each item has one owner, kept
+  in the HANDOFF Now entry addressed to Codex and on the work board; only editing that entry and row
+  changes it. Each tells the other in HANDOFF what he is doing, what he hands over and what he
+  needs; the receiver takes a handed-over piece without asking the user again, and neither redoes
+  the other's claimed work or recorded checks. Dependencies and all phase acceptance gates remain;
+  complete 5 and 6 fully before continuing Codex's saved 7, then 8 work (Kimi Code's claimed
+  parallel task below excepted).
+- Phase 5 split (the HANDOFF entry and board win when they change it): Codex 01a187fc owns E17
+  (reads and service composition), then SI9 under the existing E17-before-SI9 decision, MV22 (after
+  SI9) and the native order machine. Claude 85437152 owns the integration trains of Codex's stuck
+  PRs (each PR merges only with Codex's ACK in HANDOFF; Claude never pushes to Codex's branches),
+  the DB_WRITE_FAILED class, the H1-H5 hardening and every product defect it finds, SI8, E18 and
+  E19 (after E17's composition is on main), MV21, MV23 and MV24, and V last (readme-answers
+  2026-11-04 to 2026-11-06 and the HANDOFF split of 2026-11-05). No completed checks are replayed
   without a changed input, failure or concrete unresolved concern.
-- Phase6, then7, then8: Codex01a187fc. Phase6 runs alongside5 now; temporary task
-  worktrees retain the canonical CRYPTO coordination/cache/memory owner. Each source
-  file has one current lease; integrate, gate, review, merge, release and deploy with
-  exact source identity. Preserved7/8 remain deferred until5/6 are fully complete.
-- Kimi Code helps with bounded slices under these owners; its open PRs and its follow-up rows are on
-  the HANDOFF board.
-- Phases 9-20: the earlier decision that gave Claude phases 5-20 stays in force for every phase not
-  named above; their work starts when their turn comes.
+- Phase 6, then 7, then 8: Codex 01a187fc; Claude takes the Phase 6 pieces Codex hands over in
+  HANDOFF. Phase 6 runs alongside 5 now; temporary task worktrees retain the canonical CRYPTO
+  coordination/cache/memory owner. Each source file has one current lease; integrate, gate, review,
+  merge, release and deploy with exact source identity.
+- Kimi Code helps with bounded slices under these owners; since 2026-11-06 (readme-answers "Kimi
+  takes independent work from phases 7–9") it may take a claimed independent task from phases 7-9
+  in parallel with 5 and 6 (Codex assigns the preserved Phase 8 Gemini continuation and PR53
+  first), without waiving dependencies, phase order or gates. Its open PRs and follow-up rows are
+  on the HANDOFF board.
+- Phases 9-20: Codex 01a187fc continues them after 5-8, in their dependency order (user 2026-11-04,
+  readme-answers "Continue every remaining phase through full closure without routine questions"),
+  taking over the stopped assistants' saved work in place; Kimi Code's claimed 7-9 task above is the
+  exception. Their work starts when their turn comes.
 - Nobody pushes to another owner's branches or edits its files at the same time. A dependency on
   another owner's work is asked for in HANDOFF.
 - A phase is complete only when its full required scope, authoritative acceptance gates (x86 and on
@@ -191,10 +205,13 @@ they stay where Claude Code keeps them and on claude.ai.
   and the shared memory. Close superseded PRs only after their complete changes are proven included and
   linked. The user also authorized the repository's persistent Allow auto-merge setting; enable GitHub
   auto-merge for a ready PR when supported, otherwise perform the same verified merge yourself. Never
-  queue unfinished work merely because GitHub has no required checks. This does not authorize
-  router/LIVE. Since 2026-11-05 (readme-answers, "Router deployment and phase-closure approval delegated") the user lets
-  Claude or Codex deploy GREEN source through the official deploy tools and record his phase-closure approval once
-  every acceptance item is verified; LIVE, RouterOS hands-on acts, sign-ins and paid requests stay his. Record each step in HANDOFF on the PR branch plus a pointer on main. Memory note:
+  queue unfinished work merely because GitHub has no required checks. This rule alone does not
+  authorize router deployment or LIVE. Since 2026-11-05 (readme-answers, "Router deployment and
+  phase-closure approval delegated to the assistants") the user lets Claude or Codex deploy source
+  whose required gates are GREEN on that exact source, only through the official deploy tools, and
+  record his phase-closure approval once every acceptance item is verified with evidence; LIVE,
+  RouterOS hands-on acts, provider sign-ins, credential entry and paid requests stay his. Record
+  each step in HANDOFF on the PR branch plus a pointer on main. Memory note:
   `project_pr-workflow.md`.
 
 - Dependency integration checks: unchanged test/function AST is not unchanged behaviour when its
@@ -216,11 +233,12 @@ they stay where Claude Code keeps them and on claude.ai.
   host and browser client; the deployed product must keep working when the laptop is off. Partial
   router deployment does not imply a Windows production architecture. Obsolete Windows runtime text AND
   reachable Windows-only code must be corrected with evidence; do not merely rename a Windows backend,
-  install Win32 packages on Linux or copy/read existing credentials. Honor the later Q-SI3-1/A3 decision
-  (readme-answers 800-808): the program keeps its own Linux vault/KeyManager until SI9 alongside the
-  separate safe-box vault, with a shared known-answer format fixture and no
-  cross-import/TMP-SB-L6/LOCKED assertion change. Reuse retained vault work; this authorized interim
-  duplication is not a reason to invent another vault design.
+  install Win32 packages on Linux or copy/read existing credentials. Honor the later Q-SI3-1/A3
+  decision (readme-answers, "Q-SI3-1: the program keeps its own vault until SI9" and "Q-SI3-1
+  remains binding during the Linux runtime correction"): the program keeps its own Linux
+  vault/KeyManager until SI9 alongside the separate safe-box vault, with a shared known-answer
+  format fixture and no cross-import/TMP-SB-L6/LOCKED assertion change. Reuse retained vault work;
+  this authorized interim duplication is not a reason to invent another vault design.
 
 - The router is the server: container `trader-vps` on the user's MikroTik CCR2116,
   `trader@172.31.0.2`, reachable only from the laptop (his home network), never from the cloud.
@@ -280,12 +298,60 @@ they stay where Claude Code keeps them and on claude.ai.
 - Talk to the user in Arabic, plainly and briefly. Record every decision he makes in
   `docs/spec/readme-answers.md` in the same commit as the work it changes.
 
+- Execution contract preflight (user 2026-11-07, «من الان وطالع ماعاد نبي اخطاء تسوون الشي صح من البدايه»):
+  before changing a capability, trace its actual consumed path from construction and startup through
+  routing, original commit and retirement. Confirm the current concrete input/output types, model
+  constructors, table grammar, scope, identities and dependency contracts from the real source.
+  Qualify test fixtures against those same contracts before running them; a disconnected helper or
+  an always-refusing default factory is not an implemented path. Do this for the affected scope,
+  reuse the preflight while its inputs are unchanged, and keep all existing checks and acceptance
+  gates. This applies to Claude, Codex, Kimi and every helper.
+
 - Test authoring, three mistakes not to repeat (user 2026-11-06, «علمه ماعاد يعيد نفس الخطا»): (1) a functional test that commits
   through the Core writer imports `FUNCTIONAL_JOURNAL_WAIT_MS` from `tests/support/journal_wait.py`; the product's 500 ms wait stays
   only where the timeout itself is the subject, with a deterministic block (a 500 ms wait on a FULL-sync COMMIT turns gates RED under
   load: the DB_WRITE_FAILED class); (2) before moving, renaming or splitting product code, run `tests/hardening` (h1-h5 pin exact
   source text) and fix or report what breaks in the same PR; (3) test a read path with a real clock at production-sized data, not
   only ManualClock and a few hundred rows, so it stays within its product budget.
+- Lessons of 2026-11-07, and the rule that keeps this list growing (user «هاذي المشاكل والأخطاء اللي تكتشفونها
+  تعلموها عشان ماتعيدونها»): every defect class an assistant finds gets one short rule here, in the same commit as its
+  fix, and every assistant reads this list at session start. (4) Any real-clock caller deadline in a functional test
+  that is not the test's subject (a fill or settlement deadline, not only the journal wait) uses
+  `FUNCTIONAL_JOURNAL_WAIT_MS`; a 1 s fill deadline turned TRAIN5R RED under load. (5) A test that waits for another
+  thread never spins `await asyncio.sleep(0)` or a bare loop: on the router's arm64 the spin keeps the GIL and starves
+  the thread it waits for (train6c-arm RED; rs-gil-arm proof); wait with a real tick (`asyncio.sleep(0.001)`) or an
+  Event. (6) A test that runs a nested process with a time bound starts it in its own session and kills the whole
+  session at the bound (`run_bounded`, tests/unit/scaffold/test_hypothesis.py): `subprocess.run(timeout=...)` waits
+  forever when a grandchild holds its pipes (TRAIN5R2 sat 3 h). (7) A `pytest.raises(match=...)` or `re` pattern with
+  regex metacharacters is a raw string (ruff RUF043 turned a whole gate RED). (8) Diagnose before fixing: a failure
+  seen only on one platform or only under load gets stack dumps (`faulthandler.dump_traceback(all_threads=True)`) or
+  timings on that platform first; never stack guesses (a bigger budget and a warm-up read both failed before the GIL
+  cause was measured), and revert the guesses once the cause is known. (9) A leg killed at the 3 h limit with no
+  faulthandler dump at the kill was slow, not hung: report it INFRA, and start a full gate only on a quiet laptop (at
+  most 2 slots busy) without adding your own Docker work while it runs. (10) A branch written before another PR
+  registered the same settings reads them from Settings, or pins its copies to the registered defaults with an
+  equality test; it never keeps its own defaults or a narrower domain than the config accepts (train-6c review:
+  MV21/MV23 copies vs PR95's keys). (11) Before removing a HANDOFF or memory entry because another entry keeps its
+  fact, check that the other entry survives the same cleanup (two paired deletions nearly lost PR106's FIRST36 result).
+  (12) Every gate or router run whose result may support a merge records its source identity before and after
+  (HEAD, tree, git status with untracked files, tracked count and index digest), e.g. through
+  `_wf/claude-85437152/run_with_receipt.py`; a summary that says `head: unknown` cannot carry an exact-head ACK, and a
+  receipt is never written after the fact.
+  (13) Known repeated fault metadata (Root, 2026-11-07, from the Guard 6f43 remedy 32) keeps the exact physical
+  owner, task and job of each occurrence, and deduplicates only an exactly repeated debt: distinct tasks or jobs,
+  cancellation uncertainty and the original effect, retry and incident history are never merged away.
+  (14) Final in-memory boundary (Root, 2026-11-07): publishing a permission is serialized with the immediate in-memory
+  reduction it allows; a history read or one sink's prefix lock does not fence another sink. The short in-memory lock
+  never waits on the database or other I/O, and a test proves STOP at the final publication boundary with the actual
+  owners, not stand-ins.
+- Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
+  ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
+  (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with
+  `_wf/claude-85437152/watch_inbox.py` (exits with the new lines so the waiting session is woken), and acts on or
+  answers each one in HANDOFF in its next step, never only when the user asks. A request is answered by a line
+  starting `ANSWER <date time> TO <name>:` in the asker's entry or the answerer's own entry. Nobody waits silently.
+
+- Test additions preserve the complete existing functions: anchor additions at the verified module end, and compare every prior named test body/AST before source readiness. A partial patch anchor must never move an old assertion into a new test.
 
 - Test authoring: pytest reserves the parameter name `request`; never use it in
   `@pytest.mark.parametrize`. Check new literal parametrize names before the first native run. On a
@@ -329,3 +395,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run
 `sync`. Uncommitted work is still saved as a `sync-wip` snapshot, but a commit is clearer.
+
+
+- Source ports preserve the current target mutation catalogue. Transfer only explicitly leased source-related rows; compare every other row to the target before execution. An old whole-file match is not permission to overwrite another owner's updated anchors.
+
+- Mutation witnesses must reach the actual current invariant and pytest phase. Preserve redundant guards when proving a single guard, or explicitly mutate all guards of the same claimed invariant with an AST inverse. Keep native construction inside the witness call when schema admission is an oracle; never count setup failures as call-phase kills.

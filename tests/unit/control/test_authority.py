@@ -3,6 +3,7 @@
 import dataclasses
 import inspect
 from collections.abc import Mapping
+from typing import cast
 
 import pytest
 
@@ -34,9 +35,92 @@ from trader.sys.control.authority import (
     VoidReason,
 )
 from trader.sys.control.golive_package import PermissionRead, ReconFact, build_golive_package
+from trader_domain.clock import ManualClock
 from trader_domain.venues import VenueId
 
 CONSENT = "con_01TEST"
+
+
+def _future_history_state(
+    source: str, *, now: object = START_NS + 100, action: str = "control.emergency_mode"
+) -> tuple[AuthorityState, RecordingAudit, RecordingFallback, LiveAuthorization]:
+    """Restart chronology DATA; neither a native clock nor a HUMAN approval producer."""
+    audit, fallback = RecordingAudit(), RecordingFallback()
+    first = authority(audit, fallback, at=ManualClock(START_NS + 300))
+    built = package()
+    record = first.go_live(
+        consent=consent(built, pressed_ns=START_NS + 300), package=built, actor="HUMAN"
+    )
+    first.end_lifetime()
+    sink = audit if source == "audit" else fallback
+    sink.rows.append(
+        (
+            action,
+            {"lva_id": None, "consent_id": "con_UNRELATED", "at_utc_ns": START_NS + 200},
+            "ROOT",
+        )
+    )
+    restarted = authority(audit, fallback, at=ManualClock(cast("int", now)))
+    return restarted, audit, fallback, record
+
+
+@pytest.mark.parametrize("operation", ["restore", "go-live"])
+@pytest.mark.parametrize("source", ["audit", "fallback"])
+@pytest.mark.parametrize("action", ["control.emergency_mode", "control.vau_mint"])
+def test_future_history_refuses_permission_before_identity_or_since_filtering(
+    operation: str, source: str, action: str
+) -> None:
+    state, audit, fallback, record = _future_history_state(source, action=action)
+    before = (list(audit.rows), list(fallback.rows))
+    if operation == "restore":
+        assert not state.restore(record, recovery_passed=True, current_consent_id=CONSENT)
+    else:
+        built = package()
+        with pytest.raises(AuthorityRefusedError, match=r"^CONSENT_VOIDED$"):
+            state.go_live(
+                consent=consent(built, pressed_ns=START_NS + 300), package=built, actor="HUMAN"
+            )
+    assert (state.live_authorized, state.lva) == (False, None)
+    assert (audit.rows, fallback.rows) == before
+
+
+@pytest.mark.parametrize("operation", ["restore", "go-live"])
+@pytest.mark.parametrize("invalid_now", [None, True, -1])
+def test_invalid_owned_history_clock_cannot_grant(operation: str, invalid_now: object) -> None:
+    state, audit, fallback, record = _future_history_state("fallback", now=invalid_now)
+    before = (list(audit.rows), list(fallback.rows))
+    if operation == "restore":
+        assert not state.restore(record, recovery_passed=True, current_consent_id=CONSENT)
+    else:
+        built = package()
+        with pytest.raises(AuthorityRefusedError, match=r"^CONSENT_VOIDED$"):
+            state.go_live(
+                consent=consent(built, pressed_ns=START_NS + 300), package=built, actor="HUMAN"
+            )
+    assert (state.live_authorized, state.lva) == (False, None)
+    assert (audit.rows, fallback.rows) == before
+
+
+@pytest.mark.parametrize("operation", ["restore", "go-live"])
+def test_unreadable_owned_history_clock_cannot_grant(operation: str) -> None:
+    _unused, audit, fallback, record = _future_history_state("fallback")
+
+    class UnreadableClock(ManualClock):
+        def now_utc_ns(self) -> int:
+            raise OSError("DATA clock observation refused")
+
+    state = authority(audit, fallback, at=UnreadableClock(START_NS + 100))
+    before = (list(audit.rows), list(fallback.rows))
+    if operation == "restore":
+        assert not state.restore(record, recovery_passed=True, current_consent_id=CONSENT)
+    else:
+        built = package()
+        with pytest.raises(AuthorityRefusedError, match=r"^CONSENT_VOIDED$"):
+            state.go_live(
+                consent=consent(built, pressed_ns=START_NS + 300), package=built, actor="HUMAN"
+            )
+    assert (state.live_authorized, state.lva) == (False, None)
+    assert (audit.rows, fallback.rows) == before
 
 
 def _live(state: AuthorityState) -> bool:
@@ -188,15 +272,16 @@ def test_a_failed_audit_of_any_reducing_step_voids_the_lva() -> None:
 
 
 def test_amendment3_restore_only_after_the_start_recovery_passed() -> None:
-    _first, record = _authorized()
-    audit = RecordingAudit()
-    restarted = authority(audit)
+    audit, fallback = RecordingAudit(), RecordingFallback()
+    _first, record = _authorized(audit, fallback)
+    restarted = authority(audit, fallback)
     assert restarted.live_authorized is False
     assert restarted.restore(record, recovery_passed=False, current_consent_id=CONSENT) is False
     assert _live(restarted) is False
     assert restarted.restore(record, recovery_passed=True, current_consent_id=CONSENT) is True
     assert _live(restarted) is True
-    assert audit.actions() == [ControlAction.LIVE_RESUME.value]
+    assert audit.actions() == [ControlAction.GO_LIVE.value, ControlAction.LIVE_RESUME.value]
+    assert audit.actions()[1:] == [ControlAction.LIVE_RESUME.value]
 
 
 def test_restore_is_refused_after_stop_live_or_an_audit_failure() -> None:
@@ -204,7 +289,10 @@ def test_restore_is_refused_after_stop_live_or_an_audit_failure() -> None:
     stopped = authority()
     stopped.void(VoidReason.STOP_LIVE, actor="HUMAN")
     assert stopped.restore(record, recovery_passed=True, current_consent_id=CONSENT) is False
-    failing = authority(RecordingAudit(down=True))
+    audit, fallback = RecordingAudit(), RecordingFallback()
+    _first, record = _authorized(audit, fallback)
+    audit.down = True
+    failing = authority(audit, fallback)
     with pytest.raises(AuthorityRefusedError, match="AUDIT_FAILED"):
         failing.restore(record, recovery_passed=True, current_consent_id=CONSENT)
     assert failing.live_authorized is False
@@ -258,8 +346,9 @@ def test_an_older_void_does_not_block_a_newer_lva() -> None:
     audit = RecordingAudit(
         rows=[(ControlAction.LVA_VOID.value, {"lva_id": None, "at_utc_ns": START_NS - 1}, "HUMAN")]
     )
-    _first, record = _authorized()
-    restarted = authority(audit)
+    fallback = RecordingFallback()
+    _first, record = _authorized(audit, fallback)
+    restarted = authority(audit, fallback)
     assert restarted.restore(record, recovery_passed=True, current_consent_id=CONSENT) is True
 
 
@@ -465,3 +554,211 @@ def test_malformed_authority_input_is_refused() -> None:
         )
     with pytest.raises(AuthorityError):
         AuthorityState(audit=None, fallback=RecordingFallback(), clock=None)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    "damage", ["missing", "extra", "bool-seq", "foreign", "conflicting-duplicate"]
+)
+def test_restore_requires_exact_actual_committed_grant_prefix(damage: str) -> None:
+    audit, fallback = RecordingAudit(), RecordingFallback()
+    first, record = _authorized(audit, fallback)
+    first.end_lifetime()
+    payload = audit.rows[0][1]
+    prefix = cast("dict[str, object]", payload["fallback_prefix"])
+    if damage == "missing":
+        del payload["fallback_prefix"]
+    elif damage == "extra":
+        prefix["ready"] = True
+    elif damage == "bool-seq":
+        prefix["seq"] = True
+    elif damage == "foreign":
+        prefix["inode"] = -1
+    else:
+        audit.rows.append(
+            (
+                audit.rows[0][0],
+                {**payload, "fallback_prefix": {**prefix, "head": "f" * 64}},
+                "HUMAN",
+            )
+        )
+    before = list(audit.rows)
+    restarted = authority(audit, fallback)
+    assert not restarted.restore(record, recovery_passed=True, current_consent_id=CONSENT)
+    assert (restarted.live_authorized, restarted.lva) == (False, None)
+    assert audit.rows == before
+
+
+@pytest.mark.parametrize("suffix", ["control.stop_live", "control.emergency_mode"])
+def test_recovered_clock_cannot_hide_physical_fallback_suffix(suffix: str) -> None:
+    audit, fallback = RecordingAudit(), RecordingFallback()
+    first, record = _authorized(audit, fallback)
+    first.end_lifetime()
+    fallback.note(suffix, {"at_utc_ns": START_NS - 1, "lva_id": None}, "ROOT")
+    restarted = authority(audit, fallback, at=ManualClock(START_NS + 400))
+    before = list(audit.rows)
+    assert not restarted.restore(record, recovery_passed=True, current_consent_id=CONSENT)
+    assert (restarted.live_authorized, restarted.lva) == (False, None)
+    assert audit.rows == before
+
+
+def test_unknown_actual_grant_commit_never_publishes_ram_permission() -> None:
+    class CommitThenFail(RecordingAudit):
+        def append(self, action: str, payload: Mapping[str, object], actor: str) -> None:
+            super().append(action, payload, actor)
+            raise RuntimeError("declared DATA unknown commit return")
+
+    audit = CommitThenFail()
+    state = authority(audit)
+    built = package()
+    with pytest.raises(AuthorityRefusedError, match="AUDIT_FAILED"):
+        state.go_live(consent=consent(built), package=built, actor="HUMAN")
+    assert len(audit.rows) == 1
+    assert (state.live_authorized, state.lva) == (False, None)
+
+
+def test_retirement_during_actual_grant_readback_cannot_publish_permission() -> None:
+    class RetireAfterAppend(RecordingAudit):
+        state: AuthorityState | None = None
+
+        def append(self, action: str, payload: Mapping[str, object], actor: str) -> None:
+            super().append(action, payload, actor)
+            assert self.state is not None
+            self.state.end_lifetime()
+
+    audit = RetireAfterAppend()
+    state = authority(audit)
+    audit.state = state
+    built = package()
+    with pytest.raises(AuthorityRefusedError):
+        state.go_live(consent=consent(built), package=built, actor="HUMAN")
+    assert len(audit.rows) == 1
+    assert (state.live_authorized, state.lva) == (False, None)
+
+
+@pytest.mark.parametrize("source", ["audit", "fallback"])
+@pytest.mark.parametrize(
+    "action",
+    ["control.user_stop_trip", "control.emergency_close_all", "control.emergency_cancel_entries"],
+)
+def test_physical_global_reducing_suffix_refuses_old_grant_regardless_of_utc(
+    source: str, action: str
+) -> None:
+    audit, fallback = RecordingAudit(), RecordingFallback()
+    first, record = _authorized(audit, fallback)
+    first.end_lifetime()
+    payload: dict[str, object] = {"at_utc_ns": START_NS - 1, "lva_id": None}
+    if source == "audit":
+        audit.append(action, payload, "ROOT")
+    else:
+        fallback.note(action, payload, "ROOT")
+    restarted = authority(audit, fallback, at=ManualClock(START_NS + 400))
+    before = list(audit.rows)
+    assert not restarted.restore(record, recovery_passed=True, current_consent_id=CONSENT)
+    assert (restarted.live_authorized, restarted.lva) == (False, None)
+    assert audit.rows == before
+
+
+def test_actual_venue_only_audit_does_not_void_global_prefix_grant() -> None:
+    audit, fallback = RecordingAudit(), RecordingFallback()
+    first, record = _authorized(audit, fallback)
+    receipt = first.void(VoidReason.KEY_CHANGED, actor="HUMAN", venue=VenueId.BINANCE)
+    assert receipt.outcome.audited
+    assert first.live_authorized
+    assert audit.actions()[-1] == "control.vau_void"
+    first.end_lifetime()
+    restarted = authority(audit, fallback)
+    assert restarted.restore(record, recovery_passed=True, current_consent_id=CONSENT)
+    assert (restarted.live_authorized, restarted.lva) == (True, record)
+
+
+def test_ambiguous_venue_fallback_suffix_keeps_original_global_hold() -> None:
+    audit, fallback = RecordingAudit(), RecordingFallback()
+    first, record = _authorized(audit, fallback)
+    audit.down = True
+    receipt = first.void(VoidReason.KEY_CHANGED, actor="HUMAN", venue=VenueId.BINANCE)
+    assert not receipt.outcome.audited
+    assert receipt.outcome.fallback_noted
+    assert not first.live_authorized
+    first.end_lifetime()
+    audit.down = False
+    restarted = authority(audit, fallback)
+    before = list(audit.rows)
+    assert not restarted.restore(record, recovery_passed=True, current_consent_id=CONSENT)
+    assert (restarted.live_authorized, restarted.lva) == (False, None)
+    assert audit.rows == before
+
+
+def test_original_reduction_only_port_stays_legal_but_cannot_grant() -> None:
+    class ReductionOnlyFallback:
+        def note(self, action: str, payload: Mapping[str, object], actor: str) -> None:
+            raise RuntimeError(f"unexpected DATA fallback write: {action} {payload} {actor}")
+
+        def control_rows(self) -> tuple[tuple[str, Mapping[str, object]], ...]:
+            return ()
+
+    audit = RecordingAudit()
+    state = AuthorityState(audit=audit, fallback=ReductionOnlyFallback(), clock=clock())
+    outcome = state.record_reducing(ControlAction.STOP_LIVE, {}, "HUMAN")
+    assert outcome.audited
+    assert not outcome.fallback_noted
+    built = package()
+    before = list(audit.rows)
+    with pytest.raises(AuthorityRefusedError, match="CONTROL_PREFIX_UNAVAILABLE"):
+        state.go_live(consent=consent(built), package=built, actor="HUMAN")
+    assert audit.rows == before
+    assert (state.live_authorized, state.lva) == (False, None)
+
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        ControlAction.USER_STOP_TRIP,
+        ControlAction.EMERGENCY_CLOSE_ALL,
+        ControlAction.EMERGENCY_CANCEL_ENTRIES,
+    ],
+)
+def test_global_reducing_effect_during_pending_grant_invalidates_publication(
+    action: ControlAction,
+) -> None:
+    """Reentrant port schedule DATA complements the actual native STOP boundary case."""
+
+    class ReducingAudit(RecordingAudit):
+        state: AuthorityState | None = None
+
+        def append(self, verb: str, payload: Mapping[str, object], actor: str) -> None:
+            if verb == ControlAction.GO_LIVE:
+                assert self.state is not None
+                result = self.state.record_reducing(action, {}, "ROOT")
+                assert result.audited
+            super().append(verb, payload, actor)
+
+    audit = ReducingAudit()
+    state = authority(audit)
+    audit.state = state
+    built = package()
+    with pytest.raises(AuthorityRefusedError, match="CONTROL_REDUCED_DURING_GRANT"):
+        state.go_live(consent=consent(built), package=built, actor="HUMAN")
+    assert audit.actions() == [action.value, ControlAction.GO_LIVE.value]
+    assert (state.live_authorized, state.lva) == (False, None)
+
+
+def test_successful_venue_only_reduction_during_pending_grant_is_not_a_global_gate() -> None:
+    class VenueAudit(RecordingAudit):
+        state: AuthorityState | None = None
+
+        def append(self, verb: str, payload: Mapping[str, object], actor: str) -> None:
+            if verb == ControlAction.GO_LIVE:
+                assert self.state is not None
+                result = self.state.void(
+                    VoidReason.KEY_CHANGED, actor="HUMAN", venue=VenueId.BINANCE
+                )
+                assert result.outcome.audited
+            super().append(verb, payload, actor)
+
+    audit = VenueAudit()
+    state = authority(audit)
+    audit.state = state
+    built = package()
+    record = state.go_live(consent=consent(built), package=built, actor="HUMAN")
+    assert audit.actions() == [ControlAction.VAU_VOID.value, ControlAction.GO_LIVE.value]
+    assert (state.live_authorized, state.lva) == (True, record)

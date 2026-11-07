@@ -26,9 +26,10 @@ from trader.config.keys import (
     EXEC_SETTLE_WINDOW_MS,
 )
 from trader.recon.recon import Recon, ReconKeys
-from trader.store.audit_db import AuditLog
+from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.repos.base import RepositoryConflictError
 from trader.store.repos.recon_runtime import (
+    NativeProtectionImage,
     NativeReconInventory,
     NativeReconRepository,
     decode_local_state,
@@ -42,7 +43,7 @@ from trader.sys.venues.registry import RetainedAccountReader
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import OrderStatus
-from trader_domain.exec_machine import EvidenceSource, OrderState
+from trader_domain.exec_machine import EvidenceSource, OrderState, TradeAction, TradeCommandEvidence
 from trader_domain.exec_publication import (
     PreparedReconPublication,
     ReconPublicationData,
@@ -61,6 +62,202 @@ if TYPE_CHECKING:
     from trader.adapters.base.sbox_verbs import GateReadRequest
     from trader.config.settings import Settings
     from trader.store.connection import WriterConnection
+
+
+@pytest.mark.parametrize("invalid_deadline", [False, True])
+def test_native_adjustment_refuses_untrusted_transition_before_any_writer_effect(
+    tmp_path: Path, *, invalid_deadline: bool
+) -> None:
+    """A complete simulation trade cannot donate native adjustment authority."""
+    from tests.unit.execution.e12_support import filled_rig  # noqa: PLC0415
+
+    trade = filled_rig().binding.trade
+    observed = trade.first_fill_mono_ns
+    assert type(observed) is int
+    action = TradeAction.ADJUST if invalid_deadline else TradeAction.UNCERTAIN
+    evidence = TradeCommandEvidence(action, None, observed, None)
+    with machine_rig(tmp_path) as current:
+        owner = current.risk.runtime.intents
+        repository = NativeReconRepository(
+            owner, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+        invoked: list[None] = []
+        image = NativeProtectionImage(
+            current.record.scope.book,
+            current.record.scope.venue_id,
+            trade.trade_id,
+            current.record.key.intent_id,
+            trade.entry_client_ids,
+            trade.filled_quantity,
+            b"{}",
+            "untrusted-negative-data",
+        )
+        with pytest.raises(
+            RepositoryConflictError, match="RECON_PROTECTION_ADJUSTMENT_BINDING_CHANGED"
+        ):
+            repository._protection_adjustment_owned(
+                image,
+                trade,
+                evidence,
+                trade,
+                True if invalid_deadline else observed + 1,
+                current.risk.durable.repository._digest,
+                abort_check=lambda: invoked.append(None),
+            )
+        assert invoked == []
+        assert db_state(current) == before
+        assert current.risk.durable.repository.financial_snapshot() == financial
+
+
+def test_native_adjustment_reader_refuses_preparation_without_actual_previous_cover(
+    tmp_path: Path,
+) -> None:
+    """An audit-valid DATA preparation is not an actual native protection lineage."""
+    with machine_rig(tmp_path) as current:
+        owner = current.risk.runtime.intents
+        repository = NativeReconRepository(
+            owner, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        financial = current.risk.durable.repository.financial_snapshot()
+        payload = {
+            "format": "trader.native-protection-adjustment.v1",
+            "book": current.record.scope.book.value,
+            "venue_id": current.record.scope.venue_id.value,
+            "trade_id": "trd_untrusted",
+            "intent_id": current.record.key.intent_id,
+            "boot_id": "untrusted-negative-data",
+            "financial_sha256": current.risk.durable.repository._digest,
+            "before_image_sha256": "0" * 64,
+            "before_json": "{}",
+            "evidence_json": "{}",
+            "moved_json": "{}",
+            "deadline_ns": 1,
+        }
+        owner.owner.call(
+            lambda writer: AuditLog(writer, current.risk.runtime.clock).append(
+                "protection.native.adjustment",
+                payload,
+                AuditContext("SYSTEM", "test.untrusted.adjustment", current.record.scope.book),
+            ),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        before = db_state(current)
+        with pytest.raises(RepositoryConflictError, match="RECON_ADJUSTMENT_PREFIX_CHANGED"):
+            repository._protection_snapshots_owned(
+                current.record.scope.book,
+                current.record.scope.venue_id,
+                current.risk.durable.repository._digest,
+            )
+        assert db_state(current) == before
+        assert current.risk.durable.repository.financial_snapshot() == financial
+
+
+def test_actual_native_management_receipt_expires_only_for_new_preparation(
+    tmp_path: Path,
+) -> None:
+    """Native decision custody over declared risk DATA, not a live held-position claim.
+
+    The original evaluator and native FULL repository create the approval and
+    context. No executable adjustment/venue write is issued by this helper
+    freshness witness; full native desk/position custody is a separate scope.
+    """
+    from tests.unit.execution.test_reservations_handoff import HandoffSource  # noqa: PLC0415
+    from tests.unit.risk.engine_support import management_case, on_book  # noqa: PLC0415
+    from tests.unit.risk.test_engine_evaluate import RELEASE, World  # noqa: PLC0415
+    from trader.risk.engine import RiskEngine  # noqa: PLC0415
+    from trader.risk.inputs import RepositoryClock  # noqa: PLC0415
+    from trader.store.repos.order_machine import OrderMachineRepository  # noqa: PLC0415
+    from trader.sys.power.boot import read_boot_id  # noqa: PLC0415
+
+    with native_machine_risk(tmp_path) as current:
+        case = on_book(management_case(), RiskBook.LIVE)
+        world = World((case[0],), case[1], case[2], current.world.state, case[4], case[5], {})
+        repository = current.durable.repository
+        engine = RiskEngine(repository, HandoffSource(world, repository), release_sha256=RELEASE)
+        answer = asyncio.run(engine.evaluate(case[0]))
+        approval = answer.protection_approval
+        assert approval is not None
+        receipt = repository.protection_receipt(approval)
+        assert receipt is not None
+        assert receipt.context is not None
+        assert receipt.answer.protection_approval == approval
+        journal = current.runtime.journal
+        machine = OrderMachineRepository(
+            journal.owner,
+            boot_id=read_boot_id(),
+            timeout_ms=500,
+            settle_window_ns=1_000_000_000,
+        )
+        current.durable._store.bind_order_machine(machine)
+        journal.bind_order_machine(machine)
+        source = NativeLocalStateSource(
+            current.runtime,
+            current.durable,
+            machine,
+            book=RiskBook.LIVE,
+            venue_id=VenueId.BINANCE,
+        )
+        evidence = TradeCommandEvidence(
+            TradeAction.ADJUST, None, current.runtime.clock.monotonic_ns(), approval
+        )
+        financial = repository.financial_snapshot()
+        try:
+            assert source._check_adjustment_decision(evidence) == receipt
+            source._check_new_adjustment(evidence)
+            clock = current.runtime.clock
+            assert type(clock) is ManualClock
+            corrected = RepositoryClock(repository).now_utc_ns()
+            assert type(corrected) is int
+            clock.advance_ns(approval.valid_until_utc_ns - corrected)
+            assert RepositoryClock(repository).now_utc_ns() == approval.valid_until_utc_ns
+            assert source._check_adjustment_decision(evidence) == receipt
+            with pytest.raises(NativeReconHeldError, match="RECON_ADJUSTMENT_NEW_APPROVAL_STALE"):
+                source._check_new_adjustment(evidence)
+            assert repository.protection_receipt(approval) == receipt
+            assert repository.financial_snapshot() == financial
+        finally:
+            source.close()
+
+
+def test_native_fill_capture_refuses_response_data_without_actual_bound_pass(
+    tmp_path: Path,
+) -> None:
+    """A native Store and adapter-shaped response alone cannot mint a receipt."""
+    from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass  # noqa: PLC0415
+    from trader_domain.venue_models import VenueFill, VenueResult  # noqa: PLC0415
+
+    with machine_rig(tmp_path) as current:
+        source = NativeLocalStateSource(
+            current.risk.runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        settings = settings_at(tmp_path / "settings")
+        recon, _account = _recon_binding_fixture(current, settings, source, _AbsentGateReaderData())
+        reader = recon._reads[current.record.instrument.segment]
+        response: VenueResult[tuple[VenueFill, ...]] = VenueResult(
+            ClassifiedOutcome(OutcomeClass.ACCEPTED, "declared-response-data"), ()
+        )
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+
+        async def scenario() -> None:
+            with pytest.raises(
+                NativeReconHeldError, match="RECON_NATIVE_FILL_RECEPTION_OWNER_REQUIRED"
+            ):
+                source.capture_fills(reader, response)
+            assert source._jobs is None
+
+        try:
+            asyncio.run(scenario())
+            assert db_state(current) == before
+            assert current.risk.durable.repository.financial_snapshot() == financial
+        finally:
+            source.close()
 
 
 def test_native_inventory_reads_exact_machine_without_writing_or_releasing_risk(
@@ -1069,5 +1266,88 @@ def test_native_local_source_refuses_replaced_store_data_callback_before_invocat
             assert not actual.live_authorized
             assert db_state(current) == before
             assert current.risk.durable.repository.financial_snapshot() == financial
+        finally:
+            source.close()
+
+
+def test_native_local_source_constructor_keeps_loop_live_while_original_writer_is_held(
+    tmp_path: Path,
+) -> None:
+    """Construction observes public native metadata; actual reads still own the Writer."""
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        writer = runtime.core_writer
+        before = db_state(current)
+        entered, release = Event(), Event()
+
+        def hold(_writer: WriterConnection) -> None:
+            entered.set()
+            assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+        with ThreadPoolExecutor(max_workers=1) as blocker_pool:
+            blocker = blocker_pool.submit(writer.call, hold)
+            assert entered.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+            async def scenario() -> None:
+                source: NativeLocalStateSource | None = None
+                # The old synchronous Writer probe cannot run this callback
+                # until its constructor returns; a native wait would freeze it.
+                asyncio.get_running_loop().call_soon(release.set)
+                try:
+                    source = NativeLocalStateSource(
+                        runtime,
+                        current.risk.durable,
+                        current.machine,
+                        book=current.record.scope.book,
+                        venue_id=current.record.scope.venue_id,
+                    )
+                    assert blocker.running()
+                    assert not release.is_set()
+                    assert source._writer is writer
+                    assert source._jobs is None
+                    await asyncio.sleep(0)
+                    assert release.is_set()
+                finally:
+                    release.set()
+                    if source is not None:
+                        source.close()
+
+            try:
+                asyncio.run(scenario())
+            finally:
+                release.set()
+                blocker.result(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        assert db_state(current) == before
+        assert writer.call(lambda connection: connection.query("SELECT 1")) == [(1,)]
+
+
+def test_native_local_source_refuses_donated_native_writer_callback_before_invocation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Negative DATA mutation of a real owner cannot replace physical native Writer work."""
+    with machine_rig(tmp_path) as current:
+        source = NativeLocalStateSource(
+            current.risk.runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        calls: list[None] = []
+
+        def donated_data(*_args: object, **_kwargs: object) -> None:
+            calls.append(None)
+
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(source._writer, "call", donated_data)
+                with pytest.raises(
+                    NativeReconHeldError, match="RECON_NATIVE_REPOSITORY_OWNER_CHANGED"
+                ):
+                    source.local_state()
+                assert calls == []
+            assert source.local_state().orders == (current.initial,)
+            assert db_state(current) == before
         finally:
             source.close()

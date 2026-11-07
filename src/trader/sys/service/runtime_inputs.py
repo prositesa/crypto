@@ -122,6 +122,7 @@ if TYPE_CHECKING:
     from trader.adapters.base.gate_face import GateFaceCore
     from trader.marketdata.session import MarketHub
     from trader.risk.inputs import LiveAuthorizationSource
+    from trader.store.writer_thread import WriterThread
     from trader.sys.venues.registry import VenueFinisher
     from trader_domain.contract_family import ContractVenue
     from trader_domain.exec_ids import DispatchKey
@@ -238,6 +239,7 @@ _DISPATCH_FILLS = BinanceReconReads.fills_since
 _DISPATCH_POSITION_FACTS = BinanceReconReads.position_facts
 _DISPATCH_TIME_SAMPLE = _OwnedExchangeTime.signing_timestamp_ms
 _DISPATCH_TIME_ESTIMATE = _OwnedExchangeTime.estimate
+_DISPATCH_STORE_CURRENT = ExecutionStoreRuntime._generation_current
 
 
 class NativeMarketPlans(PlanInputs):
@@ -292,6 +294,25 @@ class NativeMarketPlans(PlanInputs):
         self._dispatch_store = (
             projection._store if type(projection) is NativeBinanceProjection else None
         )
+        self._dispatch_owner: WriterThread | None = None
+        self._dispatch_generation: object | None = None
+        store = self._dispatch_store
+        if store is not None:
+            if type(store) is not ExecutionStoreRuntime:
+                raise TypeError("NATIVE_DISPATCH_STORE_OWNER_REQUIRED")
+            # This original short lock protects lifetime fields only. Actual
+            # SQL custody stays at the original Writer/FULL publication boundary.
+            with store._lifetime:
+                owner, generation = store._core, store._generation
+                if (
+                    owner is None
+                    or generation is None
+                    or owner is not bundle.financial._store.owner
+                    or owner.closed
+                    or not _DISPATCH_STORE_CURRENT(store, owner, generation, self._clock)
+                ):
+                    raise TypeError("NATIVE_DISPATCH_STORE_OWNER_REQUIRED")
+                self._dispatch_owner, self._dispatch_generation = owner, generation
         exchange_time = bundle.exchange_time
         if type(exchange_time) is not _OwnedExchangeTime:
             raise TypeError("NATIVE_DISPATCH_CLOCK_OWNER_REQUIRED")
@@ -310,11 +331,16 @@ class NativeMarketPlans(PlanInputs):
         projection = self._projection
         if type(projection) is not NativeBinanceProjection:
             raise RuntimeInputsUnavailableError("NATIVE_DISPATCH_READ_OWNER_REQUIRED")
+        owner, generation = self._dispatch_owner, self._dispatch_generation
         if (
             type(projection._store) is not ExecutionStoreRuntime
             or projection._store is not self._dispatch_store
             or projection._financial is not self._bundle.financial
-            or projection._store.core_writer is not self._bundle.financial._store.owner
+            or owner is None
+            or generation is None
+            or owner is not self._bundle.financial._store.owner
+            or owner.closed
+            or not _DISPATCH_STORE_CURRENT(projection._store, owner, generation, self._clock)
             or projection._clock is not self._clock
             or projection._settings is not self._settings
             or projection._book is not self._scope.book

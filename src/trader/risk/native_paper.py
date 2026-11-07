@@ -13,12 +13,18 @@ from pydantic import ConfigDict, TypeAdapter
 
 from trader.risk.durable_state import (
     FinancialBook,
+    FinancialStep,
     NativeFinancialState,
+    _book_base,
     _check_cash,
     _check_reservations,
     _checked_receipt,
+    _digest_text,
+    _encode_book_step,
+    _prepare_book_step,
     _receipt_anchor,
     audit_records,
+    decode_step,
     durable_state,
 )
 from trader.risk.memory_store import (
@@ -156,4 +162,76 @@ def restore_paper_root(initial: _Root, data: bytes) -> _Root:
         state.records,
         initial.clock,
         None,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class PaperRiskStep:
+    """Distinct PAPER envelope around the original bounded step DATA codec."""
+
+    __pydantic_config__: ClassVar[ConfigDict] = ConfigDict(extra="forbid", strict=True)
+    format: Literal["trader.paper-risk-step.v1"]
+    step_json: str
+
+
+def _paper_root_book(root: _Root) -> _Book:
+    if set(root.books) != {RiskBook.PAPER} or root.books[RiskBook.PAPER].virtual is not None:
+        raise InvalidCommit("native PAPER step requires its actual PAPER-only graph")
+    book = root.books[RiskBook.PAPER]
+    if book.ledger.book is not RiskBook.PAPER or any(
+        state.book is not RiskBook.PAPER for state in book.states
+    ):
+        raise InvalidCommit("native PAPER step book association changed")
+    return book
+
+
+def decode_paper_step(data: bytes) -> FinancialStep:
+    if type(data) is not bytes or canonical_bytes(loads_strict(data)) != data:
+        raise InvalidCommit("native PAPER step bytes are not canonical")
+    value = TypeAdapter(PaperRiskStep).validate_json(data, strict=True)
+    if value.format != "trader.paper-risk-step.v1":
+        raise InvalidCommit("native PAPER step envelope changed")
+    encoded = canonical_bytes(loads_strict(TypeAdapter(PaperRiskStep).dump_json(value)))
+    if encoded != data:
+        raise InvalidCommit("native PAPER step normalized input")
+    return decode_step(value.step_json.encode("ascii"))
+
+
+def encode_paper_step(before: _Root, after: _Root, parent: str) -> bytes:
+    if not _digest_text(parent):
+        raise InvalidCommit("native PAPER step parent digest required")
+    old, new = _paper_root_book(before), _paper_root_book(after)
+    inner = _encode_book_step(before, after, parent, old, new)
+    value = PaperRiskStep("trader.paper-risk-step.v1", inner.decode("ascii"))
+    data = canonical_bytes(loads_strict(TypeAdapter(PaperRiskStep).dump_json(value)))
+    decode_paper_step(data)
+    return data
+
+
+def replay_paper_step(before: _Root, data: bytes, parent: str) -> _Root:
+    """Replay only the actual step delta; preserve original source lifetimes/time."""
+    old = _paper_root_book(before)
+    step = decode_paper_step(data)
+    if not _digest_text(parent) or step.parent != parent:
+        raise InvalidCommit("native PAPER step parent changed")
+    with _snapshot_replay_scope():
+        prepared = _prepare_book_step(_book_base(before, old), step)
+    receipts, contexts = dict(before.receipts), dict(before.contexts)
+    receipts.update(prepared.receipts)
+    contexts.update(prepared.contexts)
+    book = _Book(
+        prepared.revision,
+        prepared.states,
+        prepared.ledger,
+        (*old.cash_holds, *prepared.cash_holds),
+        None,
+    )
+    return _Root(
+        prepared.head,
+        MappingProxyType({RiskBook.PAPER: book}),
+        MappingProxyType(receipts),
+        MappingProxyType(contexts),
+        (*before.records, *prepared.records),
+        before.clock,
+        before.market,
     )

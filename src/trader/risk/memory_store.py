@@ -1232,6 +1232,18 @@ def _check_executable_context(
         # reservations): no executable native PAPER context publishes until its native
         # publication owner exists (the later source-binding refusal stays as well).
         raise InvalidCommit("native PAPER publication owner is not installed")
+    _executable_context_kernel(context, binding, final, answer, states, ledger, installed)
+
+
+def _executable_context_kernel(
+    context: DecisionContextV2 | DecisionContextV3,
+    binding: ContextBinding,
+    final: AuditItem,
+    answer: GateAnswer,
+    states: tuple[RiskState, ...],
+    ledger: ReservationLedger,
+    installed: ReservationLedger,
+) -> None:
     data = context.payload.decision
     local = next((state for state in states if state.scope == data.pre_state.scope), None)
     if local is None or canonical_bytes(plain_object(local)) != canonical_bytes(

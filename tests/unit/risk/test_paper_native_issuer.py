@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from hashlib import sha256
+from types import MappingProxyType
 
 import pytest
 from pydantic import TypeAdapter, ValidationError
@@ -11,8 +12,13 @@ from tests.unit.risk.test_memory_store import _case, _repo
 from tests.unit.risk.test_paper_native_context import anchors, native_context, paper_native_case
 from tests.unit.risk.test_paper_native_inputs import native_source
 from trader.risk.cash import opening_cash_requirement_from_context
-from trader.risk.memory_store import InvalidCommit
-from trader.risk.native_paper import encode_paper_root
+from trader.risk.memory_store import InvalidCommit, _Book, _Root
+from trader.risk.native_paper import (
+    decode_paper_step,
+    encode_paper_root,
+    encode_paper_step,
+    replay_paper_step,
+)
 from trader.store.audit_db import AuditIntegrityError
 from trader.store.repos.paper_risk import PaperRiskEvent, _next_machine, _PaperMachineState
 from trader_domain.canonical_json import canonical_bytes, loads_strict
@@ -33,7 +39,7 @@ from trader_domain.risk_ceilings import (
 )
 from trader_domain.risk_inputs import NativePaperSourceV2, RiskInputs
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_reservations import ReservationLedger
+from trader_domain.risk_reservations import ReservationLedger, empty_ledger
 from trader_domain.venue_models import VenueScope
 
 
@@ -336,3 +342,43 @@ def test_native_order_replay_uses_original_evidence_and_independent_predecessor(
     with pytest.raises(AuditIntegrityError, match="PAPER_NATIVE_ORDER_PREDECESSOR_CHANGED"):
         _next_machine(stale, seeded)
     assert dict(seeded.orders)[record.key] == order_text
+
+
+def _paper_graph_data() -> _Root:
+    # Explicit pure graph DATA, never an installed repository/restoration producer.
+    original = _repo(_case())._capture_root()
+    state = paper_native_case()[3]
+    book = _Book(0, (state,), empty_ledger(RiskBook.PAPER), (), None)
+    return replace(original, books=MappingProxyType({RiskBook.PAPER: book}))
+
+
+def test_paper_step_reuses_bounded_original_graph_and_preserves_source_time() -> None:
+    before = _paper_graph_data()
+    old = before.books[RiskBook.PAPER]
+    after = replace(before, books=MappingProxyType({RiskBook.PAPER: replace(old, revision=1)}))
+    parent = sha256(encode_paper_root(before)).hexdigest()
+    raw = encode_paper_step(before, after, parent)
+    step = decode_paper_step(raw)
+    assert step.parent == parent
+    assert step.records == ()
+    assert step.receipts == ()
+    assert step.states is None
+    replayed = replay_paper_step(before, raw, parent)
+    assert encode_paper_root(replayed) == encode_paper_root(after)
+    assert replayed.clock is before.clock
+    assert replayed.market is before.market
+    assert replayed.records == before.records
+    with pytest.raises(InvalidCommit, match="parent changed"):
+        replay_paper_step(before, raw, "f" * 64)
+    assert before.books[RiskBook.PAPER].revision == 0
+
+
+def test_paper_step_refuses_live_or_virtual_graph_and_wrong_successor() -> None:
+    live = _repo(_case())._capture_root()
+    with pytest.raises(InvalidCommit, match="PAPER-only"):
+        encode_paper_step(live, live, "a" * 64)
+    before = _paper_graph_data()
+    with pytest.raises(InvalidCommit, match="successor"):
+        encode_paper_step(before, before, "a" * 64)
+    with pytest.raises(InvalidCommit, match="parent digest"):
+        encode_paper_step(before, before, "not-a-digest")

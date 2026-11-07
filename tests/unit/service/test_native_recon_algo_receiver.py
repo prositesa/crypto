@@ -883,6 +883,73 @@ def test_grouped_closed_codec_preserves_all_original_sidecars_and_the_final_comp
     asyncio.run(scenario())
 
 
+def test_actual_native_census_changed_guard_row_is_not_an_incidental_clock_difference(
+    tmp_path: Path,
+) -> None:
+    """Actual native row negative for the separate original census equality cause.
+
+    The existing SystemClock empty-census Source loader controls are the
+    unchanged-DB positive oracle. This adds no duplicate positive/native result.
+    """
+    from tests.unit.risk.test_durable_metadata_frame import native_case  # noqa: PLC0415
+    from trader.store.audit_db import AuditContext  # noqa: PLC0415
+    from trader.store.repos.base import Repository  # noqa: PLC0415
+    from trader.store.repos.models import GuardJobRow  # noqa: PLC0415
+    from trader.store.repos.order_machine import OrderMachineRepository  # noqa: PLC0415
+    from trader.store.repos.recon_runtime import NativeReconRepository  # noqa: PLC0415
+    from trader.sys.power.boot import read_boot_id  # noqa: PLC0415
+    from trader_domain.contract_family import ContractVenue  # noqa: PLC0415
+    from trader_domain.venues import VenueId  # noqa: PLC0415
+
+    with native_case(tmp_path) as current:
+        machine = OrderMachineRepository(
+            current.runtime.intents.owner,
+            boot_id=read_boot_id(),
+            timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            settle_window_ns=0,
+        )
+        current.publication._store.bind_order_machine(machine)
+        current.runtime.journal.bind_order_machine(machine)
+        native = NativeReconRepository(
+            current.runtime.intents, machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        digest = current.publication.repository.financial_digest()
+        first = native._local_census_owned(RiskBook.LIVE, VenueId.BINANCE, digest)
+        assert first.inventory.guard_jobs == ()
+        at = first.inventory.ownership.observed_utc_ns
+        job = GuardJobRow(
+            job_id="census-actual-row-negative",
+            kind="PROTECT",
+            book=RiskBook.LIVE,
+            venue_id=VenueId.BINANCE,
+            venue=ContractVenue.USD_M,
+            symbol="BTCUSDT",
+            state="UNKNOWN",
+            deadline_utc_ns=at + 1_000_000_000,
+            reason="DECLARED_NATIVE_CENSUS_ROW_NEGATIVE_DATA",
+            ts_utc_ns=at,
+        )
+        rows = Repository(
+            current.runtime.core_writer, AuditContext("SYSTEM", "census.row.control", RiskBook.LIVE)
+        )
+        assert rows.insert(job, event_kind=None) == job
+        second = native._local_census_owned(RiskBook.LIVE, VenueId.BINANCE, digest)
+        assert second.inventory.guard_jobs == (job,)
+        assert second.inventory.audit != first.inventory.audit
+        observed = replace(
+            second.inventory.ownership,
+            observed_monotonic_ns=first.inventory.ownership.observed_monotonic_ns,
+            observed_utc_ns=first.inventory.ownership.observed_utc_ns,
+        )
+        only_clock_normalized = replace(
+            second, inventory=replace(second.inventory, ownership=observed)
+        )
+        assert only_clock_normalized != first
+        assert only_clock_normalized.inventory.guard_jobs == (job,)
+        assert only_clock_normalized.inventory.audit == second.inventory.audit
+        assert current.publication.repository.financial_digest() == digest
+
+
 def test_memory_checkpoint_data_cannot_authenticate_postcommit_cover_installation() -> None:
     original = filled_rig()
 

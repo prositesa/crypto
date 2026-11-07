@@ -41,6 +41,7 @@ from trader.risk.virtual_account import _owned_reading
 from trader.store.journal_db import DbJournal
 from trader.store.repos.execution import IntentRepository
 from trader.store.repos.order_machine import OrderMachineRepository
+from trader.store.repos.recon_positions import NativeReportedPositions
 from trader.store.repos.recon_runtime import (
     NativeProtectionImage,
     NativeProtectionSnapshot,
@@ -124,6 +125,8 @@ if TYPE_CHECKING:
     from trader_domain.exec_machine import OrderEvidence, OrderRecord
     from trader_domain.venue_ports import VenueReads
 
+
+_NATIVE_REPORTED_POSITIONS_PENDING = NativeReportedPositions.pending
 
 _NATIVE_RECON_STORE_OPERATIONS = (
     NativeReconRepository._check,
@@ -410,6 +413,7 @@ class NativeLocalStateSource:
         self._pass_observer: asyncio.Task[object] | None = None
         self._physical_pass: _NativePhysicalPass | None = None
         self._native = NativeReconRepository(intents, machine, timeout_ms=self._budget)
+        self._reported_positions = NativeReportedPositions(self._writer)
         self._check()
 
     def _check_all_desks(self) -> None:
@@ -442,6 +446,17 @@ class NativeLocalStateSource:
             raise NativeReconHeldError("RECON_NATIVE_DESK_MAP_CHANGED")
 
     def _check_native_repository(self) -> None:
+        if (
+            type(self._reported_positions) is not NativeReportedPositions
+            or self._reported_positions._owner is not self._writer
+            or self._reported_positions._clock is not self._clock
+            or not native_method_matches(
+                self._reported_positions.pending,
+                self._reported_positions,
+                _NATIVE_REPORTED_POSITIONS_PENDING,
+            )
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_REPORTED_POSITION_OWNER_CHANGED")
         native = self._native
         if (
             type(self._writer) is not WriterThread
@@ -542,6 +557,7 @@ class NativeLocalStateSource:
         ):
             raise NativeReconHeldError("RECON_NATIVE_BINDING_CHANGED")
         self._check_native_repository()
+
         if self._recon is not None:
             self._check_recon()
         for desk in self._desks.values():
@@ -2487,6 +2503,25 @@ class NativeLocalStateSource:
             with writer.transaction():
                 self._validate_full_pass(lease, prepared)
                 lease.oms.reconciliation_pending(writer, before, candidates, preparation)
+                projection = lease.captured.projection
+                if projection is not None:
+                    self._reported_positions.pending(
+                        writer,
+                        self._book,
+                        self._venue,
+                        tuple(packet.scope for packet in lease.captured.read.segments),
+                        tuple(
+                            row
+                            for row in physical.inventory.ownership.positions
+                            if row.venue_id is self._venue
+                            and any(
+                                row.venue is packet.scope.segment
+                                for packet in lease.captured.read.segments
+                            )
+                        ),
+                        projection.positions,
+                        lease.captured.clock_cut.utc_ns,
+                    )
                 previous = (
                     None
                     if physical.checkpoint is None
@@ -2599,11 +2634,15 @@ class NativeLocalStateSource:
             raise NativeReconHeldError("RECON_NATIVE_ALGO_PUBLICATION_REQUIRED")
         if quarantines != physical.local.quarantines:
             raise NativeReconHeldError("RECON_NATIVE_QUARANTINE_PUBLICATION_REQUIRED")
-        if (
-            captured.projection is not None
-            and captured.projection.positions != physical.local.positions
-        ):
-            raise NativeReconHeldError("RECON_NATIVE_POSITION_PUBLICATION_REQUIRED")
+        reported_positions = (
+            physical.local.positions
+            if captured.projection is None
+            else captured.projection.positions
+        )
+        # Missing reported rows are not native absence authority. Keep the
+        # separate closed-obligation/absence producer requirement explicit.
+        if {row.key for row in physical.local.positions} - {row.key for row in reported_positions}:
+            raise NativeReconHeldError("RECON_NATIVE_POSITION_ABSENCE_PUBLICATION_REQUIRED")
         native = execution.native_composition()
         if (
             type(native) is not OmsRuntime
@@ -2617,6 +2656,8 @@ class NativeLocalStateSource:
         updates = {change.before.client_id: change.after for change in captured.orders}
         checkpoint = replace(
             physical.local,
+            positions=reported_positions,
+            tracked_keys=physical.local.tracked_keys | {row.key for row in reported_positions},
             orders=tuple(updates.get(row.client_id, row) for row in physical.local.orders),
             fill_ids=physical.local.fill_ids
             | frozenset(

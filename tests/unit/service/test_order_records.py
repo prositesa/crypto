@@ -98,7 +98,7 @@ class RecordsRig:
 
 
 @asynccontextmanager
-async def compose_records(
+async def compose_records(  # noqa: PLR0913 -- Preserve legacy fixture inputs and actual shared-intake/scoped-builder controls.
     config: Settings,
     risk: HandoffRig,
     *,
@@ -106,10 +106,13 @@ async def compose_records(
     gate_factory: Callable[[Clock], SignedVenueClient] | None = None,
     evaluate: bool = True,
     plans: PlanInputs | None = None,
+    intake: IntentIntake | None = None,
+    additional_scopes: tuple[VenueScope, ...] = (),
 ) -> AsyncIterator[RecordsRig]:
     actual_boot = read_boot_id() if boot_id is None else boot_id
     intent = risk.world.intents[0]
-    intake = IntentIntake(risk.engine)
+    intake = IntentIntake(risk.engine) if intake is None else intake
+    assert intake._risk_gate is risk.engine
     if evaluate:
         answer = await intake.evaluate(intent, OccupiedInstruments({}))
         assert answer.answer is not None
@@ -141,7 +144,7 @@ async def compose_records(
         records.append(source)
         admission = NativeEntryAdmission(store, risk.engine, publication(risk))
 
-        def build(native: OmsRuntime) -> ExecEngine:
+        def build(native: OmsRuntime) -> ExecEngine | tuple[ExecEngine, ...]:
             engine = ExecEngine(
                 clock=store.clock,
                 journal=native._journal,
@@ -159,7 +162,12 @@ async def compose_records(
                 boot_id=actual_boot,
             )
             engines.append(engine)
-            return engine
+            if not additional_scopes:
+                return engine
+            for scope in additional_scopes:
+                actual = RecordsRig(risk, owner, engine, source)
+                engines.append(additional_native_engine(actual, scope))
+            return tuple(engines)
 
         return ExecutionInputs(risk.durable, build)
 
@@ -168,7 +176,8 @@ async def compose_records(
     try:
         await owner.start()
         factory.bind(owner)
-        assert len(records) == len(engines) == 1
+        assert len(records) == 1
+        assert len(engines) == 1 + len(additional_scopes)
         yield RecordsRig(risk, owner, engines[0], records[0])
     finally:
         await owner.reap()
@@ -615,6 +624,17 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
         intent_data = plain_object(intent_copy(baseline.world.intents[0]))
         assert isinstance(intent_data, dict)
         intent_data["time_in_force"] = "IOC"
+        initial = baseline.world.intents[0]
+        original_market = next(
+            row
+            for row in baseline.world.inputs.markets
+            if row.key == InstrumentKey(initial.venue, initial.symbol)
+        )
+        original_top = original_market.liquidity.top
+        assert original_top is not None
+        # The initial IOC must reach its own original captured ask. No market,
+        # approval, limit or clock input is changed after Risk evaluates it.
+        intent_data["entry_price"] = str(original_top.best_ask)
         original = replace(
             baseline,
             world=replace(
@@ -682,12 +702,14 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
                 registry_source = capabilities._registry.source
                 assert type(registry_source) is NativeImageRegistry
                 settings = registry_source._settings
+                actual_intake = IntentIntake(actual.engine)
                 plans = NativeMarketPlans(
                     settings,
                     bundle,
                     source,
                     hub,
                     scope=capabilities._scope,
+                    intake=actual_intake,
                     capabilities=capabilities,
                     guards=GuardSources(
                         live_ceilings=guard_data,
@@ -698,7 +720,9 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
                     ),
                     terms=_terms(policy),
                 )
-                async with compose_records(settings, actual, plans=plans) as current:
+                async with compose_records(
+                    settings, actual, plans=plans, intake=actual_intake
+                ) as current:
                     assert current.engine._plans is plans
                     assert current.records._financial is bundle.financial
                     report = await current.engine.submit(intent, deadline_ns=DEADLINE)
@@ -780,7 +804,7 @@ def additional_native_engine(current: RecordsRig, scope: VenueScope) -> ExecEngi
     )
 
 
-def test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned(
+def test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned(  # noqa: PLR0915 -- Keep actual shared ownership, scope refusal and complete retirement in one witness.
     tmp_path: Path,
 ) -> None:
     """Actual native registration/recovery; no market approval or keyed send claim."""
@@ -793,16 +817,17 @@ def test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned
         clock.step_utc_ns(-START_MONO)
 
         async def scenario() -> None:
-            async with compose_records(settings, risk) as current:
+            scope = VenueScope(
+                book=risk.world.intents[0].book,
+                venue_id=VenueId.BINANCE,
+                segment=ContractVenue.COIN_M,
+            )
+            async with compose_records(settings, risk, additional_scopes=(scope,)) as current:
                 record = await commit_created(current)
-                scope = VenueScope(
-                    book=record.scope.book,
-                    venue_id=record.scope.venue_id,
-                    segment=ContractVenue.COIN_M,
-                )
-                other = additional_native_engine(current, scope)
+                assert record.scope != scope
+                other = current.owner._engine_scopes[scope]
                 machine, token = current.records._machine, current.records._token
-                current.owner.bind_engine(other)
+                assert current.owner._registration_closed
                 assert other._orders is current.records
                 assert other._machine_port is current.records
                 assert current.records._machine is machine
@@ -831,13 +856,28 @@ def test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned
                     current.owner.leave(other)
                 with pytest.raises(RuntimeError, match="ASYNC_OMS_OWNED_ACTOR_REQUIRED"):
                     current.owner.task_engine()
+                from tests.unit.execution.test_order_table import native as native_evidence  # noqa: PLC0415
+                from trader_domain.exchange_models import OrderStatus  # noqa: PLC0415
+                from trader_domain.exec_machine import EvidenceSource  # noqa: PLC0415
+
+                order = await asyncio.to_thread(current.records._machine.read, record.key)
+                evidence = native_evidence(
+                    order, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000
+                )
+                with pytest.raises(RuntimeError, match="ASYNC_OMS_OWNED_ACTOR_REQUIRED"):
+                    await current.owner.acknowledge(record.key, order, evidence)
+                assert not current.owner._acks.uncollected
+                assert risk.durable.repository.financial_snapshot() == financial
                 assert current.owner._users == {}
 
         asyncio.run(scenario())
 
 
+@pytest.mark.parametrize("new_scope", [False, True])
 def test_duplicate_native_scope_refuses_without_replacing_original_actor(
     tmp_path: Path,
+    *,
+    new_scope: bool,
 ) -> None:
     settings = settings_at(tmp_path / "settings")
     directory = tmp_path / "native"
@@ -850,13 +890,47 @@ def test_duplicate_native_scope_refuses_without_replacing_original_actor(
         async def scenario() -> None:
             async with compose_records(settings, risk) as current:
                 actor = current.records._actors[current.engine]
-                duplicate = additional_native_engine(current, actor.scope)
-                with pytest.raises(ValueError, match="ASYNC_OMS_UNIQUE_NATIVE_SCOPE_REQUIRED"):
+                scope = (
+                    actor.scope.model_copy(update={"segment": ContractVenue.COIN_M})
+                    if new_scope
+                    else actor.scope
+                )
+                duplicate = additional_native_engine(current, scope)
+                with pytest.raises(ValueError, match="ASYNC_OMS_NATIVE_ENGINE_REGISTRATION_CLOSED"):
                     current.owner.bind_engine(duplicate)
                 assert current.records._actors == {current.engine: actor}
                 assert duplicate._settlement is None
                 assert duplicate._machine_port is None
                 assert current.owner.task_engine() is current.engine
                 current.records.check_engine(current.engine)
+
+        asyncio.run(scenario())
+
+
+def test_finite_native_builder_refuses_duplicate_scope_before_publication(
+    tmp_path: Path,
+) -> None:
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+        clock = cast("ManualClock", risk.runtime.clock)
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+        scope = VenueScope(
+            book=risk.world.intents[0].book,
+            venue_id=VenueId.BINANCE,
+            segment=risk.world.intents[0].venue,
+        )
+        before = risk.durable.repository.financial_snapshot()
+
+        async def scenario() -> None:
+            with pytest.raises(ValueError, match="ASYNC_OMS_UNIQUE_NATIVE_SCOPE_REQUIRED"):
+                async with compose_records(
+                    settings, risk, evaluate=False, additional_scopes=(scope,)
+                ):
+                    raise AssertionError("duplicate actor must never be published")
+            assert not risk.runtime._closed
+            assert risk.durable.repository.financial_snapshot() == before
 
         asyncio.run(scenario())

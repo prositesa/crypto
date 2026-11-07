@@ -220,6 +220,7 @@ class AsyncOmsRuntime:
         self._engine_ports: tuple[object, ...] = ()
         self._engine_actors: dict[ExecEngine, tuple[object, ...]] = {}
         self._engine_scopes: dict[VenueScope, ExecEngine] = {}
+        self._registration_closed = False
         self._users: dict[asyncio.Task[object], tuple[asyncio.Future[None], int, ExecEngine]] = {}
         self._active: tuple[DispatchKey, int] | None = None
         self._time_lock = Lock()
@@ -273,9 +274,25 @@ class AsyncOmsRuntime:
         return financial
 
     def _acknowledge(
-        self, native: OmsRuntime, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+        self,
+        native: OmsRuntime,
+        key: DispatchKey,
+        order: OrderRecord,
+        evidence: OrderEvidence,
+        actor: ExecEngine | None = None,
     ) -> OrderTransition:
         self._sample()
+        if actor is not None:
+            captured = self._engine_actors.get(actor)
+            if (
+                captured is None
+                or any(
+                    current is not original
+                    for current, original in zip(self._ports(actor), captured, strict=True)
+                )
+                or order.scope != actor._writes.scope
+            ):
+                raise ValueError("ASYNC_OMS_CAPTURED_ACK_ACTOR_CHANGED")
         return native.acknowledge(key, order, evidence)
 
     async def start(self) -> None:
@@ -355,6 +372,7 @@ class AsyncOmsRuntime:
         task = asyncio.current_task()
         if task is None:
             raise RuntimeError("ASYNC_OMS_ACTUAL_TASK_REQUIRED")
+        self._registration_closed = True
         previous = self._users.get(task)
         if previous is None:
             self._users[task] = asyncio.get_running_loop().create_future(), 1, engine
@@ -438,7 +456,16 @@ class AsyncOmsRuntime:
             engine._machine_port,
         )
 
+    def seal_engines(self) -> None:
+        """End private actor construction; this grants no trading readiness."""
+        self.check_available()
+        if not self._engine_actors or self._users:
+            raise ValueError("ASYNC_OMS_COMPLETE_NATIVE_ACTORS_REQUIRED")
+        self._registration_closed = True
+
     def bind_engine(self, engine: ExecEngine) -> None:
+        if self._registration_closed:
+            raise ValueError("ASYNC_OMS_NATIVE_ENGINE_REGISTRATION_CLOSED")
         native = self.native_composition()
         if (
             type(engine) is not ExecEngine
@@ -616,7 +643,7 @@ class AsyncOmsRuntime:
 
     async def observed(self, record: DispatchRecord, evidence: OrderEvidence) -> OrderState | None:
         self.check_available()
-        self._record_actor(record)
+        actor = self._record_actor(record)
         deadline = self._deadline()
         self._active = record.key, deadline
         order = await self._order(record.key, deadline)
@@ -633,7 +660,8 @@ class AsyncOmsRuntime:
             if native is None:
                 raise RuntimeError("ASYNC_OMS_NOT_STARTED")
             self._acks.start(
-                lambda: self._acknowledge(native, record.key, order, evidence), deadline_ns=deadline
+                lambda: self._acknowledge(native, record.key, order, evidence, actor),
+                deadline_ns=deadline,
             )
             result = await self._acks.collect(deadline_ns=deadline)
             state = None if result is None else result.order.state
@@ -669,9 +697,12 @@ class AsyncOmsRuntime:
     ) -> OrderTransition:
         self.check_available()
         native = self.native_composition()
+        actor = self.task_engine() if self._engine_actors else None
+        if actor is not None and order.scope != actor._writes.scope:
+            raise ValueError("ASYNC_OMS_PERSISTED_ACTOR_SCOPE_CHANGED")
         deadline = self._deadline()
         self._acks.start(
-            lambda: self._acknowledge(native, key, order, evidence), deadline_ns=deadline
+            lambda: self._acknowledge(native, key, order, evidence, actor), deadline_ns=deadline
         )
         result = await self._acks.collect(deadline_ns=deadline)
         if type(result) is not OrderTransition:
@@ -682,6 +713,9 @@ class AsyncOmsRuntime:
         self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence | LocalEvidence
     ) -> OrderOutcomeTransition:
         self.check_available()
+        actor = self.task_engine() if self._engine_actors else None
+        if actor is not None and order.scope != actor._writes.scope:
+            raise ValueError("ASYNC_OMS_PERSISTED_ACTOR_SCOPE_CHANGED")
         settlement = self._settlement
         if settlement is None:
             raise RuntimeError("ASYNC_OMS_NOT_STARTED")
@@ -786,6 +820,7 @@ class ExecutionInputs:
             raise TypeError("ACTUAL_FINITE_EXECUTION_ENGINES_REQUIRED")
         for engine in engines:
             runtime.bind_engine(engine)
+        runtime.seal_engines()
 
 
 @dataclass(frozen=True, slots=True)

@@ -515,6 +515,7 @@ class NativeLocalStateSource:
             or system_envelope(request.envelope) != cover.binding.envelope
             or facts.remainder_policy is not cover.binding.remainder_policy
             or facts.reference_price != trade.reference_price
+            or facts.liquidation_price != replayed.answer.verdict.liq_price_estimate
         ):
             raise NativeReconHeldError("RECON_PROTECTION_ORIGINAL_PLAN_CHANGED")
         received = self._native._fill_observation_owned(dispatch.key, self._repository._digest)

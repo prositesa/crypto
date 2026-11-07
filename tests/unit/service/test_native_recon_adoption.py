@@ -874,9 +874,16 @@ def test_native_protection_refuses_donated_cover_without_committed_plan_origin(
     """Actual Store refusal; the donated simulation cover is DATA, not restoration."""
     from dataclasses import replace  # noqa: PLC0415
 
-    from tests.unit.execution.e12_support import TRADE_ID, filled_rig  # noqa: PLC0415
+    from tests.unit.execution.e12_support import filled_rig  # noqa: PLC0415
+    from trader.execution.protection import Cover  # noqa: PLC0415
 
-    donated = filled_rig().desk.cover(TRADE_ID)
+    simulated = filled_rig()
+    donated = Cover(
+        binding=simulated.binding,
+        trade=simulated.binding.trade,
+        fills=simulated.fills,
+        deadline_mono_ns=simulated.binding.trade.protection_deadline_mono_ns,
+    )
     with machine_rig(tmp_path) as current:
         runtime = current.risk.runtime
         source = NativeLocalStateSource(

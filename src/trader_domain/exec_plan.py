@@ -32,6 +32,7 @@ from trader_domain.risk_intent import (
     WorkingType,
     trade_intent_id,
 )
+from trader_domain.risk_money import LiquidationStatus
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.venue_models import (
     AlgoRequest,
@@ -98,6 +99,9 @@ class PlanFacts:
     resting_allowed: bool
     remainder_policy: RemainderPolicy
     protection_deadline_mono_ns: int
+    # Supplemental planning DATA. The native producer must bind the status to
+    # its original risk result; absent metadata never means a known absent root.
+    liquidation_status: LiquidationStatus | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -248,6 +252,13 @@ def _facts(approved: ApprovedOrderIntent, spec: InstrumentRiskSpec, facts: PlanF
         )
     ) or (facts.liquidation_price is not None and not _money(facts.liquidation_price)):
         raise ValueError("E2_INVALID_PLAN_PRICE")
+    status = facts.liquidation_status
+    if status is not None and (
+        type(status) is not LiquidationStatus
+        or status not in {LiquidationStatus.PRICE, LiquidationStatus.NONE}
+        or (status is LiquidationStatus.PRICE) != (facts.liquidation_price is not None)
+    ):
+        raise ValueError("E2_INVALID_PLAN_LIQUIDATION")
 
 
 def _envelope(approved: ApprovedOrderIntent) -> GateEnvelope:
@@ -381,10 +392,11 @@ def _entry_stop(
     ):
         raise ValueError("E2_STOP_ALREADY_CROSSED")
     liquidation = facts.liquidation_price
-    if (
-        liquidation is None
-        or (approved.side is Side.BUY and trigger <= liquidation)
-        or (approved.side is Side.SELL and trigger >= liquidation)
+    if liquidation is None:
+        if facts.liquidation_status is not LiquidationStatus.NONE:
+            raise ValueError("E2_STOP_BEYOND_LIQUIDATION")
+    elif (approved.side is Side.BUY and trigger <= liquidation) or (
+        approved.side is Side.SELL and trigger >= liquidation
     ):
         raise ValueError("E2_STOP_BEYOND_LIQUIDATION")
     if (

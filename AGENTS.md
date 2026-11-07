@@ -344,6 +344,10 @@ they stay where Claude Code keeps them and on claude.ai.
   reduction it allows; a history read or one sink's prefix lock does not fence another sink. The short in-memory lock
   never waits on the database or other I/O, and a test proves STOP at the final publication boundary with the actual
   owners, not stand-ins.
+  (42) A Runtime property may construct a fresh repository facade on each access. Read its getter before
+  asserting identity: compare Engine/System ports to the original retained native composition's instance,
+  and compare distinct legitimate facades by their actual Writer/Clock metadata. A setup identity failure
+  is not a product failure; matching facade metadata does not replace native origin or custody proof.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

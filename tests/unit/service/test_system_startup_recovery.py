@@ -182,9 +182,13 @@ async def _native_system_actors(
         assert owner._registration_closed
         assert owner._engine_scopes == dict(zip(scopes, engines, strict=True))
         assert owner._users == {}
+        native = owner._native
+        assert native is not None
+        assert native._journal.owner is risk.runtime._core
+        assert native._journal.clock is risk.runtime.clock
         for engine in engines:
-            assert engine._journal is risk.runtime.journal
-            assert engine._system is risk.runtime.journal
+            assert engine._journal is native._journal
+            assert engine._system is native._journal
             assert engine._settlement is owner
             assert engine._orders is engine._machine_port is retained[0]
             assert not engine._submitted

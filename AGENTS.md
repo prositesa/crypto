@@ -444,6 +444,8 @@ they stay where Claude Code keeps them and on claude.ai.
   (47) A test isolating a downstream policy supplies newly mandatory upstream metadata explicitly and
   proves the intended subject is reached. Synthetic role/account fixture input stays DATA, with its own
   retirement assertion; it never relaxes product guards or counts as native role, permission or process proof.
+  When a composite DATA fixture changes book or scope, rebuild its paired scoped facts through the
+  original closed validators too. A new LIVE label on synthetic facts never promotes them to native evidence.
   (48) When generated IMAGE inputs change, update the exact source, COPY and report provenance censuses
   together. Keep generated artifacts bound to their original source producer, preserve legacy field order,
   and test missing or substituted new leaves; never solve drift with a broad COPY allowlist or omitted hashes.
@@ -469,6 +471,18 @@ they stay where Claude Code keeps them and on claude.ai.
   (50) Track secret-free IMAGE defaults as explicit example/template source, not under the private
   runtime-config basename. Keep the installed runtime path and bytes unchanged when fixing snapshot
   omission; preserve original secret filters and historical source-report schemas instead of allowlisting.
+  (56) Native SYSTEM recovery journal operations use the existing retained worker and original registered
+  actor, scope and journal. Freeze original bound primitive functions at genuine binding and revalidate
+  their custody before use. A missing/None observation, timeout or cancellation never proves physical
+  never-sent completion: retain the actual operation and unobserved outcome until real callback retirement.
+  (57) When replay joins two durable facts to one physical FULL, compare their exact authenticated
+  subsequent marker sequences. Equal pass hashes and financial roots can recur across distinct
+  transactions; they never prove one interval. Keep an actual same-FULL positive beside the separate-FULL
+  causal refusal, with every original audit, owner and outbox check unchanged.
+  (58) Optional enrichment cannot revoke independently authenticated primary DATA. Native operation
+  variants must join the actual issued work, backend and physical owner before effects; a guard on a sibling
+  variant is not coverage. Keep actual no-effect and healthy-owner controls, with functional database waits
+  explicit; separate production-default deadline failures from those functional results.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

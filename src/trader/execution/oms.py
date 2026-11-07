@@ -60,7 +60,7 @@ from trader_domain.exec_publication import (
     _issue_prepared_recon,
 )
 from trader_domain.outcomes import OutcomeClass
-from trader_domain.recon_model import ReadSet, ReconLocalState, ReconPolicy, ReconVerdicts
+from trader_domain.recon_model import ReadSet, ReconLocalState, ReconPolicy, ReconVerdicts, compare
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_ports import AuditWriteError
 from trader_domain.risk_records import content_hash, plain, plain_object
@@ -967,7 +967,7 @@ class OMS:
             seal=_QUERY_PREPARATION_SEAL,
         )
 
-    def _query_data_pending(  # noqa: C901, PLR0912, PLR0913, PLR0917 -- Keep the complete native batch fence before any effect.
+    def _query_data_pending(  # noqa: C901, PLR0912, PLR0913, PLR0915, PLR0917 -- Keep the complete native batch fence before any effect.
         self,
         writer: WriterConnection,
         financial_before: str,
@@ -989,6 +989,12 @@ class OMS:
             or read.book is not RiskBook.LIVE
         ):
             raise OmsConflictError("OMS_QUERY_COMPLETE_NATIVE_DATA_REQUIRED")
+        selected: list[tuple[OrderRecord, OrderRecord, OrderEvidence]] = []
+        compared = compare(local, read, policy, order_evidence=selected)
+        if compared != verdicts or tuple(selected) != tuple(
+            (change.before, change.after, change.evidence) for change in orders
+        ):
+            raise OmsConflictError("OMS_SELECTED_QUERY_EVIDENCE_CHANGED")
         machine = self._machine_owner()
         if machine is None or machine.boot_id != read.boot_id:
             raise OmsConflictError("OMS_QUERY_NATIVE_MACHINE_REQUIRED")

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from threading import get_ident
 from typing import TYPE_CHECKING, Final, cast
 
@@ -503,7 +503,7 @@ class NativeOrderRecords:
             pre_dispatch_position=None,
             state=OrderState.CREATED,
         )
-        from trader.sys.service.runtime_inputs import NativeMarketPlans  # noqa: PLC0415 -- Exact actual native producer, never a callback-shaped DTO.
+        from trader.sys.service.runtime_inputs import NativeMarketPlans, _NativeDispatchReads  # noqa: PLC0415 -- Exact actual native producer, never a callback-shaped DTO.
 
         plans = actor.plans
         if type(plans) is not NativeMarketPlans:
@@ -512,6 +512,7 @@ class NativeOrderRecords:
         for operation, original in (
             (plans.retain_dispatch, NativeMarketPlans.retain_dispatch),
             (plans.take_dispatch_origin, NativeMarketPlans.take_dispatch_origin),
+            (plans.take_dispatch_read_context, NativeMarketPlans.take_dispatch_read_context),
         ):
             if not native_method_matches(operation, plans, original):
                 raise ValueError("ORDER_RECORDS_ORIGINAL_PLAN_PRODUCER_REQUIRED")
@@ -519,9 +520,24 @@ class NativeOrderRecords:
         if approval is None:
             raise ValueError("ORDER_RECORDS_PLAN_APPROVAL_REQUIRED")
         # Consume on the original Engine task, before the complete native TX1 worker.
+        context = plans.take_dispatch_read_context(engine, approval, record)
+        if (
+            type(context) is not _NativeDispatchReads
+            or context.owner is not plans
+            or context.task is not asyncio.current_task()
+        ):
+            raise ValueError("ORDER_RECORDS_REGISTERED_READ_CONTEXT_REQUIRED")
+        seed = replace(
+            seed, fills_cursor=str(context.cursor), pre_dispatch_position=context.position
+        )
         origin = plans.take_dispatch_origin(engine, approval, record)
         staged = self._machine._stage_plan_origin(
-            self._token, admitted._prepared, record, seed, origin
+            self._token,
+            admitted._prepared,
+            record,
+            seed,
+            origin,
+            retained_read_context=context,
         )
         try:
             result = admitted.commit_order(record, seed)

@@ -686,3 +686,24 @@ def test_ambiguous_venue_fallback_suffix_keeps_original_global_hold() -> None:
     assert not restarted.restore(record, recovery_passed=True, current_consent_id=CONSENT)
     assert (restarted.live_authorized, restarted.lva) == (False, None)
     assert audit.rows == before
+
+
+def test_original_reduction_only_port_stays_legal_but_cannot_grant() -> None:
+    class ReductionOnlyFallback:
+        def note(self, action: str, payload: Mapping[str, object], actor: str) -> None:
+            raise RuntimeError(f"unexpected DATA fallback write: {action} {payload} {actor}")
+
+        def control_rows(self) -> tuple[tuple[str, Mapping[str, object]], ...]:
+            return ()
+
+    audit = RecordingAudit()
+    state = AuthorityState(audit=audit, fallback=ReductionOnlyFallback(), clock=clock())
+    outcome = state.record_reducing(ControlAction.STOP_LIVE, {}, "HUMAN")
+    assert outcome.audited
+    assert not outcome.fallback_noted
+    built = package()
+    before = list(audit.rows)
+    with pytest.raises(AuthorityRefusedError, match="CONTROL_PREFIX_UNAVAILABLE"):
+        state.go_live(consent=consent(built), package=built, actor="HUMAN")
+    assert audit.rows == before
+    assert (state.live_authorized, state.lva) == (False, None)

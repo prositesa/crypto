@@ -36,7 +36,7 @@ from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from enum import StrEnum
 from threading import RLock
-from typing import Final, Protocol
+from typing import Final, Protocol, cast
 
 from trader.sys.control.golive_package import (
     GoLiveLocked,
@@ -135,6 +135,10 @@ class SafetyFallback(Protocol):
     def note(self, action: str, payload: Mapping[str, object], actor: str) -> None: ...
 
     def control_rows(self) -> Iterable[ControlRow]: ...
+
+
+class _PrefixFallback(SafetyFallback, Protocol):
+    """Optional grant-only capability. Reduction-only original ports stay valid."""
 
     def prefix_snapshot(self) -> Mapping[str, object]: ...
 
@@ -418,6 +422,12 @@ class AuthorityState:
         except Exception as error:
             raise AuthorityRefusedError("AUDIT_FAILED") from error
 
+    @property
+    def _prefix_fallback(self) -> _PrefixFallback:
+        # Typing only, never a custody/permission proof. Missing actual methods raise
+        # inside the fail-closed grant/restore boundaries; reductions do not call this.
+        return cast("_PrefixFallback", self._fallback)
+
     def _own_grant_prefix(self, record: LiveAuthorization) -> Mapping[str, object]:
         """Read the exact committed own GO_LIVE companion, never a supplied witness."""
         found: Mapping[str, object] | None = None
@@ -442,7 +452,7 @@ class AuthorityState:
             raise AuthorityError("CONTROL_GRANT_PREFIX_REQUIRED")
         # Every fallback suffix means a failed/unavailable audit, including a
         # venue note. Preserve that original conservative global refusal.
-        if tuple(self._fallback.prefix_suffix(found)):
+        if tuple(self._prefix_fallback.prefix_suffix(found)):
             raise AuthorityError("CONTROL_GRANT_VOIDED")
         return found
 
@@ -464,7 +474,7 @@ class AuthorityState:
             if consent.ceiling_set_sha256 != package.ceiling_set_sha256:
                 raise AuthorityRefusedError("CEILING_SET_MISMATCH")
             try:
-                prefix = self._fallback.prefix_snapshot()
+                prefix = self._prefix_fallback.prefix_snapshot()
             except Exception as error:
                 raise AuthorityRefusedError("CONTROL_PREFIX_UNAVAILABLE") from error
             if consent.consent_id in self._voided_consents or self._durable_void(
@@ -481,7 +491,7 @@ class AuthorityState:
             try:
                 if self._own_grant_prefix(record) != prefix:
                     raise AuthorityError("CONTROL_GRANT_PREFIX_CHANGED")  # noqa: TRY301 -- Fail closed inside grant boundary.
-                with self._fallback.prefix_guard(prefix):
+                with self._prefix_fallback.prefix_guard(prefix):
                     self._require_lifetime()
                     self._lva = record
                     self._live_authorized = True
@@ -528,7 +538,7 @@ class AuthorityState:
                 return False
             try:
                 self._own_grant_prefix(record)
-                current_prefix = self._fallback.prefix_snapshot()
+                current_prefix = self._prefix_fallback.prefix_snapshot()
             except Exception:  # noqa: BLE001 -- Unknown own grant/prefix never restores authority.
                 return False
             if self._lifetime_has_ended():
@@ -536,7 +546,7 @@ class AuthorityState:
             self._grant(ControlAction.LIVE_RESUME, record.payload(), actor)
             try:
                 self._own_grant_prefix(record)
-                with self._fallback.prefix_guard(current_prefix):
+                with self._prefix_fallback.prefix_guard(current_prefix):
                     if self._lifetime_has_ended():
                         return False
                     self._lva = record

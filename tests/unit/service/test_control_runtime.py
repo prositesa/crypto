@@ -569,3 +569,48 @@ def test_physically_closed_native_prefix_owner_cannot_publish_permission(tmp_pat
         assert (state.live_authorized, state.lva) == (False, None)
         assert _history_sequence(store) == before
         assert store.core_writer.clock is at
+
+
+def test_identical_native_go_live_commits_bind_the_same_prefix_without_regranting_after_stop(
+    tmp_path: Path,
+) -> None:
+    """Actual DB commits, not duplicate DATA-list convenience; Clock/consent still DATA."""
+    directory = tmp_path / "identical-native-grants"
+    directory.mkdir(mode=0o700)
+    (directory / "db").mkdir(mode=0o700)
+    (directory / "ej").mkdir(mode=0o700)
+    with _history_native_owners(directory, 300, fresh=True) as (store, ej, at):
+        built = package()
+        pressed = consent(built, pressed_ns=at.now_utc_ns())
+        before = _history_sequence(store)
+        before_files = _history_bytes(directory)
+        with closing(ControlRuntime(store, ej, at)) as runtime:
+            state = runtime.authority
+            record = state.go_live(consent=pressed, package=built, actor="HUMAN")
+            assert _history_sequence(store) == before + 1
+            repeated = state.go_live(consent=pressed, package=built, actor="HUMAN")
+            assert repeated == record
+            assert _history_sequence(store) == before + 2
+            audit = StoreControlAudit(store.core_writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+            rows = tuple(audit.control_rows())
+            assert len(rows) == 2
+            assert rows[0] == rows[1]
+            assert rows[0][0] == "control.go_live"
+            assert rows[0][1]["lva_id"] == record.lva_id
+            assert runtime._fallback is not None
+            assert rows[0][1]["fallback_prefix"] == runtime._fallback.prefix_snapshot()
+        with closing(ControlRuntime(store, ej, at)) as reopened:
+            state = reopened.authority
+            assert state.restore(record, recovery_passed=True, current_consent_id=record.consent_id)
+            assert _history_sequence(store) == before + 3
+            receipt = state.void(VoidReason.STOP_LIVE, actor="HUMAN")
+            assert receipt.outcome.audited
+            stopped = _history_sequence(store)
+        with closing(ControlRuntime(store, ej, at)) as stopped_runtime:
+            state = stopped_runtime.authority
+            assert not state.restore(
+                record, recovery_passed=True, current_consent_id=record.consent_id
+            )
+            assert (state.live_authorized, state.lva) == (False, None)
+            assert _history_sequence(store) == stopped
+        assert _history_bytes(directory) == before_files

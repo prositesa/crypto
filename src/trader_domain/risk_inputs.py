@@ -81,7 +81,7 @@ from enum import StrEnum
 from fractions import Fraction
 from itertools import pairwise
 from types import MappingProxyType
-from typing import Annotated, Final, Literal, Self, cast
+from typing import TYPE_CHECKING, Annotated, Final, Literal, Self, cast
 
 from pydantic import (
     AfterValidator,
@@ -93,6 +93,7 @@ from pydantic import (
     StrictBool,
     StrictInt,
     StrictStr,
+    TypeAdapter,
     field_serializer,
     field_validator,
     model_validator,
@@ -155,6 +156,9 @@ from trader_domain.venues import (
     margin_model_of,
     venue_of,
 )
+
+if TYPE_CHECKING:
+    from trader_domain.risk_reservations import ReservationLedger
 
 # ---------------------------------------------------------------------------------------------
 # Bounds and constants
@@ -2070,6 +2074,72 @@ class NativePaperSource(_Input):
         return content_hash(self.model_dump())
 
 
+_NATIVE_PAPER_SOURCE_V2: Final = 2
+
+
+class NativePaperSourceV2(_Input):
+    """Separate audited risk coordinates over byte-exact economic originals.
+
+    This closed value is calculation DATA. Native same-writer custody, current
+    predecessor and publication are verified by the actual PAPER owner.
+    """
+
+    version: Literal[2]
+    economic_source: NativePaperSource
+    economic_event_id: Sha256Hex
+    economic_audit_sequence: Annotated[StrictInt, Field(ge=1)]
+    risk_publication_id: Sha256Hex
+    risk_revision: Count
+    risk_audit_head: Sha256Hex
+    risk_ledger_json: StrictStr
+
+    @field_validator("version", mode="before")
+    @classmethod
+    def _native_version(cls, value: object) -> object:
+        if type(value) is not int or value != _NATIVE_PAPER_SOURCE_V2:
+            raise ValueError("native PAPER source requires the literal integer version 2")
+        return value
+
+    @property
+    def reservation_ledger(self) -> "ReservationLedger":
+        from trader_domain.canonical_json import (  # noqa: PLC0415 - avoid input/ledger cycle
+            canonical_bytes,
+            loads_strict,
+        )
+        from trader_domain.risk_reservations import (  # noqa: PLC0415 - avoid input/ledger cycle
+            ReservationLedger,
+        )
+
+        raw = self.risk_ledger_json.encode("ascii")
+        adapter = TypeAdapter(ReservationLedger)
+        ledger = adapter.validate_json(raw, strict=True)
+        if (
+            type(ledger) is not ReservationLedger
+            or ledger.book is not RiskBook.PAPER
+            or canonical_bytes(loads_strict(adapter.dump_json(ledger, warnings="error"))) != raw
+        ):
+            raise ValueError("native PAPER requires its canonical original PAPER ledger")
+        return ledger
+
+    @model_validator(mode="after")
+    def _original_bytes(self) -> Self:
+        from trader_domain.paper_financial import (  # noqa: PLC0415 - pure late model dependency
+            _reservation_prefix,
+            decode_financial,
+        )
+
+        cut = decode_financial(self.economic_source.cut_json.encode("ascii"))
+        _reservation_prefix(cut.inputs.reservation_ledger, self.reservation_ledger)
+        return self
+
+    @property
+    def sha256(self) -> str:
+        return content_hash(self.model_dump())
+
+
+NativePaperDataSource = NativePaperSource | NativePaperSourceV2
+
+
 class PaperPoolBalance(_Input):
     """Native PAPER balances retain their full original cash graph, not scalar proxies."""
 
@@ -2358,7 +2428,7 @@ class RiskInputs(_Input):
     """
 
     book: RiskBook
-    native_paper: NativePaperSource | None = Field(default=None, exclude_if=_absent)
+    native_paper: NativePaperDataSource | None = Field(default=None, exclude_if=_absent)
     now_utc_ns: TimeNs
     accounts: tuple[AccountState | PaperAccountState, ...]
     operating: OperatingFacts
@@ -2505,8 +2575,7 @@ class RiskInputs(_Input):
         projection = native_paper_projection(self.native_paper)
         if (
             self.accounts != projection.accounts
-            or self.reservations
-            != reservation_views(projection.cut.inputs.reservation_ledger).views
+            or self.reservations != reservation_views(projection.reservation_ledger).views
         ):
             raise ValueError(
                 "native PAPER accounts/reservations differ from their same-cut originals"

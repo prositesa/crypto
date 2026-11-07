@@ -57,7 +57,7 @@ from trader_domain.risk_inputs import (
     FundingSample,
     GuardLeverageBound,
     GuardOrigin,
-    NativePaperSource,
+    NativePaperDataSource,
     RiskInputs,
 )
 from trader_domain.risk_intent import LiveStage, RiskBook, TradeIntent
@@ -920,7 +920,7 @@ class _DecisionV3(_Stored):
 class _PayloadV3(_Stored):
     version: Literal[3]
     decision: _DecisionV3
-    native_paper: NativePaperSource
+    native_paper: NativePaperDataSource
     original_ceiling_wire: StrictStr | None
     original_guard_record: JsonObject
     guard_record: JsonObject

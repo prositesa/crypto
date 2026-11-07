@@ -73,7 +73,9 @@ from trader_domain.risk_ceilings import (
 )
 from trader_domain.risk_inputs import (
     AccountModes,
+    NativePaperDataSource,
     NativePaperSource,
+    NativePaperSourceV2,
     PaperAccountState,
     PaperHeldPosition,
     PaperPoolBalance,
@@ -1924,11 +1926,17 @@ def financial_guard(
 class PaperNativeProjection:
     """One checked original cut for native calculation, never a runtime issuer."""
 
-    source: NativePaperSource
+    source: NativePaperDataSource
     cut: PaperFinancialCut
     policy: PaperFinancialPolicy
     accounts: tuple[PaperAccountState, ...]
     reference_equity: Fraction
+
+    @property
+    def reservation_ledger(self) -> ReservationLedger:
+        if type(self.source) is NativePaperSourceV2:
+            return self.source.reservation_ledger
+        return self.cut.inputs.reservation_ledger
 
 
 def _native_paper_instrument(
@@ -2010,12 +2018,25 @@ def _native_paper_instrument(
     return positions, working
 
 
-def native_paper_projection(source: NativePaperSource) -> PaperNativeProjection:
+def native_paper_projection(source: NativePaperDataSource) -> PaperNativeProjection:
     """Project the original native PAPER state without a scalar money fallback.
 
     The financial cut's complete committed scope is a data/reconciliation fact,
     not native RiskState RESTORED, a Guard registration or an executable ENTRY.
     """
+    if type(source) is NativePaperSourceV2:
+        checked_v2 = NativePaperSourceV2.model_validate_json(source.model_dump_json(), strict=True)
+        economic = native_paper_projection(checked_v2.economic_source)
+        accounts_v2 = tuple(
+            PaperAccountState.model_validate_json(
+                account.model_copy(update={"source_sha256": checked_v2.sha256}).model_dump_json(),
+                strict=True,
+            )
+            for account in economic.accounts
+        )
+        return PaperNativeProjection(
+            checked_v2, economic.cut, economic.policy, accounts_v2, economic.reference_equity
+        )
     if type(source) is not NativePaperSource:
         raise FinancialError("NATIVE_PAPER_EXACT_SOURCE_REQUIRED")
     checked = NativePaperSource.model_validate_json(source.model_dump_json(), strict=True)

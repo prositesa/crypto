@@ -459,6 +459,9 @@ they stay where Claude Code keeps them and on claude.ai.
   frozen, sha256-pinned copy of that base's input, never against a source path that later work keeps changing.
   (53) A test that pins a whole table imports it in any form, including `from package import module`; the
   affected-test graph (pregate) resolves every import form, so a changed table file always selects its pins.
+  (50) Track secret-free IMAGE defaults as explicit example/template source, not under the private
+  runtime-config basename. Keep the installed runtime path and bytes unchanged when fixing snapshot
+  omission; preserve original secret filters and historical source-report schemas instead of allowlisting.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

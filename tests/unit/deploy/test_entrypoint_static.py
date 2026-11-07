@@ -107,7 +107,7 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "supervisor_image.py",
         "wrappers.sh",
         "health.sh",
-        "bootstrap.toml",
+        "bootstrap.example.toml",
         "brain_spawn_helper.py",
         "brain_root_policy.py",
         "brain_account_homes.py",

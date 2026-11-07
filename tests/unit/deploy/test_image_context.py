@@ -185,7 +185,7 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
     router = {
         ".dockerignore",
         "Dockerfile",
-        "bootstrap.toml",
+        "bootstrap.example.toml",
         "brain_account_homes.py",
         "brain_account_operations.py",
         "brain_clock_probe.py",

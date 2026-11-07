@@ -1353,7 +1353,7 @@ def test_current_report_cannot_hide_missing_build_inputs_or_copy_aliases(mutatio
 
 def test_v2_report_requires_context_while_legacy_receipt_keeps_its_original_scope() -> None:
     report = report_fixture()
-    report["source_pins"] = dict.fromkeys(checks.SOURCE_FILES[:13], SOURCE)
+    report["source_pins"] = dict.fromkeys(checks.LEGACY_V1_SOURCE_FILES, SOURCE)
     assert checks.validate_report(report) == report
     report["v"] = 2
     with pytest.raises(checks.ControlError, match="REPORT_SHAPE"):

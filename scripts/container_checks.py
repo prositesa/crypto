@@ -47,7 +47,7 @@ from deploy.router import release_manifest
 from scripts.deploy import build_image_context as context_builder
 from scripts.deploy.build_sbox_bootstrap import WHEEL_NAME
 
-SOURCE_FILES: Final = (
+LEGACY_V1_SOURCE_FILES: Final = (
     "deploy/router/Dockerfile",
     "deploy/router/.dockerignore",
     "deploy/router/entrypoint.sh",
@@ -58,6 +58,21 @@ SOURCE_FILES: Final = (
     "deploy/router/wrappers.sh",
     "deploy/router/health.sh",
     "deploy/router/bootstrap.toml",
+    "deploy/router/brain_spawn_helper.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_release.py",
+)
+SOURCE_FILES: Final = (
+    "deploy/router/Dockerfile",
+    "deploy/router/.dockerignore",
+    "deploy/router/entrypoint.sh",
+    "deploy/router/sshd_config",
+    "deploy/router/profile.sh",
+    "deploy/router/supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "deploy/router/wrappers.sh",
+    "deploy/router/health.sh",
+    "deploy/router/bootstrap.example.toml",
     "deploy/router/brain_spawn_helper.py",
     "deploy/router/brain_root_policy.py",
     "deploy/router/brain_release.py",
@@ -79,7 +94,7 @@ BAKED_FILES: Final = {
     "/usr/local/sbin/trader-vault": "deploy/router/wrappers.sh",
     "/usr/local/sbin/trader-ctl": "deploy/router/wrappers.sh",
     "/usr/local/bin/trader-vps-health": "deploy/router/health.sh",
-    "/etc/trader/bootstrap.toml": "deploy/router/bootstrap.toml",
+    "/etc/trader/bootstrap.toml": "deploy/router/bootstrap.example.toml",
     "/usr/local/lib/trader-vps/brain_spawn_helper.py": "deploy/router/brain_spawn_helper.py",
     "/usr/local/lib/trader-vps/brain_root_policy.py": "deploy/router/brain_root_policy.py",
     "/usr/local/lib/trader-vps/brain_release.py": "deploy/router/brain_release.py",
@@ -1813,7 +1828,7 @@ def validate_report(value: object) -> dict[str, object]:
         type(pins) is not dict
         or (
             set(pins) != set(SOURCE_FILES)
-            and not (value["v"] == 1 and set(pins) == set(SOURCE_FILES[:13]))
+            and not (value["v"] == 1 and set(pins) == set(LEGACY_V1_SOURCE_FILES))
         )
         or any(type(item) is not str or HEX.fullmatch(item) is None for item in pins.values())
     ):

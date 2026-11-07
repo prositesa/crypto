@@ -118,7 +118,7 @@ RUN set -eux; \
     find /opt/sbox-bootstrap -type d -exec chmod 0555 {} +; \
     find /opt/sbox-bootstrap -type f -exec chmod 0444 {} +; \
     chmod 0555 /opt/sbox-bootstrap/venv/bin/python*
-COPY --chmod=0644 bootstrap.toml /etc/trader/bootstrap.toml
+COPY --chmod=0644 bootstrap.example.toml /etc/trader/bootstrap.toml
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-brain

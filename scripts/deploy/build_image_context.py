@@ -44,7 +44,7 @@ SAFEBOX_REQUIREMENTS: Final = (
 ROUTER_FILES: Final = (
     ".dockerignore",
     "Dockerfile",
-    "bootstrap.toml",
+    "bootstrap.example.toml",
     "brain_account_homes.py",
     "brain_account_operations.py",
     "brain_clock_probe.py",

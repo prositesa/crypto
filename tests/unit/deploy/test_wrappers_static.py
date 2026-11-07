@@ -40,7 +40,7 @@ def test_health_is_fixed_liveness_only_and_has_no_external_endpoint() -> None:
 
 
 def test_bootstrap_matches_native_disjoint_paths_and_human_portal_host() -> None:
-    value = tomllib.loads((DEPLOY / "bootstrap.toml").read_text(encoding="utf-8"))
+    value = tomllib.loads((DEPLOY / "bootstrap.example.toml").read_text(encoding="utf-8"))
     assert value["dashboard"] == {"host": "172.31.0.2", "port": 8443}
     assert value["ipc"] == {"kind": "unix_socket", "allowed_peer_uids": [0, 1002, 1003]}
     assert value["service"] == {"shutdown_timeout_s": 20}

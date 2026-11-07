@@ -1,0 +1,947 @@
+{
+  "basis": "611d334275eaeeee7e8d7d7e63ad7e33e8564a5e",
+  "native": "UNRUN / TRAIN6F HOLD",
+  "files": {
+    "src/trader/risk/native_paper.py": "438903c5c237581cff7c377c40df6c2fd7bc8a6734bb1ae54ca7d654bc19e6a1",
+    "src/trader/risk/engine.py": "564fc7ca02f02ddecb689f8dee7c8e73fef6b39cddd72a97de766691085ba68e",
+    "src/trader/store/repos/paper.py": "a460e364a34e2d19449b758b4a99ce9464ce17626543088070884e9c8862b363",
+    "src/trader/sys/service/paper_runtime.py": "cb83225508f4fcc9b1b59ae21c4bb19fec58b4913a84e5115db68b4e90bdb7bc",
+    "tests/unit/risk/test_paper_native_issuer.py": "c32cd7453277362c9c89a152be6f728eb759b6c9cc240117efb92316c58b3fff",
+    "tests/unit/service/test_paper_runtime.py": "a4fed2dab9e2509cb6c8b0a5188c5fd1c57854e864edb0e3892d81835e2c605e"
+  },
+  "checks": [
+    {
+      "argv": [
+        "ruff.exe",
+        "check",
+        "src/trader/risk/native_paper.py",
+        "src/trader/risk/engine.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "tests/unit/risk/test_paper_native_issuer.py",
+        "tests/unit/service/test_paper_runtime.py"
+      ],
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "argv": [
+        "ruff.exe",
+        "format",
+        "--check",
+        "src/trader/risk/native_paper.py",
+        "src/trader/risk/engine.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "tests/unit/risk/test_paper_native_issuer.py",
+        "tests/unit/service/test_paper_runtime.py"
+      ],
+      "exit": 0,
+      "output": "6 files already formatted\n"
+    },
+    {
+      "argv": [
+        "mypy.exe",
+        "--strict",
+        "src/trader/risk/native_paper.py",
+        "src/trader/risk/engine.py",
+        "src/trader/store/repos/paper.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "tests/unit/risk/test_paper_native_issuer.py",
+        "tests/unit/service/test_paper_runtime.py"
+      ],
+      "exit": 0,
+      "output": "Success: no issues found in 6 source files\n"
+    }
+  ],
+  "engine_inverse": "Only two native awaited expiry branches; all original nodes inverse exact; sync _expire exact",
+  "original_whole_test_nodes": "all exact",
+  "h5_static_run_anchors": [
+    {
+      "id": "NEW-E12-CF-01",
+      "count": 1
+    },
+    {
+      "id": "NEW-E5-CF-01",
+      "count": 1
+    },
+    {
+      "id": "NEW-E5-CF-02",
+      "count": 1
+    },
+    {
+      "id": "NEW-E5-CF-03",
+      "count": 1
+    },
+    {
+      "id": "M5-88",
+      "count": 1
+    },
+    {
+      "id": "M5-89",
+      "count": 1
+    },
+    {
+      "id": "E1-KNOWN-RANDOM-CID",
+      "count": 1
+    },
+    {
+      "id": "NEW-E1-CF-01-BOOK-HASH-DOMAIN",
+      "count": 1
+    },
+    {
+      "id": "NEW-E1-CF-02-SCOPE-ACCOUNT-SEGMENT",
+      "count": 1
+    },
+    {
+      "id": "NEW-E1-CF-03-STRICT-DECIMAL-QUANTITY",
+      "count": 1
+    },
+    {
+      "id": "NEW-E1-CF-04-UNTRUSTED-SNAPSHOT",
+      "count": 1
+    },
+    {
+      "id": "E2-KNOWN-GTX-AS-GTD",
+      "count": 1
+    },
+    {
+      "id": "NEW-E2-CF-01-TERMINAL-REGRESSION",
+      "count": 1
+    },
+    {
+      "id": "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+      "count": 1
+    },
+    {
+      "id": "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+      "count": 1
+    },
+    {
+      "id": "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+      "count": 1
+    },
+    {
+      "id": "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+      "count": 1
+    },
+    {
+      "id": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+      "count": 1
+    },
+    {
+      "id": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+      "count": 1
+    },
+    {
+      "id": "M5-07",
+      "count": 1
+    },
+    {
+      "id": "M5-08",
+      "count": 1
+    },
+    {
+      "id": "M5-85",
+      "count": 1
+    },
+    {
+      "id": "M5-27",
+      "count": 1
+    },
+    {
+      "id": "M5-70",
+      "count": 1
+    },
+    {
+      "id": "M5-74",
+      "count": 1
+    },
+    {
+      "id": "M5-75",
+      "count": 1
+    },
+    {
+      "id": "M5-78",
+      "count": 1
+    },
+    {
+      "id": "M5-04",
+      "count": 1
+    },
+    {
+      "id": "M5-91a",
+      "count": 1
+    },
+    {
+      "id": "M5-91b",
+      "count": 1
+    },
+    {
+      "id": "M5-93",
+      "count": 1
+    },
+    {
+      "id": "M5-94",
+      "count": 1
+    },
+    {
+      "id": "M5-E14-CLOSE",
+      "count": 1
+    },
+    {
+      "id": "M5-92",
+      "count": 1
+    },
+    {
+      "id": "E14R-R01",
+      "count": 1
+    },
+    {
+      "id": "E14R-R02",
+      "count": 1
+    },
+    {
+      "id": "E14R-R03",
+      "count": 1
+    },
+    {
+      "id": "E14R-R04",
+      "count": 1
+    },
+    {
+      "id": "E14R-R06",
+      "count": 1
+    },
+    {
+      "id": "E14R-R07",
+      "count": 1
+    },
+    {
+      "id": "E14R-R08",
+      "count": 1
+    },
+    {
+      "id": "E14R-R10",
+      "count": 1
+    },
+    {
+      "id": "E14R-R15",
+      "count": 1
+    },
+    {
+      "id": "E14R-R12",
+      "count": 1
+    },
+    {
+      "id": "E14R-R17",
+      "count": 1
+    },
+    {
+      "id": "NEW-E11-CF-01",
+      "count": 1
+    },
+    {
+      "id": "NEW-E11-CF-02",
+      "count": 1
+    },
+    {
+      "id": "NEW-E11-CF-03",
+      "count": 1
+    },
+    {
+      "id": "NEW-E11-CF-04",
+      "count": 1
+    },
+    {
+      "id": "NEW-E11-CF-05",
+      "count": 1
+    },
+    {
+      "id": "NEW-E11-CF-06",
+      "count": 1
+    },
+    {
+      "id": "NEW-E11-CF-06b",
+      "count": 1
+    },
+    {
+      "id": "NEW-E11-CF-07",
+      "count": 1
+    },
+    {
+      "id": "NEW-E11-CF-08",
+      "count": 1
+    },
+    {
+      "id": "NEW-E11-CF-09",
+      "count": 1
+    },
+    {
+      "id": "NEW-E11-CF-10",
+      "count": 1
+    },
+    {
+      "id": "NEW-E11-CF-11",
+      "count": 1
+    },
+    {
+      "id": "NEW-E11-CF-12",
+      "count": 1
+    },
+    {
+      "id": "NEW-E11-CF-13",
+      "count": 1
+    },
+    {
+      "id": "NEW-E11-CF-14",
+      "count": 1
+    },
+    {
+      "id": "NEW-E11-CF-15",
+      "count": 1
+    },
+    {
+      "id": "NEW-E11-CF-16",
+      "count": 1
+    },
+    {
+      "id": "NEW-E15-CF-01",
+      "count": 1
+    },
+    {
+      "id": "NEW-E15-CF-02",
+      "count": 1
+    },
+    {
+      "id": "NEW-E15-CF-03",
+      "count": 1
+    },
+    {
+      "id": "NEW-E15-CF-04",
+      "count": 1
+    },
+    {
+      "id": "NEW-E15-CF-05",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-01",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-02",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-03",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-04",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-05",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-06",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-07",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-08",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-09",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-10",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-11",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-12",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-13",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-14",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-15",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-16",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-17",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-18",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-19",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-20",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-21",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-22",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-23",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-24",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-25",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-26",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-27",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-28",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-29",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-30",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-31",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-32",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-33",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-34",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-35",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-36",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-37",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-38",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-PREAUTH-READ",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-KERNEL-PID-FABRICATED",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-PREQUOTA-READ",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-REFUSED-SOCKET-NOT-CLOSED",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-LEASE-QUOTA-NOT-RELEASED",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-FRAME-FAILURE-LEASE-NOT-CLOSED",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-NONCORE-WRITE-VERB-ACCEPTED",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-OVERSIZE-BODY-READ-BEFORE-REFUSAL",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-NEXT-FRAME-PREFETCH",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-BOOL-VERSION-ACCEPTED",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-UNKNOWN-VERSION-ACCEPTED",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-OUTER-PEER-FIELDS-IGNORED",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-NONCANONICAL-FRAME-ACCEPTED",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-PEER-POLICY-MUTABLE",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-UNSUPPORTED-PA-MODE-FALLBACK",
+      "count": 1
+    },
+    {
+      "id": "GATE-SI5-NEW-CANCELLATION-LEASE-NOT-CLOSED",
+      "count": 1
+    },
+    {
+      "id": "GATE-H1FIX-01",
+      "count": 1
+    },
+    {
+      "id": "GATE-H1FIX-02",
+      "count": 1
+    },
+    {
+      "id": "GATE-H1FIX-03",
+      "count": 1
+    },
+    {
+      "id": "GATE-H1FIX-04",
+      "count": 1
+    },
+    {
+      "id": "GATE-H1FIX-05",
+      "count": 1
+    },
+    {
+      "id": "GATE-H1FIX-06",
+      "count": 1
+    },
+    {
+      "id": "GATE-H1FIX-07",
+      "count": 1
+    },
+    {
+      "id": "GATE-H1FIX-08",
+      "count": 1
+    },
+    {
+      "id": "GATE-H1FIX-09",
+      "count": 1
+    },
+    {
+      "id": "GATE-H1FIX-10",
+      "count": 1
+    },
+    {
+      "id": "GATE-H1FIX-11",
+      "count": 1
+    },
+    {
+      "id": "GATE-H1FIX-12",
+      "count": 1
+    },
+    {
+      "id": "GATE-H1FIX-13",
+      "count": 1
+    },
+    {
+      "id": "H3-M08-COMPUTED",
+      "count": 1
+    },
+    {
+      "id": "M5-13",
+      "count": 1
+    },
+    {
+      "id": "M5-28",
+      "count": 1
+    },
+    {
+      "id": "M5-29",
+      "count": 1
+    },
+    {
+      "id": "M5-30",
+      "count": 1
+    },
+    {
+      "id": "M5-32",
+      "count": 1
+    },
+    {
+      "id": "M5-33",
+      "count": 1
+    },
+    {
+      "id": "M5-35",
+      "count": 1
+    },
+    {
+      "id": "M5-36",
+      "count": 1
+    },
+    {
+      "id": "M5-37",
+      "count": 1
+    },
+    {
+      "id": "M5-38",
+      "count": 1
+    },
+    {
+      "id": "M5-39",
+      "count": 1
+    },
+    {
+      "id": "M5-40",
+      "count": 1
+    },
+    {
+      "id": "M5-64",
+      "count": 1
+    },
+    {
+      "id": "M5-65",
+      "count": 1
+    },
+    {
+      "id": "M5-66",
+      "count": 1
+    },
+    {
+      "id": "M5-67",
+      "count": 1
+    },
+    {
+      "id": "M5-81",
+      "count": 1
+    },
+    {
+      "id": "E12R-P02",
+      "count": 1
+    },
+    {
+      "id": "E12R-P03",
+      "count": 1
+    },
+    {
+      "id": "E12R-P04",
+      "count": 1
+    },
+    {
+      "id": "E12R-P06",
+      "count": 1
+    },
+    {
+      "id": "E12R-P08",
+      "count": 1
+    },
+    {
+      "id": "E12R-P09",
+      "count": 1
+    },
+    {
+      "id": "E12R-P11",
+      "count": 1
+    },
+    {
+      "id": "E12R-G01",
+      "count": 1
+    },
+    {
+      "id": "E12R-G03",
+      "count": 1
+    },
+    {
+      "id": "E12R-S01",
+      "count": 1
+    },
+    {
+      "id": "E12R-S02",
+      "count": 1
+    },
+    {
+      "id": "E12R-S03",
+      "count": 1
+    },
+    {
+      "id": "E12R-E01",
+      "count": 1
+    },
+    {
+      "id": "E12R-E02",
+      "count": 1
+    },
+    {
+      "id": "NEW-E16-CF-01",
+      "count": 1
+    },
+    {
+      "id": "NEW-E16-CF-02",
+      "count": 1
+    },
+    {
+      "id": "NEW-E16-CF-03",
+      "count": 1
+    },
+    {
+      "id": "NEW-E16-CF-04",
+      "count": 1
+    },
+    {
+      "id": "NEW-E16-CF-05",
+      "count": 1
+    },
+    {
+      "id": "NEW-E16-CF-06",
+      "count": 1
+    },
+    {
+      "id": "NEW-E16-CF-07",
+      "count": 1
+    },
+    {
+      "id": "E16-PACKAGE-LINE-COUNT-9",
+      "count": 1
+    },
+    {
+      "id": "E16-EMERGENCY-MODE-OPENS-CORE-DB",
+      "count": 1
+    },
+    {
+      "id": "M5-60",
+      "count": 1
+    },
+    {
+      "id": "E17-VERB-BEYOND-LIST",
+      "count": 1
+    },
+    {
+      "id": "M5-84",
+      "count": 1
+    },
+    {
+      "id": "F-01",
+      "count": 1
+    },
+    {
+      "id": "F-02",
+      "count": 1
+    },
+    {
+      "id": "F-03",
+      "count": 1
+    },
+    {
+      "id": "F-04",
+      "count": 1
+    },
+    {
+      "id": "F-05",
+      "count": 1
+    },
+    {
+      "id": "F-06",
+      "count": 1
+    },
+    {
+      "id": "F-07",
+      "count": 1
+    },
+    {
+      "id": "SI6R-M19",
+      "count": 1
+    },
+    {
+      "id": "M5-17",
+      "count": 1
+    },
+    {
+      "id": "M5-31",
+      "count": 1
+    },
+    {
+      "id": "M5-45",
+      "count": 1
+    },
+    {
+      "id": "M5-46",
+      "count": 1
+    },
+    {
+      "id": "M5-47",
+      "count": 1
+    },
+    {
+      "id": "M5-48",
+      "count": 1
+    },
+    {
+      "id": "M5-49",
+      "count": 1
+    },
+    {
+      "id": "M5-50",
+      "count": 1
+    },
+    {
+      "id": "M5-51",
+      "count": 1
+    },
+    {
+      "id": "M5-52",
+      "count": 1
+    },
+    {
+      "id": "M5-53",
+      "count": 1
+    },
+    {
+      "id": "M5-54",
+      "count": 1
+    },
+    {
+      "id": "M5-54-E13",
+      "count": 1
+    },
+    {
+      "id": "M5-55",
+      "count": 1
+    },
+    {
+      "id": "M5-55-E13",
+      "count": 1
+    },
+    {
+      "id": "NEW-E3-CF-01",
+      "count": 1
+    },
+    {
+      "id": "NEW-E3-CF-02",
+      "count": 1
+    },
+    {
+      "id": "NEW-E3-CF-03",
+      "count": 1
+    },
+    {
+      "id": "NEW-E3-CF-04",
+      "count": 1
+    },
+    {
+      "id": "NEW-E13-CF-01",
+      "count": 1
+    },
+    {
+      "id": "NEW-E13-CF-02",
+      "count": 1
+    },
+    {
+      "id": "NEW-E13-CF-03",
+      "count": 1
+    },
+    {
+      "id": "NEW-E13-CF-04",
+      "count": 1
+    },
+    {
+      "id": "E13-FOREIGN-POSITION-PROTECTED",
+      "count": 1
+    },
+    {
+      "id": "E8-COINM-ALGO-VERIFIED",
+      "count": 1
+    },
+    {
+      "id": "E9-SILENCE-ON-DATA-FRAMES",
+      "count": 1
+    },
+    {
+      "id": "E9R-U9",
+      "count": 1
+    },
+    {
+      "id": "E9R-U10",
+      "count": 1
+    },
+    {
+      "id": "E9R-S2",
+      "count": 1
+    },
+    {
+      "id": "E9R-R4",
+      "count": 1
+    },
+    {
+      "id": "E9R-R6",
+      "count": 1
+    },
+    {
+      "id": "E9R-R7",
+      "count": 1
+    },
+    {
+      "id": "MV17R-M09",
+      "count": 1
+    },
+    {
+      "id": "MV17R-M20",
+      "count": 1
+    },
+    {
+      "id": "MV17R-M23",
+      "count": 1
+    }
+  ],
+  "new_literal_cases": 5,
+  "scope": "Actual owner-issued once-sampled expiry cut; original expire/_lifecycle_unit; same FULL/physical/return registry. OPEN2 independent review pending; real calibrated positive native expiry requires original clock producer."
+}

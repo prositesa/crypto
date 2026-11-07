@@ -1,0 +1,13 @@
+{
+  "basis_head": "8909860ca8c2401ad9b1a799443388cb844b26a1",
+  "prior_report_sha256": "96d06d59faf864ff728f884600ec9a94b24395db81c7b644464586e81963c5f5",
+  "status": "same batch source OPEN3; original OPEN2 report retained",
+  "finding": {
+    "id": "PAPER-CLOCK-ORIGINAL-METHOD-03",
+    "severity": "MEDIUM",
+    "node": "NativePaperClockBundle._check_runtime_methods / require_current_metadata",
+    "evidence": "Original comparison targets are freshly read mutable class attrs. After construction class-level replacement changes BOTH getattr(runtime,name).__func__ and the target NativePaperRuntime.name, so the guard accepts replacement. Replacing both lifetime getters can skip actual closed/settings ownership while returning the retained native repo. Original service method targets are also fetched dynamically from mutable classes. Existing test only replaces an instance method.",
+    "required": "Pin trusted originals once at module initialization and compare/call those originals, preserve actual runtime original lifecycle checks. Test actual retained native reader with class-level lifetime replacement; no fake repository or donated permission."
+  },
+  "execution": "READ ONLY; no tests/imports/native; original source pins unchanged; parent author owns fixes."
+}

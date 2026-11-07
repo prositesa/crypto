@@ -1,0 +1,36 @@
+{
+  "source_head": "611d334275eaeeee7e8d7d7e63ad7e33e8564a5e",
+  "status": "Disjoint Root supplier input only; no native acceptance",
+  "pins": {
+    "src/trader/admin/ctl/clock_service.py": "9fdbcbf73538797f33d0ed451b46f26d219479ffe65f89aae123df3de9019f22",
+    "src/trader/adapters/binance/client.py": "29515876e06f31025a10e1c086578fca9d4406f1e46317c77d6043f968227ecf",
+    "src/trader/sys/service/paper_runtime.py": "8b6d1796efb1325c7f4502385a3819e4506c1e4d3dedf6dc66e1daf2b6139810",
+    "src/trader/risk/native_paper.py": "cf91e94b0f264c3e1790cb6b5b08ab0b943613180cbf04dad2e503d67650b6fe",
+    "src/trader/store/repos/paper.py": "e3c4d578e455218541dd3143b1eba2f74b65323de9be88d3911cde3d659bab57"
+  },
+  "new_root_lease": [
+    "src/trader/sys/service/paper_clock.py",
+    "tests/unit/service/test_paper_clock.py"
+  ],
+  "constructor": "NativePaperClockBundle(*,parts:BinanceNativeClockParts,runtime:NativePaperRuntime)",
+  "lifetime_api": [
+    "NativePaperRuntime.require_current_metadata()->None: thread-safe no Writer/await",
+    "NativePaperRuntime.require_started_repository()->NativePaperRiskRepository: SAME observed _startup_result identity"
+  ],
+  "binding": [
+    "exact actual NativePaperRuntime and actual NativePaperRiskRepository from require_started_repository",
+    "same original backend/PaperRepository/Writer/Clock and parts.clock_config provider",
+    "original parts._handler object, unsigned ReadClient signer=None",
+    "bind original provider/cell once; no estimates/history/Memory/LIVE alias/pool/vault"
+  ],
+  "exports": "stable guarded OwnedClockService/OwnedExchangeTime wrappers, never raw originals",
+  "loans": "Register actual original service operation Tasks before await; shield observer cancellation; retain exact task/session/runtime/parts to original finally terminal; one retained quiesce drains exact loans. No task completion claim if actual original session.aclose lacks success witness. Private inherited service may override ONLY original session opener for delegated actual send/aclose witness; no parser/measurement/calibration math copy.",
+  "close": "Immediate wrapper withdrawal +original controller.invalidate so late raw probe loses root CAS; no late current result, retry or window renewal",
+  "consumer_order": "bundle.close/quiesce BEFORE NativePaperRuntime.close BEFORE original Store/transport disposal",
+  "binding_correction": "require_clock_binding is original ReadClient.require_clock_binding in adapters/binance/client.py; unsigned client checks original settings/transport/parts._handler identity. Existing original service/reader algorithms remain exact.",
+  "uid_consumers_after_handback": [
+    "existing clock_service/market_source exact type/ownership branches",
+    "actual composite PAPER lifetime/Factory; no current default-completion claim"
+  ],
+  "all_native_acceptance": false
+}

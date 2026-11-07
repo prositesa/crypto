@@ -1,0 +1,13 @@
+{
+  "source": "c0fa62e934fc4faffa5d15348bb4ad22cf7010e1",
+  "reviewer": "e11_takeover",
+  "finding": "NDC-METADATA-DEPENDENCY-02",
+  "disposition": "REFUTED_ALREADY_PRESENT_EXACT_SOURCE",
+  "dependency": "bed6376ec267f2cc831cf261633d8231775fab0b",
+  "merge_base": "bed6376ec267f2cc831cf261633d8231775fab0b",
+  "file": "src/trader/risk/durable_repository.py",
+  "both_sha256": "42be6a09b8aa9748d2bafba8bc69ef4d45000d58a66eb1376bf5afa2993b611a",
+  "evidence": "Actual _capture_root uses short _metadata_lock and _published; bed637 already ancestor, no later edits to file. Original OPEN2 report retained, not rewritten.",
+  "native": "UNRUN; no merge or completed native4 replay, Root quietF0.",
+  "remaining": "NDC-CORE-WRITER-01 legacy core_writer hot getter remains OPEN1"
+}

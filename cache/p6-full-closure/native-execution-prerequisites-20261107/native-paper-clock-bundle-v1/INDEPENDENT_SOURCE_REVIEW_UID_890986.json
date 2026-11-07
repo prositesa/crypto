@@ -1,0 +1,38 @@
+{
+  "reviewer": "UID / uid_peer_causal_repair (nonauthor)",
+  "head": "8909860ca8c2401ad9b1a799443388cb844b26a1",
+  "pins": {
+    "src/trader/sys/service/paper_clock.py": "e9b7dcd9f4b0185fef1b49295d4d534bfa0a34453d5122d14305c6b2834b9d4c",
+    "tests/unit/service/test_paper_clock.py": "5a9215dd574d063756d1280f1f362766eeb1294b8cd12e9b0205c9d2778ea9f1"
+  },
+  "status": "OPEN2 SOURCE / no execution or ordinary integration",
+  "scope": "Whole actual two-file source, original clock/ReadClient/helper callees, frozen611d runtime owner contract. Same integrated batch; unchanged regions reusable after coherent remedy.",
+  "findings": [
+    {
+      "id": "PAPER-CLOCK-FIXTURE-01",
+      "severity": "MEDIUM",
+      "path": "tests/unit/service/test_paper_clock.py",
+      "node": "test_replacing_observed_runtime_result_with_another_real_repository_is_refused",
+      "evidence": "Two settings_at(tmp_path) calls. Original helper test_app.py98 invokes p.mkdir(mode=0o700, parents=True) without exist_ok. Second call refuses before runtime constructors/start/target assertions.",
+      "remedy": "Capture one actual Settings and pass to both runtimes, or distinct genuine settings directories; preserve assertions and real owners."
+    },
+    {
+      "id": "PAPER-CLOCK-INTERRUPT-02",
+      "severity": "MEDIUM",
+      "path": "src/trader/sys/service/paper_clock.py",
+      "node": "NativePaperClockBundle._invoke.run / _observe / _drain",
+      "evidence": "Original service operation runs in a separate create_task(run). run has finally only and permits SystemExit/KeyboardInterrupt to escape directly; asyncio Task process-interrupt handling changes original observer/lifetime behavior. Original calibrate_adapter finally still owns session close. Bare process interrupt can initiate loop shutdown rather than return as an owned outcome to the original observer; retrieval by done callback cannot undo Task special handling. This is a source finding, not a fabricated native RED.",
+      "remedy": "Capture original BaseException in an explicit operation outcome after original finally. Keep original task/session loans strongly retained, consume outcome in callback/drain and rethrow same original interrupt only on original observer with physical/session retirement qualification; no changed clock math or broad suppression. Add actual original transport/session interrupt control."
+    }
+  ],
+  "reused_sound_regions": [
+    "Exact observed native repository/backend/Writer/Clock/parts graph and handler identity",
+    "Original algorithms inherited; only session opener is overridden to delegate original and retain close witness",
+    "Guarded stable service/reader reject close/replacement; no estimate/history copy or new pool/ledger",
+    "Real session close witness distinguishes completion from confirmed retirement",
+    "Shielded cancellation retains actual operation task and finite session loans; failed close remains unavailable/debt",
+    "Expiry f1f source changes no constructor/metadata/startup API used by clock supplier"
+  ],
+  "native": "All8 UNRUN; no source/native/default/phase acceptance.",
+  "next": "Root coherent same-batch remedy, immutable successor pins; inverse delta review only for changed regions; no native while TRAIN6F."
+}

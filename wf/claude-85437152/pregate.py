@@ -1,0 +1,174 @@
+"""Pre-gate check: the cheap checks that must pass BEFORE any 3 h full gate (user 2026-11-07:
+«ليش ماتعرفون تسوون الشي من اول مره صح»). Every RED of 2026-11-07 that was not a load flake would have
+been caught here in minutes (a safe-box MANIFEST row, a pinned file hash, an affected test package).
+
+usage: python -I pregate.py <worktree> [--base origin/main] [--no-mypy]
+Checks (no Docker): 1 clean tree; 2 ruff check + format --check on changed .py; 3 mypy --strict on
+changed .py (unless --no-mypy); 4 the safe-box MANIFEST (TW1) against the committed bytes: every row's
+sha256 and the exact file set; 5 every literal sha256 pin of a CHANGED file found anywhere in tests/
+or scripts/ equals that file's committed sha256; 6 affected tests: the changed test files, every test
+file that imports a changed module (import graph), tests/architecture when src/ changed, tests/hardening
+when a changed product file is named in it, tests/safebox/frozen when a safe-box file changed.
+Exit 0 only when 1-5 pass; it then prints the focused-leg command for the affected tests (run it with
+_wf/claude-85437152/run_with_receipt.py) which must be GREEN before the full gate starts.
+"""
+import hashlib, re, subprocess, sys, tomllib
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+VENV = Path("C:/Users/NSDAA/CRYPTO/.venv/Scripts")
+SAFEBOX_TREES = ("src/trader_safebox/", "tests/safebox/", "tests/invariants/")
+SAFEBOX_SINGLE = ("deps/locks/safebox.lock",)
+MANIFEST = "src/trader_safebox/data/MANIFEST.toml"
+NL, TAB = chr(10), chr(9)
+PIN = re.compile(r"""["']([\w./-]+\.(?:py|toml|json|lock|txt|sh|cfg|ini|md|yaml|yml))["']\s*[:,]\s*\(?\s*["']([0-9a-f]{64})["']""")
+
+
+def git(wt, *args, binary=False):
+    r = subprocess.run(["git", "-C", wt, *args], capture_output=True, check=True)
+    return r.stdout if binary else r.stdout.decode("utf-8", errors="replace")
+
+
+def main():
+    wt = sys.argv[1]
+    base = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else "origin/main"
+    failures, notes = [], []
+    # 1 clean tree
+    status = git(wt, "status", "--porcelain")
+    if status.strip():
+        failures.append("tree not clean:\n  " + "\n  ".join(status.splitlines()[:10]))
+    merge_base = git(wt, "merge-base", base, "HEAD").strip()
+    changed = [p for p in git(wt, "diff", "--name-only", "--diff-filter=AMR", merge_base, "HEAD").splitlines() if p]
+    tracked = set(git(wt, "ls-files").splitlines())
+    py = [p for p in changed if p.endswith(".py") and p in tracked]
+    print(f"base {base} merge-base {merge_base[:9]}, HEAD {git(wt, 'rev-parse', '--short=9', 'HEAD').strip()}, {len(changed)} changed files ({len(py)} .py)")
+
+    clean = not status.strip()
+
+    def blob(path):
+        """Committed bytes: read from the clean tree (identical to HEAD after step 1), else from git."""
+        if clean:
+            return (Path(wt) / path).read_bytes()
+        return git(wt, "show", f"HEAD:{path}", binary=True)
+
+    def text(path):
+        return blob(path).decode("utf-8", errors="replace")
+
+    def sha(path):
+        return hashlib.sha256(blob(path)).hexdigest()
+
+    # 2/3 ruff + mypy on changed .py
+    if py:
+        for args in (["check"], ["format", "--check"]):
+            r = subprocess.run([str(VENV / "ruff.exe"), *args, *py], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if r.returncode != 0:
+                failures.append(f"ruff {' '.join(args)}:\n  " + "\n  ".join((r.stdout + r.stderr).strip().splitlines()[-15:]))
+        if "--no-mypy" not in sys.argv:
+            r = subprocess.run([str(VENV / "python.exe"), "-m", "mypy", "--strict", *py], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if r.returncode != 0:
+                failures.append("mypy --strict:\n  " + "\n  ".join(r.stdout.strip().splitlines()[-15:]))
+    # 4 safe-box MANIFEST (TW1) against committed bytes
+    if MANIFEST in tracked:
+        rows = {row["path"]: row for row in tomllib.loads(text(MANIFEST))["file"]}
+        boxed = {p for p in tracked if (p.startswith(SAFEBOX_TREES) or p in SAFEBOX_SINGLE) and p != MANIFEST and "__pycache__" not in p}
+        missing, extra = sorted(boxed - set(rows)), sorted(set(rows) - boxed)
+        wrong = {p: sha(p) for p, row in rows.items() if p in tracked and sha(p) != row["sha256"]}
+        if missing or extra or wrong:
+            failures.append(f"safe-box MANIFEST (TW1): missing rows {missing[:5]}, rows without file {extra[:5]}, wrong sha256 {wrong}")
+    # 5 literal sha256 pins of changed files
+    changed_sha = {p: sha(p) for p in changed if p in tracked}
+    for f in sorted(p for p in tracked if p.startswith(("tests/", "scripts/")) and p.endswith(".py")):
+        body = text(f)
+        for m in PIN.finditer(body):
+            ref, pinned = m.group(1), m.group(2)
+            hits = [p for p in changed_sha if p == ref or p.endswith("/" + ref)]
+            for p in hits:
+                if changed_sha[p] != pinned:
+                    failures.append(f"stale pin in {f}: {ref} pinned {pinned[:12]}..., committed {changed_sha[p][:12]}...")
+    # 5b format-free stale pins: any 64-hex literal that equals the sha256 of an EARLIER version of a changed
+    # file (a blob of that path inside merge-base..HEAD) but not its committed version is a stale pin,
+    # whatever the syntax (dict, tuple, named constant, product-side _SHA constant).
+    raw = git(wt, "log", "--raw", "--no-abbrev", "--format=", f"{merge_base}..HEAD")
+    blobs_by_path = {}
+    for line in raw.splitlines():
+        if not line.startswith(":"):
+            continue
+        meta, _, path = line.partition(TAB)
+        parts = meta.split()
+        if len(parts) >= 4 and path in changed_sha:
+            for blob_id in (parts[2], parts[3]):
+                if set(blob_id) != {"0"}:
+                    blobs_by_path.setdefault(path.split(TAB)[-1], set()).add(blob_id)
+    for path in changed_sha:
+        if path in tracked:
+            mb = subprocess.run(["git", "-C", wt, "rev-parse", f"{merge_base}:{path}"], capture_output=True, text=True)
+            if mb.returncode == 0:
+                blobs_by_path.setdefault(path, set()).add(mb.stdout.strip())
+    all_ids = sorted({b for ids in blobs_by_path.values() for b in ids})
+    old_sha = {}
+    if all_ids:
+        cat = subprocess.run(["git", "-C", wt, "cat-file", "--batch"], input=(NL.join(all_ids) + NL).encode(), capture_output=True, check=True).stdout
+        pos = 0
+        for blob_id in all_ids:
+            header_end = cat.index(NL.encode(), pos)
+            size = int(cat[pos:header_end].split()[2])
+            body = cat[header_end + 1: header_end + 1 + size]
+            pos = header_end + 1 + size + 1
+            old_sha[blob_id] = hashlib.sha256(body).hexdigest()
+    stale_of = {}
+    for path, ids in blobs_by_path.items():
+        for blob_id in ids:
+            digest = old_sha.get(blob_id)
+            if digest and digest != changed_sha.get(path):
+                stale_of[digest] = path
+    current = set(changed_sha.values())
+    hex64 = re.compile(r"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
+    for f in sorted(p for p in tracked if p.endswith((".py", ".toml", ".json")) and not p.startswith(".cache")):
+        if f == MANIFEST:
+            continue
+        for n, line in enumerate(text(f).splitlines(), 1):
+            for m in hex64.finditer(line):
+                value = m.group(0)
+                if value in stale_of and value not in current:
+                    failures.append(f"stale pin {f}:{n}: holds an earlier sha256 of {stale_of[value]} ({value[:12]}...), committed is {changed_sha[stale_of[value]][:12]}...")
+    # 6 affected tests
+    affected = {p for p in changed if p.startswith("tests/") and Path(p).name.startswith("test_")}
+    modules = {}
+    for p in py:
+        if p.startswith("src/"):
+            mod = p[4:-3].replace("/", ".").removesuffix(".__init__")
+        elif p.startswith("tests/"):
+            mod = p[:-3].replace("/", ".").removesuffix(".__init__")
+        else:
+            continue
+        modules[mod] = p
+    if modules:
+        names = sorted(modules, key=len, reverse=True)
+        pattern = re.compile(r"^\s*(?:from\s+(" + "|".join(map(re.escape, names)) + r")\b|import\s+(" + "|".join(map(re.escape, names)) + r")\b)", re.M)
+        for f in sorted(p for p in tracked if p.startswith("tests/") and p.endswith(".py")):
+            if pattern.search(text(f)):
+                affected.add(f if Path(f).name.startswith("test_") else str(Path(f).parent).replace("\\", "/"))
+    if any(p.startswith("src/") for p in changed):
+        affected.add("tests/architecture")
+    product = [p for p in changed if p.startswith("src/") and p.endswith(".py")]
+    if product:
+        hardening_text = "".join(text(f) for f in tracked if f.startswith("tests/hardening/") and f.endswith((".py", ".json")))
+        if any(p in hardening_text or Path(p).name in hardening_text for p in product):
+            affected.add("tests/hardening")
+            notes.append("a changed product file is named in tests/hardening: run it (lesson 2)")
+    if any(p.startswith(SAFEBOX_TREES) or p in SAFEBOX_SINGLE for p in changed):
+        affected.add("tests/safebox/frozen")
+    affected = sorted(a for a in affected if not any(a.startswith(b + "/") for b in affected if b != a))
+    for n in notes:
+        print("note:", n)
+    if failures:
+        print("PREGATE RED:")
+        for f in failures:
+            print(" -", f)
+        sys.exit(1)
+    print(f"PREGATE GREEN (static). Now run the focused leg on the {len(affected)} affected paths, GREEN before any full gate:")
+    print("  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py " + wt + " PRE-<label> pytest --leg A --label PRE-<label> -- " + " ".join(affected))
+
+
+if __name__ == "__main__":
+    main()

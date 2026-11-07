@@ -1,0 +1,26 @@
+{
+  "source": "c0fa62e934fc4faffa5d15348bb4ad22cf7010e1",
+  "disposition": "OPEN2_BEFORE_NATIVE",
+  "files": {
+    "src/trader/sys/service/runtime_inputs.py": "02b5bdedcd64b97dfd917b32fed1f11d55cdac431dd432e6fc615f8546b276f4",
+    "src/trader/sys/service/order_records.py": "b6e7f248cc4040c0fa9539ed8f758640637ec7ec349454bb3b9338203dd93d19",
+    "src/trader/store/repos/order_machine.py": "e635e4db4d8a85eb876e04b0dc7e459ce78e2fbd8334b20c5a5674e87c5f31f0",
+    "tests/unit/service/test_runtime_inputs.py": "b1145ce9de7e66584283f9820d610be5e8b1769045733d22ddbac8001be22689",
+    "tests/unit/service/test_order_records.py": "f7918ec551dae2ba8182440a0aa3b4deebfc47de7626d7358f03aa40429d5de8",
+    "tests/unit/store/test_order_machine.py": "fe9da14bd43b50d26d65c048a7268646d9604b2cd321165d81b4abf249eb1367"
+  },
+  "findings": [
+    {
+      "id": "NDC-CORE-WRITER-01",
+      "evidence": "NEW _private_dispatch_reader calls projection._store.core_writer on Core; original property takes legacy _lock and owner.call finite500ms",
+      "remedy": "Retain actual _core/_generation under original short _lifetime in leased ctor, verify original _generation_current plus same actual financial owner/Clock and owner.closed metadata; no runtime API edit, new Worker or weaker proof."
+    },
+    {
+      "id": "NDC-METADATA-DEPENDENCY-02",
+      "evidence": "Actual c0fa current dependency lacks delivered durable metadata remedy; original _OwnedExchangeTime.estimate reaches DurableRiskRepository._capture_root holding publication lock across FULL I/O.",
+      "remedy": "Ordinarily consume original delivered bed6376ec267f2cc831cf261633d8231775fab0b, source987/P6 independent review8c3f6c0c. No source copy/re-authoring. Qualify current inputs and actual heldWriter read control; queued original4 native once on current union, no repeat."
+    }
+  ],
+  "otherwise_reviewed": "Complete new three product deltas and six changed-file controls read. Closed7 v2/closed12 context/v1 legacy, actual registry/Task/original read receipt retention, original two timestamp READ windows, baseline/stored history/one-use TX1 and detached DATA semantics match approved ABI. No actual private peer/epoch/default-factory/ABSENT or full Source acceptance. Original28+affected1 UNRUN.",
+  "next": "E11 repairs same owned task after nonauthor correctedUTC review; Root reviews only changed remedy/current dependency; no native quiet TRAIN6F."
+}

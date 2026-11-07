@@ -1,0 +1,18 @@
+{
+  "head": "59171373732830135a189a212053c5ef5476804a",
+  "source_pins": {
+    "src/trader/admin/ctl/clock_service.py": "9fdbcbf73538797f33d0ed451b46f26d219479ffe65f89aae123df3de9019f22",
+    "src/trader/admin/ctl/market_source.py": "380229deaa9c58073ab7ed36091074f3c4ec91166c99ea5fcdbc3e10ded9a58b",
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  "status": "READ ONLY actual consumer preflight; no new source or accepted ABI",
+  "actual_nodes": [
+    "BinanceMarketSource.__init__ exact BinanceClockBundle/DurableBinanceClockBundle + _require_ready",
+    "BinanceMarketSource.bind_configuration exact LIVE DurableBinanceClockBundle (preserve)",
+    "_native_bundle_values exact concrete class/descriptor graph",
+    "NativePaperClockBundle currently new Sys class, original fields/runtime lifetime present but not an accepted market-source graph"
+  ],
+  "architecture": "AR-D-01-ACYC ancestors trader and trader.adapters depth0; Sys already imports admin. Direct admin->Sys consumer import would introduce sibling package cycle. No late import/type-name facade or ignored import exception.",
+  "required_next": "Coherent lower-layer genuine native PAPER graph/binding seam under existing clock_service/market_source leases, validated same exact NativePaperRiskRepository/backend/Clock/parts and restrictive lifetime. Root Sys wrapper physical Task/session lifetime retained. No weakening old Memory/LIVE paths or configuration actor/default/fee provenance. Precise design/claim before source, no dynamic registration or generic callback as authority.",
+  "acceptance": "Source clock component not actual MarketSource/StageA/default factory; native quiet HOLD"
+}

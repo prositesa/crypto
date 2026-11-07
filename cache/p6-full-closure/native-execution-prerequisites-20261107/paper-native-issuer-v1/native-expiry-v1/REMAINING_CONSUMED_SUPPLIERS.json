@@ -1,0 +1,37 @@
+{
+  "head": "f1f9509f6e0fdf1efe7515d39cb92e785dbe2f56",
+  "status": "remaining actual consumed supplier map; no new source claim/implementation or acceptance",
+  "pins": {
+    "src/trader/risk/native_paper.py": "438903c5c237581cff7c377c40df6c2fd7bc8a6734bb1ae54ca7d654bc19e6a1",
+    "src/trader/risk/engine.py": "564fc7ca02f02ddecb689f8dee7c8e73fef6b39cddd72a97de766691085ba68e",
+    "src/trader/risk/inputs.py": "f5115dcaa442ffd7bd8994385c8cb53f6060bd2b7bba65a7544d7cd7f650728c",
+    "src/trader/risk/paper_config.py": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461",
+    "src/trader/recon/recovery.py": "646b7928f8aa2c30792e2f7734595b9569270f34ab3e6852a67d7856983ff9c6",
+    "src/trader/risk/resume.py": "b9e00af9b28d59eaa638b2d131cd6c73475abc9f488042b8f887ec52d885687d",
+    "src/trader/risk/prepared.py": "9ea14f73b0f3f825a40faed9127e858a9f5be4bbd8918fa48a733678529e33c2",
+    "src/trader/store/repos/paper.py": "a460e364a34e2d19449b758b4a99ce9464ce17626543088070884e9c8862b363",
+    "src/trader/sys/service/paper_runtime.py": "cb83225508f4fcc9b1b59ae21c4bb19fec58b4913a84e5115db68b4e90bdb7bc"
+  },
+  "completed_bounded_source": [
+    "same actual original paper.db GENESIS/native decision/context/STEP; issuer physical/work fixes review pending",
+    "original retained startup and actual corrected-clock expiry work source; clock supplier review OPEN2/no native"
+  ],
+  "next_required": [
+    {
+      "producer": "S9 PAPER restoration",
+      "original_consumer": "recon.recovery.RecordBookRestore.restore -> restore_book -> actual native risk state publication",
+      "required": "Actual paper ledger economic predecessor, original corrected time, genuine same-day flow/income windows and previous state; exact midnight PnL or retain UNRESTORED. Current RecordBookRestore sync commit and caller reconciled field are not native custody. Original NativePaperRiskRepository.commit_state_events currently refuses; no new reconciled DTO authority."
+    },
+    {
+      "producer": "native PAPER configuration/fee source",
+      "original_consumer": "RiskCollector._fee_model -> paper_configuration.capture ACTIVE view -> actual PaperConfigActivation selection+original activation UTC",
+      "required": "Existing PaperFinancialPolicy fee numbers alone do not issue actual activation. Existing risk.paper_config original seal accepts only admin.ctl.virtual_account memory composition. Need precise current original Settings/ConfigRows/policy native owner/audited activation bridge; preserve old Memory and LIVE contracts, no invented HUMAN or verb."
+    },
+    {
+      "producer": "actual PAPER prepared/dispatch owner",
+      "original_consumer": "RiskEngine.prepare_entry -> PreparedEntry; execution Engine AsyncNativeOrderMachinePort.commit_async",
+      "required": "Current original prepare_entry concretely LIVE-only DurableRiskRepository. Additive genuine native PAPER prepared Task/nonce/root/Clock/current config/seal/one-use owner must persist actual final-record origin in SAME FULL; async method consumes physical receipt internally before None; no second Engine commit or LIVE alias."
+    }
+  ],
+  "no_execution": "TRAIN6F HOLD; all native65 still UNRUN; no new module/permission/default budget."
+}

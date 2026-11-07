@@ -4,10 +4,12 @@ import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.binance_read.scripted import ScriptedTransport, response
 from tests.unit.ctl.market_source_support import listing_body, native_world
 from tests.unit.execution.test_reservations_handoff import HandoffRig, HandoffSource, handoff_rig
@@ -16,6 +18,7 @@ from tests.unit.risk.test_engine_evaluate import RELEASE
 from tests.unit.service.test_app import settings_at
 from tests.unit.service.test_sbox_channel import _registry_document_data
 from trader.adapters.binance.adapter import default_budgets
+from trader.admin.ctl.clock_service import DurableBinanceClockBundle
 from trader.admin.ctl.market_source import build_binance_market_source
 from trader.admin.ctl.virtual_account import policy_terms_from_settings
 from trader.execution.intake import IntakeResult, IntentIntake, OccupiedInstruments
@@ -25,6 +28,7 @@ from trader.risk.inputs import GuardSources
 from trader.sys.service import sbox_channel
 from trader.sys.service.binance_capabilities import NativeBinanceCapabilities
 from trader.sys.service.execution_bootstrap import restore_durable_binance_clock_bundle
+from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.runtime_inputs import NativeMarketPlans
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ManualClock
@@ -54,13 +58,28 @@ async def _native_parts(
     transport.respond_time()
     transport.on("/fapi/v1/exchangeInfo", response(listing_body("fapi")))
     transport.on("/dapi/v1/exchangeInfo", response(listing_body("dapi")))
-    bundle = restore_durable_binance_clock_bundle(
-        settings=model.bundle._settings,
-        transport=transport,
-        clock=clock,
-        budgets=default_budgets(model.bundle._settings, clock),
-        store=current.runtime,
-    )
+    # The existing-only restore is synchronous startup work. Retain the actual
+    # native job before awaiting and physically join it before borrowing its result
+    # on this service loop; the real restore guard and Store callback stay intact.
+    restoration = RetainedJob[DurableBinanceClockBundle](clock, wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        restoration.start(
+            partial(
+                restore_durable_binance_clock_bundle,
+                settings=model.bundle._settings,
+                transport=transport,
+                clock=clock,
+                budgets=default_budgets(model.bundle._settings, clock),
+                store=current.runtime,
+            ),
+            deadline_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+        )
+        bundle = await restoration.quiesce()
+    finally:
+        await restoration.reap()
+    assert restoration.physical_reaped
+    assert type(bundle) is DurableBinanceClockBundle
+    assert bundle.financial._store.owner is current.runtime.core_writer
     source = build_binance_market_source(bundle)
     hub = MarketHub(
         replace(

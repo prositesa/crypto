@@ -27,23 +27,37 @@ every change on GitHub reaches every place, the router stays in step, and nothin
 
 ## 2. Who owns what (the latest is always in HANDOFF "Now")
 
-- Current ownership/order (user 2026-10-31): Claude has stopped; Codex (session
-  01a187fc) takes over his SAME unfinished Phase5 through full closure. The user then
-  explicitly asks «اشتغل بالتوازي عليهم»: independent Phase5 andPhase6 work runs in
-  parallel with disjoint file ownership. Dependencies and all phase acceptance gates
-  remain; complete5 and6 fully before continuing the saved7, then8 work.
-- Phase5: Codex01a187fc, successor to Claude85437152. Continue existing PR76 and its
-  branch/evidence; E17 reads/service composition follow the saved audit-port slice,
-  then SI9 under the existing E17-before-SI9 decision. No completed checks are replayed
+- Current ownership (user 2026-10-31 to 2026-11-07; readme-answers "Claude and Codex take turns
+  until phases 5 and 6 are fully closed" and "Claude and Codex close phases 5 and 6 together, in
+  parallel, handing work to each other"): Claude 85437152 and Codex 01a187fc share the rest of
+  Phases 5 and 6, working at the same time with disjoint file leases. Each item has one owner, kept
+  in the HANDOFF Now entry addressed to Codex and on the work board; only editing that entry and row
+  changes it. Each tells the other in HANDOFF what he is doing, what he hands over and what he
+  needs; the receiver takes a handed-over piece without asking the user again, and neither redoes
+  the other's claimed work or recorded checks. Dependencies and all phase acceptance gates remain;
+  complete 5 and 6 fully before continuing Codex's saved 7, then 8 work (Kimi Code's claimed
+  parallel task below excepted).
+- Phase 5 split (the HANDOFF entry and board win when they change it): Codex 01a187fc owns E17
+  (reads and service composition), then SI9 under the existing E17-before-SI9 decision, MV22 (after
+  SI9) and the native order machine. Claude 85437152 owns the integration trains of Codex's stuck
+  PRs (each PR merges only with Codex's ACK in HANDOFF; Claude never pushes to Codex's branches),
+  the DB_WRITE_FAILED class, the H1-H5 hardening and every product defect it finds, SI8, E18 and
+  E19 (after E17's composition is on main), MV21, MV23 and MV24, and V last (readme-answers
+  2026-11-04 to 2026-11-06 and the HANDOFF split of 2026-11-05). No completed checks are replayed
   without a changed input, failure or concrete unresolved concern.
-- Phase6, then7, then8: Codex01a187fc. Phase6 runs alongside5 now; temporary task
-  worktrees retain the canonical CRYPTO coordination/cache/memory owner. Each source
-  file has one current lease; integrate, gate, review, merge, release and deploy with
-  exact source identity. Preserved7/8 remain deferred until5/6 are fully complete.
-- Kimi Code helps with bounded slices under these owners; its open PRs and its follow-up rows are on
-  the HANDOFF board.
-- Phases 9-20: the earlier decision that gave Claude phases 5-20 stays in force for every phase not
-  named above; their work starts when their turn comes.
+- Phase 6, then 7, then 8: Codex 01a187fc; Claude takes the Phase 6 pieces Codex hands over in
+  HANDOFF. Phase 6 runs alongside 5 now; temporary task worktrees retain the canonical CRYPTO
+  coordination/cache/memory owner. Each source file has one current lease; integrate, gate, review,
+  merge, release and deploy with exact source identity.
+- Kimi Code helps with bounded slices under these owners; since 2026-11-06 (readme-answers "Kimi
+  takes independent work from phases 7–9") it may take a claimed independent task from phases 7-9
+  in parallel with 5 and 6 (Codex assigns the preserved Phase 8 Gemini continuation and PR53
+  first), without waiving dependencies, phase order or gates. Its open PRs and follow-up rows are
+  on the HANDOFF board.
+- Phases 9-20: Codex 01a187fc continues them after 5-8, in their dependency order (user 2026-11-04,
+  readme-answers "Continue every remaining phase through full closure without routine questions"),
+  taking over the stopped assistants' saved work in place; Kimi Code's claimed 7-9 task above is the
+  exception. Their work starts when their turn comes.
 - Nobody pushes to another owner's branches or edits its files at the same time. A dependency on
   another owner's work is asked for in HANDOFF.
 - A phase is complete only when its full required scope, authoritative acceptance gates (x86 and on
@@ -191,10 +205,13 @@ they stay where Claude Code keeps them and on claude.ai.
   and the shared memory. Close superseded PRs only after their complete changes are proven included and
   linked. The user also authorized the repository's persistent Allow auto-merge setting; enable GitHub
   auto-merge for a ready PR when supported, otherwise perform the same verified merge yourself. Never
-  queue unfinished work merely because GitHub has no required checks. This does not authorize
-  router/LIVE. Since 2026-11-05 (readme-answers, "Router deployment and phase-closure approval delegated") the user lets
-  Claude or Codex deploy GREEN source through the official deploy tools and record his phase-closure approval once
-  every acceptance item is verified; LIVE, RouterOS hands-on acts, sign-ins and paid requests stay his. Record each step in HANDOFF on the PR branch plus a pointer on main. Memory note:
+  queue unfinished work merely because GitHub has no required checks. This rule alone does not
+  authorize router deployment or LIVE. Since 2026-11-05 (readme-answers, "Router deployment and
+  phase-closure approval delegated to the assistants") the user lets Claude or Codex deploy source
+  whose required gates are GREEN on that exact source, only through the official deploy tools, and
+  record his phase-closure approval once every acceptance item is verified with evidence; LIVE,
+  RouterOS hands-on acts, provider sign-ins, credential entry and paid requests stay his. Record
+  each step in HANDOFF on the PR branch plus a pointer on main. Memory note:
   `project_pr-workflow.md`.
 
 - Dependency integration checks: unchanged test/function AST is not unchanged behaviour when its
@@ -216,11 +233,12 @@ they stay where Claude Code keeps them and on claude.ai.
   host and browser client; the deployed product must keep working when the laptop is off. Partial
   router deployment does not imply a Windows production architecture. Obsolete Windows runtime text AND
   reachable Windows-only code must be corrected with evidence; do not merely rename a Windows backend,
-  install Win32 packages on Linux or copy/read existing credentials. Honor the later Q-SI3-1/A3 decision
-  (readme-answers 800-808): the program keeps its own Linux vault/KeyManager until SI9 alongside the
-  separate safe-box vault, with a shared known-answer format fixture and no
-  cross-import/TMP-SB-L6/LOCKED assertion change. Reuse retained vault work; this authorized interim
-  duplication is not a reason to invent another vault design.
+  install Win32 packages on Linux or copy/read existing credentials. Honor the later Q-SI3-1/A3
+  decision (readme-answers, "Q-SI3-1: the program keeps its own vault until SI9" and "Q-SI3-1
+  remains binding during the Linux runtime correction"): the program keeps its own Linux
+  vault/KeyManager until SI9 alongside the separate safe-box vault, with a shared known-answer
+  format fixture and no cross-import/TMP-SB-L6/LOCKED assertion change. Reuse retained vault work;
+  this authorized interim duplication is not a reason to invent another vault design.
 
 - The router is the server: container `trader-vps` on the user's MikroTik CCR2116,
   `trader@172.31.0.2`, reachable only from the laptop (his home network), never from the cloud.

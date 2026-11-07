@@ -6,9 +6,11 @@ The seed is a declared fixture, never account/slot/Guard or exchange authority.
 from __future__ import annotations
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import replace
 from decimal import Decimal
+from threading import Event, Timer
 from typing import TYPE_CHECKING
 
 import pytest
@@ -69,9 +71,37 @@ if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
     from pathlib import Path
 
+    from trader.adapters.base.transport import Deadlines, HttpRequest, HttpResponse
     from trader.store.connection import WriterConnection
     from trader_domain.guard_wire import GateOutcome
     from trader_domain.recon_model import ReadSet
+
+
+class _RealClockTimeData:
+    """Public unsigned server-time DATA; no socket, secret or native peer proof."""
+
+    def __init__(self, clock: SystemClock) -> None:
+        self._clock = clock
+
+    async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+        from trader.adapters.base.transport import HttpResponse  # noqa: PLC0415
+
+        del deadlines
+        assert request.path == "/fapi/v1/time"
+        assert request.query == ()
+        assert not any(name.lower() == "x-mbx-apikey" for name, _ in request.headers)
+        return HttpResponse(
+            status=200,
+            reason="OK",
+            http_version="HTTP/1.1",
+            headers=(("content-type", "application/json"),),
+            body=canonical_bytes({"serverTime": self._clock.now_utc_ns() // 1_000_000}),
+            elapsed_ms=0,
+            body_available_mono_ns=self._clock.monotonic_ns(),
+        )
+
+    async def aclose(self) -> None:
+        pass
 
 
 def test_real_clock_existing_native_restore_preserves_twenty_thousand_audit_rows(
@@ -123,6 +153,177 @@ def test_real_clock_existing_native_restore_preserves_twenty_thousand_audit_rows
                 wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
             )
             == count
+        )
+    finally:
+        store.close()
+
+
+def test_real_clock_predispatch_owner_check_keeps_loop_live_while_full_writer_is_held(  # noqa: PLR0915 -- Retain original real-owner construction, causal hold and unconditional resource retirement in one witness.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Causal original-source control; its measured result is not yet qualified."""
+    from tests.unit.adapters.binance.test_recon_reads import LISTING  # noqa: PLC0415
+    from tests.unit.execution.test_reservations_handoff import HandoffSource  # noqa: PLC0415
+    from tests.unit.risk.test_collector import _terms  # noqa: PLC0415
+    from tests.unit.risk.test_engine_evaluate import RELEASE  # noqa: PLC0415
+    from tests.unit.service.test_binance_capabilities import _publish_data  # noqa: PLC0415
+    from trader.execution.intake import IntentIntake  # noqa: PLC0415
+    from trader.risk.inputs import GuardSources  # noqa: PLC0415
+    from trader.sys.service.binance_capabilities import NativeBinanceCapabilities  # noqa: PLC0415
+
+    _publish_data(monkeypatch)  # Declared fixed-file DATA, not native Root/peer custody.
+    clock, world = SystemClock(), live_world()
+    model = native_world(bind=False)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        store.open_writer(core_database_settings(tmp_path), wait_for_dead_holder=True)
+        owner = store.core_writer
+        DurableRiskPublication(
+            owner,
+            states=(world.state,),
+            ledgers=(empty_ledger(RiskBook.LIVE),),
+            clock_config=replace(clock_config(world), clock=clock),
+        )
+
+        def seed(writer: WriterConnection) -> int:
+            with writer.transaction():
+                audit = AuditLog(writer, clock)
+                for index in range(20_000):
+                    audit.append_pending(
+                        "PUBLIC_HOT_OWNER_FIXTURE", {"index": index}, AuditContext("test", "owner")
+                    )
+            return AuditLog(writer, clock).verify().sequence
+
+        audit_rows = owner.call(seed, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        assert audit_rows >= 20_000
+        transport = _RealClockTimeData(clock)
+        bundle = restore_durable_binance_clock_bundle(
+            settings=model.bundle._settings,
+            transport=transport,
+            clock=clock,
+            budgets=default_budgets(model.bundle._settings, clock),
+            store=store,
+        )
+        source = build_binance_market_source(bundle)
+        # The market connection/waiter are inert fixture DATA here. This control
+        # invokes the actual private-owner metadata path, no market/private I/O.
+        hub = MarketHub(
+            replace(
+                model.parts,
+                clock=clock,
+                rest=bundle.metered_rest,
+                clock_service=bundle.service,
+                source_writer=source.writer,
+            ),
+            model.config,
+        )
+        source.bind(hub)
+
+        async def scenario() -> None:  # noqa: PLR0915 -- One actual owner/held transaction/loop witness; no substituted guard or retirement.
+            assert (await bundle.service.refresh_round()).installed == 3
+            assert bundle.exchange_time.estimate().usable_for_signing
+            financial = bundle.financial
+            assert type(financial) is DurableRiskPublication
+            settings = settings_at(tmp_path / "configuration")
+            registry = NativeImageRegistry(settings, clock, venue=VenueId.BINANCE)
+            profile = NativeImageChannelProfile(settings, clock)
+            opener = NativeReadOpener(clock, profile_source=profile, purpose="gate.read")
+            projection: NativeBinanceProjection | None = None
+            try:
+                limit = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                binding = await registry.load(deadline_ns=limit)
+                assert binding is not None
+                scope = venue_data.scope()
+                reader = BinanceReconReads(
+                    scope, reader=SboxGateReader(opener, clock), clock=clock, listing=LISTING
+                )
+                # The original projection constructor may probe its Writer;
+                # finish that real startup operation off-loop BEFORE the hold.
+                projection = await asyncio.to_thread(
+                    NativeBinanceProjection,
+                    settings,
+                    store,
+                    financial,
+                    book=RiskBook.LIVE,
+                    reads={ContractVenue.USD_M: reader},
+                )
+                capabilities = NativeBinanceCapabilities(
+                    settings, bundle, source, hub, scope=scope, registry=binding
+                )
+                risk = RiskEngine(
+                    bundle.repository,
+                    HandoffSource(world, bundle.repository),
+                    release_sha256=RELEASE,
+                )
+                plans = NativeMarketPlans(
+                    settings,
+                    bundle,
+                    source,
+                    hub,
+                    scope=scope,
+                    intake=IntentIntake(risk),
+                    capabilities=capabilities,
+                    guards=GuardSources(),
+                    terms=_terms(world.policy_of(world.intents[0])),
+                    projection=projection,
+                )
+                assert plans._private_dispatch_reader() is reader  # Valid whole original graph.
+                entered, release, watchdog_fired = Event(), Event(), Event()
+                heartbeat = asyncio.Event()
+
+                def hold(writer: WriterConnection) -> None:
+                    with bundle.repository._publication, writer.transaction():
+                        entered.set()
+                        if not release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                            raise TimeoutError("held native Writer fixture was not released")
+
+                def emergency_release() -> None:
+                    watchdog_fired.set()
+                    release.set()
+
+                async def tick() -> None:
+                    await asyncio.sleep(0.001)
+                    heartbeat.set()
+
+                with ThreadPoolExecutor(max_workers=1) as caller:
+                    actual = caller.submit(owner.call, hold)
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    # This two-second watchdog is the blocking path's subject,
+                    # never a functional journal wait or renewed product budget.
+                    watchdog = Timer(2.0, emergency_release)
+                    watchdog.daemon = True
+                    pulse = asyncio.create_task(tick())
+                    watchdog.start()
+                    try:
+                        assert plans._private_dispatch_reader() is reader
+                        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                            await heartbeat.wait()
+                        assert not watchdog_fired.is_set(), "Core owner check waited on held Writer"
+                        assert not release.is_set()
+                        assert not actual.done()
+                    finally:
+                        release.set()
+                        watchdog.cancel()
+                        watchdog.join()
+                        await pulse
+                        await asyncio.to_thread(actual.result)
+            finally:
+                if projection is not None:
+                    projection.close()
+                await opener.close()
+                await profile.close()
+                await registry.close()
+            assert opener.release_ready
+            assert profile.release_ready
+            assert registry.release_ready
+
+        asyncio.run(scenario())
+        assert (
+            owner.call(
+                lambda writer: AuditLog(writer, clock).verify().sequence,
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+            == audit_rows
         )
     finally:
         store.close()

@@ -1,0 +1,435 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none] tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_native_sql_and_sou0')
+fault = 'none', slot = 'chain'
+
+    @pytest.mark.parametrize(
+        "fault", ["none", "rollback", "missing-marker", "wrong-marker", "stale-cover"]
+    )
+    @pytest.mark.parametrize("slot", ["current", "retired", "mixed-group", "retired-group", "chain"])
+    def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion(  # noqa: C901, PLR0912, PLR0915 -- Actual native fill/association/cover SQL followed by one controlled retained transaction across the closed single/group layouts.
+        tmp_path: Path, fault: str, slot: str
+    ) -> None:
+        """Real native SQL/Source worker, with explicitly declared protection/read DATA.
+    
+        This does not mint an actual Source pass or post-COMMIT install receipt. Its
+        genuine SQL/collector lifetime complements the separately guarded full
+        Source endpoint; a matching fixture marker grants no account permission.
+        """
+        config = settings_at(tmp_path / "settings")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        model = filled_rig()
+        with machine_rig(directory) as current:
+            runtime = current.risk.runtime
+            assert runtime.journal.claim_sent(current.record)
+            sent = current.machine.read(current.record.key)
+            accepted = current.oms.acknowledge(
+                current.record.key,
+                sent,
+                native(sent, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000),
+            )
+            state = current.risk.durable.repository.read(RiskBook.LIVE)
+            assert state is not None
+            fill = FillRig(
+                runtime, runtime.journal, current.oms, current.record, accepted.order, state.ledger
+            )
+            publisher = NativeOmsPublication(current.oms, current.risk.durable)
+            publisher.fill(
+                current.record.key,
+                accepted.order,
+                fill_evidence(fill, delta=accepted.order.quantity / 4),
+            )
+            source = NativeLocalStateSource(
+                runtime,
+                current.risk.durable,
+                current.machine,
+                book=current.record.scope.book,
+                venue_id=current.record.scope.venue_id,
+            )
+            repository = source._native
+            digest = current.risk.durable.repository._digest
+            identity = repository._associate_trade_owned(
+                current.record.key, digest, abort_check=lambda: None
+            )
+            actual = repository._fill_observation_owned(current.record.key, digest)
+            entry_client = current.record.client_id
+            assert type(entry_client) is str
+            before = algo_data.record(entry_client_id=entry_client)
+            before = replace(
+                before,
+                request=type(before.request).model_validate(
+                    {
+                        **vars(before.request),
+                        "dispatch_key": replace(
+                            before.request.dispatch_key, intent_id=current.record.key.intent_id
+                        ),
+                    },
+                    strict=True,
+                ),
+            )
+            assert before.scope == current.record.scope
+            trade = replace(
+                model.binding.trade,
+                trade_id=identity,
+                scope=before.scope,
+                entry_client_id=entry_client,
+                entry_client_ids=(entry_client,),
+                filled_quantity=actual.order.cumulative_quantity,
+                first_fill_mono_ns=actual.first_received_mono_ns,
+                protection_deadline_mono_ns=before.protection_deadline_mono_ns,
+            )
+            # This is declared Cover DATA, not native LIVE adapter capability evidence.
+            # The rebased trade and its paired DATA facts must name the same scope.
+            capabilities = type(model.binding.capabilities).model_validate(
+                {**model.binding.capabilities.model_dump(mode="python"), "scope": trade.scope},
+                strict=True,
+            )
+            binding = replace(
+                model.binding,
+                trade=trade,
+                capabilities=capabilities,
+                intent_id=current.record.key.intent_id,
+            )
+            cover = Cover(binding, trade, (), trade.protection_deadline_mono_ns, algo=before)
+            if slot == "retired":
+                cover.algo = _other_algo_record(before)
+                cover.retired = (before,)
+            second = _other_algo_record(before)
+            if slot == "mixed-group":
+                cover.retired = (second,)
+            elif slot == "retired-group":
+                cover.algo = _other_algo_record(before, 1)
+                cover.retired = (before, second)
+            initial = NativeProtectionImage(
+                before.scope.book,
+                before.scope.venue_id,
+                identity,
+                binding.intent_id,
+                trade.entry_client_ids,
+                trade.filled_quantity,
+                _native_recon_cover_image(cover),
+                current.machine.boot_id,
+            )
+            repository._protection_checkpoint_owned(initial, digest, abort_check=lambda: None)
+            snapshots = repository._protection_snapshots_owned(
+                before.scope.book, before.scope.venue_id, digest
+            )
+            assert len(snapshots) == 1
+            evidence = (
+                algo_data.observation(before, AlgoStatus.TRIGGERED, child=algo_data.CHILD_ID)
+                if slot == "chain"
+                else algo_data.observation(before)
+            )
+            after, effects = apply_algo_evidence(before, evidence)
+            child: NativeAlgoChildStep | None = None
+            if slot == "chain":
+                # Explicit native read DATA from the original table fixture; no
+                # donated opaque ID, Source pass, receipt or account permission.
+                engine_evidence = declared_engine(after)
+                final, engine_effects = apply_algo_evidence(after, engine_evidence)
+                child = NativeAlgoChildStep(after, final, engine_evidence, engine_effects, "all_orders")
+            second_evidence = algo_data.observation(second)
+            second_after, second_effects = apply_algo_evidence(second, second_evidence)
+            if slot == "chain":
+                assert child is not None
+                successor = replace(cover, algo=child.after)
+            elif slot == "current":
+                successor = replace(cover, algo=after)
+            elif slot == "retired":
+                successor = replace(cover, retired=(after,))
+            elif slot == "mixed-group":
+                successor = replace(cover, algo=after, retired=(second_after,))
+            else:
+                successor = replace(cover, retired=(after, second_after))
+            image = replace(initial, image=_native_recon_cover_image(successor))
+            previous = snapshots[0]
+            if fault == "stale-cover":
+                previous = replace(previous, financial_sha256="9" * 64)
+            data: NativeAlgoCheckpoint | NativeAlgoGroupCheckpoint | NativeAlgoChainCheckpoint
+            declared_source: NativeAlgoSourceRead | None = None
+            if slot == "chain":
+                assert child is not None
+                declared_source = _declared_child_source(
+                    image,
+                    digest,
+                    child.evidence,
+                    duplicate=fault == "chain-duplicate",
+                    received_shift=1 if fault == "chain-reception" else 0,
+                )
+                data = NativeAlgoChainCheckpoint(
+                    previous,
+                    image,
+                    (NativeAlgoTargetChain((before, after, evidence, effects), child),),
+                    1,  # Replaced ONLY by the actual appended SAME FULL audit sequence.
+                    declared_source.native_pass_sha256,
+                    digest,
+                    digest,
+                )
+            elif slot in {"current", "retired"}:
+                data = NativeAlgoCheckpoint(
+                    previous, image, (before, after, evidence, effects), "3" * 64, digest, digest
+                )
+            else:
+                data = NativeAlgoGroupCheckpoint(
+                    previous,
+                    image,
+                    (
+                        (before, after, evidence, effects),
+                        (second, second_after, second_evidence, second_effects),
+                    ),
+                    "3" * 64,
+                    digest,
+                    digest,
+                )
+            entered, release = Event(), Event()
+            financial = current.risk.durable.repository.financial_snapshot()
+            owner = runtime.core_writer
+            cross_first: tuple[int, int] | None = None
+            cross_second_marker: int | None = None
+            cross_second_refused = False
+            cross_before_journal = None
+            if fault == "chain-cross-full":
+                assert declared_source is not None
+                assert type(data) is NativeAlgoChainCheckpoint
+                first_source = declared_source
+                first_data = data
+    
+                def first_full(writer: WriterConnection) -> tuple[int, int]:
+                    # Exit this actual original FULL before the later controlled
+                    # chain FULL. Equal pass/finance does not merge intervals.
+                    with writer.transaction():
+                        sequence = repository._algo_source_read_pending(writer, first_source)
+                        marker = repository._publication_marker_pending(
+                            writer, before.scope.book, first_data.native_pass_sha256, digest, digest
+                        )
+                        return sequence, marker
+    
+                cross_first = owner.call(first_full, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+                assert 0 < cross_first[0] < cross_first[1]
+                assert current.risk.durable.repository.financial_snapshot() == financial
+                assert repository._algo_pending_owned(before.scope.book, before.scope.venue_id) == ()
+                cross_before_journal = owner.call(
+                    lambda writer: (
+                        tuple(writer.query("SELECT * FROM audit_log ORDER BY seq")),
+                        tuple(writer.query("SELECT * FROM event_outbox ORDER BY seq")),
+                    ),
+                    wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+    
+            def write(writer: WriterConnection) -> str:
+                nonlocal data, cross_second_marker
+                with writer.transaction():
+                    if type(data) is NativeAlgoChainCheckpoint:
+                        assert declared_source is not None
+                        if fault == "chain-cross-full":
+                            assert cross_first is not None
+                            data = replace(data, source_read_sequence=cross_first[0])
+                        elif fault != "chain-missing-source":
+                            sequence = repository._algo_source_read_pending(writer, declared_source)
+                            data = replace(data, source_read_sequence=sequence)
+                        if fault == "chain-financial-root":
+                            data = replace(data, financial_after_sha256="a" * 64)
+                        key = repository._algo_chain_checkpoint_pending(writer, data)
+                    elif type(data) is NativeAlgoGroupCheckpoint:
+                        key = repository._algo_group_checkpoint_pending(writer, data)
+                    elif type(data) is NativeAlgoCheckpoint:
+                        key = repository._algo_checkpoint_pending(writer, data)
+                    else:
+                        raise AssertionError("CLOSED_NATIVE_ALGO_DATA_REQUIRED")
+                    entered.set()
+                    assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    if fault != "missing-marker":
+                        marker = repository._publication_marker_pending(
+                            writer,
+                            before.scope.book,
+                            "f" * 64 if fault == "wrong-marker" else data.native_pass_sha256,
+                            digest,
+                            digest,
+                        )
+                        if fault == "chain-cross-full":
+                            cross_second_marker = marker
+                    if fault == "rollback":
+                        raise RuntimeError("DECLARED_NATIVE_FULL_ROLLBACK_DATA")
+                    return key
+    
+            async def scenario() -> str | None:
+                nonlocal cross_second_refused
+                await source.start(config)
+                jobs = source._owned_jobs
+                assert jobs is not None
+                assert type(runtime.clock) is ManualClock
+                jobs.start(
+                    lambda: owner.call(write),
+                    deadline_ns=runtime.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                )
+                physical = asyncio.create_task(source._collect_native_full_physical(jobs))
+                try:
+                    if fault == "chain-cross-full":
+                        # This oracle permits an original safe refusal before
+                        # commit OR at replay. No future error string is invented.
+                        release.set()
+                        try:
+                            actual_key = await physical
+                        except RepositoryConflictError:
+                            cross_second_refused = True
+                            return None
+                        assert type(actual_key) is str
+                        return actual_key
+                    if fault.startswith("chain-"):
+                        with pytest.raises(RepositoryConflictError, match="RECON_ALGO_CHAIN_"):
+                            await physical
+                        return None
+                    if fault == "stale-cover":
+                        with pytest.raises(RepositoryConflictError, match="COVER_PREDECESSOR_CHANGED"):
+                            await physical
+                        return None
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+    
+                    async def observe() -> object:
+                        return await asyncio.shield(physical)
+    
+                    observer = asyncio.create_task(observe())
+                    await asyncio.sleep(0)
+                    observer.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await observer
+                    assert not physical.done()
+                    assert jobs.pending
+                    assert current.risk.durable.repository.financial_snapshot() == financial
+                    release.set()
+                    if fault == "rollback":
+                        with pytest.raises(RuntimeError, match="DECLARED_NATIVE_FULL_ROLLBACK_DATA"):
+                            await physical
+                        return None
+                    result = await physical
+                    assert type(result) is str
+                    return result
+                finally:
+                    release.set()
+                    if not physical.done():
+                        await asyncio.shield(physical)
+                    await source.quiesce()
+    
+>           key = asyncio.run(scenario())
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_native_recon_algo_receiver.py:534: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> str | None:
+        nonlocal cross_second_refused
+        await source.start(config)
+        jobs = source._owned_jobs
+        assert jobs is not None
+        assert type(runtime.clock) is ManualClock
+        jobs.start(
+            lambda: owner.call(write),
+            deadline_ns=runtime.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+        )
+        physical = asyncio.create_task(source._collect_native_full_physical(jobs))
+        try:
+            if fault == "chain-cross-full":
+                # This oracle permits an original safe refusal before
+                # commit OR at replay. No future error string is invented.
+                release.set()
+                try:
+                    actual_key = await physical
+                except RepositoryConflictError:
+                    cross_second_refused = True
+                    return None
+                assert type(actual_key) is str
+                return actual_key
+            if fault.startswith("chain-"):
+                with pytest.raises(RepositoryConflictError, match="RECON_ALGO_CHAIN_"):
+                    await physical
+                return None
+            if fault == "stale-cover":
+                with pytest.raises(RepositoryConflictError, match="COVER_PREDECESSOR_CHANGED"):
+                    await physical
+                return None
+>           assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+E           assert False
+
+tests/unit/service/test_native_recon_algo_receiver.py:507: AssertionError
+_ test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_native_child_repla0')
+
+    def test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval(
+        tmp_path: Path,
+    ) -> None:
+        """Original native two-FULL causal control; no Source/native acceptance grant.
+    
+        Root must run the unchanged same-FULL chain/none positive alongside this
+        diagnostic before interpreting a refusal as evidence of this boundary.
+        """
+>       test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion(
+            tmp_path, "chain-cross-full", "chain"
+        )
+
+tests/unit/service/test_native_recon_algo_receiver.py:641: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_native_recon_algo_receiver.py:428: in test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion
+    cross_first = owner.call(first_full, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:300: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:134: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:118: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_recon_algo_receiver.py:422: in first_full
+    sequence = repository._algo_source_read_pending(writer, first_source)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/recon_runtime.py:1334: in _algo_source_read_pending
+    for action, payload in audit.rows_with_prefix("execution.native.algo.source_read"):
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.audit_db.AuditLog object at 0x73c09e44f9a0>
+prefix = 'execution.native.algo.source_read'
+
+    def rows_with_prefix(self, prefix: str) -> tuple[tuple[str, JsonObject], ...]:
+        """(action, payload) of every row whose action starts with ``prefix``, in seq order:
+        P5 E16/E17 read the durable control rows (``control.``) back at start."""
+        if type(prefix) is not str or not prefix.isascii() or not prefix.endswith("."):
+>           raise AuditIntegrityError("AUDIT_PREFIX_REFUSED")
+E           trader.store.audit_db.AuditIntegrityError: AUDIT_PREFIX_REFUSED
+
+src/trader/store/audit_db.py:309: AuditIntegrityError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none]
+FAILED tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval
+2 failed in 42.28s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T22:24:27.285424+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 204012, "steps": {"snapshot": {"exit": 0, "seconds": 38.6, "tail": "{\"files\": 2503, \"directories\": 203, \"skipped\": 0}", "files": 2503, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 45.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none]", "kind": "failed", "fingerprint": "62405537d3402cb537b9f7bb12e853b47c41fa8ddf63827a98c498c677960502", "lines": ["E           assert False"]}, {"id": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval", "kind": "failed", "fingerprint": "387d983aeeacbcb5b923526273e4438a848cf51166a6c8cf7760cad0385ba57c", "lines": ["E           trader.store.audit_db.AuditIntegrityError: AUDIT_PREFIX_REFUSED"]}], "skips": {}, "skip_ids": {}}}}}

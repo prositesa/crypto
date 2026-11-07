@@ -19,3 +19,7 @@ The user (2026-10-29, while Claude owned phases 5-20): «وانت تشغل عل�
 - Small PRs (docs, small L0 models, a few lines): review them yourself or with one agent at most.
 - Check the quota with get_usage before launching a workflow, and pace the work across the week.
 Related: [[feedback_continue-without-asking]], [[project_pr-workflow]].
+
+User 2026-11-07: «ليش كل شي تكلف فيه كلاودي بزياده ؟». Balance actual work: do not route every new component or producer to Claude while he owns an integration train. Root owns its new substantial source/qualification work and uses existing team capacity with disjoint ownership. Withdraw a mistaken extra assignment explicitly in HANDOFF; do not let workload rebalancing silently drop current-phase scope. Reuse retained evidence.
+
+User 2026-11-08: explicitly asks Claude (corrected from Gemini) to help Root in parallel until complete5/6 with agreed additions if successful. After the fulltrain turn ends, a bounded released source-repair package is appropriate; Root keeps its own substantial repair/producer work. Latest release is five additional TRAIN7 static failures, not all Root work. Count Claude progress only after actual branch/file ACK; agreed addition references are not implementation or phase acceptance.

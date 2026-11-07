@@ -1,0 +1,75 @@
+typing-only-standard-library-import: Move standard library import `collections.abc.Iterator` into a type-checking block
+  --> tests\unit\deploy\test_image_release_coupling.py:16:29
+   |
+14 | import os
+15 | import subprocess
+16 | from collections.abc import Iterator
+   |                             ^^^^^^^^
+17 | from pathlib import Path
+18 | from types import SimpleNamespace
+   |
+help: Move into type-checking block
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\deploy\test_image_release_coupling.py:48:9
+   |
+47 |     def require(k: object, role: str) -> None:
+48 |         assert k is K and role == "vps"
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+49 |
+50 |     monkeypatch.setattr(image, "_role_live", live)
+   |
+help: Break down assertion into multiple parts
+   |
+47 |     def require(k: object, role: str) -> None:
+   -         assert k is K and role == "vps"
+48 +         assert k is K
+49 +         assert role == "vps"
+50 |
+   |
+
+unused-function-argument: Unused function argument: `role_input_data`
+   --> tests\unit\deploy\test_image_release_coupling.py:303:5
+    |
+301 | @pytest.mark.parametrize("outcome", ["absent", "refused", "declared"])
+302 | def test_serve_keeps_ssh_and_names_the_held_state(
+303 |     role_input_data: None,
+    |     ^^^^^^^^^^^^^^^
+304 |     monkeypatch: pytest.MonkeyPatch, outcome: str
+305 | ) -> None:
+    |
+
+unused-function-argument: Unused function argument: `role_input_data`
+   --> tests\unit\deploy\test_image_release_coupling.py:346:5
+    |
+344 | )
+345 | def test_any_release_refusal_keeps_ssh_and_names_the_refused_state(
+346 |     role_input_data: None,
+    |     ^^^^^^^^^^^^^^^
+347 |     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], error: Exception
+348 | ) -> None:
+    |
+
+unused-function-argument: Unused function argument: `role_input_data`
+   --> tests\unit\deploy\test_image_release_coupling.py:370:5
+    |
+369 | def test_deeply_nested_receipt_is_a_closed_refusal_and_ssh_still_serves(
+370 |     role_input_data: None,
+    |     ^^^^^^^^^^^^^^^
+371 |     installed: Path, monkeypatch: pytest.MonkeyPatch
+372 | ) -> None:
+    |
+
+unused-function-argument: Unused function argument: `role_input_data`
+   --> tests\unit\deploy\test_image_release_coupling.py:418:5
+    |
+416 | @pytest.mark.parametrize(("mode", "kind"), [("--wrapper-vault", "vault"), ("--wrapper-ctl", "ctl")])
+417 | def test_wrapper_executes_only_the_selected_release(
+418 |     role_input_data: None,
+    |     ^^^^^^^^^^^^^^^
+419 |     installed: Path,
+420 |     monkeypatch: pytest.MonkeyPatch,
+    |
+
+Found 6 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

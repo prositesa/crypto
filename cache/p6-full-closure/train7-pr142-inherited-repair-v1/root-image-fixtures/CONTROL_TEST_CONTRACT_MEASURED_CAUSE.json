@@ -1,0 +1,19 @@
+{
+  "base": "8ffcf4ffb5d8f7966e94e692fcb126ef320c2a6a",
+  "grade": "ACTUAL_ORIGINAL_NATIVE_FAILURE_PLUS_EXACT_COMMITTED_SOURCE_AST",
+  "native_receipt": ".cache/integration/receipts/t7diag-hcc4451e7e.json",
+  "failures": [
+    "test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store",
+    "test_an_unreadable_history_refuses_the_restore[fallback]"
+  ],
+  "cause": [
+    "Read projection intentionally names only this-process flags; old fixture expected process-agnostic names.",
+    "Unreadable actual DATA fallback raises during mandatory prefix_snapshot before durable history check; specific refusal is CONTROL_PREFIX_UNAVAILABLE. Unreadable audit still reaches CONSENT_VOIDED."
+  ],
+  "suppliers": {
+    "src/trader/sys/service/admin_reads.py": "82040b7e9d7c4af122f0abe782883780af15c510c70957eea637a3ecfd3d48f7",
+    "src/trader/sys/control/authority.py": "ba426a3c5b2007e6a8b4790278a6dc826375faa32383d4cb7a8cd15b03ed1e55",
+    "tests/unit/control/support.py": "9ec25a5e316e577628f5dfeffaa07decfcc7a1b9f4152d45cacc4602e196d453"
+  },
+  "runtime": "No native dispatch, actual permission or phase claim."
+}

@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+ "label": "SOURCE-CHILD-SCOPE-f883",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "SOURCE-CHILD-SCOPE-f883",
+  "--",
+  "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none]",
+  "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval"
+ ],
+ "before": {
+  "utc": "2026-11-07T22:24:22Z",
+  "head": "f8833b7bfcb82514a687ac6d46db44898737e652",
+  "tree": "58cf19478cf28f2cea0990c929c90c53144f6daa",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "6d621615c128cc9d1cc4d9db59687a18bdaa8914354c6689b8b58957cdd95d8a"
+ },
+ "after": {
+  "utc": "2026-11-07T22:25:55Z",
+  "head": "f8833b7bfcb82514a687ac6d46db44898737e652",
+  "tree": "58cf19478cf28f2cea0990c929c90c53144f6daa",
+  "status_porcelain": [],
+  "tracked_files": 2502,
+  "tracked_index_sha256": "6d621615c128cc9d1cc4d9db59687a18bdaa8914354c6689b8b58957cdd95d8a"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none]",
+  "  - failed: tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval",
+  "RED SOURCE-CHILD-SCOPE-f883: pytest-A: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

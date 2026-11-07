@@ -1,0 +1,212 @@
+{
+  "status": "SOURCE_PREPARATION_AND_STATICS_GREEN_NATIVE_UNRUN",
+  "base": "b816e7822afe5e25ff0113178ca92c379f742cd6",
+  "inputs": {
+    "tests/integration/brain/test_core_runner_loopback.py": "7d8ba49124d88f9d9442dbea793c7877e42856d3cfc48afc209135f23e75d9a2",
+    "tests/unit/brain/record_builders.py": "9adf62622ff513ae0dedbcfa46061febb5abd5b5bc268e07b0cd7ebb8ce3cdd9",
+    "tests/unit/brain/test_admin.py": "00dc721fef8f3735ab45b8a0611d1e8a1ab9afe096b4a7f70827ac7878d7226e",
+    "tests/unit/brain/test_admin_account_rules.py": "4e8465cdc0d61bc773f7f50b67c2143fedd917d7674ee976d551cad15c2efbf2",
+    "tests/unit/brain/test_admin_accounts.py": "0f7079c9a7470c5dbb2baeb2aa0d33ce19b15a0881069e319c9501cb19e0ddfa",
+    "tests/unit/brain/test_invocation_runtime.py": "9bba6e3b98c23f54ffa94fba707254cc520a14c986e7dc604631974b5c025ad8",
+    "tests/unit/brain/test_record_v2.py": "628003906b2e035b857c6312a40a0a95abf904f2824224f9c3dbec0497c878b9",
+    "tests/unit/brain/test_records.py": "479a672a6950857ae033bd3ef7d808ec42a44d9131af083071b8046a37ce0db8",
+    "tests/unit/service/brain_status_fixture.py": "30533d2106822bfe73f0705b54c69ac834b1dfa16930faab6a705592a7b1203b",
+    "tests/unit/service/test_brain_account_status.py": "1583c653152e15ec63ffd50cce20492c6e1461c205349ee3370a6fd3b24dda60"
+  },
+  "maps": {
+    "tests/integration/brain/test_core_runner_loopback.py": {
+      "old_nodes": 16,
+      "old_nodes_exact": 13,
+      "changed_old_nodes": [
+        "Core",
+        "core",
+        "test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped"
+      ],
+      "added_nodes": [
+        "complete_status_data"
+      ]
+    },
+    "tests/unit/brain/record_builders.py": {
+      "old_nodes": 7,
+      "old_nodes_exact": 6,
+      "changed_old_nodes": [
+        "sample_records"
+      ],
+      "added_nodes": []
+    },
+    "tests/unit/brain/test_admin.py": {
+      "old_nodes": 41,
+      "old_nodes_exact": 38,
+      "changed_old_nodes": [
+        "owners",
+        "test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+        "test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund"
+      ],
+      "added_nodes": [
+        "account_operation_files",
+        "operation_controller_data",
+        "operation_files_data",
+        "published_operation",
+        "status_service_data"
+      ]
+    },
+    "tests/unit/brain/test_admin_account_rules.py": {
+      "old_nodes": 23,
+      "old_nodes_exact": 14,
+      "changed_old_nodes": [
+        "test_a_remove_record_carries_distinct_before_and_after_account_hashes",
+        "test_the_account_in_effect_cannot_be_removed",
+        "test_signout_without_a_runner_is_refused_before_the_journal",
+        "test_a_removed_account_cannot_be_activated_even_when_blocked",
+        "test_a_removed_account_cannot_start_a_sign_in",
+        "test_signout_drops_the_signed_out_accounts_canary",
+        "test_a_recorded_switch_drops_every_canary_of_the_provider",
+        "test_a_foreign_url_is_refused_in_every_open_sign_in_state",
+        "test_a_code_is_accepted_only_at_the_waiting_paste_prompt"
+      ],
+      "added_nodes": []
+    },
+    "tests/unit/brain/test_admin_accounts.py": {
+      "old_nodes": 48,
+      "old_nodes_exact": 38,
+      "changed_old_nodes": [
+        "test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset",
+        "test_quota_and_sign_in_results_never_switch_the_active_account",
+        "test_static_only_brain_admin_activate_writes_account_activate",
+        "test_cancel_and_signout_journal_first_then_relay_and_need_sign_in",
+        "test_failed_durable_record_leaves_no_account_state_relay_or_setting",
+        "test_crash_between_record_and_effect_leaves_the_record_without_any_effect",
+        "test_each_admin_effect_starts_only_after_its_record_is_durable",
+        "test_every_account_scoped_record_carries_the_terms_chip_shown",
+        "test_a_code_for_a_removed_account_is_refused_before_the_journal",
+        "test_a_canary_of_a_removed_or_unknown_account_is_refused"
+      ],
+      "added_nodes": [
+        "append_removed_account_metadata_data"
+      ]
+    },
+    "tests/unit/brain/test_invocation_runtime.py": {
+      "old_nodes": 10,
+      "old_nodes_exact": 8,
+      "changed_old_nodes": [
+        "test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+        "test_bound_runtime_refuses_missing_explicit_intent_before_any_debit"
+      ],
+      "added_nodes": []
+    },
+    "tests/unit/brain/test_record_v2.py": {
+      "old_nodes": 14,
+      "old_nodes_exact": 13,
+      "changed_old_nodes": [
+        "test_v2_terminal_has_an_independent_literal_golden_and_exact_pair"
+      ],
+      "added_nodes": []
+    },
+    "tests/unit/brain/test_records.py": {
+      "old_nodes": 33,
+      "old_nodes_exact": 32,
+      "changed_old_nodes": [
+        "test_dispatch_kind_is_appended_without_replacing_old_v1_corpus"
+      ],
+      "added_nodes": []
+    },
+    "tests/unit/service/brain_status_fixture.py": {
+      "old_nodes": 12,
+      "old_nodes_exact": 11,
+      "changed_old_nodes": [
+        "StatusOwnerData"
+      ],
+      "added_nodes": []
+    },
+    "tests/unit/service/test_brain_account_status.py": {
+      "old_nodes": 29,
+      "old_nodes_exact": 26,
+      "changed_old_nodes": [
+        "rig",
+        "test_real_journal_signout_defeats_old_signin_lineage",
+        "test_actual_lifecycle_retires_only_its_pending_status_intent"
+      ],
+      "added_nodes": []
+    }
+  },
+  "default_inverse_exact": {
+    "StatusOwnerData.connect": true,
+    "owners": true,
+    "status rig": true
+  },
+  "original_sample_ast_inverse_exact": true,
+  "original20_sample_order_and_body_bytes": "Exact actual pure Domain DATA probe dadd0f26; current21 INTENT validates seal/read",
+  "original_negative_oracles_exact": {
+    "test_a_removed_account_cannot_be_activated_even_when_blocked": {
+      "asserts_exact": 1,
+      "refusal_calls_exact": 1
+    },
+    "test_a_removed_account_cannot_start_a_sign_in": {
+      "asserts_exact": 1,
+      "refusal_calls_exact": 1
+    },
+    "test_signout_without_a_runner_is_refused_before_the_journal": {
+      "asserts_exact": 2,
+      "refusal_calls_exact": 1
+    },
+    "test_the_account_in_effect_cannot_be_removed": {
+      "asserts_exact": 1,
+      "refusal_calls_exact": 1
+    },
+    "test_a_code_for_a_removed_account_is_refused_before_the_journal": {
+      "asserts_exact": 3,
+      "refusal_calls_exact": 1
+    },
+    "test_a_canary_of_a_removed_or_unknown_account_is_refused": {
+      "asserts_exact": 2,
+      "refusal_calls_exact": 1
+    },
+    "test_failed_durable_record_leaves_no_account_state_relay_or_setting": {
+      "asserts_exact": 6,
+      "refusal_calls_exact": 1
+    },
+    "test_real_journal_signout_defeats_old_signin_lineage": {
+      "asserts_exact": 3,
+      "refusal_calls_exact": 1
+    },
+    "test_actual_lifecycle_retires_only_its_pending_status_intent": {
+      "asserts_exact": 3,
+      "refusal_calls_exact": 0
+    }
+  },
+  "all_original32_failed_function_names_still_exist": true,
+  "all_literal_parametrize_names_no_reserved_request": true,
+  "product_scripts_deploy_bytes_exact_base": true,
+  "phase_plan_inputs": {
+    ".cache/p5-design/PLAN.md": "9d693939be2729ccd5d99607ee832337e8c6e8579b9486c903aee517bb19aa62",
+    ".cache/brain-design/PLAN.md": "48baab48764f4f101d03f1ee117dc73eba6a8c836b23b77389d095cf5a0ac56e"
+  },
+  "effective_scope": "Phase5/6 closure priority; P5 AM5 and current brain external-reference amendment retained. Test fixture-only current protocol prerequisites, no new product/CLI/tool/native permission.",
+  "semantic_dispositions": {
+    "activation_catalog": "Actual AST sole writer remains exactly BrainAdmin._activate; native context/operation provenance read catalogs extended only after measured source trace",
+    "VERIFYING": "Original valid URL-free VERIFYING first; malformed foreignURL is explicit earlier STATUS_SESSION_REFUSED/no journal/outbox/view exposure. Other valid-phase original URL-filter assertions unchanged.",
+    "physical_publication": "Actual original HUMAN -> INTENT -> PUBLISHED, DEFERRED/no effective time/no completion, actual original SIGNOUT/AccountOperationRequestV1 fields tied to original returned hashes/current files/session",
+    "tombstone_negatives": "Actual original Journal/AccountBook reducer metadata DATA only; original refusal/no-write oracles retained, not physical completion",
+    "terms": "Two independent real physical verb admissions replace an impossible sequential pending operation. All old verb chip coverage retained across two literal parametrize cases; no invented terminal.",
+    "crash_and_order": "Current original first local effect revoke_account_controls replaces obsolete unused legacy signout callback. HUMAN-before-current revocation/relay and actual staged lineage checked; no guessed product patch.",
+    "original_signedout_completion_goal": "OPEN: old canary assertion SIGN_IN_NEEDED cannot be established by PUBLISHED alone; current actual local state stays OK after canary/intent revocation. Real authenticated original completion/CLI acceptance not exercised or fabricated.",
+    "loopback": "Original frame reader enforces same raw size/deadline first, bounded5s DATA delivery barrier waits for actual current STATUS and exact AiDispatchRecord. Same kernel Session and unchanged bytes/native _serve/auth/decode/application. Event always released in finally; original UID/result/stray/no-extra-write oracles retained with actual generated account.",
+    "helper_correction": "Earlier message incorrectly claimed applied() asserted APPLIED. Exact original helper85-87 only asserts AdminActionStateV2 type; never weakened. All physical states checked explicitly as DEFERRED now."
+  },
+  "limits": [
+    "No native/Docker/router/pytest execution after repair; original official ARM32/83 failures preserved",
+    "No whole/integration/phase/CLI/Root/SO_PEERCRED STATUS/mount proof from unit DATA",
+    "Parent owns one ordinary integration into SAME142 plus current union pregate/full affected native scope; no inherited predictably RED prebase pregate replay",
+    "Independent integrated review and actual native affected/full acceptance OPEN",
+    "Shared synchronizer status/sync returned LOCK_HELD; no override or sync-success assertion"
+  ],
+  "draft_preflight_failures_preserved": [
+    "Original claim CRLF doubling corrected ordinary bb1, final net HF baseline5 lines only",
+    "Initial Ruff import/format/shadow/unused preflight failures saved ACCOUNT_DRAFT_RUFF.log and ACCOUNT_SECOND_RUFF.log, fixed before source checkpoint",
+    "Builder helper AST-write guard caught a missing parameter comma before writing account source; fixed in preparation helper",
+    "Narrow temporary variable replacement briefly changed one test name; corrected before all literal32 AST validation",
+    "Native Server source preflight found required exact brain.sock basename; fixture fixed before any native run",
+    "Pure DATA probe first used base Python without Pydantic, then existing canonical venv succeeded; no package install/native test",
+    "Pregate wrong guessed path and non-argparse --help refused before actual pregate; parent explicitly directs no inherited RED run on supersededbase"
+  ]
+}

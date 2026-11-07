@@ -1,0 +1,13 @@
+{
+  "grade": "ACTUAL_NATIVE_ATTRIBUTEERROR_PLUS_EXACT_ORIGINAL_CTOR_AND_UNDERCONSTRUCTED_DATA_FIXTURE_AST",
+  "source": "2cef21e509ba92f7cfd27c24cbe4482d1b929ead",
+  "fixture_ast_sha256": "4472eba597d486e0edfad1e0b128ccba9c3ec35d8fb27b58a273c28825e73387",
+  "constructor_initialization": "self._source_migration: _SourceMigration | None = None",
+  "actual_callee": "Supervisor._reap_helper_group -> _reap_known_children accesses missing _source_migration before scheduling assertions",
+  "original_native_ids": [
+    "test_held_leader_is_last_and_unrelated_ready_exit_still_progresses",
+    "test_denied_census_holds_admission_but_does_not_starve_known_exit"
+  ],
+  "original_native_error": "AttributeError: Supervisor has no attribute _source_migration",
+  "remedy": "Set actual original constructor defaultNone ONLY in declared synthetic scheduling fixture; never in product fallback/getattr. No native/Root/process authority proof from DATA."
+}

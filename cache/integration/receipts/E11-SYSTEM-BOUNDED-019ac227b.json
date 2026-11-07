@@ -1,0 +1,38 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-system-startup-recovery",
+ "label": "E11-SYSTEM-BOUNDED-019ac227b",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "E11-SYSTEM-BOUNDED-019ac227b",
+  "--",
+  "tests/unit/service/test_system_startup_recovery.py::test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held"
+ ],
+ "before": {
+  "utc": "2026-11-07T21:29:56Z",
+  "head": "019ac227b41fe175393f8f98742cf117c83bb11f",
+  "tree": "c70b35243e84b19a0f85df5d903aee0b8bdb42d3",
+  "status_porcelain": [],
+  "tracked_files": 2499,
+  "tracked_index_sha256": "438380ea447f53d81146050c471416d23483fa06566cb78787759d32f0589f81"
+ },
+ "after": {
+  "utc": "2026-11-07T21:36:30Z",
+  "head": "019ac227b41fe175393f8f98742cf117c83bb11f",
+  "tree": "c70b35243e84b19a0f85df5d903aee0b8bdb42d3",
+  "status_porcelain": [],
+  "tracked_files": 2499,
+  "tracked_index_sha256": "438380ea447f53d81146050c471416d23483fa06566cb78787759d32f0589f81"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_system_startup_recovery.py::test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held",
+  "RED E11-SYSTEM-BOUNDED-019ac227b: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

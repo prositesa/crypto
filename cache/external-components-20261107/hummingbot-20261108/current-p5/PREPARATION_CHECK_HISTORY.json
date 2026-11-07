@@ -1,0 +1,35 @@
+{
+  "kind": "PRESERVED_PREPARATION_VALIDATION_FAILURES_NOT_NATIVE_OR_PRODUCT_RESULTS",
+  "events": [
+    {
+      "check": "read_nodes literal selector",
+      "path": "hummingbot/connector/exchange_py_base.py",
+      "result": "STOPPED before writing node proof",
+      "wrong_selector": "_update_order_status_lost_order",
+      "actual_source_selector": "_update_lost_orders_status",
+      "correction": "Read actual declaration, then qualified actual body. No product/test change or gate."
+    },
+    {
+      "check": "read_nodes literal selector",
+      "path": "src/trader/store/repos/paper_risk.py",
+      "result": "STOPPED before writing node proof",
+      "wrong_selector": "_check_native_configuration",
+      "actual_source_selector": "_configuration_origins",
+      "correction": "Read exact6bbd AST around actual fee check then qualified original method. No product/test change or gate."
+    },
+    {
+      "check": "final disposition plan hash",
+      "expected": "a7822fa945defc10a4b8a6ce8653bf116015bf67b6e08937ac04b78a6414800e",
+      "actual": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      "result": "STOPPED before readiness/output",
+      "qualification": "Read new COMPONENT-PHASE-EXIT lines2466-2476; retain actual consumed comparisons and current mandatory evidence, no lease expansion."
+    },
+    {
+      "check": "final disposition brain hash",
+      "expected": "6afd80d5ab0d468db7ce5890d9cda389d79ea81260ebac8a8be91eeed37bfdc4",
+      "actual": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      "result": "STOPPED before readiness/output",
+      "qualification": "Read current PORTAL-REACT-TS amendment; P17 UI scope preserves P5/6/B11 existing implementation. No Hummingbot source/lease change."
+    }
+  ]
+}

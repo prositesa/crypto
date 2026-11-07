@@ -1,0 +1,14 @@
+unused-unpacked-variable: Unpacked variable `controller` is never used
+   --> tests\unit\brain\test_admin_accounts.py:491:27
+    |
+489 |             spare = add(initial_controller)
+490 |             moved(journal, clock, spare, ProviderBookState.OK)
+491 |             status_owner, controller = status_data.bind_owner(
+    |                           ^^^^^^^^^^
+492 |                 runtime, _base, files, owned_status_files
+493 |             )
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

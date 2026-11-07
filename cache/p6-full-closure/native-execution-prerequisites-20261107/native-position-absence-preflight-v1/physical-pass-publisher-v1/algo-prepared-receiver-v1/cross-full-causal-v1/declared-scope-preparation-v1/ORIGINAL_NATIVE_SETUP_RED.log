@@ -1,0 +1,170 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none] tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_native_sql_and_sou0')
+fault = 'none', slot = 'chain'
+
+    @pytest.mark.parametrize(
+        "fault", ["none", "rollback", "missing-marker", "wrong-marker", "stale-cover"]
+    )
+    @pytest.mark.parametrize("slot", ["current", "retired", "mixed-group", "retired-group", "chain"])
+    def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion(  # noqa: C901, PLR0912, PLR0915 -- Actual native fill/association/cover SQL followed by one controlled retained transaction across the closed single/group layouts.
+        tmp_path: Path, fault: str, slot: str
+    ) -> None:
+        """Real native SQL/Source worker, with explicitly declared protection/read DATA.
+    
+        This does not mint an actual Source pass or post-COMMIT install receipt. Its
+        genuine SQL/collector lifetime complements the separately guarded full
+        Source endpoint; a matching fixture marker grants no account permission.
+        """
+        config = settings_at(tmp_path / "settings")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        model = filled_rig()
+        with machine_rig(directory) as current:
+            runtime = current.risk.runtime
+            assert runtime.journal.claim_sent(current.record)
+            sent = current.machine.read(current.record.key)
+            accepted = current.oms.acknowledge(
+                current.record.key,
+                sent,
+                native(sent, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000),
+            )
+            state = current.risk.durable.repository.read(RiskBook.LIVE)
+            assert state is not None
+            fill = FillRig(
+                runtime, runtime.journal, current.oms, current.record, accepted.order, state.ledger
+            )
+            publisher = NativeOmsPublication(current.oms, current.risk.durable)
+            publisher.fill(
+                current.record.key,
+                accepted.order,
+                fill_evidence(fill, delta=accepted.order.quantity / 4),
+            )
+            source = NativeLocalStateSource(
+                runtime,
+                current.risk.durable,
+                current.machine,
+                book=current.record.scope.book,
+                venue_id=current.record.scope.venue_id,
+            )
+            repository = source._native
+            digest = current.risk.durable.repository._digest
+            identity = repository._associate_trade_owned(
+                current.record.key, digest, abort_check=lambda: None
+            )
+            actual = repository._fill_observation_owned(current.record.key, digest)
+            entry_client = current.record.client_id
+            assert type(entry_client) is str
+            before = algo_data.record(entry_client_id=entry_client)
+            before = replace(
+                before,
+                request=type(before.request).model_validate(
+                    {
+                        **vars(before.request),
+                        "dispatch_key": replace(
+                            before.request.dispatch_key, intent_id=current.record.key.intent_id
+                        ),
+                    },
+                    strict=True,
+                ),
+            )
+            assert before.scope == current.record.scope
+            trade = replace(
+                model.binding.trade,
+                trade_id=identity,
+                scope=before.scope,
+                entry_client_id=entry_client,
+                entry_client_ids=(entry_client,),
+                filled_quantity=actual.order.cumulative_quantity,
+                first_fill_mono_ns=actual.first_received_mono_ns,
+                protection_deadline_mono_ns=before.protection_deadline_mono_ns,
+            )
+>           binding = replace(model.binding, trade=trade, intent_id=current.record.key.intent_id)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_native_recon_algo_receiver.py:302: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:9: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeBinding(trade=TradeRecord(trade_id='trd_21CNG6TWEPVSY8HKW443R09SSR', scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'...ccccccccccccccccccccccccccccc'), remainder_policy=<RemainderPolicy.CANCEL_AFTER_FIRST_FILL: 'CANCEL_AFTER_FIRST_FILL'>)
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade) is not TradeRecord
+            or type(self.spec) is not InstrumentRiskSpec
+            or type(self.capabilities) is not VenueCapabilities
+            or type(self.envelope) is not GateEnvelope
+            or self.envelope.effect is not GateEffect.RISK_REDUCING
+            or self.capabilities.scope != self.trade.scope
+            or (self.spec.key, self.spec.family) != (self.trade.key, self.trade.family)
+        ):
+>           raise ProtectionError("PROTECTION_BINDING_REFUSED")
+E           trader.execution.protection.ProtectionError: PROTECTION_BINDING_REFUSED
+
+src/trader/execution/protection.py:332: ProtectionError
+_ test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_native_child_repla0')
+
+    def test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval(
+        tmp_path: Path,
+    ) -> None:
+        """Original native two-FULL causal control; no Source/native acceptance grant.
+    
+        Root must run the unchanged same-FULL chain/none positive alongside this
+        diagnostic before interpreting a refusal as evidence of this boundary.
+        """
+>       test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion(
+            tmp_path, "chain-cross-full", "chain"
+        )
+
+tests/unit/service/test_native_recon_algo_receiver.py:630: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_native_recon_algo_receiver.py:302: in test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion
+    binding = replace(model.binding, trade=trade, intent_id=current.record.key.intent_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:9: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeBinding(trade=TradeRecord(trade_id='trd_21CNG6TWEPVSY8HKW443R09SSR', scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'...ccccccccccccccccccccccccccccc'), remainder_policy=<RemainderPolicy.CANCEL_AFTER_FIRST_FILL: 'CANCEL_AFTER_FIRST_FILL'>)
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade) is not TradeRecord
+            or type(self.spec) is not InstrumentRiskSpec
+            or type(self.capabilities) is not VenueCapabilities
+            or type(self.envelope) is not GateEnvelope
+            or self.envelope.effect is not GateEffect.RISK_REDUCING
+            or self.capabilities.scope != self.trade.scope
+            or (self.spec.key, self.spec.family) != (self.trade.key, self.trade.family)
+        ):
+>           raise ProtectionError("PROTECTION_BINDING_REFUSED")
+E           trader.execution.protection.ProtectionError: PROTECTION_BINDING_REFUSED
+
+src/trader/execution/protection.py:332: ProtectionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none]
+FAILED tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval
+2 failed in 11.27s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T21:49:28.555795+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 201476, "steps": {"snapshot": {"exit": 0, "seconds": 39.6, "tail": "{\"files\": 2503, \"directories\": 203, \"skipped\": 0}", "files": 2503, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 14.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none]", "kind": "failed", "fingerprint": "be68d638a8f6c121b371f795992fe696cf2b1530bcd8b1681cba5961dc145750", "lines": ["E           trader.execution.protection.ProtectionError: PROTECTION_BINDING_REFUSED"]}, {"id": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval", "kind": "failed", "fingerprint": "be68d638a8f6c121b371f795992fe696cf2b1530bcd8b1681cba5961dc145750", "lines": ["E           trader.execution.protection.ProtectionError: PROTECTION_BINDING_REFUSED"]}], "skips": {}, "skip_ids": {}}}}}

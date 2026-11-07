@@ -1,0 +1,28 @@
+{
+  "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+  "path": "src/trader_domain/exec_plan.py",
+  "file_sha256": "231fc50e99011e0a9ade13dc08d8bf6df270f29a1f6d77587fa0a1cbb57851df",
+  "nodes": [
+    {
+      "name": "_rounded",
+      "start": 190,
+      "end": 193,
+      "ast_sha256": "8b10f5540e2fa0c1d3ce4d609cdb5abf34aeb00d95e2f7ec22c4f0d1f15b0fcc",
+      "source": "def _rounded(value: Decimal, step: Decimal, *, up: bool) -> Decimal:\n    with localcontext(_MATH):\n        rounding = ROUND_CEILING if up else ROUND_FLOOR\n        return (value / step).to_integral_value(rounding=rounding) * step"
+    },
+    {
+      "name": "cap_price",
+      "start": 196,
+      "end": 207,
+      "ast_sha256": "62310f4da60eb71e9ade92aba7c00c13acbd407c74fe5d6ebef5793dd65845ad",
+      "source": "def cap_price(side: Side, reference: Decimal, bps: Decimal, spec: InstrumentRiskSpec) -> Decimal:\n    if (\n        type(side) is not Side\n        or side not in {Side.BUY, Side.SELL}\n        or (not _money(reference) or not _money(bps, zero=True) or bps >= _BPS)\n    ):\n        raise ValueError(\"E2_INVALID_PRICE_CAP\")\n    spec = InstrumentRiskSpec.model_validate(spec, strict=True)\n    with localcontext(_MATH):\n        fraction = bps / Decimal(10_000)\n        cap = reference * (1 + fraction if side is Side.BUY else 1 - fraction)\n    return _rounded(cap, spec.tick, up=side is Side.SELL)"
+    },
+    {
+      "name": "_quantity",
+      "start": 277,
+      "end": 289,
+      "ast_sha256": "49ce42a7a18c7a9e1a1ea77bfcd6bf4743711edeac2d54d160c6217432edf4e3",
+      "source": "def _quantity(quantity: Decimal, price: Decimal, spec: InstrumentRiskSpec, *, market: bool) -> bool:\n    step = spec.market_step if market else spec.step\n    minimum = spec.market_min_qty if market else spec.min_qty\n    maximum = spec.market_max_qty if market else spec.max_qty\n    if not minimum <= quantity <= maximum or _rounded(quantity, step, up=False) != quantity:\n        return False\n    with localcontext(_MATH):\n        notional = quantity * price\n        if spec.contract_size is not None:\n            notional = quantity * spec.contract_size\n        elif spec.contract_value is not None:\n            notional *= spec.contract_value\n    return spec.min_notional is None or notional >= spec.min_notional"
+    }
+  ]
+}

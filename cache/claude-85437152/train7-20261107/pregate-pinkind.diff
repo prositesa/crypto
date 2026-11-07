@@ -1,0 +1,42 @@
+--- C:\Users\NSDAA\AppData\Local\Temp/c85/pregate.before-pinkind.py	2026-11-08 01:39:57.619467700 +0300
++++ _wf/claude-85437152/pregate.py	2026-11-08 01:39:57.912517400 +0300
+@@ -231,6 +231,20 @@
+         wrong = {p: sha(p) for p, row in rows.items() if p in tracked and sha(p) != row["sha256"]}
+         if missing or extra or wrong:
+             failures.append(f"safe-box MANIFEST (TW1): missing rows {missing[:5]}, rows without file {extra[:5]}, wrong sha256 {wrong}")
++    def base_bytes(path):
++        r = subprocess.run(["git", "-C", wt, "show", f"{merge_base}:{path}"], capture_output=True)
++        return r.stdout if r.returncode == 0 else None
++
++    def pin_kind(test_file, ref, path):
++        base_test, base_file = base_bytes(test_file), base_bytes(path)
++        if base_test is None or base_file is None:
++            return "new pin, kind unknown"
++        base_sha = hashlib.sha256(base_file).hexdigest()
++        for m in PIN.finditer(base_test.decode("utf-8", errors="replace")):
++            if m.group(1) == ref:
++                return "file" if m.group(2) == base_sha else "other digest at the merge-base too"
++        return "new pin, kind unknown"
++
+     # 5 literal sha256 pins of changed files
+     changed_sha = {p: sha(p) for p in changed if p in tracked}
+     for f in sorted(p for p in tracked if p.startswith(("tests/", "scripts/")) and p.endswith(".py")):
+@@ -239,8 +253,17 @@
+             ref, pinned = m.group(1), m.group(2)
+             hits = [p for p in changed_sha if p == ref or p.endswith("/" + ref)]
+             for p in hits:
+-                if changed_sha[p] != pinned:
++                if changed_sha[p] == pinned:
++                    continue
++                # A pin is judged as a whole-file sha256 only when its merge-base form was one: the same test file
++                # at the merge-base pins this path to exactly the file's merge-base sha256. Other 64-hex pins next to
++                # a path (an AST digest such as exec_static LEGACY_SIGNING_AST, 2026-11-08 false positive) are left to
++                # their own test; 5b still catches any literal equal to an earlier whole-file sha256.
++                kind = pin_kind(f, ref, p)
++                if kind == "file":
+                     failures.append(f"stale pin in {f}: {ref} pinned {pinned[:12]}..., committed {changed_sha[p][:12]}...")
++                else:
++                    notes.append(f"pin of {ref} in {f} is not a whole-file sha256 ({kind}); judged by its own test")
+     # 5b format-free stale pins: any 64-hex literal that equals the sha256 of an EARLIER version of a changed
+     # file (a blob of that path inside merge-base..HEAD) but not its committed version is a stale pin,
+     # whatever the syntax (dict, tuple, named constant, product-side _SHA constant).

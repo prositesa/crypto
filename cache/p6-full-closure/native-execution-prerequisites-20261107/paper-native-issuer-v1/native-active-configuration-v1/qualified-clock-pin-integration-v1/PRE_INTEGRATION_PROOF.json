@@ -1,0 +1,47 @@
+{
+  "status": "BEFORE_ORDINARY_DEPENDENCY_INTEGRATION",
+  "from": "161a5e1ad6843e336bf3bfcadf2855e535dac935",
+  "incoming": "92ece3bbdf915f828b25fcf1f6ad9e8cad4eec86",
+  "only_declared_files": [
+    "docs/HANDOFF.md",
+    "src/trader_domain/brain_specs.py",
+    "tests/unit/brain/test_specs.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py"
+  ],
+  "four_file_inverse": {
+    "src/trader_domain/brain_specs.py": {
+      "current_equals_incoming_parent": true,
+      "whole_ast_exact_after_sha_literal_inverse": true,
+      "incoming_sha": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a"
+    },
+    "tests/unit/brain/test_specs.py": {
+      "current_equals_incoming_parent": true,
+      "whole_ast_exact_after_sha_literal_inverse": true,
+      "incoming_sha": "5adb28be79ccaa8cb2803d8cb85f7082713093e1ea2683bdc87511215c689cf7"
+    },
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": {
+      "current_equals_incoming_parent": true,
+      "whole_ast_exact_after_sha_literal_inverse": true,
+      "incoming_sha": "4c16446f75ce7a95496956936b71f2da3ea5f3e137b1e5113443e880fcf19119"
+    },
+    "tests/unit/deploy/test_brain_status_cancel_native.py": {
+      "current_equals_incoming_parent": true,
+      "whole_ast_exact_after_sha_literal_inverse": true,
+      "incoming_sha": "46abfedeee642bd9627be22955354a36a7b55d221ee7f7655b12e09c7f96bfe6"
+    }
+  },
+  "five_actual_supplier_bytes_equal": {
+    "src/trader_safebox/attestd/data/deciders.toml": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+    "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+    "deploy/router/brain_root_policy.py": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33",
+    "deploy/router/brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+    "deploy/router/supervisor.py": "66c98e2c5b6f1defdb35925070a2c866aa86065033b30127425d09dd48784db5"
+  },
+  "both_clock_files_exact": {
+    "src/trader/sys/service/paper_clock.py": "46b7065a14c6c6761957bc54eb70f3704643c2ff8adffa21a836706f3dbbffb9",
+    "tests/unit/service/test_paper_clock.py": "e2aaacfbbc6430dce9e993cdca3437d957e035326a96707a31b372823e19128d"
+  },
+  "native_evidence": "Root original CLOCK16 bounded, not current PAPER/factory acceptance",
+  "native_runs": 0
+}

@@ -1,0 +1,42 @@
+{
+  "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+  "path": "tests/unit/execution/test_oms_fills.py",
+  "file_sha256": "65142ed7ba4088de9672f842060ed956f473baffbdb6f24a7d70e9a4ac34d082",
+  "nodes": [
+    {
+      "name": "test_partial_fill_commits_order_fill_ledger_audit_and_outbox",
+      "start": 154,
+      "end": 178,
+      "ast_sha256": "2e3c8e13648608b36837e204ec93d9b1e98acd2d11d5e46b6fd9cf81c212876e",
+      "source": "def test_partial_fill_commits_order_fill_ledger_audit_and_outbox(tmp_path: Path) -> None:\n    with fill_rig(tmp_path) as current:\n        before_audit = audit_head(current)\n        before_outbox = outbox(current)\n        result = current.oms.fill(current.dispatch.key, current.order, fill_evidence(current))\n        assert result.order.state is OrderState.PARTIALLY_FILLED\n        assert result.ledger.revision == 3\n        assert result.effects[0].quantity == Decimal(\"0.4\")\n        row = stored_order(current)\n        assert row.state == OrderState.PARTIALLY_FILLED.value\n        assert row.revision == 3\n        assert row.cum_qty == Decimal(\"0.4\")\n        assert row.avg_price == Decimal(\"100.05\")\n        assert row.terminal_unfilled_qty is None\n        assert fill_count(current) == 1\n        assert evidence_count(current) == 1\n        reservation = risk_row(current)\n        assert reservation.state == \"DISPATCHED\"\n        assert reservation.filled_quantity == Decimal(\"0.4\")\n        assert reservation.retained_quantity == Decimal(1)\n        assert reservation_snapshot(current)[\"ledger_revision\"] == 3\n        assert audit_head(current).sequence == before_audit.sequence + 4\n        after_outbox = outbox(current)\n        assert len(after_outbox) == len(before_outbox) + 1\n        assert after_outbox[-1].kind == \"ORDER_PARTIAL_FILL\""
+    },
+    {
+      "name": "test_identical_fill_does_not_duplicate_any_effect",
+      "start": 201,
+      "end": 216,
+      "ast_sha256": "4988f7eef15e65fc53c31878f27faaff6511d9c2b89923b2cba5eb76b355af6a",
+      "source": "def test_identical_fill_does_not_duplicate_any_effect(tmp_path: Path) -> None:\n    with fill_rig(tmp_path) as current:\n        evidence = fill_evidence(current)\n        first = current.oms.fill(current.dispatch.key, current.order, evidence)\n        revision = stored_order(current).revision\n        before_audit = audit_head(current)\n        before_outbox = outbox(current)\n        second = current.oms.fill(current.dispatch.key, current.order, evidence)\n        assert second.duplicate\n        assert second.order == first.order\n        assert second.ledger.revision == 3\n        assert stored_order(current).revision == revision\n        assert audit_head(current) == before_audit\n        assert outbox(current) == before_outbox\n        assert fill_count(current) == 1\n        assert evidence_count(current) == 1"
+    },
+    {
+      "name": "test_existing_native_trade_id_conflict_rolls_back",
+      "start": 219,
+      "end": 251,
+      "ast_sha256": "a1a766f80be1fb48daf1b5b13498baa23ab5db0d85da1108bf34f1ccaeddcf30",
+      "source": "def test_existing_native_trade_id_conflict_rolls_back(tmp_path: Path) -> None:\n    with fill_rig(tmp_path) as current:\n        first = current.oms.fill(current.dispatch.key, current.order, fill_evidence(current))\n        latest = replace(current, order=first.order)\n        before_revision = stored_order(current).revision\n        before_audit = audit_head(current)\n        before_outbox = outbox(current)\n        conflicting = native(\n            latest.order,\n            OrderStatus.PARTIALLY_FILLED,\n            Decimal(\"0.8\"),\n            source=EvidenceSource.STREAM,\n            observed=13_000_000_000,\n        )\n        assert conflicting.event is not None\n        conflicting = replace(\n            conflicting,\n            event=event_copy(\n                conflicting.event,\n                last_quantity=Decimal(\"0.4\"),\n                last_price=Decimal(\"100.1\"),\n                trade_id=\"trade-001\",\n                order_trade_time_ms=1101,\n            ),\n        )\n        with pytest.raises(OmsConflictError, match=\"FILL_ID_CONFLICT\"):\n            current.oms.fill(current.dispatch.key, latest.order, conflicting)\n        assert stored_order(current).revision == before_revision\n        assert audit_head(current) == before_audit\n        assert outbox(current) == before_outbox\n        assert evidence_count(current) == 1\n        assert fill_count(current) == 1\n        assert risk_row(current).filled_quantity == Decimal(\"0.4\")"
+    },
+    {
+      "name": "test_aggregate_rest_evidence_is_not_synthesized_into_a_fill",
+      "start": 269,
+      "end": 276,
+      "ast_sha256": "255e6cdf961c57c98440457d8f05502cbcf45283fcac58ef361b83e261962ae3",
+      "source": "def test_aggregate_rest_evidence_is_not_synthesized_into_a_fill(tmp_path: Path) -> None:\n    with fill_rig(tmp_path) as current:\n        evidence = native(current.order, OrderStatus.PARTIALLY_FILLED, Decimal(\"0.4\"))\n        with pytest.raises(OmsEffectError):\n            current.oms.fill(current.dispatch.key, current.order, evidence)\n        assert stored_order(current).state == OrderState.SENT.value\n        assert evidence_count(current) == 0\n        assert fill_count(current) == 0"
+    },
+    {
+      "name": "test_same_native_trade_with_later_receive_stamp_is_idempotent",
+      "start": 349,
+      "end": 369,
+      "ast_sha256": "a8a5508a7df5fdfa8b42626c403a1fb8daf3c0ae966f650d5bfec6c62bdc06ca",
+      "source": "def test_same_native_trade_with_later_receive_stamp_is_idempotent(tmp_path: Path) -> None:\n    with fill_rig(tmp_path) as current:\n        first = current.oms.fill(current.dispatch.key, current.order, fill_evidence(current))\n        latest = replace(current, order=first.order)\n        before_order, before_audit, before_outbox = (\n            stored_order(current),\n            audit_head(current),\n            outbox(current),\n        )\n        second = current.oms.fill(\n            current.dispatch.key,\n            first.order,\n            fill_evidence(latest, observed=13_000_000_000),\n        )\n        assert second.duplicate\n        assert second.effects == first.effects\n        assert stored_order(current) == before_order\n        assert audit_head(current) == before_audit\n        assert outbox(current) == before_outbox\n        assert evidence_count(current) == 1\n        assert fill_count(current) == 1"
+    }
+  ]
+}

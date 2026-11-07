@@ -1,0 +1,10 @@
+{
+  "grade": "REVIEW_HELPER_PREPARATION_ONLY_NOT_PRODUCT_OR_TEST_FAILURE",
+  "reviewer": "recon_takeover",
+  "source_edits": 0,
+  "native": 0,
+  "cause": "Reviewer brain gate end assertion forgot adjacent source slices share the final newline; end is exactly key_copy start+1, before first unset command. Actual product/fixture not wrong.",
+  "brain_closed_end": 3389,
+  "key_copy_newline_start": 3388,
+  "first_command_after_gate": "unset _trader_current _trader_next"
+}

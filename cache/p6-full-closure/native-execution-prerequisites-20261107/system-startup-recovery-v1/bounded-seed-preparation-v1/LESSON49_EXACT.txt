@@ -1,0 +1,4 @@
+  (49) Bound large DATA setup batches independently from the behavior under test. If an original
+  checked Writer call times out before the subject, preserve that setup failure and retain every record,
+  original producer and per-call budget when batching setup; never report a setup timeout as the intended
+  product cause or weaken the subject watchdog, physical-state assertions or cleanup.

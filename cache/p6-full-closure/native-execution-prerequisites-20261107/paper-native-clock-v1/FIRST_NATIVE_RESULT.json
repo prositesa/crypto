@@ -1,0 +1,42 @@
+{
+  "kind": "ACTUAL_FIRST_LINUX_X86_NATIVE_COMPONENT_RESULT",
+  "head": "92ece3bbdf915f828b25fcf1f6ad9e8cad4eec86",
+  "receipt": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-clock",
+    "label": "PAPER-CLOCK-FIRST-92ece3bbd",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "A",
+      "--label",
+      "PAPER-CLOCK-FIRST-92ece3bbd",
+      "--",
+      "tests/unit/service/test_paper_clock.py"
+    ],
+    "before": {
+      "utc": "2026-11-07T21:55:57Z",
+      "head": "92ece3bbdf915f828b25fcf1f6ad9e8cad4eec86",
+      "tree": "6f0503d4f1038decf36b1c08cd6352205188bf42",
+      "status_porcelain": [],
+      "tracked_files": 2486,
+      "tracked_index_sha256": "56c9599be7f2265af1c0041e30cb6a7bdeba67e23ce13769fcb611a3c01218e6"
+    },
+    "after": {
+      "utc": "2026-11-07T21:58:00Z",
+      "head": "92ece3bbdf915f828b25fcf1f6ad9e8cad4eec86",
+      "tree": "6f0503d4f1038decf36b1c08cd6352205188bf42",
+      "status_porcelain": [],
+      "tracked_files": 2486,
+      "tracked_index_sha256": "56c9599be7f2265af1c0041e30cb6a7bdeba67e23ce13769fcb611a3c01218e6"
+    },
+    "exit": 0,
+    "result_lines": [
+      "GREEN PAPER-CLOCK-FIRST-92ece3bbd: pytest-A"
+    ],
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+  },
+  "raw_sha256": "fe3816f07cd403fec0981c624f94453380f81db0f179cdd2fe1c9db910e6a44c",
+  "actual": "16PASS,0fail,0skip,0deselected Python3.14.8/x86_64; sourcecleanunchanged",
+  "scope": "Original Clock211 product/test16 exact; metadata9pin dependency actualsources qualified. Current164affected/ARM/fullintegration/MAIN/defaultfactory/whole5/6 remainOPEN. New17reference amendments do notchange thismethod/test behavior, additionalreferenceacceptance pending."
+}

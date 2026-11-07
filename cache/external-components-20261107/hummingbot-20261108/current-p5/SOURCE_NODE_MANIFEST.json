@@ -1,0 +1,936 @@
+{
+  "kind": "STATIC_IMMUTABLE_SOURCE_AND_ORIGINAL_TEST_NODE_QUALIFICATION",
+  "files": [
+    {
+      "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+      "path": "hummingbot/connector/exchange_py_base.py",
+      "file_sha256": "a9b7ec39c628493a48c0775475dbda221dab5bf6c7e4955bf5ce8838da25c35b",
+      "git_blob": null,
+      "nodes": [
+        {
+          "name": "_place_order_and_process_update",
+          "start": 478,
+          "end": 498,
+          "ast_sha256": "e5ac232d4d17d9a37ea54930b7445840293aa54b3f328f743e9d67783ad50f90",
+          "source": "    async def _place_order_and_process_update(self, order: InFlightOrder, **kwargs) -> str:\n        exchange_order_id, update_timestamp = await self._place_order(\n            order_id=order.client_order_id,\n            trading_pair=order.trading_pair,\n            amount=order.amount,\n            trade_type=order.trade_type,\n            order_type=order.order_type,\n            price=order.price,\n            **kwargs,\n        )\n\n        order_update: OrderUpdate = OrderUpdate(\n            client_order_id=order.client_order_id,\n            exchange_order_id=str(exchange_order_id),\n            trading_pair=order.trading_pair,\n            update_timestamp=update_timestamp,\n            new_state=OrderState.OPEN,\n        )\n        self._order_tracker.process_order_update(order_update)\n\n        return exchange_order_id"
+        },
+        {
+          "name": "_execute_order_cancel_and_process_update",
+          "start": 556,
+          "end": 571,
+          "ast_sha256": "d7824d78930eb418e3de59df3b7cb68f50eec2278a5040401eda4348c94ae0f6",
+          "source": "    async def _execute_order_cancel_and_process_update(self, order: InFlightOrder) -> bool:\n        cancelled = await self._place_cancel(order.client_order_id, order)\n        if cancelled:\n            update_timestamp = self.current_timestamp\n            if update_timestamp is None or math.isnan(update_timestamp):\n                update_timestamp = self._time()\n            order_update: OrderUpdate = OrderUpdate(\n                client_order_id=order.client_order_id,\n                trading_pair=order.trading_pair,\n                update_timestamp=update_timestamp,\n                new_state=(OrderState.CANCELED\n                           if self.is_cancel_request_in_exchange_synchronous\n                           else OrderState.PENDING_CANCEL),\n            )\n            self._order_tracker.process_order_update(order_update)\n        return cancelled"
+        },
+        {
+          "name": "_update_order_status",
+          "start": 1054,
+          "end": 1056,
+          "ast_sha256": "1d93dd34873617d6abc3f98809b620adccae62185e2f54f2d468c100bbc97940",
+          "source": "    async def _update_order_status(self):\n        await self._update_orders_fills(orders=list(self._order_tracker.all_fillable_orders.values()))\n        await self._update_orders()"
+        },
+        {
+          "name": "_update_lost_orders_status",
+          "start": 1058,
+          "end": 1060,
+          "ast_sha256": "fc96f70b9e629441fa47d95f7eb245e9f5aa2711e3d6542d752eef85aa10139f",
+          "source": "    async def _update_lost_orders_status(self):\n        await self._update_orders_fills(orders=list(self._order_tracker.lost_orders.values()))\n        await self._update_lost_orders()"
+        }
+      ]
+    },
+    {
+      "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+      "path": "hummingbot/connector/client_order_tracker.py",
+      "file_sha256": "555c82d35f965e930302fe711369d6327bad34588cb4f89313024eee1ef5c6d7",
+      "git_blob": null,
+      "nodes": [
+        {
+          "name": "all_fillable_orders",
+          "start": 86,
+          "end": 91,
+          "ast_sha256": "ec6f21fd8170f6a09e4d8bdb14acafcd55592274b41d74335f9b5747f4e75e01",
+          "source": "    @property\n    def all_fillable_orders(self) -> Dict[str, InFlightOrder]:\n        \"\"\"\n        Returns all orders that could still be impacted by trades: active orders, cached orders and lost orders\n        \"\"\"\n        return {**self.active_orders, **self.cached_orders, **self.lost_orders}"
+        },
+        {
+          "name": "stop_tracking_order",
+          "start": 146,
+          "end": 151,
+          "ast_sha256": "ba1987f08c99e638a19cb33d8cee718e670efd45edb4590ee6b66df4ef9447ad",
+          "source": "    def stop_tracking_order(self, client_order_id: str):\n        if client_order_id in self._in_flight_orders:\n            self._cached_orders[client_order_id] = self._in_flight_orders[client_order_id]\n            del self._in_flight_orders[client_order_id]\n            if client_order_id in self._order_not_found_records:\n                del self._order_not_found_records[client_order_id]"
+        },
+        {
+          "name": "restore_tracking_states",
+          "start": 153,
+          "end": 164,
+          "ast_sha256": "057168f3ebe7c1f05b5d115868662be65db6739dad38b907acf81437b94c2bda",
+          "source": "    def restore_tracking_states(self, tracking_states: Dict[str, any]):\n        \"\"\"\n        Restore in-flight orders from saved tracking states.\n        :param tracking_states: a dictionary associating order ids with the serialized order (JSON format).\n        \"\"\"\n        for serialized_order in tracking_states.values():\n            order = self._restore_order_from_json(serialized_order=serialized_order)\n            if order.is_open:\n                self.start_tracking_order(order)\n            elif order.is_failure:\n                # If the order is marked as failed but is still in the tracking states, it was a lost order\n                self._lost_orders[order.client_order_id] = order"
+        },
+        {
+          "name": "process_trade_update",
+          "start": 203,
+          "end": 219,
+          "ast_sha256": "30d9d13402bd06f46dd0b978085f9815ba327e6a58311cce97c16388cc4b04de",
+          "source": "    def process_trade_update(self, trade_update: TradeUpdate):\n        client_order_id: str = trade_update.client_order_id\n        tracked_order: Optional[InFlightOrder] = self.all_fillable_orders.get(client_order_id)\n\n        if tracked_order:\n            previous_executed_amount_base: Decimal = tracked_order.executed_amount_base\n            updated: bool = tracked_order.update_with_trade_update(trade_update)\n            if updated:\n                self._trigger_order_fills(\n                    tracked_order=tracked_order,\n                    prev_executed_amount_base=previous_executed_amount_base,\n                    fill_amount=trade_update.fill_base_amount,\n                    fill_price=trade_update.fill_price,\n                    fill_fee=trade_update.fee,\n                    trade_id=trade_update.trade_id,\n                    exchange_order_id=trade_update.exchange_order_id,\n                )"
+        },
+        {
+          "name": "process_order_not_found",
+          "start": 221,
+          "end": 265,
+          "ast_sha256": "040b6b619b1592e9b97d467690c3223afb7f22922247c3c73034917fe626ceb7",
+          "source": "    async def process_order_not_found(self, client_order_id: str):\n        \"\"\"\n        Increments and checks if the order specified has exceeded the order_not_found_count_limit.\n        A failed event is triggered if necessary.\n\n        :param client_order_id: Client order id of an order.\n        :type client_order_id: str\n        \"\"\"\n        # Only concerned with active orders.\n        tracked_order: Optional[InFlightOrder] = self.fetch_tracked_order(client_order_id=client_order_id)\n\n        if tracked_order is not None:\n            self._order_not_found_records[client_order_id] += 1\n            if self._order_not_found_records[client_order_id] > self._lost_order_count_limit:\n                # Only mark the order as failed if it has not been marked as done already asynchronously\n                if tracked_order.current_state not in [OrderState.CANCELED, OrderState.FILLED, OrderState.FAILED]:\n                    self.logger().warning(\n                        f\"The order {client_order_id}({tracked_order.exchange_order_id}) will be \"\n                        f\"considered lost. Please check its status in the exchange.\"\n                    )\n                    order_update: OrderUpdate = OrderUpdate(\n                        client_order_id=client_order_id,\n                        trading_pair=tracked_order.trading_pair,\n                        update_timestamp=self.current_timestamp,\n                        new_state=OrderState.FAILED,\n                    )\n                    await self._process_order_update(order_update)\n                    del self._cached_orders[client_order_id]\n                    self._lost_orders[tracked_order.client_order_id] = tracked_order\n        else:\n            lost_order = self._lost_orders.get(client_order_id)\n            if lost_order is not None:\n                self.logger().info(\n                    f\"The lost order {client_order_id}({lost_order.exchange_order_id}) was not found \"\n                    f\"and will be removed\"\n                )\n                order_update: OrderUpdate = OrderUpdate(\n                    client_order_id=client_order_id,\n                    trading_pair=lost_order.trading_pair,\n                    update_timestamp=self.current_timestamp,\n                    new_state=OrderState.FAILED,\n                )\n                await self._process_order_update(order_update)\n            else:\n                self.logger().debug(f\"Order is not/no longer being tracked ({client_order_id})\")"
+        },
+        {
+          "name": "_process_order_update",
+          "start": 267,
+          "end": 303,
+          "ast_sha256": "01e4201edfd4e4691c5a4bc6d277aa8c4e90344d9902a44a7ad319e0141212de",
+          "source": "    async def _process_order_update(self, order_update: OrderUpdate):\n        if not order_update.client_order_id and not order_update.exchange_order_id:\n            self.logger().error(\"OrderUpdate does not contain any client_order_id or exchange_order_id\", exc_info=True)\n            return\n\n        tracked_order: Optional[InFlightOrder] = self.fetch_order(\n            order_update.client_order_id, order_update.exchange_order_id\n        )\n\n        if tracked_order:\n            if order_update.new_state == OrderState.FILLED and not tracked_order.is_done:\n                try:\n                    await asyncio.wait_for(\n                        tracked_order.wait_until_completely_filled(), timeout=self.TRADE_FILLS_WAIT_TIMEOUT\n                    )\n                except asyncio.TimeoutError:\n                    self.logger().warning(\n                        f\"The order fill updates did not arrive on time for {tracked_order.client_order_id}. \"\n                        f\"The complete update will be processed with incomplete information.\"\n                    )\n\n            previous_state: OrderState = tracked_order.current_state\n\n            updated: bool = tracked_order.update_with_order_update(order_update)\n            if updated:\n                self._trigger_order_creation(tracked_order, previous_state, order_update.new_state)\n                self._trigger_order_completion(tracked_order, order_update)\n        else:\n            lost_order = self.fetch_lost_order(\n                client_order_id=order_update.client_order_id, exchange_order_id=order_update.exchange_order_id\n            )\n            if lost_order:\n                if order_update.new_state in [OrderState.CANCELED, OrderState.FILLED, OrderState.FAILED]:\n                    # If the order officially reaches a final state after being lost it should be removed from the lost list\n                    del self._lost_orders[lost_order.client_order_id]\n            else:\n                self.logger().debug(f\"Order is not/no longer being tracked ({order_update})\")"
+        }
+      ]
+    },
+    {
+      "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+      "path": "test/hummingbot/connector/test_client_order_tracker.py",
+      "file_sha256": "4d00ede92efa5962bc022582489b53fed3ece2861f9ca8e9d3cf42f0614ea70e",
+      "git_blob": null,
+      "nodes": [
+        {
+          "name": "test_process_order_update_trigger_completed_event_and_not_fill_event",
+          "start": 526,
+          "end": 603,
+          "ast_sha256": "47000572dd4cfb2e6e8a2eb9e12324ef09e53c1c3775a290930a7d3b744c3a4c",
+          "source": "    def test_process_order_update_trigger_completed_event_and_not_fill_event(self):\n        order: InFlightOrder = InFlightOrder(\n            client_order_id=\"someClientOrderId\",\n            exchange_order_id=\"someExchangeOrderId\",\n            trading_pair=self.trading_pair,\n            order_type=OrderType.LIMIT,\n            trade_type=TradeType.BUY,\n            amount=Decimal(\"1000.0\"),\n            creation_timestamp=1640001112.0,\n            price=Decimal(\"1.0\"),\n            initial_state=OrderState.OPEN,\n        )\n        self.tracker.start_tracking_order(order)\n\n        initial_order_filled_amount = order.amount / Decimal(\"2.0\")\n        order_update_1: OrderUpdate = OrderUpdate(\n            client_order_id=order.client_order_id,\n            exchange_order_id=\"someExchangeOrderId\",\n            trading_pair=self.trading_pair,\n            update_timestamp=1,\n            new_state=OrderState.PARTIALLY_FILLED,\n        )\n\n        update_future = self.tracker.process_order_update(order_update_1)\n        self.async_run_with_timeout(update_future)\n\n        # Check order update has been successfully applied\n        updated_order: InFlightOrder = self.tracker.fetch_tracked_order(order.client_order_id)\n        self.assertEqual(updated_order.exchange_order_id, order_update_1.exchange_order_id)\n        self.assertTrue(updated_order.exchange_order_id_update_event.is_set())\n        self.assertEqual(updated_order.current_state, order_update_1.new_state)\n        self.assertTrue(updated_order.is_open)\n\n        subsequent_order_filled_amount = order.amount - initial_order_filled_amount\n        order_update_2: OrderUpdate = OrderUpdate(\n            client_order_id=order.client_order_id,\n            exchange_order_id=\"someExchangeOrderId\",\n            trading_pair=self.trading_pair,\n            update_timestamp=2,\n            new_state=OrderState.FILLED,\n        )\n\n        # Force order to not wait for filled events from TradeUpdate objects\n        order.completely_filled_event.set()\n        update_future = self.tracker.process_order_update(order_update_2)\n        self.async_run_with_timeout(update_future)\n\n        # Check order is not longer being actively tracked\n        self.assertIsNone(self.tracker.fetch_tracked_order(order.client_order_id))\n\n        cached_order: InFlightOrder = self.tracker.fetch_cached_order(order.client_order_id)\n        self.assertEqual(cached_order.current_state, order_update_2.new_state)\n        self.assertTrue(cached_order.is_done)\n\n        # Check that Logger has logged the appropriate logs\n        self.assertFalse(\n            self._is_logged(\n                \"INFO\",\n                f\"The {order.trade_type.name.upper()} order {order.client_order_id} amounting to \"\n                f\"{initial_order_filled_amount}/{order.amount} {order.base_asset} has been filled.\",\n            )\n        )\n        self.assertFalse(\n            self._is_logged(\n                \"INFO\",\n                f\"The {order.trade_type.name.upper()} order {order.client_order_id} amounting to \"\n                f\"{initial_order_filled_amount + subsequent_order_filled_amount}/{order.amount} {order.base_asset} \"\n                f\"has been filled.\",\n            )\n        )\n        self.assertTrue(\n            self._is_logged(\n                \"INFO\", f\"{order.trade_type.name.upper()} order {order.client_order_id} completely filled.\"\n            )\n        )\n\n        self.assertEqual(0, len(self.order_filled_logger.event_log))\n        self.assertEqual(1, len(self.buy_order_completed_logger.event_log))"
+        },
+        {
+          "name": "test_process_order_not_found_exceeded_limit",
+          "start": 788,
+          "end": 807,
+          "ast_sha256": "5383e7eb4c87749b978ca5f695a6771788fe61f6869a1796d3818735ee3a9530",
+          "source": "    def test_process_order_not_found_exceeded_limit(self):\n        self.tracker = ClientOrderTracker(connector=self.connector, lost_order_count_limit=1)\n\n        order: InFlightOrder = InFlightOrder(\n            client_order_id=\"someClientOrderId\",\n            exchange_order_id=\"someExchangeOrderId\",\n            trading_pair=self.trading_pair,\n            order_type=OrderType.LIMIT,\n            trade_type=TradeType.BUY,\n            amount=Decimal(\"1000.0\"),\n            creation_timestamp=1640001112.0,\n            price=Decimal(\"1.0\"),\n            initial_state=OrderState.OPEN,\n        )\n        self.tracker.start_tracking_order(order)\n\n        self.async_run_with_timeout(self.tracker.process_order_not_found(order.client_order_id))\n        self.async_run_with_timeout(self.tracker.process_order_not_found(order.client_order_id))\n\n        self.assertNotIn(order.client_order_id, self.tracker.active_orders)"
+        },
+        {
+          "name": "test_lost_orders_returned_in_all_fillable_orders",
+          "start": 959,
+          "end": 979,
+          "ast_sha256": "5caa69b3f8a588adbd07c6f148a18f67b472d7152ad2f03b4793723837c3de30",
+          "source": "    def test_lost_orders_returned_in_all_fillable_orders(self):\n        self.tracker = ClientOrderTracker(connector=self.connector, lost_order_count_limit=1)\n\n        order: InFlightOrder = InFlightOrder(\n            client_order_id=\"someClientOrderId\",\n            exchange_order_id=\"someExchangeOrderId\",\n            trading_pair=self.trading_pair,\n            order_type=OrderType.LIMIT,\n            trade_type=TradeType.BUY,\n            amount=Decimal(\"1000.0\"),\n            creation_timestamp=1640001112.0,\n            price=Decimal(\"1.0\"),\n            initial_state=OrderState.OPEN,\n        )\n        self.tracker.start_tracking_order(order)\n\n        self.async_run_with_timeout(self.tracker.process_order_not_found(order.client_order_id))\n        self.async_run_with_timeout(self.tracker.process_order_not_found(order.client_order_id))\n\n        self.assertIn(order.client_order_id, self.tracker.all_fillable_orders)\n        self.assertNotIn(order.client_order_id, self.tracker.cached_orders)"
+        }
+      ]
+    },
+    {
+      "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+      "path": "src/trader_domain/exec_machine.py",
+      "file_sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+      "git_blob": "36b2893da6f468734ecfc91b283d065c0320b283",
+      "nodes": [
+        {
+          "name": "_local",
+          "start": 343,
+          "end": 384,
+          "ast_sha256": "62063f76745671169b2f9ae147ba679e783fa92269029c65d8d3793218b083f1",
+          "source": "def _local(\n    order: OrderRecord, evidence: LocalEvidence\n) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:\n    _time(evidence.observed_mono_ns)\n    if type(evidence.action) is not LocalAction:\n        raise ValueError(\"E2_INVALID_LOCAL_ACTION\")\n    action = evidence.action\n    if action is LocalAction.TX1_COMMITTED and order.state is None:\n        return replace(order, state=OrderState.CREATED), _effect(EffectKind.HOLD_SYMBOL_LOCK)\n    if (\n        action in {LocalAction.NOT_SENT, LocalAction.RESTART_NO_TX2}\n        and order.state is OrderState.CREATED\n    ):\n        return replace(order, state=OrderState.REJECTED), _effect(\n            EffectKind.INTENT_FAILED, EffectKind.RELEASE_RESERVATION\n        )\n    if action is LocalAction.TX2_COMMITTED and order.state is OrderState.CREATED:\n        if evidence.sent_exchange_ms is None or evidence.acceptance_horizon_mono_ns is None:\n            raise ValueError(\"E2_MISSING_DISPATCH_TIMING\")\n        _time(evidence.sent_exchange_ms)\n        _time(evidence.acceptance_horizon_mono_ns)\n        return replace(\n            order,\n            state=OrderState.SENT,\n            sent_mono_ns=evidence.observed_mono_ns,\n            sent_exchange_ms=evidence.sent_exchange_ms,\n            acceptance_horizon_mono_ns=evidence.acceptance_horizon_mono_ns,\n        ), ()\n    if action is LocalAction.CANCEL_SENT and order.state in {\n        OrderState.ACKED,\n        OrderState.PARTIALLY_FILLED,\n    }:\n        return replace(order, pending_op=PendingOp.CANCEL), ()\n    if action is LocalAction.RESTART_UNRESOLVED and order.state in {\n        OrderState.SENT,\n        OrderState.ACCEPTED_PENDING,\n        OrderState.ACKED,\n        OrderState.PARTIALLY_FILLED,\n        OrderState.UNKNOWN,\n    }:\n        return _uncertain(order)\n    raise ValueError(\"E2_ILLEGAL_LOCAL_TRANSITION\")"
+        },
+        {
+          "name": "_scope",
+          "start": 387,
+          "end": 402,
+          "ast_sha256": "39f06125d007ecf1973660c892cf9c26e1ff2659fb69aebd388080a7f9d717b6",
+          "source": "def _scope[T](order: OrderRecord, evidence: OrderEvidence | ReadObservation[T]) -> None:\n    if (\n        type(evidence.scope) is not VenueScope\n        or type(evidence.key) is not InstrumentKey\n        or type(evidence.family) is not ContractFamily\n        or type(evidence.client_id) is not str\n    ):\n        raise ValueError(\"E2_SCOPE_MISMATCH\")\n    if (evidence.scope, evidence.key, evidence.family, evidence.client_id) != (\n        order.scope,\n        order.key,\n        order.family,\n        order.client_id,\n    ):\n        raise ValueError(\"E2_SCOPE_MISMATCH\")\n    _time(evidence.observed_mono_ns)"
+        },
+        {
+          "name": "_order_snapshot",
+          "start": 411,
+          "end": 425,
+          "ast_sha256": "e2e91d51aa12ffc7d8ad46723e27798566f8c60352617fa32e0d27519a7c5cec",
+          "source": "def _order_snapshot(order: OrderRecord, snapshot: VenueOrder) -> VenueOrder:\n    if type(snapshot) is not VenueOrder:\n        raise ValueError(\"E2_INVALID_SNAPSHOT\")\n    snapshot = VenueOrder.model_validate(snapshot, strict=True)\n    if (snapshot.scope, snapshot.key, snapshot.family) != (order.scope, order.key, order.family):\n        raise ValueError(\"E2_SCOPE_MISMATCH\")\n    if snapshot.client_id is not None and snapshot.client_id != order.client_id:\n        raise ValueError(\"E2_ORDER_IDENTITY_MISMATCH\")\n    if order.order_id is not None and snapshot.order_id != order.order_id:\n        raise ValueError(\"E2_ORDER_IDENTITY_MISMATCH\")\n    if snapshot.client_id is None and order.order_id != snapshot.order_id:\n        raise ValueError(\"E2_UNBOUND_ORDER\")\n    if snapshot.quantity != order.quantity:\n        raise ValueError(\"E2_QUANTITY_MISMATCH\")\n    return snapshot"
+        },
+        {
+          "name": "_native",
+          "start": 437,
+          "end": 473,
+          "ast_sha256": "c9392c29bec3d124a51821ac0a05340d8ba660a0158620a6cacb26f6831d6071",
+          "source": "def _native(order: OrderRecord, evidence: OrderEvidence) -> _Native | None:\n    if evidence.source is EvidenceSource.STREAM:\n        if type(evidence.event) is not OrderEvent or evidence.result is not None:\n            raise ValueError(\"E2_INVALID_STREAM_EVIDENCE\")\n        event = OrderEvent.model_validate(evidence.event, strict=True)\n        if event.stamp.received_mono_ns != evidence.observed_mono_ns:\n            raise ValueError(\"E2_RECEIVER_TIME_MISMATCH\")\n        if (event.stamp.scope, event.key) != (order.scope, order.key):\n            raise ValueError(\"E2_SCOPE_MISMATCH\")\n        if event.client_id is not None and event.client_id != order.client_id:\n            raise ValueError(\"E2_ORDER_IDENTITY_MISMATCH\")\n        if order.order_id is not None and event.order_id != order.order_id:\n            raise ValueError(\"E2_ORDER_IDENTITY_MISMATCH\")\n        if event.client_id is None and event.order_id != order.order_id:\n            raise ValueError(\"E2_UNBOUND_ORDER\")\n        if event.original_quantity is not None and event.original_quantity != order.quantity:\n            raise ValueError(\"E2_QUANTITY_MISMATCH\")\n        return _Native(\n            event.status,\n            event.cumulative_quantity,\n            event.order_id,\n            event.order_trade_time_ms,\n            event.expiry_reason_raw,\n        )\n    if evidence.event is not None or evidence.result is None:\n        raise ValueError(\"E2_INVALID_READ_EVIDENCE\")\n    result = _result(evidence.result)\n    if result.snapshot is None:\n        return None\n    snapshot = _order_snapshot(order, result.snapshot)\n    return _Native(\n        snapshot.status,\n        snapshot.executed_quantity,\n        snapshot.order_id,\n        snapshot.update_time_ms,\n        None,\n    )"
+        },
+        {
+          "name": "_candidate",
+          "start": 488,
+          "end": 506,
+          "ast_sha256": "7ec851eb73cf6c0433b5819fd8f920d5c1ceead0facb3fb77db66f305d69b52d",
+          "source": "def _candidate(order: OrderRecord, native: _Native) -> OrderState:\n    candidate = _STATE_OF[native.status]\n    quantity = native.quantity\n    if (quantity is not None and quantity > order.quantity) or (\n        candidate in {OrderState.ACKED, OrderState.PARTIALLY_FILLED}\n        and order.cumulative_quantity >= order.quantity\n        and quantity != order.quantity\n    ):\n        return OrderState.UNKNOWN\n    if candidate is OrderState.FILLED:\n        return candidate if quantity == order.quantity else OrderState.UNKNOWN\n    if candidate in {OrderState.ACKED, OrderState.PARTIALLY_FILLED}:\n        if quantity is not None and quantity == order.quantity:\n            return OrderState.FILLED\n        if (quantity is not None and quantity > 0) or order.cumulative_quantity > 0:\n            return OrderState.PARTIALLY_FILLED\n        if candidate is OrderState.PARTIALLY_FILLED:\n            return OrderState.UNKNOWN\n    return candidate"
+        },
+        {
+          "name": "_fills",
+          "start": 509,
+          "end": 515,
+          "ast_sha256": "2e9061b18e538d36ee1e465eb7498593fb26ee8262e017d1c434ac8281f279b8",
+          "source": "def _fills(order: OrderRecord, native: _Native) -> tuple[Decimal, tuple[OrderEffect, ...]]:\n    quantity = order.cumulative_quantity\n    if native.quantity is not None and native.quantity > quantity:\n        return native.quantity, (\n            OrderEffect(EffectKind.PROTECT_FILL, _difference(native.quantity, quantity)),\n        )\n    return quantity, ()"
+        },
+        {
+          "name": "_older",
+          "start": 518,
+          "end": 525,
+          "ast_sha256": "92861f68266b4d15fdba06ed5b274debe78f45436e75705bd194cb0055db91c3",
+          "source": "def _older(order: OrderRecord, evidence: OrderEvidence, native: _Native) -> bool:\n    previous, incoming = order.last_exchange_ms, native.exchange_ms\n    if previous is not None and incoming is not None:\n        if incoming != previous:\n            return incoming < previous\n        if order.last_source in _PRIORITY:\n            return _PRIORITY[evidence.source] < _PRIORITY[order.last_source]\n    return False"
+        },
+        {
+          "name": "_remember",
+          "start": 534,
+          "end": 565,
+          "ast_sha256": "680ad676a3d028a3c1e2b38d8d813aecd0e8280acdefc977d0390c4a7b8fbdef",
+          "source": "def _remember(\n    order: OrderRecord,\n    evidence: OrderEvidence,\n    native: _Native,\n    candidate: OrderState,\n    quantity: Decimal,\n) -> OrderRecord:\n    source, exchange_ms = order.last_source, order.last_exchange_ms\n    if native.exchange_ms is not None:\n        source, exchange_ms = evidence.source, native.exchange_ms\n    elif exchange_ms is None and (\n        source not in _PRIORITY or _PRIORITY[evidence.source] >= _PRIORITY[source]\n    ):\n        source = evidence.source\n    due = order.verification_due_mono_ns\n    if evidence.source is EvidenceSource.STREAM:\n        if due is None:\n            due = evidence.observed_mono_ns + order.settle_window_ns\n    else:\n        due = None\n    return replace(\n        order,\n        state=candidate,\n        cumulative_quantity=quantity,\n        order_id=native.order_id,\n        last_source=source,\n        last_exchange_ms=exchange_ms,\n        last_observed_mono_ns=_watermark(order, evidence.observed_mono_ns),\n        verification_due_mono_ns=due,\n        expiry_reason_raw=native.expiry_reason or order.expiry_reason_raw,\n        pending_op=PendingOp.NONE if candidate in TERMINAL else order.pending_op,\n    )"
+        },
+        {
+          "name": "_terminal_step",
+          "start": 568,
+          "end": 596,
+          "ast_sha256": "5a005a2d47d332ab2c63b05b0a11145f25f49cadbc7d5dbc61926827ac84ee25",
+          "source": "def _terminal_step(\n    order: OrderRecord,\n    quantity: Decimal,\n    evidence: OrderEvidence,\n    native: _Native,\n    candidate: OrderState,\n    effects: tuple[OrderEffect, ...],\n) -> tuple[OrderRecord, tuple[OrderEffect, ...]] | None:\n    if order.state not in TERMINAL:\n        return None\n    if order.state is not OrderState.ABSENT:\n        conflict = candidate is not order.state or quantity != order.cumulative_quantity\n        return replace(\n            order,\n            cumulative_quantity=quantity,\n            last_observed_mono_ns=_watermark(order, evidence.observed_mono_ns),\n        ), effects + (_effect(EffectKind.INCIDENT) if conflict else ())\n    if (\n        evidence.source not in {EvidenceSource.STREAM, EvidenceSource.QUERY}\n        or candidate is OrderState.UNKNOWN\n    ):\n        return replace(\n            order,\n            cumulative_quantity=quantity,\n            last_observed_mono_ns=_watermark(order, evidence.observed_mono_ns),\n        ), effects + _effect(EffectKind.INCIDENT, EffectKind.VERIFY_ORDER)\n    return _remember(order, evidence, native, candidate, quantity), effects + _effect(\n        EffectKind.ADOPT, EffectKind.INCIDENT, EffectKind.CHECK_EXCESS, EffectKind.TWO_STABLE_READS\n    )"
+        },
+        {
+          "name": "_conflicting_step",
+          "start": 599,
+          "end": 639,
+          "ast_sha256": "3d38b479467f9b53b343eb50f8b401d1ae5790dc9effc12286c0dbacf13d9f83",
+          "source": "def _conflicting_step(\n    order: OrderRecord,\n    quantity: Decimal,\n    evidence: OrderEvidence,\n    native: _Native,\n    candidate: OrderState,\n    effects: tuple[OrderEffect, ...],\n) -> tuple[OrderRecord, tuple[OrderEffect, ...]] | None:\n    if candidate is OrderState.UNKNOWN:\n        uncertain, requests = _uncertain(\n            order, quantity=quantity, observed_mono_ns=evidence.observed_mono_ns\n        )\n        return uncertain, effects + requests\n    older = _older(order, evidence, native)\n    conflict = _conflict(order, candidate, native)\n    timeless_priority = (\n        order.last_source in _PRIORITY\n        and _PRIORITY[evidence.source] < _PRIORITY[order.last_source]\n        and (native.exchange_ms is None or order.last_exchange_ms is None)\n        and candidate is not order.state\n    )\n    if not (older or conflict or timeless_priority):\n        return None\n    if quantity > order.cumulative_quantity and (older or timeless_priority):\n        # Never leave ACKED/zero-fill semantics attached to a newly observed\n        # positive fill that conflicts with a stronger/newer native watermark.\n        # Protect the delta immediately; a query resolves the contradictory state.\n        uncertain, requests = _uncertain(\n            order, quantity=quantity, observed_mono_ns=evidence.observed_mono_ns\n        )\n        return uncertain, effects + requests + _effect(EffectKind.INCIDENT)\n    if (conflict or timeless_priority) and _settled(order, evidence.observed_mono_ns):\n        uncertain, requests = _uncertain(\n            order, quantity=quantity, observed_mono_ns=evidence.observed_mono_ns\n        )\n        return uncertain, effects + requests + _effect(EffectKind.INCIDENT)\n    return replace(\n        order,\n        cumulative_quantity=quantity,\n        last_observed_mono_ns=_watermark(order, evidence.observed_mono_ns),\n    ), effects + _effect(EffectKind.VERIFY_ORDER)"
+        },
+        {
+          "name": "_native_step",
+          "start": 642,
+          "end": 674,
+          "ast_sha256": "5dd6db3914b9c2ef32b69ec6088d7c9148ba98406ce186df98c35171232010e1",
+          "source": "def _native_step(\n    order: OrderRecord, evidence: OrderEvidence, native: _Native\n) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:\n    if (\n        order.state is OrderState.FILLED\n        and native.quantity is not None\n        and native.quantity > order.quantity\n    ):\n        # O19: an inconsistent cumulative report is a reconciliation incident,\n        # not a confirmed extra fill or permission to change the terminal record.\n        return order, _effect(EffectKind.INCIDENT, EffectKind.VERIFY_ORDER)\n    quantity, effects = _fills(order, native)\n    candidate = _candidate(order, native)\n    # Keep the cumulative candidate as data until its final state is known.\n    # Every constructed OrderRecord still enforces the public state/quantity invariant.\n    terminal = _terminal_step(order, quantity, evidence, native, candidate, effects)\n    if terminal is not None:\n        return terminal\n    conflicting = _conflicting_step(order, quantity, evidence, native, candidate, effects)\n    if conflicting is not None:\n        return conflicting\n    result = _remember(order, evidence, native, candidate, quantity)\n    if order.state is OrderState.UNKNOWN:\n        effects += _effect(EffectKind.ADOPT, EffectKind.TWO_STABLE_READS)\n    if candidate in {OrderState.CANCELED, OrderState.EXPIRED, OrderState.REJECTED}:\n        if native.quantity is None:\n            effects += _effect(EffectKind.KEEP_RESERVATION, EffectKind.VERIFY_ORDER)\n        else:\n            unfilled = max(Decimal(0), _difference(order.quantity, quantity))\n            effects += (OrderEffect(EffectKind.RELEASE_UNFILLED, unfilled),)\n    if evidence.source is EvidenceSource.STREAM:\n        effects += _effect(EffectKind.VERIFY_ORDER)\n    return result, effects"
+        },
+        {
+          "name": "_without_snapshot",
+          "start": 684,
+          "end": 711,
+          "ast_sha256": "aeb020e531acdf8d35700bb4b488b00a73f38f99ae4dd5b3adddc4b89683964a",
+          "source": "def _without_snapshot(\n    order: OrderRecord, evidence: OrderEvidence\n) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:\n    if evidence.result is None:\n        raise ValueError(\"E2_MISSING_RESULT\")\n    result = _result(evidence.result)\n    if order.state in TERMINAL:\n        return order, _effect(EffectKind.INCIDENT, EffectKind.VERIFY_ORDER)\n    if order.pending_op is PendingOp.CANCEL or evidence.source is EvidenceSource.QUERY:\n        return order, _effect(EffectKind.VERIFY_ORDER)\n    outcome = result.outcome.outcome_class\n    if outcome is OutcomeClass.ACCEPTED and evidence.ack_semantics is AckSemantics.ASYNC_ACCEPT:\n        if order.state in {OrderState.SENT, OrderState.ACCEPTED_PENDING}:\n            return replace(order, state=OrderState.ACCEPTED_PENDING), _effect(\n                EffectKind.VERIFY_ORDER\n            )\n        return order, _effect(EffectKind.VERIFY_ORDER)\n    if outcome in {\n        OutcomeClass.REJECTED,\n        OutcomeClass.RETRYABLE_FAILURE,\n        OutcomeClass.AUTH_OR_CLOCK,\n        OutcomeClass.NOT_SENT,\n    } and order.state in {OrderState.SENT, OrderState.ACCEPTED_PENDING}:\n        effects = _effect(EffectKind.RELEASE_RESERVATION, EffectKind.INTENT_FAILED)\n        if result.outcome.exchange_code == _CLOCK_REFUSED:\n            effects += _effect(EffectKind.CLOCK_RESYNC)\n        return replace(order, state=OrderState.REJECTED), effects\n    return _uncertain(order)"
+        },
+        {
+          "name": "_absence_cutoff",
+          "start": 799,
+          "end": 818,
+          "ast_sha256": "74be3bb47a383bad09c8d727b92d24d3a8f7f034b2178e77449dd99bf8a55326",
+          "source": "def _absence_cutoff(order: OrderRecord, facts: AbsenceFacts) -> int | None:\n    if order.scope.segment not in BINANCE_SEGMENTS:\n        return None\n    if order.cumulative_quantity > 0:\n        return None\n    if (\n        order.sent_mono_ns is None\n        or order.acceptance_horizon_mono_ns is None\n        or order.sent_exchange_ms is None\n        or order.fills_cursor is None\n        or facts.fills_cursor != order.fills_cursor\n        or facts.all_orders_since_exchange_ms is None\n        or not _uint(facts.all_orders_since_exchange_ms)\n        or facts.all_orders_since_exchange_ms > order.sent_exchange_ms\n    ):\n        return None\n    cutoff = max(order.acceptance_horizon_mono_ns, order.sent_mono_ns + order.settle_window_ns)\n    if order.last_observed_mono_ns is not None:\n        cutoff = max(cutoff, order.last_observed_mono_ns)\n    return cutoff if facts.observed_mono_ns >= cutoff else None"
+        },
+        {
+          "name": "_two_not_found",
+          "start": 821,
+          "end": 833,
+          "ast_sha256": "eae8b2b9b6568e37905d7af256671df4196b812765f90c33493347fd2b758f0a",
+          "source": "def _two_not_found(order: OrderRecord, facts: AbsenceFacts, cutoff: int) -> bool:\n    first = _matching_read(order, facts.not_found_first, cutoff, facts.observed_mono_ns)\n    second = _matching_read(order, facts.not_found_second, cutoff, facts.observed_mono_ns)\n    return (\n        facts.not_found_second.observed_mono_ns - facts.not_found_first.observed_mono_ns\n        >= NS_PER_SECOND\n        and first.outcome.outcome_class is OutcomeClass.STATE_CONFLICT\n        and second.outcome.outcome_class is OutcomeClass.STATE_CONFLICT\n        and first.outcome.exchange_code == _NOT_FOUND\n        and second.outcome.exchange_code == _NOT_FOUND\n        and first.snapshot is None\n        and second.snapshot is None\n    )"
+        },
+        {
+          "name": "_absence_reads",
+          "start": 836,
+          "end": 854,
+          "ast_sha256": "24442407a88d59a950a5f0892ed6c31a8af35520cbcf1a0fbd61e063a14bd5c4",
+          "source": "def _absence_reads(order: OrderRecord, facts: AbsenceFacts, cutoff: int) -> bool:\n    open_orders = _matching_read(order, facts.open_orders, cutoff, facts.observed_mono_ns)\n    all_orders = _matching_read(order, facts.all_orders, cutoff, facts.observed_mono_ns)\n    trades = _matching_read(order, facts.trades, cutoff, facts.observed_mono_ns)\n    position = _matching_read(order, facts.position, cutoff, facts.observed_mono_ns)\n    if any(\n        not read.outcome.data_trustworthy for read in (open_orders, all_orders, trades, position)\n    ):\n        return False\n    open_rows, all_rows = open_orders.snapshot, all_orders.snapshot\n    trade_rows, position_row = trades.snapshot, position.snapshot\n    if open_rows is None or all_rows is None or trade_rows is None or position_row is None:\n        return False\n    return (\n        _clear_orders(order, open_rows)\n        and _clear_orders(order, all_rows)\n        and _clear_trades(order, trade_rows)\n        and _position_unchanged(order, position_row)\n    )"
+        },
+        {
+          "name": "_absence",
+          "start": 857,
+          "end": 877,
+          "ast_sha256": "bb33cdbcff2e636515a3761cef85351138d73bcf2de60db53df7f5d2b91f9809",
+          "source": "def _absence(\n    order: OrderRecord, facts: AbsenceFacts\n) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:\n    _time(facts.observed_mono_ns)\n    if order.state is not OrderState.UNKNOWN:\n        raise ValueError(\"E2_ABSENCE_REQUIRES_UNKNOWN\")\n    cutoff = _absence_cutoff(order, facts)\n    if (\n        cutoff is None\n        or not _two_not_found(order, facts, cutoff)\n        or not _absence_reads(order, facts, cutoff)\n    ):\n        return order, _effect(EffectKind.VERIFY_ORDER)\n    effects = _effect(EffectKind.INTENT_FAILED)\n    if order.client_id[:3] in _ENTRY_ROLES:\n        effects += _effect(\n            EffectKind.FREEZE_ENTRY, EffectKind.KEEP_RESERVATION, EffectKind.QUARANTINE_ENTRY\n        )\n    else:\n        effects += _effect(EffectKind.RELEASE_RESERVATION)\n    return replace(order, state=OrderState.ABSENT, pending_op=PendingOp.NONE), effects"
+        },
+        {
+          "name": "apply_evidence",
+          "start": 880,
+          "end": 916,
+          "ast_sha256": "d8847a9167db59f442199b8b1148526bfae5f578bd7c58a61eec6dd71306eb61",
+          "source": "def apply_evidence(\n    order: OrderRecord, evidence: Evidence\n) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:\n    \"\"\"Apply one table-derived fact and return DATA effects; never send or mutate.\n\n    UNKNOWN enum/data uncertainty never becomes a successful native fact. O17\n    requires every structured observation; the Binance negative code is not an\n    absence policy for other venues. Only O18 may leave terminal ABSENT. Terminal\n    conflicts still preserve a newly observed positive fill delta for protection.\n    \"\"\"\n    if type(order) is not OrderRecord:\n        raise ValueError(\"E2_INVALID_ORDER\")\n    try:\n        order = replace(order)\n        if type(evidence) is LocalEvidence:\n            return _local(order, evidence)\n        if type(evidence) is OrderEvidence:\n            return _order_evidence(order, evidence)\n        if type(evidence) is AbsenceFacts:\n            return _absence(order, evidence)\n        if type(evidence) is TimerEvidence:\n            _time(evidence.observed_mono_ns)\n            if (\n                order.state not in TERMINAL\n                and order.verification_due_mono_ns is not None\n                and evidence.observed_mono_ns >= order.verification_due_mono_ns\n            ):\n                return _uncertain(order)\n            return order, ()\n    except ValueError as error:\n        if type(error) is ValueError:\n            raise\n        # Domain validators may expose a ValueError subtype; E2 imports no validator library.\n        raise ValueError(\"E2_INVALID_EVIDENCE\") from None\n    except (TypeError, AttributeError):\n        raise ValueError(\"E2_INVALID_EVIDENCE\") from None\n    raise ValueError(\"E2_INVALID_EVIDENCE\")"
+        }
+      ]
+    },
+    {
+      "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+      "path": "tests/unit/execution/test_order_table.py",
+      "file_sha256": "2cd9d4d24391f64f5758ebdd23ba6cd6b7b43f89211bdb849383503d2cebd7ec",
+      "git_blob": "4b853a784cc2bff5805c5a285a839bccdb4009cf",
+      "nodes": [
+        {
+          "name": "test_o2_local_refusal_or_restart_without_tx2_is_not_sent",
+          "start": 155,
+          "end": 162,
+          "ast_sha256": "c696ee2d79669dc6c5594fd433f115e242ae795e689eb082ce76af487ce5f2c6",
+          "source": "@pytest.mark.parametrize(\n    \"action\", [machine.LocalAction.NOT_SENT, machine.LocalAction.RESTART_NO_TX2]\n)\ndef test_o2_local_refusal_or_restart_without_tx2_is_not_sent(action: machine.LocalAction) -> None:\n    changed, effects = machine.apply_evidence(order(S.CREATED), machine.LocalEvidence(action, NOW))\n    assert changed.state is S.REJECTED\n    assert E.INTENT_FAILED in kinds(effects)\n    assert E.RELEASE_RESERVATION in kinds(effects)"
+        },
+        {
+          "name": "test_o4_native_new_acknowledges_but_does_not_fill",
+          "start": 177,
+          "end": 184,
+          "ast_sha256": "18eac8bc1256d372c41034b2761c19fbe36d9d1839764b1cc4f65ab89fb455ea",
+          "source": "@pytest.mark.parametrize(\"source\", [R.REST, R.STREAM, R.QUERY])\ndef test_o4_native_new_acknowledges_but_does_not_fill(source: machine.EvidenceSource) -> None:\n    own = order()\n    changed, effects = machine.apply_evidence(own, native(own, source=source))\n    assert changed.state is S.ACKED\n    assert changed.cumulative_quantity == D(0)\n    assert E.PROTECT_FILL not in kinds(effects)\n    assert (E.VERIFY_ORDER in kinds(effects)) is (source is R.STREAM)"
+        },
+        {
+          "name": "test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta",
+          "start": 187,
+          "end": 200,
+          "ast_sha256": "9a814ff5d51306f9eb13d1a3311d70432c4ae6740ad1298adcb5534b4b375bfd",
+          "source": "@pytest.mark.parametrize((\"quantity\", \"expected\"), [(D(3), S.PARTIALLY_FILLED), (D(10), S.FILLED)])\ndef test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta(\n    quantity: Decimal,\n    expected: machine.OrderState,\n) -> None:\n    own = order(S.PARTIALLY_FILLED, cumulative_quantity=D(1))\n    status = OrderStatus.FILLED if quantity == D(10) else OrderStatus.PARTIALLY_FILLED\n    changed, effects = machine.apply_evidence(own, native(own, status, quantity))\n    assert changed.state is expected\n    assert changed.cumulative_quantity == quantity\n    assert effects[0] == machine.OrderEffect(E.PROTECT_FILL, quantity - D(1))\n    duplicate, repeated = machine.apply_evidence(changed, native(changed, status, quantity))\n    assert duplicate.cumulative_quantity == quantity\n    assert E.PROTECT_FILL not in kinds(repeated)"
+        },
+        {
+          "name": "test_o9_indeterminate_and_state_conflict_freeze_without_reservation_release",
+          "start": 223,
+          "end": 234,
+          "ast_sha256": "1336297120d4f371cae1b03872a87e8a3fca4a250ca9a7fdbd1e1627e08b1839",
+          "source": "@pytest.mark.parametrize(\n    (\"code\", \"status\"), [(-1006, 503), (-1007, 503), (-5028, 503), (-4116, 400)]\n)\ndef test_o9_indeterminate_and_state_conflict_freeze_without_reservation_release(\n    code: int, status: int\n) -> None:\n    own = order()\n    changed, effects = machine.apply_evidence(own, outcome(own, code, status=status))\n    assert changed.state is S.UNKNOWN\n    assert E.FREEZE_ENTRY in kinds(effects)\n    assert E.KEEP_RESERVATION in kinds(effects)\n    assert E.RELEASE_RESERVATION not in kinds(effects)"
+        },
+        {
+          "name": "test_o10_cancel_records_pending_without_changing_native_order_state",
+          "start": 237,
+          "end": 244,
+          "ast_sha256": "14ca5c25397e4920550399872bdf98e1091a928f7170553ad084e7c0b263f777",
+          "source": "def test_o10_cancel_records_pending_without_changing_native_order_state() -> None:\n    own = order(S.ACKED)\n    changed, effects = machine.apply_evidence(\n        own, machine.LocalEvidence(machine.LocalAction.CANCEL_SENT, NOW)\n    )\n    assert changed.state is S.ACKED\n    assert changed.pending_op is machine.PendingOp.CANCEL\n    assert effects == ()"
+        },
+        {
+          "name": "test_o11_o12_fill_wins_cancel_race_and_terminal_cancel_keeps_executed_quantity",
+          "start": 247,
+          "end": 256,
+          "ast_sha256": "4f395ffcd49b2aa0766b51cec8281abce3eaab9fa12be7030eaa2a3dfcce361d",
+          "source": "def test_o11_o12_fill_wins_cancel_race_and_terminal_cancel_keeps_executed_quantity() -> None:\n    own = order(S.PARTIALLY_FILLED, cumulative_quantity=D(2), pending_op=machine.PendingOp.CANCEL)\n    filled, fill_effects = machine.apply_evidence(own, native(own, OrderStatus.FILLED, D(10)))\n    assert filled.state is S.FILLED\n    assert filled.pending_op is machine.PendingOp.NONE\n    assert machine.OrderEffect(E.PROTECT_FILL, D(8)) in fill_effects\n    canceled, cancel_effects = machine.apply_evidence(own, native(own, OrderStatus.CANCELED, D(3)))\n    assert canceled.state is S.CANCELED\n    assert canceled.cumulative_quantity == D(3)\n    assert machine.OrderEffect(E.RELEASE_UNFILLED, D(7)) in cancel_effects"
+        },
+        {
+          "name": "test_o13_unknown_cancel_result_never_infers_cancel_or_absence",
+          "start": 259,
+          "end": 265,
+          "ast_sha256": "ae44c23138352af840657acce76a61d178217a4af979d14434014a991113edc9",
+          "source": "@pytest.mark.parametrize(\"code\", [-2011, -2013])\ndef test_o13_unknown_cancel_result_never_infers_cancel_or_absence(code: int) -> None:\n    own = order(S.ACKED, pending_op=machine.PendingOp.CANCEL)\n    changed, effects = machine.apply_evidence(own, outcome(own, code))\n    assert changed.state is S.ACKED\n    assert changed.pending_op is machine.PendingOp.CANCEL\n    assert kinds(effects) == (E.VERIFY_ORDER,)"
+        },
+        {
+          "name": "test_o18_late_absent_order_is_adopted_protected_and_incident_marked",
+          "start": 306,
+          "end": 313,
+          "ast_sha256": "e3b9cdb6f22aa9e325b3c777a54ffa2cc3cfd3766abb657825f39d5a78e8896a",
+          "source": "def test_o18_late_absent_order_is_adopted_protected_and_incident_marked() -> None:\n    own = order(S.ABSENT)\n    changed, effects = machine.apply_evidence(own, native(own, OrderStatus.FILLED, D(10)))\n    assert changed.state is S.FILLED\n    assert machine.OrderEffect(E.PROTECT_FILL, D(10)) in effects\n    assert E.ADOPT in kinds(effects)\n    assert E.INCIDENT in kinds(effects)\n    assert E.CHECK_EXCESS in kinds(effects)"
+        },
+        {
+          "name": "test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection",
+          "start": 316,
+          "end": 332,
+          "ast_sha256": "645470280180ff17e9c84a141f7d98775eaf5c6b938427c1208e8276283e34f7",
+          "source": "@pytest.mark.parametrize(\"terminal\", [S.FILLED, S.CANCELED, S.EXPIRED, S.REJECTED])\ndef test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection(\n    terminal: machine.OrderState,\n) -> None:\n    prior = D(10) if terminal is S.FILLED else D(2)\n    reported = D(10) if terminal is S.FILLED else D(3)\n    own = order(terminal, cumulative_quantity=prior)\n    changed, effects = machine.apply_evidence(\n        own, native(own, OrderStatus.NEW, reported, source=R.STREAM)\n    )\n    assert changed.state is terminal\n    assert changed.cumulative_quantity == reported\n    if terminal is S.FILLED:\n        assert E.PROTECT_FILL not in kinds(effects)\n    else:\n        assert machine.OrderEffect(E.PROTECT_FILL, D(1)) in effects\n        assert E.INCIDENT in kinds(effects)"
+        },
+        {
+          "name": "test_provisional_stream_deadline_is_not_extended_by_more_stream_events",
+          "start": 352,
+          "end": 363,
+          "ast_sha256": "fa7ba2ca771fac429ae1f7c0c586d3120623b1a977c2e6715f351ec8479cefa4",
+          "source": "def test_provisional_stream_deadline_is_not_extended_by_more_stream_events() -> None:\n    own = order()\n    first, _ = machine.apply_evidence(own, native(own, source=R.STREAM, observed=SENT))\n    assert first.verification_due_mono_ns == HORIZON\n    second, _ = machine.apply_evidence(\n        first, native(first, source=R.STREAM, observed=SENT + 1, exchange_ms=EXCHANGE_MS + 1)\n    )\n    assert second.verification_due_mono_ns == HORIZON\n    before, _ = machine.apply_evidence(second, machine.TimerEvidence(HORIZON - 1))\n    assert before.state is S.ACKED\n    expired, _ = machine.apply_evidence(second, machine.TimerEvidence(HORIZON))\n    assert expired.state is S.UNKNOWN"
+        },
+        {
+          "name": "test_q_r_s_priority_applies_at_equal_native_order_time",
+          "start": 366,
+          "end": 377,
+          "ast_sha256": "72fb7bce2aac46faeb1db5c758b5a78dd5225e1ea0bdd6ed43c8d11fa1985568",
+          "source": "@pytest.mark.parametrize(\n    (\"strong\", \"weak\"), [(R.QUERY, R.REST), (R.QUERY, R.STREAM), (R.REST, R.STREAM)]\n)\ndef test_q_r_s_priority_applies_at_equal_native_order_time(\n    strong: machine.EvidenceSource, weak: machine.EvidenceSource\n) -> None:\n    own = order()\n    stronger, _ = machine.apply_evidence(own, native(own, source=strong))\n    changed, _ = machine.apply_evidence(\n        stronger, native(stronger, OrderStatus.CANCELED, D(0), source=weak)\n    )\n    assert changed.state is S.ACKED"
+        },
+        {
+          "name": "test_scope_family_client_and_native_identity_mismatches_refuse",
+          "start": 448,
+          "end": 463,
+          "ast_sha256": "62376dddd7ec1f9b556a0a450a27226ffc443860caa43ca9f4606ea868d24fe1",
+          "source": "def test_scope_family_client_and_native_identity_mismatches_refuse() -> None:\n    own = order()\n    evidence = native(own)\n    wrong_family = replace(evidence, family=ContractFamily.COIN_M_DELIVERY)\n    wrong_client = replace(evidence, client_id=OTHER_CID)\n    for mismatch in (wrong_family, wrong_client):\n        with pytest.raises(ValueError, match=\"E2_SCOPE_MISMATCH\"):\n            machine.apply_evidence(own, mismatch)\n    bad_snapshot = snapshot(own, client_id=OTHER_CID)\n    with pytest.raises(ValueError, match=\"E2_ORDER_IDENTITY_MISMATCH\"):\n        machine.apply_evidence(\n            own,\n            replace(\n                evidence, result=VenueResult(classify_read_outcome(http_status=200), bad_snapshot)\n            ),\n        )"
+        },
+        {
+          "name": "test_absence_does_not_borrow_binance_not_found_for_other_venues",
+          "start": 466,
+          "end": 476,
+          "ast_sha256": "9750f8385d1ac9870730c020569c7e8346574094907a46076131dd33faa80887",
+          "source": "def test_absence_does_not_borrow_binance_not_found_for_other_venues() -> None:\n    other_scope = scope(ContractVenue.BYBIT_LINEAR)\n    own = order(\n        S.UNKNOWN,\n        scope=other_scope,\n        key=InstrumentKey(other_scope.segment, \"BTCUSDT\"),\n        pre_dispatch_position=position(other_scope),\n    )\n    changed, effects = machine.apply_evidence(own, absence(own))\n    assert changed.state is S.UNKNOWN\n    assert kinds(effects) == (E.VERIFY_ORDER,)"
+        },
+        {
+          "name": "test_missing_coverage_or_cursor_never_proves_absence",
+          "start": 490,
+          "end": 495,
+          "ast_sha256": "7c2d326d0d4cff14087728863b42229f7962a1040e691f1d18bbbf532a3a4752",
+          "source": "@pytest.mark.parametrize(\"field\", [\"fills_cursor\", \"all_orders_since_exchange_ms\"])\ndef test_missing_coverage_or_cursor_never_proves_absence(field: str) -> None:\n    own = order(S.UNKNOWN)\n    changes = {field: None}\n    changed, _ = machine.apply_evidence(own, absence(own, **changes))\n    assert changed.state is S.UNKNOWN"
+        },
+        {
+          "name": "test_absence_requires_horizon_and_two_distinct_reads_at_least_one_second_apart",
+          "start": 498,
+          "end": 513,
+          "ast_sha256": "df090d0520c70caa6fb71118e4a9a514774f1cf12b82b73b20fb53ab56a93ce5",
+          "source": "def test_absence_requires_horizon_and_two_distinct_reads_at_least_one_second_apart() -> None:\n    own = order(S.UNKNOWN)\n    facts = absence(own)\n    too_close = replace(\n        facts, not_found_second=replace(facts.not_found_second, observed_mono_ns=READ2 - 1)\n    )\n    changed, _ = machine.apply_evidence(own, too_close)\n    assert changed.state is S.UNKNOWN\n    no_horizon = replace(own, acceptance_horizon_mono_ns=NOW + 1)\n    changed, _ = machine.apply_evidence(no_horizon, facts)\n    assert changed.state is S.UNKNOWN\n    early_read = replace(\n        facts, not_found_first=replace(facts.not_found_first, observed_mono_ns=HORIZON - 1)\n    )\n    with pytest.raises(ValueError, match=\"E2_STALE_ABSENCE_READ\"):\n        machine.apply_evidence(own, early_read)"
+        },
+        {
+          "name": "test_older_positive_fill_is_protected_while_conflicting_state_stays_unknown",
+          "start": 608,
+          "end": 624,
+          "ast_sha256": "f1e62157a36160519315abbf89a8106037c5dd5710e2dc4b475b0a05843b317a",
+          "source": "def test_older_positive_fill_is_protected_while_conflicting_state_stays_unknown() -> None:\n    own = order()\n    confirmed, _ = machine.apply_evidence(own, native(own, source=R.QUERY))\n    changed, effects = machine.apply_evidence(\n        confirmed,\n        native(\n            confirmed,\n            OrderStatus.PARTIALLY_FILLED,\n            D(3),\n            source=R.STREAM,\n            exchange_ms=EXCHANGE_MS - 1,\n        ),\n    )\n    assert changed.state is S.UNKNOWN\n    assert changed.cumulative_quantity == D(3)\n    assert machine.OrderEffect(E.PROTECT_FILL, D(3)) in effects\n    assert E.INCIDENT in kinds(effects)"
+        },
+        {
+          "name": "test_untimed_compatible_stream_does_not_erase_stronger_query_provenance",
+          "start": 627,
+          "end": 639,
+          "ast_sha256": "2ddef903cda3a3cafa0ccd59e1194b658027c04c0bd453aa14e5e2679750145f",
+          "source": "def test_untimed_compatible_stream_does_not_erase_stronger_query_provenance() -> None:\n    own = order()\n    queried, _ = machine.apply_evidence(own, native(own, source=R.QUERY, exchange_ms=None))\n    corroborated, _ = machine.apply_evidence(\n        queried, native(queried, source=R.STREAM, exchange_ms=None)\n    )\n    assert corroborated.last_source is R.QUERY\n    changed, effects = machine.apply_evidence(\n        corroborated,\n        native(corroborated, OrderStatus.CANCELED, D(0), source=R.REST, exchange_ms=None),\n    )\n    assert changed.state is S.ACKED\n    assert E.VERIFY_ORDER in kinds(effects)"
+        }
+      ]
+    },
+    {
+      "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+      "path": "tests/unit/adapters/binance/test_parse_trade.py",
+      "file_sha256": "17b23b240a207fced47038a0a4fb5049fe4233bf1ba34d69f1423963e34f3fd6",
+      "git_blob": "8cebe2f0be06c4c2e75a1d24c7509aeb67b573df",
+      "nodes": [
+        {
+          "name": "test_place_average_and_executed_quantity_are_not_a_fill_snapshot",
+          "start": 52,
+          "end": 65,
+          "ast_sha256": "fdaaa309c1db66f6dc16eb21c8e666ff7323e86ccb85b0b0e52b0c6e97d1d4a1",
+          "source": "def test_place_average_and_executed_quantity_are_not_a_fill_snapshot() -> None:\n    # Synthetic wire DATA only; not a real SENT receipt or authentication proof.\n    sent = SentAnswer(\n        status=200,\n        rate_headers={},\n        body='{\"orderId\":123,\"status\":\"NEW\",\"avgPrice\":\"999999\",\"executedQty\":\"10\"}',\n        sign_ts=1,\n    )\n    data = replace(refusal(), outcome=GateOutcomeKind.SENT, refusal=None, sent=sent)\n    result = classify_gate_reply(ContractVenue.USD_M, data, request_id=\"SYNTHETIC_E8\")\n    assert result.outcome_class is OutcomeClass.ACCEPTED\n    assert not hasattr(result, \"average_price\")\n    assert not hasattr(result, \"executed_quantity\")\n    assert not hasattr(result, \"snapshot\")"
+        }
+      ]
+    },
+    {
+      "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+      "path": "hummingbot/core/data_type/in_flight_order.py",
+      "file_sha256": "f0985f713ec63292d72c924853dd7746fae26ff3daa4593e087cc33756174f45",
+      "git_blob": null,
+      "nodes": [
+        {
+          "name": "get_exchange_order_id",
+          "start": 299,
+          "end": 303,
+          "ast_sha256": "ac4ecb8cf3e7910fea34b86e76fd65759d6e0afcaade122bcbc65519e8a13f84",
+          "source": "    async def get_exchange_order_id(self):\n        if self.exchange_order_id is None:\n            async with timeout(GET_EX_ORDER_ID_TIMEOUT):\n                await self.exchange_order_id_update_event.wait()\n        return self.exchange_order_id"
+        },
+        {
+          "name": "update_with_order_update",
+          "start": 327,
+          "end": 349,
+          "ast_sha256": "6425598275b1938ee4411d73fbff00f8fd2ce61550a4ff47dc0784f2cb7fadab",
+          "source": "    def update_with_order_update(self, order_update: OrderUpdate) -> bool:\n        \"\"\"\n        Updates the in flight order with an order update (from REST API or WS API)\n        return: True if the order gets updated otherwise False\n        \"\"\"\n        if (order_update.client_order_id != self.client_order_id\n                and order_update.exchange_order_id != self.exchange_order_id):\n            return False\n\n        prev_data = (self.exchange_order_id, self.current_state)\n\n        if self.exchange_order_id is None and order_update.exchange_order_id is not None:\n            self.update_exchange_order_id(order_update.exchange_order_id)\n\n        self.current_state = order_update.new_state\n        self.check_processed_by_exchange_condition()\n\n        updated: bool = prev_data != (self.exchange_order_id, self.current_state)\n\n        if updated:\n            self.last_update_timestamp = order_update.update_timestamp\n\n        return updated"
+        },
+        {
+          "name": "update_with_trade_update",
+          "start": 351,
+          "end": 371,
+          "ast_sha256": "2ff3ef7f9f744d0413f37acdbce54d36ee4b0f0712dad89002961064b0978d8b",
+          "source": "    def update_with_trade_update(self, trade_update: TradeUpdate) -> bool:\n        \"\"\"\n        Updates the in flight order with a trade update (from REST API or WS API)\n        :return: True if the order gets updated otherwise False\n        \"\"\"\n        trade_id: str = trade_update.trade_id\n\n        if (trade_id in self.order_fills\n                or (self.client_order_id != trade_update.client_order_id\n                    and self.exchange_order_id != trade_update.exchange_order_id)):\n            return False\n\n        self.order_fills[trade_id] = trade_update\n\n        self.executed_amount_base += trade_update.fill_base_amount\n        self.executed_amount_quote += trade_update.fill_quote_amount\n\n        self.last_update_timestamp = trade_update.fill_timestamp\n        self.check_filled_condition()\n\n        return True"
+        }
+      ]
+    },
+    {
+      "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+      "path": "test/hummingbot/core/data_type/test_in_flight_order.py",
+      "file_sha256": "3cd837b25afdd27a486dd17741548c0342009bb0fa59b4d8770a46c8f51d6dd0",
+      "git_blob": null,
+      "nodes": [
+        {
+          "name": "test_update_with_order_update_client_order_id_mismatch",
+          "start": 456,
+          "end": 478,
+          "ast_sha256": "753145763bfd60836b763272bbe60157daf1b6d13eca4a5a15af10aa358773bd",
+          "source": "    def test_update_with_order_update_client_order_id_mismatch(self):\n        order: InFlightOrder = InFlightOrder(\n            client_order_id=self.client_order_id,\n            trading_pair=self.trading_pair,\n            order_type=OrderType.LIMIT,\n            trade_type=TradeType.BUY,\n            amount=Decimal(\"1000.0\"),\n            creation_timestamp=1640001112.0,\n            price=Decimal(\"1.0\"),\n        )\n\n        mismatch_order_update: OrderUpdate = OrderUpdate(\n            client_order_id=\"mismatchClientOrderId\",\n            exchange_order_id=\"mismatchExchangeOrderId\",\n            trading_pair=self.trading_pair,\n            update_timestamp=1,\n            new_state=OrderState.OPEN,\n        )\n\n        self.assertFalse(order.update_with_order_update(mismatch_order_update))\n        self.assertEqual(Decimal(\"0\"), order.executed_amount_base)\n        self.assertEqual(Decimal(\"0\"), order.executed_amount_quote)\n        self.assertEqual(order.creation_timestamp, order.last_update_timestamp)"
+        },
+        {
+          "name": "test_update_with_trade_update_duplicate_trade_update",
+          "start": 603,
+          "end": 635,
+          "ast_sha256": "07dc7a356e34e3e1ea088863a2c07e6256a8eef8bd4c22868a5481fb931695a1",
+          "source": "    def test_update_with_trade_update_duplicate_trade_update(self):\n        order: InFlightOrder = InFlightOrder(\n            client_order_id=self.client_order_id,\n            trading_pair=self.trading_pair,\n            order_type=OrderType.LIMIT,\n            trade_type=TradeType.BUY,\n            amount=Decimal(\"1000.0\"),\n            creation_timestamp=1640001112.0,\n            price=Decimal(\"1.0\"),\n        )\n\n        trade_update: TradeUpdate = TradeUpdate(\n            trade_id=\"someTradeId\",\n            client_order_id=self.client_order_id,\n            exchange_order_id=self.exchange_order_id,\n            trading_pair=self.trading_pair,\n            fill_price=Decimal(\"1.0\"),\n            fill_base_amount=Decimal(\"500.0\"),\n            fill_quote_amount=Decimal(\"500.0\"),\n            fee=AddedToCostTradeFee(\n                flat_fees=[TokenAmount(token=self.quote_asset, amount=self.trade_fee_percent * Decimal(\"500.0\"))]),\n            fill_timestamp=1,\n        )\n\n        self.assertTrue(order.update_with_trade_update(trade_update))\n        self.assertEqual(order.executed_amount_base, trade_update.fill_base_amount)\n        self.assertEqual(order.executed_amount_quote, trade_update.fill_quote_amount)\n        self.assertEqual(order.last_update_timestamp, trade_update.fill_timestamp)\n        self.assertEqual(1, len(order.order_fills))\n        self.assertIn(trade_update.trade_id, order.order_fills)\n\n        # Ignores duplicate trade update\n        self.assertFalse(order.update_with_trade_update(trade_update))"
+        },
+        {
+          "name": "test_update_with_trade_update_multiple_trade_updates",
+          "start": 637,
+          "end": 701,
+          "ast_sha256": "0c5941e4438632965c565b83f2d7d8dc6d577db87b4fee241e74ed1691d9e0d9",
+          "source": "    def test_update_with_trade_update_multiple_trade_updates(self):\n        order: InFlightOrder = InFlightOrder(\n            client_order_id=self.client_order_id,\n            trading_pair=self.trading_pair,\n            order_type=OrderType.LIMIT,\n            trade_type=TradeType.BUY,\n            amount=Decimal(\"1000.0\"),\n            creation_timestamp=1640001112.0,\n            price=Decimal(\"1.0\"),\n        )\n\n        initial_fill_price: Decimal = Decimal(\"0.5\")\n        initial_fill_amount: Decimal = Decimal(\"500.0\")\n        trade_update_1: TradeUpdate = TradeUpdate(\n            trade_id=\"someTradeId_1\",\n            client_order_id=self.client_order_id,\n            exchange_order_id=self.exchange_order_id,\n            trading_pair=self.trading_pair,\n            fill_price=initial_fill_price,\n            fill_base_amount=initial_fill_amount,\n            fill_quote_amount=initial_fill_price * initial_fill_amount,\n            fee=AddedToCostTradeFee(\n                flat_fees=[TokenAmount(token=self.quote_asset, amount=self.trade_fee_percent * initial_fill_amount)]),\n            fill_timestamp=1,\n        )\n\n        subsequent_fill_price: Decimal = Decimal(\"1.0\")\n        subsequent_fill_amount: Decimal = Decimal(\"500.0\")\n        trade_update_2: TradeUpdate = TradeUpdate(\n            trade_id=\"someTradeId_2\",\n            client_order_id=self.client_order_id,\n            exchange_order_id=self.exchange_order_id,\n            trading_pair=self.trading_pair,\n            fill_price=subsequent_fill_price,\n            fill_base_amount=subsequent_fill_amount,\n            fill_quote_amount=subsequent_fill_price * subsequent_fill_amount,\n            fee=AddedToCostTradeFee(\n                flat_fees=[TokenAmount(token=self.quote_asset, amount=self.trade_fee_percent * subsequent_fill_amount)]),\n            fill_timestamp=2,\n        )\n\n        self.assertTrue(order.update_with_trade_update(trade_update_1))\n        self.assertIn(trade_update_1.trade_id, order.order_fills)\n        self.assertEqual(order.executed_amount_base, trade_update_1.fill_base_amount)\n        self.assertEqual(order.executed_amount_quote, trade_update_1.fill_quote_amount)\n        self.assertEqual(order.last_update_timestamp, trade_update_1.fill_timestamp)\n        self.assertEqual(1, len(order.order_fills))\n\n        self.assertTrue(order.is_open)\n\n        self.assertTrue(order.update_with_trade_update(trade_update_2))\n        self.assertIn(trade_update_2.trade_id, order.order_fills)\n        self.assertEqual(order.executed_amount_base, order.amount)\n        self.assertEqual(\n            order.executed_amount_quote, trade_update_1.fill_quote_amount + trade_update_2.fill_quote_amount\n        )\n        self.assertEqual(order.last_update_timestamp, trade_update_2.fill_timestamp)\n        self.assertEqual(2, len(order.order_fills))\n        self.assertEqual(\n            order.average_executed_price,\n            (trade_update_1.fill_quote_amount + trade_update_2.fill_quote_amount) / order.amount,\n        )\n\n        self.assertTrue(order.is_filled)\n        self.assertEqual(order.current_state, OrderState.PENDING_CREATE)"
+        }
+      ]
+    },
+    {
+      "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+      "path": "tests/unit/execution/test_oms_fills.py",
+      "file_sha256": "65142ed7ba4088de9672f842060ed956f473baffbdb6f24a7d70e9a4ac34d082",
+      "git_blob": "c4935e69e0c4a00bd9e32c7be992eb35624fa81f",
+      "nodes": [
+        {
+          "name": "test_partial_fill_commits_order_fill_ledger_audit_and_outbox",
+          "start": 154,
+          "end": 178,
+          "ast_sha256": "2e3c8e13648608b36837e204ec93d9b1e98acd2d11d5e46b6fd9cf81c212876e",
+          "source": "def test_partial_fill_commits_order_fill_ledger_audit_and_outbox(tmp_path: Path) -> None:\n    with fill_rig(tmp_path) as current:\n        before_audit = audit_head(current)\n        before_outbox = outbox(current)\n        result = current.oms.fill(current.dispatch.key, current.order, fill_evidence(current))\n        assert result.order.state is OrderState.PARTIALLY_FILLED\n        assert result.ledger.revision == 3\n        assert result.effects[0].quantity == Decimal(\"0.4\")\n        row = stored_order(current)\n        assert row.state == OrderState.PARTIALLY_FILLED.value\n        assert row.revision == 3\n        assert row.cum_qty == Decimal(\"0.4\")\n        assert row.avg_price == Decimal(\"100.05\")\n        assert row.terminal_unfilled_qty is None\n        assert fill_count(current) == 1\n        assert evidence_count(current) == 1\n        reservation = risk_row(current)\n        assert reservation.state == \"DISPATCHED\"\n        assert reservation.filled_quantity == Decimal(\"0.4\")\n        assert reservation.retained_quantity == Decimal(1)\n        assert reservation_snapshot(current)[\"ledger_revision\"] == 3\n        assert audit_head(current).sequence == before_audit.sequence + 4\n        after_outbox = outbox(current)\n        assert len(after_outbox) == len(before_outbox) + 1\n        assert after_outbox[-1].kind == \"ORDER_PARTIAL_FILL\""
+        },
+        {
+          "name": "test_identical_fill_does_not_duplicate_any_effect",
+          "start": 201,
+          "end": 216,
+          "ast_sha256": "4988f7eef15e65fc53c31878f27faaff6511d9c2b89923b2cba5eb76b355af6a",
+          "source": "def test_identical_fill_does_not_duplicate_any_effect(tmp_path: Path) -> None:\n    with fill_rig(tmp_path) as current:\n        evidence = fill_evidence(current)\n        first = current.oms.fill(current.dispatch.key, current.order, evidence)\n        revision = stored_order(current).revision\n        before_audit = audit_head(current)\n        before_outbox = outbox(current)\n        second = current.oms.fill(current.dispatch.key, current.order, evidence)\n        assert second.duplicate\n        assert second.order == first.order\n        assert second.ledger.revision == 3\n        assert stored_order(current).revision == revision\n        assert audit_head(current) == before_audit\n        assert outbox(current) == before_outbox\n        assert fill_count(current) == 1\n        assert evidence_count(current) == 1"
+        },
+        {
+          "name": "test_existing_native_trade_id_conflict_rolls_back",
+          "start": 219,
+          "end": 251,
+          "ast_sha256": "a1a766f80be1fb48daf1b5b13498baa23ab5db0d85da1108bf34f1ccaeddcf30",
+          "source": "def test_existing_native_trade_id_conflict_rolls_back(tmp_path: Path) -> None:\n    with fill_rig(tmp_path) as current:\n        first = current.oms.fill(current.dispatch.key, current.order, fill_evidence(current))\n        latest = replace(current, order=first.order)\n        before_revision = stored_order(current).revision\n        before_audit = audit_head(current)\n        before_outbox = outbox(current)\n        conflicting = native(\n            latest.order,\n            OrderStatus.PARTIALLY_FILLED,\n            Decimal(\"0.8\"),\n            source=EvidenceSource.STREAM,\n            observed=13_000_000_000,\n        )\n        assert conflicting.event is not None\n        conflicting = replace(\n            conflicting,\n            event=event_copy(\n                conflicting.event,\n                last_quantity=Decimal(\"0.4\"),\n                last_price=Decimal(\"100.1\"),\n                trade_id=\"trade-001\",\n                order_trade_time_ms=1101,\n            ),\n        )\n        with pytest.raises(OmsConflictError, match=\"FILL_ID_CONFLICT\"):\n            current.oms.fill(current.dispatch.key, latest.order, conflicting)\n        assert stored_order(current).revision == before_revision\n        assert audit_head(current) == before_audit\n        assert outbox(current) == before_outbox\n        assert evidence_count(current) == 1\n        assert fill_count(current) == 1\n        assert risk_row(current).filled_quantity == Decimal(\"0.4\")"
+        },
+        {
+          "name": "test_aggregate_rest_evidence_is_not_synthesized_into_a_fill",
+          "start": 269,
+          "end": 276,
+          "ast_sha256": "255e6cdf961c57c98440457d8f05502cbcf45283fcac58ef361b83e261962ae3",
+          "source": "def test_aggregate_rest_evidence_is_not_synthesized_into_a_fill(tmp_path: Path) -> None:\n    with fill_rig(tmp_path) as current:\n        evidence = native(current.order, OrderStatus.PARTIALLY_FILLED, Decimal(\"0.4\"))\n        with pytest.raises(OmsEffectError):\n            current.oms.fill(current.dispatch.key, current.order, evidence)\n        assert stored_order(current).state == OrderState.SENT.value\n        assert evidence_count(current) == 0\n        assert fill_count(current) == 0"
+        },
+        {
+          "name": "test_same_native_trade_with_later_receive_stamp_is_idempotent",
+          "start": 349,
+          "end": 369,
+          "ast_sha256": "a8a5508a7df5fdfa8b42626c403a1fb8daf3c0ae966f650d5bfec6c62bdc06ca",
+          "source": "def test_same_native_trade_with_later_receive_stamp_is_idempotent(tmp_path: Path) -> None:\n    with fill_rig(tmp_path) as current:\n        first = current.oms.fill(current.dispatch.key, current.order, fill_evidence(current))\n        latest = replace(current, order=first.order)\n        before_order, before_audit, before_outbox = (\n            stored_order(current),\n            audit_head(current),\n            outbox(current),\n        )\n        second = current.oms.fill(\n            current.dispatch.key,\n            first.order,\n            fill_evidence(latest, observed=13_000_000_000),\n        )\n        assert second.duplicate\n        assert second.effects == first.effects\n        assert stored_order(current) == before_order\n        assert audit_head(current) == before_audit\n        assert outbox(current) == before_outbox\n        assert evidence_count(current) == 1\n        assert fill_count(current) == 1"
+        }
+      ]
+    },
+    {
+      "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+      "path": "src/trader/execution/oms.py",
+      "file_sha256": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+      "git_blob": "4ecf5ed60c4bebf7f5efc0ee6e3b8ace732e31e0",
+      "nodes": [
+        {
+          "name": "_duplicate_fill",
+          "start": 233,
+          "end": 250,
+          "ast_sha256": "9792f53122bf4ef07e4fec709b34df7f56e743417448c88ce477a409912afc76",
+          "source": "    def _duplicate_fill(\n        self,\n        writer: WriterConnection,\n        previous: OrderRow,\n        reservation: _ReservationContext,\n        request: _FillRequest,\n        existing: FillRow,\n    ) -> FillTransition:\n        snapshot, item, reservation_id = reservation\n        _, fill_row = _stream_fill(\n            request, item, previous, now(self._owner.clock), recorded_quantity=existing.qty\n        )\n        if not _same_fill(existing, fill_row) or not _matches(\n            previous, request.updated, request.key\n        ):\n            raise OmsConflictError(\"OMS_FILL_ID_CONFLICT\")\n        effects = _durable_fill_effects(writer, request, previous, existing)\n        return FillTransition(request.updated, effects, snapshot, reservation_id, duplicate=True)"
+        },
+        {
+          "name": "_commit_new_fill",
+          "start": 252,
+          "end": 303,
+          "ast_sha256": "9774620b7847df6b343a86ec10af6f8701266b733fd7cf44bf0cfbc40185ec75",
+          "source": "    def _commit_new_fill(\n        self,\n        writer: WriterConnection,\n        previous: OrderRow,\n        reservation: _ReservationContext,\n        request: _FillRequest,\n    ) -> FillTransition:\n        snapshot, item, reservation_id = reservation\n        if not _matches(previous, request.order, request.key):\n            raise OmsConflictError(\"OMS_STALE_OR_FOREIGN_ORDER\")\n        reservation_event, fill_row = _stream_fill(request, item, previous, now(self._owner.clock))\n        if _existing_fill(writer, self._owner, previous, fill_row.trade_id) is not None:\n            raise OmsConflictError(\"OMS_FILL_ID_CONFLICT\")\n        ledger = self._reservation_outcome(reservation, request.updated, reservation_event)\n        stream = request.evidence.event\n        if type(stream) is not OrderEvent:\n            raise OmsEffectError(request.effects)\n        row = _updated_fill_row(previous, request.updated, stream, now(self._owner.clock))\n        context = AuditContext(previous.origin, \"execution.oms.fill\", previous.book)\n        payload = {\n            **_fill_payload(fill_row),\n            \"dispatch_key\": key_text(request.key),\n            \"effects\": _effects_data(request.effects),\n            \"order\": _state_payload(row, previous),\n        }\n        fill_sequence = (\n            AuditLog(writer, self._owner.clock)\n            .append_pending(\"OMS_FILL_RECORDED\", payload, context)\n            .sequence\n        )\n        insert_pending(writer, fill_row, fill_sequence)\n        replace_pending(writer, row, previous, self._owner.clock, context, \"OMS_ORDER_FILLED\")\n        if request.updated.state is OrderState.FILLED:\n            self._journal.close_pending(\n                writer,\n                request.key,\n                state=\"OUTCOME\",\n                outcome_class=None,\n                exchange_id=request.updated.order_id,\n            )\n        keep_pending(writer, self._owner, ledger, snapshot.revision)\n        outbox_pending(\n            writer,\n            self._owner.clock,\n            context,\n            \"ORDER_PARTIAL_FILL\"\n            if request.updated.state is OrderState.PARTIALLY_FILLED\n            else \"ORDER_FILLED\",\n            payload,\n            fill_sequence,\n        )\n        return FillTransition(request.updated, request.effects, ledger, reservation_id)"
+        },
+        {
+          "name": "_stream_fill",
+          "start": 840,
+          "end": 897,
+          "ast_sha256": "1f05bacf6702131072a081fae8b4aa550f8f93d4c95ff7224baf2adc87fd6240",
+          "source": "def _stream_fill(\n    request: _FillRequest,\n    item: ReservationItem,\n    previous: OrderRow,\n    timestamp: int,\n    *,\n    recorded_quantity: Decimal | None = None,\n) -> tuple[ReservationEvent, FillRow]:\n    key, order, updated, evidence = request.key, request.order, request.updated, request.evidence\n    event = evidence.event\n    if evidence.source is not EvidenceSource.STREAM or type(event) is not OrderEvent:\n        raise OmsEffectError((OrderEffect(EffectKind.PROTECT_FILL),))\n    delta = (\n        updated.cumulative_quantity - order.cumulative_quantity\n        if recorded_quantity is None\n        else recorded_quantity\n    )\n    original = item.spec.original\n    if (\n        type(event.trade_id) is not str\n        or not event.trade_id\n        or event.last_quantity != delta\n        or delta <= 0\n        or event.last_price is None\n        or event.order_trade_time_ms is None\n        or updated.order_id is None\n        or previous.side != event.side.value\n        or (original.direction is PositionDirection.LONG and event.side is not Side.BUY)\n        or (original.direction is PositionDirection.SHORT and event.side is not Side.SELL)\n    ):\n        raise OmsConflictError(\"OMS_FILL_FACTS_REFUSED\")\n    encoded = note_payload(key, evidence)\n    evidence_hash = content_hash(loads_strict(encoded))\n    event_id = content_hash({\"dk\": key_text(key), \"evidence\": loads_strict(encoded)})\n    binding = OrderBinding(order.scope.book, order.key, original.trade_ref, order.client_id)\n    reservation_event = ReservationEvent(\n        ReservationEventKind.FILL, event_id, binding, Fraction(delta), evidence_hash\n    )\n    fill_row = FillRow(\n        book=order.scope.book,\n        venue_id=order.scope.venue_id,\n        venue=order.key.segment,\n        symbol=order.key.symbol,\n        trade_id=event.trade_id,\n        order_id=updated.order_id,\n        client_id=order.client_id,\n        trade_ref=original.trade_ref,\n        side=event.side.value,\n        qty=event.last_quantity,\n        price=event.last_price,\n        commission=event.commission,\n        commission_asset=event.commission_asset,\n        realized_pnl=event.realized_pnl,\n        event_time_ms=event.order_trade_time_ms,\n        ownership=Ownership.OWN.value,\n        ts_utc_ns=timestamp,\n    )\n    return reservation_event, fill_row"
+        },
+        {
+          "name": "_same_fill",
+          "start": 911,
+          "end": 932,
+          "ast_sha256": "cd016f5e7f583e385017613074f86a1478728292a8b2ba70a6703c0373e9d2cf",
+          "source": "def _same_fill(existing: FillRow | None, proposed: FillRow) -> bool:\n    if existing is None:\n        return False\n    names = (\n        \"book\",\n        \"venue_id\",\n        \"venue\",\n        \"symbol\",\n        \"trade_id\",\n        \"order_id\",\n        \"client_id\",\n        \"trade_ref\",\n        \"side\",\n        \"qty\",\n        \"price\",\n        \"commission\",\n        \"commission_asset\",\n        \"realized_pnl\",\n        \"event_time_ms\",\n        \"ownership\",\n    )\n    return all(getattr(existing, name) == getattr(proposed, name) for name in names)"
+        }
+      ]
+    },
+    {
+      "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+      "path": "tests/unit/execution/test_oms_properties.py",
+      "file_sha256": "a8a590aeb36a79762ce48cf3570913ec24676db295b21ad650ea7eefa1d17b4f",
+      "git_blob": "3dae3ae717358fdcbfe7991fcbbcb9839a1705b6",
+      "nodes": [
+        {
+          "name": "test_op1_normal_order_terminal_monotone_and_absence_rules",
+          "start": 209,
+          "end": 269,
+          "ast_sha256": "db17bfa73767be1b544b0cda2f9e165a67499451a59a5058efa1868ad0d505b4",
+          "source": "@given(\n    initial=st.sampled_from([\"SENT\", \"ABSENT\", \"FILLED\", \"CANCELED\", \"EXPIRED\", \"REJECTED\"]),\n    facts=st.lists(\n        st.tuples(\n            st.sampled_from([\"R\", \"S\", \"Q\"]),\n            st.sampled_from(\n                [\"NEW\", \"PARTIALLY_FILLED\", \"FILLED\", \"CANCELED\", \"EXPIRED\", \"UNKNOWN\"]\n            ),\n            st.integers(min_value=0, max_value=10),\n            st.one_of(st.none(), st.integers(min_value=0, max_value=20)),\n        ),\n        max_size=20,\n    ),\n)\ndef test_op1_normal_order_terminal_monotone_and_absence_rules(\n    initial: str,\n    facts: list[tuple[str, str, int, int | None]],\n) -> None:\n    # The oracle's literal terminal set deliberately does not use product TERMINAL.\n    terminals = {\"FILLED\", \"CANCELED\", \"EXPIRED\", \"REJECTED\", \"ABSENT\"}\n    current = _op1_cases.order(_op1_machine.OrderState(initial))\n    for index, (source, status, quantity, timestamp) in enumerate(facts):\n        previous = current\n        evidence = _op1_cases.native(\n            previous,\n            _Op1Status(status),\n            _op1_cases.D(quantity),\n            source=_op1_machine.EvidenceSource(source),\n            observed=_op1_cases.NOW + index,\n            exchange_ms=timestamp,\n        )\n        current, effects = _op1_machine.apply_evidence(previous, evidence)\n        assert current.cumulative_quantity >= previous.cumulative_quantity\n        assert current.family is previous.family\n        assert current.scope == previous.scope\n        assert current.key == previous.key\n        if previous.state is not None and previous.state.value in terminals - {\"ABSENT\"}:\n            assert current.state is previous.state\n        if (\n            previous.state is not None\n            and previous.state.value not in terminals\n            and status == \"UNKNOWN\"\n        ):\n            # Literal OP-1 rule, independent of the machine's status-to-state table.\n            assert current.state is _op1_machine.OrderState.UNKNOWN\n            assert _op1_machine.EffectKind.FREEZE_ENTRY in {effect.kind for effect in effects}\n        # No R/S/Q status fact can manufacture ABSENT; only structured O17 can.\n        if current.state is _op1_machine.OrderState.ABSENT:\n            assert previous.state is _op1_machine.OrderState.ABSENT\n        if previous.state is _op1_machine.OrderState.ABSENT and source == \"R\":\n            assert current.state is previous.state\n        protected = sum(\n            (\n                effect.quantity\n                for effect in effects\n                if effect.kind is _op1_machine.EffectKind.PROTECT_FILL\n                and effect.quantity is not None\n            ),\n            _op1_cases.D(0),\n        )\n        assert protected == current.cumulative_quantity - previous.cumulative_quantity"
+        },
+        {
+          "name": "test_op1_literal_q_over_r_over_s_and_unknown_status_laws",
+          "start": 272,
+          "end": 337,
+          "ast_sha256": "548e49678fb582de72768815a9ff60d5f58f764645e667285c14f4b6b06e0372",
+          "source": "@given(\n    first_source=st.sampled_from([\"S\", \"R\", \"Q\"]),\n    incoming_source=st.sampled_from([\"S\", \"R\", \"Q\"]),\n    native_time=st.integers(min_value=0, max_value=2**63 - 1),\n)\n@example(first_source=\"Q\", incoming_source=\"R\", native_time=0)\n@example(first_source=\"Q\", incoming_source=\"S\", native_time=0)\n@example(first_source=\"R\", incoming_source=\"S\", native_time=0)\n@example(first_source=\"R\", incoming_source=\"Q\", native_time=0)\n@example(first_source=\"S\", incoming_source=\"Q\", native_time=0)\n@example(first_source=\"S\", incoming_source=\"R\", native_time=0)\ndef test_op1_literal_q_over_r_over_s_and_unknown_status_laws(\n    first_source: str, incoming_source: str, native_time: int\n) -> None:\n    # These priorities are the PLAN 5.1 literals, never the product priority mapping.\n    rank = {\"S\": 0, \"R\": 1, \"Q\": 2}\n    own = _op1_cases.order()\n    first, _ = _op1_machine.apply_evidence(\n        own,\n        _op1_cases.native(\n            own,\n            _Op1Status.NEW,\n            _op1_cases.D(0),\n            source=_op1_machine.EvidenceSource(first_source),\n            observed=_op1_cases.NOW,\n            exchange_ms=native_time,\n        ),\n    )\n    changed, effects = _op1_machine.apply_evidence(\n        first,\n        _op1_cases.native(\n            first,\n            _Op1Status.CANCELED,\n            _op1_cases.D(0),\n            source=_op1_machine.EvidenceSource(incoming_source),\n            observed=_op1_cases.NOW + 1,\n            exchange_ms=native_time,\n        ),\n    )\n    if rank[incoming_source] < rank[first_source]:\n        assert changed.state is not None\n        assert changed.state.value == \"ACKED\"\n        assert changed.last_source is not None\n        assert changed.last_source.value == first_source\n        assert _op1_machine.EffectKind.RELEASE_UNFILLED not in {effect.kind for effect in effects}\n    else:\n        assert changed.state is not None\n        assert changed.state.value == \"CANCELED\"\n        assert changed.last_source is not None\n        assert changed.last_source.value == incoming_source\n    unknown, unknown_effects = _op1_machine.apply_evidence(\n        first,\n        _op1_cases.native(\n            first,\n            _Op1Status.UNKNOWN,\n            _op1_cases.D(0),\n            source=_op1_machine.EvidenceSource(incoming_source),\n            observed=_op1_cases.NOW + 1,\n            exchange_ms=native_time,\n        ),\n    )\n    assert unknown.state is not None\n    assert unknown.state.value == \"UNKNOWN\"\n    assert {\"FREEZE_ENTRY\", \"KEEP_RESERVATION\", \"VERIFY_ORDER\"} <= {\n        effect.kind.value for effect in unknown_effects\n    }"
+        }
+      ]
+    },
+    {
+      "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+      "path": "hummingbot/core/api_throttler/async_throttler.py",
+      "file_sha256": "347ef9b7952c61915e8658d3f492847a993b2eb326a50c8dd74d5f092c4f7a20",
+      "git_blob": null,
+      "nodes": [
+        {
+          "name": "within_capacity",
+          "start": 20,
+          "end": 48,
+          "ast_sha256": "63d5e4625ea83b6bdb2cc1baaeecc72923a3d323b67ac86c2c6284e8a4c0568b",
+          "source": "    def within_capacity(self) -> bool:\n        \"\"\"\n        Checks if an additional task within the defined RateLimit(s). Logs a warning message if the limit is about to be reached.\n        Note: A task can be associated to one or more RateLimit.\n        :return: True if it is within capacity to add a new task\n        \"\"\"\n        if self._rate_limit is not None:\n            list_of_limits: List[Tuple[RateLimit, int]] = [(self._rate_limit,\n                                                            self._rate_limit.weight)] + self._related_limits\n            limit_id_to_task_log_map = collections.defaultdict(list)\n            for task in self._task_logs:\n                limit_id_to_task_log_map[task.rate_limit.limit_id].append(task)\n            now: float = self._time()\n            for rate_limit, weight in list_of_limits:\n                capacity_used: int = sum([task.weight\n                                          for task in limit_id_to_task_log_map[rate_limit.limit_id]\n                                          if\n                                          Decimal(str(now)) - Decimal(str(task.timestamp)) - Decimal(str(task.rate_limit.time_interval * self._safety_margin_pct)) <= task.rate_limit.time_interval])\n\n                if capacity_used + weight > rate_limit.limit:\n                    if self._last_max_cap_warning_ts < now - MAX_CAPACITY_REACHED_WARNING_INTERVAL:\n                        msg = f\"API rate limit on {rate_limit.limit_id} ({rate_limit.limit} calls per \" \\\n                              f\"{rate_limit.time_interval}s) has almost reached. Limits used \" \\\n                              f\"is {capacity_used} in the last \" \\\n                              f\"{rate_limit.time_interval} seconds\"\n                        self.logger().notify(msg)\n                        AsyncRequestContextBase._last_max_cap_warning_ts = now\n                    return False\n        return True"
+        }
+      ]
+    },
+    {
+      "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+      "path": "hummingbot/core/api_throttler/async_request_context_base.py",
+      "file_sha256": "da96c5775c59d3a2b1e549a44607b83e38492d8e258c95c104cea24591768604",
+      "git_blob": null,
+      "nodes": [
+        {
+          "name": "acquire",
+          "start": 68,
+          "end": 88,
+          "ast_sha256": "861cd0f36a83e9d834129df74650bbc96d651552b9a019adc26c0c70864916d9",
+          "source": "    async def acquire(self):\n        while True:\n            async with self._lock:\n                self.flush()\n\n                if self.within_capacity():\n                    break\n            await asyncio.sleep(self._retry_interval)\n        async with self._lock:\n            now = time.time()\n            # Each related limit is represented as it own individual TaskLog\n\n            # Log the acquired rate limit into the tasks log\n            new_logs = [\n                TaskLog(timestamp=now, rate_limit=self._rate_limit, weight=self._rate_limit.weight)\n            ] + [\n                # Log its related limits into the tasks log as individual tasks\n                TaskLog(timestamp=now, rate_limit=limit, weight=weight)\n                for limit, weight in self._related_limits\n            ]\n            self._task_logs.extend(new_logs)"
+        }
+      ]
+    },
+    {
+      "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+      "path": "test/hummingbot/core/api_throttler/test_async_throttler.py",
+      "file_sha256": "e3645720c320fbcde1f672fc38a12237936c6fa48952a147511738c61fbaf723",
+      "git_blob": null,
+      "nodes": [
+        {
+          "name": "test_get_related_limits",
+          "start": 80,
+          "end": 89,
+          "ast_sha256": "76a53d8755d45cd5a6072d281e0224f46431851f604537172964f1719a218fcd",
+          "source": "    def test_get_related_limits(self):\n        self.assertEqual(5, len(self.throttler._rate_limits))\n\n        rate_limit, related_limits = self.throttler.get_related_limits(TEST_POOL_ID)\n        self.assertEqual(TEST_POOL_ID, rate_limit.limit_id)\n        self.assertEqual(0, len(related_limits))\n\n        rate_limit, related_limits = self.throttler.get_related_limits(TEST_PATH_URL)\n        self.assertEqual(TEST_PATH_URL, rate_limit.limit_id)\n        self.assertEqual(1, len(related_limits))"
+        },
+        {
+          "name": "test_within_capacity_pool_weighted_tasks",
+          "start": 166,
+          "end": 190,
+          "ast_sha256": "be760d7b0c81fe1d205540e2abc9447c5e6185d8e676273d0739788fd9781c6f",
+          "source": "    def test_within_capacity_pool_weighted_tasks(self):\n        task_1, task_1_related_limits = self.throttler.get_related_limits(limit_id=TEST_WEIGHTED_TASK_1_ID)\n\n        # Simulate Weighted Task 1 and Task 2 already in task logs, resulting in a used capacity of 6/10\n        for linked_limit, weight in task_1_related_limits:\n            self.throttler._task_logs.append(TaskLog(timestamp=time.time(), rate_limit=linked_limit, weight=weight))\n        task_2, task_2_related_limits = self.throttler.get_related_limits(limit_id=TEST_WEIGHTED_TASK_2_ID)\n        for linked_limit, weight in task_2_related_limits:\n            self.throttler._task_logs.append(TaskLog(timestamp=time.time(), rate_limit=linked_limit, weight=weight))\n\n        # Another Task 1(weight=5) will exceed the capacity(11/10)\n        context = AsyncRequestContext(task_logs=self.throttler._task_logs,\n                                      rate_limit=task_1,\n                                      related_limits=task_1_related_limits,\n                                      lock=asyncio.Lock(),\n                                      safety_margin_pct=self.throttler._safety_margin_pct)\n        self.assertFalse(context.within_capacity())\n\n        # However Task 2(weight=1) will not exceed the capacity(7/10)\n        context = AsyncRequestContext(task_logs=self.throttler._task_logs,\n                                      rate_limit=task_2,\n                                      related_limits=task_2_related_limits,\n                                      lock=asyncio.Lock(),\n                                      safety_margin_pct=self.throttler._safety_margin_pct)\n        self.assertTrue(context.within_capacity())"
+        }
+      ]
+    },
+    {
+      "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+      "path": "src/trader/execution/rate.py",
+      "file_sha256": "350898b64f7d58affa79de91fe444666bb601d4b74a6082b8a65f42d7c24799e",
+      "git_blob": "effa8bf5722a8e15ca5aee0eec02832504944987",
+      "nodes": [
+        {
+          "name": "admit",
+          "start": 101,
+          "end": 110,
+          "ast_sha256": "7240218fb1a4e5a5dc8ae8ab551929a9d0187b5691ecd0983d38b35c7861ba96",
+          "source": "    def admit(self, lane: Lane, weight: BudgetSnapshot) -> None:\n        now = self._clock.monotonic_ns()\n        if weight.banned_until_mono_ns is not None:\n            raise BudgetRefusal(RefusalReason.BAN_ACTIVE, weight.banned_until_mono_ns - now)\n        if lane is Lane.PROTECT:\n            return\n        if weight.throttled_until_mono_ns is not None:\n            raise BudgetRefusal(RefusalReason.THROTTLE_ACTIVE, weight.throttled_until_mono_ns - now)\n        if self._used(now) + 1 > self._cap:\n            raise BudgetRefusal(RefusalReason.WEIGHT_CAP, self._next_relief(now))"
+        },
+        {
+          "name": "record_response",
+          "start": 118,
+          "end": 129,
+          "ast_sha256": "db1c909cfb8388252e99c38a4af5b71c42b56d27319b9bfc52ae54b0c8762bed",
+          "source": "    def record_response(self, ticket: Ticket, headers: RateLimitHeaders) -> None:\n        value = headers.value(RateLimitKind.ORDER_COUNT, 60)\n        if value is None:\n            return\n        now = self._clock.monotonic_ns()\n        held = self._observation\n        if (\n            held is None\n            or ticket.number >= held.ticket_number\n            or now - held.seen_mono_ns >= _WINDOW_NS\n        ):\n            self._observation = _OrderObservation(value, ticket.number, now)"
+        },
+        {
+          "name": "_admission_inputs",
+          "start": 198,
+          "end": 210,
+          "ast_sha256": "32eb842658df20bd1351b7d243a3dd2cfe119aacc781b7345e97ca56e217e6c8",
+          "source": "def _admission_inputs(lane: Lane, weight: int, *, counts_as_order: bool, core_reduce: bool) -> None:\n    if type(lane) is not Lane:\n        raise ValueError(\"a native Lane is required\")\n    if type(weight) is not int or weight < 0:\n        raise ValueError(\"request weight must be a non-negative integer\")\n    if type(counts_as_order) is not bool:\n        raise ValueError(\"order accounting must be explicitly boolean\")\n    if type(core_reduce) is not bool:\n        raise ValueError(\"order accounting must be explicitly boolean\")\n    if weight == 0 and lane is not Lane.PROTECT:\n        raise ValueError(\"only PROTECT has a weight-zero placement\")\n    if core_reduce and (lane is not Lane.PROTECT or weight == 0):\n        raise ValueError(\"CORE_REDUCE is a weight-bearing PROTECT request\")"
+        },
+        {
+          "name": "admit",
+          "start": 243,
+          "end": 280,
+          "ast_sha256": "aa0cc4c424905588fa3f0f39e9a1a33c72d3704ae089f9e860e7867e8530eee7",
+          "source": "    def admit(\n        self,\n        venue: VenueId,\n        lane: Lane,\n        weight: int,\n        *,\n        counts_as_order: bool,\n        core_reduce: bool = False,\n    ) -> GovernorTicket:\n        \"\"\"Admit one request or refuse it without granting any send authority.\n\n        ``core_reduce`` marks a weight-bearing risk-reducing write: PROTECT for the shared\n        pool, and also charged to the CORE_REDUCE sub-budget, refused locally above 300.\n        \"\"\"\n        route = self._route(venue)\n        _admission_inputs(lane, weight, counts_as_order=counts_as_order, core_reduce=core_reduce)\n        with route.lock:\n            if core_reduce:\n                route.reduce.check(weight)\n            if weight:\n                ticket = route.weight.admit(lane, weight)\n            else:\n                ticket = Ticket(route.next_zero_ticket, lane, 0, self._clock.monotonic_ns())\n                route.next_zero_ticket -= 1\n            try:\n                if counts_as_order:\n                    route.orders.admit(lane, route.weight.snapshot())\n            except BudgetRefusal:\n                if ticket.weight:\n                    route.weight.refund(ticket)\n                raise\n            if counts_as_order:\n                route.orders.add(ticket)\n            if core_reduce:\n                route.reduce.add(ticket)\n            admitted = GovernorTicket(venue, ticket, counts_as_order, core_reduce)\n            route.tickets[ticket.number] = admitted\n            return admitted"
+        },
+        {
+          "name": "record_response",
+          "start": 297,
+          "end": 317,
+          "ast_sha256": "68f26a7d992ab326a01276a16fabdacbd0b45cb883c39075fc04072ceaed01ad",
+          "source": "    def record_response(\n        self,\n        ticket: GovernorTicket,\n        headers: RateLimitHeaders,\n        *,\n        weight_header_reliable: bool = True,\n    ) -> None:\n        \"\"\"Consume one admission and adopt the gate-returned native counters.\"\"\"\n        if type(ticket) is not GovernorTicket:\n            raise ValueError(\"a native governor ticket is required\")\n        if type(headers) is not RateLimitHeaders or type(weight_header_reliable) is not bool:\n            raise ValueError(\"native rate headers and an explicit reliability flag are required\")\n        route = self._route(ticket.venue)\n        with route.lock:\n            self._take(route, ticket)\n            route.weight.record_response(\n                ticket.budget_ticket, headers, weight_header_reliable=weight_header_reliable\n            )\n            if ticket.counts_as_order:\n                route.orders.record_response(ticket.budget_ticket, headers)\n            del route.tickets[ticket.budget_ticket.number]"
+        },
+        {
+          "name": "record_throttle",
+          "start": 319,
+          "end": 327,
+          "ast_sha256": "5e50b9cceaf73e614f89826f9881691dda820d8debbf6dc708434715c2d08f1b",
+          "source": "    def record_throttle(self, venue: VenueId, http_status: int, retry_after_s: int | None) -> int:\n        \"\"\"Record a native 429 or 418; no local retry is authorized by this method.\"\"\"\n        if type(http_status) is not int or http_status not in {418, 429}:\n            raise ValueError(\"only native 418 and 429 are throttle inputs\")\n        if retry_after_s is not None and type(retry_after_s) is not int:\n            raise ValueError(\"Retry-After must be integer seconds or None\")\n        route = self._route(venue)\n        with route.lock:\n            return route.weight.record_throttle(http_status, retry_after_s)"
+        }
+      ]
+    },
+    {
+      "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+      "path": "tests/unit/execution/test_rate_governor.py",
+      "file_sha256": "cdfc2e4aef84b09ca9fa72c9fd50dabe88e18047e152005a7c9b51e6f6fbbba3",
+      "git_blob": "2711a50a594a0a925565394e84dab388685855b9",
+      "nodes": [
+        {
+          "name": "test_venue_weight_pools_are_independent",
+          "start": 77,
+          "end": 87,
+          "ast_sha256": "312e8e6a317e135c4f7aa3e50e30957e09e6abd3128b8ae08037cf5a65b53318",
+          "source": "def test_venue_weight_pools_are_independent() -> None:\n    governor, _ = make_governor()\n    governor.admit(VenueId.BINANCE, Lane.EXEC, 5, counts_as_order=False)\n    with pytest.raises(BudgetRefusal) as refused:\n        governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)\n    assert refused.value.reason is RefusalReason.WEIGHT_CAP\n    governor.admit(VenueId.BYBIT, Lane.EXEC, 1, counts_as_order=False)\n    assert governor.snapshot(VenueId.BINANCE).weight.own_in_window == 5\n    assert governor.snapshot(VenueId.BYBIT).weight.own_in_window == 1\n    assert governor.snapshot(VenueId.BINANCE).open_tickets == 1\n    assert governor.snapshot(VenueId.BYBIT).open_tickets == 1"
+        },
+        {
+          "name": "test_weight_refund_restores_capacity_once",
+          "start": 90,
+          "end": 101,
+          "ast_sha256": "de89cf3c5c3a3e82523046e986b0ee6fc33550510385f9f5648a621eed9e2782",
+          "source": "def test_weight_refund_restores_capacity_once() -> None:\n    governor, _ = make_governor((VenueId.BINANCE,))\n    first = governor.admit(VenueId.BINANCE, Lane.EXEC, 5, counts_as_order=False)\n    with pytest.raises(BudgetRefusal):\n        governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)\n    governor.refund(first)\n    second = governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)\n    governor.refund(second)\n    with pytest.raises(ValueError, match=\"consumed\"):\n        governor.refund(second)\n    assert governor.snapshot(VenueId.BINANCE).weight.own_in_window == 0\n    assert governor.snapshot(VenueId.BINANCE).open_tickets == 0"
+        },
+        {
+          "name": "test_order_cap_rolls_back_weight_admission",
+          "start": 104,
+          "end": 119,
+          "ast_sha256": "9ed149aace5255563f4414ca8abdbb41bb830733ad9017e15ac5e73c0bbdb41f",
+          "source": "def test_order_cap_rolls_back_weight_admission() -> None:\n    governor, _ = make_governor((VenueId.BINANCE,))\n    first = governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=True)\n    with pytest.raises(BudgetRefusal) as refused:\n        governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=True)\n    assert refused.value.reason is RefusalReason.WEIGHT_CAP\n    snapshot = governor.snapshot(VenueId.BINANCE)\n    assert snapshot.weight.own_in_window == 1\n    assert snapshot.orders_used_estimate == 1\n    assert snapshot.open_tickets == 1\n    governor.refund(first)\n    governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=True)\n    snapshot = governor.snapshot(VenueId.BINANCE)\n    assert snapshot.weight.own_in_window == 1\n    assert snapshot.orders_used_estimate == 1\n    assert snapshot.open_tickets == 1"
+        },
+        {
+          "name": "test_429_protects_only_and_418_stops_everything",
+          "start": 122,
+          "end": 143,
+          "ast_sha256": "0b848d9c020e2611b50a56df94be5b39bd9e60c2c516196f50393f288db803e5",
+          "source": "def test_429_protects_only_and_418_stops_everything() -> None:\n    governor, clock = make_governor((VenueId.BINANCE,))\n    governor.record_throttle(VenueId.BINANCE, 429, 30)\n    with pytest.raises(BudgetRefusal) as refused:\n        governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)\n    assert refused.value.reason is RefusalReason.THROTTLE_ACTIVE\n    governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=True)\n    governor.admit(VenueId.BINANCE, Lane.PROTECT, 0, counts_as_order=True)\n    snapshot = governor.snapshot(VenueId.BINANCE)\n    assert snapshot.weight.own_in_window == 1\n    assert snapshot.orders_used_estimate == 2\n    assert snapshot.open_tickets == 2\n    governor.record_throttle(VenueId.BINANCE, 418, 120)\n    with pytest.raises(BudgetRefusal) as refused:\n        governor.admit(VenueId.BINANCE, Lane.PROTECT, 0, counts_as_order=True)\n    assert refused.value.reason is RefusalReason.BAN_ACTIVE\n    with pytest.raises(BudgetRefusal):\n        governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)\n    clock.advance_ns(120 * NS_PER_S)\n    governor.admit(VenueId.BINANCE, Lane.PROTECT, 0, counts_as_order=True)\n    assert governor.snapshot(VenueId.BINANCE).weight.own_in_window == 0\n    assert governor.snapshot(VenueId.BINANCE).open_tickets == 3"
+        },
+        {
+          "name": "test_core_reduce_pools_are_per_venue_and_need_weight_bearing_protect",
+          "start": 313,
+          "end": 324,
+          "ast_sha256": "04d299ec4df037de6795b230ce58e42d6897391ab7f5aa65e667a917392bf00d",
+          "source": "def test_core_reduce_pools_are_per_venue_and_need_weight_bearing_protect() -> None:\n    governor, _ = make_governor((VenueId.BINANCE, VenueId.BYBIT))\n    governor.admit(VenueId.BINANCE, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)\n    governor.admit(VenueId.BYBIT, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)\n    for lane, weight, flag in (\n        (Lane.EXEC, 1, True),\n        (Lane.PROTECT, 0, True),\n        (Lane.PROTECT, 1, cast(\"bool\", 1)),\n    ):\n        with pytest.raises(ValueError, match=r\"CORE_REDUCE|order accounting\"):\n            governor.admit(VenueId.BYBIT, lane, weight, counts_as_order=False, core_reduce=flag)\n    assert governor.snapshot(VenueId.BYBIT).open_tickets == 1"
+        }
+      ]
+    },
+    {
+      "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+      "path": "tests/unit/adapters/okx/test_public_reads.py",
+      "file_sha256": "6f6e8371e30ca43ee39d6c537798df04501cbaff249c6f85be5508d7cb569e36",
+      "git_blob": "02892d556c27c48983b572cbcab01e7e94dec0f4",
+      "nodes": [
+        {
+          "name": "test_contract_value_is_exact_product_with_host_decimal_precision_irrelevant",
+          "start": 92,
+          "end": 106,
+          "ast_sha256": "c7f12c722a90182bd47e37a4e6eb8656830a2b3ed01ec2551d60df68f476e43c",
+          "source": "def test_contract_value_is_exact_product_with_host_decimal_precision_irrelevant() -> None:\n    row = payload(\"instruments_swap_btc.json\")[\"data\"][0]\n    row[\"ctVal\"], row[\"ctMult\"] = \"0.1234567890123456789\", \"1.9876543210987654321\"\n    with localcontext() as context:\n        context.prec = 5\n        instrument = parse_instrument(row, as_of_utc_ns=READ_UTC_NS)\n    assert instrument.record.contract_value is not None\n    assert Fraction(instrument.record.contract_value) == Fraction(row[\"ctVal\"]) * Fraction(\n        row[\"ctMult\"]\n    )\n    assert instrument.record.contract_value == instrument.risk.contract_value\n    assert instrument.risk.step == Decimal(\"0.01\")\n    assert instrument.risk.market_max_qty == Decimal(35000)\n    assert instrument.max_limit_amount == Decimal(20000000)\n    assert instrument.coin_listing().coin_text == \"BTC\""
+        },
+        {
+          "name": "test_every_endpoint_pool_has_own_documented_capacity_and_rolling_boundary",
+          "start": 255,
+          "end": 269,
+          "ast_sha256": "eae2db624a50cc8b4f95603202016d79f9e0582d95e80301f7bbe68f88c16b36",
+          "source": "def test_every_endpoint_pool_has_own_documented_capacity_and_rolling_boundary() -> None:\n    clock = ManualClock(start_utc_ns=READ_UTC_NS, start_monotonic_ns=0)\n    budget = RequestBudget(clock)\n    for endpoint in ep.READ_ENDPOINTS.values():\n        for _ in range(endpoint.requests_per_window):\n            budget.admit(endpoint)\n        with pytest.raises(BudgetRefusal, match=\"pool_full\"):\n            budget.admit(endpoint)\n    clock.advance_ns(2 * NS_PER_S)\n    budget.admit(ep.TICKERS)\n    with pytest.raises(BudgetRefusal) as failure:\n        budget.admit(ep.SYSTEM_STATUS)\n    assert failure.value.retry_after_ns == 3 * NS_PER_S\n    clock.advance_ns(3 * NS_PER_S)\n    budget.admit(ep.SYSTEM_STATUS)"
+        }
+      ]
+    },
+    {
+      "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+      "path": "hummingbot/connector/derivative/binance_perpetual/binance_perpetual_derivative.py",
+      "file_sha256": "38aa4dd903f184c1cfeeb2c43114964494975d45cd77b383a7bab9b391876edd",
+      "git_blob": null,
+      "nodes": [
+        {
+          "name": "_all_trade_updates_for_order",
+          "start": 286,
+          "end": 330,
+          "ast_sha256": "3367703299a79dcab22a33777b6617fd89bde03ce00ec042c811c76c8b6c12f8",
+          "source": "    async def _all_trade_updates_for_order(self, order: InFlightOrder) -> List[TradeUpdate]:\n        trade_updates = []\n        try:\n            exchange_order_id = await order.get_exchange_order_id()\n            trading_pair = await self.exchange_symbol_associated_to_pair(trading_pair=order.trading_pair)\n            all_fills_response = await self._api_get(\n                path_url=CONSTANTS.ACCOUNT_TRADE_LIST_URL,\n                params={\n                    \"symbol\": trading_pair,\n                    \"orderId\": exchange_order_id,\n                },\n                is_auth_required=True)\n\n            for trade in all_fills_response:\n                order_id = str(trade.get(\"orderId\"))\n                if order_id == exchange_order_id:\n                    position_side = trade[\"positionSide\"]\n                    position_action = (PositionAction.OPEN\n                                       if (order.trade_type is TradeType.BUY and position_side == \"LONG\"\n                                           or order.trade_type is TradeType.SELL and position_side == \"SHORT\")\n                                       else PositionAction.CLOSE)\n                    fee = TradeFeeBase.new_perpetual_fee(\n                        fee_schema=self.trade_fee_schema(),\n                        position_action=position_action,\n                        percent_token=trade[\"commissionAsset\"],\n                        flat_fees=[TokenAmount(amount=Decimal(trade[\"commission\"]), token=trade[\"commissionAsset\"])]\n                    )\n                    trade_update: TradeUpdate = TradeUpdate(\n                        trade_id=str(trade[\"id\"]),\n                        client_order_id=order.client_order_id,\n                        exchange_order_id=trade[\"orderId\"],\n                        trading_pair=order.trading_pair,\n                        fill_timestamp=trade[\"time\"] * 1e-3,\n                        fill_price=Decimal(trade[\"price\"]),\n                        fill_base_amount=Decimal(trade[\"qty\"]),\n                        fill_quote_amount=Decimal(trade[\"quoteQty\"]),\n                        fee=fee,\n                    )\n                    trade_updates.append(trade_update)\n\n        except asyncio.TimeoutError:\n            raise IOError(f\"Skipped order update with order fills for {order.client_order_id} \"\n                          \"- waiting for exchange order id.\")\n\n        return trade_updates"
+        },
+        {
+          "name": "_format_trading_rules",
+          "start": 502,
+          "end": 541,
+          "ast_sha256": "c3ea27edbfae4438c29b1f090bccd06e574735ec01cc71479936ea72ee4c0c86",
+          "source": "    async def _format_trading_rules(self, exchange_info_dict: Dict[str, Any]) -> List[TradingRule]:\n        \"\"\"\n        Queries the necessary API endpoint and initialize the TradingRule object for each trading pair being traded.\n\n        Parameters\n        ----------\n        exchange_info_dict:\n            Trading rules dictionary response from the exchange\n        \"\"\"\n        rules: list = exchange_info_dict.get(\"symbols\", [])\n        return_val: list = []\n        for rule in rules:\n            try:\n                if web_utils.is_exchange_information_valid(rule):\n                    trading_pair = await self.trading_pair_associated_to_exchange_symbol(symbol=rule[\"symbol\"])\n                    filters = rule[\"filters\"]\n                    filt_dict = {fil[\"filterType\"]: fil for fil in filters}\n\n                    min_order_size = Decimal(filt_dict.get(\"LOT_SIZE\").get(\"minQty\"))\n                    step_size = Decimal(filt_dict.get(\"LOT_SIZE\").get(\"stepSize\"))\n                    tick_size = Decimal(filt_dict.get(\"PRICE_FILTER\").get(\"tickSize\"))\n                    min_notional = Decimal(filt_dict.get(\"MIN_NOTIONAL\").get(\"notional\"))\n                    collateral_token = rule[\"marginAsset\"]\n\n                    return_val.append(\n                        TradingRule(\n                            trading_pair,\n                            min_order_size=min_order_size,\n                            min_price_increment=Decimal(tick_size),\n                            min_base_amount_increment=Decimal(step_size),\n                            min_notional_size=Decimal(min_notional),\n                            buy_order_collateral_token=collateral_token,\n                            sell_order_collateral_token=collateral_token,\n                        )\n                    )\n            except Exception as e:\n                self.logger().error(\n                    f\"Error parsing the trading pair rule {rule}. Error: {e}. Skipping...\", exc_info=True\n                )\n        return return_val"
+        }
+      ]
+    },
+    {
+      "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+      "path": "src/trader_domain/exec_plan.py",
+      "file_sha256": "231fc50e99011e0a9ade13dc08d8bf6df270f29a1f6d77587fa0a1cbb57851df",
+      "git_blob": "6e10365d93a65d7999eb615dd4bbc38a1d2115bc",
+      "nodes": [
+        {
+          "name": "_rounded",
+          "start": 190,
+          "end": 193,
+          "ast_sha256": "8b10f5540e2fa0c1d3ce4d609cdb5abf34aeb00d95e2f7ec22c4f0d1f15b0fcc",
+          "source": "def _rounded(value: Decimal, step: Decimal, *, up: bool) -> Decimal:\n    with localcontext(_MATH):\n        rounding = ROUND_CEILING if up else ROUND_FLOOR\n        return (value / step).to_integral_value(rounding=rounding) * step"
+        },
+        {
+          "name": "cap_price",
+          "start": 196,
+          "end": 207,
+          "ast_sha256": "62310f4da60eb71e9ade92aba7c00c13acbd407c74fe5d6ebef5793dd65845ad",
+          "source": "def cap_price(side: Side, reference: Decimal, bps: Decimal, spec: InstrumentRiskSpec) -> Decimal:\n    if (\n        type(side) is not Side\n        or side not in {Side.BUY, Side.SELL}\n        or (not _money(reference) or not _money(bps, zero=True) or bps >= _BPS)\n    ):\n        raise ValueError(\"E2_INVALID_PRICE_CAP\")\n    spec = InstrumentRiskSpec.model_validate(spec, strict=True)\n    with localcontext(_MATH):\n        fraction = bps / Decimal(10_000)\n        cap = reference * (1 + fraction if side is Side.BUY else 1 - fraction)\n    return _rounded(cap, spec.tick, up=side is Side.SELL)"
+        },
+        {
+          "name": "_quantity",
+          "start": 277,
+          "end": 289,
+          "ast_sha256": "49ce42a7a18c7a9e1a1ea77bfcd6bf4743711edeac2d54d160c6217432edf4e3",
+          "source": "def _quantity(quantity: Decimal, price: Decimal, spec: InstrumentRiskSpec, *, market: bool) -> bool:\n    step = spec.market_step if market else spec.step\n    minimum = spec.market_min_qty if market else spec.min_qty\n    maximum = spec.market_max_qty if market else spec.max_qty\n    if not minimum <= quantity <= maximum or _rounded(quantity, step, up=False) != quantity:\n        return False\n    with localcontext(_MATH):\n        notional = quantity * price\n        if spec.contract_size is not None:\n            notional = quantity * spec.contract_size\n        elif spec.contract_value is not None:\n            notional *= spec.contract_value\n    return spec.min_notional is None or notional >= spec.min_notional"
+        }
+      ]
+    },
+    {
+      "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+      "path": "tests/unit/execution/test_plan.py",
+      "file_sha256": "342321f2b1ec9f231ac15d890ff554ee929845b66bb3dbd0e4c4801ee6e969ff",
+      "git_blob": "1f17664062b014ba8fd361f7c14222f4fdec6f86",
+      "nodes": [
+        {
+          "name": "test_price_cap_rounds_inward_and_refuses_opposite_price_outside_it",
+          "start": 170,
+          "end": 177,
+          "ast_sha256": "1ab6c87f5bd28c6636f156b8d01d38c34e4f6ed4605b53ceb9df7583197a9138",
+          "source": "def test_price_cap_rounds_inward_and_refuses_opposite_price_outside_it() -> None:\n    spec = make_spec()\n\n    assert plan.cap_price(Side.BUY, D(100), D(15), spec) == D(\"100.1\")\n    assert plan.cap_price(Side.SELL, D(100), D(15), spec) == D(\"99.9\")\n    native = approval()\n    result = plan.plan_dispatch(native, spec, replace(facts(native), best_opposite=D(90_000)))\n    assert result == plan.Refusal(RiskCode.EXCESSIVE_SLIPPAGE)"
+        },
+        {
+          "name": "test_limit_entry_filters_refuse_below_minimum_and_accept_the_exact_bound",
+          "start": 310,
+          "end": 335,
+          "ast_sha256": "3db8b18de154fa4c152c82a09958079825cc22fadc6b51af681a7745c443dbac",
+          "source": "@pytest.mark.parametrize(\n    (\"field\", \"delta\", \"allowed\"),\n    [\n        (\"min_notional\", D(1), False),\n        (\"min_notional\", D(0), True),\n        (\"min_qty\", D(\"0.001\"), False),\n        (\"min_qty\", D(0), True),\n        (\"max_qty\", D(\"-0.001\"), False),\n        (\"max_qty\", D(0), True),\n    ],\n)\ndef test_limit_entry_filters_refuse_below_minimum_and_accept_the_exact_bound(\n    field: str, delta: Decimal, allowed: bool\n) -> None:\n    native = approval()\n    assert native.entry_price is not None\n    base = make_spec()\n    # The IOC entry is planned at its own entry price (82760.00), so the notional is exact.\n    bound = native.quantity * native.entry_price if field == \"min_notional\" else native.quantity\n    spec = base.model_copy(update={field: bound + delta})\n    result = plan.plan_dispatch(native, spec, facts(native))\n    if allowed:\n        assert isinstance(result, plan.DispatchPlan)\n        assert result.request.price == native.entry_price\n    else:\n        assert result == plan.Refusal(RiskCode.SIZE_BELOW_MINIMUM)"
+        },
+        {
+          "name": "test_limit_entry_uses_limit_filters_not_market_lot_size",
+          "start": 338,
+          "end": 341,
+          "ast_sha256": "932cd8e12718effc3a0e05c47642b5666aad305c9ca0eeb556f9b8d797db5ed6",
+          "source": "def test_limit_entry_uses_limit_filters_not_market_lot_size() -> None:\n    native = approval()\n    spec = make_spec().model_copy(update={\"market_max_qty\": native.quantity - D(\"0.001\")})\n    assert isinstance(plan.plan_dispatch(native, spec, facts(native)), plan.DispatchPlan)"
+        },
+        {
+          "name": "test_seven_captured_contract_filter_and_identity_plan_goldens",
+          "start": 372,
+          "end": 420,
+          "ast_sha256": "e3b33b76c586ffe3f5087d60c48edbc9d9ece7e4388cddfe406006b837103fc8",
+          "source": "@pytest.mark.parametrize(\n    (\"label\", \"symbol\"),\n    [\n        (\"fapi\", \"BTCUSDT\"),\n        (\"fapi\", \"BTCUSDC\"),\n        (\"fapi\", \"BTCUSDT_261225\"),\n        (\"fapi\", \"TSLAUSDT\"),\n        (\"fapi\", \"XAUUSDT\"),\n        (\"dapi\", \"BTCUSD_PERP\"),\n        (\"dapi\", \"BTCUSD_261225\"),\n    ],\n)\ndef test_seven_captured_contract_filter_and_identity_plan_goldens(label: str, symbol: str) -> None:\n    # Exact P4 R3 tracked captures of 2026-10-15, without re-fetch/rebuild.\n    spec = captured_spec(symbol)\n    assert spec.venue is (ContractVenue.USD_M if label == \"fapi\" else ContractVenue.COIN_M)\n    original = approval()\n    price = D(100) if symbol in {\"TSLAUSDT\", \"XAUUSDT\"} else D(100_000)\n    trigger = price * D(\"0.9\")\n    native = ApprovedOrderIntent.model_validate(\n        original.model_copy(\n            update={\n                \"venue\": spec.venue,\n                \"symbol\": symbol,\n                \"family\": spec.family,\n                \"quantity\": D(1),\n                \"quantity_step\": spec.step,\n                \"price_tick\": spec.tick,\n                \"entry_price\": price,\n                \"margin_asset\": spec.margin_asset,\n                \"stop\": original.stop.model_copy(update={\"trigger_price\": trigger}),\n                \"provenance\": original.provenance.model_copy(\n                    update={\"worst_entry_price\": price, \"declared_stop\": trigger}\n                )\n                if original.provenance is not None\n                else None,\n            }\n        )\n    ).sealed()\n    inputs = facts(native)\n    result = plan.plan_dispatch(native, spec, replace(inputs, liquidation_price=price * D(\"0.8\")))\n    assert isinstance(result, plan.DispatchPlan)\n    assert result.request.key.symbol == symbol\n    assert result.request.key.segment is spec.venue\n    assert result.approved.family is spec.family\n    assert result.request.quantity == D(1)\n    assert result.request.price == price\n    assert result.request.tif is Tif.IOC\n    assert result.protection.stop.trigger_price == trigger"
+        }
+      ]
+    },
+    {
+      "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+      "path": "hummingbot/connector/derivative/okx_perpetual/okx_perpetual_derivative.py",
+      "file_sha256": "1cefafbb60a07e125302040d255f84f590e61c7b111e7e1a9e53a66f9da9fbe7",
+      "git_blob": null,
+      "nodes": [
+        {
+          "name": "_format_amount_to_size",
+          "start": 118,
+          "end": 119,
+          "ast_sha256": "85215352b6656aec6bb249c8a6ba98d92decbadc1f2f6aa0fcd59a3b2b0c7a09",
+          "source": "    def _format_amount_to_size(self, trading_pair, amount: Decimal) -> Decimal:\n        return amount / self._contract_sizes[trading_pair]"
+        },
+        {
+          "name": "_format_size_to_amount",
+          "start": 121,
+          "end": 122,
+          "ast_sha256": "dd75ba18ac6bc8ae101ffd71a347c75739c5c8d5b600fde054eba2d13b21515a",
+          "source": "    def _format_size_to_amount(self, trading_pair, size: Decimal) -> Decimal:\n        return size * self._contract_sizes[trading_pair]"
+        },
+        {
+          "name": "_format_trading_rules",
+          "start": 389,
+          "end": 421,
+          "ast_sha256": "0f8bf8d15556df7f53dfb860d03fb2918db188f73a60ba6854f5c6682135d7a5",
+          "source": "    async def _format_trading_rules(self, instrument_info_dict: Dict[str, Any]) -> List[TradingRule]:\n        \"\"\"\n        Converts JSON API response into a local dictionary of trading rules.\n        :param instrument_info_dict: The JSON API response.\n        :returns: A dictionary of trading pair to its respective TradingRule.\n        \"\"\"\n        trading_rules = {}\n        for rule in instrument_info_dict[\"data\"]:\n            try:\n                if okx_utils.is_exchange_information_valid(rule):\n                    trading_pair = combine_to_hb_trading_pair(rule['ctValCcy'], rule['settleCcy'])\n                    contract_size = Decimal(rule[\"ctVal\"])\n                    self._contract_sizes[trading_pair] = contract_size\n                    minimum_order_quantity = Decimal(rule[\"minSz\"])\n                    min_order_size = minimum_order_quantity * contract_size\n\n                    min_price_increment = Decimal(rule[\"tickSz\"])\n\n                    lot_size = Decimal(rule[\"lotSz\"])\n                    min_base_amount_increment = lot_size * contract_size\n\n                    collateral_token = rule[\"settleCcy\"]\n                    trading_rules[trading_pair] = TradingRule(\n                        trading_pair=trading_pair,\n                        min_order_size=Decimal(str(min_order_size)),\n                        min_price_increment=Decimal(str(min_price_increment)),\n                        min_base_amount_increment=Decimal(str(min_base_amount_increment)),\n                        buy_order_collateral_token=collateral_token,\n                        sell_order_collateral_token=collateral_token,\n                    )\n            except Exception:\n                self.logger().exception(f\"Error parsing the trading pair rule: {rule}. Skipping...\")\n        return list(trading_rules.values())"
+        },
+        {
+          "name": "_update_trading_fees",
+          "start": 423,
+          "end": 424,
+          "ast_sha256": "108f5b23603d902b043097bddf3e81f2a61e15cbe7bef57cfd69fa3bc2e6fd38",
+          "source": "    async def _update_trading_fees(self):\n        pass"
+        },
+        {
+          "name": "_parse_trade_update",
+          "start": 459,
+          "end": 486,
+          "ast_sha256": "b9cfe40ceadac8c686cb81c661a88d6599098493e4af01ef85b2c574ace19ba2",
+          "source": "    def _parse_trade_update(self, trade_msg: Dict, tracked_order: InFlightOrder) -> TradeUpdate:\n        trade_id: str = str(trade_msg[\"tradeId\"])\n        position_side = trade_msg[\"posSide\"]\n        position_action = (PositionAction.OPEN\n                           if (tracked_order.trade_type is TradeType.BUY and position_side == \"long\"\n                               or tracked_order.trade_type is TradeType.SELL and position_side == \"short\")\n                           else PositionAction.CLOSE)\n        fill_base_amount = abs(self._format_size_to_amount(tracked_order.trading_pair, (Decimal(str(trade_msg[\"fillSz\"])))))\n\n        fee = TradeFeeBase.new_perpetual_fee(\n            fee_schema=self.trade_fee_schema(),\n            position_action=position_action,\n            percent_token=trade_msg[\"feeCcy\"],\n            flat_fees=[TokenAmount(amount=-Decimal(trade_msg[\"fee\"]), token=trade_msg[\"feeCcy\"])]\n        )\n\n        trade_update: TradeUpdate = TradeUpdate(\n            trade_id=trade_id,\n            client_order_id=tracked_order.client_order_id,\n            exchange_order_id=str(trade_msg[\"ordId\"]),\n            trading_pair=tracked_order.trading_pair,\n            fee=fee,\n            fill_base_amount=fill_base_amount,\n            fill_quote_amount=Decimal(trade_msg[\"fillPx\"]) * fill_base_amount,\n            fill_price=Decimal(trade_msg[\"fillPx\"]),\n            fill_timestamp=int(trade_msg[\"ts\"]) * 1e-3,\n        )\n        return trade_update"
+        }
+      ]
+    },
+    {
+      "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+      "path": "src/trader/adapters/okx/parse_instruments.py",
+      "file_sha256": "53780ea909110a083b5ccde1ba03d41558c00f87950307ae44ba700f73487124",
+      "git_blob": "ee8aa9b481d3fa2c2d4d71f0290e573cdabf68a7",
+      "nodes": [
+        {
+          "name": "parse_instrument",
+          "start": 143,
+          "end": 228,
+          "ast_sha256": "b422f9721f2f1b8a1c2a44ff7e028b3fca861e64b91ae8e6e2f079afc69f46ae",
+          "source": "def parse_instrument(row: Mapping[str, object], *, as_of_utc_ns: int) -> OkxInstrument:\n    \"\"\"Read a fully admitted instrument; never guess a missing contract value/filter.\"\"\"\n    if admission(row) is not None:\n        raise ParseFailure(\"instrument\", \"not_admitted\")\n    if row.get(\"instType\") != \"SWAP\":\n        raise ParseFailure(\"instType\", \"not_swap\")\n    symbol = validated(\"instId\", lambda: check_symbol(required(row, \"instId\")))\n    base = text_value(required(row, \"ctValCcy\"), \"ctValCcy\")\n    category = text_value(required(row, \"instCategory\"), \"instCategory\", allow_empty=True)\n    underlying = okx_underlying(category, base)\n    with localcontext() as context:\n        context.prec = _ARITHMETIC_PRECISION\n        value = decimal_value(required(row, \"ctVal\"), \"ctVal\") * decimal_value(\n            required(row, \"ctMult\"), \"ctMult\"\n        )\n    tick = decimal_value(required(row, \"tickSz\"), \"tickSz\")\n    step = decimal_value(required(row, \"lotSz\"), \"lotSz\")\n    minimum = decimal_value(required(row, \"minSz\"), \"minSz\")\n    maximum = decimal_value(required(row, \"maxLmtSz\"), \"maxLmtSz\")\n    market_max = decimal_value(required(row, \"maxMktSz\"), \"maxMktSz\")\n    onboard = integer_value(required(row, \"listTime\"), \"listTime\")\n    record = validated(\n        \"record\",\n        lambda: ContractRecord(\n            symbol=symbol,\n            pair=symbol,\n            venue=ContractVenue.OKX_SWAP,\n            contract_type_raw=ContractType.PERPETUAL.value,\n            status_raw=SymbolStatus.TRADING.value,\n            underlying_raw=underlying.value,\n            base_asset=base,\n            quote_asset=\"USDT\",\n            margin_asset=\"USDT\",\n            tick_size=tick,\n            step_size=step,\n            min_price=Decimal(0),\n            max_price=Decimal(0),\n            contract_value=value,\n            onboard_ms=onboard,\n        ),\n    )\n    risk = validated(\n        \"risk\",\n        lambda: InstrumentRiskSpec(\n            symbol=symbol,\n            venue=ContractVenue.OKX_SWAP,\n            quantity_unit=quantity_unit_of(ContractVenue.OKX_SWAP),\n            family=record.family,\n            base_asset=base,\n            quote_asset=\"USDT\",\n            margin_asset=\"USDT\",\n            contract_size=None,\n            contract_value=value,\n            tick=tick,\n            step=step,\n            min_qty=minimum,\n            max_qty=maximum,\n            market_step=step,\n            market_min_qty=minimum,\n            market_max_qty=market_max,\n            min_notional=None,\n            percent_price_up=None,\n            percent_price_down=None,\n            market_take_bound=None,\n            trigger_protect=None,\n            liquidation_fee=None,\n            underlying_type=underlying,\n            underlying_sub_types=None,\n            delivery_ms=None,\n            onboard_ms=onboard,\n            position_control_side=None,\n            status_raw=SymbolStatus.TRADING.value,\n            as_of_utc_ns=as_of_utc_ns,\n        ),\n    )\n    return OkxInstrument(\n        record,\n        risk,\n        text_value(required(row, \"instFamily\"), \"instFamily\"),\n        integer_value(required(row, \"instIdCode\"), \"instIdCode\"),\n        category,\n        optional_decimal(row, \"maxLmtAmt\"),\n        optional_decimal(row, \"maxMktAmt\"),\n        decimal_value(required(row, \"lever\"), \"lever\"),\n        _pending(row),\n    )"
+        }
+      ]
+    },
+    {
+      "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+      "path": "tests/unit/adapters/okx/test_trade_face.py",
+      "file_sha256": "e0504025d3a33961a0771bde8a36ba1b7d3f4458690f716ceed805c970bcf8a7",
+      "git_blob": "cbf3e180ffcad7d1d9143da124e27e693f6eb32c",
+      "nodes": [
+        {
+          "name": "test_m18_3_sz_is_sent_in_contracts_never_in_coins",
+          "start": 195,
+          "end": 205,
+          "ast_sha256": "c0859c0fdc6482f88916e8c386bcde01639b9a217defbee77e96c08586f4ca09",
+          "source": "def test_m18_3_sz_is_sent_in_contracts_never_in_coins() -> None:\n    \"\"\"M18-3: OKX_SWAP quantities are CONTRACT_LINEAR; the builder never converts them.\"\"\"\n    assert capabilities(entry(OKX).scope).qty_unit is QuantityUnit.CONTRACT_LINEAR\n    params = frame_for(OKX, WriteOperation.ORDER_NEW, entry(OKX, quantity=Decimal(7))).params\n    assert params[\"sz\"] == \"7\"\n    # floor(base / contract_value / lotSz) x lotSz, at least minSz (MV18).\n    assert contracts_from_base(Decimal(\"0.0537\"), Decimal(\"0.01\"), Decimal(1), Decimal(1)) == 5\n    assert contracts_from_base(\n        Decimal(\"0.0537\"), Decimal(\"0.01\"), Decimal(\"0.1\"), Decimal(\"0.1\")\n    ) == Decimal(\"5.3\")\n    assert contracts_from_base(Decimal(\"0.009\"), Decimal(\"0.01\"), Decimal(1), Decimal(1)) is None"
+        }
+      ]
+    },
+    {
+      "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+      "path": "tests/unit/domain/test_contract_family.py",
+      "file_sha256": "f856e2c27f0d1dd2f6d2beeeabce5b9a45508072a83c838d6af95cb7da7eda61",
+      "git_blob": "9a518dea831adf491449752b52aafcdf51d8bce1",
+      "nodes": [
+        {
+          "name": "test_an_inverse_notional_is_contracts_times_contract_size_in_usd_whatever_the_price",
+          "start": 564,
+          "end": 570,
+          "ast_sha256": "ec83f810e0ad1035e346afb92b61d66f7baae520536e0562660d5e6cd08f3270",
+          "source": "def test_an_inverse_notional_is_contracts_times_contract_size_in_usd_whatever_the_price() -> None:\n    record = captured_record(\"dapi\", \"BTCUSD_PERP\")\n    assert record.notional(Decimal(\"82714.4\"), Decimal(257)) == Decimal(25_700)\n    assert record.notional(Decimal(1), Decimal(257)) == Decimal(25_700)\n    assert record.notional(Decimal(999999), Decimal(257)) == Decimal(25_700)\n    eth = captured_record(\"dapi\", \"ETHUSD_PERP\")\n    assert eth.notional(Decimal(3000), Decimal(257)) == Decimal(2570)"
+        }
+      ]
+    },
+    {
+      "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+      "path": "tests/unit/risk/test_paper_fee_model.py",
+      "file_sha256": "53b24b706c15f4b4d2a1094bb94138eb4ef20125721d8e7b8379aacb7e017b40",
+      "git_blob": "0f60aff3e5775373e21704243bd355defcd0758d",
+      "nodes": [
+        {
+          "name": "test_pair_absent_none_age_stays_closed_without_a_default_or_model_fallback",
+          "start": 206,
+          "end": 215,
+          "ast_sha256": "ab07d08e82765bdb89ad7bedfda567123e97c2ab0f8bd5c38c38533d724193e5",
+          "source": "def test_pair_absent_none_age_stays_closed_without_a_default_or_model_fallback() -> None:\n    case = _legacy_case()\n    assert evaluate(*case).approval is not None\n    assert case[5].gate_policy is not None\n    absent = replace(case[5], gate_policy=replace(case[5].gate_policy, fee_max_age_ns=None))\n    answer = evaluate(*case[:5], absent)\n    assert answer.verdict.decision is VerdictDecision.REJECTED\n    assert RiskCode.CALC_FAILURE in answer.verdict.reason_codes\n    assert answer.approval is None\n    assert answer.protection_approval is None"
+        },
+        {
+          "name": "test_nonzero_declared_model_rates_remain_real_math_operands",
+          "start": 232,
+          "end": 244,
+          "ast_sha256": "e5d2a466d41828fd6fe3a70b69f21f3b803165cde9cb20a2ff2e340c6c928878",
+          "source": "def test_nonzero_declared_model_rates_remain_real_math_operands() -> None:\n    zero = _model_case()\n    charged = _model_case(nonzero=True)\n    answer = evaluate(*charged)\n    assert answer.approval is not None\n    assert verify_approval(*charged, answer)\n    assert charged[5].policy_hash != zero[5].policy_hash\n    zero_answer = evaluate(*zero)\n    assert zero_answer.approval is not None\n    assert answer.approval.quantity == zero_answer.approval.quantity\n    assert answer.verdict.max_loss_fraction is not None\n    assert zero_answer.verdict.max_loss_fraction is not None\n    assert answer.verdict.max_loss_fraction > zero_answer.verdict.max_loss_fraction"
+        },
+        {
+          "name": "test_model_time_or_rate_mismatch_closes_evaluator_and_independent_verifier",
+          "start": 247,
+          "end": 284,
+          "ast_sha256": "8ec0bd8983d576af527e6ac56b4eb67fe4374f4aa635da703572e678cc1f2de1",
+          "source": "@pytest.mark.parametrize(\"change\", [\"maker\", \"taker\", \"row-time\", \"future\"])\ndef test_model_time_or_rate_mismatch_closes_evaluator_and_independent_verifier(\n    change: str, monkeypatch: pytest.MonkeyPatch\n) -> None:\n    case = _model_case(nonzero=True)\n    original = case[1].fees[0]\n    updates: dict[str, object]\n    if change == \"future\":\n        at = case[1].now_utc_ns + 1\n        case = _model_case(at=at, nonzero=True)\n    else:\n        changes: dict[str, dict[str, object]] = {\n            \"maker\": {\"maker_rate\": D(\"0.0003\")},\n            \"taker\": {\"taker_rate\": D(\"0.0006\")},\n            \"row-time\": {\"as_of_utc_ns\": 1},\n        }\n        updates = changes[change]\n        changed = original.model_copy(update=updates)\n        case = case[0], case[1].model_copy(update={\"fees\": (changed, *case[1].fees[1:])}), *case[2:]\n    answer = evaluate(*case)\n    assert answer.approval is None\n    assert answer.protection_approval is None\n    assert RiskCode.CALC_FAILURE in answer.verdict.reason_codes\n\n    def forged_accept(_run: object) -> bool:\n        return True\n\n    def forged_internal_verification(*_args: object, **_kwargs: object) -> bool:\n        return True\n\n    # Construct a compromised first-pass candidate by bypassing its gate and its internal\n    # verifier callback. Restore both before calling the independently retained verifier.\n    with monkeypatch.context() as broken:\n        broken.setattr(risk_evaluate._GateRun, \"model_fees_match\", forged_accept)\n        broken.setattr(risk_verify, \"verify_approval\", forged_internal_verification)\n        forged = evaluate(*case)\n    assert forged.approval is not None\n    assert not verify_approval(*case, forged)"
+        }
+      ]
+    },
+    {
+      "ref": "6bbd6e684448c1f6e95983d56b5c40046b8be745",
+      "path": "src/trader/store/repos/paper_risk.py",
+      "file_sha256": "cf34a8dfba891f4fd553c432428cca5f206c5cf2570d766289ab788ca2594734",
+      "git_blob": "43470b2a88b26f329223e8919a5576fb0d761363",
+      "nodes": [
+        {
+          "name": "_configuration_origins",
+          "start": 496,
+          "end": 548,
+          "ast_sha256": "794e31504d3e87c5284954112ea92f0d72da82bcbbf31e0ce9a03c683120c445",
+          "source": "    def _configuration_origins(\n        self,\n        writer: WriterConnection,\n        activation: NativePaperConfigActivation,\n        cut: PaperFinancialCut,\n        policy: PaperFinancialPolicy,\n    ) -> None:\n        \"\"\"Bind DATA to the already verified current native financial/risk graph.\"\"\"\n        self._home(writer)\n        current, graph = self._publication, self._risk_graph\n        if current is None or graph is None:\n            raise AuditIntegrityError(\"PAPER_CONFIGURATION_NATIVE_GENESIS_REQUIRED\")\n        economic = self._economic(writer, current.value, cut)\n        origins = activation.origins\n        policy_bytes = encode_financial(policy)\n        if (\n            origins.risk_publication_id != current.event_id\n            or origins.risk_audit_sequence != current.audit_sequence\n            or origins.risk_payload_sha256 != graph.digest\n            or origins.economic_event_id != economic.event_id\n            or origins.economic_audit_sequence != economic.audit_sequence\n            or origins.economic_cut_sha256 != sha256(encode_financial(cut)).hexdigest()\n            or origins.policy_sha256 != cut.policy_sha256\n            or sha256(policy_bytes).hexdigest() != cut.policy_sha256\n            or economic.payload.get(\"policy_json\") != policy_bytes.decode(\"ascii\")\n        ):\n            raise AuditIntegrityError(\"PAPER_CONFIGURATION_CURRENT_ORIGINS_CHANGED\")\n        rows = writer.query(\n            \"SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq LIMIT 1\",\n            (PAPER_RISK_EVENT_KIND,),\n        )\n        if len(rows) != 1 or len(rows[0]) != 1 or type(rows[0][0]) is not str:\n            raise AuditIntegrityError(\"PAPER_CONFIGURATION_ORIGINAL_GENESIS_MISSING\")\n        genesis_id = rows[0][0]\n        if not isinstance(genesis_id, str):\n            raise AuditIntegrityError(\"PAPER_CONFIGURATION_ORIGINAL_GENESIS_MISSING\")\n        genesis = self._event(writer, genesis_id)\n        original = PaperRiskEvent.from_bytes(canonical_bytes(genesis.payload))\n        if (\n            original.operation != \"GENESIS\"\n            or original.risk_codec != \"ROOT\"\n            or origins.risk_genesis_id != genesis.event_id\n            or origins.economic_genesis_id != original.economic_event_id\n            or original.policy_sha256 != origins.policy_sha256\n        ):\n            raise AuditIntegrityError(\"PAPER_CONFIGURATION_ORIGINAL_GENESIS_CHANGED\")\n        selected = activation.selection\n        if any(\n            instrument.profile.maker_fee != selected.maker_rate\n            or instrument.profile.taker_fee != selected.taker_rate\n            for instrument in policy.instruments\n        ):\n            raise RepositoryConflictError(\"PAPER_CONFIGURATION_FINANCIAL_FEES_MISMATCH\")"
+        }
+      ]
+    }
+  ],
+  "executed_tests": false,
+  "executed_foreign_code": false
+}

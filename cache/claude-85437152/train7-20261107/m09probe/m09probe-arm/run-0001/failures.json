@@ -1,0 +1,40 @@
+{
+ "label": "m09probe-arm",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/hardening/h2/test_m09_equivalence_probe.py::test_probe[both]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "c03ecf5ff8f2eb87de2dff6cb0a23c87e1af0735983c7736cecf1beceafed30f",
+   "lines": [
+    "E           tests.hardening.h2.mutants.MutantNotAppliedError: if not checked.verified or checked.torn_tail:",
+    "E                   raise SinkFailureError(\"JOURNAL_REPLAY_REQUIRED\")",
+    "E               end = data.find(b\"\u0000\")",
+    "E               end = len(data) if end < 0 else end",
+    "E               if end and data[end - 1 : end] != b\"",
+    "E           \":"
+   ]
+  },
+  {
+   "id": "tests/hardening/h2/test_m09_equivalence_probe.py::test_probe[h2_d1_only]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "7b2a7e8a432925ffdf8111d1507ff8159bdc0f193e7e38eeb6540f1613f85b1f",
+   "lines": [
+    "E           tests.hardening.h2.mutants.MutantNotAppliedError: if end and data[end - 1 : end] != b\"",
+    "E           \":"
+   ]
+  },
+  {
+   "id": "tests/hardening/h2/test_mutations.py::test_h2_m09_an_emergency_journal_opened_over_a_torn_tail_is_caught",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "0b7823f5b9783c4a578b2840051d997ddfd9c915b0d8c78a506f7d43f5c60b9b",
+   "lines": [
+    "E       Failed: the H2 check passed on the mutant: this guard does not bite"
+   ]
+  }
+ ]
+}

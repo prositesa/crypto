@@ -1,0 +1,2533 @@
+{
+ "label": "TRAIN7-b5d8ab1fa",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/hardening/h2/test_mutations.py::test_h2_m09_an_emergency_journal_opened_over_a_torn_tail_is_caught",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "0b7823f5b9783c4a578b2840051d997ddfd9c915b0d8c78a506f7d43f5c60b9b",
+   "lines": [
+    "E       Failed: the H2 check passed on the mutant: this guard does not bite"
+   ]
+  },
+  {
+   "id": "tests/hardening/h2/test_mutations.py::test_h2_m09_an_emergency_journal_opened_over_a_torn_tail_is_caught",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "0b7823f5b9783c4a578b2840051d997ddfd9c915b0d8c78a506f7d43f5c60b9b",
+   "lines": [
+    "E       Failed: the H2 check passed on the mutant: this guard does not bite"
+   ]
+  },
+  {
+   "id": "tests/integration/brain/test_core_runner_loopback.py::test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "023b1407d2fb5fbdfbb4c2d777c232fdc25bda9a68a2bc55ba11efc55049ac3a",
+   "lines": [
+    "E       AssertionError: the expected Core state was not reached"
+   ]
+  },
+  {
+   "id": "tests/integration/brain/test_core_runner_loopback.py::test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "023b1407d2fb5fbdfbb4c2d777c232fdc25bda9a68a2bc55ba11efc55049ac3a",
+   "lines": [
+    "E       AssertionError: the expected Core state was not reached"
+   ]
+  },
+  {
+   "id": "tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "103aa3a41c904ab18b13cd159b40ebfe43a1b6b0284ff4a4f612aab7e6177163",
+   "lines": [
+    "E       AssertionError: assert ['src/trader_safebox/gate/admission.py:N imports array'] == []",
+    "E",
+    "E         Left contains one more item: 'src/trader_safebox/gate/admission.py:N imports array'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader_safebox/gate/admission.py:N imports array',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/safebox/frozen/test_boundary.py::test_the_safe_box_imports_only_itself_the_stdlib_allow_list_and_its_lock",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "103aa3a41c904ab18b13cd159b40ebfe43a1b6b0284ff4a4f612aab7e6177163",
+   "lines": [
+    "E       AssertionError: assert ['src/trader_safebox/gate/admission.py:N imports array'] == []",
+    "E",
+    "E         Left contains one more item: 'src/trader_safebox/gate/admission.py:N imports array'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader_safebox/gate/admission.py:N imports array',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/safebox/gate/test_http.py::test_every_host_literal_of_the_safe_box_is_in_the_egress_table",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "0d71598249f803004c4c504c8e8ad10f0774ae09bf40b498215b7897815515bd",
+   "lines": [
+    "E       AssertionError: assert {'item.com': 'answer.py', 'turn.com': 'answer.py', 'signin.co': 'protocol.py', 'charter.co': 'sbox_client.py'} == {}",
+    "E",
+    "E         Left contains 4 more items:",
+    "E         {'charter.co': 'sbox_client.py',",
+    "E          'item.com': 'answer.py',",
+    "E          'signin.co': 'protocol.py',",
+    "E          'turn.com': 'answer.py'}",
+    "E",
+    "E         Full diff:",
+    "E         - {}",
+    "E         + {",
+    "E         +     'item.com': 'answer.py',",
+    "E         +     'turn.com': 'answer.py',",
+    "E         +     'signin.co': 'protocol.py',",
+    "E         +     'charter.co': 'sbox_client.py',",
+    "E         + }"
+   ]
+  },
+  {
+   "id": "tests/safebox/gate/test_http.py::test_every_host_literal_of_the_safe_box_is_in_the_egress_table",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "0d71598249f803004c4c504c8e8ad10f0774ae09bf40b498215b7897815515bd",
+   "lines": [
+    "E       AssertionError: assert {'item.com': 'answer.py', 'turn.com': 'answer.py', 'signin.co': 'protocol.py', 'charter.co': 'sbox_client.py'} == {}",
+    "E",
+    "E         Left contains 4 more items:",
+    "E         {'charter.co': 'sbox_client.py',",
+    "E          'item.com': 'answer.py',",
+    "E          'signin.co': 'protocol.py',",
+    "E          'turn.com': 'answer.py'}",
+    "E",
+    "E         Full diff:",
+    "E         - {}",
+    "E         + {",
+    "E         +     'item.com': 'answer.py',",
+    "E         +     'turn.com': 'answer.py',",
+    "E         +     'signin.co': 'protocol.py',",
+    "E         +     'charter.co': 'sbox_client.py',",
+    "E         + }"
+   ]
+  },
+  {
+   "id": "tests/safebox/gate/test_si5c_system.py::test_every_host_literal_of_the_safe_box_is_inside_the_allow_list",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "ff274cfc8788a035dc7cc33de181ec15764aec2a0f6aa95bf86aea5a662e71b5",
+   "lines": [
+    "E       AssertionError: assert [('signin.py', 'claude.ai')] == []",
+    "E",
+    "E         Left contains one more item: ('signin.py', 'claude.ai')",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     (",
+    "E         +         'signin.py',",
+    "E         +         'claude.ai',",
+    "E         +     ),",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/safebox/gate/test_si5c_system.py::test_every_host_literal_of_the_safe_box_is_inside_the_allow_list",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "ff274cfc8788a035dc7cc33de181ec15764aec2a0f6aa95bf86aea5a662e71b5",
+   "lines": [
+    "E       AssertionError: assert [('signin.py', 'claude.ai')] == []",
+    "E",
+    "E         Left contains one more item: ('signin.py', 'claude.ai')",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     (",
+    "E         +         'signin.py',",
+    "E         +         'claude.ai',",
+    "E         +     ),",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin.py::test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+   "lines": [
+    "E               asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin.py::test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+   "lines": [
+    "E               asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "b76f0b9e91249fa17b81d61acc75935f145f3d11f239c32b043776b6d58caa10",
+   "lines": [
+    "E               AssertionError: assert False",
+    "E                +  where False = exists()",
+    "E                +    where exists = (PosixPath('<tmp>') / 'brain.sock').exists"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b76f0b9e91249fa17b81d61acc75935f145f3d11f239c32b043776b6d58caa10",
+   "lines": [
+    "E               AssertionError: assert False",
+    "E                +  where False = exists()",
+    "E                +    where exists = (PosixPath('<tmp>') / 'brain.sock').exists"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_code_is_accepted_only_at_the_waiting_paste_prompt",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "8cb014d758bba5e72e8760a2ada1a840aac7007b302b88dbeb534fcedcc50c89",
+   "lines": [
+    "E           trader.agent.brain.runtime.RuntimeRefusedError: STATUS_SESSION_REFUSED"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_code_is_accepted_only_at_the_waiting_paste_prompt",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "8cb014d758bba5e72e8760a2ada1a840aac7007b302b88dbeb534fcedcc50c89",
+   "lines": [
+    "E           trader.agent.brain.runtime.RuntimeRefusedError: STATUS_SESSION_REFUSED"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_foreign_url_is_refused_in_every_open_sign_in_state[VERIFYING]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "8cb014d758bba5e72e8760a2ada1a840aac7007b302b88dbeb534fcedcc50c89",
+   "lines": [
+    "E           trader.agent.brain.runtime.RuntimeRefusedError: STATUS_SESSION_REFUSED"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_foreign_url_is_refused_in_every_open_sign_in_state[VERIFYING]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "8cb014d758bba5e72e8760a2ada1a840aac7007b302b88dbeb534fcedcc50c89",
+   "lines": [
+    "E           trader.agent.brain.runtime.RuntimeRefusedError: STATUS_SESSION_REFUSED"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_recorded_switch_drops_every_canary_of_the_provider",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+   "lines": [
+    "E               asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_recorded_switch_drops_every_canary_of_the_provider",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+   "lines": [
+    "E               asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_remove_record_carries_distinct_before_and_after_account_hashes",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_remove_record_carries_distinct_before_and_after_account_hashes",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_removed_account_cannot_be_activated_even_when_blocked",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_removed_account_cannot_be_activated_even_when_blocked",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_removed_account_cannot_start_a_sign_in",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_a_removed_account_cannot_start_a_sign_in",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_signout_drops_the_signed_out_accounts_canary",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+   "lines": [
+    "E               asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_signout_drops_the_signed_out_accounts_canary",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+   "lines": [
+    "E               asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_signout_without_a_runner_is_refused_before_the_journal",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "fe319e0aa9853fefe5117003dbb322acbcd27caa3e4ce56b5236e85d2eed1e91",
+   "lines": [
+    "E       AssertionError: assert 'CAPABILITY_UNAVAILABLE' == 'RUNNER_UNAVAILABLE'",
+    "E",
+    "E         - RUNNER_UNAVAILABLE",
+    "E         + CAPABILITY_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_signout_without_a_runner_is_refused_before_the_journal",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "fe319e0aa9853fefe5117003dbb322acbcd27caa3e4ce56b5236e85d2eed1e91",
+   "lines": [
+    "E       AssertionError: assert 'CAPABILITY_UNAVAILABLE' == 'RUNNER_UNAVAILABLE'",
+    "E",
+    "E         - RUNNER_UNAVAILABLE",
+    "E         + CAPABILITY_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_the_account_in_effect_cannot_be_removed",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "a4712b4b8507bafd643c8ca4733b44d1c77afa66108f3e383fedca923c045ba6",
+   "lines": [
+    "E       AssertionError: assert 'CAPABILITY_UNAVAILABLE' == 'ACCOUNT_REFUSED'",
+    "E",
+    "E         - ACCOUNT_REFUSED",
+    "E         + CAPABILITY_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_account_rules.py::test_the_account_in_effect_cannot_be_removed",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "a4712b4b8507bafd643c8ca4733b44d1c77afa66108f3e383fedca923c045ba6",
+   "lines": [
+    "E       AssertionError: assert 'CAPABILITY_UNAVAILABLE' == 'ACCOUNT_REFUSED'",
+    "E",
+    "E         - ACCOUNT_REFUSED",
+    "E         + CAPABILITY_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_a_canary_of_a_removed_or_unknown_account_is_refused",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_a_canary_of_a_removed_or_unknown_account_is_refused",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_a_code_for_a_removed_account_is_refused_before_the_journal",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_a_code_for_a_removed_account_is_refused_before_the_journal",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_crash_between_record_and_effect_leaves_the_record_without_any_effect",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "06037da2e1f0ceea5376e38856b041cce5e7af0e2adf7012bdfce0784b7be789",
+   "lines": [
+    "E           Failed: DID NOT RAISE _Crash"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_crash_between_record_and_effect_leaves_the_record_without_any_effect",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "06037da2e1f0ceea5376e38856b041cce5e7af0e2adf7012bdfce0784b7be789",
+   "lines": [
+    "E           Failed: DID NOT RAISE _Crash"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_each_admin_effect_starts_only_after_its_record_is_durable",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_each_admin_effect_starts_only_after_its_record_is_durable",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_every_account_scoped_record_carries_the_terms_chip_shown",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_every_account_scoped_record_carries_the_terms_chip_shown",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.remove]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "a3ed0ff0117c426ec4bdce2982cdf43ac9cc091c28f653cddac80e2df7a98fd3",
+   "lines": [
+    "E       AssertionError: assert 'CAPABILITY_UNAVAILABLE' == 'PENDING_OR_BROKEN'",
+    "E",
+    "E         - PENDING_OR_BROKEN",
+    "E         + CAPABILITY_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.remove]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "a3ed0ff0117c426ec4bdce2982cdf43ac9cc091c28f653cddac80e2df7a98fd3",
+   "lines": [
+    "E       AssertionError: assert 'CAPABILITY_UNAVAILABLE' == 'PENDING_OR_BROKEN'",
+    "E",
+    "E         - PENDING_OR_BROKEN",
+    "E         + CAPABILITY_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.signout]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "a3ed0ff0117c426ec4bdce2982cdf43ac9cc091c28f653cddac80e2df7a98fd3",
+   "lines": [
+    "E       AssertionError: assert 'CAPABILITY_UNAVAILABLE' == 'PENDING_OR_BROKEN'",
+    "E",
+    "E         - PENDING_OR_BROKEN",
+    "E         + CAPABILITY_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.signout]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "a3ed0ff0117c426ec4bdce2982cdf43ac9cc091c28f653cddac80e2df7a98fd3",
+   "lines": [
+    "E       AssertionError: assert 'CAPABILITY_UNAVAILABLE' == 'PENDING_OR_BROKEN'",
+    "E",
+    "E         - PENDING_OR_BROKEN",
+    "E         + CAPABILITY_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_quota_and_sign_in_results_never_switch_the_active_account",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+   "lines": [
+    "E               asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_quota_and_sign_in_results_never_switch_the_active_account",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+   "lines": [
+    "E               asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "d7de6128c6a38b2067711f8a4b75f5d9d6f2a1c957e01c83580f11eced2e7450",
+   "lines": [
+    "E       AssertionError: assert {'trader/sys/service/brain_admin.py', 'trader_domain/brain_adminwire.py', 'trader/sys/service/brain_account_context.py', 'trader_domain/brain_records.py', 'trader/agent/brain/accounts.py'} == {'trader/sys/service/brain_admin.py', 'trader/agent/brain/accounts.py', 'trader_domain/brain_records.py', 'trader_domain/brain_adminwire.py'}",
+    "E",
+    "E         Extra items in the left set:",
+    "E         'trader/sys/service/brain_account_context.py'",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'trader/agent/brain/accounts.py',",
+    "E         +     'trader/sys/service/brain_account_context.py',",
+    "E               'trader/sys/service/brain_admin.py',",
+    "E               'trader_domain/brain_adminwire.py',",
+    "E               'trader_domain/brain_records.py',",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "feacbc659201a785ad39ea5c93ebfc72f5decec4dab6559e5e4a572c592a8e88",
+   "lines": [
+    "E       AssertionError: assert {'trader/agent/brain/accounts.py', 'trader/sys/service/brain_account_context.py', 'trader_domain/brain_records.py', 'trader_domain/brain_adminwire.py', 'trader/sys/service/brain_admin.py'} == {'trader_domain/brain_records.py', 'trader/agent/brain/accounts.py', 'trader_domain/brain_adminwire.py', 'trader/sys/service/brain_admin.py'}",
+    "E",
+    "E         Extra items in the left set:",
+    "E         'trader/sys/service/brain_account_context.py'",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'trader/agent/brain/accounts.py',",
+    "E         +     'trader/sys/service/brain_account_context.py',",
+    "E               'trader/sys/service/brain_admin.py',",
+    "E               'trader_domain/brain_adminwire.py',",
+    "E               'trader_domain/brain_records.py',",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "a4712b4b8507bafd643c8ca4733b44d1c77afa66108f3e383fedca923c045ba6",
+   "lines": [
+    "E       AssertionError: assert 'CAPABILITY_UNAVAILABLE' == 'ACCOUNT_REFUSED'",
+    "E",
+    "E         - ACCOUNT_REFUSED",
+    "E         + CAPABILITY_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_admin_accounts.py::test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "a4712b4b8507bafd643c8ca4733b44d1c77afa66108f3e383fedca923c045ba6",
+   "lines": [
+    "E       AssertionError: assert 'CAPABILITY_UNAVAILABLE' == 'ACCOUNT_REFUSED'",
+    "E",
+    "E         - ACCOUNT_REFUSED",
+    "E         + CAPABILITY_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_invocation_runtime.py::test_bound_runtime_refuses_missing_explicit_intent_before_any_debit",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "01c95a764061995cd90065c84874db0971d11b1c2f616dc515b6f9b0f50b613d",
+   "lines": [
+    "E           AssertionError: Regex pattern did not match.",
+    "E             Expected regex: 'EXPLICIT_INVOCATION_REQUIRED'",
+    "E             Actual message: 'SIGNED_IN_CONTEXT_REQUIRED'"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_invocation_runtime.py::test_bound_runtime_refuses_missing_explicit_intent_before_any_debit",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "01c95a764061995cd90065c84874db0971d11b1c2f616dc515b6f9b0f50b613d",
+   "lines": [
+    "E           AssertionError: Regex pattern did not match.",
+    "E             Expected regex: 'EXPLICIT_INVOCATION_REQUIRED'",
+    "E             Actual message: 'SIGNED_IN_CONTEXT_REQUIRED'"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+   "lines": [
+    "E               asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+   "lines": [
+    "E               asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_prep_grok.py::test_scope_adds_only_grok_and_the_exact_local_attestd_link",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "159be720e2fc060264483e01aa9555ccc6b4c2de3653b877d307320fb754bde2",
+   "lines": [
+    "E       AssertionError: assert (('src/trader/sys/service/brain_account_operation.py', 'SCOPE-NET', 'imports socket'), ('src/trader_harness/supervisor/attest_client.py', 'SCOPE-NET', 'imports socket'), ('src/trader_harness/supervisor/attest_client.py', 'SCOPE-NET', 'calls open_unix_connection'), ('src/trader_harness/supervisor/link.py', 'SCOPE-NET', 'imports socket'), ('src/trader_harness/superviso",
+    "E",
+    "E         At index 0 diff: ('src/trader/sys/service/brain_account_operation.py', 'SCOPE-NET', 'imports socket') != ('src/trader_harness/supervisor/attest_client.py', 'SCOPE-NET', 'imports socket')",
+    "E         Left contains 8 more items, first extra item: ('src/trader_harness/supervisor/link.py', 'SCOPE-NET', 'calls open_unix_connection')",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         +     (",
+    "E         +         'src/trader/sys/service/brain_account_operation.py',",
+    "E         +         'SCOPE-NET',",
+    "E         +         'imports socket',",
+    "E         +     ),",
+    "E               (",
+    "E                   'src/trader_harness/supervisor/attest_client.py',",
+    "E                   'SCOPE-NET',",
+    "E                   'imports socket',",
+    "E               ),",
+    "E               (",
+    "E                   'src/trader_harness/supervisor/attest_client.py',",
+    "E                   'SCOPE-NET',",
+    "E                   'calls open_unix_connection',",
+    "E               ),",
+    "E               (",
+    "E                   'src/trader_harness/supervisor/link.py',",
+    "E                   'SCOPE-NET',",
+    "E                   'imports socket',",
+    "E               ),",
+    "E               (",
+    "E                   'src/trader_harness/supervisor/link.py',",
+    "E                   'SCOPE-NET',",
+    "E                   'calls open_unix_connection',",
+    "E               ),",
+    "E         +     (",
+    "E         +         'src/trader_harness/supervisor/control_worker.py',",
+    "E         +         'SCOPE-NET',",
+    "E         +         'calls open_unix_connection',",
+    "E         +     ),",
+    "E         +     (",
+    "E         +         'src/trader_harness/supervisor/account_control.py',",
+    "E         +         'SCOPE-NET',",
+    "E         +         'calls open_unix_connection',",
+    "E         +     ),",
+    "E         +     (",
+    "E         +         'src/trader/sys/service/brain_status_rpc.py',",
+    "E         +         'SCOPE-NET',",
+    "E         +         'imports socket',",
+    "E         +     ),",
+    "E         +     (",
+    "E         +         'src/trader/sys/service/brain_status_rpc.py',",
+    "E         +         'SCOPE-NET',",
+    "E         +         'calls sock_accept',",
+    "E         +     ),",
+    "E         +     (",
+    "E         +         'src/trader/sys/service/brain_status_rpc.py',",
+    "E         +         'SCOPE-NET',",
+    "E         +         'calls sock_sendall',",
+    "E         +     ),",
+    "E         +     (",
+    "E         +         'src/trader/sys/service/brain_status_framing.py',",
+    "E         +         'SCOPE-NET',",
+    "E         +         'imports socket',",
+    "E         +     ),",
+    "E         +     (",
+    "E         +         'src/trader/sys/service/brain_status_listener.py',",
+    "E         +         'SCOPE-NET',",
+    "E         +         'imports socket',",
+    "E         +     ),",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_prep_grok.py::test_scope_adds_only_grok_and_the_exact_local_attestd_link",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "159be720e2fc060264483e01aa9555ccc6b4c2de3653b877d307320fb754bde2",
+   "lines": [
+    "E       AssertionError: assert (('src/trader/sys/service/brain_account_operation.py', 'SCOPE-NET', 'imports socket'), ('src/trader_harness/supervisor/attest_client.py', 'SCOPE-NET', 'imports socket'), ('src/trader_harness/supervisor/attest_client.py', 'SCOPE-NET', 'calls open_unix_connection'), ('src/trader_harness/supervisor/link.py', 'SCOPE-NET', 'imports socket'), ('src/trader_harness/superviso",
+    "E",
+    "E         At index 0 diff: ('src/trader/sys/service/brain_account_operation.py', 'SCOPE-NET', 'imports socket') != ('src/trader_harness/supervisor/attest_client.py', 'SCOPE-NET', 'imports socket')",
+    "E         Left contains 8 more items, first extra item: ('src/trader_harness/supervisor/link.py', 'SCOPE-NET', 'calls open_unix_connection')",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         +     (",
+    "E         +         'src/trader/sys/service/brain_account_operation.py',",
+    "E         +         'SCOPE-NET',",
+    "E         +         'imports socket',",
+    "E         +     ),",
+    "E               (",
+    "E                   'src/trader_harness/supervisor/attest_client.py',",
+    "E                   'SCOPE-NET',",
+    "E                   'imports socket',",
+    "E               ),",
+    "E               (",
+    "E                   'src/trader_harness/supervisor/attest_client.py',",
+    "E                   'SCOPE-NET',",
+    "E                   'calls open_unix_connection',",
+    "E               ),",
+    "E               (",
+    "E                   'src/trader_harness/supervisor/link.py',",
+    "E                   'SCOPE-NET',",
+    "E                   'imports socket',",
+    "E               ),",
+    "E               (",
+    "E                   'src/trader_harness/supervisor/link.py',",
+    "E                   'SCOPE-NET',",
+    "E                   'calls open_unix_connection',",
+    "E               ),",
+    "E         +     (",
+    "E         +         'src/trader_harness/supervisor/control_worker.py',",
+    "E         +         'SCOPE-NET',",
+    "E         +         'calls open_unix_connection',",
+    "E         +     ),",
+    "E         +     (",
+    "E         +         'src/trader_harness/supervisor/account_control.py',",
+    "E         +         'SCOPE-NET',",
+    "E         +         'calls open_unix_connection',",
+    "E         +     ),",
+    "E         +     (",
+    "E         +         'src/trader/sys/service/brain_status_rpc.py',",
+    "E         +         'SCOPE-NET',",
+    "E         +         'imports socket',",
+    "E         +     ),",
+    "E         +     (",
+    "E         +         'src/trader/sys/service/brain_status_rpc.py',",
+    "E         +         'SCOPE-NET',",
+    "E         +         'calls sock_accept',",
+    "E         +     ),",
+    "E         +     (",
+    "E         +         'src/trader/sys/service/brain_status_rpc.py',",
+    "E         +         'SCOPE-NET',",
+    "E         +         'calls sock_sendall',",
+    "E         +     ),",
+    "E         +     (",
+    "E         +         'src/trader/sys/service/brain_status_framing.py',",
+    "E         +         'SCOPE-NET',",
+    "E         +         'imports socket',",
+    "E         +     ),",
+    "E         +     (",
+    "E         +         'src/trader/sys/service/brain_status_listener.py',",
+    "E         +         'SCOPE-NET',",
+    "E         +         'imports socket',",
+    "E         +     ),",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_record_v2.py::test_v2_terminal_has_an_independent_literal_golden_and_exact_pair",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "3affbd5a0014c84870bb6571935afdc9ec43ad6d60d5678cbdb812353197a125",
+   "lines": [
+    "E       AssertionError: assert 24 == 23",
+    "E        +  where 24 = len(mappingproxy({(<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, 1): <class 'trader_domain.brain_records.CycleStartedRecord'>, (<RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, 1): <class 'trader_domain.brain_records.CycleSkippedRecord'>, (<RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, 1): <class 'trader_domain.brain_records.CycleAbortedRecord'>, (<RecordKind.AI_CALL: 'AI_CALL'>, 1"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_record_v2.py::test_v2_terminal_has_an_independent_literal_golden_and_exact_pair",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "3affbd5a0014c84870bb6571935afdc9ec43ad6d60d5678cbdb812353197a125",
+   "lines": [
+    "E       AssertionError: assert 24 == 23",
+    "E        +  where 24 = len(mappingproxy({(<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, 1): <class 'trader_domain.brain_records.CycleStartedRecord'>, (<RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, 1): <class 'trader_domain.brain_records.CycleSkippedRecord'>, (<RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, 1): <class 'trader_domain.brain_records.CycleAbortedRecord'>, (<RecordKind.AI_CALL: 'AI_CALL'>, 1"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[ACCOUNT_OPERATION]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "1795e459927b2dfad351567a43d3803a4b0b5c2b985fc3565b248ed7bc271253",
+   "lines": [
+    "E       KeyError: <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[ACCOUNT_OPERATION]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "1795e459927b2dfad351567a43d3803a4b0b5c2b985fc3565b248ed7bc271253",
+   "lines": [
+    "E       KeyError: <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_records.py::test_dispatch_kind_is_appended_without_replacing_old_v1_corpus",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "ccc793f5f59e9d73a245f6b7e4a3e537996f85c4e1e893a870e7c1aebb9b7b23",
+   "lines": [
+    "E       AssertionError: assert (<RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>, <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>, <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>) == (<RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>, <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>)",
+    "E",
+    "E         Left contains one more item: <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>,",
+    "E               <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>,",
+    "E         +     <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_records.py::test_dispatch_kind_is_appended_without_replacing_old_v1_corpus",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "ccc793f5f59e9d73a245f6b7e4a3e537996f85c4e1e893a870e7c1aebb9b7b23",
+   "lines": [
+    "E       AssertionError: assert (<RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>, <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>, <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>) == (<RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>, <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>)",
+    "E",
+    "E         Left contains one more item: <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>,",
+    "E               <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>,",
+    "E         +     <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_records.py::test_every_kind_has_exactly_one_model",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "a5630117e17ce23d8dc4d4b14bf6f219a9c37856a1938dc884ca1e81660cd705",
+   "lines": [
+    "E       AssertionError: assert {<RecordKind.DECISION: 'DECISION'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>, <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>, <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>, <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.POOL: 'POOL'>, <Re",
+    "E",
+    "E         Extra items in the right set:",
+    "E         <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>,",
+    "E               <RecordKind.AI_CALL: 'AI_CALL'>,",
+    "E               <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>,",
+    "E               <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>,",
+    "E               <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>,",
+    "E               <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>,",
+    "E               <RecordKind.CANDIDATE: 'CANDIDATE'>,",
+    "E               <RecordKind.CHECKPOINT: 'CHECKPOINT'>,",
+    "E               <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>,",
+    "E               <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>,",
+    "E               <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>,",
+    "E               <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>,",
+    "E               <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>,",
+    "E               <RecordKind.DECISION: 'DECISION'>,",
+    "E               <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>,",
+    "E               <RecordKind.POOL: 'POOL'>,",
+    "E               <RecordKind.PREDICTION: 'PREDICTION'>,",
+    "E               <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>,",
+    "E               <RecordKind.SCORE: 'SCORE'>,",
+    "E               <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>,",
+    "E               <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>,",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_records.py::test_every_kind_has_exactly_one_model",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "cf80130dd1cb7cb4ae14946b778fcf155b4ce29e676e00b782739b68ab99a7fa",
+   "lines": [
+    "E       AssertionError: assert {<RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>, <RecordKind.POOL: 'POOL'>, <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>, <RecordKind.SCORE: 'SCORE'>, <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>, <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, <RecordKind.DEC",
+    "E",
+    "E         Extra items in the right set:",
+    "E         <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>,",
+    "E               <RecordKind.AI_CALL: 'AI_CALL'>,",
+    "E               <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>,",
+    "E               <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>,",
+    "E               <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>,",
+    "E               <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>,",
+    "E               <RecordKind.CANDIDATE: 'CANDIDATE'>,",
+    "E               <RecordKind.CHECKPOINT: 'CHECKPOINT'>,",
+    "E               <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>,",
+    "E               <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>,",
+    "E               <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>,",
+    "E               <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>,",
+    "E               <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>,",
+    "E               <RecordKind.DECISION: 'DECISION'>,",
+    "E               <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>,",
+    "E               <RecordKind.POOL: 'POOL'>,",
+    "E               <RecordKind.PREDICTION: 'PREDICTION'>,",
+    "E               <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>,",
+    "E               <RecordKind.SCORE: 'SCORE'>,",
+    "E               <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>,",
+    "E               <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>,",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[ACCOUNT_OPERATION]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "1795e459927b2dfad351567a43d3803a4b0b5c2b985fc3565b248ed7bc271253",
+   "lines": [
+    "E       KeyError: <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[ACCOUNT_OPERATION]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "1795e459927b2dfad351567a43d3803a4b0b5c2b985fc3565b248ed7bc271253",
+   "lines": [
+    "E       KeyError: <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>"
+   ]
+  },
+  {
+   "id": "tests/unit/control/test_authority.py::test_an_unreadable_history_refuses_the_restore[fallback]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "bc314b43fa218ce8a3e4327b42ee6c73317fac78f9180a14c924764a0c097871",
+   "lines": [
+    "E       AssertionError: Regex pattern did not match.",
+    "E         Expected regex: 'CONSENT_VOIDED'",
+    "E         Actual message: 'CONTROL_PREFIX_UNAVAILABLE'"
+   ]
+  },
+  {
+   "id": "tests/unit/control/test_authority.py::test_an_unreadable_history_refuses_the_restore[fallback]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "bc314b43fa218ce8a3e4327b42ee6c73317fac78f9180a14c924764a0c097871",
+   "lines": [
+    "E       AssertionError: Regex pattern did not match.",
+    "E         Expected regex: 'CONSENT_VOIDED'",
+    "E         Actual message: 'CONTROL_PREFIX_UNAVAILABLE'"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_denied_census_holds_admission_but_does_not_starve_known_exit",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "697db654956ac5702e090fdcdb9f160718735a70a65fa94ec53cf2f95691ca02",
+   "lines": [
+    "E       AttributeError: 'Supervisor' object has no attribute '_source_migration'. Did you mean: '_abort_source_migration'?"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_denied_census_holds_admission_but_does_not_starve_known_exit",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "697db654956ac5702e090fdcdb9f160718735a70a65fa94ec53cf2f95691ca02",
+   "lines": [
+    "E       AttributeError: 'Supervisor' object has no attribute '_source_migration'. Did you mean: '_abort_source_migration'?"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_held_leader_is_last_and_unrelated_ready_exit_still_progresses",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "697db654956ac5702e090fdcdb9f160718735a70a65fa94ec53cf2f95691ca02",
+   "lines": [
+    "E       AttributeError: 'Supervisor' object has no attribute '_source_migration'. Did you mean: '_abort_source_migration'?"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_held_leader_is_last_and_unrelated_ready_exit_still_progresses",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "697db654956ac5702e090fdcdb9f160718735a70a65fa94ec53cf2f95691ca02",
+   "lines": [
+    "E       AttributeError: 'Supervisor' object has no attribute '_source_migration'. Did you mean: '_abort_source_migration'?"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[ALL_PROXY]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "3402b158c15074405ea671eceb1b7a92ae8600fa5d0f6ce00aac1556411b16c0",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'ALL_PROXY=synthetic-only\\nexport ALL_PROXY\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase $"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[ALL_PROXY]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "3402b158c15074405ea671eceb1b7a92ae8600fa5d0f6ce00aac1556411b16c0",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'ALL_PROXY=synthetic-only\\nexport ALL_PROXY\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase $"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[ANTHROPIC_BASE_URL]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "dcbac5dcc7377f4c61206507b89bcbae488c7ec858698050c30745b65ed48835",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'ANTHROPIC_BASE_URL=synthetic-only\\nexport ANTHROPIC_BASE_URL\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=$"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[ANTHROPIC_BASE_URL]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "dcbac5dcc7377f4c61206507b89bcbae488c7ec858698050c30745b65ed48835",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'ANTHROPIC_BASE_URL=synthetic-only\\nexport ANTHROPIC_BASE_URL\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=$"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[AUTHORIZED_KEY]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "46baa860c027e51b4ab96bc6c630a487efb0f00a1f6c8525d1a3d2f3f12a3b3f",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'AUTHORIZED_KEY=synthetic-only\\nexport AUTHORIZED_KEY\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vp"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[AUTHORIZED_KEY]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "46baa860c027e51b4ab96bc6c630a487efb0f00a1f6c8525d1a3d2f3f12a3b3f",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'AUTHORIZED_KEY=synthetic-only\\nexport AUTHORIZED_KEY\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vp"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[CLAUDE_CODE_USE_BEDROCK]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "e853d3657c61c096c3a8a7690cc2fe060f31f4e4c9e4c26000f28e0fb90be5f6",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'CLAUDE_CODE_USE_BEDROCK=synthetic-only\\nexport CLAUDE_CODE_USE_BEDROCK\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onwar"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[CLAUDE_CODE_USE_BEDROCK]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "e853d3657c61c096c3a8a7690cc2fe060f31f4e4c9e4c26000f28e0fb90be5f6",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'CLAUDE_CODE_USE_BEDROCK=synthetic-only\\nexport CLAUDE_CODE_USE_BEDROCK\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onwar"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[COPILOT_GITHUB_TOKEN]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "b6d8aa844f4c15ef140355adc22a0b2900be5f223097ac481d1cfbed8d6bba6c",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'COPILOT_GITHUB_TOKEN=synthetic-only\\nexport COPILOT_GITHUB_TOKEN\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nRO"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[COPILOT_GITHUB_TOKEN]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b6d8aa844f4c15ef140355adc22a0b2900be5f223097ac481d1cfbed8d6bba6c",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'COPILOT_GITHUB_TOKEN=synthetic-only\\nexport COPILOT_GITHUB_TOKEN\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nRO"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[DBUS_SESSION_BUS_ADDRESS]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "327dd3a8073cf8d6d922ce10acd784d931d5b88805ace7dd46b5a67fdc254c37",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'DBUS_SESSION_BUS_ADDRESS=synthetic-only\\nexport DBUS_SESSION_BUS_ADDRESS\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onw"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[DBUS_SESSION_BUS_ADDRESS]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "327dd3a8073cf8d6d922ce10acd784d931d5b88805ace7dd46b5a67fdc254c37",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'DBUS_SESSION_BUS_ADDRESS=synthetic-only\\nexport DBUS_SESSION_BUS_ADDRESS\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onw"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[DISPLAY]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "89ca4517bf44e22b9eadeca3f105c3aaf2d1c0cbb984721f249d41fab5bd7b9d",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'DISPLAY=synthetic-only\\nexport DISPLAY\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase $ROLE"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[DISPLAY]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "89ca4517bf44e22b9eadeca3f105c3aaf2d1c0cbb984721f249d41fab5bd7b9d",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'DISPLAY=synthetic-only\\nexport DISPLAY\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase $ROLE"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[GH_TOKEN]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "47945a681c8df675e28ec1190713fddd6bb5ca8b2cb1b25d4c6efa5147eb6d35",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'GH_TOKEN=synthetic-only\\nexport GH_TOKEN\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase $RO"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[GH_TOKEN]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "47945a681c8df675e28ec1190713fddd6bb5ca8b2cb1b25d4c6efa5147eb6d35",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'GH_TOKEN=synthetic-only\\nexport GH_TOKEN\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase $RO"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[GITHUB_TOKEN]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "6677d0f55c89442d8cd264fec92ecfd751ddcc4ee5693c654e87535e63bcd1ca",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'GITHUB_TOKEN=synthetic-only\\nexport GITHUB_TOKEN\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\n"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[GITHUB_TOKEN]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "6677d0f55c89442d8cd264fec92ecfd751ddcc4ee5693c654e87535e63bcd1ca",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'GITHUB_TOKEN=synthetic-only\\nexport GITHUB_TOKEN\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\n"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[GOOGLE_APPLICATION_CREDENTIALS]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "108f2719acef65b12e7569e5eb0fd8b34595ab6f9b62345831195ea980f3e0ed",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'GOOGLE_APPLICATION_CREDENTIALS=synthetic-only\\nexport GOOGLE_APPLICATION_CREDENTIALS\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[GOOGLE_APPLICATION_CREDENTIALS]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "108f2719acef65b12e7569e5eb0fd8b34595ab6f9b62345831195ea980f3e0ed",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'GOOGLE_APPLICATION_CREDENTIALS=synthetic-only\\nexport GOOGLE_APPLICATION_CREDENTIALS\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[HTTPS_PROXY]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "6defe55f67d85567e0de8f4e4cd6c647f32c216477214c2d3854cad2201fbff5",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'HTTPS_PROXY=synthetic-only\\nexport HTTPS_PROXY\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\nca"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[HTTPS_PROXY]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "6defe55f67d85567e0de8f4e4cd6c647f32c216477214c2d3854cad2201fbff5",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'HTTPS_PROXY=synthetic-only\\nexport HTTPS_PROXY\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\nca"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[HTTP_PROXY]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "96487af1422deae0b15662c6062f3904bdf7d16244aed48a7632c9e4bccfcf4b",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'HTTP_PROXY=synthetic-only\\nexport HTTP_PROXY\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[HTTP_PROXY]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "96487af1422deae0b15662c6062f3904bdf7d16244aed48a7632c9e4bccfcf4b",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'HTTP_PROXY=synthetic-only\\nexport HTTP_PROXY\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[LD_LIBRARY_PATH]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "338e813ab04d046ae872ae6be1db1074127a77619f8a43af678cfccd7f4218c3",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'LD_LIBRARY_PATH=synthetic-only\\nexport LD_LIBRARY_PATH\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[LD_LIBRARY_PATH]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "338e813ab04d046ae872ae6be1db1074127a77619f8a43af678cfccd7f4218c3",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'LD_LIBRARY_PATH=synthetic-only\\nexport LD_LIBRARY_PATH\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[LD_PRELOAD]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "ac5639859e63b0af70f32b8d2365378fe00dff3e3e20c6a2e3305bc40bd8f318",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'LD_PRELOAD=synthetic-only\\nexport LD_PRELOAD\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[LD_PRELOAD]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "ac5639859e63b0af70f32b8d2365378fe00dff3e3e20c6a2e3305bc40bd8f318",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'LD_PRELOAD=synthetic-only\\nexport LD_PRELOAD\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[NODE_OPTIONS]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "c1b5557ac3ad4dc61e5d7c583d57979180cb53f34abd72575d85ac03fe11b57e",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'NODE_OPTIONS=synthetic-only\\nexport NODE_OPTIONS\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\n"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[NODE_OPTIONS]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "c1b5557ac3ad4dc61e5d7c583d57979180cb53f34abd72575d85ac03fe11b57e",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'NODE_OPTIONS=synthetic-only\\nexport NODE_OPTIONS\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\n"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[NOVEL_API_KEY]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "8f3c63e0f03098a62f6cff5a553c75185d77c2811a04f07eb09ed6badc689f59",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'NOVEL_API_KEY=synthetic-only\\nexport NOVEL_API_KEY\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[NOVEL_API_KEY]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "8f3c63e0f03098a62f6cff5a553c75185d77c2811a04f07eb09ed6badc689f59",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'NOVEL_API_KEY=synthetic-only\\nexport NOVEL_API_KEY\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[NOVEL_AUTH_TOKEN]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "356273cf84f317f71d10fae5bae4f76d49f592f17f36ad38399db21e28c321bc",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'NOVEL_AUTH_TOKEN=synthetic-only\\nexport NOVEL_AUTH_TOKEN\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROL"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[NOVEL_AUTH_TOKEN]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "356273cf84f317f71d10fae5bae4f76d49f592f17f36ad38399db21e28c321bc",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'NOVEL_AUTH_TOKEN=synthetic-only\\nexport NOVEL_AUTH_TOKEN\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROL"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[NOVEL_OAUTH_TOKEN]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "c72ca31560fa307209fa057793c88ed03b5fc2551a6c63c43cdcbafa99c2f45b",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'NOVEL_OAUTH_TOKEN=synthetic-only\\nexport NOVEL_OAUTH_TOKEN\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${R"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[NOVEL_OAUTH_TOKEN]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "c72ca31560fa307209fa057793c88ed03b5fc2551a6c63c43cdcbafa99c2f45b",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'NOVEL_OAUTH_TOKEN=synthetic-only\\nexport NOVEL_OAUTH_TOKEN\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${R"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[OPENAI_BASE_URL]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "61ea5ac34379ccba32463633ce41f37bcac3b77a28d3c5ed5454d212b884556b",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'OPENAI_BASE_URL=synthetic-only\\nexport OPENAI_BASE_URL\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[OPENAI_BASE_URL]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "61ea5ac34379ccba32463633ce41f37bcac3b77a28d3c5ed5454d212b884556b",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'OPENAI_BASE_URL=synthetic-only\\nexport OPENAI_BASE_URL\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[PYTHONPATH]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "c2fb0a6a7a29473308c746a637caa812e76eeaba2e479b94eca8d3a1ca8d23d9",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'PYTHONPATH=synthetic-only\\nexport PYTHONPATH\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[PYTHONPATH]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "c2fb0a6a7a29473308c746a637caa812e76eeaba2e479b94eca8d3a1ca8d23d9",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'PYTHONPATH=synthetic-only\\nexport PYTHONPATH\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[SSH_AUTH_SOCK]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "f7141d7c40b7fd2c541fc2a35f3540b2d404466169b3b4aa81a87867bb407210",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'SSH_AUTH_SOCK=synthetic-only\\nexport SSH_AUTH_SOCK\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[SSH_AUTH_SOCK]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "f7141d7c40b7fd2c541fc2a35f3540b2d404466169b3b4aa81a87867bb407210",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'SSH_AUTH_SOCK=synthetic-only\\nexport SSH_AUTH_SOCK\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[TRADER_VAULT_KEY]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "b612d70d8bd25e1dbcc8881c1a87ccf88201c39b3e0ffcae4928086e6e0275ba",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'TRADER_VAULT_KEY=synthetic-only\\nexport TRADER_VAULT_KEY\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROL"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[TRADER_VAULT_KEY]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b612d70d8bd25e1dbcc8881c1a87ccf88201c39b3e0ffcae4928086e6e0275ba",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'TRADER_VAULT_KEY=synthetic-only\\nexport TRADER_VAULT_KEY\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROL"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[TRADER_VAULT_KEY_NEXT]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "0e8e3ff1cf20f99bc1188f1078715f7cdf8eec7adbea1d4022fe05c37b739b7f",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'TRADER_VAULT_KEY_NEXT=synthetic-only\\nexport TRADER_VAULT_KEY_NEXT\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\n"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[TRADER_VAULT_KEY_NEXT]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "0e8e3ff1cf20f99bc1188f1078715f7cdf8eec7adbea1d4022fe05c37b739b7f",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'TRADER_VAULT_KEY_NEXT=synthetic-only\\nexport TRADER_VAULT_KEY_NEXT\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\n"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[TRADER_VAULT_KEY_UNKNOWN]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "ab6eff4bcda5f5363dc82b9190e278c4261bbd6b61460fda4c428a8c1dc50d5c",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'TRADER_VAULT_KEY_UNKNOWN=synthetic-only\\nexport TRADER_VAULT_KEY_UNKNOWN\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onw"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[TRADER_VAULT_KEY_UNKNOWN]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "ab6eff4bcda5f5363dc82b9190e278c4261bbd6b61460fda4c428a8c1dc50d5c",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'TRADER_VAULT_KEY_UNKNOWN=synthetic-only\\nexport TRADER_VAULT_KEY_UNKNOWN\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onw"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[XDG_RUNTIME_DIR]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "aaa5415b605ab59deb2a51b32e25d5e8fcb08c5ae98611c35e100e53ed3e50ba",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'XDG_RUNTIME_DIR=synthetic-only\\nexport XDG_RUNTIME_DIR\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[XDG_RUNTIME_DIR]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "aaa5415b605ab59deb2a51b32e25d5e8fcb08c5ae98611c35e100e53ed3e50ba",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'XDG_RUNTIME_DIR=synthetic-only\\nexport XDG_RUNTIME_DIR\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[all_proxy]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "a5064c1b6bc33b839d77e0716b2b355c64c2d859a0d2cd0bc2698a4410ea4f72",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'all_proxy=synthetic-only\\nexport all_proxy\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase $"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[all_proxy]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "a5064c1b6bc33b839d77e0716b2b355c64c2d859a0d2cd0bc2698a4410ea4f72",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'all_proxy=synthetic-only\\nexport all_proxy\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase $"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[http_proxy]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "8955a1c657f3a0ecd19583568d7f1c2975a27f3156c425807629f24b77717139",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'http_proxy=synthetic-only\\nexport http_proxy\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[http_proxy]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "8955a1c657f3a0ecd19583568d7f1c2975a27f3156c425807629f24b77717139",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'http_proxy=synthetic-only\\nexport http_proxy\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[https_proxy]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "cf4cabeb5a172567f57669dbded57d5c1d38cbcb511336e3039f67a66f8ed65d",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'https_proxy=synthetic-only\\nexport https_proxy\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\nca"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[https_proxy]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "cf4cabeb5a172567f57669dbded57d5c1d38cbcb511336e3039f67a66f8ed65d",
+   "lines": [
+    "E       assert 2 == 78",
+    "E        +  where 2 = CompletedProcess(args=('/bin/dash', '-c', 'https_proxy=synthetic-only\\nexport https_proxy\\n#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\nca"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_container_checks.py::test_baked_source_identity_covers_actual_docker_copy_destinations_and_aliases",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "b62a3c65733784f146b27596e7627034b3e8b31ec48eb1aab4e8eacfdb6895a1",
+   "lines": [
+    "E       AssertionError: assert {'/usr/local/lib/trader-vps/supervisor.py': 'deploy/router/supervisor.py', '/usr/local/lib/trader-vps/supervisor_image.py': 'deploy/router/supervisor_image.py', '/usr/local/lib/trader-vps/brain_spawn_helper.py': 'deploy/router/brain_spawn_helper.py', '/usr/local/lib/trader-vps/brain_root_policy.py': 'deploy/router/brain_root_policy.py', '/usr/local/lib/trader-vps/bra",
+    "E",
+    "E         Common items:",
+    "E         {'/etc/profile.d/trader-vps.sh': 'deploy/router/profile.sh',",
+    "E          '/etc/ssh/sshd_config': 'deploy/router/sshd_config',",
+    "E          '/etc/trader/bootstrap.toml': 'deploy/router/bootstrap.toml',",
+    "E          '/usr/local/bin/trader-vps-health': 'deploy/router/health.sh',",
+    "E          '/usr/local/lib/trader-vps/brain_account_homes.py': 'deploy/router/brain_account_homes.py',",
+    "E          '/usr/local/lib/trader-vps/brain_account_operations.py': 'deploy/router/brain_account_operations.py',",
+    "E          '/usr/local/lib/trader-vps/brain_clock_probe.py': 'deploy/router/brain_clock_probe.py',",
+    "E          '/usr/local/lib/trader-vps/brain_release.py': 'deploy/router/brain_release.py',",
+    "E          '/usr/local/lib/trader-vps/brain_root_policy.py': 'deploy/router/brain_root_policy.py',",
+    "E          '/usr/local/lib/trader-vps/brain_runtime_policy.py': 'deploy/router/brain_runtime_policy.py',",
+    "E          '/usr/local/lib/trader-vps/brain_spawn_helper.py': 'deploy/router/brain_spawn_helper.py',",
+    "E          '/usr/local/lib/trader-vps/brain_startup.py': 'deploy/router/brain_startup.py',",
+    "E          '/usr/local/lib/trader-vps/brain_startup_coordinator.py': 'deploy/router/brain_startup_coordinator.py',",
+    "E          '/usr/local/lib/trader-vps/supervisor.py': 'deploy/router/supervisor.py',",
+    "E          '/usr/local/lib/trader-vps/supervisor_image.py': 'deploy/router/supervisor_image.py',",
+    "E          '/usr/local/sbin/trader-brain': 'deploy/router/wrappers.sh',",
+    "E          '/usr/local/sbin/trader-ctl': 'deploy/router/wrappers.sh',",
+    "E          '/usr/local/sbin/trader-release': 'deploy/router/supervisor_image.py',",
+    "E          '/usr/local/sbin/trader-vault': 'deploy/router/wrappers.sh',",
+    "E          '/usr/local/sbin/trader-vps-entrypoint': 'deploy/router/entrypoint.sh'}",
+    "E         Left contains 2 more items:",
+    "E         {'/opt/sbox-bootstrap/core-builder-subsets.json': 'deploy/router/core-builder-subsets.json',",
+    "E          '/usr/local/lib/trader-vps/safebox_state.py': 'deploy/router/safebox_state.py'}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     '/usr/local/sbin/trader-vps-entrypoint': 'deploy/router/entrypoint.sh',",
+    "E         -     '/etc/ssh/sshd_config': 'deploy/router/sshd_config',",
+    "E         -     '/etc/profile.d/trader-vps.sh': 'deploy/router/profile.sh',",
+    "E               '/usr/local/lib/trader-vps/supervisor.py': 'deploy/router/supervisor.py',",
+    "E               '/usr/local/lib/trader-vps/supervisor_image.py': 'deploy/router/supervisor_image.py',",
+    "E         -     '/usr/local/sbin/trader-vault': 'deploy/router/wrappers.sh',",
+    "E         -     '/usr/local/sbin/trader-ctl': 'deploy/router/wrappers.sh',",
+    "E         -     '/usr/local/bin/trader-vps-health': 'deploy/router/health.sh',",
+    "E         -     '/etc/trader/bootstrap.toml': 'deploy/router/bootstrap.toml',",
+    "E               '/usr/local/lib/trader-vps/brain_spawn_helper.py': 'deploy/router/brain_spawn_helper.py',",
+    "E               '/usr/local/lib/trader-vps/brain_root_policy.py': 'deploy/router/brain_root_policy.py',",
+    "E               '/usr/local/lib/trader-vps/brain_release.py': 'deploy/router/brain_release.py',",
+    "E         +     '/usr/local/lib/trader-vps/brain_account_operations.py': 'deploy/router/brain_account_operations.py',",
+    "E         +     '/usr/local/lib/trader-vps/safebox_state.py': 'deploy/router/safebox_state.py',",
+    "E               '/usr/local/lib/trader-vps/brain_account_homes.py': 'deploy/router/brain_account_homes.py',",
+    "E         -     '/usr/local/lib/trader-vps/brain_account_operations.py': 'deploy/router/brain_account_operations.py',",
+    "E               '/usr/local/lib/trader-vps/brain_clock_probe.py': 'deploy/router/brain_clock_probe.py',",
+    "E         +     '/usr/local/lib/trader-vps/brain_startup.py': 'deploy/router/brain_startup.py',",
+    "E               '/usr/local/lib/trader-vps/brain_runtime_policy.py': 'deploy/router/brain_runtime_policy.py',",
+    "E         -     '/usr/local/lib/trader-vps/brain_startup.py': 'deploy/router/brain_startup.py',",
+    "E               '/usr/local/lib/trader-vps/brain_startup_coordinator.py': 'deploy/router/brain_startup_coordinator.py',",
+    "E         +     '/opt/sbox-bootstrap/core-builder-subsets.json': 'deploy/router/core-builder-subsets.json',",
+    "E         +     '/etc/trader/bootstrap.toml': 'deploy/router/bootstrap.toml',",
+    "E         +     '/usr/local/sbin/trader-vault': 'deploy/router/wrappers.sh',",
+    "E         +     '/usr/local/sbin/trader-ctl': 'deploy/router/wrappers.sh',",
+    "E               '/usr/local/sbin/trader-brain': 'deploy/router/wrappers.sh',",
+    "E         +     '/usr/local/bin/trader-vps-health': 'deploy/router/health.sh',",
+    "E               '/usr/local/sbin/trader-release': 'deploy/router/supervisor_image.py',",
+    "E         +     '/etc/ssh/sshd_config': 'deploy/router/sshd_config',",
+    "E         +     '/etc/profile.d/trader-vps.sh': 'deploy/router/profile.sh',",
+    "E         +     '/usr/local/sbin/trader-vps-entrypoint': 'deploy/router/entrypoint.sh',",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_container_checks.py::test_baked_source_identity_covers_actual_docker_copy_destinations_and_aliases",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b62a3c65733784f146b27596e7627034b3e8b31ec48eb1aab4e8eacfdb6895a1",
+   "lines": [
+    "E       AssertionError: assert {'/usr/local/lib/trader-vps/supervisor.py': 'deploy/router/supervisor.py', '/usr/local/lib/trader-vps/supervisor_image.py': 'deploy/router/supervisor_image.py', '/usr/local/lib/trader-vps/brain_spawn_helper.py': 'deploy/router/brain_spawn_helper.py', '/usr/local/lib/trader-vps/brain_root_policy.py': 'deploy/router/brain_root_policy.py', '/usr/local/lib/trader-vps/bra",
+    "E",
+    "E         Common items:",
+    "E         {'/etc/profile.d/trader-vps.sh': 'deploy/router/profile.sh',",
+    "E          '/etc/ssh/sshd_config': 'deploy/router/sshd_config',",
+    "E          '/etc/trader/bootstrap.toml': 'deploy/router/bootstrap.toml',",
+    "E          '/usr/local/bin/trader-vps-health': 'deploy/router/health.sh',",
+    "E          '/usr/local/lib/trader-vps/brain_account_homes.py': 'deploy/router/brain_account_homes.py',",
+    "E          '/usr/local/lib/trader-vps/brain_account_operations.py': 'deploy/router/brain_account_operations.py',",
+    "E          '/usr/local/lib/trader-vps/brain_clock_probe.py': 'deploy/router/brain_clock_probe.py',",
+    "E          '/usr/local/lib/trader-vps/brain_release.py': 'deploy/router/brain_release.py',",
+    "E          '/usr/local/lib/trader-vps/brain_root_policy.py': 'deploy/router/brain_root_policy.py',",
+    "E          '/usr/local/lib/trader-vps/brain_runtime_policy.py': 'deploy/router/brain_runtime_policy.py',",
+    "E          '/usr/local/lib/trader-vps/brain_spawn_helper.py': 'deploy/router/brain_spawn_helper.py',",
+    "E          '/usr/local/lib/trader-vps/brain_startup.py': 'deploy/router/brain_startup.py',",
+    "E          '/usr/local/lib/trader-vps/brain_startup_coordinator.py': 'deploy/router/brain_startup_coordinator.py',",
+    "E          '/usr/local/lib/trader-vps/supervisor.py': 'deploy/router/supervisor.py',",
+    "E          '/usr/local/lib/trader-vps/supervisor_image.py': 'deploy/router/supervisor_image.py',",
+    "E          '/usr/local/sbin/trader-brain': 'deploy/router/wrappers.sh',",
+    "E          '/usr/local/sbin/trader-ctl': 'deploy/router/wrappers.sh',",
+    "E          '/usr/local/sbin/trader-release': 'deploy/router/supervisor_image.py',",
+    "E          '/usr/local/sbin/trader-vault': 'deploy/router/wrappers.sh',",
+    "E          '/usr/local/sbin/trader-vps-entrypoint': 'deploy/router/entrypoint.sh'}",
+    "E         Left contains 2 more items:",
+    "E         {'/opt/sbox-bootstrap/core-builder-subsets.json': 'deploy/router/core-builder-subsets.json',",
+    "E          '/usr/local/lib/trader-vps/safebox_state.py': 'deploy/router/safebox_state.py'}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     '/usr/local/sbin/trader-vps-entrypoint': 'deploy/router/entrypoint.sh',",
+    "E         -     '/etc/ssh/sshd_config': 'deploy/router/sshd_config',",
+    "E         -     '/etc/profile.d/trader-vps.sh': 'deploy/router/profile.sh',",
+    "E               '/usr/local/lib/trader-vps/supervisor.py': 'deploy/router/supervisor.py',",
+    "E               '/usr/local/lib/trader-vps/supervisor_image.py': 'deploy/router/supervisor_image.py',",
+    "E         -     '/usr/local/sbin/trader-vault': 'deploy/router/wrappers.sh',",
+    "E         -     '/usr/local/sbin/trader-ctl': 'deploy/router/wrappers.sh',",
+    "E         -     '/usr/local/bin/trader-vps-health': 'deploy/router/health.sh',",
+    "E         -     '/etc/trader/bootstrap.toml': 'deploy/router/bootstrap.toml',",
+    "E               '/usr/local/lib/trader-vps/brain_spawn_helper.py': 'deploy/router/brain_spawn_helper.py',",
+    "E               '/usr/local/lib/trader-vps/brain_root_policy.py': 'deploy/router/brain_root_policy.py',",
+    "E               '/usr/local/lib/trader-vps/brain_release.py': 'deploy/router/brain_release.py',",
+    "E         +     '/usr/local/lib/trader-vps/brain_account_operations.py': 'deploy/router/brain_account_operations.py',",
+    "E         +     '/usr/local/lib/trader-vps/safebox_state.py': 'deploy/router/safebox_state.py',",
+    "E               '/usr/local/lib/trader-vps/brain_account_homes.py': 'deploy/router/brain_account_homes.py',",
+    "E         -     '/usr/local/lib/trader-vps/brain_account_operations.py': 'deploy/router/brain_account_operations.py',",
+    "E               '/usr/local/lib/trader-vps/brain_clock_probe.py': 'deploy/router/brain_clock_probe.py',",
+    "E         +     '/usr/local/lib/trader-vps/brain_startup.py': 'deploy/router/brain_startup.py',",
+    "E               '/usr/local/lib/trader-vps/brain_runtime_policy.py': 'deploy/router/brain_runtime_policy.py',",
+    "E         -     '/usr/local/lib/trader-vps/brain_startup.py': 'deploy/router/brain_startup.py',",
+    "E               '/usr/local/lib/trader-vps/brain_startup_coordinator.py': 'deploy/router/brain_startup_coordinator.py',",
+    "E         +     '/opt/sbox-bootstrap/core-builder-subsets.json': 'deploy/router/core-builder-subsets.json',",
+    "E         +     '/etc/trader/bootstrap.toml': 'deploy/router/bootstrap.toml',",
+    "E         +     '/usr/local/sbin/trader-vault': 'deploy/router/wrappers.sh',",
+    "E         +     '/usr/local/sbin/trader-ctl': 'deploy/router/wrappers.sh',",
+    "E               '/usr/local/sbin/trader-brain': 'deploy/router/wrappers.sh',",
+    "E         +     '/usr/local/bin/trader-vps-health': 'deploy/router/health.sh',",
+    "E               '/usr/local/sbin/trader-release': 'deploy/router/supervisor_image.py',",
+    "E         +     '/etc/ssh/sshd_config': 'deploy/router/sshd_config',",
+    "E         +     '/etc/profile.d/trader-vps.sh': 'deploy/router/profile.sh',",
+    "E         +     '/usr/local/sbin/trader-vps-entrypoint': 'deploy/router/entrypoint.sh',",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_container_checks.py::test_copy_census_includes_all_seven_binary_context_inputs[none]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "810c3ca3d2e093decda29134345e5db7df6d648d248e4022a5affabddf93a28e",
+   "lines": [
+    "E                   scripts.container_checks.ControlError: CONTEXT_COPY_SCOPE"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_container_checks.py::test_copy_census_includes_all_seven_binary_context_inputs[none]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "810c3ca3d2e093decda29134345e5db7df6d648d248e4022a5affabddf93a28e",
+   "lines": [
+    "E                   scripts.container_checks.ControlError: CONTEXT_COPY_SCOPE"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_container_checks.py::test_source_identity_covers_every_actual_router_context_input",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "6c1c71bfbab7873303ad5d97b51e670a6763cce93c6e527867106ad87e5b3e7f",
+   "lines": [
+    "E       AssertionError: assert {'deploy/router/entrypoint.sh', 'deploy/router/sshd_config', 'deploy/router/supervisor_image.py', 'deploy/router/brain_account_homes.py', 'deploy/router/Dockerfile', 'deploy/router/brain_startup.py', 'deploy/router/.dockerignore', 'deploy/router/brain_release.py', 'deploy/router/bootstrap.toml', 'deploy/router/brain_startup_coordinator.py', 'deploy/router/brain_clock",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'deploy/router/safebox_state.py'",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'deploy/router/.dockerignore',",
+    "E               'deploy/router/Dockerfile',",
+    "E               'deploy/router/bootstrap.toml',",
+    "E               'deploy/router/brain_account_homes.py',",
+    "E               'deploy/router/brain_account_operations.py',",
+    "E               'deploy/router/brain_clock_probe.py',",
+    "E               'deploy/router/brain_release.py',",
+    "E               'deploy/router/brain_root_policy.py',",
+    "E               'deploy/router/brain_runtime_policy.py',",
+    "E               'deploy/router/brain_spawn_helper.py',",
+    "E               'deploy/router/brain_startup.py',",
+    "E               'deploy/router/brain_startup_coordinator.py',",
+    "E               'deploy/router/entrypoint.sh',",
+    "E               'deploy/router/health.sh',",
+    "E               'deploy/router/profile.sh',",
+    "E               'deploy/router/release_manifest.py',",
+    "E         -     'deploy/router/safebox_state.py',",
+    "E               'deploy/router/sshd_config',",
+    "E               'deploy/router/supervisor.py',",
+    "E               'deploy/router/supervisor_image.py',",
+    "E               'deploy/router/wrappers.sh',",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_container_checks.py::test_source_identity_covers_every_actual_router_context_input",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "fbfdf253bc64da8b24581c2495e3d6f26bca864aa740095bc8a6b61bfa56b390",
+   "lines": [
+    "E       AssertionError: assert {'deploy/router/.dockerignore', 'deploy/router/supervisor_image.py', 'deploy/router/brain_spawn_helper.py', 'deploy/router/bootstrap.toml', 'deploy/router/profile.sh', 'deploy/router/supervisor.py', 'deploy/router/brain_runtime_policy.py', 'deploy/router/brain_account_homes.py', 'deploy/router/brain_release.py', 'deploy/router/brain_account_operations.py', 'deploy/ro",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'deploy/router/safebox_state.py'",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'deploy/router/.dockerignore',",
+    "E               'deploy/router/Dockerfile',",
+    "E               'deploy/router/bootstrap.toml',",
+    "E               'deploy/router/brain_account_homes.py',",
+    "E               'deploy/router/brain_account_operations.py',",
+    "E               'deploy/router/brain_clock_probe.py',",
+    "E               'deploy/router/brain_release.py',",
+    "E               'deploy/router/brain_root_policy.py',",
+    "E               'deploy/router/brain_runtime_policy.py',",
+    "E               'deploy/router/brain_spawn_helper.py',",
+    "E               'deploy/router/brain_startup.py',",
+    "E               'deploy/router/brain_startup_coordinator.py',",
+    "E               'deploy/router/entrypoint.sh',",
+    "E               'deploy/router/health.sh',",
+    "E               'deploy/router/profile.sh',",
+    "E               'deploy/router/release_manifest.py',",
+    "E         -     'deploy/router/safebox_state.py',",
+    "E               'deploy/router/sshd_config',",
+    "E               'deploy/router/supervisor.py',",
+    "E               'deploy/router/supervisor_image.py',",
+    "E               'deploy/router/wrappers.sh',",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "7d91b0afecf6812107452fda8b05a90e86863d8db70e28f7bfaa9c8f2c89e939",
+   "lines": [
+    "E       AssertionError: assert {'profile.sh', 'brain_spawn_helper.py', 'core-builder-subsets.json', 'bootstrap.toml', 'wrappers.sh', 'safe-box-wheels/safebox.lock', 'health.sh', 'sshd_config', 'supervisor.py', 'brain_release.py', 'brain_runtime_policy.py', 'safe-box-wheels/*.whl', 'safe-box-wheels/', 'entrypoint.sh', 'brain_account_homes.py', 'brain_startup.py', 'brain_root_policy.py', 'sbox-boots",
+    "E",
+    "E         Extra items in the left set:",
+    "E         'sbox-bootstrap/source.json'",
+    "E         'sbox-bootstrap/'",
+    "E         'core-builder-subsets.json'",
+    "E         'sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl'",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'bootstrap.toml',",
+    "E               'brain_account_homes.py',",
+    "E               'brain_clock_probe.py',",
+    "E               'brain_release.py',",
+    "E               'brain_root_policy.py',",
+    "E               'brain_runtime_policy.py',",
+    "E               'brain_spawn_helper.py',",
+    "E               'brain_startup.py',",
+    "E               'brain_startup_coordinator.py',",
+    "E         +     'core-builder-subsets.json',",
+    "E               'entrypoint.sh',",
+    "E               'health.sh',",
+    "E               'profile.sh',",
+    "E               'safe-box-wheels/',",
+    "E               'safe-box-wheels/*.whl',",
+    "E               'safe-box-wheels/safebox.lock',",
+    "E         +     'sbox-bootstrap/',",
+    "E         +     'sbox-bootstrap/source.json',",
+    "E         +     'sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl',",
+    "E               'sshd_config',",
+    "E               'supervisor.py',",
+    "E               'supervisor_image.py',",
+    "E               'wrappers.sh',",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "a40b6bad804b983f9ebb078c47062f1839a67785e3e178d654582deb6b4baf35",
+   "lines": [
+    "E       AssertionError: assert {'brain_spawn_helper.py', 'safe-box-wheels/*.whl', 'brain_startup.py', 'supervisor_image.py', 'sbox-bootstrap/source.json', 'brain_clock_probe.py', 'brain_root_policy.py', 'sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl', 'sbox-bootstrap/', 'brain_startup_coordinator.py', 'entrypoint.sh', 'safe-box-wheels/', 'core-builder-subsets.json', 'wrappers.sh', 'su",
+    "E",
+    "E         Extra items in the left set:",
+    "E         'sbox-bootstrap/source.json'",
+    "E         'sbox-bootstrap/'",
+    "E         'core-builder-subsets.json'",
+    "E         'sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl'",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'bootstrap.toml',",
+    "E               'brain_account_homes.py',",
+    "E               'brain_clock_probe.py',",
+    "E               'brain_release.py',",
+    "E               'brain_root_policy.py',",
+    "E               'brain_runtime_policy.py',",
+    "E               'brain_spawn_helper.py',",
+    "E               'brain_startup.py',",
+    "E               'brain_startup_coordinator.py',",
+    "E         +     'core-builder-subsets.json',",
+    "E               'entrypoint.sh',",
+    "E               'health.sh',",
+    "E               'profile.sh',",
+    "E               'safe-box-wheels/',",
+    "E               'safe-box-wheels/*.whl',",
+    "E               'safe-box-wheels/safebox.lock',",
+    "E         +     'sbox-bootstrap/',",
+    "E         +     'sbox-bootstrap/source.json',",
+    "E         +     'sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl',",
+    "E               'sshd_config',",
+    "E               'supervisor.py',",
+    "E               'supervisor_image.py',",
+    "E               'wrappers.sh',",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_entrypoint_static.py::test_synthetic_actual_dash_fd3_is_fifo_and_child_env_is_clean[--current=\\nnext=\\n]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "98dd605b5efc82af734af8de90c335be36614f3302bd94a13bfe165bc5971010",
+   "lines": [
+    "E       AssertionError: /usr/local/bin/python3: can't open file '/usr/local/lib/trader-vps/supervisor_image.py': [Errno 2] No such file or directory",
+    "E",
+    "E       assert 78 == 0",
+    "E        +  where 78 = CompletedProcess(args=['/bin/dash', '-c', '#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase $ROLE in vps | brain | sbox) ;; *) exit 78 ;"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_entrypoint_static.py::test_synthetic_actual_dash_fd3_is_fifo_and_child_env_is_clean[--current=\\nnext=\\n]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "98dd605b5efc82af734af8de90c335be36614f3302bd94a13bfe165bc5971010",
+   "lines": [
+    "E       AssertionError: /usr/local/bin/python3: can't open file '/usr/local/lib/trader-vps/supervisor_image.py': [Errno 2] No such file or directory",
+    "E",
+    "E       assert 78 == 0",
+    "E        +  where 78 = CompletedProcess(args=['/bin/dash', '-c', '#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase $ROLE in vps | brain | sbox) ;; *) exit 78 ;"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_entrypoint_static.py::test_synthetic_actual_dash_fd3_is_fifo_and_child_env_is_clean[not-a-key\\nextra-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-current=invalid-key\\nnext=invalid-key\\n]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "98dd605b5efc82af734af8de90c335be36614f3302bd94a13bfe165bc5971010",
+   "lines": [
+    "E       AssertionError: /usr/local/bin/python3: can't open file '/usr/local/lib/trader-vps/supervisor_image.py': [Errno 2] No such file or directory",
+    "E",
+    "E       assert 78 == 0",
+    "E        +  where 78 = CompletedProcess(args=['/bin/dash', '-c', '#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase $ROLE in vps | brain | sbox) ;; *) exit 78 ;"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_entrypoint_static.py::test_synthetic_actual_dash_fd3_is_fifo_and_child_env_is_clean[not-a-key\\nextra-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-current=invalid-key\\nnext=invalid-key\\n]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "98dd605b5efc82af734af8de90c335be36614f3302bd94a13bfe165bc5971010",
+   "lines": [
+    "E       AssertionError: /usr/local/bin/python3: can't open file '/usr/local/lib/trader-vps/supervisor_image.py': [Errno 2] No such file or directory",
+    "E",
+    "E       assert 78 == 0",
+    "E        +  where 78 = CompletedProcess(args=['/bin/dash', '-c', '#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase $ROLE in vps | brain | sbox) ;; *) exit 78 ;"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_entrypoint_static.py::test_synthetic_actual_dash_fd3_is_fifo_and_child_env_is_clean[tvk1.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBB--None]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "98dd605b5efc82af734af8de90c335be36614f3302bd94a13bfe165bc5971010",
+   "lines": [
+    "E       AssertionError: /usr/local/bin/python3: can't open file '/usr/local/lib/trader-vps/supervisor_image.py': [Errno 2] No such file or directory",
+    "E",
+    "E       assert 78 == 0",
+    "E        +  where 78 = CompletedProcess(args=['/bin/dash', '-c', '#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase $ROLE in vps | brain | sbox) ;; *) exit 78 ;"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_entrypoint_static.py::test_synthetic_actual_dash_fd3_is_fifo_and_child_env_is_clean[tvk1.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.BBBBBB--None]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "98dd605b5efc82af734af8de90c335be36614f3302bd94a13bfe165bc5971010",
+   "lines": [
+    "E       AssertionError: /usr/local/bin/python3: can't open file '/usr/local/lib/trader-vps/supervisor_image.py': [Errno 2] No such file or directory",
+    "E",
+    "E       assert 78 == 0",
+    "E        +  where 78 = CompletedProcess(args=['/bin/dash', '-c', '#!/bin/sh\\n# Builtins only before key copies/unsets; inherited export attributes are removed.\\nset +x\\n# Inspect names before vault transport or any external command. export\\'s output\\n# stays inside shell memory; values are never evaluated, printed or sent onward.\\nROLE=${ROLE-vps}\\ncase $ROLE in vps | brain | sbox) ;; *) exit 78 ;"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[memory]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve',))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[memory]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve',))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[os]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve',))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[os]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve',))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[recursion]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve',))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[recursion]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve',))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[runtime]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve',))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[runtime]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve',))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[supervisor]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve',))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[supervisor]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve',))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[timeout]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve',))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_any_release_refusal_keeps_ssh_and_names_the_refused_state[timeout]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "e9a24a657a48210b7f1e2ab8f14f80220e4cf0b57bd5dbf6b12e77d87d634438",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve',))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_deeply_nested_receipt_is_a_closed_refusal_and_ssh_still_serves",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "989415399948bddf13f9a772eafbeaf240c749fb09837759d6f31572a75354d6",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve', '--strict-modes-no'))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_deeply_nested_receipt_is_a_closed_refusal_and_ssh_still_serves",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "989415399948bddf13f9a772eafbeaf240c749fb09837759d6f31572a75354d6",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve', '--strict-modes-no'))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_serve_keeps_ssh_and_names_the_held_state[absent]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "989415399948bddf13f9a772eafbeaf240c749fb09837759d6f31572a75354d6",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve', '--strict-modes-no'))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_serve_keeps_ssh_and_names_the_held_state[absent]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "989415399948bddf13f9a772eafbeaf240c749fb09837759d6f31572a75354d6",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve', '--strict-modes-no'))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_serve_keeps_ssh_and_names_the_held_state[declared]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "989415399948bddf13f9a772eafbeaf240c749fb09837759d6f31572a75354d6",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve', '--strict-modes-no'))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_serve_keeps_ssh_and_names_the_held_state[declared]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "989415399948bddf13f9a772eafbeaf240c749fb09837759d6f31572a75354d6",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve', '--strict-modes-no'))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_serve_keeps_ssh_and_names_the_held_state[refused]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "989415399948bddf13f9a772eafbeaf240c749fb09837759d6f31572a75354d6",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve', '--strict-modes-no'))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_serve_keeps_ssh_and_names_the_held_state[refused]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "989415399948bddf13f9a772eafbeaf240c749fb09837759d6f31572a75354d6",
+   "lines": [
+    "E       AssertionError: assert 78 == 0",
+    "E        +  where 78 = <function main at 0x?>(('--serve', '--strict-modes-no'))",
+    "E        +    where <function main at 0x?> = image.main"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_wrapper_executes_only_the_selected_release[--wrapper-ctl-ctl]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "654329fec4d9f161db88de2a7fe82bdcf75a40bf80799c9b35aeaa7672a7db9a",
+   "lines": [
+    "E       AssertionError: assert [] == [(<module 'deploy.router.supervisor' from '/work/deploy/router/supervisor.py'>, 'ctl', PosixPath('<tmp>'), ('status',))]",
+    "E",
+    "E         Right contains one more item: (<module 'deploy.router.supervisor' from '/work/deploy/router/supervisor.py'>, 'ctl', PosixPath('<tmp>'), ('status',))",
+    "E",
+    "E         Full diff:",
+    "E         + []",
+    "E         - [",
+    "E         -     (",
+    "E         -         <module 'deploy.router.supervisor' from '/work/deploy/router/supervisor.py'>,",
+    "E         -         'ctl',",
+    "E         -         PosixPath('<tmp>'),",
+    "E         -         (",
+    "E         -             'status',",
+    "E         -         ),",
+    "E         -     ),",
+    "E         - ]"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_wrapper_executes_only_the_selected_release[--wrapper-ctl-ctl]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "654329fec4d9f161db88de2a7fe82bdcf75a40bf80799c9b35aeaa7672a7db9a",
+   "lines": [
+    "E       AssertionError: assert [] == [(<module 'deploy.router.supervisor' from '/work/deploy/router/supervisor.py'>, 'ctl', PosixPath('<tmp>'), ('status',))]",
+    "E",
+    "E         Right contains one more item: (<module 'deploy.router.supervisor' from '/work/deploy/router/supervisor.py'>, 'ctl', PosixPath('<tmp>'), ('status',))",
+    "E",
+    "E         Full diff:",
+    "E         + []",
+    "E         - [",
+    "E         -     (",
+    "E         -         <module 'deploy.router.supervisor' from '/work/deploy/router/supervisor.py'>,",
+    "E         -         'ctl',",
+    "E         -         PosixPath('<tmp>'),",
+    "E         -         (",
+    "E         -             'status',",
+    "E         -         ),",
+    "E         -     ),",
+    "E         - ]"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_wrapper_executes_only_the_selected_release[--wrapper-vault-vault]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "c40c13062b8354d19f3b509727e36455770a68426d66a80cf5b34732ad09d0f5",
+   "lines": [
+    "E       AssertionError: assert [] == [(<module 'deploy.router.supervisor' from '/work/deploy/router/supervisor.py'>, 'vault', PosixPath('<tmp>'), ('status',))]",
+    "E",
+    "E         Right contains one more item: (<module 'deploy.router.supervisor' from '/work/deploy/router/supervisor.py'>, 'vault', PosixPath('<tmp>'), ('status',))",
+    "E",
+    "E         Full diff:",
+    "E         + []",
+    "E         - [",
+    "E         -     (",
+    "E         -         <module 'deploy.router.supervisor' from '/work/deploy/router/supervisor.py'>,",
+    "E         -         'vault',",
+    "E         -         PosixPath('<tmp>'),",
+    "E         -         (",
+    "E         -             'status',",
+    "E         -         ),",
+    "E         -     ),",
+    "E         - ]"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_release_coupling.py::test_wrapper_executes_only_the_selected_release[--wrapper-vault-vault]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "c40c13062b8354d19f3b509727e36455770a68426d66a80cf5b34732ad09d0f5",
+   "lines": [
+    "E       AssertionError: assert [] == [(<module 'deploy.router.supervisor' from '/work/deploy/router/supervisor.py'>, 'vault', PosixPath('<tmp>'), ('status',))]",
+    "E",
+    "E         Right contains one more item: (<module 'deploy.router.supervisor' from '/work/deploy/router/supervisor.py'>, 'vault', PosixPath('<tmp>'), ('status',))",
+    "E",
+    "E         Full diff:",
+    "E         + []",
+    "E         - [",
+    "E         -     (",
+    "E         -         <module 'deploy.router.supervisor' from '/work/deploy/router/supervisor.py'>,",
+    "E         -         'vault',",
+    "E         -         PosixPath('<tmp>'),",
+    "E         -         (",
+    "E         -             'status',",
+    "E         -         ),",
+    "E         -     ),",
+    "E         - ]"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_wrappers_static.py::test_wrappers_root_only_env_i_and_no_secret_shell_handling",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "67ae3be484d151056ebc0dd066b48b2f3b023d2e437bc7fad16398cccd575304",
+   "lines": [
+    "E       assert 'TRADER_VAULT_KEY' not in '#!/bin/sh\\n# Installed twice as root:root0700; no key is read by this shell.\\nset -eu\\n# Root ciphertext import needs no key in the wrapper environment.\\nunset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT\\n[ \"$(id -u)\" -eq 0 ] || { printf \\'%s\\\\n\\' \\'root wrapper required\\' >&2; exit 77; }\\ncase ${0##*/} in\\n    trader-vault) mode=--wrapper-vault ;;\\n    trader-",
+    "E",
+    "E         'TRADER_VAULT_KEY' is contained here:",
+    "E           #!/bin/sh",
+    "E           # Installed twice as root:root0700; no key is read by this shell.",
+    "E           set -eu",
+    "E           # Root ciphertext import needs no key in the wrapper environment.",
+    "E           unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT",
+    "E         ?       ++++++++++++++++",
+    "E           [ \"$(id -u)\" -eq 0 ] || { printf '%s\\n' 'root wrapper required' >&2; exit 77; }",
+    "E           case ${0##*/} in",
+    "E               trader-vault) mode=--wrapper-vault ;;",
+    "E               trader-ctl) mode=--wrapper-ctl ;;",
+    "E               trader-brain) mode=--brain-control ;;",
+    "E               *) printf '%s\\n' 'wrapper name refused' >&2; exit 78 ;;",
+    "E           esac",
+    "E           if [ -f /run/brain/role ] && [ \"$mode\" != --brain-control ]; then",
+    "E               printf '%s\\n' 'wrapper unavailable in brain role' >&2; exit 78",
+    "E           fi",
+    "E           exec env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 HOME=/ \\",
+    "E               /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py \"$mode\" \"$@\""
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_wrappers_static.py::test_wrappers_root_only_env_i_and_no_secret_shell_handling",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "67ae3be484d151056ebc0dd066b48b2f3b023d2e437bc7fad16398cccd575304",
+   "lines": [
+    "E       assert 'TRADER_VAULT_KEY' not in '#!/bin/sh\\n# Installed twice as root:root0700; no key is read by this shell.\\nset -eu\\n# Root ciphertext import needs no key in the wrapper environment.\\nunset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT\\n[ \"$(id -u)\" -eq 0 ] || { printf \\'%s\\\\n\\' \\'root wrapper required\\' >&2; exit 77; }\\ncase ${0##*/} in\\n    trader-vault) mode=--wrapper-vault ;;\\n    trader-",
+    "E",
+    "E         'TRADER_VAULT_KEY' is contained here:",
+    "E           #!/bin/sh",
+    "E           # Installed twice as root:root0700; no key is read by this shell.",
+    "E           set -eu",
+    "E           # Root ciphertext import needs no key in the wrapper environment.",
+    "E           unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT",
+    "E         ?       ++++++++++++++++",
+    "E           [ \"$(id -u)\" -eq 0 ] || { printf '%s\\n' 'root wrapper required' >&2; exit 77; }",
+    "E           case ${0##*/} in",
+    "E               trader-vault) mode=--wrapper-vault ;;",
+    "E               trader-ctl) mode=--wrapper-ctl ;;",
+    "E               trader-brain) mode=--brain-control ;;",
+    "E               *) printf '%s\\n' 'wrapper name refused' >&2; exit 78 ;;",
+    "E           esac",
+    "E           if [ -f /run/brain/role ] && [ \"$mode\" != --brain-control ]; then",
+    "E               printf '%s\\n' 'wrapper unavailable in brain role' >&2; exit 78",
+    "E           fi",
+    "E           exec env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 HOME=/ \\",
+    "E               /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py \"$mode\" \"$@\""
+   ]
+  },
+  {
+   "id": "tests/unit/scaffold/test_router_test_image.py::test_the_test_sshd_config_is_the_product_one_with_exactly_the_test_changes",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "16edd0233a2cac25272a120c7dcf8c26d0d6b97ca2a2e16d82849e1a1bed0908",
+   "lines": [
+    "E       AssertionError: assert ('AllowUsers', 'trader') in [('Port', '22'), ('HostKey', '/etc/ssh/keys/ssh_host_ed25519_key'), ('HostKeyAlgorithms', 'ssh-ed25519'), ('KexAlgorithms', 'mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org'), ('Ciphers', 'chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.c"
+   ]
+  },
+  {
+   "id": "tests/unit/scaffold/test_router_test_image.py::test_the_test_sshd_config_is_the_product_one_with_exactly_the_test_changes",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "16edd0233a2cac25272a120c7dcf8c26d0d6b97ca2a2e16d82849e1a1bed0908",
+   "lines": [
+    "E       AssertionError: assert ('AllowUsers', 'trader') in [('Port', '22'), ('HostKey', '/etc/ssh/keys/ssh_host_ed25519_key'), ('HostKeyAlgorithms', 'ssh-ed25519'), ('KexAlgorithms', 'mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org'), ('Ciphers', 'chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.c"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_status.py::test_actual_lifecycle_retires_only_its_pending_status_intent[signout]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_status.py::test_actual_lifecycle_retires_only_its_pending_status_intent[signout]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_status.py::test_real_journal_signout_defeats_old_signin_lineage",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_status.py::test_real_journal_signout_defeats_old_signin_lineage",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "57d14738a645d8699185c63f649ae74cba3acb6bc8ce44ea20bc61e421cf4c7c",
+   "lines": [
+    "E       AssertionError: AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE')",
+    "E       assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminActionStateV2'>",
+    "E        +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='CAPABILITY_UNAVAILABLE'))",
+    "E        +  and   <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = aw.AdminActionStateV2"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_safety_admin_binding.py::test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "5aad51b51c6b481a39fa7a80dbf4366d34c51cba747d2e5a2822f0d4a5cac380",
+   "lines": [
+    "E       AssertionError: assert {'live_authorized': False, 'stop_live_this_process': False, 'emergency_this_process': False} == {'live_authorized': False, 'stop_live': False, 'emergency': False}",
+    "E",
+    "E         Common items:",
+    "E         {'live_authorized': False}",
+    "E         Left contains 2 more items:",
+    "E         {'emergency_this_process': False, 'stop_live_this_process': False}",
+    "E         Right contains 2 more items:",
+    "E         {'emergency': False, 'stop_live': False}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'live_authorized': False,",
+    "E         -     'stop_live': False,",
+    "E         +     'stop_live_this_process': False,",
+    "E         ?               +++++++++++++",
+    "E         -     'emergency': False,",
+    "E         +     'emergency_this_process': False,",
+    "E         ?               +++++++++++++",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_safety_admin_binding.py::test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "5aad51b51c6b481a39fa7a80dbf4366d34c51cba747d2e5a2822f0d4a5cac380",
+   "lines": [
+    "E       AssertionError: assert {'live_authorized': False, 'stop_live_this_process': False, 'emergency_this_process': False} == {'live_authorized': False, 'stop_live': False, 'emergency': False}",
+    "E",
+    "E         Common items:",
+    "E         {'live_authorized': False}",
+    "E         Left contains 2 more items:",
+    "E         {'emergency_this_process': False, 'stop_live_this_process': False}",
+    "E         Right contains 2 more items:",
+    "E         {'emergency': False, 'stop_live': False}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'live_authorized': False,",
+    "E         -     'stop_live': False,",
+    "E         +     'stop_live_this_process': False,",
+    "E         ?               +++++++++++++",
+    "E         -     'emergency': False,",
+    "E         +     'emergency_this_process': False,",
+    "E         ?               +++++++++++++",
+    "E           }"
+   ]
+  }
+ ]
+}

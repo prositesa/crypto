@@ -1,0 +1,507 @@
+{
+  "status": "INDEPENDENT_INTEGRATED_CHILD_DELTA_SOURCE_REVIEW_OPEN1",
+  "reviewer": "/root/e11_takeover / Root01a187fc / win-naji",
+  "head": "01634547d15b6be1d7cfd17d9415ac8fa70a0fab",
+  "base": "e1f2d6294299c6f07dcd190f69c14b34ab659463",
+  "prior_review_reused": "INDEPENDENT_GROUPED_RESTORE_REVIEW_E11.json SHA50635c9a8f37d9c03d329652921c6ea36fd4e04a30810e26f71420878b967631; census e1f/e543 Root source/cause review reused, no replay",
+  "approved_proposal_sha256": "32e6fdaf2ba80bb2628c33260167d382fa6ebdb66a4ee15f1323cefe7195130a",
+  "author_proof_sha256": "e873c105b9e68aa03aadb6969b35a3a210e46504814d087d5080e8532773d34b",
+  "files_independently_qualified": {
+    "src/trader/execution/protection.py": {
+      "sha256": "f7d4ab2b6885a688a8fbcc2cd99378f0bcefb4f33b9a489b655e23cb1bf909a4",
+      "old_sha256": "6f9e974d5616fb41171ee54bd773327ba4ee28480fd33c33052f03a25f4ccdb6",
+      "original_functions": 90,
+      "unchanged_old_functions": 88,
+      "changed_old_functions": [
+        "_NativeReconAlgoCheckpointOwner._validate_native_algo_commit",
+        "ProtectionDesk.__init__"
+      ],
+      "added_functions": [
+        "ProtectionDesk._abort_native_recon_algo_chain",
+        "ProtectionDesk._check_native_recon_algo_chain",
+        "ProtectionDesk._install_native_recon_algo_chain",
+        "ProtectionDesk._prepare_native_recon_algo_chain",
+        "ProtectionDesk._retire_native_recon_algo_chain",
+        "_NativeReconAlgoChainPreparation.effect_steps",
+        "_NativeReconAlgoChainPreparation.selections",
+        "_NativeReconAlgoGroupPreparation.effect_steps",
+        "_NativeReconAlgoPreparation.effect_steps"
+      ]
+    },
+    "src/trader/store/repos/recon_runtime.py": {
+      "sha256": "bf5da4f479e64a49ff4bca13188a7ade847e4bee49f4fcd255a4a53fc28cddbd",
+      "old_sha256": "2b7f089b071512eb8e93242c3c31fd09f91b2f8e1187147f2d9f86261589d59d",
+      "original_functions": 41,
+      "unchanged_old_functions": 39,
+      "changed_old_functions": [
+        "NativeReconRepository._algo_pending_owned",
+        "_native_algo_cover_reference"
+      ],
+      "added_functions": [
+        "NativeAlgoChainCheckpoint.effect_steps",
+        "NativeAlgoChainCheckpoint.selections",
+        "NativeAlgoCheckpoint.effect_steps",
+        "NativeAlgoGroupCheckpoint.effect_steps",
+        "NativeReconRepository._algo_chain_checkpoint_pending",
+        "NativeReconRepository._algo_source_read_pending",
+        "_native_algo_chain_checkpoint_bytes",
+        "_native_algo_chain_pending_data",
+        "_native_algo_chain_source_binding",
+        "_native_algo_source_marker",
+        "_native_algo_source_read_bytes",
+        "_native_algo_source_read_data"
+      ]
+    },
+    "src/trader/sys/service/recon_runtime.py": {
+      "sha256": "432fbb66570cd5ff095bafae834d4ab4f6a2e0b2b52a6f3bbce124e2a3738fc1",
+      "old_sha256": "d7b8192a2cb8064fd8de4d8387665dd66a465f087a8eca81a7815ca40524fb1c",
+      "original_functions": 79,
+      "unchanged_old_functions": 69,
+      "changed_old_functions": [
+        "NativeLocalStateSource.__init__",
+        "NativeLocalStateSource._check",
+        "NativeLocalStateSource._check_desk",
+        "NativeLocalStateSource.capture_pass",
+        "NativeLocalStateSource._publish_full_owned",
+        "NativeLocalStateSource._prepare_native_algo_batch",
+        "NativeLocalStateSource._validate_native_algo_commit",
+        "NativeLocalStateSource._complete_native_algo_publication",
+        "NativeLocalStateSource.publish_pass",
+        "NativeLocalStateSource.projection_facts"
+      ],
+      "added_functions": [
+        "NativeLocalStateSource._capture_native_algo_children",
+        "NativeLocalStateSource._validate_native_algo_children"
+      ]
+    },
+    "tests/unit/service/test_native_recon_algo_receiver.py": {
+      "sha256": "16fc0c0bbdb22fbac2d114e789960a1c5f057ff179a729dd64e13565c51d7c0c",
+      "old_sha256": "68891a02e715da9353f2d8e5df4aaad40f0f2247e44c53e2dd36ebe96fdb665c",
+      "original_functions": 21,
+      "unchanged_old_functions": 20,
+      "changed_old_functions": [
+        "test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion"
+      ],
+      "added_functions": [
+        "_declared_child_source",
+        "_real_child_case",
+        "test_actual_native_chain_requires_its_exact_unique_source_read_in_same_full",
+        "test_chain_observer_cancellation_keeps_the_same_original_task_and_cover_lock",
+        "test_closed_chain_data_keeps_parent_child_order_and_the_complete_original_root",
+        "test_real_chain_rechecks_the_original_owner_and_complete_images_before_any_install",
+        "test_real_child_chain_refuses_wrong_original_predecessor_or_target_before_staging",
+        "test_real_sim_opaque_child_produces_one_ordered_parent_engine_chain"
+      ]
+    }
+  },
+  "original_single_group_full5_nodes_AST_exact": {
+    "src/trader/execution/protection.py::ProtectionDesk._prepare_native_recon_algo": "d7a7d323dee904e2046586858701748858d9f39308d7d4f44768f014373f918a",
+    "src/trader/execution/protection.py::ProtectionDesk._check_native_recon_algo": "387f352b119dc262d19e50da16735103c4e37440e1ef313491279840e37292a8",
+    "src/trader/execution/protection.py::ProtectionDesk._abort_native_recon_algo": "54a1046ae36724688d65ecafcc10f70a91c24e4090be95ca780c9e25ff411271",
+    "src/trader/execution/protection.py::ProtectionDesk._install_native_recon_algo": "64cacf6967dbd50f7322114f8a9d2846aecfd58502192eb7466436e905172084",
+    "src/trader/execution/protection.py::ProtectionDesk._retire_native_recon_algo": "bad074c394d81df4d8d648fd5864acd2117c90037f4fd446b73e826db41a361d",
+    "src/trader/execution/protection.py::ProtectionDesk._prepare_native_recon_algo_group": "1ace3e6fca35b173584f7c92cea2a74d9162dbce84b97290eaa281cf271bf4a7",
+    "src/trader/execution/protection.py::ProtectionDesk._check_native_recon_algo_group": "be2bdb3a827b8a827af6ccd8d3b1bfab603309af277f7c848bcd5da5f67cd5d7",
+    "src/trader/execution/protection.py::ProtectionDesk._abort_native_recon_algo_group": "56178cdd328c9ec2af53a5c3bf1c60c2e4ef00a778b29ec6a246137e2e5a7dcc",
+    "src/trader/execution/protection.py::ProtectionDesk._install_native_recon_algo_group": "acc3415dd9b1c1b377ae07ce04c991dfce4bc203f248bb16689af163e5f16532",
+    "src/trader/execution/protection.py::ProtectionDesk._retire_native_recon_algo_group": "6aa0b1e0f4bad57fafecec50d31068801b0bf9b137a0b8904d280c2e10ef0701",
+    "src/trader/execution/protection.py::ProtectionDesk._act": "05290ad0120164aa3b9d0ab2f0d1666e245dae5fe232162b54241fc4bb59a5e7",
+    "src/trader/store/repos/recon_runtime.py::_native_algo_checkpoint_bytes": "bc35d30910939511fbe5bca3b3c24b5bcf19e2c58b496e0ee2dbda2078e62c43",
+    "src/trader/store/repos/recon_runtime.py::_native_algo_group_checkpoint_bytes": "656229b2d1708dcd75195abe913e214a53c086dec48d31158f85dba6c96fd510",
+    "src/trader/store/repos/recon_runtime.py::_native_algo_pending_data": "1a7561370bd85c66c075553010b527331d17da55fe33f722abfb8a6223e4521b",
+    "src/trader/store/repos/recon_runtime.py::_native_algo_group_pending_data": "27bf015bff132ea0ac8b207b4a48a08b9dd9b5032c6b4d3b375bca36d7736617",
+    "src/trader/store/repos/recon_runtime.py::NativeReconRepository._algo_checkpoint_pending": "15846a5566b071506ea048d3bfa672fc74680c24a682305fdf75ef61853d14e2",
+    "src/trader/store/repos/recon_runtime.py::NativeReconRepository._algo_group_checkpoint_pending": "f7545aa7ebc27517d7cdc8909847a9849aedc82608814f8d59457e43acee1a57",
+    "src/trader/store/repos/recon_runtime.py::NativeReconRepository._publication_marker_pending": "0246dfbe42082da9c34abef2d8d3f6a599582fcdb3b84444330baf293dc7751e",
+    "src/trader/sys/service/recon_runtime.py::NativeLocalStateSource._verify_full_owner": "22f6273fac7d8a1ea64ecac3b04c1ce0807053bc8a06ee09f2425524ed12c84c",
+    "src/trader/sys/service/recon_runtime.py::NativeLocalStateSource._validate_full_pass": "87c3b4a7b8a66cc81c6b9fe85c00e18fb29cda009a1bd54c431b75b3210ba1ff",
+    "src/trader/sys/service/recon_runtime.py::NativeLocalStateSource._commit_full_owned": "4688a7b0c4b5e7f87a33612e639259d8981cb5da43ceb36a83eef8851ff6723a",
+    "src/trader/sys/service/recon_runtime.py::NativeLocalStateSource._collect_native_full_physical": "aed7b946a65e48753bd7628ef2d17b865f963bbb130d69e142ac1c199129b3b4",
+    "src/trader/sys/service/recon_runtime.py::NativeLocalStateSource._load_native_cover_census": "1077de80f79aa8b502420a1896655b69a242c4da1dc2f6d9947a9abd3299bbdc"
+  },
+  "original_domain_reducer_comparator_and_prepared_codec_bytes_exact": {
+    "src/trader_domain/recon_model.py": "abe11e0ee798b6229451ce0873f50cac3ec9d4da9bd18e02fd84de5f9d07738d",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+    "src/trader_domain/exec_publication.py": "0128476664797c1f3843683228d419ad0f788849bb19f2350963df5fec07c214"
+  },
+  "source_anchors": {
+    "src/trader/store/repos/recon_runtime.py::NativeReconRepository._algo_chain_checkpoint_pending": {
+      "line": 1351,
+      "end_line": 1424,
+      "ast_sha256": "a84db76365bb75eb6683f82faa7912e968fe1080f1e7711bbcb8447969e6023d"
+    },
+    "src/trader/store/repos/recon_runtime.py::NativeReconRepository._algo_pending_owned": {
+      "line": 1426,
+      "end_line": 1534,
+      "ast_sha256": "36b475af6f61518e73fb67a4d1ce0a8f1daaa552496cda6b277e9c0f290bd3db"
+    },
+    "src/trader/store/repos/recon_runtime.py::NativeReconRepository._publication_marker_pending": {
+      "line": 308,
+      "end_line": 349,
+      "ast_sha256": "0246dfbe42082da9c34abef2d8d3f6a599582fcdb3b84444330baf293dc7751e"
+    },
+    "src/trader/store/repos/recon_runtime.py::_native_algo_chain_source_binding": {
+      "line": 2433,
+      "end_line": 2507,
+      "ast_sha256": "b05aa57fe446d724d568a4dcf5a4d96d909b52ae06050ecf7937e6481d05cc0b"
+    },
+    "src/trader/store/repos/recon_runtime.py::_native_algo_source_marker": {
+      "line": 2510,
+      "end_line": 2542,
+      "ast_sha256": "d9c2049a0269b312c80d4d57e8ed08125424a639f8e9c22b9123c1dc76a0c89c"
+    },
+    "src/trader/sys/service/recon_runtime.py::NativeLocalStateSource._capture_native_algo_children": {
+      "line": 2503,
+      "end_line": 2572,
+      "ast_sha256": "828ae94db443b61a7695c6b62b881a204223c1a8e170e49d1ae6a855443c224f"
+    },
+    "src/trader/sys/service/recon_runtime.py::NativeLocalStateSource._validate_native_algo_children": {
+      "line": 2623,
+      "end_line": 2686,
+      "ast_sha256": "4b31d8e55efd47d217ebd031ee6259e78d83736c91aa3b1b655055cf191f5495"
+    },
+    "src/trader/sys/service/recon_runtime.py::NativeLocalStateSource._publish_full_owned": {
+      "line": 3078,
+      "end_line": 3274,
+      "ast_sha256": "77454a0db191afe478a12f6df6dc6dc3aa20e7f9c4028f092fbc1af6388f673a"
+    },
+    "src/trader/sys/service/recon_runtime.py::NativeLocalStateSource._complete_native_algo_publication": {
+      "line": 3469,
+      "end_line": 3561,
+      "ast_sha256": "2d184db1e25aa955e12f83ff1493e2519eedcac1227407d1cae8d326eb3bd4d7"
+    },
+    "src/trader/execution/protection.py::ProtectionDesk._prepare_native_recon_algo_chain": {
+      "line": 1055,
+      "end_line": 1142,
+      "ast_sha256": "b9c1425ad695aaac9d4e96027777eb6f56a0a058204852fea878671b15936143"
+    },
+    "src/trader/execution/protection.py::ProtectionDesk._install_native_recon_algo_chain": {
+      "line": 1179,
+      "end_line": 1189,
+      "ast_sha256": "97067e867f90bfde652057ebd24ae2a7d1dec1c86fd8e5eacce101db2122dffc"
+    },
+    "src/trader/execution/protection.py::ProtectionDesk._retire_native_recon_algo_chain": {
+      "line": 1191,
+      "end_line": 1210,
+      "ast_sha256": "3e22d2c11d5cedc3e1cddf388a0f461354e465f6962ecdcb48534a35163657bf"
+    }
+  },
+  "qualified_delta": [
+    "Original parent tuple references/order remain captured; original child reducer alias called exactly once in genuine Source pass task after selecting unique complete trustworthy same-scope opaque child from original ReadSet orders/all_orders. ReadSet __post_init__ preserves scope/type/window and copies closed packets; issued source keeps actual final read packet/row refs while evidence VenueResult equality accounts for original native copies.",
+    "Private eq=False weak child issuance binds exact Source/task/read/packet/row/parent/evidence. Validation retains all children, original parent set/per-Cover order and boot/scope/outcome/native-code/reception. Absent/ambiguous child remains parent-only, no GET/newest/CID fallback or late clock sampling.",
+    "One actual Cover lock/preimage per distinct original target set; child.before must be exact predecessor.after. Unique original slots remain distinct from sequential same-slot steps; one staged complete current+all-retired final image, unchanged old single/group serializers.",
+    "Original prepared _recon_bytes stored once and hash-equal to actual prepared pass, distinct source-read/chain v1 metadata, same actual Source Writer FULL path and closed five-field final marker. New codec checks original target uniqueness, exact parent checkpoint/reducer-input data, immutable child fields, complete final image and retained ordered parent+child effects without replaying reducer.",
+    "Actual native Store ownership/FULL/predecessor/trade association/adjacent cover+chain/outbox/closed context/row/read/boot binding retained. SAME marker interval missing join is finding OPEN1; equal payloads alone do not close it.",
+    "Physical completion task retains original locks/native worker/actual commit receipt independently of observer lifetime. Every stage and actual receipt is checked before any no-await install; each own stage rechecks before assigning only final algo/retired refs. Final complete images verified, then actual original task retires locks; failures retain honest checkpoint debt, not asserted cross-RAM atomicity.",
+    "Parent FOLLOW_CHILD and all child/terminal effects remain in effect_steps for live and replay debt; projection refuses nonempty debt. No fabricated SYSTEM/STREAM/source-ready/settled action/default/PAPER/LIVE authority."
+  ],
+  "meaningful_control_qualification": {
+    "selectors": [
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_original_desk_stages_same_reducer_tuple_without_mutating_complete_cover",
+        "cases": 1,
+        "parameters": [],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion",
+        "cases": 25,
+        "parameters": [
+          {
+            "names": [
+              "fault"
+            ],
+            "cases": 5
+          },
+          {
+            "names": [
+              "slot"
+            ],
+            "cases": 5
+          }
+        ],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_chain_requires_its_exact_unique_source_read_in_same_full",
+        "cases": 4,
+        "parameters": [
+          {
+            "names": [
+              "damage"
+            ],
+            "cases": 4
+          }
+        ],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_cancelled_observer_cannot_release_actual_preparation_task_cover_lock",
+        "cases": 1,
+        "parameters": [],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_retained_empty_census_never_grants_a_desk_restore",
+        "cases": 3,
+        "parameters": [
+          {
+            "names": [
+              "observation"
+            ],
+            "cases": 3
+          }
+        ],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_retired_original_slot_stages_only_its_record_and_keeps_complete_history",
+        "cases": 1,
+        "parameters": [],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_retired_original_slot_refuses_ambiguous_complete_history",
+        "cases": 3,
+        "parameters": [
+          {
+            "names": [
+              "ambiguity"
+            ],
+            "cases": 3
+          }
+        ],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_retired_original_slot_refuses_boolean_bounds_or_different_real_position",
+        "cases": 4,
+        "parameters": [
+          {
+            "names": [
+              "bad_index"
+            ],
+            "cases": 4
+          }
+        ],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_closed_retired_image_data_refuses_any_unselected_cover_change",
+        "cases": 4,
+        "parameters": [
+          {
+            "names": [
+              "corruption"
+            ],
+            "cases": 4
+          }
+        ],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_original_native_source_refuses_class_replaced_fill_capture_before_any_authority",
+        "cases": 1,
+        "parameters": [],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_grouped_original_sidecars_use_one_cover_lock_and_one_complete_successor",
+        "cases": 4,
+        "parameters": [
+          {
+            "names": [
+              "layout"
+            ],
+            "cases": 2
+          },
+          {
+            "names": [
+              "reverse"
+            ],
+            "cases": 2
+          }
+        ],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_grouped_original_sidecars_refuse_duplicates_before_any_cover_mutation",
+        "cases": 3,
+        "parameters": [
+          {
+            "names": [
+              "ambiguity"
+            ],
+            "cases": 3
+          }
+        ],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_grouped_original_sidecars_require_real_bounded_original_slots",
+        "cases": 3,
+        "parameters": [
+          {
+            "names": [
+              "bad_slot"
+            ],
+            "cases": 3
+          }
+        ],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_cancelled_group_observer_cannot_release_the_original_single_cover_lock",
+        "cases": 1,
+        "parameters": [],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_grouped_closed_codec_preserves_all_original_sidecars_and_the_final_complete_image",
+        "cases": 5,
+        "parameters": [
+          {
+            "names": [
+              "corruption"
+            ],
+            "cases": 5
+          }
+        ],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_census_changed_guard_row_is_not_an_incidental_clock_difference",
+        "cases": 1,
+        "parameters": [],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_real_sim_opaque_child_produces_one_ordered_parent_engine_chain",
+        "cases": 2,
+        "parameters": [
+          {
+            "names": [
+              "retired"
+            ],
+            "cases": 2
+          }
+        ],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_real_child_chain_refuses_wrong_original_predecessor_or_target_before_staging",
+        "cases": 4,
+        "parameters": [
+          {
+            "names": [
+              "damage"
+            ],
+            "cases": 4
+          }
+        ],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_real_chain_rechecks_the_original_owner_and_complete_images_before_any_install",
+        "cases": 4,
+        "parameters": [
+          {
+            "names": [
+              "damage"
+            ],
+            "cases": 4
+          }
+        ],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_closed_chain_data_keeps_parent_child_order_and_the_complete_original_root",
+        "cases": 7,
+        "parameters": [
+          {
+            "names": [
+              "damage"
+            ],
+            "cases": 7
+          }
+        ],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_chain_observer_cancellation_keeps_the_same_original_task_and_cover_lock",
+        "cases": 1,
+        "parameters": [],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_memory_checkpoint_data_cannot_authenticate_postcommit_cover_installation",
+        "cases": 1,
+        "parameters": [],
+        "native": "UNRUN"
+      },
+      {
+        "selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_preparation_refuses_foreign_binding_or_changed_complete_data",
+        "cases": 3,
+        "parameters": [
+          {
+            "names": [
+              "damage"
+            ],
+            "cases": 3
+          }
+        ],
+        "native": "UNRUN"
+      }
+    ],
+    "total_cases": 86,
+    "native": "ALL_UNRUN",
+    "scope": "Whole new test delta and changed actual native SQL helper read; old21 test/helper functions independently exact except expanded original SQL function. Sim creates genuine opaque child via actual stop; DATA-only SQL source fixture declares no Source pass/Root authority; actual Store/Writer collector and original Desk locks/negative immutable controls used.",
+    "remaining": "No new full-positive actual NativeLocalStateSource.capture_pass -> original prepared bytes -> chain FULL -> commit install -> restore control yet. Already explicit whole Source/default/native acceptance debt, not concealed by 86 unrun controls."
+  },
+  "findings": [
+    {
+      "id": "NQ-CHILD-SAMEFULL-INTERVAL-01",
+      "severity": "HIGH / source acceptance blocker",
+      "grade": "OPEN_SOURCE_PREDICATE_FINDING / ORIGINAL_NATIVE_CAUSAL_UNRUN",
+      "title": "Child replay does not require the source-read and chain to share the same FULL marker interval",
+      "source_observation": [
+        "_native_algo_source_marker finds FIRST subsequent reconciliation.native.full_pass after source sequence; verifies closed five fields/context/hash/financial roots but returns no sequence.",
+        "_algo_pending_owned later independently finds FIRST subsequent full marker after chain sequence and checks the SAME payload values; it never joins that marker sequence to the source-read's first marker.",
+        "_algo_chain_source_binding checks original source audit context, closed read/boot/exact unique packet row and hash/financial roots, but no intervening FULL marker or physical interval.",
+        "_algo_chain_checkpoint_pending can reference any earlier valid source row; replay only requires source_read_sequence<cover_sequence.",
+        "Original unchanged _publication_marker_pending permits another marker with the same pass hash and unchanged financial roots; source_passes deduplicates source rows only, not marker intervals."
+      ],
+      "counterexample_source_trace_not_executed": [
+        "FULL1: actual source_read S, actual original five-field marker M1(hash H, before F, after F); EXIT actual transaction.",
+        "FULL2: actual chain checkpoint referring to earlier S, adjacent cover C/chain P/outbox, actual original marker M2(hash H,before F,after F); EXIT actual transaction.",
+        "S<M1<C<P<M2; each independent first-marker check has equal payload values, source row is unique, cover predecessor/association/outbox/ReadSet/opaque child and finance can all remain valid.",
+        "No current predicate requires M1==M2, so source inspection predicts replay can return NativeAlgoPending(marker_sequence=M2) using the earlier physical source interval."
+      ],
+      "impact_limit": "This is the new SAME-FULL read-cause/replay contract gap, not proof of native acceptance, SourceReady, financial adoption, Root permission or deployed exploit. Original production Source writer itself writes its legitimate read+chain in one FULL; the missing invariant concerns producer/replay rejection and restore data qualification.",
+      "existing_controls": "Four new source negatives cover duplicate row/reception/missing source/financial root. Missing/wrong marker controls do not exercise two equal-payload but distinct marker intervals.",
+      "required_next": "Original actual native two-FULL causal control before any product remedy. Keep source016 frozen; Source author now has Root test-only release. No guessed product fix."
+    }
+  ],
+  "next_original_causal_proposal": {
+    "proposed_selector": "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval",
+    "source_product": "01634547d15b6be1d7cfd17d9415ac8fa70a0fab",
+    "lease": "Root released Source author ONLY test preparation; no product remedy before original actual native cause",
+    "existing_real_fixture": "Reuse test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion exact native Store/Writer/association/cover/finance/Source collector with ONLY added fault=chain-cross-full,slot=chain; sameFULLpositive remains exact",
+    "steps": [
+      "After original real fixture has its actual cover/association/finance, FIRST separate actual owner.call with original Writer transaction appends source via _algo_source_read_pending and original _publication_marker_pending -> actual S/M1; leave FULL before second callback.",
+      "Each actual Writer call uses FUNCTIONAL_JOURNAL_WAIT_MS, no budget/assertion/root/Clock change. Record genuine IDs and unchanged finance.",
+      "SECOND actual controlled FULL/Source collector reuses original data with source_read_sequence=S, skips new source append, calls original chain pending and original marker -> M2 with same H/F. Preserve collector's actual physical completion and cleanup.",
+      "Exclude this fault from generic chain-* immediate-refusal/no-key branches, so original pre-remedy second FULL really can commit and reach replay.",
+      "Safe oracle accepts original RepositoryConflictError at second write OR original replay; for second-write refusal require original rollback/no cover/outbox/financial delta. Do not guess a new error string.",
+      "If second FULL commits, assert actual S<M1<C<P<M2 and M1!=M2; original _algo_pending_owned MUST refuse. If it returns this chain, pytest.fail includes actual S/M1/M2/pass/roots and returned marker refs, making causal RED concrete.",
+      "Keep sameFULL chain/none positive, original single/group methods/old cases and effect/no-Root/native permission claims exact. No nested transaction wrapping both FULLs, fake event/receipt, manual timestamp renewal or inferred SourceReady."
+    ],
+    "native": "UNRUN; Root dispatch only after clean current pregate/printed affected scope/source identity/release"
+  },
+  "limits": [
+    "Source-only review; no import/run/write of product or tests, no Docker/native/router/phase claim",
+    "Same-FULL acceptance remains prediction until exact original native causal run; author acknowledges contract and preserves016",
+    "Existing QUERY first reception/class replacement/absence and STREAM boot/SYSTEM/default/PAPER/fullRuntime/phase5+6 debts remain OPEN; not new findings",
+    "Root owns canonical HANDOFF publication and native coordination; author receives this sealed packet before test edits"
+  ]
+}

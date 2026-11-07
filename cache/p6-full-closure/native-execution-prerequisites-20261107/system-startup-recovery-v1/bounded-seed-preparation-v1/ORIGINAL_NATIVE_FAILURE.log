@@ -1,0 +1,211 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_system_startup_recovery.py::test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held __
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_system_resume_ke0')
+
+    def test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held(  # noqa: PLR0915 -- One actual original scan, production dispatch fixture, causal hold and unconditional physical cleanup.
+        tmp_path: Path,
+    ) -> None:
+        settings = settings_at(tmp_path / "configuration")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        with _real_clock_risk(directory) as risk:
+            assert type(risk.runtime.clock) is SystemClock
+    
+            async def scenario() -> None:  # noqa: PLR0915 -- Keep actual Task/actor/Writer hold and report-state oracles together.
+                async with _native_system_actors(settings, risk) as current:
+                    engine, foreign, owner = current.engine, current.foreign, current.owner
+                    journal = risk.runtime.journal
+                    writer_owner = journal.owner
+                    historical = tuple(_cancel_record(engine, index) for index in range(_HISTORY_ROWS))
+                    sent = _cancel_record(engine, _HISTORY_ROWS)
+                    foreign_created = _cancel_record(foreign, _HISTORY_ROWS + 1)
+                    foreign_sent = _cancel_record(foreign, _HISTORY_ROWS + 2)
+                    created = _cancel_record(engine, _HISTORY_ROWS + 3)
+    
+                    def seed(writer: WriterConnection) -> None:
+                        with writer.transaction():
+                            for record in historical:
+                                journal.reserve_pending(writer, record)
+                                journal.close_pending(
+                                    writer,
+                                    record.key,
+                                    state="NOT_SENT",
+                                    outcome_class="NOT_SENT",
+                                    exchange_id=None,
+                                )
+                            for record in (sent, foreign_created, foreign_sent):
+                                journal.reserve_pending(writer, record)
+                            journal.mark_sent_pending(writer, sent.key)
+                            journal.mark_sent_pending(writer, foreign_sent.key)
+                        assert writer.query("SELECT COUNT(*) FROM dispatch") == [(_HISTORY_ROWS + 3,)]
+    
+                    await asyncio.to_thread(
+                        writer_owner.call, seed, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+                    )
+                    financial_before = risk.durable.repository.financial_snapshot()
+                    baseline = await engine.resume_system()
+                    assert tuple((report.key, report.status) for report in baseline) == (
+                        (sent.key, SystemStatus.UNKNOWN_OUTCOME),
+                    )
+                    assert owner._users == {}
+                    assert not engine._submitted
+                    assert await asyncio.to_thread(journal.dispatch_state, foreign_created.key) == (
+                        "CREATED"
+                    )
+                    assert await asyncio.to_thread(journal.dispatch_state, foreign_sent.key) == "SENT"
+                    # A fresh original CREATED obligation remains for the subject;
+                    # the unheld valid baseline must not silently settle it first.
+                    await asyncio.to_thread(journal.reserve, created)
+                    entered, release, watchdog_fired = Event(), Event(), Event()
+                    heartbeat = asyncio.Event()
+    
+                    def hold(writer: WriterConnection) -> None:
+                        with risk.durable.repository._publication, writer.transaction():
+                            entered.set()
+                            if not release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                                raise TimeoutError("held SYSTEM recovery Writer was not released")
+    
+                    def emergency_release() -> None:
+                        watchdog_fired.set()
+                        release.set()
+    
+                    async def tick() -> None:
+                        await asyncio.sleep(0.001)
+                        heartbeat.set()
+    
+                    reports: tuple[SystemReport, ...] | None = None
+                    with ThreadPoolExecutor(max_workers=1) as caller:
+                        actual = caller.submit(
+                            writer_owner.call, hold, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+                        )
+                        try:
+                            assert await asyncio.to_thread(
+                                entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                            )
+                            watchdog = Timer(2.0, emergency_release)
+                            watchdog.daemon = True
+                            pulse = asyncio.create_task(tick())
+                            recovery = asyncio.create_task(engine.resume_system())
+                            watchdog.start()
+                            try:
+                                # A real tick yields to the ORIGINAL recovery Task.
+                                # On the old path it cannot return until Writer wait
+                                # released; assert the cause before any outer timeout.
+                                await asyncio.sleep(0.001)
+                                assert not watchdog_fired.is_set(), (
+                                    "Core SYSTEM recovery waited on held Writer"
+                                )
+                                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                                    await heartbeat.wait()
+                                assert not recovery.done()
+                                assert recovery in owner._users
+                                assert owner._users[recovery][2] is engine
+                                assert current.records._runtime is owner
+                                assert not release.is_set()
+                                assert not actual.done()
+                            finally:
+                                release.set()
+                                watchdog.cancel()
+                                watchdog.join()
+                                try:
+                                    await pulse
+                                finally:
+                                    reports = await recovery
+                        finally:
+                            release.set()
+                            await asyncio.to_thread(actual.result)
+                    assert reports is not None
+                    assert tuple((report.key, report.status) for report in reports) == (
+                        (sent.key, SystemStatus.UNKNOWN_OUTCOME),
+                        (created.key, SystemStatus.NOT_SENT),
+                    )
+                    assert await asyncio.to_thread(journal.dispatch_state, sent.key) == "SENT"
+                    assert await asyncio.to_thread(journal.dispatch_state, created.key) == "NOT_SENT"
+                    assert await asyncio.to_thread(journal.dispatch_state, foreign_created.key) == (
+                        "CREATED"
+                    )
+                    assert await asyncio.to_thread(journal.dispatch_state, foreign_sent.key) == "SENT"
+                    assert await asyncio.to_thread(journal.record, sent.key) == sent
+                    assert await asyncio.to_thread(journal.record, created.key) == created
+                    assert risk.durable.repository.financial_snapshot() == financial_before
+                    assert not engine._submitted
+                    assert not foreign._submitted
+                    assert owner._users == {}
+    
+>           asyncio.run(scenario())
+
+tests/unit/service/test_system_startup_recovery.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_system_startup_recovery.py:276: in scenario
+    await asyncio.to_thread(
+/usr/local/lib/python3.14/asyncio/threads.py:26: in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:300: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = None, timeout = 30.0
+
+    def result(self, timeout=None):
+        """Return the result of the call that the future represents.
+    
+        Args:
+            timeout: The number of seconds to wait for the result if the
+                future isn't done.  If None, then there is no limit on the
+                wait time.
+    
+        Returns:
+            The result of the call that the future represents.
+    
+        Raises:
+            CancelledError: If the future was cancelled.
+            TimeoutError: If the future didn't finish executing before the
+                given timeout.
+            Exception: If the call raised then that exception will be
+                raised.
+        """
+        try:
+            with self._condition:
+                if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]:
+                    raise CancelledError()
+                elif self._state == FINISHED:
+                    return self.__get_result()
+    
+                self._condition.wait(timeout)
+    
+                if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]:
+                    raise CancelledError()
+                elif self._state == FINISHED:
+                    return self.__get_result()
+                else:
+>                   raise TimeoutError()
+E                   TimeoutError
+
+/usr/local/lib/python3.14/concurrent/futures/_base.py:456: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_system_startup_recovery.py::test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held
+1 failed in 107.56s (0:01:47)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T21:02:42.527173+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 213400, "steps": {"snapshot": {"exit": 0, "seconds": 101.2, "tail": "{\"files\": 2500, \"directories\": 203, \"skipped\": 0}", "files": 2500, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 110.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_system_startup_recovery.py::test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held", "kind": "failed", "fingerprint": "54b6e0e784bc47b67f351516f426b4e38554074a444a615cd4c3930f9779578a", "lines": ["E                   TimeoutError"]}], "skips": {}, "skip_ids": {}}}}}

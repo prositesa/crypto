@@ -11,6 +11,7 @@
   "sync-backup/win-naji/c85-pr49-ws",
   "sync-backup/win-naji/c85-pr52",
   "sync-backup/win-naji/c85-pr69-uid",
+  "sync-backup/win-naji/claude/p6-static5",
   "sync-backup/win-naji/codex/p6-native-validation-retained",
   "sync-backup/win-naji/diag/dbw-local",
   "sync-backup/win-naji/dsa-review-fix",
@@ -282,7 +283,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "91256be885c5e2cb4d2866cdb4e82a99fa4b2eb2",
+ "commit": "1c6faa01e28ed7ae1c84cc158ae07ec8f7c3cb11",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -18441,9 +18442,34 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 4677,
-   "path": "cache/claude-85437152/train7-20261107/ARM_RED_DIAGNOSIS.md",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 10874,
+   "path": "cache/claude-85437152/train7-20261107/m09probe/m09probe-arm/run-0001/router-pytest-B.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2470,
+   "path": "cache/claude-85437152/train7-20261107/m09probe/m09probe-arm/run-0001/router-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 3473,
+   "path": "cache/claude-85437152/train7-20261107/m09probe/m09probe-arm/run-0001/summary.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1642,
+   "path": "cache/claude-85437152/train7-20261107/m09probe/m09probe2-arm/run-0001/router-pytest-B.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1073,
+   "path": "cache/claude-85437152/train7-20261107/m09probe/m09probe2-arm/run-0001/router-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1586,
+   "path": "cache/claude-85437152/train7-20261107/m09probe/m09probe2-arm/run-0001/summary.json",
+   "reason": "possible secret (secret assignment)"
   },
   {
    "bytes": 10559902,
@@ -128006,6 +128032,11 @@
    "reason": "excluded directory"
   },
   {
+   "bytes": 5306,
+   "path": "cache/external-components-20261107/current-phase56/ACCEPTANCE.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 450044,
    "path": "cache/external-components-20261107/current-phase56/ccxt/4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082/upstream/python/ccxt/base/exchange.py",
    "reason": "possible secret (private key)"
@@ -135784,11 +135815,6 @@
    "bytes": 0,
    "path": "cache/import-linter/",
    "reason": "excluded directory"
-  },
-  {
-   "bytes": 3497,
-   "path": "cache/integration/native-reconciliation-source-pr-body.md",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 0,
@@ -199474,11 +199500,6 @@
    "bytes": 7211,
    "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/guard-work-supplier-v1/dedup-remedy-v2/native-first32/frozen-source/source/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 835,
-   "path": "cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/RECON_TAKEOVER_CURRENT_HANDOFF.json",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 13006010,
@@ -275221,38 +275242,22 @@
    "reason": "excluded directory"
   },
   {
-   "bytes": 2099,
-   "path": "claude-memory/feedback_lean-agent-use.md",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 0,
    "path": "wf/claude-85437152/__pycache__/",
    "reason": "excluded directory"
   },
   {
-   "bytes": 24,
-   "path": "wf/claude-85437152/inbox/inbox_new.json",
-   "reason": "FileNotFoundError"
-  },
-  {
-   "bytes": 1590,
-   "path": "wf/claude-85437152/inbox/inbox_new.txt",
-   "reason": "FileNotFoundError"
-  },
-  {
-   "bytes": 2990,
+   "bytes": 3430,
    "path": "wf/claude-85437152/inbox/seen.txt",
    "reason": "ChangedWhileReadingError"
   },
   {
-   "bytes": 3948,
+   "bytes": 4137,
    "path": "wf/codex-01a187fc/inbox/seen.txt",
    "reason": "ChangedWhileReadingError"
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/codex/p5-native-paper-issuer",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
@@ -275261,7 +275266,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "91256be885c5e2cb4d2866cdb4e82a99fa4b2eb2",
+   "commit": "1c6faa01e28ed7ae1c84cc158ae07ec8f7c3cb11",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -275411,7 +275416,7 @@
   },
   {
    "branch": "claude/p5-ejournal-tail",
-   "commit": "18a7654e6366df54c000aae9740238c3d9bc3c3d",
+   "commit": "9b40645a93988c7ba6e68b430b9913b66311e1ce",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-ej"
   },
@@ -275429,6 +275434,12 @@
   },
   {
    "branch": "",
+   "commit": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-h47f53d8a3"
+  },
+  {
+   "branch": "",
    "commit": "440401a3e6428ea8450a5db88dd477bcac185a77",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-h5"
@@ -275438,6 +275449,12 @@
    "commit": "c6c0fd478e4e9d43d51085ad9d6e4ea66c392c56",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-h5b"
+  },
+  {
+   "branch": "",
+   "commit": "cc4451e7e879900a71b7a8cefab1e1e35c1c1189",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-hcc4451e7e"
   },
   {
    "branch": "claude/p19-power-hardening",
@@ -275474,6 +275491,12 @@
    "commit": "80a75e2290e6ce79a25e20313c2dc9d083978ab9",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-kimi61"
+  },
+  {
+   "branch": "",
+   "commit": "dd6fdb2676eef43811d0eec873f25854d41af29d",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-m09probe"
   },
   {
    "branch": "claude/p5-venue-write-codes",
@@ -275588,6 +275611,12 @@
    "commit": "db92eaa53a20bd77eaf7542a653bc93fa5a46b32",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-stack-s1"
+  },
+  {
+   "branch": "claude/p6-static5",
+   "commit": "a8b2d688bbabd46e1c944dd23967b2807e9b8826",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-static5"
   },
   {
    "branch": "claude/sync-unsafe-name-skip",
@@ -276017,14 +276046,14 @@
   },
   {
    "branch": "codex/p5-native-paper-clock",
-   "commit": "161a5e1ad6843e336bf3bfcadf2855e535dac935",
+   "commit": "92ece3bbdf915f828b25fcf1f6ad9e8cad4eec86",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-clock"
   },
   {
    "branch": "codex/p5-native-paper-issuer",
-   "commit": "079cf2acada517bf125c58dad7ce4e824d382284",
-   "dirty": true,
+   "commit": "3b408f848f47145550c489ece82190cd77c2abff",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer"
   },
   {
@@ -276047,7 +276076,7 @@
   },
   {
    "branch": "codex/p5-native-reconciliation-runtime",
-   "commit": "aaf98729cc5e10d4fa8a7a95ccc410a68572917b",
+   "commit": "f8833b7bfcb82514a687ac6d46db44898737e652",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime"
   },
@@ -276077,7 +276106,7 @@
   },
   {
    "branch": "codex/p5-system-startup-recovery",
-   "commit": "cbeb195ffca7459712ec1d650b9cd0561cf68aee",
+   "commit": "a06f781f44771cef698a3f4278408eb87fa01a74",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-system-startup-recovery"
   },
@@ -276119,7 +276148,7 @@
   },
   {
    "branch": "codex/p6-image-input-identity",
-   "commit": "60be41a2c52dd2f870e8d8156704864404a3acb3",
+   "commit": "d7831991acc32cd96aef9c5c04cfb45b042df9fd",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-image-input-identity"
   },
@@ -276137,7 +276166,7 @@
   },
   {
    "branch": "codex/p6-private-vault-migration-source",
-   "commit": "cc4451e7e879900a71b7a8cefab1e1e35c1c1189",
+   "commit": "770e660ba25854d874dc14fa327d490c4fa19147",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-private-vault-migration-source"
   },
@@ -276158,6 +276187,12 @@
    "commit": "8bc0a96ed397ee34605542d6b701c1c892122429",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-sbox-role-bootstrap"
+  },
+  {
+   "branch": "codex/p6-train7-account-record-repair",
+   "commit": "17d4c07da1ebe53800cb8d0bbcd8d8cec15efc6d",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-train7-account-record-repair"
   },
   {
    "branch": "codex/p5-native-entry-admission",

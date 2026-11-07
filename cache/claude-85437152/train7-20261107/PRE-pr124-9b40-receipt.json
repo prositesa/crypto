@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-ej",
+ "label": "PRE-pr124-9b40",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-pr124-9b40",
+  "--",
+  "tests/architecture",
+  "tests/hardening",
+  "tests/unit/execution/test_ejournal.py",
+  "tests/unit/execution/test_ejournal_unterminated_tail.py",
+  "tests/unit/execution/test_journal_sink_contract.py"
+ ],
+ "before": {
+  "utc": "2026-11-07T21:00:31Z",
+  "head": "9b40645a93988c7ba6e68b430b9913b66311e1ce",
+  "tree": "20d9b2b77451739192986b485047d9b61886fd38",
+  "status_porcelain": [],
+  "tracked_files": 2212,
+  "tracked_index_sha256": "3e68fedab6ba421c3be40fe62f5eb9bb069602c86bcb4fb3197d2475103be74d"
+ },
+ "after": {
+  "utc": "2026-11-07T21:49:16Z",
+  "head": "9b40645a93988c7ba6e68b430b9913b66311e1ce",
+  "tree": "20d9b2b77451739192986b485047d9b61886fd38",
+  "status_porcelain": [],
+  "tracked_files": 2212,
+  "tracked_index_sha256": "3e68fedab6ba421c3be40fe62f5eb9bb069602c86bcb4fb3197d2475103be74d"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-pr124-9b40: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

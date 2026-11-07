@@ -1,0 +1,63 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-h47f53d8a3",
+ "label": "t7diag-h47f53d8a3",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "t7diag-h47f53d8a3",
+  "--",
+  "tests/hardening/h2/test_mutations.py",
+  "tests/integration/brain/test_core_runner_loopback.py",
+  "tests/unit/brain/test_admin.py",
+  "tests/unit/brain/test_admin_account_rules.py",
+  "tests/unit/brain/test_admin_accounts.py",
+  "tests/unit/brain/test_invocation_runtime.py",
+  "tests/unit/brain/test_record_v2.py",
+  "tests/unit/brain/test_records.py",
+  "tests/unit/control/test_authority.py",
+  "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+  "tests/unit/deploy/test_brain_image.py",
+  "tests/unit/deploy/test_container_checks.py",
+  "tests/unit/deploy/test_entrypoint_static.py",
+  "tests/unit/deploy/test_image_release_coupling.py",
+  "tests/unit/deploy/test_wrappers_static.py",
+  "tests/unit/service/test_brain_account_status.py",
+  "tests/unit/service/test_control_runtime.py",
+  "tests/unit/service/test_safety_admin_binding.py"
+ ],
+ "before": {
+  "utc": "2026-11-07T20:21:54Z",
+  "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+  "tree": "1e8c375a259f8ca71c66639ee8df2b0e53608da5",
+  "status_porcelain": [],
+  "tracked_files": 2345,
+  "tracked_index_sha256": "4e985fc7a031ab95693eec0812a48a2193aa7022e0e8b3e1cfc3fbb6a9608973"
+ },
+ "after": {
+  "utc": "2026-11-07T20:29:34Z",
+  "head": "47f53d8a31fb4bccc402ea5a6c7f13c7343f5392",
+  "tree": "1e8c375a259f8ca71c66639ee8df2b0e53608da5",
+  "status_porcelain": [],
+  "tracked_files": 2345,
+  "tracked_index_sha256": "4e985fc7a031ab95693eec0812a48a2193aa7022e0e8b3e1cfc3fbb6a9608973"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg B: tests/unit/brain/test_admin_accounts.py::test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset",
+  "  - new pytest failed in leg B: tests/unit/brain/test_invocation_runtime.py::test_bound_runtime_refuses_missing_explicit_intent_before_any_debit",
+  "  - new pytest failed in leg B: tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+  "  - new pytest failed in leg B: tests/unit/brain/test_record_v2.py::test_v2_terminal_has_an_independent_literal_golden_and_exact_pair",
+  "  - new pytest failed in leg B: tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[ACCOUNT_OPERATION]",
+  "  - new pytest failed in leg B: tests/unit/brain/test_records.py::test_dispatch_kind_is_appended_without_replacing_old_v1_corpus",
+  "  - new pytest failed in leg B: tests/unit/brain/test_records.py::test_every_kind_has_exactly_one_model",
+  "  - new pytest failed in leg B: tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[ACCOUNT_OPERATION]",
+  "  - new pytest failed in leg B: tests/unit/deploy/test_wrappers_static.py::test_bootstrap_matches_native_disjoint_paths_and_human_portal_host",
+  "  - new pytest failed in leg B: tests/unit/service/test_brain_account_status.py::test_actual_lifecycle_retires_only_its_pending_status_intent[signout]",
+  "  - new pytest failed in leg B: tests/unit/service/test_brain_account_status.py::test_real_journal_signout_defeats_old_signin_lineage",
+  "RED t7diag-h47f53d8a3: router pytest-B: 33 strict finding(s); pytest-B {'failed': 33, 'passed': 737}; .cache/linux-gate/t7diag-h47f53d8a3/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -33,6 +33,33 @@ def git(wt, *args, binary=False):
     return r.stdout if binary else r.stdout.decode("utf-8", errors="replace")
 
 
+def imports_any(path, body, modules):
+    """True when the file imports a changed module in any form: ``import a.b``, ``from a.b import x``,
+    ``from a import b`` (module b of package a; missed before 2026-11-08, test_prep_grok) and the
+    relative ``from . import b`` / ``from .b import x``. An unparsable file falls back to a text match."""
+    try:
+        tree = ast.parse(body)
+    except (SyntaxError, ValueError):
+        return any(re.search(r"\b" + re.escape(m) + r"\b", body) for m in modules)
+    package = path[:-3].replace("/", ".").rsplit(".", 1)[0]
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if any(alias.name == m or alias.name.startswith(m + ".") for m in modules):
+                    return True
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                parts = package.split(".")
+                base = parts[: len(parts) - (node.level - 1)]
+                module = ".".join(base + ([node.module] if node.module else []))
+            else:
+                module = node.module or ""
+            for candidate in [module] + [module + "." + alias.name for alias in node.names]:
+                if candidate in modules or any(candidate.startswith(m + ".") for m in modules):
+                    return True
+    return False
+
+
 def _scoped_calls(node):
     """Calls executed by this function body itself (nested defs, classes and lambdas excluded)."""
     for child in ast.iter_child_nodes(node):
@@ -204,6 +231,20 @@ def main():
         wrong = {p: sha(p) for p, row in rows.items() if p in tracked and sha(p) != row["sha256"]}
         if missing or extra or wrong:
             failures.append(f"safe-box MANIFEST (TW1): missing rows {missing[:5]}, rows without file {extra[:5]}, wrong sha256 {wrong}")
+    def base_bytes(path):
+        r = subprocess.run(["git", "-C", wt, "show", f"{merge_base}:{path}"], capture_output=True)
+        return r.stdout if r.returncode == 0 else None
+
+    def pin_kind(test_file, ref, path):
+        base_test, base_file = base_bytes(test_file), base_bytes(path)
+        if base_test is None or base_file is None:
+            return "new pin, kind unknown"
+        base_sha = hashlib.sha256(base_file).hexdigest()
+        for m in PIN.finditer(base_test.decode("utf-8", errors="replace")):
+            if m.group(1) == ref:
+                return "file" if m.group(2) == base_sha else "other digest at the merge-base too"
+        return "new pin, kind unknown"
+
     # 5 literal sha256 pins of changed files
     changed_sha = {p: sha(p) for p in changed if p in tracked}
     for f in sorted(p for p in tracked if p.startswith(("tests/", "scripts/")) and p.endswith(".py")):
@@ -212,8 +253,17 @@ def main():
             ref, pinned = m.group(1), m.group(2)
             hits = [p for p in changed_sha if p == ref or p.endswith("/" + ref)]
             for p in hits:
-                if changed_sha[p] != pinned:
+                if changed_sha[p] == pinned:
+                    continue
+                # A pin is judged as a whole-file sha256 only when its merge-base form was one: the same test file
+                # at the merge-base pins this path to exactly the file's merge-base sha256. Other 64-hex pins next to
+                # a path (an AST digest such as exec_static LEGACY_SIGNING_AST, 2026-11-08 false positive) are left to
+                # their own test; 5b still catches any literal equal to an earlier whole-file sha256.
+                kind = pin_kind(f, ref, p)
+                if kind == "file":
                     failures.append(f"stale pin in {f}: {ref} pinned {pinned[:12]}..., committed {changed_sha[p][:12]}...")
+                else:
+                    notes.append(f"pin of {ref} in {f} is not a whole-file sha256 ({kind}); judged by its own test")
     # 5b format-free stale pins: any 64-hex literal that equals the sha256 of an EARLIER version of a changed
     # file (a blob of that path inside merge-base..HEAD) but not its committed version is a stale pin,
     # whatever the syntax (dict, tuple, named constant, product-side _SHA constant).
@@ -272,10 +322,8 @@ def main():
             continue
         modules[mod] = p
     if modules:
-        names = sorted(modules, key=len, reverse=True)
-        pattern = re.compile(r"^\s*(?:from\s+(" + "|".join(map(re.escape, names)) + r")\b|import\s+(" + "|".join(map(re.escape, names)) + r")\b)", re.M)
         for f in sorted(p for p in tracked if p.startswith("tests/") and p.endswith(".py")):
-            if pattern.search(text(f)):
+            if imports_any(f, text(f), modules):
                 affected.add(f if Path(f).name.startswith("test_") else str(Path(f).parent).replace("\\", "/"))
     if any(p.startswith("src/") for p in changed):
         affected.add("tests/architecture")

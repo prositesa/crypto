@@ -1,0 +1,21 @@
+{
+  "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+  "path": "tests/unit/adapters/okx/test_public_reads.py",
+  "file_sha256": "6f6e8371e30ca43ee39d6c537798df04501cbaff249c6f85be5508d7cb569e36",
+  "nodes": [
+    {
+      "name": "test_contract_value_is_exact_product_with_host_decimal_precision_irrelevant",
+      "start": 92,
+      "end": 106,
+      "ast_sha256": "c7f12c722a90182bd47e37a4e6eb8656830a2b3ed01ec2551d60df68f476e43c",
+      "source": "def test_contract_value_is_exact_product_with_host_decimal_precision_irrelevant() -> None:\n    row = payload(\"instruments_swap_btc.json\")[\"data\"][0]\n    row[\"ctVal\"], row[\"ctMult\"] = \"0.1234567890123456789\", \"1.9876543210987654321\"\n    with localcontext() as context:\n        context.prec = 5\n        instrument = parse_instrument(row, as_of_utc_ns=READ_UTC_NS)\n    assert instrument.record.contract_value is not None\n    assert Fraction(instrument.record.contract_value) == Fraction(row[\"ctVal\"]) * Fraction(\n        row[\"ctMult\"]\n    )\n    assert instrument.record.contract_value == instrument.risk.contract_value\n    assert instrument.risk.step == Decimal(\"0.01\")\n    assert instrument.risk.market_max_qty == Decimal(35000)\n    assert instrument.max_limit_amount == Decimal(20000000)\n    assert instrument.coin_listing().coin_text == \"BTC\""
+    },
+    {
+      "name": "test_every_endpoint_pool_has_own_documented_capacity_and_rolling_boundary",
+      "start": 255,
+      "end": 269,
+      "ast_sha256": "eae2db624a50cc8b4f95603202016d79f9e0582d95e80301f7bbe68f88c16b36",
+      "source": "def test_every_endpoint_pool_has_own_documented_capacity_and_rolling_boundary() -> None:\n    clock = ManualClock(start_utc_ns=READ_UTC_NS, start_monotonic_ns=0)\n    budget = RequestBudget(clock)\n    for endpoint in ep.READ_ENDPOINTS.values():\n        for _ in range(endpoint.requests_per_window):\n            budget.admit(endpoint)\n        with pytest.raises(BudgetRefusal, match=\"pool_full\"):\n            budget.admit(endpoint)\n    clock.advance_ns(2 * NS_PER_S)\n    budget.admit(ep.TICKERS)\n    with pytest.raises(BudgetRefusal) as failure:\n        budget.admit(ep.SYSTEM_STATUS)\n    assert failure.value.retry_after_ns == 3 * NS_PER_S\n    clock.advance_ns(3 * NS_PER_S)\n    budget.admit(ep.SYSTEM_STATUS)"
+    }
+  ]
+}

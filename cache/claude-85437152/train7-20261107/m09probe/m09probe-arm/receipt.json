@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-m09probe",
+ "label": "m09probe-arm",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "m09probe-arm",
+  "--",
+  "tests/hardening/h2/test_m09_equivalence_probe.py",
+  "tests/hardening/h2/test_mutations.py::test_h2_m09_an_emergency_journal_opened_over_a_torn_tail_is_caught"
+ ],
+ "before": {
+  "utc": "2026-11-07T20:29:54Z",
+  "head": "c711f5c2821d1030ad4889ee810e36745555300d",
+  "tree": "0fb866f36d1e81470d215b11043e75603c2c7e27",
+  "status_porcelain": [],
+  "tracked_files": 2213,
+  "tracked_index_sha256": "d2044860cf6b32ad8220633c84e681a027da4220334ef7995f0ac003061a8b8a"
+ },
+ "after": {
+  "utc": "2026-11-07T20:31:13Z",
+  "head": "c711f5c2821d1030ad4889ee810e36745555300d",
+  "tree": "0fb866f36d1e81470d215b11043e75603c2c7e27",
+  "status_porcelain": [],
+  "tracked_files": 2213,
+  "tracked_index_sha256": "d2044860cf6b32ad8220633c84e681a027da4220334ef7995f0ac003061a8b8a"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg B: tests/hardening/h2/test_m09_equivalence_probe.py::test_probe[both]",
+  "  - new pytest failed in leg B: tests/hardening/h2/test_m09_equivalence_probe.py::test_probe[h2_d1_only]",
+  "  - new pytest failed in leg B: tests/hardening/h2/test_mutations.py::test_h2_m09_an_emergency_journal_opened_over_a_torn_tail_is_caught",
+  "RED m09probe-arm: router pytest-B: 3 strict finding(s); pytest-B {'failed': 3, 'passed': 1}; .cache/linux-gate/m09probe-arm/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

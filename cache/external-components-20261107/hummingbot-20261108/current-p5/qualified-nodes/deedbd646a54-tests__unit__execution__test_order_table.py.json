@@ -1,0 +1,70 @@
+{
+  "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+  "path": "tests/unit/execution/test_order_table.py",
+  "file_sha256": "2cd9d4d24391f64f5758ebdd23ba6cd6b7b43f89211bdb849383503d2cebd7ec",
+  "nodes": [
+    {
+      "name": "test_o4_native_new_acknowledges_but_does_not_fill",
+      "start": 177,
+      "end": 184,
+      "ast_sha256": "18eac8bc1256d372c41034b2761c19fbe36d9d1839764b1cc4f65ab89fb455ea",
+      "source": "@pytest.mark.parametrize(\"source\", [R.REST, R.STREAM, R.QUERY])\ndef test_o4_native_new_acknowledges_but_does_not_fill(source: machine.EvidenceSource) -> None:\n    own = order()\n    changed, effects = machine.apply_evidence(own, native(own, source=source))\n    assert changed.state is S.ACKED\n    assert changed.cumulative_quantity == D(0)\n    assert E.PROTECT_FILL not in kinds(effects)\n    assert (E.VERIFY_ORDER in kinds(effects)) is (source is R.STREAM)"
+    },
+    {
+      "name": "test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta",
+      "start": 187,
+      "end": 200,
+      "ast_sha256": "9a814ff5d51306f9eb13d1a3311d70432c4ae6740ad1298adcb5534b4b375bfd",
+      "source": "@pytest.mark.parametrize((\"quantity\", \"expected\"), [(D(3), S.PARTIALLY_FILLED), (D(10), S.FILLED)])\ndef test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta(\n    quantity: Decimal,\n    expected: machine.OrderState,\n) -> None:\n    own = order(S.PARTIALLY_FILLED, cumulative_quantity=D(1))\n    status = OrderStatus.FILLED if quantity == D(10) else OrderStatus.PARTIALLY_FILLED\n    changed, effects = machine.apply_evidence(own, native(own, status, quantity))\n    assert changed.state is expected\n    assert changed.cumulative_quantity == quantity\n    assert effects[0] == machine.OrderEffect(E.PROTECT_FILL, quantity - D(1))\n    duplicate, repeated = machine.apply_evidence(changed, native(changed, status, quantity))\n    assert duplicate.cumulative_quantity == quantity\n    assert E.PROTECT_FILL not in kinds(repeated)"
+    },
+    {
+      "name": "test_o10_cancel_records_pending_without_changing_native_order_state",
+      "start": 237,
+      "end": 244,
+      "ast_sha256": "14ca5c25397e4920550399872bdf98e1091a928f7170553ad084e7c0b263f777",
+      "source": "def test_o10_cancel_records_pending_without_changing_native_order_state() -> None:\n    own = order(S.ACKED)\n    changed, effects = machine.apply_evidence(\n        own, machine.LocalEvidence(machine.LocalAction.CANCEL_SENT, NOW)\n    )\n    assert changed.state is S.ACKED\n    assert changed.pending_op is machine.PendingOp.CANCEL\n    assert effects == ()"
+    },
+    {
+      "name": "test_o11_o12_fill_wins_cancel_race_and_terminal_cancel_keeps_executed_quantity",
+      "start": 247,
+      "end": 256,
+      "ast_sha256": "4f395ffcd49b2aa0766b51cec8281abce3eaab9fa12be7030eaa2a3dfcce361d",
+      "source": "def test_o11_o12_fill_wins_cancel_race_and_terminal_cancel_keeps_executed_quantity() -> None:\n    own = order(S.PARTIALLY_FILLED, cumulative_quantity=D(2), pending_op=machine.PendingOp.CANCEL)\n    filled, fill_effects = machine.apply_evidence(own, native(own, OrderStatus.FILLED, D(10)))\n    assert filled.state is S.FILLED\n    assert filled.pending_op is machine.PendingOp.NONE\n    assert machine.OrderEffect(E.PROTECT_FILL, D(8)) in fill_effects\n    canceled, cancel_effects = machine.apply_evidence(own, native(own, OrderStatus.CANCELED, D(3)))\n    assert canceled.state is S.CANCELED\n    assert canceled.cumulative_quantity == D(3)\n    assert machine.OrderEffect(E.RELEASE_UNFILLED, D(7)) in cancel_effects"
+    },
+    {
+      "name": "test_o18_late_absent_order_is_adopted_protected_and_incident_marked",
+      "start": 306,
+      "end": 313,
+      "ast_sha256": "e3b9cdb6f22aa9e325b3c777a54ffa2cc3cfd3766abb657825f39d5a78e8896a",
+      "source": "def test_o18_late_absent_order_is_adopted_protected_and_incident_marked() -> None:\n    own = order(S.ABSENT)\n    changed, effects = machine.apply_evidence(own, native(own, OrderStatus.FILLED, D(10)))\n    assert changed.state is S.FILLED\n    assert machine.OrderEffect(E.PROTECT_FILL, D(10)) in effects\n    assert E.ADOPT in kinds(effects)\n    assert E.INCIDENT in kinds(effects)\n    assert E.CHECK_EXCESS in kinds(effects)"
+    },
+    {
+      "name": "test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection",
+      "start": 316,
+      "end": 332,
+      "ast_sha256": "645470280180ff17e9c84a141f7d98775eaf5c6b938427c1208e8276283e34f7",
+      "source": "@pytest.mark.parametrize(\"terminal\", [S.FILLED, S.CANCELED, S.EXPIRED, S.REJECTED])\ndef test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection(\n    terminal: machine.OrderState,\n) -> None:\n    prior = D(10) if terminal is S.FILLED else D(2)\n    reported = D(10) if terminal is S.FILLED else D(3)\n    own = order(terminal, cumulative_quantity=prior)\n    changed, effects = machine.apply_evidence(\n        own, native(own, OrderStatus.NEW, reported, source=R.STREAM)\n    )\n    assert changed.state is terminal\n    assert changed.cumulative_quantity == reported\n    if terminal is S.FILLED:\n        assert E.PROTECT_FILL not in kinds(effects)\n    else:\n        assert machine.OrderEffect(E.PROTECT_FILL, D(1)) in effects\n        assert E.INCIDENT in kinds(effects)"
+    },
+    {
+      "name": "test_q_r_s_priority_applies_at_equal_native_order_time",
+      "start": 366,
+      "end": 377,
+      "ast_sha256": "72fb7bce2aac46faeb1db5c758b5a78dd5225e1ea0bdd6ed43c8d11fa1985568",
+      "source": "@pytest.mark.parametrize(\n    (\"strong\", \"weak\"), [(R.QUERY, R.REST), (R.QUERY, R.STREAM), (R.REST, R.STREAM)]\n)\ndef test_q_r_s_priority_applies_at_equal_native_order_time(\n    strong: machine.EvidenceSource, weak: machine.EvidenceSource\n) -> None:\n    own = order()\n    stronger, _ = machine.apply_evidence(own, native(own, source=strong))\n    changed, _ = machine.apply_evidence(\n        stronger, native(stronger, OrderStatus.CANCELED, D(0), source=weak)\n    )\n    assert changed.state is S.ACKED"
+    },
+    {
+      "name": "test_missing_coverage_or_cursor_never_proves_absence",
+      "start": 490,
+      "end": 495,
+      "ast_sha256": "7c2d326d0d4cff14087728863b42229f7962a1040e691f1d18bbbf532a3a4752",
+      "source": "@pytest.mark.parametrize(\"field\", [\"fills_cursor\", \"all_orders_since_exchange_ms\"])\ndef test_missing_coverage_or_cursor_never_proves_absence(field: str) -> None:\n    own = order(S.UNKNOWN)\n    changes = {field: None}\n    changed, _ = machine.apply_evidence(own, absence(own, **changes))\n    assert changed.state is S.UNKNOWN"
+    },
+    {
+      "name": "test_absence_requires_horizon_and_two_distinct_reads_at_least_one_second_apart",
+      "start": 498,
+      "end": 513,
+      "ast_sha256": "df090d0520c70caa6fb71118e4a9a514774f1cf12b82b73b20fb53ab56a93ce5",
+      "source": "def test_absence_requires_horizon_and_two_distinct_reads_at_least_one_second_apart() -> None:\n    own = order(S.UNKNOWN)\n    facts = absence(own)\n    too_close = replace(\n        facts, not_found_second=replace(facts.not_found_second, observed_mono_ns=READ2 - 1)\n    )\n    changed, _ = machine.apply_evidence(own, too_close)\n    assert changed.state is S.UNKNOWN\n    no_horizon = replace(own, acceptance_horizon_mono_ns=NOW + 1)\n    changed, _ = machine.apply_evidence(no_horizon, facts)\n    assert changed.state is S.UNKNOWN\n    early_read = replace(\n        facts, not_found_first=replace(facts.not_found_first, observed_mono_ns=HORIZON - 1)\n    )\n    with pytest.raises(ValueError, match=\"E2_STALE_ABSENCE_READ\"):\n        machine.apply_evidence(own, early_read)"
+    }
+  ]
+}

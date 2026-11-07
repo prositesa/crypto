@@ -1,0 +1,12 @@
+line-too-long: Line too long (104 > 100)
+    --> scripts\container_checks.py:1917:101
+     |
+1915 |     baked["/opt/bootstrap/" + WHEEL_NAME] = checked["sbox-bootstrap/" + WHEEL_NAME]
+1916 |     baked["/opt/sbox-bootstrap/source.json"] = checked["sbox-bootstrap/source.json"]
+1917 |     baked["/opt/sbox-bootstrap/" + context_builder.CORE_SUBSETS] = checked[context_builder.CORE_SUBSETS]
+     |                                                                                                     ^^^^
+1918 |     if value["baked"] != baked:
+1919 |         raise ControlError("REPORT_CONTEXT")
+     |
+
+Found 1 error.

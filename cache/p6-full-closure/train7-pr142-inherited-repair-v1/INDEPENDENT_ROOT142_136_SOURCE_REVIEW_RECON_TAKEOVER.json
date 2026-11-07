@@ -1,0 +1,160 @@
+{
+  "recorded_utc": "2026-11-07T21:22:54.793375+00:00",
+  "reviewer": "/root/recon_takeover / nonauthor / Root01a187fc / win-naji",
+  "claim_before_work": "072ea332bb4e3cdf50d6249c7b59ddb71c0f22e2",
+  "grade": "INDEPENDENT_IMMUTABLE_SOURCE_AND_STDLIB_VALUE_REVIEW_ONLY",
+  "targets": {
+    "142": "42d81c91d9976ee83c3349ee8a9e50305a681f0d",
+    "142_before": "cc4451e7e879900a71b7a8cefab1e1e35c1c1189",
+    "136": "d7831991acc32cd96aef9c5c04cfb45b042df9fd",
+    "136_before": "ca92efbe1a07511ab1fde8a491534d5e72c6840b",
+    "136_actual_dependency142": "42d81c91d9976ee83c3349ee8a9e50305a681f0d"
+  },
+  "runtime": {
+    "native": 0,
+    "Docker": 0,
+    "build": 0,
+    "merge": 0,
+    "source_edits": 0,
+    "actual_after_repair_native": "UNRUN"
+  },
+  "scope": "Only Root declared TRAIN7 repair delta; inherited code outside this delta is not re-reviewed or upgraded.",
+  "checks": {
+    "142_changed_paths": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "src/trader_domain/brain_specs.py",
+      "tests/unit/brain/test_specs.py",
+      "tests/unit/control/test_authority.py",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+      "tests/unit/deploy/test_brain_image.py",
+      "tests/unit/deploy/test_brain_status_cancel_native.py",
+      "tests/unit/deploy/test_entrypoint_static.py",
+      "tests/unit/deploy/test_image_release_coupling.py",
+      "tests/unit/deploy/test_wrappers_static.py",
+      "tests/unit/service/test_safety_admin_binding.py"
+    ],
+    "142_only_product_change": "Exact original whole brain_specs AST after inverse ONE current actual decider-profile bytes literal.",
+    "eight_pin_only_changes": {
+      "6_supplier_pins": [
+        {
+          "test": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+          "supplier": "deploy/router/brain_spawn_helper.py",
+          "new_sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+        },
+        {
+          "test": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+          "supplier": "deploy/router/brain_root_policy.py",
+          "new_sha256": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33"
+        },
+        {
+          "test": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+          "supplier": "deploy/router/brain_account_homes.py",
+          "new_sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
+        },
+        {
+          "test": "tests/unit/deploy/test_brain_status_cancel_native.py",
+          "supplier": "deploy/router/brain_spawn_helper.py",
+          "new_sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+        },
+        {
+          "test": "tests/unit/deploy/test_brain_status_cancel_native.py",
+          "supplier": "deploy/router/brain_account_homes.py",
+          "new_sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
+        },
+        {
+          "test": "tests/unit/deploy/test_brain_status_cancel_native.py",
+          "supplier": "deploy/router/brain_root_policy.py",
+          "new_sha256": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33"
+        }
+      ],
+      "product_and_oracle_profile_pin": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+      "supplier_bytes_current": true,
+      "whole_AST_inverse_exact": true
+    },
+    "role_fixture": {
+      "four_old_functions_and_oracles_exact_after_only_fixture_decorator_inverse": [
+        "test_serve_keeps_ssh_and_names_the_held_state",
+        "test_any_release_refusal_keeps_ssh_and_names_the_refused_state",
+        "test_deeply_nested_receipt_is_a_closed_refusal_and_ssh_still_serves",
+        "test_wrapper_executes_only_the_selected_release"
+      ],
+      "cases": 12,
+      "fixture": "role_input_data explicitly DATA only; enforces vps and actual fake Kernel identity; retirement closed==opened; production _role_live/_require_live_role unchanged"
+    },
+    "reaper": "Whole module inverse exact after ONLY actual original constructor defaultNone in synthetic scheduling fixture; all 2 test oracles exact.",
+    "brain28": "Unique complete brain builtin gate boundary ends before original key-copy/role preparer. ROLE=brain excludes SBOX branch; original 28 params/return78/no-output assertions retained. No native shell run by reviewer.",
+    "136_existing_source_guards_exact": {
+      "only_changed_functions": [
+        "_context_baked",
+        "_report_context"
+      ],
+      "all_other_function_class_AST_exact": true,
+      "old_entire_SOURCE_FILES_exact_prefix": true,
+      "old_v1_first13_exact": true,
+      "old_BAKED_mappings_exact": true,
+      "new_source": "deploy/router/safebox_state.py",
+      "new_generated_copy": "/opt/sbox-bootstrap/core-builder-subsets.json"
+    },
+    "136_actual_dependency_source_exact": {
+      "scripts/deploy/build_image_context.py": "767bc2d9161a3a81edb52f5131cf8b25b81d852c6a686a225792e50d40f739a8",
+      "deploy/router/Dockerfile": "39466b0a40349a8dc4be0799dd987a2d1a2efbdd796eb15124abcf08e985a53b",
+      "deploy/router/.dockerignore": "beee70382ea6b037cc0d426ab7901ac073e447639658e3c6d882ccb67d73f0bd",
+      "deploy/router/safebox_state.py": "91c6309067c3f94c9bc1952c961a7d2c15e5420ecaefbca158ebce8df0a5de3a"
+    },
+    "136_ordinary_union_synthesized_paths_only": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "scripts/container_checks.py",
+      "tests/unit/deploy/test_container_checks.py"
+    ],
+    "file_sha256": {
+      "142": {
+        "AGENTS.md": "ed39a1fbfd74672826a30148d4dd87a2bfc6f397e39016ad9e3b28979eda9c01",
+        "docs/HANDOFF.md": "d350b171618912f38a490d39925f2677d2742b1953a89bc735efd401e95d8f08",
+        "src/trader_domain/brain_specs.py": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a",
+        "tests/unit/brain/test_specs.py": "5adb28be79ccaa8cb2803d8cb85f7082713093e1ea2683bdc87511215c689cf7",
+        "tests/unit/control/test_authority.py": "44f75e4831c7ae782d3e0fb176a7af23cd21fecd80e8476b06ac53664a67a2d6",
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py": "af0116ab6aee9828008615353e3efaab0fc4ec2b41aed5493c6d77adbe43dcfa",
+        "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "4c425f700dd98f48950bfb33cc0bb7860de097492e46128945698ab984241a24",
+        "tests/unit/deploy/test_brain_image.py": "0096457b410931f6c4d91bbef3e5fe3474783dadbb90c59fddcbbc90bead638e",
+        "tests/unit/deploy/test_brain_status_cancel_native.py": "46abfedeee642bd9627be22955354a36a7b55d221ee7f7655b12e09c7f96bfe6",
+        "tests/unit/deploy/test_entrypoint_static.py": "45e311de06b1e0c35636c5f5d11850136960626cbe189dfb0e4b9f98b6ec9407",
+        "tests/unit/deploy/test_image_release_coupling.py": "874217947bfbc4f22bd95aa3c87a3b8104900e14a4a10ca729a362658296d944",
+        "tests/unit/deploy/test_wrappers_static.py": "e9a7d0948b4411bde04e9dca73bb9ead8a6bb491ac93b95ab22e149ebe8972e6",
+        "tests/unit/service/test_safety_admin_binding.py": "375fe229f262ed29712b7e4487270f4d18173f64c5f704112e3456d848cf6d38"
+      },
+      "136": {
+        "scripts/container_checks.py": "13f2a79dcef89a3225b0501d097fe669fdc8a72f55688f177248168213e09365",
+        "tests/unit/deploy/test_container_checks.py": "abd0f63a77bbb6cf321475d274f8f147347dc051d6ce528ef897a41626c3cc08"
+      }
+    }
+  },
+  "boundaries": [
+    "No new product guard relaxation:142 all products exact except actual decider pin;136 only two closed expected-census functions plus additive source/map constants. Original network, capability, secret, role, parser/duplicate/COPY/oracle checks outside this delta exact.",
+    "Declared role fixture does not prove native role owner/permissions; original guards remain in production. All old four function bodies/assertions exact, only explicit fixture decorator added; lease retirement assertion introduced.",
+    "Control refusal distinguishes actual fallback prefix failure from audit durable-void failure, with stronger no-write/no-RAM assertions. Admin read names this-process flags exactly; no authority code changed.",
+    "Actual context consumer _verified_context verifies held Git inventory/archive/producer bytes, calls original context_files against held source and wheels, and requires whole files==expected plus reread equality. That original producer recomputes CORE_SUBSETS by closed source AST; appended COPY/report census does not trust caller assertion or a generated artifact alone.",
+    "Missing core subset test is a real missing-input refusal in original COPY parser; original missing bootstrap/unmeasured COPY controls and full observed==expected census remain. Public fixture artifact bytes are DATA, not image/build/native permission proof.",
+    "142 R1 is inherited into136 through exact142 dependency; bounded container census source has zero additional findings, but the integrated batch remains OPEN1 until Root exact fixed142 dependency is qualified."
+  ],
+  "findings": [
+    {
+      "id": "T7-R1",
+      "severity": "P1",
+      "status": "OPEN",
+      "target": "42d81c91d9976ee83c3349ee8a9e50305a681f0d",
+      "file": "tests/unit/deploy/test_entrypoint_static.py",
+      "function": "test_synthetic_actual_dash_fd3_is_fifo_and_child_env_is_clean",
+      "line": 209,
+      "finding": "Global payload .index selects the SBOX payload before the VPS payload; new top key-copy repair does not repair this remaining selector. The synthetic fd3 here-doc includes unrelated original product script, so it no longer exercises the intended two-line FIFO payload safely or satisfies its original digest oracle.",
+      "cause_grade": "EXACT_ORIGINAL_COMMITTED_STRING_SLICE_VALUE_CAUSE_ONLY_NO_SHELL_OR_NATIVE",
+      "cause_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\train7-pr142-inherited-repair-v1\\root-image-fixtures\\INDEPENDENT_R1_ORIGINAL_PAYLOAD_SLICE_VALUE_CAUSE.json",
+      "cause_sha256": "545f132094544c586ec2c7fdf15ff3f8de5bc033af1208d724ca4f0650475cce",
+      "repair_owner": "Root; reviewer does not edit. Exact unique full VPS payload boundary plus preserved original assertions is the bounded remedy."
+    }
+  ],
+  "disposition": "OPEN1_SOURCE (T7-R1);136 bounded census delta SOURCE_CLOSED0 independently, inherited142 R1 still applies to union.",
+  "next": "Root exact R1 remedy at immutable new142 head; reviewer qualifies only released delta in same batch and preserves all prior source review evidence. Current after-native remains UNRUN."
+}

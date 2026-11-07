@@ -1,0 +1,41 @@
+{
+  "grade": "HOST_EXACT_ORIGINAL_MAIN_AST_ON_DECLARED_SYNTHETIC_ROLE_RELEASE_PORTS_ONLY",
+  "source": "c90a2ab6542e645a1d02e4c91eb1eac6960df285",
+  "source_file": "deploy/router/supervisor_image.py",
+  "source_sha256": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+  "main_ast_sha256": "7e6a6676f8ab2aba67129572bcee8a7f4c71b76a71c90037bf35c72c958ef368",
+  "actual_native_failure": "Official unchanged cc445 source12 IMAGE release/wrapper cases fail before subject, source identical here except priorliteral/test repairs",
+  "measured_before": {
+    "return": 78,
+    "calls": [
+      [
+        "upstream_role",
+        "vps"
+      ]
+    ],
+    "stderr": "IMAGE operation refused\n"
+  },
+  "measured_after_DECLARED_DATA_ONLY": {
+    "return": 0,
+    "calls": [
+      [
+        "upstream_role_DATA",
+        "vps"
+      ],
+      [
+        "downstream_release",
+        false
+      ],
+      [
+        "downstream_ssh",
+        false,
+        "HELD_RELEASE_DECLARATION_REFUSED"
+      ],
+      [
+        "retire_role_DATA",
+        "vps"
+      ]
+    ]
+  },
+  "scope": "No project imports/role files/Store/syscall/provider/permission/native proof. Existing release unit tests already explicitly DATA and fake Root/Kernel, but did not supply new upstream role metadata. Actual production role/custody guards unchanged."
+}

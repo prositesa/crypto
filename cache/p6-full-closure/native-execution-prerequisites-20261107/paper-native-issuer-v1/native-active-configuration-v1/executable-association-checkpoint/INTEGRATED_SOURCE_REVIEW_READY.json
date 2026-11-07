@@ -1,0 +1,56 @@
+{
+  "status": "FROZEN_FOR_ONE_SOURCE_REVIEW_NOT_NATIVE_OR_FACTORY_READY",
+  "head": "6bbd6e684448c1f6e95983d56b5c40046b8be745",
+  "branch": "codex/p5-native-paper-issuer",
+  "pr": 149,
+  "source_sha256": {
+    "src/trader/sys/service/paper_configuration.py": "a9c49afd4b90cf14050bf592886f615bfce2d938756f6b8671b669f3d81db0b4",
+    "src/trader_domain/paper_config.py": "ebf0fd09e1ef023467623a2d8a02c288c7ec6eabddbd5ce4f739399a58cfb7bf",
+    "src/trader/risk/paper_config.py": "81cc65501d688fc69a429a8929b1386d6a5dfe315a96477a14df40abcb484475",
+    "src/trader/risk/native_paper.py": "e843dac39479bc9feb1eb017e4f8eb3384b5b1bb385c1202c9f869c03e6ed9b6",
+    "src/trader/risk/memory_store.py": "53395a0805e936def864f822c40711913b606a183d5fe9dd3f26a402751c1655",
+    "src/trader/risk/inputs.py": "a46ac64cc2b78441bf8bc38ebd25249af4dbc8c5c8c3f1fdd602f4e05d03d3d3",
+    "src/trader/admin/ctl/market_source.py": "f5c6d6de434fad729fbbc68e55102b0af2866dcd66486a97f8e57f1f4660ecf6",
+    "src/trader/store/repos/paper.py": "323a7206b3f3e9c7239ee41be8a385c4f6723ad6bc790a87f4adbded1d4a173f",
+    "src/trader/store/repos/paper_risk.py": "cf34a8dfba891f4fd553c432428cca5f206c5cf2570d766289ab788ca2594734",
+    "src/trader/sys/service/paper_runtime.py": "aa6cb399c315286bcaded884b25fae9068effeee84a6e868de0b85bbb06e2028",
+    "tests/unit/service/test_paper_configuration.py": "f72cda52fe37d2634f99b54063a408e4f4d04fde1d881c8c99c6531d8c1d5397",
+    "tests/unit/risk/test_paper_native_issuer.py": "c32cd7453277362c9c89a152be6f728eb759b6c9cc240117efb92316c58b3fff",
+    "tests/unit/service/test_paper_runtime.py": "2f1a12fd5015d6e5ae87a00a8bb604ae63bf46a322ccd6500d041d43acae5ca9",
+    "tests/unit/store/test_e4_paper.py": "31e5db1352ba6e6923f425fecf0b8461b86e78157ded38afa6fd080dd96de95b"
+  },
+  "effective_plan_sha256": "9d693939be2729ccd5d99607ee832337e8c6e8579b9486c903aee517bb19aa62",
+  "parent_claim": "c75b62835063c9d67c78720f5e9018815be75720",
+  "native_status": {
+    "original_f1d": 77,
+    "previous_loader_data": 20,
+    "new_configuration_cases": 4,
+    "all": "UNRUN",
+    "docker_jobs": 0
+  },
+  "proofs": [
+    "SOURCE_PROOF_WIP.json",
+    "FEE_MISMATCH_AND_FIXTURE_PROOF.json",
+    "GENESIS_FIXTURE_PRODUCER_PREFLIGHT.json",
+    "FIXED_CALLBACK_ARITY_PREFLIGHT.json",
+    "COHERENT_FIXED_CALLBACK_MATRIX.json",
+    "LEGACY_AND_MATH_INVERSES.json",
+    "ORIGINAL_NODE_INVENTORY.json"
+  ],
+  "current_checks": "prior14 Ruff/format/mypy+import32 qualified for unchanged inputs; current changed native_paper/StorePaper/whole Runtime tests Ruff+mypy PASS; actual source import graph unchanged by callback tuple extensions",
+  "activation_failure": "owned activation worker errors retain fatal Runtime._observe; no broad availability catch",
+  "read_uncertainty": "actual financial Source2 return is preserved; optional cfg proof absent => no ACTIVE association",
+  "data_boundaries": "original declared financial/unsigned server/operating fixture DATA does not establish native exchange, authenticated HUMAN ingress or complete Collector/StageA; real Store/Writer/SystemClock/controller/physical FULL and original algorithms used",
+  "sync": {
+    "exit_code": 1,
+    "reason": "existing canonical sync-state lock held",
+    "override": false,
+    "retry": false,
+    "fresh_mirror_claim": false
+  },
+  "remaining": [
+    "one integrated source review",
+    "all authoritative native/current input/mutation/whole/ARM gates",
+    "fresh genuine economic PAPER GENESIS/S9/guard/prepare/default/factory producers"
+  ]
+}

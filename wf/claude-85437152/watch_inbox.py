@@ -21,7 +21,9 @@ STATE = Path(REPO) / "_wf" / "claude-85437152" / "inbox"
 STATE.mkdir(parents=True, exist_ok=True)
 SEEN, NEW, NEW_JSON, LOCK = STATE / "seen.txt", STATE / "inbox_new.txt", STATE / "inbox_new.json", STATE / ".lock"
 PATTERN = re.compile(r"TO CLAUDE|RELEASED TO CLAUDE|Claude ?85437152[:,]|FOR CLAUDE|MERGE ACK (GIVEN|TRUE|for)|ACK(ED)? (for|PR)", re.I)
-OWN = re.compile(r"^- \*\*TO CODEX 01a187fc, FROM|^\| [^|]*\| Claude 85437152 / win-naji")
+# Own lines never wake the watcher: messages Claude wrote to Codex and work-board rows whose owner cell starts
+# with Claude (requests to Claude arrive as ANSWER/TO CLAUDE lines in Now, not inside Claude's own rows).
+OWN = re.compile(r"^- \*\*TO CODEX 01a187fc, FROM|^- \*\*(TO ROOT FROM|ANSWER [^*]*TO ROOT \(CLAUDE)|^\| [^|]*\| Claude ?85437152 (/ win-naji|integration)")
 NL = chr(10)
 LOCK_WAIT_S = 30
 

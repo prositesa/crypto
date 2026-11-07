@@ -1,0 +1,483 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\brain\test_admin.py:7:1
+   |
+ 5 |   """
+ 6 |
+ 7 | / import asyncio
+ 8 | | import hashlib
+ 9 | | import os
+10 | | import stat
+11 | | from collections.abc import Iterator
+12 | | from contextlib import AsyncExitStack, ExitStack, contextmanager, suppress
+13 | | from dataclasses import replace
+14 | | from pathlib import Path
+15 | | from typing import cast
+16 | |
+17 | | import pytest
+18 | |
+19 | | from tests.unit.brain import record_builders as old
+20 | | from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Explicit scoped pytest fixture re-export.
+21 | | from tests.unit.brain.test_budget import P, debit
+22 | | from tests.unit.brain.test_runtime import TREE, Channel, answer, connect, probe
+23 | | from tests.unit.config.support import HUMAN, row, valid_bootstrap
+24 | | from tests.unit.marketdata.hubrig import make_hub
+25 | | from tests.unit.service.test_app import make_ports, settings_at
+26 | | from tests.unit.service.test_brain_account_context import (
+27 | |     files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
+28 | | )
+29 | | from tests.unit.service.test_server import FakePublicHub, health
+30 | | from tests.unit.service import brain_status_fixture as status_data
+31 | | from tests.unit.service.brain_status_fixture import (
+32 | |     owned_status_files as owned_status_files,  # noqa: PLC0414 -- Explicit actual STATUS fixture prerequisite.
+33 | | )
+34 | | from trader.agent.brain.budget import BudgetRefusedError
+35 | | from trader.agent.brain.journal import BrainJournal
+36 | | from trader.agent.brain.providers_state import provider_state_digest
+37 | | from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
+38 | | from trader.config.brain_keys import AI_EARLY_CADENCE_S, MODEL_KEYS
+39 | | from trader.config.keys import PROVIDER_ENABLED_KEYS, default_registry
+40 | | from trader.config.registry import Registry
+41 | | from trader.config.settings import Settings, build_settings
+42 | | from trader.sys.service import app, brain, server
+43 | | from trader.sys.service import brain_admin as admin
+44 | | from trader.sys.service import brain_installation as installation_data
+45 | | from trader.sys.service import brain_status_listener as status_listener_data
+46 | | from trader.sys.service import brain_status_rpc as status_rpc_data
+47 | | from trader.sys.service.brain_cycle import cycle_policy
+48 | | from trader.sys.service.brain_account_context import AccountContextPublisher
+49 | | from trader.sys.service.brain_account_operation import AccountOperationOwner
+50 | | from trader_domain import brain_adminwire as aw
+51 | | from trader_domain.brain_catalog import ProviderId, VendorPlan
+52 | | from trader_domain.brain_records import (
+53 | |     AccountOperationRecordV1,
+54 | |     AdminVerb,
+55 | |     BrainAdminRecord,
+56 | |     BrainAdminRecordV2,
+57 | |     JournalEntry,
+58 | |     SwitchReason,
+59 | | )
+60 | | from trader_domain.brain_specs import CLAUDE_SPEC, SPECS
+61 | | from trader_domain.brain_wire import AccountOperationRequestV1, BrainReason
+62 | | from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
+63 | | from trader_domain.clock import NS_PER_S, Clock, ManualClock
+64 | | from trader_domain.health_wire import (
+65 | |     HealthReply,
+66 | |     HealthRequest,
+67 | |     decode_reply,
+68 | |     encode_request,
+69 | |     frame_length,
+70 | | )
+   | |_^
+help: Organize imports
+   |
+24 | from tests.unit.marketdata.hubrig import make_hub
+25 + from tests.unit.service import brain_status_fixture as status_data
+26 + from tests.unit.service.brain_status_fixture import (
+27 +     owned_status_files as owned_status_files,  # noqa: PLC0414 -- Explicit actual STATUS fixture prerequisite.
+28 + )
+29 | from tests.unit.service.test_app import make_ports, settings_at
+--------------------------------------------------------------------------------
+33 | from tests.unit.service.test_server import FakePublicHub, health
+   - from tests.unit.service import brain_status_fixture as status_data
+   - from tests.unit.service.brain_status_fixture import (
+   -     owned_status_files as owned_status_files,  # noqa: PLC0414 -- Explicit actual STATUS fixture prerequisite.
+   - )
+34 | from trader.agent.brain.budget import BudgetRefusedError
+--------------------------------------------------------------------------------
+46 | from trader.sys.service import brain_status_rpc as status_rpc_data
+   - from trader.sys.service.brain_cycle import cycle_policy
+47 | from trader.sys.service.brain_account_context import AccountContextPublisher
+48 | from trader.sys.service.brain_account_operation import AccountOperationOwner
+49 + from trader.sys.service.brain_cycle import cycle_policy
+50 | from trader_domain import brain_adminwire as aw
+   |
+
+unused-import: [*] `tests.unit.brain.test_runtime.connect` imported but unused
+  --> tests\unit\brain\test_admin.py:22:66
+   |
+20 | from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Explicit scoped pytest fixture re-export.
+21 | from tests.unit.brain.test_budget import P, debit
+22 | from tests.unit.brain.test_runtime import TREE, Channel, answer, connect, probe
+   |                                                                  ^^^^^^^
+23 | from tests.unit.config.support import HUMAN, row, valid_bootstrap
+24 | from tests.unit.marketdata.hubrig import make_hub
+   |
+help: Remove unused import: `tests.unit.brain.test_runtime.connect`
+   |
+21 | from tests.unit.brain.test_budget import P, debit
+   - from tests.unit.brain.test_runtime import TREE, Channel, answer, connect, probe
+22 + from tests.unit.brain.test_runtime import TREE, Channel, answer, probe
+23 | from tests.unit.config.support import HUMAN, row, valid_bootstrap
+   |
+
+too-many-statements: Too many statements (52 > 50)
+   --> tests\unit\brain\test_admin.py:121:5
+    |
+120 | @contextmanager
+121 | def operation_controller_data(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+122 |     base: Settings, runtime: BrainRuntime, files: admin.SettingsFile, root: Path
+123 | ) -> Iterator[admin.BrainAdmin]:
+    |
+
+too-many-statements: Too many statements (52 > 50)
+   --> tests\unit\brain\test_admin.py:763:5
+    |
+762 | @pytest.mark.usefixtures("account_context_files")
+763 | def test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+764 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owned_status_files: Path
+765 | ) -> None:
+    |
+
+redefined-loop-name: `with` statement variable `controller` overwritten by assignment target
+   --> tests\unit\brain\test_admin.py:848:27
+    |
+846 |         with owners(tmp_path, base) as (_base, clock, journal, runtime, files, controller):
+847 |             # The real B7 HUMAN path: add, first activation, enable with the terms shown.
+848 |             status_owner, controller = status_data.bind_owner(
+    |                           ^^^^^^^^^^
+849 |                 runtime, _base, files, owned_status_files
+850 |             )
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\brain\test_admin_account_rules.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / import asyncio
+ 9 | | from pathlib import Path
+10 | |
+11 | | import pytest
+12 | |
+13 | | from tests.unit.brain import record_builders as old
+14 | | from tests.unit.brain.test_admin import (
+15 | |     account_operation_files as account_operation_files,  # noqa: PLC0414 -- Explicit actual operation-owner DATA fixture.
+16 | | )
+17 | | from tests.unit.brain.test_admin import (
+18 | |     action, enable_through_admin, owners, published_operation, request, rows,
+19 | | )
+20 | | from tests.unit.brain.test_admin_accounts import (
+21 | |     activate,
+22 | |     add,
+23 | |     applied,
+24 | |     append_removed_account_metadata_data,
+25 | |     book,
+26 | |     code_request,
+27 | |     event,
+28 | |     model_base,
+29 | |     moved,
+30 | |     refused,
+31 | |     state_of,
+32 | | )
+33 | | from tests.unit.brain.test_budget import DAY, P
+34 | | from tests.unit.brain.test_runtime import Channel, answer, connect, hello, probe
+35 | | from tests.unit.service import brain_status_fixture as status_data
+36 | | from tests.unit.service.brain_status_fixture import (
+37 | |     owned_status_files as owned_status_files,  # noqa: PLC0414 -- Explicit actual STATUS fixture prerequisite.
+38 | | )
+39 | | from trader.agent.brain import accounts
+40 | | from trader.agent.brain.journal import BrainJournal
+41 | | from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError, Session
+42 | | from trader_domain import brain_adminwire as aw
+43 | | from trader_domain.brain_catalog import TermsStatus, VendorPlan
+44 | | from trader_domain.brain_records import (
+45 | |     AdminVerb,
+46 | |     BrainAdminRecordV2,
+47 | |     DisabledReason,
+48 | |     ProviderBookState,
+49 | |     ProviderStateRecord,
+50 | |     SecurityEventKind,
+51 | |     SecurityEventRecord,
+52 | |     SwitchReason,
+53 | | )
+54 | | from trader_domain.brain_wire import BrainReason, SignInState
+55 | | from trader_domain.clock import NS_PER_S, ManualClock
+   | |_____________________________________________________^
+56 |
+57 |   FOREIGN = "https://evil.example/login"
+   |
+help: Organize imports
+   |
+17 | from tests.unit.brain.test_admin import (
+   -     action, enable_through_admin, owners, published_operation, request, rows,
+18 +     action,
+19 +     enable_through_admin,
+20 +     owners,
+21 +     published_operation,
+22 +     request,
+23 +     rows,
+24 | )
+25 | from tests.unit.brain.test_admin_accounts import (
+26 |     activate,
+27 |     add,
+28 +     append_removed_account_metadata_data,
+29 |     applied,
+   -     append_removed_account_metadata_data,
+30 |     book,
+   |
+
+unused-import: [*] `tests.unit.brain.test_admin.enable_through_admin` imported but unused
+  --> tests\unit\brain\test_admin_account_rules.py:18:13
+   |
+16 | )
+17 | from tests.unit.brain.test_admin import (
+18 |     action, enable_through_admin, owners, published_operation, request, rows,
+   |             ^^^^^^^^^^^^^^^^^^^^
+19 | )
+20 | from tests.unit.brain.test_admin_accounts import (
+   |
+help: Remove unused import: `tests.unit.brain.test_admin.enable_through_admin`
+   |
+17 | from tests.unit.brain.test_admin import (
+   -     action, enable_through_admin, owners, published_operation, request, rows,
+18 +     action, owners, published_operation, request, rows,
+19 | )
+   |
+
+unused-import: [*] `tests.unit.brain.test_runtime.connect` imported but unused
+  --> tests\unit\brain\test_admin_account_rules.py:34:60
+   |
+32 | )
+33 | from tests.unit.brain.test_budget import DAY, P
+34 | from tests.unit.brain.test_runtime import Channel, answer, connect, hello, probe
+   |                                                            ^^^^^^^
+35 | from tests.unit.service import brain_status_fixture as status_data
+36 | from tests.unit.service.brain_status_fixture import (
+   |
+help: Remove unused import: `tests.unit.brain.test_runtime.connect`
+   |
+33 | from tests.unit.brain.test_budget import DAY, P
+   - from tests.unit.brain.test_runtime import Channel, answer, connect, hello, probe
+34 + from tests.unit.brain.test_runtime import Channel, answer, hello, probe
+35 | from tests.unit.service import brain_status_fixture as status_data
+   |
+
+line-too-long: Line too long (127 > 100)
+   --> tests\unit\brain\test_admin_account_rules.py:167:101
+    |
+165 |     account_operation_files: Path,
+166 | ) -> None:
+167 |     with owners(tmp_path, account_operations=account_operation_files) as (_base, _clock, journal, runtime, _files, controller):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+168 |         first, spare = add(controller), add(controller)
+169 |         applied(activate(controller, first))
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\brain\test_admin_account_rules.py:210:101
+    |
+210 | def test_the_account_in_effect_cannot_be_removed(tmp_path: Path, account_operation_files: Path) -> None:
+    |                                                                                                     ^^^^
+211 |     with owners(tmp_path, account_operations=account_operation_files) as (_base, _clock, journal, runtime, _files, controller):
+212 |         first = add(controller)
+    |
+
+line-too-long: Line too long (127 > 100)
+   --> tests\unit\brain\test_admin_account_rules.py:211:101
+    |
+210 | def test_the_account_in_effect_cannot_be_removed(tmp_path: Path, account_operation_files: Path) -> None:
+211 |     with owners(tmp_path, account_operations=account_operation_files) as (_base, _clock, journal, runtime, _files, controller):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+212 |         first = add(controller)
+213 |         applied(activate(controller, first))
+    |
+
+line-too-long: Line too long (119 > 100)
+   --> tests\unit\brain\test_admin_account_rules.py:257:101
+    |
+257 | def test_signout_without_a_runner_is_refused_before_the_journal(tmp_path: Path, account_operation_files: Path) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+258 |     with owners(tmp_path, account_operations=account_operation_files) as (_base, _clock, journal, runtime, _files, controller):
+259 |         account = add(controller)
+    |
+
+line-too-long: Line too long (127 > 100)
+   --> tests\unit\brain\test_admin_account_rules.py:258:101
+    |
+257 | def test_signout_without_a_runner_is_refused_before_the_journal(tmp_path: Path, account_operation_files: Path) -> None:
+258 |     with owners(tmp_path, account_operations=account_operation_files) as (_base, _clock, journal, runtime, _files, controller):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+259 |         account = add(controller)
+260 |         count = len(journal.replay())
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\brain\test_admin_account_rules.py:358:101
+    |
+358 | def test_a_recorded_switch_drops_every_canary_of_the_provider(tmp_path: Path, owned_status_files: Path) -> None:
+    |                                                                                                     ^^^^^^^^^^^^
+359 |     async def run() -> None:
+360 |         with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
+    |
+
+redefined-loop-name: `with` statement variable `controller` overwritten by assignment target
+   --> tests\unit\brain\test_admin_account_rules.py:362:27
+    |
+360 |         with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
+361 |             account = add(controller)
+362 |             status_owner, controller = status_data.bind_owner(
+    |                           ^^^^^^^^^^
+363 |                 runtime, _base, files, owned_status_files
+364 |             )
+    |
+
+unused-import: [*] `tests.unit.brain.test_runtime.connect` imported but unused
+  --> tests\unit\brain\test_admin_accounts.py:37:5
+   |
+35 |     activation,
+36 |     answer,
+37 |     connect,
+   |     ^^^^^^^
+38 |     hello,
+39 |     probe,
+   |
+help: Remove unused import: `tests.unit.brain.test_runtime.connect`
+   |
+36 |     answer,
+   -     connect,
+37 |     hello,
+   |
+
+unused-import: [*] `trader_domain.brain_wire.SignOut` imported but unused
+  --> tests\unit\brain\test_admin_accounts.py:82:5
+   |
+80 |     SignInStart,
+81 |     SignInState,
+82 |     SignOut,
+   |     ^^^^^^^
+83 | )
+84 | from trader_domain.clock import NS_PER_S, ManualClock
+   |
+help: Remove unused import: `trader_domain.brain_wire.SignOut`
+   |
+81 |     SignInState,
+   -     SignOut,
+82 | )
+   |
+
+line-too-long: Line too long (130 > 100)
+   --> tests\unit\brain\test_admin_accounts.py:363:101
+    |
+363 | def test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset(tmp_path: Path, account_operation_files: Path) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+364 |     with owners(tmp_path) as (_base, clock, journal, runtime, _files, controller):
+365 |         first, second = add(controller), add(controller)
+    |
+
+redefined-loop-name: Outer `with` statement variable `controller` overwritten by inner `with` statement target
+   --> tests\unit\brain\test_admin_accounts.py:392:14
+    |
+390 |         with operation_controller_data(
+391 |             _base, runtime, _files, account_operation_files
+392 |         ) as controller:
+    |              ^^^^^^^^^^
+393 |             runtime.attach(1131, hello(), Channel(journal))
+394 |             refused(
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\brain\test_admin_accounts.py:395:101
+    |
+393 |             runtime.attach(1131, hello(), Channel(journal))
+394 |             refused(
+395 |                 controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=second)), "ACCOUNT_REFUSED"
+    |                                                                                                     ^^
+396 |             )
+397 |             clock.advance_ns(100 * NS_PER_S)
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> tests\unit\brain\test_admin_accounts.py:474:101
+    |
+474 | def test_quota_and_sign_in_results_never_switch_the_active_account(tmp_path: Path, owned_status_files: Path) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+475 |     async def run() -> None:
+476 |         with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
+    |
+
+redefined-loop-name: `with` statement variable `controller` overwritten by assignment target
+   --> tests\unit\brain\test_admin_accounts.py:480:27
+    |
+478 |             spare = add(controller)
+479 |             moved(journal, clock, spare, ProviderBookState.OK)
+480 |             status_owner, controller = status_data.bind_owner(
+    |                           ^^^^^^^^^^
+481 |                 runtime, _base, files, owned_status_files
+482 |             )
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> tests\unit\brain\test_admin_accounts.py:739:101
+    |
+739 | def test_cancel_and_signout_journal_first_then_relay_and_need_sign_in(tmp_path: Path, account_operation_files: Path) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+740 |     async def run() -> None:
+741 |         with owners(tmp_path, account_operations=account_operation_files) as (_base, _clock, journal, runtime, _files, controller):
+    |
+
+line-too-long: Line too long (131 > 100)
+   --> tests\unit\brain\test_admin_accounts.py:741:101
+    |
+739 | def test_cancel_and_signout_journal_first_then_relay_and_need_sign_in(tmp_path: Path, account_operation_files: Path) -> None:
+740 |     async def run() -> None:
+741 |         with owners(tmp_path, account_operations=account_operation_files) as (_base, _clock, journal, runtime, _files, controller):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+742 |             account = add(controller)
+743 |             channel = OrderedChannel(journal)
+    |
+
+line-too-long: Line too long (127 > 100)
+   --> tests\unit\brain\test_admin_accounts.py:846:101
+    |
+844 |     account_operation_files: Path,
+845 | ) -> None:
+846 |     with owners(tmp_path, account_operations=account_operation_files) as (_base, _clock, journal, runtime, _files, controller):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+847 |         account = add(controller)
+848 |         runtime.attach(1131, hello(), Channel(journal))
+    |
+
+line-too-long: Line too long (140 > 100)
+   --> tests\unit\brain\test_admin_accounts.py:916:101
+    |
+914 | …
+915 | …not when the pump later sends a frame."""
+916 | …ions=account_operation_files) as (_base, _clock, journal, runtime, files, controller):
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+917 | …
+918 | …
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\brain\test_admin_accounts.py:932:101
+    |
+930 |             return checked
+931 |
+932 |         for name in ("_relay", "_set_state", "account_switched", "configure", "revoke_account_controls"):
+    |                                                                                                     ^^^^^
+933 |             monkeypatch.setattr(runtime, name, durable_first(name, getattr(runtime, name)))
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_account_status.py:136:13
+    |
+134 |     ):
+135 |         if physical:
+136 |             assert bound and not admission
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+137 |             controller = _controller
+138 |             publisher = controller._contexts
+    |
+help: Break down assertion into multiple parts
+    |
+135 |         if physical:
+    -             assert bound and not admission
+136 +             assert bound
+137 +             assert not admission
+138 |             controller = _controller
+    |
+
+Found 28 errors.
+[*] 8 fixable with the `--fix` option.

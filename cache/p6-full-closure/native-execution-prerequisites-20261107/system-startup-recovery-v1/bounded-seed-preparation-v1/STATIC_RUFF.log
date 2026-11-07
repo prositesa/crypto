@@ -1,0 +1,12 @@
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\service\test_system_startup_recovery.py:288:101
+    |
+286 |                     await asyncio.to_thread(
+287 |                         writer_owner.call,
+288 |                         partial(seed_history, records=historical[offset : offset + _SETUP_BATCH_ROWS]),
+    |                                                                                                     ^^^
+289 |                         wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+290 |                     )
+    |
+
+Found 1 error.

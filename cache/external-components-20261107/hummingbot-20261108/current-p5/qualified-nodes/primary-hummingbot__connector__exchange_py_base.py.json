@@ -1,0 +1,42 @@
+{
+  "ref": "primary",
+  "path": "hummingbot/connector/exchange_py_base.py",
+  "file_sha256": "a9b7ec39c628493a48c0775475dbda221dab5bf6c7e4955bf5ce8838da25c35b",
+  "nodes": [
+    {
+      "name": "_place_order_and_process_update",
+      "start": 478,
+      "end": 498,
+      "ast_sha256": "e5ac232d4d17d9a37ea54930b7445840293aa54b3f328f743e9d67783ad50f90",
+      "source": "    async def _place_order_and_process_update(self, order: InFlightOrder, **kwargs) -> str:\n        exchange_order_id, update_timestamp = await self._place_order(\n            order_id=order.client_order_id,\n            trading_pair=order.trading_pair,\n            amount=order.amount,\n            trade_type=order.trade_type,\n            order_type=order.order_type,\n            price=order.price,\n            **kwargs,\n        )\n\n        order_update: OrderUpdate = OrderUpdate(\n            client_order_id=order.client_order_id,\n            exchange_order_id=str(exchange_order_id),\n            trading_pair=order.trading_pair,\n            update_timestamp=update_timestamp,\n            new_state=OrderState.OPEN,\n        )\n        self._order_tracker.process_order_update(order_update)\n\n        return exchange_order_id"
+    },
+    {
+      "name": "_execute_order_cancel_and_process_update",
+      "start": 556,
+      "end": 571,
+      "ast_sha256": "d7824d78930eb418e3de59df3b7cb68f50eec2278a5040401eda4348c94ae0f6",
+      "source": "    async def _execute_order_cancel_and_process_update(self, order: InFlightOrder) -> bool:\n        cancelled = await self._place_cancel(order.client_order_id, order)\n        if cancelled:\n            update_timestamp = self.current_timestamp\n            if update_timestamp is None or math.isnan(update_timestamp):\n                update_timestamp = self._time()\n            order_update: OrderUpdate = OrderUpdate(\n                client_order_id=order.client_order_id,\n                trading_pair=order.trading_pair,\n                update_timestamp=update_timestamp,\n                new_state=(OrderState.CANCELED\n                           if self.is_cancel_request_in_exchange_synchronous\n                           else OrderState.PENDING_CANCEL),\n            )\n            self._order_tracker.process_order_update(order_update)\n        return cancelled"
+    },
+    {
+      "name": "_update_orders_with_error_handler",
+      "start": 1032,
+      "end": 1040,
+      "ast_sha256": "77d7c573eb0b8a3b41427aa7779ee0125b3904fa7dc1ec7630315f966b2f11cb",
+      "source": "    async def _update_orders_with_error_handler(self, orders: List[InFlightOrder], error_handler: Callable):\n        for order in orders:\n            try:\n                order_update = await self._request_order_status(tracked_order=order)\n                self._order_tracker.process_order_update(order_update)\n            except asyncio.CancelledError:\n                raise\n            except Exception as request_error:\n                await error_handler(order, request_error)"
+    },
+    {
+      "name": "_update_order_status",
+      "start": 1054,
+      "end": 1056,
+      "ast_sha256": "1d93dd34873617d6abc3f98809b620adccae62185e2f54f2d468c100bbc97940",
+      "source": "    async def _update_order_status(self):\n        await self._update_orders_fills(orders=list(self._order_tracker.all_fillable_orders.values()))\n        await self._update_orders()"
+    },
+    {
+      "name": "_update_lost_orders_status",
+      "start": 1058,
+      "end": 1060,
+      "ast_sha256": "fc96f70b9e629441fa47d95f7eb245e9f5aa2711e3d6542d752eef85aa10139f",
+      "source": "    async def _update_lost_orders_status(self):\n        await self._update_orders_fills(orders=list(self._order_tracker.lost_orders.values()))\n        await self._update_lost_orders()"
+    }
+  ]
+}

@@ -1,0 +1,1229 @@
+{
+  "status": "INITIAL_REFERENCE_DELIVERY_COMPLETE_SOURCE_ONLY",
+  "assistant": "Codex /root/e11_takeover",
+  "canonical_handoff_claim": "ffe7b7401ba6e0d49edc9801ad7702cbeb79454b",
+  "created_utc": "2026-11-07T22:31:40.513545+00:00",
+  "scope": "HUMMINGBOT-20261108 P5 only; reference qualification, no product/source/runtime adoption",
+  "current_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "current_brain_plan_sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+  "amendments": [
+    "HUMMINGBOT-20261108",
+    "AGENT-ENGINE-REFERENCES-20261108 additive preserved, not expanded here",
+    "COMPONENT-PHASE-EXIT-20261108 required concrete consumed reference comparison and phase evidence",
+    "PORTAL-REACT-TS-20261108 brain/P17 amendment has no change to this P5 Hummingbot lease"
+  ],
+  "upstream_pin": "9af100d6822da7d2d0291a906c730ef172284ee2",
+  "upstream_version": "2.17.0",
+  "upstream_snapshot_date": "2026-09-22T08:53:54Z",
+  "pin_reason": "No retained immutable pin existed. One official commit at the retained Oct21 research cutoff, not an assertion of latest release or superior quality.",
+  "native_main_snapshot": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+  "delivered_unmerged_source_checkpoint": "01634547d15b6be1d7cfd17d9415ac8fa70a0fab",
+  "delivered_unmerged_paper_checkpoint": "6bbd6e684448c1f6e95983d56b5c40046b8be745",
+  "unmerged_checkpoint_membership": {
+    "01634547d15b6be1d7cfd17d9415ac8fa70a0fab": "not ancestor of frozen main (git merge-base exit1)",
+    "6bbd6e684448c1f6e95983d56b5c40046b8be745": "not ancestor of frozen main (git merge-base exit1)"
+  },
+  "disposition_counts": {
+    "ADOPTED": 0,
+    "REFERENCE_ONLY": 14,
+    "NOT_SELECTED": 5
+  },
+  "adopted_definition": "ADOPTED would require a concrete selected native change and its normal authority/acceptance. None selected or implemented in this initial reference delivery.",
+  "rows": [
+    {
+      "id": "HB01",
+      "subject": "ACK and status completion are distinct from fill facts",
+      "disposition": "REFERENCE_ONLY",
+      "upstream_primary_anchors": [
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/exchange_py_base.py",
+          "node": "_place_order_and_process_update",
+          "start": 478,
+          "end": 498,
+          "ast_sha256": "e5ac232d4d17d9a37ea54930b7445840293aa54b3f328f743e9d67783ad50f90"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/client_order_tracker.py",
+          "node": "process_trade_update",
+          "start": 203,
+          "end": 219,
+          "ast_sha256": "30d9d13402bd06f46dd0b978085f9815ba327e6a58311cce97c16388cc4b04de"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/client_order_tracker.py",
+          "node": "_process_order_update",
+          "start": 267,
+          "end": 303,
+          "ast_sha256": "01e4201edfd4e4691c5a4bc6d277aa8c4e90344d9902a44a7ad319e0141212de"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "test/hummingbot/connector/test_client_order_tracker.py",
+          "node": "test_process_order_update_trigger_completed_event_and_not_fill_event",
+          "start": 526,
+          "end": 603,
+          "ast_sha256": "47000572dd4cfb2e6e8a2eb9e12324ef09e53c1c3775a290930a7d3b744c3a4c"
+        }
+      ],
+      "actual_native_anchors": [
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_candidate",
+          "start": 488,
+          "end": 506,
+          "ast_sha256": "7ec851eb73cf6c0433b5819fd8f920d5c1ceead0facb3fb77db66f305d69b52d"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_without_snapshot",
+          "start": 684,
+          "end": 711,
+          "ast_sha256": "aeb020e531acdf8d35700bb4b488b00a73f38f99ae4dd5b3adddc4b89683964a"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_o4_native_new_acknowledges_but_does_not_fill",
+          "start": 177,
+          "end": 184,
+          "ast_sha256": "18eac8bc1256d372c41034b2761c19fbe36d9d1839764b1cc4f65ab89fb455ea"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/adapters/binance/test_parse_trade.py",
+          "node": "test_place_average_and_executed_quantity_are_not_a_fill_snapshot",
+          "start": 52,
+          "end": 65,
+          "ast_sha256": "fdaaa309c1db66f6dc16eb21c8e666ff7323e86ccb85b0b0e52b0c6e97d1d4a1"
+        }
+      ],
+      "measured_source_comparison": "Upstream OPEN status is separate from TradeUpdate; upstream FILLED status may complete after a five-second trade-fill wait even with incomplete fill information. Native accepted/async status never fabricates a VenueFill; aggregate REST evidence is not a durable fill. Retain native stricter financial boundary.",
+      "native_evidence": "STATIC_SOURCE_AND_WHOLE_NAMED_TEST_BODIES_ONLY; NO RUN IN THIS AUDIT",
+      "remaining_capture_or_acceptance": "Qualify existing native owner/integration and authoritative gates on the exact eventual merged source; no new source change or duplicate test requested by this reference delivery."
+    },
+    {
+      "id": "HB02",
+      "subject": "Client/exchange identity and scope",
+      "disposition": "REFERENCE_ONLY",
+      "upstream_primary_anchors": [
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/core/data_type/in_flight_order.py",
+          "node": "get_exchange_order_id",
+          "start": 299,
+          "end": 303,
+          "ast_sha256": "ac4ecb8cf3e7910fea34b86e76fd65759d6e0afcaade122bcbc65519e8a13f84"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/core/data_type/in_flight_order.py",
+          "node": "update_with_order_update",
+          "start": 327,
+          "end": 349,
+          "ast_sha256": "6425598275b1938ee4411d73fbff00f8fd2ce61550a4ff47dc0784f2cb7fadab"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/core/data_type/in_flight_order.py",
+          "node": "update_with_trade_update",
+          "start": 351,
+          "end": 371,
+          "ast_sha256": "2ff3ef7f9f744d0413f37acdbce54d36ee4b0f0712dad89002961064b0978d8b"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "test/hummingbot/core/data_type/test_in_flight_order.py",
+          "node": "test_update_with_order_update_client_order_id_mismatch",
+          "start": 456,
+          "end": 478,
+          "ast_sha256": "753145763bfd60836b763272bbe60157daf1b6d13eca4a5a15af10aa358773bd"
+        }
+      ],
+      "actual_native_anchors": [
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_scope",
+          "start": 387,
+          "end": 402,
+          "ast_sha256": "39f06125d007ecf1973660c892cf9c26e1ff2659fb69aebd388080a7f9d717b6"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_order_snapshot",
+          "start": 411,
+          "end": 425,
+          "ast_sha256": "e2e91d51aa12ffc7d8ad46723e27798566f8c60352617fa32e0d27519a7c5cec"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_native",
+          "start": 437,
+          "end": 473,
+          "ast_sha256": "c9392c29bec3d124a51821ac0a05340d8ba660a0158620a6cacb26f6831d6071"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_scope_family_client_and_native_identity_mismatches_refuse",
+          "start": 448,
+          "end": 463,
+          "ast_sha256": "62376dddd7ec1f9b556a0a450a27226ffc443860caa43ca9f4606ea868d24fe1"
+        }
+      ],
+      "measured_source_comparison": "Upstream accepts identity when either client or exchange ID matches and retains an exchange-ID wait. Native additionally binds exact book/venue/segment/instrument/family/client and the existing exchange ID. Never transplant matching-DTO/ID as runtime or actor authority.",
+      "native_evidence": "STATIC_SOURCE_AND_WHOLE_NAMED_TEST_BODIES_ONLY; NO RUN IN THIS AUDIT",
+      "remaining_capture_or_acceptance": "Qualify existing native owner/integration and authoritative gates on the exact eventual merged source; no new source change or duplicate test requested by this reference delivery."
+    },
+    {
+      "id": "HB03",
+      "subject": "Partial fills, cumulative quantity and incremental protection",
+      "disposition": "REFERENCE_ONLY",
+      "upstream_primary_anchors": [
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/core/data_type/in_flight_order.py",
+          "node": "update_with_trade_update",
+          "start": 351,
+          "end": 371,
+          "ast_sha256": "2ff3ef7f9f744d0413f37acdbce54d36ee4b0f0712dad89002961064b0978d8b"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "test/hummingbot/core/data_type/test_in_flight_order.py",
+          "node": "test_update_with_trade_update_multiple_trade_updates",
+          "start": 637,
+          "end": 701,
+          "ast_sha256": "0c5941e4438632965c565b83f2d7d8dc6d577db87b4fee241e74ed1691d9e0d9"
+        }
+      ],
+      "actual_native_anchors": [
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_candidate",
+          "start": 488,
+          "end": 506,
+          "ast_sha256": "7ec851eb73cf6c0433b5819fd8f920d5c1ceead0facb3fb77db66f305d69b52d"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_fills",
+          "start": 509,
+          "end": 515,
+          "ast_sha256": "2e9061b18e538d36ee1e465eb7498593fb26ee8262e017d1c434ac8281f279b8"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta",
+          "start": 187,
+          "end": 200,
+          "ast_sha256": "9a814ff5d51306f9eb13d1a3311d70432c4ae6740ad1298adcb5534b4b375bfd"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_oms_fills.py",
+          "node": "test_partial_fill_commits_order_fill_ledger_audit_and_outbox",
+          "start": 154,
+          "end": 178,
+          "ast_sha256": "2e3c8e13648608b36837e204ec93d9b1e98acd2d11d5e46b6fd9cf81c212876e"
+        }
+      ],
+      "measured_source_comparison": "Upstream accumulates unique trade amounts and quote values. Native quantity is monotone, protects only the positive delta, and durable OMS commits order/fill/reservation/audit/outbox together. Existing tests are original native DATA/SQL fixtures, not evidence imported from Hummingbot.",
+      "native_evidence": "STATIC_SOURCE_AND_WHOLE_NAMED_TEST_BODIES_ONLY; NO RUN IN THIS AUDIT",
+      "remaining_capture_or_acceptance": "Qualify existing native owner/integration and authoritative gates on the exact eventual merged source; no new source change or duplicate test requested by this reference delivery."
+    },
+    {
+      "id": "HB04",
+      "subject": "Duplicate trade and conflicting repeated trade identity",
+      "disposition": "REFERENCE_ONLY",
+      "upstream_primary_anchors": [
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/core/data_type/in_flight_order.py",
+          "node": "update_with_trade_update",
+          "start": 351,
+          "end": 371,
+          "ast_sha256": "2ff3ef7f9f744d0413f37acdbce54d36ee4b0f0712dad89002961064b0978d8b"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "test/hummingbot/core/data_type/test_in_flight_order.py",
+          "node": "test_update_with_trade_update_duplicate_trade_update",
+          "start": 603,
+          "end": 635,
+          "ast_sha256": "07dc7a356e34e3e1ea088863a2c07e6256a8eef8bd4c22868a5481fb931695a1"
+        }
+      ],
+      "actual_native_anchors": [
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader/execution/oms.py",
+          "node": "_duplicate_fill",
+          "start": 233,
+          "end": 250,
+          "ast_sha256": "9792f53122bf4ef07e4fec709b34df7f56e743417448c88ce477a409912afc76"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader/execution/oms.py",
+          "node": "_commit_new_fill",
+          "start": 252,
+          "end": 303,
+          "ast_sha256": "9774620b7847df6b343a86ec10af6f8701266b733fd7cf44bf0cfbc40185ec75"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader/execution/oms.py",
+          "node": "_same_fill",
+          "start": 911,
+          "end": 932,
+          "ast_sha256": "cd016f5e7f583e385017613074f86a1478728292a8b2ba70a6703c0373e9d2cf"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_oms_fills.py",
+          "node": "test_identical_fill_does_not_duplicate_any_effect",
+          "start": 201,
+          "end": 216,
+          "ast_sha256": "4988f7eef15e65fc53c31878f27faaff6511d9c2b89923b2cba5eb76b355af6a"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_oms_fills.py",
+          "node": "test_existing_native_trade_id_conflict_rolls_back",
+          "start": 219,
+          "end": 251,
+          "ast_sha256": "a1a766f80be1fb48daf1b5b13498baa23ab5db0d85da1108bf34f1ccaeddcf30"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_oms_fills.py",
+          "node": "test_same_native_trade_with_later_receive_stamp_is_idempotent",
+          "start": 349,
+          "end": 369,
+          "ast_sha256": "a8a5508a7df5fdfa8b42626c403a1fb8daf3c0ae966f650d5bfec6c62bdc06ca"
+        }
+      ],
+      "measured_source_comparison": "Upstream in-memory order_fills skips an existing trade ID. Native durable duplicate compares economic identity/quantity/price/commission/event time, preserves original effects, and rejects conflicts with no writes. Later receipt time alone does not create a new economic fill.",
+      "native_evidence": "STATIC_SOURCE_AND_WHOLE_NAMED_TEST_BODIES_ONLY; NO RUN IN THIS AUDIT",
+      "remaining_capture_or_acceptance": "Qualify existing native owner/integration and authoritative gates on the exact eventual merged source; no new source change or duplicate test requested by this reference delivery."
+    },
+    {
+      "id": "HB05",
+      "subject": "Late fill, fill after cancel, and retained tracking",
+      "disposition": "REFERENCE_ONLY",
+      "upstream_primary_anchors": [
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/client_order_tracker.py",
+          "node": "all_fillable_orders",
+          "start": 86,
+          "end": 91,
+          "ast_sha256": "ec6f21fd8170f6a09e4d8bdb14acafcd55592274b41d74335f9b5747f4e75e01"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/client_order_tracker.py",
+          "node": "stop_tracking_order",
+          "start": 146,
+          "end": 151,
+          "ast_sha256": "ba1987f08c99e638a19cb33d8cee718e670efd45edb4590ee6b66df4ef9447ad"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/client_order_tracker.py",
+          "node": "process_order_not_found",
+          "start": 221,
+          "end": 265,
+          "ast_sha256": "040b6b619b1592e9b97d467690c3223afb7f22922247c3c73034917fe626ceb7"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "test/hummingbot/connector/test_client_order_tracker.py",
+          "node": "test_lost_orders_returned_in_all_fillable_orders",
+          "start": 959,
+          "end": 979,
+          "ast_sha256": "5caa69b3f8a588adbd07c6f148a18f67b472d7152ad2f03b4793723837c3de30"
+        }
+      ],
+      "actual_native_anchors": [
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_fills",
+          "start": 509,
+          "end": 515,
+          "ast_sha256": "2e9061b18e538d36ee1e465eb7498593fb26ee8262e017d1c434ac8281f279b8"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_terminal_step",
+          "start": 568,
+          "end": 596,
+          "ast_sha256": "5a005a2d47d332ab2c63b05b0a11145f25f49cadbc7d5dbc61926827ac84ee25"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_o18_late_absent_order_is_adopted_protected_and_incident_marked",
+          "start": 306,
+          "end": 313,
+          "ast_sha256": "e3b9cdb6f22aa9e325b3c777a54ffa2cc3cfd3766abb657825f39d5a78e8896a"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection",
+          "start": 316,
+          "end": 332,
+          "ast_sha256": "645470280180ff17e9c84a141f7d98775eaf5c6b938427c1208e8276283e34f7"
+        }
+      ],
+      "measured_source_comparison": "Upstream makes cached/lost orders fillable; the cache has a 30-second TTL. Native terminal records retain terminal state while a newly observed positive fill delta still requires protection and incident handling; ABSENT has its distinct late-adoption rule. A TTL does not bound exchange liability.",
+      "native_evidence": "STATIC_SOURCE_AND_WHOLE_NAMED_TEST_BODIES_ONLY; NO RUN IN THIS AUDIT",
+      "remaining_capture_or_acceptance": "Existing STREAM raw reception boot/lifetime/native consumer and Source/receiver acceptance remain separately OPEN; original missing-producer trace and Source016 review are reused below. This reference is not a completed stream-to-ledger or cover-install proof."
+    },
+    {
+      "id": "HB06",
+      "subject": "Pending cancellation and cancel/fill race",
+      "disposition": "REFERENCE_ONLY",
+      "upstream_primary_anchors": [
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/exchange_py_base.py",
+          "node": "_execute_order_cancel_and_process_update",
+          "start": 556,
+          "end": 571,
+          "ast_sha256": "d7824d78930eb418e3de59df3b7cb68f50eec2278a5040401eda4348c94ae0f6"
+        }
+      ],
+      "actual_native_anchors": [
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_local",
+          "start": 343,
+          "end": 384,
+          "ast_sha256": "62063f76745671169b2f9ae147ba679e783fa92269029c65d8d3793218b083f1"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_native_step",
+          "start": 642,
+          "end": 674,
+          "ast_sha256": "5dd6db3914b9c2ef32b69ec6088d7c9148ba98406ce186df98c35171232010e1"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_o10_cancel_records_pending_without_changing_native_order_state",
+          "start": 237,
+          "end": 244,
+          "ast_sha256": "14ca5c25397e4920550399872bdf98e1091a928f7170553ad084e7c0b263f777"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_o11_o12_fill_wins_cancel_race_and_terminal_cancel_keeps_executed_quantity",
+          "start": 247,
+          "end": 256,
+          "ast_sha256": "4f395ffcd49b2aa0766b51cec8281abce3eaab9fa12be7030eaa2a3dfcce361d"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_o13_unknown_cancel_result_never_infers_cancel_or_absence",
+          "start": 259,
+          "end": 265,
+          "ast_sha256": "ae44c23138352af840657acce76a61d178217a4af979d14434014a991113edc9"
+        }
+      ],
+      "measured_source_comparison": "Upstream chooses CANCELED vs PENDING_CANCEL according to connector synchrony. Native pending_op is separate from exchange state; native fill wins the race and a canceled outcome retains executed quantity. An unknown cancel cannot invent cancellation or absence.",
+      "native_evidence": "STATIC_SOURCE_AND_WHOLE_NAMED_TEST_BODIES_ONLY; NO RUN IN THIS AUDIT",
+      "remaining_capture_or_acceptance": "Qualify existing native owner/integration and authoritative gates on the exact eventual merged source; no new source change or duplicate test requested by this reference delivery."
+    },
+    {
+      "id": "HB07",
+      "subject": "Out-of-order facts and conflicting native sources",
+      "disposition": "REFERENCE_ONLY",
+      "upstream_primary_anchors": [
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/core/data_type/in_flight_order.py",
+          "node": "update_with_order_update",
+          "start": 327,
+          "end": 349,
+          "ast_sha256": "6425598275b1938ee4411d73fbff00f8fd2ce61550a4ff47dc0784f2cb7fadab"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/core/data_type/in_flight_order.py",
+          "node": "update_with_trade_update",
+          "start": 351,
+          "end": 371,
+          "ast_sha256": "2ff3ef7f9f744d0413f37acdbce54d36ee4b0f0712dad89002961064b0978d8b"
+        }
+      ],
+      "actual_native_anchors": [
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_older",
+          "start": 518,
+          "end": 525,
+          "ast_sha256": "92861f68266b4d15fdba06ed5b274debe78f45436e75705bd194cb0055db91c3"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_remember",
+          "start": 534,
+          "end": 565,
+          "ast_sha256": "680ad676a3d028a3c1e2b38d8d813aecd0e8280acdefc977d0390c4a7b8fbdef"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_conflicting_step",
+          "start": 599,
+          "end": 639,
+          "ast_sha256": "3d38b479467f9b53b343eb50f8b401d1ae5790dc9effc12286c0dbacf13d9f83"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_q_r_s_priority_applies_at_equal_native_order_time",
+          "start": 366,
+          "end": 377,
+          "ast_sha256": "72fb7bce2aac46faeb1db5c758b5a78dd5225e1ea0bdd6ed43c8d11fa1985568"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_older_positive_fill_is_protected_while_conflicting_state_stays_unknown",
+          "start": 608,
+          "end": 624,
+          "ast_sha256": "f1e62157a36160519315abbf89a8106037c5dd5710e2dc4b475b0a05843b317a"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_oms_properties.py",
+          "node": "test_op1_normal_order_terminal_monotone_and_absence_rules",
+          "start": 209,
+          "end": 269,
+          "ast_sha256": "db17bfa73767be1b544b0cda2f9e165a67499451a59a5058efa1868ad0d505b4"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_oms_properties.py",
+          "node": "test_op1_literal_q_over_r_over_s_and_unknown_status_laws",
+          "start": 272,
+          "end": 337,
+          "ast_sha256": "548e49678fb582de72768815a9ff60d5f58f764645e667285c14f4b6b06e0372"
+        }
+      ],
+      "measured_source_comparison": "Upstream stores the incoming update state and timestamp directly in the inspected method. Native already implements exchange-time comparison, literal Q>R>S tie priority, monotone quantity and uncertain/verify consequences; positive stale fills remain protected. This is a source difference, not a newly established defect in either complete runtime.",
+      "native_evidence": "STATIC_SOURCE_AND_WHOLE_NAMED_TEST_BODIES_ONLY; NO RUN IN THIS AUDIT",
+      "remaining_capture_or_acceptance": "Qualify existing native owner/integration and authoritative gates on the exact eventual merged source; no new source change or duplicate test requested by this reference delivery."
+    },
+    {
+      "id": "HB08",
+      "subject": "REST/WS disagreement and missing fill details",
+      "disposition": "REFERENCE_ONLY",
+      "upstream_primary_anchors": [
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/exchange_py_base.py",
+          "node": "_update_order_status",
+          "start": 1054,
+          "end": 1056,
+          "ast_sha256": "1d93dd34873617d6abc3f98809b620adccae62185e2f54f2d468c100bbc97940"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/exchange_py_base.py",
+          "node": "_update_lost_orders_status",
+          "start": 1058,
+          "end": 1060,
+          "ast_sha256": "fc96f70b9e629441fa47d95f7eb245e9f5aa2711e3d6542d752eef85aa10139f"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/client_order_tracker.py",
+          "node": "_process_order_update",
+          "start": 267,
+          "end": 303,
+          "ast_sha256": "01e4201edfd4e4691c5a4bc6d277aa8c4e90344d9902a44a7ad319e0141212de"
+        }
+      ],
+      "actual_native_anchors": [
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader/execution/oms.py",
+          "node": "_stream_fill",
+          "start": 840,
+          "end": 897,
+          "ast_sha256": "1f05bacf6702131072a081fae8b4aa550f8f93d4c95ff7224baf2adc87fd6240"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_oms_fills.py",
+          "node": "test_aggregate_rest_evidence_is_not_synthesized_into_a_fill",
+          "start": 269,
+          "end": 276,
+          "ast_sha256": "255e6cdf961c57c98440457d8f05502cbcf45283fcac58ef361b83e261962ae3"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_provisional_stream_deadline_is_not_extended_by_more_stream_events",
+          "start": 352,
+          "end": 363,
+          "ast_sha256": "fa7ba2ca771fac429ae1f7c0c586d3120623b1a977c2e6715f351ec8479cefa4"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_untimed_compatible_stream_does_not_erase_stronger_query_provenance",
+          "start": 627,
+          "end": 639,
+          "ast_sha256": "2ddef903cda3a3cafa0ccd59e1194b658027c04c0bd453aa14e5e2679750145f"
+        }
+      ],
+      "measured_source_comparison": "Upstream polls fills then status and waits briefly for trade events on filled status. Native distinguishes provisional stream facts, genuine per-trade evidence and independent query provenance. Never copy a timeout-completion convention into FULL financial or protection authority.",
+      "native_evidence": "STATIC_SOURCE_AND_WHOLE_NAMED_TEST_BODIES_ONLY; NO RUN IN THIS AUDIT",
+      "remaining_capture_or_acceptance": "Native STREAM producer/lifetime/boot join and QUERY earliest authenticated historical first-reception producer are existing OPEN work. Source156 implementation is present on its unmerged branch; absence from frozen main is not treated as absence of delivered source."
+    },
+    {
+      "id": "HB09",
+      "subject": "Not-found and lost-order counters",
+      "disposition": "REFERENCE_ONLY",
+      "upstream_primary_anchors": [
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/client_order_tracker.py",
+          "node": "process_order_not_found",
+          "start": 221,
+          "end": 265,
+          "ast_sha256": "040b6b619b1592e9b97d467690c3223afb7f22922247c3c73034917fe626ceb7"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "test/hummingbot/connector/test_client_order_tracker.py",
+          "node": "test_process_order_not_found_exceeded_limit",
+          "start": 788,
+          "end": 807,
+          "ast_sha256": "5383e7eb4c87749b978ca5f695a6771788fe61f6869a1796d3818735ee3a9530"
+        }
+      ],
+      "actual_native_anchors": [
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_absence_cutoff",
+          "start": 799,
+          "end": 818,
+          "ast_sha256": "74be3bb47a383bad09c8d727b92d24d3a8f7f034b2178e77449dd99bf8a55326"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_two_not_found",
+          "start": 821,
+          "end": 833,
+          "ast_sha256": "eae8b2b9b6568e37905d7af256671df4196b812765f90c33493347fd2b758f0a"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_absence_reads",
+          "start": 836,
+          "end": 854,
+          "ast_sha256": "24442407a88d59a950a5f0892ed6c31a8af35520cbcf1a0fbd61e063a14bd5c4"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_absence",
+          "start": 857,
+          "end": 877,
+          "ast_sha256": "bb33cdbcff2e636515a3761cef85351138d73bcf2de60db53df7f5d2b91f9809"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_absence_does_not_borrow_binance_not_found_for_other_venues",
+          "start": 466,
+          "end": 476,
+          "ast_sha256": "9750f8385d1ac9870730c020569c7e8346574094907a46076131dd33faa80887"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_missing_coverage_or_cursor_never_proves_absence",
+          "start": 490,
+          "end": 495,
+          "ast_sha256": "7c2d326d0d4cff14087728863b42229f7962a1040e691f1d18bbbf532a3a4752"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_absence_requires_horizon_and_two_distinct_reads_at_least_one_second_apart",
+          "start": 498,
+          "end": 513,
+          "ast_sha256": "df090d0520c70caa6fb71118e4a9a514774f1cf12b82b73b20fb53ab56a93ce5"
+        }
+      ],
+      "measured_source_comparison": "Upstream converts an active order to FAILED/lost after a configurable not-found count. Native absence is Binance-specific and requires horizon/cursor/coverage, two qualified not-found reads separated by at least one second, current clear open/all orders/trades and unchanged position; entry quarantine is retained.",
+      "native_evidence": "STATIC_SOURCE_AND_WHOLE_NAMED_TEST_BODIES_ONLY; NO RUN IN THIS AUDIT",
+      "remaining_capture_or_acceptance": "Full actual native ABSENT cursor/horizon/two-read/quarantine production chain remains OPEN, as already recorded by Root. No counter or new interpretation closes it."
+    },
+    {
+      "id": "HB10",
+      "subject": "Retry, expiry, restart and loss of local tracking",
+      "disposition": "REFERENCE_ONLY",
+      "upstream_primary_anchors": [
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/client_order_tracker.py",
+          "node": "stop_tracking_order",
+          "start": 146,
+          "end": 151,
+          "ast_sha256": "ba1987f08c99e638a19cb33d8cee718e670efd45edb4590ee6b66df4ef9447ad"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/client_order_tracker.py",
+          "node": "restore_tracking_states",
+          "start": 153,
+          "end": 164,
+          "ast_sha256": "057168f3ebe7c1f05b5d115868662be65db6739dad38b907acf81437b94c2bda"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/client_order_tracker.py",
+          "node": "process_order_not_found",
+          "start": 221,
+          "end": 265,
+          "ast_sha256": "040b6b619b1592e9b97d467690c3223afb7f22922247c3c73034917fe626ceb7"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/core/data_type/in_flight_order.py",
+          "node": "get_exchange_order_id",
+          "start": 299,
+          "end": 303,
+          "ast_sha256": "ac4ecb8cf3e7910fea34b86e76fd65759d6e0afcaade122bcbc65519e8a13f84"
+        }
+      ],
+      "actual_native_anchors": [
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "_local",
+          "start": 343,
+          "end": 384,
+          "ast_sha256": "62063f76745671169b2f9ae147ba679e783fa92269029c65d8d3793218b083f1"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_machine.py",
+          "node": "apply_evidence",
+          "start": 880,
+          "end": 916,
+          "ast_sha256": "d8847a9167db59f442199b8b1148526bfae5f578bd7c58a61eec6dd71306eb61"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_o2_local_refusal_or_restart_without_tx2_is_not_sent",
+          "start": 155,
+          "end": 162,
+          "ast_sha256": "c696ee2d79669dc6c5594fd433f115e242ae795e689eb082ce76af487ce5f2c6"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_o9_indeterminate_and_state_conflict_freeze_without_reservation_release",
+          "start": 223,
+          "end": 234,
+          "ast_sha256": "1336297120d4f371cae1b03872a87e8a3fca4a250ca9a7fdbd1e1627e08b1839"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_order_table.py",
+          "node": "test_o13_unknown_cancel_result_never_infers_cancel_or_absence",
+          "start": 259,
+          "end": 265,
+          "ast_sha256": "ae44c23138352af840657acce76a61d178217a4af979d14434014a991113edc9"
+        }
+      ],
+      "measured_source_comparison": "Upstream restore/cache/ID-wait behavior is useful as a case inventory only. Native CREATED without TX2 and SENT/unresolved have different recovery rules. Neither retry delay, deadline, lost tracking nor cache expiry grants a send/re-send, release, settled absence or native runtime admission.",
+      "native_evidence": "STATIC_SOURCE_AND_WHOLE_NAMED_TEST_BODIES_ONLY; NO RUN IN THIS AUDIT",
+      "remaining_capture_or_acceptance": "Root owns the measured SYSTEM held-Writer startup recovery remedy and its actual actor/native journal validation; original-algorithm async seam/default/factory/whole acceptance remain separate work. This reference adds no recovery implementation."
+    },
+    {
+      "id": "HB11",
+      "subject": "Weighted linked limits and account/venue budget scope",
+      "disposition": "REFERENCE_ONLY",
+      "upstream_primary_anchors": [
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/core/api_throttler/async_throttler.py",
+          "node": "within_capacity",
+          "start": 20,
+          "end": 48,
+          "ast_sha256": "63d5e4625ea83b6bdb2cc1baaeecc72923a3d323b67ac86c2c6284e8a4c0568b"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/core/api_throttler/async_request_context_base.py",
+          "node": "acquire",
+          "start": 68,
+          "end": 88,
+          "ast_sha256": "861cd0f36a83e9d834129df74650bbc96d651552b9a019adc26c0c70864916d9"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "test/hummingbot/core/api_throttler/test_async_throttler.py",
+          "node": "test_get_related_limits",
+          "start": 80,
+          "end": 89,
+          "ast_sha256": "76a53d8755d45cd5a6072d281e0224f46431851f604537172964f1719a218fcd"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "test/hummingbot/core/api_throttler/test_async_throttler.py",
+          "node": "test_within_capacity_pool_weighted_tasks",
+          "start": 166,
+          "end": 190,
+          "ast_sha256": "be760d7b0c81fe1d205540e2abc9447c5e6185d8e676273d0739788fd9781c6f"
+        }
+      ],
+      "actual_native_anchors": [
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader/execution/rate.py",
+          "node": "admit",
+          "start": 101,
+          "end": 110,
+          "ast_sha256": "7240218fb1a4e5a5dc8ae8ab551929a9d0187b5691ecd0983d38b35c7861ba96"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader/execution/rate.py",
+          "node": "record_response",
+          "start": 118,
+          "end": 129,
+          "ast_sha256": "db1c909cfb8388252e99c38a4af5b71c42b56d27319b9bfc52ae54b0c8762bed"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader/execution/rate.py",
+          "node": "_admission_inputs",
+          "start": 198,
+          "end": 210,
+          "ast_sha256": "32eb842658df20bd1351b7d243a3dd2cfe119aacc781b7345e97ca56e217e6c8"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader/execution/rate.py",
+          "node": "admit",
+          "start": 243,
+          "end": 280,
+          "ast_sha256": "aa0cc4c424905588fa3f0f39e9a1a33c72d3704ae089f9e860e7867e8530eee7"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader/execution/rate.py",
+          "node": "record_response",
+          "start": 297,
+          "end": 317,
+          "ast_sha256": "68f26a7d992ab326a01276a16fabdacbd0b45cb883c39075fc04072ceaed01ad"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader/execution/rate.py",
+          "node": "record_throttle",
+          "start": 319,
+          "end": 327,
+          "ast_sha256": "5e50b9cceaf73e614f89826f9881691dda820d8debbf6dc708434715c2d08f1b"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_rate_governor.py",
+          "node": "test_venue_weight_pools_are_independent",
+          "start": 77,
+          "end": 87,
+          "ast_sha256": "312e8e6a317e135c4f7aa3e50e30957e09e6abd3128b8ae08037cf5a65b53318"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_rate_governor.py",
+          "node": "test_weight_refund_restores_capacity_once",
+          "start": 90,
+          "end": 101,
+          "ast_sha256": "de89cf3c5c3a3e82523046e986b0ee6fc33550510385f9f5648a621eed9e2782"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_rate_governor.py",
+          "node": "test_order_cap_rolls_back_weight_admission",
+          "start": 104,
+          "end": 119,
+          "ast_sha256": "9ed149aace5255563f4414ca8abdbb41bb830733ad9017e15ac5e73c0bbdb41f"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_rate_governor.py",
+          "node": "test_429_protects_only_and_418_stops_everything",
+          "start": 122,
+          "end": 143,
+          "ast_sha256": "0b848d9c020e2611b50a56df94be5b39bd9e60c2c516196f50393f288db803e5"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_rate_governor.py",
+          "node": "test_core_reduce_pools_are_per_venue_and_need_weight_bearing_protect",
+          "start": 313,
+          "end": 324,
+          "ast_sha256": "04d299ec4df037de6795b230ce58e42d6897391ab7f5aa65e667a917392bf00d"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/adapters/okx/test_public_reads.py",
+          "node": "test_every_endpoint_pool_has_own_documented_capacity_and_rolling_boundary",
+          "start": 255,
+          "end": 269,
+          "ast_sha256": "eae2db624a50cc8b4f95603202016d79f9e0582d95e80301f7bbe68f88c16b36"
+        }
+      ],
+      "measured_source_comparison": "Upstream linked endpoint/pool weights and rolling windows are reference cases. Native already has explicit venue routes, original adapter endpoint pools, once-only admission/refund/response tickets, header reconciliation, PROTECT and CORE_REDUCE caps. Native governor alone is per venue; this audit does not claim that it proves every deployed account/IP sharing boundary.",
+      "native_evidence": "STATIC_SOURCE_AND_WHOLE_NAMED_TEST_BODIES_ONLY; NO RUN IN THIS AUDIT",
+      "remaining_capture_or_acceptance": "Existing DATA/ManualClock budget tests do not prove deployed account/IP shared budgets, real-time contention or API weights. Current official exchange weight/cost/provenance and real native actor/gate checks remain required before changing policy. No new generic scheduler or retry adopted."
+    },
+    {
+      "id": "HB12",
+      "subject": "Price/size precision, limits, and quantization",
+      "disposition": "REFERENCE_ONLY",
+      "upstream_primary_anchors": [
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/derivative/binance_perpetual/binance_perpetual_derivative.py",
+          "node": "_format_trading_rules",
+          "start": 502,
+          "end": 541,
+          "ast_sha256": "c3ea27edbfae4438c29b1f090bccd06e574735ec01cc71479936ea72ee4c0c86"
+        }
+      ],
+      "actual_native_anchors": [
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_plan.py",
+          "node": "_rounded",
+          "start": 190,
+          "end": 193,
+          "ast_sha256": "8b10f5540e2fa0c1d3ce4d609cdb5abf34aeb00d95e2f7ec22c4f0d1f15b0fcc"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_plan.py",
+          "node": "cap_price",
+          "start": 196,
+          "end": 207,
+          "ast_sha256": "62310f4da60eb71e9ade92aba7c00c13acbd407c74fe5d6ebef5793dd65845ad"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader_domain/exec_plan.py",
+          "node": "_quantity",
+          "start": 277,
+          "end": 289,
+          "ast_sha256": "49ce42a7a18c7a9e1a1ea77bfcd6bf4743711edeac2d54d160c6217432edf4e3"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_plan.py",
+          "node": "test_price_cap_rounds_inward_and_refuses_opposite_price_outside_it",
+          "start": 170,
+          "end": 177,
+          "ast_sha256": "1ab6c87f5bd28c6636f156b8d01d38c34e4f6ed4605b53ceb9df7583197a9138"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_plan.py",
+          "node": "test_limit_entry_filters_refuse_below_minimum_and_accept_the_exact_bound",
+          "start": 310,
+          "end": 335,
+          "ast_sha256": "3db8b18de154fa4c152c82a09958079825cc22fadc6b51af681a7745c443dbac"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_plan.py",
+          "node": "test_limit_entry_uses_limit_filters_not_market_lot_size",
+          "start": 338,
+          "end": 341,
+          "ast_sha256": "932cd8e12718effc3a0e05c47642b5666aad305c9ca0eeb556f9b8d797db5ed6"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/execution/test_plan.py",
+          "node": "test_seven_captured_contract_filter_and_identity_plan_goldens",
+          "start": 372,
+          "end": 420,
+          "ast_sha256": "e3b33b76c586ffe3f5087d60c48edbc9d9ece7e4388cddfe406006b837103fc8"
+        }
+      ],
+      "measured_source_comparison": "Upstream TradingRule/ConnectorBase quantizers use Decimal increments and size/price flooring; Binance parses LOT_SIZE/PRICE_FILTER/MIN_NOTIONAL. Native already has explicit precision context, directional inward price caps, separate market-vs-limit quantity filters and exact min/max/notional bounds. Preserve native side/contract semantics; no universal flooring transplant.",
+      "native_evidence": "STATIC_SOURCE_AND_WHOLE_NAMED_TEST_BODIES_ONLY; NO RUN IN THIS AUDIT",
+      "remaining_capture_or_acceptance": "Qualify existing native owner/integration and authoritative gates on the exact eventual merged source; no new source change or duplicate test requested by this reference delivery."
+    },
+    {
+      "id": "HB13",
+      "subject": "Contract units and OKX value multiplier",
+      "disposition": "REFERENCE_ONLY",
+      "upstream_primary_anchors": [
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/derivative/okx_perpetual/okx_perpetual_derivative.py",
+          "node": "_format_amount_to_size",
+          "start": 118,
+          "end": 119,
+          "ast_sha256": "85215352b6656aec6bb249c8a6ba98d92decbadc1f2f6aa0fcd59a3b2b0c7a09"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/derivative/okx_perpetual/okx_perpetual_derivative.py",
+          "node": "_format_size_to_amount",
+          "start": 121,
+          "end": 122,
+          "ast_sha256": "dd75ba18ac6bc8ae101ffd71a347c75739c5c8d5b600fde054eba2d13b21515a"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/derivative/okx_perpetual/okx_perpetual_derivative.py",
+          "node": "_format_trading_rules",
+          "start": 389,
+          "end": 421,
+          "ast_sha256": "0f8bf8d15556df7f53dfb860d03fb2918db188f73a60ba6854f5c6682135d7a5"
+        }
+      ],
+      "actual_native_anchors": [
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader/adapters/okx/parse_instruments.py",
+          "node": "parse_instrument",
+          "start": 143,
+          "end": 228,
+          "ast_sha256": "b422f9721f2f1b8a1c2a44ff7e028b3fca861e64b91ae8e6e2f079afc69f46ae"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/adapters/okx/test_public_reads.py",
+          "node": "test_contract_value_is_exact_product_with_host_decimal_precision_irrelevant",
+          "start": 92,
+          "end": 106,
+          "ast_sha256": "c7f12c722a90182bd47e37a4e6eb8656830a2b3ed01ec2551d60df68f476e43c"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/adapters/okx/test_trade_face.py",
+          "node": "test_m18_3_sz_is_sent_in_contracts_never_in_coins",
+          "start": 195,
+          "end": 205,
+          "ast_sha256": "c0859c0fdc6482f88916e8c386bcde01639b9a217defbee77e96c08586f4ca09"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/domain/test_contract_family.py",
+          "node": "test_an_inverse_notional_is_contracts_times_contract_size_in_usd_whatever_the_price",
+          "start": 564,
+          "end": 570,
+          "ast_sha256": "ec83f810e0ad1035e346afb92b61d66f7baae520536e0562660d5e6cd08f3270"
+        }
+      ],
+      "measured_source_comparison": "Pinned Hummingbot OKX uses ctVal for _contract_sizes and translates base amount/contract size. Native OKX deliberately retains contract quantity and exact ctVal*ctMult value; inverse contracts use original contract-size notional. These are distinct native units, not interchangeable DTO field names. Reuse Root CCXT unit comparison; no duplicate 60-row audit or alleged new defect.",
+      "native_evidence": "STATIC_SOURCE_AND_WHOLE_NAMED_TEST_BODIES_ONLY; NO RUN IN THIS AUDIT",
+      "remaining_capture_or_acceptance": "Qualify existing native owner/integration and authoritative gates on the exact eventual merged source; no new source change or duplicate test requested by this reference delivery."
+    },
+    {
+      "id": "HB14",
+      "subject": "Actual fill fees vs selected model/observed fee provenance",
+      "disposition": "REFERENCE_ONLY",
+      "upstream_primary_anchors": [
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/derivative/binance_perpetual/binance_perpetual_derivative.py",
+          "node": "_all_trade_updates_for_order",
+          "start": 286,
+          "end": 330,
+          "ast_sha256": "3367703299a79dcab22a33777b6617fd89bde03ce00ec042c811c76c8b6c12f8"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/derivative/okx_perpetual/okx_perpetual_derivative.py",
+          "node": "_update_trading_fees",
+          "start": 423,
+          "end": 424,
+          "ast_sha256": "108f5b23603d902b043097bddf3e81f2a61e15cbe7bef57cfd69fa3bc2e6fd38"
+        },
+        {
+          "ref": "9af100d6822da7d2d0291a906c730ef172284ee2",
+          "path": "hummingbot/connector/derivative/okx_perpetual/okx_perpetual_derivative.py",
+          "node": "_parse_trade_update",
+          "start": 459,
+          "end": 486,
+          "ast_sha256": "b9cfe40ceadac8c686cb81c661a88d6599098493e4af01ef85b2c574ace19ba2"
+        }
+      ],
+      "actual_native_anchors": [
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader/execution/oms.py",
+          "node": "_stream_fill",
+          "start": 840,
+          "end": 897,
+          "ast_sha256": "1f05bacf6702131072a081fae8b4aa550f8f93d4c95ff7224baf2adc87fd6240"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "src/trader/execution/oms.py",
+          "node": "_same_fill",
+          "start": 911,
+          "end": 932,
+          "ast_sha256": "cd016f5e7f583e385017613074f86a1478728292a8b2ba70a6703c0373e9d2cf"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/risk/test_paper_fee_model.py",
+          "node": "test_pair_absent_none_age_stays_closed_without_a_default_or_model_fallback",
+          "start": 206,
+          "end": 215,
+          "ast_sha256": "ab07d08e82765bdb89ad7bedfda567123e97c2ab0f8bd5c38c38533d724193e5"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/risk/test_paper_fee_model.py",
+          "node": "test_nonzero_declared_model_rates_remain_real_math_operands",
+          "start": 232,
+          "end": 244,
+          "ast_sha256": "e5d2a466d41828fd6fe3a70b69f21f3b803165cde9cb20a2ff2e340c6c928878"
+        },
+        {
+          "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+          "path": "tests/unit/risk/test_paper_fee_model.py",
+          "node": "test_model_time_or_rate_mismatch_closes_evaluator_and_independent_verifier",
+          "start": 247,
+          "end": 284,
+          "ast_sha256": "8ec0bd8983d576af527e6ac56b4eb67fe4374f4aa635da703572e678cc1f2de1"
+        },
+        {
+          "ref": "6bbd6e684448c1f6e95983d56b5c40046b8be745",
+          "path": "src/trader/store/repos/paper_risk.py",
+          "node": "_configuration_origins",
+          "start": 496,
+          "end": 548,
+          "ast_sha256": "794e31504d3e87c5284954112ea92f0d72da82bcbbf31e0ce9a03c683120c445"
+        }
+      ],
+      "measured_source_comparison": "Upstream fill parsing carries per-trade commission asset/amount (OKX negates venue fee sign); its OKX fee-table updater is pass at this pin. Native actual fill records retain original commission/asset separately from selected/observed risk fee inputs. Delivered unmerged PAPER149 binds complete selected fee policy to actual financial root; never substitute upstream cached/default rates or treat PAPER model fees as observed exchange evidence.",
+      "native_evidence": "STATIC_SOURCE_AND_WHOLE_NAMED_TEST_BODIES_ONLY; NO RUN IN THIS AUDIT",
+      "remaining_capture_or_acceptance": "Reuse exact PAPER6bbd OPEN3 integrated review: optional-config financial-read cause, bounded foreign-work association and positive-origin fixture concerns remain separately accounted. UID causal controls/Root disposition supersede this snapshot when delivered; all native configured acceptance/genesis/default/factory and phase gate debt remains explicit. No claim that unmerged implementation is absent."
+    },
+    {
+      "id": "HB15",
+      "subject": "Install/import Hummingbot runtime, connectors, signer/wallet graph or second OMS/risk/ledger",
+      "disposition": "NOT_SELECTED",
+      "reason": "No required native behavior change was established by this reference comparison. Dependency/source/runtime installation is outside the amendment and file lease.",
+      "native_evidence": "NO IMPLEMENTATION OR RUNTIME ADOPTION REQUESTED"
+    },
+    {
+      "id": "HB16",
+      "subject": "Use lost-count/cache TTL/retry/ID timeout as absence, cancellation, safe retry or reservation-release authority",
+      "disposition": "NOT_SELECTED",
+      "reason": "Conflicts with existing structured native absence, durable UNKNOWN, dispatch and quarantine contracts.",
+      "native_evidence": "NO IMPLEMENTATION OR RUNTIME ADOPTION REQUESTED"
+    },
+    {
+      "id": "HB17",
+      "subject": "Replace native deadline/Clock/PROTECT governor with upstream FIFO/wall-clock polling",
+      "disposition": "NOT_SELECTED",
+      "reason": "Linked weights are reference cases only; inspected upstream time.time/asyncio polling and cache timing do not implement native custody, bounded product budgets or risk priorities.",
+      "native_evidence": "NO IMPLEMENTATION OR RUNTIME ADOPTION REQUESTED"
+    },
+    {
+      "id": "HB18",
+      "subject": "Adopt upstream fee defaults/contract conversions/precision as a universal native policy",
+      "disposition": "NOT_SELECTED",
+      "reason": "Fees, unit families, original ctMult, side direction, original exchange provenance and complete selected configuration must retain their native owners.",
+      "native_evidence": "NO IMPLEMENTATION OR RUNTIME ADOPTION REQUESTED"
+    },
+    {
+      "id": "HB19",
+      "subject": "Expand into later market-making, TWAP/backtest/optimizer/agent or new exchange work",
+      "disposition": "NOT_SELECTED",
+      "reason": "Later scope and new agent-engine amendments are not a lease for this P5 reference deliverable.",
+      "native_evidence": "NO IMPLEMENTATION OR RUNTIME ADOPTION REQUESTED"
+    }
+  ],
+  "license_and_dependency_boundary": {
+    "root_license": "Apache License2.0; exact retained LICENSE and immutable URL in primary manifests",
+    "notice": "Pinned root NOTICE path404 and pinned root listing retained. This is not a repository-wide or dependency notice/license clearance.",
+    "dependency_metadata": [
+      "setup.py",
+      "pyproject.toml",
+      "setup/environment.yml",
+      "setup/pip_packages.txt"
+    ],
+    "observed_build": "Cython .pyx/C++11, NumPy/Cython build requirements; python_requires>=3.10.12 does not qualify Python3.14.8/LinuxARM.",
+    "observed_dependencies": "Broad scientific, Cython, network, wallet/DEX and chain SDK dependency graph with a mixture of lower bounds, caps and some exact pins, not a complete reproducible transitive lock or SBOM.",
+    "adoption": "No source copied into product, no package/install/import/runtime/provider/private signing/network capture.",
+    "unqualified": [
+      "all transitive licenses/notices",
+      "complete reproducible dependency lock/SBOM",
+      "Python3.14.8 native x86_64/ARM compatibility",
+      "security/performance/operational acceptance"
+    ]
+  },
+  "test_and_proof_limits": [
+    "This audit runs only stdlib source reading, hashing, AST qualification and public immutable text acquisition.",
+    "Original native test bodies and fixture kind are retained; presence/static qualification is not a passing result or full owner/production proof.",
+    "Upstream tests are source examples only; they were not run, copied into native tests or used as primary native fixtures.",
+    "Existing SystemClock/heldWriter/SQL/physical FULL/actor/retirement proofs and open native causes stay with their original owners and receipts.",
+    "No new defect is inferred from different upstream/native semantics. Existing Source/QUERY/STREAM/SYSTEM/config debts are reused, not rediscovered or closed by a reference matrix.",
+    "No whole P5/P6, authoritative gate, router deployment or release/acceptance claim."
+  ],
+  "component_phase_exit_evidence": {
+    "phase": 5,
+    "project": "Hummingbot",
+    "component_disposition": "REFERENCE_ONLY",
+    "concrete_deliverable": "Fourteen source-qualified native case/control comparisons HB01-HB14, including explicit existing controls, measured semantic differences and retention conclusions. Five disallowed architectural/policy alternatives HB15-HB19 explain why they are not adopted; these are not five omitted component obligations.",
+    "consumed_reference_findings": [
+      "HB01 retain genuine fill-vs-ACK and no aggregate REST synthetic fill",
+      "HB04 retain durable conflict-checked idempotence, not only an in-memory trade cache",
+      "HB05/HB09/HB10 retain late-fill liability and structured UNKNOWN/absence; lost-count/TTL cannot grant retry or release",
+      "HB07 retain native time/Q>R>S priority and positive-fill protection",
+      "HB11 retain weighted pool case inventory while preserving Clock/PROTECT/once-ticket ownership",
+      "HB12/HB13 retain directional native precision and exact contract units/ctMult",
+      "HB14 retain actual commission versus selected/observed fee provenance"
+    ],
+    "appropriate_checks": "Pinned public source and metadata hashes, immutable native git/file/AST anchors and original named test-body review. No product behavior changed, so no new native run/gate/install is invented; existing production acceptance remains separately OPEN.",
+    "integrated_review": "ROOT review/publication of this final bounded reference disposition pending; no self-claimed whole-phase clearance.",
+    "merge_release_deployment": "No product code/config/dependency changed. Root publishes this evidence and current HANDOFF through existing sync-state/code governance; no runtime/router release selected.",
+    "remaining": "Phase/component checklist publication and integrated reviewer acknowledgement by Root, plus the explicit existing production debts carried in HB05/HB08-HB11/HB14. This is not whole P5/P6 acceptance."
+  },
+  "remaining_own_work": "None for this bounded initial reference selection. Root records disposition on canonical HANDOFF; any later selected behavior requires exact scope/causal/lease and normal meaningful native acceptance.",
+  "phase5_6_status": "OPEN; current production prerequisites, native full/ARM gates, verified integration/release and phase acceptance are unchanged by this reference delivery."
+}

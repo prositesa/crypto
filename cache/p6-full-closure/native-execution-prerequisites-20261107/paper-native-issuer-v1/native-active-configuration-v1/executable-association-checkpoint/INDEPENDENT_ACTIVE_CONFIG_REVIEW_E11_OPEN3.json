@@ -1,0 +1,509 @@
+{
+  "status": "INDEPENDENT_INTEGRATED_NATIVE_ACTIVE_CONFIGURATION_SOURCE_REVIEW_OPEN3",
+  "reviewer": "/root/e11_takeover / Root01a187fc / win-naji",
+  "head": "6bbd6e684448c1f6e95983d56b5c40046b8be745",
+  "prior_issuer_review_reused": "f1d34c0b6e1a7f74a5f9023a36fa4939ed4d618e sourceCLOSED0; prior physical/backend origin/tombstone review retained",
+  "prior_clock_review_reused": "paper_clock blob byte-exact21121649c; original Clock211/161 API retained, no replay",
+  "ready_packet_sha256": "d5e87564cb69175866bf3d5764728af2b5b68eb33ecec6ed244f4c6499e1d237",
+  "actual14_input_pins_verified": {
+    "src/trader/sys/service/paper_configuration.py": {
+      "sha256": "a9c49afd4b90cf14050bf592886f615bfce2d938756f6b8671b669f3d81db0b4",
+      "old_nodes": 0,
+      "old_exact_nodes": 0,
+      "changed_original_nodes": [],
+      "added_nodes": [
+        "NativePaperConfiguration",
+        "NativePaperConfiguration.__init__",
+        "NativePaperConfiguration.check_capture",
+        "NativePaperConfiguration.check_generation",
+        "NativePaperConfiguration.check_historical_origin",
+        "NativePaperConfiguration.close",
+        "NativePaperConfiguration.configuration_audit",
+        "NativePaperConfiguration.fee_selection",
+        "NativePaperConfiguration.historical_settings",
+        "NativePaperConfiguration.publication_inputs",
+        "NativePaperConfiguration.repository",
+        "NativePaperConfiguration.risk_selection",
+        "NativePaperConfiguration.runtime",
+        "_ConfigurationOrigin",
+        "_make_configuration_construction"
+      ]
+    },
+    "src/trader_domain/paper_config.py": {
+      "sha256": "ebf0fd09e1ef023467623a2d8a02c288c7ec6eabddbd5ce4f739399a58cfb7bf",
+      "old_nodes": 70,
+      "old_exact_nodes": 70,
+      "changed_original_nodes": [],
+      "added_nodes": [
+        "NativePaperConfigActivation",
+        "NativePaperConfigOrigins",
+        "NativePaperConfigView",
+        "_native_configuration_clock_from_record",
+        "_native_configuration_clock_record",
+        "_native_risk_value_from_record",
+        "native_paper_configuration_bytes",
+        "native_paper_configuration_from_bytes",
+        "native_paper_risk_selection_from_record",
+        "native_paper_risk_selection_record"
+      ]
+    },
+    "src/trader/risk/paper_config.py": {
+      "sha256": "81cc65501d688fc69a429a8929b1386d6a5dfe315a96477a14df40abcb484475",
+      "old_nodes": 74,
+      "old_exact_nodes": 74,
+      "changed_original_nodes": [],
+      "added_nodes": [
+        "NativePaperConfigurationCommit",
+        "NativePaperConfigurationCommit.__init__",
+        "NativePaperConfigurationOwner",
+        "NativePaperConfigurationOwner.__init__",
+        "NativePaperConfigurationOwner._account_physical",
+        "NativePaperConfigurationOwner._current",
+        "NativePaperConfigurationOwner._match_record",
+        "NativePaperConfigurationOwner.activate_initial_async",
+        "NativePaperConfigurationOwner.begin_native_read",
+        "NativePaperConfigurationOwner.capture",
+        "NativePaperConfigurationOwner.check_executable",
+        "NativePaperConfigurationOwner.check_generation",
+        "NativePaperConfigurationOwner.check_historical_origin",
+        "NativePaperConfigurationOwner.close",
+        "NativePaperConfigurationOwner.configuration_audit",
+        "NativePaperConfigurationOwner.fee_rates",
+        "NativePaperConfigurationOwner.observe_native_read",
+        "NativePaperConfigurationOwner.read_configured",
+        "NativePaperConfigurationOwner.retire_completed",
+        "NativePaperConfigurationResult",
+        "NativePaperConfigurationResult.__init__",
+        "NativePaperConfigurationWork",
+        "NativePaperConfigurationWork.__init__",
+        "NativePaperConfigurationWork._issued",
+        "NativePaperConfigurationWork.activation",
+        "NativePaperConfigurationWork.arm",
+        "NativePaperConfigurationWork.check",
+        "_ConfigurationWorkCapture",
+        "_NativeConfigurationObservation",
+        "_NativeConfigurationRecord",
+        "_issue_native_configuration_commit",
+        "_issue_native_configuration_result",
+        "_native_configuration_source"
+      ]
+    },
+    "src/trader/risk/native_paper.py": {
+      "sha256": "e843dac39479bc9feb1eb017e4f8eb3384b5b1bb385c1202c9f869c03e6ed9b6",
+      "old_nodes": 85,
+      "old_exact_nodes": 69,
+      "changed_original_nodes": [
+        "NativePaperBackend",
+        "NativePaperBackend.__init__",
+        "NativePaperBackend.check_metadata",
+        "NativePaperBackend.verify_physical",
+        "NativePaperBackend.publish",
+        "NativePaperPublisher",
+        "NativePaperPublisher.__init__",
+        "NativePaperPublisher.check",
+        "_issue_native_paper_publisher",
+        "NativePaperRiskRepository",
+        "NativePaperRiskRepository.__init__",
+        "NativePaperRiskRepository.paper_configuration",
+        "NativePaperRiskRepository._retire_accounted_work",
+        "NativePaperRiskRepository.capture_source_async",
+        "NativePaperRiskRepository.close",
+        "_make_native_paper_issuer"
+      ],
+      "added_nodes": [
+        "NativePaperBackend.configuration_observation",
+        "NativePaperRiskRepository.bind_configuration",
+        "NativePaperRiskRepository.pending_configuration_work"
+      ]
+    },
+    "src/trader/risk/memory_store.py": {
+      "sha256": "53395a0805e936def864f822c40711913b606a183d5fe9dd3f26a402751c1655",
+      "old_nodes": 121,
+      "old_exact_nodes": 118,
+      "changed_original_nodes": [
+        "NativeRiskRepository",
+        "NativeRiskRepository._paper_configurations",
+        "NativeRiskRepository.paper_configuration"
+      ],
+      "added_nodes": []
+    },
+    "src/trader/risk/inputs.py": {
+      "sha256": "a46ac64cc2b78441bf8bc38ebd25249af4dbc8c5c8c3f1fdd602f4e05d03d3d3",
+      "old_nodes": 114,
+      "old_exact_nodes": 112,
+      "changed_original_nodes": [
+        "RiskCollector",
+        "RiskCollector._fee_model"
+      ],
+      "added_nodes": []
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "f5c6d6de434fad729fbbc68e55102b0af2866dcd66486a97f8e57f1f4660ecf6",
+      "old_nodes": 118,
+      "old_exact_nodes": 117,
+      "changed_original_nodes": [
+        "_make_configuration_reader"
+      ],
+      "added_nodes": []
+    },
+    "src/trader/store/repos/paper.py": {
+      "sha256": "323a7206b3f3e9c7239ee41be8a385c4f6723ad6bc790a87f4adbded1d4a173f",
+      "old_nodes": 57,
+      "old_exact_nodes": 46,
+      "changed_original_nodes": [
+        "PaperRepository",
+        "PaperRepository.__init__",
+        "PaperRepository.native_binding",
+        "PaperRepository._current_native_work",
+        "PaperRepository._verify_native_commit",
+        "PaperRepository._verify_native_return",
+        "PaperRepository._retire_native_commit",
+        "PaperRepository._publish_native_decision",
+        "PaperRepository._capture_native_work",
+        "PaperRepository._reset",
+        "PaperRepository._consume"
+      ],
+      "added_nodes": [
+        "PaperRepository._configuration_event",
+        "PaperRepository._configuration_read_observation",
+        "PaperRepository._publish_native_configuration",
+        "PaperRepository._verify_configuration_commit"
+      ]
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "sha256": "cf34a8dfba891f4fd553c432428cca5f206c5cf2570d766289ab788ca2594734",
+      "old_nodes": 33,
+      "old_exact_nodes": 32,
+      "changed_original_nodes": [
+        "PaperRiskRepository"
+      ],
+      "added_nodes": [
+        "PaperConfigurationEvent",
+        "PaperConfigurationEvent.activation",
+        "PaperConfigurationEvent.closed_activation",
+        "PaperConfigurationEvent.from_bytes",
+        "PaperConfigurationEvent.to_bytes",
+        "PaperConfigurationPublication",
+        "PaperConfigurationPublication.activation",
+        "PaperRiskRepository._configuration_origins",
+        "PaperRiskRepository.configuration_origins",
+        "PaperRiskRepository.publish_configuration_pending",
+        "PaperRiskRepository.verify_configuration"
+      ]
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "sha256": "aa6cb399c315286bcaded884b25fae9068effeee84a6e868de0b85bbb06e2028",
+      "old_nodes": 17,
+      "old_exact_nodes": 9,
+      "changed_original_nodes": [
+        "NativePaperRuntime",
+        "NativePaperRuntime.__init__",
+        "NativePaperRuntime._retain",
+        "NativePaperRuntime.require_current_metadata",
+        "NativePaperRuntime.start",
+        "NativePaperRuntime._observe",
+        "NativePaperRuntime._withdraw",
+        "NativePaperRuntime._retire"
+      ],
+      "added_nodes": [
+        "NativePaperRuntime._publish_configuration",
+        "NativePaperRuntime.require_configuration_store",
+        "NativePaperRuntime.require_opened_configuration_store",
+        "_StoreOpenRequest",
+        "_StorePaperOrigin",
+        "_make_store_paper_origin"
+      ]
+    },
+    "tests/unit/service/test_paper_configuration.py": {
+      "sha256": "f72cda52fe37d2634f99b54063a408e4f4d04fde1d881c8c99c6531d8c1d5397",
+      "old_nodes": 0,
+      "old_exact_nodes": 0,
+      "changed_original_nodes": [],
+      "added_nodes": [
+        "_activation_data",
+        "test_native_activation_event_is_distinct_and_cannot_mint_original_risk_step",
+        "test_native_activation_refuses_extra_fields_at_each_original_nesting",
+        "test_native_activation_rejects_foreign_or_incoherent_data",
+        "test_native_activation_roundtrip_retains_original_default_origins_without_virtual_genesis",
+        "test_native_risk_input_codec_refuses_untagged_or_foreign_leaf_values"
+      ]
+    },
+    "tests/unit/risk/test_paper_native_issuer.py": {
+      "sha256": "c32cd7453277362c9c89a152be6f728eb759b6c9cc240117efb92316c58b3fff",
+      "old_nodes": 32,
+      "old_exact_nodes": 32,
+      "changed_original_nodes": [],
+      "added_nodes": []
+    },
+    "tests/unit/service/test_paper_runtime.py": {
+      "sha256": "2f1a12fd5015d6e5ae87a00a8bb604ae63bf46a322ccd6500d041d43acae5ca9",
+      "old_nodes": 31,
+      "old_exact_nodes": 31,
+      "changed_original_nodes": [],
+      "added_nodes": [
+        "_DeclaredPublicClock",
+        "_DeclaredPublicClock.__init__",
+        "_DeclaredPublicClock.server_time_ms",
+        "_declared_different_financial_fee",
+        "_existing_financial_store",
+        "test_cancelled_store_open_keeps_original_pending_worker_until_actual_reap",
+        "test_configuration_actual_full_survives_observer_loss_without_active_permission",
+        "test_copied_runtime_cannot_donate_genuine_store_open_origin",
+        "test_legacy_direct_paper_runtime_cannot_donate_a_store_link",
+        "test_native_configuration_fee_mismatch_rolls_back_and_keeps_initial_failure_fatal",
+        "test_native_configuration_full_activation_and_same_task_source_read",
+        "test_store_open_runtime_retains_original_public_result_and_one_startup"
+      ]
+    },
+    "tests/unit/store/test_e4_paper.py": {
+      "sha256": "31e5db1352ba6e6923f425fecf0b8461b86e78157ded38afa6fd080dd96de95b",
+      "old_nodes": 10,
+      "old_exact_nodes": 10,
+      "changed_original_nodes": [],
+      "added_nodes": []
+    }
+  },
+  "independent_legacy_math_inverses": {
+    "src/trader_domain/paper_config.py": {
+      "all_original_functions_classes_exact": 70
+    },
+    "src/trader/risk/paper_config.py": {
+      "all_original_functions_classes_exact": 74
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "all_original_methods_exact": 29,
+      "original_risk_event_class_fields_validators_exact": true
+    },
+    "src/trader/risk/memory_store.py": {
+      "all_original_methods_exact_after_only_protocol_annotation_inverse": 93
+    },
+    "src/trader/risk/inputs.py": {
+      "all_original_methods_exact_after_native_fee_branch_inverse": 89
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "all_original_methods_exact_after_native_reader_branch_inverse": 115
+    },
+    "src/trader/store/repos/paper.py": {
+      "whole_original_decision_FULL_algorithm_exact_after_added_cfg_checks_inverse": true,
+      "whole_original_financial_Source2_body_exact_after_optional_cfg_observation_inverse": true
+    }
+  },
+  "fixed_original_callback_matrix": {
+    "source_operations": [
+      "restore_native_risk",
+      "_publish_native_decision",
+      "_bind_native_owner",
+      "_verify_native_owner",
+      "_current_native_work",
+      "_capture_native_work",
+      "_verify_native_commit",
+      "_retire_native_commit",
+      "_verify_native_return",
+      "_configuration_read_observation"
+    ],
+    "source_binding": {
+      "methods": [
+        "restore_native_risk",
+        "_publish_native_decision",
+        "_bind_native_owner",
+        "_verify_native_owner",
+        "_current_native_work",
+        "_capture_native_work",
+        "_verify_native_commit",
+        "_retire_native_commit",
+        "_verify_native_return",
+        "_configuration_read_observation"
+      ],
+      "originals": [
+        "restore_native_risk",
+        "_publish_native_decision",
+        "_bind_native_owner",
+        "_verify_native_owner",
+        "_current_native_work",
+        "_capture_native_work",
+        "_verify_native_commit",
+        "_retire_native_commit",
+        "_verify_native_return",
+        "_configuration_read_observation"
+      ]
+    },
+    "backend_fields": [
+      "_restore",
+      "_publish",
+      "_bind",
+      "_verify",
+      "_current",
+      "_capture",
+      "_committed",
+      "_retire",
+      "_returned",
+      "_configuration_read"
+    ],
+    "constructor_count": 10,
+    "strict_current_guard_count": 10,
+    "all_name_and_order_parity": true
+  },
+  "old_test_inputs": {
+    "native_issuer_whole_bytes_exact": true,
+    "e4_paper_whole_bytes_exact": true,
+    "all_original_runtime_test_helpers_AST_exact": 29
+  },
+  "source_anchors": {
+    "src/trader/sys/service/paper_configuration.py::NativePaperConfiguration.check_capture": {
+      "line": 143,
+      "end_line": 163,
+      "ast_sha256": "9ff4f86a476350faab58feb8a94b6feeee251fcde043b671c8f84a1050d0ab32"
+    },
+    "src/trader/sys/service/paper_configuration.py::NativePaperConfiguration.close": {
+      "line": 237,
+      "end_line": 239,
+      "ast_sha256": "3e4215c4e5a05fc42684ac32e3d14736e0dc4a44c109aa9450cb908503030d5a"
+    },
+    "src/trader/risk/paper_config.py::NativePaperConfigurationOwner._current": {
+      "line": 2400,
+      "end_line": 2414,
+      "ast_sha256": "289fef428e9edc09d707b4e41ea2d9657be8251bc919d927a1ae7dad02c95273"
+    },
+    "src/trader/risk/paper_config.py::NativePaperConfigurationOwner._account_physical": {
+      "line": 2489,
+      "end_line": 2503,
+      "ast_sha256": "841b412c5d6f110fb98279a6029c806bd682b2b7c6124345c3adee3c73cf8fcc"
+    },
+    "src/trader/risk/paper_config.py::NativePaperConfigurationOwner.activate_initial_async": {
+      "line": 2505,
+      "end_line": 2559,
+      "ast_sha256": "39c9f9382970fcfef2ce117e768aedabdd9ee775219e4b6da8ac61e5481eae3e"
+    },
+    "src/trader/risk/paper_config.py::NativePaperConfigurationOwner.observe_native_read": {
+      "line": 2575,
+      "end_line": 2606,
+      "ast_sha256": "668e64f69f959fe301792f47b6905ca4e0ca253eb690dacc3e0b287ac337686f"
+    },
+    "src/trader/risk/native_paper.py::NativePaperBackend.publish": {
+      "line": 838,
+      "end_line": 849,
+      "ast_sha256": "fd7c4074c93d3b56525e40bbff129a2369878cf6cf37b683ca3a2a25cd8b2225"
+    },
+    "src/trader/risk/native_paper.py::NativePaperPublisher.check": {
+      "line": 922,
+      "end_line": 959,
+      "ast_sha256": "6c031657bef0fa4cf657e37e9b3e1836facc0980f3a505a8bff84c7941870bfc"
+    },
+    "src/trader/risk/native_paper.py::NativePaperRiskRepository.capture_source_async": {
+      "line": 1586,
+      "end_line": 1614,
+      "ast_sha256": "9727f2951ce38c999a73d668b4c172b2ae46571f9e2f46b505e05d8aa3b667eb"
+    },
+    "src/trader/store/repos/paper.py::PaperRepository._verify_configuration_commit": {
+      "line": 567,
+      "end_line": 586,
+      "ast_sha256": "8dea9484421e2595df9a2382032c4ed454512ebc3f92948dcf0d91470216b5df"
+    },
+    "src/trader/store/repos/paper.py::PaperRepository._publish_native_configuration": {
+      "line": 588,
+      "end_line": 684,
+      "ast_sha256": "4f95ea6dc366bf34f9b11211504ed84b86e7cc93ef04f5e126921a91b2fe33b0"
+    },
+    "src/trader/store/repos/paper.py::PaperRepository._publish_native_decision": {
+      "line": 686,
+      "end_line": 827,
+      "ast_sha256": "e5dd3d8d01613a52fec266f574192da85a605a37abfe0b3f6d6a6fac6f06d36e"
+    },
+    "src/trader/store/repos/paper.py::PaperRepository._capture_native_work": {
+      "line": 829,
+      "end_line": 891,
+      "ast_sha256": "dd756a203234853e023b4f06464dbb8c34050c529074fef8f3c2d0d18d2d0c59"
+    },
+    "src/trader/sys/service/paper_runtime.py::NativePaperRuntime.require_current_metadata": {
+      "line": 225,
+      "end_line": 258,
+      "ast_sha256": "4da8ed629b7e20319ff4450dc8cf7a42f529b99fb5dfd04b74e39929cfe661a6"
+    },
+    "src/trader/sys/service/paper_runtime.py::NativePaperRuntime._publish_configuration": {
+      "line": 466,
+      "end_line": 488,
+      "ast_sha256": "cae850149fcbf83c7dc046703da844ebd9bde8f19b9fd41f707a29f1238d9656"
+    },
+    "tests/unit/service/test_paper_runtime.py::_existing_financial_store": {
+      "line": 1170,
+      "end_line": 1224,
+      "ast_sha256": "1e8a0cdf894d8baa85ac9500e917003a24acaac6378a9d773ba69972a2523a09"
+    },
+    "tests/unit/service/test_paper_runtime.py::test_native_configuration_full_activation_and_same_task_source_read": {
+      "line": 1387,
+      "end_line": 1539,
+      "ast_sha256": "d2a95b11120d739979bf5639eef9c7cd9d018b156e898a21bf449bb35c33a294"
+    }
+  },
+  "qualified_edges": [
+    "Actual paired Store open result is registered only after original public constructor return; weak origin registry rejects copied Runtime/source. Actual Core owner/Clock/generation/audit/config rows and original compiler once are retained; no donated Settings/history/constructor authority, no second Memory account/virtual genesis.",
+    "Compiler runs on the original Runtime retained worker through original startup_call with no event-loop Writer wait/new pool; repository.capture invokes original WriterThread.call inline on its real owning thread. Core generation double-read/source2 pre/post observation is off-loop and bounded by the original work deadline; historical prefix uses original same-owner startup loan.",
+    "Closed current source capsule/class/functions/actual constructor registry and strict same-name/order ten callback matrix independently checked. Original nine callbacks remain, additive configuration read callback is included across source/issuer/constructor/metadata guard; no generic registration latch or callback factory donation.",
+    "Source/Owner construction and observation data preserve exact actual root/epoch/task and immutable record/deadline; weak Task value contains no Task/Work/Runtime/Source field. Real native GC/current/foreign/expiry/config-change controls authored but UNRUN; no production GC assertion from source shape alone.",
+    "Distinct original paper.db FULL configuration activation/outbox record binds original risk/economic genesis/publication/cut/policy and Core history coordinate. Exact selected fee matches all native financial instruments; original risk event fields and math/Domain encodings preserved, current configured risk selection persists original finite inputs rather than derived EWMA float.",
+    "Actual post-FULL registry receipt and historical accounting precede optional current-generation postcheck; physical truth survives original observer cancellation/expiry/close. No across-Core/paper.db atomicity claim. Original explicit initial activation failure stays fatal and retains unconfirmed work debt.",
+    "Actual nonduplicate risk-increasing executable preconditions add original anchored V3 selected risk controls/method/limits/funding and complete fee model checks before effect, with original generation checks before and after FULL. Inverting only added native CFG checks yields exact original decision/FULL algorithm and original financial Source2 method; duplicate/reduction/protection/nonexecutable algorithm remains original within changed input qualification/native debt.",
+    "Generic optional cfg-generation uncertainty normally returns valid financial Source2 without ACTIVE association; local source-close path contradicts that at observe_native_read and is OPEN1. New wrong-genuine-CFG-work backend join is conditional OPEN2; original normal publisher swap fence is explicitly retained."
+  ],
+  "meaningful_controls_read": [
+    "Whole new service codec/loader DATA scope: original compiler/selection/clock/origins roundtrip and extra/foreign/coercion guards; no DATA activation permission",
+    "Real Store public-open/one-startup, copied Runtime/source refusal, direct legacy cannot donate Store, actual held Writer cancellation and physical reap",
+    "Real SystemClock/full native cfg activation/financial source return, same task and foreign task, fresh read renewal, GC, expiry, unrelated audit growth vsactual cfg DML, fee/StageA binding",
+    "Actual native FULL already committed then original cancellation/expiry/clock restriction, historical activation/accounting retained independently, original owned resources reaped",
+    "Actual pre-GENESIS deliberately different declared fee derived by original financial algorithm, exact fee mismatch rollback and original fatal initial activation/error identity/debt retained",
+    "Original whole native issuer77/previous loader20/new4 declared counts ALL_UNRUN; unchanged AST/bytes do not count as unchanged dependency behavior or runtime acceptance"
+  ],
+  "findings": [
+    {
+      "id": "NP-CFG-OPTIONAL-READ-01",
+      "severity": "HIGH",
+      "status": "OPEN_SOURCE_CONTRACT_FINDING_NATIVE_CAUSE_UNRUN",
+      "title": "A local optional configuration-source close converts a truthful financial Source2 read into repository withdrawal",
+      "trace": [
+        "NativePaperConfiguration.close only sets its local _closed field; Runtime/repository/backend remain alive.",
+        "PaperRepository._capture_native_work optional cfg check_generation catches PaperConfigurationUnavailable before/after original actual SQL read and records no cfg scope, while storing the genuine financial return.",
+        "NativePaperRiskRepository.capture_source_async1605 unconditionally calls configured.observe_native_read after the genuine return/current-work checks.",
+        "observe_native_read2578 calls self._current BEFORE record/proofNone absence checks; closed original config source fails check_capture through that call.",
+        "capture_source_async1610 catches that optional-cfg exception as BaseException, sets repository._closed=True and does not return the already truthful financial Source2."
+      ],
+      "contract": "Root confirmed optional READ must remain financially truthful; only explicit initial activation keeps the original fatal policy. Missing optional cfg proof must not grant ACTIVE, nor destroy valid financial read.",
+      "next": "Root relayed TEST-ONLY actual closed configuration source +fresh native financial read causal control; run alongside UNRUN actual positive. No product remedy before actual original native cause."
+    },
+    {
+      "id": "NP-CFG-FOREIGN-WORK-02",
+      "severity": "HIGH",
+      "status": "OPEN_CONDITIONAL_SOURCE_CUSTODY_FINDING_NATIVE_CAUSE_UNRUN",
+      "title": "The new CFG backend/Store entry authenticates both sides but does not join issued work to this backend/root before FULL",
+      "trace": [
+        "NativePaperBackend.publish838-849 checks work.current and this backend metadata independently, then dispatches original bound Store entry without work._backend is self.",
+        "The original NativePaperWork Store branch has work._owner is self._native_owner rejection; the new NativePaperConfigurationWork branch returns directly into _publish_native_configuration before that old guard.",
+        "_publish_native_configuration588-684 validates work's own configuration and this physical Store but only compares semantic risk digest626; no work._owner/self._native_owner or work._backend/self._native_backend identity join is present.",
+        "For two genuine native owners with equal semantic risk root/digest and compatible original selected models, direct real BackendB.publish(actual issued/armed workA) can reach B's FULL under these source predicates.",
+        "The physical receipt is registered in B after FULL667-671, then A's configured accounting calls work._backend(A).verify_physical; original receipt-writer/registry checks can finally refuse AFTER B's configuration event committed, leaving cross-owner accounting debt."
+      ],
+      "correction": "Normal activate_initial_async runtime-backend substitution is blocked by original NativePaperPublisher.check937-938. That normal-entry swap theory is withdrawn. This finding is limited to the backend/Store wrong-genuine-work entry; keep RuntimeA/PubA intact.",
+      "next": "If Root confirms this private/backend API custody contract, author actual two genuine Store/Runtime roots with equal real native digest, obtain actual A issued+armed work during retained activation pause, call B original backend and assert no configuration event/audit/outbox or unaccounted effect on B. Same-owner positive required. No fabricated issued registry/receipt/native READY, and no product fix before measurement.",
+      "limits": "No native acceptance/effect has been observed. Equal-digest fixture prerequisite must be genuinely established; early distinct-digest refusal does not prove this boundary. Existing direct NativeWork contract is used, not a reopened f1d issuer review."
+    },
+    {
+      "id": "NP-CFG-POSITIVE-AUDIT-03",
+      "severity": "HIGH preparation blocker",
+      "status": "OPEN_SOURCE_PREPARATION_DEFECT_BEFORE_NATIVE",
+      "title": "Positive fixture assumes empty Core audit despite actual startup-grade publications",
+      "trace": [
+        "test_native_configuration_full_activation_and_same_task_source_read1419 asserts activation.origins.configuration_audit_sequence == 0.",
+        "Its actual _existing_financial_store opens Core via original open_writer1192 and reopens1220 at the same physical path; original ExecutionStoreRuntime.open_writer317-324 appends SQLITE_STARTUP_GRADE on each open.",
+        "The original config source correctly captures AuditLog.verify head even when actual config rows are empty. Zero configured rows is not zero audit sequence."
+      ],
+      "next": "Rule16: capture the actual original NativePaperConfiguration._origin.audit_head before activation and assert exact retained origin/head. Never hardcode a guessed2, erase startup rows or relax provenance. Root relays narrow preparation correction; code6bbd remains immutable review base."
+    }
+  ],
+  "native": "ALL_UNRUN / Docker0 / router0 / no product or test imports/edits",
+  "remaining": [
+    "Actual original native causal controls and necessary baseline before product remedies",
+    "Source-only fixes/review do not establish current input/mutation/whole x86/ARM gates",
+    "Fresh genuine economic PAPER GENESIS, S9/guard/complete Collector/StageA/prepare/default/factory remain OPEN",
+    "No RISK_INCREASING executable/full default/phase5/6/native deployment acceptance inferred",
+    "Root owns canonical HANDOFF publication, source lease/release and native orchestration; keep sealed6bbd review reusable while author test-only amendments proceed"
+  ]
+}

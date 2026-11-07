@@ -1,0 +1,42 @@
+{
+  "status": "SOURCE_WIP_NATIVE_UNRUN",
+  "base": "f1d34c0b6e1a7f74a5f9023a36fa4939ed4d618e",
+  "old_whole_test_nodes_exact": 29,
+  "new_current_cases": 3,
+  "selectors": [
+    "tests/unit/service/test_paper_runtime.py::test_native_configuration_full_activation_and_same_task_source_read",
+    "tests/unit/service/test_paper_runtime.py::test_configuration_actual_full_survives_observer_loss_without_active_permission[cancel]",
+    "tests/unit/service/test_paper_runtime.py::test_configuration_actual_full_survives_observer_loss_without_active_permission[expire]"
+  ],
+  "checks": "changed3 Ruff/format/strict mypy PASS; prior14/import32 qualified for other11 byte-exact inputs",
+  "pins": {
+    "src/trader_domain/paper_config.py": "ebf0fd09e1ef023467623a2d8a02c288c7ec6eabddbd5ce4f739399a58cfb7bf",
+    "src/trader/risk/paper_config.py": "81cc65501d688fc69a429a8929b1386d6a5dfe315a96477a14df40abcb484475",
+    "src/trader/risk/native_paper.py": "b6396b82b0ab64e57e9774d80a0239dbd525280b2fce37abca36b54cd2d74752",
+    "src/trader/store/repos/paper.py": "00de32052223be454666d2bd9d949c6bfc58d1be315fff52d004e3a064a44879",
+    "src/trader/store/repos/paper_risk.py": "cf34a8dfba891f4fd553c432428cca5f206c5cf2570d766289ab788ca2594734",
+    "src/trader/sys/service/paper_configuration.py": "a9c49afd4b90cf14050bf592886f615bfce2d938756f6b8671b669f3d81db0b4",
+    "src/trader/sys/service/paper_runtime.py": "aa6cb399c315286bcaded884b25fae9068effeee84a6e868de0b85bbb06e2028",
+    "src/trader/risk/inputs.py": "a46ac64cc2b78441bf8bc38ebd25249af4dbc8c5c8c3f1fdd602f4e05d03d3d3",
+    "src/trader/risk/memory_store.py": "53395a0805e936def864f822c40711913b606a183d5fe9dd3f26a402751c1655",
+    "src/trader/admin/ctl/market_source.py": "f5c6d6de434fad729fbbc68e55102b0af2866dcd66486a97f8e57f1f4660ecf6",
+    "tests/unit/service/test_paper_configuration.py": "f72cda52fe37d2634f99b54063a408e4f4d04fde1d881c8c99c6531d8c1d5397",
+    "tests/unit/service/test_paper_runtime.py": "00d197f6a5281908b0677525ee72be5485f02a0a4e726386ffa984625d654359",
+    "tests/unit/risk/test_paper_native_issuer.py": "c32cd7453277362c9c89a152be6f728eb759b6c9cc240117efb92316c58b3fff",
+    "tests/unit/store/test_e4_paper.py": "31e5db1352ba6e6923f425fecf0b8461b86e78157ded38afa6fd080dd96de95b"
+  },
+  "contract": [
+    "distinct original SAME-paper FULL activation; no risk/economic event change",
+    "original duplicate lookup preserves no-new-effect behavior",
+    "exact issued-work/task-root original V3 replay fee/risk association and pre/post Core-generation checks",
+    "optional cfg READ uncertainty omits association while financial return remains truthful",
+    "explicit initial activation failure retains original Runtime fatal withdrawal policy",
+    "native3 authored using real Store/clock/controller/Writer and existing actual FULL pause; all UNRUN"
+  ],
+  "remaining": [
+    "policy-fee mismatch native control",
+    "actual complete Collector/StageA/guard/S9/default producers",
+    "integrated current source/native/whole gates"
+  ],
+  "native_runs": 0
+}

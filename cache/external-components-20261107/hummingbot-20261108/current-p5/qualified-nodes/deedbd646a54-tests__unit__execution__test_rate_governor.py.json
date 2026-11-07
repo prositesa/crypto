@@ -1,0 +1,42 @@
+{
+  "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+  "path": "tests/unit/execution/test_rate_governor.py",
+  "file_sha256": "cdfc2e4aef84b09ca9fa72c9fd50dabe88e18047e152005a7c9b51e6f6fbbba3",
+  "nodes": [
+    {
+      "name": "test_venue_weight_pools_are_independent",
+      "start": 77,
+      "end": 87,
+      "ast_sha256": "312e8e6a317e135c4f7aa3e50e30957e09e6abd3128b8ae08037cf5a65b53318",
+      "source": "def test_venue_weight_pools_are_independent() -> None:\n    governor, _ = make_governor()\n    governor.admit(VenueId.BINANCE, Lane.EXEC, 5, counts_as_order=False)\n    with pytest.raises(BudgetRefusal) as refused:\n        governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)\n    assert refused.value.reason is RefusalReason.WEIGHT_CAP\n    governor.admit(VenueId.BYBIT, Lane.EXEC, 1, counts_as_order=False)\n    assert governor.snapshot(VenueId.BINANCE).weight.own_in_window == 5\n    assert governor.snapshot(VenueId.BYBIT).weight.own_in_window == 1\n    assert governor.snapshot(VenueId.BINANCE).open_tickets == 1\n    assert governor.snapshot(VenueId.BYBIT).open_tickets == 1"
+    },
+    {
+      "name": "test_weight_refund_restores_capacity_once",
+      "start": 90,
+      "end": 101,
+      "ast_sha256": "de89cf3c5c3a3e82523046e986b0ee6fc33550510385f9f5648a621eed9e2782",
+      "source": "def test_weight_refund_restores_capacity_once() -> None:\n    governor, _ = make_governor((VenueId.BINANCE,))\n    first = governor.admit(VenueId.BINANCE, Lane.EXEC, 5, counts_as_order=False)\n    with pytest.raises(BudgetRefusal):\n        governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)\n    governor.refund(first)\n    second = governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)\n    governor.refund(second)\n    with pytest.raises(ValueError, match=\"consumed\"):\n        governor.refund(second)\n    assert governor.snapshot(VenueId.BINANCE).weight.own_in_window == 0\n    assert governor.snapshot(VenueId.BINANCE).open_tickets == 0"
+    },
+    {
+      "name": "test_order_cap_rolls_back_weight_admission",
+      "start": 104,
+      "end": 119,
+      "ast_sha256": "9ed149aace5255563f4414ca8abdbb41bb830733ad9017e15ac5e73c0bbdb41f",
+      "source": "def test_order_cap_rolls_back_weight_admission() -> None:\n    governor, _ = make_governor((VenueId.BINANCE,))\n    first = governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=True)\n    with pytest.raises(BudgetRefusal) as refused:\n        governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=True)\n    assert refused.value.reason is RefusalReason.WEIGHT_CAP\n    snapshot = governor.snapshot(VenueId.BINANCE)\n    assert snapshot.weight.own_in_window == 1\n    assert snapshot.orders_used_estimate == 1\n    assert snapshot.open_tickets == 1\n    governor.refund(first)\n    governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=True)\n    snapshot = governor.snapshot(VenueId.BINANCE)\n    assert snapshot.weight.own_in_window == 1\n    assert snapshot.orders_used_estimate == 1\n    assert snapshot.open_tickets == 1"
+    },
+    {
+      "name": "test_429_protects_only_and_418_stops_everything",
+      "start": 122,
+      "end": 143,
+      "ast_sha256": "0b848d9c020e2611b50a56df94be5b39bd9e60c2c516196f50393f288db803e5",
+      "source": "def test_429_protects_only_and_418_stops_everything() -> None:\n    governor, clock = make_governor((VenueId.BINANCE,))\n    governor.record_throttle(VenueId.BINANCE, 429, 30)\n    with pytest.raises(BudgetRefusal) as refused:\n        governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)\n    assert refused.value.reason is RefusalReason.THROTTLE_ACTIVE\n    governor.admit(VenueId.BINANCE, Lane.PROTECT, 1, counts_as_order=True)\n    governor.admit(VenueId.BINANCE, Lane.PROTECT, 0, counts_as_order=True)\n    snapshot = governor.snapshot(VenueId.BINANCE)\n    assert snapshot.weight.own_in_window == 1\n    assert snapshot.orders_used_estimate == 2\n    assert snapshot.open_tickets == 2\n    governor.record_throttle(VenueId.BINANCE, 418, 120)\n    with pytest.raises(BudgetRefusal) as refused:\n        governor.admit(VenueId.BINANCE, Lane.PROTECT, 0, counts_as_order=True)\n    assert refused.value.reason is RefusalReason.BAN_ACTIVE\n    with pytest.raises(BudgetRefusal):\n        governor.admit(VenueId.BINANCE, Lane.EXEC, 1, counts_as_order=False)\n    clock.advance_ns(120 * NS_PER_S)\n    governor.admit(VenueId.BINANCE, Lane.PROTECT, 0, counts_as_order=True)\n    assert governor.snapshot(VenueId.BINANCE).weight.own_in_window == 0\n    assert governor.snapshot(VenueId.BINANCE).open_tickets == 3"
+    },
+    {
+      "name": "test_core_reduce_pools_are_per_venue_and_need_weight_bearing_protect",
+      "start": 313,
+      "end": 324,
+      "ast_sha256": "04d299ec4df037de6795b230ce58e42d6897391ab7f5aa65e667a917392bf00d",
+      "source": "def test_core_reduce_pools_are_per_venue_and_need_weight_bearing_protect() -> None:\n    governor, _ = make_governor((VenueId.BINANCE, VenueId.BYBIT))\n    governor.admit(VenueId.BINANCE, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)\n    governor.admit(VenueId.BYBIT, Lane.PROTECT, 300, counts_as_order=False, core_reduce=True)\n    for lane, weight, flag in (\n        (Lane.EXEC, 1, True),\n        (Lane.PROTECT, 0, True),\n        (Lane.PROTECT, 1, cast(\"bool\", 1)),\n    ):\n        with pytest.raises(ValueError, match=r\"CORE_REDUCE|order accounting\"):\n            governor.admit(VenueId.BYBIT, lane, weight, counts_as_order=False, core_reduce=flag)\n    assert governor.snapshot(VenueId.BYBIT).open_tickets == 1"
+    }
+  ]
+}

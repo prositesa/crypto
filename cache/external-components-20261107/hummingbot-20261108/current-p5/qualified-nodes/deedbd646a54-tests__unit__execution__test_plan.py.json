@@ -1,0 +1,35 @@
+{
+  "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+  "path": "tests/unit/execution/test_plan.py",
+  "file_sha256": "342321f2b1ec9f231ac15d890ff554ee929845b66bb3dbd0e4c4801ee6e969ff",
+  "nodes": [
+    {
+      "name": "test_price_cap_rounds_inward_and_refuses_opposite_price_outside_it",
+      "start": 170,
+      "end": 177,
+      "ast_sha256": "1ab6c87f5bd28c6636f156b8d01d38c34e4f6ed4605b53ceb9df7583197a9138",
+      "source": "def test_price_cap_rounds_inward_and_refuses_opposite_price_outside_it() -> None:\n    spec = make_spec()\n\n    assert plan.cap_price(Side.BUY, D(100), D(15), spec) == D(\"100.1\")\n    assert plan.cap_price(Side.SELL, D(100), D(15), spec) == D(\"99.9\")\n    native = approval()\n    result = plan.plan_dispatch(native, spec, replace(facts(native), best_opposite=D(90_000)))\n    assert result == plan.Refusal(RiskCode.EXCESSIVE_SLIPPAGE)"
+    },
+    {
+      "name": "test_limit_entry_filters_refuse_below_minimum_and_accept_the_exact_bound",
+      "start": 310,
+      "end": 335,
+      "ast_sha256": "3db8b18de154fa4c152c82a09958079825cc22fadc6b51af681a7745c443dbac",
+      "source": "@pytest.mark.parametrize(\n    (\"field\", \"delta\", \"allowed\"),\n    [\n        (\"min_notional\", D(1), False),\n        (\"min_notional\", D(0), True),\n        (\"min_qty\", D(\"0.001\"), False),\n        (\"min_qty\", D(0), True),\n        (\"max_qty\", D(\"-0.001\"), False),\n        (\"max_qty\", D(0), True),\n    ],\n)\ndef test_limit_entry_filters_refuse_below_minimum_and_accept_the_exact_bound(\n    field: str, delta: Decimal, allowed: bool\n) -> None:\n    native = approval()\n    assert native.entry_price is not None\n    base = make_spec()\n    # The IOC entry is planned at its own entry price (82760.00), so the notional is exact.\n    bound = native.quantity * native.entry_price if field == \"min_notional\" else native.quantity\n    spec = base.model_copy(update={field: bound + delta})\n    result = plan.plan_dispatch(native, spec, facts(native))\n    if allowed:\n        assert isinstance(result, plan.DispatchPlan)\n        assert result.request.price == native.entry_price\n    else:\n        assert result == plan.Refusal(RiskCode.SIZE_BELOW_MINIMUM)"
+    },
+    {
+      "name": "test_limit_entry_uses_limit_filters_not_market_lot_size",
+      "start": 338,
+      "end": 341,
+      "ast_sha256": "932cd8e12718effc3a0e05c47642b5666aad305c9ca0eeb556f9b8d797db5ed6",
+      "source": "def test_limit_entry_uses_limit_filters_not_market_lot_size() -> None:\n    native = approval()\n    spec = make_spec().model_copy(update={\"market_max_qty\": native.quantity - D(\"0.001\")})\n    assert isinstance(plan.plan_dispatch(native, spec, facts(native)), plan.DispatchPlan)"
+    },
+    {
+      "name": "test_seven_captured_contract_filter_and_identity_plan_goldens",
+      "start": 372,
+      "end": 420,
+      "ast_sha256": "e3b33b76c586ffe3f5087d60c48edbc9d9ece7e4388cddfe406006b837103fc8",
+      "source": "@pytest.mark.parametrize(\n    (\"label\", \"symbol\"),\n    [\n        (\"fapi\", \"BTCUSDT\"),\n        (\"fapi\", \"BTCUSDC\"),\n        (\"fapi\", \"BTCUSDT_261225\"),\n        (\"fapi\", \"TSLAUSDT\"),\n        (\"fapi\", \"XAUUSDT\"),\n        (\"dapi\", \"BTCUSD_PERP\"),\n        (\"dapi\", \"BTCUSD_261225\"),\n    ],\n)\ndef test_seven_captured_contract_filter_and_identity_plan_goldens(label: str, symbol: str) -> None:\n    # Exact P4 R3 tracked captures of 2026-10-15, without re-fetch/rebuild.\n    spec = captured_spec(symbol)\n    assert spec.venue is (ContractVenue.USD_M if label == \"fapi\" else ContractVenue.COIN_M)\n    original = approval()\n    price = D(100) if symbol in {\"TSLAUSDT\", \"XAUUSDT\"} else D(100_000)\n    trigger = price * D(\"0.9\")\n    native = ApprovedOrderIntent.model_validate(\n        original.model_copy(\n            update={\n                \"venue\": spec.venue,\n                \"symbol\": symbol,\n                \"family\": spec.family,\n                \"quantity\": D(1),\n                \"quantity_step\": spec.step,\n                \"price_tick\": spec.tick,\n                \"entry_price\": price,\n                \"margin_asset\": spec.margin_asset,\n                \"stop\": original.stop.model_copy(update={\"trigger_price\": trigger}),\n                \"provenance\": original.provenance.model_copy(\n                    update={\"worst_entry_price\": price, \"declared_stop\": trigger}\n                )\n                if original.provenance is not None\n                else None,\n            }\n        )\n    ).sealed()\n    inputs = facts(native)\n    result = plan.plan_dispatch(native, spec, replace(inputs, liquidation_price=price * D(\"0.8\")))\n    assert isinstance(result, plan.DispatchPlan)\n    assert result.request.key.symbol == symbol\n    assert result.request.key.segment is spec.venue\n    assert result.approved.family is spec.family\n    assert result.request.quantity == D(1)\n    assert result.request.price == price\n    assert result.request.tif is Tif.IOC\n    assert result.protection.stop.trigger_price == trigger"
+    }
+  ]
+}

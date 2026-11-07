@@ -1,0 +1,56 @@
+{
+  "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+  "path": "src/trader_domain/exec_machine.py",
+  "file_sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+  "nodes": [
+    {
+      "name": "_local",
+      "start": 343,
+      "end": 384,
+      "ast_sha256": "62063f76745671169b2f9ae147ba679e783fa92269029c65d8d3793218b083f1",
+      "source": "def _local(\n    order: OrderRecord, evidence: LocalEvidence\n) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:\n    _time(evidence.observed_mono_ns)\n    if type(evidence.action) is not LocalAction:\n        raise ValueError(\"E2_INVALID_LOCAL_ACTION\")\n    action = evidence.action\n    if action is LocalAction.TX1_COMMITTED and order.state is None:\n        return replace(order, state=OrderState.CREATED), _effect(EffectKind.HOLD_SYMBOL_LOCK)\n    if (\n        action in {LocalAction.NOT_SENT, LocalAction.RESTART_NO_TX2}\n        and order.state is OrderState.CREATED\n    ):\n        return replace(order, state=OrderState.REJECTED), _effect(\n            EffectKind.INTENT_FAILED, EffectKind.RELEASE_RESERVATION\n        )\n    if action is LocalAction.TX2_COMMITTED and order.state is OrderState.CREATED:\n        if evidence.sent_exchange_ms is None or evidence.acceptance_horizon_mono_ns is None:\n            raise ValueError(\"E2_MISSING_DISPATCH_TIMING\")\n        _time(evidence.sent_exchange_ms)\n        _time(evidence.acceptance_horizon_mono_ns)\n        return replace(\n            order,\n            state=OrderState.SENT,\n            sent_mono_ns=evidence.observed_mono_ns,\n            sent_exchange_ms=evidence.sent_exchange_ms,\n            acceptance_horizon_mono_ns=evidence.acceptance_horizon_mono_ns,\n        ), ()\n    if action is LocalAction.CANCEL_SENT and order.state in {\n        OrderState.ACKED,\n        OrderState.PARTIALLY_FILLED,\n    }:\n        return replace(order, pending_op=PendingOp.CANCEL), ()\n    if action is LocalAction.RESTART_UNRESOLVED and order.state in {\n        OrderState.SENT,\n        OrderState.ACCEPTED_PENDING,\n        OrderState.ACKED,\n        OrderState.PARTIALLY_FILLED,\n        OrderState.UNKNOWN,\n    }:\n        return _uncertain(order)\n    raise ValueError(\"E2_ILLEGAL_LOCAL_TRANSITION\")"
+    },
+    {
+      "name": "_scope",
+      "start": 387,
+      "end": 402,
+      "ast_sha256": "39f06125d007ecf1973660c892cf9c26e1ff2659fb69aebd388080a7f9d717b6",
+      "source": "def _scope[T](order: OrderRecord, evidence: OrderEvidence | ReadObservation[T]) -> None:\n    if (\n        type(evidence.scope) is not VenueScope\n        or type(evidence.key) is not InstrumentKey\n        or type(evidence.family) is not ContractFamily\n        or type(evidence.client_id) is not str\n    ):\n        raise ValueError(\"E2_SCOPE_MISMATCH\")\n    if (evidence.scope, evidence.key, evidence.family, evidence.client_id) != (\n        order.scope,\n        order.key,\n        order.family,\n        order.client_id,\n    ):\n        raise ValueError(\"E2_SCOPE_MISMATCH\")\n    _time(evidence.observed_mono_ns)"
+    },
+    {
+      "name": "_order_snapshot",
+      "start": 411,
+      "end": 425,
+      "ast_sha256": "e2e91d51aa12ffc7d8ad46723e27798566f8c60352617fa32e0d27519a7c5cec",
+      "source": "def _order_snapshot(order: OrderRecord, snapshot: VenueOrder) -> VenueOrder:\n    if type(snapshot) is not VenueOrder:\n        raise ValueError(\"E2_INVALID_SNAPSHOT\")\n    snapshot = VenueOrder.model_validate(snapshot, strict=True)\n    if (snapshot.scope, snapshot.key, snapshot.family) != (order.scope, order.key, order.family):\n        raise ValueError(\"E2_SCOPE_MISMATCH\")\n    if snapshot.client_id is not None and snapshot.client_id != order.client_id:\n        raise ValueError(\"E2_ORDER_IDENTITY_MISMATCH\")\n    if order.order_id is not None and snapshot.order_id != order.order_id:\n        raise ValueError(\"E2_ORDER_IDENTITY_MISMATCH\")\n    if snapshot.client_id is None and order.order_id != snapshot.order_id:\n        raise ValueError(\"E2_UNBOUND_ORDER\")\n    if snapshot.quantity != order.quantity:\n        raise ValueError(\"E2_QUANTITY_MISMATCH\")\n    return snapshot"
+    },
+    {
+      "name": "_native",
+      "start": 437,
+      "end": 473,
+      "ast_sha256": "c9392c29bec3d124a51821ac0a05340d8ba660a0158620a6cacb26f6831d6071",
+      "source": "def _native(order: OrderRecord, evidence: OrderEvidence) -> _Native | None:\n    if evidence.source is EvidenceSource.STREAM:\n        if type(evidence.event) is not OrderEvent or evidence.result is not None:\n            raise ValueError(\"E2_INVALID_STREAM_EVIDENCE\")\n        event = OrderEvent.model_validate(evidence.event, strict=True)\n        if event.stamp.received_mono_ns != evidence.observed_mono_ns:\n            raise ValueError(\"E2_RECEIVER_TIME_MISMATCH\")\n        if (event.stamp.scope, event.key) != (order.scope, order.key):\n            raise ValueError(\"E2_SCOPE_MISMATCH\")\n        if event.client_id is not None and event.client_id != order.client_id:\n            raise ValueError(\"E2_ORDER_IDENTITY_MISMATCH\")\n        if order.order_id is not None and event.order_id != order.order_id:\n            raise ValueError(\"E2_ORDER_IDENTITY_MISMATCH\")\n        if event.client_id is None and event.order_id != order.order_id:\n            raise ValueError(\"E2_UNBOUND_ORDER\")\n        if event.original_quantity is not None and event.original_quantity != order.quantity:\n            raise ValueError(\"E2_QUANTITY_MISMATCH\")\n        return _Native(\n            event.status,\n            event.cumulative_quantity,\n            event.order_id,\n            event.order_trade_time_ms,\n            event.expiry_reason_raw,\n        )\n    if evidence.event is not None or evidence.result is None:\n        raise ValueError(\"E2_INVALID_READ_EVIDENCE\")\n    result = _result(evidence.result)\n    if result.snapshot is None:\n        return None\n    snapshot = _order_snapshot(order, result.snapshot)\n    return _Native(\n        snapshot.status,\n        snapshot.executed_quantity,\n        snapshot.order_id,\n        snapshot.update_time_ms,\n        None,\n    )"
+    },
+    {
+      "name": "_candidate",
+      "start": 488,
+      "end": 506,
+      "ast_sha256": "7ec851eb73cf6c0433b5819fd8f920d5c1ceead0facb3fb77db66f305d69b52d",
+      "source": "def _candidate(order: OrderRecord, native: _Native) -> OrderState:\n    candidate = _STATE_OF[native.status]\n    quantity = native.quantity\n    if (quantity is not None and quantity > order.quantity) or (\n        candidate in {OrderState.ACKED, OrderState.PARTIALLY_FILLED}\n        and order.cumulative_quantity >= order.quantity\n        and quantity != order.quantity\n    ):\n        return OrderState.UNKNOWN\n    if candidate is OrderState.FILLED:\n        return candidate if quantity == order.quantity else OrderState.UNKNOWN\n    if candidate in {OrderState.ACKED, OrderState.PARTIALLY_FILLED}:\n        if quantity is not None and quantity == order.quantity:\n            return OrderState.FILLED\n        if (quantity is not None and quantity > 0) or order.cumulative_quantity > 0:\n            return OrderState.PARTIALLY_FILLED\n        if candidate is OrderState.PARTIALLY_FILLED:\n            return OrderState.UNKNOWN\n    return candidate"
+    },
+    {
+      "name": "_fills",
+      "start": 509,
+      "end": 515,
+      "ast_sha256": "2e9061b18e538d36ee1e465eb7498593fb26ee8262e017d1c434ac8281f279b8",
+      "source": "def _fills(order: OrderRecord, native: _Native) -> tuple[Decimal, tuple[OrderEffect, ...]]:\n    quantity = order.cumulative_quantity\n    if native.quantity is not None and native.quantity > quantity:\n        return native.quantity, (\n            OrderEffect(EffectKind.PROTECT_FILL, _difference(native.quantity, quantity)),\n        )\n    return quantity, ()"
+    },
+    {
+      "name": "_older",
+      "start": 518,
+      "end": 525,
+      "ast_sha256": "92861f68266b4d15fdba06ed5b274debe78f45436e75705bd194cb0055db91c3",
+      "source": "def _older(order: OrderRecord, evidence: OrderEvidence, native: _Native) -> bool:\n    previous, incoming = order.last_exchange_ms, native.exchange_ms\n    if previous is not None and incoming is not None:\n        if incoming != previous:\n            return incoming < previous\n        if order.last_source in _PRIORITY:\n            return _PRIORITY[evidence.source] < _PRIORITY[order.last_source]\n    return False"
+    }
+  ]
+}

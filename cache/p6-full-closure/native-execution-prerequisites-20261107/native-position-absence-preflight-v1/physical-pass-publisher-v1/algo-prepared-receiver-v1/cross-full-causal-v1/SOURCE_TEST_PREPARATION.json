@@ -1,0 +1,86 @@
+{
+  "recorded_utc": "2026-11-07T21:39:51.988466+00:00",
+  "owner": "/root/recon_takeover",
+  "claim_head": "cabe08dff1d6afbf7ad7d31a9d62ce1a8cda8138",
+  "grade": "AUTHORED_ORIGINAL_NATIVE_CAUSAL_CONTROL_UNRUN / STATIC_ONLY",
+  "independent_source_review": "5e3c0933cef4a4d2c5bb1bd152dd0d978cdfd608a26cf8a9379e9f0b72887ef6",
+  "approved_case_proposal": "73c570072fb4392a5bff539b55b08d24ccb48f7ac7647937743bcba3bda44f14",
+  "entire_src_tree_exact016": "882b131f186fae7069cebeb425d1dee34971744b",
+  "product_source_edits": 0,
+  "native_dispatches": 0,
+  "test_before_sha256": "16fc0c0bbdb22fbac2d114e789960a1c5f057ff179a729dd64e13565c51d7c0c",
+  "test_after_sha256": "d22436d6c4f0fc174fd3235ad2d98ea024b5d19b1e8e9d9c9e0f1b7fcc0e0692",
+  "old_whole_module_AST_exact_after_inverse_added_cross_only_code_and_wrapper": true,
+  "existing_functions_changed_only": [
+    "test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion"
+  ],
+  "new_functions_only": [
+    "test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval"
+  ],
+  "existing_sameFULL_param_payload_assertions_held_by_inverse": true,
+  "authored_receiver_cases": 87,
+  "all_cases_native": "UNRUN",
+  "required_pair_exact_selectors": [
+    "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion[chain-none]",
+    "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval"
+  ],
+  "causal_boundary": [
+    "First original actual owner.call/Writer FULL appends original source-read S and original marker M1, exits actual transaction before later second call.",
+    "Second original controlled FULL/Source collector reuses actual S, same pass/hash/financial roots, actual Cover/debt/M2. Dedicated early branch prevents generic negative-fault shortcut.",
+    "A second admission RepositoryConflictError is acceptable only with full original Cover and complete audit/outbox rows unchanged. Actual financial frame and RAM Cover unchanged; no invented installation/effect clear.",
+    "If second FULL commits, original real audit rows prove S<M1<C<P<M2. Original replay must refuse; actual returned chain/marker refs yield readable pytest failure with actual IDs/H/F.",
+    "No error-string guessing, current-boot donation, clock renewal, mock authority, manually rehashed record or outer transaction across both intervals.",
+    "The original SAMEFULL chain/none positive is itself UNRUN and MUST pass alongside this diagnostic before any refusal can qualify the boundary."
+  ],
+  "budgets": "All added owner.call uses existing FUNCTIONAL_JOURNAL_WAIT_MS; real Source._budget inherits actual native_machine_risk same unified journal wait. No timeout-subject literals or old assertions changed.",
+  "source_authoring_static_findings": "Initial new-test long/composite assertions formatted/split before execution; not native/product failures.",
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "tests/unit/service/test_native_recon_algo_receiver.py"
+      ],
+      "exit_code": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-position-absence-preflight-v1\\physical-pass-publisher-v1\\algo-prepared-receiver-v1\\cross-full-causal-v1\\STATIC_0.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/service/test_native_recon_algo_receiver.py"
+      ],
+      "exit_code": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-position-absence-preflight-v1\\physical-pass-publisher-v1\\algo-prepared-receiver-v1\\cross-full-causal-v1\\STATIC_1.log",
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "tests/unit/service/test_native_recon_algo_receiver.py"
+      ],
+      "exit_code": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-position-absence-preflight-v1\\physical-pass-publisher-v1\\algo-prepared-receiver-v1\\cross-full-causal-v1\\STATIC_2.log",
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    },
+    {
+      "command": [
+        "C:/Python314/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\check_async_fixture_loops.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime",
+        "tests/unit/service/test_native_recon_algo_receiver.py"
+      ],
+      "exit_code": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-position-absence-preflight-v1\\physical-pass-publisher-v1\\algo-prepared-receiver-v1\\cross-full-causal-v1\\STATIC_3.log",
+      "sha256": "78d0d0d144562339b52b5e413414d8dc51a8814fe29cc0dc23dd814bd3014bd9"
+    }
+  ],
+  "next": "Commit WIP + exactclean default pregate, send frozen pair/head/input proof to Root official native dispatch. No production remedy until actual original native cause; independent review still source-only OPEN1."
+}

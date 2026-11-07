@@ -1,0 +1,28 @@
+{
+  "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+  "path": "tests/unit/risk/test_paper_fee_model.py",
+  "file_sha256": "53b24b706c15f4b4d2a1094bb94138eb4ef20125721d8e7b8379aacb7e017b40",
+  "nodes": [
+    {
+      "name": "test_pair_absent_none_age_stays_closed_without_a_default_or_model_fallback",
+      "start": 206,
+      "end": 215,
+      "ast_sha256": "ab07d08e82765bdb89ad7bedfda567123e97c2ab0f8bd5c38c38533d724193e5",
+      "source": "def test_pair_absent_none_age_stays_closed_without_a_default_or_model_fallback() -> None:\n    case = _legacy_case()\n    assert evaluate(*case).approval is not None\n    assert case[5].gate_policy is not None\n    absent = replace(case[5], gate_policy=replace(case[5].gate_policy, fee_max_age_ns=None))\n    answer = evaluate(*case[:5], absent)\n    assert answer.verdict.decision is VerdictDecision.REJECTED\n    assert RiskCode.CALC_FAILURE in answer.verdict.reason_codes\n    assert answer.approval is None\n    assert answer.protection_approval is None"
+    },
+    {
+      "name": "test_nonzero_declared_model_rates_remain_real_math_operands",
+      "start": 232,
+      "end": 244,
+      "ast_sha256": "e5d2a466d41828fd6fe3a70b69f21f3b803165cde9cb20a2ff2e340c6c928878",
+      "source": "def test_nonzero_declared_model_rates_remain_real_math_operands() -> None:\n    zero = _model_case()\n    charged = _model_case(nonzero=True)\n    answer = evaluate(*charged)\n    assert answer.approval is not None\n    assert verify_approval(*charged, answer)\n    assert charged[5].policy_hash != zero[5].policy_hash\n    zero_answer = evaluate(*zero)\n    assert zero_answer.approval is not None\n    assert answer.approval.quantity == zero_answer.approval.quantity\n    assert answer.verdict.max_loss_fraction is not None\n    assert zero_answer.verdict.max_loss_fraction is not None\n    assert answer.verdict.max_loss_fraction > zero_answer.verdict.max_loss_fraction"
+    },
+    {
+      "name": "test_model_time_or_rate_mismatch_closes_evaluator_and_independent_verifier",
+      "start": 247,
+      "end": 284,
+      "ast_sha256": "8ec0bd8983d576af527e6ac56b4eb67fe4374f4aa635da703572e678cc1f2de1",
+      "source": "@pytest.mark.parametrize(\"change\", [\"maker\", \"taker\", \"row-time\", \"future\"])\ndef test_model_time_or_rate_mismatch_closes_evaluator_and_independent_verifier(\n    change: str, monkeypatch: pytest.MonkeyPatch\n) -> None:\n    case = _model_case(nonzero=True)\n    original = case[1].fees[0]\n    updates: dict[str, object]\n    if change == \"future\":\n        at = case[1].now_utc_ns + 1\n        case = _model_case(at=at, nonzero=True)\n    else:\n        changes: dict[str, dict[str, object]] = {\n            \"maker\": {\"maker_rate\": D(\"0.0003\")},\n            \"taker\": {\"taker_rate\": D(\"0.0006\")},\n            \"row-time\": {\"as_of_utc_ns\": 1},\n        }\n        updates = changes[change]\n        changed = original.model_copy(update=updates)\n        case = case[0], case[1].model_copy(update={\"fees\": (changed, *case[1].fees[1:])}), *case[2:]\n    answer = evaluate(*case)\n    assert answer.approval is None\n    assert answer.protection_approval is None\n    assert RiskCode.CALC_FAILURE in answer.verdict.reason_codes\n\n    def forged_accept(_run: object) -> bool:\n        return True\n\n    def forged_internal_verification(*_args: object, **_kwargs: object) -> bool:\n        return True\n\n    # Construct a compromised first-pass candidate by bypassing its gate and its internal\n    # verifier callback. Restore both before calling the independently retained verifier.\n    with monkeypatch.context() as broken:\n        broken.setattr(risk_evaluate._GateRun, \"model_fees_match\", forged_accept)\n        broken.setattr(risk_verify, \"verify_approval\", forged_internal_verification)\n        forged = evaluate(*case)\n    assert forged.approval is not None\n    assert not verify_approval(*case, forged)"
+    }
+  ]
+}

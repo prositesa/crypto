@@ -1,0 +1,21 @@
+{
+  "ref": "primary",
+  "path": "test/hummingbot/core/api_throttler/test_async_throttler.py",
+  "file_sha256": "e3645720c320fbcde1f672fc38a12237936c6fa48952a147511738c61fbaf723",
+  "nodes": [
+    {
+      "name": "test_get_related_limits",
+      "start": 80,
+      "end": 89,
+      "ast_sha256": "76a53d8755d45cd5a6072d281e0224f46431851f604537172964f1719a218fcd",
+      "source": "    def test_get_related_limits(self):\n        self.assertEqual(5, len(self.throttler._rate_limits))\n\n        rate_limit, related_limits = self.throttler.get_related_limits(TEST_POOL_ID)\n        self.assertEqual(TEST_POOL_ID, rate_limit.limit_id)\n        self.assertEqual(0, len(related_limits))\n\n        rate_limit, related_limits = self.throttler.get_related_limits(TEST_PATH_URL)\n        self.assertEqual(TEST_PATH_URL, rate_limit.limit_id)\n        self.assertEqual(1, len(related_limits))"
+    },
+    {
+      "name": "test_within_capacity_pool_weighted_tasks",
+      "start": 166,
+      "end": 190,
+      "ast_sha256": "be760d7b0c81fe1d205540e2abc9447c5e6185d8e676273d0739788fd9781c6f",
+      "source": "    def test_within_capacity_pool_weighted_tasks(self):\n        task_1, task_1_related_limits = self.throttler.get_related_limits(limit_id=TEST_WEIGHTED_TASK_1_ID)\n\n        # Simulate Weighted Task 1 and Task 2 already in task logs, resulting in a used capacity of 6/10\n        for linked_limit, weight in task_1_related_limits:\n            self.throttler._task_logs.append(TaskLog(timestamp=time.time(), rate_limit=linked_limit, weight=weight))\n        task_2, task_2_related_limits = self.throttler.get_related_limits(limit_id=TEST_WEIGHTED_TASK_2_ID)\n        for linked_limit, weight in task_2_related_limits:\n            self.throttler._task_logs.append(TaskLog(timestamp=time.time(), rate_limit=linked_limit, weight=weight))\n\n        # Another Task 1(weight=5) will exceed the capacity(11/10)\n        context = AsyncRequestContext(task_logs=self.throttler._task_logs,\n                                      rate_limit=task_1,\n                                      related_limits=task_1_related_limits,\n                                      lock=asyncio.Lock(),\n                                      safety_margin_pct=self.throttler._safety_margin_pct)\n        self.assertFalse(context.within_capacity())\n\n        # However Task 2(weight=1) will not exceed the capacity(7/10)\n        context = AsyncRequestContext(task_logs=self.throttler._task_logs,\n                                      rate_limit=task_2,\n                                      related_limits=task_2_related_limits,\n                                      lock=asyncio.Lock(),\n                                      safety_margin_pct=self.throttler._safety_margin_pct)\n        self.assertTrue(context.within_capacity())"
+    }
+  ]
+}

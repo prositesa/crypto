@@ -1,0 +1,49 @@
+--- C:\Users\NSDAA\AppData\Local\Temp/c85/pregate.before-fromimport.py	2026-11-08 00:40:41.329477300 +0300
++++ _wf/claude-85437152/pregate.py	2026-11-08 00:41:18.971722900 +0300
+@@ -33,6 +33,33 @@
+     return r.stdout if binary else r.stdout.decode("utf-8", errors="replace")
+ 
+ 
++def imports_any(path, body, modules):
++    """True when the file imports a changed module in any form: ``import a.b``, ``from a.b import x``,
++    ``from a import b`` (module b of package a; missed before 2026-11-08, test_prep_grok) and the
++    relative ``from . import b`` / ``from .b import x``. An unparsable file falls back to a text match."""
++    try:
++        tree = ast.parse(body)
++    except (SyntaxError, ValueError):
++        return any(re.search(r"\b" + re.escape(m) + r"\b", body) for m in modules)
++    package = path[:-3].replace("/", ".").rsplit(".", 1)[0]
++    for node in ast.walk(tree):
++        if isinstance(node, ast.Import):
++            for alias in node.names:
++                if any(alias.name == m or alias.name.startswith(m + ".") for m in modules):
++                    return True
++        elif isinstance(node, ast.ImportFrom):
++            if node.level:
++                parts = package.split(".")
++                base = parts[: len(parts) - (node.level - 1)]
++                module = ".".join(base + ([node.module] if node.module else []))
++            else:
++                module = node.module or ""
++            for candidate in [module] + [module + "." + alias.name for alias in node.names]:
++                if candidate in modules or any(candidate.startswith(m + ".") for m in modules):
++                    return True
++    return False
++
++
+ def _scoped_calls(node):
+     """Calls executed by this function body itself (nested defs, classes and lambdas excluded)."""
+     for child in ast.iter_child_nodes(node):
+@@ -272,10 +299,8 @@
+             continue
+         modules[mod] = p
+     if modules:
+-        names = sorted(modules, key=len, reverse=True)
+-        pattern = re.compile(r"^\s*(?:from\s+(" + "|".join(map(re.escape, names)) + r")\b|import\s+(" + "|".join(map(re.escape, names)) + r")\b)", re.M)
+         for f in sorted(p for p in tracked if p.startswith("tests/") and p.endswith(".py")):
+-            if pattern.search(text(f)):
++            if imports_any(f, text(f), modules):
+                 affected.add(f if Path(f).name.startswith("test_") else str(Path(f).parent).replace("\\", "/"))
+     if any(p.startswith("src/") for p in changed):
+         affected.add("tests/architecture")
+c5cc542b94c443c7a84ad74aa2354101e63c8165edd3d41aff4c1935c41fe3ec *_wf/claude-85437152/pregate.py

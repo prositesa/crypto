@@ -1,0 +1,36 @@
+from pathlib import Path
+import ast
+import datetime
+import hashlib
+import json
+import os
+import subprocess
+
+R=Path('C:/Users/NSDAA/CRYPTO');W=R/'.claude/worktrees/p5-native-reconciliation-runtime';Q=R/'.cache/p6-full-closure/native-execution-prerequisites-20261107/native-position-absence-preflight-v1/physical-pass-publisher-v1/algo-prepared-receiver-v1/cross-full-causal-v1';D=Q/'audit-api-v1';D.mkdir(parents=True,exist_ok=True);F='src/trader/store/repos/recon_runtime.py'
+def git(*args):return subprocess.check_output(['git',*args],cwd=W).decode('utf-8').strip()
+base=git('rev-parse','HEAD');assert base=='f8833b7bfcb82514a687ac6d46db44898737e652' and not git('status','--porcelain')
+receipt=json.loads((R/'.cache/integration/receipts/SOURCE-CHILD-SCOPE-f883.json').read_text(encoding='utf-8'));assert receipt['exit']==1 and receipt['identity']=='PROVEN_CLEAN_AND_UNCHANGED'
+raw=(W/'.cache/linux-gate/SOURCE-CHILD-SCOPE-f883/run-0001/pytest-A.log').read_bytes();(D/'ORIGINAL_RED.log').write_bytes(raw);assert b'for action, payload in audit.rows_with_prefix("execution.native.algo.source_read")' in raw and b'AUDIT_PREFIX_REFUSED' in raw
+old=(W/F).read_text(encoding='utf-8');api=(W/'src/trader/store/audit_db.py').read_text(encoding='utf-8');assert 'not prefix.endswith(".")' in api
+a='''        for action, payload in audit.rows_with_prefix("execution.native.algo.source_read"):
+            if action != "execution.native.algo.source_read":
+                raise RepositoryConflictError("RECON_ALGO_SOURCE_PREFIX_DAMAGED")
+'''
+b='''        for action, payload in audit.rows_with_prefix("execution.native.algo."):
+            if not action.startswith("execution.native.algo.source_read"):
+                continue
+            if action != "execution.native.algo.source_read":
+                raise RepositoryConflictError("RECON_ALGO_SOURCE_PREFIX_DAMAGED")
+'''
+assert old.count(a)==1;new=old.replace(a,b,1);assert ast.dump(ast.parse(new.replace(b,a,1)),include_attributes=False)==ast.dump(ast.parse(old),include_attributes=False)
+cause={'base':base,'grade':'ACTUAL_NATIVE_INVALID_ORIGINAL_API_CALL','receipt':receipt,'raw_sha256':hashlib.sha256(raw).hexdigest(),'cause':'New source-read producer calls original AuditLog.rows_with_prefix with undotted action, but exact original API requires dotted namespace. CrossFULL error exposes it; baseline entered-wait cannot be reached and fails assertion. Neither SAMEFULL subject qualified.','remedy':'Original dotted algo namespace, explicitly select original source_read family; preserve damaged suffix refusal and exact source record decoder/pass duplicate guard. Other legitimate sibling algo events are not decoded by this source-only producer. Original AuditLog API/guard/SQL untouched.','interval_cause':'UNMEASURED; no interval fix allowed yet','native_after':'UNRUN'};(D/'MEASURED_CAUSE.json').write_text(json.dumps(cause,indent=2)+'\n',encoding='utf-8')
+stamp=datetime.datetime.now(datetime.UTC).strftime('%Y-%m-%d %H:%M UTC');p=W/'docs/HANDOFF.md';prior=p.read_bytes();hf=prior.decode('utf-8').replace('\r\n','\n');header=next(x for x in hf.splitlines() if x.startswith('## Now (current entries only'));marker=header+'\n\n';hf=hf.replace(marker,marker+f'ANSWER {stamp} TO CLAUDE/ROOT/RECON/E11: ROOT CLAIM measuredSOURCEactualAPIdefect ONLY _algo_source_read_pending originalauditnamespace call/filter. Actualclean f883pairRED2 afterscopeprep: positive cannotreachentered andcrossFULL reveals AUDIT_PREFIX_REFUSED; originalAuditLog requiresdottednamespace. Use originalexecution.native.algo. +exactsourcefamilyfilter while malformedsource suffix/decoder/duplicatepass remainstrict; no originalAuditLog/APIguard/SQL relax. Allothermethods+test87 unchanged; SAMEFULL intervalcause stillUNMEASURED. Existingexecution-contract/APIgrammar lesson applies, no newSourcelease.\n',1);assert p.read_bytes()==prior;p.write_text(hf,encoding='utf-8',newline='\n')
+for cmd in [['git','diff','--check'],['git','add','--','docs/HANDOFF.md'],['git','commit','-m','docs: claim measured native source audit namespace API repair'],['git','push','origin','codex/p5-native-reconciliation-runtime']]:subprocess.run(cmd,cwd=W,check=True)
+(W/F).write_text(new,encoding='utf-8',newline='\n')
+env=dict(os.environ);env['MYPYPATH']=str(W/'src');checks=[]
+for name,args in [('ruff',[str(R/'.venv/Scripts/ruff.exe'),'check',F]),('format',[str(R/'.venv/Scripts/ruff.exe'),'format','--check',F]),('mypy',[str(R/'.venv/Scripts/mypy.exe'),'--strict',F])]:
+    result=subprocess.run(args,cwd=W,env=env,capture_output=True,encoding='utf-8');(D/(name+'.log')).write_text(result.stdout+result.stderr,encoding='utf-8');checks.append({'tool':name,'exit':result.returncode});assert result.returncode==0,(name,result.stdout,result.stderr)
+proof={'base':base,'checks':checks,'source_sha256':hashlib.sha256((W/F).read_bytes()).hexdigest(),'inverse':'Whole productmodule AST exact after inverseONLY namespace+source-family filter; all originalAPI/schema/marker/financial/sourceinterval/custody functions and test87 bytes held. No original AuditLog change, no methodmove or reducer change.','new_filter_truth_table':{'source_read':'decode original','source_read.spoof':'same original damaged refusal','source_readX':'same original damaged refusal','chain_pending':'not this producer, skip','group_pending':'not this producer, skip'},'native_after':'UNRUN; actualoriginalpair aftercurrentPG next'};(D/'SOURCE_PROOF.json').write_text(json.dumps(proof,indent=2)+'\n',encoding='utf-8')
+p=W/'docs/HANDOFF.md';prior=p.read_bytes();hf=prior.decode('utf-8').replace('\r\n','\n');hf=hf.replace(marker,marker+f'ANSWER {stamp} TO CLAUDE/ROOT/RECON/E11: Root SOURCE originalAPIgrammar remedy written: dottedalgo namespace +sourcefamily filter, malformedsource suffix stillrefuses, allotheroriginalschema/passduplicate/marker/financial/intervalguard+test87 bytes held. WholemoduleinverseAST exact, Ruff/format/mypy1GREEN. Actual f8832RED retained, sourceinterval causeUNMEASURED; freshcurrentPG thenSAMEpair, no native/full/phaseclaim.\n',1);lines=hf.splitlines();idx=next(i for i,x in enumerate(lines) if x.startswith('| E13/E17 native reconciliation runtime |'));lines[idx]='| E13/E17 native reconciliation runtime | Root Source156 measuredAPI repair +nativequalification / ReconSYSTEMauthor / E11 review | f883paircleanRED2 actualSOURCEAPI call violates original dotted AuditLog namespace. ONLY caller namespace/source-family filter repaired, invalidsource suffix/schema/duplicate/marker/finance/custody stillstrict; allotherfunction+test87 bytes held, source1staticsGREEN. Original3f ScopeSetupRED retained separately. SameFULL intervalcause UNMEASURED, currentPG+samepair afterrepair pending; no productinterval/factory/phaseproof. |';hf='\n'.join(lines)+'\n';assert p.read_bytes()==prior;p.write_text(hf,encoding='utf-8',newline='\n')
+for cmd in [['git','diff','--check'],['git','add','--',F,'docs/HANDOFF.md'],['git','commit','-m','fix: use the original audit namespace contract for native source reads'],['git','push','origin','codex/p5-native-reconciliation-runtime']]:subprocess.run(cmd,cwd=W,check=True)
+proof['head']=git('rev-parse','HEAD');(D/'COMMIT.json').write_text(json.dumps(proof,indent=2)+'\n',encoding='utf-8');print(json.dumps({'head':proof['head'],'checks':checks,'native_after':'UNRUN'}))

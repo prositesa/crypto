@@ -1,0 +1,42 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-train7",
+ "label": "TRAIN7-b5d8ab1fa",
+ "command": [
+  "scripts/linux_gate.py",
+  "gate",
+  "--label",
+  "TRAIN7-b5d8ab1fa"
+ ],
+ "before": {
+  "utc": "2026-11-07T17:44:26Z",
+  "head": "b5d8ab1fadb40b294c9188199e84b3400f4ae1b4",
+  "tree": "0006917f056a770c043e7e11bd4aca3ca71371b8",
+  "status_porcelain": [],
+  "tracked_files": 2471,
+  "tracked_index_sha256": "fb89bfed4e0d8a65c53a86f24216422ac179e4b976b42429c7353be1c9f43c65"
+ },
+ "after": {
+  "utc": "2026-11-07T20:56:43Z",
+  "head": "b5d8ab1fadb40b294c9188199e84b3400f4ae1b4",
+  "tree": "0006917f056a770c043e7e11bd4aca3ca71371b8",
+  "status_porcelain": [],
+  "tracked_files": 2471,
+  "tracked_index_sha256": "fb89bfed4e0d8a65c53a86f24216422ac179e4b976b42429c7353be1c9f43c65"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg B: tests/unit/deploy/test_image_release_coupling.py::test_wrapper_executes_only_the_selected_release[--wrapper-vault-vault]",
+  "  - new pytest failed in leg A: tests/unit/deploy/test_wrappers_static.py::test_wrappers_root_only_env_i_and_no_secret_shell_handling",
+  "  - new pytest failed in leg B: tests/unit/deploy/test_wrappers_static.py::test_wrappers_root_only_env_i_and_no_secret_shell_handling",
+  "  - new pytest failed in leg A: tests/unit/scaffold/test_router_test_image.py::test_the_test_sshd_config_is_the_product_one_with_exactly_the_test_changes",
+  "  - new pytest failed in leg B: tests/unit/scaffold/test_router_test_image.py::test_the_test_sshd_config_is_the_product_one_with_exactly_the_test_changes",
+  "  - new pytest failed in leg A: tests/unit/service/test_brain_account_status.py::test_actual_lifecycle_retires_only_its_pending_status_intent[signout]",
+  "  - new pytest failed in leg B: tests/unit/service/test_brain_account_status.py::test_actual_lifecycle_retires_only_its_pending_status_intent[signout]",
+  "  - new pytest failed in leg A: tests/unit/service/test_brain_account_status.py::test_real_journal_signout_defeats_old_signin_lineage",
+  "  - new pytest failed in leg B: tests/unit/service/test_brain_account_status.py::test_real_journal_signout_defeats_old_signin_lineage",
+  "  - new pytest failed in leg A: tests/unit/service/test_safety_admin_binding.py::test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store",
+  "  - new pytest failed in leg B: tests/unit/service/test_safety_admin_binding.py::test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store",
+  "RED TRAIN7-b5d8ab1fa: 180 strict finding(s); pytest-A {'failed': 90, 'passed': 56378, 'skipped': 1}; pytest-B {'failed': 90, 'passed': 56378, 'skipped': 1}; .cache/linux-gate/TRAIN7-b5d8ab1fa/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

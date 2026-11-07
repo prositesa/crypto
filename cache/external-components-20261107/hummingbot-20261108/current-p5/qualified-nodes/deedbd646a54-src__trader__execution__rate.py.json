@@ -1,0 +1,49 @@
+{
+  "ref": "deedbd646a540398b0e1fda1b801ee7fe6a13414",
+  "path": "src/trader/execution/rate.py",
+  "file_sha256": "350898b64f7d58affa79de91fe444666bb601d4b74a6082b8a65f42d7c24799e",
+  "nodes": [
+    {
+      "name": "_admission_inputs",
+      "start": 198,
+      "end": 210,
+      "ast_sha256": "32eb842658df20bd1351b7d243a3dd2cfe119aacc781b7345e97ca56e217e6c8",
+      "source": "def _admission_inputs(lane: Lane, weight: int, *, counts_as_order: bool, core_reduce: bool) -> None:\n    if type(lane) is not Lane:\n        raise ValueError(\"a native Lane is required\")\n    if type(weight) is not int or weight < 0:\n        raise ValueError(\"request weight must be a non-negative integer\")\n    if type(counts_as_order) is not bool:\n        raise ValueError(\"order accounting must be explicitly boolean\")\n    if type(core_reduce) is not bool:\n        raise ValueError(\"order accounting must be explicitly boolean\")\n    if weight == 0 and lane is not Lane.PROTECT:\n        raise ValueError(\"only PROTECT has a weight-zero placement\")\n    if core_reduce and (lane is not Lane.PROTECT or weight == 0):\n        raise ValueError(\"CORE_REDUCE is a weight-bearing PROTECT request\")"
+    },
+    {
+      "name": "admit",
+      "start": 101,
+      "end": 110,
+      "ast_sha256": "7240218fb1a4e5a5dc8ae8ab551929a9d0187b5691ecd0983d38b35c7861ba96",
+      "source": "    def admit(self, lane: Lane, weight: BudgetSnapshot) -> None:\n        now = self._clock.monotonic_ns()\n        if weight.banned_until_mono_ns is not None:\n            raise BudgetRefusal(RefusalReason.BAN_ACTIVE, weight.banned_until_mono_ns - now)\n        if lane is Lane.PROTECT:\n            return\n        if weight.throttled_until_mono_ns is not None:\n            raise BudgetRefusal(RefusalReason.THROTTLE_ACTIVE, weight.throttled_until_mono_ns - now)\n        if self._used(now) + 1 > self._cap:\n            raise BudgetRefusal(RefusalReason.WEIGHT_CAP, self._next_relief(now))"
+    },
+    {
+      "name": "record_response",
+      "start": 118,
+      "end": 129,
+      "ast_sha256": "db1c909cfb8388252e99c38a4af5b71c42b56d27319b9bfc52ae54b0c8762bed",
+      "source": "    def record_response(self, ticket: Ticket, headers: RateLimitHeaders) -> None:\n        value = headers.value(RateLimitKind.ORDER_COUNT, 60)\n        if value is None:\n            return\n        now = self._clock.monotonic_ns()\n        held = self._observation\n        if (\n            held is None\n            or ticket.number >= held.ticket_number\n            or now - held.seen_mono_ns >= _WINDOW_NS\n        ):\n            self._observation = _OrderObservation(value, ticket.number, now)"
+    },
+    {
+      "name": "admit",
+      "start": 243,
+      "end": 280,
+      "ast_sha256": "aa0cc4c424905588fa3f0f39e9a1a33c72d3704ae089f9e860e7867e8530eee7",
+      "source": "    def admit(\n        self,\n        venue: VenueId,\n        lane: Lane,\n        weight: int,\n        *,\n        counts_as_order: bool,\n        core_reduce: bool = False,\n    ) -> GovernorTicket:\n        \"\"\"Admit one request or refuse it without granting any send authority.\n\n        ``core_reduce`` marks a weight-bearing risk-reducing write: PROTECT for the shared\n        pool, and also charged to the CORE_REDUCE sub-budget, refused locally above 300.\n        \"\"\"\n        route = self._route(venue)\n        _admission_inputs(lane, weight, counts_as_order=counts_as_order, core_reduce=core_reduce)\n        with route.lock:\n            if core_reduce:\n                route.reduce.check(weight)\n            if weight:\n                ticket = route.weight.admit(lane, weight)\n            else:\n                ticket = Ticket(route.next_zero_ticket, lane, 0, self._clock.monotonic_ns())\n                route.next_zero_ticket -= 1\n            try:\n                if counts_as_order:\n                    route.orders.admit(lane, route.weight.snapshot())\n            except BudgetRefusal:\n                if ticket.weight:\n                    route.weight.refund(ticket)\n                raise\n            if counts_as_order:\n                route.orders.add(ticket)\n            if core_reduce:\n                route.reduce.add(ticket)\n            admitted = GovernorTicket(venue, ticket, counts_as_order, core_reduce)\n            route.tickets[ticket.number] = admitted\n            return admitted"
+    },
+    {
+      "name": "record_response",
+      "start": 297,
+      "end": 317,
+      "ast_sha256": "68f26a7d992ab326a01276a16fabdacbd0b45cb883c39075fc04072ceaed01ad",
+      "source": "    def record_response(\n        self,\n        ticket: GovernorTicket,\n        headers: RateLimitHeaders,\n        *,\n        weight_header_reliable: bool = True,\n    ) -> None:\n        \"\"\"Consume one admission and adopt the gate-returned native counters.\"\"\"\n        if type(ticket) is not GovernorTicket:\n            raise ValueError(\"a native governor ticket is required\")\n        if type(headers) is not RateLimitHeaders or type(weight_header_reliable) is not bool:\n            raise ValueError(\"native rate headers and an explicit reliability flag are required\")\n        route = self._route(ticket.venue)\n        with route.lock:\n            self._take(route, ticket)\n            route.weight.record_response(\n                ticket.budget_ticket, headers, weight_header_reliable=weight_header_reliable\n            )\n            if ticket.counts_as_order:\n                route.orders.record_response(ticket.budget_ticket, headers)\n            del route.tickets[ticket.budget_ticket.number]"
+    },
+    {
+      "name": "record_throttle",
+      "start": 319,
+      "end": 327,
+      "ast_sha256": "5e50b9cceaf73e614f89826f9881691dda820d8debbf6dc708434715c2d08f1b",
+      "source": "    def record_throttle(self, venue: VenueId, http_status: int, retry_after_s: int | None) -> int:\n        \"\"\"Record a native 429 or 418; no local retry is authorized by this method.\"\"\"\n        if type(http_status) is not int or http_status not in {418, 429}:\n            raise ValueError(\"only native 418 and 429 are throttle inputs\")\n        if retry_after_s is not None and type(retry_after_s) is not int:\n            raise ValueError(\"Retry-After must be integer seconds or None\")\n        route = self._route(venue)\n        with route.lock:\n            return route.weight.record_throttle(http_status, retry_after_s)"
+    }
+  ]
+}

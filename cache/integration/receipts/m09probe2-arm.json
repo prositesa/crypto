@@ -1,0 +1,35 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-m09probe",
+ "label": "m09probe2-arm",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "m09probe2-arm",
+  "--",
+  "tests/hardening/h2/test_m09_equivalence_probe.py"
+ ],
+ "before": {
+  "utc": "2026-11-07T20:34:04Z",
+  "head": "dd6fdb2676eef43811d0eec873f25854d41af29d",
+  "tree": "70e6d5cc19e281d89ef8cb66b7d5d51155447cf9",
+  "status_porcelain": [],
+  "tracked_files": 2213,
+  "tracked_index_sha256": "40260a1b2fed869d8db2eb17b100d58a8b26879fb0aafc342ba6c9d492903c01"
+ },
+ "after": {
+  "utc": "2026-11-07T20:34:31Z",
+  "head": "dd6fdb2676eef43811d0eec873f25854d41af29d",
+  "tree": "70e6d5cc19e281d89ef8cb66b7d5d51155447cf9",
+  "status_porcelain": [],
+  "tracked_files": 2213,
+  "tracked_index_sha256": "40260a1b2fed869d8db2eb17b100d58a8b26879fb0aafc342ba6c9d492903c01"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN m09probe2-arm: router pytest-B: strict checks passed; pytest-B {'passed': 3}; .cache/linux-gate/m09probe2-arm/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

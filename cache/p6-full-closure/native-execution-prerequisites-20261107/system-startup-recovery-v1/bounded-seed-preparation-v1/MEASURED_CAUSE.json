@@ -1,0 +1,47 @@
+{
+  "source": "cbeb195ffca7459712ec1d650b9cd0561cf68aee",
+  "native_receipt": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-system-startup-recovery",
+    "label": "E11-SYSTEM-ORIGINAL-cbeb",
+    "command": [
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "A",
+      "--label",
+      "E11-SYSTEM-ORIGINAL-cbeb",
+      "--",
+      "tests/unit/service/test_system_startup_recovery.py::test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held"
+    ],
+    "before": {
+      "utc": "2026-11-07T21:02:37Z",
+      "head": "cbeb195ffca7459712ec1d650b9cd0561cf68aee",
+      "tree": "e9e10a59c2c22cbf13bf7459f8b5892bdeccb3c9",
+      "status_porcelain": [],
+      "tracked_files": 2499,
+      "tracked_index_sha256": "7c302a674aac794b1c65abdb21f16fa6720d2706c3c981f202d5b0b2206bafcd"
+    },
+    "after": {
+      "utc": "2026-11-07T21:06:18Z",
+      "head": "cbeb195ffca7459712ec1d650b9cd0561cf68aee",
+      "tree": "e9e10a59c2c22cbf13bf7459f8b5892bdeccb3c9",
+      "status_porcelain": [],
+      "tracked_files": 2499,
+      "tracked_index_sha256": "7c302a674aac794b1c65abdb21f16fa6720d2706c3c981f202d5b0b2206bafcd"
+    },
+    "exit": 1,
+    "result_lines": [
+      "  - step pytest-A failed with exit 1",
+      "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+      "  - failed: tests/unit/service/test_system_startup_recovery.py::test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held",
+      "RED E11-SYSTEM-ORIGINAL-cbeb: pytest-A: 3 finding(s)"
+    ],
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+  },
+  "native_log_sha256": "4f2fa31880c12e720d0e589c7f60b9e6ab701d4971895eae3ac4cb74f6439563",
+  "grade": "ACTUAL_NATIVE_SETUP_TIMEOUT_BEFORE_TARGET",
+  "original_failing_stage": "line276 Writer.call(seed) future30s; no baseline Engine.resume_system or held2s subject reached",
+  "remedy": "Only test preparation uses128record checked FULL chunks plus original pending3, every original reserve/close/mark method once per same original20k records. Original single-FULL seed property changes explicitly, never sold as product commit proof. All20k data/state/key/foreign/financial and2s watchdog/product/30sper-call subject unchanged.",
+  "original_intended_product_cause": "STILL_UNMEASURED",
+  "native_after": "UNRUN"
+}

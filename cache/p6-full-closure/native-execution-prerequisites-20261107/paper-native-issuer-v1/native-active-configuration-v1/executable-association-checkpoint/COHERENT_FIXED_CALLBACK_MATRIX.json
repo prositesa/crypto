@@ -1,0 +1,37 @@
+{
+  "status": "STATIC_CLOSED_CONTRACT_ONLY_NATIVE_UNRUN",
+  "source_names": [
+    "restore_native_risk",
+    "_publish_native_decision",
+    "_bind_native_owner",
+    "_verify_native_owner",
+    "_current_native_work",
+    "_capture_native_work",
+    "_verify_native_commit",
+    "_retire_native_commit",
+    "_verify_native_return",
+    "_configuration_read_observation"
+  ],
+  "backend_fields": [
+    "_restore",
+    "_publish",
+    "_bind",
+    "_verify",
+    "_current",
+    "_capture",
+    "_committed",
+    "_retire",
+    "_returned",
+    "_configuration_read"
+  ],
+  "parity": {
+    "source_binding": 10,
+    "source_originals": 10,
+    "canonical_issuer": 10,
+    "constructor": 10,
+    "strict_current_guard": 10
+  },
+  "source_binding_two_entry_inverse_whole_ast_exact": true,
+  "old_source_binding_9_9_was_self_consistent": "canonical issuer already guarded10; local guard extended coherently without weakening",
+  "native_runs": 0
+}

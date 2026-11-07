@@ -1,0 +1,31 @@
+{
+  "status": "MEASURED_OFFICIAL_NATIVE_FAILURE_AND_EXACT_STATIC_SOURCE_CAUSE_BEFORE_EDIT",
+  "source": "cc4451e7e879900a71b7a8cefab1e1e35c1c1189",
+  "task_base": "b816e7822afe5e25ff0113178ca92c379f742cd6",
+  "preedit_claim_head": "bb1f2fee110ab6bb3c4b1afbfbf80284339e28b4",
+  "cause": "Original RecordKind has appended ACCOUNT_OPERATION and native RECORD_PAIRS24; actual shared sample_records ends at AI_INVOCATION and omits ACCOUNT_OPERATION. Existing native failures KeyError/missing model sample; old append-order test and V2 literal23 counts omit genuine appended kind. No product defect/guard relaxation inferred.",
+  "files": {
+    "tests/unit/brain/record_builders.py": {
+      "sha256_git": "7fbc0c50e65cc3892044cbb25a2ac468d6821efffce656ecf196549f9b7d18a9",
+      "current_AST_sha256": "52b71431e5318acf7fbce2226f9a29d8a66b2beabd0eb09cd887db4571f6faf1"
+    },
+    "tests/unit/brain/test_records.py": {
+      "sha256_git": "e0d461c5d94c650e1a7e2fa1fc925509539b32da2d126293dcf1ae521e52a436",
+      "current_AST_sha256": "d840b7ab31d39a4668d480d787852e60abb1331b4ffc39a74f765200c3d5afcd"
+    },
+    "tests/unit/brain/test_record_v2.py": {
+      "sha256_git": "b87bf11f50acae2694c12998001b3a617a6cfc36768ef73550a03c9c8903445f",
+      "current_AST_sha256": "eead9c61ac10370763db3774b78b3cd69cc881a91c4429809033de4ca5f09a31"
+    },
+    "src/trader_domain/brain_records.py": {
+      "sha256_git": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99",
+      "current_AST_sha256": "10bab4943b1577505dcaa2a34ffcd4cc332c1c899feebc3ae15c436219e1fd30"
+    }
+  },
+  "official": {
+    "h142-cc4451e7e-arm-receipt.json": "b27569fdaee4ff251c3083979e10e658df28440a22f967eddaf200b6410e759c",
+    "h142-cc4451e7e-arm-failures.json": "b5bdd196654c6a1d9ff509a37fe01e9da7fef5dde499a4cf899637954b09739c"
+  },
+  "root_release": "Shared helper import +ONE original valid AccountOperationRecordV1 INTENT sample at END only; old20 sample/old17 goldens/order preserved; test exact new kind/pair assertions appended; no product edit.",
+  "verification_next": "AST/actual original model constructor preflight/statics, old sample/golden equality; no native/Docker until coordinated turn"
+}

@@ -1,0 +1,285 @@
+{
+  "utc": "2026-11-07T22:10:17.275001+00:00",
+  "owner": "recon_takeover successor / Root01a187fc / win-naji",
+  "claim_head": "a06f781f44771cef698a3f4278408eb87fa01a74",
+  "base_product": "019ac227b41fe175393f8f98742cf117c83bb11f",
+  "status": "PRECISE_PRODUCT_INTERFACE_PROPOSAL_AFTER_ACTUAL_ORIGINAL_CAUSE_BEFORE_CODE",
+  "effective_scope": "P5 bb6c0683 (9d prefix +HUMMINGBOT-20261108 additive) / brain48baab; original AM5 sole ExecutionEngine/SafeBox and all acceptance intact. Reference comparisons pending, no library/private signing/newauthority.",
+  "actual_cause": "Official clean019 legA targetRED1 at watchdog2s after successful20k setup+unheld original scan. DbJournal four operations use _io/Writer, original Core _resume_system calls them synchronously. cbebSETUP30s failure retained separately.",
+  "interface": {
+    "engine_protocol": "Add separate explicit NativeSystemRecovery Protocol in execution/engine.py (no Engine import added to leaf system.py, no legacy AsyncSettlement shape change).",
+    "signatures": [
+      "async system_load_keys(engine: ExecEngine) -> tuple[DispatchKey, ...]",
+      "async system_record(engine: ExecEngine, key: DispatchKey) -> DispatchRecord | None",
+      "async system_dispatch_state(engine: ExecEngine, record: DispatchRecord) -> str | None",
+      "async system_never_sent(engine: ExecEngine, record: DispatchRecord) -> None"
+    ],
+    "bind": "Add optional keyword-only system_recovery=None to original bind_async_settlement, stored in Engine._system_recovery. Actual AsyncOmsRuntime.bind_engine passes self ONLY for original concrete NativeOrderRecords; every existing legacy call/default retains None. Append explicit system port/settlement/SystemLedger to original captured ports tuple; actual native enter_system validates this same complete captured graph/original primitive methods metadata before _enter, so swapped fake empty port cannot skip the real receiver.",
+    "engine_delta": "Capture explicit port once. Keep original _resume_system algorithm/loop/order/locks/purpose filter/record identity/owns_recovery/SENT-UNKNOWN/CREATED-neverSent/report constructors, replacing ONLY four original primitive expressions with awaits on bound native port. Legacy no-port expressions remain original. No algorithm copy/move/split."
+  },
+  "actual_owner": {
+    "core_capture": "Each Runtime primitive requires current actual _users Task->registered sealed Actor (no singleton fallback), same concrete NativeOrderRecords/native journal+SystemLedger/Writer/Clock/financial and original captured methods. Metadata-only Core checks; native._check and original journal I/O stay on worker. No check_available financial-busy gate added to reducing SYSTEM.",
+    "record_custody": "A bounded private per-registered-Actor origin stores the actual record returned by the original RECORD result plus its issuing Task/actor/journal. State/neverSent accept that SAME record reference, exact original key, current genuine Task and own scope; caller DTO alone cannot request a native mutation. RECORD may return a genuine foreign record for the original Core owns_recovery filter to skip, preserving foreign rows. No extra journal requery or changed scan/query policy.",
+    "worker": "Reuse SAME existing _reads RetainedJob AND same _reads._pool. Add private fixed operation enum LOAD_KEYS/RECORD/STATE/NEVER_SENT +captured _NativeSystemCall and closed _NativeSystemResult(kind,call,value). One closed dispatcher invokes captured ORIGINAL DbJournal.load_keys/record/dispatch_state/never_sent only. No caller callback, run_sync, new pool, Reader, event loop, retry or deadline increase.",
+    "primary_preservation": "Broaden RetainedJob result union for the closed SYSTEM arm. Preserve original _NativeRead/_read_order and NativeOrderRecords.order/_check_read_worker whole AST; original _order gains ONLY strict result-kind refusal before returning existing OrderRecord|None, to prevent a SYSTEM result entering PRIMARY. Shared uncollected-call guards refuse overlap; no unrelated pool or generic DTO path.",
+    "completion": "Result wrapper is created AFTER actual original method returns. Genuine record/state absence uses typed result(value=None); actual never_sent returns typed ACK(value=None) only after original journal FULL has returned. collect None/missing wrapper/timeout/cancel is never successful never-sent and never produces NOT_SENT report.",
+    "retention": "Call strongly retains original actual Task/Actor/journal/Writer/Clock/record while native job is uncollected; observed timeout/cancel keeps unknown outcome and captured private call/result debt. Reap uses existing actual _reads.reap/pool join; only physical retirement clears active call/origin, with unobserved original completion retained as private debt, no fabricated success/application/startup grant. No shared RetainedJob edit.",
+    "deadline": "Use existing registered exec.report_wait_ms/_deadline once per primitive at original native queue/observe boundary; original actual journal wait unchanged. No renewal inside callback and no larger product deadline."
+  },
+  "exact_owned_files_and_nodes": {
+    "src/trader/execution/engine.py": {
+      "add": [
+        "NativeSystemRecovery Protocol"
+      ],
+      "change": [
+        "ExecEngine.__init__ additive _system_recovery",
+        "ExecEngine.bind_async_settlement optional named port",
+        "ExecEngine._resume_system four I/O selections only"
+      ],
+      "exact": [
+        "AsyncSettlement all original members",
+        "ExecEngine.resume_system wrapper",
+        "all original reducer/effect algorithms"
+      ]
+    },
+    "src/trader/sys/service/oms_runtime.py": {
+      "add": [
+        "private operation/call/result/record-origin data",
+        "_check_system_ports metadata",
+        "_capture_system_call",
+        "_run_system_call fixed original dispatcher",
+        "_system_primitive typed collect",
+        "four explicit system_* async methods"
+      ],
+      "change": [
+        "__init__ additive private fields/result union",
+        "_ports additive captured refs",
+        "bind_engine actual named native port",
+        "enter_system metadata guard",
+        "_order strict new result-kind refusal only",
+        "_reap system physical cleanup after existing reads reap"
+      ],
+      "exact": [
+        "_read_order",
+        "all existing primary/claim/settlement algorithms and original scope binding"
+      ]
+    },
+    "src/trader/sys/service/order_records.py": {
+      "add": [
+        "check_system_actor genuine Core Task/actor/scope metadata",
+        "_check_system_worker same actual pool/call/original method custody"
+      ],
+      "exact": [
+        "all original PRIMARY order/_check_read_worker/owns_recovery algorithms"
+      ]
+    },
+    "whole tests/unit/service/test_system_startup_recovery.py": {
+      "add": [
+        "real native original actor/worker/port/method swap refusals",
+        "genuine missing record typed result versus no completion",
+        "held Writer neverSent cancellation/timeout keeps unobserved actual mutation until actual release+reap",
+        "foreign scope and unchanged financial/PRIMARY behavior controls"
+      ],
+      "exact": [
+        "ALL current original test nodes, measured20k/2s/foreign/financial/cleanup/128batch setup including actual causal case"
+      ]
+    }
+  },
+  "hardening": "No existing method moved/renamed/split; preserve actual old anchor inventories and old node inverses. If an affected hardening literal must change, stop that unleased catalogue hunk and route exact source delta to Root/Claude owner. Actual current affected H1-H5 before merge/full readiness remains required, old AST counts are not execution.",
+  "boundaries": "No Source156 edit, runtime_inputs startup hook/report registry, PAPER/default boot completion, RootREADY, LIVE, signing, router or native dispatch. Original source whole actual async producer only; Root owns native after review/current defaultPG.",
+  "next": "Root confirm precise additive contract and reserve one canonical measured-defect lesson number; author coherent actual 3-source+whole-test capability on SAME branch (no new project/branch). No routine user permission needed. Open one coherent DRAFT carrier on existing branch when this source is reviewable; fresh openPR inventory currently has none for SYSTEM.",
+  "anchors": [
+    {
+      "path": "src/trader/execution/engine.py",
+      "name": "ExecEngine.bind_async_settlement",
+      "line": 577,
+      "file_sha256": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+      "ast_sha256": "66be613c7618d30999c65e822be6edfa062f7479ee3dddd7ba8e44a4fc062eb6",
+      "source": "def bind_async_settlement(self, settlement: AsyncSettlement) -> None:\n        \"\"\"Service composition only, before any submit/restart activity.\"\"\"\n        if self._submitted or self._locks or self._settlement is not None:\n            raise ExecEngineError(\"EXEC_SETTLEMENT_ALREADY_ACTIVE\")\n        self._settlement = settlement"
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "name": "ExecEngine.resume_system",
+      "line": 1094,
+      "file_sha256": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+      "ast_sha256": "e038ee739e3046ddfd1830938e65d420e615d52989619e0dcb9dacad2ce82bc3",
+      "source": "async def resume_system(self) -> tuple[SystemReport, ...]:\n        \"\"\"Retain existing system operation resources, without a financial-busy gate.\"\"\"\n        settlement = self._settlement\n        if settlement is not None:\n            settlement.enter_system(self)\n        try:\n            return await self._resume_system()\n        finally:\n            if settlement is not None:\n                settlement.leave(self)"
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "name": "ExecEngine._resume_system",
+      "line": 1105,
+      "file_sha256": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+      "ast_sha256": "4084ebd61d0e92c1bae4f1d7e6f4b7d0ba76271bd92549cc3660a20f206ee308",
+      "source": "async def _resume_system(self) -> tuple[SystemReport, ...]:\n        \"\"\"Restart scan of the system rows (P5 E12) earlier instances left, before this\n        instance's first write (refused EXEC_RESUME_AFTER_SUBMIT afterwards, as resume()).\n\n        A CREATED system row never committed TX2, so no byte of it can have left: the ledger\n        settles it never-sent and the Guard decides again (a stop is re-placed under a new\n        attempt). A SENT row is reported UNKNOWN_OUTCOME with its client id for the Guard's\n        query and for reconciliation; nothing is sent or resent here.\n        \"\"\"\n        if self._submitted:\n            raise ExecEngineError(\"EXEC_RESUME_AFTER_SUBMIT\")\n        if self._system is None:\n            raise ExecEngineError(\"EXEC_SYSTEM_LEDGER_MISSING\")\n        reports: list[SystemReport] = []\n        for key in self._journal.load_keys():\n            if key.purpose not in _SYSTEM_PURPOSES:\n                continue\n            record = self._journal.record(key)\n            if type(record) is not DispatchRecord or record.key != key:\n                continue\n            port = self._machine_port\n            if port is not None and not port.owns_recovery(self, record):\n                continue\n            lock = self._locks.setdefault(record.instrument, asyncio.Lock())\n            async with lock:\n                state = self._journal.dispatch_state(key)\n                if state == \"CREATED\":\n                    self._system.never_sent(key)\n                    reports.append(SystemReport(key, SystemStatus.NOT_SENT, record.client_id))\n                elif state == \"SENT\":\n                    reports.append(\n                        SystemReport(key, SystemStatus.UNKNOWN_OUTCOME, record.client_id)\n                    )\n        return tuple(reports)"
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "name": "AsyncSettlement",
+      "line": 293,
+      "file_sha256": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+      "ast_sha256": "de2f3c84ac58fe7f6430a8bc5daba77c54e936057305667a5acceaf50810063e",
+      "source": "class AsyncSettlement(Protocol):\n    \"\"\"Explicit service-owned asynchronous native settlement, never dispatch authority.\"\"\"\n\n    def check_available(self) -> None: ...\n    def enter_primary(self, engine: \"ExecEngine\") -> None: ...\n    def enter_system(self, engine: \"ExecEngine\") -> None: ...\n    def leave(self, engine: \"ExecEngine\") -> None: ...\n\n    async def never_sent(self, record: DispatchRecord, observed_ns: int) -> OrderState: ...\n\n    async def observed(\n        self, record: DispatchRecord, evidence: OrderEvidence\n    ) -> OrderState | None: ..."
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "name": "NativeOrderMachinePort",
+      "line": 272,
+      "file_sha256": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+      "ast_sha256": "422eeaa06a8b63efef652dcd03d5ccd27365f14bb9ecff87a0b85e2b61e99e3a",
+      "source": "class NativeOrderMachinePort(OrderRecords, AsyncDispatchClaim, Protocol):\n    \"\"\"Explicit service-owned TX1 DATA path; no admission or effect authority.\"\"\"\n\n    def commit(self, admitted: AdmittedEntry, record: DispatchRecord) -> RiskCode | None: ...\n    def begin_recovery(self, engine: \"ExecEngine\") -> None: ...\n    def end_recovery(self, engine: \"ExecEngine\") -> None: ...\n    def owns_recovery(self, engine: \"ExecEngine\", record: DispatchRecord) -> bool: ..."
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "name": "AsyncOmsRuntime.__init__",
+      "line": 187,
+      "file_sha256": "d37b3dd3c26f6806b394304370ca593624c8843d05e92c1d516d3e1bbc9bf329",
+      "ast_sha256": "43d601067c9daff6c3d7f7be856fa511c791b8cf8622c332b3a9060f3e58794b",
+      "source": "def __init__(\n        self,\n        settings: Settings,\n        store: ExecutionStoreRuntime,\n        financial: DurableRiskPublication | None,\n        *,\n        factory: Callable[[], ExecutionInputs] | None = None,\n    ) -> None:\n        if (\n            type(settings) is not Settings\n            or type(store) is not ExecutionStoreRuntime\n            or (type(financial) is not DurableRiskPublication and factory is None)\n            or (financial is not None and factory is not None)\n        ):\n            raise TypeError(\"ASYNC_OMS_NATIVE_OWNERS_REQUIRED\")\n        keys = tuple(k for k in REGISTERED_KEYS if k.name == \"exec.report_wait_ms\")\n        if len(keys) != 1:\n            raise ValueError(\"ASYNC_OMS_REGISTERED_REPORT_WAIT_REQUIRED\")\n        wait = settings.get(keys[0])\n        if type(wait) is not int or wait <= 0:\n            raise ValueError(\"ASYNC_OMS_REGISTERED_REPORT_WAIT_REQUIRED\")\n        self._settings, self._key, self._wait_ms = settings, keys[0], wait\n        self._store, self._financial, self._clock = store, financial, store.clock\n        self._factory = factory\n        self._factory_inputs: ExecutionInputs | None = None\n        self._startup = RetainedJob[OmsRuntime](self._clock, wait_ms=wait)\n        self._acks = RetainedJob[OrderTransition](self._clock, wait_ms=wait)\n        self._claims = RetainedJob[bool | _ClaimRefusal](self._clock, wait_ms=wait)\n        self._reads = RetainedJob[OrderRecord | None](self._clock, wait_ms=wait)\n        self._orders: OrderRecords | None = None\n        self._read_call: _NativeRead | None = None\n        self._loop_thread = get_ident()\n        self._engine: ExecEngine | None = None\n        self._engine_ports: tuple[object, ...] = ()\n        self._engine_actors: dict[ExecEngine, tuple[object, ...]] = {}\n        self._engine_scopes: dict[VenueScope, ExecEngine] = {}\n        self._registration_closed = False\n        self._users: dict[asyncio.Task[object], tuple[asyncio.Future[None], int, ExecEngine]] = {}\n        self._active: tuple[DispatchKey, int] | None = None\n        self._time_lock = Lock()\n        self._native: OmsRuntime | None = None\n        self._settlement: FinancialOwner | None = None\n        self._startup_deadline: int | None = None\n        self._last_now = -1\n        self._closed = False\n        self._cleaning: asyncio.Task[None] | None = None\n        self._sample()"
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "name": "AsyncOmsRuntime._ports",
+      "line": 474,
+      "file_sha256": "d37b3dd3c26f6806b394304370ca593624c8843d05e92c1d516d3e1bbc9bf329",
+      "ast_sha256": "30a0797ae039d967cab24f295f5d1fb1944bdd770c02fffa9cb5aa730e712344",
+      "source": "def _ports(engine: ExecEngine) -> tuple[object, ...]:\n        return (\n            engine._clock,\n            engine._journal,\n            engine._admission,\n            engine._intake,\n            engine._orders,\n            engine._oms,\n            engine._outcomes,\n            engine._plans,\n            engine._writes,\n            engine._occupancy,\n            engine._uncertainty,\n            engine._rows,\n            engine._timing,\n            engine._boot_id,\n            engine._machine_port,\n        )"
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "name": "AsyncOmsRuntime.bind_engine",
+      "line": 500,
+      "file_sha256": "d37b3dd3c26f6806b394304370ca593624c8843d05e92c1d516d3e1bbc9bf329",
+      "ast_sha256": "2532f3f14668853537cedce834d3f40bcefd9aff486dc755f0a5676770fed583",
+      "source": "def bind_engine(self, engine: ExecEngine) -> None:\n        if self._registration_closed:\n            raise ValueError(\"ASYNC_OMS_NATIVE_ENGINE_REGISTRATION_CLOSED\")\n        native = self.native_composition()\n        if (\n            type(engine) is not ExecEngine\n            or engine in self._engine_actors\n            or self._users\n            or (self._orders is not None and engine._orders is not self._orders)\n        ):\n            raise ValueError(\"ASYNC_OMS_NATIVE_ENGINE_REQUIRED\")\n        admission = engine._admission\n        journal = engine._journal\n        database = journal\n        if (\n            type(admission) is not NativeEntryAdmission\n            or admission._store is not self._store\n            or admission._repository is not self._financial_owner().repository\n            or engine._intake._risk_gate is not admission._engine\n            or engine._intake._entry_fence is not admission._entry_fence\n            or engine._clock is not self._clock\n            or type(database) is not DbJournal\n            or database.owner is not native._writer\n            or database.clock is not self._clock\n            or engine._oms is not native._oms\n            or engine._outcomes is not native._publication\n        ):\n            raise ValueError(\"ASYNC_OMS_ENGINE_BINDING_CHANGED\")\n        from trader.sys.service.order_records import NativeOrderRecords  # noqa: PLC0415 -- Explicit native reader integration, avoid the fixed module cycle.\n\n        scope: VenueScope | None = None\n        if type(engine._orders) is NativeOrderRecords:\n            scope = engine._writes.scope\n            if type(scope) is not VenueScope or scope in self._engine_scopes:\n                raise ValueError(\"ASYNC_OMS_UNIQUE_NATIVE_SCOPE_REQUIRED\")\n            if self._orders is None:\n                engine._orders.bind_runtime(native, engine, self)\n            else:\n                engine._orders.register_runtime_actor(native, engine, self)\n        elif self._orders is not None:\n            raise ValueError(\"ASYNC_OMS_SHARED_NATIVE_RECORDS_REQUIRED\")\n        engine.bind_async_settlement(self)\n        self._orders = engine._orders\n        if self._engine is None:\n            self._engine = engine\n            self._engine_ports = self._ports(engine)\n        self._engine_actors[engine] = self._ports(engine)\n        if scope is not None:\n            self._engine_scopes[scope] = engine\n        if type(self._orders) is NativeOrderRecords:\n            self._orders._check()"
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "name": "AsyncOmsRuntime.enter_system",
+      "line": 431,
+      "file_sha256": "d37b3dd3c26f6806b394304370ca593624c8843d05e92c1d516d3e1bbc9bf329",
+      "ast_sha256": "aa6958c7cb2bba83d886723d176ea93c5c874d82c12e359e03b2f9316321f5f2",
+      "source": "def enter_system(self, engine: ExecEngine) -> None:\n        # Resource ownership only: no new report-budget/busy gate on risk reduction.\n        self._enter(engine)"
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "name": "AsyncOmsRuntime._order",
+      "line": 575,
+      "file_sha256": "d37b3dd3c26f6806b394304370ca593624c8843d05e92c1d516d3e1bbc9bf329",
+      "ast_sha256": "cdd52ab3b5a57ed48c971cee9d66a482cb27aa3d01798fe0138ff6e97f9d68ff",
+      "source": "async def _order(self, key: DispatchKey, deadline: int) -> OrderRecord | None:\n        if self._read_call is not None:\n            raise RuntimeError(\"ASYNC_OMS_OWNED_READ_STILL_RETAINED\")\n        self._read_call = _NativeRead(key, self._orders, engine=self.task_engine())\n        try:\n            self._reads.start(lambda: self._read_order(key), deadline_ns=deadline)\n            result = await self._reads.collect(deadline_ns=deadline)\n            self._sample()\n            return result\n        finally:\n            if not self._reads.uncollected:\n                self._read_call = None"
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "name": "AsyncOmsRuntime._read_order",
+      "line": 552,
+      "file_sha256": "d37b3dd3c26f6806b394304370ca593624c8843d05e92c1d516d3e1bbc9bf329",
+      "ast_sha256": "a64f67e2534e5e3fbdd61cb2dd0ad6a548927c6bc9fb80334940db5a9b392f02",
+      "source": "def _read_order(self, key: DispatchKey) -> OrderRecord | None:\n        self._sample()\n        native, orders = self._native, self._orders\n        if native is None or orders is None:\n            raise RuntimeError(\"ASYNC_OMS_ORDER_SOURCE_UNAVAILABLE\")\n        native._check()\n        call = self._read_call\n        thread_id = get_ident()\n        if (\n            type(call) is not _NativeRead\n            or call.key != key\n            or call.reader is not orders\n            or call.thread_id is not None\n            or call.engine not in self._engine_actors\n            or thread_id == self._loop_thread\n        ):\n            raise RuntimeError(\"ASYNC_OMS_OWNED_READ_CALLBACK_REQUIRED\")\n        call.thread_id = thread_id\n        try:\n            return orders.order(key)\n        finally:\n            call.thread_id = None"
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "name": "AsyncOmsRuntime._reap",
+      "line": 758,
+      "file_sha256": "d37b3dd3c26f6806b394304370ca593624c8843d05e92c1d516d3e1bbc9bf329",
+      "ast_sha256": "1dab081b98b7037de4cf21a59cb186363d498431925ceff95f9ece32e330d19f",
+      "source": "async def _reap(self) -> None:\n        failures: list[BaseException] = []\n        # The original admission/recheck/dispatch Task must exit before its Store\n        # can be disposed; callback completion alone is not a whole-Engine lease.\n        if self._users:\n            await asyncio.shield(\n                asyncio.gather(*(entry[0] for entry in tuple(self._users.values())))\n            )\n        try:\n            native = await self._startup.quiesce()\n            if native is not None:\n                self._native = native\n        except BaseException as error:  # noqa: BLE001 -- Cleanup must still join every owned pool, then re-raise.\n            failures.append(error)\n        for owner in (self._startup, self._claims, self._reads, self._acks, self._settlement):\n            if owner is None:\n                continue\n            try:\n                await owner.reap()\n            except BaseException as error:  # noqa: BLE001 -- Never discard a native failure or cancellation.\n                failures.append(error)\n        if self._reads.physical_reaped:\n            self._read_call = None\n        if self._native is not None and self.physical_reaped:\n            from trader.sys.service.order_records import NativeOrderRecords  # noqa: PLC0415 -- Actual physical cleanup, not observer cancellation.\n\n            if type(self._orders) is NativeOrderRecords:\n                self._orders._retire_recovery_after_reap(self)\n            self._native.close()\n        if failures:\n            raise BaseExceptionGroup(\"native cleanup failures\", failures)"
+    },
+    {
+      "path": "src/trader/sys/service/order_records.py",
+      "name": "NativeOrderRecords.check_engine",
+      "line": 376,
+      "file_sha256": "b6e7f248cc4040c0fa9539ed8f758640637ec7ec349454bb3b9338203dd93d19",
+      "ast_sha256": "9578c7ae5e85c87cc6bbb1bab861fc61556299e4db20757e4f7ca22d2cb459cd",
+      "source": "def check_engine(self, engine: ExecEngine) -> None:\n        \"\"\"Check a captured actual actor, never admit one by value or name.\"\"\"\n        self._check()\n        actor = self._actors.get(engine)\n        if actor is None:\n            raise ValueError(\"ORDER_RECORDS_REGISTERED_NATIVE_ACTOR_REQUIRED\")\n        self._check_face(actor)\n        if (\n            engine._orders is not self\n            or engine._plans is not actor.plans\n            or engine._writes is not actor.writes\n            or engine._settlement is not self._runtime\n            or actor.scope != actor.face._scope\n        ):\n            raise ValueError(\"ORDER_RECORDS_REGISTERED_NATIVE_ACTOR_CHANGED\")"
+    },
+    {
+      "path": "src/trader/sys/service/order_records.py",
+      "name": "NativeOrderRecords.owns_recovery",
+      "line": 421,
+      "file_sha256": "b6e7f248cc4040c0fa9539ed8f758640637ec7ec349454bb3b9338203dd93d19",
+      "ast_sha256": "f93bf62ce2b8edb226e094239da0af6d4c28db42e106146e534cee77eb456e9d",
+      "source": "def owns_recovery(self, engine: ExecEngine, record: DispatchRecord) -> bool:\n        \"\"\"Restrict restart effects to this actual native face's complete scope.\"\"\"\n        self._check()\n        runtime = self._runtime\n        task = asyncio.current_task()\n        if (\n            engine not in self._actors\n            or runtime is None\n            or task is None\n            or task not in runtime._users\n            or runtime._users[task][2] is not engine\n            or engine._submitted\n            or type(record) is not DispatchRecord\n        ):\n            raise ValueError(\"ORDER_RECORDS_ACTUAL_RECOVERY_ACTOR_REQUIRED\")\n        self.check_engine(engine)\n        return record.scope == self._actors[engine].scope"
+    },
+    {
+      "path": "src/trader/sys/service/order_records.py",
+      "name": "NativeOrderRecords._check_read_worker",
+      "line": 572,
+      "file_sha256": "b6e7f248cc4040c0fa9539ed8f758640637ec7ec349454bb3b9338203dd93d19",
+      "ast_sha256": "9f5f9406584298f21c1820d28cbeeccfaaeab9c21b6d8ff762393af6c8bb8c96",
+      "source": "def _check_read_worker(self, key: DispatchKey) -> None:\n        from trader.sys.service.oms_runtime import _NativeRead  # noqa: PLC0415 -- Exact registered callback, published before the pool can run.\n\n        runtime, pool = self._runtime, self._reader_pool\n        if runtime is None or pool is None:\n            raise ValueError(\"ORDER_RECORDS_ACTUAL_A_WORKER_REQUIRED\")\n        job, call = runtime._reads, runtime._read_call\n        if (\n            type(job) is not RetainedJob\n            or job._pool is not pool\n            or type(pool) is not ThreadPoolExecutor\n            or type(call) is not _NativeRead\n            or call.reader is not self\n            or call.key != key\n            or call.thread_id != get_ident()\n            or get_ident() == runtime._loop_thread\n            or not native_method_matches(job._run, job, _READ_RUN)\n            or not native_method_matches(job.start, job, _READ_START)\n        ):\n            raise ValueError(\"ORDER_RECORDS_ACTUAL_A_WORKER_REQUIRED\")"
+    },
+    {
+      "path": "src/trader/sys/service/order_records.py",
+      "name": "NativeOrderRecords.order",
+      "line": 593,
+      "file_sha256": "b6e7f248cc4040c0fa9539ed8f758640637ec7ec349454bb3b9338203dd93d19",
+      "ast_sha256": "c02699cedb34b624a7de3d85a2075e8866dff41aa800f1ddad10a003bafc398e",
+      "source": "def order(self, key: DispatchKey) -> OrderRecord:\n        self._check()\n        self._check_read_worker(key)\n        if type(key) is not DispatchKey or key.purpose is not DispatchPurpose.PRIMARY:\n            raise ValueError(\"ORDER_RECORDS_PRIMARY_ONLY\")\n        call = self._runtime._read_call if self._runtime is not None else None\n        if call is None or call.engine is None:\n            raise ValueError(\"ORDER_RECORDS_CAPTURED_READ_ACTOR_REQUIRED\")\n        self.check_engine(call.engine)\n        if self._recovery_task is not None and call.engine._submitted:\n            raise ValueError(\"ORDER_RECORDS_EXCLUSIVE_STARTUP_REQUIRED\")\n        actor = self._actors[call.engine]\n        actor.data.take(key)  # Optional raw reply only; native writer owns the shared sign slot.\n        order = self._machine._read_owned(self._token, key)\n        if order.scope != actor.scope:\n            raise ValueError(\"ORDER_RECORDS_PERSISTED_ACTOR_SCOPE_CHANGED\")\n        return order"
+    },
+    {
+      "path": "src/trader/store/journal_db.py",
+      "name": "DbJournal.load_keys",
+      "line": 621,
+      "file_sha256": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+      "ast_sha256": "169b2400c1efb44f148c84f404b73c58c596edbfb7303bfcddeb2852ca500737",
+      "source": "def load_keys(self) -> tuple[DispatchKey, ...]:\n        def read(writer: WriterConnection) -> tuple[DispatchKey, ...]:\n            rows = writer.query(\"SELECT dk FROM dispatch ORDER BY dk\")\n            result = []\n            for key in rows:\n                row = load_row(writer, DispatchRow, (key[0],), self.clock)\n                if row is None:\n                    raise JournalConflictError(\"DB_DISPATCH_DISAPPEARED\")\n                result.append(_record(row).key)\n            return tuple(result)\n\n        return self._io(read)"
+    },
+    {
+      "path": "src/trader/store/journal_db.py",
+      "name": "DbJournal.record",
+      "line": 555,
+      "file_sha256": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+      "ast_sha256": "1e5dbe0a26f5c1564fc23afb2ba6b3a03d9a9c3c7d7be1057538caa686518077",
+      "source": "def record(self, key: DispatchKey) -> DispatchRecord | None:\n        \"\"\"The committed original DispatchRecord of one key, or None when TX1 never stored it.\n\n        DATA for the ExecEngine's restart scan only; never a right to build or send again.\n        \"\"\"\n        text = key_text(key)\n\n        def read(writer: WriterConnection) -> DispatchRecord | None:\n            row = load_row(writer, DispatchRow, (text,), self.clock)\n            return None if row is None else _record(row)\n\n        return self._io(read)"
+    },
+    {
+      "path": "src/trader/store/journal_db.py",
+      "name": "DbJournal.dispatch_state",
+      "line": 541,
+      "file_sha256": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+      "ast_sha256": "bb74364e12214b1bfb648e07568e223c436cdec3e9a7d805bdf67e9b8551b6b0",
+      "source": "def dispatch_state(self, key: DispatchKey) -> str | None:\n        \"\"\"The committed dispatch row state of one key, or None when TX1 never committed it.\n\n        DATA for an idempotent caller only: an existing row of any state is never a reason\n        to build, store or hand a second request for the same key.\n        \"\"\"\n        text = key_text(key)\n\n        def read(writer: WriterConnection) -> str | None:\n            row = load_row(writer, DispatchRow, (text,), self.clock)\n            return None if row is None else row.state\n\n        return self._io(read)"
+    },
+    {
+      "path": "src/trader/store/journal_db.py",
+      "name": "DbJournal.never_sent",
+      "line": 434,
+      "file_sha256": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+      "ast_sha256": "3926f082c01d6b415c84dfc6bab2feebe8d67558f2652b0aa623bd5d45818c73",
+      "source": "def never_sent(self, key: DispatchKey) -> None:\n        \"\"\"O2 of a system row (P5 E12 SystemLedger): settle a CREATED dispatch row NOT_SENT.\n\n        Only a row that never committed TX2 (no byte of it can have left) may be settled; a\n        SENT row is refused (DB_DISPATCH_CLOSE_FROM_STATE_REFUSED) and an already NOT_SENT row\n        is kept as first written. A LIVE placement's order row is not touched here: the OMS\n        outcome path settles orders. No send authority or exchange fact is created.\n        \"\"\"\n        key_text(key)\n        checked = DispatchKey(key.intent_id, key.purpose, key.attempt, key.slice)\n\n        def apply(writer: WriterConnection) -> None:\n            require_full(writer)\n            with writer.transaction():\n                self.close_pending(\n                    writer, checked, state=\"NOT_SENT\", outcome_class=\"NOT_SENT\", exchange_id=None\n                )\n\n        self._io(apply)"
+    },
+    {
+      "path": "src/trader/sys/service/retained_job.py",
+      "name": "RetainedJob.start",
+      "line": 59,
+      "file_sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+      "ast_sha256": "42c4e75a5a525ed1db5e3889b0e969103e3e78417ec255644d0ea5703a7cbfff",
+      "source": "def start(self, operation: Callable[[], T], *, deadline_ns: int) -> None:\n        \"\"\"Retain exactly one callback; no future/cancel handle escapes this owner.\"\"\"\n        self._same_loop()\n        if self._closed or self._last_error is not None:\n            raise RuntimeError(\"RETAINED_CLOSED_OR_FAILED\")\n        if self._native is not None:\n            raise RuntimeError(\"RETAINED_COMPLETION_UNCOLLECTED\")\n        self._seconds(deadline_ns)\n        self._native = self._pool.submit(self._run, operation, deadline_ns)\n        self._bridge = asyncio.wrap_future(self._native, loop=self._loop)\n        self._bridge.add_done_callback(_observe)"
+    },
+    {
+      "path": "src/trader/sys/service/retained_job.py",
+      "name": "RetainedJob.collect",
+      "line": 95,
+      "file_sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+      "ast_sha256": "416497e86720dce020ea453d7884637ae45357efc11e8e9581b690107f04e834",
+      "source": "async def collect(self, *, deadline_ns: int) -> T | None:\n        \"\"\"Observe once; caller timeout/cancellation retains the job and resources.\"\"\"\n        self._same_loop()\n        async with asyncio.timeout(self._seconds(deadline_ns)):\n            return await self._collect()"
+    },
+    {
+      "path": "src/trader/sys/service/retained_job.py",
+      "name": "RetainedJob._collect",
+      "line": 77,
+      "file_sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+      "ast_sha256": "17c713736e8cb7a462274d1c45bfd5cc9d2503d8ee8bdc7ce66133801da11d3f",
+      "source": "async def _collect(self) -> T | None:\n        async with self._collect_lock:\n            if self._native is None:\n                self._forget()\n                return None\n            bridge = self._bridge\n            if bridge is None:\n                raise RuntimeError(\"RETAINED_JOB_BRIDGE_MISSING\")\n            try:\n                result = await asyncio.shield(bridge)\n            except Exception as failure:\n                self._last_error = type(failure).__name__\n                self._forget()\n                raise\n            else:\n                self._forget()\n                return result"
+    },
+    {
+      "path": "src/trader/sys/service/retained_job.py",
+      "name": "RetainedJob.reap",
+      "line": 124,
+      "file_sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+      "ast_sha256": "4c282ec8ed0e01562e7f7027d05f89b97d6606bc6e90c6d4c9d07d2b29c3fa1d",
+      "source": "async def reap(self) -> None:\n        \"\"\"Drain and physically join this exact pool; cancellation retains the task.\"\"\"\n        self._same_loop()\n        self._closed = True\n        if self._reaping is None:\n            self._reaping = asyncio.create_task(self._reap())\n            self._reaping.add_done_callback(_observe)\n        await asyncio.shield(self._reaping)"
+    }
+  ]
+}

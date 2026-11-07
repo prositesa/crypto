@@ -1,0 +1,23 @@
+{
+  "base": "9ec477d4f367a96cb9a6d1cd2fb52eb0d5dfa6bf",
+  "checks": [
+    {
+      "tool": "ruff",
+      "exit": 0
+    },
+    {
+      "tool": "format",
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "exit": 0
+    }
+  ],
+  "test_sha256": {
+    "tests/unit/deploy/test_entrypoint_static.py": "45e311de06b1e0c35636c5f5d11850136960626cbe189dfb0e4b9f98b6ec9407",
+    "tests/unit/deploy/test_wrappers_static.py": "e9a7d0948b4411bde04e9dca73bb9ead8a6bb491ac93b95ab22e149ebe8972e6"
+  },
+  "inverse": "Both whole module ASTs exact after inverse declared slice/census/unset sanitation assertions; all original params and subject/output oracles remain. All products exact.",
+  "native": "Original5 afterUNRUN; separate bootstrap absent/doc replacement/production STOP defect OPEN."
+}

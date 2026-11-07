@@ -1,0 +1,24 @@
+{
+  "reviewer": "p6_parent_failure_cleanup",
+  "head": "8e80c0252276270e4aa345d3495e31ddd3cddc49",
+  "files": {
+    "src/trader/store/repos/recon_positions.py": "2c842d76d563ec81f1f28983d0cdfdb52e415d5842061ebc3d833e7e831a8258",
+    "tests/unit/store/test_native_recon_positions.py": "d25ad60fbc36d61723846148bbb1498a9d7a9fafcbb99a890d5f497e45f26587"
+  },
+  "disposition": "CLOSED0_SOURCE_ROW_MECHANICS_NATIVE_UNRUN",
+  "findings": [],
+  "literal_cases": 22,
+  "review": [
+    "Exact original owner/Writer/Store/Clock/settings/schema and active FULL custody; no own transaction or commit.",
+    "Every typed input/complete scoped prior inventory and successor SQL codec validated before first effect; original audited load_row CAS reused.",
+    "Missing reported rows preserved, foreign scopes untouched, nullable/UNKNOWN fields exact, existing ownership retained, no ledger/cash/schema/base edits.",
+    "Derived POSITION_ABSENT row origin is read from actual linked audit; identical real flat supersedes provenance with ordinary ROW_REPLACE, then ordinary equal reports remain no-op.",
+    "Whole22 control scope includes rollback, caught-invalid-later-row, real reader/history, stale/missing/duplicate/foreign rows, owner and exact absence-to-report edge."
+  ],
+  "limits": [
+    "Reported row primitive does not authenticate exchange/read/source pass or financial adoption.",
+    "Native22 and complete Source/absence/Guard/account acceptance remain UNRUN.",
+    "No test import/execution, native dispatch or source edits by reviewer."
+  ],
+  "review_tool_correction": "Initial AST count tried literal_eval on Decimal calls and stopped before receipt; corrected to literal list/tuple element counts without executing parameter expressions."
+}

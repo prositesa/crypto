@@ -1,0 +1,78 @@
+{
+  "state": "SOURCE_CHECKPOINT_NATIVE_UNRUN",
+  "claim_head": "ac9401dff3e82402815a4b22dabe435dfa570655",
+  "base": "845c63c79d7697a48cb1c447537af32e97752b91",
+  "sha256": {
+    "src/trader/store/repos/recon_positions.py": "2c842d76d563ec81f1f28983d0cdfdb52e415d5842061ebc3d833e7e831a8258",
+    "tests/unit/store/test_native_recon_positions.py": "d25ad60fbc36d61723846148bbb1498a9d7a9fafcbb99a890d5f497e45f26587"
+  },
+  "unchanged_input_pins": {
+    "src/trader/store/repos/models.py": "d620daaec1bcb5c0ebee69a0f9057d999df737f859dfb1e05242d4bfc151e3d3",
+    "src/trader/store/repos/base.py": "506a0cf3542cf10b58e60276fe346924f8fb8bd687ed626bbeddbc5545493c3a",
+    "src/trader/store/repos/execution.py": "db588867a6a4cbed5a11798fd490c010fa4c5c2759801b3f696113c70ca51f86"
+  },
+  "selectors": [
+    {
+      "selector": "tests/unit/store/test_native_recon_positions.py::test_report_preserves_signed_native_values_and_unknown_fields",
+      "literal_cases": 3
+    },
+    {
+      "selector": "tests/unit/store/test_native_recon_positions.py::test_replacement_preserves_owned_trade_and_exact_reported_nulls",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/store/test_native_recon_positions.py::test_identical_report_keeps_revision_timestamp_and_audit",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/store/test_native_recon_positions.py::test_missing_report_never_deletes_or_infers_flat_and_other_scope_is_untouched",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/store/test_native_recon_positions.py::test_complete_prior_cas_refuses_before_any_effect",
+      "literal_cases": 4
+    },
+    {
+      "selector": "tests/unit/store/test_native_recon_positions.py::test_all_report_scopes_are_validated_before_any_audit",
+      "literal_cases": 3
+    },
+    {
+      "selector": "tests/unit/store/test_native_recon_positions.py::test_rejection_caught_inside_transaction_still_has_no_earlier_valid_row_effect",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/store/test_native_recon_positions.py::test_caller_rollback_removes_rows_and_their_audit_together",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/store/test_native_recon_positions.py::test_active_original_writer_and_clock_are_required",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/store/test_native_recon_positions.py::test_another_real_full_writer_cannot_borrow_the_supplier",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/store/test_native_recon_positions.py::test_declared_scope_set_is_closed_and_unambiguous",
+      "literal_cases": 4
+    },
+    {
+      "selector": "tests/unit/store/test_native_recon_positions.py::test_real_report_supersedes_derived_absence_even_when_business_values_equal",
+      "literal_cases": 1
+    }
+  ],
+  "literal_cases": 22,
+  "static_results": {
+    "ruff_check": "GREEN both files",
+    "ruff_format": "GREEN both files unchanged",
+    "strict_mypy": "GREEN no issues found in 2 source files"
+  },
+  "preserved_preparation_findings": [
+    "Initial source Ruff: unused PLR0913 and two long lines, fixed before native.",
+    "Initial test Ruff: two verbose Decimal constructors and broad ValueError matcher, fixed before native.",
+    "Initial strict mypy: three mixed-type chained None identity comparisons and two fixed-length tuple assignments, fixed before native."
+  ],
+  "contract": "Original exact Writer/Clock/Store and active FULL; all declared prior audited inventory CAS and all original SQL codec validation before any mutation. Exact reported DATA/nulls, preserve owned_trade_id; missing rows untouched. Derived POSITION_ABSENT audit origin requires an ordinary ROW_REPLACE for a real report, even equal flat DATA. Ordinary identical real report no-op. No transaction/financial/absence/read-pass authority.",
+  "native": "UNRUN; no Docker/native during quiet TRAIN6E",
+  "review": "OPEN; release only for review, not acceptance"
+}

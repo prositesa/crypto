@@ -1,0 +1,47 @@
+{
+  "status": "ROOT_ENGINEERING_ABI_FROZEN_SOURCE_CLAIM_REQUIRED",
+  "proposal_sha256": "acf1ecbffcab4f74d365d2b403b5d41e9b898b9e76ea55472cae4a00b0bb1a57",
+  "plan": "P5 a370c679 E2/E3/E13/E17 and AM5; SQL/private READ only, no signing/venue-write/activation expansion",
+  "owner": "E11 same existing task branch, Root review; explicit UID b626 node release, P6 Source separate",
+  "paths": [
+    "src/trader/sys/service/runtime_inputs.py",
+    "src/trader/sys/service/order_records.py",
+    "src/trader/store/repos/order_machine.py",
+    "tests/unit/service/test_runtime_inputs.py",
+    "tests/unit/service/test_order_records.py",
+    "tests/unit/store/test_order_machine.py"
+  ],
+  "runtime_nodes": "NativeMarketPlans constructor/inputs/origin retention +RuntimeInputs.execution_inputs exact same verified projection/read-owner injection only; other projection/staged/factory/finisher nodes readonly",
+  "origin_format": "trader.native-plan-origin.v2",
+  "origin_closed_fields": [
+    "format",
+    "approval_json",
+    "spec_json",
+    "facts_json",
+    "request_json",
+    "record_json",
+    "read_context_json"
+  ],
+  "legacy": "v1 exact6/bytes/meaning remain; historical None never retrofilled and remains absence-ineligible. New actual LIVE runtime path genuine v2 or unavailable, never fakezero/v1 fallback to hide missing source.",
+  "context_format": "trader.native-dispatch-read-context.v1",
+  "context_closed_fields": [
+    "format",
+    "dispatch_key",
+    "request_sha256",
+    "boot_id",
+    "position_json",
+    "fills_cursor",
+    "fills_until_ms",
+    "pre_fill_ids",
+    "position_received_mono_ns",
+    "fills_received_mono_ns",
+    "position_result_sha256",
+    "fills_result_sha256"
+  ],
+  "binding": "Original canonical dispatch-key/request; same original Task/Store/Clock/config/scope/key/deadline. Selected exact actual native position and sorted actual unique per-key fill IDs, actual complete response hashes incl classification. DATA/hash/constructor is not custody: actual issued/registered opaque context retained, once native-consumed or genuinely physically retired.",
+  "reader": "SAME verified actor-book NativeBinanceProjection._reads; existing _check_reader before/after awaits unchanged. No donated reader shape/VenueSources/bootstrap.reads readiness. Consume original once-only position_facts synchronously immediately after actual response, before next await. Do not steal active Recon context; actual unavailable/unsafe lifetime requires exact new producer claim, not a bypass.",
+  "window": "Use original owned bundle.exchange_time.signing_timestamp_ms() READ-WINDOW lower bound captured ONCE before first private await; after successful position response sample SAME usable original provider once for explicit requested upper endpoint. Require upper>=lower/current usable graph/original deadline; otherwise refuse, no retry/renewal/default. fills_cursor is canonical exact requested startTime in MILLISECONDS; retain actual same start/end/request/result/mono/boot. It is not a signing receipt or send horizon.",
+  "later_absence": "Genuine exact per-order stored-cursor queries/sidecar required. Never relabel merged min cursor as actual per-key coverage, or infer ABSENT from HISTORY_CLEAR/position absence. Original O17/foreignboot/expiry/quarantine/financial predicates unchanged.",
+  "storage": "Existing SAME TX1 original origin audit/baseline/financial link, no companion/schema/fsync. Existing origin verifier does full prefix work; no bounded/O(1) claim.",
+  "native": "UNRUN and no target/private calls or new Docker until Claude TRAIN6E release/current source qualification; d7 prior18 archive/caller retained nondispatchable on changed doc/source head."
+}

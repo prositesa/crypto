@@ -1,0 +1,28 @@
+{
+  "reviewer": "Root01a187fc",
+  "source": "83c584362103b039bf35335179c21974da0147ab",
+  "source_sha256": {
+    "src/trader/risk/native_paper.py": "a4d7766f2b0f34c438b4f3eef6260e23ed6bfd6debd372a77d1a2f1aed5f4f08",
+    "src/trader/sys/service/paper_runtime.py": "97497baaa7c140870f8ddea07c2112ffb0ba2451198935b174ce35863881008e",
+    "src/trader/store/repos/paper.py": "16da7f27da73258449541fd73cf1de5047ec517a2c16871505872a67a9420494",
+    "src/trader/store/repos/paper_risk.py": "28b7594b39ecdd899a1a7dfab73719cdcef19b0df09f8a57910e6ec0e66aca36",
+    "src/trader/risk/inputs.py": "f5115dcaa442ffd7bd8994385c8cb53f6060bd2b7bba65a7544d7cd7f650728c",
+    "src/trader/risk/memory_store.py": "fc584068800290933198e6da8db157f906a490180313b17236a638a10b03a085"
+  },
+  "disposition": "ONGOING_INTEGRATED_SOURCE_REVIEW_OPEN2_BEFORE_NATIVE",
+  "findings": [
+    {
+      "id": "NP-PHYSICAL-01",
+      "finding": "Actual FULL may commit before caller observation is canceled/expired/config-or-clock invalidated. Current memory finalization is only after caller await/current checks; runtime retirement only reaps/withdraws. Actual committed finance can remain uninstalled while original work/Task remains retained.",
+      "required": "Original Store-issued immutable per-work receipt immediately after transaction exit, before fallible replay. Physically account committed financial state/digest independently of observer success; preserve restrictive current clock/market siblings and deny caller/account/entry separately. Retire only accounted physically completed work; unknown debt remains held."
+    },
+    {
+      "id": "NP-ISSUED-WORK-02",
+      "finding": "NativePaperWork constructor validates issuance seal but does not retain/check it; current check does not authenticate actual owner-issued work registry or immutable captured fields. Exact-class shell/current Task/live metadata is not original issuance. Mutable physical_result pointer plus arbitrary bound publisher method shape is insufficient physical proof.",
+      "required": "Stored seal plus owner registry pins exact issued Work\u2192immutable capture/Task/root/config/clock/expected/unit/once-armed horizon; actual backend registry authenticates successful FULL receipt/result/digest before finalizer. Unissued/altered/fabricated-result cases refuse before native effect or finance installation."
+    }
+  ],
+  "owner": "UID same149 native owner/runtime/backend lease; both findings acknowledged, fix in progress",
+  "native": "All47 source controls UNRUN, no native RED/passed replay. Additional causal FULL\u2192cancel/expiry and unissued work controls required before current-source gate acceptance.",
+  "remaining": "S9, actual configuration/fee ownership, prepared-entry/lifecycle/default composition and full integrated source/native/whole acceptance remain OPEN."
+}

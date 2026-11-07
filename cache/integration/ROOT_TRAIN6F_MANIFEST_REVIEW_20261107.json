@@ -1,0 +1,19 @@
+{
+  "source": "0e08569f62b716f52a305ff9e88f070657adff29",
+  "manifest_fix": "9cc1c52fe1791c0254a911be33931b46802feda8",
+  "disposition": "CLOSED0_SOURCE_MANIFEST_ONLY_NATIVE_AND_FULLGATE_PENDING",
+  "delta_paths": [
+    "src/trader_safebox/data/MANIFEST.toml"
+  ],
+  "only_changed_row": {
+    "path": "tests/safebox/gate/test_web_pins_leaf.py",
+    "kind": "FILE",
+    "sha256": "7fb8dda9c4fffb932d9f0bbb59f2fd3e09cc88da49b773282c1bba2cfa874dcf"
+  },
+  "old_red_receipt_sha256": "84eb01597369faf0ec22d041efb40e94844cfbbf22b33c7b617ff05bdb50e4fe",
+  "old_red_summary_sha256": "46d2315869dac0a926d2f6faa1f4a81575931f47f22611cb0c8c1be0fc8e5fc0",
+  "native": "Reuse actual 5223/261/1449 unchanged scopes; exact current-source manifest/frozen delta still required, not replay1449",
+  "gate": "TRAIN6E RED50317+1FAIL+1approvedSkip each, original preserved; TRAIN6F precheck/full not accepted by this static review",
+  "merge_ack": false,
+  "phase_accepted": false
+}

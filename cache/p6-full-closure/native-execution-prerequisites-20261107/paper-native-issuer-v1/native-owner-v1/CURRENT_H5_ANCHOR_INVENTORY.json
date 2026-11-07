@@ -1,0 +1,1332 @@
+{
+  "qualification": "Static source input only; NOT H1-H5 execution",
+  "initial_probe_failure": "initial script incorrectly prefixed tests modules with src; refused before qualification; source unchanged",
+  "rows": [
+    {
+      "id": "NEW-E12-CF-01",
+      "module": "trader_domain.exec_machine",
+      "count": 1,
+      "source_sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+    },
+    {
+      "id": "NEW-E5-CF-01",
+      "module": "trader.execution.volatile",
+      "count": 1,
+      "source_sha256": "78af492743ad9d005bd47702c6411b53e6ce6b10b429f797ab4674d7538fc3da"
+    },
+    {
+      "id": "NEW-E5-CF-02",
+      "module": "trader.execution.ejournal",
+      "count": 1,
+      "source_sha256": "f83433b6fe1a4e09375378454942fd0858f803db70e96617e9a116a41515a89e"
+    },
+    {
+      "id": "NEW-E5-CF-03",
+      "module": "trader.execution.ejournal",
+      "count": 1,
+      "source_sha256": "f83433b6fe1a4e09375378454942fd0858f803db70e96617e9a116a41515a89e"
+    },
+    {
+      "id": "M5-88",
+      "module": "trader_domain.outcomes",
+      "count": 1,
+      "source_sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985"
+    },
+    {
+      "id": "M5-89",
+      "module": "trader_domain.outcomes",
+      "count": 1,
+      "source_sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985"
+    },
+    {
+      "id": "E1-KNOWN-RANDOM-CID",
+      "module": "trader_domain.exec_ids",
+      "count": 1,
+      "source_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+    },
+    {
+      "id": "NEW-E1-CF-01-BOOK-HASH-DOMAIN",
+      "module": "trader_domain.exec_ids",
+      "count": 1,
+      "source_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+    },
+    {
+      "id": "NEW-E1-CF-02-SCOPE-ACCOUNT-SEGMENT",
+      "module": "trader_domain.venue_models",
+      "count": 1,
+      "source_sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985"
+    },
+    {
+      "id": "NEW-E1-CF-03-STRICT-DECIMAL-QUANTITY",
+      "module": "trader_domain.venue_models",
+      "count": 1,
+      "source_sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985"
+    },
+    {
+      "id": "NEW-E1-CF-04-UNTRUSTED-SNAPSHOT",
+      "module": "trader_domain.venue_models",
+      "count": 1,
+      "source_sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985"
+    },
+    {
+      "id": "E2-KNOWN-GTX-AS-GTD",
+      "module": "trader_domain.exec_plan",
+      "count": 1,
+      "source_sha256": "29ebd02a70d71711dd0634d79c77b1c58d63064c1522dc737f978abd6f60f9a2"
+    },
+    {
+      "id": "NEW-E2-CF-01-TERMINAL-REGRESSION",
+      "module": "trader_domain.exec_machine",
+      "count": 1,
+      "source_sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+    },
+    {
+      "id": "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+      "module": "trader_domain.exec_machine",
+      "count": 1,
+      "source_sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+    },
+    {
+      "id": "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+      "module": "trader_domain.exec_machine",
+      "count": 1,
+      "source_sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+    },
+    {
+      "id": "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+      "module": "trader_domain.exec_machine",
+      "count": 1,
+      "source_sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+    },
+    {
+      "id": "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+      "module": "trader_domain.exec_machine",
+      "count": 1,
+      "source_sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+    },
+    {
+      "id": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+      "module": "trader_domain.exec_machine",
+      "count": 1,
+      "source_sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+    },
+    {
+      "id": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+      "module": "trader_domain.exec_machine",
+      "count": 1,
+      "source_sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+    },
+    {
+      "id": "M5-07",
+      "module": "trader.store.migrate",
+      "count": 1,
+      "source_sha256": "4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655"
+    },
+    {
+      "id": "M5-08",
+      "module": "trader.store.repos.base",
+      "count": 1,
+      "source_sha256": "506a0cf3542cf10b58e60276fe346924f8fb8bd687ed626bbeddbc5545493c3a"
+    },
+    {
+      "id": "M5-85",
+      "module": "trader.store.repos.base",
+      "count": 1,
+      "source_sha256": "506a0cf3542cf10b58e60276fe346924f8fb8bd687ed626bbeddbc5545493c3a"
+    },
+    {
+      "id": "M5-27",
+      "module": "trader.adapters.binance.trade_face",
+      "count": 1,
+      "source_sha256": "4e09c5a2ad8af3ac8ebd27f5cba937256a460aa11c8775a6482f7bc77ce9bd0d"
+    },
+    {
+      "id": "M5-70",
+      "module": "trader_domain.venue_core",
+      "count": 1,
+      "source_sha256": "f33b841a021ae149c3fc77fdf17fcc8b3f2315cb08681907f7f2c0e754794a11"
+    },
+    {
+      "id": "M5-74",
+      "module": "trader_domain.venue_core",
+      "count": 1,
+      "source_sha256": "f33b841a021ae149c3fc77fdf17fcc8b3f2315cb08681907f7f2c0e754794a11"
+    },
+    {
+      "id": "M5-75",
+      "module": "trader_domain.venue_core",
+      "count": 1,
+      "source_sha256": "f33b841a021ae149c3fc77fdf17fcc8b3f2315cb08681907f7f2c0e754794a11"
+    },
+    {
+      "id": "M5-78",
+      "module": "trader_domain.venue_core",
+      "count": 1,
+      "source_sha256": "f33b841a021ae149c3fc77fdf17fcc8b3f2315cb08681907f7f2c0e754794a11"
+    },
+    {
+      "id": "M5-04",
+      "module": "trader.execution.engine",
+      "count": 1,
+      "source_sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05"
+    },
+    {
+      "id": "M5-91a",
+      "module": "trader_domain.exec_plan",
+      "count": 1,
+      "source_sha256": "29ebd02a70d71711dd0634d79c77b1c58d63064c1522dc737f978abd6f60f9a2"
+    },
+    {
+      "id": "M5-91b",
+      "module": "trader.execution.tools",
+      "count": 1,
+      "source_sha256": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47"
+    },
+    {
+      "id": "M5-93",
+      "module": "trader.execution.tools",
+      "count": 1,
+      "source_sha256": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47"
+    },
+    {
+      "id": "M5-94",
+      "module": "trader_domain.exec_plan",
+      "count": 1,
+      "source_sha256": "29ebd02a70d71711dd0634d79c77b1c58d63064c1522dc737f978abd6f60f9a2"
+    },
+    {
+      "id": "M5-E14-CLOSE",
+      "module": "trader.execution.tools",
+      "count": 1,
+      "source_sha256": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47"
+    },
+    {
+      "id": "M5-92",
+      "module": "trader.execution.tools",
+      "count": 1,
+      "source_sha256": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47"
+    },
+    {
+      "id": "E14R-R01",
+      "module": "trader.execution.tools",
+      "count": 1,
+      "source_sha256": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47"
+    },
+    {
+      "id": "E14R-R02",
+      "module": "trader.execution.tools",
+      "count": 1,
+      "source_sha256": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47"
+    },
+    {
+      "id": "E14R-R03",
+      "module": "trader.execution.tools",
+      "count": 1,
+      "source_sha256": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47"
+    },
+    {
+      "id": "E14R-R04",
+      "module": "trader.execution.tools",
+      "count": 1,
+      "source_sha256": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47"
+    },
+    {
+      "id": "E14R-R06",
+      "module": "trader.execution.tools",
+      "count": 1,
+      "source_sha256": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47"
+    },
+    {
+      "id": "E14R-R07",
+      "module": "trader.execution.tools",
+      "count": 1,
+      "source_sha256": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47"
+    },
+    {
+      "id": "E14R-R08",
+      "module": "trader.execution.tools",
+      "count": 1,
+      "source_sha256": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47"
+    },
+    {
+      "id": "E14R-R10",
+      "module": "trader.execution.tools",
+      "count": 1,
+      "source_sha256": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47"
+    },
+    {
+      "id": "E14R-R15",
+      "module": "trader.execution.tools",
+      "count": 1,
+      "source_sha256": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47"
+    },
+    {
+      "id": "E14R-R12",
+      "module": "trader.execution.tools",
+      "count": 1,
+      "source_sha256": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47"
+    },
+    {
+      "id": "E14R-R17",
+      "module": "trader.execution.tools",
+      "count": 1,
+      "source_sha256": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47"
+    },
+    {
+      "id": "NEW-E11-CF-01",
+      "module": "trader.execution.rate",
+      "count": 1,
+      "source_sha256": "350898b64f7d58affa79de91fe444666bb601d4b74a6082b8a65f42d7c24799e"
+    },
+    {
+      "id": "NEW-E11-CF-02",
+      "module": "trader.execution.rate",
+      "count": 1,
+      "source_sha256": "350898b64f7d58affa79de91fe444666bb601d4b74a6082b8a65f42d7c24799e"
+    },
+    {
+      "id": "NEW-E11-CF-03",
+      "module": "trader.execution.engine",
+      "count": 1,
+      "source_sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05"
+    },
+    {
+      "id": "NEW-E11-CF-04",
+      "module": "trader.execution.rate",
+      "count": 1,
+      "source_sha256": "350898b64f7d58affa79de91fe444666bb601d4b74a6082b8a65f42d7c24799e"
+    },
+    {
+      "id": "NEW-E11-CF-05",
+      "module": "trader.execution.engine",
+      "count": 1,
+      "source_sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05"
+    },
+    {
+      "id": "NEW-E11-CF-06",
+      "module": "trader.execution.engine",
+      "count": 1,
+      "source_sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05"
+    },
+    {
+      "id": "NEW-E11-CF-06b",
+      "module": "trader.execution.engine",
+      "count": 1,
+      "source_sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05"
+    },
+    {
+      "id": "NEW-E11-CF-07",
+      "module": "trader.execution.engine",
+      "count": 1,
+      "source_sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05"
+    },
+    {
+      "id": "NEW-E11-CF-08",
+      "module": "trader.execution.engine",
+      "count": 1,
+      "source_sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05"
+    },
+    {
+      "id": "NEW-E11-CF-09",
+      "module": "trader.execution.engine",
+      "count": 1,
+      "source_sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05"
+    },
+    {
+      "id": "NEW-E11-CF-10",
+      "module": "trader.execution.intake",
+      "count": 1,
+      "source_sha256": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17"
+    },
+    {
+      "id": "NEW-E11-CF-11",
+      "module": "trader.execution.intake",
+      "count": 1,
+      "source_sha256": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17"
+    },
+    {
+      "id": "NEW-E11-CF-12",
+      "module": "trader.execution.intake",
+      "count": 1,
+      "source_sha256": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17"
+    },
+    {
+      "id": "NEW-E11-CF-13",
+      "module": "trader.execution.rate",
+      "count": 1,
+      "source_sha256": "350898b64f7d58affa79de91fe444666bb601d4b74a6082b8a65f42d7c24799e"
+    },
+    {
+      "id": "NEW-E11-CF-14",
+      "module": "trader.bus.timers",
+      "count": 1,
+      "source_sha256": "4a85ff3f33b2865943a09785659aa1ceae206586d1e8509055b86e91458a5d8d"
+    },
+    {
+      "id": "NEW-E11-CF-15",
+      "module": "trader.bus.timers",
+      "count": 1,
+      "source_sha256": "4a85ff3f33b2865943a09785659aa1ceae206586d1e8509055b86e91458a5d8d"
+    },
+    {
+      "id": "NEW-E11-CF-16",
+      "module": "trader.bus.outbox",
+      "count": 1,
+      "source_sha256": "4173e435fbfc4f7442e7d2bc256e17f74a1dd46fd72b2b8612d6e67b3c6bd674"
+    },
+    {
+      "id": "NEW-E15-CF-01",
+      "module": "trader.adapters.paper.wire",
+      "count": 1,
+      "source_sha256": "9316ae6711b0871c08d6a1009178eaa5ae543fac6354b093a865b8bb1611a360"
+    },
+    {
+      "id": "NEW-E15-CF-02",
+      "module": "trader.adapters.paper.venue",
+      "count": 1,
+      "source_sha256": "22120e94784d4e7f5bd06dc738350be873ce529aaed729de628f2e408d832345"
+    },
+    {
+      "id": "NEW-E15-CF-03",
+      "module": "trader.adapters.paper.venue",
+      "count": 1,
+      "source_sha256": "22120e94784d4e7f5bd06dc738350be873ce529aaed729de628f2e408d832345"
+    },
+    {
+      "id": "NEW-E15-CF-04",
+      "module": "trader.adapters.paper.venue",
+      "count": 1,
+      "source_sha256": "22120e94784d4e7f5bd06dc738350be873ce529aaed729de628f2e408d832345"
+    },
+    {
+      "id": "NEW-E15-CF-05",
+      "module": "trader.adapters.paper.wire",
+      "count": 1,
+      "source_sha256": "9316ae6711b0871c08d6a1009178eaa5ae543fac6354b093a865b8bb1611a360"
+    },
+    {
+      "id": "GATE-SI5-01",
+      "module": "trader_safebox.gate.senders",
+      "count": 1,
+      "source_sha256": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af"
+    },
+    {
+      "id": "GATE-SI5-02",
+      "module": "trader_safebox.gate.http",
+      "count": 1,
+      "source_sha256": "d2fc385f2a1acf50f8d443e8b41d82aa0fffa48aa76879a4dd08b4179f9de65c"
+    },
+    {
+      "id": "GATE-SI5-03",
+      "module": "trader_safebox.gate.server",
+      "count": 1,
+      "source_sha256": "afff4e189a100d20786233524e0ecd965aa08a31ce408cc3b02acc744f5afef9"
+    },
+    {
+      "id": "GATE-SI5-04",
+      "module": "trader_safebox.gate.relay",
+      "count": 1,
+      "source_sha256": "04cdeabef6d71c2681499ebc651ba5e27849f3b2c2f316b9136f39918df992f1"
+    },
+    {
+      "id": "GATE-SI5-05",
+      "module": "trader_safebox.gate.admission",
+      "count": 1,
+      "source_sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73"
+    },
+    {
+      "id": "GATE-SI5-06",
+      "module": "trader_safebox.gate.listenkey",
+      "count": 1,
+      "source_sha256": "a2ca4421e1e4963ad2cc81047e69961296c45543a9278574d15060afaafb0144"
+    },
+    {
+      "id": "GATE-SI5-07",
+      "module": "trader_safebox.gate.senders",
+      "count": 1,
+      "source_sha256": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af"
+    },
+    {
+      "id": "GATE-SI5-08",
+      "module": "trader_safebox.gate.conn",
+      "count": 1,
+      "source_sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b"
+    },
+    {
+      "id": "GATE-SI5-09",
+      "module": "trader_safebox.gate.admission",
+      "count": 1,
+      "source_sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73"
+    },
+    {
+      "id": "GATE-SI5-10",
+      "module": "trader_safebox.gate.web",
+      "count": 1,
+      "source_sha256": "82fb239e3821cd05f3cc87321f9625bdc36a826f61647978ed4fa4a9371d2ff4"
+    },
+    {
+      "id": "GATE-SI5-11",
+      "module": "trader_safebox.gate.admission",
+      "count": 1,
+      "source_sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73"
+    },
+    {
+      "id": "GATE-SI5-12",
+      "module": "trader_safebox.gate.conn",
+      "count": 1,
+      "source_sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b"
+    },
+    {
+      "id": "GATE-SI5-13",
+      "module": "trader_safebox.gate.server",
+      "count": 1,
+      "source_sha256": "afff4e189a100d20786233524e0ecd965aa08a31ce408cc3b02acc744f5afef9"
+    },
+    {
+      "id": "GATE-SI5-14",
+      "module": "trader_safebox.gate.admission",
+      "count": 1,
+      "source_sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73"
+    },
+    {
+      "id": "GATE-SI5-15",
+      "module": "trader_safebox.gate.journal",
+      "count": 1,
+      "source_sha256": "c807a8c03d551460be68cc5b2227b7953ad36c2079f565f2d1b7bc234596d723"
+    },
+    {
+      "id": "GATE-SI5-16",
+      "module": "trader_safebox.gate.server",
+      "count": 1,
+      "source_sha256": "afff4e189a100d20786233524e0ecd965aa08a31ce408cc3b02acc744f5afef9"
+    },
+    {
+      "id": "GATE-SI5-17",
+      "module": "trader_safebox.gate.clock",
+      "count": 1,
+      "source_sha256": "fd0b3b70102ef4e521a0a97e66aff319060027756c64066a9c8b5094d6ac68ad"
+    },
+    {
+      "id": "GATE-SI5-18",
+      "module": "trader_safebox.gate.clock",
+      "count": 1,
+      "source_sha256": "fd0b3b70102ef4e521a0a97e66aff319060027756c64066a9c8b5094d6ac68ad"
+    },
+    {
+      "id": "GATE-SI5-19",
+      "module": "trader_safebox.gate.clock",
+      "count": 1,
+      "source_sha256": "fd0b3b70102ef4e521a0a97e66aff319060027756c64066a9c8b5094d6ac68ad"
+    },
+    {
+      "id": "GATE-SI5-20",
+      "module": "trader_safebox.gate.server",
+      "count": 1,
+      "source_sha256": "afff4e189a100d20786233524e0ecd965aa08a31ce408cc3b02acc744f5afef9"
+    },
+    {
+      "id": "GATE-SI5-21",
+      "module": "trader_safebox.gate.decoder",
+      "count": 1,
+      "source_sha256": "a118057e79491e434803c31f71162982aae751ae91b763ba3f91fc808e537bda"
+    },
+    {
+      "id": "GATE-SI5-22",
+      "module": "trader_safebox.gate.senders",
+      "count": 1,
+      "source_sha256": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af"
+    },
+    {
+      "id": "GATE-SI5-23",
+      "module": "trader_safebox.gate.senders",
+      "count": 1,
+      "source_sha256": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af"
+    },
+    {
+      "id": "GATE-SI5-24",
+      "module": "trader_safebox.gate.senders",
+      "count": 1,
+      "source_sha256": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af"
+    },
+    {
+      "id": "GATE-SI5-25",
+      "module": "trader_safebox.gate.verbs",
+      "count": 1,
+      "source_sha256": "151fe9cf714cfc7e0245c395d63cea985569ab2e4cf6eea7176e24b5c996103c"
+    },
+    {
+      "id": "GATE-SI5-26",
+      "module": "trader_safebox.gate.weight",
+      "count": 1,
+      "source_sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487"
+    },
+    {
+      "id": "GATE-SI5-27",
+      "module": "trader_safebox.gate.weight",
+      "count": 1,
+      "source_sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487"
+    },
+    {
+      "id": "GATE-SI5-28",
+      "module": "trader_safebox.gate.weight",
+      "count": 1,
+      "source_sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487"
+    },
+    {
+      "id": "GATE-SI5-29",
+      "module": "trader_safebox.gate.weight",
+      "count": 1,
+      "source_sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487"
+    },
+    {
+      "id": "GATE-SI5-30",
+      "module": "trader_safebox.gate.weight",
+      "count": 1,
+      "source_sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487"
+    },
+    {
+      "id": "GATE-SI5-31",
+      "module": "trader_safebox.gate.server",
+      "count": 1,
+      "source_sha256": "afff4e189a100d20786233524e0ecd965aa08a31ce408cc3b02acc744f5afef9"
+    },
+    {
+      "id": "GATE-SI5-32",
+      "module": "trader_safebox.gate.weight",
+      "count": 1,
+      "source_sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487"
+    },
+    {
+      "id": "GATE-SI5-33",
+      "module": "trader_safebox.gate.journal",
+      "count": 1,
+      "source_sha256": "c807a8c03d551460be68cc5b2227b7953ad36c2079f565f2d1b7bc234596d723"
+    },
+    {
+      "id": "GATE-SI5-34",
+      "module": "trader_safebox.gate.weight",
+      "count": 1,
+      "source_sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487"
+    },
+    {
+      "id": "GATE-SI5-35",
+      "module": "trader_safebox.gate.server",
+      "count": 1,
+      "source_sha256": "afff4e189a100d20786233524e0ecd965aa08a31ce408cc3b02acc744f5afef9"
+    },
+    {
+      "id": "GATE-SI5-36",
+      "module": "trader_safebox.gate.weight",
+      "count": 1,
+      "source_sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487"
+    },
+    {
+      "id": "GATE-SI5-37",
+      "module": "trader_safebox.gate.journal",
+      "count": 1,
+      "source_sha256": "c807a8c03d551460be68cc5b2227b7953ad36c2079f565f2d1b7bc234596d723"
+    },
+    {
+      "id": "GATE-SI5-38",
+      "module": "trader_safebox.gate.journal",
+      "count": 1,
+      "source_sha256": "c807a8c03d551460be68cc5b2227b7953ad36c2079f565f2d1b7bc234596d723"
+    },
+    {
+      "id": "GATE-SI5-NEW-PREAUTH-READ",
+      "module": "trader_safebox.gate.admission",
+      "count": 1,
+      "source_sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73"
+    },
+    {
+      "id": "GATE-SI5-NEW-KERNEL-PID-FABRICATED",
+      "module": "trader_safebox.gate.admission",
+      "count": 1,
+      "source_sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73"
+    },
+    {
+      "id": "GATE-SI5-NEW-PREQUOTA-READ",
+      "module": "trader_safebox.gate.admission",
+      "count": 1,
+      "source_sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73"
+    },
+    {
+      "id": "GATE-SI5-NEW-REFUSED-SOCKET-NOT-CLOSED",
+      "module": "trader_safebox.gate.admission",
+      "count": 1,
+      "source_sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73"
+    },
+    {
+      "id": "GATE-SI5-NEW-LEASE-QUOTA-NOT-RELEASED",
+      "module": "trader_safebox.gate.admission",
+      "count": 1,
+      "source_sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73"
+    },
+    {
+      "id": "GATE-SI5-NEW-FRAME-FAILURE-LEASE-NOT-CLOSED",
+      "module": "trader_safebox.gate.conn",
+      "count": 1,
+      "source_sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b"
+    },
+    {
+      "id": "GATE-SI5-NEW-NONCORE-WRITE-VERB-ACCEPTED",
+      "module": "trader_safebox.gate.admission",
+      "count": 1,
+      "source_sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73"
+    },
+    {
+      "id": "GATE-SI5-NEW-OVERSIZE-BODY-READ-BEFORE-REFUSAL",
+      "module": "trader_safebox.gate.conn",
+      "count": 1,
+      "source_sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b"
+    },
+    {
+      "id": "GATE-SI5-NEW-NEXT-FRAME-PREFETCH",
+      "module": "trader_safebox.gate.conn",
+      "count": 1,
+      "source_sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b"
+    },
+    {
+      "id": "GATE-SI5-NEW-BOOL-VERSION-ACCEPTED",
+      "module": "trader_safebox.gate.conn",
+      "count": 1,
+      "source_sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b"
+    },
+    {
+      "id": "GATE-SI5-NEW-UNKNOWN-VERSION-ACCEPTED",
+      "module": "trader_safebox.gate.conn",
+      "count": 1,
+      "source_sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b"
+    },
+    {
+      "id": "GATE-SI5-NEW-OUTER-PEER-FIELDS-IGNORED",
+      "module": "trader_safebox.gate.conn",
+      "count": 1,
+      "source_sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b"
+    },
+    {
+      "id": "GATE-SI5-NEW-NONCANONICAL-FRAME-ACCEPTED",
+      "module": "trader_safebox.gate.conn",
+      "count": 1,
+      "source_sha256": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b"
+    },
+    {
+      "id": "GATE-SI5-NEW-PEER-POLICY-MUTABLE",
+      "module": "trader_safebox.gate.peers",
+      "count": 1,
+      "source_sha256": "e80d3a7fffa401ad8ed2947a893608b09170610e8cef2e9367a7c7dc0785816d"
+    },
+    {
+      "id": "GATE-SI5-NEW-UNSUPPORTED-PA-MODE-FALLBACK",
+      "module": "trader_safebox.gate.admission",
+      "count": 1,
+      "source_sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73"
+    },
+    {
+      "id": "GATE-SI5-NEW-CANCELLATION-LEASE-NOT-CLOSED",
+      "module": "trader_safebox.gate.admission",
+      "count": 1,
+      "source_sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73"
+    },
+    {
+      "id": "GATE-H1FIX-01",
+      "module": "trader_safebox.gate.journal",
+      "count": 1,
+      "source_sha256": "c807a8c03d551460be68cc5b2227b7953ad36c2079f565f2d1b7bc234596d723"
+    },
+    {
+      "id": "GATE-H1FIX-02",
+      "module": "trader_safebox.gate.journal",
+      "count": 1,
+      "source_sha256": "c807a8c03d551460be68cc5b2227b7953ad36c2079f565f2d1b7bc234596d723"
+    },
+    {
+      "id": "GATE-H1FIX-03",
+      "module": "trader_safebox.gate.server",
+      "count": 1,
+      "source_sha256": "afff4e189a100d20786233524e0ecd965aa08a31ce408cc3b02acc744f5afef9"
+    },
+    {
+      "id": "GATE-H1FIX-04",
+      "module": "trader_safebox.gate.server",
+      "count": 1,
+      "source_sha256": "afff4e189a100d20786233524e0ecd965aa08a31ce408cc3b02acc744f5afef9"
+    },
+    {
+      "id": "GATE-H1FIX-05",
+      "module": "trader_safebox.gate.server",
+      "count": 1,
+      "source_sha256": "afff4e189a100d20786233524e0ecd965aa08a31ce408cc3b02acc744f5afef9"
+    },
+    {
+      "id": "GATE-H1FIX-06",
+      "module": "trader_safebox.gate.weight",
+      "count": 1,
+      "source_sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487"
+    },
+    {
+      "id": "GATE-H1FIX-07",
+      "module": "trader_safebox.gate.weight",
+      "count": 1,
+      "source_sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487"
+    },
+    {
+      "id": "GATE-H1FIX-08",
+      "module": "trader_safebox.gate.weight",
+      "count": 1,
+      "source_sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487"
+    },
+    {
+      "id": "GATE-H1FIX-09",
+      "module": "trader_safebox.gate.weight",
+      "count": 1,
+      "source_sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487"
+    },
+    {
+      "id": "GATE-H1FIX-10",
+      "module": "trader_safebox.gate.weight",
+      "count": 1,
+      "source_sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487"
+    },
+    {
+      "id": "GATE-H1FIX-11",
+      "module": "trader_safebox.gate.weight",
+      "count": 1,
+      "source_sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487"
+    },
+    {
+      "id": "GATE-H1FIX-12",
+      "module": "trader_safebox.gate.weight",
+      "count": 1,
+      "source_sha256": "82066ca9ff834f40eb60df118266eaac512cd14745402dd13ff7f00792dd1487"
+    },
+    {
+      "id": "GATE-H1FIX-13",
+      "module": "trader_safebox.gate.verbs",
+      "count": 1,
+      "source_sha256": "151fe9cf714cfc7e0245c395d63cea985569ab2e4cf6eea7176e24b5c996103c"
+    },
+    {
+      "id": "H3-M08-COMPUTED",
+      "module": "trader.adapters.base.transport.model",
+      "count": 1,
+      "source_sha256": "a4e8fb0c18e52211d457f16732429b03c098100804d51836a063347b75aed46e"
+    },
+    {
+      "id": "M5-13",
+      "module": "trader_domain.outcomes",
+      "count": 1,
+      "source_sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985"
+    },
+    {
+      "id": "M5-28",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "M5-29",
+      "module": "trader_domain.exec_plan",
+      "count": 1,
+      "source_sha256": "29ebd02a70d71711dd0634d79c77b1c58d63064c1522dc737f978abd6f60f9a2"
+    },
+    {
+      "id": "M5-30",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "M5-32",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "M5-33",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "M5-35",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "M5-36",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "M5-37",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "M5-38",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "M5-39",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "M5-40",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "M5-64",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "M5-65",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "M5-66",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "M5-67",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "M5-81",
+      "module": "trader.execution.guard",
+      "count": 1,
+      "source_sha256": "6ebc81a35775f8bcdeb1c1b0a639b3302a1f24cf0d182745b995bc5feedf0e02"
+    },
+    {
+      "id": "E12R-P02",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "E12R-P03",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "E12R-P04",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "E12R-P06",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "E12R-P08",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "E12R-P09",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "E12R-P11",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "E12R-G01",
+      "module": "trader.execution.guard",
+      "count": 1,
+      "source_sha256": "6ebc81a35775f8bcdeb1c1b0a639b3302a1f24cf0d182745b995bc5feedf0e02"
+    },
+    {
+      "id": "E12R-G03",
+      "module": "trader.execution.guard",
+      "count": 1,
+      "source_sha256": "6ebc81a35775f8bcdeb1c1b0a639b3302a1f24cf0d182745b995bc5feedf0e02"
+    },
+    {
+      "id": "E12R-S01",
+      "module": "trader.execution.settings_writes",
+      "count": 1,
+      "source_sha256": "078aaca1f921ab525fa322d8366117098dec05c7da7704b9854ce90f09624031"
+    },
+    {
+      "id": "E12R-S02",
+      "module": "trader.execution.settings_writes",
+      "count": 1,
+      "source_sha256": "078aaca1f921ab525fa322d8366117098dec05c7da7704b9854ce90f09624031"
+    },
+    {
+      "id": "E12R-S03",
+      "module": "trader.execution.settings_writes",
+      "count": 1,
+      "source_sha256": "078aaca1f921ab525fa322d8366117098dec05c7da7704b9854ce90f09624031"
+    },
+    {
+      "id": "E12R-E01",
+      "module": "trader.execution.engine",
+      "count": 1,
+      "source_sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05"
+    },
+    {
+      "id": "E12R-E02",
+      "module": "trader.execution.engine",
+      "count": 1,
+      "source_sha256": "7e314445fa4f16591b4a2f4d37583daaf943a03d024215d16ca6d60c5c463a05"
+    },
+    {
+      "id": "NEW-E16-CF-01",
+      "module": "trader.sys.control.live_gate",
+      "count": 1,
+      "source_sha256": "b9a61ae8619225417a669316454d8238dd86ce02084c7c50a01d19b29e28ecc2"
+    },
+    {
+      "id": "NEW-E16-CF-02",
+      "module": "trader.sys.control.authority",
+      "count": 1,
+      "source_sha256": "ba426a3c5b2007e6a8b4790278a6dc826375faa32383d4cb7a8cd15b03ed1e55"
+    },
+    {
+      "id": "NEW-E16-CF-03",
+      "module": "trader.sys.control.authority",
+      "count": 1,
+      "source_sha256": "ba426a3c5b2007e6a8b4790278a6dc826375faa32383d4cb7a8cd15b03ed1e55"
+    },
+    {
+      "id": "NEW-E16-CF-04",
+      "module": "trader.sys.control.authority",
+      "count": 1,
+      "source_sha256": "ba426a3c5b2007e6a8b4790278a6dc826375faa32383d4cb7a8cd15b03ed1e55"
+    },
+    {
+      "id": "NEW-E16-CF-05",
+      "module": "trader.sys.control.golive_package",
+      "count": 1,
+      "source_sha256": "d0af0a315b10b8a68987b1260f27e6a59db3aaefe8c578ced9f616143e540010"
+    },
+    {
+      "id": "NEW-E16-CF-06",
+      "module": "trader.sys.control.emergency_mode",
+      "count": 1,
+      "source_sha256": "3cd7570f5c999937f8ea94bb79b6299c09c0df160ea6f201df755e319f547c38"
+    },
+    {
+      "id": "NEW-E16-CF-07",
+      "module": "trader.sys.control.actions",
+      "count": 1,
+      "source_sha256": "d2fdeeb0629e5e88db4d56cfb2b8defde75af67881c2f78545a224fcb6fbcf70"
+    },
+    {
+      "id": "E16-PACKAGE-LINE-COUNT-9",
+      "module": "trader.sys.control.golive_package",
+      "count": 1,
+      "source_sha256": "d0af0a315b10b8a68987b1260f27e6a59db3aaefe8c578ced9f616143e540010"
+    },
+    {
+      "id": "E16-EMERGENCY-MODE-OPENS-CORE-DB",
+      "module": "trader.sys.control.emergency_mode",
+      "count": 1,
+      "source_sha256": "3cd7570f5c999937f8ea94bb79b6299c09c0df160ea6f201df755e319f547c38"
+    },
+    {
+      "id": "M5-60",
+      "module": "trader_domain.admin_wire",
+      "count": 1,
+      "source_sha256": "30bab49b698e45d309315c4bb7076cd1048b0dd90cb3a414caa9be6ec2d83b40"
+    },
+    {
+      "id": "E17-VERB-BEYOND-LIST",
+      "module": "trader_domain.admin_wire",
+      "count": 1,
+      "source_sha256": "30bab49b698e45d309315c4bb7076cd1048b0dd90cb3a414caa9be6ec2d83b40"
+    },
+    {
+      "id": "M5-84",
+      "module": "trader_domain.admin_wire",
+      "count": 1,
+      "source_sha256": "30bab49b698e45d309315c4bb7076cd1048b0dd90cb3a414caa9be6ec2d83b40"
+    },
+    {
+      "id": "F-01",
+      "module": "tests.contract.venue.binance_venue",
+      "count": 1,
+      "source_sha256": "4c84cd42effad3944183c6a7e6cc4f14ae4411e348bf9f28511883e7114714f4"
+    },
+    {
+      "id": "F-02",
+      "module": "tests.contract.venue.binance_venue",
+      "count": 1,
+      "source_sha256": "4c84cd42effad3944183c6a7e6cc4f14ae4411e348bf9f28511883e7114714f4"
+    },
+    {
+      "id": "F-03",
+      "module": "tests.contract.venue.binance_venue",
+      "count": 1,
+      "source_sha256": "4c84cd42effad3944183c6a7e6cc4f14ae4411e348bf9f28511883e7114714f4"
+    },
+    {
+      "id": "F-04",
+      "module": "tests.contract.venue.binance_venue",
+      "count": 1,
+      "source_sha256": "4c84cd42effad3944183c6a7e6cc4f14ae4411e348bf9f28511883e7114714f4"
+    },
+    {
+      "id": "F-05",
+      "module": "tests.contract.venue.binance_venue",
+      "count": 1,
+      "source_sha256": "4c84cd42effad3944183c6a7e6cc4f14ae4411e348bf9f28511883e7114714f4"
+    },
+    {
+      "id": "F-06",
+      "module": "tests.contract.venue.binance_venue",
+      "count": 1,
+      "source_sha256": "4c84cd42effad3944183c6a7e6cc4f14ae4411e348bf9f28511883e7114714f4"
+    },
+    {
+      "id": "F-07",
+      "module": "tests.contract.venue.binance_venue",
+      "count": 1,
+      "source_sha256": "4c84cd42effad3944183c6a7e6cc4f14ae4411e348bf9f28511883e7114714f4"
+    },
+    {
+      "id": "SI6R-M19",
+      "module": "trader_safebox.guard.view",
+      "count": 1,
+      "source_sha256": "60dd4e9ea6d8bfa2ac087117373237ddf924c17824a89c6ee992b1edcc29ff65"
+    },
+    {
+      "id": "M5-17",
+      "module": "trader_domain.recon_model",
+      "count": 1,
+      "source_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e"
+    },
+    {
+      "id": "M5-31",
+      "module": "trader.execution.protection",
+      "count": 1,
+      "source_sha256": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9"
+    },
+    {
+      "id": "M5-45",
+      "module": "trader.recon.recon",
+      "count": 1,
+      "source_sha256": "4387228973581940f8bb4d93be8fa90fc51e4d72a80664649bd5fdbd82b12296"
+    },
+    {
+      "id": "M5-46",
+      "module": "trader.recon.recon",
+      "count": 1,
+      "source_sha256": "4387228973581940f8bb4d93be8fa90fc51e4d72a80664649bd5fdbd82b12296"
+    },
+    {
+      "id": "M5-47",
+      "module": "trader.recon.recon",
+      "count": 1,
+      "source_sha256": "4387228973581940f8bb4d93be8fa90fc51e4d72a80664649bd5fdbd82b12296"
+    },
+    {
+      "id": "M5-48",
+      "module": "trader_domain.recon_model",
+      "count": 1,
+      "source_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e"
+    },
+    {
+      "id": "M5-49",
+      "module": "trader.recon.recon",
+      "count": 1,
+      "source_sha256": "4387228973581940f8bb4d93be8fa90fc51e4d72a80664649bd5fdbd82b12296"
+    },
+    {
+      "id": "M5-50",
+      "module": "trader_domain.recon_model",
+      "count": 1,
+      "source_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e"
+    },
+    {
+      "id": "M5-51",
+      "module": "trader.recon.recon",
+      "count": 1,
+      "source_sha256": "4387228973581940f8bb4d93be8fa90fc51e4d72a80664649bd5fdbd82b12296"
+    },
+    {
+      "id": "M5-52",
+      "module": "trader_domain.recon_model",
+      "count": 1,
+      "source_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e"
+    },
+    {
+      "id": "M5-53",
+      "module": "trader_domain.recon_model",
+      "count": 1,
+      "source_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e"
+    },
+    {
+      "id": "M5-54",
+      "module": "trader.adapters.base.user_stream",
+      "count": 1,
+      "source_sha256": "d8466e38906fea13e017f23cd59317ff74f258c05d27914928f24516438956ec"
+    },
+    {
+      "id": "M5-54-E13",
+      "module": "trader_domain.recon_model",
+      "count": 1,
+      "source_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e"
+    },
+    {
+      "id": "M5-55",
+      "module": "trader_domain.recon_model",
+      "count": 1,
+      "source_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e"
+    },
+    {
+      "id": "M5-55-E13",
+      "module": "trader.recon.recon",
+      "count": 1,
+      "source_sha256": "4387228973581940f8bb4d93be8fa90fc51e4d72a80664649bd5fdbd82b12296"
+    },
+    {
+      "id": "NEW-E3-CF-01",
+      "module": "trader_domain.recon_model",
+      "count": 1,
+      "source_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e"
+    },
+    {
+      "id": "NEW-E3-CF-02",
+      "module": "trader_domain.recon_model",
+      "count": 1,
+      "source_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e"
+    },
+    {
+      "id": "NEW-E3-CF-03",
+      "module": "trader_domain.recon_model",
+      "count": 1,
+      "source_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e"
+    },
+    {
+      "id": "NEW-E3-CF-04",
+      "module": "trader_domain.recon_model",
+      "count": 1,
+      "source_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e"
+    },
+    {
+      "id": "NEW-E13-CF-01",
+      "module": "trader.recon.account",
+      "count": 1,
+      "source_sha256": "3433b229d4ee3f2536170a4f6682158383961f63f8474a25dac4f74709ad501c"
+    },
+    {
+      "id": "NEW-E13-CF-02",
+      "module": "trader_domain.recon_model",
+      "count": 1,
+      "source_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e"
+    },
+    {
+      "id": "NEW-E13-CF-03",
+      "module": "trader.recon.recovery",
+      "count": 1,
+      "source_sha256": "646b7928f8aa2c30792e2f7734595b9569270f34ab3e6852a67d7856983ff9c6"
+    },
+    {
+      "id": "NEW-E13-CF-04",
+      "module": "trader_domain.recon_model",
+      "count": 1,
+      "source_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e"
+    },
+    {
+      "id": "E13-FOREIGN-POSITION-PROTECTED",
+      "module": "trader_domain.recon_model",
+      "count": 1,
+      "source_sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e"
+    },
+    {
+      "id": "E8-COINM-ALGO-VERIFIED",
+      "module": "trader.adapters.binance.trade_endpoints",
+      "count": 1,
+      "source_sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a"
+    },
+    {
+      "id": "E9-SILENCE-ON-DATA-FRAMES",
+      "module": "trader.adapters.base.sbox_verbs",
+      "count": 1,
+      "source_sha256": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875"
+    },
+    {
+      "id": "E9R-U9",
+      "module": "trader.adapters.base.user_stream",
+      "count": 1,
+      "source_sha256": "d8466e38906fea13e017f23cd59317ff74f258c05d27914928f24516438956ec"
+    },
+    {
+      "id": "E9R-U10",
+      "module": "trader.adapters.base.user_stream",
+      "count": 1,
+      "source_sha256": "d8466e38906fea13e017f23cd59317ff74f258c05d27914928f24516438956ec"
+    },
+    {
+      "id": "E9R-S2",
+      "module": "trader.adapters.base.sbox_verbs",
+      "count": 1,
+      "source_sha256": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875"
+    },
+    {
+      "id": "E9R-R4",
+      "module": "trader.adapters.binance.recon_reads",
+      "count": 1,
+      "source_sha256": "1a226c57b3b8ed06b508c69c274ec41b3d2c418f5488f34690bcb820ebad6f29"
+    },
+    {
+      "id": "E9R-R6",
+      "module": "trader.adapters.binance.recon_reads",
+      "count": 1,
+      "source_sha256": "1a226c57b3b8ed06b508c69c274ec41b3d2c418f5488f34690bcb820ebad6f29"
+    },
+    {
+      "id": "E9R-R7",
+      "module": "trader.adapters.binance.recon_reads",
+      "count": 1,
+      "source_sha256": "1a226c57b3b8ed06b508c69c274ec41b3d2c418f5488f34690bcb820ebad6f29"
+    },
+    {
+      "id": "MV17R-M09",
+      "module": "trader.adapters.base.gate_face",
+      "count": 1,
+      "source_sha256": "0be4aaa7352b779c38c8bbcc9b0a9a5ad01b3598d150e5f38c20752a88bd08cc"
+    },
+    {
+      "id": "MV17R-M20",
+      "module": "trader_domain.okx_write",
+      "count": 1,
+      "source_sha256": "739072e280bc91b623571e4be512efff4c045fb6a21ede7b9c24958b37acf283"
+    },
+    {
+      "id": "MV17R-M23",
+      "module": "trader.adapters.okx.recon_reads",
+      "count": 1,
+      "source_sha256": "b973497460af725bf74cbe319d829db94f006e60b05840b89af088628814d0c3"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-train6f",
+ "label": "train6f-delta-arm",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "train6f-delta-arm",
+  "--",
+  "tests/safebox/frozen"
+ ],
+ "before": {
+  "utc": "2026-11-07T14:23:40Z",
+  "head": "0e08569f62b716f52a305ff9e88f070657adff29",
+  "tree": "85dfce58a6317e5fe2110e78a098a5e12bbabc96",
+  "status_porcelain": [],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "d3938c735f0ea9966f0459ca4b4ef37fb62f0add02bb3038100f16d8cb81f949"
+ },
+ "after": {
+  "utc": "2026-11-07T14:24:17Z",
+  "head": "0e08569f62b716f52a305ff9e88f070657adff29",
+  "tree": "85dfce58a6317e5fe2110e78a098a5e12bbabc96",
+  "status_porcelain": [],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "d3938c735f0ea9966f0459ca4b4ef37fb62f0add02bb3038100f16d8cb81f949"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN train6f-delta-arm: router pytest-B: strict checks passed; pytest-B {'passed': 264}; .cache/linux-gate/train6f-delta-arm/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

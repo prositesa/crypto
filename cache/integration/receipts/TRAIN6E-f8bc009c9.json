@@ -1,0 +1,33 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-train6e",
+ "label": "TRAIN6E-f8bc009c9",
+ "command": [
+  "scripts/linux_gate.py",
+  "gate",
+  "--label",
+  "TRAIN6E-f8bc009c9"
+ ],
+ "before": {
+  "utc": "2026-11-07T11:29:43Z",
+  "head": "f8bc009c9bfd27b12bff62c42cf313e5f14567ad",
+  "tree": "913cfc87f983f13bef6a3554c6c9aa237dde9a00",
+  "status_porcelain": [],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "de9b23556fa1d09aa808362f403821cd3e0018a202acb47e49db1960da5f326b"
+ },
+ "after": {
+  "utc": "2026-11-07T14:18:05Z",
+  "head": "f8bc009c9bfd27b12bff62c42cf313e5f14567ad",
+  "tree": "913cfc87f983f13bef6a3554c6c9aa237dde9a00",
+  "status_porcelain": [],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "de9b23556fa1d09aa808362f403821cd3e0018a202acb47e49db1960da5f326b"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg A: tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+  "  - new pytest failed in leg B: tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+  "RED TRAIN6E-f8bc009c9: 2 strict finding(s); pytest-A {'failed': 1, 'passed': 50317, 'skipped': 1}; pytest-B {'failed': 1, 'passed': 50317, 'skipped': 1}; .cache/linux-gate/TRAIN6E-f8bc009c9/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

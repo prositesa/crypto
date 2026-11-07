@@ -1,0 +1,61 @@
+{
+  "owner": "E11 same QUERY/ABSENT prerequisite under Root",
+  "status": "CLAIM BEFORE SOURCE",
+  "base": "fceb0895af72285cf3bea18a9c67f63171c8fda8",
+  "dependency": "b626096b38dbdcd3af238d9e76c4754ac59c4133",
+  "paths": [
+    "src/trader/sys/service/runtime_inputs.py",
+    "src/trader/sys/service/order_records.py",
+    "src/trader/store/repos/order_machine.py",
+    "tests/unit/service/test_runtime_inputs.py",
+    "tests/unit/service/test_order_records.py",
+    "tests/unit/store/test_order_machine.py"
+  ],
+  "exact6": 6,
+  "node_lease": "NativeMarketPlans ctor/inputs/origin retention and RuntimeInputs.execution_inputs injection only; order_records consumed baseline/origin; order_machine origin/admission/history; whole3 listed tests",
+  "context_format": "trader.native-dispatch-read-context.v1",
+  "closed_context_fields": [
+    "format",
+    "dispatch_key",
+    "request_sha256",
+    "boot_id",
+    "position_json",
+    "fills_cursor",
+    "fills_until_ms",
+    "pre_fill_ids",
+    "position_received_mono_ns",
+    "fills_received_mono_ns",
+    "position_result_sha256",
+    "fills_result_sha256"
+  ],
+  "origin_format": "trader.native-plan-origin.v2",
+  "origin_fields": [
+    "format",
+    "approval_json",
+    "spec_json",
+    "facts_json",
+    "request_json",
+    "record_json",
+    "read_context_json"
+  ],
+  "reader": "SAME actor-book NativeBinanceProjection._reads and original _check_reader before/after awaits; positions supplement consumed immediately",
+  "clock": "ONE original signing_timestamp_ms lower before first private await; ONE same provider sample upper after position; original deadline unchanged",
+  "v1": "exact six fields/bytes/legacyNone preserved; no retrofill",
+  "no_source_authority_from": [
+    "DTO/hash",
+    "method shape",
+    "caller flag",
+    "simulated zero",
+    "partial/replaced response"
+  ],
+  "readonly": [
+    "all NativeBinanceProjection nodes",
+    "staged/factory/finisher nodes except exact injection callsite",
+    "P6 Source",
+    "read protocols/parsers",
+    "SQL schema",
+    "all other owners"
+  ],
+  "native": "HOLD TRAIN6E; source/statics only; old d7 native18 preserved UNRUN",
+  "effective_plan": "a370c679 E1/E3/E13/E17 AM4/AM5; no Scope/signing authority widening"
+}

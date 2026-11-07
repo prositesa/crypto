@@ -1,0 +1,36 @@
+{
+  "base": "6608d77acfd287e21cf5fd98094e116c9143055c",
+  "source_status": "WIP_NOT_READY",
+  "native": "UNRUN_TRAIN6E_HOLD",
+  "legacy_whole_recon_inverse_AST": "EXACT",
+  "tests": {
+    "tests/unit/service/test_native_recon_adoption.py": {
+      "prior_nodes_exact": 43,
+      "new_nodes": [
+        "test_native_full_marker_and_checkpoint_are_one_atomic_metadata_act",
+        "test_native_full_marker_refuses_without_its_own_active_transaction"
+      ]
+    },
+    "tests/unit/recon/test_recon_fakebinance.py": {
+      "prior_nodes_exact": 13,
+      "new_nodes": [
+        "test_quarantine_proposal_stages_original_effects_without_releasing_memory_holds"
+      ]
+    }
+  },
+  "no_SQL_calls_in_SysService": true,
+  "anchor_count_changes": [],
+  "files": {
+    "src/trader/sys/service/recon_runtime.py": "3cb2276c008292c95624ba413f2eca0d66c2a4b736f17d5d87082714908d36c2",
+    "src/trader/store/repos/recon_runtime.py": "3d4abd4a71dad9765e76cc32d8e42bfc28e27b6eb341bf01e3e2a1ee1d2a3dc1",
+    "src/trader/recon/recon.py": "e78dd6cbec2eae24d534fb0ff209bbe87c4755e287dbf1a35d2f33720fd56bac",
+    "tests/unit/service/test_native_recon_adoption.py": "61441f09de93491c28bdcdf3f118a4633384cd29f7d904e63f46c1baac2557ae",
+    "tests/unit/recon/test_recon_fakebinance.py": "0f382538c22d90dfd4e493e89f2cedcb1a184cf41ab1f931f804b6103b397131"
+  },
+  "limits": [
+    "Changed position/ALGO/quarantine publications still explicitly held; required goal scope remains open.",
+    "Original placeholder NTC remains unchanged.",
+    "No actual Source positive FULL or physical cancellation proof is claimed from DATA/marker controls.",
+    "Root metadata4/QUERY18/comparator9 and Source new controls remain native UNRUN."
+  ]
+}

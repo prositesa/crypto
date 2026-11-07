@@ -1,0 +1,23 @@
+{
+  "base": "845c63c79",
+  "status": "SOURCE_WIP_NOT_READY",
+  "native": "UNRUN_TRAIN6E_HOLD",
+  "financial_predicate": "Actual finalized digest/head plus identical books/receipts/contexts/records; original SQL/head/CAS still required.",
+  "clock_producer": "Exact Source-owned RepositoryClock original now_utc_ns; Binance only, None stays None; native pass captures actual original clock cut.",
+  "account_fences": "Original cut clock and captured market refs remain consumption fences; never take latest siblings as favorable facts.",
+  "no_root_math_or_risk_inputs_edits": true,
+  "whole_Recon_inverse_after_only_native_clock_hook": "EXACT",
+  "prior_test_nodes_exact": 45,
+  "new_names": [
+    "test_native_corrected_clock_refuses_replaced_owned_producer",
+    "test_native_corrected_timestamp_alone_cannot_issue_a_pass_clock_cut",
+    "test_native_financial_predecessor_distinguishes_clock_shell_from_real_full_winner"
+  ],
+  "new_literal_cases": 4,
+  "anchor_count_changes": [],
+  "files": {
+    "src/trader/recon/recon.py": "21276b479ae3e7e2fd58716fb295d6abd3e537cb8029d9bf42f8e09e8720b131",
+    "src/trader/sys/service/recon_runtime.py": "87fe0d561afcafeb091d28a2515cddd9ac9e8297699c671ace80a2ed4175307d",
+    "tests/unit/service/test_native_recon_adoption.py": "e99b3c3cf4b27edb9ffc7b4f57cc2292a508c67d7625a1d9bcff81441ab209e1"
+  }
+}

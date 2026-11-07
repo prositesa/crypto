@@ -352,6 +352,9 @@ they stay where Claude Code keeps them and on claude.ai.
   or repair an oracle by changing an unexplained absolute count.
   (17) Read the called helper's exact input grammar before executing a new fixture. An exact action or row ID is
   not automatically a valid query prefix; use the actual owned exact-row API and never relax product validation.
+  (44) Shell fixture slices end at a unique complete top-level command boundary, not the first repeated
+  substring inside a new branch or heredoc. Preserve the original full guard and validate syntax separately
+  before interpreting its refusal exit code; changing a prefix selector never changes product or refusal oracles.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

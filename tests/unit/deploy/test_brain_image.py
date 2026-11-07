@@ -68,7 +68,9 @@ def test_brain_refuses_exported_forbidden_name_even_with_empty_value(name: str) 
 @pytest.mark.parametrize("name", FORBIDDEN_NAMES)
 def test_pid1_builtin_gate_refuses_before_copy_or_external_command(name: str) -> None:
     text = (ROOT / "deploy/router/entrypoint.sh").read_text(encoding="utf-8")
-    prefix = text[: text.index("unset _trader_current _trader_next")]
+    boundary = "\n    unset brain_export brain_name brain_old_ifs\nfi\n"
+    assert text.count(boundary) == 1
+    prefix = text[: text.index(boundary) + len(boundary)]
     result = subprocess.run(
         # This witness starts at the shell-builtin gate. Ingesting LD_PRELOAD
         # in the dynamic loader before dash starts is a separate trust boundary.

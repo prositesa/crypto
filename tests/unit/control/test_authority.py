@@ -398,10 +398,15 @@ def test_an_unreadable_history_refuses_the_restore(sink: str) -> None:
     else:
         fallback.unreadable = True
     restarted = authority(audit, fallback)
+    before = (list(audit.rows), list(fallback.rows))
     assert restarted.restore(record, recovery_passed=True, current_consent_id=CONSENT) is False
+    assert restarted.live_authorized is False
     built = package()
-    with pytest.raises(AuthorityRefusedError, match="CONSENT_VOIDED"):
+    refusal = "CONTROL_PREFIX_UNAVAILABLE" if sink == "fallback" else "CONSENT_VOIDED"
+    with pytest.raises(AuthorityRefusedError, match="^" + refusal + "$"):
         restarted.go_live(consent=consent(built), package=built, actor="HUMAN")
+    assert (restarted.live_authorized, restarted.lva) == (False, None)
+    assert (audit.rows, fallback.rows) == before
 
 
 def test_a_later_fallback_note_means_the_audit_failed_and_blocks_the_restore() -> None:

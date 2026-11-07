@@ -1,0 +1,57 @@
+{
+  "basis": "329906aec544862cbd725ed5d2709316fca49787",
+  "status": "PRE_EDIT_PROOF_SUPPLIERS_PINNED_CENSUS_EXTENSION_REQUIRED",
+  "pins": {
+    "src/trader/store/repos/recon_runtime.py": "47fc162f31e466920fe3450a9ad906c60921df79371ef7e875c7aabe559e021e",
+    "src/trader/store/repos/execution.py": "e0807642d66aa5cc1be9ebbe5894444053243f38448163ca95e4e746dd2957d8",
+    "src/trader/store/repos/models.py": "d620daaec1bcb5c0ebee69a0f9057d999df737f859dfb1e05242d4bfc151e3d3",
+    "src/trader/store/migrations/0001_core.sql": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+    "src/trader/store/migrations/0005_order_machine.sql": "77cb230df64ea0a1196aea6b7d0d0f264be8c321f5dffdad2df3d13bdf83b837",
+    "src/trader/store/migrations/0003_risk_publication.sql": "bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812",
+    "src/trader/sys/service/recon_runtime.py": "fd7c4e438d29250665db0c7dc581ff0f70842e2a2f38aaf27f2feda6a2565fae",
+    "src/trader/sys/service/oms_runtime.py": "5fb5faa7cdbe008c9198f11415f74344f3741590c6a18eff3a330f75bb98fc68",
+    "src/trader/sys/service/financial_owner.py": "79e5c8d4aa8079da42c9098c9e318282df77c2ee913b41c3b7810b343229fb9c",
+    "src/trader/sys/service/retained_job.py": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+    "src/trader/risk/memory_store.py": "d05a0c572696575ed321ec26fcc07774e07880221c1ba71efb4ab4960e832e8a",
+    "src/trader/risk/slices.py": "dbcf595554cbd0389c1af92c463eac6a614c956dd53fe161806ab4ea0ff53faf",
+    "src/trader/execution/guard.py": "8b15a5c720f0a5d05be4faa0f1eec6d83f8e8b2d2ba0fae069eb7c0e3c38604a",
+    "src/trader_domain/recon_model.py": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e"
+  },
+  "invariant": "LOCAL empty is one observed native local Store belief, never remote flat, account restoration, S9 or entry permission. It requires complete fixed native book/venue inventory across every stored and registered scope plus no matching financial or retained operational obligations. Missing, damaged, partial or uncertain suppliers keep HELD/PENDING.",
+  "suppliers": [
+    {
+      "path": "src/trader/store/repos/execution.py",
+      "operation": "IntentRepository.ownership_snapshot",
+      "facts": "FULL verified native financial predecessor +all book intents/orders/reservations/positions/trades/legs/accounts/dispatches; exact source filters target venue, never LIMIT/first page. Any row blocks initial-empty shortcut, including O2/UNKNOWN/history."
+    },
+    {
+      "path": "src/trader/store/repos/recon_runtime.py",
+      "operation": "NativeReconRepository._inventory_pending",
+      "facts": "same native Writer callback verifies audit before/after, all target order_machine records matched to PRIMARY history, every quarantine and native fill. Existing code lacks guard_job census; must add typed unbounded fixed native GuardJobRow read before altering placeholder."
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "operation": "actual retained _Root.books[book]",
+      "facts": "same captured financial root/digest must have no target ReservationLedger item (includes slices/UNKNOWN/unsent shares) or OpeningCashRequirement cash hold; no RELEASED/history special case."
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "operation": "same exact sealed AsyncOmsRuntime",
+      "facts": "all registered target actors must correspond exactly to bound desks/routes; original native retained startup/claim/ACK/read/FinancialOwner jobs and actual users/active operation must be idle before and after fixed read. No bool from callers and no physical retirement inferred from task disappearance."
+    },
+    {
+      "path": "src/trader/store/repos/recon_runtime.py",
+      "operation": "actual protection_snapshots and checkpoint native audit readers",
+      "facts": "any existing target durable cover or unhandled snapshot blocks initial-empty shortcut; no pre-existing image is treated absent or replaced by initialization."
+    },
+    {
+      "path": "src/trader/execution/guard.py",
+      "operation": "actual child Guard.pending",
+      "facts": "persisted guard jobs and actual optional bound Guard queue cannot be silently omitted; absent/foreign/changed owner remains held."
+    }
+  ],
+  "outbox_disposition": "event_outbox is immutable notification DATA, not a dispatch queue. Original actual receive/reserve/mark_sent/row updates retain intent/dispatch/order rows (all block empty). Orphan/damaged native audit/history must refuse; no event cursor or notification acknowledgement grants restoration.",
+  "actual_scope_rules": "SQL book+venue includes all segments and unknown/unregistered obligations; the registered native Engine map must be fully bound before source start. Independent foreign venue rows are not adopted or deleted.",
+  "unchanged_release_path": "actual original complete native read/compare/two-stable evidence, owned FULL publication, account projection, S9 and current startup fence. No compare rewrite or risk/hold clearing.",
+  "historical_native": "pending1 on9e8 remains exact. Any changed expected LOCAL debt relation needs new native verification with original accountNone/no-restoration/unchanged financial oracles retained."
+}

@@ -1,0 +1,14 @@
+{
+  "native_unfilled_source": "9e8bba3204fc4a7f255f1b2a51dcaa6cfa5852a3",
+  "native_outcome": "PASS1_UNFILLED_WORKER_ONLY",
+  "raw_sha256": "02bdd1288245880e28cb6b3a5488aff76598678bfaa3df793d985e96dbb26d83",
+  "host_image_zip_cid_held": true,
+  "filled_branch_deadline_hardening": {
+    "before_sha256": "cce92933728200f65e91daf8f2ae4051090d791178377218e3c3e9f5c91e7a3d",
+    "after_sha256": "fd7c4e438d29250665db0c7dc581ff0f70842e2a2f38aaf27f2feda6a2565fae",
+    "change": "same original read deadline reaches first-cover preparation and both native association abort fences; no new timer/default/renewal",
+    "native": "UNRUN",
+    "statics": "PASS2"
+  },
+  "no_replay": "The new unfilled case observed orders empty and cannot reach the filled-only helper; its original exact-source receipt remains bounded. No positive filled or replay acceptance claimed."
+}

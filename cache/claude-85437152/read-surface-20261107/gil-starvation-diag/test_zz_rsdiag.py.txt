@@ -1,0 +1,192 @@
+"""TEMPORARY DIAGNOSTIC, never committed: where the store reader is during the held-lock read."""
+
+from __future__ import annotations
+
+import asyncio
+import faulthandler
+import os
+import platform
+import sys
+import tempfile
+import threading
+import time
+from collections import Counter
+from threading import Event, current_thread
+from typing import Any
+
+import pytest
+
+from tests.unit.execution.test_reservations_handoff import handoff_rig
+from tests.unit.service.test_native_risk_reads import (
+    HELD_LOCK_WAIT_MS,
+    SignalingLock,
+    reader_retired,
+    risk_message,
+    states,
+)
+from trader.store import reader_thread as rt_mod
+from trader.store.audit_db import NativeAuditPrefix
+from trader.store.connection import ReaderConnection
+from trader.store.database_file import DatabaseFile
+from trader.store.reader_thread import ReaderThread
+from trader.store.store import Store
+from trader.sys.service.admin_reads import StoreAdminReads
+from trader.sys.service.native_risk_reads import NativeRiskReads
+
+
+@pytest.mark.parametrize("mode", ["spin", "spin-si05", "yield1ms"])
+def test_diag(tmp_path: Any, monkeypatch: pytest.MonkeyPatch, mode: str) -> None:
+    marks: list[tuple[int, str, str]] = []
+
+    def mark(label: str) -> None:
+        marks.append((time.perf_counter_ns(), current_thread().name, label))
+
+    def wrap(owner: Any, name: str, label: str) -> None:
+        original = getattr(owner, name)
+
+        def wrapped(*args: Any, **kwargs: Any) -> Any:
+            mark(label + ">")
+            try:
+                return original(*args, **kwargs)
+            finally:
+                mark(label + "<")
+
+        monkeypatch.setattr(owner, name, wrapped)
+
+    wrap(ReaderThread, "_work", "work")
+    wrap(DatabaseFile, "problems", "problems")
+    wrap(Store, "open_reader", "open_reader")
+    wrap(Store, "_precheck", "precheck")
+    wrap(Store, "_require_no_mounted_sqlite_file", "no_mounted")
+    wrap(Store, "_enforce_grade", "grade")
+    wrap(NativeAuditPrefix, "offer", "offer")
+    wrap(NativeAuditPrefix, "confirm", "confirm")
+    wrap(ReaderConnection, "snapshot", "snapshot")
+    wrap(rt_mod, "observe_schema", "observe_schema")
+
+    report: list[str] = [
+        f"mode={mode} machine={platform.machine()} py={sys.version.split()[0]} "
+        f"cpus={os.cpu_count()} affinity={len(os.sched_getaffinity(0))} "
+        f"switch={sys.getswitchinterval()}"
+    ]
+    with handoff_rig(tmp_path) as rig:
+        rig.runtime.journal_timeout_ms = HELD_LOCK_WAIT_MS
+        reads = NativeRiskReads(rig.runtime, rig.durable)
+        adapter = StoreAdminReads(rig.runtime.core_writer, timeout_ms=HELD_LOCK_WAIT_MS, risk=reads)
+        repository = rig.durable.repository
+        owner = rig.runtime.core_writer
+        reader = owner._reader
+        inner, waiting = repository._publication, Event()
+        reached_at: list[int] = []
+
+        def reached() -> None:
+            reached_at.append(time.perf_counter_ns())
+            mark("LOCK-REACHED")
+            waiting.set()
+
+        warm0 = time.perf_counter_ns()
+        assert states(reads) is not None
+        warm1 = time.perf_counter_ns()
+        report.append(f"warm read (idle loop) took {(warm1 - warm0) / 1e6:.1f} ms")
+        report.extend(
+            f"  warm +{(at - warm0) / 1e6:9.2f} ms {who:18s} {what}" for at, who, what in marks
+        )
+        marks.clear()
+        asyncio.run(reader_retired(rig.runtime))
+
+        samples: Counter[str] = Counter()
+        dump: list[str] = []
+        state_at_2s: list[str] = []
+        stop = Event()
+
+        def sampler() -> None:
+            began = time.perf_counter()
+            dumped = False
+            while not stop.wait(0.05):
+                frames = sys._current_frames()
+                for thread in threading.enumerate():
+                    if thread.name.startswith("store-reader"):
+                        frame = frames.get(thread.ident or -1)
+                        chain = []
+                        while frame is not None and len(chain) < 4:
+                            code = frame.f_code
+                            chain.append(
+                                f"{os.path.basename(code.co_filename)}:{code.co_name}:{frame.f_lineno}"
+                            )
+                            frame = frame.f_back
+                        samples[" <- ".join(chain)] += 1
+                if not dumped and time.perf_counter() - began >= 2.0:
+                    dumped = True
+                    state_at_2s.append(
+                        f"reader admission={reader._admission.locked()} "
+                        f"active={reader._active is not None} "
+                        f"cancelled={None if reader._active is None else reader._active.is_set()} "
+                        f"worker={None if reader._worker is None else reader._worker.name} "
+                        f"prefix_state={owner._audit_prefix._state.locked()} "
+                        f"writer_meta={owner._audit_metadata_lock.locked()} "
+                        f"write_jobs={owner._write_jobs} "
+                        f"writer_q={owner._executor._work_queue.qsize()} "
+                        f"waiting={waiting.is_set()}"
+                    )
+                    with tempfile.TemporaryFile("w+") as handle:
+                        faulthandler.dump_traceback(handle, all_threads=True)
+                        handle.seek(0)
+                        dump.append(handle.read())
+
+        async def scenario() -> tuple[object, int, str]:
+            pending = asyncio.create_task(adapter.read(risk_message("risk-held")))
+            ticks = 0
+            outcome = "lock reached"
+            try:
+                async with asyncio.timeout(15):
+                    while not waiting.is_set():
+                        if pending.done():
+                            outcome = "read ended BEFORE the lock"
+                            break
+                        if mode == "yield1ms":
+                            await asyncio.sleep(0.001)
+                        else:
+                            await asyncio.sleep(0)
+                    while not pending.done():
+                        ticks += 1
+                        await asyncio.sleep(0)
+            except TimeoutError:
+                outcome = "outer 15 s timeout"
+            result = await pending if pending.done() else None
+            return result, ticks, outcome
+
+        repository._publication = SignalingLock(inner, reached)  # type: ignore[assignment]
+        previous_switch = sys.getswitchinterval()
+        if mode == "spin-si05":
+            sys.setswitchinterval(0.0005)
+        watcher = threading.Thread(target=sampler, name="diag-sampler", daemon=True)
+        try:
+            inner.acquire()
+            try:
+                watcher.start()
+                started = time.perf_counter_ns()
+                result, ticks, outcome = asyncio.run(scenario())
+                ended = time.perf_counter_ns()
+            finally:
+                inner.release()
+                stop.set()
+                watcher.join(5)
+                sys.setswitchinterval(previous_switch)
+            asyncio.run(reader_retired(rig.runtime))
+        finally:
+            repository._publication = inner
+        report.append(
+            f"timed read: outcome={outcome} result={result!r} ticks={ticks} "
+            f"total={(ended - started) / 1e6:.1f} ms "
+            f"reached={'never' if not reached_at else f'{(reached_at[0] - started) / 1e6:.1f} ms'}"
+        )
+        report.extend(
+            f"  held +{(at - started) / 1e6:9.2f} ms {who:18s} {what}" for at, who, what in marks
+        )
+        report.append("state at 2 s: " + (state_at_2s[0] if state_at_2s else "not sampled"))
+        report.append("reader stack samples (50 ms):")
+        report.extend(f"  {count:4d} {chain}" for chain, count in samples.most_common(25))
+        report.append("faulthandler at 2 s:")
+        report.append(dump[0][:8000] if dump else "  none")
+    print("\n".join(report))
+    pytest.fail(f"DIAGNOSTIC {mode}: see captured stdout")

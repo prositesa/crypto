@@ -1,0 +1,28 @@
+{
+  "basis": "329906aec544862cbd725ed5d2709316fca49787",
+  "status": "SUPPLIER_AUTHORED_PLACEHOLDER_UNCHANGED",
+  "files": {
+    "src/trader/store/repos/recon_runtime.py": {
+      "before": "47fc162f31e466920fe3450a9ad906c60921df79371ef7e875c7aabe559e021e",
+      "after": "4894d3cf73facbb4445d5ba4c94cac3d050f1d400beaf22fb27c57be811e3ec5"
+    },
+    "src/trader/sys/service/recon_runtime.py": {
+      "before": "fd7c4e438d29250665db0c7dc581ff0f70842e2a2f38aaf27f2feda6a2565fae",
+      "after": "51c9e5d40793a001ab1fd3a4684dd1be065acc436f124d0e9ced9d44e040f788"
+    },
+    "tests/unit/service/test_native_recon_adoption.py": {
+      "before": "89ce42ee26bf9a12809e4fdef37ad9f353d6ea9dc765b37527d128ded08a2807",
+      "after": "173c147c38a69f2f97e27ee59ff46f9039d18b9a54a6b1c141972c035d115f5b"
+    }
+  },
+  "new_native": "UNRUN",
+  "statics": "Ruff/format/strict mypy PASS3",
+  "lease": "original5f907 claim explicitly owns both recon_runtime files and whole native adoption test",
+  "next_selectors": [
+    "tests/unit/service/test_native_recon_adoption.py::test_native_inventory_captures_guard_jobs_in_all_owned_segments_without_effect",
+    "tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration"
+  ],
+  "next_reason": "new guard census1 +genuinely changed owned native inventory/checkpoint/cover snapshot boundary1; all other completed scopes excluded",
+  "limits": "No placeholder relaxation, Domain/model/migration/wire change, S9, remote flat, restoration or phase acceptance",
+  "all_prior_whole_test_nodes_exact": 21
+}

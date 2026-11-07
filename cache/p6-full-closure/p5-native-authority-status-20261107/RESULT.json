@@ -1,0 +1,39 @@
+{
+  "status": "RED_OR_UNQUALIFIED",
+  "original_exit": 1,
+  "source_head": "d1358632b9283aeb5984873aaa608b0dd789bdc2",
+  "caller_sha256": "605d2b24264bebcac9da31ff6d9436ee32625a868de35337ac5ae5b7f7ec2cb6",
+  "runner_sha256": "367ed6085bece8d8a01c89fabc2280d7f437d56a7c3cc57e2dea4b0bf1d05f7b",
+  "minimum_test_functions": 15,
+  "actual_report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 25
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_admin_live_status.py::test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop_nonblocking",
+        "kind": "failed",
+        "fingerprint": "d7e7db46d019ddfbbe5f04c058e6c40690a8c40b7d10a1fb7ea2b4a97865c7c2",
+        "lines": [
+          "E           trader.store.errors.StoreError: TRANSACTION_STATE: a transaction is already open"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "after": [],
+  "own_observed_container_images_and_users": {
+    "466c24e351916c11e643731e03bcc61c4deed7493032b1ab602385be673170df": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba 0:0"
+  },
+  "monitor_errors": [],
+  "own_remaining_containers": [],
+  "raw_result_sha256": "bc8ff9218720c1f43552dac38cb574860b2d729ffe2a8390908f8ceb18071b7c",
+  "raw_log_sha256": "449853045aed4fde04ac02819cfdadfffa978a51b02b2e677e708859c625c669",
+  "qualified": false,
+  "native_Root_import_accepted": false,
+  "phase_accepted": false
+}

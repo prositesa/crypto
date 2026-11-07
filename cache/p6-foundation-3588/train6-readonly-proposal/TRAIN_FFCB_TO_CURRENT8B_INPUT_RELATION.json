@@ -1,0 +1,13 @@
+{
+  "reviewed_source": "ffcb3e0c89c7d14be942ecf421ab47bfcbc2e3e7",
+  "current": "8b29963be962e7557c78dcead42bf28420b16feb",
+  "only_changed_file": "tests/unit/service/test_native_risk_reads.py",
+  "old": "a260f63e1400c57a9c2047dca86189a18b253205eb0173f98fce5c5b2aba358c",
+  "new": "ba93e5c4698a8dd0fe9eb4deb7c81d41ef480813c733e34d29716b7e193985e1",
+  "changed_named_node": [
+    "test_real_read_waits_for_the_held_publication_lock_off_the_core_event_loop"
+  ],
+  "all_other_old_named_nodes_exact": true,
+  "effect": "Fixture-only held-lock wait500\u21925000 and matching elapsed lower bound; original product500 busy/deadline controls remain unchanged. Same real SQLite/ReaderThread path; fixture Clock remains declared ManualClock DATA and independent elapsed SystemClock. Actual SystemClock20k API test remains separate unchanged.",
+  "native_result": "Not inferred; Root/Claude own current changed-case result qualification."
+}

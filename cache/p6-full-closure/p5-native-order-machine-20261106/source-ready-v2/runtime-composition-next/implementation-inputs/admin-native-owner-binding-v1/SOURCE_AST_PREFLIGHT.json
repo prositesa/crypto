@@ -1,0 +1,58 @@
+{
+  "basis": "8abdfc8c1d24ca7c7a182f35e360be22c2a04182",
+  "native": "UNRUN",
+  "scope": "consumed Admin metadata/lifetime WIP; not full factory or phase readiness",
+  "files": {
+    "src/trader/sys/service/admin_composition.py": {
+      "sha256": "363093a12dfee5ee152f6dbf741d735d22b278de4e0dd89255b4ca3a16aa48c4",
+      "changed_original_nodes": [
+        "AdminServerFactory",
+        "AdminServerFactory.__init__",
+        "AdminServerFactory.__call__"
+      ],
+      "old_assertions": "not applicable",
+      "no_product_function_moved": true
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "sha256": "48a8c0d983c39112327b38cd030f22520b28d7a2fafaafb9329b96848d263893",
+      "changed_original_nodes": [
+        "ProductionExecutionBootstrap",
+        "ProductionExecutionBootstrap.__init__",
+        "ProductionExecutionBootstrap.runtime"
+      ],
+      "old_assertions": "not applicable",
+      "no_product_function_moved": true
+    },
+    "src/trader/sys/service/app.py": {
+      "sha256": "91043b2759cfe0c3ebaa913c5eab05ea7eae53f2f02f48de6b9ee6122932f634",
+      "changed_original_nodes": [
+        "production_ports",
+        "_ResourceClose",
+        "_ResourceClose._run",
+        "run_service"
+      ],
+      "old_assertions": "not applicable",
+      "no_product_function_moved": true
+    },
+    "tests/unit/service/test_admin_composition.py": {
+      "sha256": "be4466ec9b5979792f4e8507d35b6a32c2c3a8dd1b6a055228ab9aabb0261510",
+      "changed_original_nodes": [
+        "test_production_ports_bind_same_unopened_runtime_to_deferred_factory"
+      ],
+      "old_assertions": "preserved in source order",
+      "no_product_function_moved": true
+    }
+  },
+  "new_selectors": [
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_actual_native_metadata_snapshot_and_integrity_retirement",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_native_metadata_pending_close_retains_same_job_and_store_until_reaped",
+      "literal_cases": 1
+    }
+  ],
+  "new_literal_cases": 3,
+  "current_note": "Actual compose_admin and the complete old legacy __call__ body remain exact. No original product function moved. New direct DATA native Store/Safety tests are three literal cases and UNRUN. Existing production factory fixture now binds actual service event/async lifecycle and reaps metadata before Store; every old assertion remains in source order."
+}

@@ -1,0 +1,28 @@
+{
+  "basis": "cbb5f4d583327784dcacdc9ac9687473e34edf29",
+  "files": {
+    "src/trader/sys/service/recon_runtime.py": "cce92933728200f65e91daf8f2ae4051090d791178377218e3c3e9f5c91e7a3d",
+    "tests/unit/recon/test_recon_fakebinance.py": "679219f6203750ea344b9ab22824ec4fbabc1a197f5617e9c7665be5b9b74820"
+  },
+  "original_source_methods_exact_except_one_consumed_await": true,
+  "original_whole_test_nodes_exact": 7,
+  "statics": "Ruff/format/strict mypy PASS2",
+  "new_native": "UNRUN",
+  "new_selector": "tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration",
+  "actual_consumer": "original Recon async local read -> same native Source.read_local_state -> original RetainedJob/Writer capture -> original desk.protect on actual same loop",
+  "provenance": [
+    "actual native TX1 origin canonical bytes",
+    "independently anchored original risk replay",
+    "original STREAM first reception and full audited native fills",
+    "existing atomic canonical intent/trade association",
+    "original planned reference/stop/spec/caps/envelope; no current-price donation",
+    "deadline original first reception plus actual registered verify window, no now renewal"
+  ],
+  "explicit_open": [
+    "new filled positive/negative controls UNRUN",
+    "existing cover/ADD/old boot restoration remains held and must be implemented",
+    "complete Trade/Algo/Quarantine checkpoint replay remains unfinished",
+    "same-pass FULL query adoption remains refused",
+    "no factory/PAPER/whole phase acceptance"
+  ]
+}

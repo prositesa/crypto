@@ -1,0 +1,19 @@
+{
+  "env_task_src": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs\\src",
+  "native_run": false,
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/sys/service/admin_composition.py",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "src/trader/sys/service/app.py",
+        "tests/unit/service/test_admin_composition.py"
+      ],
+      "exit": 1,
+      "output": "typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block\n  --> src\\trader\\sys\\service\\admin_composition.py:13:29\n   |\n12 | import asyncio\n13 | from collections.abc import Callable\n   |                             ^^^^^^^^\n14 | from dataclasses import dataclass\n15 | from pathlib import Path\n   |\nhelp: Move into type-checking block\n\ntyping-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block\n  --> src\\trader\\sys\\service\\admin_composition.py:15:21\n   |\n13 | from collections.abc import Callable\n14 | from dataclasses import dataclass\n15 | from pathlib import Path\n   |                     ^^^^\n16 | from typing import TYPE_CHECKING\n   |\nhelp: Move into type-checking block\n\ntyping-only-first-party-import: Move application import `trader.config.settings.Settings` into a type-checking block\n  --> src\\trader\\sys\\service\\admin_composition.py:19:36\n   |\n18 | from trader.admin.api.api import AdminApi, AdminPorts\n19 | from trader.config.settings import Settings\n   |                                    ^^^^^^^^\n20 | from trader.risk.inputs import ceiling_bound_limit_keys\n21 | from trader.store.errors import StoreError\n   |\nhelp: Move into type-checking block\n\ntyping-only-first-party-import: Move application import `trader.sys.service.risk_wiring.DurableRiskPublication` into a type-checking block\n  --> src\\trader\\sys\\service\\admin_composition.py:30:44\n   |\n28 | from trader.sys.service.native_risk_reads import NativeRiskReads\n29 | from trader.sys.service.retained_job import RetainedJob\n30 | from trader.sys.service.risk_wiring import DurableRiskPublication\n   |                                            ^^^^^^^^^^^^^^^^^^^^^^\n31 | from trader.sys.service.safety_boot import prepare_existing\n32 | from trader.sys.service.safety_runtime import EMERGENCY_DIRECTORY, SafetyRuntime\n   |\nhelp: Move into type-checking block\n\ntyping-only-first-party-import: Move application import `trader_domain.health_wire.CoreHealth` into a type-checking block\n  --> src\\trader\\sys\\service\\admin_composition.py:43:39\n   |\n41 | )\n42 | from trader_domain.exec_journal import SinkFailureError\n43 | from trader_domain.health_wire import CoreHealth\n   |                                       ^^^^^^^^^^\n44 |\n45 | if TYPE_CHECKING:\n   |\nhelp: Move into type-checking block\n\nFound 5 errors.\nNo fixes available (5 hidden fixes can be enabled with the `--unsafe-fixes` option).\n"
+    }
+  ],
+  "earlier_unqualified_invocation": "bare canonical lint-imports saw Module trader.sys.venues does not exist; task-src environment explicitly qualified here"
+}

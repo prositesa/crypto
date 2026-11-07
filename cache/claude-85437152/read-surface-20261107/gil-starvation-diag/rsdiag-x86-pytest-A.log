@@ -1,0 +1,1104 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_zz_rsdiag.py
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_______________________________ test_diag[spin] ________________________________
+
+tmp_path = PosixPath('/scratch/basetemp/test_diag_spin_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc27e1e5220>
+mode = 'spin'
+
+    @pytest.mark.parametrize("mode", ["spin", "spin-si05", "yield1ms"])
+    def test_diag(tmp_path: Any, monkeypatch: pytest.MonkeyPatch, mode: str) -> None:
+        marks: list[tuple[int, str, str]] = []
+    
+        def mark(label: str) -> None:
+            marks.append((time.perf_counter_ns(), current_thread().name, label))
+    
+        def wrap(owner: Any, name: str, label: str) -> None:
+            original = getattr(owner, name)
+    
+            def wrapped(*args: Any, **kwargs: Any) -> Any:
+                mark(label + ">")
+                try:
+                    return original(*args, **kwargs)
+                finally:
+                    mark(label + "<")
+    
+            monkeypatch.setattr(owner, name, wrapped)
+    
+        wrap(ReaderThread, "_work", "work")
+        wrap(DatabaseFile, "problems", "problems")
+        wrap(Store, "open_reader", "open_reader")
+        wrap(Store, "_precheck", "precheck")
+        wrap(Store, "_require_no_mounted_sqlite_file", "no_mounted")
+        wrap(Store, "_enforce_grade", "grade")
+        wrap(NativeAuditPrefix, "offer", "offer")
+        wrap(NativeAuditPrefix, "confirm", "confirm")
+        wrap(ReaderConnection, "snapshot", "snapshot")
+        wrap(rt_mod, "observe_schema", "observe_schema")
+    
+        report: list[str] = [
+            f"mode={mode} machine={platform.machine()} py={sys.version.split()[0]} "
+            f"cpus={os.cpu_count()} affinity={len(os.sched_getaffinity(0))} "
+            f"switch={sys.getswitchinterval()}"
+        ]
+        with handoff_rig(tmp_path) as rig:
+            rig.runtime.journal_timeout_ms = HELD_LOCK_WAIT_MS
+            reads = NativeRiskReads(rig.runtime, rig.durable)
+            adapter = StoreAdminReads(rig.runtime.core_writer, timeout_ms=HELD_LOCK_WAIT_MS, risk=reads)
+            repository = rig.durable.repository
+            owner = rig.runtime.core_writer
+            reader = owner._reader
+            inner, waiting = repository._publication, Event()
+            reached_at: list[int] = []
+    
+            def reached() -> None:
+                reached_at.append(time.perf_counter_ns())
+                mark("LOCK-REACHED")
+                waiting.set()
+    
+            warm0 = time.perf_counter_ns()
+            assert states(reads) is not None
+            warm1 = time.perf_counter_ns()
+            report.append(f"warm read (idle loop) took {(warm1 - warm0) / 1e6:.1f} ms")
+            report.extend(
+                f"  warm +{(at - warm0) / 1e6:9.2f} ms {who:18s} {what}" for at, who, what in marks
+            )
+            marks.clear()
+            asyncio.run(reader_retired(rig.runtime))
+    
+            samples: Counter[str] = Counter()
+            dump: list[str] = []
+            state_at_2s: list[str] = []
+            stop = Event()
+    
+            def sampler() -> None:
+                began = time.perf_counter()
+                dumped = False
+                while not stop.wait(0.05):
+                    frames = sys._current_frames()
+                    for thread in threading.enumerate():
+                        if thread.name.startswith("store-reader"):
+                            frame = frames.get(thread.ident or -1)
+                            chain = []
+                            while frame is not None and len(chain) < 4:
+                                code = frame.f_code
+                                chain.append(
+                                    f"{os.path.basename(code.co_filename)}:{code.co_name}:{frame.f_lineno}"
+                                )
+                                frame = frame.f_back
+                            samples[" <- ".join(chain)] += 1
+                    if not dumped and time.perf_counter() - began >= 2.0:
+                        dumped = True
+                        state_at_2s.append(
+                            f"reader admission={reader._admission.locked()} "
+                            f"active={reader._active is not None} "
+                            f"cancelled={None if reader._active is None else reader._active.is_set()} "
+                            f"worker={None if reader._worker is None else reader._worker.name} "
+                            f"prefix_state={owner._audit_prefix._state.locked()} "
+                            f"writer_meta={owner._audit_metadata_lock.locked()} "
+                            f"write_jobs={owner._write_jobs} "
+                            f"writer_q={owner._executor._work_queue.qsize()} "
+                            f"waiting={waiting.is_set()}"
+                        )
+                        with tempfile.TemporaryFile("w+") as handle:
+                            faulthandler.dump_traceback(handle, all_threads=True)
+                            handle.seek(0)
+                            dump.append(handle.read())
+    
+            async def scenario() -> tuple[object, int, str]:
+                pending = asyncio.create_task(adapter.read(risk_message("risk-held")))
+                ticks = 0
+                outcome = "lock reached"
+                try:
+                    async with asyncio.timeout(15):
+                        while not waiting.is_set():
+                            if pending.done():
+                                outcome = "read ended BEFORE the lock"
+                                break
+                            if mode == "yield1ms":
+                                await asyncio.sleep(0.001)
+                            else:
+                                await asyncio.sleep(0)
+                        while not pending.done():
+                            ticks += 1
+                            await asyncio.sleep(0)
+                except TimeoutError:
+                    outcome = "outer 15 s timeout"
+                result = await pending if pending.done() else None
+                return result, ticks, outcome
+    
+            repository._publication = SignalingLock(inner, reached)  # type: ignore[assignment]
+            previous_switch = sys.getswitchinterval()
+            if mode == "spin-si05":
+                sys.setswitchinterval(0.0005)
+            watcher = threading.Thread(target=sampler, name="diag-sampler", daemon=True)
+            try:
+                inner.acquire()
+                try:
+                    watcher.start()
+                    started = time.perf_counter_ns()
+                    result, ticks, outcome = asyncio.run(scenario())
+                    ended = time.perf_counter_ns()
+                finally:
+                    inner.release()
+                    stop.set()
+                    watcher.join(5)
+                    sys.setswitchinterval(previous_switch)
+                asyncio.run(reader_retired(rig.runtime))
+            finally:
+                repository._publication = inner
+            report.append(
+                f"timed read: outcome={outcome} result={result!r} ticks={ticks} "
+                f"total={(ended - started) / 1e6:.1f} ms "
+                f"reached={'never' if not reached_at else f'{(reached_at[0] - started) / 1e6:.1f} ms'}"
+            )
+            report.extend(
+                f"  held +{(at - started) / 1e6:9.2f} ms {who:18s} {what}" for at, who, what in marks
+            )
+            report.append("state at 2 s: " + (state_at_2s[0] if state_at_2s else "not sampled"))
+            report.append("reader stack samples (50 ms):")
+            report.extend(f"  {count:4d} {chain}" for chain, count in samples.most_common(25))
+            report.append("faulthandler at 2 s:")
+            report.append(dump[0][:8000] if dump else "  none")
+        print("\n".join(report))
+>       pytest.fail(f"DIAGNOSTIC {mode}: see captured stdout")
+E       Failed: DIAGNOSTIC spin: see captured stdout
+
+tests/unit/service/test_zz_rsdiag.py:192: Failed
+----------------------------- Captured stdout call -----------------------------
+mode=spin machine=x86_64 py=3.14.8 cpus=20 affinity=20 switch=0.005
+warm read (idle loop) took 14.7 ms
+  warm +  -597.29 ms store-writer_0     precheck>
+  warm +  -583.78 ms store-writer_0     precheck<
+  warm +  -582.02 ms store-writer_0     problems>
+  warm +  -581.96 ms store-writer_0     problems<
+  warm +  -516.81 ms store-writer_0     no_mounted>
+  warm +  -516.22 ms store-writer_0     no_mounted<
+  warm +  -420.92 ms store-writer_0     grade>
+  warm +  -420.85 ms store-writer_0     problems>
+  warm +  -420.69 ms store-writer_0     problems<
+  warm +  -420.17 ms store-writer_0     grade<
+  warm +  -420.06 ms store-writer_0     problems>
+  warm +  -420.02 ms store-writer_0     problems<
+  warm +  -201.40 ms store-writer_0     problems>
+  warm +  -201.35 ms store-writer_0     problems<
+  warm +  -201.27 ms store-writer_0     problems>
+  warm +  -201.24 ms store-writer_0     problems<
+  warm +  -200.26 ms store-writer_0     problems>
+  warm +  -200.17 ms store-writer_0     problems<
+  warm +  -149.73 ms store-writer_0     problems>
+  warm +  -149.58 ms store-writer_0     problems<
+  warm +  -146.97 ms store-writer_0     problems>
+  warm +  -146.89 ms store-writer_0     problems<
+  warm +  -146.84 ms store-writer_0     problems>
+  warm +  -146.82 ms store-writer_0     problems<
+  warm +  -146.31 ms store-writer_0     problems>
+  warm +  -146.23 ms store-writer_0     problems<
+  warm +  -146.14 ms store-writer_0     problems>
+  warm +  -146.08 ms store-writer_0     problems<
+  warm +  -144.38 ms store-writer_0     problems>
+  warm +  -144.30 ms store-writer_0     problems<
+  warm +  -144.24 ms store-writer_0     problems>
+  warm +  -144.21 ms store-writer_0     problems<
+  warm +  -143.83 ms store-writer_0     problems>
+  warm +  -143.73 ms store-writer_0     problems<
+  warm +  -143.57 ms store-writer_0     problems>
+  warm +  -143.52 ms store-writer_0     problems<
+  warm +  -126.59 ms store-writer_0     problems>
+  warm +  -126.48 ms store-writer_0     problems<
+  warm +  -126.30 ms store-writer_0     problems>
+  warm +  -126.23 ms store-writer_0     problems<
+  warm +  -124.59 ms store-writer_0     problems>
+  warm +  -124.53 ms store-writer_0     problems<
+  warm +  -124.46 ms store-writer_0     problems>
+  warm +  -124.43 ms store-writer_0     problems<
+  warm +   -69.07 ms store-writer_0     problems>
+  warm +   -69.00 ms store-writer_0     problems<
+  warm +   -68.95 ms store-writer_0     problems>
+  warm +   -68.92 ms store-writer_0     problems<
+  warm +   -68.55 ms store-writer_0     problems>
+  warm +   -68.49 ms store-writer_0     problems<
+  warm +   -68.44 ms store-writer_0     problems>
+  warm +   -68.42 ms store-writer_0     problems<
+  warm +   -68.07 ms store-writer_0     problems>
+  warm +   -68.02 ms store-writer_0     problems<
+  warm +   -67.97 ms store-writer_0     problems>
+  warm +   -67.94 ms store-writer_0     problems<
+  warm +   -48.60 ms store-writer_0     problems>
+  warm +   -48.53 ms store-writer_0     problems<
+  warm +   -48.47 ms store-writer_0     problems>
+  warm +   -48.44 ms store-writer_0     problems<
+  warm +   -46.74 ms store-writer_0     problems>
+  warm +   -46.67 ms store-writer_0     problems<
+  warm +   -46.59 ms store-writer_0     problems>
+  warm +   -46.56 ms store-writer_0     problems<
+  warm +    -2.49 ms store-writer_0     problems>
+  warm +    -2.41 ms store-writer_0     problems<
+  warm +    -2.31 ms store-writer_0     problems>
+  warm +    -2.26 ms store-writer_0     problems<
+  warm +    -1.02 ms store-writer_0     problems>
+  warm +    -0.97 ms store-writer_0     problems<
+  warm +    -0.58 ms store-writer_0     problems>
+  warm +    -0.54 ms store-writer_0     problems<
+  warm +    -0.14 ms store-writer_0     problems>
+  warm +    -0.09 ms store-writer_0     problems<
+  warm +     0.50 ms store-reader_0     work>
+  warm +     0.64 ms store-reader_0     problems>
+  warm +     0.70 ms store-reader_0     problems<
+  warm +     0.71 ms store-reader_0     open_reader>
+  warm +     0.71 ms store-reader_0     precheck>
+  warm +     1.17 ms store-reader_0     precheck<
+  warm +     1.24 ms store-reader_0     no_mounted>
+  warm +     1.45 ms store-reader_0     no_mounted<
+  warm +     3.88 ms store-reader_0     grade>
+  warm +     4.00 ms store-reader_0     grade<
+  warm +     4.01 ms store-reader_0     open_reader<
+  warm +     4.01 ms store-reader_0     offer>
+  warm +     4.11 ms store-reader_0     offer<
+  warm +     4.12 ms store-reader_0     snapshot>
+  warm +     4.12 ms store-reader_0     snapshot<
+  warm +     4.14 ms store-reader_0     observe_schema>
+  warm +    12.20 ms store-reader_0     observe_schema<
+  warm +    12.21 ms store-reader_0     confirm>
+  warm +    12.51 ms store-writer_0     problems>
+  warm +    12.57 ms store-writer_0     problems<
+  warm +    12.72 ms store-reader_0     confirm<
+  warm +    13.72 ms store-reader_0     problems>
+  warm +    13.79 ms store-reader_0     problems<
+  warm +    14.09 ms store-reader_0     work<
+timed read: outcome=lock reached result=None ticks=1545392 total=5001.1 ms reached=49.7 ms
+  held +    -0.91 ms store-writer_0     problems>
+  held +    -0.82 ms store-writer_0     problems<
+  held +     0.80 ms store-reader_0     work>
+  held +     0.83 ms store-reader_0     problems>
+  held +     0.98 ms store-reader_0     problems<
+  held +     0.99 ms store-reader_0     open_reader>
+  held +     0.99 ms store-reader_0     precheck>
+  held +     9.80 ms store-reader_0     precheck<
+  held +    10.94 ms store-reader_0     no_mounted>
+  held +    11.58 ms store-reader_0     no_mounted<
+  held +    14.88 ms store-reader_0     grade>
+  held +    16.18 ms store-reader_0     grade<
+  held +    16.19 ms store-reader_0     open_reader<
+  held +    16.19 ms store-reader_0     offer>
+  held +    16.60 ms store-reader_0     offer<
+  held +    16.60 ms store-reader_0     snapshot>
+  held +    16.61 ms store-reader_0     snapshot<
+  held +    16.66 ms store-reader_0     observe_schema>
+  held +    45.04 ms store-reader_0     observe_schema<
+  held +    45.05 ms store-reader_0     confirm>
+  held +    46.64 ms store-writer_0     problems>
+  held +    48.52 ms store-writer_0     problems<
+  held +    49.60 ms store-reader_0     confirm<
+  held +    49.70 ms store-reader_0     LOCK-REACHED
+  held +  5001.70 ms store-reader_0     work<
+  held +  5002.39 ms store-writer_0     problems>
+  held +  5002.51 ms store-writer_0     problems<
+state at 2 s: reader admission=True active=True cancelled=False worker=store-reader_0 prefix_state=False writer_meta=False write_jobs=0 writer_q=0 waiting=True
+reader stack samples (50 ms):
+    99 test_native_risk_reads.py:acquire:325 <- native_risk_reads.py:_capture:92 <- admin.py:read:189 <- reader_thread.py:_work:133
+faulthandler at 2 s:
+Current thread 0x00007bc2799606c0 [diag-sampler] (most recent call first):
+  File "/work/tests/unit/service/test_zz_rsdiag.py", line 132 in sampler
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007bc27a1616c0 [store-reader_0] (most recent call first):
+  File "/work/tests/unit/service/test_native_risk_reads.py", line 325 in acquire
+  File "/work/src/trader/sys/service/native_risk_reads.py", line 92 in _capture
+  File "/work/src/trader/store/repos/admin.py", line 189 in read
+  File "/work/src/trader/store/reader_thread.py", line 133 in _work
+  File "/work/tests/unit/service/test_zz_rsdiag.py", line 50 in wrapped
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007bc27a9626c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007bc280b15380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_zz_rsdiag.py", line 168 in test_diag
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+
+_____________________________ test_diag[spin-si05] _____________________________
+
+tmp_path = PosixPath('/scratch/basetemp/test_diag_spin_si05_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc27e1e6190>
+mode = 'spin-si05'
+
+    @pytest.mark.parametrize("mode", ["spin", "spin-si05", "yield1ms"])
+    def test_diag(tmp_path: Any, monkeypatch: pytest.MonkeyPatch, mode: str) -> None:
+        marks: list[tuple[int, str, str]] = []
+    
+        def mark(label: str) -> None:
+            marks.append((time.perf_counter_ns(), current_thread().name, label))
+    
+        def wrap(owner: Any, name: str, label: str) -> None:
+            original = getattr(owner, name)
+    
+            def wrapped(*args: Any, **kwargs: Any) -> Any:
+                mark(label + ">")
+                try:
+                    return original(*args, **kwargs)
+                finally:
+                    mark(label + "<")
+    
+            monkeypatch.setattr(owner, name, wrapped)
+    
+        wrap(ReaderThread, "_work", "work")
+        wrap(DatabaseFile, "problems", "problems")
+        wrap(Store, "open_reader", "open_reader")
+        wrap(Store, "_precheck", "precheck")
+        wrap(Store, "_require_no_mounted_sqlite_file", "no_mounted")
+        wrap(Store, "_enforce_grade", "grade")
+        wrap(NativeAuditPrefix, "offer", "offer")
+        wrap(NativeAuditPrefix, "confirm", "confirm")
+        wrap(ReaderConnection, "snapshot", "snapshot")
+        wrap(rt_mod, "observe_schema", "observe_schema")
+    
+        report: list[str] = [
+            f"mode={mode} machine={platform.machine()} py={sys.version.split()[0]} "
+            f"cpus={os.cpu_count()} affinity={len(os.sched_getaffinity(0))} "
+            f"switch={sys.getswitchinterval()}"
+        ]
+        with handoff_rig(tmp_path) as rig:
+            rig.runtime.journal_timeout_ms = HELD_LOCK_WAIT_MS
+            reads = NativeRiskReads(rig.runtime, rig.durable)
+            adapter = StoreAdminReads(rig.runtime.core_writer, timeout_ms=HELD_LOCK_WAIT_MS, risk=reads)
+            repository = rig.durable.repository
+            owner = rig.runtime.core_writer
+            reader = owner._reader
+            inner, waiting = repository._publication, Event()
+            reached_at: list[int] = []
+    
+            def reached() -> None:
+                reached_at.append(time.perf_counter_ns())
+                mark("LOCK-REACHED")
+                waiting.set()
+    
+            warm0 = time.perf_counter_ns()
+            assert states(reads) is not None
+            warm1 = time.perf_counter_ns()
+            report.append(f"warm read (idle loop) took {(warm1 - warm0) / 1e6:.1f} ms")
+            report.extend(
+                f"  warm +{(at - warm0) / 1e6:9.2f} ms {who:18s} {what}" for at, who, what in marks
+            )
+            marks.clear()
+            asyncio.run(reader_retired(rig.runtime))
+    
+            samples: Counter[str] = Counter()
+            dump: list[str] = []
+            state_at_2s: list[str] = []
+            stop = Event()
+    
+            def sampler() -> None:
+                began = time.perf_counter()
+                dumped = False
+                while not stop.wait(0.05):
+                    frames = sys._current_frames()
+                    for thread in threading.enumerate():
+                        if thread.name.startswith("store-reader"):
+                            frame = frames.get(thread.ident or -1)
+                            chain = []
+                            while frame is not None and len(chain) < 4:
+                                code = frame.f_code
+                                chain.append(
+                                    f"{os.path.basename(code.co_filename)}:{code.co_name}:{frame.f_lineno}"
+                                )
+                                frame = frame.f_back
+                            samples[" <- ".join(chain)] += 1
+                    if not dumped and time.perf_counter() - began >= 2.0:
+                        dumped = True
+                        state_at_2s.append(
+                            f"reader admission={reader._admission.locked()} "
+                            f"active={reader._active is not None} "
+                            f"cancelled={None if reader._active is None else reader._active.is_set()} "
+                            f"worker={None if reader._worker is None else reader._worker.name} "
+                            f"prefix_state={owner._audit_prefix._state.locked()} "
+                            f"writer_meta={owner._audit_metadata_lock.locked()} "
+                            f"write_jobs={owner._write_jobs} "
+                            f"writer_q={owner._executor._work_queue.qsize()} "
+                            f"waiting={waiting.is_set()}"
+                        )
+                        with tempfile.TemporaryFile("w+") as handle:
+                            faulthandler.dump_traceback(handle, all_threads=True)
+                            handle.seek(0)
+                            dump.append(handle.read())
+    
+            async def scenario() -> tuple[object, int, str]:
+                pending = asyncio.create_task(adapter.read(risk_message("risk-held")))
+                ticks = 0
+                outcome = "lock reached"
+                try:
+                    async with asyncio.timeout(15):
+                        while not waiting.is_set():
+                            if pending.done():
+                                outcome = "read ended BEFORE the lock"
+                                break
+                            if mode == "yield1ms":
+                                await asyncio.sleep(0.001)
+                            else:
+                                await asyncio.sleep(0)
+                        while not pending.done():
+                            ticks += 1
+                            await asyncio.sleep(0)
+                except TimeoutError:
+                    outcome = "outer 15 s timeout"
+                result = await pending if pending.done() else None
+                return result, ticks, outcome
+    
+            repository._publication = SignalingLock(inner, reached)  # type: ignore[assignment]
+            previous_switch = sys.getswitchinterval()
+            if mode == "spin-si05":
+                sys.setswitchinterval(0.0005)
+            watcher = threading.Thread(target=sampler, name="diag-sampler", daemon=True)
+            try:
+                inner.acquire()
+                try:
+                    watcher.start()
+                    started = time.perf_counter_ns()
+                    result, ticks, outcome = asyncio.run(scenario())
+                    ended = time.perf_counter_ns()
+                finally:
+                    inner.release()
+                    stop.set()
+                    watcher.join(5)
+                    sys.setswitchinterval(previous_switch)
+                asyncio.run(reader_retired(rig.runtime))
+            finally:
+                repository._publication = inner
+            report.append(
+                f"timed read: outcome={outcome} result={result!r} ticks={ticks} "
+                f"total={(ended - started) / 1e6:.1f} ms "
+                f"reached={'never' if not reached_at else f'{(reached_at[0] - started) / 1e6:.1f} ms'}"
+            )
+            report.extend(
+                f"  held +{(at - started) / 1e6:9.2f} ms {who:18s} {what}" for at, who, what in marks
+            )
+            report.append("state at 2 s: " + (state_at_2s[0] if state_at_2s else "not sampled"))
+            report.append("reader stack samples (50 ms):")
+            report.extend(f"  {count:4d} {chain}" for chain, count in samples.most_common(25))
+            report.append("faulthandler at 2 s:")
+            report.append(dump[0][:8000] if dump else "  none")
+        print("\n".join(report))
+>       pytest.fail(f"DIAGNOSTIC {mode}: see captured stdout")
+E       Failed: DIAGNOSTIC spin-si05: see captured stdout
+
+tests/unit/service/test_zz_rsdiag.py:192: Failed
+----------------------------- Captured stdout call -----------------------------
+mode=spin-si05 machine=x86_64 py=3.14.8 cpus=20 affinity=20 switch=0.005
+warm read (idle loop) took 7.9 ms
+  warm +  -245.57 ms store-writer_0     precheck>
+  warm +  -244.58 ms store-writer_0     precheck<
+  warm +  -243.84 ms store-writer_0     problems>
+  warm +  -243.77 ms store-writer_0     problems<
+  warm +  -229.31 ms store-writer_0     no_mounted>
+  warm +  -228.80 ms store-writer_0     no_mounted<
+  warm +  -204.87 ms store-writer_0     grade>
+  warm +  -204.76 ms store-writer_0     problems>
+  warm +  -204.64 ms store-writer_0     problems<
+  warm +  -203.93 ms store-writer_0     grade<
+  warm +  -203.76 ms store-writer_0     problems>
+  warm +  -203.68 ms store-writer_0     problems<
+  warm +   -93.79 ms store-writer_0     problems>
+  warm +   -93.71 ms store-writer_0     problems<
+  warm +   -93.64 ms store-writer_0     problems>
+  warm +   -93.59 ms store-writer_0     problems<
+  warm +   -92.51 ms store-writer_0     problems>
+  warm +   -92.42 ms store-writer_0     problems<
+  warm +   -74.73 ms store-writer_0     problems>
+  warm +   -74.64 ms store-writer_0     problems<
+  warm +   -72.24 ms store-writer_0     problems>
+  warm +   -72.15 ms store-writer_0     problems<
+  warm +   -72.05 ms store-writer_0     problems>
+  warm +   -71.99 ms store-writer_0     problems<
+  warm +   -71.49 ms store-writer_0     problems>
+  warm +   -71.41 ms store-writer_0     problems<
+  warm +   -71.33 ms store-writer_0     problems>
+  warm +   -71.27 ms store-writer_0     problems<
+  warm +   -70.04 ms store-writer_0     problems>
+  warm +   -69.91 ms store-writer_0     problems<
+  warm +   -69.80 ms store-writer_0     problems>
+  warm +   -69.75 ms store-writer_0     problems<
+  warm +   -69.39 ms store-writer_0     problems>
+  warm +   -69.31 ms store-writer_0     problems<
+  warm +   -69.22 ms store-writer_0     problems>
+  warm +   -69.17 ms store-writer_0     problems<
+  warm +   -67.07 ms store-writer_0     problems>
+  warm +   -67.00 ms store-writer_0     problems<
+  warm +   -66.89 ms store-writer_0     problems>
+  warm +   -66.86 ms store-writer_0     problems<
+  warm +   -64.62 ms store-writer_0     problems>
+  warm +   -64.50 ms store-writer_0     problems<
+  warm +   -64.40 ms store-writer_0     problems>
+  warm +   -64.36 ms store-writer_0     problems<
+  warm +   -42.52 ms store-writer_0     problems>
+  warm +   -42.45 ms store-writer_0     problems<
+  warm +   -42.40 ms store-writer_0     problems>
+  warm +   -42.37 ms store-writer_0     problems<
+  warm +   -42.08 ms store-writer_0     problems>
+  warm +   -42.04 ms store-writer_0     problems<
+  warm +   -41.99 ms store-writer_0     problems>
+  warm +   -41.97 ms store-writer_0     problems<
+  warm +   -41.79 ms store-writer_0     problems>
+  warm +   -41.75 ms store-writer_0     problems<
+  warm +   -41.71 ms store-writer_0     problems>
+  warm +   -41.68 ms store-writer_0     problems<
+  warm +   -33.76 ms store-writer_0     problems>
+  warm +   -33.69 ms store-writer_0     problems<
+  warm +   -33.62 ms store-writer_0     problems>
+  warm +   -33.58 ms store-writer_0     problems<
+  warm +   -31.93 ms store-writer_0     problems>
+  warm +   -31.83 ms store-writer_0     problems<
+  warm +   -31.72 ms store-writer_0     problems>
+  warm +   -31.67 ms store-writer_0     problems<
+  warm +    -2.99 ms store-writer_0     problems>
+  warm +    -2.91 ms store-writer_0     problems<
+  warm +    -2.83 ms store-writer_0     problems>
+  warm +    -2.79 ms store-writer_0     problems<
+  warm +    -0.90 ms store-writer_0     problems>
+  warm +    -0.82 ms store-writer_0     problems<
+  warm +    -0.44 ms store-writer_0     problems>
+  warm +    -0.39 ms store-writer_0     problems<
+  warm +    -0.11 ms store-writer_0     problems>
+  warm +    -0.07 ms store-writer_0     problems<
+  warm +     0.50 ms store-reader_0     work>
+  warm +     0.64 ms store-reader_0     problems>
+  warm +     0.71 ms store-reader_0     problems<
+  warm +     0.72 ms store-reader_0     open_reader>
+  warm +     0.72 ms store-reader_0     precheck>
+  warm +     1.15 ms store-reader_0     precheck<
+  warm +     1.22 ms store-reader_0     no_mounted>
+  warm +     1.49 ms store-reader_0     no_mounted<
+  warm +     3.37 ms store-reader_0     grade>
+  warm +     3.55 ms store-reader_0     grade<
+  warm +     3.55 ms store-reader_0     open_reader<
+  warm +     3.56 ms store-reader_0     offer>
+  warm +     3.65 ms store-reader_0     offer<
+  warm +     3.66 ms store-reader_0     snapshot>
+  warm +     3.66 ms store-reader_0     snapshot<
+  warm +     3.68 ms store-reader_0     observe_schema>
+  warm +     5.37 ms store-reader_0     observe_schema<
+  warm +     5.37 ms store-reader_0     confirm>
+  warm +     5.73 ms store-writer_0     problems>
+  warm +     5.82 ms store-writer_0     problems<
+  warm +     5.96 ms store-reader_0     confirm<
+  warm +     7.04 ms store-reader_0     problems>
+  warm +     7.12 ms store-reader_0     problems<
+  warm +     7.32 ms store-reader_0     work<
+timed read: outcome=lock reached result=None ticks=1787537 total=5000.9 ms reached=39.6 ms
+  held +    -1.04 ms store-writer_0     problems>
+  held +    -0.99 ms store-writer_0     problems<
+  held +     1.96 ms store-reader_0     work>
+  held +     2.07 ms store-reader_0     problems>
+  held +     2.44 ms store-reader_0     problems<
+  held +     2.46 ms store-reader_0     open_reader>
+  held +     2.46 ms store-reader_0     precheck>
+  held +     7.07 ms store-reader_0     precheck<
+  held +     8.86 ms store-reader_0     no_mounted>
+  held +     9.77 ms store-reader_0     no_mounted<
+  held +    18.91 ms store-reader_0     grade>
+  held +    20.23 ms store-reader_0     grade<
+  held +    20.24 ms store-reader_0     open_reader<
+  held +    20.24 ms store-reader_0     offer>
+  held +    20.41 ms store-reader_0     offer<
+  held +    20.42 ms store-reader_0     snapshot>
+  held +    20.42 ms store-reader_0     snapshot<
+  held +    20.46 ms store-reader_0     observe_schema>
+  held +    31.45 ms store-reader_0     observe_schema<
+  held +    31.46 ms store-reader_0     confirm>
+  held +    39.25 ms store-writer_0     problems>
+  held +    39.35 ms store-writer_0     problems<
+  held +    39.53 ms store-reader_0     confirm<
+  held +    39.57 ms store-reader_0     LOCK-REACHED
+  held +  5002.26 ms store-reader_0     work<
+  held +  5002.53 ms store-writer_0     problems>
+  held +  5002.63 ms store-writer_0     problems<
+state at 2 s: reader admission=True active=True cancelled=False worker=store-reader_0 prefix_state=False writer_meta=False write_jobs=0 writer_q=0 waiting=True
+reader stack samples (50 ms):
+    98 test_native_risk_reads.py:acquire:325 <- native_risk_reads.py:_capture:92 <- admin.py:read:189 <- reader_thread.py:_work:133
+faulthandler at 2 s:
+Current thread 0x00007bc2799606c0 [diag-sampler] (most recent call first):
+  File "/work/tests/unit/service/test_zz_rsdiag.py", line 132 in sampler
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007bc27a1616c0 [store-reader_0] (most recent call first):
+  File "/work/tests/unit/service/test_native_risk_reads.py", line 325 in acquire
+  File "/work/src/trader/sys/service/native_risk_reads.py", line 92 in _capture
+  File "/work/src/trader/store/repos/admin.py", line 189 in read
+  File "/work/src/trader/store/reader_thread.py", line 133 in _work
+  File "/work/tests/unit/service/test_zz_rsdiag.py", line 50 in wrapped
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007bc27a9626c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007bc280b15380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_zz_rsdiag.py", line 168 in test_diag
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+
+_____________________________ test_diag[yield1ms] ______________________________
+
+tmp_path = PosixPath('/scratch/basetemp/test_diag_yield1ms_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc27b2dd130>
+mode = 'yield1ms'
+
+    @pytest.mark.parametrize("mode", ["spin", "spin-si05", "yield1ms"])
+    def test_diag(tmp_path: Any, monkeypatch: pytest.MonkeyPatch, mode: str) -> None:
+        marks: list[tuple[int, str, str]] = []
+    
+        def mark(label: str) -> None:
+            marks.append((time.perf_counter_ns(), current_thread().name, label))
+    
+        def wrap(owner: Any, name: str, label: str) -> None:
+            original = getattr(owner, name)
+    
+            def wrapped(*args: Any, **kwargs: Any) -> Any:
+                mark(label + ">")
+                try:
+                    return original(*args, **kwargs)
+                finally:
+                    mark(label + "<")
+    
+            monkeypatch.setattr(owner, name, wrapped)
+    
+        wrap(ReaderThread, "_work", "work")
+        wrap(DatabaseFile, "problems", "problems")
+        wrap(Store, "open_reader", "open_reader")
+        wrap(Store, "_precheck", "precheck")
+        wrap(Store, "_require_no_mounted_sqlite_file", "no_mounted")
+        wrap(Store, "_enforce_grade", "grade")
+        wrap(NativeAuditPrefix, "offer", "offer")
+        wrap(NativeAuditPrefix, "confirm", "confirm")
+        wrap(ReaderConnection, "snapshot", "snapshot")
+        wrap(rt_mod, "observe_schema", "observe_schema")
+    
+        report: list[str] = [
+            f"mode={mode} machine={platform.machine()} py={sys.version.split()[0]} "
+            f"cpus={os.cpu_count()} affinity={len(os.sched_getaffinity(0))} "
+            f"switch={sys.getswitchinterval()}"
+        ]
+        with handoff_rig(tmp_path) as rig:
+            rig.runtime.journal_timeout_ms = HELD_LOCK_WAIT_MS
+            reads = NativeRiskReads(rig.runtime, rig.durable)
+            adapter = StoreAdminReads(rig.runtime.core_writer, timeout_ms=HELD_LOCK_WAIT_MS, risk=reads)
+            repository = rig.durable.repository
+            owner = rig.runtime.core_writer
+            reader = owner._reader
+            inner, waiting = repository._publication, Event()
+            reached_at: list[int] = []
+    
+            def reached() -> None:
+                reached_at.append(time.perf_counter_ns())
+                mark("LOCK-REACHED")
+                waiting.set()
+    
+            warm0 = time.perf_counter_ns()
+            assert states(reads) is not None
+            warm1 = time.perf_counter_ns()
+            report.append(f"warm read (idle loop) took {(warm1 - warm0) / 1e6:.1f} ms")
+            report.extend(
+                f"  warm +{(at - warm0) / 1e6:9.2f} ms {who:18s} {what}" for at, who, what in marks
+            )
+            marks.clear()
+            asyncio.run(reader_retired(rig.runtime))
+    
+            samples: Counter[str] = Counter()
+            dump: list[str] = []
+            state_at_2s: list[str] = []
+            stop = Event()
+    
+            def sampler() -> None:
+                began = time.perf_counter()
+                dumped = False
+                while not stop.wait(0.05):
+                    frames = sys._current_frames()
+                    for thread in threading.enumerate():
+                        if thread.name.startswith("store-reader"):
+                            frame = frames.get(thread.ident or -1)
+                            chain = []
+                            while frame is not None and len(chain) < 4:
+                                code = frame.f_code
+                                chain.append(
+                                    f"{os.path.basename(code.co_filename)}:{code.co_name}:{frame.f_lineno}"
+                                )
+                                frame = frame.f_back
+                            samples[" <- ".join(chain)] += 1
+                    if not dumped and time.perf_counter() - began >= 2.0:
+                        dumped = True
+                        state_at_2s.append(
+                            f"reader admission={reader._admission.locked()} "
+                            f"active={reader._active is not None} "
+                            f"cancelled={None if reader._active is None else reader._active.is_set()} "
+                            f"worker={None if reader._worker is None else reader._worker.name} "
+                            f"prefix_state={owner._audit_prefix._state.locked()} "
+                            f"writer_meta={owner._audit_metadata_lock.locked()} "
+                            f"write_jobs={owner._write_jobs} "
+                            f"writer_q={owner._executor._work_queue.qsize()} "
+                            f"waiting={waiting.is_set()}"
+                        )
+                        with tempfile.TemporaryFile("w+") as handle:
+                            faulthandler.dump_traceback(handle, all_threads=True)
+                            handle.seek(0)
+                            dump.append(handle.read())
+    
+            async def scenario() -> tuple[object, int, str]:
+                pending = asyncio.create_task(adapter.read(risk_message("risk-held")))
+                ticks = 0
+                outcome = "lock reached"
+                try:
+                    async with asyncio.timeout(15):
+                        while not waiting.is_set():
+                            if pending.done():
+                                outcome = "read ended BEFORE the lock"
+                                break
+                            if mode == "yield1ms":
+                                await asyncio.sleep(0.001)
+                            else:
+                                await asyncio.sleep(0)
+                        while not pending.done():
+                            ticks += 1
+                            await asyncio.sleep(0)
+                except TimeoutError:
+                    outcome = "outer 15 s timeout"
+                result = await pending if pending.done() else None
+                return result, ticks, outcome
+    
+            repository._publication = SignalingLock(inner, reached)  # type: ignore[assignment]
+            previous_switch = sys.getswitchinterval()
+            if mode == "spin-si05":
+                sys.setswitchinterval(0.0005)
+            watcher = threading.Thread(target=sampler, name="diag-sampler", daemon=True)
+            try:
+                inner.acquire()
+                try:
+                    watcher.start()
+                    started = time.perf_counter_ns()
+                    result, ticks, outcome = asyncio.run(scenario())
+                    ended = time.perf_counter_ns()
+                finally:
+                    inner.release()
+                    stop.set()
+                    watcher.join(5)
+                    sys.setswitchinterval(previous_switch)
+                asyncio.run(reader_retired(rig.runtime))
+            finally:
+                repository._publication = inner
+            report.append(
+                f"timed read: outcome={outcome} result={result!r} ticks={ticks} "
+                f"total={(ended - started) / 1e6:.1f} ms "
+                f"reached={'never' if not reached_at else f'{(reached_at[0] - started) / 1e6:.1f} ms'}"
+            )
+            report.extend(
+                f"  held +{(at - started) / 1e6:9.2f} ms {who:18s} {what}" for at, who, what in marks
+            )
+            report.append("state at 2 s: " + (state_at_2s[0] if state_at_2s else "not sampled"))
+            report.append("reader stack samples (50 ms):")
+            report.extend(f"  {count:4d} {chain}" for chain, count in samples.most_common(25))
+            report.append("faulthandler at 2 s:")
+            report.append(dump[0][:8000] if dump else "  none")
+        print("\n".join(report))
+>       pytest.fail(f"DIAGNOSTIC {mode}: see captured stdout")
+E       Failed: DIAGNOSTIC yield1ms: see captured stdout
+
+tests/unit/service/test_zz_rsdiag.py:192: Failed
+----------------------------- Captured stdout call -----------------------------
+mode=yield1ms machine=x86_64 py=3.14.8 cpus=20 affinity=20 switch=0.005
+warm read (idle loop) took 12.5 ms
+  warm +  -204.46 ms store-writer_0     precheck>
+  warm +  -203.57 ms store-writer_0     precheck<
+  warm +  -203.16 ms store-writer_0     problems>
+  warm +  -203.12 ms store-writer_0     problems<
+  warm +  -195.31 ms store-writer_0     no_mounted>
+  warm +  -194.92 ms store-writer_0     no_mounted<
+  warm +  -164.75 ms store-writer_0     grade>
+  warm +  -164.69 ms store-writer_0     problems>
+  warm +  -164.59 ms store-writer_0     problems<
+  warm +  -164.08 ms store-writer_0     grade<
+  warm +  -163.97 ms store-writer_0     problems>
+  warm +  -163.91 ms store-writer_0     problems<
+  warm +   -71.06 ms store-writer_0     problems>
+  warm +   -71.00 ms store-writer_0     problems<
+  warm +   -70.96 ms store-writer_0     problems>
+  warm +   -70.93 ms store-writer_0     problems<
+  warm +   -70.24 ms store-writer_0     problems>
+  warm +   -70.19 ms store-writer_0     problems<
+  warm +   -56.09 ms store-writer_0     problems>
+  warm +   -55.97 ms store-writer_0     problems<
+  warm +   -53.77 ms store-writer_0     problems>
+  warm +   -53.71 ms store-writer_0     problems<
+  warm +   -53.66 ms store-writer_0     problems>
+  warm +   -53.63 ms store-writer_0     problems<
+  warm +   -53.42 ms store-writer_0     problems>
+  warm +   -53.39 ms store-writer_0     problems<
+  warm +   -53.35 ms store-writer_0     problems>
+  warm +   -53.32 ms store-writer_0     problems<
+  warm +   -52.12 ms store-writer_0     problems>
+  warm +   -52.01 ms store-writer_0     problems<
+  warm +   -51.90 ms store-writer_0     problems>
+  warm +   -51.85 ms store-writer_0     problems<
+  warm +   -51.38 ms store-writer_0     problems>
+  warm +   -51.30 ms store-writer_0     problems<
+  warm +   -51.22 ms store-writer_0     problems>
+  warm +   -51.17 ms store-writer_0     problems<
+  warm +   -48.77 ms store-writer_0     problems>
+  warm +   -48.61 ms store-writer_0     problems<
+  warm +   -48.29 ms store-writer_0     problems>
+  warm +   -48.22 ms store-writer_0     problems<
+  warm +   -46.46 ms store-writer_0     problems>
+  warm +   -46.40 ms store-writer_0     problems<
+  warm +   -46.33 ms store-writer_0     problems>
+  warm +   -46.30 ms store-writer_0     problems<
+  warm +   -32.67 ms store-writer_0     problems>
+  warm +   -32.58 ms store-writer_0     problems<
+  warm +   -32.40 ms store-writer_0     problems>
+  warm +   -32.33 ms store-writer_0     problems<
+  warm +   -31.92 ms store-writer_0     problems>
+  warm +   -31.87 ms store-writer_0     problems<
+  warm +   -31.82 ms store-writer_0     problems>
+  warm +   -31.79 ms store-writer_0     problems<
+  warm +   -31.56 ms store-writer_0     problems>
+  warm +   -31.52 ms store-writer_0     problems<
+  warm +   -31.48 ms store-writer_0     problems>
+  warm +   -31.46 ms store-writer_0     problems<
+  warm +   -24.14 ms store-writer_0     problems>
+  warm +   -24.07 ms store-writer_0     problems<
+  warm +   -24.01 ms store-writer_0     problems>
+  warm +   -23.98 ms store-writer_0     problems<
+  warm +   -22.88 ms store-writer_0     problems>
+  warm +   -22.80 ms store-writer_0     problems<
+  warm +   -22.72 ms store-writer_0     problems>
+  warm +   -22.67 ms store-writer_0     problems<
+  warm +    -3.80 ms store-writer_0     problems>
+  warm +    -3.68 ms store-writer_0     problems<
+  warm +    -3.50 ms store-writer_0     problems>
+  warm +    -3.42 ms store-writer_0     problems<
+  warm +    -2.10 ms store-writer_0     problems>
+  warm +    -1.97 ms store-writer_0     problems<
+  warm +    -1.27 ms store-writer_0     problems>
+  warm +    -1.14 ms store-writer_0     problems<
+  warm +    -0.33 ms store-writer_0     problems>
+  warm +    -0.21 ms store-writer_0     problems<
+  warm +     0.76 ms store-reader_0     work>
+  warm +     1.01 ms store-reader_0     problems>
+  warm +     1.13 ms store-reader_0     problems<
+  warm +     1.14 ms store-reader_0     open_reader>
+  warm +     1.14 ms store-reader_0     precheck>
+  warm +     1.85 ms store-reader_0     precheck<
+  warm +     1.99 ms store-reader_0     no_mounted>
+  warm +     2.39 ms store-reader_0     no_mounted<
+  warm +     5.31 ms store-reader_0     grade>
+  warm +     5.66 ms store-reader_0     grade<
+  warm +     5.68 ms store-reader_0     open_reader<
+  warm +     5.69 ms store-reader_0     offer>
+  warm +     5.89 ms store-reader_0     offer<
+  warm +     5.89 ms store-reader_0     snapshot>
+  warm +     5.90 ms store-reader_0     snapshot<
+  warm +     5.95 ms store-reader_0     observe_schema>
+  warm +     9.06 ms store-reader_0     observe_schema<
+  warm +     9.07 ms store-reader_0     confirm>
+  warm +     9.43 ms store-writer_0     problems>
+  warm +     9.52 ms store-writer_0     problems<
+  warm +     9.65 ms store-reader_0     confirm<
+  warm +    11.41 ms store-reader_0     problems>
+  warm +    11.63 ms store-reader_0     problems<
+  warm +    12.12 ms store-reader_0     work<
+timed read: outcome=lock reached result=None ticks=1738416 total=5000.8 ms reached=12.0 ms
+  held +    -1.02 ms store-writer_0     problems>
+  held +    -0.91 ms store-writer_0     problems<
+  held +     0.75 ms store-reader_0     work>
+  held +     0.79 ms store-reader_0     problems>
+  held +     0.88 ms store-reader_0     problems<
+  held +     0.88 ms store-reader_0     open_reader>
+  held +     0.89 ms store-reader_0     precheck>
+  held +     2.89 ms store-reader_0     precheck<
+  held +     3.03 ms store-reader_0     no_mounted>
+  held +     3.48 ms store-reader_0     no_mounted<
+  held +     8.03 ms store-reader_0     grade>
+  held +     8.27 ms store-reader_0     grade<
+  held +     8.28 ms store-reader_0     open_reader<
+  held +     8.29 ms store-reader_0     offer>
+  held +     8.46 ms store-reader_0     offer<
+  held +     8.46 ms store-reader_0     snapshot>
+  held +     8.47 ms store-reader_0     snapshot<
+  held +     8.51 ms store-reader_0     observe_schema>
+  held +    11.15 ms store-reader_0     observe_schema<
+  held +    11.16 ms store-reader_0     confirm>
+  held +    11.55 ms store-writer_0     problems>
+  held +    11.66 ms store-writer_0     problems<
+  held +    11.98 ms store-reader_0     confirm<
+  held +    12.02 ms store-reader_0     LOCK-REACHED
+  held +  5001.51 ms store-reader_0     work<
+  held +  5002.15 ms store-writer_0     problems>
+  held +  5002.24 ms store-writer_0     problems<
+state at 2 s: reader admission=True active=True cancelled=False worker=store-reader_0 prefix_state=False writer_meta=False write_jobs=0 writer_q=0 waiting=True
+reader stack samples (50 ms):
+    99 test_native_risk_reads.py:acquire:325 <- native_risk_reads.py:_capture:92 <- admin.py:read:189 <- reader_thread.py:_work:133
+faulthandler at 2 s:
+Current thread 0x00007bc2799606c0 [diag-sampler] (most recent call first):
+  File "/work/tests/unit/service/test_zz_rsdiag.py", line 132 in sampler
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007bc27a1616c0 [store-reader_0] (most recent call first):
+  File "/work/tests/unit/service/test_native_risk_reads.py", line 325 in acquire
+  File "/work/src/trader/sys/service/native_risk_reads.py", line 92 in _capture
+  File "/work/src/trader/store/repos/admin.py", line 189 in read
+  File "/work/src/trader/store/reader_thread.py", line 133 in _work
+  File "/work/tests/unit/service/test_zz_rsdiag.py", line 50 in wrapped
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007bc27a9626c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007bc280b15380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_zz_rsdiag.py", line 168 in test_diag
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_zz_rsdiag.py::test_diag[spin] - Failed: DIAGNO...
+FAILED tests/unit/service/test_zz_rsdiag.py::test_diag[spin-si05] - Failed: D...
+FAILED tests/unit/service/test_zz_rsdiag.py::test_diag[yield1ms] - Failed: DI...
+3 failed in 23.34s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T04:12:31.068232+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 140212, "steps": {"snapshot": {"exit": 0, "seconds": 66.8, "tail": "{\"files\": 2191, \"directories\": 199, \"skipped\": 0}", "files": 2191, "directories": 199, "skipped": 0}, "install": {"exit": 0, "seconds": 5.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 28.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_zz_rsdiag.py::test_diag[spin]", "kind": "failed", "fingerprint": "5b17a89dc11e6b8d36181e415e16691239d75771f4214d2272a2b1857ac781bb", "lines": ["E       Failed: DIAGNOSTIC spin: see captured stdout"]}, {"id": "tests/unit/service/test_zz_rsdiag.py::test_diag[spin-si05]", "kind": "failed", "fingerprint": "93715a1e4b92e1c1103f8c2c88c085f623c556f8139a8a6636ccdc932045837f", "lines": ["E       Failed: DIAGNOSTIC spin-si05: see captured stdout"]}, {"id": "tests/unit/service/test_zz_rsdiag.py::test_diag[yield1ms]", "kind": "failed", "fingerprint": "70ff2082dd806b87402fb2bd8f95810178ff93125ffe1b59721b2b67f7a7abe2", "lines": ["E       Failed: DIAGNOSTIC yield1ms: see captured stdout"]}], "skips": {}, "skip_ids": {}}}}}

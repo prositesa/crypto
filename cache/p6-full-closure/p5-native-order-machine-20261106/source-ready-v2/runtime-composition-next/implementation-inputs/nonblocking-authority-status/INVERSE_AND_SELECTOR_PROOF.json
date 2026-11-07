@@ -1,0 +1,51 @@
+{
+  "basis": "31a5315ea7f94e110b2eb99ec1e47f756716fe01",
+  "paths": {
+    "src/trader/sys/control/authority.py": {
+      "sha256": "4dc0f1834dc99c245feb0c0250d5fe9ff28a821c7f21e336e221bcd558586ffe",
+      "inverse_or_old_named_AST": "EXACT"
+    },
+    "tests/unit/control/test_authority_lifetime.py": {
+      "sha256": "6d7ae1a8fe940dbf2d6037a8e1052571581cc8d81172b731c355793208a52120",
+      "inverse_or_old_named_AST": "EXACT"
+    },
+    "src/trader/sys/service/admin_reads.py": {
+      "sha256": "82040b7e9d7c4af122f0abe782883780af15c510c70957eea637a3ecfd3d48f7",
+      "inverse_or_old_named_AST": "EXACT"
+    },
+    "tests/unit/service/test_admin_live_status.py": {
+      "sha256": "94448371b49f6ca96298fa6c66bf875b2fc3852ee110e459251c1f364039f5da",
+      "inverse_or_old_named_AST": "EXACT"
+    }
+  },
+  "new_selectors": [
+    {
+      "selector": "tests/unit/control/test_authority_lifetime.py::test_nonblocking_status_reads_original_flags_without_ports_or_clock",
+      "literal_cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/control/test_authority_lifetime.py::test_nonblocking_status_refuses_busy_original_lock_without_ending_owner",
+      "literal_cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/control/test_authority_lifetime.py::test_nonblocking_status_preserves_original_void_and_ended_flags",
+      "literal_cases": 2,
+      "dimensions": [
+        [
+          "VoidReason.STOP_LIVE",
+          "VoidReason.EMERGENCY_STOP"
+        ]
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_admin_live_status.py::test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop_nonblocking",
+      "literal_cases": 1,
+      "dimensions": []
+    }
+  ],
+  "native": "UNRUN",
+  "first_selector_preflight": "UNQUALIFIED parser attempted literal_eval on enum references; corrected to literal sequence length without executing values",
+  "literal_cases": 5
+}

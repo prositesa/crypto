@@ -1,0 +1,35 @@
+{
+  "basis": "94437ea3fd73f037a9a534d8fafe2b3246535ce7",
+  "file": "tests/unit/service/test_app.py",
+  "sha256": "b129117929207760b290bbc0f05b1d8a76b5c76bacb22c8aed60208ae0b52249",
+  "old_named_AST": "EXACT",
+  "old_named_count": 33,
+  "selector": "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority",
+  "literal_cases": 1,
+  "native": "UNRUN",
+  "real_graph": [
+    "original production_ports/default ProductionExecutionBootstrap",
+    "native Store and SystemClock",
+    "original fallback ClockBundle/MarketHub",
+    "actual filesystem CoreServer",
+    "same original _accept on fixed abstract broker listener",
+    "actual SO_PEERCRED Root0 positivePID via unchanged fixed broker",
+    "original public/admin codecs and replies",
+    "original service shutdown and physical metadata/bootstrap reap"
+  ],
+  "explicit_DATA": [
+    "public HTTP503 and stream refusal",
+    "KEY_MISSING vault without real credential reads",
+    "test host group lookup",
+    "in-process observations of original encoded replies"
+  ],
+  "not_proven": [
+    "authorized filesystem client custody",
+    "LIVE/PAPER execution",
+    "active slot",
+    "installed IMAGE factory",
+    "full runtime/phase approval"
+  ],
+  "product_budget_changed": false,
+  "new_functional_db_writes": false
+}

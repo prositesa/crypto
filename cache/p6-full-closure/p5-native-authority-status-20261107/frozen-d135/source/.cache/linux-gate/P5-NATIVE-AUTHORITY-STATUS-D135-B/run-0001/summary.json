@@ -1,0 +1,53 @@
+{
+ "label": "P5-NATIVE-AUTHORITY-STATUS-D135-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_admin_live_status.py::test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop_nonblocking"
+ ],
+ "started_utc": "2026-11-07T04:15:32.475104+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 135260,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 39.9,
+   "tail": "{\"files\": 2475, \"directories\": 203, \"skipped\": 0}",
+   "files": 2475,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 10.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 25
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_admin_live_status.py::test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop_nonblocking",
+      "kind": "failed",
+      "fingerprint": "d7e7db46d019ddfbbe5f04c058e6c40690a8c40b7d10a1fb7ea2b4a97865c7c2",
+      "lines": [
+       "E           trader.store.errors.StoreError: TRANSACTION_STATE: a transaction is already open"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

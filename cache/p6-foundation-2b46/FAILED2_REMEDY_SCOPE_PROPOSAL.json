@@ -1,0 +1,19 @@
+{
+  "status": "READONLY_PENDING_EXACT_SUPPLEMENTAL_LEASE",
+  "source": "2b46f7642703b12dc522384efe35a4d1cae73207",
+  "failed": 2,
+  "prior_passed_retained": 22,
+  "proposed_existing_affected_cases": 10,
+  "selectors": [
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_actual_native_public_boot_is_not_root_or_import_authority",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_observed_public_owner_mapping_is_not_a_fixed_root_uid",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_proc_record_refuses_malformed_data"
+  ],
+  "production_semantics": "Fixed proc protocol read_bytes().decode(ascii), not a broader text decoder. Preserve original strict UnicodeDecodeError and accepted ASCII bytes; strip/splitlines retains newline equivalence.",
+  "fixture_semantics": "Exact same ASCII payload bytes, binarywrite with explicit ASCII encoding; expected boot comparisons remain strict ASCII.",
+  "count_semantics": "Only stale29 becomes30, exact output-set assertion remains unchanged.",
+  "source_edits_made": false,
+  "full_gate_released": false
+}

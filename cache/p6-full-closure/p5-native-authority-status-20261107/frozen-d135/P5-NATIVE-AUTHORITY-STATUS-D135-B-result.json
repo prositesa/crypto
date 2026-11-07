@@ -1,0 +1,91 @@
+{
+  "head": "d1358632b9283aeb5984873aaa608b0dd789bdc2",
+  "archive_sha256": "6f10252cdb136ce9433245ae155ab456a1a463b1a6b7967c03ae78da6a5b1333",
+  "file_count": 2475,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-NATIVE-AUTHORITY-STATUS-D135-B",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/control/test_authority_lifetime.py",
+    "tests/unit/service/test_admin_live_status.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-authority-status-20261107\\frozen-d135\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-NATIVE-AUTHORITY-STATUS-D135-B",
+    "--",
+    "tests/unit/control/test_authority_lifetime.py",
+    "tests/unit/service/test_admin_live_status.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 58.98679369990714,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-NATIVE-AUTHORITY-STATUS-D135-B",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/service/test_admin_live_status.py::test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop_nonblocking"
+    ],
+    "started_utc": "2026-11-07T04:15:32.475104+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 135260,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 39.9,
+        "tail": "{\"files\": 2475, \"directories\": 203, \"skipped\": 0}",
+        "files": 2475,
+        "directories": 203,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 10.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 25
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_admin_live_status.py::test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop_nonblocking",
+              "kind": "failed",
+              "fingerprint": "d7e7db46d019ddfbbe5f04c058e6c40690a8c40b7d10a1fb7ea2b4a97865c7c2",
+              "lines": [
+                "E           trader.store.errors.StoreError: TRANSACTION_STATE: a transaction is already open"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "449853045aed4fde04ac02819cfdadfffa978a51b02b2e677e708859c625c669"
+}

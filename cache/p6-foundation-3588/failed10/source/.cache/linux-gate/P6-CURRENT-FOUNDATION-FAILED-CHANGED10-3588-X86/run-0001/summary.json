@@ -1,0 +1,40 @@
+{
+ "label": "P6-CURRENT-FOUNDATION-FAILED-CHANGED10-3588-X86",
+ "head": "35881adbfa05447974dccfcabb15b5b5491cce67",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-07T04:04:32.432599+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 93772,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 62.3,
+   "tail": "{\"files\": 2420, \"directories\": 200, \"skipped\": 0}",
+   "files": 2420,
+   "directories": 200,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 6.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 25.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 10
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

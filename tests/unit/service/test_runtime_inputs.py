@@ -20,10 +20,12 @@ from trader.adapters.binance.adapter import default_budgets
 from trader.admin.ctl.market_source import build_binance_market_source
 from trader.execution.intake import OccupiedInstruments
 from trader.marketdata.session import MarketHub
+from trader.risk.engine import RiskEngine
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service.entry_admission import NativeEntryAdmission
 from trader.sys.service.execution_bootstrap import restore_durable_binance_clock_bundle
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_inputs import RuntimeInputs, RuntimeInputsUnavailableError
@@ -112,6 +114,11 @@ def test_actual_intake_refuses_unstarted_registry_before_any_financial_mutation(
         inputs = RuntimeInputs(
             settings_at(tmp_path / "configuration"), current.runtime, bundle, source, hub
         )
+        assert type(inputs.risk) is RiskEngine
+        assert inputs.intake._risk_gate is inputs.risk
+        assert type(inputs._admission) is NativeEntryAdmission
+        assert inputs._admission._engine is inputs.risk
+        assert inputs.intake._entry_fence is inputs._admission.entry_fence
         before = bundle.repository.financial_snapshot()
         intent = current.world.intents[0]
         with pytest.raises(
@@ -126,4 +133,14 @@ def test_actual_intake_refuses_unstarted_registry_before_any_financial_mutation(
             RuntimeInputsUnavailableError, match="NATIVE_CURRENT_ENTRY_STARTUP_UNAVAILABLE"
         ):
             inputs.require_entry(intent)
+        assert bundle.repository.financial_snapshot() == before
+
+        async def retire() -> None:
+            assert not bool(inputs.reconciliation_retired)
+            await inputs.quiesce()
+            assert bool(inputs.reconciliation_retired)
+            await inputs.quiesce()
+            assert bool(inputs.reconciliation_retired)
+
+        asyncio.run(retire())
         assert bundle.repository.financial_snapshot() == before

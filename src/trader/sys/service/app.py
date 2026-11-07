@@ -435,6 +435,16 @@ class _ResourceClose:
                 await asyncio.shield(self.startup)
             except BaseException as error:  # noqa: BLE001 -- Retire original startup before borrowed resources.
                 failures.append(error)
+        if bootstrap is not None:
+            # Recon can retain a native publication/checkpoint after its async
+            # observer stops. Drain that owner before closing the engine it uses.
+            try:
+                await bootstrap.quiesce_reconciliation()
+            except BaseException as error:  # noqa: BLE001 -- Unretired native source forbids borrower disposal, preserve both failures.
+                failures.append(error)
+                raise BaseExceptionGroup(
+                    "service native source cleanup failures", failures
+                ) from None
         if self.execution is not None:
             if (
                 type(self.execution) is not AsyncOmsRuntime
@@ -524,6 +534,8 @@ async def _start_execution(
         try:
             await execution.start()
             inputs.bind(execution)
+            if ports.bootstrap is not None:
+                await ports.bootstrap.start_execution(execution)
         except RuntimeInputsUnavailableError:
             if ports.bootstrap is None:
                 raise

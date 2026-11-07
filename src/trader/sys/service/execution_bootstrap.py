@@ -54,7 +54,7 @@ from trader.risk.durable_state import decode_state
 from trader.store import SqliteGradeRecord, core_database_settings
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
-from trader.sys.service.oms_runtime import ExecutionFactory, ExecutionInputs
+from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionFactory, ExecutionInputs
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_config import (
@@ -407,7 +407,12 @@ class ProductionExecutionBootstrap:
         if config is not None:
             self._configuration = config
             source.bind_configuration(config.native)
-        return RuntimeInputs(self._settings, self._store, native, source, hub, configuration=config)
+        inputs = RuntimeInputs(
+            self._settings, self._store, native, source, hub, configuration=config
+        )
+        if self._closed:
+            inputs.revoke()
+        return inputs
 
     def open_inputs(self, settings: Settings, store: ExecutionStoreRuntime) -> ExecutionInputs:
         if self._closed or settings is not self._settings or store is not self._store:
@@ -416,6 +421,17 @@ class ProductionExecutionBootstrap:
         if inputs is None:
             raise RuntimeInputsUnavailableError("EXISTING_NATIVE_FINANCIAL_INPUTS_REQUIRED")
         return inputs.execution_inputs()
+
+    async def start_execution(self, execution: AsyncOmsRuntime) -> None:
+        inputs = self.inputs
+        if self._closed or inputs is None:
+            raise RuntimeInputsUnavailableError("NATIVE_INPUT_LIFETIME_UNAVAILABLE")
+        await inputs.start_execution(execution)
+
+    async def quiesce_reconciliation(self) -> None:
+        inputs = self.inputs
+        if inputs is not None:
+            await inputs.quiesce()
 
     def revoke(self) -> None:
         self._closed = True
@@ -427,6 +443,10 @@ class ProductionExecutionBootstrap:
     async def _reap(self) -> None:
         self.revoke()
         failures: list[BaseException] = []
+        try:
+            await self.quiesce_reconciliation()
+        except BaseException as error:  # noqa: BLE001 -- Retain native lane debt while retiring independent channels.
+            failures.append(error)
         self.streams.close()
         for channel in (self._stream_opener, self._read_opener):
             try:
@@ -462,6 +482,7 @@ class ProductionExecutionBootstrap:
             and self._read_opener.release_ready
             and self._stream_opener.release_ready
             and self._profile.release_ready
+            and (self.inputs is None or self.inputs.reconciliation_retired)
         )
 
     @property

@@ -1070,6 +1070,9 @@ def test_durable_clock_restores_actual_existing_store_and_measures_fresh_source(
         assert not hasattr(bundle, "new_signed_read_client")
         assert not hasattr(bundle, "new_adapter")
         assert bundle.financial._store.owner is current.runtime.core_writer
+        # Bound method identity is owned, not re-created from the same cell.
+        assert bundle._raw_client._on_clock_refused is bundle._handler
+        assert bundle.service.clock_refused is bundle._handler
         assert bundle.repository.financial_snapshot() == before
         assert bundle.repository.clock_source().capture().snapshot.samples == ()
         assert transport.requests == []

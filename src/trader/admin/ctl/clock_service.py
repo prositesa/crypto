@@ -584,6 +584,7 @@ class BinanceNativeClockParts:
         self._budgets = _checked_budgets(budgets)
         cell, provider = (_InvalidationCell(), _Provider())
         handler = cell.invalidate
+        self._handler = handler
         self._cell, self._provider = cell, provider
         self._client = ReadClient(
             settings=self._settings,
@@ -630,7 +631,7 @@ class DurableBinanceClockBundle:
         )
         self._budgets = parts._budgets  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
         cell, provider, client = parts._cell, parts._provider, parts._client  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
-        handler, transport, clock = cell.invalidate, parts._transport, parts._clock  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
+        handler, transport, clock = parts._handler, parts._transport, parts._clock  # noqa: SLF001 -- Same concrete native provider/Store/controller graph.
         self._financial = financial
         repository = self._financial.repository
         if (

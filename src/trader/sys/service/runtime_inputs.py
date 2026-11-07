@@ -46,6 +46,7 @@ from trader.risk.inputs import (
 from trader.store.repos.execution import IntentRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.power.boot import read_boot_id
+from trader.sys.service.binance_capabilities import NativeBinanceCapabilities
 from trader.sys.service.entry_admission import NativeEntryAdmission
 from trader.sys.service.entry_publication import NativeEntryPublication
 from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionInputs, OmsRuntime
@@ -64,7 +65,7 @@ from trader_domain.exec_plan import PlanFacts, RemainderPolicy
 from trader_domain.risk_intent import NEW_TRADE_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_limits import LIMIT_KEYS, LimitSetStatus, RiskLimitSet
 from trader_domain.venue_models import VenueScope
-from trader_domain.venues import venue_of
+from trader_domain.venues import VenueId, venue_of
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -75,9 +76,7 @@ if TYPE_CHECKING:
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.risk_inputs import GlobalQuality, InstrumentRiskSpec, OperatingFacts
     from trader_domain.risk_verdict import ApprovedOrderIntent
-    from trader_domain.venue_models import VenueCapabilities
     from trader_domain.venue_ports import VenueWrites
-    from trader_domain.venues import VenueId
 
 
 class RuntimeInputsUnavailableError(RuntimeError):
@@ -109,7 +108,7 @@ class NativeMarketPlans(PlanInputs):
         hub: MarketHub,
         *,
         scope: VenueScope,
-        capabilities: VenueCapabilities,
+        capabilities: NativeBinanceCapabilities,
         guards: GuardSources,
         terms: PolicyTerms,
     ) -> None:
@@ -117,6 +116,11 @@ class NativeMarketPlans(PlanInputs):
             type(source) is not BinanceMarketSource
             or type(bundle) is not DurableBinanceClockBundle
             or type(scope) is not VenueScope
+            or type(capabilities) is not NativeBinanceCapabilities
+            or capabilities._bundle is not bundle
+            or capabilities._source is not source
+            or capabilities._hub is not hub
+            or capabilities._scope != scope
         ):
             raise TypeError("NATIVE_MARKET_PLAN_OWNERS_REQUIRED")
         self._settings, self._bundle, self._source, self._hub = settings, bundle, source, hub
@@ -144,6 +148,9 @@ class NativeMarketPlans(PlanInputs):
             self._scope.segment,
             approved.intent_id,
         ):
+            return None
+        capabilities = await self._capabilities.snapshot(approved.key, deadline_ns=deadline_ns)
+        if capabilities is None:
             return None
         spec = self._instruments.instrument(approved.key)
         snapshot = self._hub.view.symbol(approved.symbol)
@@ -187,7 +194,7 @@ class NativeMarketPlans(PlanInputs):
         # This is a planned bounded protection deadline, never a first-fill receipt.
         facts = PlanFacts(
             scope=self._scope,
-            capabilities=self._capabilities,
+            capabilities=capabilities,
             dispatch_key=key,
             role=ClientIdRole.ENT,
             revision=0,
@@ -332,12 +339,12 @@ class RuntimeInputs:
         self._native_sources: list[NativeLocalStateSource] = []
         self._startup_error: BaseException | None = None
 
-    def execution_inputs(  # noqa: C901 -- Distinct actual owner/face/registry refusals remain explicit.
+    def execution_inputs(  # noqa: C901, PLR0912 -- Distinct actual owner/face/registry refusals remain explicit.
         self,
         *,
         scope: VenueScope | None = None,
         writes: VenueWrites | None = None,
-        capabilities: VenueCapabilities | None = None,
+        capabilities: NativeBinanceCapabilities | None = None,
     ) -> ExecutionInputs:
         """Construct the real per-scope ports in the existing native startup worker.
 
@@ -355,7 +362,7 @@ class RuntimeInputs:
             raise RuntimeInputsUnavailableError("NATIVE_REGISTRY_STARTUP_OWNER_CHANGED")
         if scope is not None and type(scope) is not VenueScope:
             raise TypeError("NATIVE_EXECUTION_SCOPE_REQUIRED")
-        if scope is None or writes is None or capabilities is None:
+        if scope is None or writes is None:
             raise RuntimeInputsUnavailableError("NATIVE_PER_LANE_EXECUTION_BINDING_REQUIRED")
         if (
             scope.book is not RiskBook.LIVE
@@ -380,6 +387,17 @@ class RuntimeInputs:
             or metadata.source.closed_now()
         ):
             raise RuntimeInputsUnavailableError("NATIVE_FACE_INSTALLED_REGISTRY_CHANGED")
+        if scope.venue_id is not VenueId.BINANCE:
+            raise RuntimeInputsUnavailableError("NATIVE_OTHER_VENUE_PLAN_SOURCE_REQUIRED")
+        if capabilities is None:
+            capabilities = NativeBinanceCapabilities(
+                self.settings,
+                self.bundle,
+                self.source,
+                self.hub,
+                scope=scope,
+                registry=metadata,
+            )
         boot = read_boot_id()
         records = NativeOrderRecords(
             self.settings, self.store, self.financial, writes, boot_id=boot

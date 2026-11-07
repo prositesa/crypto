@@ -5,16 +5,22 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import replace
 from pathlib import Path
-from threading import Event
+from threading import Event, Thread
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.ctl.test_clock_service import _parts
 from tests.unit.service.test_app import FakeWiring, make_ports, settings_at
+from trader.adapters.binance.adapter import default_budgets
 from trader.admin.ctl.market_wiring import MarketRuntime
+from trader.store import core_database_settings
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import app
-from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
+from trader.sys.service.execution_bootstrap import (
+    ProductionExecutionBootstrap,
+    restore_durable_binance_clock_bundle,
+)
 from trader.sys.service.runtime_inputs import RuntimeInputsUnavailableError
 from trader_domain.clock import Clock, SystemClock
 from trader_domain.health_wire import CoreHealth
@@ -193,4 +199,67 @@ def test_actual_preflight_cancellation_reuses_same_completed_store_open(
         asyncio.run(scenario())
     finally:
         vault.release.set()
+        store.close()
+
+
+def test_retained_restore_waits_for_paired_native_writer_without_finite_probe(
+    tmp_path: Path,
+) -> None:
+    """SystemClock/native Store wait only; missing financial genesis stays unavailable."""
+
+    clock = SystemClock()
+    store = ExecutionStoreRuntime(
+        clock, journal_timeout_ms=500
+    )  # Finite-probe timeout is the subject.
+    store.open_writer(core_database_settings(tmp_path), wait_for_dead_holder=True)
+    owner = store.core_writer
+    entered, release, finished = Event(), Event(), Event()
+    errors: list[BaseException] = []
+    wait_s = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    parts = _parts()
+
+    def hold_writer() -> None:
+        def held(_writer: object) -> None:
+            entered.set()
+            assert release.wait(wait_s)
+
+        owner.call(held, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+    def restore() -> None:
+        try:
+            restore_durable_binance_clock_bundle(
+                settings=parts.settings,
+                transport=parts.transport,
+                clock=clock,
+                budgets=default_budgets(parts.settings, clock),
+                store=store,
+            )
+        except BaseException as error:  # noqa: BLE001 -- Observe the actual native worker outcome.
+            errors.append(error)
+        finally:
+            finished.set()
+
+    holder, worker = Thread(target=hold_writer), Thread(target=restore)
+    try:
+        holder.start()
+        assert entered.wait(wait_s)
+        worker.start()
+        # 500 ms is the deterministic observation subject, not a functional write budget.
+        assert not finished.wait(0.6)
+        assert not owner.closed
+        release.set()
+        worker.join(wait_s)
+        holder.join(wait_s)
+        assert not worker.is_alive()
+        assert not holder.is_alive()
+        assert len(errors) == 1
+        assert str(errors[0]) == "NATIVE_FINANCIAL_PUBLICATION_UNAVAILABLE"
+        assert parts.transport.requests == []
+        assert store.core_writer is owner
+    finally:
+        release.set()
+        if worker.ident is not None:
+            worker.join(wait_s)
+        if holder.ident is not None:
+            holder.join(wait_s)
         store.close()

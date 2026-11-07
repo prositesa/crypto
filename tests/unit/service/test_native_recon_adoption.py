@@ -928,3 +928,146 @@ def test_native_protection_refuses_donated_cover_without_committed_plan_origin(
             assert current.risk.durable.repository.financial_snapshot() == financial
         finally:
             source.close()
+
+
+def test_native_inventory_captures_guard_jobs_in_all_owned_segments_without_effect(
+    tmp_path: Path,
+) -> None:
+    """Actual Store census of untrusted job DATA, never a dispatch/healthy verdict."""
+    from trader.store.audit_db import AuditContext  # noqa: PLC0415
+    from trader.store.repos.base import Repository  # noqa: PLC0415
+    from trader.store.repos.models import GuardJobRow  # noqa: PLC0415
+    from trader_domain.contract_family import ContractVenue  # noqa: PLC0415
+
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        owner = runtime.core_writer
+        rows = Repository(owner, AuditContext("SYSTEM", "guard.fixture", RiskBook.LIVE))
+        at = runtime.clock.now_utc_ns()
+        jobs = tuple(
+            GuardJobRow(
+                job_id=identity,
+                kind="PROTECT",
+                book=RiskBook.LIVE,
+                venue_id=venue,
+                venue=segment,
+                symbol=symbol,
+                state=state,
+                deadline_utc_ns=at + 1_000_000_000,
+                reason="UNTRUSTED_FIXTURE_JOB",
+                ts_utc_ns=at,
+            )
+            for identity, venue, segment, symbol, state in (
+                ("job-usd", VenueId.BINANCE, ContractVenue.USD_M, "BTCUSDT", "UNKNOWN"),
+                ("job-coin", VenueId.BINANCE, ContractVenue.COIN_M, "BTCUSD_PERP", "DONE"),
+                ("job-foreign", VenueId.OKX, ContractVenue.OKX_SWAP, "BTC-USDT-SWAP", "UNKNOWN"),
+            )
+        )
+        for job in jobs:
+            assert rows.insert(job, event_kind=None) == job
+        before = owner.call(lambda writer: AuditLog(writer, runtime.clock).head())
+        financial = current.risk.durable.repository.financial_snapshot()
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        inventory = repository.inventory(
+            RiskBook.LIVE, VenueId.BINANCE, current.risk.durable.repository._digest
+        )
+        assert inventory.guard_jobs == (jobs[1], jobs[0])
+        assert {row.venue for row in inventory.guard_jobs} == {
+            ContractVenue.USD_M,
+            ContractVenue.COIN_M,
+        }
+        assert {row.state for row in inventory.guard_jobs} == {"UNKNOWN", "DONE"}
+        assert rows.get(GuardJobRow, "job-foreign") == jobs[2]
+        assert owner.call(lambda writer: AuditLog(writer, runtime.clock).head()) == before
+        assert current.risk.durable.repository.financial_snapshot() == financial
+
+
+def test_native_owned_census_retains_actual_recovery_owner_without_effect(tmp_path: Path) -> None:
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+
+        async def scenario() -> None:
+            async with compose_records(settings, risk, evaluate=False) as current:
+                repository = NativeReconRepository(
+                    risk.runtime.intents,
+                    current.records._machine,
+                    timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+                financial = risk.durable.repository.financial_snapshot()
+                writer = risk.runtime.core_writer
+                before = writer.call(
+                    lambda connection: AuditLog(connection, risk.runtime.clock).head(),
+                    wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+                current.owner.enter_primary(current.engine)
+                try:
+                    current.records.begin_recovery(current.engine)
+                    try:
+                        with pytest.raises(
+                            RepositoryConflictError, match="RECON_NATIVE_MACHINE_WORK_HELD"
+                        ):
+                            repository._local_census_owned(
+                                RiskBook.LIVE, VenueId.BINANCE, risk.durable.repository._digest
+                            )
+                        assert current.records._recovery_task is asyncio.current_task()
+                        assert risk.durable.repository.financial_snapshot() == financial
+                    finally:
+                        current.records.end_recovery(current.engine)
+                finally:
+                    current.owner.leave(current.engine)
+                observed = repository._local_census_owned(
+                    RiskBook.LIVE, VenueId.BINANCE, risk.durable.repository._digest
+                )
+                assert observed.inventory.orders == ()
+                assert observed.checkpoint is None
+                assert observed.covers == ()
+                after = writer.call(
+                    lambda connection: AuditLog(connection, risk.runtime.clock).head(),
+                    wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+                assert after == before
+                assert risk.durable.repository.financial_snapshot() == financial
+
+        asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("operation_name", ["inventory", "_local_census_owned"])
+def test_native_local_source_refuses_replaced_store_data_callback_before_invocation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, operation_name: str
+) -> None:
+    """Declared DATA impostor cannot turn the actual Store into an empty-state callback."""
+    with machine_rig(tmp_path) as current:
+        source = NativeLocalStateSource(
+            current.risk.runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+        calls: list[str] = []
+
+        def donated_data(*_args: object, **_kwargs: object) -> None:
+            calls.append(operation_name)
+
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(source._native, operation_name, donated_data)
+                with pytest.raises(
+                    NativeReconHeldError, match="RECON_NATIVE_REPOSITORY_OPERATION_CHANGED"
+                ):
+                    source.local_state()
+                assert calls == []
+                assert source._jobs is None
+            actual = source.local_state()
+            assert actual.orders == (current.initial,)
+            assert not actual.live_authorized
+            assert db_state(current) == before
+            assert current.risk.durable.repository.financial_snapshot() == financial
+        finally:
+            source.close()

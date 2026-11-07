@@ -366,6 +366,40 @@ class AsyncOmsRuntime:
             ):
                 raise ValueError("ASYNC_OMS_ENGINE_BINDING_CHANGED")
 
+    def check_local_idle(self) -> None:
+        """Observe this actual owner's work on its loop, never grant restoration."""
+        if get_ident() != self._loop_thread:
+            raise RuntimeError("ASYNC_OMS_LOCAL_CENSUS_LOOP_REQUIRED")
+        self.check_available()
+        jobs = (self._startup, self._claims, self._reads, self._acks)
+        if (
+            self._users
+            or self._active is not None
+            or self._cleaning is not None
+            or not self._registration_closed
+            or any(
+                type(job) is not RetainedJob or job.uncollected or job.last_error is not None
+                for job in jobs
+            )
+        ):
+            raise RuntimeError("ASYNC_OMS_LOCAL_WORK_HELD")
+        settlement = self._settlement
+        if (
+            type(settlement) is not FinancialOwner
+            or settlement.uncollected
+            or settlement.last_error is not None
+        ):
+            raise RuntimeError("ASYNC_OMS_LOCAL_FINANCIAL_WORK_HELD")
+        from trader.sys.service.order_records import NativeOrderRecords  # noqa: PLC0415 -- Original concrete call-time cycle boundary.
+
+        orders = self._orders
+        if type(orders) is not NativeOrderRecords or orders._runtime is not self:
+            raise RuntimeError("ASYNC_OMS_LOCAL_NATIVE_RECORDS_REQUIRED")
+        if orders._recovery_task is not None:
+            raise RuntimeError("ASYNC_OMS_LOCAL_RECOVERY_HELD")
+        if self._financial_owner().repository._entry_leases:
+            raise RuntimeError("ASYNC_OMS_LOCAL_ENTRY_LEASE_HELD")
+
     def _enter(self, engine: ExecEngine) -> None:
         if engine not in self._engine_actors or self._closed:
             raise RuntimeError("ASYNC_OMS_ENGINE_LIFETIME_CLOSED")

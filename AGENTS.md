@@ -337,6 +337,9 @@ they stay where Claude Code keeps them and on claude.ai.
   (HEAD, tree, git status with untracked files, tracked count and index digest), e.g. through
   `_wf/claude-85437152/run_with_receipt.py`; a summary that says `head: unknown` cannot carry an exact-head ACK, and a
   receipt is never written after the fact.
+  (13) Known repeated fault metadata (Root, 2026-11-07, from the Guard 6f43 remedy 32) keeps the exact physical
+  owner, task and job of each occurrence, and deduplicates only an exactly repeated debt: distinct tasks or jobs,
+  cancellation uncertainty and the original effect, retry and incident history are never merged away.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

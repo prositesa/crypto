@@ -119,6 +119,8 @@ def test_actual_intake_refuses_unstarted_registry_before_any_financial_mutation(
         assert type(inputs._admission) is NativeEntryAdmission
         assert inputs._admission._engine is inputs.risk
         assert inputs.intake._entry_fence is inputs._admission.entry_fence
+        assert inputs.non_flat() is None
+        assert inputs.last_protect_verified_ns() is None
         before = bundle.repository.financial_snapshot()
         intent = current.world.intents[0]
         with pytest.raises(

@@ -486,6 +486,44 @@ class RuntimeInputs:
             task is not None and task.done() and not task.cancelled() and task.exception() is None
         )
 
+    def non_flat(self) -> bool | None:
+        """Fresh original registry projections only; never wait on a writer/read."""
+        registry = self.registry
+        if self._closed or type(registry) is not VenueRegistry or not self._native_sources:
+            return None
+        unknown = False
+        for bundle in registry.bundles():
+            for book in bundle.books:
+                account = bundle.accounts.account(book, bundle.venue)
+                if account is None:
+                    unknown = True
+                elif account.positions:
+                    return True
+        return None if unknown else False
+
+    def last_protect_verified_ns(self) -> int | None:
+        """Original machine verification time; missing/failed custody stays unknown."""
+        if self._closed or not self._native_sources:
+            return None
+        now = self.store.clock.monotonic_ns()
+        values: list[int] = []
+        for source in self._native_sources:
+            desk = source._desk
+            if (
+                source._closed
+                or source._checkpoint_failed
+                or source._observation_failed
+                or type(desk) is not ProtectionDesk
+                or desk._checkpoint_owner is not source
+            ):
+                return None
+            for cover in desk.covers():
+                stamp = cover.trade.protection_verified_mono_ns
+                if stamp is None or not 0 <= stamp <= now:
+                    return None
+                values.append(stamp)
+        return min(values) if values else None
+
     def require_entry(self, intent: TradeIntent) -> None:
         """Every increase path checks current real startup; reductions keep original checks."""
         if type(intent) is not TradeIntent:

@@ -494,8 +494,9 @@ class ProductionExecutionBootstrap:
         )
 
     def non_flat(self) -> bool | None:
-        # The real Recon protection source has not yet published this observation.
-        return None
+        inputs = self.inputs
+        return None if self._closed or inputs is None else inputs.non_flat()
 
     def last_protect_verified_ns(self) -> int | None:
-        return None
+        inputs = self.inputs
+        return None if self._closed or inputs is None else inputs.last_protect_verified_ns()

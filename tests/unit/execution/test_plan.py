@@ -1,17 +1,21 @@
 """Literal E2 dispatch/filter/TIF/protection policy controls; no venue I/O."""
 
+import json
 from dataclasses import replace
 from decimal import Decimal
+from typing import cast
 
 import pytest
+from pydantic import TypeAdapter
 
 from tests.unit.adapters.binance.test_parse_instrument_risk import spec as captured_spec
 from tests.unit.execution import test_trade_table as trade_cases
 from tests.unit.risk.input_support import make_spec
+from tests.unit.risk.money_support import one_tier
 from tests.unit.risk.support import make_approval, make_intent
 from trader_domain import exec_plan as plan
 from trader_domain.contract_family import ContractVenue
-from trader_domain.exchange_models import Side
+from trader_domain.exchange_models import PositionDirection, Side
 from trader_domain.exec_ids import (
     BookLetter,
     ClientIdRole,
@@ -29,6 +33,7 @@ from trader_domain.risk_intent import (
     TimeInForce,
     trade_intent_id,
 )
+from trader_domain.risk_money import LiquidationStatus, liquidation_price
 from trader_domain.risk_verdict import ApprovalProvenance, ApprovedOrderIntent
 from trader_domain.venue_models import (
     CapabilityStatus,
@@ -636,3 +641,111 @@ def test_post_only_refuses_equal_and_crossing_opposite_quote(side: Side, crossin
     assert plan.plan_dispatch(native, make_spec(), inputs) == plan.Refusal(
         RiskCode.EXCESSIVE_SLIPPAGE
     )
+
+
+def test_known_no_liquidation_root_keeps_the_original_risk_math_status() -> None:
+    """Pure math/input agreement; this fixture grants no native risk authority."""
+    native = approval().model_copy(update={"target_leverage": 1}).sealed()
+    assert native.entry_price is not None
+    spec = make_spec()
+    estimate = liquidation_price(
+        one_tier("0.004"),
+        model=spec.margin_model,
+        side=PositionDirection.LONG,
+        quantity=native.quantity,
+        entry_price=native.entry_price,
+        wallet=native.quantity * native.entry_price,
+        contract_size=spec.contract_size,
+        contract_value=spec.contract_value,
+        tick=spec.tick,
+        cross=None,
+        venue_terms=None,
+    )
+    assert estimate.status is LiquidationStatus.NONE
+    assert estimate.price is None
+    inputs = replace(
+        facts(native), liquidation_price=estimate.price, liquidation_status=estimate.status
+    )
+    result = plan.plan_dispatch(native, spec, inputs)
+    assert isinstance(result, plan.DispatchPlan)
+    assert result.protection.stop.trigger_price == native.stop.trigger_price
+    assert result.request.quantity == native.quantity
+    assert result.request.envelope is not None
+    assert result.request.envelope.target_leverage == 1
+    unavailable = replace(inputs, liquidation_status=None)
+    assert plan.plan_dispatch(native, spec, unavailable) == plan.Refusal(RiskCode.CALC_FAILURE)
+
+
+@pytest.mark.parametrize(
+    ("status", "price"),
+    [
+        (LiquidationStatus.PRICE, None),
+        (LiquidationStatus.NONE, D(80_000)),
+        (LiquidationStatus.IMMEDIATE, None),
+        (LiquidationStatus.CALC_FAILURE, None),
+        (True, None),
+        (0, None),
+        ("NONE", None),
+        ("PRICE", D(80_000)),
+        (LiquidationStatus.PRICE, D(0)),
+        (LiquidationStatus.PRICE, D("NaN")),
+        (LiquidationStatus.PRICE, D("Infinity")),
+    ],
+)
+def test_liquidation_status_and_price_must_be_exact_and_coherent(
+    status: object, price: Decimal | None
+) -> None:
+    native = approval()
+    valid = plan.plan_dispatch(native, make_spec(), facts(native))
+    assert isinstance(valid, plan.DispatchPlan)
+    inputs = replace(
+        facts(native),
+        liquidation_status=cast("LiquidationStatus | None", status),
+        liquidation_price=price,
+    )
+    assert plan.plan_dispatch(native, make_spec(), inputs) == plan.Refusal(RiskCode.CALC_FAILURE)
+
+
+@pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+def test_explicit_price_status_retains_the_original_finite_stop_bounds(side: Side) -> None:
+    native = sided(side)
+    trigger = native.stop.trigger_price
+    away = D(500) if side is Side.BUY else D(-500)
+    original = replace(facts(native), liquidation_price=trigger - away)
+    explicit = replace(original, liquidation_status=LiquidationStatus.PRICE)
+    legacy = plan.plan_dispatch(native, make_spec(), original)
+    qualified = plan.plan_dispatch(native, make_spec(), explicit)
+    assert isinstance(legacy, plan.DispatchPlan)
+    assert qualified == legacy
+    for bad_price in (trigger, trigger + away):
+        refused = plan.plan_dispatch(
+            native, make_spec(), replace(explicit, liquidation_price=bad_price)
+        )
+        assert refused == plan.Refusal(RiskCode.CALC_FAILURE)
+
+
+def test_known_no_root_still_refuses_a_crossed_stop_and_unsealed_approval() -> None:
+    native = approval()
+    inputs = replace(
+        facts(native), liquidation_price=None, liquidation_status=LiquidationStatus.NONE
+    )
+    assert isinstance(plan.plan_dispatch(native, make_spec(), inputs), plan.DispatchPlan)
+    crossed = replace(inputs, mark_price=native.stop.trigger_price)
+    assert plan.plan_dispatch(native, make_spec(), crossed) == plan.Refusal(RiskCode.CALC_FAILURE)
+    unsealed = native.model_copy(update={"quantity": native.quantity * 2})
+    assert plan.plan_dispatch(unsealed, make_spec(), inputs) == plan.Refusal(RiskCode.CALC_FAILURE)
+
+
+def test_old_serialized_facts_keep_missing_status_unavailable() -> None:
+    native = approval()
+    adapter = TypeAdapter(plan.PlanFacts)
+    original = facts(native)
+    encoded = json.loads(adapter.dump_json(original))
+    assert encoded.pop("liquidation_status") is None
+    restored = adapter.validate_json(json.dumps(encoded), strict=True)
+    assert restored.liquidation_status is None
+    assert plan.plan_dispatch(native, make_spec(), restored) == plan.plan_dispatch(
+        native, make_spec(), original
+    )
+    missing = replace(restored, liquidation_price=None)
+    assert plan.plan_dispatch(native, make_spec(), missing) == plan.Refusal(RiskCode.CALC_FAILURE)

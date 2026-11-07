@@ -78,6 +78,7 @@ from trader_domain.exec_ids import (
 from trader_domain.exec_machine import (
     AlgoEffect,
     AlgoEffectKind,
+    AlgoEngineEvidence,
     AlgoEvidence,
     AlgoPositionEvidence,
     AlgoRecord,
@@ -641,7 +642,11 @@ class _NativeReconAlgoCheckpointOwner(Protocol):
     def _validate_native_algo_commit(
         self,
         desk: "ProtectionDesk",
-        prepared: "_NativeReconAlgoPreparation | _NativeReconAlgoGroupPreparation",
+        prepared: (
+            "_NativeReconAlgoPreparation | "
+            "_NativeReconAlgoGroupPreparation | "
+            "_NativeReconAlgoChainPreparation"
+        ),
         receipt: object,
     ) -> None: ...
 
@@ -671,6 +676,12 @@ class _NativeReconAlgoPreparation:
     ) -> tuple[tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]], ...]:
         return (self.selected,)
 
+    @property
+    def effect_steps(
+        self,
+    ) -> tuple[tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]], ...]:
+        return self.selections
+
 
 @dataclass(frozen=True, slots=True, eq=False)
 class _NativeReconAlgoGroupPreparation:
@@ -686,6 +697,54 @@ class _NativeReconAlgoGroupPreparation:
     before_image: bytes
     after_image: bytes
     staged: Cover
+
+    @property
+    def effect_steps(
+        self,
+    ) -> tuple[tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]], ...]:
+        return self.selections
+
+
+type _NativeAlgoParentStep = tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]]
+type _NativeAlgoEngineStep = tuple[
+    AlgoRecord, AlgoRecord, AlgoEngineEvidence, tuple[AlgoEffect, ...]
+]
+type _NativeAlgoTargetSteps = tuple[_NativeAlgoParentStep, tuple[_NativeAlgoEngineStep, ...]]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeReconAlgoChainPreparation:
+    """One actual Cover/lock, distinct original targets and sequential causal steps."""
+
+    desk: "ProtectionDesk"
+    owner: ProtectionCheckpointOwner
+    task: asyncio.Task[object]
+    lock: asyncio.Lock
+    cover: Cover
+    target_steps: tuple[_NativeAlgoTargetSteps, ...]
+    slots: tuple[int | None, ...]
+    before_image: bytes
+    after_image: bytes
+    staged: Cover
+
+    @property
+    def selections(self) -> tuple[_NativeAlgoParentStep, ...]:
+        return tuple(parent for parent, _children in self.target_steps)
+
+    @property
+    def effect_steps(
+        self,
+    ) -> tuple[
+        tuple[AlgoRecord, AlgoRecord, AlgoEvidence | AlgoEngineEvidence, tuple[AlgoEffect, ...]],
+        ...,
+    ]:
+        steps: list[
+            tuple[AlgoRecord, AlgoRecord, AlgoEvidence | AlgoEngineEvidence, tuple[AlgoEffect, ...]]
+        ] = []
+        for parent, children in self.target_steps:
+            steps.append(parent)
+            steps.extend(children)
+        return tuple(steps)
 
 
 def _native_recon_cover_image(cover: Cover) -> bytes:
@@ -717,7 +776,10 @@ class ProtectionDesk:
         self._checkpoint_owner: ProtectionCheckpointOwner | None = None
         self._checkpoint_failed = False
         self._native_recon_prepared: dict[
-            str, _NativeReconAlgoPreparation | _NativeReconAlgoGroupPreparation
+            str,
+            _NativeReconAlgoPreparation
+            | _NativeReconAlgoGroupPreparation
+            | _NativeReconAlgoChainPreparation,
         ] = {}
 
     def _restore_native_recon_cover(
@@ -987,6 +1049,163 @@ class ProtectionDesk:
         if not isinstance(owner, _NativeReconAlgoCheckpointOwner):
             raise ProtectionError("PROTECTION_NATIVE_ALGO_COMMIT_OWNER_REQUIRED")
         owner._validate_native_algo_commit(self, prepared, receipt)  # noqa: SLF001 -- Same actual physical task authenticates retirement independently of its observer.
+        del self._native_recon_prepared[prepared.cover.trade.trade_id]
+        prepared.lock.release()
+
+    async def _prepare_native_recon_algo_chain(
+        self,
+        owner: ProtectionCheckpointOwner,
+        cover: Cover,
+        target_steps: tuple[_NativeAlgoTargetSteps, ...],
+    ) -> _NativeReconAlgoChainPreparation:
+        task = asyncio.current_task()
+        identity = cover.trade.trade_id
+        if (
+            task is None
+            or type(target_steps) is not tuple
+            or not target_steps
+            or not any(children for _parent, children in target_steps)
+            or owner is not self._checkpoint_owner
+            or self._covers.get(identity) is not cover
+            or identity in self._native_recon_prepared
+            or self._checkpoint_failed
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_CHAIN_OWNER_REQUIRED")
+        lock = self._lock(identity)
+        await lock.acquire()
+        try:
+            if owner is not self._checkpoint_owner or self._covers.get(identity) is not cover:
+                raise ProtectionError("PROTECTION_NATIVE_CHAIN_OWNER_CHANGED")  # noqa: TRY301 -- The original task retires this acquired lock on every failed stage.
+            staged = replace(
+                cover,
+                closes=dict(cover.closes),
+                cancel_attempts=dict(cover.cancel_attempts),
+                cancels_owed=dict(cover.cancels_owed),
+                alarms=list(cover.alarms),
+                incidents=list(cover.incidents),
+            )
+            slots: list[int | None] = []
+            for parent, children in target_steps:
+                slot = self._native_recon_algo_slot(cover, parent[0])
+                if slot in slots or type(children) is not tuple:
+                    raise ProtectionError("PROTECTION_NATIVE_CHAIN_TARGET_CHANGED")  # noqa: TRY301 -- Same-target sequential steps are not duplicate original targets.
+                slots.append(slot)
+                current = parent[0]
+                steps: tuple[
+                    tuple[
+                        AlgoRecord,
+                        AlgoRecord,
+                        AlgoEvidence | AlgoEngineEvidence,
+                        tuple[AlgoEffect, ...],
+                    ],
+                    ...,
+                ] = (parent, *children)
+                for index, selected in enumerate(steps):
+                    before, after, evidence, effects = selected
+                    if (
+                        before is not current
+                        or type(after) is not AlgoRecord
+                        or (index == 0 and type(evidence) is not AlgoEvidence)
+                        or (index > 0 and type(evidence) is not AlgoEngineEvidence)
+                        or type(effects) is not tuple
+                        or any(type(effect) is not AlgoEffect for effect in effects)
+                        or (before.scope, before.key, before.family, before.client_id)
+                        != (after.scope, after.key, after.family, after.client_id)
+                        or (evidence.scope, evidence.key, evidence.family, evidence.client_id)
+                        != (before.scope, before.key, before.family, before.client_id)
+                    ):
+                        raise ProtectionError("PROTECTION_NATIVE_CHAIN_AFTER_PARENT_CHANGED")  # noqa: TRY301 -- Never recompute or choose a child from a copied/different predecessor.
+                    current = after
+                if slot is None:
+                    staged.algo = current
+                else:
+                    staged.retired = tuple(
+                        current if index == slot else record
+                        for index, record in enumerate(staged.retired)
+                    )
+            prepared = _NativeReconAlgoChainPreparation(
+                self,
+                owner,
+                task,
+                lock,
+                cover,
+                target_steps,
+                tuple(slots),
+                _native_recon_cover_image(cover),
+                _native_recon_cover_image(staged),
+                staged,
+            )
+            self._native_recon_prepared[identity] = prepared
+        except BaseException:
+            lock.release()
+            raise
+        return prepared
+
+    def _check_native_recon_algo_chain(self, prepared: _NativeReconAlgoChainPreparation) -> None:
+        if type(prepared) is not _NativeReconAlgoChainPreparation:
+            raise ProtectionError("PROTECTION_NATIVE_CHAIN_CHANGED")
+        identity = prepared.cover.trade.trade_id
+        if (
+            prepared.desk is not self
+            or prepared.owner is not self._checkpoint_owner
+            or prepared.task is not asyncio.current_task()
+            or self._native_recon_prepared.get(identity) is not prepared
+            or self._covers.get(identity) is not prepared.cover
+            or self._locks.get(identity) is not prepared.lock
+            or not prepared.lock.locked()
+            or _native_recon_cover_image(prepared.cover) != prepared.before_image
+            or _native_recon_cover_image(prepared.staged) != prepared.after_image
+            or len(prepared.slots) != len(prepared.target_steps)
+            or len(set(prepared.slots)) != len(prepared.slots)
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_CHAIN_CHANGED")
+        for slot, (parent, children) in zip(prepared.slots, prepared.target_steps, strict=True):
+            if (
+                slot is not None
+                and (type(slot) is not int or not 0 <= slot < len(prepared.cover.retired))
+            ) or self._native_recon_algo_slot(prepared.cover, parent[0]) != slot:
+                raise ProtectionError("PROTECTION_NATIVE_CHAIN_SLOT_CHANGED")
+            current = parent[1]
+            for child in children:
+                if child[0] is not current:
+                    raise ProtectionError("PROTECTION_NATIVE_CHAIN_AFTER_PARENT_CHANGED")
+                current = child[1]
+
+    def _abort_native_recon_algo_chain(self, prepared: _NativeReconAlgoChainPreparation) -> None:
+        self._check_native_recon_algo_chain(prepared)
+        del self._native_recon_prepared[prepared.cover.trade.trade_id]
+        prepared.lock.release()
+
+    def _install_native_recon_algo_chain(
+        self, prepared: _NativeReconAlgoChainPreparation, receipt: object
+    ) -> None:
+        self._check_native_recon_algo_chain(prepared)
+        owner = prepared.owner
+        if not isinstance(owner, _NativeReconAlgoCheckpointOwner):
+            raise ProtectionError("PROTECTION_NATIVE_ALGO_COMMIT_OWNER_REQUIRED")
+        owner._validate_native_algo_commit(self, prepared, receipt)  # noqa: SLF001 -- Actual bound Source authenticates its real committed chain and read origin.
+        self._check_native_recon_algo_chain(prepared)
+        prepared.cover.algo = prepared.staged.algo
+        prepared.cover.retired = prepared.staged.retired
+
+    def _retire_native_recon_algo_chain(
+        self, prepared: _NativeReconAlgoChainPreparation, receipt: object
+    ) -> None:
+        if (
+            type(prepared) is not _NativeReconAlgoChainPreparation
+            or prepared.desk is not self
+            or prepared.task is not asyncio.current_task()
+            or prepared.owner is not self._checkpoint_owner
+            or self._native_recon_prepared.get(prepared.cover.trade.trade_id) is not prepared
+            or self._covers.get(prepared.cover.trade.trade_id) is not prepared.cover
+            or self._locks.get(prepared.cover.trade.trade_id) is not prepared.lock
+            or not prepared.lock.locked()
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_CHAIN_RETIREMENT_REQUIRED")
+        owner = prepared.owner
+        if not isinstance(owner, _NativeReconAlgoCheckpointOwner):
+            raise ProtectionError("PROTECTION_NATIVE_ALGO_COMMIT_OWNER_REQUIRED")
+        owner._validate_native_algo_commit(self, prepared, receipt)  # noqa: SLF001 -- PostCOMMIT original physical task retires resources even when observation ended.
         del self._native_recon_prepared[prepared.cover.trade.trade_id]
         prepared.lock.release()
 

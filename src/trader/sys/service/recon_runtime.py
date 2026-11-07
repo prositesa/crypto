@@ -30,6 +30,8 @@ from trader.execution.protection import (
     Cover,
     ProtectionDesk,
     TradeBinding,
+    _NativeAlgoTargetSteps,
+    _NativeReconAlgoChainPreparation,
     _NativeReconAlgoGroupPreparation,
     _NativeReconAlgoPreparation,
     system_envelope,
@@ -50,9 +52,13 @@ from trader.store.repos.execution import IntentRepository
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.recon_positions import NativeReportedPositions
 from trader.store.repos.recon_runtime import (
+    NativeAlgoChainCheckpoint,
     NativeAlgoCheckpoint,
+    NativeAlgoChildStep,
     NativeAlgoGroupCheckpoint,
     NativeAlgoPending,
+    NativeAlgoSourceRead,
+    NativeAlgoTargetChain,
     NativeLocalCensus,
     NativeProtectionImage,
     NativeProtectionSnapshot,
@@ -82,20 +88,25 @@ from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import (
     AlgoEffect,
+    AlgoEngineEvidence,
     AlgoEvidence,
     AlgoRecord,
+    AlgoState,
+    EvidenceSource,
     TradeAction,
     TradeCommandEvidence,
     TradeFillEvidence,
     TradeRecord,
     TradeState,
+    apply_algo_evidence,
     trade_step,
 )
 from trader_domain.exec_plan import PlanFacts
-from trader_domain.exec_publication import PreparedReconPublication, ReconOrderData
+from trader_domain.exec_publication import PreparedReconPublication, ReconOrderData, _recon_bytes
 from trader_domain.recon_model import (
     AccountProjection,
     AccountProjectionFacts,
+    CapturedRead,
     ClientBinding,
     Quarantine,
     ReadSet,
@@ -115,6 +126,7 @@ from trader_domain.venue_models import (
     OrderRequest,
     VenueAlgo,
     VenueFill,
+    VenueOrder,
     VenuePosition,
     VenueResult,
     VenueScope,
@@ -167,6 +179,8 @@ _NATIVE_RECON_STORE_OPERATIONS = (
     NativeReconRepository._algo_checkpoint_pending,
     NativeReconRepository._algo_pending_owned,
     NativeReconRepository._algo_group_checkpoint_pending,
+    NativeReconRepository._algo_source_read_pending,
+    NativeReconRepository._algo_chain_checkpoint_pending,
     NativeReconRepository._trade_associations_pending,
     NativeReconRepository._query_fill_reception_pending,
 )
@@ -187,6 +201,14 @@ _NATIVE_ALGO_GROUP_DESK_OPERATIONS = (
     ProtectionDesk._lock,
     ProtectionDesk.covers,
 )
+_NATIVE_ALGO_CHAIN_DESK_OPERATIONS = (
+    ProtectionDesk._prepare_native_recon_algo_chain,
+    ProtectionDesk._check_native_recon_algo_chain,
+    ProtectionDesk._abort_native_recon_algo_chain,
+    ProtectionDesk._install_native_recon_algo_chain,
+    ProtectionDesk._retire_native_recon_algo_chain,
+)
+_NATIVE_PREPARED_READ_BYTES = _recon_bytes
 
 
 _NATIVE_RECON_READ_METHODS = (
@@ -318,6 +340,7 @@ class _NativeCapturedPass:
     market: object
     projection: _NativeProjectionCapture | None
     algos: tuple[tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]], ...] = ()
+    chains: tuple[_NativeCapturedAlgoChain, ...] = ()
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -326,6 +349,24 @@ class _NativeClockCut:
     task: asyncio.Task[object]
     clock: object
     utc_ns: int
+
+
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
+class _NativeCapturedAlgoChild:
+    source: NativeLocalStateSource
+    task: asyncio.Task[object]
+    read: ReadSet
+    packet: CapturedRead[tuple[VenueOrder, ...]]
+    packet_kind: str
+    row: VenueOrder
+    parent: tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]]
+    selected: tuple[AlgoRecord, AlgoRecord, AlgoEngineEvidence, tuple[AlgoEffect, ...]]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeCapturedAlgoChain:
+    parent: tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]]
+    child: _NativeCapturedAlgoChild
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -352,7 +393,12 @@ class _NativePhysicalPass:
     preparation: NativeReconPreparation | None = None
     receipt: _NativeCommittedPass | None = None
     finalized: _NativeFinalizedPass | None = None
-    algos: tuple[_NativeReconAlgoPreparation | _NativeReconAlgoGroupPreparation, ...] = ()
+    algos: tuple[
+        _NativeReconAlgoPreparation
+        | _NativeReconAlgoGroupPreparation
+        | _NativeReconAlgoChainPreparation,
+        ...,
+    ] = ()
     algo_keys: tuple[str, ...] = ()
     installed: _NativeInstalledPass | None = None
 
@@ -479,6 +525,7 @@ class NativeLocalStateSource:
         self._algo_completion: asyncio.Task[str] | None = None
         self._cover_restore: _NativeCoverRestoreBatch | None = None
         self._issued_cover_restores: WeakSet[_NativeCoverRestoreBatch] = WeakSet()
+        self._issued_algo_children: WeakSet[_NativeCapturedAlgoChild] = WeakSet()
         self._native = NativeReconRepository(intents, machine, timeout_ms=self._budget)
         self._reported_positions = NativeReportedPositions(self._writer)
         self._check()
@@ -607,6 +654,12 @@ class NativeLocalStateSource:
             or self._machine.boot_id != self._boot_id
             or not native_method_matches(
                 self._check_native_algo_selections, self, _NATIVE_ALGO_SELECTION_CHECK
+            )
+            or not native_method_matches(
+                self._capture_native_algo_children, self, _NATIVE_CHILD_CAPTURE
+            )
+            or not native_method_matches(
+                self._validate_native_algo_children, self, _NATIVE_CHILD_VALIDATE
             )
             or any(
                 not native_method_matches(getattr(self, method.__name__), self, method)
@@ -866,7 +919,10 @@ class NativeLocalStateSource:
         ):
             if not native_method_matches(operation, owner, original):
                 raise NativeReconHeldError("RECON_NATIVE_DESK_OPERATION_CHANGED")
-        for group_original in _NATIVE_ALGO_GROUP_DESK_OPERATIONS:
+        for group_original in (
+            *_NATIVE_ALGO_GROUP_DESK_OPERATIONS,
+            *_NATIVE_ALGO_CHAIN_DESK_OPERATIONS,
+        ):
             if not native_method_matches(
                 getattr(desk, group_original.__name__), desk, group_original
             ):
@@ -2420,6 +2476,8 @@ class NativeLocalStateSource:
         projection = None
         if read.full:
             projection = self._prepare_native_projection(read, state, compared)
+        parent_refs = tuple(algo_evidence)
+        child_chains = self._capture_native_algo_children(parent_refs, read, task)
         self._captured_pass = _NativeCapturedPass(
             self,
             observation,
@@ -2438,8 +2496,80 @@ class NativeLocalStateSource:
             clock_cut,
             frame.market,
             projection,
-            tuple(algo_evidence),
+            parent_refs,
+            child_chains,
         )
+
+    def _capture_native_algo_children(  # noqa: C901, PLR0912 -- One original pass owns scope, exact native packet/row selection and one engine step.
+        self,
+        parents: tuple[tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]], ...],
+        read: ReadSet,
+        task: asyncio.Task[object],
+    ) -> tuple[_NativeCapturedAlgoChain, ...]:
+        if (
+            not native_method_matches(
+                self._capture_native_algo_children, self, _NATIVE_CHILD_CAPTURE
+            )
+            or task is not asyncio.current_task()
+            or self._recon is None
+            or self._recon._pass_task is not task
+            or self._recon._position_receipt_read is not read
+            or self._recon._fill_receipt_read is not read
+            or read.boot_id != self._boot_id
+            or (read.book, read.venue_id) != (self._book, self._venue)
+        ):
+            raise NativeReconHeldError("RECON_ORIGINAL_CHILD_CAPTURE_REQUIRED")
+        chains: list[_NativeCapturedAlgoChain] = []
+        for parent in parents:
+            after = parent[1]
+            if after.state is not AlgoState.TRIGGERED or after.child_order_id is None:
+                continue
+            segments = tuple(packet for packet in read.segments if packet.scope == after.scope)
+            if len(segments) != 1:
+                raise NativeReconHeldError("RECON_CHILD_ORIGINAL_SEGMENT_REQUIRED")
+            segment = segments[0]
+            found: list[tuple[str, CapturedRead[tuple[VenueOrder, ...]], VenueOrder]] = []
+            for kind, packet in (("orders", segment.orders), ("all_orders", segment.all_orders)):
+                if (
+                    packet is None
+                    or not packet.complete
+                    or not packet.result.outcome.data_trustworthy
+                ):
+                    continue
+                rows = packet.result.snapshot
+                if rows is None:
+                    continue
+                if type(rows) is not tuple or any(type(row) is not VenueOrder for row in rows):
+                    raise NativeReconHeldError("RECON_CHILD_ORIGINAL_ROWS_REQUIRED")
+                for row in rows:
+                    if row.scope != after.scope:
+                        raise NativeReconHeldError("RECON_CHILD_SCOPE_CHANGED")
+                    if row.order_id != after.child_order_id:
+                        continue
+                    if (row.key, row.family) != (after.key, after.family):
+                        raise NativeReconHeldError("RECON_CHILD_INSTRUMENT_CHANGED")
+                    found.append((kind, packet, row))
+            if len(found) != 1:
+                continue  # Absent/duplicate/ambiguous is pending, never newest-row selection.
+            kind, packet, row = found[0]
+            evidence = AlgoEngineEvidence(
+                EvidenceSource.QUERY,
+                after.scope,
+                after.key,
+                after.family,
+                after.client_id,
+                packet.received_mono_ns,
+                result=VenueResult(
+                    packet.result.outcome, row, native_code=packet.result.native_code
+                ),
+            )
+            final, effects = _NATIVE_CHILD_REDUCER(after, evidence)
+            child = _NativeCapturedAlgoChild(
+                self, task, read, packet, kind, row, parent, (after, final, evidence, effects)
+            )
+            self._issued_algo_children.add(child)
+            chains.append(_NativeCapturedAlgoChain(parent, child))
+        return tuple(chains)
 
     def _query_orders(
         self,
@@ -2489,6 +2619,71 @@ class NativeLocalStateSource:
                 raise NativeReconHeldError("RECON_NATIVE_QUERY_PURPOSE_PRODUCER_REQUIRED")
             updates.append(ReconOrderData(record.key, before, after, evidence))
         return tuple(updates)
+
+    def _validate_native_algo_children(self, lease: _NativePhysicalPass) -> None:
+        if (
+            not native_method_matches(
+                self._validate_native_algo_children, self, _NATIVE_CHILD_VALIDATE
+            )
+            or lease is not self._physical_pass
+            or lease.source is not self
+            or (lease.receipt is None and self._captured_pass is not lease.captured)
+        ):
+            raise NativeReconHeldError("RECON_ORIGINAL_CHILD_LEASE_REQUIRED")
+        captured = lease.captured
+        expected: list[object] = []
+        for chain in captured.chains:
+            child = chain.child
+            before, _after, evidence, _effects = child.selected
+            segments = tuple(
+                segment for segment in captured.read.segments if segment.scope == before.scope
+            )
+            result = evidence.result
+            if (
+                child not in self._issued_algo_children
+                or child.source is not self
+                or child.task is not captured.observation.task
+                or child.read is not captured.read
+                or child.parent is not chain.parent
+                or not any(parent is chain.parent for parent in captured.algos)
+                or before is not chain.parent[1]
+                or len(segments) != 1
+                or child.packet_kind not in {"orders", "all_orders"}
+                or getattr(segments[0], child.packet_kind) is not child.packet
+                or child.packet.result.snapshot is None
+                or not any(row is child.row for row in child.packet.result.snapshot)
+                or not child.packet.complete
+                or not child.packet.result.outcome.data_trustworthy
+                or evidence.source is not EvidenceSource.QUERY
+                or evidence.event is not None
+                or evidence.observed_mono_ns != child.packet.received_mono_ns
+                or result is None
+                # Original VenueResult deliberately copies its closed facts.
+                # The issued child still retains the actual packet/row by
+                # identity; its original reducer evidence must equal that row.
+                or result.snapshot != child.row
+                or result.outcome != child.packet.result.outcome
+                or result.native_code != child.packet.result.native_code
+                or before.child_order_id != child.row.order_id
+                or (evidence.scope, evidence.key, evidence.family, evidence.client_id)
+                != (before.scope, before.key, before.family, before.client_id)
+                or (child.row.scope, child.row.key, child.row.family)
+                != (before.scope, before.key, before.family)
+                or captured.read.boot_id != self._boot_id
+            ):
+                raise NativeReconHeldError("RECON_ORIGINAL_CHILD_CAUSE_CHANGED")
+            expected.append(child.selected)
+        retained = tuple(
+            child
+            for stage in lease.algos
+            if type(stage) is _NativeReconAlgoChainPreparation
+            for _parent, children in stage.target_steps
+            for child in children
+        )
+        if len(retained) != len(expected) or {id(value) for value in retained} != {
+            id(value) for value in expected
+        }:
+            raise NativeReconHeldError("RECON_ORIGINAL_CHILD_STEPS_INCOMPLETE")
 
     def _prepare_native_projection(
         self, read: ReadSet, local: ReconLocalState, verdicts: ReconVerdicts
@@ -2880,7 +3075,7 @@ class NativeLocalStateSource:
                 ):
                     raise NativeReconHeldError("RECON_PHYSICAL_GUARD_WORK_CHANGED")
 
-    def _publish_full_owned(
+    def _publish_full_owned(  # noqa: C901, PLR0915 -- All closed native transitions and source-read metadata share the original actual FULL.
         self,
         writer_owner: object,
         before: str,
@@ -2892,15 +3087,23 @@ class NativeLocalStateSource:
         if lease is None or writer_owner is not self._writer:
             raise NativeReconHeldError("RECON_PHYSICAL_WRITER_REQUIRED")
         self._check_native_algo_selections(lease)
+        self._validate_native_algo_children(lease)
         self._validate_full_pass(lease, prepared)
         preparation = lease.preparation
         if preparation is None:
             raise NativeReconHeldError("RECON_NATIVE_QUERY_PREPARATION_REQUIRED")
-        data = prepared.data
+        has_chains = any(type(stage) is _NativeReconAlgoChainPreparation for stage in lease.algos)
+        publication_bytes = _NATIVE_PREPARED_READ_BYTES(prepared._data) if has_chains else None
+        if (
+            publication_bytes is not None
+            and sha256(publication_bytes).hexdigest() != prepared._sha256
+        ):
+            raise NativeReconHeldError("RECON_ORIGINAL_CHILD_PREPARED_BYTES_CHANGED")
+        data = prepared._data if has_chains else prepared.data
         after = before if not candidates else body_digest(candidates[-1])
         physical = lease.captured.observation.physical
 
-        def write(writer: WriterConnection) -> _NativeCommittedPass:
+        def write(writer: WriterConnection) -> _NativeCommittedPass:  # noqa: C901, PLR0912 -- Keep all original validation and final marker in the one physical transaction.
             self._validate_full_pass(lease, prepared)
             # These original census readers own read transactions. Run them in
             # this SAME Writer turn before BEGIN, never nested inside the FULL.
@@ -2947,6 +3150,19 @@ class NativeLocalStateSource:
                     else sha256(encode_local_state(physical.checkpoint)).hexdigest()
                 )
                 self._native._checkpoint_pending(writer, lease.checkpoint, previous)
+                source_sequence = None
+                if publication_bytes is not None:
+                    source_sequence = self._native._algo_source_read_pending(
+                        writer,
+                        NativeAlgoSourceRead(
+                            self._book,
+                            self._venue,
+                            publication_bytes,
+                            prepared._sha256,
+                            before,
+                            after,
+                        ),
+                    )
                 algo_keys: list[str] = []
                 for staged in lease.algos:
                     snapshots = tuple(
@@ -2966,7 +3182,46 @@ class NativeLocalStateSource:
                         staged.after_image,
                         self._boot_id,
                     )
-                    if type(staged) is _NativeReconAlgoGroupPreparation:
+                    if type(staged) is _NativeReconAlgoChainPreparation:
+                        if source_sequence is None:
+                            raise NativeReconHeldError("RECON_CHILD_SOURCE_PUBLICATION_REQUIRED")
+                        targets: list[NativeAlgoTargetChain] = []
+                        for parent, children in staged.target_steps:
+                            child_data = None
+                            if children:
+                                if len(children) != 1:
+                                    raise NativeReconHeldError(
+                                        "RECON_ORIGINAL_CHILD_STEP_COUNT_CHANGED"
+                                    )
+                                captured_child = tuple(
+                                    chain.child
+                                    for chain in lease.captured.chains
+                                    if chain.parent is parent
+                                )
+                                if (
+                                    len(captured_child) != 1
+                                    or captured_child[0].selected is not children[0]
+                                ):
+                                    raise NativeReconHeldError("RECON_ORIGINAL_CHILD_CAUSE_CHANGED")
+                                child_data = NativeAlgoChildStep(
+                                    *children[0], captured_child[0].packet_kind
+                                )
+                            targets.append(NativeAlgoTargetChain(parent, child_data))
+                        algo_keys.append(
+                            self._native._algo_chain_checkpoint_pending(
+                                writer,
+                                NativeAlgoChainCheckpoint(
+                                    snapshots[0],
+                                    image,
+                                    tuple(targets),
+                                    source_sequence,
+                                    prepared._sha256,
+                                    before,
+                                    after,
+                                ),
+                            )
+                        )
+                    elif type(staged) is _NativeReconAlgoGroupPreparation:
                         algo_keys.append(
                             self._native._algo_group_checkpoint_pending(
                                 writer,
@@ -3078,7 +3333,7 @@ class NativeLocalStateSource:
             ):
                 raise NativeReconHeldError("RECON_ALGO_ORIGINAL_SELECTION_ORDER_CHANGED")
 
-    async def _prepare_native_algo_batch(  # noqa: PLR0912 -- Preserve original sidecar order and one actual Cover lock across the two closed preparation types.
+    async def _prepare_native_algo_batch(  # noqa: C901, PLR0912 -- Preserve original sidecar order and one actual Cover lock across the closed preparation types.
         self, lease: _NativePhysicalPass
     ) -> None:
         self._check()
@@ -3121,23 +3376,49 @@ class NativeLocalStateSource:
                 raise NativeReconHeldError("RECON_ALGO_UNIQUE_ORIGINAL_COVER_REQUIRED")
             else:
                 route[2].append(selected)
-        prepared: list[_NativeReconAlgoPreparation | _NativeReconAlgoGroupPreparation] = []
+        prepared: list[
+            _NativeReconAlgoPreparation
+            | _NativeReconAlgoGroupPreparation
+            | _NativeReconAlgoChainPreparation
+        ] = []
         try:
             for desk, cover, selections in sorted(
                 routes.values(),
                 key=lambda item: (item[1].trade.scope.segment.value, item[1].trade.trade_id),
             ):
-                stage = (
-                    await desk._prepare_native_recon_algo(self, cover, selections[0])
-                    if len(selections) == 1
-                    else await desk._prepare_native_recon_algo_group(self, cover, tuple(selections))
+                target_steps: tuple[_NativeAlgoTargetSteps, ...] = tuple(
+                    (
+                        parent,
+                        tuple(
+                            chain.child.selected
+                            for chain in lease.captured.chains
+                            if chain.parent is parent
+                        ),
+                    )
+                    for parent in selections
                 )
+                stage: (
+                    _NativeReconAlgoPreparation
+                    | _NativeReconAlgoGroupPreparation
+                    | _NativeReconAlgoChainPreparation
+                )
+                if any(children for _parent, children in target_steps):
+                    stage = await desk._prepare_native_recon_algo_chain(self, cover, target_steps)
+                elif len(selections) == 1:
+                    stage = await desk._prepare_native_recon_algo(self, cover, selections[0])
+                else:
+                    stage = await desk._prepare_native_recon_algo_group(
+                        self, cover, tuple(selections)
+                    )
                 prepared.append(stage)
             lease.algos = tuple(prepared)
             self._check_native_algo_selections(lease)
+            self._validate_native_algo_children(lease)
         except BaseException as failure:
             for stage in reversed(prepared):
-                if type(stage) is _NativeReconAlgoGroupPreparation:
+                if type(stage) is _NativeReconAlgoChainPreparation:
+                    stage.desk._abort_native_recon_algo_chain(stage)
+                elif type(stage) is _NativeReconAlgoGroupPreparation:
                     stage.desk._abort_native_recon_algo_group(stage)
                 elif type(stage) is _NativeReconAlgoPreparation:
                     stage.desk._abort_native_recon_algo(stage)
@@ -3148,7 +3429,9 @@ class NativeLocalStateSource:
     def _validate_native_algo_commit(
         self,
         desk: ProtectionDesk,
-        prepared: _NativeReconAlgoPreparation | _NativeReconAlgoGroupPreparation,
+        prepared: _NativeReconAlgoPreparation
+        | _NativeReconAlgoGroupPreparation
+        | _NativeReconAlgoChainPreparation,
         receipt: object,
     ) -> None:
         """Actual physical custody after COMMIT, never current observer permission."""
@@ -3178,11 +3461,12 @@ class NativeLocalStateSource:
         ):
             raise NativeReconHeldError("RECON_ALGO_ACTUAL_COMMIT_RECEIPT_REQUIRED")
         self._check_native_algo_selections(lease)
+        self._validate_native_algo_children(lease)
         self._validate_full_pass(lease, receipt.prepared)
         if receipt.after != lease.finalized.financial_sha256:
             raise NativeReconHeldError("RECON_ALGO_ACTUAL_COMMIT_RECEIPT_REQUIRED")
 
-    async def _complete_native_algo_publication(  # noqa: C901, PLR0912 -- Preserve one actual task/lock lifetime across both closed preparation types.
+    async def _complete_native_algo_publication(  # noqa: C901, PLR0912, PLR0915 -- Preserve one actual task/lock lifetime across the closed preparation types.
         self, lease: _NativePhysicalPass
     ) -> str:
         """Physical completion task owns locks, worker and installation, not its observer."""
@@ -3202,8 +3486,21 @@ class NativeLocalStateSource:
                     or finalized.financial_sha256 != result
                 ):
                     raise NativeReconHeldError("RECON_ALGO_PHYSICAL_COMPLETION_REQUIRED")  # noqa: TRY301 -- Retain failure until physical Cover lock retirement.
+                # Validate EVERY actual stage before the first no-await mutation.
                 for stage in lease.algos:
-                    if type(stage) is _NativeReconAlgoGroupPreparation:
+                    if type(stage) is _NativeReconAlgoChainPreparation:
+                        stage.desk._check_native_recon_algo_chain(stage)
+                    elif type(stage) is _NativeReconAlgoGroupPreparation:
+                        stage.desk._check_native_recon_algo_group(stage)
+                    elif type(stage) is _NativeReconAlgoPreparation:
+                        stage.desk._check_native_recon_algo(stage)
+                    else:
+                        raise NativeReconHeldError("RECON_ALGO_PREPARATION_TYPE_REQUIRED")  # noqa: TRY301 -- A foreign stage cannot start partial installation.
+                    self._validate_native_algo_commit(stage.desk, stage, lease.receipt)
+                for stage in lease.algos:
+                    if type(stage) is _NativeReconAlgoChainPreparation:
+                        stage.desk._install_native_recon_algo_chain(stage, lease.receipt)
+                    elif type(stage) is _NativeReconAlgoGroupPreparation:
                         stage.desk._install_native_recon_algo_group(stage, lease.receipt)
                     elif type(stage) is _NativeReconAlgoPreparation:
                         stage.desk._install_native_recon_algo(stage, lease.receipt)
@@ -3245,14 +3542,18 @@ class NativeLocalStateSource:
             # native callback has returned. Observer timeout never runs it.
             for stage in reversed(lease.algos):
                 if lease.receipt is None:
-                    if type(stage) is _NativeReconAlgoGroupPreparation:
+                    if type(stage) is _NativeReconAlgoChainPreparation:
+                        stage.desk._abort_native_recon_algo_chain(stage)
+                    elif type(stage) is _NativeReconAlgoGroupPreparation:
                         stage.desk._abort_native_recon_algo_group(stage)
                     elif type(stage) is _NativeReconAlgoPreparation:
                         stage.desk._abort_native_recon_algo(stage)
                     else:
                         raise NativeReconHeldError("RECON_ALGO_PREPARATION_TYPE_REQUIRED")
                 elif lease.finalized is not None:
-                    if type(stage) is _NativeReconAlgoGroupPreparation:
+                    if type(stage) is _NativeReconAlgoChainPreparation:
+                        stage.desk._retire_native_recon_algo_chain(stage, lease.receipt)
+                    elif type(stage) is _NativeReconAlgoGroupPreparation:
                         stage.desk._retire_native_recon_algo_group(stage, lease.receipt)
                     elif type(stage) is _NativeReconAlgoPreparation:
                         stage.desk._retire_native_recon_algo(stage, lease.receipt)
@@ -3364,8 +3665,16 @@ class NativeLocalStateSource:
             algos=tuple(
                 next(
                     (
-                        after
-                        for before, after, _evidence, _effects in captured.algos
+                        next(
+                            (
+                                chain.child.selected[1]
+                                for chain in captured.chains
+                                if chain.parent is selected
+                            ),
+                            after,
+                        )
+                        for selected in captured.algos
+                        for before, after, _evidence, _effects in (selected,)
                         if before == old
                     ),
                     old,
@@ -3444,10 +3753,10 @@ class NativeLocalStateSource:
             raise NativeReconHeldError("RECON_CURRENT_NATIVE_ACCOUNT_CLOCK_CONTROL_CHANGED")
         if self._desk_images() != lease.installed.images:
             raise NativeReconHeldError("RECON_CURRENT_NATIVE_ACCOUNT_PROTECTION_CHANGED")
-        if any(selection[3] for stage in lease.algos for selection in stage.selections) or any(
+        if any(selection[3] for stage in lease.algos for selection in stage.effect_steps) or any(
             selection[3]
             for item in captured.observation.physical.algo_pending
-            for selection in item.checkpoint.selections
+            for selection in item.checkpoint.effect_steps
         ):
             raise NativeReconHeldError("RECON_NATIVE_ALGO_EFFECT_RECOVERY_REQUIRED")
         current_guards = self._guard_work()
@@ -3850,3 +4159,6 @@ def _native_read_graph(
 
 
 _NATIVE_ALGO_SELECTION_CHECK = NativeLocalStateSource._check_native_algo_selections
+_NATIVE_CHILD_CAPTURE = NativeLocalStateSource._capture_native_algo_children
+_NATIVE_CHILD_REDUCER = apply_algo_evidence
+_NATIVE_CHILD_VALIDATE = NativeLocalStateSource._validate_native_algo_children

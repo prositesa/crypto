@@ -11,14 +11,17 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import replace
+from hashlib import sha256
 from threading import Event
 from typing import TYPE_CHECKING
 
 import pytest
+from pydantic import TypeAdapter
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution import oms_algo_inputs as algo_data
 from tests.unit.execution.e12_support import filled_rig
+from tests.unit.execution.test_algo_table import engine as declared_engine
 from tests.unit.execution.test_oms_fills import FillRig, fill_evidence
 from tests.unit.execution.test_order_table import native
 from tests.unit.service.test_app import settings_at
@@ -31,20 +34,34 @@ from trader.execution.protection import (
 from trader.store.audit_db import AuditLog
 from trader.store.repos.base import RepositoryConflictError
 from trader.store.repos.recon_runtime import (
+    NativeAlgoChainCheckpoint,
     NativeAlgoCheckpoint,
+    NativeAlgoChildStep,
     NativeAlgoGroupCheckpoint,
+    NativeAlgoSourceRead,
+    NativeAlgoTargetChain,
     NativeProtectionImage,
     NativeProtectionSnapshot,
+    _native_algo_chain_checkpoint_bytes,
     _native_algo_checkpoint_bytes,
     _native_algo_group_checkpoint_bytes,
 )
 from trader.sys.service.oms_publication import NativeOmsPublication
 from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
-from trader_domain.exchange_models import OrderStatus
+from trader_domain.exchange_models import AlgoStatus, OrderStatus
 from trader_domain.exec_ids import BookLetter, ClientIdRole, client_id
-from trader_domain.exec_machine import AlgoEvidence, EvidenceSource, apply_algo_evidence
+from trader_domain.exec_machine import (
+    AlgoEngineEvidence,
+    AlgoEvidence,
+    AlgoState,
+    EvidenceSource,
+    apply_algo_evidence,
+)
+from trader_domain.recon_model import CapturedRead, ReadSet, SegmentReads
 from trader_domain.risk_intent import RiskBook
+from trader_domain.venue_models import VenueResult
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -53,6 +70,10 @@ if TYPE_CHECKING:
     from trader.execution.protection import ProtectionDesk, _NativeReconAlgoPreparation
     from trader.store.connection import WriterConnection
     from trader_domain.exec_machine import AlgoEffect, AlgoRecord
+
+
+type _ParentStep = tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]]
+type _EngineStep = tuple[AlgoRecord, AlgoRecord, AlgoEngineEvidence, tuple[AlgoEffect, ...]]
 
 
 class _MemoryCheckpointData:
@@ -111,6 +132,66 @@ def _other_algo_record(before: AlgoRecord, ordinal: int = 0) -> AlgoRecord:
     return replace(before, request=request, algo_id=None)
 
 
+def _declared_child_source(
+    image: NativeProtectionImage,
+    digest: str,
+    evidence: AlgoEngineEvidence,
+    *,
+    duplicate: bool = False,
+    received_shift: int = 0,
+) -> NativeAlgoSourceRead:
+    """Closed read DATA only. Actual Source serializes its real original prepared bytes."""
+    result = evidence.result
+    assert result is not None
+    assert result.snapshot is not None
+    at = evidence.observed_mono_ns + received_shift
+    packet = CapturedRead(
+        result.snapshot.scope,
+        at,
+        VenueResult(result.outcome, (result.snapshot,), native_code=result.native_code),
+        complete=True,
+    )
+    read = ReadSet(
+        book=image.book,
+        venue_id=image.venue_id,
+        boot_id=image.boot_id,
+        started_mono_ns=at,
+        observed_mono_ns=at,
+        as_of_utc_ns=1_700_000_000_000_000_000,
+        full=True,
+        segments=(
+            SegmentReads(
+                scope=result.snapshot.scope,
+                all_orders=packet,
+                orders=packet if duplicate else None,
+            ),
+        ),
+        sbox_sent_cids=frozenset(),
+    )
+    # The other declared fields supply no publication authority. These SQL
+    # controls deliberately exercise only the original ReadSet/audit binding.
+    body: dict[str, object] = dict.fromkeys(
+        (
+            "financial_before",
+            "local",
+            "read",
+            "policy",
+            "verdicts",
+            "orders",
+            "fills",
+            "ledger_before",
+            "ledger_after",
+            "lifecycle",
+        )
+    )
+    body["financial_before"] = digest
+    body["read"] = loads_strict(TypeAdapter(ReadSet).dump_json(read))
+    encoded = canonical_bytes(body)
+    return NativeAlgoSourceRead(
+        image.book, image.venue_id, encoded, sha256(encoded).hexdigest(), digest, digest
+    )
+
+
 def test_original_desk_stages_same_reducer_tuple_without_mutating_complete_cover() -> None:
     original = filled_rig()
 
@@ -145,7 +226,7 @@ def test_original_desk_stages_same_reducer_tuple_without_mutating_complete_cover
 @pytest.mark.parametrize(
     "fault", ["none", "rollback", "missing-marker", "wrong-marker", "stale-cover"]
 )
-@pytest.mark.parametrize("slot", ["current", "retired", "mixed-group", "retired-group"])
+@pytest.mark.parametrize("slot", ["current", "retired", "mixed-group", "retired-group", "chain"])
 def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion(  # noqa: C901, PLR0912, PLR0915 -- Actual native fill/association/cover SQL followed by one controlled retained transaction across the closed single/group layouts.
     tmp_path: Path, fault: str, slot: str
 ) -> None:
@@ -244,11 +325,25 @@ def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_co
             before.scope.book, before.scope.venue_id, digest
         )
         assert len(snapshots) == 1
-        evidence = algo_data.observation(before)
+        evidence = (
+            algo_data.observation(before, AlgoStatus.TRIGGERED, child=algo_data.CHILD_ID)
+            if slot == "chain"
+            else algo_data.observation(before)
+        )
         after, effects = apply_algo_evidence(before, evidence)
+        child: NativeAlgoChildStep | None = None
+        if slot == "chain":
+            # Explicit native read DATA from the original table fixture; no
+            # donated opaque ID, Source pass, receipt or account permission.
+            engine_evidence = declared_engine(after)
+            final, engine_effects = apply_algo_evidence(after, engine_evidence)
+            child = NativeAlgoChildStep(after, final, engine_evidence, engine_effects, "all_orders")
         second_evidence = algo_data.observation(second)
         second_after, second_effects = apply_algo_evidence(second, second_evidence)
-        if slot == "current":
+        if slot == "chain":
+            assert child is not None
+            successor = replace(cover, algo=child.after)
+        elif slot == "current":
             successor = replace(cover, algo=after)
         elif slot == "retired":
             successor = replace(cover, retired=(after,))
@@ -260,8 +355,27 @@ def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_co
         previous = snapshots[0]
         if fault == "stale-cover":
             previous = replace(previous, financial_sha256="9" * 64)
-        data: NativeAlgoCheckpoint | NativeAlgoGroupCheckpoint
-        if slot in {"current", "retired"}:
+        data: NativeAlgoCheckpoint | NativeAlgoGroupCheckpoint | NativeAlgoChainCheckpoint
+        declared_source: NativeAlgoSourceRead | None = None
+        if slot == "chain":
+            assert child is not None
+            declared_source = _declared_child_source(
+                image,
+                digest,
+                child.evidence,
+                duplicate=fault == "chain-duplicate",
+                received_shift=1 if fault == "chain-reception" else 0,
+            )
+            data = NativeAlgoChainCheckpoint(
+                previous,
+                image,
+                (NativeAlgoTargetChain((before, after, evidence, effects), child),),
+                1,  # Replaced ONLY by the actual appended SAME FULL audit sequence.
+                declared_source.native_pass_sha256,
+                digest,
+                digest,
+            )
+        elif slot in {"current", "retired"}:
             data = NativeAlgoCheckpoint(
                 previous, image, (before, after, evidence, effects), "3" * 64, digest, digest
             )
@@ -282,8 +396,17 @@ def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_co
         owner = runtime.core_writer
 
         def write(writer: WriterConnection) -> str:
+            nonlocal data
             with writer.transaction():
-                if type(data) is NativeAlgoGroupCheckpoint:
+                if type(data) is NativeAlgoChainCheckpoint:
+                    assert declared_source is not None
+                    if fault != "chain-missing-source":
+                        sequence = repository._algo_source_read_pending(writer, declared_source)
+                        data = replace(data, source_read_sequence=sequence)
+                    if fault == "chain-financial-root":
+                        data = replace(data, financial_after_sha256="a" * 64)
+                    key = repository._algo_chain_checkpoint_pending(writer, data)
+                elif type(data) is NativeAlgoGroupCheckpoint:
                     key = repository._algo_group_checkpoint_pending(writer, data)
                 elif type(data) is NativeAlgoCheckpoint:
                     key = repository._algo_checkpoint_pending(writer, data)
@@ -314,6 +437,10 @@ def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_co
             )
             physical = asyncio.create_task(source._collect_native_full_physical(jobs))
             try:
+                if fault.startswith("chain-"):
+                    with pytest.raises(RepositoryConflictError, match="RECON_ALGO_CHAIN_"):
+                        await physical
+                    return None
                 if fault == "stale-cover":
                     with pytest.raises(RepositoryConflictError, match="COVER_PREDECESSOR_CHANGED"):
                         await physical
@@ -347,11 +474,11 @@ def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_co
 
         key = asyncio.run(scenario())
         assert current.risk.durable.repository.financial_snapshot() == financial
-        if fault in {"rollback", "stale-cover"}:
+        if fault.startswith("chain-") or fault in {"rollback", "stale-cover"}:
             assert key is None
             assert repository._algo_pending_owned(before.scope.book, before.scope.venue_id) == ()
         elif fault in {"missing-marker", "wrong-marker"}:
-            with pytest.raises(RepositoryConflictError, match="FINALIZED_MARKER_"):
+            with pytest.raises(RepositoryConflictError, match=r"(?:FINALIZED|SOURCE_FULL)_MARKER_"):
                 repository._algo_pending_owned(before.scope.book, before.scope.venue_id)
         else:
             pending = repository._algo_pending_owned(before.scope.book, before.scope.venue_id)
@@ -366,6 +493,18 @@ def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_co
                 )
             )
             assert len(covers) == len(snapshots) + 1
+
+
+@pytest.mark.parametrize(
+    "damage", ["chain-duplicate", "chain-reception", "chain-missing-source", "chain-financial-root"]
+)
+def test_actual_native_chain_requires_its_exact_unique_source_read_in_same_full(
+    tmp_path: Path, damage: str
+) -> None:
+    """Original native SQL transaction/collector; bad read binding rolls back every row."""
+    test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion(
+        tmp_path, damage, "chain"
+    )
 
 
 def test_cancelled_observer_cannot_release_actual_preparation_task_cover_lock() -> None:
@@ -948,6 +1087,262 @@ def test_actual_native_census_changed_guard_row_is_not_an_incidental_clock_diffe
         assert only_clock_normalized.inventory.guard_jobs == (job,)
         assert only_clock_normalized.inventory.audit == second.inventory.audit
         assert current.publication.repository.financial_digest() == digest
+
+
+async def _real_child_case(
+    original: E12Rig,
+) -> tuple[E12Rig, _MemoryCheckpointData, Cover, _ParentStep, _EngineStep]:
+    """The real Sim venue creates its own opaque child through the original stop."""
+    rig, owner, cover, _prior_query = await _case(original)
+    before = cover.algo
+    assert before is not None
+    rig.advance_ms(10)
+    rig.mark("81500.00")
+    deadline = rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+    parent_result = await rig.venue.algo_by_client_id(
+        before.key, before.client_id, deadline_ns=deadline
+    )
+    parent_evidence = AlgoEvidence(
+        EvidenceSource.QUERY,
+        before.scope,
+        before.key,
+        before.family,
+        before.client_id,
+        rig.clock.monotonic_ns(),
+        result=parent_result,
+    )
+    parent_after, parent_effects = apply_algo_evidence(before, parent_evidence)
+    assert parent_after.state is AlgoState.TRIGGERED
+    opaque = parent_after.child_order_id
+    assert opaque is not None
+    history = await rig.venue.orders_since(before.key, 0, until_ms=None, deadline_ns=deadline)
+    assert history.snapshot is not None
+    rows = tuple(row for row in history.snapshot if row.order_id == opaque)
+    assert len(rows) == 1
+    row = rows[0]
+    engine_evidence = AlgoEngineEvidence(
+        EvidenceSource.QUERY,
+        parent_after.scope,
+        parent_after.key,
+        parent_after.family,
+        parent_after.client_id,
+        rig.clock.monotonic_ns(),
+        result=VenueResult(history.outcome, row, native_code=history.native_code),
+    )
+    final, engine_effects = apply_algo_evidence(parent_after, engine_evidence)
+    assert final.state is AlgoState.FILLED
+    return (
+        rig,
+        owner,
+        cover,
+        (before, parent_after, parent_evidence, parent_effects),
+        (parent_after, final, engine_evidence, engine_effects),
+    )
+
+
+@pytest.mark.parametrize("retired", [False, True])
+def test_real_sim_opaque_child_produces_one_ordered_parent_engine_chain(*, retired: bool) -> None:
+    """Original engine/Desk/Sim; full Source authority remains separately required."""
+    original = filled_rig()
+
+    async def scenario() -> None:
+        rig, owner, cover, parent, engine = await _real_child_case(original)
+        before, final = parent[0], engine[1]
+        current = cover.algo
+        if retired:
+            current = _other_algo_record(before)
+            cover.algo = current
+            cover.retired = (before,)
+        image = _native_recon_cover_image(cover)
+        staged = await rig.desk._prepare_native_recon_algo_chain(
+            owner, cover, ((parent, (engine,)),)
+        )
+        assert staged.selections[0] is parent
+        assert staged.target_steps[0][1][0] is engine
+        assert engine[0] is parent[1]
+        assert staged.staged.algo is (current if retired else final)
+        assert staged.staged.retired == ((final,) if retired else cover.retired)
+        assert staged.effect_steps == (parent, engine)
+        assert _native_recon_cover_image(cover) == image
+        with pytest.raises(ProtectionError, match="COMMIT_OWNER_REQUIRED"):
+            rig.desk._install_native_recon_algo_chain(staged, object())
+        assert _native_recon_cover_image(cover) == image
+        rig.desk._abort_native_recon_algo_chain(staged)
+        assert not staged.lock.locked()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("damage", ["copied-parent", "reversed-step", "duplicate-target", "owner"])
+def test_real_child_chain_refuses_wrong_original_predecessor_or_target_before_staging(
+    damage: str,
+) -> None:
+    original = filled_rig()
+
+    async def scenario() -> None:
+        rig, owner, cover, parent, engine = await _real_child_case(original)
+        image = _native_recon_cover_image(cover)
+        if damage == "copied-parent":
+            engine = (replace(engine[0]), *engine[1:])
+        elif damage == "reversed-step":
+            engine = (engine[1], engine[0], engine[2], engine[3])
+        targets: tuple[tuple[_ParentStep, tuple[_EngineStep, ...]], ...] = ((parent, (engine,)),)
+        if damage == "duplicate-target":
+            targets = (*targets, *targets)
+        with pytest.raises(ProtectionError, match="PROTECTION_NATIVE_CHAIN_"):
+            await rig.desk._prepare_native_recon_algo_chain(
+                _MemoryCheckpointData() if damage == "owner" else owner, cover, targets
+            )
+        assert _native_recon_cover_image(cover) == image
+        assert rig.desk._native_recon_prepared == {}
+        assert not rig.desk._locks[cover.trade.trade_id].locked()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("damage", ["owner", "whole-before", "whole-after", "boolean-slot"])
+def test_real_chain_rechecks_the_original_owner_and_complete_images_before_any_install(
+    damage: str,
+) -> None:
+    original = filled_rig()
+
+    async def scenario() -> None:
+        rig, owner, cover, parent, engine = await _real_child_case(original)
+        stage = await rig.desk._prepare_native_recon_algo_chain(
+            owner, cover, ((parent, (engine,)),)
+        )
+        before = _native_recon_cover_image(cover)
+        if damage == "owner":
+            rig.desk._checkpoint_owner = _MemoryCheckpointData()
+        elif damage == "whole-before":
+            cover.incidents.append("ADVERSARIAL_ORIGINAL_BEFORE_IMAGE")
+        elif damage == "whole-after":
+            stage.staged.incidents.append("ADVERSARIAL_PREPARED_AFTER_IMAGE")
+        else:
+            object.__setattr__(stage, "slots", (False,))
+        with pytest.raises(ProtectionError, match="PROTECTION_NATIVE_CHAIN_"):
+            rig.desk._install_native_recon_algo_chain(stage, object())
+        assert stage.lock.locked()
+        assert cover.algo is parent[0]
+        # Remove only deliberately injected test damage to retire this task's
+        # actual lock. No restoration or publication authority is donated.
+        rig.desk._checkpoint_owner = owner
+        if damage == "whole-before":
+            cover.incidents.pop()
+        elif damage == "whole-after":
+            stage.staged.incidents.pop()
+        elif damage == "boolean-slot":
+            object.__setattr__(stage, "slots", (None,))
+        assert _native_recon_cover_image(cover) == before
+        rig.desk._abort_native_recon_algo_chain(stage)
+        assert not stage.lock.locked()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "damage", ["none", "child-before", "child-deadline", "child-id", "root", "sequence", "omitted"]
+)
+def test_closed_chain_data_keeps_parent_child_order_and_the_complete_original_root(
+    damage: str,
+) -> None:
+    original = filled_rig()
+
+    async def scenario() -> None:
+        _rig, _owner, cover, parent, engine = await _real_child_case(original)
+        snapshot = NativeProtectionSnapshot(
+            cover.trade.trade_id,
+            cover.binding.intent_id,
+            "DECLARED_CHAIN_BOOT_DATA",
+            _native_recon_cover_image(cover),
+            "0" * 64,
+        )
+        image = NativeProtectionImage(
+            cover.trade.scope.book,
+            cover.trade.scope.venue_id,
+            cover.trade.trade_id,
+            cover.binding.intent_id,
+            cover.trade.entry_client_ids,
+            cover.trade.filled_quantity,
+            _native_recon_cover_image(replace(cover, algo=engine[1])),
+            snapshot.boot_id,
+        )
+        child = NativeAlgoChildStep(*engine, "all_orders")
+        if damage == "child-before":
+            child = replace(child, before=parent[0])
+        elif damage == "child-deadline":
+            child = replace(
+                child,
+                after=replace(
+                    child.after,
+                    protection_deadline_mono_ns=child.after.protection_deadline_mono_ns + 1,
+                ),
+            )
+        elif damage == "child-id":
+            result = child.evidence.result
+            assert result is not None
+            assert result.snapshot is not None
+            changed = type(result.snapshot).model_validate(
+                {**vars(result.snapshot), "order_id": "DECLARED_OTHER_OPAQUE_CHILD"}, strict=True
+            )
+            child = replace(
+                child, evidence=replace(child.evidence, result=VenueResult(result.outcome, changed))
+            )
+        if damage == "root":
+            image = replace(image, boot_id="DECLARED_DIFFERENT_BOOT_DATA")
+        data = NativeAlgoChainCheckpoint(
+            snapshot,
+            image,
+            (NativeAlgoTargetChain(parent, None if damage == "omitted" else child),),
+            True if damage == "sequence" else 1,
+            "1" * 64,
+            "0" * 64,
+            "2" * 64,
+        )
+        if damage == "none":
+            assert _native_algo_chain_checkpoint_bytes(data)
+            assert data.effect_steps == (parent, engine)
+        else:
+            with pytest.raises(RepositoryConflictError, match="RECON_ALGO_"):
+                _native_algo_chain_checkpoint_bytes(data)
+
+    asyncio.run(scenario())
+
+
+def test_chain_observer_cancellation_keeps_the_same_original_task_and_cover_lock() -> None:
+    original = filled_rig()
+
+    async def scenario() -> None:
+        rig, owner, cover, parent, engine = await _real_child_case(original)
+        entered, release = asyncio.Event(), asyncio.Event()
+
+        async def physical() -> None:
+            stage = await rig.desk._prepare_native_recon_algo_chain(
+                owner, cover, ((parent, (engine,)),)
+            )
+            entered.set()
+            await release.wait()
+            rig.desk._abort_native_recon_algo_chain(stage)
+
+        actual = asyncio.create_task(physical())
+        await entered.wait()
+
+        async def observe() -> None:
+            await asyncio.shield(actual)
+
+        observer = asyncio.create_task(observe())
+        await asyncio.sleep(0)
+        observer.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await observer
+        assert not actual.done()
+        assert rig.desk._locks[cover.trade.trade_id].locked()
+        assert cover.algo is parent[0]
+        release.set()
+        await actual
+        assert not rig.desk._locks[cover.trade.trade_id].locked()
+
+    asyncio.run(scenario())
 
 
 def test_memory_checkpoint_data_cannot_authenticate_postcommit_cover_installation() -> None:

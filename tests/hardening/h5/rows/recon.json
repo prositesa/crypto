@@ -153,12 +153,12 @@
     "fault": "no resync after a gap: a relay GAP makes the venue STALE but starts no new buffered epoch",
     "kind": "RUN",
     "module": "trader.adapters.base.user_stream",
-    "anchor": "        self._new_epoch()\n        return (*released, lost, self._state(connected=True, cause=StreamStateCause.OPENED))\n",
-    "replacement": "        return (*released, lost, self._state(connected=True, cause=StreamStateCause.OPENED))\n",
+    "anchor": "        self._new_epoch()\n        return (\n            *released,\n            self._tag(lost),\n",
+    "replacement": "        return (\n            *released,\n            self._tag(lost),\n",
     "killing": [
       "tests/unit/adapters/binance/test_user_stream.py::test_a_relay_gap_makes_the_venue_stale_and_starts_a_new_buffered_epoch"
     ],
-    "note": "Plan payload (PLAN.md:1434, E9). Re-derived on src/trader/adapters/base/user_stream.py: the E9R U3 receipt's anchor in binance/user_stream.py is gone (critic: stale receipt). The E13 docstring's conflicting adoption ('a late order after ABSENT is not adopted and protected') is not this plan payload; it is filed as its own row M5-54-E13."
+    "note": "Plan payload (PLAN.md:1434, E9). Re-derived on src/trader/adapters/base/user_stream.py: the E9R U3 receipt's anchor in binance/user_stream.py is gone (critic: stale receipt). The E13 docstring's conflicting adoption ('a late order after ABSENT is not adopted and protected') is not this plan payload; it is filed as its own row M5-54-E13. Anchor re-derived after PR130/PR103 (train 5): PR103's _inline_gap returns tagged deliveries over several lines; the mutant still drops the new buffered epoch after the gap."
   },
   {
     "id": "M5-54-E13",
@@ -439,12 +439,12 @@
     "fault": "a new epoch keeps the stale buffer of the old one",
     "kind": "RUN",
     "module": "trader.adapters.base.user_stream",
-    "anchor": "        self._held = True\n        self._forget(identity for _, identity in self._buffer)\n        self._buffer.clear()\n",
+    "anchor": "        self._held = True\n        self._forget(identity for _, identity, _ in self._buffer)\n        self._buffer.clear()\n",
     "replacement": "        self._held = True\n",
     "killing": [
       "tests/hardening/h5/test_recon_kills.py::test_e9r_u9_a_gap_drops_the_old_epochs_buffer_and_releases_only_the_new_one"
     ],
-    "note": "E9/E8 review survivor U9 (mut.log SURVIVED), re-derived on base/user_stream.py _new_epoch. No existing test drops a held buffer across a gap; H5 test written."
+    "note": "E9/E8 review survivor U9 (mut.log SURVIVED), re-derived on base/user_stream.py _new_epoch. No existing test drops a held buffer across a gap; H5 test written. Anchor re-derived after PR130/PR103 (train 5): PR103 made each buffered entry a triple (event, fill identity, delivery token); the mutant still keeps the old epoch's buffer."
   },
   {
     "id": "E9R-U10",

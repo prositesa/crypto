@@ -57,6 +57,7 @@ from trader.risk.memory_store import (
     _Root,
     _stamp,
 )
+from trader.risk.replay_scope import _decode_replayed_context, _snapshot_replay_scope
 from trader.risk.reservations import _reservation_from_replayed
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.risk_intent import IntentEffect, RiskBook
@@ -69,7 +70,6 @@ from trader_domain.risk_records import (
     canonical_json,
     verify_chain,
 )
-from trader_domain.risk_replay import _decode_replayed_context
 from trader_domain.risk_reservations import ReservationItem, ReservationLedger, ReservationSpec
 from trader_domain.risk_state import RiskState
 
@@ -315,13 +315,14 @@ def _encode(state: NativeFinancialState) -> bytes:
 
 
 def decode_state(data: bytes) -> NativeFinancialState:
-    if type(data) is not bytes or canonical_bytes(loads_strict(data)) != data:
-        raise InvalidCommit("financial snapshot bytes are not canonical")
-    state = _state_adapter().validate_json(data, strict=True)
-    _validate(state)
-    if _encode(state) != data:
-        raise InvalidCommit("financial snapshot normalized or ignored input")
-    return state
+    with _snapshot_replay_scope():
+        if type(data) is not bytes or canonical_bytes(loads_strict(data)) != data:
+            raise InvalidCommit("financial snapshot bytes are not canonical")
+        state = _state_adapter().validate_json(data, strict=True)
+        _validate(state)
+        if _encode(state) != data:
+            raise InvalidCommit("financial snapshot normalized or ignored input")
+        return state
 
 
 def encode_root(root: _Root) -> bytes:

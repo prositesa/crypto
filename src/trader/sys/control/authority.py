@@ -344,6 +344,19 @@ class AuthorityState:
 
     # ----- reads ------------------------------------------------------------------------------
 
+    def status_nowait(self) -> tuple[bool, bool, bool] | None:
+        """Observe this original owner's flags without waiting behind a grant.
+
+        These are metadata, not consent or execution authority. Existing getter
+        semantics stay intact; the actual RLock is reentrant on this same thread.
+        """
+        if not self._lifetime_lock.acquire(blocking=False):
+            return None
+        try:
+            return self.live_authorized, self.stop_live_active, self.emergency_active
+        finally:
+            self._lifetime_lock.release()
+
     @property
     def live_authorized(self) -> bool:
         with self._lifetime_lock:

@@ -15,6 +15,7 @@ from fractions import Fraction
 from hashlib import sha256
 from math import gcd
 
+from trader.risk.replay_scope import _decode_replayed_context
 from trader.risk.reservations import _reservation_from_replayed
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import (
@@ -39,7 +40,6 @@ from trader_domain.risk_money import MONEY_QUANTUM
 from trader_domain.risk_records import canonical_json
 from trader_domain.risk_replay import (
     DecisionContextV3,
-    _decode_replayed_context,
     decode_decision_context,
 )
 from trader_domain.risk_reservations import ReservationItem, ReservationPhase, ReservationSpec

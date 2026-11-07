@@ -3,6 +3,7 @@
 import dataclasses
 import inspect
 from collections.abc import Mapping
+from typing import cast
 
 import pytest
 
@@ -34,9 +35,70 @@ from trader.sys.control.authority import (
     VoidReason,
 )
 from trader.sys.control.golive_package import PermissionRead, ReconFact, build_golive_package
+from trader_domain.clock import ManualClock
 from trader_domain.venues import VenueId
 
 CONSENT = "con_01TEST"
+
+
+def _future_history_state(
+    source: str, *, now: object = START_NS + 100, action: str = "control.emergency_mode"
+) -> tuple[AuthorityState, RecordingAudit, RecordingFallback, LiveAuthorization]:
+    """Restart chronology DATA; neither a native clock nor a HUMAN approval producer."""
+    audit, fallback = RecordingAudit(), RecordingFallback()
+    first = authority(audit, fallback, at=ManualClock(START_NS + 300))
+    built = package()
+    record = first.go_live(
+        consent=consent(built, pressed_ns=START_NS + 300), package=built, actor="HUMAN"
+    )
+    first.end_lifetime()
+    sink = audit if source == "audit" else fallback
+    sink.rows.append(
+        (
+            action,
+            {"lva_id": None, "consent_id": "con_UNRELATED", "at_utc_ns": START_NS + 200},
+            "ROOT",
+        )
+    )
+    restarted = authority(audit, fallback, at=ManualClock(cast("int", now)))
+    return restarted, audit, fallback, record
+
+
+@pytest.mark.parametrize("operation", ["restore", "go-live"])
+@pytest.mark.parametrize("source", ["audit", "fallback"])
+@pytest.mark.parametrize("action", ["control.emergency_mode", "control.vau_mint"])
+def test_future_history_refuses_permission_before_identity_or_since_filtering(
+    operation: str, source: str, action: str
+) -> None:
+    state, audit, fallback, record = _future_history_state(source, action=action)
+    before = (list(audit.rows), list(fallback.rows))
+    if operation == "restore":
+        assert not state.restore(record, recovery_passed=True, current_consent_id=CONSENT)
+    else:
+        built = package()
+        with pytest.raises(AuthorityRefusedError, match=r"^CONSENT_VOIDED$"):
+            state.go_live(
+                consent=consent(built, pressed_ns=START_NS + 300), package=built, actor="HUMAN"
+            )
+    assert (state.live_authorized, state.lva) == (False, None)
+    assert (audit.rows, fallback.rows) == before
+
+
+@pytest.mark.parametrize("operation", ["restore", "go-live"])
+@pytest.mark.parametrize("invalid_now", [None, True, -1])
+def test_invalid_owned_history_clock_cannot_grant(operation: str, invalid_now: object) -> None:
+    state, audit, fallback, record = _future_history_state("fallback", now=invalid_now)
+    before = (list(audit.rows), list(fallback.rows))
+    if operation == "restore":
+        assert not state.restore(record, recovery_passed=True, current_consent_id=CONSENT)
+    else:
+        built = package()
+        with pytest.raises(AuthorityRefusedError, match=r"^CONSENT_VOIDED$"):
+            state.go_live(
+                consent=consent(built, pressed_ns=START_NS + 300), package=built, actor="HUMAN"
+            )
+    assert (state.live_authorized, state.lva) == (False, None)
+    assert (audit.rows, fallback.rows) == before
 
 
 def _live(state: AuthorityState) -> bool:

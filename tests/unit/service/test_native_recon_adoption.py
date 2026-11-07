@@ -815,7 +815,7 @@ def test_native_surviving_intents_read_is_owned_off_loop_until_writer_retires(  
 
         def hold(_writer: WriterConnection) -> None:
             entered.set()
-            release.wait()
+            assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
 
         with ThreadPoolExecutor(max_workers=1) as blocker_pool:
             blocker = blocker_pool.submit(runtime.core_writer.call, hold)
@@ -841,6 +841,8 @@ def test_native_surviving_intents_read_is_owned_off_loop_until_writer_retires(  
                         assert jobs.uncollected
                         with pytest.raises(NativeReconHeldError, match="READ_UNCONFIRMED"):
                             source.local_state()
+                        with pytest.raises(NativeReconHeldError, match="READ_UNCONFIRMED"):
+                            source.surviving_intents()
                     release.set()
                     if not cancelled:
                         assert await task == expected

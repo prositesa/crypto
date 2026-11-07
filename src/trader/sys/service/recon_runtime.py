@@ -593,6 +593,7 @@ class NativeLocalStateSource:
         return self._read_local_state(owned=False)
 
     def _read_local_state(self, *, owned: bool) -> ReconLocalState:
+        self._check()  # Refuse sticky observer debt before waiting on its worker lock.
         with self._lock, self._repository._publication:
             self._check()
             root = self._repository._root
@@ -749,6 +750,7 @@ class NativeLocalStateSource:
     def _read_surviving_intents(
         self, *, owned: bool
     ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]:
+        self._check()  # The same sticky debt must refuse before any observer lock wait.
         with self._lock, self._repository._publication:
             self._check()
             inventory = (

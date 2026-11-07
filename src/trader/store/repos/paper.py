@@ -54,10 +54,15 @@ from trader.store.repos.base import (
 from trader.store.repos.events import Outbox, OutboxEvent, read_events
 from trader.store.repos.models import PaperFillRow, PaperOrderRow
 from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND, PaperFinancialRepository
-from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND
+from trader.store.repos.paper_risk import (
+    PAPER_RISK_EVENT_KIND,
+    PaperRiskPublication,
+    PaperRiskRepository,
+)
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_machine import EvidenceSource
+from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_money import PAPER_MONEY_CODEC_FIELD, PaperMoneyCodec
 from trader_domain.paper_ports import (
     PaperFillFacts,
@@ -295,6 +300,39 @@ class PaperRepository:
         self._financial_cut: PaperFinancialCut | None = None
         self._unpublished: dict[int, PaperSaved] = {}
         self._known: dict[str, _Known] = {}
+        self._risk: PaperRiskRepository | None = None
+        self._risk_publication: PaperRiskPublication | None = None
+
+    def bind_native_risk(self, repository: PaperRiskRepository) -> None:
+        """Bind the same original journal, never issue risk or runtime authority."""
+        if (
+            self._risk is not None
+            or type(repository) is not PaperRiskRepository
+            or repository.owner is not self.owner
+        ):
+            raise RepositoryError("PAPER_NATIVE_RISK_JOURNAL_OWNER_REQUIRED")
+
+        def bind(writer: WriterConnection) -> None:
+            self._home(writer)
+            if self._risk is not None or self.owner.clock is not repository.owner.clock:
+                raise RepositoryError("PAPER_NATIVE_RISK_JOURNAL_ALREADY_BOUND")
+            self._risk = repository
+            # The next original sync replays the complete actual audit/outbox.
+            # No previously ignored combined event can become a trusted prefix.
+            self._trust = None
+
+        self.owner.call(bind)
+
+    def risk_publication(self) -> PaperRiskPublication | None:
+        """Verified latest coordinates only; native risk-body replay remains required."""
+
+        def read(writer: WriterConnection) -> PaperRiskPublication | None:
+            if self._risk is None:
+                raise RepositoryError("PAPER_NATIVE_RISK_JOURNAL_NOT_BOUND")
+            self._sync(writer, self._financial_scopes)
+            return self._risk_publication
+
+        return self.owner.call(read)
 
     @staticmethod
     def _home(writer: WriterConnection) -> None:
@@ -323,6 +361,7 @@ class PaperRepository:
         self._financial_cut = None
         self._unpublished = {}
         self._known = {}
+        self._risk_publication = None
 
     def _scopes(self, scope: VenueScope) -> tuple[VenueScope, ...]:
         return (scope, *self._financial_scopes)
@@ -360,10 +399,20 @@ class PaperRepository:
                 elif event.kind == FINANCIAL_EVENT_KIND and self.financial is not None:
                     self._financial_event(writer, event)
                 elif event.kind == PAPER_RISK_EVENT_KIND:
-                    raise AuditIntegrityError("PAPER_NATIVE_RISK_OWNER_NOT_BOUND")
+                    if self._risk is None or self._financial_cut is None:
+                        raise AuditIntegrityError("PAPER_NATIVE_RISK_OWNER_NOT_BOUND")
+                    self._risk_publication = self._risk.verify(
+                        writer, event, self._financial_cut, self._risk_publication
+                    )
                 self._after = event.sequence
         if self.financial is not None and self._unpublished:
             raise AuditIntegrityError("PAPER_FINANCIAL_NATIVE_HISTORY_NOT_FULLY_PUBLISHED")
+        if self._risk_publication is not None and (
+            self._financial_cut is None
+            or self._risk_publication.value.economic_cut_sha256
+            != sha256(encode_financial(self._financial_cut)).hexdigest()
+        ):
+            raise AuditIntegrityError("PAPER_ECONOMIC_RISK_PAIR_NOT_FULLY_PUBLISHED")
 
     def _stored(
         self, payload: Mapping[str, JsonValue], base: JsonObject | None, base_sha256: str | None

@@ -118,11 +118,16 @@ class PaperRiskRepository:
     def __init__(self, owner: WriterThread) -> None:
         if type(owner) is not WriterThread or owner.settings.path.name != "paper.db":
             raise RepositoryError("PAPER_RISK_ORIGINAL_WRITER_REQUIRED")
-        self.owner = owner
+        self.owner = self._owner = owner
+        self._clock = owner.clock
         self.context = AuditContext("SYSTEM", "paper.risk", RiskBook.PAPER)
 
     def _home(self, writer: WriterConnection) -> None:
-        if not self.owner.audit_connection_is_owned(writer):
+        if (
+            self.owner is not self._owner
+            or self.owner.clock is not self._clock
+            or not self.owner.audit_connection_is_owned(writer)
+        ):
             raise RepositoryError("PAPER_RISK_NATIVE_WRITER_REQUIRED")
         require_full(writer)
         if writer.settings.path.name != "paper.db":

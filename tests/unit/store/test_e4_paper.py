@@ -14,7 +14,7 @@ from trader.store.migrate import paper_database_settings
 from trader.store.repos.base import Repository, RepositoryError, outbox_pending
 from trader.store.repos.models import PaperOrderRow
 from trader.store.repos.paper import PaperRepository
-from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND
+from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskRepository
 from trader.store.writer_thread import WriterThread
 from trader_domain.clock import ManualClock, SystemClock
 from trader_domain.contract_family import ContractFamily, ContractVenue
@@ -103,3 +103,35 @@ def test_uninstalled_paper_reader_does_not_ignore_actual_combined_risk_event(
         assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM paper_order")) == [(0,)]
     finally:
         owner.close()
+
+
+def test_paper_risk_journal_requires_same_actual_writer_and_one_binding(data_dir: Path) -> None:
+    clock = SystemClock()
+    other = data_dir / "foreign"
+    other.mkdir(mode=0o700)
+    owner = WriterThread(
+        paper_database_settings(data_dir, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
+    foreign = None
+    try:
+        foreign = WriterThread(
+            paper_database_settings(other, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+        )
+        repository = PaperRepository(owner)
+        with pytest.raises(RepositoryError, match="JOURNAL_OWNER_REQUIRED"):
+            repository.bind_native_risk(PaperRiskRepository(foreign))
+        journal = PaperRiskRepository(owner)
+        repository.bind_native_risk(journal)
+        assert repository.risk_publication() is None
+        with pytest.raises(RepositoryError, match="JOURNAL_OWNER_REQUIRED"):
+            repository.bind_native_risk(journal)
+        assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log")) == [(0,)]
+        assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM event_outbox")) == [
+            (0,)
+        ]
+    finally:
+        try:
+            if foreign is not None:
+                foreign.close()
+        finally:
+            owner.close()

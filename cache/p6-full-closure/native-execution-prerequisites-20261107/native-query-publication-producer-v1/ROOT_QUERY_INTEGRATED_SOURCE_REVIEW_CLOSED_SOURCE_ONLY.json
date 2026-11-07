@@ -1,0 +1,27 @@
+{
+  "reviewer": "Root01a187fc, nonauthor of E11 OMS and P6 comparator",
+  "source": "d7cbc1f704ffb8eec262ffd9b3822f509f669a06",
+  "source_sha256": {
+    "src/trader/execution/oms.py": "4df0c925023f4bd597af6a5891e129d2b325bbc55dd633bad9ad52ddafe573a1",
+    "tests/unit/execution/test_native_query_reconciliation.py": "40dad9a083e93dbeea786142e6650db455155072ac8d8a9286f2f85853bbcc09",
+    "src/trader_domain/recon_model.py": "3b49bd12fad1c959921fbff05462f2ff7b1dd4da8ddac8dbb2290c10b3fe32c2",
+    "tests/unit/recon/test_compare.py": "1525f607963273daa3b13eacab1f590c4e4b19dcf1f52f9e7bac8d2cec346772"
+  },
+  "disposition": "CLOSED0_SOURCE_REVIEW_NATIVE_UNRUN",
+  "original_review": "ROOT_QUERY_INTEGRATED_SOURCE_REVIEW.json retained OPEN1 on facd, not a native failure",
+  "fixed_finding": "QUERY-EVIDENCE-01",
+  "reviewed": [
+    "Read complete original facd OMS/query controls and exact d7 full-evidence remedy plus cb7 comparator/test supplement.",
+    "Original selection priority and evidence construction remain single-source; optional exact empty builtin-list sink adds no callback/DTO/wire/authority.",
+    "OMS compares complete selected before/after/evidence tuples and original verdicts before any machine/SQL effect, including fields absent from OrderRecord such as average price.",
+    "Negative varies average only while proving same after/effects; preparation must refuse before DB/fill change. New helper uses original selected outcome rather than constructing a merely equivalent classification.",
+    "Original writer/clock/native Store/ledger/order anchors and one existing FULL/financial-before-machine ordering retained; Source private pass custody is independent and still unfinished."
+  ],
+  "controls": "New OMS18 and comparator9 UNRUN; source statics reported GREEN9, frozen2480/ZIP541c7d4c preserved. No behavioral/native/full acceptance inferred.",
+  "release": "Ordinary development integration only to SAME P6 Source branch; one later coordinated current-union scope, no old17 dispatch/replay.",
+  "remaining": [
+    "Actual Source captured pass/full publisher/account and physical postCOMMIT receipt.",
+    "Genuine AbsenceFacts producer, SYSTEM/ALGO and PAPER/TWAP paths.",
+    "Current native/whole gates/MAIN/release/phase acceptance."
+  ]
+}

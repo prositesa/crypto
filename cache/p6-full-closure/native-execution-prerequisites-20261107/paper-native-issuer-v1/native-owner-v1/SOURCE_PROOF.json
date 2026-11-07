@@ -1,0 +1,42 @@
+{
+  "basis": "5a0fd997cbcfaa647bad2e5eef2a0c5cc54fcc52",
+  "source_only": true,
+  "native": "UNRUN during TRAIN6E",
+  "files": {
+    "src/trader/risk/native_paper.py": "a4d7766f2b0f34c438b4f3eef6260e23ed6bfd6debd372a77d1a2f1aed5f4f08",
+    "src/trader/risk/memory_store.py": "fc584068800290933198e6da8db157f906a490180313b17236a638a10b03a085",
+    "src/trader/risk/inputs.py": "f5115dcaa442ffd7bd8994385c8cb53f6060bd2b7bba65a7544d7cd7f650728c",
+    "src/trader/store/repos/paper.py": "16da7f27da73258449541fd73cf1de5047ec517a2c16871505872a67a9420494",
+    "src/trader/store/repos/paper_risk.py": "28b7594b39ecdd899a1a7dfab73719cdcef19b0df09f8a57910e6ec0e66aca36",
+    "src/trader/sys/service/paper_runtime.py": "97497baaa7c140870f8ddea07c2112ffb0ba2451198935b174ce35863881008e",
+    "tests/unit/service/test_paper_runtime.py": "ce331b6b931c902f85b8b85a908cefb826ec28082523185bdfb335d6a4cceb0d"
+  },
+  "changed_old_nodes": {
+    "src/trader/risk/native_paper.py": [],
+    "src/trader/risk/memory_store.py": [
+      "is_native_repository"
+    ],
+    "src/trader/risk/inputs.py": [
+      "RiskCollector",
+      "RiskCollector._collect",
+      "RiskCollector.collect_book",
+      "RiskCollector._capture_native_paper"
+    ],
+    "src/trader/store/repos/paper.py": [
+      "PaperRepository",
+      "PaperRepository.__init__"
+    ],
+    "src/trader/store/repos/paper_risk.py": [
+      "PaperRiskRepository"
+    ]
+  },
+  "new_tests": [
+    "test_paper_runtime_owns_real_genesis_source_and_reaps_without_live_or_restored_claim",
+    "test_paper_runtime_cancelled_start_keeps_one_real_constructor_and_physical_writer_lease",
+    "test_paper_runtime_caller_release_gc_retains_actual_worker_owner_until_reap",
+    "test_paper_runtime_foreign_clock_refuses_before_any_worker_or_genesis",
+    "test_paper_runtime_replaced_original_financial_owner_refuses_source_without_write",
+    "test_paper_runtime_foreign_book_source_refuses_before_native_read"
+  ],
+  "current_native_status": "All47 NEW tests UNRUN; no gate/phase/default/issuer acceptance"
+}

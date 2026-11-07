@@ -1,0 +1,16 @@
+{
+  "base": "cb7e4d3bd",
+  "old_test_nodes_exact": 42,
+  "new_tests": [
+    "test_native_query_evidence_data_binds_the_actual_read_and_audited_dispatch"
+  ],
+  "files": {
+    "src/trader/sys/service/recon_runtime.py": "409af1d0b205b9e3878fc97581ebd66efe943162aaa338e5e025c82b62248d4c",
+    "tests/unit/service/test_native_recon_adoption.py": "6d4068e15b79263a7da6196d7af7b0c51caa52d95657ca66cc07f47697a5c635"
+  },
+  "behavior": "Actual capture consumes original comparator evidence, requires same issued physical local observation and matches native audited dispatch; no selector copy/SQL effect/account authority.",
+  "native": "UNRUN_TRAIN6E_HOLD",
+  "author_static_corrections": [
+    "Corrected annotation to actual _NativeLocalResult and existing MachineRig.initial field before native."
+  ]
+}

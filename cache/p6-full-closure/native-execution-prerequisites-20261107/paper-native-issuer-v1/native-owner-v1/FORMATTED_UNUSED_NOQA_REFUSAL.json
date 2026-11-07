@@ -1,0 +1,53 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--select",
+      "I",
+      "--fix",
+      "src/trader/risk/native_paper.py",
+      "src/trader/risk/memory_store.py",
+      "src/trader/risk/inputs.py",
+      "src/trader/store/repos/paper.py",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader/sys/service/paper_runtime.py",
+      "tests/unit/service/test_paper_runtime.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n",
+    "task_src": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "src/trader/risk/native_paper.py",
+      "src/trader/risk/memory_store.py",
+      "src/trader/risk/inputs.py",
+      "src/trader/store/repos/paper.py",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader/sys/service/paper_runtime.py",
+      "tests/unit/service/test_paper_runtime.py"
+    ],
+    "exit": 0,
+    "output": "1 file reformatted, 6 files left unchanged\n",
+    "task_src": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/risk/native_paper.py",
+      "src/trader/risk/memory_store.py",
+      "src/trader/risk/inputs.py",
+      "src/trader/store/repos/paper.py",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader/sys/service/paper_runtime.py",
+      "tests/unit/service/test_paper_runtime.py"
+    ],
+    "exit": 1,
+    "output": "unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)\n   --> tests\\unit\\service\\test_paper_runtime.py:252:54\n    |\n250 |                 with pytest.raises(InvalidCommit, match=\"backend lifetime changed\"):\n251 |                     await owner.capture_source_async(snapshot.stamp)\n252 |                 assert not runtime._job.uncollected  # noqa: SLF001 -- Actual original retained worker.\n    |                                                      ^^^^^^^^^^^^^^\n253 |             finally:\n254 |                 paper.financial = financial\n    |\nhelp: Remove unused `noqa` directive\n    |\n251 |                     await owner.capture_source_async(snapshot.stamp)\n    -                 assert not runtime._job.uncollected  # noqa: SLF001 -- Actual original retained worker.\n252 +                 assert not runtime._job.uncollected\n253 |             finally:\n    |\n\nunused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)\n   --> tests\\unit\\service\\test_paper_runtime.py:271:54\n    |\n269 |                 with pytest.raises(InvalidCommit, match=\"original task operation required\"):\n270 |                     await owner.capture_source_async(AdmissionStamp(RiskBook.LIVE, 0, \"0\" * 64))\n271 |                 assert not runtime._job.uncollected  # noqa: SLF001 -- Actual retained native work.\n    |                                                      ^^^^^^^^^^^^^^\n272 |             finally:\n273 |                 await runtime.close()\n    |\nhelp: Remove unused `noqa` directive\n    |\n270 |                     await owner.capture_source_async(AdmissionStamp(RiskBook.LIVE, 0, \"0\" * 64))\n    -                 assert not runtime._job.uncollected  # noqa: SLF001 -- Actual retained native work.\n271 +                 assert not runtime._job.uncollected\n272 |             finally:\n    |\n\nFound 2 errors.\n[*] 2 fixable with the `--fix` option.\n",
+    "task_src": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer\\src"
+  }
+]

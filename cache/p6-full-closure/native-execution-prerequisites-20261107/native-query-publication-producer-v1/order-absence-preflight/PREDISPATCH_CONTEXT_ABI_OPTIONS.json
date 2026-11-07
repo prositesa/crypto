@@ -1,0 +1,41 @@
+{
+  "status": "READONLY_ENGINEERING_PROPOSAL_NOT_FROZEN_ABI",
+  "source": "d7cbc1f704ffb8eec262ffd9b3822f509f669a06",
+  "existing_closed_contract": {
+    "producer": "NativeMarketPlans.retain_dispatch/take_dispatch_origin",
+    "consumer": "OrderMachineRepository._validated_plan_origin",
+    "format": "trader.native-plan-origin.v1",
+    "exact_existing_fields": ["format", "approval_json", "spec_json", "facts_json", "request_json", "record_json"],
+    "persisted_by": "existing execution.native.plan.origin audit record in SAME TX1",
+    "constraint": "Do not silently append pre-context fields to this closed v1 or reinterpret historical records. Existing source/oracles remain exact unless Root explicitly leases a versioned companion."
+  },
+  "preferred_new_internal_companion_for_root_disposition": {
+    "proposed_action": "execution.native.dispatch.read_context",
+    "proposed_format": "trader.native-dispatch-read-context.v1",
+    "proposed_closed_fields": ["format", "dispatch_key", "request_sha256", "boot_id", "position_json", "fills_cursor", "pre_fill_ids", "position_received_mono_ns", "fills_received_mono_ns"],
+    "notes": [
+      "A new internal audit companion is an explicit proposed source contract, not an existing schema or permission. No Root-approved ABI is claimed here.",
+      "Actual native producer retains original exact reader, result, admitted Task, same Clock and scope before dispatch. A body/hash/type/constructor alone is never that custody.",
+      "position_json is the original validated VenuePosition, including zero only when actually returned. Match its complete scope/key/family to the existing authenticated DispatchRecord. No Risk/Portfolio-derived reconstruction.",
+      "fills_cursor means the actual requested history cursor/window boundary, not latest trade id or a new clock-derived default. pre_fill_ids retains actual original per-instrument fill identities for original QuarantineSeed.",
+      "Received monotonic samples are the original completed-response samples. SAME caller deadline_ns in NativeMarketPlans.inputs bounds reads; no additional authority window or horizon recapture.",
+      "Stage the exact opaque native context beside the original plan origin on the same actual native machine/Task. NativeOrderRecords consumes it once; the existing SAME TX1 inserts baseline fields and this audit record atomically.",
+      "No Store-to-service cross-import is authorized. Place any shared issuance token at the existing lower-layer native owner and authenticate actual service consumption through existing retained owner boundaries. Root must freeze exact method ownership before implementation.",
+      "Historical legacy None baselines remain None/absence-ineligible. Missing companion on a nonempty new-context baseline, duplicate conflicting companion, foreign key/request/boot or changed raw position/cursor refuses; no default backfill or rebind.",
+      "Original full audit verification and fixed prefix grammar apply. No fallback file, new SQL schema, extra transaction/fsync, network write or activation authority is proposed."
+    ]
+  },
+  "existing_consumed_insertion_points": [
+    "NativeMarketPlans.inputs(approved, key, deadline_ns=original) is already async and task-owned.",
+    "NativeMarketPlans.retain_dispatch binds actual original planned approval/spec/facts/request/record.",
+    "NativeOrderRecords.commit constructs the actual original CREATED OrderRecord and stages the native plan origin.",
+    "OrderMachineRepository native primary admission/create_pending/stored_history binds the original baseline, key/request, financial step and immutable fields."
+  ],
+  "unresolved_before_source_claim": [
+    "Actual fixed venue reader injection is owned by current UID/P6 runtime composition. Root must coordinate its exact source lease; no injected shape grants provenance.",
+    "Actual source of requested pre-dispatch fill cursor/window must be named from the native read owner; do not introduce a convenient now-minus-default boundary.",
+    "Choose this explicit audit companion versus a deliberately versioned plan-origin successor. Do not silently relax existing six-field format.",
+    "Native lifetime/cleanup for timed-out pre-dispatch reads must remain physically retained; no entry/TX1 after an unobserved read or newly donated stale result."
+  ],
+  "acceptance": "No source authored, no imports/tests/native performed. This is a proposal, not a Root ABI freeze, native receipt, phase acceptance or extra path lease."
+}

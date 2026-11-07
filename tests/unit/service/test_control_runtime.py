@@ -5,7 +5,11 @@ No Core1001, authenticated HUMAN, deployment or full service lifetime proof.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
+import platform
+import sys
 from collections.abc import Mapping
 from contextlib import ExitStack, closing, contextmanager
 from threading import Event, Thread
@@ -14,8 +18,9 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from tests.unit.control.support import START_NS, clock, consent, package
+from tests.unit.control.support import START_NS, RecordingAudit, clock, consent, package
 from tests.unit.service.test_app import settings_at
+from trader.config.keys import default_registry
 from trader.execution.ejournal import EmergencyJournal
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
@@ -29,8 +34,11 @@ from trader.sys.control.authority import (
 )
 from trader.sys.service.admin_wiring import StoreControlAudit
 from trader.sys.service.control_fallback import ControlFallback
+from trader.sys.service.control_fallback_codec import encode_note, initial
+from trader.sys.service.control_fallback_files import HEAD, LOG, ControlFiles
 from trader.sys.service.control_runtime import ControlRuntime
-from trader_domain.clock import ManualClock
+from trader_domain.canonical_json import canonical_bytes
+from trader_domain.clock import ManualClock, SystemClock
 from trader_domain.exec_journal import SinkFailureError
 
 if TYPE_CHECKING:
@@ -853,3 +861,190 @@ def test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_bl
             "consent_id": None,
             "at_utc_ns": at.now_utc_ns(),
         }
+
+
+def test_real_system_clock_default_16mib_prefix_and_stop_observation(  # noqa: PLR0915 -- One closed native measurement/cleanup record.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Raw native observation only; no read-budget, Root/CLOCK, issuer or phase approval."""
+    registry = default_registry()
+    prealloc = registry.resolve("exec.ejournal.prealloc_mb").default.value
+    spares = registry.resolve("exec.ejournal.spare_files").default.value
+    timeout = registry.resolve("exec.journal.db_timeout_ms").default.value
+    assert type(prealloc) is int
+    assert type(spares) is int
+    assert type(timeout) is int
+    assert prealloc == 16
+    directory = tmp_path / "real-clock-prefix16-DATA"
+    directory.mkdir(mode=0o700)
+    at = SystemClock()
+    metrics: dict[str, object] = {
+        "format": "p5.control-prefix.read-observation.v1",
+        "machine": platform.machine(),
+        "python": sys.version.split()[0],
+        "owner_uid": os.geteuid(),
+        "clock": type(at).__name__,
+        "capacity_bytes": prealloc * 1024 * 1024,
+        "spare_files": spares,
+        "declared_historical_rows": 2048,
+        "captured_product_timeout_ms": timeout,
+        "timeout_purpose": (
+            "original note post-fsync deadline includes its read, excludes mutex wait; "
+            "no prefix-only read deadline"
+        ),
+        "prefix_read_deadline_ns": None,
+        "setup_wait_ms": FUNCTIONAL_JOURNAL_WAIT_MS,
+        "history_loading": "PUBLIC DATA original codec batch, not per-note producer proof",
+        "software_approval": False,
+        "phase_accepted": False,
+    }
+    row_count = 2048
+
+    def load_public_history(owner: EmergencyJournal) -> None:
+        # Batch DATA setup avoids measuring quadratic per-note seeding work. The
+        # actual native LOG inode/length/custody is retained, and the ORIGINAL
+        # codec constructs every closed row and the original-format HEAD.
+        provisioned = ControlFallback.provision(
+            owner, RecordingAudit(), timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        provisioned.close()
+        files = ControlFiles(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        try:
+            with files._mutex, owner._mutex:
+                info = os.fstat(files._file)
+                head = initial(info.st_dev, info.st_ino, owner.capacity)
+                chunks: list[bytes] = []
+                end = 0
+                captured = at.now_utc_ns()
+                for index in range(row_count):
+                    row, raw = encode_note(
+                        head,
+                        "control.user_stop_trip",
+                        {"index": index, "at_utc_ns": captured},
+                        "TEST.DATA",
+                        captured,
+                    )
+                    chunks.append(raw)
+                    end += len(raw)
+                    head = {**head, "seq": row["seq"], "head": row["hash"], "end": end}
+                data = b"".join(chunks)
+                assert len(data) < owner.capacity
+                assert os.pwrite(files._file, data, 0) == len(data)
+                os.fsync(files._file)
+                anchor = canonical_bytes(head) + b"\n"
+                assert os.pwrite(files._anchor_fd, anchor, 0) == len(anchor)
+                os.ftruncate(files._anchor_fd, len(anchor))
+                os.fsync(files._anchor_fd)
+                files.directory.file_check(LOG, files._file)
+                files.directory.file_check(HEAD, files._anchor_fd)
+                assert os.fstat(files._file).st_size == owner.capacity
+                metrics["fixture_prefix_bytes"] = len(data)
+                metrics["fixture_prefix_sha256"] = hashlib.sha256(data).hexdigest()
+        finally:
+            files.close()
+
+    try:
+        started = at.monotonic_ns()
+        with closing(
+            EmergencyJournal(
+                directory,
+                "read16_DATA",
+                at,
+                owner_uid=os.geteuid(),
+                prealloc_mb=prealloc,
+                spare_files=spares,
+            )
+        ) as emergency:
+            metrics["EJ_construction_ns"] = at.monotonic_ns() - started
+            load_public_history(emergency)
+            started = at.monotonic_ns()
+            with closing(ControlFallback(emergency, timeout_ms=timeout)) as fallback:
+                metrics["fallback_construction_ns"] = at.monotonic_ns() - started
+                started = at.monotonic_ns()
+                prefix = fallback.prefix_snapshot()
+                metrics["snapshot_ns"] = at.monotonic_ns() - started
+                assert prefix["seq"] == row_count
+                assert prefix["capacity"] == prealloc * 1024 * 1024
+                started = at.monotonic_ns()
+                with fallback.prefix_guard(prefix):
+                    metrics["guard_entry_ns"] = at.monotonic_ns() - started
+                started = at.monotonic_ns()
+                assert fallback.prefix_suffix(prefix) == ()
+                metrics["suffix_ns"] = at.monotonic_ns() - started
+                metrics["before_prefix"] = dict(prefix)
+                entered = Event()
+                failures: list[Exception] = []
+                original_read = ControlFiles._read
+
+                def observed_read(self: ControlFiles, name: str, fd: int, maximum: int) -> bytes:
+                    # No delay and no substituted bytes; signal only a real LOG
+                    # read under the original prefix owner's actual mutex.
+                    if self is fallback._files and name == LOG:
+                        entered.set()
+                    return original_read(self, name, fd, maximum)
+
+                monkeypatch.setattr(ControlFiles, "_read", observed_read)
+
+                def reader() -> None:
+                    started = at.monotonic_ns()
+                    try:
+                        assert fallback.prefix_snapshot() == prefix
+                    except Exception as error:  # noqa: BLE001 -- Preserve real read failure.
+                        failures.append(error)
+                    finally:
+                        metrics["contended_snapshot_ns"] = at.monotonic_ns() - started
+
+                def stop() -> None:
+                    try:
+                        assert entered.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                        beginning = at.monotonic_ns()
+                        with fallback._files._mutex:
+                            acquired = at.monotonic_ns()
+                            metrics["stop_mutex_wait_ns"] = acquired - beginning
+                            try:
+                                fallback.note(
+                                    "control.emergency_mode",
+                                    {
+                                        "command": "STOP",
+                                        "run_id": "read16_DATA",
+                                        "lva_id": None,
+                                        "at_utc_ns": at.now_utc_ns(),
+                                    },
+                                    "TEST.DATA",
+                                )
+                                metrics["stop_durable_note_returned"] = True
+                            finally:
+                                ending = at.monotonic_ns()
+                                metrics["stop_original_note_io_ns"] = ending - acquired
+                                metrics["stop_total_ns"] = ending - beginning
+                    except Exception as error:  # noqa: BLE001 -- Refusal is data, never permission.
+                        metrics["stop_error"] = type(error).__name__ + ":" + str(error)
+                        failures.append(error)
+
+                observer, stopper = Thread(target=reader), Thread(target=stop)
+                stopper.start()
+                observer.start()
+                observer.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                stopper.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                assert not observer.is_alive()
+                assert not stopper.is_alive()
+                if failures:
+                    raise failures[0]  # noqa: TRY301 -- Re-raise the actual owned worker failure.
+                current = fallback.prefix_snapshot()
+                metrics["after_prefix"] = dict(current)
+                assert current["seq"] == row_count + 1
+                rows = fallback.control_rows()
+                assert len(rows) == row_count + 1
+                assert rows[-1][0] == "control.emergency_mode"
+                assert rows[-1][1]["command"] == "STOP"
+                metrics["structural_observation_complete"] = True
+    except Exception as error:  # Print original real failure before re-raising.
+        metrics["observation_error"] = type(error).__name__ + ":" + str(error)
+        raise
+    finally:
+        with capsys.disabled():
+            print(  # noqa: T201 -- Preserve the public actual timing record in original native raw output.
+                "PREFIX16M-OBSERVATION "
+                + json.dumps(metrics, sort_keys=True, separators=(",", ":")),
+                flush=True,
+            )

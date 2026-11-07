@@ -13,15 +13,21 @@ from pathlib import Path
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.config.support import row as configuration_row
 from tests.unit.risk.engine_support import entry_case, on_book
+from tests.unit.risk.fakes import FakeOperatingReader
+from tests.unit.risk.test_collector import _terms
 from tests.unit.risk.test_paper_native_inputs import native_source
 from tests.unit.service.test_app import settings_at
 from tests.unit.store.runtime_support import Background, HeldWriter, queued_jobs, wait_until
 from tests.unit.store.test_e4_paper import _DeclaredFinancialData
+from tests.unit.store.test_native_configuration import _seed_data
+from trader.admin.ctl.market_source import _make_configuration_reader
+from trader.config.keys import PAPER_FEE_MAKER_RATE
 from trader.config.settings import Settings
 from trader.risk.clock_source import OwnedClockConfig
 from trader.risk.engine import PreviewPacket, RiskEngine
-from trader.risk.inputs import CollectorUnavailable
+from trader.risk.inputs import CollectorUnavailable, RepositoryClock, RiskCollector
 from trader.risk.memory_store import (
     AdmissionStamp,
     EvaluationRequest,
@@ -42,7 +48,12 @@ from trader.risk.native_paper import (
     _make_native_paper_issuer,
     encode_paper_root,
 )
-from trader.risk.paper_config import PaperConfigurationUnavailable
+from trader.risk.paper_config import (
+    _CONFIGURATION_WORK_SEAL,
+    NativePaperConfigurationOwner,
+    NativePaperConfigurationWork,
+    PaperConfigurationUnavailable,
+)
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
@@ -54,6 +65,7 @@ from trader.store.writer_thread import WriterThread
 from trader.sys.service.paper_configuration import NativePaperConfiguration
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.clock import ClockOffsetPolicy, SystemClock
+from trader_domain.paper_config import PaperConfigAvailability
 from trader_domain.paper_financial import PaperFinancialPolicy, decode_financial
 from trader_domain.paper_ports import PaperTransition
 from trader_domain.risk_inputs import NativePaperSourceV2
@@ -164,6 +176,79 @@ def test_paper_runtime_owns_real_genesis_source_and_reaps_without_live_or_restor
             assert not paper.owner.closed  # Borrow ends; the original Store still owns disposal.
             with pytest.raises(InvalidCommit, match="unavailable"):
                 await owner.capture_source_async(snapshot.stamp)
+
+        asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("mode", ["cancel", "expire"])
+def test_configuration_actual_full_survives_observer_loss_without_active_permission(  # noqa: PLR0915 -- One original FULL/observer/physical-reap lifecycle.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str
+) -> None:
+    settings = settings_at(tmp_path / "settings")
+    with _existing_financial_store(settings) as (store, configured, policy, source):
+        assert type(configured.clock) is SystemClock
+        clock_config = replace(configured, time_source=_DeclaredPublicClock(configured.clock))
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(
+                settings, store, clock_config, financial_policy=policy, financial_source=source
+            )
+            owner = await _started(runtime)
+            await owner.clock_source().probe_once()
+            configuration = owner.paper_configuration(RiskBook.PAPER)
+            assert type(configuration) is NativePaperConfigurationOwner
+            paper = runtime._paper
+            assert type(paper) is PaperRepository
+            original_digest = owner._digest
+            before = owner.read(RiskBook.PAPER)
+            committed, release = _pause_actual_full(monkeypatch)
+            task = asyncio.create_task(configuration.activate_initial_async())
+            try:
+                assert await asyncio.to_thread(committed.wait, 10)
+                rows = await paper.owner.read_snapshot(
+                    lambda reader, _check: reader.query(
+                        "SELECT COUNT(*) FROM event_outbox "
+                        "WHERE kind='PAPER_CONFIGURATION_ACTIVATION_V1'"
+                    ),
+                    timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+                assert rows == [(1,)]
+                before_historical = configuration._historical
+                assert before_historical is None
+                owner.clock_source().invalidate()
+                restrictive = owner._capture_root().clock
+                assert restrictive.snapshot.invalidated
+                if mode == "cancel":
+                    task.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await task
+                else:
+                    with pytest.raises(TimeoutError):
+                        await task
+                assert runtime._job.pending
+                assert not _physical_reaped(runtime)
+                assert configuration.capture().availability is PaperConfigAvailability.CLOSED
+            finally:
+                release.set()
+                with pytest.raises(PaperConfigurationUnavailable):
+                    await runtime.close()
+                await asyncio.gather(task, return_exceptions=True)
+            assert _physical_reaped(runtime)
+            assert owner._closed
+            assert owner._digest == original_digest
+            assert owner.read(RiskBook.PAPER) == before
+            assert owner._capture_root().clock is restrictive
+            assert configuration._record is None
+            assert configuration._historical is not None
+            assert paper._configuration_publication is not None
+            assert (
+                configuration._historical.publication_id
+                == paper._configuration_publication.event_id
+            )
+            assert not configuration._works
+            assert not paper._configuration_commits
+            assert not paper._configuration_returns
+            assert configuration.capture().availability is PaperConfigAvailability.CLOSED
 
         asyncio.run(scenario())
 
@@ -1277,5 +1362,170 @@ def test_copied_runtime_cannot_donate_genuine_store_open_origin(tmp_path: Path) 
             finally:
                 await runtime.close()
             assert _physical_reaped(runtime)
+
+        asyncio.run(scenario())
+
+
+class _DeclaredPublicClock:
+    """Unsigned server-time DATA; original controller measures with the real SystemClock."""
+
+    def __init__(self, clock: SystemClock) -> None:
+        self.clock = clock
+
+    async def server_time_ms(self) -> int:
+        return self.clock.now_utc_ns() // 1_000_000 + 200
+
+
+def test_native_configuration_full_activation_and_same_task_source_read(  # noqa: PLR0915 -- One complete real owner/FULL/read/task/retirement lifecycle.
+    tmp_path: Path,
+) -> None:
+    settings = settings_at(tmp_path / "settings")
+    with _existing_financial_store(settings) as (store, configured, policy, source):
+        assert type(configured.clock) is SystemClock
+        clock_config = replace(configured, time_source=_DeclaredPublicClock(configured.clock))
+
+        async def scenario() -> None:  # noqa: PLR0915 -- Assertions share the same actual native lifetime and task.
+            runtime = NativePaperRuntime(
+                settings, store, clock_config, financial_policy=policy, financial_source=source
+            )
+            try:
+                owner = await _started(runtime)
+                configuration = owner.paper_configuration(RiskBook.PAPER)
+                assert type(configuration) is NativePaperConfigurationOwner
+                assert configuration.capture().availability is PaperConfigAvailability.UNAVAILABLE
+                await owner.clock_source().probe_once()
+                before = owner._capture_root()
+                view = await configuration.activate_initial_async()
+                assert view.availability is PaperConfigAvailability.ACTIVE
+                assert view.activation is not None
+                assert owner._capture_root() is before
+                paper = runtime._paper
+                assert type(paper) is PaperRepository
+                journal = paper._risk
+                assert journal is not None
+                digest = await asyncio.to_thread(paper.owner.call, journal.current_digest)
+                assert owner._digest == digest
+                publication = paper._configuration_publication
+                assert publication is not None
+                assert publication.event_id == view.publication_id
+                assert view.activation.origins.configuration_audit_sequence == 0
+                assert (
+                    view.activation.selection.maker_rate == policy.instruments[0].profile.maker_fee
+                )
+                assert (
+                    view.activation.selection.taker_rate == policy.instruments[0].profile.taker_fee
+                )
+                snapshot = owner.read(RiskBook.PAPER)
+                assert snapshot is not None
+                read = await owner.capture_source_async(snapshot.stamp)
+                assert read.reservation_ledger == snapshot.ledger
+                assert configuration.capture().availability is PaperConfigAvailability.ACTIVE
+                declared = entry_case()
+                collector = RiskCollector(
+                    owner,
+                    venues={},
+                    operating=FakeOperatingReader(),  # Explicit absent unrelated operating DATA.
+                    clock=RepositoryClock(owner),
+                    terms=_terms(declared[5]),
+                    offline_limits=declared[2],
+                )
+                selected_fee = collector._fee_model(RiskBook.PAPER)
+                assert selected_fee == (
+                    view.activation.selection,
+                    view.activation.final_time.activation_utc_ns,
+                )
+                configuration_reader = _make_configuration_reader()
+                actual_method, actual_settings = configuration_reader(
+                    owner, before, RiskBook.PAPER, None, None
+                )
+                assert configuration._record is not None
+                loaded = runtime._configuration_load
+                assert type(loaded) is NativePaperConfiguration
+                assert actual_method is configuration._record.activation.risk_selection.method
+                assert actual_settings is loaded._origin.settings
+                assert not configuration._works
+                assert not paper._configuration_commits
+                assert not paper._configuration_returns
+                assert not paper._configuration_read_scopes
+                assert owner._capture_root() is before
+
+                async def foreign_capture() -> PaperConfigAvailability:
+                    assert collector._fee_model(RiskBook.PAPER) is None
+                    return configuration.capture().availability
+
+                assert (
+                    await asyncio.create_task(foreign_capture())
+                    is PaperConfigAvailability.UNAVAILABLE
+                )
+
+                async def own_read() -> PaperConfigAvailability:
+                    await owner.capture_source_async(snapshot.stamp)
+                    return configuration.capture().availability
+
+                child = asyncio.create_task(own_read())
+                child_ref = weakref.ref(child)
+                assert await child is PaperConfigAvailability.ACTIVE
+                del child
+                await asyncio.sleep(0)
+                gc.collect()
+                assert child_ref() is None
+                assert len(configuration._observations) == 1
+                unissued = NativePaperConfigurationWork(
+                    configuration, seal=_CONFIGURATION_WORK_SEAL
+                )
+                with pytest.raises(PaperConfigurationUnavailable, match="was not issued"):
+                    owner._store.publish(unissued)
+                assert paper._configuration_publication is publication
+                assert not configuration._works
+                current_task = asyncio.current_task()
+                assert current_task is not None
+                original_observation = configuration._observations[current_task]
+                await asyncio.to_thread(
+                    wait_until,
+                    lambda: configured.clock.monotonic_ns() >= original_observation.deadline_ns,
+                )
+                assert configuration.capture().availability is PaperConfigAvailability.UNAVAILABLE
+                refreshed = await owner.capture_source_async(snapshot.stamp)
+                assert refreshed.economic_source == read.economic_source
+                assert refreshed.reservation_ledger == snapshot.ledger
+                assert configuration.capture().availability is PaperConfigAvailability.ACTIVE
+
+                def unrelated_audit(actual_owner: WriterThread, writer: WriterConnection) -> None:
+                    assert actual_owner is loaded._origin.owner
+                    AuditLog(writer, store.clock).append(
+                        "CONFIGURATION_UNRELATED_FIXTURE_DATA",
+                        {"purpose": "audit prefix growth is not a configuration change"},
+                        AuditContext("SYSTEM", "test"),
+                    )
+
+                await asyncio.to_thread(store.startup_call, unrelated_audit)
+                await owner.capture_source_async(snapshot.stamp)
+                assert configuration.capture().availability is PaperConfigAvailability.ACTIVE
+                changed = configuration_row(
+                    PAPER_FEE_MAKER_RATE,
+                    '"0.0003"',
+                    rationale="declared audited DATA only; no authenticated HUMAN ingress",
+                    evidence_refs=("fixture:native-configuration-generation",),
+                )
+
+                def changed_configuration(
+                    actual_owner: WriterThread, writer: WriterConnection
+                ) -> None:
+                    assert actual_owner is loaded._origin.owner
+                    _seed_data(writer, changed, store.clock)
+
+                await asyncio.to_thread(store.startup_call, changed_configuration)
+                after_change = await owner.capture_source_async(snapshot.stamp)
+                assert after_change.economic_source == read.economic_source
+                assert after_change.reservation_ledger == snapshot.ledger
+                assert not owner._closed
+                assert configuration.capture().availability is PaperConfigAvailability.UNAVAILABLE
+                assert collector._fee_model(RiskBook.PAPER) is None
+                with pytest.raises(PaperConfigurationUnavailable):
+                    configuration_reader(owner, before, RiskBook.PAPER, None, None)
+                owner.close()
+                assert configuration.capture().availability is PaperConfigAvailability.CLOSED
+            finally:
+                await runtime.close()
 
         asyncio.run(scenario())

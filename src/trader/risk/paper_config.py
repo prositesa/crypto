@@ -98,6 +98,7 @@ from trader_domain.risk_inputs import FeeRates, NativePaperSourceV2
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_limits import LIMIT_FAMILIES, FamilyLimits, RiskLimitSet, RiskMethod
 from trader_domain.risk_ports import RiskStoreError
+from trader_domain.risk_replay import DecisionContextV3
 from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 from trader_domain.virtual_account import (
     VirtualAccountConfig,
@@ -110,7 +111,7 @@ if TYPE_CHECKING:
     from typing import Concatenate
 
     from trader.risk.memory_store import MemoryRiskRepository, _Book, _OwnedClock, _Root
-    from trader.risk.native_paper import NativePaperRiskRepository
+    from trader.risk.native_paper import NativePaperRiskRepository, NativePaperWork
     from trader.risk.paper_guard import _GuardState
     from trader.risk.virtual_account import VirtualGenesisReceipt, _OwnedVirtual
     from trader_domain.clock import Clock
@@ -2477,7 +2478,10 @@ class NativePaperConfigurationOwner:
             canonical_bytes(paper_fee_selection_record(activation.selection)),
             canonical_bytes(native_paper_risk_selection_record(activation.risk_selection)),
         )
-        if actual != self._inputs:
+        if (
+            actual != self._inputs
+            or native_paper_configuration_bytes(record.activation) != record.raw
+        ):
             raise PaperConfigurationUnavailable(
                 "native activation differs from its original loader"
             )
@@ -2531,6 +2535,7 @@ class NativePaperConfigurationOwner:
             if result.work is not work or result.capture is not work._capture:  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
                 raise PaperConfigurationUnavailable("native configuration result identity changed")  # noqa: TRY301 -- Concrete original owner/closed work boundary; original algorithms retained.
             record = result.record
+            self._match_record(record)
             self._record = self._historical = record
             self._epoch = record
             repository._configuration = record  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
@@ -2604,6 +2609,60 @@ class NativePaperConfigurationOwner:
         task = asyncio.current_task()
         if task is not None:
             self._observations.pop(task, None)
+
+    def check_executable(self, work: NativePaperWork) -> None:
+        """Match the actual issued decision to its original same-task configuration read."""
+        from trader.risk.memory_store import _replayed_context  # noqa: PLC0415 -- Original anchored replay validator.
+
+        self._current()
+        work._issued()  # noqa: SLF001 -- Actual registered decision, not caller context DATA.
+        observed = self._observations.get(work._task)  # noqa: SLF001
+        record = self._record
+        clock = self._repository._store._clock  # noqa: SLF001 -- Original actual native backend clock.
+        if (
+            type(clock) is not SystemClock
+            or observed is None
+            or record is None
+            or observed.record is not record
+            or observed.root is not work._before  # noqa: SLF001
+            or observed.epoch is not self._epoch
+            or _NATIVE_MONOTONIC(clock) >= observed.deadline_ns
+        ):
+            raise PaperConfigurationUnavailable("native executable configuration read unavailable")
+        unit = work.unit()
+        self._match_record(record)
+        if unit.context is None or not unit.records:
+            raise PaperConfigurationUnavailable("native executable original context unavailable")
+        context = _replayed_context(unit.context, unit.records[-1], unit.answer)
+        if type(context) is not DecisionContextV3:
+            raise PaperConfigurationUnavailable(
+                "native executable requires its original v3 context"
+            )
+        policy = context.evaluation_policy()
+        selected = record.activation.risk_selection
+        controls = selected.controls
+        gate = policy.gate_policy
+        if gate is None or policy.book_terms is None:
+            raise PaperConfigurationUnavailable("native executable configured controls unavailable")
+        pairs = (
+            (context.payload.decision.limits, selected.configured_limits),
+            (policy.method, selected.method),
+            (policy.intent_ttl_ns, controls.intent_ttl_ns),
+            (policy.verdict_max_age_ns, controls.execution_verdict_max_age_ns),
+            (policy.max_guard_age_ns, controls.facts_max_age_ns),
+            (policy.authority_margin_ns, controls.authority_margin_ns),
+            (policy.fence_margin, controls.fence_margin),
+            (policy.book_terms.max_account_age_ns, controls.account_max_age_ns),
+            (gate.instrument_max_age_ns, controls.instrument_max_age_ns),
+            (gate.depth_snapshot_max_age_ns, controls.depth_snapshot_max_age_ns),
+            (policy.funding_intervals, selected.method.funding_intervals),
+        )
+        if any(not _same_context_risk_value(actual, expected) for actual, expected in pairs):
+            raise PaperConfigurationUnavailable("native executable changes original configuration")
+        if context.payload.paper_fee_model != paper_fee_model_record(
+            record.activation.selection, record.activation.final_time.activation_utc_ns
+        ):
+            raise PaperConfigurationUnavailable("native executable changes original fee activation")
 
     def fee_rates(self, key: InstrumentKey) -> FeeRates | None:
         view = self.capture()

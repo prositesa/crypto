@@ -112,7 +112,7 @@ from trader_domain.paper_ports import (
 )
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_inputs import NativePaperSource
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_records import JsonObject, JsonValue, canonical_json, plain_object
 from trader_domain.venue_models import VenueOrder, VenueScope
 
@@ -684,9 +684,9 @@ class PaperRepository:
     def _publish_native_decision(  # noqa: C901, PLR0915 -- Concrete original owner/closed work boundary; original algorithms retained.
         self, work: NativePaperWork | NativePaperConfigurationWork
     ) -> NativePaperOperationResult:
+        """Calculate, append original risk records and STEP in ONE original FULL unit."""
         if type(work) is NativePaperConfigurationWork:
             return self._publish_native_configuration(work)
-        """Calculate, append original risk records and STEP in ONE original FULL unit."""
         if (
             type(work) is not NativePaperWork
             or work._owner is not self._native_owner  # noqa: SLF001 -- Exact original native owner/work custody.
@@ -696,8 +696,27 @@ class PaperRepository:
         work.check(caller=False)
         self._verify_native_owner()
         owner, financial, clock = self.owner, self.financial, self.owner.clock
+        configured = work._owner.paper_configuration(RiskBook.PAPER)  # noqa: SLF001 -- Actual original native configuration owner.
+        executable = False
+        if work._kind is NativePaperWorkKind.DECISION:  # noqa: SLF001
+            unit = work.unit()
+            executable = (
+                work._owner.lookup(unit.request) is None  # noqa: SLF001 -- Original exact request/duplicate algorithm; no new publication for a duplicate.
+                and unit.answer.verdict.effect is IntentEffect.RISK_INCREASING
+                and (
+                    unit.answer.approval is not None or unit.answer.protection_approval is not None
+                )
+            )
+        if executable:
+            if type(configured) is not NativePaperConfigurationOwner:
+                raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
+            deadline = work._deadline_ns  # noqa: SLF001
+            if deadline is None:
+                raise RepositoryError("PAPER_NATIVE_CONFIGURATION_HORIZON_REQUIRED")
+            configured.check_generation(deadline_ns=deadline)
+            configured.check_executable(work)
 
-        def publish(writer: WriterConnection) -> NativePaperCalculation:
+        def publish(writer: WriterConnection) -> NativePaperCalculation:  # noqa: C901, PLR0912 -- Original FULL body with explicit native configuration refusal; no algorithm move.
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
                 raise RepositoryError("PAPER_NATIVE_ORIGINAL_COMMITTED_WRITER_REQUIRED")
             before = self._fingerprint(writer)
@@ -759,6 +778,10 @@ class PaperRepository:
                 )
                 with writer.transaction():
                     work.check(caller=False)
+                    if executable:
+                        if type(configured) is not NativePaperConfigurationOwner:
+                            raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
+                        configured.check_executable(work)
                     captured = work._capture  # noqa: SLF001 -- Original issued work/Store receipt custody.
                     if (
                         self._fingerprint(writer) != before
@@ -791,6 +814,14 @@ class PaperRepository:
         # Only return from the original Writer call establishes physical completion.
         self._native_returns[work] = result
         work._physical_result = result  # noqa: SLF001 -- Exact original native owner/work custody.
+        if executable:
+            if type(configured) is not NativePaperConfigurationOwner:
+                raise RepositoryError("PAPER_NATIVE_ACTIVE_CONFIGURATION_REQUIRED")
+            deadline = work._deadline_ns  # noqa: SLF001
+            if deadline is None:
+                raise RepositoryError("PAPER_NATIVE_CONFIGURATION_HORIZON_REQUIRED")
+            configured.check_generation(deadline_ns=deadline)
+            work.check(caller=False)
         return result
 
     def _capture_native_work(self, work: NativePaperWork) -> NativePaperSourceV2:

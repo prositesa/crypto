@@ -1124,6 +1124,97 @@ def test_native_query_fill_causal_join_refuses_individually_audited_inconsistent
         assert current.risk.durable.repository.financial_snapshot() == financial
 
 
+def test_original_source_early_reception_survives_discard_before_later_query_commit(  # noqa: PLR0915 -- One original Source capture/physical flush/retirement then actual SQL consumer trace.
+    tmp_path: Path,
+) -> None:
+    """Original Source capture/flush and SQL consumer, with synthetic native read DATA.
+
+    A bound real Source admits its original reception on its original task, then
+    retires that observation without any financial publication. A later genuine
+    OMS SQL transaction carries its own exact later reception. Neither metadata
+    path grants an actual full Source pass, exchange read or LIVE permission.
+    """
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with query_oms.query_rig(directory) as current:
+        runtime = current.risk.runtime
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        profile = NativeImageChannelProfile(settings, runtime.clock)
+        opener = NativeReadOpener(runtime.clock, profile_source=profile, purpose="gate.read")
+        gate = SboxGateReader(opener, runtime.clock)
+        recon, account = _recon_binding_fixture(current, settings, source, gate)
+        source.bind_recon(recon, account, settings=settings)
+        repository = source._native
+        quantity = current.record.quantity
+        assert quantity is not None
+        early_prepared, fills = query_oms.prepare(
+            current, OrderStatus.PARTIALLY_FILLED, filled=quantity / 2
+        )
+        packet = early_prepared.prepared.data.read.segments[0]
+        assert packet.fills is not None
+        result = packet.fills.result
+        financial = current.risk.durable.repository.financial_snapshot()
+
+        async def scenario() -> int:
+            await source.start(settings)
+            task = asyncio.current_task()
+            assert task is not None
+            recon._pass_task = cast("asyncio.Task[object]", task)
+            try:
+                reader = next(iter(recon._reads.values()))
+                receipt = source.capture_fills(reader, result)
+                flush = source._reception_flush_task
+                assert flush is not None
+                await asyncio.shield(flush)
+                assert receipt in source._reception_recorded
+                assert source._reception_pending == []
+                # This original observation is discarded. No capture_pass,
+                # financial transaction or account adoption was performed.
+                registered = tuple(item for item in source._reception_recorded if item is receipt)
+                assert len(registered) == 1
+                received = registered[0].received_mono_ns
+                assert current.risk.durable.repository.financial_snapshot() == financial
+                return received
+            finally:
+                recon._pass_task = None
+                await source.quiesce()
+                await opener.close()
+                await profile.close()
+
+        early_received = asyncio.run(scenario())
+        # The actual native metadata outlives its Source observer/service.
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        later, _ = query_oms.prepare(
+            current,
+            OrderStatus.PARTIALLY_FILLED,
+            filled=quantity / 2,
+            existing_fills=fills,
+        )
+        later_receipt = later._receptions[0]
+        assert early_received < later_receipt.received_mono_ns
+        repository._record_query_receptions_owned(
+            current.record.scope.book, current.record.scope.venue_id, later._receptions
+        )
+        query_oms.commit(current, later)
+        digest = current.risk.durable.repository._digest
+        before = db_state(current)
+        observation = repository._fill_observation_owned(current.record.key, digest)
+        assert observation.first_received_mono_ns == early_received
+        assert observation.first_received_mono_ns < later_receipt.received_mono_ns
+        assert observation.first_reception_boot_id == current.machine.boot_id
+        assert observation.first_evidence == later.prepared.data.orders[0].evidence
+        assert db_state(current) == before
+
+
 def test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_identity(
     tmp_path: Path,
 ) -> None:

@@ -468,9 +468,10 @@ class RunQueueWait:
 @pytest.mark.usefixtures("earlier_garbage_collected")
 def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load() -> None:
     """A hold is the wall time between two yields less the run-queue wait inside it (TRAIN6D
-    leg B, a loaded laptop: one 9.1 ms interval among 0.3 ms ones was the OS preempting the
-    thread, not decoding). Everything else counts: the CPU work, and a wait made with the GIL
-    held, sleeping, blocked or faulting."""
+    leg B, a loaded laptop: one 9.1 ms interval among 0.3 ms ones matched the run-queue-wait
+    signature of the diagnosis; host steal, which WSL2 does not report, cannot be ruled out for
+    that one interval, so full gates run on a quiet laptop). Everything else counts: the CPU
+    work, and a wait made with the GIL held, sleeping, blocked or faulting."""
     data = bench.exchange_info_document()
     waits = RunQueueWait()
     held: list[int] = []

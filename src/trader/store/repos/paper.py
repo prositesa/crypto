@@ -54,6 +54,7 @@ from trader.store.repos.base import (
 from trader.store.repos.events import Outbox, OutboxEvent, read_events
 from trader.store.repos.models import PaperFillRow, PaperOrderRow
 from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND, PaperFinancialRepository
+from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_machine import EvidenceSource
@@ -358,6 +359,8 @@ class PaperRepository:
                     self._transition_event(event)
                 elif event.kind == FINANCIAL_EVENT_KIND and self.financial is not None:
                     self._financial_event(writer, event)
+                elif event.kind == PAPER_RISK_EVENT_KIND:
+                    raise AuditIntegrityError("PAPER_NATIVE_RISK_OWNER_NOT_BOUND")
                 self._after = event.sequence
         if self.financial is not None and self._unpublished:
             raise AuditIntegrityError("PAPER_FINANCIAL_NATIVE_HISTORY_NOT_FULLY_PUBLISHED")

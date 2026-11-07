@@ -5,13 +5,18 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - pytest fixture registration
 from trader.admin.audit.audit import AuditContext
+from trader.store.audit_db import AuditIntegrityError, AuditLog
+from trader.store.connection import WriterConnection
 from trader.store.migrate import paper_database_settings
-from trader.store.repos.base import Repository, RepositoryError
+from trader.store.repos.base import Repository, RepositoryError, outbox_pending
 from trader.store.repos.models import PaperOrderRow
+from trader.store.repos.paper import PaperRepository
+from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND
 from trader.store.writer_thread import WriterThread
-from trader_domain.clock import ManualClock
+from trader_domain.clock import ManualClock, SystemClock
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import VenueId
@@ -66,3 +71,35 @@ def test_paper_table_cannot_enter_core_even_with_native_paper_row(owner: WriterT
     with pytest.raises(RepositoryError, match="DATABASE_HOME"):
         repository.insert(order(), event_kind="ORDER_SUBMITTED")
     assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log")) == [(0,)]
+
+
+def test_uninstalled_paper_reader_does_not_ignore_actual_combined_risk_event(
+    data_dir: Path,
+) -> None:
+    clock = SystemClock()
+    owner = WriterThread(
+        paper_database_settings(data_dir, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
+    try:
+        repository = PaperRepository(owner)
+
+        def append(writer: WriterConnection) -> None:
+            context = AuditContext("SYSTEM", "public.test.uninstalled", RiskBook.PAPER)
+            payload = {"public": "DATA_NOT_AN_INSTALLED_ISSUER"}
+            with writer.transaction():
+                audit = AuditLog(writer, clock).append_pending("PUBLIC_DATA", payload, context)
+                outbox_pending(
+                    writer, clock, context, PAPER_RISK_EVENT_KIND, payload, audit.sequence
+                )
+
+        owner.call(append, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        before = owner.call(lambda writer: AuditLog(writer, clock).verify())
+        with pytest.raises(AuditIntegrityError, match="PAPER_NATIVE_RISK_OWNER_NOT_BOUND"):
+            repository.financial_cut()
+        assert owner.call(lambda writer: AuditLog(writer, clock).verify()) == before
+        assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM event_outbox")) == [
+            (1,)
+        ]
+        assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM paper_order")) == [(0,)]
+    finally:
+        owner.close()

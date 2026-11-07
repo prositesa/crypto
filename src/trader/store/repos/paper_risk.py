@@ -5,13 +5,22 @@ native predecessor, risk records and original economic publication independently
 No venue transition, approval or durability is inferred from a parsed payload.
 """
 
+from dataclasses import dataclass
 from hashlib import sha256
 from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, model_validator
 
+from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+from trader.store.connection import WriterConnection
+from trader.store.migrate import require_full
+from trader.store.repos.base import RepositoryConflictError, RepositoryError, outbox_pending
+from trader.store.repos.events import OutboxEvent, read_events
+from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND
+from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_journal import DispatchRecord
+from trader_domain.paper_financial import PaperFinancialCut, encode_financial
 from trader_domain.risk_intent import RiskBook
 
 PAPER_RISK_EVENT_KIND = "PAPER_RISK_PUBLICATION_V1"
@@ -92,3 +101,122 @@ class PaperRiskEvent(BaseModel):
         if value.to_bytes() != data:
             raise ValueError("PAPER_RISK_EVENT_CANONICAL_BYTES_REQUIRED")
         return value
+
+
+@dataclass(frozen=True, slots=True)
+class PaperRiskPublication:
+    """Actual audited coordinates; financial/risk replay is independently required."""
+
+    event_id: str
+    audit_sequence: int
+    value: PaperRiskEvent
+
+
+class PaperRiskRepository:
+    """Pending writes on the original FULL owner, without an independent commit."""
+
+    def __init__(self, owner: WriterThread) -> None:
+        if type(owner) is not WriterThread or owner.settings.path.name != "paper.db":
+            raise RepositoryError("PAPER_RISK_ORIGINAL_WRITER_REQUIRED")
+        self.owner = owner
+        self.context = AuditContext("SYSTEM", "paper.risk", RiskBook.PAPER)
+
+    def _home(self, writer: WriterConnection) -> None:
+        if not self.owner.audit_connection_is_owned(writer):
+            raise RepositoryError("PAPER_RISK_NATIVE_WRITER_REQUIRED")
+        require_full(writer)
+        if writer.settings.path.name != "paper.db":
+            raise RepositoryError("PAPER_RISK_DATABASE_HOME_REFUSED")
+
+    @staticmethod
+    def _event(writer: WriterConnection, event_id: str) -> OutboxEvent:
+        rows = writer.query("SELECT seq FROM event_outbox WHERE event_id=?", (event_id,))
+        if len(rows) != 1 or type(rows[0][0]) is not int:
+            raise AuditIntegrityError("PAPER_RISK_REFERENCED_EVENT_MISSING")
+        events = read_events(writer, after=rows[0][0] - 1, limit=1)
+        if len(events) != 1 or events[0].event_id != event_id:
+            raise AuditIntegrityError("PAPER_RISK_REFERENCED_EVENT_CHANGED")
+        return events[0]
+
+    def _economic(
+        self, writer: WriterConnection, value: PaperRiskEvent, cut: PaperFinancialCut
+    ) -> OutboxEvent:
+        event = self._event(writer, value.economic_event_id)
+        raw = encode_financial(cut)
+        if (
+            event.kind != FINANCIAL_EVENT_KIND
+            or event.audit_sequence != value.economic_audit_sequence
+            or event.payload.get("cut_json") != raw.decode("ascii")
+            or event.payload.get("cut_sha256") != value.economic_cut_sha256
+            or sha256(raw).hexdigest() != value.economic_cut_sha256
+            or event.payload.get("policy_sha256") != value.policy_sha256
+            or cut.policy_sha256 != value.policy_sha256
+        ):
+            raise AuditIntegrityError("PAPER_RISK_ORIGINAL_ECONOMIC_EVENT_CHANGED")
+        return event
+
+    def verify(
+        self,
+        writer: WriterConnection,
+        event: OutboxEvent,
+        cut: PaperFinancialCut,
+        previous: PaperRiskPublication | None,
+    ) -> PaperRiskPublication:
+        """Bind one actual outbox row; the native owner must replay its risk body."""
+        self._home(writer)
+        actual = self._event(writer, event.event_id)
+        if actual != event or actual.kind != PAPER_RISK_EVENT_KIND:
+            raise AuditIntegrityError("PAPER_RISK_OUTBOX_EVENT_CHANGED")
+        value = PaperRiskEvent.from_bytes(canonical_bytes(actual.payload))
+        parent = None if previous is None else previous.event_id
+        if value.parent_publication_id != parent:
+            raise AuditIntegrityError("PAPER_RISK_PUBLICATION_PARENT_CHANGED")
+        previous_rows = writer.query(
+            "SELECT event_id FROM event_outbox WHERE kind=? AND seq<? ORDER BY seq DESC LIMIT 1",
+            (PAPER_RISK_EVENT_KIND, actual.sequence),
+        )
+        previous_id = None if not previous_rows else previous_rows[0][0]
+        if parent != previous_id:
+            raise AuditIntegrityError("PAPER_RISK_PUBLICATION_HISTORY_SKIPPED")
+        if previous is not None:
+            prior_event = self._event(writer, previous.event_id)
+            if (
+                prior_event.kind != PAPER_RISK_EVENT_KIND
+                or prior_event.audit_sequence != previous.audit_sequence
+                or PaperRiskEvent.from_bytes(canonical_bytes(prior_event.payload)) != previous.value
+            ):
+                raise AuditIntegrityError("PAPER_RISK_PUBLICATION_PREDECESSOR_CHANGED")
+        economic = self._economic(writer, value, cut)
+        if economic.sequence >= actual.sequence or any(
+            sequence >= actual.audit_sequence for sequence in value.risk_audit_sequences
+        ):
+            raise AuditIntegrityError("PAPER_RISK_PUBLICATION_ORDER_CHANGED")
+        if AuditLog(writer, self.owner.clock).payload(actual.audit_sequence) != actual.payload:
+            raise AuditIntegrityError("PAPER_RISK_AUDIT_PAYLOAD_CHANGED")
+        return PaperRiskPublication(actual.event_id, actual.audit_sequence, value)
+
+    def publish_pending(
+        self, writer: WriterConnection, value: PaperRiskEvent, cut: PaperFinancialCut
+    ) -> str:
+        """Append in the caller's original transaction; never install a runtime root."""
+        self._home(writer)
+        if not writer.transaction_active:
+            raise RepositoryError("PAPER_RISK_CALLER_FULL_TRANSACTION_REQUIRED")
+        checked = PaperRiskEvent.from_bytes(value.to_bytes())
+        rows = writer.query(
+            "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq DESC LIMIT 1",
+            (PAPER_RISK_EVENT_KIND,),
+        )
+        parent = None if not rows else rows[0][0]
+        if checked.parent_publication_id != parent:
+            raise RepositoryConflictError("PAPER_RISK_PUBLICATION_CAS_CHANGED")
+        self._economic(writer, checked, cut)
+        payload = loads_strict(checked.to_bytes())
+        audit = AuditLog(writer, self.owner.clock).append_pending(
+            "PAPER_RISK_PUBLICATION", payload, self.context
+        )
+        if any(sequence >= audit.sequence for sequence in checked.risk_audit_sequences):
+            raise AuditIntegrityError("PAPER_RISK_RECORD_ORDER_CHANGED")
+        return outbox_pending(
+            writer, self.owner.clock, self.context, PAPER_RISK_EVENT_KIND, payload, audit.sequence
+        )

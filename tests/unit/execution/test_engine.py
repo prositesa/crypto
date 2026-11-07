@@ -74,7 +74,7 @@ from trader_domain.exec_machine import (
     apply_evidence,
 )
 from trader_domain.exec_plan import DispatchPlan, PlanFacts, plan_dispatch
-from trader_domain.guard_wire import WriteRequest, decode, encode
+from trader_domain.guard_wire import GateOrigin, WriteRequest, decode, encode
 from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
@@ -1184,3 +1184,86 @@ def test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_of
                             await closing
 
         asyncio.run(run())
+
+
+@pytest.mark.parametrize("fault", ["none", "changed", "raises"])
+def test_final_plan_observer_sees_actual_shaped_request_and_never_commits(
+    tmp_path: Path, fault: str
+) -> None:
+    """Observation DATA only; the original Engine still owns every admission/write door."""
+    with engine_rig(tmp_path) as current:
+        captured: list[tuple[InstrumentRiskSpec, PlanFacts]] = []
+        observed: list[tuple[ExecEngine, OrderRequest, DispatchRecord]] = []
+        failure = RuntimeError("DECLARED_PLAN_OBSERVER_FAILURE")
+
+        class ObservedPlans(Plans):
+            async def inputs(
+                self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int
+            ) -> tuple[InstrumentRiskSpec, PlanFacts] | None:
+                result = await super().inputs(approved, key, deadline_ns=deadline_ns)
+                assert result is not None
+                captured.append(result)
+                return result
+
+            def retain_dispatch(
+                self,
+                engine: ExecEngine,
+                approved: ApprovedOrderIntent,
+                spec: InstrumentRiskSpec,
+                facts: PlanFacts,
+                request: OrderRequest,
+                record: DispatchRecord,
+            ) -> None:
+                assert approved is current.approved
+                assert spec is captured[0][0]
+                assert facts is captured[0][1]
+                assert engine._plans is self
+                wire = decode(WriteRequest, record.canonical_request)
+                assert record.request_hash == frame_sha256(wire)
+                assert wire.envelope == request.envelope
+                assert wire.client_id == request.client_id == record.client_id
+                assert record.quantity == request.quantity
+                observed.append((engine, request, record))
+                if fault == "raises":
+                    raise failure
+
+        plans = ObservedPlans()
+        current.plans = plans
+        engine = current.engine()
+        key = DispatchKey(current.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+
+        async def shape(
+            request: OrderRequest,
+            spec: InstrumentRiskSpec,
+            facts: PlanFacts,
+        ) -> tuple[OrderRequest, tuple[()]]:
+            assert spec is captured[0][0]
+            assert facts is captured[0][1]
+            await asyncio.sleep(0)
+            if fault == "changed":
+                engine._plans = Plans()
+            return request, ()
+
+        async def run() -> None:
+            if fault == "changed":
+                with pytest.raises(ExecEngineError, match="PLAN_OWNER_CHANGED"):
+                    await engine._stored(GateOrigin.MANUAL, current.approved, key, DEADLINE, shape)
+                assert observed == []
+            elif fault == "raises":
+                with pytest.raises(RuntimeError) as caught:
+                    await engine._stored(GateOrigin.MANUAL, current.approved, key, DEADLINE, shape)
+                assert caught.value is failure
+                assert len(observed) == 1
+            else:
+                result = await engine._stored(
+                    GateOrigin.MANUAL, current.approved, key, DEADLINE, shape
+                )
+                assert not isinstance(result, RiskCode)
+                assert observed == [(engine, result.request, result.record)]
+                assert observed[0][1] is result.request
+                assert observed[0][2] is result.record
+
+        asyncio.run(run())
+        assert current.stored() is None
+        assert current.admission.committed == []
+        assert current.gate.calls == []

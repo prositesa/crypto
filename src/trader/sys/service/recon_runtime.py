@@ -195,6 +195,8 @@ class _NativeLocalResult:
 class _NativeLocalObservation:
     physical: _NativeLocalResult
     task: asyncio.Task[object]
+    account: object
+    retained_account: object
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -1384,7 +1386,13 @@ class NativeLocalStateSource:
                     or task is None
                 ):
                     raise NativeReconHeldError("RECON_NATIVE_LOCAL_RESULT_CHANGED")  # noqa: TRY301 -- Only the actual owned result can enter this pass.
-                self._local_observation = _NativeLocalObservation(physical, task)
+                account = self._account
+                self._local_observation = _NativeLocalObservation(
+                    physical,
+                    task,
+                    None if account is None else account._held.get((self._book, self._venue)),
+                    None if account is None else account._last.get(self._book),
+                )
                 return result
         except BaseException:
             self._observation_failed = True
@@ -1527,6 +1535,15 @@ class NativeLocalStateSource:
         self._check()
         recon, observation, task = self._recon, self._local_observation, asyncio.current_task()
         if (
+            observation is not None
+            and self._account is not None
+            and (
+                self._account._held.get((self._book, self._venue)) is not observation.account
+                or self._account._last.get(self._book) is not observation.retained_account
+            )
+        ):
+            raise NativeReconHeldError("RECON_CAPTURED_ACCOUNT_PREDECESSOR_CHANGED")
+        if (
             recon is None
             or observation is None
             or task is None
@@ -1563,8 +1580,8 @@ class NativeLocalStateSource:
             read,
             compared,
             targets,
-            self._account._held.get((self._book, self._venue)),
-            self._account._last.get(self._book),
+            observation.account,
+            observation.retained_account,
         )
 
     def retire_pass(self) -> None:

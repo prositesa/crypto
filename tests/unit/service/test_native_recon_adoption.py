@@ -52,7 +52,13 @@ from trader_domain.exec_publication import (
     ReconPublicationData,
     _issue_prepared_recon,
 )
-from trader_domain.recon_model import ReadSet, ReconLocalState, ReconPolicy, compare
+from trader_domain.recon_model import (
+    AccountProjection,
+    ReadSet,
+    ReconLocalState,
+    ReconPolicy,
+    compare,
+)
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import empty_ledger
 from trader_domain.venues import VenueId
@@ -1592,3 +1598,82 @@ def test_native_pass_capture_refuses_local_and_read_data_without_actual_owned_ob
             assert current.risk.durable.repository.financial_snapshot() == financial
         finally:
             source.close()
+
+
+@pytest.mark.parametrize("withdrawal", ["replace", "forget"])
+def test_native_pass_retains_account_predecessor_before_remote_read_awaits(
+    tmp_path: Path, withdrawal: str
+) -> None:
+    """Actual unavailable-account custody; no healthy account or read is donated."""
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with machine_rig(directory) as current:
+        runtime, scope = current.risk.runtime, current.record.scope
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=scope.book,
+            venue_id=scope.venue_id,
+        )
+        profile = NativeImageChannelProfile(settings, runtime.clock)
+        opener = NativeReadOpener(runtime.clock, profile_source=profile, purpose="gate.read")
+        gate = SboxGateReader(opener, runtime.clock)
+        recon, account = _recon_binding_fixture(current, settings, source, gate)
+        source.bind_recon(recon, account, settings=settings)
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+
+        async def scenario() -> None:
+            await source.start(settings)
+            try:
+                account.update(
+                    scope.book,
+                    scope.venue_id,
+                    AccountProjection(None, ("UNAVAILABLE",)),
+                    runtime.clock.monotonic_ns(),
+                )
+                local = await source.read_local_state()
+                observed = source._local_observation
+                assert observed is not None
+                held = account._held[(scope.book, scope.venue_id)]
+                assert observed.account is held
+                assert account.account(scope.book, scope.venue_id) is None
+                if withdrawal == "forget":
+                    account.forget(scope.book, scope.venue_id)
+                else:
+                    account.update(
+                        scope.book,
+                        scope.venue_id,
+                        AccountProjection(None, ("WITHDRAWN",)),
+                        runtime.clock.monotonic_ns(),
+                    )
+                assert account._held.get((scope.book, scope.venue_id)) is not held
+                # This incomplete DATA is never a positive native pass; the
+                # genuine account withdrawal must refuse before receipt use.
+                read = ReadSet(
+                    book=scope.book,
+                    venue_id=scope.venue_id,
+                    boot_id=current.machine.boot_id,
+                    started_mono_ns=runtime.clock.monotonic_ns(),
+                    observed_mono_ns=runtime.clock.monotonic_ns(),
+                    as_of_utc_ns=runtime.clock.now_utc_ns(),
+                    full=True,
+                    sbox_sent_cids=frozenset(),
+                    segments=(),
+                )
+                with pytest.raises(
+                    NativeReconHeldError, match="RECON_CAPTURED_ACCOUNT_PREDECESSOR_CHANGED"
+                ):
+                    source.capture_pass(local, local, read, compare(local, read), frozenset())
+                assert source._captured_pass is None
+                assert account.account(scope.book, scope.venue_id) is None
+            finally:
+                await source.quiesce()
+                await opener.close()
+                await profile.close()
+
+        asyncio.run(scenario())
+        assert db_state(current) == before
+        assert current.risk.durable.repository.financial_snapshot() == financial

@@ -3,6 +3,9 @@
 import asyncio
 import copy
 import gc
+import inspect
+import json
+import sys
 import threading
 import weakref
 from collections.abc import Iterator
@@ -10,6 +13,7 @@ from contextlib import contextmanager
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
+from types import FrameType, FunctionType
 
 import pytest
 
@@ -1802,3 +1806,69 @@ def test_foreign_registered_backend_refuses_actual_issued_configuration_before_f
             assert cleanup_errors == []
 
         asyncio.run(scenario())
+
+
+def test_native_configuration_positive_diagnostic_profile(tmp_path: Path) -> None:
+    """Diagnostic overhead is explicit; this cannot qualify performance or acceptance."""
+    assert sys.getprofile() is None
+    assert threading.getprofile() is None
+    selected = (
+        ("activation", NativePaperConfigurationOwner.activate_initial_async),
+        ("runtime_configuration", NativePaperRuntime._publish_configuration),
+        ("store_configuration", PaperRepository._publish_native_configuration),
+        ("transaction", inspect.unwrap(WriterConnection.transaction)),
+        ("physical_accounting", NativePaperConfigurationOwner._account_physical),
+        ("verified_replay", PaperRepository._sync),
+        ("generation", NativePaperConfiguration.check_generation),
+        ("core_observation", ExecutionStoreRuntime.observe_configuration),
+        ("writer_observation", WriterThread.observe_configuration),
+    )
+    codes = []
+    for label, original in selected:
+        assert isinstance(original, FunctionType)
+        codes.append((label, original.__code__))
+    fixed_codes = tuple(codes)
+    events: list[tuple[str, str, int, int]] = []
+    overflow = False
+    diagnostic_clock = SystemClock()
+    started = diagnostic_clock.monotonic_ns()
+
+    def profile(frame: FrameType, event: str, _argument: object) -> None:
+        nonlocal overflow
+        if event not in ("call", "return"):
+            return
+        for label, code in fixed_codes:
+            if frame.f_code is code:
+                if len(events) < 4096:
+                    events.append(
+                        (
+                            label,
+                            event,
+                            threading.get_ident(),
+                            diagnostic_clock.monotonic_ns() - started,
+                        )
+                    )
+                else:
+                    overflow = True
+                return
+
+    try:
+        threading.setprofile_all_threads(profile)
+        test_native_configuration_full_activation_and_same_task_source_read(tmp_path)
+    finally:
+        threading.setprofile_all_threads(None)
+        sys.setprofile(None)
+        sys.stdout.write(
+            "PAPER_CONFIGURATION_DIAGNOSTIC "
+            + json.dumps(
+                {
+                    "format": "trader.test-only.cfg-profile.v1",
+                    "observer_overhead": True,
+                    "performance_acceptance": False,
+                    "overflow_unknown": overflow,
+                    "events": events,
+                },
+                separators=(",", ":"),
+            )
+            + "\n"
+        )

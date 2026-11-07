@@ -586,6 +586,54 @@ def test_closed_retired_image_data_refuses_any_unselected_cover_change(corruptio
     asyncio.run(scenario())
 
 
+def test_original_native_source_refuses_class_replaced_fill_capture_before_any_authority(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Original native Source causal control FIRST; no guard remedy/native result yet.
+
+    This checks the real original owner fence against a class replacement. An
+    observation-only Source grants no execution/restore/READY permission here.
+    """
+    from tests.unit.risk.test_durable_metadata_frame import native_case  # noqa: PLC0415
+    from trader.store.repos.order_machine import OrderMachineRepository  # noqa: PLC0415
+    from trader.sys.power.boot import read_boot_id  # noqa: PLC0415
+    from trader_domain.venues import VenueId  # noqa: PLC0415
+
+    with native_case(tmp_path) as current:
+        machine = OrderMachineRepository(
+            current.runtime.intents.owner,
+            boot_id=read_boot_id(),
+            timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            settle_window_ns=0,
+        )
+        current.publication._store.bind_order_machine(machine)
+        current.runtime.journal.bind_order_machine(machine)
+        source = NativeLocalStateSource(
+            current.runtime,
+            current.publication,
+            machine,
+            book=RiskBook.LIVE,
+            venue_id=VenueId.BINANCE,
+        )
+        original = NativeLocalStateSource.capture_fills
+        before = current.publication.repository._capture_published()
+
+        def substituted(*_args: object, **_kwargs: object) -> None:
+            raise AssertionError("CLASS_REPLACEMENT_MUST_NEVER_BE_CONSUMED")
+
+        try:
+            source._check()
+            with monkeypatch.context() as changed:
+                changed.setattr(NativeLocalStateSource, "capture_fills", substituted)
+                assert NativeLocalStateSource.capture_fills is not original
+                with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_BINDING_CHANGED"):
+                    source._check()
+            assert NativeLocalStateSource.capture_fills is original
+            assert current.publication.repository._capture_published() == before
+        finally:
+            source.close()
+
+
 def test_memory_checkpoint_data_cannot_authenticate_postcommit_cover_installation() -> None:
     original = filled_rig()
 

@@ -16,9 +16,12 @@ from trader.config.settings import Settings
 from trader.risk.clock_source import OwnedClockConfig
 from trader.risk.native_paper import (
     NativePaperBackend,
+    NativePaperCalculation,
     NativePaperRiskRepository,
     NativePaperWork,
+    NativePaperWorkKind,
     PaperDecisionCalculation,
+    PaperExpiryCalculation,
     _issue_native_paper_publisher,
 )
 from trader.store.repos.paper import PaperRepository
@@ -237,7 +240,7 @@ class NativePaperRuntime:
             # retirement Task. Preserve the actual object for its caller.
             return _Outcome(error=failure)
 
-    async def _publish(self, work: NativePaperWork) -> PaperDecisionCalculation:
+    async def _publish(self, work: NativePaperWork) -> NativePaperCalculation:
         if type(work) is not NativePaperWork:
             raise RuntimeError("PAPER_RUNTIME_ISSUED_NATIVE_WORK_REQUIRED")
         try:
@@ -247,11 +250,17 @@ class NativePaperRuntime:
                 raise RuntimeError("PAPER_RUNTIME_ORIGINAL_PUBLICATION_REQUIRED")  # noqa: TRY301 -- One closed original native-method/FULL retirement boundary.
             work.check(caller=True)
             result = await self._observe(
-                lambda: backend.publish(work), wait_ms=self._report_wait, work=work
+                lambda: backend.publish(work),
+                wait_ms=(
+                    self._read_wait
+                    if work._kind is NativePaperWorkKind.EXPIRY  # noqa: SLF001 -- Original issued native work custody.
+                    else self._report_wait
+                ),
+                work=work,
             )
             work.check(caller=True)
-            if type(result) is not PaperDecisionCalculation:
-                raise RuntimeError("PAPER_RUNTIME_ACTUAL_FULL_RESULT_REQUIRED")  # noqa: TRY301 -- One closed original native-method/FULL retirement boundary.
+            if not isinstance(result, PaperDecisionCalculation | PaperExpiryCalculation):
+                raise RuntimeError("PAPER_RUNTIME_ACTUAL_FULL_RESULT_REQUIRED")  # noqa: TRY301, TRY004 -- One closed original native-method/FULL retirement boundary.
         except BaseException:
             self._withdraw()
             self._begin_retirement()

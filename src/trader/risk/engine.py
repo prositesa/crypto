@@ -1340,7 +1340,13 @@ class RiskEngine:
         packet. A view that moved during the attempt (the root was replaced) is collected again,
         so the committed decision rests on the root current at its commit."""
         repository = self._repository
-        self._expire(original.book)
+        from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 -- Exact native repository check; inputs cycle completes before use.
+
+        if type(repository) is NativePaperRiskRepository:
+            with suppress(Exception):
+                await repository.expire_due_async(original.book)
+        else:
+            self._expire(original.book)
         stage = "snapshot"
         root: object = None
         try:
@@ -1662,7 +1668,13 @@ class RiskEngine:
             moved = True
         if not moved:
             return None
-        self._expire(original.book)
+        from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 -- Exact native repository check; inputs cycle completes before use.
+
+        if type(repository) is NativePaperRiskRepository:
+            with suppress(Exception):
+                await repository.expire_due_async(original.book)
+        else:
+            self._expire(original.book)
         if repository._capture_root() is not read.root:  # noqa: SLF001 - the expiry wrote
             return _RETRY
         step = self._judge(original, read.packet, read.expected, under)

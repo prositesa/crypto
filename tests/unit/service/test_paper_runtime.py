@@ -31,6 +31,7 @@ from trader.risk.native_paper import (
     NativePaperRiskRepository,
     NativePaperWork,
     PaperDecisionCalculation,
+    _ExpiryCut,
     _issue_native_paper_commit,
     _issue_native_paper_publisher,
     encode_paper_root,
@@ -833,3 +834,65 @@ def test_native_paper_start_restores_actual_20k_audit_history_with_live_loop(
             ),
             wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
         ) == [(20_000,)]
+
+
+def test_native_expiry_missing_owned_time_submits_no_work_or_lifecycle_event(
+    tmp_path: Path,
+) -> None:
+    settings = settings_at(tmp_path / "settings")
+    with _financial(tmp_path) as (paper, configured):
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(settings, paper, configured)
+            try:
+                owner = await _started(runtime)
+                before, digest = owner._capture_root(), owner._digest
+                assert await owner.expire_due_async(RiskBook.PAPER) is None
+                assert owner._capture_root() is before
+                assert owner._digest == digest
+                assert owner._works == {}
+                assert owner._expiry_cuts == {}
+                assert not runtime._job.uncollected
+            finally:
+                await runtime.close()
+
+        asyncio.run(scenario())
+
+
+def test_native_expiry_future_time_donation_is_not_owner_issued_cut(tmp_path: Path) -> None:
+    settings = settings_at(tmp_path / "settings")
+    with _financial(tmp_path) as (paper, configured):
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(settings, paper, configured)
+            try:
+                owner = await _started(runtime)
+                before, digest = owner._capture_root(), owner._digest
+                task = asyncio.current_task()
+                assert task is not None
+                donated = _ExpiryCut(
+                    owner,
+                    before,
+                    task,
+                    owner._clock_controller,
+                    paper.owner.clock,
+                    owner._configuration,
+                    2**62,
+                )
+                with pytest.raises(InvalidCommit, match="original issued clock cut"):
+                    NativePaperWork(
+                        owner,
+                        owner._current(before, RiskBook.PAPER),
+                        None,
+                        seal=_NATIVE_PAPER_WORK_SEAL,
+                        expiry=donated,
+                    )
+                assert owner._capture_root() is before
+                assert owner._digest == digest
+                assert owner._works == {}
+                assert owner._expiry_cuts == {}
+                assert not runtime._job.uncollected
+            finally:
+                await runtime.close()
+
+        asyncio.run(scenario())

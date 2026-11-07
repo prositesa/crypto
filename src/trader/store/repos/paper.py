@@ -40,16 +40,20 @@ from typing import TYPE_CHECKING, Final
 from trader.risk.durable_repository import native_method_matches
 from trader.risk.native_paper import (
     NativePaperBackend,
+    NativePaperCalculation,
     NativePaperPhysicalCommit,
     NativePaperRestoreData,
     NativePaperRiskRepository,
     NativePaperWork,
+    NativePaperWorkKind,
     PaperDecisionCalculation,
+    PaperExpiryCalculation,
     _issue_native_paper_backend,
     _issue_native_paper_commit,
     decode_paper_root,
     encode_native_paper_genesis,
     prepare_native_paper_decision,
+    prepare_native_paper_expiry,
 )
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.migrate import require_full
@@ -325,7 +329,7 @@ class PaperRepository:
         self._native_owner: NativePaperRiskRepository | None = None
         self._native_commits: dict[NativePaperWork, NativePaperPhysicalCommit] = {}
         self._native_returns: dict[
-            NativePaperWork, PaperDecisionCalculation | NativePaperSourceV2
+            NativePaperWork, NativePaperCalculation | NativePaperSourceV2
         ] = {}
 
     def native_binding(self) -> NativePaperBackend:
@@ -440,7 +444,7 @@ class PaperRepository:
             raise RepositoryError("PAPER_NATIVE_ACTUAL_FULL_REGISTRY_RECEIPT_REQUIRED")
 
     def _verify_native_return(
-        self, work: NativePaperWork, result: PaperDecisionCalculation | NativePaperSourceV2
+        self, work: NativePaperWork, result: NativePaperCalculation | NativePaperSourceV2
     ) -> None:
         if (
             type(self) is not PaperRepository
@@ -450,7 +454,10 @@ class PaperRepository:
             or work._capture.backend._source is not self  # noqa: SLF001 -- Original issued work/Store receipt custody.
         ):
             raise RepositoryError("PAPER_NATIVE_ACTUAL_WRITER_RETURN_REQUIRED")
-        if type(result) is PaperDecisionCalculation and result.after is not None:
+        if (
+            isinstance(result, PaperDecisionCalculation | PaperExpiryCalculation)
+            and result.after is not None
+        ):
             receipt = self._native_commits.get(work)
             if receipt is None or receipt.calculation is not result:
                 raise RepositoryError("PAPER_NATIVE_ACTUAL_FULL_RETURN_REQUIRED")
@@ -474,7 +481,7 @@ class PaperRepository:
             self._verify_native_return(work, result)
             del self._native_returns[work]
 
-    def _publish_native_decision(self, work: NativePaperWork) -> PaperDecisionCalculation:
+    def _publish_native_decision(self, work: NativePaperWork) -> NativePaperCalculation:  # noqa: C901, PLR0915 -- One closed actual FULL publication/receipt boundary.
         """Calculate, append original risk records and STEP in ONE original FULL unit."""
         if (
             type(work) is not NativePaperWork
@@ -486,7 +493,7 @@ class PaperRepository:
         self._verify_native_owner()
         owner, financial, clock = self.owner, self.financial, self.owner.clock
 
-        def publish(writer: WriterConnection) -> PaperDecisionCalculation:
+        def publish(writer: WriterConnection) -> NativePaperCalculation:
             if writer.transaction_active or not owner.audit_connection_is_owned(writer):
                 raise RepositoryError("PAPER_NATIVE_ORIGINAL_COMMITTED_WRITER_REQUIRED")
             before = self._fingerprint(writer)
@@ -503,19 +510,32 @@ class PaperRepository:
                 or source.reservation_ledger != work._before.books[RiskBook.PAPER].ledger  # noqa: SLF001 -- Exact original native owner/work custody.
             ):
                 raise RepositoryConflictError("PAPER_NATIVE_CURRENT_ROOT_CHANGED")
-            calculated = prepare_native_paper_decision(
-                work._before,  # noqa: SLF001 -- Exact original native owner/work custody.
-                work.unit(),
-                source,
-                parent=work._owner._digest,  # noqa: SLF001 -- Exact original native owner/work custody.
-            )
+            if work._kind is NativePaperWorkKind.EXPIRY:  # noqa: SLF001 -- Actual immutable issued kind.
+                work._issued()  # noqa: SLF001 -- Validate original registered clock cut before calculation.
+                expiry = work._capture.expiry  # noqa: SLF001
+                if expiry is None:
+                    raise RepositoryError("PAPER_NATIVE_ISSUED_EXPIRY_REQUIRED")
+                calculated: NativePaperCalculation = prepare_native_paper_expiry(
+                    work._before,  # noqa: SLF001 -- Original issued native work custody.
+                    expiry.now_utc_ns,
+                    parent=work._owner._digest,  # noqa: SLF001
+                )
+            elif work._kind is NativePaperWorkKind.DECISION:  # noqa: SLF001
+                calculated = prepare_native_paper_decision(
+                    work._before,  # noqa: SLF001 -- Original issued native work custody.
+                    work.unit(),
+                    source,
+                    parent=work._owner._digest,  # noqa: SLF001
+                )
+            else:
+                raise RepositoryError("PAPER_NATIVE_PUBLICATION_KIND_REQUIRED")
             if calculated.after is not None:
                 raw = calculated.step
                 if raw is None:
                     raise RepositoryError("PAPER_NATIVE_CALCULATED_STEP_REQUIRED")
                 value = PaperRiskEvent(
                     format="trader.paper-risk-publication.v2",
-                    operation="RISK",
+                    operation=("LIFECYCLE" if work._kind is NativePaperWorkKind.EXPIRY else "RISK"),  # noqa: SLF001
                     parent_publication_id=current.event_id,
                     policy_sha256=cut.policy_sha256,
                     economic_event_id=current.value.economic_event_id,
@@ -574,6 +594,7 @@ class PaperRepository:
             type(work) is not NativePaperWork
             or work._owner is not self._native_owner  # noqa: SLF001 -- Exact original native owner/work custody.
             or work._backend is not self._native_backend  # noqa: SLF001 -- Exact original native owner/work custody.
+            or work._kind is not NativePaperWorkKind.READ  # noqa: SLF001 -- Exact original read-only operation kind.
             or work._unit_json is not None  # noqa: SLF001 -- Exact original native owner/work custody.
         ):
             raise RepositoryError("PAPER_NATIVE_ORIGINAL_READ_REQUIRED")

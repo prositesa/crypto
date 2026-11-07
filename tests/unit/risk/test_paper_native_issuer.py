@@ -35,6 +35,7 @@ from trader.risk.native_paper import (
     encode_paper_root,
     encode_paper_step,
     prepare_native_paper_decision,
+    prepare_native_paper_expiry,
     replay_paper_step,
 )
 from trader.risk.reservations import reservation_spec_from_context
@@ -62,6 +63,7 @@ from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_reservations import (
     ReservationLedger,
     empty_ledger,
+    expire,
     reservation_views,
     reserve,
     revoke,
@@ -705,3 +707,56 @@ def test_native_genesis_never_reconstructs_original_pending_or_unknown_work(unkn
     with pytest.raises(InvalidCommit, match="existing financial work"):
         encode_native_paper_genesis(source)
     assert source.model_dump_json() == before
+
+
+def test_native_expiry_reuses_original_transition_without_new_decision_records() -> None:
+    before, unit, source = _native_decision_calculation_data()
+    calculated = prepare_native_paper_decision(
+        before, unit, source, parent=sha256(encode_paper_root(before)).hexdigest()
+    )
+    base = calculated.after
+    assert base is not None
+    now = 2**62
+    expected = expire(base.books[RiskBook.PAPER].ledger, now)
+    assert expected.changed
+    parent = sha256(encode_paper_root(base)).hexdigest()
+    expiry = prepare_native_paper_expiry(base, now, parent=parent)
+    assert expiry.result is not None
+    assert expiry.after is not None
+    assert expiry.step is not None
+    assert expiry.result.ledger == expected.ledger
+    assert expiry.after.books[RiskBook.PAPER].revision == base.books[RiskBook.PAPER].revision + 1
+    assert expiry.after.records is base.records
+    assert expiry.after.head == base.head
+    assert expiry.after.receipts is base.receipts
+    assert expiry.after.contexts is base.contexts
+    assert expiry.after.clock is base.clock
+    assert expiry.after.market is base.market
+    replayed = replay_paper_step(base, expiry.step, parent)
+    assert encode_paper_root(replayed) == encode_paper_root(expiry.after)
+    duplicate = prepare_native_paper_expiry(
+        expiry.after, now, parent=sha256(expiry.step).hexdigest()
+    )
+    assert duplicate.after is None
+    assert duplicate.result is None
+    assert duplicate.step is None
+
+
+@pytest.mark.parametrize("unknown", [False, True])
+def test_native_expiry_keeps_original_dispatched_and_unknown_holds(unknown: bool) -> None:
+    economic, _retained, _context = pending_native_source(unknown=unknown)
+    ledger = native_paper_projection(economic).reservation_ledger
+    base = _paper_graph_data()
+    base = replace(
+        base,
+        books=MappingProxyType(
+            {RiskBook.PAPER: replace(base.books[RiskBook.PAPER], ledger=ledger)}
+        ),
+    )
+    result = prepare_native_paper_expiry(base, 2**62, parent="a" * 64)
+    assert result.before is base
+    assert result.after is None
+    assert result.result is None
+    assert result.step is None
+    assert base.books[RiskBook.PAPER].ledger is ledger
+    assert expire(ledger, 2**62).ledger == ledger

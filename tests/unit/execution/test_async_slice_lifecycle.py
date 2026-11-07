@@ -12,11 +12,12 @@ from typing import TYPE_CHECKING, cast
 import pytest
 
 from tests.unit.execution import test_execution_tools as cases
-from tests.unit.execution.e11_support import CrashJournal
+from tests.unit.execution.e11_support import CrashJournal, Uncertainty
 from tests.unit.execution.test_async_native_publication import reached
 from trader.execution import tools
 from trader.execution.engine import ExecJournal, ExecStatus
 from trader.risk.slices import LedgerSlices
+from trader_domain.clock import NS_PER_MS
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import RiskBook
@@ -185,3 +186,45 @@ def test_partial_async_slice_owner_refuses_before_any_open() -> None:
         tools.SliceReservation(
             approved=approved, first=rows[0], port=Partial(repository, cases.Rows())
         )
+
+
+@pytest.mark.parametrize("boundary", ["open", "commit"])
+def test_slice_only_clock_drift_after_publication_never_hands_off_that_slice(
+    monkeypatch: pytest.MonkeyPatch, boundary: str
+) -> None:
+    current = cases.rig()
+    twap = AsyncTwap()
+    intent, answer = cases.answered(1738)
+    engine = current.engine(intent, answer, twap=twap)
+    uncertainty = Uncertainty()
+    monkeypatch.setattr(engine, "_uncertainty", uncertainty)
+    assert isinstance(twap.ledger, AsyncLedger)
+    ledger = twap.ledger
+    ledger.allow_commit.clear()
+    ledger.allow_end.set()
+    deadline = current.clock.monotonic_ns() + cases.HANDOFF
+
+    async def run() -> None:
+        task = asyncio.create_task(engine.submit(intent, deadline_ns=deadline))
+        if boundary == "commit":
+            ledger.allow_open.set()
+            await reached(ledger.committing)
+        else:
+            await reached(ledger.opened)
+        sent = tuple(current.submits())
+        assert len(sent) == (1 if boundary == "commit" else 0)
+        uncertainty.value = 501 * NS_PER_MS
+        ledger.allow_open.set()
+        ledger.allow_commit.set()
+        report = await task
+        assert report.code is RiskCode.CLOCK_SKEW
+        assert tuple(current.submits()) == sent
+        rejected = [
+            record
+            for key, record in current.sink.records.items()
+            if current.sink.states[key] == "NOT_SENT"
+        ]
+        assert len(rejected) == 1
+        assert rejected[0].client_id not in sent
+
+    asyncio.run(run())

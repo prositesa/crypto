@@ -447,6 +447,8 @@ they stay where Claude Code keeps them and on claude.ai.
   (48) When generated IMAGE inputs change, update the exact source, COPY and report provenance censuses
   together. Keep generated artifacts bound to their original source producer, preserve legacy field order,
   and test missing or substituted new leaves; never solve drift with a broad COPY allowlist or omitted hashes.
+  Qualify dependent literal counts, exact COPY lists and current documentation claims in the same change;
+  retain closed path/mode assertions and historical evidence instead of dropping the stale assertions.
   (49) Bound large DATA setup batches independently from the behavior under test. If an original
   checked Writer call times out before the subject, preserve that setup failure and retain every record,
   original producer and per-call budget when batching setup; never report a setup timeout as the intended
@@ -464,6 +466,9 @@ they stay where Claude Code keeps them and on claude.ai.
   own test. Keep a positive control: a real whole-file pin must still go RED after the file changes.
   (55) A PR body or HANDOFF line copies the gate's verdict word and every count from its receipt: RED with
   "N passed, M failed" and the failed ids, never the pass count alone. Re-read the receipt before writing.
+  (50) Track secret-free IMAGE defaults as explicit example/template source, not under the private
+  runtime-config basename. Keep the installed runtime path and bytes unchanged when fixing snapshot
+  omission; preserve original secret filters and historical source-report schemas instead of allowlisting.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

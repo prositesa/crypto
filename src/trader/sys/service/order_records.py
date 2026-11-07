@@ -60,7 +60,7 @@ _CONTEXT_METHODS: Final = tuple(
 class NativeOrderRecords:
     """One service-bound actual PRIMARY snapshot reader and TX1 DATA producer."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0915 -- Keep one actual native owner graph and its original guards together.
         self,
         settings: Settings,
         store: ExecutionStoreRuntime,
@@ -135,6 +135,7 @@ class NativeOrderRecords:
         self._runtime: AsyncOmsRuntime | None = None
         self._reader_pool: ThreadPoolExecutor | None = None
         self._engine: ExecEngine | None = None
+        self._plans: object | None = None
         self._recovery_task: asyncio.Task[object] | None = None
         self._check_face()
 
@@ -199,6 +200,7 @@ class NativeOrderRecords:
             raise ValueError("ORDER_RECORDS_NATIVE_RUNTIME_NOT_BOUND")
         if (
             engine._orders is not self
+            or engine._plans is not self._plans
             or engine._settlement is not runtime
             or runtime._engine is not engine
             or runtime._orders is not self
@@ -251,6 +253,7 @@ class NativeOrderRecords:
         )
         native._oms.bind_order_machine(self._machine)
         self._native, self._engine, self._runtime = native, engine, runtime
+        self._plans = engine._plans
         self._reader_pool = runtime._reads._pool
         engine.bind_order_machine(self)
 
@@ -341,7 +344,38 @@ class NativeOrderRecords:
             pre_dispatch_position=None,
             state=OrderState.CREATED,
         )
-        return admitted.commit_order(record, seed)
+        from trader.sys.service.runtime_inputs import NativeMarketPlans  # noqa: PLC0415 -- Exact actual native producer, never a callback-shaped DTO.
+
+        plans = self._plans
+        if type(plans) is not NativeMarketPlans:
+            # Original memory/simulation compositions carry no native plan claim.
+            return admitted.commit_order(record, seed)
+        for operation, original in (
+            (plans.retain_dispatch, NativeMarketPlans.retain_dispatch),
+            (plans.take_dispatch_origin, NativeMarketPlans.take_dispatch_origin),
+        ):
+            if not native_method_matches(operation, plans, original):
+                raise ValueError("ORDER_RECORDS_ORIGINAL_PLAN_PRODUCER_REQUIRED")
+        approval = admitted.approval
+        if approval is None:
+            raise ValueError("ORDER_RECORDS_PLAN_APPROVAL_REQUIRED")
+        # Consume on the original Engine task, before the complete native TX1 worker.
+        origin = plans.take_dispatch_origin(engine, approval, record)
+        staged = self._machine._stage_plan_origin(
+            self._token, admitted._prepared, record, seed, origin
+        )
+        try:
+            result = admitted.commit_order(record, seed)
+        except BaseException as primary:
+            try:
+                self._machine._retire_plan_origin(staged)
+            except BaseException as cleanup:  # noqa: BLE001 -- Preserve primary failure and separate owned retirement uncertainty.
+                raise BaseExceptionGroup(
+                    "native plan completion and retirement failed", [primary, cleanup]
+                ) from None
+            raise
+        self._machine._retire_plan_origin(staged)
+        return result
 
     async def claim_sent_async(self, record: DispatchRecord, *, deadline_ns: int) -> bool:
         self._check()

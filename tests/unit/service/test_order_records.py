@@ -11,10 +11,12 @@ import asyncio
 import copy
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
+from functools import partial
 from threading import Event
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from pydantic import TypeAdapter
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.adapters.binance.test_trade_face import PIN, RegistryData
@@ -49,20 +51,23 @@ from trader.store.journal_db import key_text
 from trader.store.repos import order_machine as machine_module
 from trader.store.repos.base import load_row
 from trader.store.repos.models import OrderMachineRow
-from trader.store.repos.order_machine import decode_order
+from trader.store.repos.order_machine import _Primary, decode_order
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.power.boot import read_boot_id
 from trader.sys.service import order_records as records_module
-from trader.sys.service.entry_admission import NativeEntryAdmission
+from trader.sys.service.entry_admission import NativeAdmittedEntry, NativeEntryAdmission
 from trader.sys.service.exec_wiring import compose_trade_face
 from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionFactory, ExecutionInputs
 from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.production_ports import StoreDispatchContexts
 from trader.sys.service.risk_wiring import DurableRiskPublication
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
-from trader_domain.exec_machine import OrderState
+from trader_domain.exec_machine import OrderRecord, OrderState
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_ports import AuditWriteError
 from trader_domain.risk_reservations import ReservationPhase, empty_ledger
 from trader_domain.venue_models import VenueScope
 from trader_domain.venue_write_binding import WriteOperation
@@ -73,6 +78,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from trader.config.settings import Settings
+    from trader.store.connection import WriterConnection
     from trader.sys.service.oms_runtime import OmsRuntime
     from trader_domain.clock import Clock
     from trader_domain.exec_journal import DispatchRecord
@@ -454,5 +460,120 @@ def test_actual_owned_task_cannot_borrow_primary_claim_owner_for_system_record(
                     assert risk.runtime.journal.dispatch_state(foreign.key) is None
                 finally:
                     rig.owner.leave(rig.engine)
+
+        asyncio.run(run())
+
+
+@pytest.mark.parametrize("rollback", [False, True])
+def test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1(  # noqa: PLR0915 -- One actual transaction and unconditional owner retirement witness.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, rollback: bool
+) -> None:
+    """Private DATA staging/storage witness; not NativeMarketPlans or factory acceptance."""
+    config = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+        clock = risk.runtime.clock
+        assert type(clock) is ManualClock
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+
+        async def run() -> None:  # noqa: PLR0915 -- Preserve the complete native admission/commit/rollback lifetime.
+            from trader_domain.guard_wire import GateOrigin  # noqa: PLC0415 -- New storage-only witness.
+            from trader_domain.risk_verdict import ApprovedOrderIntent  # noqa: PLC0415
+
+            async with compose_records(config, risk) as current:
+                intent = risk.world.intents[0]
+                approval = await current.engine._preconditions(intent)
+                assert type(approval) is ApprovedOrderIntent
+                stored = await current.engine._stored(
+                    GateOrigin(intent.origin.value),
+                    approval,
+                    current.key,
+                    DEADLINE,
+                    partial(current.engine._entry_request, approval, DEADLINE),
+                )
+                assert not isinstance(stored, RiskCode)
+                planned = await current.engine._plans.inputs(
+                    approval, current.key, deadline_ns=DEADLINE
+                )
+                assert planned is not None
+                spec, facts = planned
+
+                def encoded(value: object) -> str:
+                    return canonical_bytes(
+                        loads_strict(TypeAdapter(type(value)).dump_json(value, warnings="error"))
+                    ).decode("ascii")
+
+                origin = canonical_bytes(
+                    {
+                        "format": "trader.native-plan-origin.v1",
+                        "approval_json": encoded(approval),
+                        "spec_json": encoded(spec),
+                        "facts_json": encoded(facts),
+                        "request_json": encoded(stored.request),
+                        "record_json": canonical_bytes(stored.record.body()).decode("ascii"),
+                    }
+                )
+                source = current.records
+                machine = source._machine
+                assert stored.record.client_id is not None
+                assert stored.record.quantity is not None
+                seed = OrderRecord(
+                    scope=stored.record.scope,
+                    key=stored.record.instrument,
+                    family=stored.record.family,
+                    client_id=stored.record.client_id,
+                    quantity=stored.record.quantity,
+                    settle_window_ns=source._settle_ms * 1_000_000,
+                    fills_cursor=None,
+                    pre_dispatch_position=None,
+                    state=OrderState.CREATED,
+                )
+                before = risk.durable.repository.financial_snapshot()
+                failure = RuntimeError("DECLARED_AFTER_NATIVE_ORIGIN_APPEND")
+                written: list[bytes] = []
+                original_create = machine.create_pending
+
+                def fail_after_actual_append(
+                    writer: WriterConnection,
+                    command: _Primary,
+                    financial_head: str,
+                ) -> None:
+                    # DATA fault seam delegates the actual native writer/transaction first.
+                    original_create(writer, command, financial_head)
+                    actual = machine._plan_origin_pending(writer, current.key)
+                    assert actual is not None
+                    written.append(actual.encode("ascii"))
+                    raise failure
+
+                async with current.engine._admission.admit(intent) as admitted:
+                    assert type(admitted) is NativeAdmittedEntry
+                    staged = machine._stage_plan_origin(
+                        source._token, admitted._prepared, stored.record, seed, origin
+                    )
+                    try:
+                        if rollback:
+                            with monkeypatch.context() as changed:
+                                changed.setattr(machine, "create_pending", fail_after_actual_append)
+                                with pytest.raises(AuditWriteError) as caught:
+                                    source.commit(admitted, stored.record)
+                                assert caught.value.__cause__ is failure
+                        else:
+                            assert source.commit(admitted, stored.record) is None
+                    finally:
+                        machine._retire_plan_origin(staged)
+                retained = await asyncio.to_thread(machine._plan_origin_owned, current.key)
+                if rollback:
+                    assert written == [origin]
+                    assert retained is None
+                    assert risk.durable.repository.financial_snapshot() == before
+                    assert await asyncio.to_thread(risk.runtime.journal.record, current.key) is None
+                else:
+                    assert retained == origin
+                    assert risk.durable.repository.financial_snapshot() != before
+                    assert (await asyncio.to_thread(snapshot, current)).stage == "CREATED"
+                assert machine._plan_origin is None
+                assert machine._primary is None
 
         asyncio.run(run())

@@ -12,15 +12,19 @@ import os
 from collections.abc import Callable, Iterator
 from dataclasses import replace
 from pathlib import Path
+from threading import Event, Thread
 from types import SimpleNamespace
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.config.support import row
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.service.test_execution_store import configured
 from tests.unit.service.test_server import FakePublicHub, health
 from trader.admin.api.api import AdminApi
+from trader.config import build_settings
+from trader.config.keys import PHASE_5_JOURNAL_KEYS
 from trader.config.settings import Settings
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
@@ -30,6 +34,7 @@ from trader.sys.service import admin_composition as composition
 from trader.sys.service import app
 from trader.sys.service.admin_reads import StoreAdminReads
 from trader.sys.service.admin_wiring import StoreControlAudit
+from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 from trader.sys.service.safety_runtime import SafetyRuntime
 from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.admin_wire import (
@@ -43,7 +48,7 @@ from trader_domain.admin_wire import (
     RefusedReply,
     RiskStatusRequest,
 )
-from trader_domain.clock import ManualClock
+from trader_domain.clock import ManualClock, SystemClock
 from trader_domain.health_wire import CoreHealth
 from trader_domain.risk_intent import RiskBook
 
@@ -199,16 +204,26 @@ def test_production_ports_bind_same_unopened_runtime_to_deferred_factory(
         monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", directory)
         SafetyRuntime.provision_fresh(settings, ports.store, directory).close()
         owner = ports.store.core_writer
-        server = ports.server_factory(
-            FakePublicHub(),
-            health,
-            path=tmp_path / "p.sock",
-            socket_gid=os.getgid(),
-            allowed_uids=frozenset({0, 1002, 1003}),
-        )
-        assert type(server) is CoreServer
-        assert ports.store.core_writer is owner
-        asyncio.run(server.close())
+
+        async def actual_lifetime() -> None:
+            assert type(ports.server_factory) is composition.AdminServerFactory
+            ports.server_factory.bind_lifetime(asyncio.Event())
+            server = ports.server_factory(
+                FakePublicHub(),
+                health,
+                path=tmp_path / "p.sock",
+                socket_gid=os.getgid(),
+                allowed_uids=frozenset({0, 1002, 1003}),
+            )
+            assert type(server) is CoreServer
+            assert type(ports.store) is ExecutionStoreRuntime
+            assert ports.store.core_writer is owner
+            try:
+                await server.close()
+            finally:
+                await ports.server_factory.reap()
+
+        asyncio.run(actual_lifetime())
     finally:
         ports.store.close()
         ports.vault.close()
@@ -461,3 +476,194 @@ def test_real_sqlite_failure_in_safety_factory_keeps_held_health_without_healing
             asyncio.run(server.close())
         store.close()
     assert not path.exists()
+
+
+def native_admin_settings(directory: Path) -> Settings:
+    base = configured(directory)
+    key = next(k for k in PHASE_5_JOURNAL_KEYS if k.name == "exec.journal.db_timeout_ms")
+    return build_settings(base.bootstrap, (row(key, str(FUNCTIONAL_JOURNAL_WAIT_MS)),))
+
+
+def current_admin(lifetime: composition._AdminLifetime) -> AdminApi | None:
+    """Read the actual mutable loop owner after an await, without stale type narrowing."""
+    return lifetime._api
+
+
+@pytest.mark.parametrize("corrupt", [False, True])
+def test_actual_native_metadata_snapshot_and_integrity_retirement(  # noqa: PLR0915 -- One genuine native owner/integrity/retirement schedule.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    corrupt: bool,
+) -> None:
+    """Real Store/Safety owners; direct UID API and public hub are declared DATA.
+
+    No authenticated peer, live consent, installed slot or executable factory is
+    proved here. Original order integrity failure must withdraw this same owner.
+    """
+    settings = native_admin_settings(tmp_path)
+    store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    store.open_writer(
+        core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+    )
+    directory = tmp_path / "native-emergency-DATA"
+    directory.mkdir(mode=0o700)
+    monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", directory)
+    SafetyRuntime.provision_fresh(settings, store, directory).close()
+    store.journal.reserve(make_record())
+    owner = store.core_writer
+    bootstrap = ProductionExecutionBootstrap(settings, store)
+    factory = composition.AdminServerFactory(store, settings=settings, bootstrap=bootstrap)
+
+    async def case() -> None:
+        halted = asyncio.Event()
+        factory.bind_lifetime(halted)
+        server = factory(
+            FakePublicHub(),
+            health,
+            path=tmp_path / "m.sock",
+            socket_gid=os.getgid(),
+            allowed_uids=frozenset({0, 1002, 1003}),
+        )
+        lifetime = factory._lifetime
+        assert type(lifetime) is composition._AdminLifetime
+        try:
+            await asyncio.shield(lifetime._startup)
+            snapshot = lifetime._safety
+            assert type(snapshot) is composition._SafetySnapshot
+            assert type(snapshot.owner) is SafetyRuntime
+            assert snapshot.authority is await asyncio.to_thread(
+                lambda: snapshot.owner.control.authority
+            )
+            assert lifetime._publication is None
+            assert bootstrap.inputs is None
+            assert bootstrap.metadata_publication() is None
+            assert current_admin(lifetime) is snapshot.api
+            assert snapshot.api._ports.desk is None
+            assert snapshot.api._ports.limits is None
+            assert snapshot.api._ports.recon is None
+            assert snapshot.api._ports.resumer is None
+            assert isinstance(await lifetime.handle(1002, orders()), ReadReply)
+            assert not halted.is_set()
+            if corrupt:
+                await asyncio.to_thread(
+                    owner.call,
+                    lambda writer: writer.execute(
+                        'UPDATE "order" SET cum_qty=9,revision=revision+1'
+                    ),
+                    wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+                reply = await lifetime.handle(1002, orders())
+                assert isinstance(reply, RefusedReply)
+                assert reply.code is RefusalCode.UNAVAILABLE
+                assert halted.is_set()
+                assert bootstrap.closed_now()
+                assert current_admin(lifetime) is None
+                assert lifetime._integrity_failed
+            else:
+                reply = await lifetime.handle(
+                    1002, LiveStatusRequest(v=1, request_id="actual-status", verb="live.status")
+                )
+                assert isinstance(reply, ReadReply)
+                assert dict(reply.rows[0]) == {
+                    "live_authorized": False,
+                    "stop_live_this_process": False,
+                    "emergency_this_process": False,
+                }
+                assert not bootstrap.closed_now()
+            await factory.reap()
+            assert all(job.physical_reaped for job in lifetime._jobs)
+            assert snapshot.authority.status_nowait() == (False, False, False)
+            assert not owner.closed
+            assert isinstance(await lifetime.handle(1002, orders()), RefusedReply)
+        finally:
+            await server.close()
+            await factory.reap()
+            await bootstrap.reap()
+
+    try:
+        asyncio.run(case())
+    finally:
+        store.close()
+
+
+def test_native_metadata_pending_close_retains_same_job_and_store_until_reaped(  # noqa: PLR0915 -- One held native writer/caller cancellation/physical reap schedule.
+    tmp_path: Path,
+) -> None:
+    """Actual writer hold; cancellation only ends the observer, not borrowed work."""
+    settings = native_admin_settings(tmp_path)
+    store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    store.open_writer(
+        core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+    )
+    owner = store.core_writer
+    entered, release = Event(), Event()
+    errors: list[BaseException] = []
+    wait_s = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+
+    def hold_writer() -> None:
+        try:
+
+            def hold(_writer: object) -> None:
+                entered.set()
+                assert release.wait(wait_s)
+
+            owner.call(hold, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        except BaseException as error:  # noqa: BLE001 -- Preserve real DATA worker failure for the main test.
+            errors.append(error)
+
+    holder = Thread(target=hold_writer)
+    bootstrap = ProductionExecutionBootstrap(settings, store)
+    factory = composition.AdminServerFactory(store, settings=settings, bootstrap=bootstrap)
+
+    async def case() -> None:
+        holder.start()
+        assert await asyncio.to_thread(entered.wait, wait_s)
+        factory.bind_lifetime(asyncio.Event())
+        server = factory(
+            FakePublicHub(),
+            health,
+            path=tmp_path / "pending.sock",
+            socket_gid=os.getgid(),
+            allowed_uids=frozenset({0, 1002, 1003}),
+        )
+        lifetime = factory._lifetime
+        assert type(lifetime) is composition._AdminLifetime
+        try:
+            for _ in range(32):
+                await asyncio.sleep(0)
+            assert len(lifetime._jobs) == 1
+            assert lifetime._jobs[0].pending
+            assert isinstance(await lifetime.handle(1002, orders()), RefusedReply)
+            assert not owner.closed
+            close = asyncio.create_task(factory.reap())
+            for _ in range(32):
+                await asyncio.sleep(0)
+            assert not close.done()
+            close.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await close
+            assert not owner.closed
+            assert not all(job.physical_reaped for job in lifetime._jobs)
+            release.set()
+            await factory.reap()
+            assert len(lifetime._jobs) == 1
+            assert all(job.physical_reaped for job in lifetime._jobs)
+            assert current_admin(lifetime) is None
+            assert lifetime._safety is None
+            assert not owner.closed
+        finally:
+            release.set()
+            await server.close()
+            await factory.reap()
+            await bootstrap.reap()
+            await asyncio.to_thread(holder.join, wait_s)
+
+    try:
+        asyncio.run(case())
+        assert not holder.is_alive()
+        assert not errors
+    finally:
+        release.set()
+        if holder.ident is not None:
+            holder.join(wait_s)
+        store.close()

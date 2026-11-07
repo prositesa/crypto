@@ -210,7 +210,7 @@ def production_ports(settings: Settings, descriptor: KeyDescriptor, log: JsonLog
         vault=NativeVault(clock, descriptor, log),
         socket_gid=grp.getgrnam("coresock").gr_gid,
         log=log,
-        server_factory=AdminServerFactory(store, settings=settings),
+        server_factory=AdminServerFactory(store, settings=settings, bootstrap=bootstrap),
         execution=bootstrap.factory,
         protection=bootstrap,
         bootstrap=bootstrap,
@@ -441,6 +441,11 @@ class _ResourceClose:
                 await asyncio.shield(self.startup)
             except BaseException as error:  # noqa: BLE001 -- Retire original startup before borrowed resources.
                 failures.append(error)
+        factory = self._ports.server_factory
+        if type(factory) is AdminServerFactory:
+            # Metadata constructors and native safety void/close borrow this Store.
+            # Never dispose it while an observation has merely timed out/cancelled.
+            await factory.reap()
         if bootstrap is not None:
             # Recon can retain a native publication/checkpoint after its async
             # observer stops. Drain that owner before closing the engine it uses.
@@ -568,7 +573,7 @@ async def _start_brain(
         ports.log.emit("brain", state="REFUSED", reason="OWNER_OR_CONTEXT_UNAVAILABLE")
 
 
-async def run_service(  # noqa: C901, PLR0915 -- One consumed startup/IPC/heartbeat lifetime.
+async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/IPC/heartbeat lifetime.
     settings: Settings,
     ports: ServicePorts,
     *,
@@ -578,6 +583,8 @@ async def run_service(  # noqa: C901, PLR0915 -- One consumed startup/IPC/heartb
     """Own all supplied lifetimes; test ports are explicit and never production defaults."""
     halted = asyncio.Event() if stop is None else stop
     health = HealthState(ports)
+    if ports.bootstrap is not None and type(ports.server_factory) is AdminServerFactory:
+        ports.server_factory.bind_lifetime(halted)
     owned = AsyncExitStack()
     resources = _ResourceClose(ports)
     owned.push_async_callback(resources.close)

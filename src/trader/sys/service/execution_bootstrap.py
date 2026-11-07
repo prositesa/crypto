@@ -197,6 +197,8 @@ class ProductionExecutionBootstrap:
         self._restore: RetainedJob[DurableBinanceClockBundle | None] | None = None
         self._inputs_job: RetainedJob[RuntimeInputs] | None = None
         self.inputs: RuntimeInputs | None = None
+        self._native_bundle: DurableBinanceClockBundle | None = None
+        self._native_publication: DurableRiskPublication | None = None
         self._configuration: NativeRuntimeConfiguration | None = None
         self._reaping: asyncio.Task[None] | None = None
         self._closed = False
@@ -319,6 +321,12 @@ class ProductionExecutionBootstrap:
             native = await job.quiesce()
             if self.closed_now():
                 raise RuntimeInputsUnavailableError("NATIVE_STARTUP_REVOKED")
+            self._native_bundle = native
+            if native is not None:
+                restored_publication = native.financial
+                if type(restored_publication) is not DurableRiskPublication:
+                    raise RuntimeInputsUnavailableError("NATIVE_METADATA_PUBLICATION_REQUIRED")
+                self._native_publication = restored_publication
             bundle = (
                 native
                 if native is not None
@@ -459,6 +467,28 @@ class ProductionExecutionBootstrap:
         if self._closed:
             inputs.revoke()
         return inputs
+
+    def metadata_publication(self) -> DurableRiskPublication | None:
+        """Original completed restore DATA; never engine, slot or entry readiness.
+
+        NativeRiskReads performs the original FULL/Store binding on its worker.
+        This current-owner observation performs no Writer call or publication lock.
+        """
+        if self._closed:
+            return None
+        native = self._native_bundle
+        if native is None:
+            return None
+        financial = native.financial
+        if (
+            type(native) is not DurableBinanceClockBundle
+            or type(financial) is not DurableRiskPublication
+            or financial is not self._native_publication
+            or financial._store.owner.clock is not self._clock  # noqa: SLF001 -- Same actual restored owner, metadata only.
+            or self._store.clock is not self._clock
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_METADATA_OWNER_CHANGED")
+        return financial
 
     def open_inputs(self, settings: Settings, store: ExecutionStoreRuntime) -> ExecutionInputs:
         if self._closed or settings is not self._settings or store is not self._store:

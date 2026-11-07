@@ -230,6 +230,27 @@ def test_async_tx1_refusal_keeps_its_reason_and_never_claims_or_sends(tmp_path: 
         assert settlement.active is None
 
 
+def test_clock_drift_during_native_claim_keeps_sent_without_handoff_or_o2(tmp_path: Path) -> None:
+    with bound_rig(tmp_path) as (current, engine, machine, settlement, writes):
+
+        async def run() -> None:
+            machine.publish.set()
+            task = asyncio.create_task(engine.submit(current.intent, deadline_ns=DEADLINE))
+            await reached(machine.claimed)
+            record = machine.commits[0][1]
+            assert current.runtime.journal.dispatch_state(record.key) == "CREATED"
+            current.uncertainty.value = 501 * NS_PER_MS
+            machine.claim.set()
+            report = await task
+            assert report.status is ExecStatus.UNKNOWN_OUTCOME
+            assert current.runtime.journal.dispatch_state(record.key) == "SENT"
+            assert writes.calls == []
+            assert settlement.never == []
+            assert len(machine.claims) == 1
+
+        asyncio.run(run())
+
+
 def test_cancelled_observer_never_sends_after_the_retained_job_commits_late(tmp_path: Path) -> None:
     with bound_rig(tmp_path) as (current, engine, machine, settlement, writes):
 
@@ -447,3 +468,41 @@ def test_partial_async_system_owner_is_refused_at_construction() -> None:
 
     with pytest.raises(ExecEngineError, match="EXEC_COMPLETE_ASYNC_SYSTEM_LEDGER_REQUIRED"):
         system_engine(current.sim, Partial(current.sim.sink))
+
+
+@pytest.mark.parametrize("boundary", ["reserve", "claim"])
+def test_system_clock_drift_after_owned_wait_preserves_created_or_sent_truth(boundary: str) -> None:
+    current = filled_rig(serial=1737)
+    assert isinstance(current.sim.sink, MemoryJournal)
+    sink = AsyncSystem(current.sim.sink)
+    sink.controls()
+    engine = system_engine(current.sim, sink)
+    desk = ProtectionDesk(
+        clock=current.clock, writer=engine, reads=current.venue, keys=current.keys
+    )
+
+    async def run() -> None:
+        task = asyncio.create_task(desk.protect(current.binding, current.fills))
+        sink.clean.set()
+        if boundary == "claim":
+            sink.publish.set()
+            await reached(sink.claimed)
+        else:
+            await reached(sink.started)
+        current.sim.uncertainty.value = 501 * NS_PER_MS
+        sink.publish.set()
+        sink.claim.set()
+        result = await task
+        assert result is not ProtectionStatus.VERIFIED
+        assert current.calls("submit_algo") == []
+        assert len(sink.records) == len(sink.physical) == 1
+        (record,) = sink.records
+        if boundary == "reserve":
+            assert sink.journal.dispatch_state(record.key) == "NOT_SENT"
+            assert sink.never == [record.key]
+            assert not sink.claimed.is_set()
+        else:
+            assert sink.journal.dispatch_state(record.key) == "SENT"
+            assert sink.never == []
+
+    asyncio.run(run())

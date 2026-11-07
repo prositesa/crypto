@@ -748,18 +748,18 @@ class ExecEngine:
             return first
         return await self._schedule(approved, stored.slices, first, handoff_ns)
 
+    def _current_clock_refused(self, bounds: AcceptanceBounds) -> bool:
+        current = self._uncertainty.uncertainty_ns()
+        return (
+            type(current) is not int
+            or current < 0
+            or current > bounds.clock_uncertainty_ns
+        )
+
     async def _handoff_committed(self, stored: _Stored) -> ExecutionReport:
-        """Recheck K3 after a native await, without renewing the original window."""
-        if isinstance(self._machine_port, AsyncNativeOrderMachinePort):
-            uncertainty = self._uncertainty.uncertainty_ns()
-            if (
-                type(uncertainty) is not int
-                or uncertainty < 0
-                or uncertainty > stored.bounds.clock_uncertainty_ns
-            ):
-                return await self._finish_commit(
-                    _DeferredUnsent(stored.record, RiskCode.CLOCK_SKEW)
-                )
+        """Recheck the original predicate after TX1 or slice waits, with the same bounds."""
+        if self._current_clock_refused(stored.bounds):
+            return await self._finish_commit(_DeferredUnsent(stored.record, RiskCode.CLOCK_SKEW))
         return await self._handoff(stored)
 
     async def _finish_commit(self, result: ExecutionReport | _DeferredUnsent) -> ExecutionReport:
@@ -1107,6 +1107,7 @@ class ExecEngine:
                 deadline_ns=latest_sign,
                 bounds=stored.bounds,
                 claim_owner=self._machine_port,
+                uncertainty=self._uncertainty if self._machine_port is not None else None,
             )
         except (DispatchClaimPendingError, DispatchClaimHeldError):
             # A claim may still be owned or refused by held DATA. Neither is a
@@ -1350,6 +1351,13 @@ class ExecEngine:
                     code=RiskCode.DUPLICATE_INTENT,
                     row_state=self._journal.dispatch_state(key),
                 )
+            if isinstance(self._system, AsyncSystemLedger) and self._current_clock_refused(
+                self._bounds
+            ):
+                await self._system.never_sent_async(key)
+                return SystemReport(
+                    key, SystemStatus.NOT_SENT, client_id=record.client_id, code=RiskCode.CLOCK_SKEW
+                )
             return await self._system_handoff(operation, request, record)
 
     def _system_record(
@@ -1432,6 +1440,7 @@ class ExecEngine:
                 deadline_ns=latest_sign,
                 bounds=self._bounds,
                 claim_owner=system if isinstance(system, AsyncSystemLedger) else None,
+                uncertainty=self._uncertainty if isinstance(system, AsyncSystemLedger) else None,
             )
         except (DispatchClaimPendingError, DispatchClaimHeldError, DispatchBindingError) as error:
             if (

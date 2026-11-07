@@ -184,9 +184,11 @@ def test_desk_on_the_same_authority_serves_stop_and_run_verbs(
     assert type(reply) is DoneReply
     assert reply.of is AdminVerb.EMERGENCY_CANCEL_ENTRIES
     rows = [row for row in audit.rows if row[0] == ControlAction.EMERGENCY_CANCEL_ENTRIES.value]
+    # The request row carries the kernel-identified peer; the original desk records the
+    # procedure's own result row as SYSTEM.
     assert [(row[1]["run_id"], row[1]["phase"], row[2]) for row in rows] == [
         ("run-e17", "requested", "uid-1002"),
-        ("run-e17", "finished", "uid-1002"),
+        ("run-e17", "finished", "SYSTEM"),
     ]
     # Reducing verbs record through the desk's own AuthorityState, never an audit-first row.
     assert sequence(runtime) == before

@@ -77,7 +77,13 @@ from trader.execution.intake import (
     ownership_refusal,
 )
 from trader.execution.oms import OrderOutcomeTransition, OrderTransition
-from trader.execution.system import SystemLedger, SystemReport, SystemStatus, SystemWrite
+from trader.execution.system import (
+    AsyncSystemLedger,
+    SystemLedger,
+    SystemReport,
+    SystemStatus,
+    SystemWrite,
+)
 from trader_domain.binance_write import WriteBuildError, build_write_request, frame_sha256
 from trader_domain.clock import NS_PER_MS, Clock
 from trader_domain.contract_family import ContractFamily, ContractVenue
@@ -278,6 +284,29 @@ class NativeOrderMachinePort(OrderRecords, AsyncDispatchClaim, Protocol):
     def owns_recovery(self, engine: "ExecEngine", record: DispatchRecord) -> bool: ...
 
 
+@runtime_checkable
+class AsyncNativeOrderMachinePort(NativeOrderMachinePort, Protocol):
+    """An optional actual native TX1; shape alone grants no publication authority.
+
+    The receiver binds the final record/origin to this admission's original Task,
+    retains its physical job, and returns None only for a current owned FULL receipt.
+    Before returning success it consumes that exact one-use receipt through its
+    native commit guard on the same original Task. The engine never commits twice.
+    """
+
+    async def commit_async(
+        self, admitted: AdmittedEntry, record: DispatchRecord, *, deadline_ns: int
+    ) -> RiskCode | None: ...
+
+    async def finish_recovery_async(self, engine: "ExecEngine") -> None:
+        """Retire only this actor's original unsent schedules after its O2 scan.
+
+        SENT and unknown work stay held. The receiver retains physical cleanup;
+        returning or leaving the logical recovery lease never clears that debt.
+        """
+        ...
+
+
 class OrderAcknowledger(Protocol):
     def acknowledge(
         self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
@@ -413,6 +442,25 @@ class SliceAdmission(Protocol):
     def end(self) -> RiskCode | None:
         """The schedule's END: its unsent remainder is released."""
         ...
+
+
+@runtime_checkable
+class AsyncSliceAdmission(SliceAdmission, Protocol):
+    """Same schedule, original validation and physical native owner.
+
+    Release/END are no-send bookkeeping. Their receiver captures the original
+    registered report-wait budget once, not a renewed handoff deadline.
+    """
+
+    async def open_async(self, *, deadline_ns: int) -> RiskCode | None: ...
+
+    async def commit_async(
+        self, record: DispatchRecord, *, deadline_ns: int
+    ) -> RiskCode | None: ...
+
+    async def release_async(self, record: DispatchRecord, filled: Decimal) -> RiskCode | None: ...
+
+    async def end_async(self) -> RiskCode | None: ...
 
 
 class SliceSender(Protocol):
@@ -554,6 +602,15 @@ class ExecEngine:
         self._timing = timing
         self._bounds = acceptance_bounds(timing)
         self._boot_id = boot_id
+        if (
+            system is not None
+            and any(
+                getattr(system, name, None) is not None
+                for name in ("reserve_async", "never_sent_async", "claim_sent_async")
+            )
+            and not isinstance(system, AsyncSystemLedger)
+        ):
+            raise ExecEngineError("EXEC_COMPLETE_ASYNC_SYSTEM_LEDGER_REQUIRED")
         self._system = system
         # This process instance has begun a submit: from then on a row may be in flight, so
         # resume() is refused. The kernel boot id cannot tell this (a supervisor restart of
@@ -572,6 +629,13 @@ class ExecEngine:
         """Pre-use named native composition; legacy synchronous oracles stay intact."""
         if self._submitted or self._machine_port is not None or self._orders is not port:
             raise ExecEngineError("EXEC_NATIVE_MACHINE_BINDING_REFUSED")
+        if (
+            getattr(port, "commit_async", None) is not None
+            or getattr(port, "finish_recovery_async", None) is not None
+        ) and not isinstance(port, AsyncNativeOrderMachinePort):
+            raise ExecEngineError("EXEC_COMPLETE_ASYNC_NATIVE_MACHINE_REQUIRED")
+        if isinstance(port, AsyncNativeOrderMachinePort) and self._settlement is None:
+            raise ExecEngineError("EXEC_ASYNC_NATIVE_SETTLEMENT_REQUIRED")
         self._machine_port = port
 
     def bind_async_settlement(self, settlement: AsyncSettlement) -> None:
@@ -664,7 +728,7 @@ class ExecEngine:
                         key.intent_id, ExecStatus.REFUSED, code=RiskCode.CALC_FAILURE
                     )
                 # Planning and native source collection may have awaited a new clock sample.
-                # Keep K3 current at the synchronous TX1 boundary, with the SAME original cap.
+                # Keep K3 current at the TX1 boundary, with the SAME original cap.
                 uncertainty = self._uncertainty.uncertainty_ns()
                 if (
                     type(uncertainty) is not int
@@ -674,14 +738,25 @@ class ExecEngine:
                     return ExecutionReport(
                         key.intent_id, ExecStatus.REFUSED, code=RiskCode.CLOCK_SKEW
                     )
-                refused = self._commit(admitted, approved, stored)
-            # A native financial callback never awaits under the prepared-entry lease.
+                refused = await self._commit(admitted, approved, stored, deadline_ns=deadline_ns)
+            # The native receiver owns any publication wait under its actual lease.
+            # The admission always ends before venue I/O.
             if refused is not None:
                 return await self._finish_commit(refused)
-            first = await self._handoff(stored)
+            first = await self._handoff_committed(stored)
         if not stored.slices:
             return first
         return await self._schedule(approved, stored.slices, first, handoff_ns)
+
+    def _current_clock_refused(self, bounds: AcceptanceBounds) -> bool:
+        current = self._uncertainty.uncertainty_ns()
+        return type(current) is not int or current < 0 or current > bounds.clock_uncertainty_ns
+
+    async def _handoff_committed(self, stored: _Stored) -> ExecutionReport:
+        """Recheck the original predicate after TX1 or slice waits, with the same bounds."""
+        if self._current_clock_refused(stored.bounds):
+            return await self._finish_commit(_DeferredUnsent(stored.record, RiskCode.CLOCK_SKEW))
+        return await self._handoff(stored)
 
     async def _finish_commit(self, result: ExecutionReport | _DeferredUnsent) -> ExecutionReport:
         if isinstance(result, ExecutionReport):
@@ -695,14 +770,22 @@ class ExecEngine:
             code=result.code,
         )
 
-    def _commit(
-        self, admitted: AdmittedEntry, approved: ApprovedOrderIntent, stored: _Stored
+    async def _commit(
+        self,
+        admitted: AdmittedEntry,
+        approved: ApprovedOrderIntent,
+        stored: _Stored,
+        *,
+        deadline_ns: int,
     ) -> ExecutionReport | _DeferredUnsent | None:
         """TX1 under the admission, and a TWAP schedule's opening on the ledger; the report
         that ends the submit, or None when the stored row may be handed off."""
         record = stored.record
         port = self._machine_port
-        code = admitted.commit(record) if port is None else port.commit(admitted, record)
+        if isinstance(port, AsyncNativeOrderMachinePort):
+            code = await port.commit_async(admitted, record, deadline_ns=deadline_ns)
+        else:
+            code = admitted.commit(record) if port is None else port.commit(admitted, record)
         if code is not None:
             return ExecutionReport(record.key.intent_id, ExecStatus.REFUSED, code=code)
         if not stored.slices:
@@ -711,7 +794,11 @@ class ExecEngine:
         # under that reservation before slice 0 can leave, and every later slice row is
         # committed under it, never above it.
         reservation = self._twap_port().reservation(approved, record)
-        code = reservation.open()
+        code = (
+            await reservation.open_async(deadline_ns=deadline_ns)
+            if isinstance(reservation, AsyncSliceAdmission)
+            else reservation.open()
+        )
         if code is None:
             self._reservations[record.key.intent_id] = reservation
             return None
@@ -754,13 +841,27 @@ class ExecEngine:
                 handoff_ns=max(handoff_ns, 1),
                 reservation=reservation,
             )
-        except (Exception, asyncio.CancelledError):
+        except (Exception, asyncio.CancelledError) as original:
             # A run that raised or was cancelled stopped: its unsent remainder is released.
-            reservation.end()
+            if isinstance(reservation, AsyncSliceAdmission):
+                # The actual owner retains physical cleanup even if observation
+                # is cancelled again. Preserve the original caller exception.
+                try:
+                    await reservation.end_async()
+                except BaseException as cleanup:
+                    original.add_note(
+                        "Native TWAP END observation remains unresolved: " + type(cleanup).__name__
+                    )
+                    raise original from cleanup
+            else:
+                reservation.end()
             raise
         finally:
             self._reservations.pop(approved.intent_id, None)
-        reservation.end()
+        if isinstance(reservation, AsyncSliceAdmission):
+            await reservation.end_async()
+        else:
+            reservation.end()
         report = result.report
         if type(report) is not ExecutionReport or report.intent_id != approved.intent_id:
             raise ExecEngineError("EXEC_TWAP_REPORT_REFUSED")
@@ -834,10 +935,14 @@ class ExecEngine:
             )
             if isinstance(stored, RiskCode):
                 return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=stored)
-            code = reservation.commit(stored.record)
+            code = (
+                await reservation.commit_async(stored.record, deadline_ns=deadline_ns)
+                if isinstance(reservation, AsyncSliceAdmission)
+                else reservation.commit(stored.record)
+            )
             if code is not None:
                 return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=code)
-            return await self._handoff(stored)
+            return await self._handoff_committed(stored)
 
     async def _preconditions(self, intent: TradeIntent) -> ApprovedOrderIntent | RiskCode:
         """Manual lock, one-way netting and the H5-02 recheck: the rechecked approval, or the
@@ -998,6 +1103,7 @@ class ExecEngine:
                 deadline_ns=latest_sign,
                 bounds=stored.bounds,
                 claim_owner=self._machine_port,
+                uncertainty=self._uncertainty if self._machine_port is not None else None,
             )
         except (DispatchClaimPendingError, DispatchClaimHeldError):
             # A claim may still be owned or refused by held DATA. Neither is a
@@ -1031,7 +1137,10 @@ class ExecEngine:
                 return await self._resume()
             port.begin_recovery(self)
             try:
-                return await self._resume()
+                reports = await self._resume()
+                if isinstance(port, AsyncNativeOrderMachinePort):
+                    await port.finish_recovery_async(self)
+                return reports
             finally:
                 port.end_recovery(self)
         finally:
@@ -1129,7 +1238,10 @@ class ExecEngine:
             async with lock:
                 state = self._journal.dispatch_state(key)
                 if state == "CREATED":
-                    self._system.never_sent(key)
+                    if isinstance(self._system, AsyncSystemLedger):
+                        await self._system.never_sent_async(key)
+                    else:
+                        self._system.never_sent(key)
                     reports.append(SystemReport(key, SystemStatus.NOT_SENT, record.client_id))
                 elif state == "SENT":
                     reports.append(
@@ -1223,7 +1335,10 @@ class ExecEngine:
             if record is None:
                 return SystemReport(key, SystemStatus.REFUSED, code=RiskCode.CALC_FAILURE)
             try:
-                self._system.reserve(record)
+                if isinstance(self._system, AsyncSystemLedger):
+                    await self._system.reserve_async(record, deadline_ns=deadline_ns)
+                else:
+                    self._system.reserve(record)
             except JournalConflictError:
                 # The key or the placement id already has a row: nothing is sent again.
                 return SystemReport(
@@ -1231,6 +1346,13 @@ class ExecEngine:
                     SystemStatus.DUPLICATE,
                     code=RiskCode.DUPLICATE_INTENT,
                     row_state=self._journal.dispatch_state(key),
+                )
+            if isinstance(self._system, AsyncSystemLedger) and self._current_clock_refused(
+                self._bounds
+            ):
+                await self._system.never_sent_async(key)
+                return SystemReport(
+                    key, SystemStatus.NOT_SENT, client_id=record.client_id, code=RiskCode.CLOCK_SKEW
                 )
             return await self._system_handoff(operation, request, record)
 
@@ -1313,14 +1435,25 @@ class ExecEngine:
                 boot_id=self._boot_id,
                 deadline_ns=latest_sign,
                 bounds=self._bounds,
+                claim_owner=system if isinstance(system, AsyncSystemLedger) else None,
+                uncertainty=self._uncertainty if isinstance(system, AsyncSystemLedger) else None,
             )
-        except DispatchBindingError:
-            if self._journal.dispatch_state(key) == "CREATED":
-                system.never_sent(key)
+        except (DispatchClaimPendingError, DispatchClaimHeldError, DispatchBindingError) as error:
+            if (
+                isinstance(error, DispatchBindingError)
+                and self._journal.dispatch_state(key) == "CREATED"
+            ):
+                if isinstance(system, AsyncSystemLedger):
+                    await system.never_sent_async(key)
+                else:
+                    system.never_sent(key)
                 return SystemReport(key, SystemStatus.NOT_SENT, client_id=record.client_id)
             return SystemReport(key, SystemStatus.UNKNOWN_OUTCOME, client_id=record.client_id)
         if observation.stage is DispatchStage.NOT_SENT:
-            system.never_sent(key)
+            if isinstance(system, AsyncSystemLedger):
+                await system.never_sent_async(key)
+            else:
+                system.never_sent(key)
             return SystemReport(
                 key, SystemStatus.NOT_SENT, client_id=record.client_id, result=observation.result
             )

@@ -1,0 +1,23 @@
+{
+  "status": "SOURCE_CHECKPOINT_FOR_INTEGRATED_REVIEW",
+  "source": "c0fa62e934fc4faffa5d15348bb4ad22cf7010e1",
+  "freeze_sha256": "d3e241dd26c564c3e9c3c67a8b2262c07307316fd959baaf6dbfa78091b06dd9",
+  "archive_sha256": "cd003c1403436d925b066f97f3bdeb06c4ab23cc2d53843bd98cac451553aff8",
+  "file_count": 2498,
+  "owned_paths": [
+    "src/trader/sys/service/runtime_inputs.py",
+    "src/trader/sys/service/order_records.py",
+    "src/trader/store/repos/order_machine.py",
+    "tests/unit/service/test_runtime_inputs.py",
+    "tests/unit/service/test_order_records.py",
+    "tests/unit/store/test_order_machine.py"
+  ],
+  "pre_move_actual_hardening": "d6dc actual1325 PASS; original qualification retained",
+  "statics": "whole exact6 Ruff/check+format+strict mypy PASS; WHOLE6_STATICS.json",
+  "new_literal_cases": 28,
+  "affected_existing_cases": 1,
+  "new_native": "UNRUN; TRAIN6F quiet hold",
+  "independent_review": "PENDING",
+  "full_source_consumer": "Genuine predispatch DATA baseline only; later ABSENT selection/exact-cursor collector/consumer and full Source remain open",
+  "full_query_system_algo_paper_absence_phase_acceptance": false
+}

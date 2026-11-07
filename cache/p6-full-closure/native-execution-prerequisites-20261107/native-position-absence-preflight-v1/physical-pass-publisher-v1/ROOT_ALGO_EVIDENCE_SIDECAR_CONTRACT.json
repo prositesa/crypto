@@ -1,0 +1,25 @@
+{
+  "disposition": "APPROVED_PRECISE_DATA_SIDECAR_SOURCE_NOT_ACCEPTANCE",
+  "owner": "P6 same native-reconciliation-runtime task; Root integrated review",
+  "effective_scope": "P5 a370c679 E3/E13/E17, AM5 private READ/SQL only; no Core CEX-write grant",
+  "source_pins": {
+    "src/trader_domain/recon_model.py": "3b49bd12fad1c959921fbff05462f2ff7b1dd4da8ddac8dbb2290c10b3fe32c2",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+    "tests/unit/recon/test_compare.py": "1525f607963273daa3b13eacab1f590c4e4b19dcf1f52f9e7bac8d2cec346772"
+  },
+  "allowed_nodes": [
+    "recon_model._Comparison.__init__",
+    "recon_model._compare_algo",
+    "recon_model.compare",
+    "WHOLE tests/unit/recon/test_compare.py"
+  ],
+  "api": "compare(..., *, algo_evidence: list[tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]]] | None = None)",
+  "constraints": [
+    "Exact initially EMPTY built-in list only, or None; legacy no-sink behavior and original selector/verdict/wire/order unchanged.",
+    "Retain SAME originally constructed selected AlgoEvidence, call original apply_algo_evidence exactly once, append same original before/after/evidence/effects in original algo_updates order.",
+    "No copied selector/effect math, fabricated STREAM, public DTO authority, schema/CEX-write permission or SQL-only full-consumer claim.",
+    "Full original FINISHED/START_CHILD/unknown effects must reach genuine ProtectionDesk/Cover/native publication consumer under actual Source pass/Store/Clock/account/Guard custody.",
+    "Static current-anchor/input qualification and meaningful changed/refusal/sidecar controls before native. Existing1325 pre-move baseline retained; native new scopes UNRUN quiet TRAIN6F."
+  ],
+  "full_scope": "Actual complete Source/ALGO/absence/SYSTEM/quarantine/PAPER/native/gates/merge/phase remainOPEN"
+}

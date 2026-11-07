@@ -1,0 +1,23 @@
+{
+  "head": "be66b0b918b79a4b47aa10a18b94491bb390e79c",
+  "status": "READONLY_CONTRACT_GAP_NO_NATIVE",
+  "effective_scope": "Same claimed E13/E17 P5 full native reconciliation/protection publisher. ALGO sidecar claim b8898e897 is DATA only; new effect consumer requires precise supplemental lease.",
+  "files": {
+    "src/trader/execution/protection.py": "f00cf7e9b429b9f85eae1776c4edcb5463ab633da96d8ae046455e32998cb1d9",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+    "src/trader_domain/recon_model.py": "abe11e0ee798b6229451ce0873f50cac3ec9d4da9bd18e02fd84de5f9d07738d",
+    "src/trader/adapters/binance/recon_reads.py": "1a226c57b3b8ed06b508c69c274ec41b3d2c418f5488f34690bcb820ebad6f29",
+    "src/trader_domain/venue_ports.py": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466"
+  },
+  "actual_calls": [
+    "_compare_algo -> AlgoEvidence QUERY -> apply_algo_evidence -> original algo_updates, optional same tuple sidecar",
+    "ProtectionDesk._algo_result / on_algo_event -> apply_algo_evidence -> _act -> checkpoint",
+    "exec_machine._algo_trigger emits FOLLOW_ENGINE_ORDER with native opaque child order_id; FINISHED without child remains pending/query",
+    "exec_machine._algo_engine authenticates same scope/family/client +child order_id, source/time priority and monotonic cumulative",
+    "ProtectionDesk._act has no FOLLOW_ENGINE_ORDER branch; _join reads actual position/working normal/working algos but does not apply AlgoEngineEvidence",
+    "BinanceReconReads.order_by_id exists; generic VenueReads only exports order_by_client_id"
+  ],
+  "withdrawn_label": "START_CHILD is not an actual AlgoEffectKind. Correct literal is FOLLOW_ENGINE_ORDER.",
+  "required_consumed_contract": "Original same-pass captured child observation (normal row matching actual opaque child ID) plus original AlgoEngineEvidence/reducer; missing or ambiguous row stays pending. No fake child CID, FINISHED success, QUERY->STREAM, additional GET, callback authority or financial release. Genuine native Source must atomically persist correct cover/row/checkpoint and retain real effects before postcommit owning handler.",
+  "remaining": "Need precise original Desk/effect/prepared native checkpoint API after Root disposition; no source edited beyond sidecar."
+}

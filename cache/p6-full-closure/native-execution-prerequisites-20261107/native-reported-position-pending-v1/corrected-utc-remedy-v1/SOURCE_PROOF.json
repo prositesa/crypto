@@ -1,0 +1,21 @@
+{
+  "finding": "RECON-POSITION-UTC-EPOCH-01",
+  "status": "SOURCE_REMEDY_REVIEW_PENDING_NATIVE_UNRUN",
+  "prior_source": "60d72841cd4274abc069aa0c037b13d87c9d4f2c",
+  "actual_source_caller": "369ec7dc97b71da53ff8bf9d050c96639fc81824: Source captured.clock_cut.utc_ns is native corrected UTC, not raw Store Clock.now UTC",
+  "fault": "Old helper compared corrected cut >raw host now and refused valid positive exchange offset; discovered by original consumed source review before any native run",
+  "remedy": "Remove ONLY cross-epoch future comparison; strict int0..2^63-1, original Writer/Store/Clock/FULL/CAS/all-input validation and every other product function body exact. Native Source must authenticate actual original corrected cut; scalar is never authority. Audit timestamp keeps original Store Clock algorithm.",
+  "old_test_functions_exact": 12,
+  "new_functions": [
+    "test_captured_corrected_utc_is_not_compared_with_raw_store_clock",
+    "test_corrected_cut_data_keeps_original_strict_sql_count_bounds"
+  ],
+  "total_literal_cases": 27,
+  "statics": "Ruff check/format and strict mypy both files GREEN",
+  "native": "ALL27 UNRUN/quiet TRAIN6F; no native RED fabricated",
+  "files": {
+    "src/trader/store/repos/recon_positions.py": "607e63911872e52f8acebb5d5478bc0e3dbaf9ac8487863b7b26bb05b0ecd511",
+    "tests/unit/store/test_native_recon_positions.py": "11467e7d35c45d2769b0507d48963908e073c38eb2726337258c77f46f68d9e3"
+  },
+  "review": "Requested E11 nonauthor delta/caller review, old0950 row-mechanics proof retained historical for original source"
+}

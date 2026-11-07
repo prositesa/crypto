@@ -1,0 +1,19 @@
+{
+  "status": "READONLY_NEXT_FRONTIER_NO_NEW_SOURCE_LEASE",
+  "current_predispatch_source": "c0fa62e934fc4faffa5d15348bb4ad22cf7010e1",
+  "prior_preflight": "ABSENT_ORDER_PRODUCER_PREFLIGHT.json SHA9702c2a7 retained; no repeated mapping",
+  "source_pins": {
+    "src/trader/recon/recon.py": "fdc819a9fdf397f7dd9a7884aa5841763473efd7d1e03cdfa09328e84bbe35f6",
+    "src/trader_domain/recon_model.py": "3b49bd12fad1c959921fbff05462f2ff7b1dd4da8ddac8dbb2290c10b3fe32c2",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+  },
+  "new_current_relation": "c0fa source-only authored preposition/cursor/origin prerequisite. Native29 and independent review remain pending; no ABSENT authority follows from DATA context.",
+  "exact_next_ingress": "Recon._segment currently calls original fills_since(key,_since_ms(...),until_ms=None). The requested start may differ across keys and SegmentReads.fills declares only aggregate min. Its current _since_ms also clamps to HISTORY_WINDOW_MS and cannot prove exact original stored cursor for older orders. Preserve existing collector; add a separately retained exact per-order request/result sidecar under a future explicit lease, with native reader/Task/pass/boot/deadline custody and actual requested start/end.",
+  "no_relabel": "A broader or narrower original aggregate response does not satisfy AbsenceFacts.fills_cursor == OrderRecord.fills_cursor by relabelling. Deduplicate only genuinely identical key/cursor/end requests and retain exact per-request native result references before later awaits.",
+  "two_read_lifetime": "Original _absence requires both -2013 reads after SAME boot original horizon/settle cutoff and >=1s apart. Existing Recon._ordered_history is a separate retained capture source, not permission. Future Source must authenticate both original request/result observations and preserve them through physical pass completion.",
+  "unchanged_position": "Original _position_unchanged compares signed_quantity,entry_price,qty_unit,margin_type,margin_asset,leverage. Genuine UNKNOWN/None from current v3 remains DATA. No additional knownness policy or successful ABSENT decision is introduced in c0fa; downstream effective contract qualification stays open.",
+  "same_full_consumer": "Future typed AbsenceFacts publication must reuse original apply_evidence, original journal canonical event, actual reservation/freeze/quarantine and persisted intent FAILED under SAME FULL with native machine fence. It is not QUERY VenueOrder, STREAM evidence or POSITION_ABSENT.",
+  "source_edits": false,
+  "tests_native": false,
+  "root_review_assignment": "Await exact corrected-position-UTC remedy commit, review only original caller plus narrow delta; old0950 historical and369ec OPEN1 retained."
+}

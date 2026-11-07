@@ -1,0 +1,21 @@
+{
+  "base": "369ec7dc9",
+  "status": "SOURCE_ONLY_NATIVE_UNRUN",
+  "changed_nodes": [
+    "_Comparison",
+    "_compare_algo",
+    "compare"
+  ],
+  "old_test_nodes_exact": 105,
+  "new_functions": [
+    "test_algo_query_sidecar_does_not_invent_missing_observation",
+    "test_algo_query_sidecar_refuses_non_builtin_empty_list",
+    "test_algo_query_sidecar_retains_original_evidence_effects_and_verdicts"
+  ],
+  "new_literal_cases": 9,
+  "files": {
+    "src/trader_domain/recon_model.py": "abe11e0ee798b6229451ce0873f50cac3ec9d4da9bd18e02fd84de5f9d07738d",
+    "tests/unit/recon/test_compare.py": "c16996b5a910182e12f030dc2b7cdbde62fbe92e630079adfc8a5eef9dc3c5a0"
+  },
+  "limits": "No native Cover/SQL/effect or full publication authority. Original earlier proof script failed before evidence write; corrected direct node comparison passes."
+}

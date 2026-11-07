@@ -37,6 +37,7 @@ from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import (
+    EvidenceSource,
     LocalAction,
     LocalEvidence,
     OrderRecord,
@@ -568,6 +569,15 @@ class AsyncOmsRuntime:
             )
             result = await self._acks.collect(deadline_ns=deadline)
             state = None if result is None else result.order.state
+        elif (
+            updated.state in {OrderState.PARTIALLY_FILLED, OrderState.FILLED}
+            and evidence.source is EvidenceSource.STREAM
+        ):
+            settlement = self._settlement
+            if settlement is None:
+                raise RuntimeError("ASYNC_OMS_NOT_STARTED")
+            fill = await settlement.fill(record.key, order, evidence, deadline_ns=deadline)
+            state = fill.order.state
         elif updated.state in {
             OrderState.REJECTED,
             OrderState.CANCELED,

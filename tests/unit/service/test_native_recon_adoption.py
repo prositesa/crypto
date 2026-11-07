@@ -11,11 +11,13 @@ import pytest
 from pydantic import TypeAdapter, ValidationError
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.execution.test_engine import START_MONO
 from tests.unit.execution.test_native_oms_outcome import NativeFillRig, partial
-from tests.unit.execution.test_oms_fills import FillRig
+from tests.unit.execution.test_oms_fills import FillRig, fill_evidence
 from tests.unit.execution.test_order_table import native
 from tests.unit.service.test_app import settings_at
-from tests.unit.store.test_order_machine import db_state, machine_rig
+from tests.unit.service.test_order_records import commit_created, compose_records
+from tests.unit.store.test_order_machine import db_state, machine_rig, native_machine_risk
 from trader.adapters.base.sbox_verbs import SboxGateReader
 from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.config.keys import (
@@ -40,7 +42,7 @@ from trader.sys.venues.registry import RetainedAccountReader
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import OrderStatus
-from trader_domain.exec_machine import EvidenceSource
+from trader_domain.exec_machine import EvidenceSource, OrderState
 from trader_domain.exec_publication import (
     PreparedReconPublication,
     ReconPublicationData,
@@ -689,3 +691,61 @@ def test_native_read_binding_refuses_equal_input_replacement_of_actual_profile_o
             asyncio.run(retire())
         assert db_state(current) == before
         assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
+
+
+@pytest.mark.parametrize("complete", [False, True])
+def test_actual_async_observed_stream_fill_commits_native_financial_state_once(
+    tmp_path: Path, *, complete: bool
+) -> None:
+    """Actual native Engine/Store; declared stream DATA, no peer or LIVE signing authority."""
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+        clock = risk.runtime.clock
+        assert type(clock) is ManualClock
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+
+        async def run() -> None:
+            async with compose_records(settings, risk) as current:
+                record = await commit_created(current)
+                assert await asyncio.to_thread(risk.runtime.journal.claim_sent, record)
+                sent = await asyncio.to_thread(current.records._machine.read, record.key)
+                accepted = await current.owner.acknowledge(
+                    record.key,
+                    sent,
+                    native(sent, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000),
+                )
+                state = risk.durable.repository.read(RiskBook.LIVE)
+                assert state is not None
+                native_owner = current.owner.native_composition()
+                fill = FillRig(
+                    risk.runtime,
+                    risk.runtime.journal,
+                    native_owner._oms,
+                    record,
+                    accepted.order,
+                    state.ledger,
+                )
+                evidence = fill_evidence(
+                    fill,
+                    OrderStatus.FILLED if complete else OrderStatus.PARTIALLY_FILLED,
+                    fill.order.quantity if complete else fill.order.quantity / 4,
+                )
+                before = risk.durable.repository.financial_snapshot()
+                observed = await current.owner.observed(record, evidence)
+                expected = OrderState.FILLED if complete else OrderState.PARTIALLY_FILLED
+                assert observed is expected
+                row = await asyncio.to_thread(current.records._machine.read, record.key)
+                assert row.state is expected
+                assert evidence.event is not None
+                assert row.cumulative_quantity == evidence.event.cumulative_quantity
+                after = risk.durable.repository.financial_snapshot()
+                assert after != before
+                assert await current.owner.observed(record, evidence) is expected
+                assert risk.durable.repository.financial_snapshot() == after
+                assert record.horizon_local_ns == fill.dispatch.horizon_local_ns
+                assert row.sent_mono_ns == accepted.order.sent_mono_ns
+
+        asyncio.run(run())

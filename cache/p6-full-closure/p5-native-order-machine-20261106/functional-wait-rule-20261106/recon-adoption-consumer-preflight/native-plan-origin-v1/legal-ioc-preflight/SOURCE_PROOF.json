@@ -1,0 +1,15 @@
+{
+  "format": "p5-origin-legal-ioc-preflight.v1",
+  "before_sha256": "205b94450348cd1e04831ea22d939b893e5059f5b8860fcc344b5da51ffe0760",
+  "after_sha256": "8ab8fdbaeb0e1f947ab647a2218eaa564929bd2c81e24c43ec517dc6c71efda9",
+  "old_named_nodes_except_target_exact": true,
+  "all_original_target_asserts_retained": true,
+  "native_run": "UNRUN",
+  "reason": "Original GTC requires actual verified GTD; real Binance reports gtd false. New fixture selects initial LIMIT IOC before any evaluation/approval. Original risk, native capabilities and production unchanged.",
+  "primary_sources": [
+    "tests/unit/risk/support.py:112-114",
+    "src/trader_domain/risk_intent.py:_order_problems",
+    "src/trader_domain/exec_plan.py:_entry_tif",
+    "tests/unit/service/test_binance_capabilities.py:test_same_native_graph_preserves_unproven_capabilities"
+  ]
+}

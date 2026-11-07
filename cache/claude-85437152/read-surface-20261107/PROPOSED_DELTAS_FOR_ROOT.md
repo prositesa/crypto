@@ -93,3 +93,66 @@ which `go_live`/`restore`/`mint_venue` hold across the audit write (a writer rou
 `live.status` reads `live_authorized` on the event loop: if a grant ever runs on another
 thread, a live.status read waits on that lock for the whole audit write. Today grants run on
 the same loop, so this is a note, not a finding.
+
+## 6. Optional, src/trader/store/repos/risk_publication.py: a public name for the audit payload
+
+Reason (independent review of 7a47b8ba8, MINOR "tamper of the newest row is silent"): the read
+now binds the newest risk_publication row to its verified audit record exactly as
+`RiskPublicationRepository._history` does (`audit.payload(row.audit_sequence) == _payload(row)`).
+To use the SAME shape without copying it, src/trader/store/repos/admin.py imports
+`PublicationRow` and the private `_payload` from risk_publication.py (same Store package; ruff's
+import-private-name rule is a preview rule that is not enabled). A public alias would remove the
+private import; no behaviour changes:
+
+```diff
+--- a/src/trader/store/repos/risk_publication.py
++++ b/src/trader/store/repos/risk_publication.py
+@@ def _payload(row: PublicationRow) -> dict[str, object]:
+         "risk_head": row.risk_head,
+     }
++
++
++publication_audit_payload: Final = _payload
++"""The exact audit payload a publication row is bound to (admin reads compare it too)."""
+```
+```diff
+--- a/src/trader/store/repos/admin.py
++++ b/src/trader/store/repos/admin.py
+-from trader.store.repos.risk_publication import _payload as publication_payload
++from trader.store.repos.risk_publication import publication_audit_payload as publication_payload
+```
+(admin.py is in Claude's lease; the second hunk follows Root's first one.)
+
+## 7. scripts/linux_gate.py (Root): the PR83 native E17 witness is unexecuted
+
+tests/unit/service/test_admin_native.py (PR83 f194f8482, unchanged code; its docstring now says
+UNEXECUTED) has no pytest test function and no runner registers it. It is NOT counted as
+acceptance evidence on claude/p5-read-surface. If Root wants it as evidence: register it with
+the native (root fixture / UID) runner and record ONE run on the integrated train source;
+otherwise it can be dropped at the train merge.
+
+## 8. Note: concurrent publication and risk.status (no Root change)
+
+DurableRiskRepository holds `_publication` across `_persist` (the writer COMMIT). A risk.status
+capture that waited for that lock is newer than a reader snapshot that began before the COMMIT
+landed. NativeRiskReads now checks the SAME capture against ONE fresh snapshot begun after it,
+inside the same registered wait (tested with a real gated engine publication), so no
+risk_publication or durable_repository change is needed for this.
+
+## 1a. UPDATE to item 1 (independent review of 7a47b8ba8, MINOR "goal not delivered end to end")
+
+The JSON log line of item 1 is only the MINIMUM. Preferred (Root decides): a NON-BLOCKING
+durable `security_event` row (core.db 0001_core.sql: event_id, severity, kind, refs_json,
+ts_utc_ns, audit_seq; src/trader/store/repos/base.py reserves the table for "future
+authenticated AdminApi/SysControl producers", so no writer exists yet) or the P5 AMENDMENT 3
+control reaction. The observer is called synchronously on the Core event loop, so it may only
+SCHEDULE the durable write (for example `asyncio.get_running_loop().create_task(owner.run(
+write_security_event))`, a bounded job the read never awaits) and must never wait on the
+writer itself. Since 2026-11-07 risk.status also reports tampering of the newest
+risk_publication row (a row its verified audit record does not name, a self-consistent
+body+digest rewrite, a non-ASCII body, a column type STRICT forbids) to the same observer.
+
+OPEN DEPENDENCY for Phase 5 acceptance: AdminServerFactory still calls compose_admin(store), so
+the integrity observer, AuthorityState (live.status) and the actual DurableRiskPublication
+(risk.status, item 2) are not wired in production: live.status and risk.status stay
+UNAVAILABLE and a read-time tamper produces no event until Root wires them.

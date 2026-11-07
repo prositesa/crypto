@@ -1,0 +1,40 @@
+{
+ "label": "P5-NATIVE-PROTECT-FAILED2-82AB",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-07T02:40:35.898475+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 172916,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 36.8,
+   "tail": "{\"files\": 2208, \"directories\": 201, \"skipped\": 0}",
+   "files": 2208,
+   "directories": 201,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 17.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

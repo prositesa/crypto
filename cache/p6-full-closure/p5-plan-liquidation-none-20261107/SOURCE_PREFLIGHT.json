@@ -1,0 +1,40 @@
+{
+  "status": "SOURCE_CONTRACT_PREFLIGHT_PASS_NATIVE_UNRUN",
+  "base": "473c339ae264ecdeb2cc0fa1dc84aa4d653ebcdc",
+  "files": {
+    "src/trader_domain/exec_plan.py": {
+      "sha256": "29ebd02a70d71711dd0634d79c77b1c58d63064c1522dc737f978abd6f60f9a2",
+      "changed_original_nodes": [
+        "PlanFacts",
+        "_facts",
+        "_entry_stop"
+      ],
+      "added_named_nodes": [],
+      "original_node_count": 34
+    },
+    "tests/unit/execution/test_plan.py": {
+      "sha256": "6d4e2e6686a3df53a619717633a7eebd8d570a6242fbd1209994cc73594f4c0d",
+      "changed_original_nodes": [],
+      "added_named_nodes": [
+        "test_explicit_price_status_retains_the_original_finite_stop_bounds",
+        "test_known_no_liquidation_root_keeps_the_original_risk_math_status",
+        "test_known_no_root_still_refuses_a_crossed_stop_and_unsealed_approval",
+        "test_liquidation_status_and_price_must_be_exact_and_coherent",
+        "test_old_serialized_facts_keep_missing_status_unavailable"
+      ],
+      "original_node_count": 28
+    }
+  },
+  "function_moves": false,
+  "phase_accepted": false,
+  "selectors": [
+    "tests/unit/execution/test_plan.py"
+  ],
+  "minimum_test_functions": 27,
+  "new_literal_cases": 16,
+  "constructor_trace": "Original one_tier(rate) -> original liquidation_price exact signature/model/direction/contracts/wallet/tick, no source import on host. Real pure estimate NONE is used as DATA only. Native authority remains independent. Original sided/approval/facts model constructors reused; no dict InstrumentKey reconstruction.",
+  "native_status_rule": "None price is not mapped to NONE by producer. Original status requires anchored replay/estimator lineage or exhaustive approved-path proof. No zero/infinity/new approval. All old known-price and unknown-None calls preserve prior meaning.",
+  "literal_hardening_anchor_search": "No literal affected liquidation condition or E2 stop error in original H1-H5 source/rows; unchanged. Recheck current affected source inputs before later integration gate.",
+  "static": "Ruff/format/strict mypy2 GREEN",
+  "pre_native_typing_correction": "First mypy identified the intentional malformed-status DATA test passed object to typed replace. Added explicit cast ONLY around the same negative payload; no product or assertion change. No native launched on that draft."
+}

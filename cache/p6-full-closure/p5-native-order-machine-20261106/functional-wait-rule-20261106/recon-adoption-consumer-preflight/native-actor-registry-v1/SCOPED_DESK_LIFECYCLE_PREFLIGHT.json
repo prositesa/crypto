@@ -1,0 +1,26 @@
+{
+  "format": "p5-one-venue-scoped-desk-lifecycle-preflight.v1",
+  "status": "CACHE_PREFLIGHT_BEFORE_SOURCE_MAP_EDIT",
+  "source": "82ab3a8fec1e7465a20021b2866dde11523e5bbc",
+  "pins": {
+    "src/trader/sys/service/recon_runtime.py": "b3af1ce617c7df1dc1a9040a1fe89044eda93cb52b2104736b3d308d1aa4e3e8",
+    "src/trader/sys/service/oms_runtime.py": "4492c3db48c02b5f3d013098c12096ff1b6010f70de2ac3703a9377e15c1d08f",
+    "src/trader/recon/repairs.py": "0297e818e0819ce7d99161fe93bb1b23221e318659edd634e5f64eb7fd945524",
+    "src/trader/sys/venues/start.py": "560d01cc8ddf5353b7302b1b01ddadb2cdf754b6a38219126968b39255ac7ff1"
+  },
+  "abi": {
+    "NativeLocalStateSource.bind_desk": "Repeat only privately before start; unique actual full VenueScope from exact registered desk._writer Engine, same runtime/Store/Clock/financial. Freeze all scope bindings when start begins.",
+    "NativeReconRuntime": "ONE local/job/account/Recon per(book,venue); retain immutable actual desks tuple. Existing singleton constructor preserved.",
+    "checkpoint_protection": "Receives exact bound desk, revalidates its actor/source/native origin/fills. Append per-trade native cover record; never replace another scope image or rebase timestamp.",
+    "AsyncOmsRuntime": "Bind actual one source per native actor before entry exposure; capture source with original actor for real STREAM-fill completion. No current engine/source global routing.",
+    "RepairExecutor": "Needs precisely claimed original class extension for finite actual scoped child executors, preserving global protective-first/reductions/cancels. ReconStartLane exact type remains unchanged.",
+    "TradeBindings": "Actual native source/desk lineage must supply real binding/fills/entry association; no empty stub as evidence flat. Startup reconstruction must verify full native origin/checkpoint history; absent stays held."
+  },
+  "safety": [
+    "No late map mutations or duplicate venue Source owners",
+    "All actual source callbacks/prefix writes retire before canonical runtime/Store closure",
+    "ADD/multiple-entry history must have original per-entry association; not manufactured from one fill",
+    "No new grant, bool authority, first-fill/current-market reconstruction or deadline renewal"
+  ],
+  "native": "No additional native launch; failed2 only currently running under exact original review"
+}

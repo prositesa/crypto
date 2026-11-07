@@ -1,0 +1,34 @@
+{
+  "status": "ROOT_TECHNICAL_DIRECTION_ACCEPTED_WITH_EXPLICIT_CONSUMED_CONTRACT_CONDITIONS",
+  "proposal_sha256": "3d488bf2676568db8515ad755522305e6ffadf1fc4689e324509591ed4dca6b4",
+  "proposal_source": "473c339ae264ecdeb2cc0fa1dc84aa4d653ebcdc",
+  "actual_source_inspected": [
+    "ProductionExecutionBootstrap.open_inputs/start_execution/reap",
+    "RuntimeInputs constructor/execution_inputs/start_execution/quiesce/require_entry",
+    "ExecutionInputs/ExecutionFactory actual singleton bind",
+    "AsyncOmsRuntime construction/bind/actor/read/claim/observation",
+    "ExecEngine _preconditions/resume/_resume_system",
+    "DurableRiskRepository LIVE-only constructor/virtual_account methods",
+    "Original PaperFinancialRepository transaction/replay and VirtualAccountRuntime public factory contract",
+    "NativeMarketPlans PlanFacts and original E2 stop requirements; original R4 liquidation and NONE semantics"
+  ],
+  "conditions": [
+    "One actual native LIVE physical Store root, canonical records/machine/token/sign slot/financial owner. Separate concrete registered ExecEngine/face/plans/Recon objects for validated full VenueScope. No fake Engine mux/subclass, duplicate machine or current-engine global.",
+    "Capture exact registered actor in original actual task before awaits and carry it into each retained off-loop callback. Nested use must retain the same actor. Verify request/persisted record scope, unchanged native ports and source/Store/Clock lineage before original commit. Never reselect a current route inside the callback or retire actor ownership while its physical job remains.",
+    "Private engine registration precedes actual recovery and external route exposure. Native PRIMARY and system restart scans filter by genuine registered lane scope before O2, query, claim, send or release. Unregistered/foreign obligations stay durable and held; legacy singleton recovery must not silently change.",
+    "Preserve original per-venue startup isolation. A missing/stale venue must not create a whole-factory refusal for independent lawful lanes. Entry gating is not the reducing/protective/read lifetime gate.",
+    "E17-before-SI9 remains. Genuine later slot/READY/Guard is mandatory for keyed LIVE effects only; no invented active slot and no SI9 dependency that blocks independent PAPER/read startup. E17 cannot be declared complete while its PAPER production constructor/financial source is absent.",
+    "PAPER reuses its original FULL paper.db PaperRepository/PaperFinancialRepository and original virtual config/guard/account/risk owners. PaperFinancialCut is audited DATA, not native Risk approval. Do not relabel LIVE DurableRiskRepository as PAPER or invent a second ledger/cache. Any exact new constructor/capture/adoption scope requires a supplemental claim before edits.",
+    "All mandatory planning outputs must have real producer lineage before the native positive bridge: capabilities, actual risk-derived liquidation price/status, original sealed approval, final request/record, reference/caps/spec. Keep genuine no-root NONE distinct from unknown, zero or infinity. An isolated helper pass is not default-factory completion.",
+    "Retain one owned startup constructor, original bounded observation, source-before-engine shutdown and physical callback/Store/FD/key retirement. Source/type/import/affected anchors and current native/full gates remain required on the actual integrated source; no move-based broad hardening replay unless a move occurs."
+  ],
+  "existing_same_task_ownership": {
+    "UID": "Actual runtime_inputs/execution_bootstrap/app sources and existing consumers",
+    "P6": "Actual canonical records/OMS/recovery/financial/protection sources",
+    "Root": "Independent whole consumed-contract review and narrow original E2 NONE distinction",
+    "Claude": "Existing Store startup/config-generation APIs and MV21 seed producer; no active file takeover",
+    "E11": "Claimed closed installed metadata producer control"
+  },
+  "source_ready": false,
+  "phase_accepted": false
+}

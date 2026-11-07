@@ -1,0 +1,20 @@
+{
+  "format": "p5-native-origin-consumed-contract-frontier.v1",
+  "source_head": "2d5e487ec0532eaf5481434dfff178c6cc459828",
+  "pins": {
+    "src/trader/sys/service/runtime_inputs.py": "25c8dcc0aa4bc91600dbd70b3f75b8b71ec7c9d8b62eef56288daeda0ef8f81f",
+    "src/trader_domain/exec_plan.py": "231fc50e99011e0a9ade13dc08d8bf6df270f29a1f6d77587fa0a1cbb57851df",
+    "src/trader_domain/risk_money.py": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "src/trader_domain/risk_verdict.py": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6",
+    "tests/unit/service/test_order_records.py": "8ab8fdbaeb0e1f947ab647a2218eaa564929bd2c81e24c43ec517dc6c71efda9"
+  },
+  "native": "NOT_LAUNCHED",
+  "actual_relation": [
+    "NativeMarketPlans.inputs emits liquidation_price=None unconditionally",
+    "exec_plan._entry_stop refuses absent liquidation_price",
+    "risk_money.LiquidationStatus.NONE distinguishes no liquidation root from unknown; original fixture leverage is one",
+    "ApprovedOrderIntent contains no liquidation field; only canonical original context can support a real estimator input"
+  ],
+  "disposition": "Not a confirmed product bug. No None-to-zero/default/fixture donation. Root and UID notified; establish effective execution/risk semantics and actual estimator source first.",
+  "first11": "Capability8 and legacy2 have not been run as part of this scope; positive bridge remains UNRUN. No known-bad group launch."
+}

@@ -1,0 +1,62 @@
+{
+ "label": "P5-NATIVE-ACTOR13-00BFA",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/service/test_native_recon_adoption.py::test_native_protection_refuses_donated_cover_without_committed_plan_origin[False]",
+  "failed: tests/unit/service/test_native_recon_adoption.py::test_native_protection_refuses_donated_cover_without_committed_plan_origin[True]"
+ ],
+ "started_utc": "2026-11-07T02:31:45.993980+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 178012,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 67.6,
+   "tail": "{\"files\": 2208, \"directories\": 201, \"skipped\": 0}",
+   "files": 2208,
+   "directories": 201,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.3,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 40.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 11
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_recon_adoption.py::test_native_protection_refuses_donated_cover_without_committed_plan_origin[False]",
+      "kind": "failed",
+      "fingerprint": "0caf915fd269fbf7664b6f31302e04b7e1fd3712ec6609e958fedb94b477050e",
+      "lines": [
+       "E           trader.execution.protection.ProtectionError: PROTECTION_TRADE_UNKNOWN"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_recon_adoption.py::test_native_protection_refuses_donated_cover_without_committed_plan_origin[True]",
+      "kind": "failed",
+      "fingerprint": "0caf915fd269fbf7664b6f31302e04b7e1fd3712ec6609e958fedb94b477050e",
+      "lines": [
+       "E           trader.execution.protection.ProtectionError: PROTECTION_TRADE_UNKNOWN"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

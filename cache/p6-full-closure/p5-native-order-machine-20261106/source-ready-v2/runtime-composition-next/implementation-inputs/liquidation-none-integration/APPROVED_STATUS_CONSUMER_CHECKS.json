@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/sys/service/runtime_inputs.py",
+        "tests/unit/service/test_binance_capabilities.py"
+      ],
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/runtime_inputs.py",
+        "tests/unit/service/test_binance_capabilities.py"
+      ],
+      "exit": 0,
+      "output": "2 files already formatted\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "src/trader/sys/service/runtime_inputs.py",
+        "tests/unit/service/test_binance_capabilities.py"
+      ],
+      "exit": 1,
+      "output": "tests\\unit\\service\\test_order_records.py:685: error: Missing named argument \"intake\" for \"NativeMarketPlans\"  [call-arg]\ntests\\unit\\service\\test_order_records.py:685: note: \"NativeMarketPlans\" defined in \"trader.sys.service.runtime_inputs\"\nFound 1 error in 1 file (checked 2 source files)\n"
+    }
+  ],
+  "native_run": false
+}

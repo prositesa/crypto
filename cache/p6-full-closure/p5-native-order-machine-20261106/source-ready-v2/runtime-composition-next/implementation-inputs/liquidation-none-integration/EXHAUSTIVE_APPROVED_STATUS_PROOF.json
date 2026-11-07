@@ -1,0 +1,28 @@
+{
+  "source_head_before_delta": "501b4146e8bce8334719176b1d620f54c300d896",
+  "source_pins": {
+    "src/trader_domain/risk_evaluate.py": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+    "src/trader_domain/risk_money.py": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "src/trader/risk/engine.py": "bb524bb490aa9ea25d88f25a055b8f4c6fc72e69d0cf1a99aeb301479213ea81",
+    "src/trader/sys/service/runtime_inputs.py": "bfaaa50505c0f6e57b7bf6f208b15066b8f24ce45277c02d3fb31b8610ffd5a3",
+    "tests/unit/service/test_binance_capabilities.py": "f838dbd018b76b024c92a9efaf252ebad51f5120fb0f22b58cb55e83ca8aff45"
+  },
+  "sized_constructors": [
+    3751,
+    3787,
+    3670
+  ],
+  "proof": [
+    "minimum, _sized_at, and _management_size all obtain their estimate from the original _liquidation",
+    "_liquidation rejects CALC_FAILURE and accepts only NONE or a non-null price meeting the original stop/distance gate",
+    "LiquidationEstimate validates price present iff status PRICE; therefore IMMEDIATE cannot pass the finite-price branch",
+    "answer and _protection_answer copy sized.liquidation.price; entry planning requires actual ApprovedOrderIntent, not protection-only approval",
+    "RiskEngine._unit independently verifies approval and captures bound context before committing the original result",
+    "RiskEngine fault/refused/preview paths remove approval; recheck returns the same original result or reevaluates through the same original path",
+    "consumer retains same concrete native intake/risk/source/repository/result/approval/seal/verdict and checks after await; requires dry_run false and original evaluate/recheck implementations"
+  ],
+  "generic_none_price_inference_allowed": false,
+  "no_new_risk_evaluation": true,
+  "native_run": false,
+  "control_scope": "existing own-result checks plus foreign approval, replaced result, replaced risk owner and replaced risk method; genuine complete plan positive remains P6 bridge UNRUN"
+}

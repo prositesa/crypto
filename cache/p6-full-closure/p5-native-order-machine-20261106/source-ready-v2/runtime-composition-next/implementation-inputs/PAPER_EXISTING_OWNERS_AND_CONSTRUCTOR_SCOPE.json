@@ -1,0 +1,130 @@
+{
+  "status": "ACTUAL_EXISTING_OWNER_PREFLIGHT_NOT_NEW_SOURCE_AUTHORIZATION",
+  "head": "af298480268b55d6c9fec2f011a13f7608f3a653",
+  "pins": {
+    "src/trader/admin/ctl/virtual_account.py": "d05cd1b913922e8d3618f3c5c1af0f57fe2e4a8a1df816ce1761f5ca6a20f1f1",
+    "src/trader/risk/virtual_account.py": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251",
+    "src/trader/risk/memory_store.py": "d05a0c572696575ed321ec26fcc07774e07880221c1ba71efb4ab4960e832e8a",
+    "src/trader/risk/paper_config.py": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461",
+    "src/trader/risk/paper_financial.py": "fea26b0e48494f402b2f8ea3000f61834c106cff53531a9f24d26b996ef516f1",
+    "src/trader/risk/inputs.py": "00160ae8054f1128066a28e7d99666da88a17d2f0ea845f1b1bde6ac53c64e5d",
+    "src/trader/adapters/paper/venue.py": "22120e94784d4e7f5bd06dc738350be873ce529aaed729de628f2e408d832345",
+    "src/trader/adapters/paper/market.py": "a5d6e4e06042ff82fda8f7986dacff7c9213e3b202e6fd17a8295843b7e0ebeb",
+    "src/trader/adapters/paper/wire.py": "9316ae6711b0871c08d6a1009178eaa5ae543fac6354b093a865b8bb1611a360",
+    "src/trader/adapters/paper/settings.py": "e703038571da0292fb9eb8f94f604dae1355100cbd169e31188f00b24ecc25cd",
+    "src/trader/store/repos/paper.py": "ae8da822b3cbc38a890cee00a5cb64c3e04970aaf5a7c21d436a950abe2c1a67",
+    "src/trader/store/repos/paper_financial.py": "3e2c3c1d95eb58bbecd88c4dc46fd25625595737f4fb685cfdb6e996b8cd8477",
+    "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+    "src/trader_domain/paper_financial.py": "19e0825e1cd9a62243129a23fa174ad1a0eaacdc0232675df69110a6a70f8748",
+    "src/trader_domain/risk_ports.py": "ce5bda05916ade3998abcc6bd3c9e841abc062207c9b4c2978f24aa6727ba06d",
+    "src/trader/risk/engine.py": "bb524bb490aa9ea25d88f25a055b8f4c6fc72e69d0cf1a99aeb301479213ea81",
+    "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+    "src/trader/sys/control/actions.py": "d2fdeeb0629e5e88db4d56cfb2b8defde75af67881c2f78545a224fcb6fbcf70"
+  },
+  "existing_owners": [
+    {
+      "owner": "build_virtual_account_runtime / VirtualAccountRuntime",
+      "actual_api": {
+        "path": "src/trader/admin/ctl/virtual_account.py",
+        "line": 2656,
+        "arguments": "*, bootstrap: BootstrapConfig, rows: tuple[ConfigRow, ...], transport: HttpTransport, clock: Clock, budgets: Mapping[HostKind, WeightBudget], book: RiskBook, static_positions: tuple[VirtualStaticPosition, ...]=()",
+        "returns": "VirtualAccountRuntime"
+      },
+      "meaning": "Actual original bootstrap/ConfigRow loader, fresh clock probe and fixed MemoryRiskRepository VirtualAccount genesis for PAPER/SIM. Existing native PaperConfigurationOwner/PaperGuardOwner remain the issuers; not Durable LIVE."
+    },
+    {
+      "owner": "retained configured model",
+      "path": "src/trader/risk/paper_config.py",
+      "meaning": "_binding_current(retained_model=True) explicitly recognizes ONLY original finalizer False/ENDED lifecycle links while all other native cutset/storage links remain exact. Do not add keepalive bool, reset private source, copy owner or replace this retained mechanism."
+    },
+    {
+      "owner": "build_risk_engine",
+      "actual_api": {
+        "path": "src/trader/admin/ctl/virtual_account.py",
+        "line": 2983,
+        "arguments": "settings: Settings, runtime: VirtualAccountRuntime, *, unkeyed: UnkeyedTerms | None=None, operating: OperatingReader, quotes: QuoteReader, funding: FundingReader, status: VenueStatusReader, candles: CandleReader, depth: DepthSource, sessions: SessionCalendar, instruments: InstrumentSource | None=None, integrity: IntegritySource | None=None, stage_a: Callable[[TradeIntent], NativeStageA] | None=None, leverage: LeverageBoundSource | None=None, outcomes: OutcomeReader | None=None",
+        "returns": "RiskEngine"
+      },
+      "meaning": "Original read-only RiskEngine/RiskCollector over the same runtime memory root, configured fees, virtual Guard and actual market ports. Does not compose a trading broker or LIVE native entry issuer."
+    },
+    {
+      "owner": "PaperRepository + PaperFinancialRepository",
+      "paths": [
+        "src/trader/store/repos/paper.py",
+        "src/trader/store/repos/paper_financial.py"
+      ],
+      "meaning": "Actual FULL paper.db Writer. financial source.capture(transition) precedes Writer transaction; derive_financial and audited cut are committed in the SAME original Paper operation transaction and verified by full replay. Existing financial_cut does not refresh timestamp."
+    },
+    {
+      "owner": "PaperFinancialAccount + PaperNativeAccountReader",
+      "path": "src/trader/risk/paper_financial.py",
+      "meaning": "Existing concrete capture_source implementation. Reads one audited cut, checks policy hash/no unpublished scopes, emits exact original encoded NativePaperSource; no fabricated AccountState/Guard origin/RiskState RESTORED/PreparedEntry."
+    },
+    {
+      "owner": "RiskCollector(native_paper=NativePaperReader)",
+      "path": "src/trader/risk/inputs.py",
+      "meaning": "Already invokes native_paper_projection and requires native cut reservation views equal current original risk ledger views. Reuse this hook, not copied balances/defaults."
+    },
+    {
+      "owner": "PaperVenue/PaperMarket/PaperWire/PaperSettings",
+      "paths": [
+        "src/trader/adapters/paper/venue.py",
+        "src/trader/adapters/paper/market.py",
+        "src/trader/adapters/paper/wire.py",
+        "src/trader/adapters/paper/settings.py"
+      ],
+      "meaning": "Existing actual keyless broker/state machine; explicit profiles/capital/model settings. Same original PaperRepository must be both PaperStore and financial_store. PaperMarket requires actual MarketView/owned exchange time and native contract-price publication; PaperWire requires actual measured REST RTT and explicit original faults source. No SBox slot/key dependency."
+    }
+  ],
+  "specific_missing_consumed_links": [
+    "No production PaperVenue(...) constructor found in current src/trader. Existing classes/tests do not close consumed service construction.",
+    "No production PaperFinancialPolicy(...) or PaperFinancialInputs(...) constructor found in bounded src/trader inventory. Need actual original configuration/profile/capital and transition-capture source, not test policy/seed or invented FX/midnight.",
+    "Existing build_risk_engine does not expose native_paper despite underlying RiskCollector hook. Request owner an exact optional native_paper pass-through (default keeps old algorithm); do not mutate returned collector private fields or copy constructor code.",
+    "ExecutionStoreRuntime.open_paper exists but returns SchemaFact and has no public actual Paper Writer/repository loan. Request Claude fixed paper startup-owner API using original same-home FULL Writer lifetime, no private _paper access, nested finite timeout, Store lock while waiting or second constructor.",
+    "NativeEntryAdmission/NativeEntryPublication and RiskEngine.prepare_entry intentionally require LIVE DurableRiskRepository. Do not use them as PAPER admission or weaken type guards. Original Paper risk/financial admission and restart association must be explicitly designed with existing MemoryRiskRepository/PaperRepository, actual Core/paper per-file atomicity and retained uncertainty.",
+    "PAPER risk state/financial cut restoration must follow actual original owners. A PaperFinancialCut is not itself RiskState RESTORED; no resetting a pre-existing financial history to flat virtual genesis or turning audited DATA into issuer authority."
+  ],
+  "minimum_precise_constructor_scope_proposal": {
+    "NEW_only_after_claim": [
+      "src/trader/sys/service/paper_runtime.py",
+      "tests/unit/service/test_paper_runtime.py"
+    ],
+    "already_UID_consumers": [
+      "src/trader/sys/service/execution_bootstrap.py",
+      "src/trader/sys/service/runtime_inputs.py",
+      "src/trader/sys/service/app.py"
+    ],
+    "Claude_owned_hook_request": [
+      {
+        "path": "src/trader/store/runtime.py",
+        "purpose": "Fixed actual Paper startup owner/repository construction loan, same validated Store/Clock/home, original unbounded inner startup semantics with retained outer observation/lifecycle."
+      },
+      {
+        "path": "src/trader/admin/ctl/virtual_account.py",
+        "purpose": "Only if needed, original build_risk_engine native_paper argument forwarded to existing RiskCollector; default/old retained model behavior exact. No lifetime reset/config/actor/verb expansion."
+      }
+    ],
+    "P6_existing": "Actual aggregate OMS/source/actor admission and PAPER-vs-LIVE route/lifetime separation must be coordinated; no fake Engine or duplicate LIVE machine.",
+    "not_yet_authorized": "Any original risk/prepared/entry publication or Store persistence change beyond existing ownership requires precise Root contract/claim first. One new constructor alone cannot be called full PAPER execution until its real admission/restart contract is consumed."
+  },
+  "original_model_inputs_to_bind_before_code": [
+    "Actual original bootstrap/ConfigRows and retained configuration/Guard selection. Registry defaults for lawful PAPER remain original defaults, not an invented HUMAN record or LIVE consent.",
+    "Exact PaperSettings profile/capital/fault/RTT/model parameters from actual declared plan/configuration and Paper implementation. Do not fabricate missing business parameters or claim venue exchange capabilities from Paper simulation capabilities.",
+    "PaperFinancialPolicy original pool/instrument genesis and immutable policy hash; actual native market/price/funding/day-opening/flow/reservation/intent inputs for each transition.",
+    "Existing PaperFinancialAccount/PaperNativeAccountReader for committed cut -> original RiskCollector; no duplicate cache, timestamp refresh or balances-only projection.",
+    "Actual original PaperIntentSource from retained original decision/dispatch provenance, never a synthetic context. Distinguish Core journal atomicity from separate paper.db atomicity; no pretend cross-file transaction.",
+    "Read/PAPER/protect/reduce independence from absent SI9 keyed LIVE state and per-venue missing-source isolation."
+  ],
+  "preventive_corrections": [
+    "Earlier generalized capture_source absence was wrong: existing trader/risk/paper_financial.py is present and must be reused. No duplicate implementation was written.",
+    "Original finalizer ENDED is intentionally supported by retained_model current checks. No lifecycle wrapper/keepalive fix is justified from alive=False alone."
+  ],
+  "other_consumption_frontier": {
+    "actual_admin": "production_ports creates AdminServerFactory(store); compose_admin currently sets desk/resumer/limits/recon/run_id None. Constructing execution alone does not consume allowed E17 stop/recon/limit ports. Claude owns this file; no edit made.",
+    "reuse": "Existing ControlDesk/EmergencyProcedures/AuthorityState/Guard and actual native lane owners, not new manual-order/config ingress.",
+    "halt": "Original SBox halt receiver exists; NativeReadOpener purpose is read/stream only and cannot be repurposed for halt/write. A genuine existing forwarding transport/authority bridge needs exact review/claim if absent."
+  },
+  "source_edited": false,
+  "native_run": false,
+  "phase_accepted": false
+}

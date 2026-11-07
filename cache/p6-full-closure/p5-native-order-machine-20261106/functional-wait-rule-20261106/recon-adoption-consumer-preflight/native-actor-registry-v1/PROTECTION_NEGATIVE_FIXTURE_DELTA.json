@@ -1,0 +1,18 @@
+{
+  "source": "82ab3a8fe",
+  "base": "00bfa5881",
+  "test_before_sha256": "63480aee47094ebd210e6c11b11338c1f112260b475389b2d1c50383d25e017c",
+  "test_after_sha256": "89ce42ee26bf9a12809e4fdef37ad9f353d6ea9dc765b37527d128ded08a2807",
+  "all_assert_AST_exact": true,
+  "all_other_named_nodes_exact": true,
+  "actual_lifecycle": [
+    "filled_rig executes the original simulation entry and constructs TradeBinding, native-model tuple fills, empty ProtectionDesk; it never calls desk.protect",
+    "ProtectionDesk.cover correctly refuses missing cover until protect/_protect creates one",
+    "New explicit Cover uses exactly returned binding, binding.trade, fills and original trade.protection_deadline_mono_ns; no permission/ready fields",
+    "Existing negative fixture scope/client coupling is validated by actual TradeRecord/TradeBinding constructors",
+    "Only source._check_original_protection_plan is called against actual native Store; no desk.protect, submit_system or other native writes invoked"
+  ],
+  "reachability": "False => exact actual dispatch then absent actual persisted plan origin; True => distinct valid client cannot match actual dispatch. Exact expected error strings unchanged; financial/native DB equality assertions unchanged.",
+  "native": "UNRUN; original11 bounded passes retained, only failed2 planned",
+  "proof_limits": "Donated simulation Cover is untrusted DATA. No native positive restoration, authenticated read, Root/Guard or production approval claim."
+}

@@ -1,0 +1,20 @@
+{
+  "scope": "Root-approved narrow original held-result provenance, not aggregation expansion",
+  "owner_chain": [
+    "RuntimeInputs actual same IntentIntake/RiskEngine/DurableRiskRepository/Store/Clock",
+    "ExecEngine._preconditions actual latest/recheck returns same held answer.approval object",
+    "NativeMarketPlans._held_result checks original native intent record/latest result/planning approval identity",
+    "ApprovedOrderIntent.verify plus original RiskVerdict.from_record/to_record content hash equals approval.verdict_hash",
+    "Actual held answer.verdict.liq_price_estimate supplied as PlanFacts.liquidation_price",
+    "Same record/result checked after metadata await and immediately before facts publication; admitted later canonical equality remains separate"
+  ],
+  "actual_API_notes": [
+    "RiskEngine preview source field is _source, not _collector",
+    "RiskVerdict has computed verdict_hash/from_record/to_record, not a verify method; approval has verify",
+    "First draft strict mypy caught these actual API mismatches before native; corrected from source, no known-bad native was launched"
+  ],
+  "NONE": "Preserved None, no zero/infinity/new price. Original _entry_stop remains unchanged and refuses unavailable/no-root until separate Root disposition/typed status repair.",
+  "new_controls": "Three original-held-result negatives: equal cloned planning approval, replaced same-value result after await, replaced equal-root RiskEngine owner. Actual native risk evaluation setup is retained; no donated verdict or extra production evaluation.",
+  "aggregation": "Held pending complete-contract review/ABI; native_market_plans.py not created",
+  "native_acceptance": false
+}

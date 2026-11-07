@@ -1,0 +1,152 @@
+{
+  "status": "SOURCE_STATIC_PREFLIGHT_NATIVE_UNRUN",
+  "base": "508ebc0c64473169af21665784e930888ba4a4bd",
+  "files": {
+    "scripts/linux_gate.py": {
+      "before_sha256": "4c7931aea59a92c75abce25cd63936500bb6d9e382c1b09064429d70bcb6e765",
+      "sha256": "6a8e5ebf91596afba39f3583c6146999fc59460393a32f83f216466d1d6c5f99",
+      "old_named_nodes": 207,
+      "unchanged_old_named_nodes": 195,
+      "changed_old_named_nodes": [
+        "RouterJob",
+        "_RootRoleFence",
+        "_role_packet_files",
+        "_role_fresh_artifacts",
+        "_role_prepare_courier",
+        "_InstalledRoleControl",
+        "_router_role_run",
+        "router_role_inner_main",
+        "root_role_findings",
+        "router_role_main",
+        "router_main",
+        "_parser"
+      ],
+      "new_named_nodes": [
+        "_role_metadata_artifact"
+      ]
+    },
+    "scripts/linux_si9_root_control.py": {
+      "before_sha256": "9911ab69801d453fd330f0674c2a3a802251a1cf603689b7f0d30b2ce683043a",
+      "sha256": "d086af8a1e05ce2acb790dd6f37b2d2dbb451d5b29ab623a8e66ad22d97537b6",
+      "old_named_nodes": 39,
+      "unchanged_old_named_nodes": 35,
+      "changed_old_named_nodes": [
+        "role_payload_document",
+        "_RolePrefixes",
+        "_role_retire_prefixes",
+        "run_installed_role"
+      ],
+      "new_named_nodes": [
+        "_metadata_read",
+        "_metadata_retirement",
+        "_metadata_oracle_case",
+        "_metadata_oracle"
+      ]
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "before_sha256": "5bd6d28424faccb967d5d15078b7cf4aaad17c893ed6ef1860d5c9abe5ea69a8",
+      "sha256": "f1e804997881e857709aa8151a4aadb768903a738c57fa2f6eac9b3c279c9811",
+      "old_named_nodes": 129,
+      "unchanged_old_named_nodes": 129,
+      "changed_old_named_nodes": [],
+      "new_named_nodes": [
+        "_metadata_source_fixture",
+        "test_metadata_actual_original_builder_closure_preserves_complete_rows_and_false",
+        "test_metadata_captured_builder_refuses_unclaimed_imports",
+        "test_metadata_router_job_has_only_closed_distinct_purpose_without_arguments",
+        "test_metadata_report_does_not_relabel_maintenance_or_accept_approval"
+      ]
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "before_sha256": "bb4e714a55592df03fca717540ee0a0b98bf8f13ce155c10c18ce640e9b10cf1",
+      "sha256": "a1b2ae667191376c50e134e1a6022e5bf2038d6fbd4cefd0a681134433d53211",
+      "old_named_nodes": 37,
+      "unchanged_old_named_nodes": 37,
+      "changed_old_named_nodes": [],
+      "new_named_nodes": [
+        "test_metadata_payload_requires_its_distinct_closed_format_and_eighth_artifact",
+        "test_metadata_payload_rejects_noncanonical_eighth_artifact",
+        "test_metadata_cleanup_does_not_adopt_an_unknown_lock_or_foreign_sibling",
+        "test_metadata_oracle_pin_covers_actual_complete_source_and_old_oracle_stays_distinct"
+      ]
+    }
+  },
+  "oracle_ast_sha256": "c85cfddc36f2186cb0f9efe60008c1cbf85cc9c6ed5a179d2ab13b8000d0e538",
+  "oracle_literal_assertions": 15,
+  "selectors": [
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_public_parser_does_not_offer_root_commands_or_paths",
+      "cases": 1,
+      "reason": "concretely affected original default/codec/courier dispatch"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_judge_refuses_missing_step_and_changed_source",
+      "cases": 1,
+      "reason": "concretely affected original default/codec/courier dispatch"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_current_courier_provenance_separates_retained_dependencies_from_current_source",
+      "cases": 1,
+      "reason": "concretely affected original default/codec/courier dispatch"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_metadata_actual_original_builder_closure_preserves_complete_rows_and_false",
+      "cases": 1,
+      "reason": "new closed metadata contract"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_metadata_captured_builder_refuses_unclaimed_imports",
+      "cases": 3,
+      "reason": "new closed metadata contract"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_metadata_router_job_has_only_closed_distinct_purpose_without_arguments",
+      "cases": 1,
+      "reason": "new closed metadata contract"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_metadata_report_does_not_relabel_maintenance_or_accept_approval",
+      "cases": 4,
+      "reason": "new closed metadata contract"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_payload_codec_is_canonical_data_without_approval",
+      "cases": 1,
+      "reason": "concretely affected original default/codec/courier dispatch"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_payload_does_not_accept_missing_required_source_or_extra_artifact",
+      "cases": 1,
+      "reason": "concretely affected original default/codec/courier dispatch"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_metadata_payload_requires_its_distinct_closed_format_and_eighth_artifact",
+      "cases": 1,
+      "reason": "new closed metadata contract"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_metadata_payload_rejects_noncanonical_eighth_artifact",
+      "cases": 3,
+      "reason": "new closed metadata contract"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_metadata_cleanup_does_not_adopt_an_unknown_lock_or_foreign_sibling",
+      "cases": 1,
+      "reason": "new closed metadata contract"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_metadata_oracle_pin_covers_actual_complete_source_and_old_oracle_stays_distinct",
+      "cases": 1,
+      "reason": "new closed metadata contract"
+    }
+  ],
+  "planned_ordinary_cases": 20,
+  "reserved_parametrize_request": false,
+  "old_maintenance_oracle_unchanged": [
+    "role_payload_document",
+    "_RolePrefixes",
+    "_role_retire_prefixes",
+    "run_installed_role"
+  ],
+  "phase_accepted": false
+}

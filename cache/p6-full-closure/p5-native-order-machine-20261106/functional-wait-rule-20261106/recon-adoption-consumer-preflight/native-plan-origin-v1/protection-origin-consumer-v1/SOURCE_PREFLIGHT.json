@@ -1,0 +1,23 @@
+{
+  "format": "p5-native-protection-origin-consumer.v1",
+  "paths": {
+    "src/trader/sys/service/recon_runtime.py": {
+      "before_sha256": "d41801a27fd56df3f5ade91769895c79befd97fd7217b997ab6a19e1198a389b",
+      "after_sha256": "113a3d56f238930585cced99a1e7daffabdadd937cf41fa0ddf69bb201af34ce",
+      "other_original_named_nodes_exact": true
+    },
+    "tests/unit/service/test_native_recon_adoption.py": {
+      "before_sha256": "cc56a7fd6787b16dd09fe8f10d7e8da981cfdc03e9c6dfd7fd6d4c2b815c9c4c",
+      "after_sha256": "fc948f5a09ef5f8bc4af51cf390bb7cbff22c26e6c02569f2199838a53ff6b33",
+      "other_original_named_nodes_exact": true
+    }
+  },
+  "checks": "Ruff/format/strict mypy GREEN",
+  "native": "UNRUN",
+  "limits": [
+    "Single original entry dispatch only; multiple original dispatches remain HELD until full per-entry association",
+    "Native actual-positive producer/first-fill/protection bridge still UNRUN",
+    "No adoption/financial unfreeze from DATA cover or origin alone"
+  ],
+  "consumed": "checkpoint_protection actual worker calls original-plan validation before native checkpoint transaction; original TTL/first reception retained; independent anchored decision replay required"
+}

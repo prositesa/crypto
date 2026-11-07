@@ -1,0 +1,26 @@
+{
+  "pins": {
+    "src/trader/sys/service/oms_runtime.py": "4492c3db48c02b5f3d013098c12096ff1b6010f70de2ac3703a9377e15c1d08f",
+    "src/trader/sys/service/order_records.py": "2355907eec257ff4b5e788950899fb706b0f177fbfcc58e6bdaef46295c9aa0d",
+    "src/trader/sys/service/recon_runtime.py": "b3af1ce617c7df1dc1a9040a1fe89044eda93cb52b2104736b3d308d1aa4e3e8",
+    "tests/unit/service/test_order_records.py": "c09b58d1ddd47edb6a994f1866ec702397a85aee32073b5c09a170a87588c388"
+  },
+  "status": "AUTHORED_NATIVE_UNRUN",
+  "old_test_named_nodes_exact": true,
+  "abi": {
+    "ExecutionInputs.build_engine": "Callable[[OmsRuntime], ExecEngine | tuple[ExecEngine,...]]; immutable nonempty unique exact Engine tuple only",
+    "AsyncOmsRuntime.bind_engine": "Repeated native registration before any actual task begins, unique full VenueScope and canonical shared NativeOrderRecords",
+    "NativeOrderRecords.check_engine": "Exact registered Engine/native owner/face/plans/Store/Clock check, no caller bool authority",
+    "AsyncOmsRuntime.task_engine": "Actual owned task actor, singleton legacy fallback only; aggregate unowned access refuses"
+  },
+  "native_tests": [
+    "test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned",
+    "test_duplicate_native_scope_refuses_without_replacing_original_actor"
+  ],
+  "remaining": [
+    "Current UID actual plans/default factory must consume committed APIs",
+    "Actual two-scope registration/recovery and affected singleton controls UNRUN",
+    "Full restored protection/adoption/PAPER producers incomplete"
+  ],
+  "authority": "No new sender, key, financial approval, generic actor DTO or duplicate native machine/token/sign slot"
+}

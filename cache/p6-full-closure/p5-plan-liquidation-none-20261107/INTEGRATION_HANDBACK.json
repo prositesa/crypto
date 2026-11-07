@@ -1,0 +1,24 @@
+{
+  "status": "BOUNDED_PURE_E2_MODEL_DELIVERED_SAME_PR134",
+  "source_head": "37830a7191d231b8f7b774cfbc3bcf1acba24f2b",
+  "branch": "codex/p5-plan-liquidation-none",
+  "scope": [
+    "src/trader_domain/exec_plan.py",
+    "tests/unit/execution/test_plan.py"
+  ],
+  "actual_native_x86": {
+    "passed": 65,
+    "raw_sha256": "fafcd81d9fb3455211ae7aaafe82f90057b230cb9fc7076959e0910227177289",
+    "files": 2208,
+    "zip": "f3263d7a32f2424c94a6d8854fffec1b2776c8d3c16581ac934770775f2b81f3",
+    "after": [],
+    "own_label_remaining": []
+  },
+  "independent_source_review_sha256": "769730debc7019aa2f8a77bfbd8d4f53ebddee99f4507af1682b61770b8f01bd",
+  "static": "Ruff/format/mypy2 GREEN",
+  "contract": "Optional internal exact LiquidationStatus, defaultNone. UnknownNone price remains refused. NONE+absent price is coherent DATA; PRICE+positive finite price retains bounds. Other states/types/pairs refuse. All old named test nodes unchanged.",
+  "native_producer_constraint": "No inferred NONE from missing price; require original source-bound risk status or exhaustive approved-path proof. No native positive/source authority from pure tests.",
+  "candidate_compatibility": "Pure PlanFacts JSON omission remains decodable with unavailable default. Unreleased native-origin-v1 facts without the new field fail current canonical roundtrip and stay HELD. Old bytes remain preserved; no rewrite/autoheal/transparent historical-origin compatibility claimed.",
+  "next": "UID ordinary integration/current original risk-result status binding; P6 actual origin/protection qualification; current whole x86/ARM/integrated review before merge.",
+  "phase_accepted": false
+}

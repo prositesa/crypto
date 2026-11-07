@@ -1,0 +1,45 @@
+{
+  "head": "00bfa58818c29d29046fb74b8b2609d7b3393e99",
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_order_records.py::test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_order_records.py::test_duplicate_native_scope_refuses_without_replacing_original_actor",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_engine.py::test_scoped_recovery_filter_precedes_original_primary_outcome_and_release",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_adoption.py::test_native_protection_refuses_donated_cover_without_committed_plan_origin",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_adoption.py::test_actual_async_observed_stream_fill_commits_native_financial_state_once",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_order_records.py::test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives_cancel",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_order_records.py::test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_order_records.py::test_actual_owned_task_cannot_borrow_primary_claim_owner_for_system_record",
+      "literal_cases": 1
+    }
+  ],
+  "literal_cases": 13,
+  "reserved_request_absent": true,
+  "reason": "First actor/protection controls plus genuine dependency effects on singleton commit/read/claim/recovery/stream; not replay of unrelated native inventories/capabilities.",
+  "unrun_excluded": "Real NativeMarketPlans bridge remains held at current risk liquidation contract; no capability replay or full phase acceptance."
+}

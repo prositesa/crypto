@@ -1,0 +1,35 @@
+{
+  "format": "independent-pure-plan-none-review.v1",
+  "reviewer": "P6 nonauthor",
+  "status": "CLOSED0_SOURCE_ONLY",
+  "source": "37830a7191d231b8f7b774cfbc3bcf1acba24f2b",
+  "base": "473c339ae264ecdeb2cc0fa1dc84aa4d653ebcdc",
+  "pins": {
+    "src/trader_domain/exec_plan.py": {
+      "base_sha256": "231fc50e99011e0a9ade13dc08d8bf6df270f29a1f6d77587fa0a1cbb57851df",
+      "candidate_sha256": "29ebd02a70d71711dd0634d79c77b1c58d63064c1522dc737f978abd6f60f9a2"
+    },
+    "tests/unit/execution/test_plan.py": {
+      "base_sha256": "342321f2b1ec9f231ac15d890ff554ee929845b66bb3dbd0e4c4801ee6e969ff",
+      "candidate_sha256": "6d4e2e6686a3df53a619717633a7eebd8d570a6242fbd1209994cc73594f4c0d"
+    }
+  },
+  "old_named_test_nodes_exact": 28,
+  "new_functions": [
+    "test_explicit_price_status_retains_the_original_finite_stop_bounds",
+    "test_old_serialized_facts_keep_missing_status_unavailable",
+    "test_known_no_root_still_refuses_a_crossed_stop_and_unsealed_approval",
+    "test_liquidation_status_and_price_must_be_exact_and_coherent",
+    "test_known_no_liquidation_root_keeps_the_original_risk_math_status"
+  ],
+  "findings": [],
+  "checked": [
+    "Optional strict actual LiquidationStatus identity; only PRICE/positive finite price or NONE/absent price coherent",
+    "Legacy finite price with no status unchanged; absent status and missingprice still refused",
+    "Original stop side/mark/grid/seal/quantity/capability checks retained",
+    "Positive NONE control uses original liquidation_price math; pure DATA only no native approval",
+    "Negative status bool/string/IMMEDIATE/CALC_FAILURE/NaN/Infinity and original bounds meaningful"
+  ],
+  "integration_limit": "PlanFacts canonical serialization now includes optional liquidation_status even defaultNone. Existing candidate native-plan-origin v1 full-model byte canonicality refuses historical facts_json without field. This is pending explicit pre-release candidate disposition, not transparently compatible persisted-origin acceptance.",
+  "native": "Reviewer executed no tests or production code. Producer/receipt provenance, actual native planning and all phase gates remain separate pending obligations."
+}

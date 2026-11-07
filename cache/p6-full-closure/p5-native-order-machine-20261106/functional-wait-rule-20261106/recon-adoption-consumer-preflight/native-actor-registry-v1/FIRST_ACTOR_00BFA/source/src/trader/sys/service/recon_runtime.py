@@ -1,0 +1,1004 @@
+"""E13 service-owned native local state, with no donated restoration snapshot.
+
+A native inventory and its complete checkpoint are observations. Missing complete
+trade/protection history refuses reconciliation; it never means a flat account.
+"""
+
+# ruff: noqa: SLF001 -- Fixed native owner/clock/lifecycle bindings, never caller authority.
+from __future__ import annotations
+
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from hashlib import sha256
+from threading import Lock, RLock, get_ident
+from typing import TYPE_CHECKING
+
+from pydantic import TypeAdapter
+
+from trader.adapters.base.sbox_verbs import SboxGateReader
+from trader.adapters.binance.recon_reads import BinanceReconReads
+from trader.config.keys import REGISTERED_KEYS
+from trader.config.settings import Settings
+from trader.execution.engine import ExecEngine
+from trader.execution.protection import Cover, ProtectionDesk, system_envelope
+from trader.recon.recon import Recon, ReconKeys
+from trader.recon.repairs import RepairExecutor
+from trader.risk.durable_repository import DurableRiskRepository, native_method_matches
+from trader.risk.memory_store import EvaluationRequest, RecheckRequest
+from trader.store.repos.order_machine import OrderMachineRepository
+from trader.store.repos.recon_runtime import NativeProtectionImage, NativeReconRepository
+from trader.store.repos.reconciliation import ReconciliationRepository
+from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service.oms_runtime import AsyncOmsRuntime
+from trader.sys.service.order_records import NativeOrderRecords
+from trader.sys.service.retained_job import RetainedJob
+from trader.sys.service.risk_wiring import DurableRiskPublication
+from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
+from trader.sys.venues.registry import RetainedAccountReader
+from trader.sys.venues.start import ReconStartLane
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
+from trader_domain.exchange_models import MarginType
+from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exec_plan import PlanFacts
+from trader_domain.recon_model import (
+    ClientBinding,
+    Quarantine,
+    ReadSet,
+    ReconLocalState,
+    ReconVerdicts,
+)
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_inputs import InstrumentRiskSpec
+from trader_domain.risk_intent import RiskBook, parse_intent_json
+from trader_domain.risk_replay import decode_decision_context
+from trader_domain.risk_verdict import ApprovedOrderIntent
+from trader_domain.venue_models import OrderRequest, VenueAlgo, VenuePosition, VenueScope
+from trader_domain.venues import InstrumentKey, VenueId
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from decimal import Decimal
+
+    from trader.recon.recon import (
+        CorrectedTime,
+        GuardSentStatus,
+        LiveAuthorizationVoid,
+        PermissionSource,
+        ProjectionFacts,
+        RateState,
+        StreamControl,
+        TermsSink,
+    )
+    from trader_domain.venue_ports import VenueReads
+
+
+_NATIVE_RECON_READ_METHODS = (
+    "positions",
+    "working_orders",
+    "working_algos",
+    "order_by_client_id",
+    "order_by_id",
+    "algo_by_client_id",
+    "orders_since",
+    "algos_since",
+    "fills_since",
+    "liquidations_since",
+    "income_window",
+    "balances",
+    "symbol_config",
+    "account_config",
+    "position_mode",
+    "asset_mode",
+    "trading_status",
+    "brackets",
+    "commission",
+)
+
+
+class NativeReconHeldError(ValueError):
+    """A genuine native prerequisite is unavailable or changed."""
+
+
+def _native_leverage(value: Decimal | None) -> int | None:
+    if value is None:
+        return None
+    if not value.is_finite() or value != value.to_integral_value():
+        raise NativeReconHeldError("RECON_NATIVE_LEVERAGE_NOT_INTEGRAL")
+    return int(value)
+
+
+class NativeLocalStateSource:
+    """One book/venue bound to the actual opened Store and financial publication.
+
+    This initial source checkpoint implements native local observation. Owned-pass
+    adoption and the lifecycle consumer are not yet delivered by this class.
+    """
+
+    def __init__(
+        self,
+        store: ExecutionStoreRuntime,
+        financial: DurableRiskPublication,
+        machine: OrderMachineRepository,
+        *,
+        book: RiskBook,
+        venue_id: VenueId,
+    ) -> None:
+        if (
+            type(store) is not ExecutionStoreRuntime
+            or type(financial) is not DurableRiskPublication
+            or type(financial.repository) is not DurableRiskRepository
+            or type(machine) is not OrderMachineRepository
+            or type(book) is not RiskBook
+            or type(venue_id) is not VenueId
+        ):
+            raise TypeError("RECON_ACTUAL_NATIVE_OWNERS_REQUIRED")
+        self._lock = RLock()
+        self._time_lock = Lock()
+        self._store, self._financial = store, financial
+        self._writer, self._clock = store.core_writer, store.clock
+        self._repository, self._financial_store = financial.repository, financial._store
+        self._machine, self._book, self._venue = machine, book, venue_id
+        self._boot_id = machine.boot_id
+        self._clock_source = self._repository.clock_source()
+        self._budget = store.journal_timeout_ms
+        self._closed = False
+        self._admission_closed = False
+        self._checkpoint_failed = False
+        self._observation_failed = False
+        self._desk: ProtectionDesk | None = None
+        self._recon: Recon | None = None
+        self._account: RetainedAccountReader | None = None
+        self._account_cache: object | None = None
+        self._account_retained: object | None = None
+        self._bound_settings: Settings | None = None
+        self._bound_keys: ReconKeys | None = None
+        self._bound_policy: object | None = None
+        self._read_map: object | None = None
+        self._read_graph: tuple[
+            tuple[
+                ContractVenue,
+                BinanceReconReads,
+                SboxGateReader,
+                NativeReadOpener,
+                NativeImageChannelProfile,
+            ],
+            ...,
+        ] = ()
+        self._execution: AsyncOmsRuntime | None = None
+        self._settings: Settings | None = None
+        self._report_wait_ms: int | None = None
+        self._jobs: RetainedJob[str | ReconLocalState] | None = None
+        self._owned_jobs: RetainedJob[str | ReconLocalState] | None = None
+        self._job_pool: ThreadPoolExecutor | None = None
+        self._job_lock: asyncio.Lock | None = None
+        self._last_now = -1
+        self._native = NativeReconRepository(store.intents, machine, timeout_ms=self._budget)
+        self._check()
+
+    def _check(self) -> None:
+        if self._closed:
+            raise NativeReconHeldError("RECON_NATIVE_SOURCE_CLOSED")
+        if self._observation_failed:
+            raise NativeReconHeldError("RECON_NATIVE_READ_UNCONFIRMED")
+        if self._checkpoint_failed:
+            raise NativeReconHeldError("RECON_PROTECTION_CHECKPOINT_UNCONFIRMED")
+        if (
+            self._store.clock is not self._clock
+            or self._writer.clock is not self._clock
+            or self._store._core is not self._writer
+            or type(self._store.journal_timeout_ms) is not int
+            or self._store.journal_timeout_ms != self._budget
+            or self._financial.repository is not self._repository
+            or self._financial._store is not self._financial_store
+            or self._financial_store.owner is not self._writer
+            or self._repository.clock_source() is not self._clock_source
+            or self._clock_source._clock is not self._clock
+            or self._machine.owner is not self._writer
+            or self._machine.clock is not self._clock
+            or self._machine.boot_id != self._boot_id
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_BINDING_CHANGED")
+        if self._recon is not None:
+            self._check_recon()
+        if self._desk is not None:
+            self._check_desk(bound=True)
+        jobs = self._jobs
+        if jobs is not self._owned_jobs:
+            raise NativeReconHeldError("RECON_NATIVE_JOB_OWNER_CHANGED")
+        if jobs is not None:
+            if (
+                type(jobs) is not RetainedJob
+                or jobs._clock is not self._clock
+                or type(jobs._wait_ms) is not int
+                or jobs._wait_ms != self._report_wait_ms
+                or type(jobs._pool) is not ThreadPoolExecutor
+                or jobs._pool is not self._job_pool
+            ):
+                raise NativeReconHeldError("RECON_NATIVE_JOB_BINDING_CHANGED")
+            for operation, original in (
+                (jobs.start, RetainedJob.start),
+                (jobs.collect, RetainedJob.collect),
+                (jobs._run, RetainedJob._run),
+                (jobs.reap, RetainedJob.reap),
+            ):
+                if not native_method_matches(operation, jobs, original):
+                    raise NativeReconHeldError("RECON_NATIVE_JOB_OPERATION_CHANGED")
+
+    def bind_recon(
+        self, recon: Recon, account: RetainedAccountReader, *, settings: Settings
+    ) -> None:
+        """Capture the actual native lane and registry reader, never a projection seed."""
+        with self._lock:
+            self._check()
+            if self._recon is not None or type(recon) is not Recon:
+                raise NativeReconHeldError("RECON_NATIVE_PASS_OWNER_REFUSED")
+            if type(account) is not RetainedAccountReader:
+                raise TypeError("RECON_NATIVE_REGISTRY_ACCOUNT_REQUIRED")
+            if type(settings) is not Settings:
+                raise TypeError("RECON_ACTUAL_SETTINGS_REQUIRED")
+            expected_keys = ReconKeys.from_settings(
+                settings,
+                settle_window_ms=_registered_int(settings, "exec.settle_window_ms"),
+                indeterminate_recheck_ms=_registered_int(settings, "exec.indeterminate.recheck_ms"),
+                reduce_only_attempts=_registered_int(settings, "exec.retry.reduce_only_attempts"),
+            )
+            if recon._keys != expected_keys or recon._policy != expected_keys.policy():
+                raise NativeReconHeldError("RECON_REGISTERED_PASS_POLICY_REQUIRED")
+            self._recon, self._account = recon, account
+            self._bound_keys, self._bound_policy = recon._keys, recon._policy
+            self._account_cache, self._account_retained = account._held, account._last
+            self._bound_settings, self._read_map = settings, recon._reads
+            try:
+                self._read_graph = _native_read_graph(recon)
+                self._check_recon()
+            except BaseException:
+                self._observation_failed = True
+                raise
+
+    def _check_recon(self) -> None:
+        recon, account = self._recon, self._account
+        if (
+            type(recon) is not Recon
+            or type(account) is not RetainedAccountReader
+            or recon._local is not self
+            or recon._async_local is not self
+            or recon._account is not account
+            or recon._clock is not self._clock
+            or recon._book is not self._book
+            or recon._venue is not self._venue
+            or recon._boot != self._boot_id
+            or account._clock is not self._clock
+            or account.venue is not self._venue
+            or account._max_age_ns != recon._keys.account_max_age_ms * 1_000_000
+            or account._held is not self._account_cache
+            or account._last is not self._account_retained
+            or recon._keys is not self._bound_keys
+            or recon._policy is not self._bound_policy
+            or recon._reads is not self._read_map
+            or len(recon._reads) != len(self._read_graph)
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_PASS_ACCOUNT_BINDING_CHANGED")
+        for operation, owner, original in (
+            (recon._run, recon, Recon._run),
+            (recon._run_pass, recon, Recon._run_pass),
+            (recon.position_receipts, recon, Recon.position_receipts),
+            (recon._capture_position_receipt, recon, Recon._capture_position_receipt),
+            (recon._judge, recon, Recon._judge),
+            (recon._segment, recon, Recon._segment),
+            (account.update, account, RetainedAccountReader.update),
+            (account.account, account, RetainedAccountReader.account),
+        ):
+            if not native_method_matches(operation, owner, original):
+                raise NativeReconHeldError("RECON_NATIVE_PASS_ACCOUNT_OPERATION_CHANGED")
+
+        self._check_read_graph()
+
+    def _check_read_graph(self) -> None:
+        recon = self._recon
+        if recon is None:
+            raise NativeReconHeldError("RECON_NATIVE_PASS_OWNER_REQUIRED")
+        for segment, reader, gate, opener, profile in self._read_graph:
+            if (
+                recon._reads.get(segment) is not reader
+                or reader._reader is not gate
+                or reader._clock is not self._clock
+                or (reader.scope.book, reader.scope.venue_id, reader.scope.segment)
+                != (self._book, self._venue, segment)
+                or gate._opener is not opener
+                or gate._clock is not self._clock
+                or opener._clock is not self._clock
+                or opener._purpose != "gate.read"
+                or opener._source is not profile
+                or opener._closed
+                or profile._clock is not self._clock
+                or profile._settings is not self._bound_settings
+                or profile._closed
+            ):
+                raise NativeReconHeldError("RECON_NATIVE_READ_GRAPH_CHANGED")
+            for name in _NATIVE_RECON_READ_METHODS:
+                if not native_method_matches(
+                    getattr(reader, name), reader, getattr(BinanceReconReads, name)
+                ):
+                    raise NativeReconHeldError("RECON_NATIVE_READ_OPERATION_CHANGED")
+            for operation, owner, original in (
+                (reader._get, reader, BinanceReconReads._get),
+                (gate.read, gate, SboxGateReader.read),
+                (opener.open, opener, NativeReadOpener.open),
+                (profile.channel_profile, profile, NativeImageChannelProfile.channel_profile),
+            ):
+                if not native_method_matches(operation, owner, original):
+                    raise NativeReconHeldError("RECON_NATIVE_READ_OPERATION_CHANGED")
+
+    def bind_desk(self, desk: ProtectionDesk, *, execution: AsyncOmsRuntime) -> None:
+        """Bind the actual native Engine/desk once, before it owns any cover."""
+        with self._lock:
+            self._check()
+            if self._desk is not None or type(desk) is not ProtectionDesk:
+                raise NativeReconHeldError("RECON_NATIVE_DESK_BINDING_REFUSED")
+            if type(execution) is not AsyncOmsRuntime:
+                raise TypeError("RECON_ACTUAL_EXECUTION_RUNTIME_REQUIRED")
+            self._desk, self._execution = desk, execution
+            try:
+                self._check_desk(bound=False)
+                desk._bind_native_checkpoint(self)
+                self._check_desk(bound=True)
+            except BaseException:
+                self._checkpoint_failed = True
+                raise
+
+    def _check_desk(self, *, bound: bool) -> None:
+        desk, execution = self._desk, self._execution
+        if desk is None or execution is None:
+            raise NativeReconHeldError("RECON_NATIVE_DESK_UNAVAILABLE")
+        engine = desk._writer
+        if (
+            type(engine) is not ExecEngine
+            or engine not in execution._engine_actors
+            or execution.borrowed_store is not self._store
+            or execution._financial is not self._financial
+            or execution._clock is not self._clock
+            or execution._closed
+            or desk._clock is not self._clock
+            or desk._writer is not engine
+            or engine._settlement is not execution
+            or type(engine._orders) is not NativeOrderRecords
+            or engine._machine_port is not engine._orders
+            or engine._orders is not execution._orders
+            or engine._orders._machine is not self._machine
+            or engine._orders._kernel_boot != self._boot_id
+            or (bound and desk._checkpoint_owner is not self)
+            or desk._checkpoint_failed
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_DESK_OWNER_CHANGED")
+        for operation, owner, original in (
+            (desk.protect, desk, ProtectionDesk.protect),
+            (desk._checkpoint, desk, ProtectionDesk._checkpoint),
+            (engine.submit_system, engine, ExecEngine.submit_system),
+        ):
+            if not native_method_matches(operation, owner, original):
+                raise NativeReconHeldError("RECON_NATIVE_DESK_OPERATION_CHANGED")
+
+    async def start(self, settings: Settings) -> None:
+        """Own one finite-observer native worker on the actual service loop."""
+        self._check()
+        if (
+            self._jobs is not None
+            or type(settings) is not Settings
+            or (self._bound_settings is not None and settings is not self._bound_settings)
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_REFUSED")
+        keys = tuple(key for key in REGISTERED_KEYS if key.name == "exec.report_wait_ms")
+        if len(keys) != 1:
+            raise NativeReconHeldError("RECON_REGISTERED_REPORT_WAIT_REQUIRED")
+        wait = settings.get(keys[0])
+        if type(wait) is not int or wait <= 0:
+            raise NativeReconHeldError("RECON_REGISTERED_REPORT_WAIT_REQUIRED")
+        self._settings, self._report_wait_ms = settings, wait
+        self._jobs = RetainedJob[str | ReconLocalState](self._clock, wait_ms=wait)
+        self._owned_jobs = self._jobs
+        self._job_pool = self._jobs._pool
+        self._job_lock = asyncio.Lock()
+
+    def _checkpoint_deadline(self) -> int:
+        self._check()
+        settings, wait = self._settings, self._report_wait_ms
+        if settings is None or wait is None:
+            raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_NOT_STARTED")
+        keys = tuple(key for key in REGISTERED_KEYS if key.name == "exec.report_wait_ms")
+        if (
+            len(keys) != 1
+            or type(settings.get(keys[0])) is not int
+            or settings.get(keys[0]) != wait
+        ):
+            raise NativeReconHeldError("RECON_REGISTERED_REPORT_WAIT_CHANGED")
+        return self._sample_now() + wait * 1_000_000
+
+    def _sample_now(self) -> int:
+        self._check()
+        with self._time_lock:
+            now = self._clock.monotonic_ns()
+            if type(now) is not int or now < 0 or now < self._last_now:
+                raise NativeReconHeldError("RECON_NATIVE_CLOCK_ROLLBACK")
+            self._last_now = now
+            return now
+
+    def _check_original_protection_plan(self, cover: Cover) -> None:
+        """Bind the original stop/filters to the actual committed decision context.
+
+        Replay checks historical DATA only: it neither renews the original TTL
+        nor creates an approval. Current protection adjustments remain subject
+        to the original desk/trade/guard checks and actual venue verification.
+        """
+        inventory = self._native._inventory_owned(self._book, self._venue, self._repository._digest)
+        row = next(
+            (
+                item
+                for item in inventory.ownership.intents
+                if item.intent_id == cover.binding.intent_id
+            ),
+            None,
+        )
+        if row is None:
+            raise NativeReconHeldError("RECON_PROTECTION_ORIGINAL_INTENT_REQUIRED")
+        intent = parse_intent_json(row.intent_json)
+        dispatches = tuple(
+            DispatchRecord.from_body(loads_strict(item.record_json.encode("ascii")))
+            for item in inventory.ownership.dispatches
+            if item.intent_id == intent.intent_id
+            and item.client_id in cover.binding.trade.entry_client_ids
+        )
+        if len(dispatches) != 1:
+            raise NativeReconHeldError("RECON_PROTECTION_ORIGINAL_DISPATCH_REQUIRED")
+        dispatch = dispatches[0]
+        raw_origin = self._machine._plan_origin_owned(dispatch.key)
+        if raw_origin is None:
+            raise NativeReconHeldError("RECON_PROTECTION_COMMITTED_PLAN_REQUIRED")
+        document = loads_strict(raw_origin)
+        if not isinstance(document, dict):
+            raise NativeReconHeldError("RECON_PROTECTION_COMMITTED_PLAN_CHANGED")
+        approval = TypeAdapter(ApprovedOrderIntent).validate_json(
+            document["approval_json"], strict=True
+        )
+        spec = TypeAdapter(InstrumentRiskSpec).validate_json(document["spec_json"], strict=True)
+        facts = TypeAdapter(PlanFacts).validate_json(document["facts_json"], strict=True)
+        request = TypeAdapter(OrderRequest).validate_json(document["request_json"], strict=True)
+        receipt = self._repository.lookup(EvaluationRequest(intent))
+        seen: set[str] = set()
+        while receipt is not None:
+            if receipt.answer.approval == approval:
+                break
+            parent = receipt.records[-1].record_hash
+            if parent in seen:
+                raise NativeReconHeldError("RECON_PROTECTION_DECISION_CHAIN_CHANGED")
+            seen.add(parent)
+            receipt = self._repository.lookup(RecheckRequest(intent, parent))
+        if receipt is None or receipt.context is None:
+            raise NativeReconHeldError("RECON_PROTECTION_ORIGINAL_PLAN_REQUIRED")
+        binding = receipt.context
+        anchored = self._repository.load_context(binding.record_hash)
+        if (
+            anchored is None
+            or anchored.context_hash != binding.context_hash
+            or anchored.release_sha256 != binding.release_sha256
+            or anchored.context_bytes != binding.context_bytes
+        ):
+            raise NativeReconHeldError("RECON_PROTECTION_PLAN_ANCHOR_CHANGED")
+        context = decode_decision_context(
+            anchored.context_bytes, expected_context_hash=anchored.context_hash
+        )
+        replayed = context.replay(
+            expected_context_hash=anchored.context_hash,
+            expected_release_sha256=anchored.release_sha256,
+            expected_record_bytes=anchored.record_bytes,
+        )
+        original = context.payload.decision
+        trade = cover.binding.trade
+        if (
+            original.intent != intent
+            or replayed.answer.approval != approval
+            or approval.intent_id != intent.intent_id
+            or (approval.book, approval.venue, approval.symbol, approval.family, approval.side)
+            != (
+                trade.scope.book,
+                trade.key.segment,
+                trade.key.symbol,
+                trade.family,
+                trade.entry_side,
+            )
+            or trade.stop != approval.stop
+            or original.inputs.instrument(trade.key) != spec
+            or spec != cover.binding.spec
+            or facts.capabilities != cover.binding.capabilities
+            or request.envelope is None
+            or system_envelope(request.envelope) != cover.binding.envelope
+            or facts.remainder_policy is not cover.binding.remainder_policy
+            or facts.reference_price != trade.reference_price
+        ):
+            raise NativeReconHeldError("RECON_PROTECTION_ORIGINAL_PLAN_CHANGED")
+        received = self._native._fill_observation_owned(dispatch.key, self._repository._digest)
+        if (
+            received.record != dispatch
+            or received.order.client_id not in cover.trade.entry_client_ids
+            or received.order.cumulative_quantity != cover.trade.filled_quantity
+            or received.first_evidence.observed_mono_ns != cover.trade.first_fill_mono_ns
+            or cover.trade.reference_price != facts.reference_price
+        ):
+            raise NativeReconHeldError("RECON_PROTECTION_ORIGINAL_FILL_CHANGED")
+
+    async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
+        """Capture the actual owning cover, never caller-provided snapshot data."""
+        self._check()
+        self._check_desk(bound=True)
+        if desk is not self._desk or self._admission_closed:
+            raise NativeReconHeldError("RECON_NATIVE_CHECKPOINT_ADMISSION_CLOSED")
+        execution = self._execution
+        if execution is None or get_ident() != execution._loop_thread:
+            raise NativeReconHeldError("RECON_NATIVE_CHECKPOINT_THREAD_CHANGED")
+        cover = desk.cover(trade_id)
+        if type(cover) is not Cover or (cover.trade.scope.book, cover.trade.scope.venue_id) != (
+            self._book,
+            self._venue,
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_COVER_SCOPE_CHANGED")
+        encoded = _cover_bytes(cover)
+        image = NativeProtectionImage(
+            self._book,
+            self._venue,
+            trade_id,
+            cover.binding.intent_id,
+            cover.trade.entry_client_ids,
+            cover.trade.filled_quantity,
+            encoded,
+            self._boot_id,
+        )
+        deadline = self._checkpoint_deadline()
+        jobs, lock = self._jobs, self._job_lock
+        if jobs is None or lock is None:
+            raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_NOT_STARTED")
+
+        def abort_checkpoint() -> None:
+            self._check()
+            self._check_desk(bound=True)
+            if self._sample_now() >= deadline:
+                raise TimeoutError("RECON_CHECKPOINT_DEADLINE_EXPIRED")
+            if desk.cover(trade_id) is not cover or _cover_bytes(cover) != encoded:
+                raise NativeReconHeldError("RECON_NATIVE_COVER_CHANGED_DURING_CHECKPOINT")
+
+        def write() -> str:
+            with self._lock, self._repository._publication:
+                abort_checkpoint()
+                self._check_original_protection_plan(cover)
+                abort_checkpoint()
+                return self._native._protection_checkpoint_owned(
+                    image, self._repository._digest, abort_check=abort_checkpoint
+                )
+
+        try:
+            remaining = deadline - self._sample_now()
+            if remaining <= 0:
+                raise TimeoutError("RECON_CHECKPOINT_DEADLINE_EXPIRED")  # noqa: TRY301 -- All uncertain observer exits retain the same sticky debt.
+            async with asyncio.timeout(remaining / 1_000_000_000), lock:
+                self._check()
+                jobs.start(write, deadline_ns=deadline)
+                digest = await jobs.collect(deadline_ns=deadline)
+                if digest != sha256(encoded).hexdigest():
+                    raise NativeReconHeldError("RECON_NATIVE_CHECKPOINT_RESULT_CHANGED")  # noqa: TRY301 -- Preserve sticky uncertainty and original exception.
+                self._check()
+        except BaseException:
+            self._checkpoint_failed = True
+            raise
+
+    async def quiesce(self) -> None:
+        """Stop admission, retain actual work and join only this owned executor."""
+        self._admission_closed = True
+        jobs = self._owned_jobs
+        changed = self._jobs is not jobs
+        try:
+            if jobs is not None:
+                await jobs.reap()
+        finally:
+            self._closed = True
+        if changed:
+            raise NativeReconHeldError("RECON_NATIVE_JOB_OWNER_CHANGED")
+
+    async def read_local_state(self) -> ReconLocalState:
+        """Observe a complete actual native read off the service loop.
+
+        Timeout/cancellation stops observation, not the owned callback. No
+        result from this read can itself authorize adoption or release a hold.
+        """
+        self._check()
+        if self._admission_closed:
+            raise NativeReconHeldError("RECON_NATIVE_READ_ADMISSION_CLOSED")
+        deadline = self._checkpoint_deadline()
+        jobs, lock = self._jobs, self._job_lock
+        if jobs is None or lock is None:
+            raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_NOT_STARTED")
+
+        def read() -> ReconLocalState:
+            self._check()
+            if self._sample_now() >= deadline:
+                raise TimeoutError("RECON_READ_DEADLINE_EXPIRED_BEFORE_WORK")
+            return self._read_local_state(owned=True)
+
+        try:
+            remaining = deadline - self._sample_now()
+            if remaining <= 0:
+                raise TimeoutError("RECON_READ_DEADLINE_EXPIRED")  # noqa: TRY301 -- Observer failure retains the same owned resource.
+            async with asyncio.timeout(remaining / 1_000_000_000), lock:
+                self._check()
+                jobs.start(read, deadline_ns=deadline)
+                result = await jobs.collect(deadline_ns=deadline)
+                self._check()
+                if type(result) is not ReconLocalState:
+                    raise NativeReconHeldError("RECON_NATIVE_READ_RESULT_CHANGED")  # noqa: TRY301 -- Wrong native result must remain held.
+                return result
+        except BaseException:
+            self._observation_failed = True
+            raise
+
+    def local_state(self) -> ReconLocalState:
+        return self._read_local_state(owned=False)
+
+    def _read_local_state(self, *, owned: bool) -> ReconLocalState:
+        self._check()  # Refuse sticky observer debt before waiting on its worker lock.
+        with self._lock, self._repository._publication:
+            self._check()
+            root = self._repository._root
+            if owned:
+                inventory = self._native._inventory_owned(
+                    self._book, self._venue, self._repository._digest
+                )
+                checkpoint = self._native._checkpoint_owned(
+                    self._book, self._venue, expected_audit=inventory.audit
+                )
+            else:
+                inventory = self._native.inventory(
+                    self._book, self._venue, self._repository._digest
+                )
+                checkpoint = self._native.checkpoint(
+                    self._book, self._venue, expected_audit=inventory.audit
+                )
+            self._check()
+            if self._repository._root is not root:
+                raise NativeReconHeldError("RECON_FINANCIAL_PREDECESSOR_CHANGED")
+            ownership = inventory.ownership
+            trades = tuple(row for row in ownership.trades if row.venue_id is self._venue)
+            conditional = tuple(
+                row
+                for row in ownership.orders
+                if row.venue_id is self._venue and row.algo_id is not None
+            )
+            if checkpoint is None:
+                if (
+                    trades
+                    or conditional
+                    or inventory.quarantines
+                    or any(order.cumulative_quantity > 0 for order in inventory.orders)
+                ):
+                    raise NativeReconHeldError("RECON_COMPLETE_EXECUTION_HISTORY_REQUIRED")
+                checkpoint = ReconLocalState(
+                    book=self._book,
+                    venue_id=self._venue,
+                    ntc=(RiskCode.RECONCILIATION_PENDING,),
+                )
+            if not {row.trade_id for row in trades} <= {row.trade_id for row in checkpoint.trades}:
+                raise NativeReconHeldError("RECON_TRADE_HISTORY_CHANGED")
+            covered_clients = {
+                client for trade in checkpoint.trades for client in trade.entry_client_ids
+            }
+            if any(
+                order.cumulative_quantity > 0 and order.client_id not in covered_clients
+                for order in inventory.orders
+            ):
+                raise NativeReconHeldError("RECON_FILLED_TRADE_HISTORY_REQUIRED")
+            by_trade = {row.trade_id: row for row in checkpoint.trades}
+            for row in trades:
+                actual = by_trade[row.trade_id]
+                if (
+                    row.opened_qty != actual.filled_quantity
+                    or row.closed_qty != actual.reduced_quantity
+                ):
+                    raise NativeReconHeldError("RECON_TRADE_QUANTITIES_CHANGED")
+            positions = tuple(
+                VenuePosition(
+                    scope=VenueScope(book=row.book, venue_id=row.venue_id, segment=row.venue),
+                    key=InstrumentKey(row.venue, row.symbol),
+                    family=row.family,
+                    signed_quantity=row.signed_qty,
+                    qty_unit=QuantityUnit(row.qty_unit),
+                    entry_price=row.entry_price,
+                    mark_price=row.mark_price,
+                    liquidation_price=row.liquidation_price,
+                    leverage=_native_leverage(row.leverage),
+                    margin_type=MarginType(row.margin_type),
+                    margin_asset=row.margin_asset,
+                    unrealized_pnl=row.unrealized_pnl,
+                    update_time_ms=row.update_time_ms,
+                )
+                for row in ownership.positions
+                if row.venue_id is self._venue
+            )
+            bindings = frozenset(
+                ClientBinding(order.scope, order.key, order.client_id) for order in inventory.orders
+            )
+            return replace(
+                checkpoint,
+                orders=inventory.orders,
+                positions=positions,
+                journal_clients=bindings,
+                tracked_keys=frozenset(
+                    {row.key for row in inventory.orders} | {row.key for row in positions}
+                ),
+            )
+
+    def adopt(self, verdicts: ReconVerdicts, read: ReadSet) -> None:
+        """Native mutations require the owned async pass, never this sync DATA port."""
+        self._check()
+        if type(verdicts) is not ReconVerdicts or type(read) is not ReadSet:
+            raise TypeError("RECON_NATIVE_ADOPTION_DATA_REQUIRED")
+        raise NativeReconHeldError("RECON_OWNED_ASYNC_PASS_REQUIRED")
+
+    def update_quarantines(self, quarantines: tuple[Quarantine, ...]) -> None:
+        self._check()
+        if type(quarantines) is not tuple or any(
+            type(row) is not Quarantine for row in quarantines
+        ):
+            raise TypeError("RECON_NATIVE_QUARANTINE_DATA_REQUIRED")
+        raise NativeReconHeldError("RECON_OWNED_ASYNC_PASS_REQUIRED")
+
+    def adopt_algos(self, rows: tuple[VenueAlgo, ...]) -> None:
+        self._check()
+        if type(rows) is not tuple or any(type(row) is not VenueAlgo for row in rows):
+            raise TypeError("RECON_NATIVE_ALGO_DATA_REQUIRED")
+        raise NativeReconHeldError("RECON_OWNED_ASYNC_PASS_REQUIRED")
+
+    async def read_surviving_intents(
+        self,
+    ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]:
+        """Retain the original N13 inventory read without blocking the service loop."""
+        self._check()
+        if self._admission_closed:
+            raise NativeReconHeldError("RECON_NATIVE_READ_ADMISSION_CLOSED")
+        deadline = self._checkpoint_deadline()
+        jobs, lock = self._jobs, self._job_lock
+        if jobs is None or lock is None:
+            raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_NOT_STARTED")
+        observed: list[tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]] = []
+
+        def read() -> str:
+            self._check()
+            if self._sample_now() >= deadline:
+                raise TimeoutError("RECON_SURVIVORS_DEADLINE_EXPIRED_BEFORE_WORK")
+            result = self._read_surviving_intents(owned=True)
+            observed.append(result)
+            return _survivors_digest(result)
+
+        try:
+            remaining = deadline - self._sample_now()
+            if remaining <= 0:
+                raise TimeoutError("RECON_SURVIVORS_DEADLINE_EXPIRED")  # noqa: TRY301 -- Keep sticky observer debt and original exception.
+            async with asyncio.timeout(remaining / 1_000_000_000), lock:
+                self._check()
+                jobs.start(read, deadline_ns=deadline)
+                digest = await jobs.collect(deadline_ns=deadline)
+                self._check()
+                if len(observed) != 1 or digest != _survivors_digest(observed[0]):
+                    raise NativeReconHeldError("RECON_SURVIVORS_RESULT_CHANGED")  # noqa: TRY301 -- Actual callback result only.
+                return observed[0]
+        except BaseException:
+            self._observation_failed = True
+            raise
+
+    def surviving_intents(
+        self,
+    ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]:
+        return self._read_surviving_intents(owned=False)
+
+    def _read_surviving_intents(
+        self, *, owned: bool
+    ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]:
+        self._check()  # The same sticky debt must refuse before any observer lock wait.
+        with self._lock, self._repository._publication:
+            self._check()
+            inventory = (
+                self._native._inventory_owned(self._book, self._venue, self._repository._digest)
+                if owned
+                else self._native.inventory(self._book, self._venue, self._repository._digest)
+            )
+            self._check()
+            result: set[tuple[VenueScope, InstrumentKey, ContractFamily, str]] = set()
+            for row in inventory.ownership.intents:
+                if row.venue_id is not self._venue:
+                    continue
+                clients = {
+                    dispatch.client_id
+                    for dispatch in inventory.ownership.dispatches
+                    if dispatch.intent_id == row.intent_id
+                }
+                matching = tuple(order for order in inventory.orders if order.client_id in clients)
+                if not matching:
+                    raise NativeReconHeldError("RECON_SURVIVING_INTENT_FAMILY_REQUIRED")
+                result.update(
+                    (order.scope, order.key, order.family, row.intent_id) for order in matching
+                )
+            return tuple(
+                sorted(result, key=lambda item: (item[1].segment.value, item[1].symbol, item[3]))
+            )
+
+    def close(self) -> None:
+        with self._lock:
+            self._admission_closed = True
+            if self._owned_jobs is not None and not self._owned_jobs.physical_reaped:
+                raise NativeReconHeldError("RECON_NATIVE_SOURCE_REAP_REQUIRED")
+            self._closed = True  # Borrowed native owners remain open.
+
+
+class NativeReconRuntime:
+    """Concrete per-lane objects consumed by the actual aggregate startup owner.
+
+    Construction is held and grants no restoration. The owned native adoption
+    path must complete before the existing lane can release any entry refusal.
+    """
+
+    def __init__(  # noqa: PLR0913 -- Existing Recon ports remain explicit real producers.
+        self,
+        settings: Settings,
+        store: ExecutionStoreRuntime,
+        financial: DurableRiskPublication,
+        machine: OrderMachineRepository,
+        *,
+        book: RiskBook,
+        venue_id: VenueId,
+        reads: Mapping[ContractVenue, VenueReads],
+        corrected: CorrectedTime,
+        boot_id: str,
+        desk: ProtectionDesk,
+        repairs: RepairExecutor,
+        account: RetainedAccountReader,
+        sent_status: GuardSentStatus | None = None,
+        permissions: PermissionSource | None = None,
+        streams: Mapping[ContractVenue, StreamControl] | None = None,
+        rate: RateState | None = None,
+        projection: ProjectionFacts | None = None,
+        history_start_ms: int | None = None,
+        live_void: LiveAuthorizationVoid | None = None,
+        terms: TermsSink | None = None,
+    ) -> None:
+        if type(settings) is not Settings or type(desk) is not ProtectionDesk:
+            raise TypeError("RECON_ACTUAL_SETTINGS_DESK_REQUIRED")
+        if (
+            type(repairs) is not RepairExecutor
+            or repairs._desk is not desk
+            or repairs._clock is not store.clock
+            or desk._clock is not store.clock
+            or machine.boot_id != boot_id
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_LANE_BINDING_REFUSED")
+        self._settings, self._store = settings, store
+        self.desk, self.repairs = desk, repairs
+        self.local = NativeLocalStateSource(store, financial, machine, book=book, venue_id=venue_id)
+        keys = ReconKeys.from_settings(
+            settings,
+            settle_window_ms=_registered_int(settings, "exec.settle_window_ms"),
+            indeterminate_recheck_ms=_registered_int(settings, "exec.indeterminate.recheck_ms"),
+            reduce_only_attempts=_registered_int(settings, "exec.retry.reduce_only_attempts"),
+        )
+        if (
+            type(account) is not RetainedAccountReader
+            or account._clock is not store.clock
+            or account._max_age_ns != keys.account_max_age_ms * 1_000_000
+            or account.venue is not venue_id
+        ):
+            raise NativeReconHeldError("RECON_REGISTRY_ACCOUNT_BINDING_REFUSED")
+        self.account = account
+        self.recon = Recon(
+            book=book,
+            venue_id=venue_id,
+            reads=reads,
+            clock=store.clock,
+            corrected=corrected,
+            local=self.local,
+            keys=keys,
+            boot_id=boot_id,
+            repairs=repairs,
+            reports=ReconciliationRepository(self.local._writer),
+            sent_status=sent_status,
+            permissions=permissions,
+            streams=streams,
+            rate=rate,
+            projection=projection,
+            account=self.account,
+            history_start_ms=history_start_ms,
+            live_void=live_void,
+            terms=terms,
+            async_local=self.local,
+        )
+        self.local.bind_recon(self.recon, self.account, settings=settings)
+        self.lane = ReconStartLane(self.recon, repairs)
+
+    async def start(self, *, execution: AsyncOmsRuntime) -> None:
+        self.local.bind_desk(self.desk, execution=execution)
+        await self.local.start(self._settings)
+
+    async def tick(self) -> None:
+        await self.recon.tick()
+
+    async def close(self) -> None:
+        await self.local.quiesce()
+
+
+def _survivors_digest(
+    rows: tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...],
+) -> str:
+    # Closed observation bytes, not a permission or adoption receipt.
+    encoded = canonical_bytes(
+        [
+            [
+                scope.book.value,
+                scope.venue_id.value,
+                scope.segment.value,
+                key.segment.value,
+                key.symbol,
+                family.value,
+                intent,
+            ]
+            for scope, key, family, intent in rows
+        ]
+    )
+    return sha256(encoded).hexdigest()
+
+
+def _registered_int(settings: Settings, name: str) -> int:
+    matches = tuple(key for key in REGISTERED_KEYS if key.name == name)
+    if len(matches) != 1:
+        raise NativeReconHeldError("RECON_REGISTERED_SETTING_REQUIRED")
+    value = settings.get(matches[0])
+    if type(value) is not int:
+        raise NativeReconHeldError("RECON_REGISTERED_SETTING_REQUIRED")
+    return value
+
+
+_COVER_CODEC = TypeAdapter(Cover)
+
+
+def _cover_bytes(cover: Cover) -> bytes:
+    if type(cover) is not Cover:
+        raise TypeError("RECON_ACTUAL_COVER_REQUIRED")
+    data = canonical_bytes(loads_strict(_COVER_CODEC.dump_json(cover)))
+    copied = _COVER_CODEC.validate_json(data, strict=True)
+    if canonical_bytes(loads_strict(_COVER_CODEC.dump_json(copied))) != data:
+        raise NativeReconHeldError("RECON_NATIVE_COVER_CODEC_CHANGED")
+    return data
+
+
+def _native_read_graph(
+    recon: Recon,
+) -> tuple[
+    tuple[
+        ContractVenue,
+        BinanceReconReads,
+        SboxGateReader,
+        NativeReadOpener,
+        NativeImageChannelProfile,
+    ],
+    ...,
+]:
+    """Capture real keyless producers; an adapter-shaped DATA callback cannot stand in."""
+    graph = []
+    for segment, reader in recon._reads.items():
+        if type(reader) is not BinanceReconReads:
+            raise NativeReconHeldError("RECON_NATIVE_READ_PRODUCER_REQUIRED")
+        gate = reader._reader
+        if type(gate) is not SboxGateReader:
+            raise NativeReconHeldError("RECON_NATIVE_KEYLESS_READER_REQUIRED")
+        opener = gate._opener
+        if type(opener) is not NativeReadOpener:
+            raise NativeReconHeldError("RECON_NATIVE_READ_OPENER_REQUIRED")
+        profile = opener._source
+        if type(profile) is not NativeImageChannelProfile:
+            raise NativeReconHeldError("RECON_NATIVE_READ_PROFILE_SOURCE_REQUIRED")
+        graph.append((segment, reader, gate, opener, profile))
+    return tuple(graph)

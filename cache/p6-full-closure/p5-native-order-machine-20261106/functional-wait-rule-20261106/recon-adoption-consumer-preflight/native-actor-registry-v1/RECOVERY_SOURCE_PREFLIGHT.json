@@ -1,0 +1,32 @@
+{
+  "paths": {
+    "src/trader/execution/engine.py": {
+      "before": "091716e70a5fd48ab35b76e9cc7e209da8f7eb0cb57715c3abc43d09bbf162da",
+      "after": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e"
+    },
+    "src/trader/sys/service/order_records.py": {
+      "before": "fd42cd5ecf9d8c90d7769a7c0dc9e68d481034f2b08cbf4e7052d79c50fe681e",
+      "after": "f0d6abac015f3b9252631bf48715349ee4b5308ed4c3cd6ade83583a66e10a97"
+    },
+    "tests/unit/execution/test_engine.py": {
+      "before": "980ad699b6cab6ca1aaab2ae4e61b2198cf4960e09194957fe5fb6ab761e74f2",
+      "after": "60025d51900dba34a5549aab293f891a2ed8878ab24c11b4f94a92ef5af55d7b"
+    }
+  },
+  "all_original_test_nodes_except_optional_orders_helper_exact": true,
+  "H5_engine_RUN_anchors_once": [
+    "M5-04",
+    "NEW-E11-CF-03",
+    "NEW-E11-CF-05",
+    "NEW-E11-CF-06",
+    "NEW-E11-CF-06b",
+    "NEW-E11-CF-07",
+    "NEW-E11-CF-08",
+    "NEW-E11-CF-09",
+    "E12R-E01",
+    "E12R-E02"
+  ],
+  "native": "UNRUN",
+  "pending": "Finite actor registry, per-scope TWAP restart and actual aggregate factory remain unfinished. Legacy TWAP restart retained; scoped native global TWAP retirement refused.",
+  "new_test": "test_scoped_recovery_filter_precedes_original_primary_outcome_and_release; DATA scope port / actual Store journal, not native actor approval"
+}

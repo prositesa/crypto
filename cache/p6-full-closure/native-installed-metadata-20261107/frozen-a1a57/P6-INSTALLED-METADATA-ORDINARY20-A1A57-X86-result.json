@@ -1,0 +1,100 @@
+{
+  "head": "a1a57aac8b35b8f7680c125bb738eadd0d527d5c",
+  "archive_sha256": "ab850798ee74b7411924887b43771db3a07381f7503a19422c09dc2528a98ee7",
+  "file_count": 2412,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-INSTALLED-METADATA-ORDINARY20-A1A57-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_public_parser_does_not_offer_root_commands_or_paths",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_judge_refuses_missing_step_and_changed_source",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_current_courier_provenance_separates_retained_dependencies_from_current_source",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_metadata_actual_original_builder_closure_preserves_complete_rows_and_false",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_metadata_captured_builder_refuses_unclaimed_imports",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_metadata_router_job_has_only_closed_distinct_purpose_without_arguments",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_metadata_report_does_not_relabel_maintenance_or_accept_approval",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_payload_codec_is_canonical_data_without_approval",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_payload_does_not_accept_missing_required_source_or_extra_artifact",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_metadata_payload_requires_its_distinct_closed_format_and_eighth_artifact",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_metadata_payload_rejects_noncanonical_eighth_artifact",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_metadata_cleanup_does_not_adopt_an_unknown_lock_or_foreign_sibling",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_metadata_oracle_pin_covers_actual_complete_source_and_old_oracle_stays_distinct"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-installed-metadata-20261107\\frozen-a1a57\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-INSTALLED-METADATA-ORDINARY20-A1A57-X86",
+    "--",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_public_parser_does_not_offer_root_commands_or_paths",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_judge_refuses_missing_step_and_changed_source",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_current_courier_provenance_separates_retained_dependencies_from_current_source",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_metadata_actual_original_builder_closure_preserves_complete_rows_and_false",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_metadata_captured_builder_refuses_unclaimed_imports",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_metadata_router_job_has_only_closed_distinct_purpose_without_arguments",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_metadata_report_does_not_relabel_maintenance_or_accept_approval",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_payload_codec_is_canonical_data_without_approval",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_payload_does_not_accept_missing_required_source_or_extra_artifact",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_metadata_payload_requires_its_distinct_closed_format_and_eighth_artifact",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_metadata_payload_rejects_noncanonical_eighth_artifact",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_metadata_cleanup_does_not_adopt_an_unknown_lock_or_foreign_sibling",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_metadata_oracle_pin_covers_actual_complete_source_and_old_oracle_stays_distinct"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 60.884973499923944,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-INSTALLED-METADATA-ORDINARY20-A1A57-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-07T02:20:26.107900+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 86864,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 46.8,
+        "tail": "{\"files\": 2412, \"directories\": 200, \"skipped\": 0}",
+        "files": 2412,
+        "directories": 200,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.3,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 3.3,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 20
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "d756c37115070f5f7f42c43aaf83eccd68e2938e295ecfc4f2b6e1fd7ba3b859"
+}

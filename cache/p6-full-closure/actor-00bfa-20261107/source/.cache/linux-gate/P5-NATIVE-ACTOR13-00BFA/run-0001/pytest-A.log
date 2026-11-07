@@ -1,0 +1,71 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_order_records.py::test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned tests/unit/service/test_order_records.py::test_duplicate_native_scope_refuses_without_replacing_original_actor tests/unit/execution/test_engine.py::test_scoped_recovery_filter_precedes_original_primary_outcome_and_release tests/unit/service/test_native_recon_adoption.py::test_native_protection_refuses_donated_cover_without_committed_plan_origin tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing tests/unit/service/test_native_recon_adoption.py::test_actual_async_observed_stream_fill_commits_native_financial_state_once tests/unit/service/test_order_records.py::test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives_cancel tests/unit/service/test_order_records.py::test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent tests/unit/service/test_order_records.py::test_actual_owned_task_cannot_borrow_primary_claim_owner_for_system_record
+...FF........                                                            [100%]
+=================================== FAILURES ===================================
+_ test_native_protection_refuses_donated_cover_without_committed_plan_origin[False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_protection_refuses0')
+foreign_client = False
+
+    @pytest.mark.parametrize("foreign_client", [False, True])
+    def test_native_protection_refuses_donated_cover_without_committed_plan_origin(
+        tmp_path: Path, *, foreign_client: bool
+    ) -> None:
+        """Actual Store refusal; the donated simulation cover is DATA, not restoration."""
+        from dataclasses import replace  # noqa: PLC0415
+    
+        from tests.unit.execution.e12_support import TRADE_ID, filled_rig  # noqa: PLC0415
+    
+>       donated = filled_rig().desk.cover(TRADE_ID)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_native_recon_adoption.py:879: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.protection.ProtectionDesk object at 0x7e13de641e80>
+trade_id = 'trd_e12_sim_0001'
+
+    def cover(self, trade_id: str) -> Cover:
+        cover = self._covers.get(trade_id)
+        if cover is None:
+>           raise ProtectionError("PROTECTION_TRADE_UNKNOWN")
+E           trader.execution.protection.ProtectionError: PROTECTION_TRADE_UNKNOWN
+
+src/trader/execution/protection.py:661: ProtectionError
+_ test_native_protection_refuses_donated_cover_without_committed_plan_origin[True] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_protection_refuses1')
+foreign_client = True
+
+    @pytest.mark.parametrize("foreign_client", [False, True])
+    def test_native_protection_refuses_donated_cover_without_committed_plan_origin(
+        tmp_path: Path, *, foreign_client: bool
+    ) -> None:
+        """Actual Store refusal; the donated simulation cover is DATA, not restoration."""
+        from dataclasses import replace  # noqa: PLC0415
+    
+        from tests.unit.execution.e12_support import TRADE_ID, filled_rig  # noqa: PLC0415
+    
+>       donated = filled_rig().desk.cover(TRADE_ID)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_native_recon_adoption.py:879: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.protection.ProtectionDesk object at 0x7e13de2de0d0>
+trade_id = 'trd_e12_sim_0001'
+
+    def cover(self, trade_id: str) -> Cover:
+        cover = self._covers.get(trade_id)
+        if cover is None:
+>           raise ProtectionError("PROTECTION_TRADE_UNKNOWN")
+E           trader.execution.protection.ProtectionError: PROTECTION_TRADE_UNKNOWN
+
+src/trader/execution/protection.py:661: ProtectionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_recon_adoption.py::test_native_protection_refuses_donated_cover_without_committed_plan_origin[False]
+FAILED tests/unit/service/test_native_recon_adoption.py::test_native_protection_refuses_donated_cover_without_committed_plan_origin[True]
+2 failed, 11 passed in 36.99s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T02:31:45.993980+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 178012, "steps": {"snapshot": {"exit": 0, "seconds": 67.6, "tail": "{\"files\": 2208, \"directories\": 201, \"skipped\": 0}", "files": 2208, "directories": 201, "skipped": 0}, "install": {"exit": 0, "seconds": 4.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 40.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 11}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_recon_adoption.py::test_native_protection_refuses_donated_cover_without_committed_plan_origin[False]", "kind": "failed", "fingerprint": "0caf915fd269fbf7664b6f31302e04b7e1fd3712ec6609e958fedb94b477050e", "lines": ["E           trader.execution.protection.ProtectionError: PROTECTION_TRADE_UNKNOWN"]}, {"id": "tests/unit/service/test_native_recon_adoption.py::test_native_protection_refuses_donated_cover_without_committed_plan_origin[True]", "kind": "failed", "fingerprint": "0caf915fd269fbf7664b6f31302e04b7e1fd3712ec6609e958fedb94b477050e", "lines": ["E           trader.execution.protection.ProtectionError: PROTECTION_TRADE_UNKNOWN"]}], "skips": {}, "skip_ids": {}}}}}

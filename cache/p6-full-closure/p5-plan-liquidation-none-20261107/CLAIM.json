@@ -1,0 +1,26 @@
+{
+  "status": "CLAIM_BEFORE_SOURCE",
+  "owner": "Root01a187fc author / P6 independent reviewer / UID native producer / win-naji",
+  "branch": "codex/p5-plan-liquidation-none",
+  "base": "473c339ae264ecdeb2cc0fa1dc84aa4d653ebcdc",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-plan-liquidation-none",
+  "files": [
+    "src/trader_domain/exec_plan.py",
+    "tests/unit/execution/test_plan.py"
+  ],
+  "pins": {
+    "src/trader_domain/exec_plan.py": "231fc50e99011e0a9ade13dc08d8bf6df270f29a1f6d77587fa0a1cbb57851df",
+    "tests/unit/execution/test_plan.py": "342321f2b1ec9f231ac15d890ff554ee929845b66bb3dbd0e4c4801ee6e969ff"
+  },
+  "plans": {
+    ".cache/p4-design/PLAN.md": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d"
+  },
+  "effective_scope": "Existing P4 R5 liquidation model/sizing and P5 E2 entry protection must agree. Original risk_sizing._meets and risk_evaluate._liquidation accept LiquidationStatus.NONE as no positive liquidation root. Existing E2 PlanFacts only has optional price and cannot distinguish genuine NONE from unavailable. Scope is an internal planning DATA distinction, no Gate request, approval seal, financial formula, limit or public RPC format change.",
+  "bounded_change": "Optional PlanFacts.liquidation_status uses the exact existing LiquidationStatus enum, default None preserves unavailable semantics and legacy finite-price callers. Coherence: explicit PRICE requires positive finite price; explicit NONE requires price None; bool/string/IMMEDIATE/CALC_FAILURE or contradictory pairs refuse. Existing side/mark/finite liquidation constraints remain. Missing price is accepted only with explicit validated NONE. No new price, infinity, model, elapsed time or grant.",
+  "producer_constraint": "The status is DATA, never approval. UID must bind it to the exact actual Intake/Risk answer and independently replayed original context/estimator status, or an exhaustive approved-path proof. Price None alone is insufficient. P6 same-TX1 origin/protection independently validates the original actual context. Until that producer is qualified, no native default/positive/final phase acceptance.",
+  "compatibility": "Only internal PlanFacts gets optional metadata; native origin facts JSON must qualify current exact model and preserve unavailable historical/foreign data as held. No deployed product data changed, no false backward compatibility or acceptance claim.",
+  "method": "No old function move/rename/split. Existing test AST/assertions preserved. Root preflight found no H1-H5 literal anchor for the affected liquidation condition. Before native validate actual enum/model/fixture constructors/AST selectors/reserved names and original source/pack identities; run only new and genuinely affected scope.",
+  "technical_review": "P6 accepted NONE distinction before code, requiring strict coherence and real original estimator provenance. UID owns producer file and will not edit these two paths. Same PR134 continuation, no duplicate PR/memory.",
+  "phase_accepted": false
+}

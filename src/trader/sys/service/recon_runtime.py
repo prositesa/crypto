@@ -70,6 +70,29 @@ if TYPE_CHECKING:
     from trader_domain.venue_ports import VenueReads
 
 
+_NATIVE_RECON_READ_METHODS = (
+    "positions",
+    "working_orders",
+    "working_algos",
+    "order_by_client_id",
+    "order_by_id",
+    "algo_by_client_id",
+    "orders_since",
+    "algos_since",
+    "fills_since",
+    "liquidations_since",
+    "income_window",
+    "balances",
+    "symbol_config",
+    "account_config",
+    "position_mode",
+    "asset_mode",
+    "trading_status",
+    "brackets",
+    "commission",
+)
+
+
 class NativeReconHeldError(ValueError):
     """A genuine native prerequisite is unavailable or changed."""
 
@@ -254,7 +277,10 @@ class NativeLocalStateSource:
         ):
             raise NativeReconHeldError("RECON_NATIVE_PASS_ACCOUNT_BINDING_CHANGED")
         for operation, owner, original in (
+            (recon._run, recon, Recon._run),
             (recon._run_pass, recon, Recon._run_pass),
+            (recon.position_receipts, recon, Recon.position_receipts),
+            (recon._capture_position_receipt, recon, Recon._capture_position_receipt),
             (recon._judge, recon, Recon._judge),
             (recon._segment, recon, Recon._segment),
             (account.update, account, RetainedAccountReader.update),
@@ -287,6 +313,11 @@ class NativeLocalStateSource:
                 or profile._closed
             ):
                 raise NativeReconHeldError("RECON_NATIVE_READ_GRAPH_CHANGED")
+            for name in _NATIVE_RECON_READ_METHODS:
+                if not native_method_matches(
+                    getattr(reader, name), reader, getattr(BinanceReconReads, name)
+                ):
+                    raise NativeReconHeldError("RECON_NATIVE_READ_OPERATION_CHANGED")
             for operation, owner, original in (
                 (reader._get, reader, BinanceReconReads._get),
                 (gate.read, gate, SboxGateReader.read),
@@ -562,6 +593,7 @@ class NativeLocalStateSource:
         return self._read_local_state(owned=False)
 
     def _read_local_state(self, *, owned: bool) -> ReconLocalState:
+        self._check()  # Refuse sticky observer debt before waiting on its worker lock.
         with self._lock, self._repository._publication:
             self._check()
             root = self._repository._root
@@ -673,12 +705,59 @@ class NativeLocalStateSource:
             raise TypeError("RECON_NATIVE_ALGO_DATA_REQUIRED")
         raise NativeReconHeldError("RECON_OWNED_ASYNC_PASS_REQUIRED")
 
+    async def read_surviving_intents(
+        self,
+    ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]:
+        """Retain the original N13 inventory read without blocking the service loop."""
+        self._check()
+        if self._admission_closed:
+            raise NativeReconHeldError("RECON_NATIVE_READ_ADMISSION_CLOSED")
+        deadline = self._checkpoint_deadline()
+        jobs, lock = self._jobs, self._job_lock
+        if jobs is None or lock is None:
+            raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_NOT_STARTED")
+        observed: list[tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]] = []
+
+        def read() -> str:
+            self._check()
+            if self._sample_now() >= deadline:
+                raise TimeoutError("RECON_SURVIVORS_DEADLINE_EXPIRED_BEFORE_WORK")
+            result = self._read_surviving_intents(owned=True)
+            observed.append(result)
+            return _survivors_digest(result)
+
+        try:
+            remaining = deadline - self._sample_now()
+            if remaining <= 0:
+                raise TimeoutError("RECON_SURVIVORS_DEADLINE_EXPIRED")  # noqa: TRY301 -- Keep sticky observer debt and original exception.
+            async with asyncio.timeout(remaining / 1_000_000_000), lock:
+                self._check()
+                jobs.start(read, deadline_ns=deadline)
+                digest = await jobs.collect(deadline_ns=deadline)
+                self._check()
+                if len(observed) != 1 or digest != _survivors_digest(observed[0]):
+                    raise NativeReconHeldError("RECON_SURVIVORS_RESULT_CHANGED")  # noqa: TRY301 -- Actual callback result only.
+                return observed[0]
+        except BaseException:
+            self._observation_failed = True
+            raise
+
     def surviving_intents(
         self,
     ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]:
+        return self._read_surviving_intents(owned=False)
+
+    def _read_surviving_intents(
+        self, *, owned: bool
+    ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]:
+        self._check()  # The same sticky debt must refuse before any observer lock wait.
         with self._lock, self._repository._publication:
             self._check()
-            inventory = self._native.inventory(self._book, self._venue, self._repository._digest)
+            inventory = (
+                self._native._inventory_owned(self._book, self._venue, self._repository._digest)
+                if owned
+                else self._native.inventory(self._book, self._venue, self._repository._digest)
+            )
             self._check()
             result: set[tuple[VenueScope, InstrumentKey, ContractFamily, str]] = set()
             for row in inventory.ownership.intents:
@@ -799,6 +878,27 @@ class NativeReconRuntime:
 
     async def close(self) -> None:
         await self.local.quiesce()
+
+
+def _survivors_digest(
+    rows: tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...],
+) -> str:
+    # Closed observation bytes, not a permission or adoption receipt.
+    encoded = canonical_bytes(
+        [
+            [
+                scope.book.value,
+                scope.venue_id.value,
+                scope.segment.value,
+                key.segment.value,
+                key.symbol,
+                family.value,
+                intent,
+            ]
+            for scope, key, family, intent in rows
+        ]
+    )
+    return sha256(encoded).hexdigest()
 
 
 def _registered_int(settings: Settings, name: str) -> int:

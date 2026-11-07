@@ -56,7 +56,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from functools import partial
-from typing import Final, Protocol
+from typing import Final, Protocol, runtime_checkable
 
 from trader.execution.dispatch import (
     AcceptanceBounds,
@@ -228,6 +228,21 @@ class PlanInputs(Protocol):
     ) -> tuple[InstrumentRiskSpec, PlanFacts] | None:
         """Current instrument spec and market facts, or None when they are not fresh."""
         ...
+
+
+@runtime_checkable
+class PlanOriginObserver(Protocol):
+    """Optional final-plan observation; it grants no admission or write authority."""
+
+    def retain_dispatch(
+        self,
+        engine: "ExecEngine",
+        approved: ApprovedOrderIntent,
+        spec: InstrumentRiskSpec,
+        facts: PlanFacts,
+        request: OrderRequest,
+        record: DispatchRecord,
+    ) -> None: ...
 
 
 class ClockUncertainty(Protocol):
@@ -905,7 +920,8 @@ class ExecEngine:
             or uncertainty > bounds.clock_uncertainty_ns
         ):
             return RiskCode.CLOCK_SKEW
-        inputs = await self._plans.inputs(approved, key, deadline_ns=deadline_ns)
+        plans = self._plans
+        inputs = await plans.inputs(approved, key, deadline_ns=deadline_ns)
         if inputs is None:
             return RiskCode.STALE_MARKET_DATA
         spec, facts = inputs
@@ -956,6 +972,11 @@ class ExecEngine:
             tx2_boot_id=self._boot_id,
             sign_ts_ms=None,
         )
+        if self._plans is not plans:
+            raise ExecEngineError("EXEC_PLAN_OWNER_CHANGED")
+        observed_plans: object = plans
+        if isinstance(observed_plans, PlanOriginObserver):
+            observed_plans.retain_dispatch(self, approved, spec, facts, request, record)
         return _Stored(request, record, bounds, slices)
 
     async def _handoff(self, stored: _Stored) -> ExecutionReport:  # noqa: PLR0911 -- Pending native claim cannot run the legacy synchronous writer query.

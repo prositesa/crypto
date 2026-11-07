@@ -749,3 +749,119 @@ def test_actual_async_observed_stream_fill_commits_native_financial_state_once(
                 assert row.sent_mono_ns == accepted.order.sent_mono_ns
 
         asyncio.run(run())
+
+
+def test_native_read_binding_refuses_replaced_positions_operation_before_any_read(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A real owner method substitution is refused; no network/read success is supplied."""
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with machine_rig(directory) as current:
+        runtime = current.risk.runtime
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        profile = NativeImageChannelProfile(settings, runtime.clock)
+        opener = NativeReadOpener(runtime.clock, profile_source=profile, purpose="gate.read")
+        gate = SboxGateReader(opener, runtime.clock)
+        recon, account = _recon_binding_fixture(current, settings, source, gate)
+        source.bind_recon(recon, account, settings=settings)
+        reader = next(iter(recon._reads.values()))
+        before = db_state(current)
+        try:
+            with monkeypatch.context() as changed:
+                changed.setattr(reader, "positions", reader.working_orders)
+                with pytest.raises(NativeReconHeldError, match="NATIVE_READ_OPERATION_CHANGED"):
+                    source.local_state()
+            assert db_state(current) == before
+        finally:
+            source.close()
+
+            async def retire() -> None:
+                await opener.close()
+                await profile.close()
+
+            asyncio.run(retire())
+
+
+@pytest.mark.parametrize("cancelled", [False, True])
+def test_native_surviving_intents_read_is_owned_off_loop_until_writer_retires(  # noqa: PLR0915 -- Keep native worker and unconditional resource retirement in one witness.
+    tmp_path: Path, *, cancelled: bool
+) -> None:
+    """Real held writer; cancellation cannot make its native N13 read disappear."""
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with machine_rig(directory) as current:
+        runtime = current.risk.runtime
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        expected = source.surviving_intents()
+        assert expected
+        before = db_state(current)
+        entered, release = Event(), Event()
+
+        def hold(_writer: WriterConnection) -> None:
+            entered.set()
+            assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+        with ThreadPoolExecutor(max_workers=1) as blocker_pool:
+            blocker = blocker_pool.submit(runtime.core_writer.call, hold)
+            assert entered.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+            async def run() -> None:
+                await source.start(settings)
+                task = asyncio.create_task(source.read_surviving_intents())
+                try:
+                    progress = []
+                    for tick in range(5):
+                        await asyncio.sleep(0)
+                        progress.append(tick)
+                    assert progress == list(range(5))
+                    assert not task.done()
+                    jobs = source._owned_jobs
+                    assert jobs is not None
+                    assert jobs.uncollected
+                    if cancelled:
+                        task.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await task
+                        assert jobs.uncollected
+                        with pytest.raises(NativeReconHeldError, match="READ_UNCONFIRMED"):
+                            source.local_state()
+                        with pytest.raises(NativeReconHeldError, match="READ_UNCONFIRMED"):
+                            source.surviving_intents()
+                    release.set()
+                    if not cancelled:
+                        assert await task == expected
+                finally:
+                    release.set()
+                    await asyncio.gather(task, return_exceptions=True)
+                    if cancelled:
+                        with pytest.raises(NativeReconHeldError, match="READ_UNCONFIRMED"):
+                            await source.quiesce()
+                    else:
+                        await source.quiesce()
+                assert source._owned_jobs is not None
+                assert source._owned_jobs.physical_reaped
+                assert not source._owned_jobs.pending
+
+            try:
+                asyncio.run(run())
+            finally:
+                release.set()
+                blocker.result(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        assert db_state(current) == before
+        assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]

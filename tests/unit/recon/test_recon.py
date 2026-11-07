@@ -46,7 +46,8 @@ from tests.unit.sim import order as sim_order
 from tests.unit.sim import profile
 from trader.adapters.sim.scripts import Fault, FaultKind, FaultScript
 from trader.execution.protection import CloseRole, ProtectionStatus, close_request
-from trader.recon.recon import LinkState, PassKind, ReconPass, classify_closure
+from trader.recon.account import ReconAccountReader
+from trader.recon.recon import LinkState, PassKind, Recon, ReconError, ReconPass, classify_closure
 from trader.recon.repairs import RepairResult
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import OrderStatus, Side
@@ -79,12 +80,20 @@ from trader_domain.risk_inputs import (
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_money import cum_continuity_report
 from trader_domain.user_events import AccountBalanceUpdate, AccountEvent, EventStamp
-from trader_domain.venue_models import OrderRequest, OrderStore, VenueFill
+from trader_domain.venue_models import (
+    OrderRequest,
+    OrderStore,
+    VenueFill,
+    VenuePosition,
+    VenueResult,
+)
 from trader_domain.venue_ports import DispatchToken
 from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+    from trader_domain.venue_ports import VenueReads
 
 D = Decimal
 NS = 1_000_000_000
@@ -1040,3 +1049,84 @@ def test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close
         if operation == "submit_order" and observed and observed.startswith("lgu")
     ] == [cid]
     assert rig.recon.n13_pending == frozenset()
+
+
+class _PositionReceiptObserver:
+    """Simulation observation only; never supplies account projection authority."""
+
+    def __init__(self, recon: Recon) -> None:
+        self.recon = recon
+        self.reads: list[ReadSet] = []
+        self.responses: list[object] = []
+        self.captures: list[object] = []
+
+    def capture_positions(
+        self, reader: "VenueReads", result: VenueResult[tuple[VenuePosition, ...]]
+    ) -> object:
+        receipt = (reader, result)
+        self.captures.append(receipt)
+        return receipt
+
+    def facts(self, read: ReadSet) -> None:
+        receipts = self.recon.position_receipts(read)
+        assert receipts
+        assert all(
+            any(receipt is captured for captured in self.captures) for _, _, receipt in receipts
+        )
+        assert all(reader is self.recon._reads[reader.scope.segment] for reader, _, _ in receipts)
+        assert all(result.snapshot is not None for _, result, _ in receipts)
+        with pytest.raises(ReconError, match="POSITION_RECEIPT_OWNER_REFUSED"):
+            self.recon.position_receipts(replace(read))
+        self.reads.append(read)
+        self.responses.extend(result for _, result, _ in receipts)
+
+
+def test_position_receipts_are_same_pass_only_and_not_cloned_snapshot_authority() -> None:
+    """Real simulation read pipeline; no account facts/peer/native custody is donated."""
+    rig = recon_rig()
+    observer = _PositionReceiptObserver(rig.recon)
+    rig.recon._projection = observer
+    rig.recon._account = ReconAccountReader(
+        clock=rig.clock, max_age_ms=rig.recon._keys.account_max_age_ms
+    )
+    first = rig.full(boot=True)
+    assert observer.reads == [first.read]
+    with pytest.raises(ReconError, match="POSITION_RECEIPT_OWNER_REFUSED"):
+        rig.recon.position_receipts(first.read)
+    old_responses = tuple(observer.responses)
+    rig.advance_s(1)
+    second = rig.full()
+    assert observer.reads == [first.read, second.read]
+    assert all(
+        old is not new for old in old_responses for new in observer.responses[len(old_responses) :]
+    )
+    assert rig.recon._position_receipt_read is None
+    assert rig.recon._position_receipts == ()
+    assert rig.recon._pass_task is None
+
+
+def test_position_receipt_owner_is_retired_when_projection_raises() -> None:
+    """An original projection failure keeps its exception and retires private receipts."""
+    rig = recon_rig()
+    failure = RuntimeError("DECLARED_PROJECTION_FAILURE_DATA")
+
+    class FailedProjection(_PositionReceiptObserver):
+        def facts(self, read: ReadSet) -> None:
+            super().facts(read)
+            raise failure
+
+    observer = FailedProjection(rig.recon)
+    rig.recon._projection = observer
+    rig.recon._account = ReconAccountReader(
+        clock=rig.clock, max_age_ms=rig.recon._keys.account_max_age_ms
+    )
+    with pytest.raises(RuntimeError) as caught:
+        rig.full(boot=True)
+    assert caught.value is failure
+    assert len(observer.reads) == 1
+    with pytest.raises(ReconError, match="POSITION_RECEIPT_OWNER_REFUSED"):
+        rig.recon.position_receipts(observer.reads[0])
+    assert rig.recon._position_receipts == ()
+    assert rig.recon._position_receipt_read is None
+    assert rig.recon._pass_task is None
+    assert rig.recon.entry_code() is RiskCode.RECONCILIATION_PENDING

@@ -11,11 +11,21 @@ import pytest
 from pydantic import TypeAdapter, ValidationError
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.execution.test_engine import START_MONO
 from tests.unit.execution.test_native_oms_outcome import NativeFillRig, partial
-from tests.unit.execution.test_oms_fills import FillRig
+from tests.unit.execution.test_oms_fills import FillRig, fill_evidence
 from tests.unit.execution.test_order_table import native
 from tests.unit.service.test_app import settings_at
-from tests.unit.store.test_order_machine import db_state, machine_rig
+from tests.unit.service.test_order_records import commit_created, compose_records
+from tests.unit.store.test_order_machine import db_state, machine_rig, native_machine_risk
+from trader.adapters.base.sbox_verbs import SboxGateReader
+from trader.adapters.binance.recon_reads import BinanceReconReads
+from trader.config.keys import (
+    EXEC_INDETERMINATE_RECHECK_MS,
+    EXEC_RETRY_REDUCE_ONLY_ATTEMPTS,
+    EXEC_SETTLE_WINDOW_MS,
+)
+from trader.recon.recon import Recon, ReconKeys
 from trader.store.audit_db import AuditLog
 from trader.store.repos.base import RepositoryConflictError
 from trader.store.repos.recon_runtime import (
@@ -27,10 +37,12 @@ from trader.store.repos.recon_runtime import (
 from trader.sys.service.oms_publication import NativeOmsPublication
 from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
 from trader.sys.service.retained_job import RetainedJob
+from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
+from trader.sys.venues.registry import RetainedAccountReader
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import OrderStatus
-from trader_domain.exec_machine import EvidenceSource
+from trader_domain.exec_machine import EvidenceSource, OrderState
 from trader_domain.exec_publication import (
     PreparedReconPublication,
     ReconPublicationData,
@@ -43,7 +55,11 @@ from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
     from pathlib import Path
+    from typing import NoReturn
 
+    from tests.unit.store.test_order_machine import MachineRig
+    from trader.adapters.base.sbox_verbs import GateReadRequest
+    from trader.config.settings import Settings
     from trader.store.connection import WriterConnection
 
 
@@ -513,9 +529,11 @@ def test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_i
         financial = current.risk.durable.repository.financial_snapshot()
         failure = RuntimeError("DECLARED_OWNED_ABORT_DATA")
 
+        actual_writer = runtime.core_writer  # Capture the validated owner before its callback.
+
         def rows() -> tuple[tuple[str, object], ...]:
             return tuple(
-                runtime.core_writer.call(
+                actual_writer.call(
                     lambda writer: AuditLog(writer, runtime.clock).rows_with_prefix(
                         "execution.native.trade."
                     )
@@ -554,3 +572,180 @@ def test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_i
         assert len(rows()) == 1
         assert db_state(current) == after
         assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
+
+
+class _NoCorrectedTimeData:
+    def corrected_utc_ns(self) -> None:
+        return None
+
+
+class _AbsentGateReaderData:
+    async def read(self, request: GateReadRequest, *, deadline_ns: int) -> NoReturn:
+        del request, deadline_ns
+        raise AssertionError("UNOWNED_DATA_READER_MUST_NOT_EXECUTE")
+
+
+def _recon_binding_fixture(
+    current: MachineRig,
+    settings: Settings,
+    source: NativeLocalStateSource,
+    gate: SboxGateReader | _AbsentGateReaderData,
+) -> tuple[Recon, RetainedAccountReader]:
+    keys = ReconKeys.from_settings(
+        settings,
+        settle_window_ms=settings.get(EXEC_SETTLE_WINDOW_MS),
+        indeterminate_recheck_ms=settings.get(EXEC_INDETERMINATE_RECHECK_MS),
+        reduce_only_attempts=settings.get(EXEC_RETRY_REDUCE_ONLY_ATTEMPTS),
+    )
+    account = RetainedAccountReader(
+        venue=current.record.scope.venue_id,
+        clock=current.risk.runtime.clock,
+        max_age_ms=keys.account_max_age_ms,
+    )
+    reader = BinanceReconReads(
+        current.record.scope,
+        reader=gate,
+        clock=current.risk.runtime.clock,
+        listing={},
+    )
+    recon = Recon(
+        book=current.record.scope.book,
+        venue_id=current.record.scope.venue_id,
+        reads={current.record.instrument.segment: reader},
+        clock=current.risk.runtime.clock,
+        corrected=_NoCorrectedTimeData(),
+        local=source,
+        keys=keys,
+        boot_id=current.machine.boot_id,
+        account=account,
+        async_local=source,
+    )
+    return recon, account
+
+
+def test_native_read_binding_rejects_adapter_shaped_data_and_keeps_failure_sticky(
+    tmp_path: Path,
+) -> None:
+    """Actual Store with a declared DATA impostor; no read/peer/account success claimed."""
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with machine_rig(directory) as current:
+        source = NativeLocalStateSource(
+            current.risk.runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        recon, account = _recon_binding_fixture(current, settings, source, _AbsentGateReaderData())
+        with pytest.raises(NativeReconHeldError, match="NATIVE_KEYLESS_READER_REQUIRED"):
+            source.bind_recon(recon, account, settings=settings)
+        recon._reads.clear()  # A later field change cannot erase the failed binding.
+        with pytest.raises(NativeReconHeldError, match="NATIVE_READ_UNCONFIRMED"):
+            source.local_state()
+        source.close()
+        assert db_state(current) == before
+        assert current.risk.runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [
+            (1,)
+        ]
+
+
+def test_native_read_binding_refuses_equal_input_replacement_of_actual_profile_owner(
+    tmp_path: Path,
+) -> None:
+    """Constructor/lifetime binding only; no socket open or privileged IMAGE/slot proof."""
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with machine_rig(directory) as current:
+        runtime = current.risk.runtime
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        profile = NativeImageChannelProfile(settings, runtime.clock)
+        opener = NativeReadOpener(runtime.clock, profile_source=profile, purpose="gate.read")
+        gate = SboxGateReader(opener, runtime.clock)
+        recon, account = _recon_binding_fixture(current, settings, source, gate)
+        before = db_state(current)
+        source.bind_recon(recon, account, settings=settings)
+        foreign = NativeImageChannelProfile(settings, runtime.clock)
+        opener._source = foreign
+        try:
+            with pytest.raises(NativeReconHeldError, match="NATIVE_READ_GRAPH_CHANGED"):
+                source.local_state()
+        finally:
+            opener._source = profile
+            source.close()
+
+            async def retire() -> None:
+                await opener.close()
+                await profile.close()
+                await foreign.close()
+
+            asyncio.run(retire())
+        assert db_state(current) == before
+        assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
+
+
+@pytest.mark.parametrize("complete", [False, True])
+def test_actual_async_observed_stream_fill_commits_native_financial_state_once(
+    tmp_path: Path, *, complete: bool
+) -> None:
+    """Actual native Engine/Store; declared stream DATA, no peer or LIVE signing authority."""
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+        clock = risk.runtime.clock
+        assert type(clock) is ManualClock
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+
+        async def run() -> None:
+            async with compose_records(settings, risk) as current:
+                record = await commit_created(current)
+                assert await asyncio.to_thread(risk.runtime.journal.claim_sent, record)
+                sent = await asyncio.to_thread(current.records._machine.read, record.key)
+                accepted = await current.owner.acknowledge(
+                    record.key,
+                    sent,
+                    native(sent, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000),
+                )
+                state = risk.durable.repository.read(RiskBook.LIVE)
+                assert state is not None
+                native_owner = current.owner.native_composition()
+                fill = FillRig(
+                    risk.runtime,
+                    risk.runtime.journal,
+                    native_owner._oms,
+                    record,
+                    accepted.order,
+                    state.ledger,
+                )
+                evidence = fill_evidence(
+                    fill,
+                    OrderStatus.FILLED if complete else OrderStatus.PARTIALLY_FILLED,
+                    fill.order.quantity if complete else fill.order.quantity / 4,
+                )
+                before = risk.durable.repository.financial_snapshot()
+                observed = await current.owner.observed(record, evidence)
+                expected = OrderState.FILLED if complete else OrderState.PARTIALLY_FILLED
+                assert observed is expected
+                row = await asyncio.to_thread(current.records._machine.read, record.key)
+                assert row.state is expected
+                assert evidence.event is not None
+                assert row.cumulative_quantity == evidence.event.cumulative_quantity
+                after = risk.durable.repository.financial_snapshot()
+                assert after != before
+                assert await current.owner.observed(record, evidence) is expected
+                assert risk.durable.repository.financial_snapshot() == after
+                assert record.horizon_local_ns == fill.dispatch.horizon_local_ns
+                assert row.sent_mono_ns == accepted.order.sent_mono_ns
+
+        asyncio.run(run())

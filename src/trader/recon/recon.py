@@ -26,12 +26,13 @@ Nothing here reads the host wall clock: the read cut is the exchange-corrected t
 (``CorrectedTime``), every schedule is on the injected monotonic clock.
 """
 
+import asyncio
 from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from enum import StrEnum
-from typing import TYPE_CHECKING, Final, Protocol
+from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
 
 from trader.config.keys import (
     PROTECT_VERIFY_DEADLINE_MS,
@@ -476,6 +477,15 @@ class ProjectionFacts(Protocol):
     def facts(self, read: ReadSet) -> "AccountProjectionFacts | None": ...
 
 
+@runtime_checkable
+class PositionFactsCapture(Protocol):
+    """Optional observation hook; opaque receipts never grant account/adoption authority."""
+
+    def capture_positions(
+        self, reader: "VenueReads", result: VenueResult[tuple[VenuePosition, ...]]
+    ) -> object: ...
+
+
 @dataclass(frozen=True, slots=True)
 class ReconPass:
     """One reconciliation run: its read packet, the pure verdicts and what was done with them."""
@@ -656,6 +666,10 @@ def _transport(outcome: ClassifiedOutcome) -> bool:
 class _Collected:
     """What one pass read, with the facts the runtime itself needs afterwards."""
 
+    position_results: list[tuple["VenueReads", VenueResult[tuple[VenuePosition, ...]], object]] = (
+        field(default_factory=list)
+    )
+    """Exact adapter-minted responses, retained before snapshot/model copying."""
     accepted: int = 0
     transport: int = 0
     banned: bool = False
@@ -718,6 +732,11 @@ class Recon:
             raise ReconError("RECON_ASYNC_LOCAL_OWNER_REFUSED")
         self._local = local
         self._async_local = async_local
+        self._pass_task: asyncio.Task[object] | None = None
+        self._position_receipt_read: ReadSet | None = None
+        self._position_receipts: tuple[
+            tuple[VenueReads, VenueResult[tuple[VenuePosition, ...]], object], ...
+        ] = ()
         self._keys = keys
         self._policy = keys.policy()
         self._boot = boot_id
@@ -1261,11 +1280,17 @@ class Recon:
         a FULL run, which the next tick makes at once (a raised QUICK of L-A, L-B or a light
         poll would otherwise leave the entries refused until two periodic FULL runs; a raised
         FULL is retried on each tick as before, including an owed or account-event FULL)."""
+        if self._pass_task is not None:
+            raise ReconError("RECON_PASS_ALREADY_OWNED")
+        self._pass_task = asyncio.current_task()
         finished = False
         try:
             result = await self._run_pass(kind, keys, trigger, boot=boot, execute=execute)
             finished = True
         finally:
+            self._position_receipt_read = None
+            self._position_receipts = ()
+            self._pass_task = None
             if not finished:
                 self._consecutive_consistent = 0
                 self._full_owed = self._full_owed or "RECON_PASS_RAISED"
@@ -1381,6 +1406,8 @@ class Recon:
             self._reports.record(
                 ReportIdentity(report_id, trigger, kind.value), state, read, verdicts
             )
+        self._position_receipt_read = read
+        self._position_receipts = tuple(collected.position_results)
         self._hand_void(verdicts, report_id)
         self._local.adopt(verdicts, read)
         if collected.algo_rows:
@@ -1467,6 +1494,38 @@ class Recon:
             return state, verdicts
         state = replace(local, unresolved_since_mono_ns=min(since))
         return state, compare(state, read, self._policy)
+
+    def _capture_position_receipt(
+        self,
+        reader: "VenueReads",
+        result: VenueResult[tuple[VenuePosition, ...]],
+        collected: _Collected,
+    ) -> None:
+        # Synchronous: no further read/await can retire this adapter response
+        # before its genuine projection consumes the native supplement.
+        projection: object = self._projection
+        receipt = (
+            projection.capture_positions(reader, result)
+            if isinstance(projection, PositionFactsCapture)
+            else None
+        )
+        collected.position_results.append((reader, result, receipt))
+
+    def position_receipts(
+        self, read: ReadSet
+    ) -> tuple[tuple["VenueReads", VenueResult[tuple[VenuePosition, ...]], object], ...]:
+        """Return original responses only inside the same actual pass/task.
+
+        These are observations, not account/adoption authority. An equal cloned
+        ReadSet, another task or a completed pass cannot borrow their lineage.
+        """
+        if (
+            self._pass_task is None
+            or asyncio.current_task() is not self._pass_task
+            or read is not self._position_receipt_read
+        ):
+            raise ReconError("RECON_POSITION_RECEIPT_OWNER_REFUSED")
+        return self._position_receipts
 
     def _hand_void(self, verdicts: ReconVerdicts, report_id: str) -> None:
         """D5 WITHDRAW / D13 funds access: the durable LiveAuthorization void goes to the
@@ -1806,10 +1865,14 @@ class Recon:
         algos = self._capture(scope, algos_result, collected)
         if full:
             positions_result = await reader.positions(None, deadline_ns=self._deadline())
+            self._capture_position_receipt(reader, positions_result, collected)
         else:
-            positions_result = await self._combined(
-                [await reader.positions(k, deadline_ns=self._deadline()) for k in ordered]
-            )
+            original_positions = []
+            for key in ordered:
+                original_result = await reader.positions(key, deadline_ns=self._deadline())
+                self._capture_position_receipt(reader, original_result, collected)
+                original_positions.append(original_result)
+            positions_result = await self._combined(original_positions)
         positions = self._capture(scope, positions_result, collected)
         if positions_result.snapshot is not None and positions_result.outcome.data_trustworthy:
             for row in positions_result.snapshot:

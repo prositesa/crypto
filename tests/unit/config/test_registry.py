@@ -1,6 +1,8 @@
 """The key registry: GL 2.14 classes and AI reach, unknown keys, defects of the registry itself."""
 
+import json
 import re
+from decimal import Decimal
 from typing import Annotated
 
 import pytest
@@ -595,3 +597,61 @@ def test_the_phase_2_keys_are_class_h_that_no_ai_can_reach(registry: Registry) -
         assert rule is not None
         assert (rule.cls, rule.ai_reach) == (H, NEVER), name
         assert registry.resolve(name).cls is H
+
+
+@pytest.mark.parametrize(
+    ("name", "raw", "expected"),
+    [
+        ("paper.latency.source", "MEASURED_REST_RTT", "MEASURED_REST_RTT"),
+        ("paper.impact.coefficient", "0", Decimal(0)),
+        ("paper.queue.ahead_factor", "1.0", Decimal("1.0")),
+        ("paper.fault.rate", "0.002", Decimal("0.002")),
+        ("paper.seed", 1, 1),
+    ],
+)
+def test_paper_model_keys_keep_original_native_types_and_no_ai_reach(
+    name: str, raw: object, expected: object
+) -> None:
+    registry = default_registry()
+    key = registry.resolve(name)
+    assert key.cls is KeyClass.H
+    rule = registry.rule_for(name)
+    assert rule is not None
+    assert rule.ai_reach is AiReach.NEVER
+    actual = registry.parse_value(key, json.dumps(raw))
+    assert actual == expected
+    assert type(actual) is type(expected)
+    with pytest.raises(ConfigError) as read:
+        registry.check_ai_read(name)
+    assert read.value.kinds == {IssueKind.CLASS_VIOLATION}
+    with pytest.raises(ConfigError) as write:
+        registry.check_ai_write(name, tool="config.set", role="CONFIG")
+    assert write.value.kinds == {IssueKind.CLASS_VIOLATION}
+
+
+@pytest.mark.parametrize(
+    ("name", "raw"),
+    [
+        ("paper.latency.source", "ZERO"),
+        ("paper.latency.source", None),
+        ("paper.latency.source", 1),
+        ("paper.impact.coefficient", "1"),
+        ("paper.impact.coefficient", "-1"),
+        ("paper.impact.coefficient", 0),
+        ("paper.queue.ahead_factor", "0"),
+        ("paper.queue.ahead_factor", "2"),
+        ("paper.queue.ahead_factor", 1),
+        ("paper.fault.rate", "-0.001"),
+        ("paper.fault.rate", "1.001"),
+        ("paper.fault.rate", 0.002),
+        ("paper.fault.rate", True),
+        ("paper.seed", -1),
+        ("paper.seed", True),
+        ("paper.seed", "1"),
+        ("paper.seed", 1.0),
+    ],
+)
+def test_paper_model_refuses_coercion_or_unsupported_v1_settings(name: str, raw: object) -> None:
+    registry = default_registry()
+    with pytest.raises(ConfigError):
+        registry.parse_value(registry.resolve(name), json.dumps(raw))

@@ -368,3 +368,40 @@ def test_projection_actual_owner_graph_rejects_equal_profile_replacement_and_uno
 
         asyncio.run(scenario())
         assert current.durable.repository.financial_snapshot() == before
+
+
+def test_native_projection_bridge_refuses_unbound_pass_and_foreign_result(tmp_path: Path) -> None:
+    with handoff_rig(tmp_path) as current:
+        settings = settings_at(tmp_path / "settings")
+        clock = current.runtime.clock
+        profile = NativeImageChannelProfile(settings, clock)
+        opener = NativeReadOpener(clock, profile_source=profile, purpose="gate.read")
+        reader = BinanceReconReads(
+            venue_data.scope(), reader=SboxGateReader(opener, clock), clock=clock, listing={}
+        )
+        projection = NativeBinanceProjection(
+            settings,
+            current.runtime,
+            current.durable,
+            book=reader.scope.book,
+            reads={reader.scope.segment: reader},
+        )
+        before = current.durable.repository.financial_snapshot()
+
+        async def scenario() -> None:
+            try:
+                with pytest.raises(RuntimeInputsUnavailableError, match="ATTEMPT_REFUSED"):
+                    projection.prepare_native(recon_data.read(), object())  # type: ignore[arg-type]
+                assert projection.retained_facts(recon_data.read(), object()) is None
+                assert not projection._native_results
+                assert not projection._native_attempts
+                projection.close()
+                assert projection.retained_facts(recon_data.read(), object()) is None
+            finally:
+                await opener.close()
+                await profile.close()
+            assert opener.release_ready
+            assert profile.release_ready
+
+        asyncio.run(scenario())
+        assert current.durable.repository.financial_snapshot() == before

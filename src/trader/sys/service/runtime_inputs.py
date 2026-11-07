@@ -71,7 +71,7 @@ from trader.sys.service.trade_wiring import StoreOccupiedInstruments
 from trader.sys.venues.registry import VenueRegistry
 from trader.sys.venues.start import ReconStartLane, VenueStart
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.clock import NS_PER_MS
+from trader_domain.clock import NS_PER_MS, Clock
 from trader_domain.exchange_models import (
     AlgoStatus,
     MarginType,
@@ -477,6 +477,19 @@ class _NativePositionFacts:
     positions: tuple[Position, ...]
 
 
+@dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
+class _NativeProjectionResult:
+    owner: NativeBinanceProjection
+    read: ReadSet
+    task: asyncio.Task[object]
+    source: NativeLocalStateSource
+    store: ExecutionStoreRuntime
+    financial: DurableRiskPublication
+    clock: Clock
+    facts: AccountProjectionFacts
+    positions: tuple[VenuePosition, ...]
+
+
 class NativeBinanceProjection:
     """Actual signed-read supplements, bound to the native Recon pass lifetime.
 
@@ -511,6 +524,10 @@ class NativeBinanceProjection:
         self._recon: Recon | None = None
         self._closed = False
         self._issued: WeakSet[_NativePositionFacts] = WeakSet()
+        self._native_attempts: WeakKeyDictionary[asyncio.Task[object], ReadSet] = (
+            WeakKeyDictionary()
+        )
+        self._native_results: WeakSet[_NativeProjectionResult] = WeakSet()
         self._last_mono = -1
         self._graphs: dict[
             ContractVenue, tuple[SboxGateReader, NativeReadOpener, NativeImageChannelProfile]
@@ -686,11 +703,93 @@ class NativeBinanceProjection:
             # a fabricated empty/healthy account or a new read/retry.
             return None
 
+    def prepare_native(self, read: ReadSet, source: NativeLocalStateSource) -> object:
+        """Convert once; the actual native transaction owns this result's lifetime."""
+        recon, task = self._recon, asyncio.current_task()
+        if (
+            task is None
+            or recon is None
+            or recon._pass_task is not task
+            or type(source) is not NativeLocalStateSource
+            or recon._local is not source
+            or source._store is not self._store
+            or source._financial is not self._financial
+            or self._native_attempts.get(task) is read
+            or type(read) is not ReadSet
+            or len(read.segments) != len(self._reads)
+            or {packet.scope for packet in read.segments}
+            != {reader.scope for reader in self._reads.values()}
+            or not recon.position_receipts(read)
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_PROJECTION_ATTEMPT_REFUSED")
+        # Mark before fallible conversion. Partial consumption cannot be retried.
+        self._native_attempts[task] = read
+        facts = self.facts(read)
+        if facts is None:
+            raise RuntimeInputsUnavailableError("NATIVE_PROJECTION_FACTS_UNAVAILABLE")
+        rows: list[VenuePosition] = []
+        for packet in read.segments:
+            if packet.positions is None or packet.positions.result.snapshot is None:
+                raise RuntimeInputsUnavailableError("NATIVE_PROJECTION_ROWS_UNAVAILABLE")
+            for row in packet.positions.result.snapshot:
+                if row.signed_quantity != 0 and row.margin_type is MarginType.UNKNOWN:
+                    margin, leverage = same_read_position_config(read, row)
+                    joined = row.model_copy(update={"margin_type": margin, "leverage": leverage})
+                else:
+                    joined = row
+                rows.append(joined)
+        result = _NativeProjectionResult(
+            self,
+            read,
+            task,
+            source,
+            self._store,
+            self._financial,
+            self._clock,
+            facts,
+            tuple(rows),
+        )
+        self._native_results.add(result)
+        return result
+
+    def retained_facts(self, read: ReadSet, opaque: object) -> AccountProjectionFacts | None:
+        """Consume the same successful native result on its original pass task."""
+        recon, task = self._recon, asyncio.current_task()
+        if (
+            type(opaque) is not _NativeProjectionResult
+            or opaque not in self._native_results
+            or opaque.owner is not self
+            or opaque.read is not read
+            or opaque.task is not task
+            or recon is None
+            or recon._pass_task is not task
+            or recon._local is not opaque.source
+            or opaque.source._store is not self._store
+            or opaque.source._financial is not self._financial
+            or opaque.store is not self._store
+            or opaque.financial is not self._financial
+            or opaque.clock is not self._clock
+            or self._closed
+            or self._store._closed
+            or not recon.position_receipts(read)
+        ):
+            return None
+        self._native_results.discard(opaque)
+        current = self._clock.monotonic_ns()
+        if current < self._last_mono or current < read.observed_mono_ns:
+            return None
+        self._last_mono = current
+        for reader in self._reads.values():
+            self._check_reader(reader)
+        return opaque.facts
+
     def close(self) -> None:
         # Only supplemental DATA is retired here. Native Recon/Store worker
         # quiescence remains the original owners' physical responsibility.
         self._closed = True
         self._issued.clear()
+        self._native_results.clear()
+        self._native_attempts.clear()
 
 
 def _native_projection_segment(  # noqa: C901, PLR0911, PLR0912 -- Explicit unavailable-data refusals.
@@ -1155,7 +1254,7 @@ class RuntimeInputs:
             self._starting.add_done_callback(_observe_lifetime)
         await asyncio.shield(self._starting)
 
-    async def _start_execution(self, execution: AsyncOmsRuntime) -> None:
+    async def _start_execution(self, execution: AsyncOmsRuntime) -> None:  # noqa: C901, PLR0912 -- One actual per-venue source binds every captured segment desk before start.
         registry, startup = self.registry, self._startup
         if type(registry) is not VenueRegistry or type(startup) is not VenueStart:
             raise RuntimeInputsUnavailableError("NATIVE_AGGREGATE_STARTUP_REQUIRED")
@@ -1171,9 +1270,17 @@ class RuntimeInputs:
                     or source._recon is not lane._recon
                     or source._account is not bundle.accounts
                     or type(repairs) is not RepairExecutor
-                    or type(repairs.desk) is not ProtectionDesk
                 ):
                     raise RuntimeInputsUnavailableError("NATIVE_STARTUP_SOURCE_CHANGED")
+                desks = repairs.desks
+                if (
+                    type(desks) is not tuple
+                    or not desks
+                    or any(type(desk) is not ProtectionDesk for desk in desks)
+                    or len({id(desk) for desk in desks}) != len(desks)
+                    or any(owned is source for owned in self._native_sources)
+                ):
+                    raise RuntimeInputsUnavailableError("NATIVE_STARTUP_DESK_SET_CHANGED")
                 # Retain before the first potentially failing bind/await so a
                 # partially initialized native source cannot escape teardown.
                 self._native_sources.append(source)
@@ -1188,7 +1295,8 @@ class RuntimeInputs:
                         projection.bind(lane._recon)
                     elif projection._recon is not lane._recon:
                         raise RuntimeInputsUnavailableError("NATIVE_STARTUP_PROJECTION_CHANGED")
-                source.bind_desk(repairs.desk, execution=execution)
+                for desk in desks:
+                    source.bind_desk(desk, execution=execution)
                 await source.start(self.settings)
         if self._closed:
             raise RuntimeInputsUnavailableError("NATIVE_STARTUP_REVOKED")
@@ -1253,20 +1361,28 @@ class RuntimeInputs:
         now = self.store.clock.monotonic_ns()
         values: list[int] = []
         for source in self._native_sources:
-            desk = source._desk
+            desks = source._owned_desks
             if (
                 source._closed
                 or source._checkpoint_failed
                 or source._observation_failed
-                or type(desk) is not ProtectionDesk
-                or desk._checkpoint_owner is not source
+                or not source._desks_frozen
+                or not desks
+                or len(desks) != len(source._desks)
             ):
                 return None
-            for cover in desk.covers():
-                stamp = cover.trade.protection_verified_mono_ns
-                if stamp is None or not 0 <= stamp <= now:
+            for scope, desk in desks:
+                if (
+                    type(desk) is not ProtectionDesk
+                    or source._desks.get(scope) is not desk
+                    or desk._checkpoint_owner is not source
+                ):
                     return None
-                values.append(stamp)
+                for cover in desk.covers():
+                    stamp = cover.trade.protection_verified_mono_ns
+                    if stamp is None or not 0 <= stamp <= now:
+                        return None
+                    values.append(stamp)
         return min(values) if values else None
 
     def require_entry(self, intent: TradeIntent) -> None:

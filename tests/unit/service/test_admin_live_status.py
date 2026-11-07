@@ -8,19 +8,24 @@ Ported from PR89 (head cba0d47a45c69c9ee6c73ae7dc1d04db8f8baa2d) with its review
 """
 
 import asyncio
+from collections.abc import Mapping
+from pathlib import Path
+from threading import Event, Thread
 from typing import cast
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from tests.unit.control.support import RecordingFallback
+from tests.unit.control.support import RecordingFallback, consent, package
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.store.conftest import clock as clock  # noqa: PLC0414 - fixture registration
 from tests.unit.store.conftest import data_dir as data_dir  # noqa: PLC0414 - fixture registration
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - fixture registration
 from trader.admin.api.api import AdminApi, AdminPorts
 from trader.risk.inputs import ceiling_bound_limit_keys
-from trader.store.audit_db import AuditLog
+from trader.store import core_database_settings
+from trader.store.audit_db import AuditContext, AuditHead, AuditLog
+from trader.store.connection import WriterConnection
 from trader.store.journal_db import DbJournal
 from trader.store.writer_thread import WriterThread
 from trader.sys.control import authority as authority_module
@@ -36,6 +41,7 @@ from trader_domain.admin_wire import (
     decode_reply,
     encode_reply,
 )
+from trader_domain.clock import SystemClock
 
 WAIT_MS = FUNCTIONAL_JOURNAL_WAIT_MS  # Functional rigs: the read/audit wait is not the subject.
 CONSENT = "con_01LIVESTATUS"
@@ -207,3 +213,127 @@ def test_live_status_revalidates_unsafe_request_before_observing_authority(
     )
     assert _changes(owner) == before
     assert state.live_authorized is False
+
+
+def test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop_nonblocking(  # noqa: C901, PLR0915 -- One native grant/writer/loop-retirement schedule.
+    tmp_path: Path,
+) -> None:
+    """Real SQLite/audit/lock and SystemClock; consent/package/fallback remain public DATA.
+
+    This is no authenticated GO LIVE, native peer, deployed factory or PAPER issuer proof.
+    The 500 ms reader budget is the subject. Functional writer calls use the shared wait.
+    """
+    directory = tmp_path / "native-status"
+    directory.mkdir(mode=0o700)
+    native = WriterThread(core_database_settings(directory), SystemClock())
+    wait_s = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    append_entered, writer_entered, release_writer = Event(), Event(), Event()
+    errors: list[BaseException] = []
+
+    def seed(writer: WriterConnection) -> int:
+        with writer.transaction():
+            audit = AuditLog(writer, native.clock)
+            for index in range(20_000):
+                audit.append_pending(
+                    "public.status.history", {"index": index}, AuditContext("unit.DATA", "status")
+                )
+            return audit.verify().sequence
+
+    class ObservedAudit(StoreControlAudit):
+        def append(self, action: str, payload: Mapping[str, object], actor: str) -> None:
+            append_entered.set()
+            assert writer_entered.wait(wait_s), "native writer hold did not enter"
+            super().append(action, payload, actor)
+
+    state = AuthorityState(
+        audit=ObservedAudit(native, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
+        fallback=RecordingFallback(),
+        clock=native.clock,
+    )
+    built = package()
+
+    def grant() -> None:
+        try:
+            state.go_live(
+                consent=consent(built, pressed_ns=native.clock.now_utc_ns()),
+                package=built,
+                actor="HUMAN",
+            )
+        except BaseException as error:  # noqa: BLE001 -- Retain the actual native grant result for the owning test.
+            errors.append(error)
+
+    def block(writer: WriterConnection) -> None:
+        assert writer is native._writer
+        writer_entered.set()
+        assert release_writer.wait(wait_s), "native writer hold was not released"
+
+    def hold_writer() -> None:
+        try:
+            native.call(block, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        except BaseException as error:  # noqa: BLE001 -- No worker failure may be lost during cleanup.
+            errors.append(error)
+
+    worker, blocker = Thread(target=grant, daemon=True), Thread(target=hold_writer, daemon=True)
+    try:
+        assert native.call(seed, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) >= 20_000
+        before = _changes(native)
+        adapter = StoreAdminReads(native, timeout_ms=500, authority=state)
+        api = _api(native, adapter)
+        worker.start()
+        assert append_entered.wait(wait_s)
+        blocker.start()
+        assert writer_entered.wait(wait_s)
+
+        async def scenario() -> None:
+            ticks: list[int] = []
+
+            async def pulse() -> None:
+                for count in range(32):
+                    ticks.append(count)
+                    await asyncio.sleep(0)
+
+            reading = asyncio.create_task(api.handle(1002, _message()))
+            beating = asyncio.create_task(pulse())
+            reply, _ = await asyncio.wait_for(asyncio.gather(reading, beating), timeout=5)
+            assert reply == RefusedReply(
+                v=1, request_id="status-DATA", verb="refused", code=RefusalCode.UNAVAILABLE
+            )
+            assert ticks == list(range(32))
+            assert worker.is_alive()
+            assert blocker.is_alive()
+            assert not release_writer.is_set()
+            assert state.status_nowait() is None
+
+        asyncio.run(scenario())
+        assert errors == []
+        assert not release_writer.is_set()
+        release_writer.set()
+        worker.join(wait_s)
+        blocker.join(wait_s)
+        assert not worker.is_alive()
+        assert not blocker.is_alive()
+        assert errors == []
+        assert state.status_nowait() == (True, False, False)
+        after_grant = _changes(native)
+        before_head, after_head = before[1], after_grant[1]
+        assert type(before_head) is AuditHead
+        assert type(after_head) is AuditHead
+        assert after_head.sequence == before_head.sequence + 1
+        assert after_grant[2] == before[2]
+        result = asyncio.run(adapter.read(_message()))
+        assert result is not None
+        assert result.rows == (_flags(live=True, stop=False, emergency=False),)
+        assert _changes(native) == after_grant
+        state.end_lifetime()
+        ended = asyncio.run(adapter.read(_message()))
+        assert ended is not None
+        assert ended.rows == (_flags(live=False, stop=False, emergency=False),)
+        assert _changes(native) == after_grant
+    finally:
+        release_writer.set()
+        if worker.ident is not None:
+            worker.join(wait_s)
+        if blocker.ident is not None:
+            blocker.join(wait_s)
+        state.end_lifetime()
+        native.close()

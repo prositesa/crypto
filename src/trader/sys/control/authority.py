@@ -28,6 +28,7 @@ import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
+from threading import RLock
 from typing import Final, Protocol
 
 from trader.sys.control.golive_package import (
@@ -308,6 +309,7 @@ class AuthorityState:
     def __init__(self, *, audit: ControlAudit, fallback: SafetyFallback, clock: Clock) -> None:
         if any(port is None for port in (audit, fallback, clock)):
             raise AuthorityError("AuthorityState needs its audit, fallback and clock ports")
+        self._lifetime_lock, self._ended = RLock(), False
         self._audit = audit
         self._fallback = fallback
         self._clock = clock
@@ -319,15 +321,55 @@ class AuthorityState:
         self._stop_live = False
         self._emergency = False
 
+    def end_lifetime(self) -> None:
+        """Permanent RAM-only end for this instance; does not void durable consent.
+
+        Serializes whole grants with cooperating threads. An in-flight audit may
+        finish before this returns; no later RAM grant/restore can revive us.
+        Lock wait is not syscall preemption; actual audit ports own their bounds.
+        """
+        with self._lifetime_lock:
+            self._ended = True
+            self._live_authorized = False
+            self._lva = None
+            self._vau.clear()
+
+    def _require_lifetime(self) -> None:
+        if self._ended:
+            raise AuthorityRefusedError("AUTHORITY_LIFETIME_ENDED")
+
+    def _lifetime_has_ended(self) -> bool:
+        """Recheck after an audit port may have re-entered end_lifetime."""
+        return self._ended
+
     # ----- reads ------------------------------------------------------------------------------
+
+    def status_nowait(self) -> tuple[bool, bool, bool] | None:
+        """Observe this original owner's flags without waiting behind a grant.
+
+        These are metadata, not consent or execution authority. Existing getter
+        semantics stay intact; the actual RLock is reentrant on this same thread.
+        """
+        if not self._lifetime_lock.acquire(blocking=False):
+            return None
+        try:
+            return self.live_authorized, self.stop_live_active, self.emergency_active
+        finally:
+            self._lifetime_lock.release()
 
     @property
     def live_authorized(self) -> bool:
-        return self._live_authorized and self._lva is not None
+        with self._lifetime_lock:
+            if self._ended:
+                return False
+            return self._live_authorized and self._lva is not None
 
     @property
     def lva(self) -> LiveAuthorization | None:
-        return self._lva if self.live_authorized else None
+        with self._lifetime_lock:
+            if self._ended:
+                return None
+            return self._lva if self.live_authorized else None
 
     @property
     def stop_live_active(self) -> bool:
@@ -338,10 +380,16 @@ class AuthorityState:
         return self._emergency
 
     def venue_authorized(self, venue: VenueId) -> bool:
-        return type(venue) is VenueId and venue in self._vau
+        with self._lifetime_lock:
+            if self._ended:
+                return False
+            return type(venue) is VenueId and venue in self._vau
 
     def vau(self, venue: VenueId) -> VenueAuthorization | None:
-        return self._vau.get(venue)
+        with self._lifetime_lock:
+            if self._ended:
+                return None
+            return self._vau.get(venue)
 
     # ----- grants: audit row FIRST ------------------------------------------------------------
 
@@ -356,30 +404,34 @@ class AuthorityState:
         self, *, consent: ConsentRecord, package: GoLivePackage | GoLiveLocked, actor: str
     ) -> LiveAuthorization:
         """Mint the lva_ from sbox's consent on the fresh package; audit first, then grant."""
-        if type(package) is GoLiveLocked:
-            raise AuthorityRefusedError("LIVE_LOCKED")
-        if type(package) is not GoLivePackage or type(consent) is not ConsentRecord:
-            raise AuthorityRefusedError("GO_LIVE_INPUT_REFUSED")
-        blockers = press_blockers(package)
-        if blockers:
-            raise AuthorityRefusedError(blockers[0].value)
-        if consent.package_sha256 != package.sha256:
-            raise AuthorityRefusedError("PACKAGE_NOT_FRESH")
-        if consent.ceiling_set_sha256 != package.ceiling_set_sha256:
-            raise AuthorityRefusedError("CEILING_SET_MISMATCH")
-        if consent.consent_id in self._voided_consents or self._durable_void(
-            since_utc_ns=consent.pressed_utc_ns, consent_id=consent.consent_id, lva_id=None
-        ):
-            raise AuthorityRefusedError("CONSENT_VOIDED")
-        record = _mint_lva(consent, self._clock.now_utc_ns())
-        if record.lva_id in self._voided:
-            raise AuthorityRefusedError("LVA_ALREADY_VOIDED")
-        self._grant(ControlAction.GO_LIVE, record.payload(), actor)
-        self._lva = record
-        self._live_authorized = True
-        self._stop_live = False
-        self._emergency = False
-        return record
+        with self._lifetime_lock:
+            self._require_lifetime()
+            if type(package) is GoLiveLocked:
+                raise AuthorityRefusedError("LIVE_LOCKED")
+            if type(package) is not GoLivePackage or type(consent) is not ConsentRecord:
+                raise AuthorityRefusedError("GO_LIVE_INPUT_REFUSED")
+            blockers = press_blockers(package)
+            if blockers:
+                raise AuthorityRefusedError(blockers[0].value)
+            if consent.package_sha256 != package.sha256:
+                raise AuthorityRefusedError("PACKAGE_NOT_FRESH")
+            if consent.ceiling_set_sha256 != package.ceiling_set_sha256:
+                raise AuthorityRefusedError("CEILING_SET_MISMATCH")
+            if consent.consent_id in self._voided_consents or self._durable_void(
+                since_utc_ns=consent.pressed_utc_ns, consent_id=consent.consent_id, lva_id=None
+            ):
+                raise AuthorityRefusedError("CONSENT_VOIDED")
+            record = _mint_lva(consent, self._clock.now_utc_ns())
+            if record.lva_id in self._voided:
+                raise AuthorityRefusedError("LVA_ALREADY_VOIDED")
+            self._require_lifetime()
+            self._grant(ControlAction.GO_LIVE, record.payload(), actor)
+            self._require_lifetime()
+            self._lva = record
+            self._live_authorized = True
+            self._stop_live = False
+            self._emergency = False
+            return record
 
     def restore(
         self,
@@ -390,50 +442,68 @@ class AuthorityState:
         actor: str = "SYSTEM",
     ) -> bool:
         """AMENDMENT 3: re-activate a durable lva_ only after the E13 start recovery passed,
-        only for the safe box's current consent, and never once a durable void follows it."""
-        if type(record) is not LiveAuthorization:
-            raise AuthorityError("record must be a LiveAuthorization")
-        LiveAuthorization.__post_init__(record)
-        if recovery_passed is not True or record.lva_id in self._voided:
-            return False
-        if record.consent_id in self._voided_consents or self._stop_live or self._emergency:
-            return False
-        if type(current_consent_id) is not str or current_consent_id != record.consent_id:
-            return False
-        if self._durable_void(
-            since_utc_ns=record.minted_utc_ns, consent_id=record.consent_id, lva_id=record.lva_id
-        ):
-            return False
-        self._grant(ControlAction.LIVE_RESUME, record.payload(), actor)
-        self._lva = record
-        self._live_authorized = True
-        return True
+        only for the safe box's current consent, and never once a durable void follows it.
+        A closed instance returns False without validating or restoring the record."""
+        with self._lifetime_lock:
+            if self._ended:
+                return False
+            if type(record) is not LiveAuthorization:
+                raise AuthorityError("record must be a LiveAuthorization")
+            LiveAuthorization.__post_init__(record)
+            if (
+                recovery_passed is not True
+                or record.lva_id in self._voided
+                or record.consent_id in self._voided_consents
+                or self._stop_live
+                or self._emergency
+                or type(current_consent_id) is not str
+                or current_consent_id != record.consent_id
+            ):
+                return False
+            if self._durable_void(
+                since_utc_ns=record.minted_utc_ns,
+                consent_id=record.consent_id,
+                lva_id=record.lva_id,
+            ):
+                return False
+            if self._lifetime_has_ended():
+                return False
+            self._grant(ControlAction.LIVE_RESUME, record.payload(), actor)
+            if self._lifetime_has_ended():
+                return False
+            self._lva = record
+            self._live_authorized = True
+            return True
 
     def mint_venue(self, identity: VenueIdentity, *, actor: str = "SYSTEM") -> VenueAuthorization:
         """C12: SYSTEM mints the venue's vau_ after its gates pass; audit first."""
-        if type(identity) is not VenueIdentity:
-            raise AuthorityError("identity must be a VenueIdentity")
-        minted = self._clock.now_utc_ns()
-        body = _vau_body(
-            identity.venue,
-            identity.account_fingerprint,
-            identity.key_fingerprint,
-            identity.baseline_sha256,
-            minted,
-        )
-        vau_id = content_id(_VAU, body)
-        record = VenueAuthorization(
-            vau_id=vau_id,
-            venue=identity.venue,
-            account_fingerprint=identity.account_fingerprint,
-            key_fingerprint=identity.key_fingerprint,
-            baseline_sha256=identity.baseline_sha256,
-            minted_utc_ns=minted,
-            record_sha256=canonical_sha256({**body, "vau_id": vau_id}),
-        )
-        self._grant(ControlAction.VAU_MINT, record.payload(), actor)
-        self._vau[identity.venue] = record
-        return record
+        with self._lifetime_lock:
+            self._require_lifetime()
+            if type(identity) is not VenueIdentity:
+                raise AuthorityError("identity must be a VenueIdentity")
+            minted = self._clock.now_utc_ns()
+            body = _vau_body(
+                identity.venue,
+                identity.account_fingerprint,
+                identity.key_fingerprint,
+                identity.baseline_sha256,
+                minted,
+            )
+            vau_id = content_id(_VAU, body)
+            record = VenueAuthorization(
+                vau_id=vau_id,
+                venue=identity.venue,
+                account_fingerprint=identity.account_fingerprint,
+                key_fingerprint=identity.key_fingerprint,
+                baseline_sha256=identity.baseline_sha256,
+                minted_utc_ns=minted,
+                record_sha256=canonical_sha256({**body, "vau_id": vau_id}),
+            )
+            self._require_lifetime()
+            self._grant(ControlAction.VAU_MINT, record.payload(), actor)
+            self._require_lifetime()
+            self._vau[identity.venue] = record
+            return record
 
     # ----- the durable history ---------------------------------------------------------------
 

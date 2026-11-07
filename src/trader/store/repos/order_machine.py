@@ -409,6 +409,7 @@ class _Primary:
     clock_json: str
     root: object
     origin_json: str | None = None
+    origin_approval_json: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -418,6 +419,7 @@ class _PlanOrigin:
     record_json: str
     baseline: str
     origin_json: str
+    approval_json: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -764,7 +766,12 @@ class OrderMachineRepository:
         self._identity(record, order)
         encoded = _validated_plan_origin(origin, record, approval)
         staged = _PlanOrigin(
-            self, prepared, canonical_json(record.body()), order_json(order), encoded
+            self,
+            prepared,
+            canonical_json(record.body()),
+            order_json(order),
+            encoded,
+            _model_origin_json(approval),
         )
         self._plan_origin = staged
         return staged
@@ -854,6 +861,7 @@ class OrderMachineRepository:
             clock_json,
             root,
             None if origin is None else origin.origin_json,
+            None if origin is None else origin.approval_json,
         )
         fingerprint = self._fingerprint(command)
         self._primary = command
@@ -875,6 +883,7 @@ class OrderMachineRepository:
                     "baseline": command.baseline,
                     "clock": command.clock_json,
                     "plan_origin": command.origin_json,
+                    "plan_approval": command.origin_approval_json,
                 }
             )
         )
@@ -891,9 +900,12 @@ class OrderMachineRepository:
         if self._primary_fingerprint != self._fingerprint(command):
             raise OrderMachineError("ORDER_MACHINE_ORIGINAL_PREPARATION_CHANGED")
         if command.origin_json is not None:
-            approval = command.prepared.answer.approval
-            if approval is None:
+            # The original task captured this approval before the writer call.
+            # Replaying its canonical model here is DATA validation, not a new
+            # task/admission. Original native lease/root checks remain below.
+            if type(command.origin_approval_json) is not str:
                 raise OrderMachineError("ORDER_MACHINE_PLAN_ORIGIN_ADMISSION_REQUIRED")
+            approval = _PLAN_APPROVAL.validate_json(command.origin_approval_json, strict=True)
             _validated_plan_origin(command.origin_json.encode("ascii"), command.record, approval)
         prepared = command.prepared
         source = prepared._repository._store._source

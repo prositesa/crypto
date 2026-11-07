@@ -9,8 +9,9 @@ state from delta, checkpoint and older complete rows.
 
 import asyncio
 import json
+import threading
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from functools import partial
 from hashlib import sha256
 from itertools import pairwise
@@ -23,8 +24,8 @@ import trader.store.repos.paper as paper_repo
 from tests.unit.paper import DEADLINE, Rig, order, rig
 from tests.unit.paper.test_financial_root import financial_rig, open_position
 from trader.store import audit_db
-from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
-from trader.store.connection import WriterConnection
+from trader.store.audit_db import AuditContext, AuditHead, AuditIntegrityError, AuditLog
+from trader.store.connection import Params, Row, WriterConnection
 from trader.store.repos import paper_delta
 from trader.store.repos.base import load_row
 from trader.store.repos.events import read_events
@@ -42,12 +43,47 @@ from trader_domain.venue_ports import DispatchToken
 
 
 class Work:
-    """Counts the actual verification and replay work done inside the repository."""
+    """Counts the actual verification and replay work done inside the repository.
+
+    Besides ``counts`` it keeps a causal account, kept apart so every exact work set below
+    is unchanged: which verifier hashed each audit row (``authored``, the native audit
+    prefix's next-row authentication inside ``append_pending``, or ``replay``, the
+    repository's own chain verification) and which row; how often each native prefix step
+    ran; and every statement those steps issued on the writer. The wrappers never raise:
+    the product swallows an error inside a prefix step and would silently disable it.
+    """
 
     def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
         self.counts: Counter[str] = Counter()
+        self.verified: list[tuple[str, int]] = []
+        self.prefix_calls: Counter[str] = Counter()
+        self.prefix_statements: list[tuple[str, str, tuple[object, ...], int]] = []
+        self._prefix_step: dict[int, str] = {}
         decode, load, events = decode_transition, load_row, read_events
         body, payload = audit_db._body, audit_db.AuditLog.payload
+        query = WriterConnection.query
+
+        def prefix_step(
+            name: str, step: Callable[[audit_db.NativeAuditPrefix], object]
+        ) -> Callable[[audit_db.NativeAuditPrefix], object]:
+            def counted_step(prefix: audit_db.NativeAuditPrefix) -> object:
+                ident = threading.get_ident()
+                self.prefix_calls[name] += 1
+                self._prefix_step[ident] = name
+                try:
+                    return step(prefix)
+                finally:
+                    self._prefix_step.pop(ident, None)
+
+            return counted_step
+
+        def counted_query(writer: WriterConnection, sql: str, params: Params = ()) -> list[Row]:
+            rows = query(writer, sql, params)
+            step = self._prefix_step.get(threading.get_ident())
+            if step is not None:
+                values = tuple(params.values()) if isinstance(params, Mapping) else tuple(params)
+                self.prefix_statements.append((step, sql, values, len(rows)))
+            return rows
 
         def counted_decode(raw: bytes) -> Any:
             self.counts["decoded"] += 1
@@ -64,6 +100,9 @@ class Work:
 
         def counted_body(row: dict[str, object]) -> Any:
             self.counts["audit_rows"] += 1
+            origin = self._prefix_step.get(threading.get_ident(), "replay")
+            seq = row.get("seq")
+            self.verified.append((origin, seq if type(seq) is int else -1))
             return body(row)
 
         def counted_payload(log: AuditLog, sequence: int) -> Any:
@@ -75,9 +114,19 @@ class Work:
         monkeypatch.setattr(paper_repo, "read_events", counted_events)
         monkeypatch.setattr(audit_db, "_body", counted_body)
         monkeypatch.setattr(audit_db.AuditLog, "payload", counted_payload)
+        for name in ("authored", "publish", "observe"):
+            step = getattr(audit_db.NativeAuditPrefix, name)
+            monkeypatch.setattr(audit_db.NativeAuditPrefix, name, prefix_step(name, step))
+        monkeypatch.setattr(WriterConnection, "query", counted_query)
+
+    def clear(self) -> None:
+        self.counts.clear()
+        self.verified.clear()
+        self.prefix_calls.clear()
+        self.prefix_statements.clear()
 
     def measure(self, call: Callable[[], object]) -> dict[str, int]:
-        self.counts.clear()
+        self.clear()
         call()
         return {name: value for name, value in self.counts.items() if value}
 
@@ -176,16 +225,90 @@ def test_malformed_delta_operations_are_refused(operations: JsonValue) -> None:
         paper_delta.apply({"a": 1, "b": [1, 2, 3]}, operations)
 
 
+Sample = dict[str, dict[str, int]]
+
+
+def _prefix_controls(r: Rig) -> dict[str, object]:
+    """The native prefix's owned controls and published head, read on its own writer thread."""
+    prefix = r.owner._audit_prefix
+
+    def read(writer: WriterConnection) -> dict[str, object]:
+        version = writer.query("PRAGMA data_version")
+        return {
+            "owns_writer": prefix.owns_writer(writer),
+            "observer_owned": writer.audit_observer_owned,
+            "schema_epoch_unchanged": writer.audit_schema_epoch == prefix._epoch,
+            "data_version_unchanged": version == [(prefix._version,)],
+            "available": prefix._available,
+            "published": prefix._committed,
+            "head": AuditLog(writer, r.clock).head(),
+        }
+
+    return r.owner.call(read)
+
+
+def _commit_causes(r: Rig, work: Work, new: int, *, native_prefix: bool) -> None:
+    """Causal account of one commit's audit work, whatever the history size.
+
+    One append, so authored() runs once; the commit is three owned writer jobs (the venue's
+    read, the commit, its install read), so publish() runs three times. With the prefix on,
+    authored() rechecks data_version and authenticates exactly the commit's own new row (one
+    point read of all its columns, chained to the prior head); each publish() rechecks
+    data_version and reads only the hash columns of its candidate head, so a rolled-back
+    row is never published. The replay then verifies the new row once, as it always did.
+    With the prefix off, no step issues a statement and only the replay hashes. The owned
+    controls hold in both arms, so the arms differ only in the prefix's availability; with
+    it on, the authenticated row is the head it published for reader snapshots.
+    """
+    one_row = "SELECT " + audit_db._FIELDS + " FROM audit_log WHERE seq=?"  # noqa: S608 - the prefix's fixed statement
+    anchor = "SELECT row_hash,prev_hash FROM audit_log WHERE seq=?"
+    version = "PRAGMA data_version"
+    assert work.prefix_calls == {"authored": 1, "publish": 3}
+    if native_prefix:
+        assert work.verified == [("authored", new), ("replay", new)]
+        assert work.prefix_statements == [
+            ("publish", version, (), 1),
+            ("publish", anchor, (new - 1,), 1),
+            ("authored", version, (), 1),
+            ("authored", one_row, (new,), 1),
+            ("publish", version, (), 1),
+            ("publish", anchor, (new,), 1),
+            ("publish", version, (), 1),
+            ("publish", anchor, (new,), 1),
+        ]
+    else:
+        assert work.verified == [("replay", new)]
+        assert work.prefix_statements == []
+    controls = _prefix_controls(r)
+    head = controls.pop("head")
+    assert isinstance(head, AuditHead)
+    assert head.sequence == new
+    published = controls.pop("published")
+    assert controls == {
+        "owns_writer": True,
+        "observer_owned": True,
+        "schema_epoch_unchanged": True,
+        "data_version_unchanged": True,
+        "available": native_prefix,
+    }
+    if native_prefix:
+        assert published == head
+
+
 def test_work_per_call_stays_bounded_as_history_grows(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     work = Work(monkeypatch)
 
-    async def scenario() -> None:
-        with rig(tmp_path / "paper") as r:
+    async def scenario(*, native_prefix: bool) -> tuple[list[Sample], list[Sample]]:
+        with rig(tmp_path / ("prefix-on" if native_prefix else "prefix-off")) as r:
             scope = r.settings.scope
+            if not native_prefix:
+                # The product's own off switch: what every failed owned control calls.
+                r.owner._audit_prefix.invalidate()
             await _filled(r)
-            samples: list[dict[str, dict[str, int]]] = []
+            samples: list[Sample] = []
+            reads: list[Sample] = []
             for target in (24, 96):
                 latest = await _history(r, target)
                 _, _, checkpoints = _sizes(r)
@@ -200,25 +323,38 @@ def test_work_per_call_stays_bounded_as_history_grows(
                 batch = work.measure(
                     partial(r.repo.batches, scope, after=mid.sequence - 1, limit=3)
                 )
+                reads.append({"recent": recent, "batch": batch})
                 assert recent.get("decoded") == 1
                 assert batch.get("decoded") == 3
                 assert recent.get("payloads", 0) <= gap
                 assert batch.get("payloads", 0) <= gap + 2
                 assert not set(recent) - {"decoded", "payloads"}
                 assert not set(batch) - {"decoded", "payloads"}
-                work.counts.clear()
-                await _market(r)
+                work.clear()
+                saved = await _market(r)
                 sample["commit"] = {k: v for k, v in work.counts.items() if v}
+                _commit_causes(r, work, saved.audit_sequence, native_prefix=native_prefix)
                 samples.append(sample)
-            # A read with nothing new verifies nothing again and replays nothing.
-            assert samples[0]["latest"] == {}
-            assert samples[0]["genesis"] == {}
-            # One commit: its own audit row and outbox event, verified once. The one decode is
-            # commit()'s normalization of its input; replaying the new row would be a second.
-            assert samples[0]["commit"] == {"audit_rows": 1, "events": 1, "decoded": 1}
-            assert samples[0] == samples[1]
+            return samples, reads
 
-    asyncio.run(scenario())
+    on, on_reads = asyncio.run(scenario(native_prefix=True))
+    off, off_reads = asyncio.run(scenario(native_prefix=False))
+    for samples in (on, off):
+        # A read with nothing new verifies nothing again and replays nothing.
+        assert samples[0]["latest"] == {}
+        assert samples[0]["genesis"] == {}
+        # The work per call does not grow with history.
+        assert samples[0] == samples[1]
+    # One commit: its own audit row and outbox event, verified once by the replay. The one
+    # decode is commit()'s normalization of its input; replaying the new row would be a second.
+    assert off[0]["commit"] == {"audit_rows": 1, "events": 1, "decoded": 1}
+    # The native prefix adds exactly one hash of that same new row, its next-row
+    # authentication (accounted above), and changes no other counted work of any call.
+    assert on[0]["commit"] == {"audit_rows": 2, "events": 1, "decoded": 1}
+    assert {k: v for k, v in on[0].items() if k != "commit"} == {
+        k: v for k, v in off[0].items() if k != "commit"
+    }
+    assert on_reads == off_reads
 
 
 def test_storage_is_delta_rows_plus_amortized_checkpoints(tmp_path: Path) -> None:

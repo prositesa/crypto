@@ -13,8 +13,18 @@ from tests.unit.risk.test_paper_native_inputs import native_source
 from trader.risk.cash import opening_cash_requirement_from_context
 from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import encode_paper_root
-from trader.store.repos.paper_risk import PaperRiskEvent
+from trader.store.audit_db import AuditIntegrityError
+from trader.store.repos.paper_risk import PaperRiskEvent, _next_machine, _PaperMachineState
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exec_machine import (
+    LocalAction,
+    LocalEvidence,
+    OrderRecord,
+    OrderState,
+    apply_evidence,
+)
 from trader_domain.paper_financial import encode_financial, native_paper_projection
 from trader_domain.risk_ceilings import (
     native_guard_from_record,
@@ -225,3 +235,104 @@ def test_publication_does_not_accept_detached_order_metadata(field: str) -> None
     value = "e" * 64 if field == "order_previous_sha256" else "{}"
     with pytest.raises(ValidationError):
         _publication_v2(**{field: value})
+
+
+def _system_publication() -> tuple[DispatchRecord, PaperRiskEvent]:
+    original = make_record(client_id="entP00" + "0" * 26)
+    scope = VenueScope(
+        book=RiskBook.PAPER, venue_id=original.scope.venue_id, segment=original.scope.segment
+    )
+    record = replace(
+        original,
+        scope=scope,
+        key=replace(original.key, purpose=DispatchPurpose.SETTING_LEVERAGE),
+        kind=None,
+    )
+    value = _publication_v2(
+        operation="JOURNAL",
+        parent_publication_id="d" * 64,
+        risk_codec="UNCHANGED",
+        risk_json=None,
+        risk_payload_sha256=None,
+        dispatch_json=canonical_bytes(record.body()).decode("ascii"),
+    )
+    return record, value
+
+
+def _evidence_text(evidence: LocalEvidence) -> str:
+    return canonical_bytes(loads_strict(TypeAdapter(LocalEvidence).dump_json(evidence))).decode(
+        "ascii"
+    )
+
+
+def test_system_native_replay_keeps_sent_debt_and_refuses_never_sent_cleanup() -> None:
+    record, first = _system_publication()
+    created = _next_machine(first, _PaperMachineState())
+    assert dict(created.dispatch_states)[record.key] == "CREATED"
+    evidence = LocalEvidence(LocalAction.TX2_COMMITTED, 10, 20, 50)
+    sent_event = PaperRiskEvent.model_validate(
+        first.model_dump()
+        | {
+            "dispatch_previous_sha256": sha256(first.dispatch_json.encode("ascii")).hexdigest()
+            if first.dispatch_json
+            else None,
+            "order_evidence_json": _evidence_text(evidence),
+        },
+        strict=True,
+    )
+    sent = _next_machine(sent_event, created)
+    assert dict(sent.dispatch_states)[record.key] == "SENT"
+    refused = PaperRiskEvent.model_validate(
+        sent_event.model_dump()
+        | {"order_evidence_json": _evidence_text(LocalEvidence(LocalAction.NOT_SENT, 30))},
+        strict=True,
+    )
+    with pytest.raises(AuditIntegrityError, match="PAPER_NATIVE_O2_FROM_STATE_REFUSED"):
+        _next_machine(refused, sent)
+    assert dict(sent.dispatch_states)[record.key] == "SENT"
+    assert created.orders == sent.orders == ()
+
+
+def test_native_order_replay_uses_original_evidence_and_independent_predecessor() -> None:
+    record, first = _system_publication()
+    assert record.client_id is not None
+    assert record.quantity is not None
+    order = OrderRecord(
+        record.scope,
+        record.instrument,
+        record.family,
+        record.client_id,
+        record.quantity,
+        1_000_000_000,
+        None,
+        None,
+        state=OrderState.CREATED,
+    )
+    order_text = canonical_bytes(loads_strict(TypeAdapter(OrderRecord).dump_json(order))).decode(
+        "ascii"
+    )
+    seeded_event = PaperRiskEvent.model_validate(
+        first.model_dump() | {"order_json": order_text}, strict=True
+    )
+    seeded = _next_machine(seeded_event, _PaperMachineState())
+    evidence = LocalEvidence(LocalAction.TX2_COMMITTED, 10, 20, 50)
+    successor, _ = apply_evidence(order, evidence)
+    successor_text = canonical_bytes(
+        loads_strict(TypeAdapter(OrderRecord).dump_json(successor))
+    ).decode("ascii")
+    changed = seeded_event.model_dump() | {
+        "dispatch_previous_sha256": sha256(canonical_bytes(record.body())).hexdigest(),
+        "order_previous_sha256": sha256(order_text.encode("ascii")).hexdigest(),
+        "order_json": successor_text,
+        "order_evidence_json": _evidence_text(evidence),
+    }
+    event = PaperRiskEvent.model_validate(changed, strict=True)
+    actual = _next_machine(event, seeded)
+    assert dict(actual.orders)[record.key] == successor_text
+    assert successor.sent_mono_ns == 10
+    assert successor.acceptance_horizon_mono_ns == 50
+    changed["order_previous_sha256"] = "f" * 64
+    stale = PaperRiskEvent.model_validate(changed, strict=True)
+    with pytest.raises(AuditIntegrityError, match="PAPER_NATIVE_ORDER_PREDECESSOR_CHANGED"):
+        _next_machine(stale, seeded)
+    assert dict(seeded.orders)[record.key] == order_text

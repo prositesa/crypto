@@ -377,6 +377,8 @@ class PaperRepository:
         if incremental:
             audit.verify_new()
         else:
+            if self._risk is not None:
+                self._risk.reset_replay(writer)
             self._reset()
             audit.verify()
         self._consume(writer)

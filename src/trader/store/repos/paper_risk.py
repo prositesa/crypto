@@ -5,7 +5,7 @@ native predecessor, risk records and original economic publication independently
 No venue transition, approval or durability is inferred from a parsed payload.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 from typing import Annotated, Literal, Self
 
@@ -27,9 +27,16 @@ from trader.store.repos.events import OutboxEvent, read_events
 from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord, note_payload
-from trader_domain.exec_machine import Evidence, OrderRecord
+from trader_domain.exec_machine import (
+    Evidence,
+    LocalAction,
+    LocalEvidence,
+    OrderRecord,
+    OrderState,
+    apply_evidence,
+)
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.guard_wire import WriteRequest, decode
 from trader_domain.paper_financial import PaperFinancialCut, encode_financial
@@ -281,12 +288,131 @@ class PaperRiskEvent(BaseModel):
 
 
 @dataclass(frozen=True, slots=True)
+class _PaperMachineState:
+    """Verified replay DATA under the existing journal owner, not a second ledger."""
+
+    dispatches: tuple[tuple[DispatchKey, str], ...] = ()
+    orders: tuple[tuple[DispatchKey, str], ...] = ()
+    dispatch_states: tuple[tuple[DispatchKey, str], ...] = ()
+
+
+def _next_machine(value: PaperRiskEvent, before: _PaperMachineState) -> _PaperMachineState:
+    if value.dispatch_json is None:
+        return before
+    record = DispatchRecord.from_body(loads_strict(value.dispatch_json.encode("ascii")))
+    dispatches, orders, states = (
+        dict(before.dispatches),
+        dict(before.orders),
+        dict(before.dispatch_states),
+    )
+    old_dispatch = dispatches.get(record.key)
+    expected_dispatch = (
+        None if old_dispatch is None else sha256(old_dispatch.encode("ascii")).hexdigest()
+    )
+    if value.dispatch_previous_sha256 != expected_dispatch:
+        raise AuditIntegrityError("PAPER_NATIVE_DISPATCH_PREDECESSOR_CHANGED")
+    if old_dispatch is not None:
+        original = DispatchRecord.from_body(loads_strict(old_dispatch.encode("ascii")))
+        if replace(record, sign_ts_ms=original.sign_ts_ms) != original:
+            raise AuditIntegrityError("PAPER_NATIVE_DISPATCH_IMMUTABLE_FIELDS_CHANGED")
+    if (
+        old_dispatch is None
+        and record.key.purpose is DispatchPurpose.PRIMARY
+        and value.order_json is None
+    ):
+        raise AuditIntegrityError("PAPER_NATIVE_PRIMARY_CREATED_ORDER_REQUIRED")
+    old_order = orders.get(record.key)
+    expected_order = None if old_order is None else sha256(old_order.encode("ascii")).hexdigest()
+    if value.order_previous_sha256 != expected_order:
+        raise AuditIntegrityError("PAPER_NATIVE_ORDER_PREDECESSOR_CHANGED")
+    _next_order(value, old_order)
+    _next_dispatch_state(value, old_dispatch, states, record)
+    dispatches[record.key] = value.dispatch_json
+    if value.order_json is not None:
+        orders[record.key] = value.order_json
+    return _PaperMachineState(
+        tuple(dispatches.items()), tuple(orders.items()), tuple(states.items())
+    )
+
+
+def _next_order(value: PaperRiskEvent, old_order: str | None) -> None:
+    if value.order_json is None:
+        if old_order is not None:
+            raise AuditIntegrityError("PAPER_NATIVE_EXISTING_ORDER_REQUIRED")
+        return
+    order = _ORDER.validate_json(value.order_json, strict=True)
+    if old_order is None:
+        seed = OrderRecord(
+            scope=order.scope,
+            key=order.key,
+            family=order.family,
+            client_id=order.client_id,
+            quantity=order.quantity,
+            settle_window_ns=order.settle_window_ns,
+            fills_cursor=order.fills_cursor,
+            pre_dispatch_position=order.pre_dispatch_position,
+            state=OrderState.CREATED,
+        )
+        if order != seed or value.order_evidence_json is not None:
+            raise AuditIntegrityError("PAPER_NATIVE_ORIGINAL_CREATED_SEED_REQUIRED")
+    else:
+        before = _ORDER.validate_json(old_order, strict=True)
+        if value.order_evidence_json is None:
+            expected = before
+        else:
+            evidence = _EVIDENCE.validate_json(value.order_evidence_json, strict=True)
+            expected, _ = apply_evidence(before, evidence)
+        if expected != order:
+            raise AuditIntegrityError("PAPER_NATIVE_ORIGINAL_ORDER_REPLAY_CHANGED")
+
+
+def _next_dispatch_state(
+    value: PaperRiskEvent,
+    old_dispatch: str | None,
+    states: dict[DispatchKey, str],
+    record: DispatchRecord,
+) -> None:
+    if old_dispatch is None:
+        states[record.key] = "CREATED"
+    if value.order_evidence_json is None:
+        return
+    evidence = _EVIDENCE.validate_json(value.order_evidence_json, strict=True)
+    if type(evidence) is not LocalEvidence:
+        if value.order_json is None:
+            raise AuditIntegrityError("PAPER_NATIVE_SYSTEM_LOCAL_EVIDENCE_REQUIRED")
+        return
+    if evidence.observed_mono_ns < 0:
+        raise AuditIntegrityError("PAPER_NATIVE_LOCAL_TIME_REFUSED")
+    current = states[record.key]
+    if evidence.action is LocalAction.TX2_COMMITTED:
+        if (
+            current != "CREATED"
+            or evidence.sent_exchange_ms is None
+            or evidence.acceptance_horizon_mono_ns is None
+        ):
+            raise AuditIntegrityError("PAPER_NATIVE_TX2_FROM_STATE_REFUSED")
+        if (
+            evidence.sent_exchange_ms < 0
+            or evidence.acceptance_horizon_mono_ns < evidence.observed_mono_ns
+        ):
+            raise AuditIntegrityError("PAPER_NATIVE_TX2_TIMING_REFUSED")
+        states[record.key] = "SENT"
+    elif evidence.action in {LocalAction.NOT_SENT, LocalAction.RESTART_NO_TX2}:
+        if current not in {"CREATED", "NOT_SENT"}:
+            raise AuditIntegrityError("PAPER_NATIVE_O2_FROM_STATE_REFUSED")
+        states[record.key] = "NOT_SENT"
+    elif value.order_json is None:
+        raise AuditIntegrityError("PAPER_NATIVE_SYSTEM_ACTION_REFUSED")
+
+
+@dataclass(frozen=True, slots=True)
 class PaperRiskPublication:
     """Actual audited coordinates; financial/risk replay is independently required."""
 
     event_id: str
     audit_sequence: int
     value: PaperRiskEvent
+    machine: _PaperMachineState
 
 
 class PaperRiskRepository:
@@ -297,6 +423,7 @@ class PaperRiskRepository:
             raise RepositoryError("PAPER_RISK_ORIGINAL_WRITER_REQUIRED")
         self.owner = self._owner = owner
         self._clock = owner.clock
+        self._publication: PaperRiskPublication | None = None
         self.context = AuditContext("SYSTEM", "paper.risk", RiskBook.PAPER)
 
     def _home(self, writer: WriterConnection) -> None:
@@ -309,6 +436,11 @@ class PaperRiskRepository:
         require_full(writer)
         if writer.settings.path.name != "paper.db":
             raise RepositoryError("PAPER_RISK_DATABASE_HOME_REFUSED")
+
+    def reset_replay(self, writer: WriterConnection) -> None:
+        """Discard only verified replay pointers before the original full audit scan."""
+        self._home(writer)
+        self._publication = None
 
     @staticmethod
     def _event(writer: WriterConnection, event_id: str) -> OutboxEvent:
@@ -346,6 +478,8 @@ class PaperRiskRepository:
     ) -> PaperRiskPublication:
         """Bind one actual outbox row; the native owner must replay its risk body."""
         self._home(writer)
+        if previous is not self._publication:
+            raise AuditIntegrityError("PAPER_NATIVE_REPLAY_OWNER_CHANGED")
         actual = self._event(writer, event.event_id)
         if actual != event or actual.kind != PAPER_RISK_EVENT_KIND:
             raise AuditIntegrityError("PAPER_RISK_OUTBOX_EVENT_CHANGED")
@@ -375,7 +509,11 @@ class PaperRiskRepository:
             raise AuditIntegrityError("PAPER_RISK_PUBLICATION_ORDER_CHANGED")
         if AuditLog(writer, self.owner.clock).payload(actual.audit_sequence) != actual.payload:
             raise AuditIntegrityError("PAPER_RISK_AUDIT_PAYLOAD_CHANGED")
-        return PaperRiskPublication(actual.event_id, actual.audit_sequence, value)
+        before = _PaperMachineState() if previous is None else previous.machine
+        machine = _next_machine(value, before)
+        publication = PaperRiskPublication(actual.event_id, actual.audit_sequence, value, machine)
+        self._publication = publication
+        return publication
 
     def publish_pending(
         self, writer: WriterConnection, value: PaperRiskEvent, cut: PaperFinancialCut
@@ -393,6 +531,10 @@ class PaperRiskRepository:
         if checked.parent_publication_id != parent:
             raise RepositoryConflictError("PAPER_RISK_PUBLICATION_CAS_CHANGED")
         self._economic(writer, checked, cut)
+        current = self._publication
+        if parent != (None if current is None else current.event_id):
+            raise RepositoryConflictError("PAPER_NATIVE_VERIFIED_HEAD_REQUIRED")
+        _next_machine(checked, _PaperMachineState() if current is None else current.machine)
         payload = loads_strict(checked.to_bytes())
         audit = AuditLog(writer, self.owner.clock).append_pending(
             "PAPER_RISK_PUBLICATION", payload, self.context

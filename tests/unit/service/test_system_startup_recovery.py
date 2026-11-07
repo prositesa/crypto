@@ -11,6 +11,7 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, replace
+from functools import partial
 from threading import Event, Timer
 from typing import TYPE_CHECKING
 
@@ -71,6 +72,7 @@ if TYPE_CHECKING:
 
 
 _HISTORY_ROWS = 20_000
+_SETUP_BATCH_ROWS = 128
 
 
 @contextmanager
@@ -256,9 +258,11 @@ def test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held( 
                 foreign_sent = _cancel_record(foreign, _HISTORY_ROWS + 2)
                 created = _cancel_record(engine, _HISTORY_ROWS + 3)
 
-                def seed(writer: WriterConnection) -> None:
+                def seed_history(
+                    writer: WriterConnection, *, records: tuple[DispatchRecord, ...]
+                ) -> None:
                     with writer.transaction():
-                        for record in historical:
+                        for record in records:
                             journal.reserve_pending(writer, record)
                             journal.close_pending(
                                 writer,
@@ -267,14 +271,27 @@ def test_original_system_resume_keeps_core_loop_live_while_full_writer_is_held( 
                                 outcome_class="NOT_SENT",
                                 exchange_id=None,
                             )
+
+                def seed_pending(writer: WriterConnection) -> None:
+                    with writer.transaction():
                         for record in (sent, foreign_created, foreign_sent):
                             journal.reserve_pending(writer, record)
                         journal.mark_sent_pending(writer, sent.key)
                         journal.mark_sent_pending(writer, foreign_sent.key)
                     assert writer.query("SELECT COUNT(*) FROM dispatch") == [(_HISTORY_ROWS + 3,)]
 
+                # Preparation DATA keeps every original record/method and the
+                # fixed per-call wait. The held recovery subject starts below.
+                for offset in range(0, len(historical), _SETUP_BATCH_ROWS):
+                    await asyncio.to_thread(
+                        writer_owner.call,
+                        partial(
+                            seed_history, records=historical[offset : offset + _SETUP_BATCH_ROWS]
+                        ),
+                        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                    )
                 await asyncio.to_thread(
-                    writer_owner.call, seed, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+                    writer_owner.call, seed_pending, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
                 )
                 financial_before = risk.durable.repository.financial_snapshot()
                 baseline = await engine.resume_system()

@@ -348,6 +348,10 @@ they stay where Claude Code keeps them and on claude.ai.
   asserting identity: compare Engine/System ports to the original retained native composition's instance,
   and compare distinct legitimate facades by their actual Writer/Clock metadata. A setup identity failure
   is not a product failure; matching facade metadata does not replace native origin or custody proof.
+  (49) Bound large DATA setup batches independently from the behavior under test. If an original
+  checked Writer call times out before the subject, preserve that setup failure and retain every record,
+  original producer and per-call budget when batching setup; never report a setup timeout as the intended
+  product cause or weaken the subject watchdog, physical-state assertions or cleanup.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

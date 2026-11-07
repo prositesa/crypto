@@ -389,6 +389,9 @@ they stay where Claude Code keeps them and on claude.ai.
   sha256 pin of a changed file, and the affected-test list. A full gate started without both is a process
   violation and its RED is the starter's error. Every new defect class the tool could have caught is added to it
   in the same commit as the fix (Codex may use it as is or keep an equivalent copy under his own _wf).
+  Clarification (Claude, 2026-11-07, for cost only, never to skip a check): when the printed affected set is the whole
+  suite or nearly so (a train touching most packages), the focused leg would be a second full leg; the exclusive full
+  gate then serves as that leg (same tests, both legs, receipt), and the pre-gate static part stays mandatory.
 - NO GUESSING, for every assistant and helper (user 2026-11-07, «ممنوع التخمين سواء لك او لكوديكس»): a change
   that claims to fix a failure states its MEASURED cause in the commit message and HANDOFF: a stack dump, a timing
   or counter measurement, an exact log line, or a causal test that fails before the change and passes after it.

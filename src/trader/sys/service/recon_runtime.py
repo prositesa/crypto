@@ -15,6 +15,7 @@ from functools import partial
 from hashlib import sha256
 from threading import Lock, RLock, get_ident
 from typing import TYPE_CHECKING
+from weakref import WeakSet
 
 from pydantic import TypeAdapter
 
@@ -23,6 +24,7 @@ from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.config.keys import REGISTERED_KEYS
 from trader.config.settings import Settings
 from trader.execution.engine import ExecEngine
+from trader.execution.guard import Guard, GuardBatchCoordinator, GuardWorkSnapshot
 from trader.execution.protection import Cover, ProtectionDesk, TradeBinding, system_envelope
 from trader.recon.recon import Recon, ReconKeys, _scoped_local
 from trader.recon.repairs import RepairExecutor
@@ -38,17 +40,20 @@ from trader.store.repos.recon_runtime import (
     NativeQueryFillReception,
     NativeReconInventory,
     NativeReconRepository,
+    _query_reception_digest,
 )
 from trader.store.repos.reconciliation import ReconciliationRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
+from trader.sys.service.entry_admission import NativeEntryAdmission, _NativeStartupFence
+from trader.sys.service.guard_group import GuardGroup
 from trader.sys.service.oms_runtime import AsyncOmsRuntime
 from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
-from trader.sys.venues.registry import RetainedAccountReader
-from trader.sys.venues.start import ReconStartLane
+from trader.sys.venues.registry import RetainedAccountReader, VenueBundle, VenueRegistry
+from trader.sys.venues.start import ReconStartLane, VenueStart
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
 from trader_domain.exchange_models import MarginType, Side
@@ -110,6 +115,7 @@ if TYPE_CHECKING:
 _NATIVE_RECON_STORE_OPERATIONS = (
     NativeReconRepository._check,
     NativeReconRepository._record_report_owned,
+    NativeReconRepository._record_query_receptions_owned,
     NativeReconRepository.inventory,
     NativeReconRepository._inventory_owned,
     NativeReconRepository._inventory_pending,
@@ -130,6 +136,7 @@ _NATIVE_RECON_STORE_OPERATIONS = (
 )
 _OWNERSHIP_SNAPSHOT = IntentRepository.ownership_snapshot
 _NATIVE_WRITER_CALL = WriterThread.call
+_NATIVE_QUERY_RECEPTION_RECORD = NativeReconRepository._record_query_receptions_owned
 
 
 _NATIVE_RECON_READ_METHODS = (
@@ -175,13 +182,14 @@ class _NativeFirstCover:
     financial_before: str
 
 
-@dataclass(frozen=True, slots=True, eq=False)
+@dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
 class _NativeFillReceipt:
     source: NativeLocalStateSource
     task: asyncio.Task[object]
     reader: BinanceReconReads
     result: VenueResult[tuple[VenueFill, ...]]
     received_mono_ns: int
+    reception: NativeQueryFillReception | None
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -203,6 +211,24 @@ class _NativeLocalObservation:
 
 
 @dataclass(frozen=True, slots=True, eq=False)
+class _NativeGuardBinding:
+    """Actual consumed owners; metadata alone grants no restoration."""
+
+    owner: object
+    registry: VenueRegistry
+    startup: VenueStart
+    bundle: VenueBundle
+    lanes: object
+    group: GuardGroup
+    children: tuple[tuple[VenueScope, Guard], ...]
+    coordinator: GuardBatchCoordinator
+    coordinator_bindings: object
+    coordinator_lock: object
+    guard_states: tuple[tuple[object, ...], ...]
+    routes: tuple[tuple[VenueScope, RepairExecutor, Guard, ProtectionDesk, object], ...]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
 class _NativeCapturedPass:
     source: NativeLocalStateSource
     observation: _NativeLocalObservation
@@ -212,6 +238,10 @@ class _NativeCapturedPass:
     targets: frozenset[InstrumentKey]
     account: object
     retained_account: object
+    guard_binding: _NativeGuardBinding
+    guards: tuple[tuple[VenueScope, GuardWorkSnapshot], ...]
+    fill_receipts: tuple[_NativeFillReceipt, ...]
+    receptions: tuple[NativeQueryFillReception, ...]
     projection: _NativeProjectionCapture | None
 
 
@@ -233,7 +263,7 @@ class NativeLocalStateSource:
     adoption and the lifecycle consumer are not yet delivered by this class.
     """
 
-    def __init__(
+    def __init__(  # noqa: PLR0915 -- Capture the original owner graph and owned retirement state together.
         self,
         store: ExecutionStoreRuntime,
         financial: DurableRiskPublication,
@@ -302,6 +332,14 @@ class NativeLocalStateSource:
         self._physical_local: _NativeLocalResult | None = None
         self._local_observation: _NativeLocalObservation | None = None
         self._captured_pass: _NativeCapturedPass | None = None
+        self._guard_binding: _NativeGuardBinding | None = None
+        self._guard_binding_error: NativeReconHeldError | None = None
+        self._reception_pending: list[tuple[_NativeFillReceipt, NativeQueryFillReception, int]] = []
+        self._reception_recorded: WeakSet[_NativeFillReceipt] = WeakSet()
+        self._reception_flush_task: asyncio.Task[None] | None = None
+        self._reception_failure: BaseException | None = None
+        self._pass_retirement: asyncio.Future[None] | None = None
+        self._pass_observer: asyncio.Task[object] | None = None
         self._native = NativeReconRepository(intents, machine, timeout_ms=self._budget)
         self._check()
 
@@ -382,6 +420,16 @@ class NativeLocalStateSource:
                 self,
                 NativeLocalStateSource._prepare_native_projection,
             )
+            or not native_method_matches(
+                self._capture_guard_binding, self, NativeLocalStateSource._capture_guard_binding
+            )
+            or not native_method_matches(self._guard_work, self, NativeLocalStateSource._guard_work)
+            or not native_method_matches(
+                self._flush_receptions_owned, self, NativeLocalStateSource._flush_receptions_owned
+            )
+            or not native_method_matches(
+                self._wait_receptions, self, NativeLocalStateSource._wait_receptions
+            )
             or self._writer.clock is not self._clock
             or self._store._core is not self._writer
             or type(self._store.journal_timeout_ms) is not int
@@ -418,6 +466,7 @@ class NativeLocalStateSource:
                 (jobs.start, RetainedJob.start),
                 (jobs.collect, RetainedJob.collect),
                 (jobs._run, RetainedJob._run),
+                (jobs._collect, RetainedJob._collect),
                 (jobs.reap, RetainedJob.reap),
             ):
                 if not native_method_matches(operation, jobs, original):
@@ -636,6 +685,14 @@ class NativeLocalStateSource:
             self._check_desk(bound=True, desk=desk)
         self._owned_desks = tuple(self._desks.items())
         self._desks_frozen = True
+        if self._execution is not None:
+            try:
+                self._guard_binding = self._capture_guard_binding()
+            except NativeReconHeldError as error:
+                # Missing complete Guard custody is never an empty census or
+                # entry/adoption permission. Preserve observation/protection
+                # workers and the original failure; full publication refuses.
+                self._guard_binding_error = error
         self._settings, self._report_wait_ms = settings, wait
         self._jobs = RetainedJob[str | ReconLocalState](self._clock, wait_ms=wait)
         self._owned_jobs = self._jobs
@@ -1031,16 +1088,50 @@ class NativeLocalStateSource:
             self._checkpoint_failed = True
             raise
 
-    async def quiesce(self) -> None:
+    async def quiesce(self) -> None:  # noqa: C901, PLR0912 -- Independently retire admitted pass, metadata flush and physical pool without losing failures.
         """Stop admission, retain actual work and join only this owned executor."""
         self._admission_closed = True
         jobs = self._owned_jobs
         changed = self._jobs is not jobs
+        flushing = self._reception_flush_task
+        failure: BaseException | None = None
         try:
+            retiring = self._pass_retirement
+            if retiring is not None and not retiring.done():
+                if self._pass_observer is asyncio.current_task():
+                    raise NativeReconHeldError("RECON_PASS_CANNOT_WAIT_FOR_OWN_RETIREMENT")
+                # Wait for this pass, not the possibly long-running Supervisor
+                # task. Its already-admitted responses may still produce facts.
+                await asyncio.shield(retiring)
+            flushing = self._reception_flush_task
+            if flushing is not None:
+                try:
+                    await asyncio.shield(flushing)
+                except asyncio.CancelledError as error:
+                    if not flushing.cancelled():
+                        # Observer cancellation leaves the admitted task/pool
+                        # owned and live; close still refuses until real join.
+                        raise
+                    failure = error
+                except BaseException as error:  # noqa: BLE001 -- Preserve this failure while independently retiring the pool, then rethrow.
+                    failure = error
             if jobs is not None:
-                await jobs.reap()
+                try:
+                    await jobs.reap()
+                except asyncio.CancelledError:
+                    raise  # Original _reaping task stays retained by this owner.
+                except BaseException as error:  # noqa: BLE001 -- Preserve original failure until every independent retirement was attempted.
+                    if failure is None:
+                        failure = error
         finally:
-            self._closed = True
+            if (
+                (jobs is None or jobs.physical_reaped)
+                and (flushing is None or flushing.done())
+                and (self._pass_retirement is None or self._pass_retirement.done())
+            ):
+                self._closed = True
+        if failure is not None:
+            raise failure
         if changed:
             raise NativeReconHeldError("RECON_NATIVE_JOB_OWNER_CHANGED")
 
@@ -1302,15 +1393,16 @@ class NativeLocalStateSource:
                 raise NativeReconHeldError("RECON_NATIVE_FILL_RECEPTION_CHANGED")
             if result.outcome.data_trustworthy and result.snapshot is not None:
                 encoded = TypeAdapter(VenueResult[tuple[VenueFill, ...]]).dump_json(result)
-                receptions.append(
-                    NativeQueryFillReception(
-                        reader.scope,
-                        self._boot_id,
-                        opaque.received_mono_ns,
-                        sha256(encoded).hexdigest(),
-                        result.snapshot,
-                    )
+                expected = NativeQueryFillReception(
+                    reader.scope,
+                    self._boot_id,
+                    opaque.received_mono_ns,
+                    sha256(encoded).hexdigest(),
+                    result.snapshot,
                 )
+                if opaque.reception != expected:
+                    raise NativeReconHeldError("RECON_NATIVE_FILL_RECEPTION_CHANGED")
+                receptions.append(expected)
         jobs, lock = self._jobs, self._job_lock
         if jobs is None or lock is None:
             raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_NOT_STARTED")
@@ -1320,11 +1412,17 @@ class NativeLocalStateSource:
         def write() -> str:
             # Once admitted, complete the same metadata operation even when its
             # observer leaves. It owns no financial or account publication.
-            return self._native._record_report_owned(
-                reports, identity, local, read, verdicts, tuple(receptions)
-            )
+            return self._native._record_report_owned(reports, identity, local, read, verdicts, ())
 
         try:
+            await self._wait_receptions(deadline_ns=deadline)
+            if any(
+                result.outcome.data_trustworthy
+                and result.snapshot is not None
+                and opaque not in self._reception_recorded
+                for _reader, result, opaque in recon.fill_receipts(read)
+            ):
+                raise NativeReconHeldError("RECON_NATIVE_RECEPTION_UNCONFIRMED")  # noqa: TRY301 -- Preserve sticky observation debt before rethrow.
             remaining = deadline - self._sample_now()
             if remaining <= 0:
                 raise TimeoutError("RECON_REPORT_OBSERVATION_EXPIRED")  # noqa: TRY301 -- Preserve the admitted operation and sticky uncertainty.
@@ -1356,11 +1454,115 @@ class NativeLocalStateSource:
             or type(reader) is not BinanceReconReads
             or not any(actual is reader for _, actual, _, _, _ in self._read_graph)
             or type(result) is not VenueResult
+            or (
+                self._admission_closed
+                and (
+                    self._pass_observer is not task
+                    or self._pass_retirement is None
+                    or self._pass_retirement.done()
+                )
+            )
         ):
             raise NativeReconHeldError("RECON_NATIVE_FILL_RECEPTION_OWNER_REQUIRED")
-        return _NativeFillReceipt(self, task, reader, result, self._sample_now())
+        received = self._sample_now()
+        reception = None
+        if result.outcome.data_trustworthy and result.snapshot is not None:
+            encoded = TypeAdapter(VenueResult[tuple[VenueFill, ...]]).dump_json(result)
+            reception = NativeQueryFillReception(
+                reader.scope, self._boot_id, received, sha256(encoded).hexdigest(), result.snapshot
+            )
+        receipt = _NativeFillReceipt(self, task, reader, result, received, reception)
+        if reception is not None:
+            jobs, lock = self._owned_jobs, self._job_lock
+            if jobs is None or lock is None:
+                raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_NOT_STARTED")
+            deadline = self._checkpoint_deadline()
+            self._reception_pending.append((receipt, reception, deadline))
+            flushing = self._reception_flush_task
+            if flushing is None or flushing.done():
+                self._reception_flush_task = asyncio.create_task(
+                    self._flush_receptions_owned(jobs, lock, self._native, self._book, self._venue)
+                )
+                self._reception_flush_task.add_done_callback(self._observe_reception_flush)
+        return receipt
 
-    async def read_local_state(self) -> ReconLocalState:
+    def _observe_reception_flush(self, task: asyncio.Task[None]) -> None:
+        failure = asyncio.CancelledError() if task.cancelled() else task.exception()
+        if failure is not None:
+            if self._reception_failure is None:
+                self._reception_failure = failure
+            self._observation_failed = True
+
+    async def _flush_receptions_owned(
+        self,
+        jobs: RetainedJob[str | ReconLocalState],
+        lock: asyncio.Lock,
+        native: NativeReconRepository,
+        book: RiskBook,
+        venue_id: VenueId,
+    ) -> None:
+        """Complete admitted historical metadata, independently of pass invalidation.
+
+        The original single retained pool/lock is reused. Each batch keeps its
+        original admission deadline; only physical completion has no observer
+        timeout. This task grants neither a financial act nor an account update.
+        """
+        try:
+            async with lock:
+                while self._reception_pending:
+                    batch = tuple(self._reception_pending)
+                    receptions = tuple(item[1] for item in batch)
+                    for receipt, reception, _deadline in batch:
+                        if (
+                            receipt.source is not self
+                            or receipt.reception is not reception
+                            or receipt.result.snapshot is not reception.fills
+                            or receipt.received_mono_ns != reception.received_mono_ns
+                        ):
+                            raise NativeReconHeldError("RECON_NATIVE_ADMITTED_RECEPTION_CHANGED")  # noqa: TRY301 -- Preserve admitted metadata debt before rethrow.
+                    expected = _query_reception_digest(receptions)
+                    operation = native._record_query_receptions_owned
+                    if not native_method_matches(operation, native, _NATIVE_QUERY_RECEPTION_RECORD):
+                        raise NativeReconHeldError("RECON_NATIVE_RECEPTION_OPERATION_CHANGED")  # noqa: TRY301 -- Preserve admitted metadata debt before rethrow.
+                    jobs.start(
+                        partial(operation, book, venue_id, receptions),
+                        deadline_ns=min(item[2] for item in batch),
+                    )
+                    # The Source-owned physical task, not a report observer.
+                    # Reuse the original retained collector without closing
+                    # this shared pool or renewing any operation deadline.
+                    result = await jobs._collect()
+                    if result != expected or len(self._reception_pending) < len(batch):
+                        raise NativeReconHeldError("RECON_NATIVE_RECEPTION_RESULT_CHANGED")  # noqa: TRY301 -- Preserve admitted metadata debt before rethrow.
+                    if any(
+                        actual[0] is not captured[0] or actual[1] is not captured[1]
+                        for actual, captured in zip(
+                            self._reception_pending[: len(batch)], batch, strict=True
+                        )
+                    ):
+                        raise NativeReconHeldError("RECON_NATIVE_RECEPTION_QUEUE_CHANGED")  # noqa: TRY301 -- Preserve admitted metadata debt before rethrow.
+                    for receipt, _reception, _deadline in batch:
+                        self._reception_recorded.add(receipt)
+                    del self._reception_pending[: len(batch)]
+        except BaseException as failure:
+            if self._reception_failure is None:
+                self._reception_failure = failure
+            self._observation_failed = True
+            raise
+
+    async def _wait_receptions(self, *, deadline_ns: int) -> None:
+        """Bound observation only; never cancel or forget the admitted metadata task."""
+        task = self._reception_flush_task
+        if task is not None:
+            remaining = deadline_ns - self._sample_now()
+            if remaining <= 0:
+                raise TimeoutError("RECON_RECEPTION_OBSERVATION_EXPIRED")
+            async with asyncio.timeout(remaining / 1_000_000_000):
+                await asyncio.shield(task)
+        if self._reception_pending or self._reception_failure is not None:
+            raise NativeReconHeldError("RECON_NATIVE_RECEPTION_UNCONFIRMED")
+
+    async def read_local_state(self) -> ReconLocalState:  # noqa: C901 -- Establish pass retirement before the first original awaited operation.
         """Observe a complete actual native read off the service loop.
 
         Timeout/cancellation stops observation, not the owned callback. No
@@ -1369,6 +1571,12 @@ class NativeLocalStateSource:
         self._check()
         if self._admission_closed:
             raise NativeReconHeldError("RECON_NATIVE_READ_ADMISSION_CLOSED")
+        recon, task = self._recon, asyncio.current_task()
+        if recon is not None and task is not None and recon._pass_task is task:
+            if self._pass_retirement is not None and not self._pass_retirement.done():
+                raise NativeReconHeldError("RECON_NATIVE_PASS_ALREADY_OWNED")
+            self._pass_observer = task
+            self._pass_retirement = asyncio.get_running_loop().create_future()
         deadline = self._checkpoint_deadline()
         if self._execution is not None:
             self._execution.check_local_idle()
@@ -1593,6 +1801,33 @@ class NativeLocalStateSource:
         state, compared = recon._judge(base, read, full=read.full)
         if state != judged_local or compared != verdicts:
             raise NativeReconHeldError("RECON_ORIGINAL_PASS_COMPARISON_CHANGED")
+        fill_receipts: list[_NativeFillReceipt] = []
+        receptions: list[NativeQueryFillReception] = []
+        for reader, result, opaque in recon.fill_receipts(read):
+            if (
+                type(opaque) is not _NativeFillReceipt
+                or opaque.source is not self
+                or opaque.task is not task
+                or opaque.reader is not reader
+                or opaque.result is not result
+            ):
+                raise NativeReconHeldError("RECON_NATIVE_FILL_RECEPTION_CHANGED")
+            fill_receipts.append(opaque)
+            if result.outcome.data_trustworthy and result.snapshot is not None:
+                reception = opaque.reception
+                if (
+                    type(reception) is not NativeQueryFillReception
+                    or reception.fills is not result.snapshot
+                    or reception.received_mono_ns != opaque.received_mono_ns
+                    or reception.scope != reader.scope
+                    or reception.boot_id != self._boot_id
+                ):
+                    raise NativeReconHeldError("RECON_NATIVE_FILL_RECEPTION_CHANGED")
+                receptions.append(reception)
+        guards = self._guard_work()
+        guard_binding = self._guard_binding
+        if guard_binding is None:
+            raise NativeReconHeldError("RECON_ACTUAL_GUARD_CENSUS_UNAVAILABLE")
         projection = None
         if read.full:
             projection = self._prepare_native_projection(read, state, compared)
@@ -1605,6 +1840,10 @@ class NativeLocalStateSource:
             targets,
             observation.account,
             observation.retained_account,
+            guard_binding,
+            guards,
+            tuple(fill_receipts),
+            tuple(receptions),
             projection,
         )
 
@@ -1650,6 +1889,229 @@ class NativeLocalStateSource:
         # this same opaque object and facts until its commit actually retires.
         return _NativeProjectionCapture(projection, opaque, opaque.facts, opaque.positions, account)
 
+    def _capture_guard_binding(self) -> _NativeGuardBinding:  # noqa: C901, PLR0912, PLR0915 -- Keep the consumed startup/registry/all-scope owner chain auditable together.
+        from trader.sys.service.runtime_inputs import RuntimeInputs  # noqa: PLC0415 -- Exact consumed same-layer owner after initialization.
+
+        self._check_all_desks()
+        execution, recon = self._execution, self._recon
+        if execution is None or recon is None or not execution._registration_closed:
+            raise NativeReconHeldError("RECON_ACTUAL_GUARD_OWNER_REQUIRED")
+        engines = tuple(
+            engine
+            for scope, engine in execution._engine_scopes.items()
+            if (scope.book, scope.venue_id) == (self._book, self._venue)
+        )
+        if not engines:
+            raise NativeReconHeldError("RECON_ACTUAL_GUARD_ACTORS_REQUIRED")
+        owner: RuntimeInputs | None = None
+        for engine in engines:
+            admission = engine._admission
+            if type(admission) is not NativeEntryAdmission:
+                raise NativeReconHeldError("RECON_ACTUAL_GUARD_STARTUP_OWNER_REQUIRED")
+            fence = admission._entry_fence
+            if (
+                type(fence) is not _NativeStartupFence
+                or admission._owned_entry_fence is not fence
+                or fence._admission is not admission
+                or type(fence._owner) is not RuntimeInputs
+                or (owner is not None and fence._owner is not owner)
+            ):
+                raise NativeReconHeldError("RECON_ACTUAL_GUARD_STARTUP_OWNER_REQUIRED")
+            if not native_method_matches(admission._check, admission, NativeEntryAdmission._check):
+                raise NativeReconHeldError("RECON_ACTUAL_GUARD_STARTUP_OWNER_CHANGED")
+            admission._check()
+            owner = fence._owner
+            if (
+                owner._closed
+                or owner.store is not self._store
+                or owner.financial is not self._financial
+                or owner.settings is not self._bound_settings
+                or owner._execution is not execution
+                or owner._admission is not admission
+                or engine._intake is not owner.intake
+                or owner.risk is not admission._engine
+                or not native_method_matches(
+                    owner.require_entry, owner, RuntimeInputs.require_entry
+                )
+                or not native_method_matches(fence._require, owner, RuntimeInputs.require_entry)
+            ):
+                raise NativeReconHeldError("RECON_ACTUAL_GUARD_STARTUP_OWNER_CHANGED")
+        if owner is None:
+            raise NativeReconHeldError("RECON_ACTUAL_GUARD_OWNER_REQUIRED")
+        registry, startup = owner.registry, owner._startup
+        if (
+            type(registry) is not VenueRegistry
+            or type(startup) is not VenueStart
+            or startup._registry is not registry
+            or startup._ports.clock is not self._clock
+            or not native_method_matches(registry.bundle, registry, VenueRegistry.bundle)
+        ):
+            raise NativeReconHeldError("RECON_ACTUAL_GUARD_REGISTRY_REQUIRED")
+        bundle = registry.bundle(self._venue)
+        lane = bundle.lanes.get(self._book)
+        group = bundle.guard
+        if (
+            type(bundle) is not VenueBundle
+            or type(lane) is not ReconStartLane
+            or lane._recon is not recon
+            or lane._executor is not recon._repairs
+            or bundle.accounts is not self._account
+            or type(group) is not GuardGroup
+            or group.clock is not self._clock
+            or type(group._coordinator) is not GuardBatchCoordinator
+            or group._coordinator._clock is not self._clock
+        ):
+            raise NativeReconHeldError("RECON_ACTUAL_GUARD_BUNDLE_CHANGED")
+        for operation, target, original in (
+            (group.work_snapshots, group, GuardGroup.work_snapshots),
+            (group.pending, group, GuardGroup.pending),
+            (group.run_due, group, GuardGroup.run_due),
+            (group.poll, group, GuardGroup.poll),
+            (group._coordinator.check, group._coordinator, GuardBatchCoordinator.check),
+        ):
+            if not native_method_matches(operation, target, original):
+                raise NativeReconHeldError("RECON_ACTUAL_GUARD_OPERATION_CHANGED")
+        group._coordinator.check()
+        routes: list[tuple[VenueScope, RepairExecutor, Guard, ProtectionDesk, object]] = []
+        for book, current_lane in bundle.lanes.items():
+            if (
+                type(current_lane) is not ReconStartLane
+                or current_lane.book is not book
+                or current_lane.venue_id is not self._venue
+                or current_lane._recon._clock is not self._clock
+                or type(current_lane._executor) is not RepairExecutor
+                or current_lane._recon._repairs is not current_lane._executor
+                or current_lane._executor._clock is not self._clock
+                or current_lane._executor._scoped is None
+            ):
+                raise NativeReconHeldError("RECON_COMPLETE_GUARD_LANES_REQUIRED")
+            root = current_lane._executor
+            captured_routes = root._scoped
+            if captured_routes is None:
+                raise NativeReconHeldError("RECON_COMPLETE_GUARD_LANES_REQUIRED")
+            for scope, child, writer, desk in captured_routes:
+                guard = child._guard
+                if (
+                    (scope.book, scope.venue_id) != (book, self._venue)
+                    or scope.segment not in current_lane._recon._reads
+                    or child._scope_parent is not root
+                    or child._clock is not self._clock
+                    or child._writer is not writer
+                    or child._desk is not desk
+                    or type(guard) is not Guard
+                    or guard._clock is not self._clock
+                    or guard._writer is not writer
+                    or guard._desk is not desk
+                    or guard._batch_coordinator is not group._coordinator
+                    or desk._writer is not writer
+                    or desk._clock is not self._clock
+                    or any(scope == prior[0] or guard is prior[2] for prior in routes)
+                    or not native_method_matches(guard.work_snapshot, guard, Guard.work_snapshot)
+                    or not native_method_matches(guard.pending, guard, Guard.pending)
+                ):
+                    raise NativeReconHeldError("RECON_ACTUAL_SCOPED_GUARD_CHANGED")
+                if book is self._book:
+                    self._check_desk(bound=True, desk=desk)
+                    if self._desks.get(scope) is not desk:
+                        raise NativeReconHeldError("RECON_ACTUAL_SCOPED_GUARD_CHANGED")
+                routes.append((scope, child, guard, desk, writer))
+        children = group.children
+        if (
+            type(children) is not tuple
+            or len(children) != len(routes)
+            or {scope for scope, _ in children} != {row[0] for row in routes}
+            or any(
+                not any(scope == row[0] and guard is row[2] for row in routes)
+                for scope, guard in children
+            )
+            or {row[0] for row in routes if row[0].book is self._book} != set(self._desks)
+        ):
+            raise NativeReconHeldError("RECON_COMPLETE_GUARD_SCOPE_SET_REQUIRED")
+        bindings = group._coordinator._bindings
+        if len(bindings) != len(children) or any(
+            not any(
+                guard is bound_guard
+                and guard._desk is desk
+                and guard._writer is writer
+                and guard._keys is keys
+                for bound_guard, desk, writer, keys in bindings
+            )
+            for _, guard in children
+        ):
+            raise NativeReconHeldError("RECON_COMPLETE_GUARD_COORDINATOR_REQUIRED")
+        guard_states = tuple(
+            (
+                guard,
+                guard._queue,
+                guard._active_work,
+                guard._uncertain_work,
+                guard._faulted_work,
+                guard._keys,
+            )
+            for _, guard in children
+        )
+        return _NativeGuardBinding(
+            owner,
+            registry,
+            startup,
+            bundle,
+            bundle.lanes,
+            group,
+            children,
+            group._coordinator,
+            bindings,
+            group._coordinator._lock,
+            guard_states,
+            tuple(routes),
+        )
+
+    def _guard_work(self) -> tuple[tuple[VenueScope, GuardWorkSnapshot], ...]:
+        self._check()
+        captured = self._guard_binding
+        if captured is None:
+            raise NativeReconHeldError(
+                "RECON_ACTUAL_GUARD_CENSUS_UNAVAILABLE"
+            ) from self._guard_binding_error
+        actual = self._capture_guard_binding()
+        if (
+            actual.owner is not captured.owner
+            or actual.registry is not captured.registry
+            or actual.startup is not captured.startup
+            or actual.bundle is not captured.bundle
+            or actual.lanes is not captured.lanes
+            or actual.group is not captured.group
+            or actual.children is not captured.children
+            or actual.coordinator is not captured.coordinator
+            or actual.coordinator_bindings is not captured.coordinator_bindings
+            or actual.coordinator_lock is not captured.coordinator_lock
+            or len(actual.guard_states) != len(captured.guard_states)
+            or any(
+                any(x is not y for x, y in zip(a, b, strict=True))
+                for a, b in zip(actual.guard_states, captured.guard_states, strict=True)
+            )
+            or len(actual.routes) != len(captured.routes)
+            or any(
+                a[0] != b[0] or any(x is not y for x, y in zip(a[1:], b[1:], strict=True))
+                for a, b in zip(actual.routes, captured.routes, strict=True)
+            )
+        ):
+            raise NativeReconHeldError("RECON_ACTUAL_GUARD_CENSUS_CHANGED")
+        snapshots = captured.group.work_snapshots()
+        if len(snapshots) != len(captured.children) or any(
+            scope != own_scope
+            or type(snapshot) is not GuardWorkSnapshot
+            or snapshot.owner is not guard
+            for (scope, snapshot), (own_scope, guard) in zip(
+                snapshots, captured.children, strict=True
+            )
+        ):
+            raise NativeReconHeldError("RECON_COMPLETE_GUARD_SNAPSHOTS_REQUIRED")
+        return tuple(
+            (scope, snapshot)
+            for scope, snapshot in snapshots
+            if (scope.book, scope.venue_id) == (self._book, self._venue)
+        )
+
     def retire_pass(self) -> None:
         """Retire only this task's logical references, never physical work or debt."""
         recon, task = self._recon, asyncio.current_task()
@@ -1658,6 +2120,10 @@ class NativeLocalStateSource:
         self._captured_pass = None
         self._local_observation = None
         self._physical_local = None
+        retired = self._pass_retirement
+        if retired is not None and not retired.done():
+            retired.set_result(None)  # Logical retirement only, never pass success.
+        self._pass_observer = None
 
     def adopt(self, verdicts: ReconVerdicts, read: ReadSet) -> None:
         """Native mutations require the owned async pass, never this sync DATA port."""
@@ -1756,6 +2222,10 @@ class NativeLocalStateSource:
     def close(self) -> None:
         with self._lock:
             self._admission_closed = True
+            if self._pass_retirement is not None and not self._pass_retirement.done():
+                raise NativeReconHeldError("RECON_NATIVE_PASS_RETIREMENT_REQUIRED")
+            if self._reception_flush_task is not None and not self._reception_flush_task.done():
+                raise NativeReconHeldError("RECON_NATIVE_RECEPTION_REAP_REQUIRED")
             if self._owned_jobs is not None and not self._owned_jobs.physical_reaped:
                 raise NativeReconHeldError("RECON_NATIVE_SOURCE_REAP_REQUIRED")
             self._closed = True  # Borrowed native owners remain open.

@@ -193,8 +193,10 @@ class NativeMarketPlans(PlanInputs):
         ):
             return None
         capabilities = await self._capabilities.snapshot(approved.key, deadline_ns=deadline_ns)
-        if capabilities is None:
+        observed = self._clock.monotonic_ns()
+        if capabilities is None or observed < before or observed >= deadline_ns:
             return None
+        self._last_mono = observed
         spec = self._instruments.instrument(approved.key)
         snapshot = self._hub.view.symbol(approved.symbol)
         now = self._corrected.now_utc_ns()
@@ -216,8 +218,8 @@ class NativeMarketPlans(PlanInputs):
             else quality.max_age_book_top_ms
         )
         if not (
-            0 <= before - mark_at <= quality.max_age_mark_ms * NS_PER_MS
-            and 0 <= before - top_at <= top_age * NS_PER_MS
+            0 <= observed - mark_at <= quality.max_age_mark_ms * NS_PER_MS
+            and 0 <= observed - top_at <= top_age * NS_PER_MS
         ):
             return None
         selected = read_guard(
@@ -231,7 +233,7 @@ class NativeMarketPlans(PlanInputs):
         if selected.guard is None or cap is None or now >= approved.valid_until_utc_ns:
             return None
         end = self._clock.monotonic_ns()
-        if end < before or end >= deadline_ns:
+        if end < observed or end >= deadline_ns:
             return None
         self._last_mono = end
         # This is a planned bounded protection deadline, never a first-fill receipt.

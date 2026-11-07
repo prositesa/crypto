@@ -25,6 +25,7 @@ from trader.execution.engine import AdmittedEntry, ExecEngine
 from trader.risk.durable_repository import native_method_matches
 from trader.store.repos.order_machine import OrderMachineRepository, _retire_machine
 from trader.store.runtime import ExecutionStoreRuntime
+from trader.store.writer_thread import WriterThread
 from trader.sys.power.boot import read_boot_id
 from trader.sys.service.entry_admission import NativeAdmittedEntry, NativeEntryAdmission
 from trader.sys.service.production_ports import StoreDispatchContexts
@@ -73,7 +74,7 @@ class _RecordsActor:
 class NativeOrderRecords:
     """One service-bound actual PRIMARY snapshot reader and TX1 DATA producer."""
 
-    def __init__(  # noqa: PLR0915 -- Keep one actual native owner graph and its original guards together.
+    def __init__(  # noqa: C901, PLR0912, PLR0915 -- Keep the original native owner graph and off-loop metadata guards together.
         self,
         settings: Settings,
         store: ExecutionStoreRuntime,
@@ -92,8 +93,24 @@ class NativeOrderRecords:
             type(settings) is not Settings
             or type(store) is not ExecutionStoreRuntime
             or type(financial) is not DurableRiskPublication
-            or financial._store.owner is not store.core_writer
-            or financial.repository._store._writer is not store.core_writer
+        ):
+            raise ValueError("ORDER_RECORDS_ACTUAL_NATIVE_INPUTS_REQUIRED")
+        # This constructor belongs to the retained off-loop startup worker,
+        # never the loaned Writer callback: the public metadata accessor takes
+        # the original runtime lock even though it performs no Writer wait.
+        financial_owner = financial._store.owner
+        if type(financial_owner) is not WriterThread or get_ident() == financial_owner._owner:
+            raise ValueError("ORDER_RECORDS_NATIVE_STARTUP_WORKER_REQUIRED")
+        intents = store.intents
+        owner = intents.owner
+        if (
+            owner is not financial_owner
+            or type(owner) is not WriterThread
+            or owner.closed
+            or owner.clock is not store.clock
+            or owner.schema.database_name != "core.db"
+            or not native_method_matches(owner.call, owner, WriterThread.call)
+            or financial.repository._store._writer is not owner
             or financial.repository._store._source is not financial._store
         ):
             raise ValueError("ORDER_RECORDS_ACTUAL_NATIVE_INPUTS_REQUIRED")
@@ -118,7 +135,7 @@ class NativeOrderRecords:
             raise ValueError("ORDER_RECORDS_SAME_NATIVE_FACE_CLOCK_REQUIRED")
         self._settings, self._settle_key, self._settle_ms = settings, keys[0], value
         self._store, self._financial, self._writes, self._face = store, financial, writes, core
-        self._writer, self._clock = store.core_writer, store.clock
+        self._writer, self._clock = owner, store.clock
         contexts = core._contexts
         if (
             type(contexts) is not StoreDispatchContexts

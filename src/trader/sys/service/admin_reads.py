@@ -1,8 +1,17 @@
-"""E17 safe Store reads and optional actual authority; timestamps mean read time only."""
+"""E17 safe Store reads plus optional actual authority and native risk facts.
+
+Orders, fills and journal metadata come from one verified mode=ro snapshot of the core.db
+owner. live.status reads the three booleans of THIS process's AuthorityState; risk.status
+awaits a bounded typed source that never waits on the event loop. Every timestamp is the
+read time, never a venue freshness claim. A failed read answers UNAVAILABLE and writes
+nothing; an integrity failure is also reported to the optional composed observer.
+"""
 
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import inspect
 import re
 from typing import TYPE_CHECKING, Protocol
 
@@ -41,6 +50,8 @@ from trader_domain.risk_state import DayLedger, RiskState, StateStatus, Trip
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from trader.store.repos.admin import JournalEntry
     from trader.store.repos.models import FillRow, OrderRow
     from trader.store.writer_thread import WriterThread
@@ -118,9 +129,17 @@ def _journal(value: JournalEntry) -> Row:
 
 
 class RiskReadPort(Protocol):
-    def states(self) -> tuple[RiskState, ...] | None:
-        """Detached actual current native states; None when their owner cannot supply them."""
+    async def states(self) -> tuple[RiskState, ...] | None:
+        """Detached actual current native states; None when their owner cannot supply them.
+
+        The coroutine must not wait on the event loop thread: the caller's wait can end it
+        only at an await. A damaged verified source raises AuditIntegrityError.
+        """
         ...
+
+
+type IntegrityObserver = Callable[[str], None]
+"""Called on the event loop with the closed read verb whose verified data failed integrity."""
 
 
 def _native_bool(value: object) -> bool:
@@ -152,8 +171,8 @@ def _risk_facts_are_native(state: RiskState) -> bool:
         return False
 
 
-def _risk(source: RiskReadPort) -> tuple[Row, ...] | None:
-    states = source.states()
+async def _risk(source: RiskReadPort) -> tuple[Row, ...] | None:
+    states = await source.states()
     if states is None:
         return None
     if type(states) is not tuple or not 0 < len(states) <= MAX_ROWS:
@@ -163,26 +182,42 @@ def _risk(source: RiskReadPort) -> tuple[Row, ...] | None:
     for state in states:
         if not _risk_facts_are_native(state):
             raise AdminReadError("ADMIN_RISK_STATE_REFUSED")
-        checked = state
-        scope = checked.scope
+        scope = state.scope
         venue = None if scope.venue is None else scope.venue.value
-        key = (checked.book.value, scope.kind.value, venue)
+        key = (state.book.value, scope.kind.value, venue)
         if key in seen:
             raise AdminReadError("ADMIN_RISK_SCOPE_DUPLICATE")
         seen.add(key)
         rows.append(
             _row(
-                book=checked.book.value,
+                book=state.book.value,
                 scope=scope.kind.value,
                 venue_id=venue,
-                durable=checked.durable,
-                status=checked.status.value,
-                day_latched=checked.day.latched,
-                trip_count=len(checked.trips),
-                last_observed_ns=checked.last_observed_ns,
+                durable=state.durable,
+                status=state.status.value,
+                day_latched=state.day.latched,
+                trip_count=len(state.trips),
+                last_observed_ns=state.last_observed_ns,
             )
         )
     return tuple(rows)
+
+
+def _authority(authority: AuthorityState) -> Row | None:
+    """THIS process's flags. A STOP or void recorded by an earlier process is not reflected
+    here (AuthorityState enforces it from its durable history on restore/go_live), so the
+    stop fields name their lifetime. No lva_ id or consent is ever projected."""
+    captured = authority.status_nowait()
+    if captured is None:
+        return None
+    live, stop, emergency = captured
+    if not (_native_bool(live) and _native_bool(stop) and _native_bool(emergency)):
+        raise AdminReadError("ADMIN_AUTHORITY_FLAGS_REFUSED")
+    return _row(
+        live_authorized=live,
+        stop_live_this_process=stop,
+        emergency_this_process=emergency,
+    )
 
 
 class StoreAdminReads:
@@ -193,18 +228,54 @@ class StoreAdminReads:
         timeout_ms: int,
         authority: AuthorityState | None = None,
         risk: RiskReadPort | None = None,
+        integrity: IntegrityObserver | None = None,
     ) -> None:
         if type(timeout_ms) is not int or timeout_ms <= 0:
             raise AdminReadError("ADMIN_READ_WAIT_REQUIRED")
         if authority is not None and type(authority) is not AuthorityState:
             raise AdminReadError("ADMIN_AUTHORITY_OWNER_REQUIRED")
-        self._repository = AdminReadRepository(owner)
+        if risk is not None and not inspect.iscoroutinefunction(getattr(risk, "states", None)):
+            # A synchronous source would run its waits on the Core event loop.
+            raise AdminReadError("ADMIN_RISK_OWNER_REQUIRED")
+        if integrity is not None and not callable(integrity):
+            raise AdminReadError("ADMIN_INTEGRITY_OBSERVER_REQUIRED")
+        self._repository = AdminReadRepository(owner, timeout_ms=timeout_ms)
         self._timeout_ms = timeout_ms
         self._clock = owner.clock
         self._authority = authority
         self._risk = risk
+        self._integrity = integrity
+
+    def _integrity_failed(self, verb: str) -> None:
+        observer = self._integrity
+        if observer is not None:
+            # The read still answers UNAVAILABLE; an observer fault never leaves as raw text.
+            with contextlib.suppress(Exception):
+                observer(verb)
+
+    async def _status(self, checked: AdminRequest) -> ReadResult | None:
+        if isinstance(checked, LiveStatusRequest) and self._authority is not None:
+            row = _authority(self._authority)
+            return None if row is None else ReadResult(now(self._clock), (row,))
+        if isinstance(checked, RiskStatusRequest) and self._risk is not None:
+            rows = await _risk(self._risk)
+            return None if rows is None else ReadResult(now(self._clock), rows)
+        return None
+
+    async def _read(self, checked: AdminRequest) -> ReadResult | None:
+        if isinstance(checked, OrdersListRequest):
+            orders = await self._repository.orders(checked.book, checked.limit)
+            return ReadResult(orders.as_of_utc_ns, tuple(_order(row) for row in orders.rows))
+        if isinstance(checked, FillsListRequest):
+            fills = await self._repository.fills(checked.book, checked.limit)
+            return ReadResult(fills.as_of_utc_ns, tuple(_fill(row) for row in fills.rows))
+        if isinstance(checked, JournalTailRequest):
+            journal = await self._repository.journal(checked.limit)
+            return ReadResult(journal.as_of_utc_ns, tuple(_journal(row) for row in journal.rows))
+        return await self._status(checked)
 
     async def read(self, request: AdminRequest) -> ReadResult | None:
+        verb: str | None = None
         try:
             checked = decode_request(encode_request(request))
             if not isinstance(
@@ -218,44 +289,16 @@ class StoreAdminReads:
                 ),
             ):
                 return None
+            verb = checked.verb
             if (
                 isinstance(checked, (OrdersListRequest, FillsListRequest))
                 and checked.book is not RiskBook.LIVE
             ):
                 return None
             async with asyncio.timeout(self._timeout_ms / 1000):
-                if isinstance(checked, OrdersListRequest):
-                    orders = await self._repository.orders(checked.book, checked.limit)
-                    result = ReadResult(
-                        orders.as_of_utc_ns, tuple(_order(row) for row in orders.rows)
-                    )
-                elif isinstance(checked, FillsListRequest):
-                    fills = await self._repository.fills(checked.book, checked.limit)
-                    result = ReadResult(fills.as_of_utc_ns, tuple(_fill(row) for row in fills.rows))
-                elif isinstance(checked, JournalTailRequest):
-                    journal = await self._repository.journal(checked.limit)
-                    result = ReadResult(
-                        journal.as_of_utc_ns, tuple(_journal(row) for row in journal.rows)
-                    )
-                elif isinstance(checked, LiveStatusRequest):
-                    authority = self._authority
-                    if authority is None:
-                        return None
-                    result = ReadResult(
-                        now(self._clock),
-                        (
-                            _row(
-                                live_authorized=authority.live_authorized,
-                                stop_live=authority.stop_live_active,
-                                emergency=authority.emergency_active,
-                            ),
-                        ),
-                    )
-                else:
-                    risk_rows = None if self._risk is None else _risk(self._risk)
-                    if risk_rows is None:
-                        return None
-                    result = ReadResult(now(self._clock), risk_rows)
+                result = await self._read(checked)
+                if result is None:
+                    return None
                 encode_reply(
                     ReadReply(
                         v=1,
@@ -265,10 +308,13 @@ class StoreAdminReads:
                         rows=result.rows,
                     )
                 )
+        except AuditIntegrityError:
+            if verb is not None:
+                self._integrity_failed(verb)
+            return None
         except (
             AdminReadError,
             RepositoryError,
-            AuditIntegrityError,
             StoreError,
             MigrationError,
             WriterClosedError,

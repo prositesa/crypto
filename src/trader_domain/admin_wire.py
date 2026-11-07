@@ -12,7 +12,8 @@ risk.resume of HUMAN-only trips to that page; core's AdminApi refuses them with
 transfers, credentials, configuration other than limits, or any AI path; no verb returns secret
 material, a signature, signed bytes or a listenKey (AMENDMENT 5 section 8). The MV22 venue.*
 verbs join this table with MV22. Phase 17 FN0 pins its own verbs at the end of this module
-(``PORTAL_VERB_SPECS``, P17 PLAN 4.4); core.sock serves none of them until its handler task lands.
+(``PORTAL_VERB_SPECS``, P17 PLAN 4.4), among them the portal's settings.set; they are not in
+``VERB_RULES`` and core.sock serves none of them until its handler task lands.
 
 Read replies carry ``rows``: each row an ordered tuple of (field, value) pairs whose values are
 closed scalars (text, integer, boolean or null; decimals travel as text). AdminApi maps the
@@ -510,7 +511,7 @@ class PortalVerbSpec:
         if type(self.peers) is not frozenset or not self.peers:
             raise TypeError("a non-empty frozenset of peer UIDs is required")
         if any(type(peer) is not int or peer not in PORTAL_PEERS for peer in self.peers):
-            raise ValueError("only the plan's root, portal and tape peer UIDs are admitted")
+            raise ValueError("only the plan's root, portal and deploy peer UIDs are admitted")
         if type(self.confirmation) is not PortalConfirmation:
             raise TypeError("a native confirmation kind is required")
 

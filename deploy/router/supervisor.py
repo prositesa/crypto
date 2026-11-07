@@ -926,6 +926,9 @@ def _owned_pidfd(pid: int) -> int:
 _PROCFS_MAGIC: Final = 0x9FA0
 _NATIVE_LONG_BYTES: Final = 8
 _PROC_START_INDEX: Final = 19
+_SOURCE_UID_FIELDS: Final = 4  # Linux /proc status real/effective/saved/fs UID fields.
+_SOURCE_UID_DIGITS: Final = len(str(2**32 - 1))
+_SOURCE_DIRECTORY_MODE: Final = 0o700
 _PROC_PARENT_FIELDS: Final = 2
 _PROC_MOUNT_FIELDS: Final = 10
 
@@ -1421,6 +1424,158 @@ def _native_children() -> dict[int, tuple[int, int, int, int]]:
             view.close()
     except OSError as error:
         raise SupervisorError("helper census native evidence unavailable") from error
+
+
+def _source_process(
+    view: _ProcCensus, pid: int
+) -> tuple[tuple[int, int, int, int], tuple[int, ...]]:
+    """Closed migration metadata only: native stat/status, never credentials or argv.
+
+    The only callers obtain a PID from SO_PEERCRED or the complete native proc
+    directory census. This does not widen the original helper reader vocabulary.
+    A nondumpable process's proc-directory owner is NOT its native UID proof.
+    """
+    if type(pid) is not int or not 0 < pid <= _PROC_PID_MAX:
+        raise SupervisorError("source process identity refused")
+    first, first_id = view._read(f"{pid}/stat", CONTROL_LIMIT)  # noqa: SLF001 -- Same native owner retains and observes its private lifecycle.
+    descriptor = _proc_open_beneath(view.fd, f"{pid}/status", os.O_RDONLY | os.O_NONBLOCK)
+    try:
+        _proc_native_fs(descriptor)
+        identity = _proc_identity(os.fstat(descriptor))
+        data = bytearray()
+        while len(data) <= READ_BYTES:
+            piece = os.read(descriptor, min(READ_BYTES + 1 - len(data), READ_BYTES))
+            if not piece:
+                break
+            data.extend(piece)
+        if len(data) > READ_BYTES or _proc_identity(os.fstat(descriptor)) != identity:
+            raise SupervisorError("source process metadata changed")
+        _proc_namespace(bytes(data), pid)
+        rows = [
+            line.partition(b":")[2].split()
+            for line in data.splitlines()
+            if line.startswith(b"Uid:")
+        ]
+        if (
+            len(rows) != 1
+            or len(rows[0]) != _SOURCE_UID_FIELDS
+            or any(not word.isdigit() or len(word) > _SOURCE_UID_DIGITS for word in rows[0])
+        ):
+            raise SupervisorError("source process uid unavailable")
+        uids = tuple(int(word) for word in rows[0])
+        if any(value >= 2**32 - 1 for value in uids):
+            raise SupervisorError("source process uid refused")
+        second, second_id = view._read(f"{pid}/stat", CONTROL_LIMIT)  # noqa: SLF001 -- Same native owner retains and observes its private lifecycle.
+        if first_id != second_id or _proc_decode_record(pid, first) != _proc_decode_record(
+            pid, second
+        ):
+            raise SupervisorError("source process birth changed")
+        view.check()
+        return _proc_decode_record(pid, second), uids
+    finally:
+        os.close(descriptor)
+
+
+def _source_core_census() -> set[int]:
+    """Refuse unexplained Core work; this set NEVER authorizes a PID/UID kill."""
+    view = _ProcCensus()
+    try:
+        found: set[int] = set()
+        with os.scandir(view.fd) as entries:
+            for entry in entries:
+                name = entry.name
+                if not name.isascii() or not name.isdigit():
+                    continue
+                if len(name) > _PROC_PID_DIGITS or str(int(name)) != name:
+                    raise SupervisorError("source census pid refused")
+                pid = int(name)
+                try:
+                    _record, uids = _source_process(view, pid)
+                except OSError as error:
+                    if error.errno in {errno.ENOENT, errno.ESRCH}:
+                        continue
+                    raise
+                if CORE_UID in uids:
+                    found.add(pid)
+        view.check()
+        return found
+    finally:
+        view.close()
+
+
+def _source_root_peer(connection: socket.socket) -> tuple[int, tuple[int, int, int, int], int]:
+    """Register the actual Root peer, not a caller's PID or a UID-only assertion."""
+    pid, uid, _gid = struct.unpack(
+        "3i", connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
+    )
+    if pid <= 0 or uid != 0:
+        raise SupervisorError("source control native Root required")
+    view = _ProcCensus()
+    descriptor = -1
+    try:
+        before, uids = _source_process(view, pid)
+        if uids != (0, 0, 0, 0):
+            raise SupervisorError("source control Root generation refused")
+        descriptor = _owned_pidfd(pid)
+        after, uids = _source_process(view, pid)
+        if before != after or uids != (0, 0, 0, 0):
+            raise SupervisorError("source control Root birth differs")
+        answer, descriptor = descriptor, -1
+        return pid, after, answer
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
+        view.close()
+
+
+def _source_pidfd_terminal(descriptor: int) -> bool:
+    poller = select.poll()
+    poller.register(descriptor, select.POLLIN)
+    observed = poller.poll(0)
+    if any(events & (select.POLLERR | select.POLLNVAL) for _fd, events in observed):
+        raise SupervisorError("source borrower observation unavailable")
+    return any(events & select.POLLIN for _fd, events in observed)
+
+
+def source_private_mount() -> bool:
+    """Observe only the fixed private VPS data mount; no caller path or claim."""
+    view = _ProcCensus()
+    try:
+        data, _identity = view._read(f"{view.pid}/mountinfo", _PROC_METADATA_LIMIT)  # noqa: SLF001 -- Same native owner retains and observes its private lifecycle.
+        selected = [
+            line.split()
+            for line in data.splitlines()
+            if len(line.split()) >= _PROC_MOUNT_FIELDS and line.split()[4] == b"/data"
+        ]
+        view.check()
+        return (
+            len(selected) == 1
+            and b"rw" in selected[0][5].split(b",")
+            and not os.statvfs("/data").f_flag & os.ST_RDONLY
+        )
+    finally:
+        view.close()
+
+
+def _source_control_piece(connection: socket.socket) -> bytes:
+    """Original Root control-size transport; no received descriptor is accepted."""
+    data, ancillary, flags, _address = connection.recvmsg(
+        CONTROL_LIMIT + 1, socket.CMSG_SPACE(CONTROL_LIMIT), socket.MSG_CMSG_CLOEXEC
+    )
+    received: set[int] = set()
+    for level, kind, payload in ancillary:
+        if level == socket.SOL_SOCKET and kind == socket.SCM_RIGHTS:
+            usable = len(payload) - len(payload) % struct.calcsize("i")
+            received.update(value[0] for value in struct.iter_unpack("i", payload[:usable]))
+    failed = False
+    for descriptor in received:
+        try:
+            os.close(descriptor)
+        except OSError:
+            failed = True
+    if ancillary or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC) or failed:
+        raise SupervisorError("source control ancillary refused")
+    return data
 
 
 @dataclass
@@ -1932,6 +2087,15 @@ def _brain_role_shape(specs: tuple[ServiceSpec, ...]) -> bool:
 
 
 @dataclass(slots=True)
+class _RuntimeExitIO:
+    """Retired I/O ownership only. There is deliberately no PID/PGID authority."""
+
+    log_fd: int
+    ready_fd: int | None
+    pid_fd: int | None
+
+
+@dataclass(slots=True)
 class Runtime:
     spec: ServiceSpec
     policy: RestartPolicy = field(default_factory=RestartPolicy)
@@ -1943,6 +2107,8 @@ class Runtime:
     pending: bytearray = field(default_factory=bytearray, repr=False)
     dropping_line: bool = False
     secret_tail: bytearray = field(default_factory=bytearray, repr=False)
+    retiring_io: _RuntimeExitIO | None = field(default=None, repr=False)
+    cleanup_unconfirmed: bool = False
 
 
 @dataclass(slots=True)
@@ -1958,6 +2124,470 @@ class _InstallationRun:
     cancelled_at: int | None = None
     cleanup_deadline: int | None = None
     descendants: dict[int, int] = field(default_factory=dict)
+
+
+SBOX_SOURCE_CONTROL: Final = Path("/data/root-control/si9-source-preparation")
+_SOURCE_VERBS: Final = frozenset({"core-key-borrow", "sbox-source-prepare", "sbox-source-status"})
+_SOURCE_OUTPUT: Final = re.compile(
+    rb"vault source prepared: generation ([0-9]{1,20}); changed=(True|False)\n\Z"
+)
+
+
+@dataclass(slots=True)
+class _SourceRun:
+    group: _HelperGroup
+    child: Child | None = None
+    pending: bytearray = field(default_factory=bytearray)
+    eof: bool = False
+    status: int | None = None
+    closed: bool = False
+    close_attempted: bool = False
+
+
+class _SourceMigration:
+    """PID1-owned interim migration; all remote inputs are closed verbs only.
+
+    The immutable Root intent is an irreversible legacy restart hold, not a
+    current-source, initialized-slot or future keyless architecture permission.
+    """
+
+    def __init__(
+        self, owner: Supervisor, directory: SafeDirectory, preparation: ServiceSpec | None
+    ) -> None:
+        if (
+            os.getresuid() != (0, 0, 0)
+            or type(directory) is not SafeDirectory
+            or directory.path != SBOX_SOURCE_CONTROL
+            or directory.uid != 0
+        ):
+            raise SupervisorError("source migration native Root control required")
+        directory.check()
+        if not source_private_mount():
+            raise SupervisorError("source migration private mount unavailable")
+        for path in (Path("/"), Path("/data"), SBOX_SOURCE_CONTROL.parent, SBOX_SOURCE_CONTROL):
+            info = path.lstat()
+            if (
+                path.resolve(strict=True) != path
+                or not stat.S_ISDIR(info.st_mode)
+                or (info.st_uid, info.st_gid) != (0, 0)
+                or info.st_mode & 0o022
+                or (
+                    path in {SBOX_SOURCE_CONTROL.parent, SBOX_SOURCE_CONTROL}
+                    and stat.S_IMODE(info.st_mode) != _SOURCE_DIRECTORY_MODE
+                )
+            ):
+                raise SupervisorError("source migration private ancestry refused")
+        core = owner.services.get("core")
+        if preparation is not None and (
+            core is None
+            or type(preparation) is not ServiceSpec
+            or preparation.name != "core"
+            or preparation.cwd != core.spec.cwd
+            or preparation.supplementary_groups != core.spec.supplementary_groups
+            or preparation.listener_fd is not None
+            or preparation.nproc != core.spec.nproc
+            or preparation.argv
+            != (
+                core.spec.argv[0],
+                "-I",
+                "-m",
+                "trader.admin.vault",
+                "--vault-key-fd",
+                "3",
+                "vault",
+                "backup",
+                "--prepare-sbox-import",
+            )
+        ):
+            raise SupervisorError("source preparation fixed service refused")
+        self.owner, self.directory, self.preparation = owner, directory, preparation
+        self.borrowers: dict[int, tuple[int, tuple[int, int, int, int]]] = {}
+        self.groups: dict[str, _HelperGroup] = {}
+        self.run: _SourceRun | None = None
+        self.operation: str | None = None
+        self.generation: int | None = None
+        self.stage = "UNARMED"
+        self.latched = False
+        self.admitted = False
+        self.borrower_cleanup_unconfirmed = False
+        self.group_cleanup_unconfirmed = False
+        try:
+            raw = directory.read("intent.json", CONTROL_LIMIT, mode=0o400)
+        except (OSError, SupervisorError):
+            raw = b""  # Unknown absence is a hold, never a fresh legacy admission.
+        if raw is not None:
+            self.latched, self.stage = True, "UNKNOWN_HELD"
+            try:
+                value = _object(raw)
+                operation = value.get("operation_id")
+                if type(operation) is str and re.fullmatch(r"[0-9a-f]{32}", operation):
+                    self.operation = operation
+            except SupervisorError:
+                pass  # Corrupt intent still holds; it cannot authorize recovery or effects.
+
+    def status(self, *, accepted: bool) -> dict[str, object]:
+        return {
+            "format": "trader.vps.sbox-source.v1",
+            "operation_id": self.operation,
+            "stage": self.stage,
+            "generation": self.generation,
+            "accepted": accepted,
+        }
+
+    def _fact(self, name: str, fields: Mapping[str, object]) -> None:
+        if name not in {"intent", "quiesced", "started", "prepared", "unknown"}:
+            raise SupervisorError("source progress vocabulary refused")
+        raw = (
+            json.dumps(
+                dict(fields), sort_keys=True, separators=(",", ":"), allow_nan=False
+            ).encode()
+            + b"\n"
+        )
+        if len(raw) > CONTROL_LIMIT:
+            raise SupervisorError("source progress bound refused")
+        target = name + ".json"
+        previous = self.directory.read(target, CONTROL_LIMIT, mode=0o400)
+        if previous is not None:
+            if previous != raw:
+                raise SupervisorError("source progress is immutable")
+            return
+        self.directory.write(target, raw, mode=0o400)
+        if self.directory.read(target, CONTROL_LIMIT, mode=0o400) != raw:
+            raise SupervisorError("source progress publication unconfirmed")
+
+    def unknown(self) -> None:
+        self.latched, self.stage = True, "UNKNOWN_HELD"
+        run = self.run
+        if run is not None and run.child is not None and not run.closed:
+            # A refusal never abandons our real prep child. Killing is not reaping:
+            # the same native group/EOF owner remains held until physical retirement.
+            with suppress(OSError, SupervisorError):
+                run.group.kill()
+        if self.operation is not None and self.admitted:
+            with suppress(OSError, SupervisorError):
+                self._fact(
+                    "unknown",
+                    {"format": "trader.vps.sbox-source-unknown.v1", "operation_id": self.operation},
+                )
+
+    def register(self, pid: int, birth: tuple[int, int, int, int], descriptor: int) -> None:
+        retained = False
+        try:
+            self.directory.check()
+            if self.latched or self.owner.stopping_at is not None:
+                raise SupervisorError("source migration blocks new key borrowing")
+            if pid in self.borrowers:
+                if self.borrowers[pid][1] != birth:
+                    raise SupervisorError("source borrower generation differs")
+            else:
+                self.borrowers[pid] = descriptor, birth
+                retained = True
+        finally:
+            if not retained:
+                try:
+                    os.close(descriptor)  # One attempt, including refusal; no numeric retry.
+                except OSError:
+                    self.borrower_cleanup_unconfirmed = True
+                    self.unknown()
+                    raise
+
+    def retire_borrowers(self) -> None:
+        for pid, (descriptor, _birth) in tuple(self.borrowers.items()):
+            if _source_pidfd_terminal(descriptor):
+                del self.borrowers[pid]
+                try:
+                    os.close(descriptor)
+                except OSError:
+                    self.borrower_cleanup_unconfirmed = True
+                    self.unknown()  # Never retry an uncertain numeric FD after reuse.
+
+    def begin(self, now: int) -> bool:
+        if self.latched:
+            return True  # Retained observation only; NEVER re-execute an interrupted attempt.
+        if (
+            self.preparation is None
+            or self.owner.stopping_at is not None
+            or not self.owner._pid_receipt_confirmed  # noqa: SLF001 -- Same native owner retains and observes its private lifecycle.
+        ):
+            return False
+        self.latched = True  # The single Root event owner fences starts and borrows immediately.
+        try:
+            self.operation = os.urandom(16).hex()
+            # The existing IMAGE tuple carries parent PID, not native UID.
+            boot, pid, ticks, parent, namespace = image_role_identity(os.getpid())
+            view = _ProcCensus()
+            try:
+                process, uids = _source_process(view, pid)
+            finally:
+                view.close()
+            if uids != (0, 0, 0, 0) or process[0] != parent or process[3] != ticks:
+                raise SupervisorError("source intent native owner differs")  # noqa: TRY301 -- Refusal stays inside this owned transaction and its fixed error boundary.
+            self._fact(
+                "intent",
+                {
+                    "format": "trader.vps.si9-source-intent.v1",
+                    "operation_id": self.operation,
+                    "boot_id": boot,
+                    "namespace": namespace,
+                    "supervisor_pid": pid,
+                    "supervisor_start_ticks": ticks,
+                    "release": str(self.preparation.cwd),
+                },
+            )
+            self.admitted, self.stage = True, "QUIESCING"
+            for name in ("core", "portal"):
+                row = self.owner.services.get(name)
+                if row is None or row.child is None:
+                    continue
+                child = row.child  # Exact originally spawned, still-unreaped Runtime child.
+                group = _HelperGroup()
+                self.groups[name] = group
+                group.birth(child.pid)
+                group.bind()
+                if row.child is not child:
+                    raise SupervisorError("source product owner changed")  # noqa: TRY301 -- Refusal stays inside this owned transaction and its fixed error boundary.
+        except (OSError, SupervisorError):
+            self.unknown()
+        if self.admitted:
+            self.owner._requested_restarts.difference_update({"core", "portal"})  # noqa: SLF001 -- Same native owner retains and observes its private lifecycle.
+            for name in ("core", "portal"):
+                row = self.owner.services.get(name)
+                if row is not None:
+                    self.owner._terminate(row, now)  # noqa: SLF001 -- Same native owner retains and observes its private lifecycle.
+        return self.admitted
+
+    def held_leaders(self) -> set[int]:
+        return {group.pid for group in self.groups.values() if group.pid is not None}
+
+    def consumed(self, pid: int, status: int) -> bool:
+        for name, group in tuple(self.groups.items()):
+            if pid == group.pid:
+                # Actual waitpid truth is retained before fallible FD retirement.
+                if name == "preparation":
+                    if self.run is None:
+                        self.group_cleanup_unconfirmed = True
+                        self.unknown()
+                    else:
+                        self.run.status = status
+                try:
+                    group.consumed(pid)
+                    group.close()
+                except (OSError, SupervisorError):
+                    self.group_cleanup_unconfirmed = True
+                    self.unknown()
+                if not group.members:
+                    del self.groups[name]  # Never retry a retired numeric descriptor.
+                return name == "preparation"  # Existing Runtime cleanup must still execute.
+            if pid in group.members:
+                try:
+                    group.consumed(pid)
+                except OSError:
+                    self.group_cleanup_unconfirmed = True
+                    self.unknown()
+                return True
+        return False
+
+    def reap(self, now: int) -> None:
+        for name, group in tuple(self.groups.items()):
+            try:
+                if group.pid is None:
+                    # The original fork primitive did not publish a child birth.
+                    # A recorded failed birth remains owned through its group.pid.
+                    if group.members:
+                        raise SupervisorError("source child birth unconfirmed")  # noqa: TRY301 -- Refusal stays inside this owned transaction and its fixed error boundary.
+                    del self.groups[name]
+                    if name == "preparation" and self.run is not None and self.run.child is None:
+                        self.run.closed = True
+                    continue
+                if not group.observe_terminal():
+                    continue
+                group.kill()
+                group.capture()
+                for pid in tuple(group.members):
+                    observed = os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                    if observed is not None:
+                        self.owner._consume_child(pid, now)  # noqa: SLF001 -- Same native owner retains and observes its private lifecycle.
+                group.capture()
+                if not group.members and group.pid is not None:
+                    self.owner._consume_child(group.pid, now)  # noqa: SLF001 -- Same native owner retains and observes its private lifecycle.
+            except (OSError, SupervisorError):
+                self.unknown()  # No numeric/UID-wide fallback, adoption or invented reap.
+
+    def drain(self) -> None:
+        run = self.run
+        if run is None or run.child is None or run.close_attempted:
+            return
+        try:
+            while True:
+                try:
+                    piece = os.read(run.child.log_fd, READ_BYTES)
+                except BlockingIOError:
+                    break
+                if not piece:
+                    run.eof = True
+                    break
+                if len(run.pending) + len(piece) > CONTROL_LIMIT:
+                    raise SupervisorError("source preparation output bound refused")  # noqa: TRY301 -- Refusal stays inside this owned transaction and its fixed error boundary.
+                run.pending.extend(piece)
+        except (OSError, SupervisorError):
+            self.unknown()
+
+    def _start_preparation(self) -> None:
+        if self.preparation is None or self.run is not None:
+            raise SupervisorError("source preparation owner refused")
+        self._fact(
+            "started",
+            {"format": "trader.vps.sbox-source-started.v1", "operation_id": self.operation},
+        )
+        group = _HelperGroup()
+        self.groups["preparation"] = group
+        self.run = _SourceRun(group)
+        incoming = self.owner.keys.pipe(uid=CORE_UID)
+        try:
+            child = _fork_exec(
+                self.preparation.command(),
+                self.preparation.cwd,
+                self.preparation.environment(),
+                incoming,
+                helper_group=group,
+            )
+            self.run.child = child
+            self.owner.selector.register(child.log_fd, selectors.EVENT_READ, self.run)
+            # Birth/pidfd ownership is already retained. The child may not have
+            # executed setsid yet; terminal observation binds the held anchor
+            # before any descendant census/cleanup. Never invent group readiness.
+            self.stage = "PREPARING"
+        except BaseException:
+            if group.start is not None:
+                # The original spawn primitive can fail during rollback/FD close.
+                # Without a distinct clean receipt, never infer retirement from
+                # an empty numeric PID slot after a real birth.
+                self.group_cleanup_unconfirmed = True
+            raise
+        finally:
+            try:
+                os.close(incoming)
+            except OSError:
+                self.group_cleanup_unconfirmed = True
+                raise
+
+    def _retire_output(self) -> None:
+        run = self.run
+        if run is None or run.child is None or run.close_attempted or run.status is None:
+            return
+        self.drain()
+        if not run.eof:
+            return
+        run.close_attempted = True
+        descriptor, run.child.log_fd = run.child.log_fd, -1
+        failed = False
+        try:
+            self.owner.selector.unregister(descriptor)
+        except (KeyError, OSError, ValueError):
+            failed = True
+        for fd in (descriptor, run.child.ready_fd, run.child.pid_fd):
+            if fd is not None:
+                try:
+                    os.close(fd)
+                except OSError:
+                    failed = True
+        run.child.ready_fd = run.child.pid_fd = None
+        run.closed = not failed
+        if failed:
+            self.unknown()
+
+    def tick(self) -> None:
+        try:
+            self.directory.check()
+            self.retire_borrowers()
+            if self.stage == "QUIESCING":
+                if (
+                    self.groups
+                    or self.borrowers
+                    or self.borrower_cleanup_unconfirmed
+                    or any(
+                        row.child is not None
+                        for name, row in self.owner.services.items()
+                        if name in {"core", "portal"}
+                    )
+                ):
+                    return
+                if (
+                    self.owner._installation_run is not None  # noqa: SLF001 -- Same native owner retains and observes its private lifecycle.
+                    or self.owner._helper_group is not None  # noqa: SLF001 -- Same native owner retains and observes its private lifecycle.
+                    or _source_core_census()
+                ):
+                    raise SupervisorError("source quiescence has unexplained work")  # noqa: TRY301 -- Refusal stays inside this owned transaction and its fixed error boundary.
+                self._fact(
+                    "quiesced",
+                    {
+                        "format": "trader.vps.sbox-source-quiesced.v1",
+                        "operation_id": self.operation,
+                    },
+                )
+                self._start_preparation()
+            self._retire_output()
+            run = self.run
+            if self.stage != "PREPARING" or run is None or run.status is None or not run.closed:
+                return
+            if (
+                self.groups
+                or _source_core_census()
+                or not os.WIFEXITED(run.status)
+                or os.WEXITSTATUS(run.status) != 0
+            ):
+                raise SupervisorError("source preparation completion unconfirmed")  # noqa: TRY301 -- Refusal stays inside this owned transaction and its fixed error boundary.
+            output = _SOURCE_OUTPUT.fullmatch(bytes(run.pending))
+            if output is None or int(output[1]) > 2**64 - 1:
+                raise SupervisorError("source preparation result refused")  # noqa: TRY301 -- Refusal stays inside this owned transaction and its fixed error boundary.
+            directory = SafeDirectory(Path("/data/vault"), CORE_UID)
+            try:
+                directory.target("vault.tv1", mode=0o600)
+                directory.target("vault.lock", mode=0o600)
+                info = os.stat("vault.tv1", dir_fd=directory.fd, follow_symlinks=False)
+                lock = os.stat("vault.lock", dir_fd=directory.fd, follow_symlinks=False)
+                if (
+                    os.fstat(directory.fd).st_gid != CORE_UID
+                    or lock.st_gid != CORE_UID
+                    or lock.st_size != 0
+                    or info.st_gid != CORE_UID
+                    or not 0 < info.st_size <= 1024 * 1024
+                ):
+                    raise SupervisorError("source prepared inode refused")
+            finally:
+                directory.close()
+            generation = int(output[1])
+            self._fact(
+                "prepared",
+                {
+                    "format": "trader.vps.sbox-source-prepared.v1",
+                    "operation_id": self.operation,
+                    "generation": generation,
+                    "raw_wait_status": run.status,
+                },
+            )
+            self.generation, self.stage = generation, "PREPARED"
+        except (OSError, SupervisorError):
+            self.unknown()
+
+    def close(self) -> None:
+        self.retire_borrowers()
+        self._retire_output()
+        if (
+            self.borrowers
+            or self.borrower_cleanup_unconfirmed
+            or self.group_cleanup_unconfirmed
+            or self.groups
+            or (self.run is not None and not self.run.closed)
+        ):
+            raise SupervisorError("source migration physical cleanup unconfirmed")
+
+    def can_close(self) -> bool:
+        try:
+            self.close()
+        except (OSError, SupervisorError):
+            return False
+        return True
 
 
 class Supervisor:
@@ -2064,6 +2694,23 @@ class Supervisor:
         self._installation_generation: HelperGeneration | None = None
         self._installation_retry_at = now
         self._installation_held = False
+        self._source_migration: _SourceMigration | None = None
+
+    def bind_sbox_source(self, directory: SafeDirectory, preparation: ServiceSpec | None) -> None:
+        """Actual IMAGE binds private custody before any service is started/listened.
+
+        No remote request supplies either resource. The fixed service is checked
+        against the already selected Core declaration; construction is not proof
+        of quiescence, completion or permission to import.
+        """
+        if (
+            self._source_migration is not None
+            or self.control is not None
+            or any(row.child is not None for row in self.services.values())
+            or set(self.services) - {"sshd", "core", "portal"}
+        ):
+            raise SupervisorError("source migration binding stage refused")
+        self._source_migration = _SourceMigration(self, directory, preparation)
 
     @staticmethod
     def _maintenance_inputs(
@@ -2139,11 +2786,22 @@ class Supervisor:
                 self._helper_group = None
             raise
 
+    def _source_start_allowed(self, runtime: Runtime) -> None:
+        if runtime.retiring_io is not None or runtime.cleanup_unconfirmed:
+            raise SupervisorError("runtime cleanup unconfirmed")
+        if (
+            self._source_migration is not None
+            and self._source_migration.latched
+            and runtime.spec.name != "sshd"
+        ):
+            raise SupervisorError("source migration holds product start")
+
     def start(self, runtime: Runtime, now: int) -> None:
         if os.geteuid() != 0:
             raise SupervisorError("service launch root required")
         if not hasattr(self, "services") or not hasattr(self, "helper_timeout_ns"):
             raise SupervisorError("initialized supervisor required")
+        self._source_start_allowed(runtime)
         if self._maintenance:
             self._maintenance_inputs(
                 tuple(row.spec for row in self.services.values()),
@@ -2652,7 +3310,15 @@ class Supervisor:
             row.state, row.kill_at = State.STOPPING, now + APPLICATION_GRACE * NS
 
     def request_restart(self, name: str, now: int) -> None:
-        if name not in self.services or self.stopping_at is not None:
+        if (
+            name not in self.services
+            or self.stopping_at is not None
+            or (
+                self._source_migration is not None
+                and self._source_migration.latched
+                and name != "sshd"
+            )
+        ):
             raise SupervisorError("restart target refused")
         row = self.services[name]
         if name == "brain-helper" and self.helper_timeout_ns is not None:
@@ -2667,6 +3333,12 @@ class Supervisor:
         if self.stopping_at is not None:
             return
         self.stopping_at = now
+        migration = self._source_migration
+        if migration is not None and migration.stage in {"QUIESCING", "PREPARING"}:
+            migration.unknown()
+            run = migration.run
+            if run is not None and run.group.pid is not None:
+                run.group.kill()  # Exact native child/group only; never a UID-wide target.
         if self.helper_timeout_ns is not None:
             self._invalidate_helper(now)
         for name in ("portal", "core"):
@@ -2707,6 +3379,9 @@ class Supervisor:
         if row is not None or (operation is not None and pid == operation.child.pid):
             _signal_group(pid, signal.SIGKILL)
         _, status = os.waitpid(pid, 0)
+        migration = self._source_migration
+        if migration is not None and migration.consumed(pid, status):
+            return
         group = self._helper_group
         if group is not None:
             group.consumed(pid)
@@ -2724,12 +3399,15 @@ class Supervisor:
         excluded = None if group is None else group.pid
         known = {row.child.pid for row in self.services.values() if row.child is not None}
         known.update(additional)
+        migration_leaders = (
+            set() if self._source_migration is None else self._source_migration.held_leaders()
+        )
         if group is not None:
             known.update(group.members)
         if self._installation_run is not None:
             known.add(self._installation_run.child.pid)
             known.update(self._installation_run.descendants)
-        for pid in sorted(known - {excluded}):
+        for pid in sorted(known - {excluded} - migration_leaders):
             try:
                 observed = os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
                 if observed is not None:
@@ -2776,6 +3454,20 @@ class Supervisor:
         self._helper_group = None
 
     def _reap(self, now: int) -> None:
+        migration = self._source_migration
+        if migration is not None and migration.groups:
+            migration.reap(now)
+            if migration.groups:
+                try:
+                    children = set(_native_children())
+                except (OSError, SupervisorError):
+                    migration.unknown()
+                    children = set()
+                self._reap_known_children(now, children)
+                return  # Held native zombie anchors cannot enter the old P_ALL loop.
+        self._reap_remaining_children(now)
+
+    def _reap_remaining_children(self, now: int) -> None:
         group = self._helper_group
         if group is not None:
             if group.pid is None and group.terminal:
@@ -2806,11 +3498,17 @@ class Supervisor:
             self._consume_child(observed.si_pid, now)
 
     def _exited(self, row: Runtime, now: int, code: int) -> None:
-        self._drain(row, now)
-        self._close_log(row)
-        if row.child is not None:
-            _close_child_channels(row.child)
+        child = row.child
+        # Actual waitpid precedes this callback. Retire numeric signalling
+        # authority before any drain, selector, log or channel cleanup can fail.
         row.child, row.kill_at = None, None
+        if child is not None:
+            if row.retiring_io is not None:
+                row.cleanup_unconfirmed = True
+                raise SupervisorError("runtime cleanup already pending")
+            row.retiring_io = _RuntimeExitIO(child.log_fd, child.ready_fd, child.pid_fd)
+            child.log_fd, child.ready_fd, child.pid_fd = -1, None, None
+        self._retire_runtime_io(row, now)
         if row.spec.name == "brain-helper" and self.helper_timeout_ns is not None:
             self._invalidate_helper(now)
         row.pending.clear()
@@ -2825,13 +3523,63 @@ class Supervisor:
             row.state, row.retry_at = row.policy.exited(row.started, now, code, self.jitter())
         self.logs.emit(row.spec.name, f"state {row.state.value}", now, transition=True)
 
+    @staticmethod
+    def _runtime_io(row: Runtime) -> Child | _RuntimeExitIO | None:
+        return row.child if row.child is not None else row.retiring_io
+
+    def _retire_runtime_io(self, row: Runtime, now: int) -> None:
+        if row.cleanup_unconfirmed:
+            raise SupervisorError("runtime cleanup unconfirmed")
+        failures: list[Exception] = []
+        try:
+            self._drain(row, now)
+        except (OSError, SupervisorError, ValueError) as error:
+            failures.append(error)
+        try:
+            self._close_log(row)
+        except (OSError, SupervisorError, ValueError) as error:
+            failures.append(error)
+        retired = row.retiring_io
+        if retired is not None:
+            for name in ("ready_fd", "pid_fd"):
+                descriptor = getattr(retired, name)
+                setattr(retired, name, None)  # One attempt even when native close is uncertain.
+                if descriptor is not None:
+                    try:
+                        os.close(descriptor)
+                    except OSError as error:
+                        failures.append(error)
+        if failures:
+            row.cleanup_unconfirmed = True
+            row.state = State.STOPPED  # Process reap and I/O cleanup are distinct facts.
+            if self._source_migration is not None:
+                self._source_migration.group_cleanup_unconfirmed = True
+                self._source_migration.unknown()
+            raise SupervisorError("runtime cleanup unconfirmed") from ExceptionGroup(
+                "runtime I/O retirement failures", failures
+            )
+        row.retiring_io = None
+
     def _close_log(self, row: Runtime) -> None:
-        if row.child is not None:
-            # A failed selector registration still leaves this exact child's
-            # log descriptor owned and in need of closing after its reap.
+        owned = self._runtime_io(row)
+        if owned is None or owned.log_fd < 0:
+            return
+        descriptor, owned.log_fd = owned.log_fd, -1
+        failures: list[Exception] = []
+        try:
             with suppress(KeyError):
-                self.selector.unregister(row.child.log_fd)
-            os.close(row.child.log_fd)
+                self.selector.unregister(descriptor)
+        except (OSError, ValueError) as error:
+            failures.append(error)
+        try:
+            os.close(descriptor)
+        except OSError as error:
+            failures.append(error)
+        if failures:
+            row.cleanup_unconfirmed = True
+            raise SupervisorError("runtime log cleanup unconfirmed") from ExceptionGroup(
+                "runtime log retirement failures", failures
+            )
 
     def _feed_log(self, row: Runtime, part: bytes, now: int) -> None:
         part = self.logs.mask_chunk(row, part)
@@ -2852,16 +3600,56 @@ class Supervisor:
             row.dropping_line = True
 
     def _drain(self, row: Runtime, now: int) -> None:
-        if row.child is None:
+        owned = self._runtime_io(row)
+        if owned is None or owned.log_fd < 0:
             return
         for _ in range(4):
             try:
-                part = os.read(row.child.log_fd, READ_BYTES)
+                part = os.read(owned.log_fd, READ_BYTES)
             except BlockingIOError:
                 break
             if not part:
                 break
             self._feed_log(row, part, now)
+
+    def _source_request(self, connection: socket.socket, verb: str, now: int) -> dict[str, object]:
+        pid, birth, descriptor = _source_root_peer(connection)
+        migration = self._source_migration
+        try:
+            if migration is None:
+                return {
+                    "format": "trader.vps.sbox-source.v1",
+                    "operation_id": None,
+                    "stage": "UNKNOWN_HELD",
+                    "generation": None,
+                    "accepted": False,
+                }
+            try:
+                migration.directory.check()
+            except (OSError, SupervisorError):
+                migration.unknown()
+                return migration.status(accepted=False)
+            try:
+                if verb == "core-key-borrow":
+                    transferred, descriptor = descriptor, -1
+                    migration.register(pid, birth, transferred)
+                    accepted = True
+                elif verb == "sbox-source-prepare":
+                    accepted = migration.begin(now)
+                else:
+                    accepted = verb == "sbox-source-status"
+                return migration.status(accepted=accepted)
+            except (OSError, SupervisorError):
+                return migration.status(accepted=False)
+        finally:
+            if descriptor >= 0:
+                try:
+                    os.close(descriptor)
+                except OSError:
+                    if migration is not None:
+                        migration.borrower_cleanup_unconfirmed = True
+                        migration.unknown()
+                    raise
 
     def _control_request(self, now: int) -> None:
         if self.control is None:
@@ -2872,11 +3660,17 @@ class Supervisor:
             if not peer_allowed(connection):
                 return
             try:
-                request = connection.recv(CONTROL_LIMIT + 1)
+                request = _source_control_piece(connection)
                 if len(request) > CONTROL_LIMIT or not request.endswith(b"\n"):
                     raise SupervisorError("control frame refused")  # noqa: TRY301 -- Closed peer response.
                 fields = _object(request)
-                if fields == {"verb": "status"}:
+                if (
+                    fields.keys() == {"verb"}
+                    and type(fields["verb"]) is str
+                    and fields["verb"] in _SOURCE_VERBS
+                ):
+                    response = self._source_request(connection, fields["verb"], now)
+                elif fields == {"verb": "status"}:
                     response = self.status(now)
                 elif fields.keys() == {"verb", "service"} and fields["verb"] == "restart":
                     name = fields["service"]
@@ -2921,11 +3715,18 @@ class Supervisor:
         self._reap(now)
         self._helper_tick(now)
         self._installation_tick(now)
+        if self._source_migration is not None:
+            self._source_migration.tick()
         if self.stopping_at is None:
             for row in self.services.values():
                 if (
                     row.child is None
                     and now >= row.retry_at
+                    and (
+                        self._source_migration is None
+                        or not self._source_migration.latched
+                        or row.spec.name == "sshd"
+                    )
                     and (
                         row.spec.name == "sshd"
                         or (ready and not (self._mark_refused or self._mark_unwritten))
@@ -2998,12 +3799,56 @@ class Supervisor:
                 raise SupervisorError("helper group cleanup unconfirmed")
             select.select([], [], [], min(1, remaining / NS))
 
+    def _abort_source_migration(self) -> None:
+        migration = self._source_migration
+        if migration is None:
+            return
+        migration.latched = True  # Local shutdown fence; no implicit durable migration intent.
+        if migration.admitted:
+            migration.unknown()
+        previous = self.clock.mono_ns()
+        deadline = previous + APPLICATION_GRACE * NS
+        if self.stopping_at is not None:
+            deadline = min(deadline, self.stopping_at + APPLICATION_GRACE * NS)
+        if self.ssh_stop_at is not None:
+            deadline = min(deadline, self.ssh_stop_at + SSH_GRACE * NS)
+        while True:
+            for group in tuple(migration.groups.values()):
+                group.kill()  # Exact retained child/group only, never borrower/UID adoption.
+            now = self.clock.mono_ns()
+            if now < previous:
+                raise SupervisorError("source cleanup clock rollback")
+            previous = now
+            self._reap(now)  # Keeps source zombie anchors until their full tree is consumed.
+            if migration.can_close():
+                return
+            remaining = deadline - now
+            if remaining <= 0:
+                raise SupervisorError("source migration cleanup unconfirmed")
+            select.select([], [], [], min(1, remaining / NS))
+
+    def _abort_source_before_generic(self) -> None:
+        try:
+            self._abort_source_migration()
+        except (OSError, SupervisorError) as source_failure:
+            # Never enter the generic waitpid loop with a still-held source anchor.
+            # Independently reduce risk for our actual descendants; this does not
+            # assert that any child/borrower was reaped or any cleanup succeeded.
+            try:
+                _signal_descendants(signal.SIGKILL)
+            except (OSError, SupervisorError) as descendant_failure:
+                raise ExceptionGroup(
+                    "source abort cleanup unconfirmed", [source_failure, descendant_failure]
+                ) from None
+            raise
+
     def _abort(self) -> None:
         self._installation_invalidate(self.clock.mono_ns())
         if self._helper_barrier is not None:
             self._helper_barrier.close()
             self._helper_barrier = None
         self._abort_helper_group()
+        self._abort_source_before_generic()
         while _descendants(os.getpid()):
             _signal_descendants(signal.SIGKILL)
             try:
@@ -3053,6 +3898,14 @@ class Supervisor:
                     raise SupervisorError("native directory custody required")
                 directory.check()
 
+    def _dispatch_event(self, data: object) -> None:
+        if data is None:
+            self._control_request(self.clock.mono_ns())
+        elif isinstance(data, Runtime):
+            self._drain(data, self.clock.mono_ns())
+        elif isinstance(data, _SourceRun) and self._source_migration is not None:
+            self._source_migration.drain()
+
     def serve(self) -> None:
         """Run after hardened intake; only return once managed children are reaped."""
         harden_root()
@@ -3074,16 +3927,14 @@ class Supervisor:
                 if (
                     self.stopping_at is not None
                     and self._helper_group is None
+                    and (self._source_migration is None or self._source_migration.can_close())
                     and not _descendants(os.getpid())
                 ):
                     self._reap(self.clock.mono_ns())
                     if self._installation_run is None and self._helper_group is None:
                         return
                 for key, _ in self.selector.select(timeout=1):
-                    if key.data is None:
-                        self._control_request(self.clock.mono_ns())
-                    elif isinstance(key.data, Runtime):
-                        self._drain(key.data, self.clock.mono_ns())
+                    self._dispatch_event(key.data)
         finally:
             try:
                 if (
@@ -3114,6 +3965,12 @@ class Supervisor:
             or self._helper_group is not None
         ):
             raise SupervisorError("live children still owned")
+        if any(
+            row.retiring_io is not None or row.cleanup_unconfirmed for row in self.services.values()
+        ):
+            raise SupervisorError("runtime cleanup unconfirmed")
+        if self._source_migration is not None:
+            self._source_migration.close()
         self._installation_invalidate(self.clock.mono_ns())
         if self._helper_barrier is not None:
             self._helper_barrier.close()
@@ -3169,15 +4026,25 @@ def image_role_identity(pid: int) -> tuple[str, int, int, int, str]:
         owned.append(descriptor)
         _proc_native_fs(descriptor)
         before_boot = _proc_identity(os.fstat(descriptor))
+        # This fixed public procfs node may expose mapped kernel UID/GID.
+        # Those native values must stay identical, but are not Root authority.
+        # The separate actual process directory above still requires UID0.
         if (
             not stat.S_ISREG(before_boot[2])
-            or os.fstat(descriptor).st_uid != 0
+            or stat.S_IMODE(before_boot[2]) & ~0o444
+            or not before_boot[2] & 0o444
+            or before_boot[3] < 0
+            or before_boot[4] < 0
             or os.fstat(descriptor).st_nlink != 1
         ):
             raise SupervisorError("IMAGE role boot file refused")
         boot = os.read(descriptor, 38)
-        if before_boot != _proc_identity(os.fstat(descriptor)) or before_boot != _proc_identity(
-            os.stat("boot_id", dir_fd=ancestor, follow_symlinks=False)
+        if (
+            before_boot != _proc_identity(os.fstat(descriptor))
+            or before_boot
+            != _proc_identity(os.stat("boot_id", dir_fd=ancestor, follow_symlinks=False))
+            or os.fstat(descriptor).st_nlink != 1
+            or os.stat("boot_id", dir_fd=ancestor, follow_symlinks=False).st_nlink != 1
         ):
             raise SupervisorError("IMAGE role boot file changed")
         if re.fullmatch(rb"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\n", boot) is None:

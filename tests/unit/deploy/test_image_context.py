@@ -86,6 +86,8 @@ def synthetic(monkeypatch: pytest.MonkeyPatch) -> SyntheticData:
         }
     )
     source[build.SAFEBOX_LOCK] = lock
+    for path in build.CORE_TABLES.values():
+        source[path] = (PROJECT_ROOT / path).read_bytes()
     source["docs/synthetic-tracked-file.md"] = b"tracked DATA, excluded from context\n"
     monkeypatch.setattr(build, "SAFEBOX_LOCK_SHA256", rm.digest(lock))
     return SyntheticData(source, wheels)
@@ -133,6 +135,7 @@ def test_pure_context_has_only_reviewed_router_and_exact_locked_arm_wheels(
             "safe-box-wheels/safebox.lock",
             "sbox-bootstrap/" + WHEEL_NAME,
             "sbox-bootstrap/source.json",
+            build.CORE_SUBSETS,
         }
         | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
     )
@@ -196,20 +199,22 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
         "health.sh",
         "profile.sh",
         "release_manifest.py",
+        "safebox_state.py",
         "sshd_config",
         "supervisor.py",
         "supervisor_image.py",
         "wrappers.sh",
     }
     assert set(build.ROUTER_FILES) == router
-    assert len(router) == 20
+    assert len(router) == 21
     assert set(output) == router | {
         build.MANIFEST,
         "safe-box-wheels/safebox.lock",
         "sbox-bootstrap/" + WHEEL_NAME,
         "sbox-bootstrap/source.json",
+        build.CORE_SUBSETS,
     } | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
-    assert len(output) == 28
+    assert len(output) == 30
     document = json.loads(output[build.MANIFEST])
     for name, expected in pins.items():
         assert output[name] == source["deploy/router/" + name]

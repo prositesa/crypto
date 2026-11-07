@@ -16,7 +16,9 @@ def test_wrappers_root_only_env_i_and_no_secret_shell_handling() -> None:
     assert "--wrapper-vault" in text
     assert "--wrapper-ctl" in text
     assert '"$mode" "$@"' in text
-    assert "TRADER_VAULT_KEY" not in text
+    unset_keys = "unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT\n"
+    assert text.count(unset_keys) == 1
+    assert "TRADER_VAULT_KEY" not in text.replace(unset_keys, "", 1)
     assert "/proc/1/environ" not in text
     docker = (DEPLOY / "Dockerfile").read_text(encoding="utf-8")
     assert "COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault" in docker

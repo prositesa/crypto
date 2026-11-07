@@ -1224,7 +1224,9 @@ def test_baked_source_identity_covers_actual_docker_copy_destinations_and_aliase
             continue
         words = [word for word in shlex.split(line)[1:] if not word.startswith("--")]
         sources, target = words[:-1], words[-1]
-        if sources[0].startswith(("safe-box-wheels/", "sbox-bootstrap/")):
+        if sources[0].startswith(("safe-box-wheels/", "sbox-bootstrap/")) or sources == [
+            "core-builder-subsets.json"
+        ]:
             continue  # Binary/context artifacts need their separate typed provenance controls.
         for source in sources:
             path = target + source if target.endswith("/") else target
@@ -1305,6 +1307,7 @@ def context_report_data() -> tuple[dict[str, Any], dict[str, str]]:
         "safe-box-wheels/safebox.lock",
         "sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl",
         "sbox-bootstrap/source.json",
+        "core-builder-subsets.json",
     ]
     wheels = [f"public_fixture_{i}-0-py3-none-any.whl" for i in range(4)]
     extras.extend("safe-box-wheels/" + name for name in wheels)
@@ -1314,6 +1317,7 @@ def context_report_data() -> tuple[dict[str, Any], dict[str, str]]:
     baked["/opt/wheels/safebox.lock"] = SOURCE
     baked["/opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl"] = SOURCE
     baked["/opt/sbox-bootstrap/source.json"] = SOURCE
+    baked["/opt/sbox-bootstrap/core-builder-subsets.json"] = SOURCE
     return {
         "source_head": "a" * 40,
         "source_inventory_sha256": SOURCE,
@@ -1370,9 +1374,11 @@ def test_legacy_manifest_cannot_start_current_image_controls(
     assert not output.exists()
 
 
-@pytest.mark.parametrize("mutation", ["none", "missing_bootstrap", "unmeasured_copy"])
+@pytest.mark.parametrize(
+    "mutation", ["none", "missing_bootstrap", "missing_core_subsets", "unmeasured_copy"]
+)
 def test_copy_census_includes_all_seven_binary_context_inputs(mutation: str) -> None:
-    """Actual Docker producer, synthetic public file DATA; no wheel/build acceptance."""
+    """Actual Docker producer, all eight public artifact DATA; no wheel/build acceptance."""
     root = Path(__file__).resolve().parents[3]
     files = {
         name.removeprefix("deploy/router/"): b"public source fixture"
@@ -1383,11 +1389,14 @@ def test_copy_census_includes_all_seven_binary_context_inputs(mutation: str) -> 
         "sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl": b"public bootstrap fixture",
         "sbox-bootstrap/source.json": b"public census fixture",
         "safe-box-wheels/safebox.lock": b"public lock fixture",
+        "core-builder-subsets.json": b"public generated subset fixture",
     }
     artifacts.update({f"safe-box-wheels/public_{i}.whl": bytes([i]) for i in range(4)})
     files.update(artifacts)
     if mutation == "missing_bootstrap":
         del files["sbox-bootstrap/source.json"]
+    elif mutation == "missing_core_subsets":
+        del files["core-builder-subsets.json"]
     elif mutation == "unmeasured_copy":
         files["Dockerfile"] += b"\nCOPY --chmod=0444 source.json /opt/unmeasured.json\n"
     if mutation != "none":
@@ -1401,6 +1410,9 @@ def test_copy_census_includes_all_seven_binary_context_inputs(mutation: str) -> 
         ),
         "/opt/sbox-bootstrap/source.json": checks.digest(artifacts["sbox-bootstrap/source.json"]),
         "/opt/wheels/safebox.lock": checks.digest(artifacts["safe-box-wheels/safebox.lock"]),
+        "/opt/sbox-bootstrap/core-builder-subsets.json": checks.digest(
+            artifacts["core-builder-subsets.json"]
+        ),
     }
     expected.update(
         {f"/opt/wheels/safebox/public_{i}.whl": checks.digest(bytes([i])) for i in range(4)}

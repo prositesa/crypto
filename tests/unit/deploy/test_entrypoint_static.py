@@ -119,7 +119,12 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "safe-box-wheels/",
         "safe-box-wheels/*.whl",
         "safe-box-wheels/safebox.lock",
+        "core-builder-subsets.json",
+        "sbox-bootstrap/",
+        "sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl",
+        "sbox-bootstrap/source.json",
     }
+    assert "sbox-bootstrap/*" in ignore
     wheel_copies = [
         shlex.split(line)
         for line in docker.splitlines()
@@ -207,7 +212,16 @@ def test_synthetic_actual_dash_fd3_is_fifo_and_child_env_is_clean(
     expected: bytes | None,
 ) -> None:
     entry = source("entrypoint.sh")
-    top = entry[: entry.index("# trader-vps entrypoint")]
+    # Synthetic fd3 transport DATA does not initialize a native role or IMAGE.
+    key_copy = (
+        "\nunset _trader_current _trader_next\n"
+        "_trader_current=${TRADER_VAULT_KEY-}\n"
+        "_trader_next=${TRADER_VAULT_KEY_NEXT-}\n"
+        "unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT\n"
+    )
+    assert entry.count(key_copy) == 1
+    start = entry.index(key_copy)
+    top = entry[start : start + len(key_copy)]
     begin = entry.index("for key_slot in current next; do")
     sanitize = entry[begin : entry.index("unset candidate", begin) + len("unset candidate")]
     first = entry.index("current=${_trader_current}\n")

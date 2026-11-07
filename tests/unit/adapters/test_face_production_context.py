@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.adapters.gate_face_support import (
     BYBIT,
     DEADLINE,
@@ -76,7 +77,9 @@ def stored_record(segment: ContractVenue, request: OrderRequest) -> DispatchReco
 
 @contextmanager
 def store(tmp_path: Path) -> Iterator[ExecutionStoreRuntime]:
-    runtime = ExecutionStoreRuntime(ManualClock(0, 0), journal_timeout_ms=500)
+    runtime = ExecutionStoreRuntime(
+        ManualClock(0, 0), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
     try:
         runtime.open_writer(
             core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True

@@ -11,6 +11,7 @@ import pytest
 
 from tests.unit.config.support import valid_bootstrap
 from tests.unit.config.test_brain_keys import BRAIN_DEFAULTS, BRAIN_UNSET
+from tests.unit.config.test_e11_control_keys import DEFAULTS as PHASE_5_CONTROL_DEFAULTS
 from tests.unit.config.test_execution_keys import DEFAULTS as PHASE_5_ENTRY_DEFAULTS
 from tests.unit.config.test_journal_keys import EXPECTED as PHASE_5_JOURNAL_DEFAULTS
 from tests.unit.config.test_kraken_keys import KR1_DEFAULTS
@@ -50,6 +51,9 @@ def settings() -> Settings:
 
 # name -> (expected default, decision it comes from)
 USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
+    "exec.report_wait_ms": (8000, "P5 E11, EX-03"),
+    "exec.gate.read_timeout_ms": (6000, "P5 AMENDMENT 5 section 6"),
+    "exec.gate.write_timeout_ms": (6000, "P5 AMENDMENT 5 section 6"),
     # RD-Q-17/18/19 resolution: GO LIVE at the lowest level, L1
     "sec.isolation.level": (IsolationLevel.L1, "RD-Q-17/18/19 resolution, SC-14.2"),
     # "Key model 2026-10-10": ONE key that keeps all its trading permissions (departure from SC-D03)
@@ -298,6 +302,7 @@ def test_every_registered_default_is_covered_by_a_decision_row() -> None:
     # Phase 5 tasks E2 and E5 (P5 plan: "move from deferred", EX-15/16/18/32/34, RD-Q-33): typed
     # in from the plan in test_execution_keys.py and test_journal_keys.py
     covered |= set(PHASE_5_ENTRY_DEFAULTS)
+    covered |= set(PHASE_5_CONTROL_DEFAULTS)  # P5 E11: independently typed original plan defaults.
     covered |= set(PHASE_5_JOURNAL_DEFAULTS)
     covered |= set(PHASE_5_PROTECTION_DEFAULTS)  # P5 E12: typed in in test_protection_keys.py
     covered |= set(PHASE_5_TOOL_DEFAULTS)  # P5 E14 (C-26): typed in in test_tool_keys.py

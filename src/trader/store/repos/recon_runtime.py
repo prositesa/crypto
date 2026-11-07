@@ -1331,7 +1331,9 @@ class NativeReconRepository:
         encoded = _native_algo_source_read_bytes(data)
         audit = AuditLog(writer, self._clock)
         audit.verify_new()
-        for action, payload in audit.rows_with_prefix("execution.native.algo.source_read"):
+        for action, payload in audit.rows_with_prefix("execution.native.algo."):
+            if not action.startswith("execution.native.algo.source_read"):
+                continue
             if action != "execution.native.algo.source_read":
                 raise RepositoryConflictError("RECON_ALGO_SOURCE_PREFIX_DAMAGED")
             previous = _native_algo_source_read_data(payload)

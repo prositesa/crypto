@@ -4,6 +4,8 @@ The seed is a declared fixture, never account/slot/Guard or exchange authority.
 """
 
 import asyncio
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
@@ -19,7 +21,9 @@ from tests.unit.execution import test_venue_models as venue_data
 from tests.unit.execution.test_reservations_handoff import clock_config, handoff_rig, live_world
 from tests.unit.marketdata.hubkit import LoggingTransport, VirtualWaiter
 from tests.unit.recon import test_compare as recon_data
+from tests.unit.risk.test_risk_aggregate import BYBIT_HOLDS_BTC
 from tests.unit.service.test_app import settings_at
+from tests.unit.sys.venues.mv21_support import make_world, staged_registry
 from trader.adapters.base.sbox_verbs import SboxGateReader
 from trader.adapters.binance import BinanceReadSettings
 from trader.adapters.binance.adapter import default_budgets
@@ -54,7 +58,7 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import empty_ledger
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.venue_models import ConfigKind, VenueBalance, VenuePosition, VenueResult
-from trader_domain.venues import InstrumentKey
+from trader_domain.venues import InstrumentKey, VenueId
 
 
 def test_real_clock_existing_native_restore_preserves_twenty_thousand_audit_rows(
@@ -405,3 +409,91 @@ def test_native_projection_bridge_refuses_unbound_pass_and_foreign_result(tmp_pa
 
         asyncio.run(scenario())
         assert current.durable.repository.financial_snapshot() == before
+
+
+@contextmanager
+def _actual_inputs_with_failed_registry_data(
+    tmp_path: Path, *, seeded: bool
+) -> Iterator[RuntimeInputs]:
+    """Real native root/input owners; registry transport/seed records are public DATA."""
+
+    native_path = tmp_path / "native-staged"
+    native_path.mkdir(mode=0o700)
+    with handoff_rig(native_path) as current:
+        clock = current.runtime.clock
+        assert type(clock) is ManualClock
+        data = make_world(clock=clock, seed={VenueId.BYBIT: BYBIT_HOLDS_BTC} if seeded else {})
+        registry = staged_registry(data, frozenset({RiskBook.LIVE, RiskBook.PAPER}))
+        registry.finalize({})  # Genuine failed connected venues; never borrowed fake lanes.
+        model = native_world(bind=False)
+        transport = ScriptedTransport(clock)
+        bundle = restore_durable_binance_clock_bundle(
+            settings=model.bundle._settings,
+            transport=transport,
+            clock=clock,
+            budgets=default_budgets(model.bundle._settings, clock),
+            store=current.runtime,
+        )
+        source = build_binance_market_source(bundle)
+        hub = MarketHub(
+            replace(
+                model.parts,
+                clock=clock,
+                transport=LoggingTransport(clock, []),
+                rest=bundle.metered_rest,
+                clock_service=bundle.service,
+                source_writer=source.writer,
+                waiter=VirtualWaiter(clock),
+            ),
+            model.config,
+        )
+        source.bind(hub)
+        inputs = RuntimeInputs(
+            settings_at(tmp_path / "configuration"),
+            current.runtime,
+            bundle,
+            source,
+            hub,
+            registry=registry,
+        )
+        try:
+            yield inputs
+        finally:
+            inputs.revoke()
+            asyncio.run(inputs.quiesce())
+            registry.close()
+
+
+def test_failed_connected_seed_exposure_is_not_lost_by_ready_bundle_iteration(
+    tmp_path: Path,
+) -> None:
+    with _actual_inputs_with_failed_registry_data(tmp_path, seeded=True) as inputs:
+        registry = inputs.registry
+        assert registry is not None
+        assert registry.bundles() == ()
+        assert (
+            registry.account_port(VenueId.BYBIT).account(RiskBook.LIVE, VenueId.BYBIT) is not None
+        )
+        assert inputs.non_flat() is True
+        assert inputs.last_protect_verified_ns() is None
+        assert inputs._native_sources == []
+
+
+def test_failed_unseeded_book_refuses_aggregate_increase_without_mutating_native_root(
+    tmp_path: Path,
+) -> None:
+    with _actual_inputs_with_failed_registry_data(tmp_path, seeded=False) as inputs:
+        registry = inputs.registry
+        assert registry is not None
+        finalization = registry.finalization
+        assert finalization is not None
+        assert any(RiskBook.LIVE in failure.unseeded for failure in finalization.failed.values())
+        before = inputs.financial.repository.financial_snapshot()
+        intent = live_world().intents[0]
+        with pytest.raises(
+            RuntimeInputsUnavailableError, match="NATIVE_UNSEEDED_BOOK_EXPOSURE_UNKNOWN"
+        ):
+            inputs.require_entry(intent)
+        assert inputs.intake.latest(intent) is None
+        assert inputs.non_flat() is None
+        assert inputs.financial.repository.financial_snapshot() == before

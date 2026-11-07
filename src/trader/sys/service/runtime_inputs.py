@@ -68,8 +68,8 @@ from trader.sys.service.sbox_channel import (
     NativeReadOpener,
 )
 from trader.sys.service.trade_wiring import StoreOccupiedInstruments
-from trader.sys.venues.registry import VenueRegistry
-from trader.sys.venues.start import ReconStartLane, VenueStart
+from trader.sys.venues.registry import RegistryPhase, VenueRegistry
+from trader.sys.venues.start import ReconStartLane, VenueStart, VenueStartPorts
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS, Clock
 from trader_domain.exchange_models import (
@@ -119,6 +119,7 @@ if TYPE_CHECKING:
     from trader.adapters.base.gate_face import GateFaceCore
     from trader.marketdata.session import MarketHub
     from trader.risk.inputs import LiveAuthorizationSource
+    from trader.sys.venues.registry import VenueFinisher
     from trader_domain.contract_family import ContractVenue
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.risk_inputs import GlobalQuality, OperatingFacts
@@ -983,7 +984,7 @@ class RuntimeInputs:
     result; it cannot replace missing inputs with an empty/healthy account.
     """
 
-    def __init__(  # noqa: PLR0913 -- Explicit service-owned read/registry/Guard collaborators.
+    def __init__(  # noqa: C901, PLR0913 -- Explicit native owner and staged/finalized lifetime checks remain together.
         self,
         settings: Settings,
         store: ExecutionStoreRuntime,
@@ -999,6 +1000,8 @@ class RuntimeInputs:
         operating: OperatingReader | None = None,
         authorization: LiveAuthorizationSource | None = None,
         startup: VenueStart | None = None,
+        staged_finishers: Mapping[VenueId, VenueFinisher] | None = None,
+        startup_ports: VenueStartPorts | None = None,
     ) -> None:
         if (
             type(settings) is not Settings
@@ -1052,6 +1055,21 @@ class RuntimeInputs:
             or startup._ports.clock is not store.clock
         ):
             raise ValueError("NATIVE_REGISTRY_STARTUP_OWNER_CHANGED")
+        if (staged_finishers is not None or startup_ports is not None) and (
+            registry is None
+            or registry.phase is not RegistryPhase.STAGED
+            or startup is not None
+            or staged_finishers is None
+            or type(startup_ports) is not VenueStartPorts
+            or startup_ports.clock is not store.clock
+            or set(staged_finishers) != set(registry.venues)
+            or any(not callable(finisher) for finisher in staged_finishers.values())
+        ):
+            raise ValueError("NATIVE_STAGED_STARTUP_BINDING_REQUIRED")
+        self._finishers = (
+            None if staged_finishers is None else MappingProxyType(dict(staged_finishers))
+        )
+        self._startup_ports = startup_ports
         self._startup = startup
         self._venues = MappingProxyType(dict(venues or {}))
         for venue, ports in self._venues.items():
@@ -1117,12 +1135,14 @@ class RuntimeInputs:
         self._projections[book] = source
         return source
 
-    def execution_inputs(  # noqa: C901, PLR0912 -- Distinct actual owner/face/registry refusals remain explicit.
+    def execution_inputs(  # noqa: C901, PLR0912, PLR0915 -- One finite native actor graph; preserve original owner checks together.
         self,
         *,
         scope: VenueScope | None = None,
         writes: VenueWrites | None = None,
         capabilities: NativeBinanceCapabilities | None = None,
+        scopes: tuple[tuple[VenueScope, VenueWrites, NativeBinanceCapabilities | None], ...]
+        | None = None,
     ) -> ExecutionInputs:
         """Construct the real per-scope ports in the existing native startup worker.
 
@@ -1132,102 +1152,153 @@ class RuntimeInputs:
         if self._closed:
             raise RuntimeInputsUnavailableError("RUNTIME_INPUT_OWNER_CLOSED")
         registry, startup = self.registry, self._startup
-        if registry is None or not self._venues or type(startup) is not VenueStart:
+        staged = (
+            type(registry) is VenueRegistry
+            and registry.phase is RegistryPhase.STAGED
+            and self._finishers is not None
+            and type(self._startup_ports) is VenueStartPorts
+        )
+        if registry is None or not self._venues or (not staged and type(startup) is not VenueStart):
             raise RuntimeInputsPendingError("NATIVE_ACCOUNT_READ_GUARD_REGISTRY_BINDINGS_REQUIRED")
-        if startup._registry is not registry or startup._ports.clock is not self.store.clock:
+        if startup is not None and (
+            startup._registry is not registry or startup._ports.clock is not self.store.clock
+        ):
             raise RuntimeInputsUnavailableError("NATIVE_REGISTRY_STARTUP_OWNER_CHANGED")
-        if scope is not None and type(scope) is not VenueScope:
-            raise TypeError("NATIVE_EXECUTION_SCOPE_REQUIRED")
-        if scope is None or writes is None:
-            raise RuntimeInputsPendingError("NATIVE_PER_LANE_EXECUTION_BINDING_REQUIRED")
-        if (
-            scope.book is not RiskBook.LIVE
-            or writes.scope != scope
-            or not registry.is_connected(scope.venue_id)
-        ):
-            raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_SCOPE_CHANGED")
-        metadata = self.registry_metadata.get(scope.venue_id)
-        if metadata is None or type(metadata.source) is not NativeImageRegistry:
-            raise RuntimeInputsUnavailableError("NATIVE_INSTALLED_REGISTRY_REQUIRED")
-        face: BinanceTradeFace | GateFaceCore
-        if type(writes) is BinanceTradeFace:
-            face = writes
-        elif type(writes) is BybitTradeFace or type(writes) is OkxTradeFace:
-            face = writes._core
+        scope_fields = 3
+        selected: tuple[tuple[VenueScope, VenueWrites, NativeBinanceCapabilities | None], ...]
+        if scopes is None:
+            if scope is None or writes is None:
+                raise RuntimeInputsPendingError("NATIVE_PER_LANE_EXECUTION_BINDING_REQUIRED")
+            selected = ((scope, writes, capabilities),)
         else:
-            raise RuntimeInputsUnavailableError("NATIVE_ORIGINAL_TRADE_FACE_REQUIRED")
-        if (
-            face._scope != scope
-            or face._registry is not metadata.source
-            or face._registry_pin != metadata.pin
-            or metadata.source.closed_now()
-        ):
-            raise RuntimeInputsUnavailableError("NATIVE_FACE_INSTALLED_REGISTRY_CHANGED")
-        if scope.venue_id is not VenueId.BINANCE:
-            raise RuntimeInputsPendingError("NATIVE_OTHER_VENUE_PLAN_SOURCE_REQUIRED")
-        if capabilities is None:
-            capabilities = NativeBinanceCapabilities(
+            if (
+                type(scopes) is not tuple
+                or not scopes
+                or scope is not None
+                or writes is not None
+                or capabilities is not None
+                or any(type(row) is not tuple or len(row) != scope_fields for row in scopes)
+                or len({row[0] for row in scopes}) != len(scopes)
+            ):
+                raise RuntimeInputsUnavailableError("NATIVE_FINITE_EXECUTION_SCOPES_REQUIRED")
+            selected = scopes
+        boot = read_boot_id()
+        records: NativeOrderRecords | None = None
+        prepared = []
+        for actor_scope, actor_writes, supplied_capabilities in selected:
+            actor_capabilities = supplied_capabilities
+            if type(actor_scope) is not VenueScope:
+                raise TypeError("NATIVE_EXECUTION_SCOPE_REQUIRED")
+            if (
+                actor_scope.book is not RiskBook.LIVE
+                or actor_writes.scope != actor_scope
+                or not registry.is_connected(actor_scope.venue_id)
+            ):
+                raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_SCOPE_CHANGED")
+            metadata = self.registry_metadata.get(actor_scope.venue_id)
+            if metadata is None or type(metadata.source) is not NativeImageRegistry:
+                raise RuntimeInputsUnavailableError("NATIVE_INSTALLED_REGISTRY_REQUIRED")
+            face: BinanceTradeFace | GateFaceCore
+            if type(actor_writes) is BinanceTradeFace:
+                face = actor_writes
+            elif type(actor_writes) is BybitTradeFace or type(actor_writes) is OkxTradeFace:
+                face = actor_writes._core
+            else:
+                raise RuntimeInputsUnavailableError("NATIVE_ORIGINAL_TRADE_FACE_REQUIRED")
+            if (
+                face._scope != actor_scope
+                or face._registry is not metadata.source
+                or face._registry_pin != metadata.pin
+                or metadata.source.closed_now()
+            ):
+                raise RuntimeInputsUnavailableError("NATIVE_FACE_INSTALLED_REGISTRY_CHANGED")
+            if actor_scope.venue_id is not VenueId.BINANCE:
+                raise RuntimeInputsPendingError("NATIVE_OTHER_VENUE_PLAN_SOURCE_REQUIRED")
+            if actor_capabilities is None:
+                actor_capabilities = NativeBinanceCapabilities(
+                    self.settings,
+                    self.bundle,
+                    self.source,
+                    self.hub,
+                    scope=actor_scope,
+                    registry=metadata,
+                )
+            if records is None:
+                records = NativeOrderRecords(
+                    self.settings, self.store, self.financial, actor_writes, boot_id=boot
+                )
+            occupancy = StoreOccupiedInstruments(
+                self._intents, self.financial, book_terms=self._terms.book_terms
+            )
+            plans = NativeMarketPlans(
                 self.settings,
                 self.bundle,
                 self.source,
                 self.hub,
-                scope=scope,
-                registry=metadata,
+                scope=actor_scope,
+                intake=self.intake,
+                capabilities=actor_capabilities,
+                guards=self._guards,
+                terms=self._terms,
             )
-        boot = read_boot_id()
-        records = NativeOrderRecords(
-            self.settings, self.store, self.financial, writes, boot_id=boot
-        )
-        occupancy = StoreOccupiedInstruments(
-            self._intents, self.financial, book_terms=self._terms.book_terms
-        )
-        plans = NativeMarketPlans(
-            self.settings,
-            self.bundle,
-            self.source,
-            self.hub,
-            scope=scope,
-            intake=self.intake,
-            capabilities=capabilities,
-            guards=self._guards,
-            terms=self._terms,
-        )
-        timing = ExecTiming(
-            recv_window_write_ms=_registered_int(self.settings, "exec.recv_window_write_ms"),
-            acceptance_margin_ms=_registered_int(self.settings, "exec.acceptance_margin_ms"),
-            gate_write_timeout_ms=_registered_int(self.settings, "exec.gate.write_timeout_ms"),
-            max_clock_uncertainty_ms=_registered_int(self.settings, "time.max_uncertainty_ms"),
-        )
-        rows = records._face._rows
-        if type(rows) is not tuple:
-            raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_ROWS_REQUIRED")
+            timing = ExecTiming(
+                recv_window_write_ms=_registered_int(self.settings, "exec.recv_window_write_ms"),
+                acceptance_margin_ms=_registered_int(self.settings, "exec.acceptance_margin_ms"),
+                gate_write_timeout_ms=_registered_int(self.settings, "exec.gate.write_timeout_ms"),
+                max_clock_uncertainty_ms=_registered_int(self.settings, "time.max_uncertainty_ms"),
+            )
+            rows = face._rows
+            if type(rows) is not tuple:
+                raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_ROWS_REQUIRED")
 
-        def build(native: OmsRuntime) -> ExecEngine:
+            prepared.append((actor_writes, rows, plans, occupancy, timing))
+        if records is None:
+            raise RuntimeInputsUnavailableError("NATIVE_FINITE_EXECUTION_SCOPES_REQUIRED")
+
+        def build(native: OmsRuntime) -> ExecEngine | tuple[ExecEngine, ...]:
             if (
                 self._closed
                 or native._store is not self.store
                 or native._financial is not self.financial
             ):
                 raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_OWNER_CHANGED")
-            return ExecEngine(
-                clock=self.store.clock,
-                journal=native._journal,
-                writes=writes,
-                rows=rows,
-                admission=self._admission,
-                plans=plans,
-                uncertainty=NativeClockUncertainty(self.bundle),
-                orders=records,
-                oms=native._oms,
-                outcomes=native._publication,
-                occupancy=occupancy,
-                intake=self.intake,
-                timing=timing,
-                boot_id=boot,
-                system=self.store.journal,
-            )
+            actors = []
+            for native_writes, rows, plans, occupancy, timing in prepared:
+                engine = ExecEngine(
+                    clock=self.store.clock,
+                    journal=native._journal,
+                    writes=native_writes,
+                    rows=rows,
+                    admission=self._admission,
+                    plans=plans,
+                    uncertainty=NativeClockUncertainty(self.bundle),
+                    orders=records,
+                    oms=native._oms,
+                    outcomes=native._publication,
+                    occupancy=occupancy,
+                    intake=self.intake,
+                    timing=timing,
+                    boot_id=boot,
+                    system=self.store.journal,
+                )
+
+                actors.append(engine)
+            return actors[0] if len(actors) == 1 else tuple(actors)
 
         return ExecutionInputs(self.financial, build)
+
+    def _retain_startup_source(self, source: NativeLocalStateSource) -> None:
+        """Capture a real allocation before its finisher can perform another fallible step."""
+        if (
+            self._closed
+            or type(source) is not NativeLocalStateSource
+            or source._store is not self.store
+            or source._financial is not self.financial
+            or source._clock is not self.store.clock
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_FINISHER_SOURCE_OWNER_CHANGED")
+        if not any(owned is source for owned in self._native_sources):
+            self._native_sources.append(source)
 
     async def start_execution(self, execution: AsyncOmsRuntime) -> None:
         """Bind the private actual Engine before native desks and aggregate recovery.
@@ -1256,8 +1327,32 @@ class RuntimeInputs:
 
     async def _start_execution(self, execution: AsyncOmsRuntime) -> None:  # noqa: C901, PLR0912 -- One actual per-venue source binds every captured segment desk before start.
         registry, startup = self.registry, self._startup
+        if type(registry) is VenueRegistry and registry.phase is RegistryPhase.STAGED:
+            if (
+                self._closed
+                or not execution._registration_closed
+                or not execution._engine_actors
+                or self._finishers is None
+                or type(self._startup_ports) is not VenueStartPorts
+            ):
+                raise RuntimeInputsUnavailableError("NATIVE_SEALED_STAGED_ACTORS_REQUIRED")
+            for engine in execution._engine_actors:
+                if (
+                    engine._admission is not self._admission
+                    or engine._intake is not self.intake
+                    or engine._clock is not self.store.clock
+                    or type(engine._orders) is not NativeOrderRecords
+                ):
+                    raise RuntimeInputsUnavailableError("NATIVE_STAGED_ACTOR_OWNER_CHANGED")
+                engine._orders.check_engine(engine)
+            registry.finalize(self._finishers)
+            if self._closed:
+                raise RuntimeInputsUnavailableError("NATIVE_STARTUP_REVOKED")
+            startup = VenueStart(registry, self._startup_ports)
+            self._startup = startup
         if type(registry) is not VenueRegistry or type(startup) is not VenueStart:
             raise RuntimeInputsUnavailableError("NATIVE_AGGREGATE_STARTUP_REQUIRED")
+        started_sources: list[NativeLocalStateSource] = []
         for bundle in registry.bundles():
             for lane in bundle.lanes.values():
                 if self._closed or type(lane) is not ReconStartLane:
@@ -1278,12 +1373,13 @@ class RuntimeInputs:
                     or not desks
                     or any(type(desk) is not ProtectionDesk for desk in desks)
                     or len({id(desk) for desk in desks}) != len(desks)
-                    or any(owned is source for owned in self._native_sources)
+                    or any(owned is source for owned in started_sources)
                 ):
                     raise RuntimeInputsUnavailableError("NATIVE_STARTUP_DESK_SET_CHANGED")
                 # Retain before the first potentially failing bind/await so a
                 # partially initialized native source cannot escape teardown.
-                self._native_sources.append(source)
+                self._retain_startup_source(source)
+                started_sources.append(source)
                 if bundle.accounts.venue is VenueId.BINANCE:
                     projection = lane._recon._projection
                     if (
@@ -1329,8 +1425,13 @@ class RuntimeInputs:
                 await source.quiesce()
             except BaseException as error:  # noqa: BLE001 -- Attempt each exact owned native source once.
                 failures.append(error)
+        interrupted = self._startup_error
         if failures:
+            if interrupted is not None and not isinstance(interrupted, Exception):
+                failures.insert(0, interrupted)
             raise BaseExceptionGroup("NATIVE_RECONCILIATION_RETIREMENT_UNCONFIRMED", failures)
+        if interrupted is not None and not isinstance(interrupted, Exception):
+            raise interrupted
 
     @property
     def reconciliation_retired(self) -> bool:
@@ -1342,12 +1443,13 @@ class RuntimeInputs:
     def non_flat(self) -> bool | None:
         """Fresh original registry projections only; never wait on a writer/read."""
         registry = self.registry
-        if self._closed or type(registry) is not VenueRegistry or not self._native_sources:
+        if self._closed or type(registry) is not VenueRegistry:
             return None
         unknown = False
-        for bundle in registry.bundles():
-            for book in bundle.books:
-                account = bundle.accounts.account(book, bundle.venue)
+        for venue in registry.venues:
+            port = registry.account_port(venue)
+            for book in registry.books(venue):
+                account = port.account(book, venue)
                 if account is None:
                     unknown = True
                 elif account.positions:
@@ -1392,6 +1494,11 @@ class RuntimeInputs:
         if intent.action not in NEW_TRADE_ACTIONS:
             return
         registry, startup = self.registry, self._startup
+        finalization = registry.finalization if type(registry) is VenueRegistry else None
+        if finalization is not None and any(
+            intent.book in failure.unseeded for failure in finalization.failed.values()
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_UNSEEDED_BOOK_EXPOSURE_UNKNOWN")
         if (
             self._closed
             or self.store._closed

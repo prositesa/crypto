@@ -81,6 +81,7 @@ if TYPE_CHECKING:
     from trader.adapters.binance.settings import BinanceReadSettings
     from trader.store.connection import WriterConnection
     from trader.store.migrate import SchemaFact
+    from trader.store.writer_thread import WriterThread
     from trader_domain.clock import Clock
     from trader_domain.market_models import StreamHost
     from trader_domain.stream_seam import StreamTransport
@@ -121,9 +122,8 @@ def restore_durable_binance_clock_bundle(
     parts = BinanceNativeClockParts(
         settings=settings, transport=transport, clock=clock, budgets=budgets
     )
-    owner = store.core_writer
 
-    def restore(writer: WriterConnection) -> DurableRiskPublication:
+    def restore(owner: WriterThread, writer: WriterConnection) -> DurableRiskPublication:
         if writer is not owner._writer or owner.clock is not clock:  # noqa: SLF001 -- Original actual owning callback.
             raise ValueError("NATIVE_CLOCK_WRITER_CHANGED")
         with writer.transaction():
@@ -143,7 +143,7 @@ def restore_durable_binance_clock_bundle(
 
     # The retained startup worker observes the original same Writer callback to
     # physical completion; product read/write waits are not altered.
-    financial = owner.call(restore)
+    financial = store.startup_call(restore)
     return DurableBinanceClockBundle(parts=parts, financial=financial)
 
 

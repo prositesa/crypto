@@ -22,7 +22,7 @@ from tests.unit.config.support import row
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.service.test_execution_store import configured
 from tests.unit.service.test_server import FakePublicHub, health
-from trader.admin.api.api import AdminApi
+from trader.admin.api.api import AdminApi, AdminApiError
 from trader.config import build_settings
 from trader.config.keys import PHASE_5_JOURNAL_KEYS
 from trader.config.settings import Settings
@@ -926,4 +926,159 @@ def test_post_open_held_parent_close_fault_retains_actual_safety_owner_for_retir
     try:
         asyncio.run(case())
     finally:
+        store.close()
+
+
+@pytest.mark.parametrize("existing", [False, True])
+def test_controls_replace_one_actual_native_snapshot_and_keep_authority_identity(  # noqa: PLR0915 -- One actual native owner/snapshot replacement and physical retirement schedule.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, existing: bool
+) -> None:
+    """Native ownership is real; empty effect ports prove no invented capability."""
+    settings = native_admin_settings(tmp_path)
+    store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    store.open_writer(
+        core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+    )
+    directory = tmp_path / "controls-emergency-DATA"
+    directory.mkdir(mode=0o700)
+    monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", directory)
+    if existing:
+        SafetyRuntime.provision_fresh(settings, store, directory).close()
+    else:
+        directory.rmdir()
+    bootstrap = ProductionExecutionBootstrap(settings, store)
+    factory = composition.AdminServerFactory(store, settings=settings, bootstrap=bootstrap)
+
+    async def case() -> None:
+        factory.bind_lifetime(asyncio.Event())
+        server = factory(
+            FakePublicHub(),
+            health,
+            path=tmp_path / "controls.sock",
+            socket_gid=os.getgid(),
+            allowed_uids=frozenset({0, 1002, 1003}),
+        )
+        lifetime = factory._lifetime
+        assert type(lifetime) is composition._AdminLifetime
+        try:
+            await asyncio.shield(lifetime._startup)
+            original = current_admin(lifetime)
+            assert type(original) is AdminApi
+            if existing:
+                authority = await factory.require_execution_authority(bootstrap)
+                assert lifetime._safety is not None
+                assert authority is lifetime._safety.authority
+            else:
+                with pytest.raises(
+                    RuntimeInputsPendingError, match="NATIVE_SAFETY_OWNER_UNAVAILABLE"
+                ):
+                    await factory.require_execution_authority(bootstrap)
+            await factory.bind_controls(bootstrap, composition.AdminControls())
+            replacement = current_admin(lifetime)
+            assert type(replacement) is AdminApi
+            assert replacement is not original
+            assert original._ports.desk is None
+            assert replacement._ports.desk is None
+            assert replacement._ports.recon is None
+            assert isinstance(await lifetime.handle(1002, orders()), ReadReply)
+            with pytest.raises(AdminApiError, match="ADMIN_CONTROLS_ALREADY_BOUND"):
+                await factory.bind_controls(bootstrap, composition.AdminControls())
+            await factory.reap()
+            assert current_admin(lifetime) is None
+            assert all(job.physical_reaped for job in lifetime._jobs)
+            assert not store.core_writer.closed
+        finally:
+            await server.close()
+            await factory.reap()
+            await bootstrap.reap()
+
+    try:
+        asyncio.run(case())
+    finally:
+        store.close()
+
+
+@pytest.mark.parametrize("withdraw", [False, True])
+def test_control_recomposition_cancellation_never_publishes_late_snapshot(  # noqa: PLR0915 -- One real blocked Writer, cancelled observer and physical retirement schedule.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, withdraw: bool
+) -> None:
+    monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", tmp_path / "late-controls-absent-DATA")
+    settings = native_admin_settings(tmp_path)
+    store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    store.open_writer(
+        core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+    )
+    owner = store.core_writer
+    entered, release = Event(), Event()
+    failures: list[BaseException] = []
+    wait_s = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+
+    def hold_writer() -> None:
+        try:
+
+            def hold(_writer: object) -> None:
+                entered.set()
+                assert release.wait(wait_s)
+
+            owner.call(hold, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        except BaseException as error:  # noqa: BLE001 -- Retain the actual test worker failure.
+            failures.append(error)
+
+    holder = Thread(target=hold_writer)
+    bootstrap = ProductionExecutionBootstrap(settings, store)
+    factory = composition.AdminServerFactory(store, settings=settings, bootstrap=bootstrap)
+
+    async def case() -> None:
+        factory.bind_lifetime(asyncio.Event())
+        server = factory(
+            FakePublicHub(),
+            health,
+            path=tmp_path / "late-controls.sock",
+            socket_gid=os.getgid(),
+            allowed_uids=frozenset({0, 1002, 1003}),
+        )
+        lifetime = factory._lifetime
+        assert type(lifetime) is composition._AdminLifetime
+        try:
+            await asyncio.shield(lifetime._startup)
+            original = current_admin(lifetime)
+            assert type(original) is AdminApi
+            holder.start()
+            assert await asyncio.to_thread(entered.wait, wait_s)
+            previous = len(lifetime._jobs)
+            bind = asyncio.create_task(
+                factory.bind_controls(bootstrap, composition.AdminControls())
+            )
+            for _ in range(32):
+                await asyncio.sleep(0)
+            assert len(lifetime._jobs) == previous + 1
+            assert lifetime._jobs[-1].pending
+            assert current_admin(lifetime) is original
+            if withdraw:
+                lifetime.integrity_failed("orders.list")
+                assert current_admin(lifetime) is None
+            bind.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await bind
+            assert not lifetime._jobs[-1].physical_reaped
+            release.set()
+            await factory.reap()
+            assert current_admin(lifetime) is None
+            assert all(job.physical_reaped for job in lifetime._jobs)
+            assert not owner.closed
+        finally:
+            release.set()
+            await server.close()
+            await factory.reap()
+            await bootstrap.reap()
+            await asyncio.to_thread(holder.join, wait_s)
+
+    try:
+        asyncio.run(case())
+        assert not holder.is_alive()
+        assert not failures
+    finally:
+        release.set()
+        if holder.ident is not None:
+            holder.join(wait_s)
         store.close()

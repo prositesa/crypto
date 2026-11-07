@@ -8,20 +8,29 @@ native DurableRiskPublication of this same Store, when their owners pass them in
 """
 
 import asyncio
+import inspect
 import os
 from collections.abc import Callable
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from trader.admin.api.api import AdminApi, AdminPorts
+from trader.admin.api.api import (
+    AdminApi,
+    AdminApiError,
+    AdminPorts,
+    LimitsWriter,
+    ReconResolver,
+    RiskResumer,
+)
 from trader.config.settings import Settings
 from trader.execution.ejournal import StateDirectory
 from trader.risk.inputs import ceiling_bound_limit_keys
 from trader.store.errors import StoreError
 from trader.store.migrate import MigrationError
 from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.control.actions import ControlDesk
 from trader.sys.control.authority import AuthorityState, VoidReason
 from trader.sys.service.admin_reads import IntegrityObserver, StoreAdminReads
 from trader.sys.service.admin_wiring import StoreControlAudit
@@ -48,16 +57,67 @@ if TYPE_CHECKING:
     from trader.store.writer_thread import WriterThread
 
 
+def _async_method(port: object, name: str) -> bool:
+    return inspect.iscoroutinefunction(getattr(port, name, None))
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AdminControls:
+    """The actual owners of the E17 effect verbs, passed in by their composition root.
+
+    Carrying them grants nothing: AdminApi keeps the peer matrix, the safe-box moves
+    (EDIT_ON_SAFE_BOX_PAGE), audit-first and EFFECT_BUDGET_NS. A None field keeps its verbs
+    UNAVAILABLE with no audit row. Nothing here builds a desk, resumer, limits writer,
+    reconciliation resolver or run id.
+    """
+
+    desk: ControlDesk | None = None
+    resumer: RiskResumer | None = None
+    limits: LimitsWriter | None = None
+    recon: ReconResolver | None = None
+    run_id: Callable[[], str] | None = None
+
+    def __post_init__(self) -> None:
+        if self.desk is not None and type(self.desk) is not ControlDesk:
+            raise AdminApiError("ADMIN_CONTROL_DESK_EXACT_REQUIRED")
+        if self.resumer is not None and not _async_method(self.resumer, "resume_human"):
+            raise AdminApiError("ADMIN_CONTROL_RESUMER_PORT_REQUIRED")
+        if self.limits is not None and not _async_method(self.limits, "set_limit"):
+            raise AdminApiError("ADMIN_CONTROL_LIMITS_PORT_REQUIRED")
+        if self.recon is not None and (
+            not callable(getattr(self.recon, "resolve", None))
+            or _async_method(self.recon, "resolve")
+        ):
+            # AdminApi calls recon.resolve synchronously.
+            raise AdminApiError("ADMIN_CONTROL_RECON_PORT_REQUIRED")
+        if self.run_id is not None and not callable(self.run_id):
+            raise AdminApiError("ADMIN_CONTROL_RUN_ID_CALLABLE_REQUIRED")
+
+
 def compose_admin(
     store: ExecutionStoreRuntime,
     *,
     authority: AuthorityState | None = None,
     publication: DurableRiskPublication | None = None,
     integrity: IntegrityObserver | None = None,
+    controls: AdminControls | None = None,
 ) -> AdminApi:
-    """Compose only after open_writer; no LVA/run id or effect port is fabricated."""
+    """Compose only after open_writer; no LVA/run id or effect port is fabricated.
+
+    ``controls`` carries the actual effect owners; a desk must void the SAME AuthorityState
+    that live.status reads, so it needs ``authority`` and must have been built on it.
+    """
     if type(store) is not ExecutionStoreRuntime:
         raise ValueError("Admin composition needs the actual execution Store runtime")
+    if controls is not None and type(controls) is not AdminControls:
+        raise ValueError("Admin composition needs exact AdminControls")
+    if (
+        controls is not None
+        and controls.desk is not None
+        # Identity read of the desk's own AuthorityState; nothing is changed.
+        and (authority is None or controls.desk.authority is not authority)
+    ):
+        raise AdminApiError("ADMIN_DESK_AUTHORITY_MISMATCH")
     owner = store.core_writer
     risk = None if publication is None else NativeRiskReads(store, publication)
     return AdminApi(
@@ -70,11 +130,11 @@ def compose_admin(
                 integrity=integrity,
             ),
             audit=StoreControlAudit(owner, timeout_ms=store.journal_timeout_ms),
-            desk=None,
-            resumer=None,
-            limits=None,
-            recon=None,
-            run_id=None,
+            desk=None if controls is None else controls.desk,
+            resumer=None if controls is None else controls.resumer,
+            limits=None if controls is None else controls.limits,
+            recon=None if controls is None else controls.recon,
+            run_id=None if controls is None else controls.run_id,
             safebox_keys=ceiling_bound_limit_keys(),
             mono_ns=store.clock.monotonic_ns,
         )
@@ -111,6 +171,7 @@ class _AdminLifetime:
         self._clock = store.clock
         self._writer: WriterThread | None = None
         self._bootstrap, self._halted = bootstrap, halted
+        self._controls: AdminControls | None = None
         self._api: AdminApi | None = None
         self._publication: DurableRiskPublication | None = None
         self._safety: _SafetySnapshot | None = None
@@ -239,6 +300,54 @@ class _AdminLifetime:
             raise RuntimeInputsPendingError("NATIVE_SAFETY_OWNER_UNAVAILABLE")
         return snapshot.owner
 
+    async def require_execution_authority(self) -> AuthorityState:
+        """Borrow only the authority captured by this lifetime's original worker."""
+        await asyncio.shield(self._startup)
+        if not self._current():
+            raise SafetyLifetimeRevokedError("ADMIN_SAFETY_LIFETIME_REVOKED")
+        snapshot = self._safety
+        if snapshot is None:
+            raise RuntimeInputsPendingError("NATIVE_SAFETY_OWNER_UNAVAILABLE")
+        return snapshot.authority
+
+    async def bind_controls(self, controls: AdminControls) -> None:
+        """Replace one complete snapshot, only while its native owners remain current."""
+        if type(controls) is not AdminControls:
+            raise ValueError("Admin lifetime needs exact AdminControls")
+        if self._controls is not None:
+            raise AdminApiError("ADMIN_CONTROLS_ALREADY_BOUND")
+        self._controls = controls
+        await asyncio.shield(self._startup)
+        if not self._current():
+            raise SafetyLifetimeRevokedError("ADMIN_SAFETY_LIFETIME_REVOKED")
+        snapshot = self._safety
+        authority = None if snapshot is None else snapshot.authority
+        desk = controls.desk
+        if desk is not None:
+            if authority is None:
+                controls = replace(controls, desk=None)
+            elif desk.authority is not authority:
+                raise AdminApiError("ADMIN_DESK_AUTHORITY_MISMATCH")
+        publication = self._publication
+
+        def recompose() -> AdminApi:
+            return compose_admin(
+                self._store,
+                authority=authority,
+                publication=publication,
+                integrity=self.integrity_failed,
+                controls=controls,
+            )
+
+        api = await self._native(recompose)
+        if type(api) is not AdminApi:
+            raise TypeError("ADMIN_NATIVE_SNAPSHOT_REQUIRED")
+        if not self._current() or self._safety is not snapshot:
+            return
+        if snapshot is not None:
+            self._safety = _SafetySnapshot(snapshot.owner, snapshot.authority, api)
+        self._api = api
+
     def integrity_failed(self, verb: str) -> None:
         # Called by the original read verifier, on this service loop. This is
         # immediate restrictive withdrawal, NOT durable void or physical reap.
@@ -343,6 +452,7 @@ class AdminServerFactory:
         self._bootstrap = bootstrap
         self._halted: asyncio.Event | None = None
         self._lifetime: _AdminLifetime | None = None
+        self._controls_bound = False
 
     def bind_lifetime(self, halted: asyncio.Event) -> None:
         if self._bootstrap is None or self._halted is not None or type(halted) is not asyncio.Event:
@@ -356,6 +466,25 @@ class AdminServerFactory:
         if self._bootstrap is not bootstrap or self._lifetime is None:
             raise TypeError("ADMIN_EXECUTION_LIFETIME_CHANGED")
         return await self._lifetime.require_execution_safety()
+
+    async def require_execution_authority(
+        self, bootstrap: ProductionExecutionBootstrap
+    ) -> AuthorityState:
+        if self._bootstrap is not bootstrap or self._lifetime is None:
+            raise TypeError("ADMIN_EXECUTION_LIFETIME_CHANGED")
+        return await self._lifetime.require_execution_authority()
+
+    async def bind_controls(
+        self, bootstrap: ProductionExecutionBootstrap, controls: AdminControls
+    ) -> None:
+        if type(controls) is not AdminControls:
+            raise ValueError("Admin server factory needs exact AdminControls")
+        if self._bootstrap is not bootstrap or self._lifetime is None:
+            raise TypeError("ADMIN_EXECUTION_LIFETIME_CHANGED")
+        if self._controls_bound:
+            raise AdminApiError("ADMIN_CONTROLS_ALREADY_BOUND")
+        self._controls_bound = True
+        await self._lifetime.bind_controls(controls)
 
     async def reap(self) -> None:
         if self._lifetime is not None:

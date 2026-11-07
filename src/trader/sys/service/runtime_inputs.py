@@ -101,6 +101,7 @@ from trader_domain.risk_inputs import (
 )
 from trader_domain.risk_intent import NEW_TRADE_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_limits import LIMIT_KEYS, LimitSetStatus, RiskLimitSet
+from trader_domain.risk_money import LiquidationStatus
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
 from trader_domain.venue_models import (
     OrderRequest,
@@ -163,6 +164,8 @@ def _origin_json[T](model: type[T], value: T) -> str:
 
 
 _INTAKE_LATEST = IntentIntake.latest
+_RISK_EVALUATE = RiskEngine.evaluate
+_RISK_RECHECK = RiskEngine.recheck
 
 
 class NativeMarketPlans(PlanInputs):
@@ -225,6 +228,8 @@ class NativeMarketPlans(PlanInputs):
             self._intake._risk_gate is not self._risk
             or self._risk._repository is not self._bundle.repository
             or self._risk._source is not self._risk_source
+            or getattr(self._risk.evaluate, "__func__", None) is not _RISK_EVALUATE
+            or getattr(self._risk.recheck, "__func__", None) is not _RISK_RECHECK
             or getattr(self._intake.latest, "__func__", None) is not _INTAKE_LATEST
         ):
             return None
@@ -243,6 +248,7 @@ class NativeMarketPlans(PlanInputs):
         verdict = held.answer.verdict
         if (
             type(verdict) is not RiskVerdict
+            or verdict.dry_run
             or RiskVerdict.from_record(verdict.to_record()).verdict_hash != approved.verdict_hash
         ):
             return None
@@ -336,6 +342,14 @@ class NativeMarketPlans(PlanInputs):
             reference_price=mark.mark,
             mark_price=mark.mark,
             liquidation_price=held.answer.verdict.liq_price_estimate,
+            # Only the original owned approved risk path reaches this point.
+            # Every accepted _Sized uses _liquidation: PRICE has a price, NONE
+            # has none; failures/immediate estimates cannot retain approval.
+            liquidation_status=(
+                LiquidationStatus.NONE
+                if held.answer.verdict.liq_price_estimate is None
+                else LiquidationStatus.PRICE
+            ),
             best_opposite=top.ask if approved.side is Side.BUY else top.bid,
             max_slippage_bps=cap,
             now_utc_ns=now,

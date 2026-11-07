@@ -289,7 +289,9 @@ def test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline(
         asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("replacement", ["approval-copy", "result-after-await", "risk-owner"])
+@pytest.mark.parametrize(
+    "replacement", ["approval-copy", "result-after-await", "risk-owner", "risk-method"]
+)
 def test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, replacement: str
 ) -> None:
@@ -318,6 +320,7 @@ def test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data(
                 )
                 assert plans._held_result(approved) is held
                 assert held.answer.verdict.verdict_hash == approved.verdict_hash
+                assert held.answer.verdict.dry_run is False
                 original = intake._records[approved.intent_id]
                 calls: list[int] = []
 
@@ -343,6 +346,8 @@ def test_plan_original_held_result_cannot_be_borrowed_by_equal_or_replaced_data(
                         HandoffSource(current.world, source._bundle.repository),
                         release_sha256=RELEASE,
                     )
+                elif replacement == "risk-method":
+                    monkeypatch.setattr(plans._risk, "evaluate", plans._risk.recheck)
                 deadline = clock.monotonic_ns() + 5_000_000_000
                 before = source._bundle.repository.financial_snapshot()
                 assert (

@@ -405,3 +405,8 @@ Commit what is finished, update the board and the "Now" section of `docs/HANDOFF
 - Source ports preserve the current target mutation catalogue. Transfer only explicitly leased source-related rows; compare every other row to the target before execution. An old whole-file match is not permission to overwrite another owner's updated anchors.
 
 - Mutation witnesses must reach the actual current invariant and pytest phase. Preserve redundant guards when proving a single guard, or explicitly mutate all guards of the same claimed invariant with an AST inverse. Keep native construction inside the witness call when schema admission is an oracle; never count setup failures as call-phase kills.
+
+  (58) Optional enrichment cannot revoke independently authenticated primary DATA. Native operation
+  variants must join the actual issued work, backend and physical owner before effects; a guard on a sibling
+  variant is not coverage. Keep actual no-effect and healthy-owner controls, with functional database waits
+  explicit; separate production-default deadline failures from those functional results.

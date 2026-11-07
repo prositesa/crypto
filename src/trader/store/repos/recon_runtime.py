@@ -1528,6 +1528,16 @@ class NativeReconRepository:
                         or type(marker["position_absence_effects"]) is not list
                     ):
                         raise RepositoryConflictError("RECON_ALGO_FINALIZED_MARKER_CHANGED")
+                    if (
+                        type(data) is NativeAlgoChainCheckpoint
+                        and writer.query(
+                            "SELECT seq FROM audit_log WHERE action=? "
+                            "AND seq>? ORDER BY seq LIMIT 1",
+                            ("reconciliation.native.full_pass", data.source_read_sequence),
+                        )
+                        != markers
+                    ):
+                        raise RepositoryConflictError("RECON_ALGO_CHAIN_SOURCE_INTERVAL_CHANGED")
                     if data.image.book is book and data.image.venue_id is venue_id:
                         found.append(NativeAlgoPending(key, data, sequence, markers[0][0]))
                 self._check()

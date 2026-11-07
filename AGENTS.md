@@ -357,6 +357,10 @@ they stay where Claude Code keeps them and on claude.ai.
   retirement assertion; it never relaxes product guards or counts as native role, permission or process proof.
   When a composite DATA fixture changes book or scope, rebuild its paired scoped facts through the
   original closed validators too. A new LIVE label on synthetic facts never promotes them to native evidence.
+  (57) When replay joins two durable facts to one physical FULL, compare their exact authenticated
+  subsequent marker sequences. Equal pass hashes and financial roots can recur across distinct
+  transactions; they never prove one interval. Keep an actual same-FULL positive beside the separate-FULL
+  causal refusal, with every original audit, owner and outbox check unchanged.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

@@ -1,0 +1,22 @@
+{
+  "status": "PROPOSAL_ONLY/NO_RUNTIME_INPUTS_EDIT/NATIVE_UNRUN",
+  "owner": "Root/E11 six-file lease; no Source successor edit",
+  "source_hashes": {
+    "src/trader/sys/service/runtime_inputs.py": "47d8cd03b0b7cdc97b5f64ba8ae9840d71eaf8a9c4ec01895ef871c04a59e465",
+    "src/trader/execution/engine.py": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+    "src/trader/sys/service/order_records.py": "fd4f153a96f0a2f5ce00248162e5db2e0ca76491a2fac067346f02ee2c1dba33",
+    "src/trader/sys/service/oms_runtime.py": "d37b3dd3c26f6806b394304370ca593624c8843d05e92c1d516d3e1bbc9bf329"
+  },
+  "measured_gap": "RuntimeInputs._start_execution binds then starts each Source before VenueStart.run, has no resume_system call. Original ExecEngine._resume_system refuses _submitted and NativeOrderRecords.owns_recovery needs actual AsyncOmsRuntime._users task/actor. No post-hoc resume is valid.",
+  "bounded_delta": [
+    "Before FIRST source.start or VenueStart.run, require actual sealed execution._registration_closed, native borrowed Store/financial/settings ownership; exact engine_scopes actor set equals registry bundle/lane book/segment reader scope union; no unscoped singleton fallback.",
+    "For every sorted (venue_id,book,segment) actual registered actor, verify actual ExecEngine/system=original Store.journal, native journal/clock/order_records and bound native methods; _submitted must still be false.",
+    "Invoke ORIGINAL await actor.resume_system() on the actual retained RuntimeInputs._starting task. Its original enter_system/leave registers this very Task+actor in AsyncOmsRuntime._users; do NOT inject user ownership or a caller-ready proof. NativeOrderRecords.owns_recovery then applies original exact scope to every SYSTEM key.",
+    "Strongly retain immutable original returned SystemReport tuples per actual actor/scope on RuntimeInputs before any Source starts; retain NOT_SENT and UNKNOWN_OUTCOME reports/real journal references as original obligations, no sends/resends. They are DATA not healthy/readiness flags.",
+    "Source captures that exact actual retained owner/actor/report lineage at startup, alongside original native Desk/SYSTEM journal. Require it unchanged before deferred external effect consumption. No reports or failure => Source keeps external effect debt held.",
+    "No replay after first _submitted/write. Failure/cancel observer retains the actual _starting task and raw original failure; Source.start and VenueStart.run cannot proceed, normal teardown still retires real native work.",
+    "Original resume_system calls native synchronous journal.never_sent for CREATED and scans journal; callgraph is measured, no startup latency/whole gate claim or guessed timeout/offload fix is proposed. E11 owns any required native callback/resource qualification under existing lease."
+  ],
+  "preserved": "Original SOURCE/FULL marker5fields, original CURRENT input/actor/boot/grant/journal semantics, no Core CEX writes, no new request ID/TTL/deadline/renew/replay, no LIVE permission",
+  "next": "Root/E11 approve exact startup ownership/fields +original result consumer, release/implement there; successor continues actual Source/Store FULL completion independently; external effect recovery held."
+}

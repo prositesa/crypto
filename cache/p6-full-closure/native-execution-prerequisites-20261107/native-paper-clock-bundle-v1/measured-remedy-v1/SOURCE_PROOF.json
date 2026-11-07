@@ -1,0 +1,66 @@
+{
+  "status": "SOURCE_WIP_MEASURED_REMEDY_REVIEW_OPEN_NATIVE13_UNRUN",
+  "source_before": "8909860ca8c2401ad9b1a799443388cb844b26a1",
+  "files": {
+    "src/trader/sys/service/paper_clock.py": "5a021bd112618690918702f944b7db216a794affcd75f924f58a55f01822c884",
+    "tests/unit/service/test_paper_clock.py": "32a7ddc72741615f3e0114670eb47a33b7bf9b417c9c28aba3132ecadc86b68e"
+  },
+  "measured_before_causes": {
+    "path": ".cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-clock-bundle-v1\\causal-measurements-v2\\CAUSES.json",
+    "sha256": "6843f330b51b4ea0147e697454d3c0b907c992463c24d3e5d735ceb58fbab85f",
+    "scope": "isolated stdlib process-loop causality +exact pure predicate/helper AST; NOT actual native owner/Store acceptance"
+  },
+  "source_fix": "actual owned task catches BaseException as private value/error outcome after original finally; transports SAME process interrupt to original observer after attempted truthful withdrawal+quiescence, retains cleanup debt; pinned immutable original runtime/service/reader/controller function references, not fresh mutable class comparisons; same Settings reused once in two-runtime fixture",
+  "controls": [
+    {
+      "selector": "tests/unit/service/test_paper_clock.py::test_original_started_owner_and_fresh_unsigned_probe_preserve_financial_root",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_clock.py::test_retained_reader_and_service_are_revoked_when_bundle_closes",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_clock.py::test_another_real_runtime_cannot_borrow_foreign_parts_clock",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_clock.py::test_replacing_observed_runtime_result_with_another_real_repository_is_refused",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_clock.py::test_class_replacement_cannot_define_its_own_original_runtime_method",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_clock.py::test_callback_shaped_runtime_method_cannot_replace_original_lifetime_proof",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_clock.py::test_cancelled_probe_retains_actual_send_and_cannot_resurrect_invalidated_clock",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_clock.py::test_calibration_cancellation_waits_for_actual_original_session_close",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_clock.py::test_failed_original_session_close_is_not_reported_as_physical_retirement",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_paper_clock.py::test_native_process_interrupt_reaches_original_observer_after_actual_cleanup",
+      "literal_cases": 4
+    }
+  ],
+  "native_cases": 13,
+  "original_eight_tests": "7 whole AST exact, one exact after inverse of only duplicate Settings construction repair; all old assertions unchanged",
+  "original_algorithms": "raw service still inherits every original clock algorithm and only overrides session opener; no estimator/Store/Writer/financial algorithm move or copy",
+  "statics": "current exact two-file Ruff/format/strict mypy GREEN from tool; no product/test/source change after those checks",
+  "import_graph": "prior actual-task32GREEN reused; nonstdlib product imports/architecture edges unchanged, stdlib MappingProxyType/cast only added",
+  "preserved_failures": [
+    "Original890 reviewOPEN3 and causal v1 disproved preparation expectation retained",
+    "Initial remedy source/test Ruff draft10 style findings corrected before native/commit; no gate followed failures"
+  ],
+  "acceptance": "SOURCE ONLY; native13/parent65/market graph/S9/config-fees/prepared/factory/train/full/router/review/deploy/phase remain OPEN"
+}

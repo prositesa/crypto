@@ -1,0 +1,45 @@
+{
+  "status": "SOURCE_FOUNDATION_ONLY/NATIVE6UNRUN/UNWIRED",
+  "base": "74d1003f4dd80f5783363e80476016f69304737e",
+  "head": "a2d888f22e1d1c1d170a709ef98b6d7af70c3b1f",
+  "owner": "/root/recon_takeover",
+  "files": {
+    "src/trader/execution/protection.py": "3db16db62234d879d827c62aa3cbd37af07501abb1ac899be96f2f8cc9f8458c",
+    "tests/unit/service/test_native_recon_algo_receiver.py": "d1abe387571d96ccca5f9b07621fbe07e79f39e4b0c8f37e0241900a0abc0edb"
+  },
+  "added_methods": [
+    "_abort_native_recon_algo",
+    "_check_native_recon_algo",
+    "_install_native_recon_algo",
+    "_prepare_native_recon_algo"
+  ],
+  "original_desk_methods_exact_after_single_new_init_field_inverse": 48,
+  "original_global_functions_and_other_classes_exact": true,
+  "new_selectors": [
+    "tests/unit/service/test_native_recon_algo_receiver.py::test_original_desk_stages_same_reducer_tuple_without_mutating_complete_cover",
+    "tests/unit/service/test_native_recon_algo_receiver.py::test_cancelled_observer_cannot_release_actual_preparation_task_cover_lock",
+    "tests/unit/service/test_native_recon_algo_receiver.py::test_memory_checkpoint_data_cannot_authenticate_postcommit_cover_installation",
+    "tests/unit/service/test_native_recon_algo_receiver.py::test_actual_preparation_refuses_foreign_binding_or_changed_complete_data"
+  ],
+  "nodes_unrun": 6,
+  "data_test_limit": "Original Desk/ExecEngine/SimExchange and actual asyncio lock/task; explicitly memory-only checkpoint DATA is NOT actual native Source, Store, FULL pass, COMMIT or exchange/LIVE authority",
+  "statics": "ruff/check/format/strictmypy2 exit0;32 task-source import contracts kept/0broken",
+  "source_store_execution_unchanged_from_base": true,
+  "native_source_full_algo_refusal": "retained exact, not activated",
+  "initial_statics": "I001/format, PLR2004 fixed with exact tuple-shape constant; narrow TRY301 cleanup rationale, return out of try, private native owner SLF001 rationale; no native before correction",
+  "ownership": "Root approved bounded API, PR153 frozen Root release and PR149 UID inherited overlap explicit no-active-writer release before claim74d; no shared infrastructure edit",
+  "remaining": "Actual Source original sidecar capture/completionTask/Full pending images+effect references/true receipt validation+loop install/effect debt recovery/existing concrete opaque child reader; all Source/phase OPEN",
+  "no_causal_fix": "QUERY early-history OPEN1 and absence fence unchanged; causal11+6 nativeUNRUN until Root exactclean pre-gate/current-parent remedies and affected-leg release",
+  "next": "Continue same branch/source tasks; no new worktree/memory, no fullgate/native outside Root release",
+  "mandatory_default_pregate": {
+    "head": "a2d888f22e1d1c1d170a709ef98b6d7af70c3b1f",
+    "status": "RED",
+    "exit": 1,
+    "log": "PRE_GATE.log",
+    "scope": "437changed/415py merge-base d237cb335",
+    "unique_unowned_blockers": 10,
+    "native_dispatch": 0,
+    "no_own_source_error": "All listed errors outside released source; no source readiness implied"
+  },
+  "current_handoff_head": "b95e8b3a6a93725f9f56a744ca4f0c3fc4fea7c7"
+}

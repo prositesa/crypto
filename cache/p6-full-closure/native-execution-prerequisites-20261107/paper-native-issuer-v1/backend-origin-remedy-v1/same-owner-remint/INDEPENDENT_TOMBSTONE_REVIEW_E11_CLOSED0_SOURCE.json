@@ -1,0 +1,43 @@
+{
+  "utc": "2026-11-07T18:17:22.848995+00:00",
+  "kind": "SAME_BATCH_NONAUTHOR_FIXED_DELTA_SOURCE_REVIEW",
+  "head": "f1d34c0b6e1a7f74a5f9023a36fa4939ed4d618e",
+  "base": "78bf367ebf8597416d5031a0f4541a4958b68f75",
+  "working_tree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-paper-issuer",
+  "clean": true,
+  "files": {
+    "src/trader/risk/native_paper.py": "eceddc4e3ead2402e4ec69f71598e83caf133c9099681cdac6893ffd84e7d770",
+    "src/trader/store/repos/paper.py": "c67ae35e99a0c15ffcf772bde9db96a417a238caa7e2404c77701d4b21c5aef6",
+    "tests/unit/service/test_paper_runtime.py": "4b2650a26ebe4c981835771ab8342d9cdb7b3d85912f670292814cbc832618b0"
+  },
+  "review_basis": "Reuse integrated constructor-owner review cc79bd66725d63c6804d20266fe6d5404ad8b227cdce730dcaee8bde3347a757, original physical/issued-work review f88d90a1 and bounded concrete issuer design3410e466. No second broad source review or native replay.",
+  "disposition": "CLOSED0_SOURCE_ONLY",
+  "closed": [
+    {
+      "id": "NP-BACKEND-REISSUE-05",
+      "reason": "The persistent completed[source] non-None backend weakref is now an issuance tombstone regardless of target liveness. Original binding returning its still-live existing backend remains valid; after clearing source._native_backend and collecting the old backend, materialize rejects fresh issuance even with exact original Source/Writer/financial/Clock/witness. Construct wrapper cannot overwrite completed entry and retained original ctor cannot replace old witness. No path in the unchanged closure resets issued state for same source.",
+      "causal_measurement": "Actual exact78 metadata AST/declaration DATA cause retained: unchanged owner/no ctor replay remintedTrue before -> False after. Source sha hashes verified against actual old/new source. This is metadata-only host cause qualification, not actual Store/native SQL proof.",
+      "product_inverse": "ENTIRE product raw bytes exact78 after inverse of this ONE condition; actual Store file raw bytes exact78/75. All original canonical source-definition/callback/global checks, completed original Writer/financial/Clock witness, one-use invocation ticket, existing live-backend identity authentication and physical original post-FULL receipt lifetime edges unchanged.",
+      "new_test": "Read full real-native-fixture body: obtains genuine first backend through original native_binding, retains original owner/financial/Clock, clears only _native_backend, drops first backend and gc.collect then proves former weakref dead/all three identities exact, expects original backend already issued on actual original rebinding, and confirms None result/Writer open. Asyncio.to_thread keeps owner calls outside event loop. No changed timeout/assertions, fake owner, original ctor replay or financial replacement in this new case."
+    }
+  ],
+  "open_source_findings": [],
+  "invariants": {
+    "old_top_level_test_nodes_ast_exact": 28,
+    "new_functions": [
+      "test_issued_backend_tombstone_survives_gc_with_unchanged_completed_source"
+    ],
+    "all_three_import_asts_exact": true,
+    "original_store_bytes_exact": true,
+    "physical_lifetime": "Existing original backend/work/receipt remains strongly held while relevant; registered weakref still identifies it. Physical mode original witness/Store registry is independent of current owner/observer close/deadline. New tombstone only restricts additional issuance; no current lifetime guard added to physical accounting.",
+    "collection": "Global completion map weak source/witness/backend design remains unchanged; no new strong cycle/global owner pin introduced."
+  },
+  "qualification": {
+    "author_statics": "Ruff/format/strictmypy3 GREEN retained; actual task import32 reused only after all3 current import AST exact; 221 catalogue anchors static only, not native H5.",
+    "native_new": "1 UNRUN",
+    "all_native": "75 UNRUN",
+    "affected_original_store_tests": "2 UNRUN/current-input qualification required",
+    "execution_by_reviewer": "NONE: no import/test/native/Docker/router/SQL/network/effect execution."
+  },
+  "remaining_acceptance": "Source-only integrated origin review has no open finding. Default clean current-main pregate+printed all-owner affected leg, actual new/affected native controls, whole authoritative x86/ARM gates, exact train/main merge and full phase5/6 acceptance remain OPEN. CLOSED0_SOURCE is not product/native/phase acceptance."
+}

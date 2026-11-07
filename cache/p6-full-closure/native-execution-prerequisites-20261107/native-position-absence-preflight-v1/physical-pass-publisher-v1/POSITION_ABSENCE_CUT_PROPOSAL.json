@@ -1,0 +1,34 @@
+{
+  "status": "PROPOSAL_ONLY/NOT_SOURCE_AUTHORIZED/UNRUN",
+  "owner_requested": "/root/recon_takeover",
+  "source_head": "d860cee9039e32b51dd9cdee601582b2a1ddb92d",
+  "file": "src/trader/store/repos/execution.py",
+  "source_sha256": "db588867a6a4cbed5a11798fd490c010fa4c5c2759801b3f696113c70ca51f86",
+  "changed_original_nodes": [
+    "IntentRepository.position_absence_pending"
+  ],
+  "remove": "        # Source captures the original Clock once for the whole FULL batch.\n        # A second SystemClock sample cannot equal that earlier capture exactly.\n        if projection.ts_utc_ns > now(self.owner.clock):\n            raise RepositoryConflictError(\"OWNERSHIP_POSITION_ABSENCE_FUTURE_CLOCK_REFUSED\")",
+  "replace": "        # Preserve the exact corrected UTC cut authenticated by the actual Source.\n        # Raw host UTC is a different epoch; this row primitive checks SQL Count only.\n        if type(projection.ts_utc_ns) is not int or not 0 <= projection.ts_utc_ns <= (1 << 63) - 1:\n            raise RepositoryConflictError(\"OWNERSHIP_POSITION_ABSENCE_CLOCK_COUNT_REFUSED\")",
+  "cause": "same measured source frontier as Root corrected reported-position mapper9689/lesson35: actual captured corrected UTC can exceed raw Store clock while remaining the valid original Source cut",
+  "count_semantics": "Exact built-in int, no bool/subclass/coercion, inclusive 0..2**63-1, same SQL Count bound as PositionRow. No new now/offset conversion, no accepting caller read/pass/clock DTO as authority.",
+  "preserved": [
+    "PositionAbsenceProof.body exact as_of equality and all closed hash/shape/identity fields",
+    "actual original same Writer/FULL/owner checks",
+    "physical before row and before audit sequence CAS",
+    "original two adjacent audit effects and proof hash",
+    "native full-pass paired marker and ownership replay",
+    "financial before/after and actual Source/controller/clock-epoch/deadline custody"
+  ],
+  "test_scope_requested": "new whole tests/unit/execution/test_position_absence_cut.py only; existing test_ownership_supplier.py AST exact",
+  "new_nodes_proposed": 6,
+  "cases": [
+    "positive corrected offset, retained captured cut >raw host",
+    "negative corrected offset retained exact",
+    "strict bool bypass refusal before effects",
+    "negative bypass refusal before effects",
+    "overflow bypass refusal before effects",
+    "inclusive SQL Count max accepted under actual FULL row primitive"
+  ],
+  "test_limit": "Real SQL/history DATA does not mint Source pass authority; full actual Source absence publication remains separately OPEN. Before/after causal native proof after explicit Root exclusive release only, never claim a runtime fix from proposal/statics.",
+  "gate_rule": "Exact-clean pregate plus printed all-owner affected receipt before merge-supporting/full gate; default d860 pregate currently RED outside query-owned files and retained"
+}

@@ -1,0 +1,122 @@
+{
+  "base": "f7f02d5421dc80f89d87f356e5d9850f44404871",
+  "owner": "/root/recon_takeover",
+  "status": "SOURCE_WIP/NATIVE_UNRUN",
+  "plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "scope": "P5 E13/E17 same task134; AM5 private reads and native Store DATA; no exchange write authority",
+  "file_sha256": {
+    "src/trader/store/repos/recon_runtime.py": "35ecab929b3bff4c919fd33b28f3210276db8d0dc83fb529737f6a87b3c06cbe",
+    "src/trader/sys/service/recon_runtime.py": "5711f8b861db47480022450c396f55bf1f02885a38c1148d8dc64234480fc1a1",
+    "tests/unit/service/test_native_recon_adoption.py": "e9ddeb22c834e051de8425aa362b337097ebd66ff20c5663178889b6921bcf03"
+  },
+  "original_test_functions_exact": 46,
+  "original_test_nodes": "AST preserved; no native replay",
+  "new_selectors": [
+    {
+      "selector": "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_causal_join_refuses_individually_audited_inconsistent_data",
+      "nodes": 8,
+      "status": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/service/test_native_recon_adoption.py::test_native_query_fill_reception_is_separate_from_order_time_and_association_is_once",
+      "nodes": 2,
+      "status": "UNRUN"
+    }
+  ],
+  "source_changed_attributes_exact": 2,
+  "store_changed_original_methods": [
+    "_associate_trade_owned",
+    "_fill_observation_owned",
+    "_trade_associations_pending"
+  ],
+  "other_original_store_methods_and_global_functions_exact": true,
+  "source_origins": {
+    "trader.store.repos.recon_runtime": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\src\\trader\\store\\repos\\recon_runtime.py",
+    "trader.sys.service.recon_runtime": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-reconciliation-runtime\\src\\trader\\sys\\service\\recon_runtime.py"
+  },
+  "statics": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/store/repos/recon_runtime.py",
+        "src/trader/sys/service/recon_runtime.py",
+        "tests/unit/service/test_native_recon_adoption.py"
+      ],
+      "exit": 0,
+      "log": "static-0.log",
+      "reused": "same unchanged bytes from immediately preceding actual run"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/store/repos/recon_runtime.py",
+        "src/trader/sys/service/recon_runtime.py",
+        "tests/unit/service/test_native_recon_adoption.py"
+      ],
+      "exit": 0,
+      "log": "static-1.log",
+      "reused": "same unchanged bytes from immediately preceding actual run"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "src/trader/store/repos/recon_runtime.py",
+        "src/trader/sys/service/recon_runtime.py",
+        "tests/unit/service/test_native_recon_adoption.py"
+      ],
+      "exit": 0,
+      "log": "static-2.log",
+      "reused": "same unchanged bytes from immediately preceding actual run"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\lint-imports.exe",
+        "--no-cache"
+      ],
+      "exit": 0,
+      "log": "static-3.log",
+      "reused": "same unchanged bytes from immediately preceding actual run"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-c",
+        "import importlib.machinery,json,pathlib,trader; p=pathlib.Path(trader.__file__).parent; print(json.dumps({n:importlib.machinery.PathFinder.find_spec(n,[str(p / rel)]).origin for n,rel in [('trader.store.repos.recon_runtime','store/repos'),('trader.sys.service.recon_runtime','sys/service')]}))"
+      ],
+      "exit": 0,
+      "log": "static-4.log"
+    }
+  ],
+  "initial_draft_static_findings": [
+    "ruff C901 original fill and association method complexity; retain original STREAM branch, specific rationale for fill join, remove redundant new query type check",
+    "ruff formatting/I001/PT018/PLR0915 findings addressed before any native run; preserve one SQL abort/restart trace with specific statement-count rationale",
+    "mypy note sequence SQL value union: exact int validation added before original audit payload use",
+    "Initial source-origin find_spec imported Store native platform on Windows and failed fcntl; retained static-4.initial-platform-import.log, no product failure/native pass. Direct PathFinder module resolution authenticates task source without executing Linux-only Store initialization."
+  ],
+  "measured_source_frontier": {
+    "existing_reader": "original _fill_observation_owned selected source=STREAM only; exact original QUERY-only SQL fill has no stream OrderEvent",
+    "existing_source_consumer": "two exact original attribute uses took first_evidence.observed_mono_ns as fill reception",
+    "new_capability": "QUERY actual first receive is joined through original fill.audit_seq, 10-field OMS causal effect, original QUERY note/hash, original 8-field prior reception metadata and exact outbox",
+    "limitation": "No before/after runtime causal pass claimed; new capability and measured causal tests remain UNRUN until exclusive gate release"
+  },
+  "retained_sync": "initial86685 and successor42795 both terminal exit1 LOCK_HELD; no override, no cache mirror claim",
+  "open_pr_file_ownership": "PR153 frozen Root owns shared Store supplier; Root explicitly RELEASED Store file to successor in this same continuation; no active PR153 edit, not merged/superseded",
+  "not_acceptance": "No genuine Source full pass/cover dispatch/account restoration/default/PAPER/full Runtime/full gate/native/merged/phase claim",
+  "next": "Commit honest source checkpoint plus current branch HANDOFF; exact-clean mandatory pregate + printed all-owner affected native leg after Root release; root train integration only",
+  "source_head": "d860cee9039e32b51dd9cdee601582b2a1ddb92d",
+  "source_push": "not a ready PR head; honest SOURCE_WIP/nativeUNRUN continuation, Root train only",
+  "mandatory_default_pregate": {
+    "head": "d860cee9039e32b51dd9cdee601582b2a1ddb92d",
+    "exit": 1,
+    "status": "RED",
+    "log": "PRE_GATE.log",
+    "owner_notification": "Root notified exact missing positions and6 stale pin findings; no unowned edits",
+    "whole_scope": "479 changed files/456py against merge-base490734556",
+    "native_dispatch": 0
+  },
+  "handoff_red_head": "a130a2238934b77d28973652e3d4754e4377754b"
+}

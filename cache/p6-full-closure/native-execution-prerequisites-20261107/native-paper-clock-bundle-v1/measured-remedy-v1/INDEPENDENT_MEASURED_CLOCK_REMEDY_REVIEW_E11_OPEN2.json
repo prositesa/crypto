@@ -1,0 +1,64 @@
+{
+  "reviewer": "e11_takeover nonauthor; SAME integrated clock review batch",
+  "utc": "2026-11-07T17:36:28.132000+00:00",
+  "source": "e5bbe0e331275c3bce71e887421b14d0a0965836",
+  "observed_docs_only_head": "175916b2e8f86a5b5d9b57b031343fb58414f837",
+  "predecessor": "8909860ca8c2401ad9b1a799443388cb844b26a1",
+  "source_sha256": {
+    "src/trader/sys/service/paper_clock.py": "5a021bd112618690918702f944b7db216a794affcd75f924f58a55f01822c884",
+    "tests/unit/service/test_paper_clock.py": "32a7ddc72741615f3e0114670eb47a33b7bf9b417c9c28aba3132ecadc86b68e"
+  },
+  "original_callee_sha256": {
+    "src/trader/admin/ctl/clock_service.py": "9fdbcbf73538797f33d0ed451b46f26d219479ffe65f89aae123df3de9019f22",
+    "src/trader/adapters/binance/client.py": "29515876e06f31025a10e1c086578fca9d4406f1e46317c77d6043f968227ecf",
+    "src/trader/risk/memory_store.py": "fc584068800290933198e6da8db157f906a490180313b17236a638a10b03a085",
+    "src/trader/sys/service/paper_runtime.py": "8b6d1796efb1325c7f4502385a3819e4506c1e4d3dedf6dc66e1daf2b6139810"
+  },
+  "disposition": "ORIGINAL_THREE_MEASURED_FINDINGS_SOURCE_CLOSED; NEW_TWO_BOUNDARIES_OPEN_MEASUREMENT; NATIVE13_UNRUN",
+  "reused_reviews": "Original UID review96d06 and supplementa881 retained; source sound regions reused, no duplicate native/static pass.",
+  "reused_actual_cause": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-clock-bundle-v1\\causal-measurements-v2\\CAUSES.json",
+    "sha256": "6843f330b51b4ea0147e697454d3c0b907c992463c24d3e5d735ceb58fbab85f",
+    "scope": "Isolated stdlib process-loop interrupt causality, exact pure original predicate/helper AST and real stdlib mkdir refusal; no actual Store/native clock acceptance."
+  },
+  "closed_original": [
+    {
+      "id": "PAPER-CLOCK-FIXTURE-01",
+      "source_result": "CLOSED",
+      "trace": "One genuine Settings now constructed once and shared by both actual independent runtimes. Original8 test bodies: seven full AST exact and this one exact after inverse of only Settings reuse. Original actual helper mkdir semantics and all target ownership assertions retained."
+    },
+    {
+      "id": "PAPER-CLOCK-INTERRUPT-02",
+      "source_result": "CLOSED for measured separate-task interrupt cases",
+      "trace": "Actual separately retained run task catches BaseException into private _OperationOutcome after original operation/finally unwinds, then original observing task consumes outcome and rethrows SAME original process-interrupt object after attempted restrictive close and shielded drain. Withdrawal/drain error is retained separately without replacing carried original. _observe retrieves normal outcome instead of letting process interrupt escape a separate Task. Loan/session references survive cancellation or failed close, retirement requires actual original close return; borrowed runtime/Writer/transport are not disposed."
+    },
+    {
+      "id": "PAPER-CLOCK-ORIGINAL-METHOD-03",
+      "source_result": "CLOSED for original dynamically compared runtime/service methods",
+      "trace": "Trusted original runtime getters, repository clock, ReadClient binding, base/retained session open, service measurement methods and original reader/controller functions are captured once at module initialization; immutable mapping identities replace fresh mutable class-comparison targets. Constructor/current checks call captured original runtime proof and compare bound self+func identity. New actual class replacement control accompanies original instance replacement. Omitted public invalidate remains separately OPEN below, not hidden under this bounded closure."
+    }
+  ],
+  "new_findings": [
+    {
+      "id": "PAPER-CLOCK-COMBINED-ERROR-04",
+      "severity": "MEDIUM",
+      "state": "OPEN_MEASUREMENT, Root acknowledged and measures before remedy",
+      "location": "_SessionLoan.send/aclose and original _BinanceClockService.calibrate_adapter finally before NativePaperClockBundle._invoke outcome",
+      "exact_source_trace": "If actual original session.send raises SystemExit/KeyboardInterrupt and original session.aclose raises a later RuntimeError in the original calibrate_adapter finally, Python replaces the first exception before outer run catches it. SessionLoan does not retain the first process interrupt; the carrier sees only later close error. Current4 process controls cover send interrupt with successful close OR close interrupt, not this combined fault.",
+      "required_next": "Reuse currente5 unchanged while Root measures original finally-priority in bounded isolated host proof. Then retain actual first process interrupt at actual SessionLoan boundary before original finally, keep later close error/session debt separately, rethrow exact original on original observer after truthful attempted cleanup. Preserve original base clock algorithm, no guessed patch/host result promoted to native acceptance."
+    },
+    {
+      "id": "PAPER-CLOCK-SERVICE-INVALIDATE-05",
+      "severity": "MEDIUM",
+      "state": "OPEN_MEASUREMENT, Root acknowledged and measures before remedy",
+      "location": "_ClockService.invalidate ->self._original.invalidate; _SERVICE_METHODS",
+      "exact_source_trace": "Public exposed service.invalidate dynamically invokes original-service.invalidate, but captured service map omits invalidate. Replacing _BinanceClockService.invalidate with a no-op after trusted module load is not rejected by either surrounding require_current_metadata call. Captured controller.invalidate used by bundle.close cannot help when replaced service method never calls it. This is an actual consumed path with concrete missing original identity, not an arbitrary Python adversary expansion.",
+      "required_next": "Root measures exact original guard/call path before repair. Pin/check/call actual original service invalidate within same bounded supplier scope and add meaningful original native invalidation positive/replacement refusal after native turn release. Preserve original controller/root algorithm and borrowed owner lifetimes."
+    }
+  ],
+  "actual_control_review": "Read full actual current source and meaningful test delta. Four native isolated process-session controls use actual original PAPER Store/runtime/clock/session, SAME exception object, actual original send/close, truthful resource debt and no borrowed owner disposal; bounded subprocess starts its own session and kills whole session at timeout. Existing actual response/session holds use real asyncio tick, retain private operation through observer cancellation and verify restrictive clock snapshot/no financial digest change. Transport bodies explicitly unsigned DATA; no actual private network/peer/Root acceptance. All13 native cases remain UNRUN.",
+  "source_geometry": "Raw service still inherits original clock algorithms and only delegates retained session opener through captured original; original Store/Writer/financial math, caller budget, source/account restoration and normal clock estimate algorithms untouched. No provider credentials or new native grant.",
+  "new_rules": "Current source carries lessons37/38/39 for process interrupt outcome, trusted original method capture and non-idempotent Settings helper. Main coordination publication remains Root owner responsibility.",
+  "limits": "Source-only same-batch disposition. No imports/tests/native/source edits/probe replay by reviewer. Original13/parent native65 and backend-origin remedy current dependency qualification, market graph, S9/config-fees/prepared/default integration, whole x86/ARM/gates/train/verified merge/deployment/full phases5/6 remain OPEN. No component/source closure is phase acceptance.",
+  "preserved_preparation": "Initial helper refused exact-current-HEAD assertion because Root published docs-only175916 after e5. No artifact/readiness followed; exact reviewed e5 product/test pins and docs-only relation are explicitly qualified instead."
+}

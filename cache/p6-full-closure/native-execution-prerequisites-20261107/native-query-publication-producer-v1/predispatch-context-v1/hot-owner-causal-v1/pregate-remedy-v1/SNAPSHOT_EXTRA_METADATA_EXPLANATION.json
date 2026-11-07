@@ -1,0 +1,18 @@
+{
+  "state": "READONLY_POSTRUN_INVENTORY_RECONSTRUCTION_NOT_BACKFILLED_LAUNCH_MANIFEST",
+  "source_head": "823b7161ba3c4487ce9152079093cfb8f86aa0fb",
+  "copier_source_sha256": "71e9d2ec3a3b93c3857d58560d9713c5828f46f22e27588648c114061105e9f8",
+  "tracked": 2498,
+  "copier_regular_files": 2499,
+  "extra": [
+    {
+      "path": ".git",
+      "kind": "regular linked-worktree Git pointer, not product code",
+      "sha256": "d05e26445c9beb08867d6b0cf533d02b45ca99dc658d6ca6f3dfaf201aeae25a"
+    }
+  ],
+  "missing_tracked": [],
+  "nonregular": [],
+  "exact_mechanism": "Original snapshot() prunes .git only from subdirectories; linked worktree .git is a regular file in names and therefore copied. No copied/deleted/chmodded file or acceptance upgrade.",
+  "limitation": "Reconstruction after actual run, not a fabricated contemporaneous per-file container manifest. Original summary head unknown; actual contemporaneous outer head/tree/index receipt authenticates frozen source. Do not label whole exact-pack/full-gate acceptance."
+}

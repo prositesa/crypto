@@ -1,0 +1,56 @@
+{
+ "label": "E11-HOT-OWNER-CAUSE-823B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_runtime_inputs.py::test_real_clock_predispatch_owner_check_keeps_loop_live_while_full_writer_is_held"
+ ],
+ "started_utc": "2026-11-07T17:47:58.089039+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 210148,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 54.0,
+   "tail": "{\"files\": 2499, \"directories\": 203, \"skipped\": 0}",
+   "files": 2499,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 25.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_runtime_inputs.py::test_real_clock_predispatch_owner_check_keeps_loop_live_while_full_writer_is_held",
+      "kind": "failed",
+      "fingerprint": "faaccfe8e20ca453ae5ef6310d36ec775486af41582ccb2c89cd8ff3b1a24049",
+      "lines": [
+       "E                   AssertionError: Core owner check waited on held Writer",
+       "E                   assert not True",
+       "E                    +  where True = is_set()",
+       "E                    +    where is_set = <threading.Event at 0x?: set>.is_set"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,55 @@
+{
+  "state": "PREGATE_RED_PRESERVED_NO_NATIVE_NO_PRODUCT_CHANGE",
+  "source": "2f365232d5902ba75e46aae9f3298a387cb93a58",
+  "command": "C:/Python314/python.exe -I -B -X utf8 C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/pregate.py C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-query-publication",
+  "observed_exit": 1,
+  "observed_stdout": "base origin/main merge-base 3e77e934c, HEAD 2f365232d, 497 changed files (474 .py)\nnote: a changed product file is named in tests/hardening: run it (lesson 2)\nPREGATE RED:\n - mypy --strict:\n  tests\\unit\\store\\test_account_seed.py:655: error: Missing positional argument \"positions\" in call to \"_ownership_history\"  [call-arg]\n  Found 1 error in 1 file (checked 474 source files)\n - stale pin in tests/unit/deploy/test_brain_clock_daemon_relay.py: brain_spawn_helper.py pinned c4a8ad3f2995..., committed 5b73edeac54c...\n - stale pin in tests/unit/deploy/test_brain_clock_daemon_relay.py: brain_root_policy.py pinned 0dd54309e51b..., committed 4c8e992223b3...\n - stale pin in tests/unit/deploy/test_brain_clock_daemon_relay.py: brain_account_homes.py pinned b938d579fb98..., committed e17a5a6ca261...\n - stale pin in tests/unit/deploy/test_brain_status_cancel_native.py: brain_spawn_helper.py pinned cd242f9f440f..., committed 5b73edeac54c...\n - stale pin in tests/unit/deploy/test_brain_status_cancel_native.py: brain_account_homes.py pinned b938d579fb98..., committed e17a5a6ca261...\n - stale pin in tests/unit/deploy/test_brain_status_cancel_native.py: brain_root_policy.py pinned 0dd54309e51b..., committed 4c8e992223b3...\n",
+  "attribution": "Every implicated test/product file is byte-exact on original c0fa and causal-only 2f365; new E11 test imports/definitions did not introduce these source mismatches. F comparison is per-file below; this result grants no claim about F running gate.",
+  "sha256_by_exact_ref": {
+    "2f365232d5902ba75e46aae9f3298a387cb93a58": {
+      "tests/unit/store/test_account_seed.py": "0a6fc38e88c880f432b97b0eb303d504e9f79e289e2d463dd24582bc419631f9",
+      "src/trader/store/repos/execution.py": "db588867a6a4cbed5a11798fd490c010fa4c5c2759801b3f696113c70ca51f86",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py": "751a473f9931338524e35a13519376242a8b04f1dc3c3261760025e6937360f6",
+      "tests/unit/deploy/test_brain_status_cancel_native.py": "4ce2f43ac7946d68fd7b62b518bb86b783687be1c004ceebc29803ea163647f9",
+      "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+      "deploy/router/brain_root_policy.py": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33",
+      "deploy/router/brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
+    },
+    "c0fa62e934fc4faffa5d15348bb4ad22cf7010e1": {
+      "tests/unit/store/test_account_seed.py": "0a6fc38e88c880f432b97b0eb303d504e9f79e289e2d463dd24582bc419631f9",
+      "src/trader/store/repos/execution.py": "db588867a6a4cbed5a11798fd490c010fa4c5c2759801b3f696113c70ca51f86",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py": "751a473f9931338524e35a13519376242a8b04f1dc3c3261760025e6937360f6",
+      "tests/unit/deploy/test_brain_status_cancel_native.py": "4ce2f43ac7946d68fd7b62b518bb86b783687be1c004ceebc29803ea163647f9",
+      "deploy/router/brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+      "deploy/router/brain_root_policy.py": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33",
+      "deploy/router/brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
+    },
+    "0e08569f62b716f52a305ff9e88f070657adff29": {
+      "tests/unit/store/test_account_seed.py": "0a6fc38e88c880f432b97b0eb303d504e9f79e289e2d463dd24582bc419631f9",
+      "src/trader/store/repos/execution.py": "e0807642d66aa5cc1be9ebbe5894444053243f38448163ca95e4e746dd2957d8",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py": null,
+      "tests/unit/deploy/test_brain_status_cancel_native.py": null,
+      "deploy/router/brain_spawn_helper.py": "1e00ebf3cb8a516d9b808e6dc00adab9af3849f3936ae237aa5eaa9677de0b32",
+      "deploy/router/brain_root_policy.py": null,
+      "deploy/router/brain_account_homes.py": null
+    }
+  },
+  "mypy_original_cause": {
+    "callee": "trader.store.repos.execution._ownership_history",
+    "positional_parameters": [
+      "writer",
+      "book",
+      "clock",
+      "orders",
+      "order_sequences",
+      "positions"
+    ],
+    "caller_line": 655,
+    "caller_positional_count": 5
+  },
+  "printed_focused_leg": null,
+  "no_print_reason": "Canonical pregate exits RED before printing the all-owner affected command.",
+  "receipt_scope": "Observed static output preserved, not a fabricated native before/after receipt.",
+  "preserved_preparation": "Initial provenance helper refused git show of test_brain_clock_daemon_relay.py because it is absent from exact F. No tracked edit or proof/readiness followed. The corrected helper inventories each exact ref with checked git ls-tree before reading; null denotes confirmed absent path, never failed Git access.",
+  "next": "Root routes cross-owner source mismatches to their owners/integration train. Keep original hot getter causal measurement first, native UNRUN until explicit F release. Do not repair outside six-file lease, bypass pregate, claim ready head or phase acceptance."
+}

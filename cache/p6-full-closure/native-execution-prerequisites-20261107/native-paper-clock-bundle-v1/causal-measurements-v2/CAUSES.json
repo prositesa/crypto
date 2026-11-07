@@ -1,0 +1,49 @@
+{
+  "source": "8909860ca8c2401ad9b1a799443388cb844b26a1",
+  "native": "UNRUN/quietF; no product/test import, Docker or Store execution",
+  "process_interrupt_causal_controls": [
+    {
+      "mode": "before",
+      "exception": "SystemExit",
+      "exit": 23,
+      "stdout": "ORIGINAL_FINALLY_DONE\nOBSERVER_SAME_ORIGINAL False\nSCENARIO_DONE\nRUNNER_PROCESS_INTERRUPT SystemExit\n",
+      "stderr_sha256": "b90c420a49be995b6ae2c87a6d063528a5d3eff5d575c8c598325270149a48f5"
+    },
+    {
+      "mode": "before",
+      "exception": "KeyboardInterrupt",
+      "exit": 24,
+      "stdout": "ORIGINAL_FINALLY_DONE\nOBSERVER_SAME_ORIGINAL False\nSCENARIO_DONE\nRUNNER_PROCESS_INTERRUPT KeyboardInterrupt\n",
+      "stderr_sha256": "752c23562e4bc853327776f47bd38871a41147bbc93d1e94cd3f3625b831e492"
+    },
+    {
+      "mode": "carrier",
+      "exception": "SystemExit",
+      "exit": 0,
+      "stdout": "ORIGINAL_FINALLY_DONE\nOBSERVER_SAME_ORIGINAL True\nSCENARIO_DONE\n",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "mode": "carrier",
+      "exception": "KeyboardInterrupt",
+      "exit": 0,
+      "stdout": "ORIGINAL_FINALLY_DONE\nOBSERVER_SAME_ORIGINAL True\nSCENARIO_DONE\n",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "identity_cause": {
+    "actual_890986_predicate_accepts_replaced_class_methods": true,
+    "captured_original_reference_guard_rejects_replacements": true,
+    "scope": "Exact pure predicate AST +declared host class only, NOT native source authority/acceptance"
+  },
+  "fixture_cause": {
+    "exact_helper_sha256": "3128513368044d37705d24a68ff3ed38967e6b7facc65d7c029b199f4a8918f4",
+    "helper_mkdir_ast": [
+      "p.mkdir(mode=448, parents=True)"
+    ],
+    "same_path_second_mkdir_exception": "FileExistsError",
+    "reuse_one_constructed_settings": "requires no second mkdir; original fixture assertions unchanged",
+    "scope": "Actual helper AST and isolated stdlib filesystem cause only; original native test remainsUNRUN"
+  },
+  "rule": "Measured actual defect causes BEFORE any product fix; carrier-after is host stdlib semantic control, not product acceptance"
+}

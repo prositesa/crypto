@@ -1,0 +1,30 @@
+{
+  "qualification": "HOST_SEMANTIC_MEASUREMENT_OF_EXACT_PRODUCT_AST_ONLY_NOT_NATIVE_OWNER_OR_STORE_ACCEPTANCE",
+  "source_sha256": "46b7065a14c6c6761957bc54eb70f3704643c2ff8adffa21a836706f3dbbffb9",
+  "original_service_sha256": "9fdbcbf73538797f33d0ed451b46f26d219479ffe65f89aae123df3de9019f22",
+  "actual_ast_nodes": [
+    "actual _SessionLoan",
+    "actual _OperationOutcome/_OperationLoan",
+    "actual _invoke.run",
+    "actual _BinanceClockService.calibrate_adapter"
+  ],
+  "declared_host_objects": "Namespace lifetime/provider/unsigned response only; no authority/Root/Writer/Store/native claim",
+  "results": [
+    {
+      "exception": "SystemExit",
+      "outcome_is_original_interrupt": true,
+      "outcome_is_secondary_close_failure": false,
+      "session_closed": false,
+      "original_provider_finally_completed": true,
+      "actual_secondary_failure_retained": true
+    },
+    {
+      "exception": "KeyboardInterrupt",
+      "outcome_is_original_interrupt": true,
+      "outcome_is_secondary_close_failure": false,
+      "session_closed": false,
+      "original_provider_finally_completed": true,
+      "actual_secondary_failure_retained": true
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-native-query-publication",
+ "label": "E11-HOT-OWNER-CAUSE-823B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "E11-HOT-OWNER-CAUSE-823B",
+  "--",
+  "tests/unit/service/test_runtime_inputs.py::test_real_clock_predispatch_owner_check_keeps_loop_live_while_full_writer_is_held"
+ ],
+ "before": {
+  "utc": "2026-11-07T17:47:53Z",
+  "head": "823b7161ba3c4487ce9152079093cfb8f86aa0fb",
+  "tree": "ae71beccb3936bf6b20a45408be2d59ff72da251",
+  "status_porcelain": [],
+  "tracked_files": 2498,
+  "tracked_index_sha256": "9f9a3df3553fb1ee41c5ada219141f981e956cd899ca8722715328f418b01ede"
+ },
+ "after": {
+  "utc": "2026-11-07T17:49:27Z",
+  "head": "823b7161ba3c4487ce9152079093cfb8f86aa0fb",
+  "tree": "ae71beccb3936bf6b20a45408be2d59ff72da251",
+  "status_porcelain": [],
+  "tracked_files": 2498,
+  "tracked_index_sha256": "9f9a3df3553fb1ee41c5ada219141f981e956cd899ca8722715328f418b01ede"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_runtime_inputs.py::test_real_clock_predispatch_owner_check_keeps_loop_live_while_full_writer_is_held",
+  "RED E11-HOT-OWNER-CAUSE-823B: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

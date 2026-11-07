@@ -1,0 +1,9 @@
+base origin/main merge-base 9b2e9134d, HEAD 2e5bc762c, 430 changed files (410 .py)
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - mypy --strict:
+  tests\unit\store\test_account_seed.py:655: error: Missing positional argument "positions" in call to "_ownership_history"  [call-arg]
+  Found 1 error in 1 file (checked 410 source files)
+ - stale pin src/trader_domain/brain_specs.py:66: holds an earlier sha256 of src/trader_safebox/attestd/data/deciders.toml (6a217613c8f3...), committed is 2a1aa0e138e8...
+ - stale pin tests/unit/brain/test_specs.py:515: holds an earlier sha256 of src/trader_safebox/attestd/data/deciders.toml (6a217613c8f3...), committed is 2a1aa0e138e8...
+ - stale pin tests/unit/deploy/test_brain_clock_daemon_relay.py:58: holds an earlier sha256 of deploy/router/supervisor.py (c799874b734d...), committed is 66c98e2c5b6f...

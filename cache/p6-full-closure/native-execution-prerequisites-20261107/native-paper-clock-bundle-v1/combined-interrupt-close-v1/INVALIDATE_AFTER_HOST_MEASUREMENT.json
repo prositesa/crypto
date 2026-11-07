@@ -1,0 +1,23 @@
+{
+  "scope": "Exact consumed wrapper AST/declared host functions and actual captured-name list; NOT native owner/guard acceptance",
+  "source_sha256": "46b7065a14c6c6761957bc54eb70f3704643c2ff8adffa21a836706f3dbbffb9",
+  "captured_service_method_names": [
+    "refresh_once",
+    "refresh_round",
+    "calibrate_adapter",
+    "_round",
+    "_read_time",
+    "invalidate"
+  ],
+  "invalidate_is_captured": true,
+  "before_replacement": [
+    "DECLARED_HOST_METADATA_CHECK",
+    "ORIGINAL_INVALIDATION_CALLED",
+    "DECLARED_HOST_METADATA_CHECK"
+  ],
+  "after_replacement": [
+    "DECLARED_HOST_METADATA_CHECK",
+    "ORIGINAL_INVALIDATION_CALLED",
+    "DECLARED_HOST_METADATA_CHECK"
+  ]
+}

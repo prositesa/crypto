@@ -1,0 +1,146 @@
+{
+  "scripts/container_checks.py": {
+    "48": {
+      "changed_or_added_nodes": 24,
+      "exact": [],
+      "different": [
+        "validate_report",
+        "_report_binding",
+        "RunState",
+        "_measure_image",
+        "_observe_fixture",
+        "run"
+      ],
+      "missing": [
+        "FrozenContextSource",
+        "ImageContextBinding",
+        "ImageContextBinding.body",
+        "ImageInputs",
+        "_context_input",
+        "_context_source_name",
+        "_context_git_blobs",
+        "_context_zip_mode",
+        "_context_zip_files",
+        "_frozen_context_source",
+        "frozen_context_source",
+        "_context_reference",
+        "_context_tree",
+        "_context_baked",
+        "_verified_context",
+        "_qualified_manifest",
+        "qualified_manifest",
+        "_report_context"
+      ]
+    },
+    "142": {
+      "changed_or_added_nodes": 24,
+      "exact": [],
+      "different": [
+        "validate_report",
+        "_report_binding",
+        "RunState",
+        "_measure_image",
+        "_observe_fixture",
+        "run"
+      ],
+      "missing": [
+        "FrozenContextSource",
+        "ImageContextBinding",
+        "ImageContextBinding.body",
+        "ImageInputs",
+        "_context_input",
+        "_context_source_name",
+        "_context_git_blobs",
+        "_context_zip_mode",
+        "_context_zip_files",
+        "_frozen_context_source",
+        "frozen_context_source",
+        "_context_reference",
+        "_context_tree",
+        "_context_baked",
+        "_verified_context",
+        "_qualified_manifest",
+        "qualified_manifest",
+        "_report_context"
+      ]
+    },
+    "F": {
+      "changed_or_added_nodes": 24,
+      "exact": [],
+      "different": [],
+      "missing": [
+        "FrozenContextSource",
+        "ImageContextBinding",
+        "ImageContextBinding.body",
+        "ImageInputs",
+        "_context_input",
+        "_context_source_name",
+        "_context_git_blobs",
+        "_context_zip_mode",
+        "_context_zip_files",
+        "_frozen_context_source",
+        "frozen_context_source",
+        "_context_reference",
+        "_context_tree",
+        "_context_baked",
+        "_verified_context",
+        "_qualified_manifest",
+        "qualified_manifest",
+        "validate_report",
+        "_report_binding",
+        "_report_context",
+        "RunState",
+        "_measure_image",
+        "_observe_fixture",
+        "run"
+      ]
+    }
+  },
+  "tests/unit/deploy/test_container_checks.py": {
+    "48": {
+      "changed_or_added_nodes": 8,
+      "exact": [],
+      "different": [],
+      "missing": [
+        "test_frozen_source_rejects_unproved_inventory_before_git",
+        "test_context_capture_refuses_real_links_without_reading_foreign_bytes",
+        "test_git_zip_metadata_preserves_dos_variant_and_refuses_unix_link_modes",
+        "context_report_data",
+        "test_current_report_cannot_hide_missing_build_inputs_or_copy_aliases",
+        "test_v2_report_requires_context_while_legacy_receipt_keeps_its_original_scope",
+        "test_legacy_manifest_cannot_start_current_image_controls",
+        "test_copy_census_includes_all_seven_binary_context_inputs"
+      ]
+    },
+    "142": {
+      "changed_or_added_nodes": 8,
+      "exact": [],
+      "different": [],
+      "missing": [
+        "test_frozen_source_rejects_unproved_inventory_before_git",
+        "test_context_capture_refuses_real_links_without_reading_foreign_bytes",
+        "test_git_zip_metadata_preserves_dos_variant_and_refuses_unix_link_modes",
+        "context_report_data",
+        "test_current_report_cannot_hide_missing_build_inputs_or_copy_aliases",
+        "test_v2_report_requires_context_while_legacy_receipt_keeps_its_original_scope",
+        "test_legacy_manifest_cannot_start_current_image_controls",
+        "test_copy_census_includes_all_seven_binary_context_inputs"
+      ]
+    },
+    "F": {
+      "changed_or_added_nodes": 8,
+      "exact": [],
+      "different": [],
+      "missing": [
+        "test_frozen_source_rejects_unproved_inventory_before_git",
+        "test_context_capture_refuses_real_links_without_reading_foreign_bytes",
+        "test_git_zip_metadata_preserves_dos_variant_and_refuses_unix_link_modes",
+        "context_report_data",
+        "test_current_report_cannot_hide_missing_build_inputs_or_copy_aliases",
+        "test_v2_report_requires_context_while_legacy_receipt_keeps_its_original_scope",
+        "test_legacy_manifest_cannot_start_current_image_controls",
+        "test_copy_census_includes_all_seven_binary_context_inputs"
+      ]
+    }
+  }
+}

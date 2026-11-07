@@ -1,0 +1,39 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "src/trader_domain/brain_specs.py",
+      "tests/unit/brain/test_specs.py",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "tests/unit/store/test_account_seed.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "src/trader_domain/brain_specs.py",
+      "tests/unit/brain/test_specs.py",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "tests/unit/store/test_account_seed.py"
+    ],
+    "exit": 0,
+    "output": "4 files already formatted\n"
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+      "--strict",
+      "src/trader_domain/brain_specs.py",
+      "tests/unit/brain/test_specs.py",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "tests/unit/store/test_account_seed.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 4 source files\n"
+  }
+]

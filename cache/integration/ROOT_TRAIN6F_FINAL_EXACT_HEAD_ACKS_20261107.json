@@ -1,0 +1,250 @@
+{
+  "status": "PER_HEAD_ACK_TRUE_FOR_VERIFIED_PR154_CARRIER_ONLY",
+  "carrier": "0e08569f62b716f52a305ff9e88f070657adff29",
+  "current_main": "ac81ea317bcb70863d0ed1ce407ab8ff48cd3334",
+  "main_since_train_base": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/readme-answers.md"
+  ],
+  "full_receipt_sha256": "04f704f628bb79e3ca38fcdc5f85ae4ac4e18e5c4e2627350102323a40c70970",
+  "full_counts": {
+    "pytest-B": {
+      "passed": 50318,
+      "skipped": 1
+    },
+    "pytest-A": {
+      "passed": 50318,
+      "skipped": 1
+    }
+  },
+  "native_receipts": [
+    {
+      "label": "train6c-final-arm",
+      "receipt_sha256": "fc4b2fd42a80bda81ac41d84bffa48eee97b9d6af7df55f40ee4fbde9f3f89a0",
+      "source": "9b2e9134dce0fd1ff47894acda9e4066c22ca1f7"
+    },
+    {
+      "label": "train6d-delta-arm",
+      "receipt_sha256": "d353dc777be03c3bd606228161bb0329c072b6560663cc90b247d62eefaeb0e8",
+      "source": "021342f9cd212e57d0622b76b5cbb935efdb5bc8"
+    },
+    {
+      "label": "train6e-delta-arm",
+      "receipt_sha256": "5b4a1297860557c413ac860ee16e418eaa50382eddb288d74570decfc12309d7",
+      "source": "f8bc009c9bfd27b12bff62c42cf313e5f14567ad"
+    },
+    {
+      "label": "train6f-delta-arm",
+      "receipt_sha256": "065cdfd7ed70a77b914d7b303bbef8924ad69bddcaf59ff1a031409875f908ef",
+      "source": "0e08569f62b716f52a305ff9e88f070657adff29"
+    }
+  ],
+  "rows": [
+    {
+      "number": 92,
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "86e9487688acef9a0971248eebff12d4d32c67a7",
+      "headRefName": "codex/p5-retained-native-job",
+      "baseRefName": "main",
+      "url": "https://github.com/prositesa/crypto/pull/92",
+      "merge_ack": true,
+      "carrier": "0e08569f62b716f52a305ff9e88f070657adff29",
+      "separate_merge_authorized": false
+    },
+    {
+      "number": 94,
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "d9fc8891bd12afa33770f3064dc04b7898f9f210",
+      "headRefName": "codex/p5-native-entry-admission",
+      "baseRefName": "main",
+      "url": "https://github.com/prositesa/crypto/pull/94",
+      "merge_ack": true,
+      "carrier": "0e08569f62b716f52a305ff9e88f070657adff29",
+      "separate_merge_authorized": false
+    },
+    {
+      "number": 95,
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "f858211e1cf17da2c456a489852e814e909d43f6",
+      "headRefName": "codex/p5-report-wait-key",
+      "baseRefName": "main",
+      "url": "https://github.com/prositesa/crypto/pull/95",
+      "merge_ack": true,
+      "carrier": "0e08569f62b716f52a305ff9e88f070657adff29",
+      "separate_merge_authorized": false
+    },
+    {
+      "number": 98,
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "0fa1a0376010f239d6c3ad34ea00f36fc51ffe84",
+      "headRefName": "codex/p5-gate-timeout-producer",
+      "baseRefName": "main",
+      "url": "https://github.com/prositesa/crypto/pull/98",
+      "merge_ack": true,
+      "carrier": "0e08569f62b716f52a305ff9e88f070657adff29",
+      "separate_merge_authorized": false
+    },
+    {
+      "number": 100,
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "a097d0b1908c81581cbaa7d1a9d1de5cdf2d301c",
+      "headRefName": "codex/p5-snapshot-replay-scope",
+      "baseRefName": "main",
+      "url": "https://github.com/prositesa/crypto/pull/100",
+      "merge_ack": true,
+      "carrier": "0e08569f62b716f52a305ff9e88f070657adff29",
+      "separate_merge_authorized": false
+    },
+    {
+      "number": 101,
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "4e774f1f09df3e2fc91a1b7e45bceb6b578ca8b6",
+      "headRefName": "codex/p5-actual-engine-causal",
+      "baseRefName": "main",
+      "url": "https://github.com/prositesa/crypto/pull/101",
+      "merge_ack": true,
+      "carrier": "0e08569f62b716f52a305ff9e88f070657adff29",
+      "separate_merge_authorized": false
+    },
+    {
+      "number": 103,
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "c7684779f9ff075118847577c02f2283797588f3",
+      "headRefName": "codex/p5-stream-delivery-lifetime",
+      "baseRefName": "main",
+      "url": "https://github.com/prositesa/crypto/pull/103",
+      "merge_ack": true,
+      "carrier": "0e08569f62b716f52a305ff9e88f070657adff29",
+      "separate_merge_authorized": false
+    },
+    {
+      "number": 104,
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "26af9660810b152638ee912667ece65af8559c3d",
+      "headRefName": "codex/p5-audit-cooperative-abort",
+      "baseRefName": "main",
+      "url": "https://github.com/prositesa/crypto/pull/104",
+      "merge_ack": true,
+      "carrier": "0e08569f62b716f52a305ff9e88f070657adff29",
+      "separate_merge_authorized": false
+    },
+    {
+      "number": 105,
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "0de330b93002711c3a5df0e41363f0a1fee9df76",
+      "headRefName": "codex/p5-reader-abort-snapshot",
+      "baseRefName": "main",
+      "url": "https://github.com/prositesa/crypto/pull/105",
+      "merge_ack": true,
+      "carrier": "0e08569f62b716f52a305ff9e88f070657adff29",
+      "separate_merge_authorized": false
+    },
+    {
+      "number": 107,
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "ee7fc9b949f2b9e062997fa334c3b904ae7c5ba1",
+      "headRefName": "codex/p5-writer-read-worker",
+      "baseRefName": "main",
+      "url": "https://github.com/prositesa/crypto/pull/107",
+      "merge_ack": true,
+      "carrier": "0e08569f62b716f52a305ff9e88f070657adff29",
+      "separate_merge_authorized": false
+    },
+    {
+      "number": 108,
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "4c201973bb284def6eee61851c418a4ae2e44157",
+      "headRefName": "codex/p5-admin-read-isolation",
+      "baseRefName": "main",
+      "url": "https://github.com/prositesa/crypto/pull/108",
+      "merge_ack": true,
+      "carrier": "0e08569f62b716f52a305ff9e88f070657adff29",
+      "separate_merge_authorized": false
+    },
+    {
+      "number": 127,
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "7b1620f4a8977ecd02f40e65e33504976fa9cc60",
+      "headRefName": "codex/p5-financial-owner-facade",
+      "baseRefName": "main",
+      "url": "https://github.com/prositesa/crypto/pull/127",
+      "merge_ack": true,
+      "carrier": "0e08569f62b716f52a305ff9e88f070657adff29",
+      "separate_merge_authorized": false
+    },
+    {
+      "number": 130,
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "c20b0053de2330c00c3c17d6b870d33850fac953",
+      "headRefName": "codex/p5-engine-async-composition",
+      "baseRefName": "main",
+      "url": "https://github.com/prositesa/crypto/pull/130",
+      "merge_ack": true,
+      "carrier": "0e08569f62b716f52a305ff9e88f070657adff29",
+      "separate_merge_authorized": false
+    },
+    {
+      "number": 141,
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "3b4e2213b8ada2f046c6a2dad0cf97ca29a4031b",
+      "headRefName": "codex/p5-admin-audit-snapshot",
+      "baseRefName": "main",
+      "url": "https://github.com/prositesa/crypto/pull/141",
+      "merge_ack": true,
+      "carrier": "0e08569f62b716f52a305ff9e88f070657adff29",
+      "separate_merge_authorized": false
+    },
+    {
+      "number": 146,
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "6abc1f5f01ddad1126f91f0841449abce8b5fb36",
+      "headRefName": "claude/p5-seeded-run-nohang",
+      "baseRefName": "main",
+      "url": "https://github.com/prositesa/crypto/pull/146",
+      "merge_ack": true,
+      "carrier": "0e08569f62b716f52a305ff9e88f070657adff29",
+      "separate_merge_authorized": false
+    },
+    {
+      "number": 148,
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "ebb2840e7f0b80f9b352d1b9a465d28466395c1c",
+      "headRefName": "claude/gate-leg-timeout",
+      "baseRefName": "main",
+      "url": "https://github.com/prositesa/crypto/pull/148",
+      "merge_ack": true,
+      "carrier": "0e08569f62b716f52a305ff9e88f070657adff29",
+      "separate_merge_authorized": false
+    }
+  ],
+  "carrier_pr": {
+    "number": 154,
+    "state": "OPEN",
+    "isDraft": false,
+    "headRefOid": "0e08569f62b716f52a305ff9e88f070657adff29",
+    "headRefName": "claude/train-20261107f",
+    "baseRefName": "main",
+    "url": "https://github.com/prositesa/crypto/pull/154"
+  },
+  "review": "Reuse recorded train6c integrated3area+skeptic CLOSED0 plus original gate-budget/seeded/PAPER timing test-oracle/SI5/manifestrule delta reviews. Original RED/INFRA preserved.",
+  "phase_accepted": false,
+  "deployment_authorized_by_this_ack": false,
+  "legacy_port_supersession": "separate complete inclusion proof required before closing83/85/87/89/97"
+}

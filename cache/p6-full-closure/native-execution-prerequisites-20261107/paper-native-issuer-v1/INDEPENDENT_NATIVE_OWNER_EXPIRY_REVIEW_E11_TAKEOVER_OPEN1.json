@@ -1,0 +1,75 @@
+{
+  "reviewer": "e11_takeover / Root01a187fc / win-naji, nonauthor readonly integrated review",
+  "utc": "2026-11-07T17:01:21.856282+00:00",
+  "source_head": "59171373732830135a189a212053c5ef5476804a",
+  "product_source": "f1f9509f6e0fdf1efe7515d39cb92e785dbe2f56",
+  "physical_issued_work_fix": "611d334275eaeeee7e8d7d7e63ad7e33e8564a5e",
+  "previous_review_source": "83c584362103b039bf35335179c21974da0147ab",
+  "sha256": {
+    "src/trader/risk/native_paper.py": "438903c5c237581cff7c377c40df6c2fd7bc8a6734bb1ae54ca7d654bc19e6a1",
+    "src/trader/risk/engine.py": "564fc7ca02f02ddecb689f8dee7c8e73fef6b39cddd72a97de766691085ba68e",
+    "src/trader/store/repos/paper.py": "a460e364a34e2d19449b758b4a99ce9464ce17626543088070884e9c8862b363",
+    "src/trader/sys/service/paper_runtime.py": "cb83225508f4fcc9b1b59ae21c4bb19fec58b4913a84e5115db68b4e90bdb7bc",
+    "tests/unit/risk/test_paper_native_issuer.py": "c32cd7453277362c9c89a152be6f728eb759b6c9cc240117efb92316c58b3fff",
+    "tests/unit/service/test_paper_runtime.py": "a4fed2dab9e2509cb6c8b0a5188c5fd1c57854e864edb0e3892d81835e2c605e",
+    "src/trader/risk/inputs.py": "f5115dcaa442ffd7bd8994385c8cb53f6060bd2b7bba65a7544d7cd7f650728c",
+    "src/trader/risk/memory_store.py": "fc584068800290933198e6da8db157f906a490180313b17236a638a10b03a085",
+    "src/trader/store/repos/paper_risk.py": "28b7594b39ecdd899a1a7dfab73719cdcef19b0df09f8a57910e6ec0e66aca36"
+  },
+  "disposition": "SOURCE_OPEN1_BACKEND_ORIGIN; ORIGINAL_NP_PHYSICAL_01_AND_NP_ISSUED_WORK_02_SOURCE_CLOSED; NATIVE_UNRUN",
+  "scope": {
+    "plan": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "effective": "Original P5 PAPER/E4/E15/S9 obligations and P5 AM5 boundaries; actual paper.db/FULL owner required. No Core exchange write, LIVE, S9/config/fee/prepared/default composition or phase acceptance introduced.",
+    "rule_inputs": {
+      "AGENTS.md": "ea3c4c7df72827eba7618ae37b60c6067752fe293940ba797aeaa0dad9da4039",
+      "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+      "docs/spec/readme-answers.md": "52f10e32c99ccd3c6fdf827732a729d8e67f32e663d97d157a4877b5b3bf4ef9"
+    }
+  },
+  "closed_original_findings": [
+    {
+      "id": "NP-PHYSICAL-01",
+      "source_disposition": "CLOSED_SOURCE, native verification remains UNRUN",
+      "trace": "PaperRepository._publish_native_decision actual original Writer callback revalidates current fingerprint/owner/financial/Clock/publication/cut in same FULL; original PaperRiskRepository _home/require_full, independent risk audit rows, economic predecessor and outbox CAS remain. Only after WriterConnection.transaction returns from actual COMMIT, original Store issues and registers NativePaperPhysicalCommit and calls owner._account_physical before fallible replay/observer checks. Actual registry verification authenticates finance; latest financial predecessor identities must match, then after financial fields+digest publish under short no-I/O lock while retaining latest.clock/latest.market. Observer cancellation/closed state/deadline do not prevent accounting; later observer permission separately refuses.",
+      "tests_read": "Whole real-FULL cancel/expire schedules use original transaction wrapper, independent native reader proving committed rows while Writer return is held, actual original clock invalidation, physical reaping and digest/revision comparison with actual restored Store. Both remain UNRUN; they are meaningful controls, not measured acceptance."
+    },
+    {
+      "id": "NP-ISSUED-WORK-02",
+      "source_disposition": "CLOSED_SOURCE for actual original backend, native verification remains UNRUN",
+      "trace": "Work retains seal plus exact owner._works dictionary->frozen _WorkCapture registration, original root/Task/backend/config/publisher/Clock/controller/expected identity+strict coordinates/canonical unit bytes/kind/expiry/once-armed horizon. Every consumed work check reauthenticates this capture. Original PaperRepository holds separate actual post-FULL and actual Writer-return registries keyed by that exact Work; fabricated result pointers or hash-consistent receipts cannot replace them. Failed unknown work remains held; physical worker reaping precedes accounted retirement, borrowed Writer is not disposed.",
+      "tests_read": "Whole unissued exact sealed Work refusal; genuine pending work unit/expected/registry tampering; hostile ForeignPublisher physical/no-change/read fabrication against original real backend; late cancellation before actual write retains debt. All new/current native cases UNRUN."
+    }
+  ],
+  "findings": [
+    {
+      "id": "NP-BACKEND-ORIGIN-03",
+      "severity": "P1",
+      "state": "OPEN, acknowledged independently by UID via Root; no source refutation",
+      "location": "src/trader/risk/native_paper.py:NativePaperBackend.__init__/check_metadata/verify_physical/_issue_native_paper_backend and NativePaperRiskRepository.__init__",
+      "cause_from_exact_source": "Backend constructor accepts same-object MethodType callbacks and seal, derives source/writer/financial/settings/schema through getattr, and captures the caller-supplied __func__ values themselves as _operations. check_metadata compares only back to those captured functions; verify_physical calls the caller-donated _committed verifier. NativePaperRiskRepository accepts this exact backend type, invokes its restore/_bind and issues real registered work without proving actual PaperRepository issued that backend. A ForeignBackend shell can therefore donate _committed/_returned verifiers and counterfeit native restore/accounting. Actual PaperRepository.native_binding checks fixed original functions only when that separate entrypoint happens to be used.",
+      "why_existing_tests_do_not_cover": "ForeignPublisher fabrication controls intentionally retain a genuine original backend and its real Store registries. They do not construct an unissued backend whose registry verifiers themselves are donated.",
+      "required_next": "Author first measures an exact backend-shell/unissued-backend causal control against current original source once F exclusivity is released; preserve its result before remedy under no-guessing law. Then enforce actual original backend issuance and exact physical/return verifier provenance through the owner construction and every consumed path, with original real-backend positive control. Do not replace this with module/name/shape/ready flags or weaken Store custody. Rerun only changed/affected controls and qualify all owners through clean pregate/printed affected leg before any train acceptance.",
+      "execution": "No counterfeit object/test was executed by reviewer; source finding and owner acknowledgement only."
+    }
+  ],
+  "expiry_review": {
+    "source_trace": "RiskEngine native-only async branches call expire_due_async; original _expire/Memory/LIVE behavior remains. Actual owner captures one original RepositoryClock corrected reading with no caller timestamp. Missing usable time returns None without submitting work. Root identity must remain current; _ExpiryCut is tied to actual owner/Task/root/controller/Clock/config and separately registered immutable tuple. Work/frozen capture authenticates original cut, kind and once-only observation deadline. Actual backend recalculates original expire +_lifecycle_unit, publishes original LIFECYCLE STEP and independent physical receipt in same FULL, accounts finance separately, then observer validates actual Writer return and current original custody before once retirement. No host-time substitute, refresh, extra approval or policy appears.",
+    "original_algorithms": "trader_domain.risk_reservations.expire and MemoryRiskRepository lifecycle helpers are reused; financial/audit/head/receipts/source siblings preserve original lifecycle semantics. Real dispatched/unknown holds remain held; pure DATA expiry tests compare original expire, replay and repeated no-op.",
+    "test_boundary": "New pure3 +service2 expiry controls are UNRUN. Service controls cover no usable clock/no effect and rejected donated future cut. Actual positive corrected-clock expiry through the real Store is still unqualified until original clock producer integration; pure future-time calculation is DATA, never native issuance.",
+    "backend_dependency": "New expiry uses same still-OPEN backend origin path; no independent readiness granted."
+  },
+  "qualification": {
+    "pure_full_ast_exact_count": 27,
+    "pure_body_exact_count": 28,
+    "pure_typed_delta": [
+      "_issue_native_paper_publisher"
+    ],
+    "old_engine_expire_ast_exact": true,
+    "unchanged_inputs_memory_paper_risk_full_bytes": true,
+    "original_source_proof": "native-owner-v2/CURRENT_SOURCE_INVERSE_PROOF.json (611d334); native-expiry-v1/SOURCE_PROOF.json (f1f9509). Existing static and H5 anchor inventories reused as source-only evidence; not execution.",
+    "native_cases": "Combined65 UNRUN per current owner packet; no Docker/native, test import, product source edit, gate or merge performed."
+  },
+  "full_remaining": "Backend-origin causal/remedy/native; full current all-owner pregate/affected/native x86+ARM+whole gate/integrated train/verified merge; actual native corrected clock, S9 restoration with genuine economic predecessor and time/flow, original native settings/fee activation, prepared-entry/lifecycle/default factory and deployment/full phases5/6 acceptance remain OPEN. Existing source-only deliveries do not mint readiness or authority.",
+  "e11_task_hold": "Same QUERY head446177, productc0fa/testaf52 unchanged; current pregate RED8335 preserved, causal native1UNRUN during exclusiveTRAIN6F, no unnecessary bed dependency merge or metadata4 replay."
+}

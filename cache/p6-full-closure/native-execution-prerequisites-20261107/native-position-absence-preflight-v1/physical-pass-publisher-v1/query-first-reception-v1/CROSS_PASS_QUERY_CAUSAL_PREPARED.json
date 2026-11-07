@@ -1,0 +1,29 @@
+{
+  "status": "TEST_SOURCE_ONLY/NATIVE1UNRUN/SOURCE_REVIEW_OPEN/PRODUCT_UNCHANGED",
+  "head": "6ebe873b77fb02ac539c5ffc43794ec330afef3b",
+  "base": "45f4c990172b617b8fdf1c8aaa559e2303b5a9cf",
+  "owner": "/root/recon_takeover",
+  "reviewer": "/root/e11_takeover",
+  "selector": "tests/unit/service/test_native_recon_adoption.py::test_original_source_early_reception_survives_discard_before_later_query_commit",
+  "test_sha256": "b4dfaae882072eaf8b6dc3b97c22f3138fc674d7093ed13317cacd66cb4b8dfa",
+  "source_trace": [
+    "Source.capture_fills builds actual retained receipt with original Source/task/reader/result/received time",
+    "Source._flush_receptions_owned records admitted metadata independently of later logical pass success",
+    "Recon._run_pass creates new _Collected per pass and may return for unusable clock after fill capture",
+    "Recon.fill_receipts and capture_pass retain only current pass receipts; no cross-pass earliest forwarding found",
+    "current d860 consumer authenticates current exact OMS effect receipt but rejects any valid earlier historical note rather than selecting first historical reception independently"
+  ],
+  "original_source_causal_control": "Bound real Source +real keyless reader graph; original actual task capture_fills, independent native flush, no financial publication then physical quiesce; later original real OMS SQL receiver commits same actual fills with exact later receipt; consumer must retain earliest original reception and actual later association/query cause. Read/result/proof fixture DATA grants no full private Source/exchange/LIVE authority.",
+  "before_after_runtime_evidence": "NONE/UNRUN. This measured source trace is not native causal evidence. Under Root instruction no product fix before actual permitted original-source control after ClaudeF release.",
+  "expected_current_frontier_not_a_run": "RECON_QUERY_FILL_ORIGINAL_RECEPTION_REQUIRED in current consumer for earlier sameboot/fill_json note",
+  "original_global_functions_exact": 48,
+  "new_nodes_unrun": 1,
+  "total_new_query_nodes_unrun": 11,
+  "statics": "ruff/check/format/mypy strict on whole changed test file exit0; original product files exact; literal new test function selector ASTchecked; no parametrized request name introduced",
+  "draft_findings_retained": [
+    "HANDOFF trailing whitespace prevented first doc commit; corrected before actual checkpoint commit. Existing authorized whole adoption test edits continued as WIP, no readiness/commit sequence fell through.",
+    "New causal trace statement count54 exceeded50; explicit narrow PLR0915 rationale retains actual capture/physical flush/retirement/SQL sequence."
+  ],
+  "sync": "99703 terminal exit1 LOCK_HELD; no override/cache mirror claim",
+  "next": "Root Source review OPEN and default pregateRED7 owner routing; after explicit exclusive release run this ORIGINAL control first before any product fix. Independently authenticate exact current-effect receipt, then earliest fully authenticated native historical timing. No temporal restamp or Store authority expansion."
+}

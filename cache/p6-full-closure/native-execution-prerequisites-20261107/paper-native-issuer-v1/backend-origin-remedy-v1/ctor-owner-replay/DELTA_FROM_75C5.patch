@@ -1,0 +1,213 @@
+diff --git a/src/trader/risk/native_paper.py b/src/trader/risk/native_paper.py
+index 3650a52cb..e8610cb60 100644
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -14,6 +14,7 @@ from dataclasses import dataclass, replace
+ from enum import Enum
+ from fractions import Fraction
+ from functools import update_wrapper
++from operator import is_
+ from threading import Lock, RLock, get_ident
+ from types import FunctionType, MappingProxyType, MethodType, ModuleType
+ from typing import TYPE_CHECKING, ClassVar, Final, Literal
+@@ -677,12 +678,13 @@ class NativePaperBackend:
+     _operations: tuple[object, ...]
+     _seal: object
+     _issuer: _NativePaperIssuer
++    _origin: _ConstructorOrigin
+ 
+     def __init__(self, source: object, *, issuer: _NativePaperIssuer, ticket: object) -> None:
+         if type(issuer) is not _NativePaperIssuer:
+             raise InvalidCommit("native PAPER canonical concrete issuer required")
+         issuer.canonical()
+-        operations = issuer._materialize(source, ticket, self)  # noqa: SLF001 -- Closed actual issuer consumes original binding ticket.
++        operations, origin = issuer._materialize(source, ticket, self)  # noqa: SLF001 -- Closed actual issuer consumes original binding ticket.
+         restore, publish, bind, verify, current, capture, committed, retire, returned = operations
+         writer = getattr(source, "owner", None)
+         for name, value in (
+@@ -705,6 +707,7 @@ class NativePaperBackend:
+             ("_operations", tuple(op.__func__ for op in operations)),
+             ("_seal", _NATIVE_PAPER_BACKEND_SEAL),
+             ("_issuer", issuer),
++            ("_origin", origin),
+         ):
+             object.__setattr__(self, name, value)
+ 
+@@ -1516,6 +1519,15 @@ class _OriginCheck(Enum):
+     PHYSICAL = "PHYSICAL"
+ 
+ 
++@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
++class _ConstructorOrigin:
++    # Held by Source/backend, never strongly by the global weak registry.
++    # No source backreference: even a custom Clock graph remains GC collectable.
++    owner: object
++    financial: object
++    clock: object
++
++
+ @dataclass(frozen=True, slots=True, eq=False)
+ class _NativePaperIssuer:
+     kind: type[object]
+@@ -1525,7 +1537,9 @@ class _NativePaperIssuer:
+     wrapped_constructor: Callable[..., None]
+     wrapped_binding: Callable[[object], NativePaperBackend]
+     _issue: Callable[[object], NativePaperBackend]
+-    _materialize: Callable[[object, object, NativePaperBackend], tuple[MethodType, ...]]
++    _materialize: Callable[
++        [object, object, NativePaperBackend], tuple[tuple[MethodType, ...], _ConstructorOrigin]
++    ]
+     _authenticate: Callable[[object, NativePaperBackend, _OriginCheck], None]
+ 
+     def canonical(self, *, current: bool = True) -> None:
+@@ -1603,14 +1617,25 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
+     originals = tuple(operation for operation in operations if isinstance(operation, FunctionType))
+     lock = RLock()
+     completed: WeakKeyDictionary[
+-        object, tuple[object, ReferenceType[NativePaperBackend] | None]
++        object, tuple[ReferenceType[_ConstructorOrigin], ReferenceType[NativePaperBackend] | None]
+     ] = WeakKeyDictionary()
+     active: dict[object, tuple[object, int, bool]] = {}
+     constructing: set[object] = set()
+ 
+-    def require_instance(source: object) -> None:
++    def require_instance(source: object, *, current: bool = True) -> _ConstructorOrigin:
+         if type(source) is not kind or source not in completed:
+             raise InvalidCommit("native PAPER completed original source instance required")
++        origin = completed[source][0]()
++        if origin is None or type(origin) is not _ConstructorOrigin:
++            raise InvalidCommit("native PAPER original constructor witness required")
++        if current and (
++            not is_(getattr(source, "_native_ctor_origin", None), origin)
++            or getattr(source, "owner", None) is not origin.owner
++            or getattr(source, "financial", None) is not origin.financial
++            or getattr(origin.owner, "clock", None) is not origin.clock
++        ):
++            raise InvalidCommit("native PAPER original constructor owner changed")
++        return origin
+ 
+     def construct(source: object, *args: object, **kwargs: object) -> None:
+         issuer.canonical()
+@@ -1623,8 +1648,14 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
+         try:
+             constructor(source, *args, **kwargs)
+             issuer.canonical()
++            origin = _ConstructorOrigin(
++                getattr(source, "owner", None),
++                getattr(source, "financial", None),
++                getattr(getattr(source, "owner", None), "clock", None),
++            )
++            setattr(source, "_native_ctor_origin", origin)  # noqa: B010 -- Actual closed constructor witness; no public registration.
+             with lock:
+-                completed[source] = (object(), None)
++                completed[source] = (ref(origin), None)
+         finally:
+             with lock:
+                 constructing.discard(source)
+@@ -1657,14 +1688,14 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
+ 
+     def materialize(
+         source: object, ticket: object, backend: NativePaperBackend
+-    ) -> tuple[MethodType, ...]:
++    ) -> tuple[tuple[MethodType, ...], _ConstructorOrigin]:
+         issuer.canonical()
+         with lock:
+-            require_instance(source)
++            origin = require_instance(source)
+             actual = active.get(source)
+             if actual is None or actual[0] is not ticket or actual[1] != get_ident() or actual[2]:
+                 raise InvalidCommit("native PAPER one-use original binding ticket required")
+-            token, previous = completed[source]
++            origin_ref, previous = completed[source]
+             if previous is not None and previous() is not None:
+                 raise InvalidCommit("native PAPER original backend already issued")
+             methods = tuple(getattr(source, operation.__name__, None) for operation in originals)
+@@ -1674,14 +1705,16 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
+             ):
+                 raise InvalidCommit("native PAPER original fixed source callbacks required")
+             active[source] = (ticket, actual[1], True)
+-            completed[source] = (token, ref(backend))
+-            return tuple(method for method in methods if isinstance(method, MethodType))
++            completed[source] = (origin_ref, ref(backend))
++            return tuple(method for method in methods if isinstance(method, MethodType)), origin
+ 
+     def authenticate(source: object, backend: NativePaperBackend, mode: _OriginCheck) -> None:
++        if type(mode) is not _OriginCheck:
++            raise InvalidCommit("native PAPER exact origin verification purpose required")
+         current = mode is _OriginCheck.CURRENT
+         issuer.canonical(current=current)
+         with lock:
+-            require_instance(source)
++            origin = require_instance(source, current=current)
+             registered = completed[source][1]
+             if (
+                 type(backend) is not NativePaperBackend
+@@ -1689,6 +1722,7 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
+                 or registered() is not backend
+                 or backend._issuer is not issuer  # noqa: SLF001 -- Closed actual issuer registry, never a callback-shaped capsule.
+                 or backend._source is not source  # noqa: SLF001 -- Same actual completed source.
++                or backend._origin is not origin  # noqa: SLF001 -- Same original completed constructor, independent of current observer.
+                 or (current and getattr(source, "_native_backend", None) is not backend)
+             ):
+                 raise InvalidCommit("native PAPER actual original backend issuance required")
+diff --git a/tests/unit/service/test_paper_runtime.py b/tests/unit/service/test_paper_runtime.py
+index 924954fc1..4e782682a 100644
+--- a/tests/unit/service/test_paper_runtime.py
++++ b/tests/unit/service/test_paper_runtime.py
+@@ -989,3 +989,56 @@ def test_completed_original_source_constructor_cannot_be_replayed(tmp_path: Path
+         assert paper.financial is financial
+         assert paper._native_backend is None
+         assert not owner.closed
++
++
++@pytest.mark.parametrize("replayed_owner", ["same_writer", "foreign_writer"])
++def test_retained_original_constructor_cannot_remint_for_changed_completed_owner(
++    tmp_path: Path, replayed_owner: str
++) -> None:
++    one, two = tmp_path / "one", tmp_path / "two"
++    one.mkdir()
++    two.mkdir()
++    with _financial(one) as (paper, _first), _financial(two) as (other, _second):
++
++        async def scenario() -> None:
++            first = await asyncio.to_thread(paper.native_binding)
++            former = weakref.ref(first)
++            owner = paper.owner if replayed_owner == "same_writer" else other.owner
++            financial = paper.financial
++            assert financial is not None
++            # Deliberately invoke the retained ORIGINAL ctor, not its replay guard.
++            # These are real native owner/policy/source objects, no fake writer.
++            await asyncio.to_thread(
++                _NATIVE_PAPER_ISSUER.constructor,
++                paper,
++                owner,
++                financial_policy=financial.policy,
++                financial_source=financial.source,
++            )
++            assert paper.owner is owner
++            assert paper.financial is not financial
++            assert paper._native_backend is None
++            del first
++            gc.collect()
++            assert former() is None
++            with pytest.raises(InvalidCommit, match="original constructor owner changed"):
++                await asyncio.to_thread(paper.native_binding)
++            assert paper._native_backend is None
++            assert not owner.closed
++
++        asyncio.run(scenario())
++
++
++def test_completed_constructor_clock_identity_cannot_be_replaced_before_binding(
++    tmp_path: Path,
++) -> None:
++    with _financial(tmp_path) as (paper, _configured):
++        original = paper.owner.clock
++        replacement = SystemClock()
++        paper.owner.clock = replacement
++        try:
++            with pytest.raises(InvalidCommit, match="original constructor owner changed"):
++                paper.native_binding()
++            assert paper._native_backend is None
++        finally:
++            paper.owner.clock = original

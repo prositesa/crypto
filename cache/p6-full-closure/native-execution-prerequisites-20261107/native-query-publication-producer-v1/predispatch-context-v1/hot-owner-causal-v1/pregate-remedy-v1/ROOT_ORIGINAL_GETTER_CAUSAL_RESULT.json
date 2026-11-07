@@ -1,0 +1,36 @@
+{
+  "status": "DIAGNOSTIC_ORIGINAL_TARGET_REPRODUCED_NOT_ACCEPTANCE",
+  "source": {
+    "utc": "2026-11-07T17:47:53Z",
+    "head": "823b7161ba3c4487ce9152079093cfb8f86aa0fb",
+    "tree": "ae71beccb3936bf6b20a45408be2d59ff72da251",
+    "status_porcelain": [],
+    "tracked_files": 2498,
+    "tracked_index_sha256": "9f9a3df3553fb1ee41c5ada219141f981e956cd899ca8722715328f418b01ede"
+  },
+  "source_after": {
+    "utc": "2026-11-07T17:49:27Z",
+    "head": "823b7161ba3c4487ce9152079093cfb8f86aa0fb",
+    "tree": "ae71beccb3936bf6b20a45408be2d59ff72da251",
+    "status_porcelain": [],
+    "tracked_files": 2498,
+    "tracked_index_sha256": "9f9a3df3553fb1ee41c5ada219141f981e956cd899ca8722715328f418b01ede"
+  },
+  "receipt_sha256": "3b0c24fb812a6fab2bb22780be19c6f40b02746b8f9428ac3f96c2a764a3de74",
+  "summary_sha256": "c08b5eebd37a00f20e454952a52740ec20d4fb3d4a2b54a0506b0d4bd92fb221",
+  "raw_log_sha256": "140e057c12caf5afb462f91427d64e5609933686197156208630534527047913",
+  "target_failure": {
+    "id": "tests/unit/service/test_runtime_inputs.py::test_real_clock_predispatch_owner_check_keeps_loop_live_while_full_writer_is_held",
+    "kind": "failed",
+    "fingerprint": "faaccfe8e20ca453ae5ef6310d36ec775486af41582ccb2c89cd8ff3b1a24049",
+    "lines": [
+      "E                   AssertionError: Core owner check waited on held Writer",
+      "E                   assert not True",
+      "E                    +  where True = is_set()",
+      "E                    +    where is_set = <threading.Event at 0x?: set>.is_set"
+    ]
+  },
+  "actual_scope": "SystemClock/20k audit rows/held original FULL Writer, original two-second watchdog fired at intended assertion; no setup refusal. x86_64/Python3.14.8; one original case failed21.73s.",
+  "snapshot_debt": "Snapshot count2499 vs2498 tracked retained; extra inventory investigation by E11 before any exactpack/acceptance claim. Do not guess file identity or erase evidence.",
+  "next": "Sameowner narrow short lifetime/core generation metadata getter remedy, original timeout/test/assertions unchanged, source/static/cleanpregate then postnative after coordinated release. No broad affected/full/ARM/phase acceptance."
+}

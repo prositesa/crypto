@@ -2085,7 +2085,762 @@ def _vps_supervisor(
     )
 
 
-def run_services(
+# Expected-peer transport DATA only. Neither this record nor its hash approves a slot.
+_CHANNEL_DIRECTORY: Final = Path("/run/trader-sbox-channel")
+_REGISTRY_SUBSETS: Final = Path("/opt/sbox-bootstrap/core-builder-subsets.json")
+_REGISTRY_SOURCES: Final = tuple(
+    "src/trader/adapters/" + venue + "/trade_endpoints.py" for venue in ("binance", "bybit", "okx")
+)
+_REGISTRY_FIELDS: Final = (
+    "endpoint_id",
+    "segment",
+    "operation",
+    "method",
+    "path",
+    "algo_params_verified",
+)
+# Executed only by the fixed, independently censused installed SafeBox Python.
+# No Core import, network, key, vault, slot or caller-selected input is involved.
+_REGISTRY_PROBE: Final = r"""
+import hashlib
+import json
+import sys
+from pathlib import Path
+from trader_safebox.venues import table
+from trader_safebox.venues.common import DATA_DIRECTORY, Kind
+from trader_safebox.wire import Venue
+
+def main():
+    source = json.loads(Path('/opt/sbox-bootstrap/core-builder-subsets.json').read_bytes())
+    registries = []
+    for registry in source['registries']:
+        venue = Venue(registry['venue'])
+        path = DATA_DIRECTORY / (venue.value.lower() + '.json')
+        before = path.read_bytes()
+        actual = table(venue)  # Whole original parser, including DENY and schema checks.
+        rows = []
+        aliases = {}
+        for row in registry['rows']:
+            identity = (row['segment'], row['method'], row['path'], row['algo_params_verified'])
+            previous = aliases.setdefault(row['endpoint_id'], identity)
+            if previous != identity:
+                raise ValueError('conflicting endpoint')
+            native = actual.rows.get(row['endpoint_id'])
+            if native is None:
+                raise ValueError('missing endpoint')
+            if (native.kind is not Kind.WRITE or native.method != row['method']
+                    or native.path != row['path'] or row['segment'] not in native.segments):
+                raise ValueError('endpoint mismatch')
+            if native.enabled and native.licensed and not native.guard_only:
+                rows.append(row)
+        if path.read_bytes() != before:
+            raise ValueError('table changed')
+        registries.append({'venue': venue.value,
+                           'source_sha256': hashlib.sha256(before).hexdigest(), 'rows': rows})
+    raw = (json.dumps({'format': 'trader.sbox-registry-metadata.v1',
+                       'registries': registries}, sort_keys=True,
+                      separators=(',', ':'), ensure_ascii=True) + '\n').encode('ascii')
+    if len(raw) > 65536:
+        raise ValueError('metadata limit')
+    sys.stdout.buffer.write(raw)
+
+try:
+    main()
+except Exception:
+    sys.exit(1)
+"""
+
+
+def _registry_rows(raw: bytes, *, build: bool) -> dict[str, object]:  # noqa: C901, PLR0912 -- One closed schema/native lifetime; no partial acceptance.
+    """Closed DATA schema, not an allowlist, installation or activation proof."""
+    if len(raw) > MAX_META:
+        raise ImageError("IMAGE registry metadata limit refused")
+    body = _object(raw)
+    expected = {"format", "registries", "sources"} if build else {"format", "registries"}
+    if set(body) != expected or body["format"] != (
+        "trader.core-builder-subsets.v1" if build else "trader.sbox-registry-metadata.v1"
+    ):
+        raise ImageError("IMAGE registry schema refused")
+    if build:
+        pins = body["sources"]
+        if (
+            type(pins) is not dict
+            or set(pins) != set(_REGISTRY_SOURCES)
+            or any(
+                type(value) is not str or _RELEASE_DIGEST.fullmatch(value) is None
+                for value in pins.values()
+            )
+        ):
+            raise ImageError("IMAGE registry source pins refused")
+    registries = body["registries"]
+    if type(registries) is not list or len(registries) != len(_REGISTRY_SOURCES):
+        raise ImageError("IMAGE registry venue set refused")
+    for registry, venue in zip(registries, ("BINANCE", "BYBIT", "OKX"), strict=True):
+        fields = {"venue", "rows"} if build else {"venue", "rows", "source_sha256"}
+        if type(registry) is not dict or set(registry) != fields or registry["venue"] != venue:
+            raise ImageError("IMAGE registry venue refused")
+        if not build and (
+            type(registry["source_sha256"]) is not str
+            or _RELEASE_DIGEST.fullmatch(registry["source_sha256"]) is None
+        ):
+            raise ImageError("IMAGE registry table hash refused")
+        rows = registry["rows"]
+        if type(rows) is not list or (build and not rows):
+            raise ImageError("IMAGE registry rows refused")
+        seen: list[dict[str, object]] = []
+        aliases: dict[str, tuple[object, ...]] = {}
+        for row in rows:
+            if (
+                type(row) is not dict
+                or set(row) != set(_REGISTRY_FIELDS)
+                or any(type(row[name]) is not str for name in _REGISTRY_FIELDS[:-1])
+                or row["segment"] not in {"USD_M", "COIN_M", "BYBIT_LINEAR", "OKX_SWAP"}
+                or row["operation"]
+                not in {
+                    "ORDER_NEW",
+                    "ORDER_CANCEL",
+                    "ORDER_AMEND",
+                    "ALGO_NEW",
+                    "ALGO_CANCEL",
+                    "LEVERAGE",
+                    "MARGIN_TYPE",
+                }
+                or (
+                    row["algo_params_verified"] is not None
+                    and type(row["algo_params_verified"]) is not bool
+                )
+                or row in seen
+            ):
+                raise ImageError("IMAGE registry row refused")
+            identity = tuple(
+                row[name] for name in ("segment", "method", "path", "algo_params_verified")
+            )
+            if aliases.setdefault(row["endpoint_id"], identity) != identity:
+                raise ImageError("IMAGE registry alias conflict refused")
+            seen.append(row)
+    if raw != (
+        json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n"
+    ).encode("ascii"):
+        raise ImageError("IMAGE registry canonical bytes refused")
+    return body
+
+
+def _installed_registry(k: Kernel) -> bytes:  # noqa: C901, PLR0912, PLR0915 -- One closed schema/native lifetime; no partial acceptance.
+    """One native sbox-identity parser observation; no FD3, key or mutable input."""
+    _channel_native(k)
+    _sbox_program()
+    original = _regular(_REGISTRY_SUBSETS, 0, 0o444)
+    expected = _registry_rows(original, build=True)
+    spec = k.ServiceSpec(
+        "sbox",
+        ("/opt/sbox-bootstrap/venv/bin/python", "-I", "-B", "-c", _REGISTRY_PROBE),
+        Path("/"),
+    )
+    clock = k.NativeClock.mono_ns()
+    deadline = clock + PROBE_SECONDS * NS
+    child = k._fork_exec(spec.command(), spec.cwd, spec.environment(), None, track_pidfd=True)  # noqa: SLF001 -- Same actual native kernel/publication owner.
+    reaped = False
+    raw = bytearray()
+    eof = False
+    result: bytes | None = None
+    try:
+        if child.pid_fd is None:
+            raise ImageError("IMAGE registry process handle unavailable")
+        status = None
+        while not (reaped and eof):
+            now = k.NativeClock.mono_ns()
+            if now < clock or now >= deadline:
+                raise ImageError("IMAGE registry observation expired")
+            clock = now
+            if not reaped:
+                found, observed = os.waitpid(child.pid, os.WNOHANG)
+                if found == child.pid:
+                    reaped, status = True, observed
+            watched = child.pid_fd if eof else child.log_fd
+            readable = select.select([watched], [], [], min((deadline - now) / NS, 0.1))[0]
+            if not eof and readable:
+                data = os.read(child.log_fd, MAX_META + 1 - len(raw))
+                eof = not data
+                raw.extend(data)
+                if len(raw) > MAX_META:
+                    raise ImageError("IMAGE registry output refused")
+        if status != 0:
+            raise ImageError("IMAGE registry parser refused")
+        result = bytes(raw)
+        actual = _registry_rows(result, build=False)
+        for installed, builder in zip(
+            cast("list[dict[str, object]]", actual["registries"]),
+            cast("list[dict[str, object]]", expected["registries"]),
+            strict=True,
+        ):
+            # Filtering may omit disabled/unlicensed/guard-only rows, never invent or reorder them.
+            remaining = iter(cast("list[dict[str, object]]", builder["rows"]))
+            for row in cast("list[dict[str, object]]", installed["rows"]):
+                if not any(candidate == row for candidate in remaining):
+                    raise ImageError("IMAGE registry projection refused")
+            table = Path(
+                "/opt/sbox-bootstrap/venv/lib/python3.14/site-packages/trader_safebox/data/allowlist"
+            ) / (cast("str", installed["venue"]).lower() + ".json")
+            if hashlib.sha256(_regular(table, 0, 0o444)).hexdigest() != installed["source_sha256"]:
+                raise ImageError("IMAGE registry installed table changed")
+        _sbox_program()
+        if _regular(_REGISTRY_SUBSETS, 0, 0o444) != original:
+            raise ImageError("IMAGE registry vocabulary changed")
+        now = k.NativeClock.mono_ns()
+        if now < clock or now >= deadline:
+            raise ImageError("IMAGE registry observation expired")
+        _channel_native(k)
+    finally:
+        failure = sys.exception()
+        errors: list[BaseException] = []
+        if not reaped:
+            try:
+                if child.pid_fd is None:
+                    raise ImageError("IMAGE registry retirement handle unavailable")  # noqa: TRY301 -- Preserve original failure after independent owned cleanup.
+                with suppress(ProcessLookupError):
+                    signal.pidfd_send_signal(child.pid_fd, signal.SIGKILL)
+                found, _ = os.waitpid(child.pid, 0)
+                if found != child.pid:
+                    raise ImageError("IMAGE registry retirement unconfirmed")  # noqa: TRY301 -- Preserve original failure after independent owned cleanup.
+            except BaseException as error:  # noqa: BLE001 -- Retire every independent owned resource on cancellation too.
+                errors.append(error)
+        for fd in (child.log_fd, child.pid_fd):
+            if fd is not None:
+                try:
+                    os.close(fd)
+                except OSError as error:
+                    errors.append(error)
+        if errors:
+            raise ImageError(
+                "IMAGE registry process retirement unconfirmed"
+            ) from BaseExceptionGroup(
+                "registry observation and retirement failures",
+                ([] if failure is None else [failure]) + errors,
+            )
+    if result is None:
+        raise ImageError("IMAGE registry observation unavailable")
+    return result
+
+
+_CHANNEL_BYTES: Final = (
+    json.dumps(
+        {
+            "format": "trader.sbox-channel.policy.v1",
+            "peer_mode": "uid",
+            "peer_uid": 1010,
+            "socket_path": "/run/trader-sbox/sbox.sock",
+            "frame_deadline_ms": 1000,
+            "max_frame_bytes": 65536,
+            "core_connections": 6,
+            "purposes": ["gate.read", "stream.attach"],
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("ascii")
+    + b"\n"
+)
+
+
+def _channel_directory_identity(info: os.stat_result) -> tuple[int, ...]:
+    # Child directory creation changes nlink; regular policy/lock/temp files
+    # keep their separate mandatory single-link identity and validation.
+    return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid
+
+
+def _channel_native(k: Kernel) -> tuple[tuple[str, int, int, int, str], bytes]:
+    """Use the actual own IMAGE Role; no body field can supply this provenance."""
+    require_root()
+    if os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0):
+        raise ImageError("IMAGE channel native Root refused")
+    own = k.image_role_identity(os.getpid())
+    with _role_transaction() as directory:
+        record, raw, _identity = _role_read(directory)
+        if (
+            record["stage"] != "LIVE"
+            or record["role"] != "vps"
+            or (
+                record["boot_id"],
+                record["pid"],
+                record["start_ticks"],
+                record["parent_pid"],
+                record["namespace"],
+            )
+            != own
+            or own[1] != os.getpid()
+            or not _role_owner_live(k, record)
+        ):
+            raise ImageError("IMAGE channel own Role refused")
+    return own, raw
+
+
+class _ImageRegistryMetadata:
+    """Fixed sibling publication borrowed only from the actual held Root lock."""
+
+    def __init__(self, owner: _ImageChannelPolicy) -> None:
+        if type(owner) is not _ImageChannelPolicy:
+            raise ImageError("IMAGE registry owner required")
+        self.owner = owner
+        owner._check()  # noqa: SLF001 -- Same actual native kernel/publication owner.
+        self.raw = _installed_registry(owner.kernel)
+        self.publication: tuple[int, ...] | None = None
+        self.held: int | None = None
+        self.closed = False
+        self.cleanup_failed = False
+
+    def _read(self) -> tuple[bytes, tuple[int, ...]] | None:
+        self.owner._check()  # noqa: SLF001 -- Same actual native kernel/publication owner.
+        try:
+            before = os.stat("registry.json", dir_fd=self.owner.directory, follow_symlinks=False)
+        except FileNotFoundError:
+            return None
+        if not stat.S_ISREG(before.st_mode) or (
+            before.st_uid,
+            before.st_gid,
+            before.st_nlink,
+            stat.S_IMODE(before.st_mode),
+        ) != (0, CORE_UID, 1, 0o440):
+            raise ImageError("IMAGE registry custody refused")
+        fd = os.open(
+            "registry.json",
+            os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=self.owner.directory,
+        )
+        try:
+            opened = os.fstat(fd)
+            identity = _role_stat(opened)
+            raw = os.read(fd, MAX_META + 1)
+            if (
+                identity != _role_stat(before)
+                or not stat.S_ISREG(opened.st_mode)
+                or raw != self.raw
+                or len(raw) > MAX_META
+                or identity != _role_stat(os.fstat(fd))
+                or identity
+                != _role_stat(
+                    os.stat("registry.json", dir_fd=self.owner.directory, follow_symlinks=False)
+                )
+            ):
+                raise ImageError("IMAGE registry bytes or identity refused")
+            self.owner._check()  # noqa: SLF001 -- Same actual native kernel/publication owner.
+            return raw, identity
+        finally:
+            os.close(fd)
+
+    def publish(self) -> None:  # noqa: PLR0912, PLR0915 -- One complete atomic/lifetime witness with independent cleanup.
+        if self.closed:
+            raise ImageError("IMAGE registry owner retired")
+        self.owner._check()  # noqa: SLF001 -- Same actual native kernel/publication owner.
+        previous = self._read()
+        temporary = ".registry-" + secrets.token_hex(16)
+        fd = os.open(
+            temporary,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+            0o440,
+            dir_fd=self.owner.directory,
+        )
+        try:
+            os.fchown(fd, 0, CORE_UID)
+            os.fchmod(fd, 0o440)
+            identity = _role_stat(os.fstat(fd))
+            view = memoryview(self.raw)
+            while view:
+                count = os.write(fd, view)
+                if count <= 0:
+                    raise ImageError("IMAGE registry write refused")  # noqa: TRY301 -- Preserve original failure after independent owned cleanup.
+                view = view[count:]
+            os.fsync(fd)
+            self.owner._check()  # noqa: SLF001 -- Same actual native kernel/publication owner.
+            if self._read() != previous:
+                raise ImageError("IMAGE registry previous publication changed")  # noqa: TRY301 -- Preserve original failure after independent owned cleanup.
+            # Keep the inode allocated through withdrawal. A replacement cannot
+            # recycle this inode and masquerade as our old publication.
+            self.held = os.dup(fd)
+            self.publication = identity  # Even an interrupted replace has an owned candidate.
+            os.replace(
+                temporary,
+                "registry.json",
+                src_dir_fd=self.owner.directory,
+                dst_dir_fd=self.owner.directory,
+            )
+            os.fsync(self.owner.directory)
+            if self._read() != (self.raw, identity):
+                raise ImageError("IMAGE registry publication unconfirmed")  # noqa: TRY301 -- Preserve original failure after independent owned cleanup.
+        except BaseException as original:
+            try:
+                self.close()
+            except BaseException as cleanup:  # noqa: BLE001 -- Retire every independent owned resource on cancellation too.
+                raise ImageError(
+                    "IMAGE registry publication retirement unconfirmed"
+                ) from BaseExceptionGroup(
+                    "registry publication and retirement failures", [original, cleanup]
+                )
+            raise
+        finally:
+            final = None
+            try:
+                final = _role_stat(os.fstat(fd))
+            finally:
+                try:
+                    os.close(fd)
+                finally:
+                    try:
+                        remaining = os.stat(
+                            temporary, dir_fd=self.owner.directory, follow_symlinks=False
+                        )
+                    except FileNotFoundError:
+                        pass
+                    else:
+                        if (
+                            final is None
+                            or _role_stat(remaining) != final
+                            or not stat.S_ISREG(remaining.st_mode)
+                            or remaining.st_uid != 0
+                            or remaining.st_nlink != 1
+                        ):
+                            raise ImageError("IMAGE registry temporary identity changed")
+                        os.unlink(temporary, dir_fd=self.owner.directory)
+                        os.fsync(self.owner.directory)
+
+    def close(self) -> None:  # noqa: C901, PLR0912 -- One complete atomic/lifetime witness with independent cleanup.
+        if self.closed:
+            if self.cleanup_failed:
+                raise ImageError("IMAGE registry retirement remains unconfirmed")
+            return
+        errors: list[BaseException] = []
+        try:
+            if self.publication is not None:
+                if self.held is None or _role_stat(os.fstat(self.held)) != self.publication:
+                    raise ImageError("IMAGE registry held inode refused")  # noqa: TRY301 -- Preserve refusal while independently retiring the held inode.
+                observed = self._read()
+                if observed is not None and observed != (self.raw, self.publication):
+                    raise ImageError("IMAGE registry foreign publication preserved")  # noqa: TRY301 -- Preserve refusal while independently retiring the held inode.
+                if observed is not None:
+                    os.unlink("registry.json", dir_fd=self.owner.directory)
+                os.fsync(self.owner.directory)
+                try:
+                    os.stat("registry.json", dir_fd=self.owner.directory, follow_symlinks=False)
+                except FileNotFoundError:
+                    self.publication = None
+                else:
+                    raise ImageError("IMAGE registry retirement unconfirmed")
+        except BaseException as error:  # noqa: BLE001 -- Withdrawal failure must not skip the independent owned FD.
+            errors.append(error)
+        finally:
+            self.closed = True
+            held, self.held = self.held, None
+            if held is not None:
+                try:
+                    os.close(held)
+                except OSError as error:
+                    errors.append(error)
+        if errors:
+            self.cleanup_failed = True
+            raise ImageError("IMAGE registry retirement unconfirmed") from BaseExceptionGroup(
+                "registry publication retirement failures", errors
+            )
+
+
+class _ImageChannelPolicy:
+    """One nonblocking Root publication transaction held for the supervisor lifetime.
+
+    All process facts come from the native IMAGE kernel. The closed file body
+    describes only transport. A stale file is never a health/slot/consent proof.
+    """
+
+    def __init__(self, k: Kernel) -> None:  # noqa: PLR0915 -- Fixed native directory/lock acquisition with one owned cleanup boundary.
+        self.kernel = k
+        self.native, self.role = _channel_native(k)
+        self.fds: list[int] = []
+        self.directories: list[tuple[int, str, int | None, tuple[int, ...]]] = []
+        self.directory = -1
+        self.lock = -1
+        self.lock_identity: tuple[int, ...] | None = None
+        self.publication: tuple[int, ...] | None = None
+        self.closed = False
+        self.cleanup_failed = False
+        self.registry: _ImageRegistryMetadata | None = None
+        try:
+            root = self._directory("/")
+            run = self._directory("run", root)
+            created = False
+            try:
+                os.mkdir("trader-sbox-channel", 0o750, dir_fd=run)
+                created = True  # The actual successful mkdir, never caller input.
+            except FileExistsError:
+                pass
+            fd = os.open(
+                "trader-sbox-channel",
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                dir_fd=run,
+            )
+            self.fds.append(fd)
+            before = os.fstat(fd)
+            named = os.stat("trader-sbox-channel", dir_fd=run, follow_symlinks=False)
+            if not stat.S_ISDIR(before.st_mode) or _channel_directory_identity(
+                before
+            ) != _channel_directory_identity(named):
+                raise ImageError("IMAGE channel directory identity refused")  # noqa: TRY301 -- Refusal must retire this same owned descriptor set.
+            if created:
+                if before.st_uid != 0 or before.st_gid != 0 or before.st_mode & 0o027:
+                    raise ImageError("IMAGE channel new directory refused")  # noqa: TRY301 -- Refusal must retire this same owned descriptor set.
+                os.fchown(fd, 0, CORE_UID)
+                os.fchmod(fd, 0o750)
+                os.fsync(fd)
+                os.fsync(run)
+            info = os.fstat(fd)
+            if (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) != (0, CORE_UID, 0o750):
+                raise ImageError("IMAGE channel protected directory refused")  # noqa: TRY301 -- Refusal must retire this same owned descriptor set.
+            self.directories.append(
+                (fd, "trader-sbox-channel", run, _channel_directory_identity(info))
+            )
+            self.directory = fd
+            try:
+                existing_lock = os.stat("policy.lock", dir_fd=fd, follow_symlinks=False)
+            except FileNotFoundError:
+                pass
+            else:
+                if not stat.S_ISREG(existing_lock.st_mode) or (
+                    existing_lock.st_uid,
+                    existing_lock.st_gid,
+                    existing_lock.st_nlink,
+                    stat.S_IMODE(existing_lock.st_mode),
+                ) != (0, 0, 1, 0o600):
+                    raise ImageError("IMAGE channel preexisting lock refused")
+            self.lock = os.open(
+                "policy.lock",
+                os.O_RDWR | os.O_CREAT | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o600,
+                dir_fd=fd,
+            )
+            self.fds.append(self.lock)
+            lock = os.fstat(self.lock)
+            self.lock_identity = _role_stat(lock)
+            if (
+                not stat.S_ISREG(lock.st_mode)
+                or (lock.st_uid, lock.st_gid, lock.st_nlink, stat.S_IMODE(lock.st_mode))
+                != (0, 0, 1, 0o600)
+                or _role_stat(os.stat("policy.lock", dir_fd=fd, follow_symlinks=False))
+                != self.lock_identity
+            ):
+                raise ImageError("IMAGE channel lock refused")  # noqa: TRY301 -- Refusal must retire this same owned descriptor set.
+            fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            self._check()
+        except BaseException as original:
+            try:
+                self.close()
+            except BaseException as cleanup:  # noqa: BLE001 -- Preserve both native failure and retirement uncertainty.
+                raise ImageError(
+                    "IMAGE channel setup retirement unconfirmed"
+                ) from BaseExceptionGroup(
+                    "channel setup and retirement failures", [original, cleanup]
+                )
+            raise
+
+    def _directory(self, name: str, parent: int | None = None) -> int:
+        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+        fd = os.open(name, flags) if parent is None else os.open(name, flags, dir_fd=parent)
+        self.fds.append(fd)
+        info = os.fstat(fd)
+        named = (
+            Path(name).lstat()
+            if parent is None
+            else os.stat(name, dir_fd=parent, follow_symlinks=False)
+        )
+        if (
+            not stat.S_ISDIR(info.st_mode)
+            or info.st_uid != 0
+            or info.st_mode & 0o022
+            or _channel_directory_identity(info) != _channel_directory_identity(named)
+        ):
+            raise ImageError("IMAGE channel ancestor refused")
+        self.directories.append((fd, name, parent, _channel_directory_identity(info)))
+        return fd
+
+    def _check(self) -> None:
+        if self.closed or _channel_native(self.kernel) != (self.native, self.role):
+            raise ImageError("IMAGE channel native lifetime changed")
+        for fd, name, parent, expected in self.directories:
+            named = (
+                Path(name).lstat()
+                if parent is None
+                else os.stat(name, dir_fd=parent, follow_symlinks=False)
+            )
+            if (
+                _channel_directory_identity(os.fstat(fd)) != expected
+                or _channel_directory_identity(named) != expected
+            ):
+                raise ImageError("IMAGE channel directory changed")
+        if self.lock_identity is not None and (
+            _role_stat(os.fstat(self.lock)) != self.lock_identity
+            or _role_stat(os.stat("policy.lock", dir_fd=self.directory, follow_symlinks=False))
+            != self.lock_identity
+        ):
+            raise ImageError("IMAGE channel lock changed")
+
+    def _read(self) -> tuple[bytes, tuple[int, ...]] | None:
+        try:
+            named_before = os.stat("policy.json", dir_fd=self.directory, follow_symlinks=False)
+        except FileNotFoundError:
+            return None
+        if not stat.S_ISREG(named_before.st_mode) or (
+            named_before.st_uid,
+            named_before.st_gid,
+            named_before.st_nlink,
+            stat.S_IMODE(named_before.st_mode),
+        ) != (0, CORE_UID, 1, 0o440):
+            raise ImageError("IMAGE channel named policy custody refused")
+        try:
+            fd = os.open(
+                "policy.json",
+                os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+                dir_fd=self.directory,
+            )
+        except FileNotFoundError:
+            return None
+        try:
+            before = os.fstat(fd)
+            identity = _role_stat(before)
+            if not stat.S_ISREG(before.st_mode) or (
+                before.st_uid,
+                before.st_gid,
+                before.st_nlink,
+                stat.S_IMODE(before.st_mode),
+            ) != (0, CORE_UID, 1, 0o440):
+                raise ImageError("IMAGE channel policy custody refused")
+            raw = os.read(fd, MAX_META + 1)
+            if (
+                len(raw) > MAX_META
+                or raw != _CHANNEL_BYTES
+                or identity != _role_stat(os.fstat(fd))
+                or identity
+                != _role_stat(os.stat("policy.json", dir_fd=self.directory, follow_symlinks=False))
+            ):
+                raise ImageError("IMAGE channel policy bytes or identity refused")
+            return raw, identity
+        finally:
+            os.close(fd)
+
+    def publish(self) -> None:  # noqa: PLR0915 -- One atomic publication and independent owned temporary-file retirement.
+        self._check()
+        previous = self._read()
+        name = ".policy-" + secrets.token_hex(16)
+        fd = os.open(
+            name,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+            0o440,
+            dir_fd=self.directory,
+        )
+        identity: tuple[int, ...] | None = None
+        try:
+            identity = _role_stat(os.fstat(fd))
+            os.fchown(fd, 0, CORE_UID)
+            os.fchmod(fd, 0o440)
+            identity = _role_stat(os.fstat(fd))
+            data = memoryview(_CHANNEL_BYTES)
+            while data:
+                count = os.write(fd, data)
+                if count <= 0:
+                    raise ImageError("IMAGE channel write refused")  # noqa: TRY301 -- Refusal must retire this same owned descriptor set.
+                data = data[count:]
+            os.fsync(fd)
+            self._check()
+            if self._read() != previous:
+                raise ImageError("IMAGE channel previous publication changed")  # noqa: TRY301 -- Refusal must retire this same owned descriptor set.
+            os.replace(name, "policy.json", src_dir_fd=self.directory, dst_dir_fd=self.directory)
+            self.publication = identity
+            os.fsync(self.directory)
+            if self._read() != (_CHANNEL_BYTES, identity):
+                raise ImageError("IMAGE channel publication unconfirmed")  # noqa: TRY301 -- Refusal must retire this same owned descriptor set.
+            self._check()
+        except BaseException as original:
+            try:
+                self._withdraw()
+            except BaseException as cleanup:  # noqa: BLE001 -- Preserve both native failure and retirement uncertainty.
+                raise ImageError(
+                    "IMAGE channel publication retirement unconfirmed"
+                ) from BaseExceptionGroup(
+                    "channel publication and retirement failures", [original, cleanup]
+                )
+            raise
+        finally:
+            final_identity = None
+            try:
+                final_identity = _role_stat(os.fstat(fd))
+            finally:
+                try:
+                    os.close(fd)
+                finally:
+                    try:
+                        remaining = os.stat(name, dir_fd=self.directory, follow_symlinks=False)
+                    except FileNotFoundError:
+                        pass
+                    else:
+                        if (
+                            final_identity is None
+                            or _role_stat(remaining) != final_identity
+                            or not stat.S_ISREG(remaining.st_mode)
+                            or remaining.st_uid != 0
+                            or remaining.st_nlink != 1
+                        ):
+                            raise ImageError("IMAGE channel temporary identity changed")
+                        os.unlink(name, dir_fd=self.directory)
+                        os.fsync(self.directory)
+
+    def _withdraw(self) -> None:
+        if self.publication is None:
+            return
+        self._check()
+        observed = self._read()
+        if observed is not None and observed != (_CHANNEL_BYTES, self.publication):
+            raise ImageError("IMAGE channel foreign publication preserved")
+        if observed is not None:
+            os.unlink("policy.json", dir_fd=self.directory)
+        os.fsync(self.directory)
+        try:
+            os.stat("policy.json", dir_fd=self.directory, follow_symlinks=False)
+        except FileNotFoundError:
+            self.publication = None
+        else:
+            raise ImageError("IMAGE channel retirement unconfirmed")
+
+    def publish_registry(self) -> None:
+        self._check()
+        if self.registry is not None:
+            raise ImageError("IMAGE registry already observed")
+        self.registry = _ImageRegistryMetadata(self)
+        self.registry.publish()
+
+    def close(self) -> None:
+        if self.closed:
+            if self.cleanup_failed:
+                raise ImageError("IMAGE channel retirement remains unconfirmed")
+            return
+        errors: list[BaseException] = []
+        if self.registry is not None:
+            try:
+                self.registry.close()
+            except BaseException as error:  # noqa: BLE001 -- Retire every independent owned resource on cancellation too.
+                errors.append(error)
+        try:
+            self._withdraw()
+        except BaseException as error:  # noqa: BLE001 -- Retire every independent owned FD before propagating.
+            errors.append(error)
+        self.closed = True
+        # Each actual descriptor is attempted once, even after another failure.
+        while self.fds:
+            fd = self.fds.pop()
+            try:
+                os.close(fd)
+            except OSError as error:
+                errors.append(error)
+        if errors:
+            self.cleanup_failed = True
+            raise ImageError("IMAGE channel retirement unconfirmed") from BaseExceptionGroup(
+                "channel retirement failures", errors
+            )
+
+
+def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH fallback and independent lifetime retirement.
     k: Kernel,
     declarations: Services | None,
     *,
@@ -2098,6 +2853,8 @@ def run_services(
     keys = k.take_root_key(FD3)
     handles: list[kernel_types.SafeDirectory] = []
     instance: kernel_types.Supervisor | None = None
+    channel: _ImageChannelPolicy | None = None
+    channel_failure: BaseException | None = None
     try:
         run, sink, state, heartbeat, maintenance = _vps_directory_inputs(k, handles, keys)
         argv = _ssh_argv(strict_modes_no=strict_modes_no)
@@ -2134,6 +2891,40 @@ def run_services(
             run.retire_supervisor_pid()
             pid_confirmed = False
             maintenance = True
+        if (
+            pid_confirmed
+            and not maintenance
+            and declarations is not None
+            and any(spec.name == "core" for spec in specs)
+        ):
+            try:
+                channel = _ImageChannelPolicy(k)
+                channel.publish()
+                channel.publish_registry()
+            except (OSError, ImageError, k.SupervisorError) as error:
+                channel_failure = error
+                maintenance = True
+                if channel is not None:
+                    try:
+                        channel.close()
+                    except BaseException as cleanup:  # noqa: BLE001 -- Retire every independent owned resource on cancellation too.
+                        channel_failure = BaseExceptionGroup(
+                            "channel refusal and retirement failures", [error, cleanup]
+                        )
+                    else:
+                        channel = None
+                # Keep the actual cause for retirement; emit type only, never input/path/message.
+                sys.stdout.write(
+                    json.dumps(
+                        {
+                            "event": "image",
+                            "state": "CHANNEL_POLICY_HELD",
+                            "error_type": type(error).__name__,
+                        }
+                    )
+                    + "\n"
+                )
+                sys.stdout.flush()
         instance = _vps_supervisor(
             k,
             specs,
@@ -2149,12 +2940,29 @@ def run_services(
         instance.serve()
     finally:
         try:
-            if instance is not None:
-                instance.close()
+            try:
+                if instance is not None:
+                    instance.close()
+            finally:
+                keys.close()
+                for handle in reversed(handles):
+                    handle.close()
         finally:
-            keys.close()
-            for handle in reversed(handles):
-                handle.close()
+            if channel is not None:
+                original = sys.exception()
+                try:
+                    channel.close()
+                except BaseException as cleanup:
+                    failures = [cleanup]
+                    if original is not None:
+                        failures.insert(0, original)
+                    if channel_failure is not None and channel_failure is not original:
+                        failures.insert(0, channel_failure)
+                    if len(failures) > 1:
+                        raise BaseExceptionGroup(
+                            "supervisor and channel retirement failures", failures
+                        ) from None
+                    raise
 
 
 def _wrapper(kind: Literal["vault", "ctl"], arguments: Sequence[str]) -> int:

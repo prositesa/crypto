@@ -2626,3 +2626,83 @@ def test_installed_role_data_job_leaf_reaches_real_closed_job_refusal(
     assert loaded == [job_path]
     assert original_loader(job_path) == (RouterJob("pytest", "A", root_control="si9-fd3"), 2, KEY)
     assert job_path.read_text(encoding="utf-8") == json.dumps(document)
+
+
+def _metadata_source_fixture() -> dict[str, bytes]:
+    """Original public source bytes, never native/image/slot approval."""
+    names = {
+        "scripts/deploy/build_image_context.py",
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+    }
+    names.update(
+        "src/trader/adapters/" + venue + "/trade_endpoints.py"
+        for venue in ("binance", "bybit", "okx")
+    )
+    return {name: (gate.ROOT / name).read_bytes() for name in names}
+
+
+def test_metadata_actual_original_builder_closure_preserves_complete_rows_and_false() -> None:
+    source = _metadata_source_fixture()
+    raw = gate._role_metadata_artifact(source)
+    body = json.loads(raw)
+    assert body["format"] == "trader.core-builder-subsets.v1"
+    assert [row["venue"] for row in body["registries"]] == ["BINANCE", "BYBIT", "OKX"]
+    assert [len(row["rows"]) for row in body["registries"]] == [14, 7, 5]
+    assert any(
+        row["algo_params_verified"] is False
+        for registry in body["registries"]
+        for row in registry["rows"]
+    )
+    assert raw == (
+        json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n"
+    ).encode("ascii")
+
+
+@pytest.mark.parametrize("module", ["subprocess", "socket", "pickle"])
+def test_metadata_captured_builder_refuses_unclaimed_imports(module: str) -> None:
+    source = _metadata_source_fixture()
+    source["scripts/deploy/build_image_context.py"] += ("\nimport " + module + "\n").encode("ascii")
+    with pytest.raises(gate.InfraError, match="captured helper dependency refused"):
+        gate._role_metadata_artifact(source)
+
+
+def test_metadata_router_job_has_only_closed_distinct_purpose_without_arguments() -> None:
+    parsed = gate._parser().parse_args(
+        ["router-pytest", "--leg", "A", "--root-control", "sbox-installed-metadata"]
+    )
+    job = gate._router_job_of(parsed)
+    assert job == gate.RouterJob("pytest", "A", (), "sbox-installed-metadata")
+    assert job.step == "root-control-sbox-installed-metadata"
+    with pytest.raises(gate.UsageError):
+        gate.RouterJob("pytest", "A", ("tests/unit",), "sbox-installed-metadata")
+    with pytest.raises(gate.UsageError):
+        gate.RouterJob("pytest", "A", (), "sbox-installed-metadata-any-command")
+
+
+@pytest.mark.parametrize(
+    ("field", "bad"),
+    [
+        ("payload_files", 7),
+        ("case", "sbox-installed-role"),
+        ("runtime_fixture_precreated", False),
+        ("oracle_assertions", True),
+    ],
+)
+def test_metadata_report_does_not_relabel_maintenance_or_accept_approval(
+    field: str, bad: object
+) -> None:
+    result, inputs = _installed_role_data_report()
+    report = result["root_control"]
+    report.update(
+        format="linux-gate.root-control.sbox-installed-metadata.v1",
+        case="sbox-installed-metadata",
+        payload_files=8,
+        oracle_ast_sha256="c85cfddc36f2186cb0f9efe60008c1cbf85cc9c6ed5a179d2ab13b8000d0e538",
+        oracle_assertions=15,
+    )
+    report["removed_prefixes"].insert(0, "/run/trader-sbox-channel")
+    assert gate.root_role_findings(result, inputs, metadata=True) == []
+    assert gate.root_role_findings(result, inputs)
+    report[field] = bad
+    assert gate.root_role_findings(result, inputs, metadata=True)

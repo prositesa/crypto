@@ -1,0 +1,47 @@
+{
+  "status": "SOURCE_IMPLEMENTED_FIRST_ORDINARY31_RUNNING_NOT_MERGE_READY",
+  "head": "52b10f39b0ae8021e8489f674fdd49141f39dec3",
+  "files": 2412,
+  "zip_sha256": "87117006bc03321c24fea8eafaa50e6cd62e897b1ffbe51c9108a08237e7f6c0",
+  "manifest_sha256": "c8c63af11f6deb3ea6c97b61ddd46e728176348069299589ea8eb4ef770c22b4",
+  "whole_seven_source_pins": {
+    "scripts/deploy/build_image_context.py": "846ea5ff877e985b89fef405335b6893ab34617338337b0a7b40967a52b0c4eb",
+    "deploy/router/Dockerfile": "54135d80992a33c9fc66258dca0510302509f5609af663a36a653339810163b9",
+    "deploy/router/supervisor_image.py": "5f2c322435d6b6ef31c87717511501298b586ba5b3362b0b029c72d548f45274",
+    "deploy/router/.dockerignore": "beee70382ea6b037cc0d426ab7901ac073e447639658e3c6d882ccb67d73f0bd",
+    "tests/unit/deploy/test_image_context.py": "9a4ca61e4bb8054f181b555b3c7b6d790c18a48a1fc3f34d680230c5a78d9bea",
+    "tests/unit/deploy/test_image_channel_profile.py": "43a1c4cfdc5c4719d13448cccf7577630ec9e18ce9ff49d2df35d516ebdbc539",
+    "tests/unit/deploy/test_image_registry_metadata.py": "a5dc6fa1c38a7e0334c5fb46eb993f41e58f821767cb0e551540a6080b11eefe"
+  },
+  "preservation_proof_sha256": "f28ca59a9043999f923d03a3dece67fb1b8d890a70c64e8eb730c38ecfeb1e05",
+  "claims": [
+    "INSTALLED_REGISTRY_ENGINEERING_CLAIM.json",
+    "INSTALLED_REGISTRY_DOCKERIGNORE_SUPPLEMENTAL_CLAIM.json"
+  ],
+  "statics": {
+    "ruff_check": "PASS",
+    "ruff_format": "PASS",
+    "strict_mypy_whole_python_files": 5
+  },
+  "ordinary": {
+    "label": "P6-IMAGE-REGISTRY-FIRST31-52B10-X86",
+    "session": 42181,
+    "expected": 31,
+    "state": "RUNNING"
+  },
+  "native_custody_accepted": false,
+  "real_image_build_accepted": false,
+  "phase_accepted": false,
+  "remaining": [
+    "First ordinary31 result and actual changed/affected context/policy checks.",
+    "One final integrated source review on all seven changed producer files.",
+    "Native Root/UID1010 installed parser and publication custody proof, actual image build and current input integration.",
+    "Original software lock, Guard, signed-slot/licensing and actual runtime factory remain independent."
+  ],
+  "limits": [
+    "Ordinary process controls use actual same-UID children with explicitly non-authoritative installation/UID DATA ports.",
+    "File controls use real files with explicit owner projection DATA, not actual Root admission.",
+    "Existing read policy remains exact8 fields. No registry hash or row is slot approval.",
+    "No claim of kernel-I/O hard preemption or whole-phase finite-owner closure."
+  ]
+}

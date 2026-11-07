@@ -1,0 +1,59 @@
+{
+  "state": "FROZEN_EXECUTION_SOURCE_PROOF_HOST_WORKTREE_SEPARATE",
+  "head": "7be098c5088da0014eb4e149561d7f61ad16264c",
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\functional-wait-rule-20261106\\recon-adoption-consumer-preflight\\FROZEN-STARTUP-HOOK-V1\\source",
+  "full_git_files": 2206,
+  "source_zip_sha256": "6f7e33eca9a995c26f7bb824745572f50ac0efcc46d260c85de004630ac15d5e",
+  "normal_manifest_sha256": "147e0548359c34bd1d59302bbf245a1898e021b444f54144ddfe71d2f314253d",
+  "launcher_sha256": "367ed6085bece8d8a01c89fabc2280d7f437d56a7c3cc57e2dea4b0bf1d05f7b",
+  "official_executed_runner_sha256": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+  "actual_argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\functional-wait-rule-20261106\\recon-adoption-consumer-preflight\\FROZEN-STARTUP-HOOK-V1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-RECON-STARTUP10-7BE0-X86",
+    "--",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_identity",
+    "tests/unit/service/test_entry_admission.py::test_same_native_startup_fence_denies_unstarted_and_revoked_before_any_preparation",
+    "tests/unit/execution/test_intake.py::test_bound_refusal_rechecks_after_real_await_and_does_not_cache_a_late_answer",
+    "tests/unit/execution/test_intake.py::test_bound_refusal_cannot_be_replaced_and_blocks_cached_entry_without_risk_replay",
+    "tests/unit/execution/test_intake.py::test_new_entry_refusal_does_not_intercept_original_reduction_or_protection_risk",
+    "tests/unit/service/test_entry_admission.py::test_actual_tx1_projects_approval_and_commits_one_full_unit_without_sending",
+    "tests/unit/execution/test_intake.py::test_concurrent_identical_intents_share_one_evaluation"
+  ],
+  "tracked_snapshot_files_held_before_after": true,
+  "snapshot_report_files": 2206,
+  "snapshot_skipped": 0,
+  "verdict": "RED 9 PASS / 1 FAIL; not upgraded",
+  "raw_sha256": "52f0ec93d260308d5ae54758fe25542325ca17ae9f380544a2465db60c29fe5b",
+  "result_sha256": "b6d68bf35fe7dad1074e6c6f0cc3427ab54f11b5cfb28b7b731589c27739dc11",
+  "host_worktree_relation": "CHANGED: read-graph WIP excluded from executed Git archive. No current task-worktree/source qualification claimed. No restore/reset performed.",
+  "host_source_sha256": "a72905ceecb2af047c6322fbf3a6eaa05d4b0a3ca290380474f5fb9dea055a6a",
+  "frozen_source_sha256": "9549234ca122f4187f9a78a5766849b8f5b5c114ab9b8becb523b5643ee1d015",
+  "host_head_now": "7be098c5088da0014eb4e149561d7f61ad16264c",
+  "host_index_diff": "",
+  "source_chain": "Original launcher runs frozen/source/scripts/linux_gate.py with cwd frozen/source; official ROOT derives from that __file__; source_mount(ROOT) is readonly /src; inner snapshot copies paths.source to /work. Canonical helper ROOT is used only for Docker image inspection.",
+  "official_AST_samples": {
+    "source_mount": {
+      "line": 632,
+      "AST_sha256": "06f7120e23ca31df427156a327ff6589fb6ed29ee0cdc83edeab676cd2761460"
+    },
+    "snapshot": {
+      "line": 1247,
+      "AST_sha256": "880451c497e970c23ee8bd2b4716eb0f29658fdea38bbf6056dcf79d40cce9a3"
+    },
+    "_InnerRun": {
+      "line": 1297,
+      "AST_sha256": "bf6bbb9690d71c1112e91301d5661a825c04725d154496fb09cb5ec4b516e40d"
+    },
+    "leg_spec": {
+      "line": 1671,
+      "AST_sha256": "f085964becda12a9d88b9da94378c0b8029cd26a13357bc4ce8845a6b76d1bec"
+    }
+  },
+  "independent_review": "Requested from Root; source identity only, no pass upgrade or authority acceptance"
+}

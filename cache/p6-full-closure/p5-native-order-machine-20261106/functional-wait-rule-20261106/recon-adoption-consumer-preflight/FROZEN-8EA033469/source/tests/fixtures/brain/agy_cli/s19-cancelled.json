@@ -1,0 +1,25 @@
+{
+ "scenario": "S19",
+ "provider": "agy_cli",
+ "title": "core cancelled the call",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan 5.2 (outer timeout, caps)",
+ "derivation": "no output yet, then the runner's CANCELLED stop by signal 15",
+ "redactions": "none",
+ "input": {
+  "kind": "call",
+  "now_utc": "2026-10-15T19:00:00Z",
+  "exit_code": null,
+  "signal": 15,
+  "stop": "CANCELLED",
+  "model": null,
+  "stdout_lines": [],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": "PROV.CANCELLED",
+  "detail_code": "runner:CANCELLED",
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

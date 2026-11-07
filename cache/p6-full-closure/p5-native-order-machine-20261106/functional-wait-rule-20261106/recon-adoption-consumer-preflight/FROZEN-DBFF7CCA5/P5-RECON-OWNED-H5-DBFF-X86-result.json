@@ -1,0 +1,82 @@
+{
+  "head": "dbff7cca5cf60bbe5953807210dfa11df5b2676a",
+  "archive_sha256": "d2050322406efa9cf50be5272871e735b2322efa1e6e406a22143c60e6032a54",
+  "file_count": 2191,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-RECON-OWNED-H5-DBFF-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/service/test_native_recon_adoption.py::test_owned_inventory_keeps_the_actual_read_until_writer_completion",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_inventory_reads_exact_machine_without_writing_or_releasing_risk",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-28]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-33]"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\functional-wait-rule-20261106\\recon-adoption-consumer-preflight\\FROZEN-DBFF7CCA5\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-RECON-OWNED-H5-DBFF-X86",
+    "--",
+    "tests/unit/service/test_native_recon_adoption.py::test_owned_inventory_keeps_the_actual_read_until_writer_completion",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_inventory_reads_exact_machine_without_writing_or_releasing_risk",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-28]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-33]"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 77.03860570001416,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-RECON-OWNED-H5-DBFF-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T23:27:27.799409+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 165788,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 30.5,
+        "tail": "{\"files\": 2191, \"directories\": 201, \"skipped\": 0}",
+        "files": 2191,
+        "directories": 201,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.4,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 35.9,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 4
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "c7e27b2aa895c546fc959d613ce5ebe0f008f39fe05a9febf376fed1fd009d36"
+}

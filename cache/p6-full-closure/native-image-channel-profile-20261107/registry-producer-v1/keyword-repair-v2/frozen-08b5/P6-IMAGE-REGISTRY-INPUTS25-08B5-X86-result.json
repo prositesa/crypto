@@ -1,0 +1,100 @@
+{
+  "head": "08b5b91d454789305d8eccfc67c1c56812830502",
+  "archive_sha256": "95317b6846f16939e8f1ff8854b41e4997444ed744f2a4951d42159b81caa743",
+  "file_count": 2412,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-IMAGE-REGISTRY-INPUTS25-08B5-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/deploy/test_image_context.py::test_pure_context_has_only_reviewed_router_and_exact_locked_arm_wheels",
+    "tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels",
+    "tests/unit/deploy/test_image_context.py::test_reordering_inputs_and_two_real_directory_copies_have_identical_bytes",
+    "tests/unit/deploy/test_image_context.py::test_frozen_directory_must_match_every_inventory_entry",
+    "tests/unit/deploy/test_image_context.py::test_change_during_copy_refuses_publication_and_cleans_only_owned_staging",
+    "tests/unit/deploy/test_image_context.py::test_existing_destination_is_never_replaced",
+    "tests/unit/deploy/test_image_context.py::test_output_must_not_modify_frozen_input_directories",
+    "tests/unit/deploy/test_image_context.py::test_links_cannot_redirect_inputs_or_output",
+    "tests/unit/deploy/test_image_context.py::test_isolated_cli_imports_known_self_repository_and_refuses_synthetic_lock",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_normal_core_captures_policy_before_single_constructor_and_retires_after_serve",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_policy_refusal_uses_one_maintenance_constructor_without_reusing_closed_keys",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_close_attempts_all_owned_descriptors_once_and_keeps_uncertainty_sticky",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_fresh_directory_link_count_change_is_not_parent_replacement"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-image-channel-profile-20261107\\registry-producer-v1\\keyword-repair-v2\\frozen-08b5\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-IMAGE-REGISTRY-INPUTS25-08B5-X86",
+    "--",
+    "tests/unit/deploy/test_image_context.py::test_pure_context_has_only_reviewed_router_and_exact_locked_arm_wheels",
+    "tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels",
+    "tests/unit/deploy/test_image_context.py::test_reordering_inputs_and_two_real_directory_copies_have_identical_bytes",
+    "tests/unit/deploy/test_image_context.py::test_frozen_directory_must_match_every_inventory_entry",
+    "tests/unit/deploy/test_image_context.py::test_change_during_copy_refuses_publication_and_cleans_only_owned_staging",
+    "tests/unit/deploy/test_image_context.py::test_existing_destination_is_never_replaced",
+    "tests/unit/deploy/test_image_context.py::test_output_must_not_modify_frozen_input_directories",
+    "tests/unit/deploy/test_image_context.py::test_links_cannot_redirect_inputs_or_output",
+    "tests/unit/deploy/test_image_context.py::test_isolated_cli_imports_known_self_repository_and_refuses_synthetic_lock",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_normal_core_captures_policy_before_single_constructor_and_retires_after_serve",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_policy_refusal_uses_one_maintenance_constructor_without_reusing_closed_keys",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_close_attempts_all_owned_descriptors_once_and_keeps_uncertainty_sticky",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_fresh_directory_link_count_change_is_not_parent_replacement"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 49.78782460000366,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-IMAGE-REGISTRY-INPUTS25-08B5-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-07T01:45:22.426445+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 68728,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 29.8,
+        "tail": "{\"files\": 2412, \"directories\": 200, \"skipped\": 0}",
+        "files": 2412,
+        "directories": 200,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.4,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 9.4,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 25
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "b6965de4fefe4764871cc64ad29a8578bf9709d570577b9cee4f3102e97b8ddf"
+}

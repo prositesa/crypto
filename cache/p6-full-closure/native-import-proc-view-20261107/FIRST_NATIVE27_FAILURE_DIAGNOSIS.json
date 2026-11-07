@@ -1,0 +1,8 @@
+{
+  "status": "ORIGINAL13PASS14FAIL_RETAINED_NOT_ACCEPTED",
+  "raw_sha256": "63048ea34d4e9cb414742d512fb17d5926fdb9986678e609ee4990780042a314",
+  "source_archive_image_after_held": true,
+  "own_container_removed": true,
+  "cause": "Data fixture patches os.stat/fstat but Path.lstat calls os.lstat, so mapped observations disagree at initial proc identity. Several negative controls also pass vacuously at that earlier changed error. Production and real public observation are not the failing subject.",
+  "repair": "Only complete the explicit lstat fixture port and add reached-boundary assertions. Preserve all old payloads/assertions and production bytes. Requalify all26 shared DATA cases because earlier passes may be vacuous; retain actual public native1 separately without replay."
+}

@@ -1,0 +1,99 @@
+{
+  "files": [
+    "src/trader/admin/ctl/clock_service.py",
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/execution_bootstrap.py",
+    "src/trader/sys/service/runtime_inputs.py",
+    "src/trader/sys/service/sbox_channel.py",
+    "tests/unit/ctl/test_clock_service.py",
+    "tests/unit/ctl/test_market_source_wiring.py",
+    "tests/unit/service/test_production_execution_inputs.py",
+    "tests/unit/service/test_runtime_inputs.py",
+    "tests/unit/service/test_sbox_channel.py",
+    "src/trader/config/native_runtime.py",
+    "src/trader/store/repos/configuration.py",
+    "src/trader/sys/service/runtime_config.py",
+    "tests/unit/service/test_runtime_config.py",
+    "tests/unit/store/test_native_configuration.py"
+  ],
+  "results": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "src/trader/sys/service/runtime_inputs.py",
+        "src/trader/sys/service/sbox_channel.py",
+        "tests/unit/ctl/test_clock_service.py",
+        "tests/unit/ctl/test_market_source_wiring.py",
+        "tests/unit/service/test_production_execution_inputs.py",
+        "tests/unit/service/test_runtime_inputs.py",
+        "tests/unit/service/test_sbox_channel.py",
+        "src/trader/config/native_runtime.py",
+        "src/trader/store/repos/configuration.py",
+        "src/trader/sys/service/runtime_config.py",
+        "tests/unit/service/test_runtime_config.py",
+        "tests/unit/store/test_native_configuration.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "src/trader/sys/service/runtime_inputs.py",
+        "src/trader/sys/service/sbox_channel.py",
+        "tests/unit/ctl/test_clock_service.py",
+        "tests/unit/ctl/test_market_source_wiring.py",
+        "tests/unit/service/test_production_execution_inputs.py",
+        "tests/unit/service/test_runtime_inputs.py",
+        "tests/unit/service/test_sbox_channel.py",
+        "src/trader/config/native_runtime.py",
+        "src/trader/store/repos/configuration.py",
+        "src/trader/sys/service/runtime_config.py",
+        "tests/unit/service/test_runtime_config.py",
+        "tests/unit/store/test_native_configuration.py"
+      ],
+      "exit": 0,
+      "stdout": "16 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "src/trader/sys/service/runtime_inputs.py",
+        "src/trader/sys/service/sbox_channel.py",
+        "tests/unit/ctl/test_clock_service.py",
+        "tests/unit/ctl/test_market_source_wiring.py",
+        "tests/unit/service/test_production_execution_inputs.py",
+        "tests/unit/service/test_runtime_inputs.py",
+        "tests/unit/service/test_sbox_channel.py",
+        "src/trader/config/native_runtime.py",
+        "src/trader/store/repos/configuration.py",
+        "src/trader/sys/service/runtime_config.py",
+        "tests/unit/service/test_runtime_config.py",
+        "tests/unit/store/test_native_configuration.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 16 source files\n",
+      "stderr": ""
+    }
+  ],
+  "passed": true
+}

@@ -1,0 +1,58 @@
+{
+  "status": "PRECISE_IMAGE_METADATA_PRODUCER_REQUEST_NOT_SOURCE_AUTHORIZATION",
+  "head": "52d69dc6b52f901008fab30bb7905e71491b3723",
+  "effective_plan": "P5 AM5 2187 authoritative SafeBox allowlist;2192 Core planning subsets;2248 keyless faces;2250 original software lock",
+  "pins": {
+    "src/trader/adapters/base/face_context.py": "0f46d82abba94d9abf481e727bcf4fbee6b4f43de4be38e1f77bc30371cd25d0",
+    "src/trader/adapters/binance/trade_endpoints.py": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+    "src/trader/adapters/bybit/trade_endpoints.py": "d3b9311c4f3a4845f1c9ccfa642a1eac0325f96c87f0ef04e922e93a0bdce228",
+    "src/trader/adapters/okx/trade_endpoints.py": "92856fec5bef7049bb3f346b9556aa2b71b70f756f328c9c2b3a6c5f8674ae49",
+    "src/trader_safebox/venues/common.py": "619f9521da7c83da8b938966be4f5d541ebb6fca6b7506b03a5ebb3ecb923ebd",
+    "src/trader_safebox/data/allowlist/binance.json": "3cc3059f5d371ba0426775998040852736310d657ad3e7f1a22f395135d0db7b",
+    "src/trader_safebox/data/allowlist/bybit.json": "32894c681cc72a21b58c8448fbe4880bb053d1a3fdf8243d32375868db39ab49",
+    "src/trader_safebox/data/allowlist/okx.json": "01e463789ff64bfa26cfd1dc0e80de867cabf8f068ee251e4381e882ab3c517d",
+    "src/trader_safebox/data/allowlist/kraken.json": "e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511"
+  },
+  "receiver": {
+    "RegistrySource": "async row(endpoint_id:str,*,deadline_ns:int)->RegistryBinding|None",
+    "RegistryBinding": "exact WriteRow + registry_sha256 matching actual RegistryInput.pin",
+    "WriteRow_fields": [
+      "endpoint_id",
+      "segment",
+      "operation",
+      "method",
+      "path",
+      "algo_params_verified"
+    ],
+    "existing_native_checks": "actual table row equality + native enum/type checks, before original SignedVenueClient RPC"
+  },
+  "proposal": {
+    "owner": "Root/E11 actual installed IMAGE source; Root SI9 retains slot ownership",
+    "fixed_file_proposal_only": "/run/trader-sbox-channel/registry.json",
+    "custody_proposal": "same actual Root publication lease, root0:core1001 dir0750/file0440, held identity and atomic/fsync; no caller-selected path",
+    "body": {
+      "format": "trader.sbox-registry-metadata.v1",
+      "registries": [
+        {
+          "venue": "native VenueId enum",
+          "source_sha256": "SHA256 exact installed authoritative allowlist JSON bytes",
+          "rows": [
+            "exact six native Core WriteRow fields above; only original planning subset that actual installed enabled WRITE allowlist supports"
+          ]
+        }
+      ]
+    },
+    "producer_rule": "validate authoritative installed file through existing SafeBox AllowList parser in IMAGE/build owner; compare actual Core subset ID/method/path/segment; do not infer or promote algo_params_verified. Reader cannot import SafeBox code or treat the pin as active slot/approval.",
+    "consumer_lease_needed": "actual native metadata reader/RegistrySource in existing UID runtime_inputs or sbox_channel; no new gate verb",
+    "separate_authority": "original software_live_lock and actual SafeBox slot/Guard/allowlist independently remain mandatory"
+  },
+  "prohibited": [
+    "no Core private writes",
+    "no copying secrets",
+    "no readiness/approved/current actor flag",
+    "no source hash used as phase approval",
+    "no reuse of read purpose as write authorization",
+    "no Core/SafeBox cross-import"
+  ],
+  "native_acceptance": false
+}

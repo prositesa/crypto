@@ -1,0 +1,53 @@
+{
+ "label": "P5-RECON-STARTUP10-7BE0-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/service/test_entry_admission.py::test_same_native_startup_fence_denies_unstarted_and_revoked_before_any_preparation"
+ ],
+ "started_utc": "2026-11-07T00:21:21.580408+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 179784,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 40.4,
+   "tail": "{\"files\": 2206, \"directories\": 201, \"skipped\": 0}",
+   "files": 2206,
+   "directories": 201,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 16.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 9
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_entry_admission.py::test_same_native_startup_fence_denies_unstarted_and_revoked_before_any_preparation",
+      "kind": "failed",
+      "fingerprint": "f219cf7dc1969b849f8bab6fe8c545e80f082460bde000b6c5f4f1f0803f50fa",
+      "lines": [
+       "E           ValueError: read client does not share the required native clock bindings"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

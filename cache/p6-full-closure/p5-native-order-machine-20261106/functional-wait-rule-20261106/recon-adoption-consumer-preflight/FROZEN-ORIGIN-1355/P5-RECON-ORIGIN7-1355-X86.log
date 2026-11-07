@@ -1,0 +1,510 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_engine.py::test_final_plan_observer_sees_actual_shaped_request_and_never_commits tests/unit/service/test_order_records.py::test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1 tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing
+...FF..                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1[False] _
+
+self = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7f7cef24b380>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7f7cefb95ed0>, _seal=<object object at 0x7f7cf0e442b0>)
+repository = <trader.risk.durable_repository.DurableRiskRepository object at 0x7f7cef24b380>
+
+    def _check(self, repository: DurableRiskRepository) -> None:
+        if type(self) is not PreparedEntry or getattr(self, "_seal", None) is not _SEAL:
+            raise InvalidCommit("native prepared entry seal changed")
+        try:
+>           task = current_task()
+                   ^^^^^^^^^^^^^^
+E           RuntimeError: no running event loop
+
+src/trader/risk/prepared.py:144: RuntimeError
+
+The above exception was the direct cause of the following exception:
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7f7cf0905380>, <function RiskPublicationRepository.head_digest at 0x7f7cf09bbb60>))
+parent = 'c647a8e74a77544f54064716429429a4d0c3224761930782a5858abecee3bbb8'
+decision = None
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...7e839031c152acf37ea94f7f38cdc1e2efa6c886ebbced8c', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='5b59cb53d0f9d9681167a572330e91b18b1824c5d...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='ac11d9591c855b6a7e839031c152acf37ea94f7f38cdc1e2efa6c886ebbced8c')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7f7cef24b380>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7f7cefb95ed0>, _seal=<object object at 0x7f7cf0e442b0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+>           self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+
+src/trader/risk/durable_repository.py:220: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/repos/risk_publication.py:774: in publish_entry
+    original_writer.call(write)
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/risk_publication.py:763: in write
+    machine.create_pending(writer, command, _digest(dispatch))
+src/trader/store/repos/order_machine.py:1236: in create_pending
+    self._command(command)
+src/trader/store/repos/order_machine.py:894: in _command
+    approval = command.prepared.answer.approval
+               ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/prepared.py:113: in answer
+    self._check(self._repository)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7f7cef24b380>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7f7cefb95ed0>, _seal=<object object at 0x7f7cf0e442b0>)
+repository = <trader.risk.durable_repository.DurableRiskRepository object at 0x7f7cef24b380>
+
+    def _check(self, repository: DurableRiskRepository) -> None:
+        if type(self) is not PreparedEntry or getattr(self, "_seal", None) is not _SEAL:
+            raise InvalidCommit("native prepared entry seal changed")
+        try:
+            task = current_task()
+        except RuntimeError as exc:
+>           raise InvalidCommit("native prepared entry belongs to another task") from exc
+E           trader.risk.memory_store.InvalidCommit: native prepared entry belongs to another task
+
+src/trader/risk/prepared.py:146: InvalidCommit
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_plan_origin_metadata_comm0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7cef22afd0>
+rollback = False
+
+    @pytest.mark.parametrize("rollback", [False, True])
+    def test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1(  # noqa: PLR0915 -- One actual transaction and unconditional owner retirement witness.
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, rollback: bool
+    ) -> None:
+        """Private DATA staging/storage witness; not NativeMarketPlans or factory acceptance."""
+        config = settings_at(tmp_path / "settings")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        with native_machine_risk(directory, requested_leverage=1) as risk:
+            clock = risk.runtime.clock
+            assert type(clock) is ManualClock
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+    
+            async def run() -> None:  # noqa: PLR0915 -- Preserve the complete native admission/commit/rollback lifetime.
+                from trader_domain.guard_wire import GateOrigin  # noqa: PLC0415 -- New storage-only witness.
+                from trader_domain.risk_verdict import ApprovedOrderIntent  # noqa: PLC0415
+    
+                async with compose_records(config, risk) as current:
+                    intent = risk.world.intents[0]
+                    approval = await current.engine._preconditions(intent)
+                    assert type(approval) is ApprovedOrderIntent
+                    stored = await current.engine._stored(
+                        GateOrigin(intent.origin.value),
+                        approval,
+                        current.key,
+                        DEADLINE,
+                        partial(current.engine._entry_request, approval, DEADLINE),
+                    )
+                    assert not isinstance(stored, RiskCode)
+                    planned = await current.engine._plans.inputs(
+                        approval, current.key, deadline_ns=DEADLINE
+                    )
+                    assert planned is not None
+                    spec, facts = planned
+    
+                    def encoded(value: object) -> str:
+                        return canonical_bytes(
+                            loads_strict(TypeAdapter(type(value)).dump_json(value, warnings="error"))
+                        ).decode("ascii")
+    
+                    origin = canonical_bytes(
+                        {
+                            "format": "trader.native-plan-origin.v1",
+                            "approval_json": encoded(approval),
+                            "spec_json": encoded(spec),
+                            "facts_json": encoded(facts),
+                            "request_json": encoded(stored.request),
+                            "record_json": canonical_bytes(stored.record.body()).decode("ascii"),
+                        }
+                    )
+                    source = current.records
+                    machine = source._machine
+                    assert stored.record.client_id is not None
+                    assert stored.record.quantity is not None
+                    seed = OrderRecord(
+                        scope=stored.record.scope,
+                        key=stored.record.instrument,
+                        family=stored.record.family,
+                        client_id=stored.record.client_id,
+                        quantity=stored.record.quantity,
+                        settle_window_ns=source._settle_ms * 1_000_000,
+                        fills_cursor=None,
+                        pre_dispatch_position=None,
+                        state=OrderState.CREATED,
+                    )
+                    before = risk.durable.repository.financial_snapshot()
+                    failure = RuntimeError("DECLARED_AFTER_NATIVE_ORIGIN_APPEND")
+                    written: list[bytes] = []
+                    original_create = machine.create_pending
+    
+                    def fail_after_actual_append(
+                        writer: WriterConnection,
+                        command: _Primary,
+                        financial_head: str,
+                    ) -> None:
+                        # DATA fault seam delegates the actual native writer/transaction first.
+                        original_create(writer, command, financial_head)
+                        actual = machine._plan_origin_pending(writer, current.key)
+                        assert actual is not None
+                        written.append(actual.encode("ascii"))
+                        raise failure
+    
+                    async with current.engine._admission.admit(intent) as admitted:
+                        assert type(admitted) is NativeAdmittedEntry
+                        staged = machine._stage_plan_origin(
+                            source._token, admitted._prepared, stored.record, seed, origin
+                        )
+                        try:
+                            if rollback:
+                                with monkeypatch.context() as changed:
+                                    changed.setattr(machine, "create_pending", fail_after_actual_append)
+                                    with pytest.raises(AuditWriteError) as caught:
+                                        source.commit(admitted, stored.record)
+                                    assert caught.value.__cause__ is failure
+                            else:
+                                assert source.commit(admitted, stored.record) is None
+                        finally:
+                            machine._retire_plan_origin(staged)
+                    retained = await asyncio.to_thread(machine._plan_origin_owned, current.key)
+                    if rollback:
+                        assert written == [origin]
+                        assert retained is None
+                        assert risk.durable.repository.financial_snapshot() == before
+                        assert await asyncio.to_thread(risk.runtime.journal.record, current.key) is None
+                    else:
+                        assert retained == origin
+                        assert risk.durable.repository.financial_snapshot() != before
+                        assert (await asyncio.to_thread(snapshot, current)).stage == "CREATED"
+                    assert machine._plan_origin is None
+                    assert machine._primary is None
+    
+>           asyncio.run(run())
+
+tests/unit/service/test_order_records.py:579: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_order_records.py:563: in run
+    assert source.commit(admitted, stored.record) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/order_records.py:352: in commit
+    return admitted.commit_order(record, seed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/entry_admission.py:138: in commit_order
+    return self._publish(record, order)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/entry_admission.py:126: in _publish
+    result = self._owner._commit(self._prepared, record, order)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/entry_publication.py:100: in commit
+    return self._repository.commit_entry(prepared, record, event, order=order)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:863: in commit_entry
+    return self._commit_known_entry(prepared, base, copied_record, event, order)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:825: in _commit_known_entry
+    self._store.publish_entry(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7f7cf0905380>, <function RiskPublicationRepository.head_digest at 0x7f7cf09bbb60>))
+parent = 'c647a8e74a77544f54064716429429a4d0c3224761930782a5858abecee3bbb8'
+decision = None
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...7e839031c152acf37ea94f7f38cdc1e2efa6c886ebbced8c', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='5b59cb53d0f9d9681167a572330e91b18b1824c5d...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='ac11d9591c855b6a7e839031c152acf37ea94f7f38cdc1e2efa6c886ebbced8c')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7f7cef24b380>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7f7cefb95ed0>, _seal=<object object at 0x7f7cf0e442b0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+            self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+        except AuditWriteError:
+            raise
+        except Exception as exc:
+>           raise AuditWriteError("native FULL entry Store did not commit") from exc
+E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit
+
+src/trader/risk/durable_repository.py:226: AuditWriteError
+_ test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1[True] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_plan_origin_metadata_comm1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7cef160b00>
+rollback = True
+
+    @pytest.mark.parametrize("rollback", [False, True])
+    def test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1(  # noqa: PLR0915 -- One actual transaction and unconditional owner retirement witness.
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, rollback: bool
+    ) -> None:
+        """Private DATA staging/storage witness; not NativeMarketPlans or factory acceptance."""
+        config = settings_at(tmp_path / "settings")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        with native_machine_risk(directory, requested_leverage=1) as risk:
+            clock = risk.runtime.clock
+            assert type(clock) is ManualClock
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+    
+            async def run() -> None:  # noqa: PLR0915 -- Preserve the complete native admission/commit/rollback lifetime.
+                from trader_domain.guard_wire import GateOrigin  # noqa: PLC0415 -- New storage-only witness.
+                from trader_domain.risk_verdict import ApprovedOrderIntent  # noqa: PLC0415
+    
+                async with compose_records(config, risk) as current:
+                    intent = risk.world.intents[0]
+                    approval = await current.engine._preconditions(intent)
+                    assert type(approval) is ApprovedOrderIntent
+                    stored = await current.engine._stored(
+                        GateOrigin(intent.origin.value),
+                        approval,
+                        current.key,
+                        DEADLINE,
+                        partial(current.engine._entry_request, approval, DEADLINE),
+                    )
+                    assert not isinstance(stored, RiskCode)
+                    planned = await current.engine._plans.inputs(
+                        approval, current.key, deadline_ns=DEADLINE
+                    )
+                    assert planned is not None
+                    spec, facts = planned
+    
+                    def encoded(value: object) -> str:
+                        return canonical_bytes(
+                            loads_strict(TypeAdapter(type(value)).dump_json(value, warnings="error"))
+                        ).decode("ascii")
+    
+                    origin = canonical_bytes(
+                        {
+                            "format": "trader.native-plan-origin.v1",
+                            "approval_json": encoded(approval),
+                            "spec_json": encoded(spec),
+                            "facts_json": encoded(facts),
+                            "request_json": encoded(stored.request),
+                            "record_json": canonical_bytes(stored.record.body()).decode("ascii"),
+                        }
+                    )
+                    source = current.records
+                    machine = source._machine
+                    assert stored.record.client_id is not None
+                    assert stored.record.quantity is not None
+                    seed = OrderRecord(
+                        scope=stored.record.scope,
+                        key=stored.record.instrument,
+                        family=stored.record.family,
+                        client_id=stored.record.client_id,
+                        quantity=stored.record.quantity,
+                        settle_window_ns=source._settle_ms * 1_000_000,
+                        fills_cursor=None,
+                        pre_dispatch_position=None,
+                        state=OrderState.CREATED,
+                    )
+                    before = risk.durable.repository.financial_snapshot()
+                    failure = RuntimeError("DECLARED_AFTER_NATIVE_ORIGIN_APPEND")
+                    written: list[bytes] = []
+                    original_create = machine.create_pending
+    
+                    def fail_after_actual_append(
+                        writer: WriterConnection,
+                        command: _Primary,
+                        financial_head: str,
+                    ) -> None:
+                        # DATA fault seam delegates the actual native writer/transaction first.
+                        original_create(writer, command, financial_head)
+                        actual = machine._plan_origin_pending(writer, current.key)
+                        assert actual is not None
+                        written.append(actual.encode("ascii"))
+                        raise failure
+    
+                    async with current.engine._admission.admit(intent) as admitted:
+                        assert type(admitted) is NativeAdmittedEntry
+                        staged = machine._stage_plan_origin(
+                            source._token, admitted._prepared, stored.record, seed, origin
+                        )
+                        try:
+                            if rollback:
+                                with monkeypatch.context() as changed:
+                                    changed.setattr(machine, "create_pending", fail_after_actual_append)
+                                    with pytest.raises(AuditWriteError) as caught:
+                                        source.commit(admitted, stored.record)
+                                    assert caught.value.__cause__ is failure
+                            else:
+                                assert source.commit(admitted, stored.record) is None
+                        finally:
+                            machine._retire_plan_origin(staged)
+                    retained = await asyncio.to_thread(machine._plan_origin_owned, current.key)
+                    if rollback:
+                        assert written == [origin]
+                        assert retained is None
+                        assert risk.durable.repository.financial_snapshot() == before
+                        assert await asyncio.to_thread(risk.runtime.journal.record, current.key) is None
+                    else:
+                        assert retained == origin
+                        assert risk.durable.repository.financial_snapshot() != before
+                        assert (await asyncio.to_thread(snapshot, current)).stage == "CREATED"
+                    assert machine._plan_origin is None
+                    assert machine._primary is None
+    
+>           asyncio.run(run())
+
+tests/unit/service/test_order_records.py:579: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:  # noqa: PLR0915 -- Preserve the complete native admission/commit/rollback lifetime.
+        from trader_domain.guard_wire import GateOrigin  # noqa: PLC0415 -- New storage-only witness.
+        from trader_domain.risk_verdict import ApprovedOrderIntent  # noqa: PLC0415
+    
+        async with compose_records(config, risk) as current:
+            intent = risk.world.intents[0]
+            approval = await current.engine._preconditions(intent)
+            assert type(approval) is ApprovedOrderIntent
+            stored = await current.engine._stored(
+                GateOrigin(intent.origin.value),
+                approval,
+                current.key,
+                DEADLINE,
+                partial(current.engine._entry_request, approval, DEADLINE),
+            )
+            assert not isinstance(stored, RiskCode)
+            planned = await current.engine._plans.inputs(
+                approval, current.key, deadline_ns=DEADLINE
+            )
+            assert planned is not None
+            spec, facts = planned
+    
+            def encoded(value: object) -> str:
+                return canonical_bytes(
+                    loads_strict(TypeAdapter(type(value)).dump_json(value, warnings="error"))
+                ).decode("ascii")
+    
+            origin = canonical_bytes(
+                {
+                    "format": "trader.native-plan-origin.v1",
+                    "approval_json": encoded(approval),
+                    "spec_json": encoded(spec),
+                    "facts_json": encoded(facts),
+                    "request_json": encoded(stored.request),
+                    "record_json": canonical_bytes(stored.record.body()).decode("ascii"),
+                }
+            )
+            source = current.records
+            machine = source._machine
+            assert stored.record.client_id is not None
+            assert stored.record.quantity is not None
+            seed = OrderRecord(
+                scope=stored.record.scope,
+                key=stored.record.instrument,
+                family=stored.record.family,
+                client_id=stored.record.client_id,
+                quantity=stored.record.quantity,
+                settle_window_ns=source._settle_ms * 1_000_000,
+                fills_cursor=None,
+                pre_dispatch_position=None,
+                state=OrderState.CREATED,
+            )
+            before = risk.durable.repository.financial_snapshot()
+            failure = RuntimeError("DECLARED_AFTER_NATIVE_ORIGIN_APPEND")
+            written: list[bytes] = []
+            original_create = machine.create_pending
+    
+            def fail_after_actual_append(
+                writer: WriterConnection,
+                command: _Primary,
+                financial_head: str,
+            ) -> None:
+                # DATA fault seam delegates the actual native writer/transaction first.
+                original_create(writer, command, financial_head)
+                actual = machine._plan_origin_pending(writer, current.key)
+                assert actual is not None
+                written.append(actual.encode("ascii"))
+                raise failure
+    
+            async with current.engine._admission.admit(intent) as admitted:
+                assert type(admitted) is NativeAdmittedEntry
+                staged = machine._stage_plan_origin(
+                    source._token, admitted._prepared, stored.record, seed, origin
+                )
+                try:
+                    if rollback:
+                        with monkeypatch.context() as changed:
+                            changed.setattr(machine, "create_pending", fail_after_actual_append)
+                            with pytest.raises(AuditWriteError) as caught:
+                                source.commit(admitted, stored.record)
+>                           assert caught.value.__cause__ is failure
+E                           AssertionError: assert InvalidCommit('native prepared entry belongs to another task') is RuntimeError('DECLARED_AFTER_NATIVE_ORIGIN_APPEND')
+E                            +  where InvalidCommit('native prepared entry belongs to another task') = AuditWriteError('native FULL entry Store did not commit').__cause__
+E                            +    where AuditWriteError('native FULL entry Store did not commit') = <ExceptionInfo AuditWriteError('native FULL entry Store did not commit') tblen=8>.value
+
+tests/unit/service/test_order_records.py:561: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_order_records.py::test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1[False]
+FAILED tests/unit/service/test_order_records.py::test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1[True]
+2 failed, 5 passed in 19.85s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T01:31:49.216577+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 183920, "steps": {"snapshot": {"exit": 0, "seconds": 33.1, "tail": "{\"files\": 2208, \"directories\": 201, \"skipped\": 0}", "files": 2208, "directories": 201, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 22.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_order_records.py::test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1[False]", "kind": "failed", "fingerprint": "51f5fccb7b65f972f412e964151b8a158495c9f5b3c5f1df04e4793831420f60", "lines": ["E           RuntimeError: no running event loop", "E           trader.risk.memory_store.InvalidCommit: native prepared entry belongs to another task", "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"]}, {"id": "tests/unit/service/test_order_records.py::test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1[True]", "kind": "failed", "fingerprint": "75598ee2a543d95d479b4cda0294c6f820bab348306ef6df7df52917522d0428", "lines": ["E                           AssertionError: assert InvalidCommit('native prepared entry belongs to another task') is RuntimeError('DECLARED_AFTER_NATIVE_ORIGIN_APPEND')", "E                            +  where InvalidCommit('native prepared entry belongs to another task') = AuditWriteError('native FULL entry Store did not commit').__cause__", "E                            +    where AuditWriteError('native FULL entry Store did not commit') = <ExceptionInfo AuditWriteError('native FULL entry Store did not commit') tblen=8>.value"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_order_records.py::test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1[False]
+  - failed: tests/unit/service/test_order_records.py::test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1[True]
+RED P5-RECON-ORIGIN7-1355-X86: pytest-A: 3 finding(s)

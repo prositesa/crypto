@@ -1,0 +1,44 @@
+{
+ "label": "P6-PRIVATE-SOURCE-INTEGRATED-FULL-4B4-X86",
+ "run": "run-0001",
+ "head": "4b4ca48c9195d0d222a80e2f6b122bfce725fbd8",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {
+   "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+    "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+   ]
+  }
+ },
+ "containers": {
+  "tools": {
+   "started_utc": "2026-11-06T22:05:14.480913+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 464692,
+   "durations": {
+    "snapshot": 33.4,
+    "install": 4.6,
+    "ruff-check": 0.7,
+    "ruff-format": 0.3,
+    "mypy": 38.3,
+    "lint-imports": 3.4,
+    "lock-verify": 0.5
+   }
+  }
+ },
+ "counts": {},
+ "verdict": "INFRA",
+ "findings": [
+  "pytest-A: timed out and was killed (C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-safebox-vault-production-binding-20261105\\private-source-transition-20261106\\full4b4\\source\\.cache\\linux-gate\\P6-PRIVATE-SOURCE-INTEGRATED-FULL-4B4-X86\\run-0001\\pytest-A.log)",
+  "pytest-B: timed out and was killed (C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-safebox-vault-production-binding-20261105\\private-source-transition-20261106\\full4b4\\source\\.cache\\linux-gate\\P6-PRIVATE-SOURCE-INTEGRATED-FULL-4B4-X86\\run-0001\\pytest-B.log)"
+ ]
+}

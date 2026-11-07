@@ -1,0 +1,92 @@
+{
+  "status": "POSTMERGE_INPUTS_QUALIFIED_NO_NEW_GATE_OR_NATIVE_REPLAY",
+  "head": "bad0abc07bd0bbde51dd4cff8925be44a2a80ea9",
+  "parents": [
+    "7634dea93135ad48c86e4c877515a6ae9ff632ea",
+    "1dcd5592de8b732235bb3ac480c02259f2f3455f"
+  ],
+  "old_gate_source": "4b4ca48c9195d0d222a80e2f6b122bfce725fbd8",
+  "incoming_exact": "1dcd5592de8b732235bb3ac480c02259f2f3455f",
+  "changed_paths": [
+    "deploy/router/safebox_state.py",
+    "docs/HANDOFF.md",
+    "tests/unit/deploy/test_safebox_proc_metadata.py"
+  ],
+  "tracked_files": 2416,
+  "protected_inputs_all_byte_exact": [
+    ".gitattributes",
+    "deps/locks/core.lock",
+    "deps/locks/ctl.lock",
+    "deps/locks/dash.lock",
+    "deps/locks/harness.lock",
+    "deps/locks/lab.lock",
+    "deps/locks/safebox.lock",
+    "deps/locks/shim.lock",
+    "docs/spec/RULES-PRECEDENCE.md",
+    "docs/spec/ai-native-spec.md",
+    "docs/spec/decision-quality-requirements-2026-10-19.md",
+    "docs/spec/dev-error-protection.md",
+    "docs/spec/gemini-priority-2026-10-23.md",
+    "docs/spec/master-prompt.md",
+    "docs/spec/readme-answers.md",
+    "docs/spec/user-decision-2026-10-25-portal-secrets.md",
+    "docs/spec/user-decisions.md",
+    "pyproject.toml",
+    "tests/architecture/rules/__init__.py",
+    "tests/architecture/rules/clock.py",
+    "tests/architecture/rules/contracts.py",
+    "tests/architecture/rules/encoding.py",
+    "tests/architecture/rules/exec_static.py",
+    "tests/architecture/rules/hygiene.py",
+    "tests/architecture/rules/imports.py",
+    "tests/architecture/rules/linter.py",
+    "tests/architecture/rules/mojibake.py",
+    "tests/architecture/rules/money.py",
+    "tests/architecture/rules/plans_static.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/rules/scope_brain.py",
+    "tests/architecture/rules/scope_kr.py",
+    "tests/architecture/rules/scope_mv.py",
+    "tests/architecture/rules/scope_sb.py",
+    "tests/architecture/rules/sources.py",
+    "tests/architecture/rules/vault_crypto.py"
+  ],
+  "source_test_pins": {
+    "deploy/router/safebox_state.py": "91c6309067c3f94c9bc1952c961a7d2c15e5420ecaefbca158ebce8df0a5de3a",
+    "tests/unit/deploy/test_safebox_proc_metadata.py": "4447696117630c6034c59b85b398794677baf708508645501bfcd350c62c40c1"
+  },
+  "changed_original_functions": [
+    "_boot_identity",
+    "_stamp"
+  ],
+  "new_helpers": [
+    "_kernel_proc_directory",
+    "_kernel_proc_identity"
+  ],
+  "genuine_reused_evidence": {
+    "ARM27_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-import-proc-view-20261107\\native-arm-current-2a882-v1\\RESULT.json",
+    "sha256": "6ff2f8bbca5e937c95d6909fef8c36445479074777ff3991615566c1c655296d",
+    "source_before_after_held": true,
+    "limits": "Measured public proc metadata component only; actual Root import/initialization admission not accepted."
+  },
+  "affected_architecture": "No changed architecture/grant/package/config/lock/precedence/readme input. New helper bodies are standalone IMAGE stdlib observations and add no capability/import. Existing Source scope law scans runtime src, which is byte exact. No extra architecture replay justified by this proc-only merge. Current whole gate still INFRA.",
+  "affected_native": "The exact new whole27 module already passed current ARM on unchanged source/test bytes. Do not repeat it. Actual privileged Root import path is the meaningful next unrun native frontier after an exact closed source/fixture/purpose proposal.",
+  "actual_next_call_chain": [
+    "supervisor_image._wrapper vault import-legacy /mnt/oldvault",
+    "_import_legacy: current genuine SBOX Role owner, fixed Root-owned module loader",
+    "safebox_state.run: nativeRoot identity/mount/source/control/daemon peer stamps and exact request",
+    "bootstrap.main: native1010 FD3 intake -> ImportOwner -> sbx.bootstrap_maintenance(import_owner)",
+    "Root import handler: authenticated native Root plus original three descriptor custody; no init/slot/normal startup approval"
+  ],
+  "full_gate_status": "ORIGINAL4B4_INFRA_TIMEOUT_BOTH_CAUSE_UNKNOWN",
+  "tests_launched_for_qualification": false,
+  "phase_accepted": false,
+  "whole_source_against_native27": {
+    "native_head": "2a882ebfe4d6e3f0e74df437b561975b96563f9f",
+    "all_non_HANDOFF_bytes_exact": true,
+    "only_diff": [
+      "docs/HANDOFF.md"
+    ],
+    "tracked_files": 2416
+  }
+}

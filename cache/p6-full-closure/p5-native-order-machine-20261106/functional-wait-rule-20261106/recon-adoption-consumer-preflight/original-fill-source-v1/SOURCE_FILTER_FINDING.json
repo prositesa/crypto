@@ -1,0 +1,8 @@
+{
+  "source": "03cb77b2a",
+  "native_result": "RED 0 PASS / 1 FAIL",
+  "raw_sha256": "56d401ddad01180595059c011f3cb5da9c4bb48ee8171a40897624b355b040d2",
+  "cause": "EvidenceSource.STREAM.value is S; original DbJournal persists that enum value. New reader literal STREAM queried no events.",
+  "remedy": "Bind original enum value through existing fixed SQL parameter; no alias, evidence, timeout or assertion changes.",
+  "historical_WIP_sha256": "e816d2c94888613986b8ecfdc8cef85c204ed2eb4a87f98dbf9c6ce88ec1d0b5"
+}

@@ -1,0 +1,8 @@
+{
+  "finding": "IMAGE-CHANNEL-DIRECTORY-LINK-01",
+  "source_67_frozen": true,
+  "native_failure": false,
+  "source_cause": "Root/run directory st_nlink changes after genuine new child mkdir; it is not stable replacement identity",
+  "remedy": "Separate directory-only dev/ino/type-mode/uid/gid identity, leaving regular policy/lock/temp nlink1 unchanged",
+  "new_fresh_mkdir_control": "actual native test tmp filesystem mkdir and parent nlink change; only ownership projected as DATA, never Root approval"
+}

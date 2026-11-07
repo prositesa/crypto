@@ -1,0 +1,92 @@
+{
+  "head": "156af7d87dc6ea5fd717ff37a852be4f386553b6",
+  "archive_sha256": "0fe8dd1d9bd4721928bf063d2c3cc5d28b36bc4841860fd3fddea5538bc9d983",
+  "file_count": 2191,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-RECON-FILL-IDENTITY2-156A-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/service/test_native_recon_adoption.py::test_native_fill_observation_retains_original_receive_time_across_duplicate_and_later_clock",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_identity"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\functional-wait-rule-20261106\\recon-adoption-consumer-preflight\\FROZEN-IDENTITY-V1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-RECON-FILL-IDENTITY2-156A-X86",
+    "--",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_fill_observation_retains_original_receive_time_across_duplicate_and_later_clock",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_identity"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 60.44228949979879,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-RECON-FILL-IDENTITY2-156A-X86",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "failed: tests/unit/service/test_native_recon_adoption.py::test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_identity"
+    ],
+    "started_utc": "2026-11-07T00:00:38.291040+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 166012,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 33.9,
+        "tail": "{\"files\": 2191, \"directories\": 201, \"skipped\": 0}",
+        "files": 2191,
+        "directories": 201,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.5,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 16.6,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_native_recon_adoption.py::test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_identity",
+              "kind": "failed",
+              "fingerprint": "a9e3c6d81df51192fac71af3a1e8c2d881f93f5ef74c61152713cd945267b71e",
+              "lines": [
+                "E           AssertionError: assert WriterClosedError('BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF') is RuntimeError('DECLARED_OWNED_ABORT_DATA')",
+                "E            +  where WriterClosedError('BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF') = <ExceptionInfo WriterClosedError('BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF') tblen=13>.value"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "5fd71d496feac8fc03188791dbae641e8a460a7a093f7022f49fb8ee6f1a4b1e"
+}

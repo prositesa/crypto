@@ -1,0 +1,18 @@
+{
+  "status": "CLOSED0_SOURCE_DELTA_ONLY",
+  "reviewer": "P6 non-author",
+  "old_head": "822b908c2a2f78ae846016a672e8308fadf533c0",
+  "head": "8f3113c601f900576d7bdb574dc35f175ff2b556",
+  "fixture_sha256": "09d79a046969a0cd0d08bfe4f50e4c4aee03cf23edc6a28b60b8592c38b6cb1d",
+  "inverse_whole_module_AST_exact": true,
+  "removed_new_dict_keys": 2,
+  "all_original_assert_AST_exact": true,
+  "unchanged_component_pins": {
+    "src/trader/adapters/binance/recon_reads.py": "1a226c57b3b8ed06b508c69c274ec41b3d2c418f5488f34690bcb820ebad6f29",
+    "src/trader_domain/recon_model.py": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+    "tests/unit/adapters/binance/test_recon_reads.py": "171848e7bb5481038377adf5375f867b67d251f0167c76d2a3b02300dcf99e9d"
+  },
+  "finding": null,
+  "disposition": "The actual original InstrumentKey instance is restored into two new strict Python model construction dictionaries. No source/model/coercion/unknown-position or oracle relaxation. Original 110 PASS and 11 setup failures remain bounded to their original source.",
+  "native": "Reviewer UNRUN; only actual failed11 need qualification. No full component/phase acceptance."
+}

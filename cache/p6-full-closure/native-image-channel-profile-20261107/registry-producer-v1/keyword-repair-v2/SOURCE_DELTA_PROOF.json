@@ -1,0 +1,33 @@
+{
+  "original_source": "52b10f39b0ae8021e8489f674fdd49141f39dec3",
+  "production_delta": "Only closed source AST call shape:6 positional/no keywords OR5 positional plus exactly one named algo_params_verified literal. No unpack, unknown field, duplicate positional or executable expression. Original False values are not changed.",
+  "test_delta": "All21 failed function/assertion ASTs remain exact. One previously passing malformed-builder control gains a positive original-source baseline to prevent earlier-frontier vacuity. Two new functions add6 syntax/False-preservation cases.",
+  "expected_selected": 32,
+  "raw_prior": {
+    "passed": 10,
+    "failed": 21
+  },
+  "genuine_passes_not_replayed": 5,
+  "prior_passes_needing_target_qualification": 5,
+  "native_unrun": true,
+  "phase_accepted": false,
+  "scripts/deploy/build_image_context.py": {
+    "old_sha256": "846ea5ff877e985b89fef405335b6893ab34617338337b0a7b40967a52b0c4eb",
+    "new_sha256": "b28fd5b4918e898c513f9e704dd76d806f4273b11b9a5c584a6a76c84f4a16ff",
+    "changed_old_nodes": [
+      "core_builder_subsets"
+    ],
+    "new_nodes": []
+  },
+  "tests/unit/deploy/test_image_registry_metadata.py": {
+    "old_sha256": "a5dc6fa1c38a7e0334c5fb46eb993f41e58f821767cb0e551540a6080b11eefe",
+    "new_sha256": "9433d0f9ac4515a199c0a555b9655be028bd6207db206bd4d141a7f3e5f75666",
+    "changed_old_nodes": [
+      "test_closed_build_decoder_never_executes_or_accepts_malformed_vocabulary"
+    ],
+    "new_nodes": [
+      "test_actual_original_coin_m_algo_keyword_false_is_preserved_without_proof_promotion",
+      "test_original_keyword_shape_refuses_unknown_duplicate_dynamic_or_integer_arguments"
+    ]
+  }
+}

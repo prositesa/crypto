@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "/scratch/linux-gate-installed-role/P6-ROLE-BOOT-25242-ARM--role-11dd50f56cf2ba379d53ce3b69f39a9a/source/work/scripts/linux_gate.py", line 5536, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/scratch/linux-gate-installed-role/P6-ROLE-BOOT-25242-ARM--role-11dd50f56cf2ba379d53ce3b69f39a9a/source/work/scripts/linux_gate.py", line 5526, in main
+    return _dispatch(args)
+  File "/scratch/linux-gate-installed-role/P6-ROLE-BOOT-25242-ARM--role-11dd50f56cf2ba379d53ce3b69f39a9a/source/work/scripts/linux_gate.py", line 5469, in _dispatch
+    return ROUTER_SIDE[args.command](args)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/scratch/linux-gate-installed-role/P6-ROLE-BOOT-25242-ARM--role-11dd50f56cf2ba379d53ce3b69f39a9a/source/work/scripts/linux_gate.py", line 5456, in <lambda>
+    "router-role-inner": lambda args: router_role_inner_main(args.run),
+                                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/scratch/linux-gate-installed-role/P6-ROLE-BOOT-25242-ARM--role-11dd50f56cf2ba379d53ce3b69f39a9a/source/work/scripts/linux_gate.py", line 5068, in router_role_inner_main
+    report = module.run_installed_role()
+  File "/scratch/linux-gate-installed-role/P6-ROLE-BOOT-25242-ARM--role-11dd50f56cf2ba379d53ce3b69f39a9a/source/work/scripts/linux_si9_root_control.py", line 1150, in run_installed_role
+    owner = _RoleChildren()
+  File "/scratch/linux-gate-installed-role/P6-ROLE-BOOT-25242-ARM--role-11dd50f56cf2ba379d53ce3b69f39a9a/source/work/scripts/linux_si9_root_control.py", line 601, in __init__
+    require(not self.children())
+                ~~~~~~~~~~~~~^^
+  File "/scratch/linux-gate-installed-role/P6-ROLE-BOOT-25242-ARM--role-11dd50f56cf2ba379d53ce3b69f39a9a/source/work/scripts/linux_si9_root_control.py", line 607, in children
+    raw = Path(f"/proc/self/task/{self.pid}/children").read_text(encoding="ascii")
+  File "/usr/local/lib/python3.14/pathlib/__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/proc/self/task/29242/children'

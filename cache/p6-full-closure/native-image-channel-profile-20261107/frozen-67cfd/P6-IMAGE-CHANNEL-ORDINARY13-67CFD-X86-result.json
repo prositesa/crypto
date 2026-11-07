@@ -1,0 +1,92 @@
+{
+  "head": "67cfd6283129643a90b010799d9a9f6a5d8d92f8",
+  "archive_sha256": "18364f7f3f44311c2628cd9ed97267e150ebf5d1a0235db0f92f39aaff889865",
+  "file_count": 2411,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-IMAGE-CHANNEL-ORDINARY13-67CFD-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/deploy/test_image_channel_profile.py::test_channel_body_is_exact_canonical_transport_data_without_permission_fields",
+    "tests/unit/deploy/test_image_channel_profile.py::test_channel_limits_match_existing_normative_peer_table",
+    "tests/unit/deploy/test_image_channel_profile.py::test_actual_nonroot_cannot_reach_publication_filesystem",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_normal_core_captures_policy_before_single_constructor_and_retires_after_serve",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_image_held_graphs_never_publish_transport_policy",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_policy_refusal_uses_one_maintenance_constructor_without_reusing_closed_keys",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_failed_native_constructor_still_retires_owned_publication",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_serve_and_policy_retirement_failures_both_survive",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_close_attempts_all_owned_descriptors_once_and_keeps_uncertainty_sticky"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-image-channel-profile-20261107\\frozen-67cfd\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-IMAGE-CHANNEL-ORDINARY13-67CFD-X86",
+    "--",
+    "tests/unit/deploy/test_image_channel_profile.py::test_channel_body_is_exact_canonical_transport_data_without_permission_fields",
+    "tests/unit/deploy/test_image_channel_profile.py::test_channel_limits_match_existing_normative_peer_table",
+    "tests/unit/deploy/test_image_channel_profile.py::test_actual_nonroot_cannot_reach_publication_filesystem",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_normal_core_captures_policy_before_single_constructor_and_retires_after_serve",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_image_held_graphs_never_publish_transport_policy",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_policy_refusal_uses_one_maintenance_constructor_without_reusing_closed_keys",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_failed_native_constructor_still_retires_owned_publication",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_serve_and_policy_retirement_failures_both_survive",
+    "tests/unit/deploy/test_image_channel_profile.py::test_data_close_attempts_all_owned_descriptors_once_and_keeps_uncertainty_sticky"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 50.1533528000582,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-IMAGE-CHANNEL-ORDINARY13-67CFD-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T23:41:31.939648+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 67132,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 38.1,
+        "tail": "{\"files\": 2411, \"directories\": 200, \"skipped\": 0}",
+        "files": 2411,
+        "directories": 200,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.6,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 2.9,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 13
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "e64eb00d4d6e1438dcf77db04709f7e79851a8a33a8c917f997594c086d11cdd"
+}

@@ -1,0 +1,92 @@
+{
+  "head": "25d3c0027dd8cb5a1088960f42a336d6315e3a43",
+  "archive_sha256": "054c2ae00c104fc16e99bc45154c37ad0ac82b0b61a59500d35a5fb2957d5a85",
+  "file_count": 2416,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-IMPORT-PROC-DATA26-25D3-A",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_observed_public_owner_mapping_is_not_a_fixed_root_uid",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_replaced_public_name_refuses_and_retires_descriptors",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_observed_public_owner_cannot_change_during_capture",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_file_requires_single_native_link",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_foreign_filesystem_never_becomes_mapped_kernel_data",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_close_uncertainty_attempts_all_fds_and_never_returns_boot",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_public_mapping_never_relaxes_actual_private_root_process_custody"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-import-proc-view-20261107\\frozen-25d3\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-IMPORT-PROC-DATA26-25D3-A",
+    "--",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_observed_public_owner_mapping_is_not_a_fixed_root_uid",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_replaced_public_name_refuses_and_retires_descriptors",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_observed_public_owner_cannot_change_during_capture",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_file_requires_single_native_link",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_foreign_filesystem_never_becomes_mapped_kernel_data",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_close_uncertainty_attempts_all_fds_and_never_returns_boot",
+    "tests/unit/deploy/test_safebox_proc_metadata.py::test_public_mapping_never_relaxes_actual_private_root_process_custody"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 58.10168950003572,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-IMPORT-PROC-DATA26-25D3-A",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T23:41:48.731352+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 62268,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 39.0,
+        "tail": "{\"files\": 2416, \"directories\": 200, \"skipped\": 0}",
+        "files": 2416,
+        "directories": 200,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.1,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 2.8,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 26
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "b8f976067c76b038aa900f3ef995af0e9168203b1da32a6e9945ae562ab20e97"
+}

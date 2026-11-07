@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="csrf" content="{{csrf}}">
+<title>الصندوق الآمن - اقتران</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<main class="page pair">
+<header class="top">
+<div class="brand">
+<span class="lock" aria-hidden="true"></span>
+<div><h1>الصندوق الآمن</h1><span class="origin" dir="ltr">172.31.2.2:844</span></div>
+</div>
+<p class="lead">اقتران هذا الجهاز. لا يصلك أي رمز بالبريد، ولا يظهر أي سر على الشاشة.</p>
+</header>
+<section class="card">
+<button type="button" id="pair-start" class="go">اقتران هذا الجهاز</button>
+<div id="pair-box" hidden>
+<p>الرقم الظاهر (ليس سراً):</p>
+<p class="code" id="pair-code" dir="ltr"></p>
+<p>عند الراوتر: <span dir="ltr">/container/shell trader-sbox</span> ثم <span dir="ltr">trader-safebox pair list</span> ثم <span dir="ltr">trader-safebox pair approve</span> مع الرقم أعلاه. تأكد أن المصدر والجهاز صحيحان قبل أن تكتب y.</p>
+<p id="pair-state" role="status"></p>
+</div>
+</section>
+<section class="card">
+<p class="muted">إيقاف التداول STOP متاح دائماً من البوابة ومن هذه الصفحة بعد الاقتران.</p>
+</section>
+</main>
+</body>
+</html>

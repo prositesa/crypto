@@ -1,0 +1,18 @@
+{
+  "status": "EXACT_ENGINE_HOOK_CLAIM_BEFORE_SOURCE",
+  "owner": "P6 author / Root integrated reviewer / win-naji",
+  "files": [
+    "src/trader/execution/engine.py",
+    "tests/unit/execution/test_engine.py"
+  ],
+  "original_pins": {
+    "src/trader/execution/engine.py": "f0b25eeed48fa5a0516b90298af5576c6d5d39663353158ed1718a45f049a6e1",
+    "tests/unit/execution/test_engine.py": "977aec3ba936e04dfc745009f5e277ef249b2c35092c9ed50f6a144a91a54f93"
+  },
+  "effective_scope": "P5 E8/E11/E13/E17 actual native order/plan/financial provenance, existing native plan-origin claim faf75b98a; no new public or Gate ABI",
+  "finding": "NativeMarketPlans.inputs runs before final shape/TWAP and final request/DispatchRecord construction. It cannot know the actual final record. Prepared native admission may return distinct legitimate approval object with the same sealed hash.",
+  "scope": "One narrow optional original-plans observer in ExecEngine._stored immediately after actual final wire/DispatchRecord creation, before _Stored return. Capture exact original plans object across awaited inputs/shape. Observer sees actual Engine/approved/spec/facts/final request/record; real NativeMarketPlans retains actual original planning reference/capabilities and canonical sealed approval/hash. No re-planning or reconstructing from current/fill/approval mark, no approval Python object-is requirement. NativeOrderRecords/real primary command retain association and append closed audit inside unchanged actual TX1. Ordinary simulation/custom plans without observer preserve original contract. Callback itself is DATA association, not permission, commit, readiness or Actor authority.",
+  "constraints": "No function move/rename/split, generic donated proof, out-of-band write, effect budget renewal, Gate wire/golden field repurpose, admission/financial guard relaxation. Existing original sealed hash/native Store/Clock/Engine/producer checks and old assertions stay. Validate affected H1-H5 anchors before native; any required audit catalogue/schema file still needs precise claim.",
+  "next": "P6 records branch supplemental claim only after owned active-run afterguards/contained failure; then coherent source/causal controls and independent integrated review, same PR134/current full gate before merge.",
+  "phase_accepted": false
+}

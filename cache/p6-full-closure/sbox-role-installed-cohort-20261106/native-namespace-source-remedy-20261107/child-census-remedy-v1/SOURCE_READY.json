@@ -1,0 +1,37 @@
+{
+  "format": "p6.role-child-census.source.v1",
+  "head": "0ee9d5b226d8975f5cb24a81048ab14f0b7b224c",
+  "file_count": 2410,
+  "archive_sha256": "3218a9ad0d817c6dce7180d5370789bb4209cc5459ce2b35258e966ab89aeaae",
+  "manifest_sha256": "9fda3d7b2ff7d4dfd258b7b62a2789919676ee7a216712a9aef0c6c7d9fa7e19",
+  "preservation_proof_sha256": "713690dfe63965af5138a099e51795381daf95c798c48c5a0b370aa5a2024af8",
+  "selectors_sha256": "bd08623d5374bbff2c6900a4a439fdb73b5e043a2dba0a831e841523337e02a2",
+  "source_files": {
+    "scripts/linux_si9_root_control.py": "9911ab69801d453fd330f0674c2a3a802251a1cf603689b7f0d30b2ce683043a",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "bb4e714a55592df03fca717540ee0a0b98bf8f13ce155c10c18ce640e9b10cf1"
+  },
+  "statics": {
+    "ruff_check": "PASS",
+    "ruff_format": "PASS",
+    "mypy_whole_files": 2
+  },
+  "ordinary_scope": {
+    "expected": 9,
+    "state": "RUNNING",
+    "session": 9350
+  },
+  "installed_attempt_released": false,
+  "phase_accepted": false,
+  "native_limits": [
+    "PPID census is selection DATA only. Original native waitpid unreaped-child authority is unchanged.",
+    "Initial P_ALL ECHILD and final ECHILD are mandatory. No ENOENT-to-empty fallback.",
+    "All three historical installed namespaces remain unconfirmed and untouched.",
+    "No new installed attempt, cleanup, adoption or deployment is authorized by this packet."
+  ],
+  "changes": [
+    "Native procfs, actual self PID namespace/status/birth and held/named metadata checks.",
+    "Fixed numeric proc directory scan and PPID/birth recheck.",
+    "Disappearing foreign entries require native P_PID ECHILD plus pidfd_open ESRCH.",
+    "All old test nodes, signal and retire methods are AST exact."
+  ]
+}

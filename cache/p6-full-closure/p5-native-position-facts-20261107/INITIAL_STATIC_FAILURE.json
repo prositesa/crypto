@@ -1,0 +1,10 @@
+{
+  "status": "FAILED_BEFORE_NATIVE",
+  "checks": "Ruff2 PASS; mypy2 failed exact2",
+  "failures": [
+    "MarginType has CROSSED, not CROSS",
+    "Return optional margin enum not narrowed"
+  ],
+  "correction": "Use original exact enum and explicit non-None guard; no assertion/payload/product limit change.",
+  "native_started": false
+}

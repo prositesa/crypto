@@ -1,0 +1,48 @@
+{
+  "head": "17e86d23221752ab2bddcdad597b763c54ec4948",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-arm-installed-role\\scripts\\linux_gate.py",
+    "router-pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-ROLE-CENSUS-17E86-ARM",
+    "--",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_installed_role_subreaper_retires_actual_escaped_descendant_session",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_installed_role_subreaper_refuses_an_existing_unowned_child",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_native_proc_record_matches_actual_self_parent_and_birth",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_proc_record_refuses_malformed_data",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_disappeared_census_entry_cannot_ignore_actual_live_foreign_process"
+  ],
+  "source": {
+    "head": "17e86d23221752ab2bddcdad597b763c54ec4948",
+    "index_sha256": "7037d09c819e1c3fe57e4bb7dc3e4a040312633c86acb4cc2d19c631d982776a",
+    "manifest_sha256": "6ecb3c0a36f94a21a3f2d65e5c6e34b8fca4e276ab3965aec846dcf14c89ce61",
+    "archive_sha256": "e7db8a9d825be11211da1d291cef65f84f1fda42e3397064df3b2fb13b813e74",
+    "files": 2410
+  },
+  "projection": {
+    "full_git_files": 2410,
+    "projected_files": 2409,
+    "refused": {
+      "deploy/router/bootstrap.toml": "secret name"
+    },
+    "gate_sha256": "4c7931aea59a92c75abce25cd63936500bb6d9e382c1b09064429d70bcb6e765",
+    "source_chain_ast_sha256": "21db06ff59620a318dd24d4bd6ddb2380d96c2ca4a4d0a761aa1afed4df16ae9",
+    "selection": [
+      "tests/unit/scaffold/test_linux_si9_root_control.py::test_installed_role_subreaper_retires_actual_escaped_descendant_session",
+      "tests/unit/scaffold/test_linux_si9_root_control.py::test_installed_role_subreaper_refuses_an_existing_unowned_child",
+      "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_native_proc_record_matches_actual_self_parent_and_birth",
+      "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_proc_record_refuses_malformed_data",
+      "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_disappeared_census_entry_cannot_ignore_actual_live_foreign_process"
+    ],
+    "literal_cases": 9,
+    "transmitted_tar_digest_retained": false,
+    "proof_limit": "Original reviewed pack/source/target/fetch/cleanup chain plus held full physical Git identities; no invented retained tar digest or per-entry target hash receipt"
+  },
+  "caller_sha256": "5f1925570b3f2489468b69234b5f3017ba604da1b73c353d459b1b0614105993",
+  "phase_accepted": false
+}

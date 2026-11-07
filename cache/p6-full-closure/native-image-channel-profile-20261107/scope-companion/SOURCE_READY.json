@@ -1,0 +1,46 @@
+{
+  "status": "EXACT_TWO_FINDING_COMPANION_SOURCE_IMPLEMENTED_STATIC_GREEN_NATIVE_UNRUN",
+  "owner": "Root01a187fc / win-naji",
+  "claim": {
+    "branch": "codex/p5-native-channel-scope",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-channel-scope",
+    "base": "6b7aafb1259645126573b8119865c440408c4a5a",
+    "claim_head": "f7ea390d7c6f2b88665d49a0397d5b60154812fd",
+    "files": [
+      "tests/architecture/rules/scope.py",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "phase_accepted": false
+  },
+  "source_pins": {
+    "tests/architecture/rules/scope.py": "2ca447c3e40296166c32a28083c46b408ca428fe0d14f195957eee8fc995ab6e",
+    "tests/architecture/test_tripwires.py": "fb1239cac0b47a7cf699bd723d01e6ab3108387925b66520fd81461093765d16"
+  },
+  "consumer_sha256": "896bce80e1234007ab2e56577e02574d8019af338c6d52cb652423085004adcc",
+  "scope": "Only socket peer metadata + fixed AF_UNIX gate.read/stream.attach grant; original scanner/class/function ASTs all exact",
+  "test_delta": "Original three server rows/document assertions retained; exact five-row closure + actual one socket import/two metadata attributes/one fixed opener/one fixed endpoint binding. All other old test ASTs exact.",
+  "static_checks": [
+    {
+      "command": "ruff check two actual paths",
+      "exit": 0
+    },
+    {
+      "command": "ruff format --check two actual paths",
+      "exit": 0
+    },
+    {
+      "command": "mypy --strict two actual paths",
+      "exit": 0
+    }
+  ],
+  "literal_selectors": [
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+    "tests/architecture/test_tripwires.py::test_linux_runtime_has_exact_local_network_grants_and_no_other_capability",
+    "tests/architecture/test_tripwires.py::test_e17_native_channel_grant_names_exact_read_only_unix_context"
+  ],
+  "expected_cases": 4,
+  "native_unrun": true,
+  "integrated_review": "OPEN_ONE_BATCH",
+  "phase_accepted": false
+}

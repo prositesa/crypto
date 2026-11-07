@@ -1,0 +1,69 @@
+{
+  "base": "fd0eccbcca790b494bd84fc5d603c508197f7b8a",
+  "source_only": true,
+  "native_unrun": true,
+  "phase_accepted": false,
+  "files": {
+    "scripts/deploy/build_image_context.py": {
+      "new_sha256": "846ea5ff877e985b89fef405335b6893ab34617338337b0a7b40967a52b0c4eb",
+      "old_sha256": "c7e668984de407a7ce9f643ced3e17079fef9890ae972786e25846a526dccb38",
+      "old_nodes_changed": [
+        "context_files"
+      ],
+      "old_nodes_missing": [],
+      "new_nodes": [
+        "_core_literal",
+        "core_builder_subsets"
+      ]
+    },
+    "deploy/router/Dockerfile": {
+      "new_sha256": "54135d80992a33c9fc66258dca0510302509f5609af663a36a653339810163b9",
+      "old_sha256": "6878505742839ef6d55acd44dc2ce2771556c0305e7a80e10a4c526312af21b2"
+    },
+    "deploy/router/supervisor_image.py": {
+      "new_sha256": "5f2c322435d6b6ef31c87717511501298b586ba5b3362b0b029c72d548f45274",
+      "old_sha256": "4befb4debefcda43d9d1ac9c03c0b110d00d12dfb866ca9fd1ebda1b0edd20ce",
+      "old_nodes_changed": [
+        "_ImageChannelPolicy",
+        "run_services"
+      ],
+      "old_nodes_missing": [],
+      "new_nodes": [
+        "_ImageRegistryMetadata",
+        "_installed_registry",
+        "_registry_rows"
+      ]
+    },
+    "deploy/router/.dockerignore": {
+      "new_sha256": "beee70382ea6b037cc0d426ab7901ac073e447639658e3c6d882ccb67d73f0bd",
+      "old_sha256": "5db703916bd6afa6b9c2fdc865b4428adeb63a0d14afa669b5205015f8b19187",
+      "all_original_bytes_prefix_exact": true
+    },
+    "tests/unit/deploy/test_image_context.py": {
+      "new_sha256": "9a4ca61e4bb8054f181b555b3c7b6d790c18a48a1fc3f34d680230c5a78d9bea",
+      "old_sha256": "c5c7e4146fe8a62fc7a071408f530a5f704fe3db7758932a4f7ba32c17859032",
+      "old_nodes_changed": [
+        "synthetic",
+        "test_pure_context_has_only_reviewed_router_and_exact_locked_arm_wheels",
+        "test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels"
+      ],
+      "old_nodes_missing": [],
+      "new_nodes": []
+    },
+    "tests/unit/deploy/test_image_channel_profile.py": {
+      "new_sha256": "43a1c4cfdc5c4719d13448cccf7577630ec9e18ce9ff49d2df35d516ebdbc539",
+      "old_sha256": "42c3d0f0a2c9acaa460922bd71d7c588b31a0249e6ae12e6f1f65dfed3a52c07",
+      "old_nodes_changed": [
+        "CompositionData",
+        "test_data_close_attempts_all_owned_descriptors_once_and_keeps_uncertainty_sticky",
+        "test_data_fresh_directory_link_count_change_is_not_parent_replacement"
+      ],
+      "old_nodes_missing": [],
+      "new_nodes": []
+    },
+    "tests/unit/deploy/test_image_registry_metadata.py": {
+      "new_sha256": "a5dc6fa1c38a7e0334c5fb46eb993f41e58f821767cb0e551540a6080b11eefe"
+    }
+  },
+  "new_literal_cases": 31
+}

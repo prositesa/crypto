@@ -1,0 +1,106 @@
+{
+  "head": "13557cf1430182023623eb71ab1dbfc74b64cd57",
+  "archive_sha256": "9cf561ca44437dcd35ef9c80ba16e88b16b2cee3fb9088d44ab33674e4852b9b",
+  "file_count": 2208,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-RECON-ORIGIN7-1355-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/execution/test_engine.py::test_final_plan_observer_sees_actual_shaped_request_and_never_commits",
+    "tests/unit/service/test_order_records.py::test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1",
+    "tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\functional-wait-rule-20261106\\recon-adoption-consumer-preflight\\FROZEN-ORIGIN-1355\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-RECON-ORIGIN7-1355-X86",
+    "--",
+    "tests/unit/execution/test_engine.py::test_final_plan_observer_sees_actual_shaped_request_and_never_commits",
+    "tests/unit/service/test_order_records.py::test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1",
+    "tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 64.63535090000369,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-RECON-ORIGIN7-1355-X86",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "failed: tests/unit/service/test_order_records.py::test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1[False]",
+      "failed: tests/unit/service/test_order_records.py::test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1[True]"
+    ],
+    "started_utc": "2026-11-07T01:31:49.216577+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 183920,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 33.1,
+        "tail": "{\"files\": 2208, \"directories\": 201, \"skipped\": 0}",
+        "files": 2208,
+        "directories": 201,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.4,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 22.9,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 2,
+            "passed": 5
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_order_records.py::test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1[False]",
+              "kind": "failed",
+              "fingerprint": "51f5fccb7b65f972f412e964151b8a158495c9f5b3c5f1df04e4793831420f60",
+              "lines": [
+                "E           RuntimeError: no running event loop",
+                "E           trader.risk.memory_store.InvalidCommit: native prepared entry belongs to another task",
+                "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_order_records.py::test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1[True]",
+              "kind": "failed",
+              "fingerprint": "75598ee2a543d95d479b4cda0294c6f820bab348306ef6df7df52917522d0428",
+              "lines": [
+                "E                           AssertionError: assert InvalidCommit('native prepared entry belongs to another task') is RuntimeError('DECLARED_AFTER_NATIVE_ORIGIN_APPEND')",
+                "E                            +  where InvalidCommit('native prepared entry belongs to another task') = AuditWriteError('native FULL entry Store did not commit').__cause__",
+                "E                            +    where AuditWriteError('native FULL entry Store did not commit') = <ExceptionInfo AuditWriteError('native FULL entry Store did not commit') tblen=8>.value"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "c5c2cac052c1ab53df97b3634dd43089365353f2f65a5193828d508121970fa9"
+}

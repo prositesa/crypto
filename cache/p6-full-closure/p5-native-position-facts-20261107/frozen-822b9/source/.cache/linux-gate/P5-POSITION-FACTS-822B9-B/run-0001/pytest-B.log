@@ -1,0 +1,515 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/binance/test_recon_reads.py tests/unit/recon/test_account_reader.py tests/unit/recon/test_decisions.py tests/hardening/h5/test_recon_kills.py::test_e9r_r6_a_fill_join_beyond_its_lookup_bound_is_partial_and_sends_no_lookup
+........................................................FFFFFFFFFFF..... [ 59%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+_ test_v3_projection_qualifies_absent_margin_only_from_same_read_symbol_config _
+
+    def test_v3_projection_qualifies_absent_margin_only_from_same_read_symbol_config() -> None:
+>       local, read, facts = _v3_projection_inputs()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_account_reader.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fault = 'valid'
+
+    def _v3_projection_inputs(
+        fault: str = "valid",
+    ) -> tuple[model.ReconLocalState, ReadSet, AccountProjectionFacts]:
+        """Pure permitted read values; no native reader, account or approval is donated."""
+        read = protected_read()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        row = packet.positions.result.snapshot[0]
+>       public = VenuePosition.model_validate(
+            {
+                **row.model_dump(mode="python"),
+                "margin_type": MarginType.CROSSED if fault == "known-position" else MarginType.UNKNOWN,
+                "leverage": 1 if fault == "known-leverage" else None,
+            },
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/recon/test_account_reader.py:154: ValidationError
+__ test_v3_projection_never_defaults_or_overrides_unqualified_config[missing] __
+
+fault = 'missing'
+
+    @pytest.mark.parametrize(
+        "fault",
+        [
+            "missing",
+            "incomplete",
+            "duplicate",
+            "other-key",
+            "unknown-margin",
+            "missing-leverage",
+            "known-leverage",
+            "supplement",
+        ],
+    )
+    def test_v3_projection_never_defaults_or_overrides_unqualified_config(fault: str) -> None:
+>       local, read, facts = _v3_projection_inputs(fault)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_account_reader.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fault = 'missing'
+
+    def _v3_projection_inputs(
+        fault: str = "valid",
+    ) -> tuple[model.ReconLocalState, ReadSet, AccountProjectionFacts]:
+        """Pure permitted read values; no native reader, account or approval is donated."""
+        read = protected_read()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        row = packet.positions.result.snapshot[0]
+>       public = VenuePosition.model_validate(
+            {
+                **row.model_dump(mode="python"),
+                "margin_type": MarginType.CROSSED if fault == "known-position" else MarginType.UNKNOWN,
+                "leverage": 1 if fault == "known-leverage" else None,
+            },
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/recon/test_account_reader.py:154: ValidationError
+_ test_v3_projection_never_defaults_or_overrides_unqualified_config[incomplete] _
+
+fault = 'incomplete'
+
+    @pytest.mark.parametrize(
+        "fault",
+        [
+            "missing",
+            "incomplete",
+            "duplicate",
+            "other-key",
+            "unknown-margin",
+            "missing-leverage",
+            "known-leverage",
+            "supplement",
+        ],
+    )
+    def test_v3_projection_never_defaults_or_overrides_unqualified_config(fault: str) -> None:
+>       local, read, facts = _v3_projection_inputs(fault)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_account_reader.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fault = 'incomplete'
+
+    def _v3_projection_inputs(
+        fault: str = "valid",
+    ) -> tuple[model.ReconLocalState, ReadSet, AccountProjectionFacts]:
+        """Pure permitted read values; no native reader, account or approval is donated."""
+        read = protected_read()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        row = packet.positions.result.snapshot[0]
+>       public = VenuePosition.model_validate(
+            {
+                **row.model_dump(mode="python"),
+                "margin_type": MarginType.CROSSED if fault == "known-position" else MarginType.UNKNOWN,
+                "leverage": 1 if fault == "known-leverage" else None,
+            },
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/recon/test_account_reader.py:154: ValidationError
+_ test_v3_projection_never_defaults_or_overrides_unqualified_config[duplicate] _
+
+fault = 'duplicate'
+
+    @pytest.mark.parametrize(
+        "fault",
+        [
+            "missing",
+            "incomplete",
+            "duplicate",
+            "other-key",
+            "unknown-margin",
+            "missing-leverage",
+            "known-leverage",
+            "supplement",
+        ],
+    )
+    def test_v3_projection_never_defaults_or_overrides_unqualified_config(fault: str) -> None:
+>       local, read, facts = _v3_projection_inputs(fault)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_account_reader.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fault = 'duplicate'
+
+    def _v3_projection_inputs(
+        fault: str = "valid",
+    ) -> tuple[model.ReconLocalState, ReadSet, AccountProjectionFacts]:
+        """Pure permitted read values; no native reader, account or approval is donated."""
+        read = protected_read()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        row = packet.positions.result.snapshot[0]
+>       public = VenuePosition.model_validate(
+            {
+                **row.model_dump(mode="python"),
+                "margin_type": MarginType.CROSSED if fault == "known-position" else MarginType.UNKNOWN,
+                "leverage": 1 if fault == "known-leverage" else None,
+            },
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/recon/test_account_reader.py:154: ValidationError
+_ test_v3_projection_never_defaults_or_overrides_unqualified_config[other-key] _
+
+fault = 'other-key'
+
+    @pytest.mark.parametrize(
+        "fault",
+        [
+            "missing",
+            "incomplete",
+            "duplicate",
+            "other-key",
+            "unknown-margin",
+            "missing-leverage",
+            "known-leverage",
+            "supplement",
+        ],
+    )
+    def test_v3_projection_never_defaults_or_overrides_unqualified_config(fault: str) -> None:
+>       local, read, facts = _v3_projection_inputs(fault)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_account_reader.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fault = 'other-key'
+
+    def _v3_projection_inputs(
+        fault: str = "valid",
+    ) -> tuple[model.ReconLocalState, ReadSet, AccountProjectionFacts]:
+        """Pure permitted read values; no native reader, account or approval is donated."""
+        read = protected_read()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        row = packet.positions.result.snapshot[0]
+>       public = VenuePosition.model_validate(
+            {
+                **row.model_dump(mode="python"),
+                "margin_type": MarginType.CROSSED if fault == "known-position" else MarginType.UNKNOWN,
+                "leverage": 1 if fault == "known-leverage" else None,
+            },
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/recon/test_account_reader.py:154: ValidationError
+_ test_v3_projection_never_defaults_or_overrides_unqualified_config[unknown-margin] _
+
+fault = 'unknown-margin'
+
+    @pytest.mark.parametrize(
+        "fault",
+        [
+            "missing",
+            "incomplete",
+            "duplicate",
+            "other-key",
+            "unknown-margin",
+            "missing-leverage",
+            "known-leverage",
+            "supplement",
+        ],
+    )
+    def test_v3_projection_never_defaults_or_overrides_unqualified_config(fault: str) -> None:
+>       local, read, facts = _v3_projection_inputs(fault)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_account_reader.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fault = 'unknown-margin'
+
+    def _v3_projection_inputs(
+        fault: str = "valid",
+    ) -> tuple[model.ReconLocalState, ReadSet, AccountProjectionFacts]:
+        """Pure permitted read values; no native reader, account or approval is donated."""
+        read = protected_read()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        row = packet.positions.result.snapshot[0]
+>       public = VenuePosition.model_validate(
+            {
+                **row.model_dump(mode="python"),
+                "margin_type": MarginType.CROSSED if fault == "known-position" else MarginType.UNKNOWN,
+                "leverage": 1 if fault == "known-leverage" else None,
+            },
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/recon/test_account_reader.py:154: ValidationError
+_ test_v3_projection_never_defaults_or_overrides_unqualified_config[missing-leverage] _
+
+fault = 'missing-leverage'
+
+    @pytest.mark.parametrize(
+        "fault",
+        [
+            "missing",
+            "incomplete",
+            "duplicate",
+            "other-key",
+            "unknown-margin",
+            "missing-leverage",
+            "known-leverage",
+            "supplement",
+        ],
+    )
+    def test_v3_projection_never_defaults_or_overrides_unqualified_config(fault: str) -> None:
+>       local, read, facts = _v3_projection_inputs(fault)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_account_reader.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fault = 'missing-leverage'
+
+    def _v3_projection_inputs(
+        fault: str = "valid",
+    ) -> tuple[model.ReconLocalState, ReadSet, AccountProjectionFacts]:
+        """Pure permitted read values; no native reader, account or approval is donated."""
+        read = protected_read()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        row = packet.positions.result.snapshot[0]
+>       public = VenuePosition.model_validate(
+            {
+                **row.model_dump(mode="python"),
+                "margin_type": MarginType.CROSSED if fault == "known-position" else MarginType.UNKNOWN,
+                "leverage": 1 if fault == "known-leverage" else None,
+            },
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/recon/test_account_reader.py:154: ValidationError
+_ test_v3_projection_never_defaults_or_overrides_unqualified_config[known-leverage] _
+
+fault = 'known-leverage'
+
+    @pytest.mark.parametrize(
+        "fault",
+        [
+            "missing",
+            "incomplete",
+            "duplicate",
+            "other-key",
+            "unknown-margin",
+            "missing-leverage",
+            "known-leverage",
+            "supplement",
+        ],
+    )
+    def test_v3_projection_never_defaults_or_overrides_unqualified_config(fault: str) -> None:
+>       local, read, facts = _v3_projection_inputs(fault)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_account_reader.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fault = 'known-leverage'
+
+    def _v3_projection_inputs(
+        fault: str = "valid",
+    ) -> tuple[model.ReconLocalState, ReadSet, AccountProjectionFacts]:
+        """Pure permitted read values; no native reader, account or approval is donated."""
+        read = protected_read()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        row = packet.positions.result.snapshot[0]
+>       public = VenuePosition.model_validate(
+            {
+                **row.model_dump(mode="python"),
+                "margin_type": MarginType.CROSSED if fault == "known-position" else MarginType.UNKNOWN,
+                "leverage": 1 if fault == "known-leverage" else None,
+            },
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/recon/test_account_reader.py:154: ValidationError
+_ test_v3_projection_never_defaults_or_overrides_unqualified_config[supplement] _
+
+fault = 'supplement'
+
+    @pytest.mark.parametrize(
+        "fault",
+        [
+            "missing",
+            "incomplete",
+            "duplicate",
+            "other-key",
+            "unknown-margin",
+            "missing-leverage",
+            "known-leverage",
+            "supplement",
+        ],
+    )
+    def test_v3_projection_never_defaults_or_overrides_unqualified_config(fault: str) -> None:
+>       local, read, facts = _v3_projection_inputs(fault)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_account_reader.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fault = 'supplement'
+
+    def _v3_projection_inputs(
+        fault: str = "valid",
+    ) -> tuple[model.ReconLocalState, ReadSet, AccountProjectionFacts]:
+        """Pure permitted read values; no native reader, account or approval is donated."""
+        read = protected_read()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        row = packet.positions.result.snapshot[0]
+>       public = VenuePosition.model_validate(
+            {
+                **row.model_dump(mode="python"),
+                "margin_type": MarginType.CROSSED if fault == "known-position" else MarginType.UNKNOWN,
+                "leverage": 1 if fault == "known-leverage" else None,
+            },
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/recon/test_account_reader.py:154: ValidationError
+_______ test_v3_config_cannot_override_a_known_position_margin_mismatch ________
+
+    def test_v3_config_cannot_override_a_known_position_margin_mismatch() -> None:
+>       local, read, facts = _v3_projection_inputs("known-position")
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_account_reader.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fault = 'known-position'
+
+    def _v3_projection_inputs(
+        fault: str = "valid",
+    ) -> tuple[model.ReconLocalState, ReadSet, AccountProjectionFacts]:
+        """Pure permitted read values; no native reader, account or approval is donated."""
+        read = protected_read()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        row = packet.positions.result.snapshot[0]
+>       public = VenuePosition.model_validate(
+            {
+                **row.model_dump(mode="python"),
+                "margin_type": MarginType.CROSSED if fault == "known-position" else MarginType.UNKNOWN,
+                "leverage": 1 if fault == "known-leverage" else None,
+            },
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/recon/test_account_reader.py:154: ValidationError
+____ test_same_read_config_helper_cannot_borrow_a_row_from_a_different_read ____
+
+    def test_same_read_config_helper_cannot_borrow_a_row_from_a_different_read() -> None:
+>       _, read, _ = _v3_projection_inputs()
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_account_reader.py:233: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fault = 'valid'
+
+    def _v3_projection_inputs(
+        fault: str = "valid",
+    ) -> tuple[model.ReconLocalState, ReadSet, AccountProjectionFacts]:
+        """Pure permitted read values; no native reader, account or approval is donated."""
+        read = protected_read()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        row = packet.positions.result.snapshot[0]
+>       public = VenuePosition.model_validate(
+            {
+                **row.model_dump(mode="python"),
+                "margin_type": MarginType.CROSSED if fault == "known-position" else MarginType.UNKNOWN,
+                "leverage": 1 if fault == "known-leverage" else None,
+            },
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E       key
+E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type
+
+tests/unit/recon/test_account_reader.py:154: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/recon/test_account_reader.py::test_v3_projection_qualifies_absent_margin_only_from_same_read_symbol_config
+FAILED tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[missing]
+FAILED tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[incomplete]
+FAILED tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[duplicate]
+FAILED tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[other-key]
+FAILED tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[unknown-margin]
+FAILED tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[missing-leverage]
+FAILED tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[known-leverage]
+FAILED tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[supplement]
+FAILED tests/unit/recon/test_account_reader.py::test_v3_config_cannot_override_a_known_position_margin_mismatch
+FAILED tests/unit/recon/test_account_reader.py::test_same_read_config_helper_cannot_borrow_a_row_from_a_different_read
+11 failed, 110 passed in 6.55s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T01:34:32.175267+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 145724, "steps": {"snapshot": {"exit": 0, "seconds": 37.7, "tail": "{\"files\": 2206, \"directories\": 201, \"skipped\": 0}", "files": 2206, "directories": 201, "skipped": 0}, "install": {"exit": 0, "seconds": 3.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 9.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 11, "passed": 110}, "deselected": 0, "failures": [{"id": "tests/unit/recon/test_account_reader.py::test_v3_projection_qualifies_absent_margin_only_from_same_read_symbol_config", "kind": "failed", "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[missing]", "kind": "failed", "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[incomplete]", "kind": "failed", "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[duplicate]", "kind": "failed", "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[other-key]", "kind": "failed", "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[unknown-margin]", "kind": "failed", "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[missing-leverage]", "kind": "failed", "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[known-leverage]", "kind": "failed", "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[supplement]", "kind": "failed", "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/recon/test_account_reader.py::test_v3_config_cannot_override_a_known_position_margin_mismatch", "kind": "failed", "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}, {"id": "tests/unit/recon/test_account_reader.py::test_same_read_config_helper_cannot_borrow_a_row_from_a_different_read", "kind": "failed", "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E       key", "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"]}], "skips": {}, "skip_ids": {}}}}}

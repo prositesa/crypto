@@ -1,0 +1,66 @@
+{
+ "label": "P5-RECON-ORIGIN7-1355-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/service/test_order_records.py::test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1[False]",
+  "failed: tests/unit/service/test_order_records.py::test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1[True]"
+ ],
+ "started_utc": "2026-11-07T01:31:49.216577+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 183920,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 33.1,
+   "tail": "{\"files\": 2208, \"directories\": 201, \"skipped\": 0}",
+   "files": 2208,
+   "directories": 201,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 22.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 5
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_order_records.py::test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1[False]",
+      "kind": "failed",
+      "fingerprint": "51f5fccb7b65f972f412e964151b8a158495c9f5b3c5f1df04e4793831420f60",
+      "lines": [
+       "E           RuntimeError: no running event loop",
+       "E           trader.risk.memory_store.InvalidCommit: native prepared entry belongs to another task",
+       "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_order_records.py::test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1[True]",
+      "kind": "failed",
+      "fingerprint": "75598ee2a543d95d479b4cda0294c6f820bab348306ef6df7df52917522d0428",
+      "lines": [
+       "E                           AssertionError: assert InvalidCommit('native prepared entry belongs to another task') is RuntimeError('DECLARED_AFTER_NATIVE_ORIGIN_APPEND')",
+       "E                            +  where InvalidCommit('native prepared entry belongs to another task') = AuditWriteError('native FULL entry Store did not commit').__cause__",
+       "E                            +    where AuditWriteError('native FULL entry Store did not commit') = <ExceptionInfo AuditWriteError('native FULL entry Store did not commit') tblen=8>.value"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

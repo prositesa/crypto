@@ -1,0 +1,7 @@
+{
+  "original_sha256": "a1865e0c67d5819e08dbf519c4620d15df6b6a64516560b749b6221db8d47151",
+  "cause": "Original ReservationView maps TradeIntent.trade_ref NEW to None in risk/reservations.py:221. OMS persists FillRow.trade_ref from that exact original, not raw intent marker.",
+  "remedy": "Compare each native fill to its actual audited same-intent client-bound reservation trade_ref; preserve genuine None and refuse missing native reservation lineage.",
+  "financial_mutation": false,
+  "native": "UNRUN"
+}

@@ -1,0 +1,94 @@
+{
+  "head": "08b5b91d454789305d8eccfc67c1c56812830502",
+  "archive_sha256": "95317b6846f16939e8f1ff8854b41e4997444ed744f2a4951d42159b81caa743",
+  "file_count": 2412,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-IMAGE-REGISTRY-AFFECTED32-08B5-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/deploy/test_image_registry_metadata.py::test_real_core_vocabulary_keeps_all_six_fields_sources_and_shared_bybit_aliases",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_allowlist_parser_projects_real_rows_and_original_json_hashes",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_publication_and_conditional_retirement_keep_all_original_rows",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_closed_build_decoder_never_executes_or_accepts_malformed_vocabulary",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_coin_m_algo_keyword_false_is_preserved_without_proof_promotion",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_original_keyword_shape_refuses_unknown_duplicate_dynamic_or_integer_arguments"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-image-channel-profile-20261107\\registry-producer-v1\\keyword-repair-v2\\frozen-08b5\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-IMAGE-REGISTRY-AFFECTED32-08B5-X86",
+    "--",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_real_core_vocabulary_keeps_all_six_fields_sources_and_shared_bybit_aliases",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_allowlist_parser_projects_real_rows_and_original_json_hashes",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_publication_and_conditional_retirement_keep_all_original_rows",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_closed_build_decoder_never_executes_or_accepts_malformed_vocabulary",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_coin_m_algo_keyword_false_is_preserved_without_proof_promotion",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_original_keyword_shape_refuses_unknown_duplicate_dynamic_or_integer_arguments"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 58.56847309996374,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-IMAGE-REGISTRY-AFFECTED32-08B5-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-07T01:33:17.873473+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 68936,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 43.9,
+        "tail": "{\"files\": 2412, \"directories\": 200, \"skipped\": 0}",
+        "files": 2412,
+        "directories": 200,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.7,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 5.0,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 32
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "962f306c11d6342d5511b28cb2700d4509248d70e1bcb8357c416be13d19e12c"
+}

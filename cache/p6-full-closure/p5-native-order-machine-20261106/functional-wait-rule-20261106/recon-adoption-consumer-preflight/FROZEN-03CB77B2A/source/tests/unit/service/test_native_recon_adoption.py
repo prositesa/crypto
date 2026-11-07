@@ -1,0 +1,481 @@
+"""Native Store observations for E13; fixture facts are not LIVE admission."""
+
+from __future__ import annotations
+
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+from typing import TYPE_CHECKING, cast
+
+import pytest
+from pydantic import TypeAdapter, ValidationError
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.execution.test_native_oms_outcome import NativeFillRig, partial
+from tests.unit.execution.test_oms_fills import FillRig
+from tests.unit.execution.test_order_table import native
+from tests.unit.service.test_app import settings_at
+from tests.unit.store.test_order_machine import db_state, machine_rig
+from trader.store.audit_db import AuditLog
+from trader.store.repos.base import RepositoryConflictError
+from trader.store.repos.recon_runtime import (
+    NativeReconInventory,
+    NativeReconRepository,
+    decode_local_state,
+    encode_local_state,
+)
+from trader.sys.service.oms_publication import NativeOmsPublication
+from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
+from trader.sys.service.retained_job import RetainedJob
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.clock import ManualClock
+from trader_domain.exchange_models import OrderStatus
+from trader_domain.exec_machine import EvidenceSource
+from trader_domain.exec_publication import (
+    PreparedReconPublication,
+    ReconPublicationData,
+    _issue_prepared_recon,
+)
+from trader_domain.recon_model import ReadSet, ReconLocalState, ReconPolicy, compare
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_reservations import empty_ledger
+from trader_domain.venues import VenueId
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from trader.store.connection import WriterConnection
+
+
+def test_native_inventory_reads_exact_machine_without_writing_or_releasing_risk(
+    tmp_path: Path,
+) -> None:
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+        inventory = repository.inventory(
+            current.record.scope.book,
+            current.record.scope.venue_id,
+            current.risk.durable.repository._digest,
+        )
+        assert inventory.orders == (current.initial,)
+        assert inventory.machines[0].client_id == current.initial.client_id
+        assert inventory.ownership.publication.sha256 == current.risk.durable.repository._digest
+        assert db_state(current) == before
+        assert current.risk.durable.repository.financial_snapshot() == financial
+
+
+def test_native_inventory_rejects_foreign_financial_predecessor_without_effect(
+    tmp_path: Path,
+) -> None:
+    with machine_rig(tmp_path) as current:
+        repository = NativeReconRepository(
+            current.risk.runtime.intents,
+            current.machine,
+            timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        before = db_state(current)
+        with pytest.raises(
+            RepositoryConflictError, match="OWNERSHIP_FINANCIAL_PREDECESSOR_CHANGED"
+        ):
+            repository.inventory(current.record.scope.book, current.record.scope.venue_id, "0" * 64)
+        assert db_state(current) == before
+
+
+def test_closed_local_codec_round_trips_and_refuses_unknown_or_missing_fields() -> None:
+    # DATA-only empty state exercises the codec, not native restoration/adoption.
+    state = ReconLocalState(book=RiskBook.LIVE, venue_id=VenueId.BINANCE)
+    encoded = encode_local_state(state)
+    assert decode_local_state(encoded) == state
+    document = loads_strict(encoded)
+    assert isinstance(document, dict)
+    extra = dict(document, approval=True)
+    with pytest.raises(RepositoryConflictError, match="RECON_LOCAL_FIELDS_OR_COERCION_CHANGED"):
+        decode_local_state(canonical_bytes(extra))
+    missing = dict(document)
+    del missing["live_authorized"]
+    with pytest.raises(RepositoryConflictError, match="RECON_LOCAL_FIELDS_OR_COERCION_CHANGED"):
+        decode_local_state(canonical_bytes(missing))
+
+
+def test_complete_checkpoint_persists_exact_native_order_data_without_financial_effect(
+    tmp_path: Path,
+) -> None:
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        inventory = repository.inventory(
+            current.record.scope.book,
+            current.record.scope.venue_id,
+            current.risk.durable.repository._digest,
+        )
+        state = ReconLocalState(
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+            orders=inventory.orders,
+        )
+        financial = current.risk.durable.repository.financial_snapshot()
+
+        def persist(writer: WriterConnection) -> str:
+            with writer.transaction():
+                return repository._checkpoint_pending(writer, state, None)
+
+        digest = runtime.core_writer.call(persist, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        reloaded = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        observed = runtime.core_writer.call(
+            lambda writer: reloaded._checkpoint_read_pending(writer, state.book, state.venue_id),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        assert observed == state
+        assert current.risk.durable.repository.financial_snapshot() == financial
+        before = runtime.core_writer.call(lambda writer: AuditLog(writer, runtime.clock).verify())
+        with pytest.raises(RepositoryConflictError, match="RECON_CHECKPOINT_PREDECESSOR_CHANGED"):
+            runtime.core_writer.call(persist, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        after = runtime.core_writer.call(lambda writer: AuditLog(writer, runtime.clock).verify())
+        assert after == before
+        assert len(digest) == 64
+
+
+def test_native_local_source_reads_own_store_and_refuses_equal_reading_foreign_clock(
+    tmp_path: Path,
+) -> None:
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        state = source.local_state()
+        assert state.orders == (current.initial,)
+        assert state.live_authorized is False
+        assert state.previous_reads == ()
+        original = runtime.clock
+        runtime.clock = ManualClock(original.now_utc_ns())
+        try:
+            with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_BINDING_CHANGED"):
+                source.local_state()
+        finally:
+            runtime.clock = original
+        assert db_state(current) == before
+        source.close()
+        with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_SOURCE_CLOSED"):
+            source.local_state()
+        assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
+
+
+def test_actual_financial_fill_is_not_reconstructed_as_an_empty_protected_trade(
+    tmp_path: Path,
+) -> None:
+    # Native SQLite/OMS/financial operations; exchange payload remains test DATA.
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        assert runtime.journal.claim_sent(current.record)
+        sent = current.machine.read(current.record.key)
+        accepted = current.oms.acknowledge(
+            current.record.key,
+            sent,
+            native(sent, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000),
+        )
+        retained = current.risk.durable.repository.read(RiskBook.LIVE)
+        assert retained is not None
+        fill = FillRig(
+            runtime, runtime.journal, current.oms, current.record, accepted.order, retained.ledger
+        )
+        publisher = NativeOmsPublication(current.oms, current.risk.durable)
+        result = publisher.fill(
+            current.record.key,
+            accepted.order,
+            partial(NativeFillRig(current.risk, fill, publisher)),
+        )
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        inventory = repository.inventory(
+            current.record.scope.book,
+            current.record.scope.venue_id,
+            current.risk.durable.repository._digest,
+        )
+        assert len(inventory.fills) == 1
+        assert inventory.fills[0].qty == result.order.cumulative_quantity
+        assert inventory.orders == (result.order,)
+        before = db_state(current)
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        with pytest.raises(NativeReconHeldError, match="RECON_COMPLETE_EXECUTION_HISTORY_REQUIRED"):
+            source.local_state()
+        assert db_state(current) == before
+
+
+def test_reconciliation_batch_is_closed_data_and_preparation_cannot_grant_adoption() -> None:
+    """Pure DATA seal/codec control, not a real reader or Store publication proof."""
+    local = ReconLocalState(book=RiskBook.LIVE, venue_id=VenueId.BINANCE)
+    read = ReadSet(
+        book=local.book,
+        venue_id=local.venue_id,
+        boot_id="DECLARED_DATA_ONLY",
+        started_mono_ns=1,
+        observed_mono_ns=2,
+        as_of_utc_ns=3,
+        full=False,
+        segments=(),
+        sbox_sent_cids=frozenset(),
+    )
+    policy = ReconPolicy()
+    ledger = empty_ledger(local.book)
+    data = ReconPublicationData(
+        "a" * 64, local, read, policy, compare(local, read, policy), (), (), ledger, ledger, ()
+    )
+    assert data.verdicts.account_entry_hold
+    with pytest.raises(ValueError, match="preparation issuer refused"):
+        PreparedReconPublication(object(), data, seal=object())
+    writer_data = object()
+    prepared = _issue_prepared_recon(writer_data, data)
+    assert prepared.data == data
+    assert prepared.data is not data
+    with pytest.raises(ValueError, match="owner or DATA changed"):
+        prepared.check(object())
+    adapter = TypeAdapter(ReconPublicationData)
+    document = loads_strict(adapter.dump_json(data, warnings="error"))
+    assert isinstance(document, dict)
+    document["restored"] = True
+    with pytest.raises(ValidationError):
+        adapter.validate_json(canonical_bytes(document), strict=True)
+
+
+def test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced(
+    tmp_path: Path,
+) -> None:
+    """Real owned worker/Store; hostile field replacement is an explicit DATA seam."""
+    config = settings_at(tmp_path / "settings-DATA")
+    native_directory = tmp_path / "native"
+    native_directory.mkdir(mode=0o700)
+    with machine_rig(native_directory) as current:
+        runtime = current.risk.runtime
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        entered, release = Event(), Event()
+
+        def hold() -> str:
+            entered.set()
+            release.wait()
+            return "DECLARED_RESOURCE_DATA"
+
+        async def scenario() -> None:
+            await source.start(config)
+            actual = source._owned_jobs
+            assert type(actual) is RetainedJob
+            retiring: asyncio.Task[None] | None = None
+            replaced = False
+            try:
+                actual.start(
+                    hold,
+                    deadline_ns=runtime.clock.monotonic_ns()
+                    + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                )
+                assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                source._jobs = cast("RetainedJob[str | ReconLocalState]", object())
+                replaced = True
+                with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_JOB_OWNER_CHANGED"):
+                    source.local_state()
+                retiring = asyncio.create_task(source.quiesce())
+                await asyncio.sleep(0)
+                assert not retiring.done()
+                assert not actual.physical_reaped
+            finally:
+                release.set()
+                if retiring is None:
+                    retiring = asyncio.create_task(source.quiesce())
+                if replaced:
+                    with pytest.raises(
+                        NativeReconHeldError, match="RECON_NATIVE_JOB_OWNER_CHANGED"
+                    ):
+                        await retiring
+                else:
+                    await retiring
+
+            def actually_reaped() -> bool:
+                # Re-read the mutable resource after the awaited native join.
+                return actual.physical_reaped
+
+            assert actually_reaped()
+            assert not actual.pending
+
+        asyncio.run(scenario())
+        assert db_state(current) == before
+        assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
+
+
+def test_owned_inventory_keeps_the_actual_read_until_writer_completion(tmp_path: Path) -> None:
+    """Native DB/worker, with an explicit 1ms read subject and a held real writer."""
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        repository = NativeReconRepository(runtime.intents, current.machine, timeout_ms=1)
+        before = db_state(current)
+        digest = current.risk.durable.repository._digest
+        entered, release, admitted = Event(), Event(), Event()
+
+        def hold(_writer: WriterConnection) -> None:
+            entered.set()
+            release.wait()
+
+        def owned_read() -> NativeReconInventory:
+            admitted.set()
+            return repository._inventory_owned(
+                current.record.scope.book, current.record.scope.venue_id, digest
+            )
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            blocker = pool.submit(runtime.core_writer.call, hold)
+            read = None
+            try:
+                assert entered.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                with pytest.raises(TimeoutError):
+                    repository.inventory(
+                        current.record.scope.book, current.record.scope.venue_id, digest
+                    )
+                read = pool.submit(owned_read)
+                assert admitted.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                with pytest.raises(TimeoutError):
+                    read.result(timeout=0.01)  # Observer only; no native operation cancellation.
+                assert not read.done()
+                assert not release.is_set()
+            finally:
+                release.set()
+                blocker.result(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                if read is not None:
+                    inventory = read.result(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+            assert read is not None
+            assert inventory.orders == (current.initial,)
+            assert inventory.ownership.publication.sha256 == digest
+        assert db_state(current) == before
+        assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
+
+
+def test_native_async_observation_leaves_service_loop_live_while_writer_is_held(
+    tmp_path: Path,
+) -> None:
+    """Actual Store/owned worker; a held query is not a reconciled account receipt."""
+    config = settings_at(tmp_path / "settings-DATA")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with machine_rig(directory) as current:
+        runtime = current.risk.runtime
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        entered, release = Event(), Event()
+
+        def hold(_writer: WriterConnection) -> None:
+            entered.set()
+            release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)  # Failure containment only.
+
+        async def scenario() -> None:
+            await source.start(config)
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                blocker = pool.submit(runtime.core_writer.call, hold)
+                pending: asyncio.Task[ReconLocalState] | None = None
+                try:
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    pending = asyncio.create_task(source.read_local_state())
+                    await asyncio.sleep(0)
+                    await asyncio.sleep(0)
+                    assert not pending.done()
+                    assert not release.is_set()
+                finally:
+                    release.set()
+                    blocker.result(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    try:
+                        if pending is not None:
+                            observed = await pending
+                    finally:
+                        await source.quiesce()
+                assert pending is not None
+                assert observed.orders == (current.initial,)
+                assert observed.book is current.record.scope.book
+                assert observed.venue_id is current.record.scope.venue_id
+                assert source._owned_jobs is not None
+                assert source._owned_jobs.physical_reaped
+
+        asyncio.run(scenario())
+        assert db_state(current) == before
+        assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
+
+
+def test_native_fill_observation_retains_original_receive_time_across_duplicate_and_later_clock(
+    tmp_path: Path,
+) -> None:
+    """Real DB/OMS publication and journal; venue event is declared fixture DATA."""
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        assert runtime.journal.claim_sent(current.record)
+        sent = current.machine.read(current.record.key)
+        accepted = current.oms.acknowledge(
+            current.record.key,
+            sent,
+            native(sent, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000),
+        )
+        retained = current.risk.durable.repository.read(RiskBook.LIVE)
+        assert retained is not None
+        fill = FillRig(
+            runtime, runtime.journal, current.oms, current.record, accepted.order, retained.ledger
+        )
+        publisher = NativeOmsPublication(current.oms, current.risk.durable)
+        evidence = partial(NativeFillRig(current.risk, fill, publisher))
+        transition = publisher.fill(current.record.key, accepted.order, evidence)
+        assert not transition.duplicate
+        assert isinstance(runtime.clock, ManualClock)
+        runtime.clock.advance_ns(1_000_000_000)
+        before = db_state(current)
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        observation = repository._fill_observation_owned(
+            current.record.key, current.risk.durable.repository._digest
+        )
+        assert observation.order == transition.order
+        assert observation.record.key == current.record.key
+        assert observation.record.horizon_local_ns == current.record.horizon_local_ns
+        assert observation.record.tx2_boot_id == current.record.tx2_boot_id
+        assert observation.first_evidence == evidence
+        assert observation.first_evidence is not evidence
+        assert observation.first_evidence.observed_mono_ns != runtime.clock.monotonic_ns()
+        assert len(observation.fills) == 1
+        assert observation.fills[0].qty == transition.order.cumulative_quantity
+        assert observation.fills[0].trade_ref is None  # Original NEW reservation stays None.
+        assert db_state(current) == before
+        duplicate = publisher.fill(current.record.key, accepted.order, evidence)
+        assert duplicate.duplicate
+        repeated = repository._fill_observation_owned(
+            current.record.key, current.risk.durable.repository._digest
+        )
+        assert repeated == observation
+        assert db_state(current) == before
+        assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]

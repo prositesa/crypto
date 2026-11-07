@@ -1,0 +1,38 @@
+{
+  "head": "2a882ebfe4d6e3f0e74df437b561975b96563f9f",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-native-import-proc-view\\scripts\\linux_gate.py",
+    "router-pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-IMPORT-PROC-2A882-ARM",
+    "--",
+    "tests/unit/deploy/test_safebox_proc_metadata.py"
+  ],
+  "source": {
+    "head": "2a882ebfe4d6e3f0e74df437b561975b96563f9f",
+    "index_sha256": "3773a64a602ba9d24419694c8187c346fcf9b7e1be81674279c0f2cf60e1a7e7",
+    "manifest_sha256": "2d02e083137857a21646d2f57d1e5b732842295af4094e7b30653db9232e3988",
+    "archive_sha256": "66b3337888ec04f1b021ff226724480daf0f04ea7970219b36fd17af5a1af713",
+    "files": 2416
+  },
+  "projection": {
+    "full_git_files": 2416,
+    "projected_files": 2415,
+    "refused": {
+      "deploy/router/bootstrap.toml": "secret name"
+    },
+    "gate_sha256": "4cf03430f40d582f289270ebec281fad7d23b823905416c2f3b9979b29581fd8",
+    "source_chain_ast_sha256": "6c08312f2f8139809a605fbb08060d6378b3c13e0c33af136cc85e51d9d81434",
+    "selection": "tests/unit/deploy/test_safebox_proc_metadata.py",
+    "literal_cases": 27,
+    "transmitted_tar_digest_retained": false,
+    "proof_limit": "Original reviewed pack/source/target/fetch/cleanup chain plus held full physical Git identities; no invented retained tar digest or per-entry target hash receipt"
+  },
+  "caller_sha256": "9cae333dd3b0c737c66aee07f76386d32c4acc956dd165a89d01554e13c06d96",
+  "phase_accepted": false
+}

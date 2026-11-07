@@ -1,0 +1,139 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_recon_adoption.py::test_native_fill_observation_retains_original_receive_time_across_duplicate_and_later_clock
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_native_fill_observation_retains_original_receive_time_across_duplicate_and_later_clock _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_fill_observation_r0')
+
+    def test_native_fill_observation_retains_original_receive_time_across_duplicate_and_later_clock(
+        tmp_path: Path,
+    ) -> None:
+        """Real DB/OMS publication and journal; venue event is declared fixture DATA."""
+        with machine_rig(tmp_path) as current:
+            runtime = current.risk.runtime
+            assert runtime.journal.claim_sent(current.record)
+            sent = current.machine.read(current.record.key)
+            accepted = current.oms.acknowledge(
+                current.record.key,
+                sent,
+                native(sent, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000),
+            )
+            retained = current.risk.durable.repository.read(RiskBook.LIVE)
+            assert retained is not None
+            fill = FillRig(
+                runtime, runtime.journal, current.oms, current.record, accepted.order, retained.ledger
+            )
+            publisher = NativeOmsPublication(current.oms, current.risk.durable)
+            evidence = partial(NativeFillRig(current.risk, fill, publisher))
+            transition = publisher.fill(current.record.key, accepted.order, evidence)
+            assert not transition.duplicate
+            assert isinstance(runtime.clock, ManualClock)
+            runtime.clock.advance_ns(1_000_000_000)
+            before = db_state(current)
+            repository = NativeReconRepository(
+                runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+            )
+>           observation = repository._fill_observation_owned(
+                current.record.key, current.risk.durable.repository._digest
+            )
+
+tests/unit/service/test_native_recon_adoption.py:460: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/repos/recon_runtime.py:321: in _fill_observation_owned
+    result = self._owner.call(read)
+             ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+writer = <trader.store.connection.WriterConnection object at 0x79549605c980>
+
+    def read(writer: WriterConnection) -> NativeFillObservation:
+        self._check()
+        machine, _baseline, order = self._machine._stored(writer, key)  # noqa: SLF001 -- Original same-writer/boot/native-history verification.
+        ownership = self._intents.ownership_snapshot(machine.book, expected_financial)
+        with writer.transaction():
+            records = tuple(
+                DispatchRecord.from_body(loads_strict(row.record_json.encode("ascii")))
+                for row in ownership.dispatches
+                if row.dk == key_text(key)
+            )
+            if len(records) != 1:
+                raise RepositoryConflictError("RECON_NATIVE_FILL_DISPATCH_REQUIRED")
+            record = records[0]
+            fills = tuple(
+                row
+                for row in self._fills_pending(writer, machine.book, machine.venue_id)
+                if row.client_id == order.client_id
+            )
+            if (
+                not fills
+                or sum((row.qty for row in fills), Decimal(0)) != order.cumulative_quantity
+            ):
+                raise RepositoryConflictError("RECON_NATIVE_FILL_HISTORY_REQUIRED")
+            known = {row.trade_id: row for row in fills}
+            observed: dict[str, OrderEvidence] = {}
+            for (identity,) in writer.query(
+                "SELECT event_id FROM order_event WHERE dispatch_key=? "
+                "AND source='STREAM' AND event_kind='OrderEvidence' ORDER BY event_id",
+                (key_text(key),),
+            ):
+                row = load_row(writer, OrderEventRow, (identity,), self._clock)
+                if row is None:
+                    raise RepositoryConflictError("RECON_NATIVE_FILL_EVENT_DISAPPEARED")
+                evidence = _original_fill_evidence(row, key)
+                event = evidence.event
+                if (
+                    evidence.source is not EvidenceSource.STREAM
+                    or type(event) is not OrderEvent
+                ):
+                    raise RepositoryConflictError("RECON_NATIVE_FILL_RECEPTION_REQUIRED")
+                fill = known.get(event.trade_id) if type(event.trade_id) is str else None
+                if fill is None:
+                    continue
+                if (
+                    evidence.scope != order.scope
+                    or evidence.key != order.key
+                    or evidence.family is not order.family
+                    or evidence.client_id != order.client_id
+                    or event.order_id != fill.order_id
+                    or event.last_quantity != fill.qty
+                    or event.last_price != fill.price
+                    or event.commission != fill.commission
+                    or event.commission_asset != fill.commission_asset
+                    or event.realized_pnl != fill.realized_pnl
+                    or event.order_trade_time_ms != fill.event_time_ms
+                    or event.side.value != fill.side
+                    or evidence.observed_mono_ns != event.stamp.received_mono_ns
+                ):
+                    raise RepositoryConflictError("RECON_NATIVE_FILL_RECEPTION_CHANGED")
+                previous = observed.get(fill.trade_id)
+                if previous is None or evidence.observed_mono_ns < previous.observed_mono_ns:
+                    observed[fill.trade_id] = evidence
+            if set(observed) != set(known):
+>               raise RepositoryConflictError("RECON_NATIVE_FILL_RECEPTION_REQUIRED")
+E               trader.store.repos.base.RepositoryConflictError: RECON_NATIVE_FILL_RECEPTION_REQUIRED
+
+src/trader/store/repos/recon_runtime.py:316: RepositoryConflictError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_recon_adoption.py::test_native_fill_observation_retains_original_receive_time_across_duplicate_and_later_clock
+1 failed in 8.68s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T23:54:13.815051+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 167172, "steps": {"snapshot": {"exit": 0, "seconds": 35.2, "tail": "{\"files\": 2191, \"directories\": 201, \"skipped\": 0}", "files": 2191, "directories": 201, "skipped": 0}, "install": {"exit": 0, "seconds": 3.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 11.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_recon_adoption.py::test_native_fill_observation_retains_original_receive_time_across_duplicate_and_later_clock", "kind": "failed", "fingerprint": "266f5405e333a559a5f089cd33de671780ab26cbdc67494e23209fa5e5dbf4eb", "lines": ["E               trader.store.repos.base.RepositoryConflictError: RECON_NATIVE_FILL_RECEPTION_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}

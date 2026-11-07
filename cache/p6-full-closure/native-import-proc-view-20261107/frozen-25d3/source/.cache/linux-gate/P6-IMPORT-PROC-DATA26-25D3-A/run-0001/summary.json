@@ -1,0 +1,40 @@
+{
+ "label": "P6-IMPORT-PROC-DATA26-25D3-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-06T23:41:48.731352+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 62268,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 39.0,
+   "tail": "{\"files\": 2416, \"directories\": 200, \"skipped\": 0}",
+   "files": 2416,
+   "directories": 200,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.1,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 26
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -56,3 +56,16 @@ bytes plus Root's SafetyRuntime factory body.
 ruff check / ruff format --check / mypy --strict on changed files; Docker legs (at most 3 runs, slot rule)
 on the changed tests + tests/unit/service + tests/unit/store + tests/architecture. No product code is
 moved or renamed, so tests/hardening is in scope only if an H5 anchor names a changed line (checked by grep).
+
+## Results (2026-11-07, pushed claude/p5-read-surface 7a47b8ba8)
+Commits: 12980158a codec (PR85), d4148d106 read surface (PR83/87/89/97), 02e152be0 functional waits,
+5a010d566 head SQL into Store (AR-R-01), 7a47b8ba8 annotation (WLW-3).
+- Local (Windows, pure): codec tests 37 passed; 12/12 codec decode mutants killed.
+- Leg A C85-READSURF-A on 02e152be0, scope tests/unit/service tests/unit/store tests/architecture:
+  2980 passed, 1 failed (import contract AR-R-01: sqlite3 in native_risk_reads). legA-run1.log
+- Leg B C85-READSURF-B same source/scope: 2980 passed, same 1 failed. legB-run1.log
+- Leg A C85-READSURF-A2 on 5a010d566, tests/architecture + 8 affected admin/risk service files:
+  1522 passed, 10 failed, all tests/architecture/test_working_limits_writers.py (WLW-3, the
+  module-level `type _Captured` alias). legA-run2.log
+- 7a47b8ba8: local static re-check test_working_limits_writers.py + import contracts 150 passed.
+  Docker run budget (3) used: a leg A/B confirmation of 7a47b8ba8 is still OPEN (train gate).

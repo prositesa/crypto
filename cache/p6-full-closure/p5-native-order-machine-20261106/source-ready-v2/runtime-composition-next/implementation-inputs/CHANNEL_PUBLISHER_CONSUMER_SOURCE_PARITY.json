@@ -1,0 +1,23 @@
+{
+  "status": "EXACT_LITERAL_AND_FIXED_CONSTANT_PARITY_SOURCE_ONLY",
+  "producer_head": "c2d82f5384e7f9eede68107c838441b33c1fb81f",
+  "producer_sha256": "4befb4debefcda43d9d1ac9c03c0b110d00d12dfb866ca9fd1ebda1b0edd20ce",
+  "consumer_sha256": "896bce80e1234007ab2e56577e02574d8019af338c6d52cb652423085004adcc",
+  "frame_source_sha256": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875",
+  "exact8": {
+    "format": "trader.sbox-channel.policy.v1",
+    "peer_mode": "uid",
+    "peer_uid": 1010,
+    "socket_path": "/run/trader-sbox/sbox.sock",
+    "frame_deadline_ms": 1000,
+    "max_frame_bytes": 65536,
+    "core_connections": 6,
+    "purposes": [
+      "gate.read",
+      "stream.attach"
+    ]
+  },
+  "prior_attempt": "plain literal_eval refused the consumer fixed Path/string and frame constant expressions; no source or predicates changed",
+  "native_publication_custody_accepted": false,
+  "slot_approved": false
+}

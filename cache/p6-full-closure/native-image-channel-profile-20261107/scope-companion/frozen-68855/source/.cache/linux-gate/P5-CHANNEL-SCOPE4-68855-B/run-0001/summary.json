@@ -1,0 +1,40 @@
+{
+ "label": "P5-CHANNEL-SCOPE4-68855-B",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-07T00:22:34.122997+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 90668,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 33.1,
+   "tail": "{\"files\": 2206, \"directories\": 201, \"skipped\": 0}",
+   "files": 2206,
+   "directories": 201,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 100.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 4
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

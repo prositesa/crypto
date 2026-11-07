@@ -1,0 +1,84 @@
+{
+  "head": "0ee9d5b226d8975f5cb24a81048ab14f0b7b224c",
+  "archive_sha256": "3218a9ad0d817c6dce7180d5370789bb4209cc5459ce2b35258e966ab89aeaae",
+  "file_count": 2410,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-ROLE-CENSUS-AFFECTED9-0EE9-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_installed_role_subreaper_retires_actual_escaped_descendant_session",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_installed_role_subreaper_refuses_an_existing_unowned_child",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_native_proc_record_matches_actual_self_parent_and_birth",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_proc_record_refuses_malformed_data",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_disappeared_census_entry_cannot_ignore_actual_live_foreign_process"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\sbox-role-installed-cohort-20261106\\native-namespace-source-remedy-20261107\\child-census-remedy-v1\\frozen-0ee9\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-ROLE-CENSUS-AFFECTED9-0EE9-X86",
+    "--",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_installed_role_subreaper_retires_actual_escaped_descendant_session",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_installed_role_subreaper_refuses_an_existing_unowned_child",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_native_proc_record_matches_actual_self_parent_and_birth",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_proc_record_refuses_malformed_data",
+    "tests/unit/scaffold/test_linux_si9_root_control.py::test_role_disappeared_census_entry_cannot_ignore_actual_live_foreign_process"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 60.14334259997122,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-ROLE-CENSUS-AFFECTED9-0EE9-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-07T00:21:33.737286+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 64640,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 41.3,
+        "tail": "{\"files\": 2410, \"directories\": 200, \"skipped\": 0}",
+        "files": 2410,
+        "directories": 200,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.9,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 3.1,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 9
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "46c0bd75b449d6c30c54f541636a96555364d28f451e3530a8f2b53fa29262a7"
+}

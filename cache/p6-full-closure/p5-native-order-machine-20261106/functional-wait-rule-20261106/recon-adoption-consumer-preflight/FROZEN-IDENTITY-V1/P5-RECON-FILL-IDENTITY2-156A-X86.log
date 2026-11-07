@@ -1,0 +1,72 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_recon_adoption.py::test_native_fill_observation_retains_original_receive_time_across_duplicate_and_later_clock tests/unit/service/test_native_recon_adoption.py::test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_identity
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_identity _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_trade_association_0')
+
+    def test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_identity(
+        tmp_path: Path,
+    ) -> None:
+        """Native SQL/audit identity bookkeeping, not approval or a restored account."""
+        with machine_rig(tmp_path) as current:
+            runtime = current.risk.runtime
+            assert runtime.journal.claim_sent(current.record)
+            sent = current.machine.read(current.record.key)
+            accepted = current.oms.acknowledge(
+                current.record.key,
+                sent,
+                native(sent, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000),
+            )
+            retained = current.risk.durable.repository.read(RiskBook.LIVE)
+            assert retained is not None
+            fill = FillRig(
+                runtime, runtime.journal, current.oms, current.record, accepted.order, retained.ledger
+            )
+            publisher = NativeOmsPublication(current.oms, current.risk.durable)
+            publisher.fill(
+                current.record.key,
+                accepted.order,
+                partial(NativeFillRig(current.risk, fill, publisher)),
+            )
+            repository = NativeReconRepository(
+                runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+            )
+            digest = current.risk.durable.repository._digest
+            before = db_state(current)
+            financial = current.risk.durable.repository.financial_snapshot()
+            failure = RuntimeError("DECLARED_OWNED_ABORT_DATA")
+    
+            def rows() -> tuple[tuple[str, object], ...]:
+                return tuple(
+                    runtime.core_writer.call(
+                        lambda writer: AuditLog(writer, runtime.clock).rows_with_prefix(
+                            "execution.native.trade."
+                        )
+                    )
+                )
+    
+            def abort_actual_uncommitted_append() -> None:
+                # This sees the real uncommitted audit row in the actual owning writer.
+                if rows():
+                    raise failure
+    
+            with pytest.raises(RuntimeError) as caught:
+                repository._associate_trade_owned(
+                    current.record.key, digest, abort_check=abort_actual_uncommitted_append
+                )
+>           assert caught.value is failure
+E           AssertionError: assert WriterClosedError('BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF') is RuntimeError('DECLARED_OWNED_ABORT_DATA')
+E            +  where WriterClosedError('BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF') = <ExceptionInfo WriterClosedError('BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF') tblen=13>.value
+
+tests/unit/service/test_native_recon_adoption.py:534: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_recon_adoption.py::test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_identity
+1 failed, 1 passed in 12.97s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T00:00:38.291040+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 166012, "steps": {"snapshot": {"exit": 0, "seconds": 33.9, "tail": "{\"files\": 2191, \"directories\": 201, \"skipped\": 0}", "files": 2191, "directories": 201, "skipped": 0}, "install": {"exit": 0, "seconds": 3.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 16.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_recon_adoption.py::test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_identity", "kind": "failed", "fingerprint": "a9e3c6d81df51192fac71af3a1e8c2d881f93f5ef74c61152713cd945267b71e", "lines": ["E           AssertionError: assert WriterClosedError('BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF') is RuntimeError('DECLARED_OWNED_ABORT_DATA')", "E            +  where WriterClosedError('BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF') = <ExceptionInfo WriterClosedError('BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF') tblen=13>.value"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_native_recon_adoption.py::test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_identity
+RED P5-RECON-FILL-IDENTITY2-156A-X86: pytest-A: 2 finding(s)

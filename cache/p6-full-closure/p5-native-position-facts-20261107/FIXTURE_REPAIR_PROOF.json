@@ -1,0 +1,17 @@
+{
+  "status": "FIXTURE_ONLY_STRICT_NATIVE_DATACLASS_INPUT_REPAIR_NATIVE_UNRUN",
+  "original_source": "822b908c2a2f78ae846016a672e8308fadf533c0",
+  "original_outcomes": {
+    "failed": 11,
+    "passed": 110
+  },
+  "original_raw": "fb27630fdf8323a8b74455fe49cc60c8489b31e3212478f327e1bc4829a6657a",
+  "original_failure": "Eleven new domain cases fail at strict VenuePosition construction before tested target because model_dump serializes native InstrumentKey to dict. No intended config/model assertion reached.",
+  "repair": "Retain actual original row.key instance explicitly in the two new model_validate input dictionaries; original validation/model/production/test assertions untouched.",
+  "inverse_ast_exact": true,
+  "source_sha256": "09d79a046969a0cd0d08bfe4f50e4c4aee03cf23edc6a28b60b8592c38b6cb1d",
+  "original_fixture_sha256": "b1416587670935801af6a0b874f5d5d56293fa4e1a6089c31fa6bd555a9696be",
+  "checks": "Ruff/format/strict mypy1 GREEN",
+  "next": "Only failed11 functions/cases; do not replay110 genuine passes.",
+  "phase_accepted": false
+}

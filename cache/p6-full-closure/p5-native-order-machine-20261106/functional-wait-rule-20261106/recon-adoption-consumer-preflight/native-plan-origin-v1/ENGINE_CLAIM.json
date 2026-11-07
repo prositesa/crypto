@@ -1,0 +1,24 @@
+{
+  "root_claim": "43e39b533ea16fdef852eb06afd582b6358a117e",
+  "owner": "P6 / p6_parent_failure_cleanup / win-naji",
+  "base": "5adeca9c3bb074dd54f89a6ef7942be6dd504feb",
+  "lease": {
+    "src/trader/execution/engine.py": "f0b25eeed48fa5a0516b90298af5576c6d5d39663353158ed1718a45f049a6e1",
+    "tests/unit/execution/test_engine.py": "977aec3ba936e04dfc745009f5e277ef249b2c35092c9ed50f6a144a91a54f93"
+  },
+  "state": "CLAIM_BEFORE_EDITS",
+  "scope": "Optional original plans observer after actual final shaped request/wire/DispatchRecord. Capture actual plans across awaits; no authority, extra transaction, budget or wire change.",
+  "producer_abi": [
+    "retain_dispatch(engine,approved,spec,facts,request,record)->None",
+    "take_dispatch_origin(engine,admitted_approval,record)->bytes"
+  ],
+  "origin_format": "trader.native-plan-origin.v1",
+  "origin_keys": [
+    "format",
+    "approval_json",
+    "spec_json",
+    "facts_json",
+    "request_json",
+    "record_json"
+  ]
+}

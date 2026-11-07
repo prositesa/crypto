@@ -1,0 +1,69 @@
+{
+  "status": "SOURCE_IMPLEMENTED_STATIC_GREEN_NATIVE_UNRUN",
+  "source_sha256": {
+    "deploy/router/safebox_state.py": "91c6309067c3f94c9bc1952c961a7d2c15e5420ecaefbca158ebce8df0a5de3a",
+    "tests/unit/deploy/test_safebox_proc_metadata.py": "b0c54174df3c64f4c9e23685481702359964b5b4e0c9f6a41b4990b325df4128"
+  },
+  "changed_original_named_nodes": [
+    "_boot_identity",
+    "_stamp"
+  ],
+  "all_other_original_named_nodes_exact": true,
+  "original_stamp_private_process_PIDs_birth_namespace_and_retirement_conditions_AST_exact": [
+    "type(pid) is not int or pid <= 0",
+    "identity.st_uid != uid",
+    "re.fullmatch('[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}', boot) is None or re.fullmatch('pid:\\\\[[0-9]+\\\\]', namespace) is None or _process_generation(_process_bytes(process, 'stat'), pid) != generation",
+    "(identity.st_dev, identity.st_ino, identity.st_uid) != (named.st_dev, named.st_ino, named.st_uid) or (identity.st_dev, identity.st_ino, identity.st_uid) != (after.st_dev, after.st_ino, after.st_uid)",
+    "os.fstat(own).st_uid != ROOT_UID",
+    "process >= 0",
+    "root >= 0"
+  ],
+  "kernel_public_metadata_only": "Fixed procfs directories and read-only boot UUID capture observed stable ownership; true Root/1010 process/private file ownership not relaxed.",
+  "literal_preflight": [
+    {
+      "function": "test_actual_native_public_boot_is_not_root_or_import_authority",
+      "cases": 1
+    },
+    {
+      "function": "test_observed_public_owner_mapping_is_not_a_fixed_root_uid",
+      "cases": 2
+    },
+    {
+      "function": "test_replaced_public_name_refuses_and_retires_descriptors",
+      "cases": 5
+    },
+    {
+      "function": "test_observed_public_owner_cannot_change_during_capture",
+      "cases": 5
+    },
+    {
+      "function": "test_writable_or_wrong_public_mode_refuses",
+      "cases": 5
+    },
+    {
+      "function": "test_boot_file_requires_single_native_link",
+      "cases": 2
+    },
+    {
+      "function": "test_boot_uuid_requires_exact_bounded_canonical_kernel_value",
+      "cases": 4
+    },
+    {
+      "function": "test_foreign_filesystem_never_becomes_mapped_kernel_data",
+      "cases": 1
+    },
+    {
+      "function": "test_close_uncertainty_attempts_all_fds_and_never_returns_boot",
+      "cases": 1
+    },
+    {
+      "function": "test_public_mapping_never_relaxes_actual_private_root_process_custody",
+      "cases": 1
+    }
+  ],
+  "cases": 27,
+  "reserved_request_absent": true,
+  "checks": "Ruff format/check and strict mypy whole two files GREEN; first8 static findings and bytes retained in STATIC_INITIAL_FAILURE.json.",
+  "root_native_or_phase_accepted": false,
+  "source_head": "1413a9ee3a0fccd0b281d3901e6826c0bcb50a2b"
+}

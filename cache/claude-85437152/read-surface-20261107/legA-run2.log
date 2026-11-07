@@ -1,0 +1,589 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/service/test_native_risk_reads.py tests/unit/service/test_admin_composition.py tests/unit/service/test_admin_risk_status.py tests/unit/service/test_admin_live_status.py tests/unit/service/test_admin_reads.py tests/unit/service/test_admin_fills.py tests/unit/service/test_admin_journal.py tests/unit/service/test_admin_read_isolation.py
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 18%]
+........................................................................ [ 23%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 37%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+.FFFFFFFFF............F................................................. [ 93%]
+........................................................................ [ 98%]
+....................                                                     [100%]
+=================================== FAILURES ===================================
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py] _
+
+label = 'src/trader/tools/gateway.py'
+
+    @pytest.mark.parametrize(
+        "label",
+        [
+            "src/trader/tools/gateway.py",
+            "src/trader/agent/scheduler.py",
+            "src/trader_harness/providers/claude/tools.py",
+            "src/trader_shim/server.py",
+            "src/trader/config/loader.py",
+            "src/trader_ctl/limits.py",
+            "src/trader/risk/engine.py",
+            "src/trader/learn/governance.py",
+            "src/trader_domain/risk_evaluate.py",
+        ],
+    )
+    def test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists(label: str) -> None:
+        """The rows hide the real R8 writes and nothing else: a tool, a setting command, the engine,
+        an L0 module, and even the learning path while it has no named row of its own."""
+        seeded = scan_text(scan_working_writers, SEEDED_WRITER, label)
+        assert rules_of(seeded) == set(RULES)
+>       assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E       AssertionError: assert [Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value'), Violation(path='src/trader/tools/gateway.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/tools/gateway.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/tools/gateway.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')] == [Violation(path='src/trader/tools/gateway.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/tools/gateway.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/tools/gateway.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E         
+E         At index 0 diff: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value') != Violation(path='src/trader/tools/gateway.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')
+E         Left contains one more item: Violation(path='src/trader/tools/gateway.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')
+E         
+E         Full diff:
+E           [
+E         +     Violation(
+E         +         path='src/trader/sys/service/native_risk_reads.py',
+E         +         line=38,
+E         +         rule='WLW-3',
+E         +         detail='<module>: uses RiskState as a value',
+E         +     ),
+E               Violation(
+E                   path='src/trader/tools/gateway.py',
+E                   line=9,
+E                   rule='WLW-1',
+E                   detail='set_risk_per_trade: copies working by model_copy',
+E               ),
+E               Violation(
+E                   path='src/trader/tools/gateway.py',
+E                   line=10,
+E                   rule='WLW-3',
+E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E               ),
+E               Violation(
+E                   path='src/trader/tools/gateway.py',
+E                   line=11,
+E                   rule='WLW-2',
+E                   detail='set_risk_per_trade: names working as a string',
+E               ),
+E           ]
+
+tests/architecture/test_working_limits_writers.py:1005: AssertionError
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py] _
+
+label = 'src/trader/agent/scheduler.py'
+
+    @pytest.mark.parametrize(
+        "label",
+        [
+            "src/trader/tools/gateway.py",
+            "src/trader/agent/scheduler.py",
+            "src/trader_harness/providers/claude/tools.py",
+            "src/trader_shim/server.py",
+            "src/trader/config/loader.py",
+            "src/trader_ctl/limits.py",
+            "src/trader/risk/engine.py",
+            "src/trader/learn/governance.py",
+            "src/trader_domain/risk_evaluate.py",
+        ],
+    )
+    def test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists(label: str) -> None:
+        """The rows hide the real R8 writes and nothing else: a tool, a setting command, the engine,
+        an L0 module, and even the learning path while it has no named row of its own."""
+        seeded = scan_text(scan_working_writers, SEEDED_WRITER, label)
+        assert rules_of(seeded) == set(RULES)
+>       assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E       AssertionError: assert [Violation(path='src/trader/agent/scheduler.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/agent/scheduler.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/agent/scheduler.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string'), Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value')] == [Violation(path='src/trader/agent/scheduler.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/agent/scheduler.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/agent/scheduler.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E         
+E         Left contains one more item: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value')
+E         
+E         Full diff:
+E           [
+E               Violation(
+E                   path='src/trader/agent/scheduler.py',
+E                   line=9,
+E                   rule='WLW-1',
+E                   detail='set_risk_per_trade: copies working by model_copy',
+E               ),
+E               Violation(
+E                   path='src/trader/agent/scheduler.py',
+E                   line=10,
+E                   rule='WLW-3',
+E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E               ),
+E               Violation(
+E                   path='src/trader/agent/scheduler.py',
+E                   line=11,
+E                   rule='WLW-2',
+E                   detail='set_risk_per_trade: names working as a string',
+E               ),
+E         +     Violation(
+E         +         path='src/trader/sys/service/native_risk_reads.py',
+E         +         line=38,
+E         +         rule='WLW-3',
+E         +         detail='<module>: uses RiskState as a value',
+E         +     ),
+E           ]
+
+tests/architecture/test_working_limits_writers.py:1005: AssertionError
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py] _
+
+label = 'src/trader_harness/providers/claude/tools.py'
+
+    @pytest.mark.parametrize(
+        "label",
+        [
+            "src/trader/tools/gateway.py",
+            "src/trader/agent/scheduler.py",
+            "src/trader_harness/providers/claude/tools.py",
+            "src/trader_shim/server.py",
+            "src/trader/config/loader.py",
+            "src/trader_ctl/limits.py",
+            "src/trader/risk/engine.py",
+            "src/trader/learn/governance.py",
+            "src/trader_domain/risk_evaluate.py",
+        ],
+    )
+    def test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists(label: str) -> None:
+        """The rows hide the real R8 writes and nothing else: a tool, a setting command, the engine,
+        an L0 module, and even the learning path while it has no named row of its own."""
+        seeded = scan_text(scan_working_writers, SEEDED_WRITER, label)
+        assert rules_of(seeded) == set(RULES)
+>       assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E       AssertionError: assert [Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value'), Violation(path='src/trader_harness/providers/claude/tools.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_harness/providers/claude/tools.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_harness/providers/claude/tools.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')] == [Violation(path='src/trader_harness/providers/claude/tools.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_harness/providers/claude/tools.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_harness/providers/claude/tools.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E         
+E         At index 0 diff: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value') != Violation(path='src/trader_harness/providers/claude/tools.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')
+E         Left contains one more item: Violation(path='src/trader_harness/providers/claude/tools.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')
+E         
+E         Full diff:
+E           [
+E         +     Violation(
+E         +         path='src/trader/sys/service/native_risk_reads.py',
+E         +         line=38,
+E         +         rule='WLW-3',
+E         +         detail='<module>: uses RiskState as a value',
+E         +     ),
+E               Violation(
+E                   path='src/trader_harness/providers/claude/tools.py',
+E                   line=9,
+E                   rule='WLW-1',
+E                   detail='set_risk_per_trade: copies working by model_copy',
+E               ),
+E               Violation(
+E                   path='src/trader_harness/providers/claude/tools.py',
+E                   line=10,
+E                   rule='WLW-3',
+E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E               ),
+E               Violation(
+E                   path='src/trader_harness/providers/claude/tools.py',
+E                   line=11,
+E                   rule='WLW-2',
+E                   detail='set_risk_per_trade: names working as a string',
+E               ),
+E           ]
+
+tests/architecture/test_working_limits_writers.py:1005: AssertionError
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py] _
+
+label = 'src/trader_shim/server.py'
+
+    @pytest.mark.parametrize(
+        "label",
+        [
+            "src/trader/tools/gateway.py",
+            "src/trader/agent/scheduler.py",
+            "src/trader_harness/providers/claude/tools.py",
+            "src/trader_shim/server.py",
+            "src/trader/config/loader.py",
+            "src/trader_ctl/limits.py",
+            "src/trader/risk/engine.py",
+            "src/trader/learn/governance.py",
+            "src/trader_domain/risk_evaluate.py",
+        ],
+    )
+    def test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists(label: str) -> None:
+        """The rows hide the real R8 writes and nothing else: a tool, a setting command, the engine,
+        an L0 module, and even the learning path while it has no named row of its own."""
+        seeded = scan_text(scan_working_writers, SEEDED_WRITER, label)
+        assert rules_of(seeded) == set(RULES)
+>       assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E       AssertionError: assert [Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value'), Violation(path='src/trader_shim/server.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_shim/server.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_shim/server.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')] == [Violation(path='src/trader_shim/server.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_shim/server.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_shim/server.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E         
+E         At index 0 diff: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value') != Violation(path='src/trader_shim/server.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')
+E         Left contains one more item: Violation(path='src/trader_shim/server.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')
+E         
+E         Full diff:
+E           [
+E         +     Violation(
+E         +         path='src/trader/sys/service/native_risk_reads.py',
+E         +         line=38,
+E         +         rule='WLW-3',
+E         +         detail='<module>: uses RiskState as a value',
+E         +     ),
+E               Violation(
+E                   path='src/trader_shim/server.py',
+E                   line=9,
+E                   rule='WLW-1',
+E                   detail='set_risk_per_trade: copies working by model_copy',
+E               ),
+E               Violation(
+E                   path='src/trader_shim/server.py',
+E                   line=10,
+E                   rule='WLW-3',
+E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E               ),
+E               Violation(
+E                   path='src/trader_shim/server.py',
+E                   line=11,
+E                   rule='WLW-2',
+E                   detail='set_risk_per_trade: names working as a string',
+E               ),
+E           ]
+
+tests/architecture/test_working_limits_writers.py:1005: AssertionError
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py] _
+
+label = 'src/trader/config/loader.py'
+
+    @pytest.mark.parametrize(
+        "label",
+        [
+            "src/trader/tools/gateway.py",
+            "src/trader/agent/scheduler.py",
+            "src/trader_harness/providers/claude/tools.py",
+            "src/trader_shim/server.py",
+            "src/trader/config/loader.py",
+            "src/trader_ctl/limits.py",
+            "src/trader/risk/engine.py",
+            "src/trader/learn/governance.py",
+            "src/trader_domain/risk_evaluate.py",
+        ],
+    )
+    def test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists(label: str) -> None:
+        """The rows hide the real R8 writes and nothing else: a tool, a setting command, the engine,
+        an L0 module, and even the learning path while it has no named row of its own."""
+        seeded = scan_text(scan_working_writers, SEEDED_WRITER, label)
+        assert rules_of(seeded) == set(RULES)
+>       assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E       AssertionError: assert [Violation(path='src/trader/config/loader.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/config/loader.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/config/loader.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string'), Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value')] == [Violation(path='src/trader/config/loader.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/config/loader.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/config/loader.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E         
+E         Left contains one more item: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value')
+E         
+E         Full diff:
+E           [
+E               Violation(
+E                   path='src/trader/config/loader.py',
+E                   line=9,
+E                   rule='WLW-1',
+E                   detail='set_risk_per_trade: copies working by model_copy',
+E               ),
+E               Violation(
+E                   path='src/trader/config/loader.py',
+E                   line=10,
+E                   rule='WLW-3',
+E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E               ),
+E               Violation(
+E                   path='src/trader/config/loader.py',
+E                   line=11,
+E                   rule='WLW-2',
+E                   detail='set_risk_per_trade: names working as a string',
+E               ),
+E         +     Violation(
+E         +         path='src/trader/sys/service/native_risk_reads.py',
+E         +         line=38,
+E         +         rule='WLW-3',
+E         +         detail='<module>: uses RiskState as a value',
+E         +     ),
+E           ]
+
+tests/architecture/test_working_limits_writers.py:1005: AssertionError
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py] _
+
+label = 'src/trader_ctl/limits.py'
+
+    @pytest.mark.parametrize(
+        "label",
+        [
+            "src/trader/tools/gateway.py",
+            "src/trader/agent/scheduler.py",
+            "src/trader_harness/providers/claude/tools.py",
+            "src/trader_shim/server.py",
+            "src/trader/config/loader.py",
+            "src/trader_ctl/limits.py",
+            "src/trader/risk/engine.py",
+            "src/trader/learn/governance.py",
+            "src/trader_domain/risk_evaluate.py",
+        ],
+    )
+    def test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists(label: str) -> None:
+        """The rows hide the real R8 writes and nothing else: a tool, a setting command, the engine,
+        an L0 module, and even the learning path while it has no named row of its own."""
+        seeded = scan_text(scan_working_writers, SEEDED_WRITER, label)
+        assert rules_of(seeded) == set(RULES)
+>       assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E       AssertionError: assert [Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value'), Violation(path='src/trader_ctl/limits.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_ctl/limits.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_ctl/limits.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')] == [Violation(path='src/trader_ctl/limits.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_ctl/limits.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_ctl/limits.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E         
+E         At index 0 diff: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value') != Violation(path='src/trader_ctl/limits.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')
+E         Left contains one more item: Violation(path='src/trader_ctl/limits.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')
+E         
+E         Full diff:
+E           [
+E         +     Violation(
+E         +         path='src/trader/sys/service/native_risk_reads.py',
+E         +         line=38,
+E         +         rule='WLW-3',
+E         +         detail='<module>: uses RiskState as a value',
+E         +     ),
+E               Violation(
+E                   path='src/trader_ctl/limits.py',
+E                   line=9,
+E                   rule='WLW-1',
+E                   detail='set_risk_per_trade: copies working by model_copy',
+E               ),
+E               Violation(
+E                   path='src/trader_ctl/limits.py',
+E                   line=10,
+E                   rule='WLW-3',
+E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E               ),
+E               Violation(
+E                   path='src/trader_ctl/limits.py',
+E                   line=11,
+E                   rule='WLW-2',
+E                   detail='set_risk_per_trade: names working as a string',
+E               ),
+E           ]
+
+tests/architecture/test_working_limits_writers.py:1005: AssertionError
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py] _
+
+label = 'src/trader/risk/engine.py'
+
+    @pytest.mark.parametrize(
+        "label",
+        [
+            "src/trader/tools/gateway.py",
+            "src/trader/agent/scheduler.py",
+            "src/trader_harness/providers/claude/tools.py",
+            "src/trader_shim/server.py",
+            "src/trader/config/loader.py",
+            "src/trader_ctl/limits.py",
+            "src/trader/risk/engine.py",
+            "src/trader/learn/governance.py",
+            "src/trader_domain/risk_evaluate.py",
+        ],
+    )
+    def test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists(label: str) -> None:
+        """The rows hide the real R8 writes and nothing else: a tool, a setting command, the engine,
+        an L0 module, and even the learning path while it has no named row of its own."""
+        seeded = scan_text(scan_working_writers, SEEDED_WRITER, label)
+        assert rules_of(seeded) == set(RULES)
+>       assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E       AssertionError: assert [Violation(path='src/trader/risk/engine.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/risk/engine.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/risk/engine.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string'), Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value')] == [Violation(path='src/trader/risk/engine.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/risk/engine.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/risk/engine.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E         
+E         Left contains one more item: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value')
+E         
+E         Full diff:
+E           [
+E               Violation(
+E                   path='src/trader/risk/engine.py',
+E                   line=9,
+E                   rule='WLW-1',
+E                   detail='set_risk_per_trade: copies working by model_copy',
+E               ),
+E               Violation(
+E                   path='src/trader/risk/engine.py',
+E                   line=10,
+E                   rule='WLW-3',
+E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E               ),
+E               Violation(
+E                   path='src/trader/risk/engine.py',
+E                   line=11,
+E                   rule='WLW-2',
+E                   detail='set_risk_per_trade: names working as a string',
+E               ),
+E         +     Violation(
+E         +         path='src/trader/sys/service/native_risk_reads.py',
+E         +         line=38,
+E         +         rule='WLW-3',
+E         +         detail='<module>: uses RiskState as a value',
+E         +     ),
+E           ]
+
+tests/architecture/test_working_limits_writers.py:1005: AssertionError
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py] _
+
+label = 'src/trader/learn/governance.py'
+
+    @pytest.mark.parametrize(
+        "label",
+        [
+            "src/trader/tools/gateway.py",
+            "src/trader/agent/scheduler.py",
+            "src/trader_harness/providers/claude/tools.py",
+            "src/trader_shim/server.py",
+            "src/trader/config/loader.py",
+            "src/trader_ctl/limits.py",
+            "src/trader/risk/engine.py",
+            "src/trader/learn/governance.py",
+            "src/trader_domain/risk_evaluate.py",
+        ],
+    )
+    def test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists(label: str) -> None:
+        """The rows hide the real R8 writes and nothing else: a tool, a setting command, the engine,
+        an L0 module, and even the learning path while it has no named row of its own."""
+        seeded = scan_text(scan_working_writers, SEEDED_WRITER, label)
+        assert rules_of(seeded) == set(RULES)
+>       assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E       AssertionError: assert [Violation(path='src/trader/learn/governance.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/learn/governance.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/learn/governance.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string'), Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value')] == [Violation(path='src/trader/learn/governance.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/learn/governance.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/learn/governance.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E         
+E         Left contains one more item: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value')
+E         
+E         Full diff:
+E           [
+E               Violation(
+E                   path='src/trader/learn/governance.py',
+E                   line=9,
+E                   rule='WLW-1',
+E                   detail='set_risk_per_trade: copies working by model_copy',
+E               ),
+E               Violation(
+E                   path='src/trader/learn/governance.py',
+E                   line=10,
+E                   rule='WLW-3',
+E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E               ),
+E               Violation(
+E                   path='src/trader/learn/governance.py',
+E                   line=11,
+E                   rule='WLW-2',
+E                   detail='set_risk_per_trade: names working as a string',
+E               ),
+E         +     Violation(
+E         +         path='src/trader/sys/service/native_risk_reads.py',
+E         +         line=38,
+E         +         rule='WLW-3',
+E         +         detail='<module>: uses RiskState as a value',
+E         +     ),
+E           ]
+
+tests/architecture/test_working_limits_writers.py:1005: AssertionError
+_ test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py] _
+
+label = 'src/trader_domain/risk_evaluate.py'
+
+    @pytest.mark.parametrize(
+        "label",
+        [
+            "src/trader/tools/gateway.py",
+            "src/trader/agent/scheduler.py",
+            "src/trader_harness/providers/claude/tools.py",
+            "src/trader_shim/server.py",
+            "src/trader/config/loader.py",
+            "src/trader_ctl/limits.py",
+            "src/trader/risk/engine.py",
+            "src/trader/learn/governance.py",
+            "src/trader_domain/risk_evaluate.py",
+        ],
+    )
+    def test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists(label: str) -> None:
+        """The rows hide the real R8 writes and nothing else: a tool, a setting command, the engine,
+        an L0 module, and even the learning path while it has no named row of its own."""
+        seeded = scan_text(scan_working_writers, SEEDED_WRITER, label)
+        assert rules_of(seeded) == set(RULES)
+>       assert admit([*_tree_findings(), *seeded], ROWS) == seeded
+E       AssertionError: assert [Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value'), Violation(path='src/trader_domain/risk_evaluate.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_domain/risk_evaluate.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_domain/risk_evaluate.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')] == [Violation(path='src/trader_domain/risk_evaluate.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_domain/risk_evaluate.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader_domain/risk_evaluate.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')]
+E         
+E         At index 0 diff: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value') != Violation(path='src/trader_domain/risk_evaluate.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')
+E         Left contains one more item: Violation(path='src/trader_domain/risk_evaluate.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')
+E         
+E         Full diff:
+E           [
+E         +     Violation(
+E         +         path='src/trader/sys/service/native_risk_reads.py',
+E         +         line=38,
+E         +         rule='WLW-3',
+E         +         detail='<module>: uses RiskState as a value',
+E         +     ),
+E               Violation(
+E                   path='src/trader_domain/risk_evaluate.py',
+E                   line=9,
+E                   rule='WLW-1',
+E                   detail='set_risk_per_trade: copies working by model_copy',
+E               ),
+E               Violation(
+E                   path='src/trader_domain/risk_evaluate.py',
+E                   line=10,
+E                   rule='WLW-3',
+E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',
+E               ),
+E               Violation(
+E                   path='src/trader_domain/risk_evaluate.py',
+E                   line=11,
+E                   rule='WLW-2',
+E                   detail='set_risk_per_trade: names working as a string',
+E               ),
+E           ]
+
+tests/architecture/test_working_limits_writers.py:1005: AssertionError
+____________________ test_only_r8_writes_the_working_limits ____________________
+
+    def test_only_r8_writes_the_working_limits() -> None:
+        """No src/trader module, no AI tool, no setting tool and no other L0 module writes them."""
+        findings = admit(list(_tree_findings()), ROWS)
+>       assert [finding.render() for finding in findings] == []
+E       AssertionError: assert ['src/trader/sys/service/native_risk_reads.py:38 [WLW-3] <module>: uses RiskState as a value'] == []
+E         
+E         Left contains one more item: 'src/trader/sys/service/native_risk_reads.py:38 [WLW-3] <module>: uses RiskState as a value'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/sys/service/native_risk_reads.py:38 [WLW-3] <module>: uses '
+E         +     'RiskState as a value',
+E         + ]
+
+tests/architecture/test_working_limits_writers.py:1127: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py]
+FAILED tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits
+10 failed, 1522 passed in 631.23s (0:10:31)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T01:26:39.180256+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 230212, "steps": {"snapshot": {"exit": 0, "seconds": 578.3, "tail": "{\"files\": 14522, \"directories\": 12511, \"skipped\": 0}", "files": 14522, "directories": 12511, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 634.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 10, "passed": 1522}, "deselected": 0, "failures": [{"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py]", "kind": "failed", "fingerprint": "4c751e53cd068ec3d9b3dac4783d9606770dfa6b04b646fc2b6800d82d8e9dce", "lines": ["E       AssertionError: assert [Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value'), Violation(path='src/trader/tools/gateway.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/tools/gateway.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches Ris", "E", "E         At index 0 diff: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value') != Violation(path='src/trader/tools/gateway.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')", "E         Left contains one more item: Violation(path='src/trader/tools/gateway.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')", "E", "E         Full diff:", "E           [", "E         +     Violation(", "E         +         path='src/trader/sys/service/native_risk_reads.py',", "E         +         line=38,", "E         +         rule='WLW-3',", "E         +         detail='<module>: uses RiskState as a value',", "E         +     ),", "E               Violation(", "E                   path='src/trader/tools/gateway.py',", "E                   line=9,", "E                   rule='WLW-1',", "E                   detail='set_risk_per_trade: copies working by model_copy',", "E               ),", "E               Violation(", "E                   path='src/trader/tools/gateway.py',", "E                   line=10,", "E                   rule='WLW-3',", "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E               ),", "E               Violation(", "E                   path='src/trader/tools/gateway.py',", "E                   line=11,", "E                   rule='WLW-2',", "E                   detail='set_risk_per_trade: names working as a string',", "E               ),", "E           ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py]", "kind": "failed", "fingerprint": "9497183c6010cff3da48372ba2bedd14a02593f3f5fe70f77d8996cd1be119f5", "lines": ["E       AssertionError: assert [Violation(path='src/trader/agent/scheduler.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/agent/scheduler.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/agent/scheduler.py', line=11, rule='WLW-2', detail='set_risk_per_trade:", "E", "E         Left contains one more item: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value')", "E", "E         Full diff:", "E           [", "E               Violation(", "E                   path='src/trader/agent/scheduler.py',", "E                   line=9,", "E                   rule='WLW-1',", "E                   detail='set_risk_per_trade: copies working by model_copy',", "E               ),", "E               Violation(", "E                   path='src/trader/agent/scheduler.py',", "E                   line=10,", "E                   rule='WLW-3',", "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E               ),", "E               Violation(", "E                   path='src/trader/agent/scheduler.py',", "E                   line=11,", "E                   rule='WLW-2',", "E                   detail='set_risk_per_trade: names working as a string',", "E               ),", "E         +     Violation(", "E         +         path='src/trader/sys/service/native_risk_reads.py',", "E         +         line=38,", "E         +         rule='WLW-3',", "E         +         detail='<module>: uses RiskState as a value',", "E         +     ),", "E           ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py]", "kind": "failed", "fingerprint": "9d929bdd021fd7eea27bef55db7238dde023ea7ad021d0dfabe9b616066f76da", "lines": ["E       AssertionError: assert [Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value'), Violation(path='src/trader_harness/providers/claude/tools.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_harness/providers/claude/tools.py', line=10, rule='WLW-3', detai", "E", "E         At index 0 diff: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value') != Violation(path='src/trader_harness/providers/claude/tools.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')", "E         Left contains one more item: Violation(path='src/trader_harness/providers/claude/tools.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')", "E", "E         Full diff:", "E           [", "E         +     Violation(", "E         +         path='src/trader/sys/service/native_risk_reads.py',", "E         +         line=38,", "E         +         rule='WLW-3',", "E         +         detail='<module>: uses RiskState as a value',", "E         +     ),", "E               Violation(", "E                   path='src/trader_harness/providers/claude/tools.py',", "E                   line=9,", "E                   rule='WLW-1',", "E                   detail='set_risk_per_trade: copies working by model_copy',", "E               ),", "E               Violation(", "E                   path='src/trader_harness/providers/claude/tools.py',", "E                   line=10,", "E                   rule='WLW-3',", "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E               ),", "E               Violation(", "E                   path='src/trader_harness/providers/claude/tools.py',", "E                   line=11,", "E                   rule='WLW-2',", "E                   detail='set_risk_per_trade: names working as a string',", "E               ),", "E           ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py]", "kind": "failed", "fingerprint": "acae1ce854f73f7209153be9da34aa620720141dc49c56671c8c2688024a9f37", "lines": ["E       AssertionError: assert [Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value'), Violation(path='src/trader_shim/server.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_shim/server.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskSta", "E", "E         At index 0 diff: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value') != Violation(path='src/trader_shim/server.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')", "E         Left contains one more item: Violation(path='src/trader_shim/server.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')", "E", "E         Full diff:", "E           [", "E         +     Violation(", "E         +         path='src/trader/sys/service/native_risk_reads.py',", "E         +         line=38,", "E         +         rule='WLW-3',", "E         +         detail='<module>: uses RiskState as a value',", "E         +     ),", "E               Violation(", "E                   path='src/trader_shim/server.py',", "E                   line=9,", "E                   rule='WLW-1',", "E                   detail='set_risk_per_trade: copies working by model_copy',", "E               ),", "E               Violation(", "E                   path='src/trader_shim/server.py',", "E                   line=10,", "E                   rule='WLW-3',", "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E               ),", "E               Violation(", "E                   path='src/trader_shim/server.py',", "E                   line=11,", "E                   rule='WLW-2',", "E                   detail='set_risk_per_trade: names working as a string',", "E               ),", "E           ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py]", "kind": "failed", "fingerprint": "dc65b8b36d93f6b0d8f8ee01fd3c9d1f7a3a1ca369a6ce3e6820e8ae5d5908f1", "lines": ["E       AssertionError: assert [Violation(path='src/trader/config/loader.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/config/loader.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/config/loader.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names", "E", "E         Left contains one more item: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value')", "E", "E         Full diff:", "E           [", "E               Violation(", "E                   path='src/trader/config/loader.py',", "E                   line=9,", "E                   rule='WLW-1',", "E                   detail='set_risk_per_trade: copies working by model_copy',", "E               ),", "E               Violation(", "E                   path='src/trader/config/loader.py',", "E                   line=10,", "E                   rule='WLW-3',", "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E               ),", "E               Violation(", "E                   path='src/trader/config/loader.py',", "E                   line=11,", "E                   rule='WLW-2',", "E                   detail='set_risk_per_trade: names working as a string',", "E               ),", "E         +     Violation(", "E         +         path='src/trader/sys/service/native_risk_reads.py',", "E         +         line=38,", "E         +         rule='WLW-3',", "E         +         detail='<module>: uses RiskState as a value',", "E         +     ),", "E           ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py]", "kind": "failed", "fingerprint": "fcc433a2817f25bf8954b1cf54c97865157e955c119b5198d18eb236c1babafa", "lines": ["E       AssertionError: assert [Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value'), Violation(path='src/trader_ctl/limits.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_ctl/limits.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState", "E", "E         At index 0 diff: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value') != Violation(path='src/trader_ctl/limits.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')", "E         Left contains one more item: Violation(path='src/trader_ctl/limits.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')", "E", "E         Full diff:", "E           [", "E         +     Violation(", "E         +         path='src/trader/sys/service/native_risk_reads.py',", "E         +         line=38,", "E         +         rule='WLW-3',", "E         +         detail='<module>: uses RiskState as a value',", "E         +     ),", "E               Violation(", "E                   path='src/trader_ctl/limits.py',", "E                   line=9,", "E                   rule='WLW-1',", "E                   detail='set_risk_per_trade: copies working by model_copy',", "E               ),", "E               Violation(", "E                   path='src/trader_ctl/limits.py',", "E                   line=10,", "E                   rule='WLW-3',", "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E               ),", "E               Violation(", "E                   path='src/trader_ctl/limits.py',", "E                   line=11,", "E                   rule='WLW-2',", "E                   detail='set_risk_per_trade: names working as a string',", "E               ),", "E           ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py]", "kind": "failed", "fingerprint": "4deaba740f70137d18ddcf5fb3ea9ddb3ff991daec65fd9feb39afb67a1dd088", "lines": ["E       AssertionError: assert [Violation(path='src/trader/risk/engine.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/risk/engine.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/risk/engine.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names worki", "E", "E         Left contains one more item: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value')", "E", "E         Full diff:", "E           [", "E               Violation(", "E                   path='src/trader/risk/engine.py',", "E                   line=9,", "E                   rule='WLW-1',", "E                   detail='set_risk_per_trade: copies working by model_copy',", "E               ),", "E               Violation(", "E                   path='src/trader/risk/engine.py',", "E                   line=10,", "E                   rule='WLW-3',", "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E               ),", "E               Violation(", "E                   path='src/trader/risk/engine.py',", "E                   line=11,", "E                   rule='WLW-2',", "E                   detail='set_risk_per_trade: names working as a string',", "E               ),", "E         +     Violation(", "E         +         path='src/trader/sys/service/native_risk_reads.py',", "E         +         line=38,", "E         +         rule='WLW-3',", "E         +         detail='<module>: uses RiskState as a value',", "E         +     ),", "E           ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py]", "kind": "failed", "fingerprint": "29734f0ae77c24c404333071b14258e359ef80cb59b15ea174c9966d23f5ba2c", "lines": ["E       AssertionError: assert [Violation(path='src/trader/learn/governance.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader/learn/governance.py', line=10, rule='WLW-3', detail='set_risk_per_trade: reaches RiskState.model_validate_json'), Violation(path='src/trader/learn/governance.py', line=11, rule='WLW-2', detail='set_risk_per_tra", "E", "E         Left contains one more item: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value')", "E", "E         Full diff:", "E           [", "E               Violation(", "E                   path='src/trader/learn/governance.py',", "E                   line=9,", "E                   rule='WLW-1',", "E                   detail='set_risk_per_trade: copies working by model_copy',", "E               ),", "E               Violation(", "E                   path='src/trader/learn/governance.py',", "E                   line=10,", "E                   rule='WLW-3',", "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E               ),", "E               Violation(", "E                   path='src/trader/learn/governance.py',", "E                   line=11,", "E                   rule='WLW-2',", "E                   detail='set_risk_per_trade: names working as a string',", "E               ),", "E         +     Violation(", "E         +         path='src/trader/sys/service/native_risk_reads.py',", "E         +         line=38,", "E         +         rule='WLW-3',", "E         +         detail='<module>: uses RiskState as a value',", "E         +     ),", "E           ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py]", "kind": "failed", "fingerprint": "bd532459f752c2f7ea6b1da276f97819f97943b3ee9a61480fb173effdf12dd6", "lines": ["E       AssertionError: assert [Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value'), Violation(path='src/trader_domain/risk_evaluate.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy'), Violation(path='src/trader_domain/risk_evaluate.py', line=10, rule='WLW-3', detail='set_risk_per_trad", "E", "E         At index 0 diff: Violation(path='src/trader/sys/service/native_risk_reads.py', line=38, rule='WLW-3', detail='<module>: uses RiskState as a value') != Violation(path='src/trader_domain/risk_evaluate.py', line=9, rule='WLW-1', detail='set_risk_per_trade: copies working by model_copy')", "E         Left contains one more item: Violation(path='src/trader_domain/risk_evaluate.py', line=11, rule='WLW-2', detail='set_risk_per_trade: names working as a string')", "E", "E         Full diff:", "E           [", "E         +     Violation(", "E         +         path='src/trader/sys/service/native_risk_reads.py',", "E         +         line=38,", "E         +         rule='WLW-3',", "E         +         detail='<module>: uses RiskState as a value',", "E         +     ),", "E               Violation(", "E                   path='src/trader_domain/risk_evaluate.py',", "E                   line=9,", "E                   rule='WLW-1',", "E                   detail='set_risk_per_trade: copies working by model_copy',", "E               ),", "E               Violation(", "E                   path='src/trader_domain/risk_evaluate.py',", "E                   line=10,", "E                   rule='WLW-3',", "E                   detail='set_risk_per_trade: reaches RiskState.model_validate_json',", "E               ),", "E               Violation(", "E                   path='src/trader_domain/risk_evaluate.py',", "E                   line=11,", "E                   rule='WLW-2',", "E                   detail='set_risk_per_trade: names working as a string',", "E               ),", "E           ]"]}, {"id": "tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits", "kind": "failed", "fingerprint": "efd7d0918020de369a07d08fc26811be0e7a4da3afe22edb53bcd6ee80516514", "lines": ["E       AssertionError: assert ['src/trader/sys/service/native_risk_reads.py:N [WLW-3] <module>: uses RiskState as a value'] == []", "E", "E         Left contains one more item: 'src/trader/sys/service/native_risk_reads.py:N [WLW-3] <module>: uses RiskState as a value'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/sys/service/native_risk_reads.py:N [WLW-3] <module>: uses '", "E         +     'RiskState as a value',", "E         + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py]
+  - failed: tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits
+RED C85-READSURF-A2: pytest-A: 11 finding(s)
+exit=1

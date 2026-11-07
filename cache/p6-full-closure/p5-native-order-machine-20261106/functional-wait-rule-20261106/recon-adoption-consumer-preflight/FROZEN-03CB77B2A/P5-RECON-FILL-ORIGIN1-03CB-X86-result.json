@@ -1,0 +1,89 @@
+{
+  "head": "03cb77b2a0745449be7ac6dd23a61fd4b88fd83c",
+  "archive_sha256": "f0081619f71d5cc94b9c343cc820af0efb7c7ce28b40e26a3bd0a8bd65753f87",
+  "file_count": 2191,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-RECON-FILL-ORIGIN1-03CB-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/service/test_native_recon_adoption.py::test_native_fill_observation_retains_original_receive_time_across_duplicate_and_later_clock"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\functional-wait-rule-20261106\\recon-adoption-consumer-preflight\\FROZEN-03CB77B2A\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-RECON-FILL-ORIGIN1-03CB-X86",
+    "--",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_fill_observation_retains_original_receive_time_across_duplicate_and_later_clock"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 55.479636300122365,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-RECON-FILL-ORIGIN1-03CB-X86",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/service/test_native_recon_adoption.py::test_native_fill_observation_retains_original_receive_time_across_duplicate_and_later_clock"
+    ],
+    "started_utc": "2026-11-06T23:54:13.815051+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 167172,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 35.2,
+        "tail": "{\"files\": 2191, \"directories\": 201, \"skipped\": 0}",
+        "files": 2191,
+        "directories": 201,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.5,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 11.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_native_recon_adoption.py::test_native_fill_observation_retains_original_receive_time_across_duplicate_and_later_clock",
+              "kind": "failed",
+              "fingerprint": "266f5405e333a559a5f089cd33de671780ab26cbdc67494e23209fa5e5dbf4eb",
+              "lines": [
+                "E               trader.store.repos.base.RepositoryConflictError: RECON_NATIVE_FILL_RECEPTION_REQUIRED"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "56d401ddad01180595059c011f3cb5da9c4bb48ee8171a40897624b355b040d2"
+}

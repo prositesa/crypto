@@ -1,0 +1,10 @@
+{
+  "status": "SUPERSEDED_UNIMPLEMENTED_NO_NEW_MODULE_OR_MOVE",
+  "original_claim_sha256": "3d7e42162588336c548ee0a6ec363910b4999cfb8eab7557bc73ca8037352ca3",
+  "cause": "The initial assertion that actual AR-D-01 prohibits all intra-Sys module cycles was incorrect. Actual acyclic_siblings ancestors trader/adapters depth0 prohibits sibling package cycles, not call-time concrete imports inside Sys. Existing oms_runtime already uses actual concrete call-time imports.",
+  "minimal_repair": "P6 changes only its already owned order_records exact-class import to call-time after real runtime_inputs initialization. Genuine NativeMarketPlans class/object/source/engine/orders/writer/financial/Clock checks stay; no Protocol/type-name or DTO authority. UID keeps actual producer in original module.",
+  "new_file_absent": true,
+  "product_function_move": false,
+  "checks": "Meaningful real-source import/architecture and changed bridge controls; no function-move H1-H5 trigger from an abandoned proposal.",
+  "phase_accepted": false
+}

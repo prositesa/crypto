@@ -1,0 +1,29 @@
+{
+  "tests": {
+    "tests/unit/service/test_entry_admission.py": {
+      "all_original_named_nodes_exact": true,
+      "all_original_asserts_in_original_source_order": 33,
+      "new_named_nodes": [
+        "_unstarted_actual_inputs",
+        "test_same_native_startup_fence_denies_unstarted_and_revoked_before_any_preparation"
+      ]
+    },
+    "tests/unit/execution/test_intake.py": {
+      "all_original_named_nodes_exact": true,
+      "all_original_asserts_in_original_source_order": 45,
+      "new_named_nodes": [
+        "_RestrictiveDataFence",
+        "test_bound_refusal_cannot_be_replaced_and_blocks_cached_entry_without_risk_replay",
+        "test_bound_refusal_rechecks_after_real_await_and_does_not_cache_a_late_answer",
+        "test_new_entry_refusal_does_not_intercept_original_reduction_or_protection_risk"
+      ]
+    }
+  },
+  "affected_H5_anchors_exact_once": [
+    "NEW-E11-CF-10",
+    "NEW-E11-CF-11",
+    "NEW-E11-CF-12"
+  ],
+  "source_status": "SOURCE_IMPLEMENTED_NATIVE_UNRUN",
+  "native_or_authority_acceptance": false
+}

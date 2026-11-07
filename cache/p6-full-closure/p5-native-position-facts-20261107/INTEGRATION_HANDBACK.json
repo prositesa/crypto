@@ -1,0 +1,28 @@
+{
+  "status": "BOUNDED_PRODUCER_DELIVERED_INTEGRATION_RELEASED",
+  "source": "8f3113c601f900576d7bdb574dc35f175ff2b556",
+  "production_source": "822b908c2a2f78ae846016a672e8308fadf533c0",
+  "branch": "codex/p5-native-position-facts",
+  "scope": [
+    "src/trader/adapters/binance/recon_reads.py",
+    "src/trader_domain/recon_model.py",
+    "tests/unit/adapters/binance/test_recon_reads.py",
+    "tests/unit/recon/test_account_reader.py"
+  ],
+  "first_native": {
+    "failed": 11,
+    "passed": 110
+  },
+  "first_raw": "fb27630fdf8323a8b74455fe49cc60c8489b31e3212478f327e1bc4829a6657a",
+  "failed_only_remedy": {
+    "passed": 11
+  },
+  "remedy_raw": "4ab3257bd418bc6b189b4e99b9d5cae623a2e46b4c40dcccc114c006f9386383",
+  "full_source_review": "030a5361",
+  "fixture_review": "c6cb81f1",
+  "actual_native_ARM_UNRUN": true,
+  "same_PR134": true,
+  "whole_gate_accepted": false,
+  "phase_accepted": false,
+  "next": "UID ordinarily integrate and consume exact same-pass facts/config helper; actual native projection/current Store/Clock commit source binding remains independent."
+}

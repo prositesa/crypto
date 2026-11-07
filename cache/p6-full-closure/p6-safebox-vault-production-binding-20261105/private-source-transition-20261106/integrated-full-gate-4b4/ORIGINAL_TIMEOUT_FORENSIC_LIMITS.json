@@ -1,0 +1,29 @@
+{
+  "status": "ORIGINAL_TIMEOUT_CAUSE_UNATTRIBUTED_NO_REPLAY",
+  "original_source": "4b4ca48c9195d0d222a80e2f6b122bfce725fbd8",
+  "gate_verdict": "INFRA",
+  "retained_container_reports": [
+    "tools"
+  ],
+  "log_pins": {
+    "summary.json": "6edcb540901bdbf4e3e13359ef0957146d54e036abf6fd6291ed75b67bd83d20",
+    "pytest-A.log": "663521a6082feb713c06831d7dc9b488019693dbc4332db13cc5fe831e41661d",
+    "pytest-B.log": "c3864fb709fa1efe82f63c56f783c5b6b6239e648c66d1ef98bb40f0939cdab0",
+    "tools.log": "b201f189944ed46ad094abaee21723114d6e744e584394d6bf40a142e2477906"
+  },
+  "snapshot_runner_sha256": "4cf03430f40d582f289270ebec281fad7d23b823905416c2f3b9979b29581fd8",
+  "source_hook_fact": "The original pytest_runtest_logreport records completed reports in memory. Only pytest_sessionfinish writes the JSON path. No current-node/stack sidecar is emitted by this frozen plugin.",
+  "observations": [
+    "Both original leg logs contain progress dots ending near77 percent but no test node name, traceback, thread stack, seed or Hypothesis diagnostic.",
+    "Original gate summary retains Tools only; both pytest container reports are absent and counts are empty.",
+    "Original afterguards report no owned container remains; no live stack can now be sampled from the original process.",
+    "No original collected-node sequence or scratch report was retained in the host run directory. Do not reconstruct a last node from percentages."
+  ],
+  "limits": [
+    "This does not establish Claude train5 seeded-test cause for PR142.",
+    "No new probe/test/container/seed change, timeout increase or full-gate replay was performed.",
+    "The proc-only successor already has exact unchanged native27 evidence; that merge alone does not justify a3-hour rerun."
+  ],
+  "next": "Root and Claude may qualify an actual source repair/integration input or identify a concrete remaining failed scope. Keep this original INFRA and cause UNKNOWN until evidence supports attribution.",
+  "phase_accepted": false
+}

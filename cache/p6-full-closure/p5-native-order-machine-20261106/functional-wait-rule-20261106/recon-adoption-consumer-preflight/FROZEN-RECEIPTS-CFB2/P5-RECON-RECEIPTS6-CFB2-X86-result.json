@@ -1,0 +1,86 @@
+{
+  "head": "cfb2d275b4dd92fc9b7189159ec208c285e9685c",
+  "archive_sha256": "593748d7ffcf1aed3ee831161e8eed8ef59749980d7e8b438aa31f826798c9c8",
+  "file_count": 2206,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-RECON-RECEIPTS6-CFB2-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/service/test_native_recon_adoption.py::test_native_read_binding_rejects_adapter_shaped_data_and_keeps_failure_sticky",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_read_binding_refuses_equal_input_replacement_of_actual_profile_owner",
+    "tests/unit/recon/test_recon.py::test_position_receipts_are_same_pass_only_and_not_cloned_snapshot_authority",
+    "tests/unit/recon/test_recon.py::test_position_receipt_owner_is_retired_when_projection_raises",
+    "tests/unit/recon/test_recon.py::test_quiet_protected_account_is_consistent_after_two_stable_full_reads",
+    "tests/unit/recon/test_recon.py::test_a_failed_read_is_unknown_never_flat_and_nothing_is_written"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-order-machine-20261106\\functional-wait-rule-20261106\\recon-adoption-consumer-preflight\\FROZEN-RECEIPTS-CFB2\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-RECON-RECEIPTS6-CFB2-X86",
+    "--",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_read_binding_rejects_adapter_shaped_data_and_keeps_failure_sticky",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_read_binding_refuses_equal_input_replacement_of_actual_profile_owner",
+    "tests/unit/recon/test_recon.py::test_position_receipts_are_same_pass_only_and_not_cloned_snapshot_authority",
+    "tests/unit/recon/test_recon.py::test_position_receipt_owner_is_retired_when_projection_raises",
+    "tests/unit/recon/test_recon.py::test_quiet_protected_account_is_consistent_after_two_stable_full_reads",
+    "tests/unit/recon/test_recon.py::test_a_failed_read_is_unknown_never_flat_and_nothing_is_written"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 77.83789619989693,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-RECON-RECEIPTS6-CFB2-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-07T00:48:49.993871+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 175576,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 38.5,
+        "tail": "{\"files\": 2206, \"directories\": 201, \"skipped\": 0}",
+        "files": 2206,
+        "directories": 201,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.8,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 26.4,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 6
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "c3d6af960da9cda9fb71edd913cb33915f5c9c7cd2c7b22572be5e25db7377ca"
+}

@@ -1,0 +1,8 @@
+{
+  "sources": [
+    "https://docs.docker.com/build/concepts/context/",
+    "https://github.com/moby/patternmatcher/blob/main/patternmatcher.go"
+  ],
+  "fact": "Docker pattern matching includes parent matches and later rules win. After admitting only bootstrap-directory traversal, exclude its children again and admit only the exact wheel/source leaves. New * rule is a denial, never an inclusion.",
+  "real_image_build_accepted": false
+}

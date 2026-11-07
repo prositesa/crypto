@@ -1,0 +1,22 @@
+{
+  "status": "READONLY_CONCRETE_CENSUS_REPAIR_PROPOSAL_AWAITS_EXACT_ROOT_CLAIM",
+  "actual_failed_source": "25242376052d3adaa63b7fa4918c9b5525645a02",
+  "actual_failure": "_RoleChildren.__init__ invokes children() before owner assignment; task/<pid>/children ENOENT causes held cleanup, not empty census. No native oracle/retirement accepted.",
+  "failed_raw": "49a09d2863f129f6c334d6d831cb42c2930e40aa0ec35b652fe3c76d1359def9",
+  "paths": {
+    "scripts/linux_si9_root_control.py": "79dea92e8e31fd90c92ea4344d7858909805867b14257bca01be56ce5a708cba",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "0df3ba1358a4b6f31bec16feb218f25c06021a004ef5d3cb2541d6608ac00f40"
+  },
+  "genuine_reuse_reference": "deploy/router/supervisor.py::_ProcCensus.children/_native_children, kernel66c98e2c; Root fence/inner cleanup already independently require native P_ALL ECHILD + fixed prefix absence.",
+  "cohesive_minimum": [
+    "Fixed parameterless native procfs observer opens /proc anchored/nofollow, verifies native fs, actual self PID/status namespace and stable own birth/view. It scans all numeric stat entries, selects PPID=self, captures and rechecks actual PID/birth/held-named identity. No directory count cap/truncation or UID-wide selection.",
+    "A disappearing stat entry is not empty: ignore only with native non-owned ECHILD and native pidfd_open ESRCH proof it is genuinely gone. All other missing/denied/malformed/replaced/incomplete views refuse.",
+    "Before enabling subreaper, require native P_ALL ECHILD as well as empty census; a filtered view cannot conceal/adopt existing live children. Preserve single-thread source check.",
+    "children() public internal ABI stays set[int]. Native waitpid(WNOHANG) before SIGKILL remains the sole signalling ownership proof. Positive birth/PPID only enumerate, never authorize. Final retirement P_ALL ECHILD, inherited180 timer/one cleanup2 timer, signal/group/fence/source/FD rules remain exact.",
+    "Preserve original escaped-session and preexisting-unowned-child native causals. Add closed no-task-file syscall DATA + real same-UID escaped/adopted child and missing/changed-view negatives. Real Root/installed target acceptance remains open."
+  ],
+  "no_source_edit_or_target_call": true,
+  "old_three_failed_namespaces": "UNCONFIRMED_UNTOUCHED",
+  "new_api_or_permission": false,
+  "phase_accepted": false
+}

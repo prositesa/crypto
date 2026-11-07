@@ -1,0 +1,15 @@
+{
+  "status": "FIXTURE_ONLY_LSTAT_PORT_REMEDY_STATIC_GREEN_EXECUTION_UNRUN",
+  "original_result": "13 PASS /14 FAIL; native public1 is unchanged bounded PASS, DATA negatives are not accepted because several hit the early wrong boundary.",
+  "production_exact_1413": true,
+  "production_sha256": "91c6309067c3f94c9bc1952c961a7d2c15e5420ecaefbca158ebce8df0a5de3a",
+  "old_assertions_retained": 8,
+  "added_assertions": 9,
+  "all_original_payloads_unchanged": "Only fixture lstat/read tracking ports and explicit reached-boundary assertions are added.",
+  "unchanged_native_public_function_AST_exact": true,
+  "data_cases_to_qualify": 26,
+  "reason_to_requalify_all_DATA": "The corrected shared named-metadata port affects each DATA path; original negative passes may be vacuous. No unchanged native public1 replay.",
+  "test_sha256": "4447696117630c6034c59b85b398794677baf708508645501bfcd350c62c40c1",
+  "phase_accepted": false,
+  "head": "25d3c0027dd8cb5a1088960f42a336d6315e3a43"
+}

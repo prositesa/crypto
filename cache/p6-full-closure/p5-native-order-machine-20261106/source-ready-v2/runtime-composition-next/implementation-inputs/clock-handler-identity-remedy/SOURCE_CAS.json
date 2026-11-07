@@ -1,0 +1,10 @@
+{
+  "head": "7cdca2aec047e84941869558c7aa4e5409b690fb",
+  "before": {
+    "src/trader/admin/ctl/clock_service.py": "5d6e20c263cc54b12228cece249de2ac68257557a7afc1cdcbc4198a64756ac2",
+    "tests/unit/ctl/test_clock_service.py": "8948f7f918e6716d8b8860649216cb9b737489836d02a83bb4e7e096d53492b5"
+  },
+  "native_failure": "P6 actual startup10:9PASS1FAIL raw52f0ec93; require_clock_binding callback identity before hook",
+  "cause": "ReadClient holds original bound method but Durable bundle re-created a distinct cell.invalidate method object",
+  "guard_changes": false
+}

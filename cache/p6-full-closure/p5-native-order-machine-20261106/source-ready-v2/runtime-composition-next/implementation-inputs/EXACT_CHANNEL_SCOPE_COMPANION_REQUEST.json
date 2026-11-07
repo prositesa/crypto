@@ -1,0 +1,32 @@
+{
+  "head": "6b7aafb1259645126573b8119865c440408c4a5a",
+  "target_path": "src/trader/sys/service/sbox_channel.py",
+  "sha256": "896bce80e1234007ab2e56577e02574d8019af338c6d52cb652423085004adcc",
+  "nodes": [
+    {
+      "kind": "Import",
+      "name": "socket",
+      "line": 14,
+      "normalized_ast_sha256": "9df267ed6eef4f61eaaffaebdf9ac9fe93bcf6d1aab9647b1fd045430624c91e"
+    },
+    {
+      "kind": "Call",
+      "name": "asyncio.open_unix_connection",
+      "line": 387,
+      "normalized_ast_sha256": "09686cc2f3a6b33b9185d63c8fdbe1850b6eef76c1b68240f843997792aea86e"
+    }
+  ],
+  "existing_grants": "tests/architecture/rules/scope.py::RUNTIME_GRANTS",
+  "existing_tripwire": "tests/architecture/test_tripwires.py",
+  "manifest": "src/trader_safebox/data/MANIFEST.toml",
+  "manifest_change_justified": false,
+  "effective_plan": "P5 AM5 2160,2181,2182; SI4/SI5 peer matrix",
+  "endpoint": "/run/trader-sbox/sbox.sock",
+  "purposes": [
+    "gate.read",
+    "stream.attach"
+  ],
+  "peer_uid": 1010,
+  "cross_container_pid_zero_allowed": true,
+  "permission_granted_by_this_report": false
+}

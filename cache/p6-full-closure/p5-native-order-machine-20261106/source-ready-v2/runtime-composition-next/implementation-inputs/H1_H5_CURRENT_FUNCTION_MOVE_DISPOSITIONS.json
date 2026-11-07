@@ -1,0 +1,48 @@
+{
+  "head": "6b7aafb1259645126573b8119865c440408c4a5a",
+  "status": "SOURCE_INPUT_AUDIT_NOT_NATIVE_ACCEPTANCE",
+  "exact_literal_anchor_search": {
+    "argv": [
+      "rg",
+      "-n",
+      "clock_service|BinanceClockBundle|production_ports|run_service|_ResourceClose|market_source|execution_bootstrap|runtime_inputs",
+      "tests/hardening/h1",
+      "tests/hardening/h2",
+      "tests/hardening/h3",
+      "tests/hardening/h4",
+      "tests/hardening/h5",
+      "--glob",
+      "*.py",
+      "--glob",
+      "*.json"
+    ],
+    "exit": 1,
+    "matches": ""
+  },
+  "function_dispositions": [
+    {
+      "function": "BinanceClockBundle",
+      "status": "ORIGINAL_WHOLE_CLASS_AST_EXACT",
+      "proof": "ORIGINAL_MARKET_AST_AND_PARAM_PREFLIGHT.json"
+    },
+    {
+      "function": "restore_durable_binance_clock_bundle",
+      "status": "NEW_UNACCEPTED_SERVICE_OWNER_MOVED_FROM_NEW_UNACCEPTED_LOWER_CONSTRUCTOR",
+      "old_memory_path_unchanged": true
+    },
+    {
+      "function": "run_service original preflight",
+      "status": "CUSTOM_PORTS_ORIGINAL_BRANCH_RETAINED; DEFAULT_ONE_OWNED_RETAINED_PREFLIGHT",
+      "actual_algorithms": "original Store.open_writer/grade/vault.state, no permission or timeout changes",
+      "controls": "test_production_execution_inputs.py pending/cancel/same-result, UNRUN"
+    },
+    {
+      "function": "new startup refusal wrappers",
+      "status": "WIP_REMOVED_AFTER_ACTUAL_NATIVE_BINDER_IDENTITY_CONFLICT",
+      "replacement": "same original NativeEntryAdmission/IntentIntake fence API owned by P6, pending dependency"
+    }
+  ],
+  "new_functional_writer_wait": "FUNCTIONAL_JOURNAL_WAIT_MS",
+  "clock_controls": "actual SystemClock and20000 original audit rows; UNRUN",
+  "all_phase_acceptance": false
+}

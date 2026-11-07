@@ -1,0 +1,29 @@
+[
+  {
+    "path": "src/trader/sys/service/sbox_channel.py",
+    "findings": [
+      {
+        "rule": "SCOPE-NET",
+        "line": 14,
+        "detail": "imports socket"
+      },
+      {
+        "rule": "SCOPE-NET",
+        "line": 387,
+        "detail": "calls open_unix_connection"
+      }
+    ]
+  },
+  {
+    "path": "src/trader/sys/service/execution_bootstrap.py",
+    "findings": []
+  },
+  {
+    "path": "src/trader/config/native_runtime.py",
+    "findings": []
+  },
+  {
+    "path": "src/trader/store/repos/configuration.py",
+    "findings": []
+  }
+]

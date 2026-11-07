@@ -1,0 +1,54 @@
+{
+  "status": "CLOSED_0_BOUNDED_SOURCE_AND_DATA_QUALIFICATION",
+  "reviewer": "E11 nonauthor; Root author",
+  "goal": "Only fixed public native proc metadata compatibility in existing SI9 Root import client; not init/import/Root approval",
+  "source_head": "1413a9ee3",
+  "fixture_head": "25d3c0027dd8cb5a1088960f42a336d6315e3a43",
+  "current_docs_head": "2a882ebfe4d6e3f0e74df437b561975b96563f9f",
+  "pins": {
+    "deploy/router/safebox_state.py": "91c6309067c3f94c9bc1952c961a7d2c15e5420ecaefbca158ebce8df0a5de3a",
+    "tests/unit/deploy/test_safebox_proc_metadata.py": "4447696117630c6034c59b85b398794677baf708508645501bfcd350c62c40c1"
+  },
+  "source_scope": {
+    "changed_existing_named_nodes": [
+      "_boot_identity",
+      "_stamp"
+    ],
+    "added_helpers": [
+      "_kernel_proc_directory",
+      "_kernel_proc_identity"
+    ],
+    "all_other_original_named_nodes_exact": true,
+    "private_own_Root_process_UID0_and_peer_1010_PID_birth_namespace_guards_preserved": true,
+    "native_procfs_fixed_nofollow_held_named_readonly_UUID": true,
+    "no_fixed_mapped_UID_or_ordinary_file_relaxation": true
+  },
+  "fixture_scope": {
+    "all_old_assert_AST_multiset_retained": true,
+    "old_assert_count": 8,
+    "new_assert_count": 17,
+    "shared_lstat_projection_and_reached_boundary_controls": true,
+    "actual_native_public1_named_AST_exact": true,
+    "original_13PASS_14FAIL_retained": true,
+    "no_fresh27_claim": true
+  },
+  "actual_data26": {
+    "result_sha256": "36b6ca310597d130e43fa4aeea476d859bc238604a00d0a444d99943c6031478",
+    "raw_result_sha256": "4cbcdfc3b4187c5b9b13fd177f2a894c7b0464353b4efa9049d00f98e3234a91",
+    "log_sha256": "b8f976067c76b038aa900f3ef995af0e9168203b1da32a6e9945ae562ab20e97",
+    "source_files": 2416,
+    "zip_sha256": "054c2ae00c104fc16e99bc45154c37ad0ac82b0b61a59500d35a5fb2957d5a85",
+    "all_after_checks_empty": true,
+    "own_container_cleanup_held": true,
+    "actual_user": "0:0 anonymous test container",
+    "scope": "26 DATA cases use real public proc handles plus explicit synthetic metadata; no native Root import approval"
+  },
+  "findings": [],
+  "remaining": [
+    "Official ARM source projection and current frozen qualifier are not yet executed.",
+    "Retained real-public1 is x86 observation, not Root/1010 peer admission or hardware acceptance.",
+    "Actual Root import/provenance/source custody/complete production topology remains open.",
+    "Current-main assembly, full gates, verified merge and phase acceptance remain open.",
+    "No target call, source edit or test rerun was performed by reviewer."
+  ]
+}

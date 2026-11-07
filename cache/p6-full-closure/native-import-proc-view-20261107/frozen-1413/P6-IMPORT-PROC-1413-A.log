@@ -1,0 +1,335 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_safebox_proc_metadata.py
+..F...........FFFFFFFFFFFFF                                              [100%]
+=================================== FAILURES ===================================
+______ test_observed_public_owner_mapping_is_not_a_fixed_root_uid[65534] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72beed5497f0>
+mapped_uid = 65534
+
+    @pytest.mark.parametrize("mapped_uid", [0, 65534])
+    def test_observed_public_owner_mapping_is_not_a_fixed_root_uid(
+        monkeypatch: pytest.MonkeyPatch, mapped_uid: int
+    ) -> None:
+        data = ProcData(mapped_uid=mapped_uid)
+        assert (
+>           data.boot(monkeypatch)
+            == Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip()
+        )
+
+tests/unit/deploy/test_safebox_proc_metadata.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_safebox_proc_metadata.py:108: in boot
+    return state._boot_identity(root)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = 11
+
+    def _boot_identity(root: int) -> str:  # noqa: C901, PLR0912 -- One fixed native capture and shared descriptor retirement.
+        owned: list[int] = []
+        directories: list[tuple[int, int, str, tuple[int, ...]]] = []
+        parent = root
+        try:
+            proc_identity = _kernel_proc_directory(root)
+            if proc_identity != _kernel_proc_identity(Path("/proc").lstat()):
+>               raise ImportControlError("import native proc changed")
+E               deploy.router.safebox_state.ImportControlError: import native proc changed
+
+deploy/router/safebox_state.py:428: ImportControlError
+_______________ test_writable_or_wrong_public_mode_refuses[sys] ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72beed5f72a0>
+name = 'sys'
+
+    @pytest.mark.parametrize("name", ["/proc", "sys", "kernel", "random", "boot_id"])
+    def test_writable_or_wrong_public_mode_refuses(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+        data = ProcData()
+        data.bad_mode = name
+>       with pytest.raises(state.ImportControlError, match="refused"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'refused'
+E         Actual message: 'import native proc changed'
+
+tests/unit/deploy/test_safebox_proc_metadata.py:173: AssertionError
+______________ test_writable_or_wrong_public_mode_refuses[kernel] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72beed5f73f0>
+name = 'kernel'
+
+    @pytest.mark.parametrize("name", ["/proc", "sys", "kernel", "random", "boot_id"])
+    def test_writable_or_wrong_public_mode_refuses(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+        data = ProcData()
+        data.bad_mode = name
+>       with pytest.raises(state.ImportControlError, match="refused"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'refused'
+E         Actual message: 'import native proc changed'
+
+tests/unit/deploy/test_safebox_proc_metadata.py:173: AssertionError
+______________ test_writable_or_wrong_public_mode_refuses[random] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72beed5f7770>
+name = 'random'
+
+    @pytest.mark.parametrize("name", ["/proc", "sys", "kernel", "random", "boot_id"])
+    def test_writable_or_wrong_public_mode_refuses(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+        data = ProcData()
+        data.bad_mode = name
+>       with pytest.raises(state.ImportControlError, match="refused"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'refused'
+E         Actual message: 'import native proc changed'
+
+tests/unit/deploy/test_safebox_proc_metadata.py:173: AssertionError
+_____________ test_writable_or_wrong_public_mode_refuses[boot_id] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72beed5f7b60>
+name = 'boot_id'
+
+    @pytest.mark.parametrize("name", ["/proc", "sys", "kernel", "random", "boot_id"])
+    def test_writable_or_wrong_public_mode_refuses(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+        data = ProcData()
+        data.bad_mode = name
+>       with pytest.raises(state.ImportControlError, match="refused"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'refused'
+E         Actual message: 'import native proc changed'
+
+tests/unit/deploy/test_safebox_proc_metadata.py:173: AssertionError
+________________ test_boot_file_requires_single_native_link[0] _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72beed5f6c80>
+count = 0
+
+    @pytest.mark.parametrize("count", [0, 2])
+    def test_boot_file_requires_single_native_link(monkeypatch: pytest.MonkeyPatch, count: int) -> None:
+        data = ProcData()
+        data.boot_links = count
+>       with pytest.raises(state.ImportControlError, match="boot file refused"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'boot file refused'
+E         Actual message: 'import native proc changed'
+
+tests/unit/deploy/test_safebox_proc_metadata.py:182: AssertionError
+________________ test_boot_file_requires_single_native_link[2] _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72beed5f6dd0>
+count = 2
+
+    @pytest.mark.parametrize("count", [0, 2])
+    def test_boot_file_requires_single_native_link(monkeypatch: pytest.MonkeyPatch, count: int) -> None:
+        data = ProcData()
+        data.boot_links = count
+>       with pytest.raises(state.ImportControlError, match="boot file refused"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'boot file refused'
+E         Actual message: 'import native proc changed'
+
+tests/unit/deploy/test_safebox_proc_metadata.py:182: AssertionError
+________ test_boot_uuid_requires_exact_bounded_canonical_kernel_value[] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72beed5f6c10>
+raw = b''
+
+    @pytest.mark.parametrize("raw", [b"", b"0" * 36 + b"\n", b"{}", b"x" * 129])
+    def test_boot_uuid_requires_exact_bounded_canonical_kernel_value(
+        monkeypatch: pytest.MonkeyPatch, raw: bytes
+    ) -> None:
+        data = ProcData()
+        data.bad_data = raw
+>       with pytest.raises(state.ImportControlError, match="boot identity refused"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'boot identity refused'
+E         Actual message: 'import native proc changed'
+
+tests/unit/deploy/test_safebox_proc_metadata.py:193: AssertionError
+_ test_boot_uuid_requires_exact_bounded_canonical_kernel_value[000000000000000000000000000000000000\n] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72beed5dc980>
+raw = b'000000000000000000000000000000000000\n'
+
+    @pytest.mark.parametrize("raw", [b"", b"0" * 36 + b"\n", b"{}", b"x" * 129])
+    def test_boot_uuid_requires_exact_bounded_canonical_kernel_value(
+        monkeypatch: pytest.MonkeyPatch, raw: bytes
+    ) -> None:
+        data = ProcData()
+        data.bad_data = raw
+>       with pytest.raises(state.ImportControlError, match="boot identity refused"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'boot identity refused'
+E         Actual message: 'import native proc changed'
+
+tests/unit/deploy/test_safebox_proc_metadata.py:193: AssertionError
+_______ test_boot_uuid_requires_exact_bounded_canonical_kernel_value[{}] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72beed5f7b60>
+raw = b'{}'
+
+    @pytest.mark.parametrize("raw", [b"", b"0" * 36 + b"\n", b"{}", b"x" * 129])
+    def test_boot_uuid_requires_exact_bounded_canonical_kernel_value(
+        monkeypatch: pytest.MonkeyPatch, raw: bytes
+    ) -> None:
+        data = ProcData()
+        data.bad_data = raw
+>       with pytest.raises(state.ImportControlError, match="boot identity refused"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'boot identity refused'
+E         Actual message: 'import native proc changed'
+
+tests/unit/deploy/test_safebox_proc_metadata.py:193: AssertionError
+_ test_boot_uuid_requires_exact_bounded_canonical_kernel_value[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72beed4f7540>
+raw = b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+
+    @pytest.mark.parametrize("raw", [b"", b"0" * 36 + b"\n", b"{}", b"x" * 129])
+    def test_boot_uuid_requires_exact_bounded_canonical_kernel_value(
+        monkeypatch: pytest.MonkeyPatch, raw: bytes
+    ) -> None:
+        data = ProcData()
+        data.bad_data = raw
+>       with pytest.raises(state.ImportControlError, match="boot identity refused"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'boot identity refused'
+E         Actual message: 'import native proc changed'
+
+tests/unit/deploy/test_safebox_proc_metadata.py:193: AssertionError
+___________ test_foreign_filesystem_never_becomes_mapped_kernel_data ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72beed443b60>
+
+    def test_foreign_filesystem_never_becomes_mapped_kernel_data(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        data = ProcData()
+        data.bad_filesystem = True
+>       with pytest.raises(state.ImportControlError, match="foreign filesystem refused"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'foreign filesystem refused'
+E         Actual message: 'import native proc changed'
+
+tests/unit/deploy/test_safebox_proc_metadata.py:203: AssertionError
+________ test_close_uncertainty_attempts_all_fds_and_never_returns_boot ________
+
+self = <tests.unit.deploy.test_safebox_proc_metadata.ProcData object at 0x72beed62be30>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72beed5f7690>
+
+    def boot(self, monkeypatch: pytest.MonkeyPatch) -> str:
+        with monkeypatch.context() as patch:
+            self.install(patch)
+            root = self.open("/proc", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+            try:
+>               return state._boot_identity(root)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_safebox_proc_metadata.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = 11
+
+    def _boot_identity(root: int) -> str:  # noqa: C901, PLR0912 -- One fixed native capture and shared descriptor retirement.
+        owned: list[int] = []
+        directories: list[tuple[int, int, str, tuple[int, ...]]] = []
+        parent = root
+        try:
+            proc_identity = _kernel_proc_directory(root)
+            if proc_identity != _kernel_proc_identity(Path("/proc").lstat()):
+>               raise ImportControlError("import native proc changed")
+E               deploy.router.safebox_state.ImportControlError: import native proc changed
+
+deploy/router/safebox_state.py:428: ImportControlError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72beed5f7690>
+
+    def test_close_uncertainty_attempts_all_fds_and_never_returns_boot(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        data = ProcData()
+        data.close_failure = True
+        with pytest.raises(state.ImportControlError, match="cleanup unconfirmed"):
+>           data.boot(monkeypatch)
+
+tests/unit/deploy/test_safebox_proc_metadata.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_safebox_proc_metadata.py:110: in boot
+    self.close(root)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.deploy.test_safebox_proc_metadata.ProcData object at 0x72beed62be30>
+descriptor = 11
+
+    def close(self, descriptor: int) -> None:
+        self.closed.append(descriptor)
+        self._close(descriptor)
+        if self.close_failure and len(self.closed) == 1:
+>           raise OSError("injected DATA close uncertainty")
+E           OSError: injected DATA close uncertainty
+
+tests/unit/deploy/test_safebox_proc_metadata.py:87: OSError
+____ test_public_mapping_never_relaxes_actual_private_root_process_custody _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72beed5f6dd0>
+
+    def test_public_mapping_never_relaxes_actual_private_root_process_custody(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        data = ProcData()
+        data.private_uid = 123
+        with monkeypatch.context() as patch:
+            data.install(patch)
+>           with pytest.raises(state.ImportControlError, match="own process refused"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'own process refused'
+E             Actual message: 'import native proc changed'
+
+tests/unit/deploy/test_safebox_proc_metadata.py:225: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_safebox_proc_metadata.py::test_observed_public_owner_mapping_is_not_a_fixed_root_uid[65534]
+FAILED tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses[sys]
+FAILED tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses[kernel]
+FAILED tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses[random]
+FAILED tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses[boot_id]
+FAILED tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_file_requires_single_native_link[0]
+FAILED tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_file_requires_single_native_link[2]
+FAILED tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value[]
+FAILED tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value[000000000000000000000000000000000000\n]
+FAILED tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value[{}]
+FAILED tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]
+FAILED tests/unit/deploy/test_safebox_proc_metadata.py::test_foreign_filesystem_never_becomes_mapped_kernel_data
+FAILED tests/unit/deploy/test_safebox_proc_metadata.py::test_close_uncertainty_attempts_all_fds_and_never_returns_boot
+FAILED tests/unit/deploy/test_safebox_proc_metadata.py::test_public_mapping_never_relaxes_actual_private_root_process_custody
+14 failed, 13 passed in 0.38s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T23:34:55.376846+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 63484, "steps": {"snapshot": {"exit": 0, "seconds": 32.1, "tail": "{\"files\": 2416, \"directories\": 200, \"skipped\": 0}", "files": 2416, "directories": 200, "skipped": 0}, "install": {"exit": 0, "seconds": 3.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 2.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 14, "passed": 13}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_observed_public_owner_mapping_is_not_a_fixed_root_uid[65534]", "kind": "failed", "fingerprint": "f9ebf8c2f740887176088568f0f81de9d186a35b2b76435f8f4049d73d767db6", "lines": ["E               deploy.router.safebox_state.ImportControlError: import native proc changed"]}, {"id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses[sys]", "kind": "failed", "fingerprint": "a4c8a1b366c5ddf650bea1947eb6b9e4d09b2deee8ae233a2148511d892f8497", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'refused'", "E         Actual message: 'import native proc changed'"]}, {"id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses[kernel]", "kind": "failed", "fingerprint": "a4c8a1b366c5ddf650bea1947eb6b9e4d09b2deee8ae233a2148511d892f8497", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'refused'", "E         Actual message: 'import native proc changed'"]}, {"id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses[random]", "kind": "failed", "fingerprint": "a4c8a1b366c5ddf650bea1947eb6b9e4d09b2deee8ae233a2148511d892f8497", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'refused'", "E         Actual message: 'import native proc changed'"]}, {"id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses[boot_id]", "kind": "failed", "fingerprint": "a4c8a1b366c5ddf650bea1947eb6b9e4d09b2deee8ae233a2148511d892f8497", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'refused'", "E         Actual message: 'import native proc changed'"]}, {"id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_file_requires_single_native_link[0]", "kind": "failed", "fingerprint": "5dc3b3031d3bd25f16697fb80d4f775a75827454d68fb033804e1f2893745cff", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'boot file refused'", "E         Actual message: 'import native proc changed'"]}, {"id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_file_requires_single_native_link[2]", "kind": "failed", "fingerprint": "5dc3b3031d3bd25f16697fb80d4f775a75827454d68fb033804e1f2893745cff", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'boot file refused'", "E         Actual message: 'import native proc changed'"]}, {"id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value[]", "kind": "failed", "fingerprint": "430fed60709931fc530b3368f31d42a844a8445e5488db5e3acebe132aaec192", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'boot identity refused'", "E         Actual message: 'import native proc changed'"]}, {"id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value[000000000000000000000000000000000000\\n]", "kind": "failed", "fingerprint": "430fed60709931fc530b3368f31d42a844a8445e5488db5e3acebe132aaec192", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'boot identity refused'", "E         Actual message: 'import native proc changed'"]}, {"id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value[{}]", "kind": "failed", "fingerprint": "430fed60709931fc530b3368f31d42a844a8445e5488db5e3acebe132aaec192", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'boot identity refused'", "E         Actual message: 'import native proc changed'"]}, {"id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]", "kind": "failed", "fingerprint": "430fed60709931fc530b3368f31d42a844a8445e5488db5e3acebe132aaec192", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'boot identity refused'", "E         Actual message: 'import native proc changed'"]}, {"id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_foreign_filesystem_never_becomes_mapped_kernel_data", "kind": "failed", "fingerprint": "740d27773190952aca37bb631c5d2a2bf3267eb735cc318bda6593df9ce8c589", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'foreign filesystem refused'", "E         Actual message: 'import native proc changed'"]}, {"id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_close_uncertainty_attempts_all_fds_and_never_returns_boot", "kind": "failed", "fingerprint": "567513604574684a14e957e2609d047ffe34627373b02642e16a350858f77aa0", "lines": ["E               deploy.router.safebox_state.ImportControlError: import native proc changed", "E           OSError: injected DATA close uncertainty"]}, {"id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_public_mapping_never_relaxes_actual_private_root_process_custody", "kind": "failed", "fingerprint": "536db9c006299ea022cec5229ae129e5b93e63692a25b7cc79356a09f727105f", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'own process refused'", "E             Actual message: 'import native proc changed'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/deploy/test_safebox_proc_metadata.py::test_observed_public_owner_mapping_is_not_a_fixed_root_uid[65534]
+  - failed: tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses[sys]
+  - failed: tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses[kernel]
+  - failed: tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses[random]
+  - failed: tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses[boot_id]
+  - failed: tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_file_requires_single_native_link[0]
+  - failed: tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_file_requires_single_native_link[2]
+  - failed: tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value[]
+  - failed: tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value[000000000000000000000000000000000000\n]
+  - failed: tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value[{}]
+  - failed: tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]
+  - failed: tests/unit/deploy/test_safebox_proc_metadata.py::test_foreign_filesystem_never_becomes_mapped_kernel_data
+  - failed: tests/unit/deploy/test_safebox_proc_metadata.py::test_close_uncertainty_attempts_all_fds_and_never_returns_boot
+  - failed: tests/unit/deploy/test_safebox_proc_metadata.py::test_public_mapping_never_relaxes_actual_private_root_process_custody
+RED P6-IMPORT-PROC-1413-A: pytest-A: 15 finding(s)

@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+    "--strict",
+    "src/trader/sys/service/runtime_inputs.py",
+    "src/trader/sys/service/execution_bootstrap.py",
+    "src/trader/sys/service/app.py"
+  ],
+  "exit": 1,
+  "stdout": "src\\trader\\sys\\service\\runtime_inputs.py:306: error: \"NativeEntryAdmission\" has no attribute \"bind_startup\"  [attr-defined]\nsrc\\trader\\sys\\service\\runtime_inputs.py:307: error: \"IntentIntake\" has no attribute \"bind_entry_refusal\"  [attr-defined]\nsrc\\trader\\sys\\service\\runtime_inputs.py:307: error: \"NativeEntryAdmission\" has no attribute \"entry_fence\"  [attr-defined]\nFound 3 errors in 1 file (checked 3 source files)\n",
+  "stderr": "",
+  "status": "WIP_EXPECTED_THREE_UPSTREAM_FENCE_API_METHODS_PENDING_NOT_READY",
+  "native_run": false
+}

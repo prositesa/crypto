@@ -1,0 +1,13 @@
+{
+  "format": "p5.registry.shared-endpoint-clarification.v1",
+  "source_pins": {
+    "src/trader/adapters/base/gate_face.py": "a3377a9e645fbf316d97577bb7031651d1d57a388b156e222fe707157e85ec94",
+    "src/trader/adapters/bybit/trade_endpoints.py": "d3b9311c4f3a4845f1c9ccfa642a1eac0325f96c87f0ef04e922e93a0bdce228",
+    "src/trader/adapters/binance/trade_face.py": "2e75e2b129575fb47685df5e7d55b8aae10405f90a5c54c8580a81e39e845766"
+  },
+  "fact": "Bybit validly repeats BY-ORDER-CREATE for ORDER_NEW and ALGO_NEW, and BY-ORDER-CANCEL for ORDER_CANCEL and ALGO_CANCEL. These are distinct six-field builder rows, not malformed duplicate endpoint IDs.",
+  "current_abi": "RegistrySource.row(endpoint_id) is endpoint-oriented. GateFaceCore._same_endpoint compares endpoint_id/segment/method/path, deliberately not Core operation. Binance _registry requires full WriteRow equality and its endpoint IDs are operation-distinct.",
+  "producer_constraint": "Do not reject legitimate shared endpoint IDs merely because multiple original Core operations use them. Preserve all exact Core builder records in build vocabulary. Reject duplicate full row identities or conflicting endpoint method/path/segment/proof, not legitimate operation aliases. Runtime endpoint projection must select a deterministic existing original row for equivalent aliases without inventing an operation or granting capability.",
+  "consumer_constraint": "UID should pin and document the endpoint-oriented equivalence behavior against actual shared GateFaceCore. No protocol/API/source widening is authorized by this audit. If actual desired consumer needs per-operation identity, report its exact path before implementation rather than silently altering the current ABI.",
+  "native_acceptance": false
+}

@@ -1,0 +1,168 @@
+{
+  "status": "RED_OR_UNQUALIFIED",
+  "original_exit": 1,
+  "source_head": "1413a9ee3a0fccd0b281d3901e6826c0bcb50a2b",
+  "caller_sha256": "bd2927488920f6110511d3374ef6ac22703d64f3c6a2cdce4750f256ef061dd8",
+  "runner_sha256": "367ed6085bece8d8a01c89fabc2280d7f437d56a7c3cc57e2dea4b0bf1d05f7b",
+  "expected_cases": 27,
+  "actual_report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 14,
+      "passed": 13
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_observed_public_owner_mapping_is_not_a_fixed_root_uid[65534]",
+        "kind": "failed",
+        "fingerprint": "f9ebf8c2f740887176088568f0f81de9d186a35b2b76435f8f4049d73d767db6",
+        "lines": [
+          "E               deploy.router.safebox_state.ImportControlError: import native proc changed"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses[sys]",
+        "kind": "failed",
+        "fingerprint": "a4c8a1b366c5ddf650bea1947eb6b9e4d09b2deee8ae233a2148511d892f8497",
+        "lines": [
+          "E       AssertionError: Regex pattern did not match.",
+          "E         Expected regex: 'refused'",
+          "E         Actual message: 'import native proc changed'"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses[kernel]",
+        "kind": "failed",
+        "fingerprint": "a4c8a1b366c5ddf650bea1947eb6b9e4d09b2deee8ae233a2148511d892f8497",
+        "lines": [
+          "E       AssertionError: Regex pattern did not match.",
+          "E         Expected regex: 'refused'",
+          "E         Actual message: 'import native proc changed'"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses[random]",
+        "kind": "failed",
+        "fingerprint": "a4c8a1b366c5ddf650bea1947eb6b9e4d09b2deee8ae233a2148511d892f8497",
+        "lines": [
+          "E       AssertionError: Regex pattern did not match.",
+          "E         Expected regex: 'refused'",
+          "E         Actual message: 'import native proc changed'"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_writable_or_wrong_public_mode_refuses[boot_id]",
+        "kind": "failed",
+        "fingerprint": "a4c8a1b366c5ddf650bea1947eb6b9e4d09b2deee8ae233a2148511d892f8497",
+        "lines": [
+          "E       AssertionError: Regex pattern did not match.",
+          "E         Expected regex: 'refused'",
+          "E         Actual message: 'import native proc changed'"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_file_requires_single_native_link[0]",
+        "kind": "failed",
+        "fingerprint": "5dc3b3031d3bd25f16697fb80d4f775a75827454d68fb033804e1f2893745cff",
+        "lines": [
+          "E       AssertionError: Regex pattern did not match.",
+          "E         Expected regex: 'boot file refused'",
+          "E         Actual message: 'import native proc changed'"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_file_requires_single_native_link[2]",
+        "kind": "failed",
+        "fingerprint": "5dc3b3031d3bd25f16697fb80d4f775a75827454d68fb033804e1f2893745cff",
+        "lines": [
+          "E       AssertionError: Regex pattern did not match.",
+          "E         Expected regex: 'boot file refused'",
+          "E         Actual message: 'import native proc changed'"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value[]",
+        "kind": "failed",
+        "fingerprint": "430fed60709931fc530b3368f31d42a844a8445e5488db5e3acebe132aaec192",
+        "lines": [
+          "E       AssertionError: Regex pattern did not match.",
+          "E         Expected regex: 'boot identity refused'",
+          "E         Actual message: 'import native proc changed'"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value[000000000000000000000000000000000000\\n]",
+        "kind": "failed",
+        "fingerprint": "430fed60709931fc530b3368f31d42a844a8445e5488db5e3acebe132aaec192",
+        "lines": [
+          "E       AssertionError: Regex pattern did not match.",
+          "E         Expected regex: 'boot identity refused'",
+          "E         Actual message: 'import native proc changed'"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value[{}]",
+        "kind": "failed",
+        "fingerprint": "430fed60709931fc530b3368f31d42a844a8445e5488db5e3acebe132aaec192",
+        "lines": [
+          "E       AssertionError: Regex pattern did not match.",
+          "E         Expected regex: 'boot identity refused'",
+          "E         Actual message: 'import native proc changed'"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_boot_uuid_requires_exact_bounded_canonical_kernel_value[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+        "kind": "failed",
+        "fingerprint": "430fed60709931fc530b3368f31d42a844a8445e5488db5e3acebe132aaec192",
+        "lines": [
+          "E       AssertionError: Regex pattern did not match.",
+          "E         Expected regex: 'boot identity refused'",
+          "E         Actual message: 'import native proc changed'"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_foreign_filesystem_never_becomes_mapped_kernel_data",
+        "kind": "failed",
+        "fingerprint": "740d27773190952aca37bb631c5d2a2bf3267eb735cc318bda6593df9ce8c589",
+        "lines": [
+          "E       AssertionError: Regex pattern did not match.",
+          "E         Expected regex: 'foreign filesystem refused'",
+          "E         Actual message: 'import native proc changed'"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_close_uncertainty_attempts_all_fds_and_never_returns_boot",
+        "kind": "failed",
+        "fingerprint": "567513604574684a14e957e2609d047ffe34627373b02642e16a350858f77aa0",
+        "lines": [
+          "E               deploy.router.safebox_state.ImportControlError: import native proc changed",
+          "E           OSError: injected DATA close uncertainty"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_safebox_proc_metadata.py::test_public_mapping_never_relaxes_actual_private_root_process_custody",
+        "kind": "failed",
+        "fingerprint": "536db9c006299ea022cec5229ae129e5b93e63692a25b7cc79356a09f727105f",
+        "lines": [
+          "E           AssertionError: Regex pattern did not match.",
+          "E             Expected regex: 'own process refused'",
+          "E             Actual message: 'import native proc changed'"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "after": [],
+  "own_observed_container_images_and_users": {
+    "817dedeb3d18b38dadf0faf29f5932cb67ef8862af03550772b32e6d18b55ed6": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba 0:0"
+  },
+  "monitor_errors": [],
+  "own_remaining_containers": [],
+  "raw_result_sha256": "145130ce7af38b77fca8cf69b9c4bf6fa16336601aba9717f6028c3f55e0440d",
+  "raw_log_sha256": "63048ea34d4e9cb414742d512fb17d5926fdb9986678e609ee4990780042a314",
+  "qualified": false,
+  "native_Root_import_accepted": false,
+  "phase_accepted": false
+}

@@ -1,0 +1,96 @@
+{
+  "status": "SOURCE_PREFLIGHT_PASS_NATIVE_UNRUN",
+  "base": "8f8c14fcbd5e58a0844cb994b52a359176548235",
+  "files": {
+    "src/trader/adapters/binance/recon_reads.py": {
+      "sha256": "1a226c57b3b8ed06b508c69c274ec41b3d2c418f5488f34690bcb820ebad6f29",
+      "modified_old_named_nodes": [
+        "BinanceReconReads",
+        "BinanceReconReads.__init__",
+        "BinanceReconReads._positions",
+        "BinanceReconReads.positions"
+      ],
+      "added_named_nodes": [
+        "BinanceReconReads._position_time",
+        "BinanceReconReads.position_facts",
+        "_PositionReceipt"
+      ]
+    },
+    "src/trader_domain/recon_model.py": {
+      "sha256": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+      "modified_old_named_nodes": [
+        "_project_position"
+      ],
+      "added_named_nodes": [
+        "same_read_position_config"
+      ]
+    },
+    "tests/unit/adapters/binance/test_recon_reads.py": {
+      "sha256": "171848e7bb5481038377adf5375f867b67d251f0167c76d2a3b02300dcf99e9d",
+      "modified_old_named_nodes": [],
+      "added_named_nodes": [
+        "_position_facts_body",
+        "test_new_positions_response_never_borrows_an_earlier_parse",
+        "test_positions_facts_do_not_follow_equal_or_foreign_responses",
+        "test_positions_facts_keep_overlapping_original_responses_separate",
+        "test_positions_facts_never_restore_after_unknown_clock",
+        "test_positions_facts_preserve_same_parse_and_public_v3_unknowns_once",
+        "test_positions_facts_refuse_rebinding_of_the_original_result",
+        "test_positions_facts_use_only_the_original_read_deadline"
+      ]
+    },
+    "tests/unit/recon/test_account_reader.py": {
+      "sha256": "b1416587670935801af6a0b874f5d5d56293fa4e1a6089c31fa6bd555a9696be",
+      "modified_old_named_nodes": [],
+      "added_named_nodes": [
+        "_v3_projection_inputs",
+        "test_same_read_config_helper_cannot_borrow_a_row_from_a_different_read",
+        "test_v3_config_cannot_override_a_known_position_margin_mismatch",
+        "test_v3_projection_never_defaults_or_overrides_unqualified_config",
+        "test_v3_projection_qualifies_absent_margin_only_from_same_read_symbol_config"
+      ]
+    }
+  },
+  "old_tests_exact": {
+    "tests/unit/adapters/binance/test_recon_reads.py": 54,
+    "tests/unit/recon/test_account_reader.py": 6
+  },
+  "new_tests": {
+    "tests/unit/adapters/binance/test_recon_reads.py": [
+      "test_new_positions_response_never_borrows_an_earlier_parse",
+      "test_positions_facts_do_not_follow_equal_or_foreign_responses",
+      "test_positions_facts_keep_overlapping_original_responses_separate",
+      "test_positions_facts_never_restore_after_unknown_clock",
+      "test_positions_facts_preserve_same_parse_and_public_v3_unknowns_once",
+      "test_positions_facts_refuse_rebinding_of_the_original_result",
+      "test_positions_facts_use_only_the_original_read_deadline"
+    ],
+    "tests/unit/recon/test_account_reader.py": [
+      "test_same_read_config_helper_cannot_borrow_a_row_from_a_different_read",
+      "test_v3_config_cannot_override_a_known_position_margin_mismatch",
+      "test_v3_projection_never_defaults_or_overrides_unqualified_config",
+      "test_v3_projection_qualifies_absent_margin_only_from_same_read_symbol_config"
+    ]
+  },
+  "h5_anchors": [
+    {
+      "id": "E9R-R4",
+      "anchor_sha256": "6e597bba9c9893aa151acf343a7c2369bf2c5142eb3ac6f2d7a034c5e619e45f"
+    },
+    {
+      "id": "E9R-R6",
+      "anchor_sha256": "83ee9bda5183ef985804c3e8cf2987dd7ccc6aeec3e72b2afd728de4cb1cf47d"
+    },
+    {
+      "id": "E9R-R7",
+      "anchor_sha256": "925003b4f4aceb17e114cdd11bc1b57d5870caf08066e8cc9229e5fd455b0824"
+    }
+  ],
+  "phase_accepted": false,
+  "selectors": [
+    "tests/unit/adapters/binance/test_recon_reads.py",
+    "tests/unit/recon/test_account_reader.py",
+    "tests/unit/recon/test_decisions.py",
+    "tests/hardening/h5/test_recon_kills.py::test_e9r_r6_a_fill_join_beyond_its_lookup_bound_is_partial_and_sends_no_lookup"
+  ]
+}

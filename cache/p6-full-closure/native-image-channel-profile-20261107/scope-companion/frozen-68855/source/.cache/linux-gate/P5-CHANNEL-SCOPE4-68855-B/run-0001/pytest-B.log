@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach tests/architecture/test_tripwires.py::test_linux_runtime_has_exact_local_network_grants_and_no_other_capability tests/architecture/test_tripwires.py::test_e17_native_channel_grant_names_exact_read_only_unix_context
+....                                                                     [100%]
+4 passed in 97.85s (0:01:37)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T00:22:34.122997+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 90668, "steps": {"snapshot": {"exit": 0, "seconds": 33.1, "tail": "{\"files\": 2206, \"directories\": 201, \"skipped\": 0}", "files": 2206, "directories": 201, "skipped": 0}, "install": {"exit": 0, "seconds": 3.5, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 100.4, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 4}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

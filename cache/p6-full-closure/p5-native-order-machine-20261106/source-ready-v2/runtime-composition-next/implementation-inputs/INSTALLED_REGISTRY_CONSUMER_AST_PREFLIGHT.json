@@ -1,0 +1,37 @@
+{
+  "base": "b75fbcd72",
+  "old_named_nodes_changed": [],
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_sbox_channel.py::test_registry_codec_retains_full_original_rows_and_legitimate_shared_endpoint_aliases",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_sbox_channel.py::test_registry_codec_rejects_malformed_foreign_or_conflicting_metadata",
+      "literal_cases": 9
+    },
+    {
+      "selector": "tests/unit/service/test_sbox_channel.py::test_actual_registry_owner_fresh_reads_pin_once_and_never_adopts_newer_publication",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_sbox_channel.py::test_registry_cancelled_observer_keeps_exact_native_worker_until_close_reaps",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_sbox_channel.py::test_registry_codec_does_not_coerce_proof_hash_or_row_fields",
+      "literal_cases": 5
+    }
+  ],
+  "literal_case_total": 17,
+  "reserved_request": [],
+  "native_cases": "UNRUN",
+  "host_codec_receipts": "DATA ONLY",
+  "fixed_reader_guards": "Original policy helper unchanged; new fixed registry sibling preserves kernel custody and independent cleanup, logical refusal returns unavailable only after successful FD cleanup",
+  "hashes": {
+    "src/trader/sys/service/sbox_channel.py": "4e07367ecad054b7342d59e3e065922352fb74854fe746ea65d70ae958a1bc9d",
+    "tests/unit/service/test_sbox_channel.py": "2fb961df698179b66009d7162bdc1674415144621c3dd0bbb58bbf4c550dcebc",
+    "src/trader/sys/service/runtime_inputs.py": "1fcae4f450ca6b075c888fa3808317a7d8516e2d441b71960cc65185c3e9009a",
+    "src/trader/sys/service/execution_bootstrap.py": "8f8bc39f97cf137aa49133851bbbe2d21c3360cc1695820027ce5a6828143f58"
+  }
+}

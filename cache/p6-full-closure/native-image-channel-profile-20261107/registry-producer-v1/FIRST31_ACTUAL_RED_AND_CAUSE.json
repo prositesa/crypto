@@ -1,0 +1,40 @@
+{
+  "source_head": "52b10f39b0ae8021e8489f674fdd49141f39dec3",
+  "actual_outcomes": {
+    "failed": 21,
+    "passed": 10
+  },
+  "raw_log_sha256": "87236e394366dcadb247b642a47d37fb6f4bc9deea7e633981e88e7460d19e8a",
+  "result_sha256": "3337478fef8afd8b115a940217d09ac30b0e8476593c7c3505dedf70b466518f",
+  "source_after": [],
+  "archive_sha256": "87117006bc03321c24fea8eafaa50e6cd62e897b1ffbe51c9108a08237e7f6c0",
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "failed_ids": [
+    "tests/unit/deploy/test_image_registry_metadata.py::test_real_core_vocabulary_keeps_all_six_fields_sources_and_shared_bybit_aliases",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_allowlist_parser_projects_real_rows_and_original_json_hashes",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[path]",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[segment]",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[missing]",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[alias-conflict]",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[bool-int]",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[extra]",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[duplicate]",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[alias]",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[newline]",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_publication_and_conditional_retirement_keep_all_original_rows",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[inode]",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[bytes]",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[hardlink]",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[symlink]",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[mode]",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[valid]",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[oversize]",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[nonzero]",
+    "tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[malformed]"
+  ],
+  "root_cause": "Closed Core literal decoder rejects actual original Binance five positional plus literal algo_params_verified=False keyword at94/102. Both original rows and false proof remain unchanged.",
+  "passed_evidence_limit": "Five malformed-builder negative cases reached this earlier Binance refusal, not their intended damaged Bybit input. Preserve raw10 passes but do not qualify those five target witnesses. Other five controls are unaffected.",
+  "next_scope": "Fix only exact existing literal keyword representation, add explicit keyword/duplicate/dynamic syntax fences, then rerun failed21 plus concretely affected five target controls and genuinely new syntax cases; no other passing replay.",
+  "phase_accepted": false
+}

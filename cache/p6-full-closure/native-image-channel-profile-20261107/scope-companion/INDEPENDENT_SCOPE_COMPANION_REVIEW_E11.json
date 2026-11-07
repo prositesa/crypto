@@ -1,0 +1,36 @@
+{
+  "format": "p5.native-channel.scope-independent-review.v1",
+  "reviewer": "E11 nonauthor",
+  "reviewed_head": "688551d9d660cd3e423a9e6c5fb2378e7126cfac",
+  "result": "CLOSED0_SOURCE_BOUNDED",
+  "findings": [],
+  "before_after_pins": {
+    "tests/architecture/rules/scope.py": "2ca447c3e40296166c32a28083c46b408ca428fe0d14f195957eee8fc995ab6e",
+    "tests/architecture/test_tripwires.py": "fb1239cac0b47a7cf699bd723d01e6ab3108387925b66520fd81461093765d16",
+    "src/trader/sys/service/sbox_channel.py": "896bce80e1234007ab2e56577e02574d8019af338c6d52cb652423085004adcc"
+  },
+  "original_source_ready_sha256": "fc6951ba727c25909adce0a33ed3aa4c75f5678f77c61fa81750f34c0030b32b",
+  "plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "primary_lines": {
+      "2160": "- **Requests are structured.** Core builds every write and every signed read as a WriteRequest {venue, segment, endpoint_id, params, client_id, intent_id, envelope}, never as a URL, a query or bytes. sbox builds the canonical bytes from its row schema, signs exactly those and sends them itself. Signed reads are GET-only: gate.read never builds a WRITE row and takes no method from the caller.",
+      "2181": "- **Signed reads:** gate.read, one call, returning status, rate headers and body; costed by the gate's IP-weight lanes (G18).",
+      "2182": "- **User streams:** the private streams of all four venues, the Binance user stream included, are opened, authenticated and subscribed by sbox, and core reads their inbound frames through stream.attach. sbox sends no frame other than its own login, subscribe, ping and listenKey keepalive. Core never holds a listenKey."
+    }
+  },
+  "verified": [
+    "Exactly two RUNTIME_GRANTS additions, both exact file/rule/finding match.",
+    "All original scanner class/function ASTs are exact; no import/package/PINNED or rule relaxation.",
+    "Original three runtime server rows and restricted-grant assertions remain. Only the required two rows and distinct document provenance are added to the exact table.",
+    "New context oracle pins one unaliased socket import, only SOL_SOCKET/SO_PEERCRED attribute uses, one exact asyncio Unix opener, and a unique fixed /run/trader-sbox/sbox.sock assignment.",
+    "Actual consumer rejects other purposes; channel DATA does not approve slot, consent, signing, write endpoints, readiness or LIVE."
+  ],
+  "classification": "Explicit narrow SCOPE-NET permission widening for native local peer metadata and read/stream transport only. No gate waiver.",
+  "native_receipts_reviewed": false,
+  "remaining": [
+    "Actual affected architecture source-bound result.",
+    "Current full gate, actual IMAGE policy custody, runtime composition and verified integration/merge."
+  ],
+  "phase_accepted": false
+}

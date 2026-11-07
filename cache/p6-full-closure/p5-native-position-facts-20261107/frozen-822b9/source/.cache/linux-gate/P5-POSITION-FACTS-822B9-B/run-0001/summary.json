@@ -1,0 +1,176 @@
+{
+ "label": "P5-POSITION-FACTS-822B9-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/recon/test_account_reader.py::test_v3_projection_qualifies_absent_margin_only_from_same_read_symbol_config",
+  "failed: tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[missing]",
+  "failed: tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[incomplete]",
+  "failed: tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[duplicate]",
+  "failed: tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[other-key]",
+  "failed: tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[unknown-margin]",
+  "failed: tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[missing-leverage]",
+  "failed: tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[known-leverage]",
+  "failed: tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[supplement]",
+  "failed: tests/unit/recon/test_account_reader.py::test_v3_config_cannot_override_a_known_position_margin_mismatch",
+  "failed: tests/unit/recon/test_account_reader.py::test_same_read_config_helper_cannot_borrow_a_row_from_a_different_read"
+ ],
+ "started_utc": "2026-11-07T01:34:32.175267+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 145724,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 37.7,
+   "tail": "{\"files\": 2206, \"directories\": 201, \"skipped\": 0}",
+   "files": 2206,
+   "directories": 201,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 9.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 11,
+     "passed": 110
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_v3_projection_qualifies_absent_margin_only_from_same_read_symbol_config",
+      "kind": "failed",
+      "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[missing]",
+      "kind": "failed",
+      "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[incomplete]",
+      "kind": "failed",
+      "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[duplicate]",
+      "kind": "failed",
+      "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[other-key]",
+      "kind": "failed",
+      "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[unknown-margin]",
+      "kind": "failed",
+      "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[missing-leverage]",
+      "kind": "failed",
+      "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[known-leverage]",
+      "kind": "failed",
+      "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config[supplement]",
+      "kind": "failed",
+      "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_v3_config_cannot_override_a_known_position_margin_mismatch",
+      "kind": "failed",
+      "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_same_read_config_helper_cannot_borrow_a_row_from_a_different_read",
+      "kind": "failed",
+      "fingerprint": "9ec091d8f73d047727f16c498149c6c4b563dec309d4a44b45c93f77fb8d7302",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+  "status": "SUPPLEMENTAL_CLAIM_BEFORE_ANY_SOURCE_EDIT",
+  "initial_main_claim": "be2520b0a",
+  "initial_branch_claim_failure": "Summary heading differs on older dependency branch. Original branch source stayed untouched; fixed by explicit known English heading, not an invented missing section.",
+  "owner": "Root01a187fc / P6 independent review / win-naji",
+  "files": [
+    "src/trader/adapters/binance/recon_reads.py",
+    "tests/unit/adapters/binance/test_recon_reads.py",
+    "src/trader_domain/recon_model.py",
+    "tests/unit/recon/test_account_reader.py"
+  ],
+  "additional_pins": {
+    "src/trader_domain/recon_model.py": "6348bc1a89c9577fba48a7613325ec1ad712cf5c20859c27066e75d825298b77",
+    "tests/unit/recon/test_account_reader.py": "78808b1a1280fe1649cf93734ae5e596e85cd9a76edce43974e13a628f9df8cc"
+  },
+  "concrete_additional_frontier": "Original USD-M V3 positions omit margin_type/leverage. Preserve VenuePosition.UNKNOWN; pure build_account_state currently compares known HeldPosition to UNKNOWN unconditionally. Native same-pass accepted SYMBOL_CONFIG already exists in ReadSet.configs and may qualify this input, not a default/template.",
+  "bounded_domain_rule": "Only proven Binance USD_M UNKNOWN margin joins exactly one accepted complete same-ReadSet SYMBOL_CONFIG with exact scope/key and known native margin/leverage. Absent/foreign/duplicate/incomplete/conflicting input refuses. Known position mismatches and all other venues remain strict. Original models/wire/fields/Store/financial/adoption/Guard authority unchanged.",
+  "method": "No old function move/rename/split; minimal original condition-input qualification plus new helper. Preserve all old test ASTs and rejection controls; new native/delta evidence and integrated review required.",
+  "coordination": "UID confirmed exact model/test path and no edits; P6 retains Recon actual capture/readset/source ownership. Root supplement alone is NOT a complete projection. Same existing PR134 continuation, no extra PR/memory.",
+  "phase_accepted": false
+}

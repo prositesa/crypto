@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_entry_admission.py::test_same_native_startup_fence_denies_unstarted_and_revoked_before_any_preparation tests/unit/ctl/test_clock_service.py::test_durable_clock_restores_actual_existing_store_and_measures_fresh_source
+..                                                                       [100%]
+2 passed in 8.18s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T00:36:08.798096+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 172848, "steps": {"snapshot": {"exit": 0, "seconds": 33.7, "tail": "{\"files\": 2206, \"directories\": 201, \"skipped\": 0}", "files": 2206, "directories": 201, "skipped": 0}, "install": {"exit": 0, "seconds": 3.8, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 11.5, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P5-RECON-CALLBACK2-9B75-X86: pytest-A

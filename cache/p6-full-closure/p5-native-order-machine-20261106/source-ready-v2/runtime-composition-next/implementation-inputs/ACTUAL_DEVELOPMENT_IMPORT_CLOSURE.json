@@ -1,0 +1,12 @@
+{
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs\\src",
+  "native_acceptance": false,
+  "results": [
+    {
+      "name": "trader.config.native_runtime",
+      "passed": false,
+      "class": "ModuleNotFoundError",
+      "traceback": "Traceback (most recent call last):\n  File \"<stdin>\", line 7, in <module>\n  File \"C:\\Python314\\Lib\\importlib\\__init__.py\", line 88, in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 1406, in _gcd_import\n  File \"<frozen importlib._bootstrap>\", line 1371, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1342, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 938, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 759, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 491, in _call_with_frames_removed\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs\\src\\trader\\config\\native_runtime.py\", line 18, in <module>\n    from trader.store.repos.configuration import (\n    ...<2 lines>...\n    )\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs\\src\\trader\\store\\__init__.py\", line 14, in <module>\n    from trader.store.connection import (\n    ...<7 lines>...\n    )\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs\\src\\trader\\store\\connection.py\", line 47, in <module>\n    from trader.store.writer_lock import LockAcquisition, WriterLock\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs\\src\\trader\\store\\writer_lock.py\", line 68, in <module>\n    import fcntl\nModuleNotFoundError: No module named 'fcntl'\n"
+    }
+  ]
+}

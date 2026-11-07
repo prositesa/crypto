@@ -1,0 +1,51 @@
+diff --git a/deploy/router/supervisor_image.py b/deploy/router/supervisor_image.py
+index fb157851c..69620e450 100644
+--- a/deploy/router/supervisor_image.py
++++ b/deploy/router/supervisor_image.py
+@@ -2426,6 +2426,7 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
+     handles: list[kernel_types.SafeDirectory] = []
+     instance: kernel_types.Supervisor | None = None
+     channel: _ImageChannelPolicy | None = None
++    channel_failure: BaseException | None = None
+     try:
+         run, sink, state, heartbeat, maintenance = _vps_directory_inputs(k, handles, keys)
+         argv = _ssh_argv(strict_modes_no=strict_modes_no)
+@@ -2471,9 +2472,20 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
+             try:
+                 channel = _ImageChannelPolicy(k)
+                 channel.publish()
+-            except (OSError, ImageError, k.SupervisorError):
++            except (OSError, ImageError, k.SupervisorError) as error:
++                channel_failure = error
+                 maintenance = True
+-                sys.stdout.write('{"event":"image","state":"CHANNEL_POLICY_HELD"}\n')
++                # Keep the actual cause for retirement; emit type only, never input/path/message.
++                sys.stdout.write(
++                    json.dumps(
++                        {
++                            "event": "image",
++                            "state": "CHANNEL_POLICY_HELD",
++                            "error_type": type(error).__name__,
++                        }
++                    )
++                    + "\n"
++                )
+                 sys.stdout.flush()
+         instance = _vps_supervisor(
+             k,
+@@ -2503,9 +2515,14 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
+                 try:
+                     channel.close()
+                 except BaseException as cleanup:
++                    failures = [cleanup]
+                     if original is not None:
++                        failures.insert(0, original)
++                    if channel_failure is not None and channel_failure is not original:
++                        failures.insert(0, channel_failure)
++                    if len(failures) > 1:
+                         raise BaseExceptionGroup(
+-                            "supervisor and channel retirement failures", [original, cleanup]
++                            "supervisor and channel retirement failures", failures
+                         ) from None
+                     raise
+ 

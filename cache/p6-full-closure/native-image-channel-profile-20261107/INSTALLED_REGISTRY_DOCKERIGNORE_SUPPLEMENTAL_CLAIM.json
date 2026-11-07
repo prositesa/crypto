@@ -1,0 +1,11 @@
+{
+  "status": "SEVENTH_EXACT_FILE_SUPPLEMENTAL_CLAIM_BEFORE_EDIT",
+  "owner": "E11 author / Root reviewer / win-naji",
+  "file": "deploy/router/.dockerignore",
+  "original_sha256": "5db703916bd6afa6b9c2fdc865b4428adeb63a0d14afa669b5205015f8b19187",
+  "same_goal": "Actual buildable installed registry/Role IMAGE context on existing PR131; original six-file contract remains",
+  "finding": "Deny-all Docker context currently omits the generated registry metadata leaf and existing fixed SafeBox bootstrap wheel/source.json COPY inputs. Dockerfile COPY alone cannot make the actual context buildable.",
+  "scope": "Only exact fixed generated core-builder-subsets.json and actual existing bootstrap parent directory + exact bootstrap wheel/source.json leaves. Preserve deny-all and all original allows; no broad source/secret/cache/profile wildcard, credentials or unrelated path. No payload rebuild or native acceptance by claim.",
+  "checks": "Actual source/context/COPY reachability, fixed Dockerignore inclusion/exclusion controls, exact retained payload/lock/census/source checks and final required real image build/native gates remain. Claim on source branch before edits.",
+  "phase_accepted": false
+}

@@ -1,0 +1,86 @@
+{
+  "status": "ROOT_ENGINEERING_ACK_AND_EXACT_SUPPLEMENTAL_CLAIM_BEFORE_SOURCE",
+  "goal": "Actual installed registry metadata producer consumed by E17 keyless faces; continue existing PR131/134 goals, no new PR/memory",
+  "effective_plan": {
+    "P5": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "SI": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "clauses": "P5 AM5 2187/2192/2248/2250; SI4/SI5, SI9 installed IMAGE ownership; no current signed-slot authority transfer"
+  },
+  "publisher": {
+    "owner": "E11 author / Root integrated reviewer / win-naji",
+    "branch": "codex/p6-sbox-role-bootstrap",
+    "base": "fd0eccbcca790b494bd84fc5d603c508197f7b8a",
+    "files": [
+      "scripts/deploy/build_image_context.py",
+      "deploy/router/Dockerfile",
+      "deploy/router/supervisor_image.py",
+      "tests/unit/deploy/test_image_context.py",
+      "tests/unit/deploy/test_image_channel_profile.py",
+      "tests/unit/deploy/test_image_registry_metadata.py"
+    ],
+    "new_file_only": "tests/unit/deploy/test_image_registry_metadata.py"
+  },
+  "consumer": {
+    "owner": "UID / uid_peer_causal_repair / win-naji",
+    "files": [
+      "src/trader/sys/service/sbox_channel.py",
+      "tests/unit/service/test_sbox_channel.py"
+    ],
+    "existing_consumption": "src/trader/sys/service/execution_bootstrap.py; already UID-owned"
+  },
+  "frozen_runtime_contract": {
+    "path": "/run/trader-sbox-channel/registry.json",
+    "directory": "Root0:core1001 mode0750, same existing held nonblocking Root policy lock",
+    "file": "Root0:core1001 mode0440, regular single-link, anchored held/named exact bytes, atomic file+parent fsync, conditional own-inode withdrawal, all independent resources retired",
+    "outer_fields": [
+      "format",
+      "registries"
+    ],
+    "format": "trader.sbox-registry-metadata.v1",
+    "registry_fields": [
+      "venue",
+      "source_sha256",
+      "rows"
+    ],
+    "venues": [
+      "BINANCE",
+      "BYBIT",
+      "OKX"
+    ],
+    "rows": [
+      "endpoint_id",
+      "segment",
+      "operation",
+      "method",
+      "path",
+      "algo_params_verified"
+    ],
+    "encoding": "canonical JSON UTF-8 plus exactly one LF; strict original enum/type/null/bool/hash/duplicate semantics",
+    "source_sha256": "Exact installed original authoritative AllowList JSON bytes; never reserialized bytes",
+    "alias_rule": "Preserve every original six-field Core row in original deterministic table order. Legitimate repeated Bybit endpoint IDs with distinct original operations are not duplicate records; endpoint projection chooses deterministic equivalent original record only when method/path/segment/proof agree. Conflicts, duplicate full records and ambiguous rows refuse. Binance original full-row check remains unchanged."
+  },
+  "build_artifact": {
+    "path": "core-builder-subsets.json",
+    "format": "trader.core-builder-subsets.v1",
+    "fields": [
+      "format",
+      "sources",
+      "registries"
+    ],
+    "sources": "Exact three fixed original Core trade_endpoints.py source SHA256 values from the verified frozen source map; no imports/eval of caller code",
+    "registries": "Three fixed venue records, each {venue,rows}; exact original six native Core WriteRow fields/enum values, deterministic original row order. No capability/proof promotion.",
+    "installed_validation": "Reuse whole actual _sbox_program source census. Original installed SafeBox AllowList parser validates whole authoritative tables; actual original supported/enabled/static-licensed non-guard-only WRITE rows must match Core subset endpoint/method/path/segment. Runtime LiveLock/slot/account licensing remains separate. Exact installed artifact custody and context manifest bind the metadata to IMAGE; no new approval flag."
+  },
+  "fixed_probe_engineering_ack": {
+    "existing_budget": "Reuse existing IMAGE PROBE_SECONDS=60, no increase/new effect budget or renewal",
+    "executable": "Only fixed /opt/sbox-bootstrap/venv/bin/python -I -B with immutable reviewed pure metadata code, no caller arguments/path/commands",
+    "identity": "Use existing ServiceSpec sbox UID1010/GID1010, clear groups/caps, NNP, original resource guard; clean spec environment, stdin DEVNULL, close all inherited descriptors, no FD3/key/listener/credential/environment donor",
+    "lifetime": "One retained original owned subprocess, actual terminal/reap required before publication and before borrowed resource disposal; timeout/exception/cancel must retire the owned process. No retry/second constructor or generic Root child API. Fixed verified parser/probe has no child-spawn/network/vault/init effects.",
+    "output": "Public closed canonical metadata only, bounded with existing MAX_META before emitting/accepting; malformed/nonzero/oversize/unknown result holds existing SSH maintenance before ONE supervisor constructor. No stderr/input/path leakage."
+  },
+  "unchanged": "Original read policy exact8 fields, software_live_lock/license, native peer enforcement, actual SafeBox allowlist/Guard/slot, all product budgets. No key/Root-init/slot/GO-LIVE or private exchange action authority from metadata.",
+  "checks": "Preserve old failures; no replay GREEN unless changed dependency affects it. Actual new source/context/census/parser projection, aliases/conflicts/disabled/guard-only/null-bool-proof preservation, protected file tamper/foreign/newer/cleanup and actual consumed reader controls. H1-H5 before any old product function move/split; current full gates/integrated review and genuine native purpose remain required.",
+  "scope_release": "Root releases ONLY whole test_image_context.py to E11 for this actual build-context companion, preserving all original COPY/wheel/source/root/census assertions; no other Root/Claude paths change.",
+  "phase_accepted": false,
+  "deployment_released": false
+}

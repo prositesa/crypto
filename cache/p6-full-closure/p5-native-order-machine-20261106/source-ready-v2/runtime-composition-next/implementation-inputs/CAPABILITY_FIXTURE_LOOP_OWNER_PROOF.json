@@ -1,0 +1,16 @@
+{
+  "source_issue": "P6 found actual handoff_rig performs asyncio.run(probe_once), so entering it within async helper would fail before target. All new cases UNRUN; no test RED occurred.",
+  "remedy": "Each synchronous test now enters real HandoffRig before asyncio.run; async helper borrows exactly that retained rig. Real probe and all old assertions unchanged.",
+  "old_assert_nodes_exact_by_source_order": [
+    "_native_parts",
+    "_publish_data",
+    "test_same_native_graph_preserves_unproven_capabilities",
+    "test_native_capabilities_refuse_expired_stale_or_foreign_observation",
+    "test_native_capabilities_refuse_closed_registry_and_foreign_hub",
+    "test_coin_segment_does_not_borrow_usd_algo_declaration"
+  ],
+  "all_new_tests_native_status": "UNRUN",
+  "cases": 8,
+  "original_failed_format_receipt": "POST_METADATA_AWAIT_FRESHNESS_CHECKS.json",
+  "no_guards_or_oracles_relaxed": true
+}

@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/recon/test_account_reader.py::test_v3_projection_qualifies_absent_margin_only_from_same_read_symbol_config tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config tests/unit/recon/test_account_reader.py::test_v3_config_cannot_override_a_known_position_margin_mismatch tests/unit/recon/test_account_reader.py::test_same_read_config_helper_cannot_borrow_a_row_from_a_different_read
+...........                                                              [100%]
+11 passed in 5.45s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T01:40:12.034528+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 140148, "steps": {"snapshot": {"exit": 0, "seconds": 36.5, "tail": "{\"files\": 2206, \"directories\": 201, \"skipped\": 0}", "files": 2206, "directories": 201, "skipped": 0}, "install": {"exit": 0, "seconds": 4.0, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 9.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 11}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P5-POSITION-FAILED11-8F311-B: pytest-B

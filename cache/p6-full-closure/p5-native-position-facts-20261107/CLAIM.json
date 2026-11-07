@@ -1,0 +1,21 @@
+{
+  "status": "CLAIM_BEFORE_SOURCE",
+  "owner": "Root01a187fc author / P6 independent reviewer / win-naji",
+  "branch": "codex/p5-native-position-facts",
+  "base": "8f8c14fcbd5e58a0844cb994b52a359176548235",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-position-facts",
+  "files": [
+    "src/trader/adapters/binance/recon_reads.py",
+    "tests/unit/adapters/binance/test_recon_reads.py"
+  ],
+  "pins": {
+    "src/trader/adapters/binance/recon_reads.py": "4c2027b6d6df738760899a509648657e3edc8a5bff8cbf38f9cc7f623ceb35c7",
+    "tests/unit/adapters/binance/test_recon_reads.py": "9d3a2b08f014428507eb6580c0d48048d3896ec398e7759e2773bbd097a03d57"
+  },
+  "effective_scope": "P5 E8/4.5/7.1/7.3 and AM5 signed gate.read, E13 actual same-pass projection, MV21 actual account reader. Original plan hash a370c679; no new RPC/wire/read/effect deadline or account cache.",
+  "finding": "Original full parsed Binance Position includes isolated_wallet but _venue_position drops it. VenueBalance.unrealized_pnl is cross-only, never total isolated+cross. Native account projection must reuse real same-read facts rather than donate a saved account/zero/FX/midnight.",
+  "contract": "position_facts(exact own returned positions VenueResult) -> original parsed tuple[Position,...] or None, consume once within original caller read deadline. Recon captures immediately before any await/combine/clone into private per-pass opaque projection receipt, then binds same native ReadSet/current task/Store/Clock. No arbitrary ReadSet/value-equality donor; original VenuePosition/wire unchanged.",
+  "coordination": "P6 explicitly confirmed no source edits/lease in these files; P6 owns Recon _Collected/capture_positions seam, UID owns native account projection. Root source lease disjoint; same PR134 continuation, no new PR/memory.",
+  "checks": "Preserve original parser/mapping/public result behavior and existing tests. Real native/gate-response receipt identity, foreign/equal result, expired/clock reversal, failure/filter/overlap/consume/unknown values controls; original affected architecture and current native checks/review required.",
+  "phase_accepted": false
+}

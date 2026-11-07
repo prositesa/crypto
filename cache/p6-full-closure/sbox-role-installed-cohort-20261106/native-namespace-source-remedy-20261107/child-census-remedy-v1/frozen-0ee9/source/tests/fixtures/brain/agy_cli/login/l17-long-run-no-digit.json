@@ -1,0 +1,23 @@
+{
+ "scenario": "L17",
+ "provider": "agy_cli",
+ "title": "a 50-character run of letters only",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B6 (sign-in refusals, M61, M68); P78-2 design note, task T2",
+ "derivation": "lower and upper case but no digit: not token-shaped",
+ "input": {
+  "pty_lines": [
+   "Code: aBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaB"
+  ],
+  "slots": []
+ },
+ "expect": {
+  "url_ok": false,
+  "refusal": null,
+  "refused_host": null,
+  "paste_prompt": false,
+  "password_prompt": false,
+  "token_shaped": false,
+  "success": false
+ }
+}

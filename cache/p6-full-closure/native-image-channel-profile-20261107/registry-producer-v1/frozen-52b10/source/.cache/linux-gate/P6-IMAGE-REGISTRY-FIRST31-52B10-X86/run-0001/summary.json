@@ -1,0 +1,233 @@
+{
+ "label": "P6-IMAGE-REGISTRY-FIRST31-52B10-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_real_core_vocabulary_keeps_all_six_fields_sources_and_shared_bybit_aliases",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_allowlist_parser_projects_real_rows_and_original_json_hashes",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[path]",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[segment]",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[missing]",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[alias-conflict]",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[bool-int]",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[extra]",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[duplicate]",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[alias]",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[newline]",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_publication_and_conditional_retirement_keep_all_original_rows",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[inode]",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[bytes]",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[hardlink]",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[symlink]",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[mode]",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[valid]",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[oversize]",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[nonzero]",
+  "failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[malformed]"
+ ],
+ "started_utc": "2026-11-07T01:21:38.007294+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 68856,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 35.3,
+   "tail": "{\"files\": 2412, \"directories\": 200, \"skipped\": 0}",
+   "files": 2412,
+   "directories": 200,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 3.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 21,
+     "passed": 10
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_real_core_vocabulary_keeps_all_six_fields_sources_and_shared_bybit_aliases",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_allowlist_parser_projects_real_rows_and_original_json_hashes",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[path]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[segment]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[missing]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[alias-conflict]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[bool-int]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[extra]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[duplicate]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[alias]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[newline]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_publication_and_conditional_retirement_keep_all_original_rows",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[inode]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[bytes]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[hardlink]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[symlink]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[mode]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[valid]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[oversize]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[nonzero]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[malformed]",
+      "kind": "failed",
+      "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e",
+      "lines": [
+       "E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

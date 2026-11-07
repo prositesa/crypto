@@ -1,0 +1,82 @@
+{
+  "head": "8f3113c601f900576d7bdb574dc35f175ff2b556",
+  "archive_sha256": "a5f3f5eda504c38859a07c0a2a971a2e14b274a55569dd981e38876942603de8",
+  "file_count": 2206,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-POSITION-FAILED11-8F311-B",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/recon/test_account_reader.py::test_v3_projection_qualifies_absent_margin_only_from_same_read_symbol_config",
+    "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config",
+    "tests/unit/recon/test_account_reader.py::test_v3_config_cannot_override_a_known_position_margin_mismatch",
+    "tests/unit/recon/test_account_reader.py::test_same_read_config_helper_cannot_borrow_a_row_from_a_different_read"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-position-facts-20261107\\failed11-remedy\\frozen-8f311\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-POSITION-FAILED11-8F311-B",
+    "--",
+    "tests/unit/recon/test_account_reader.py::test_v3_projection_qualifies_absent_margin_only_from_same_read_symbol_config",
+    "tests/unit/recon/test_account_reader.py::test_v3_projection_never_defaults_or_overrides_unqualified_config",
+    "tests/unit/recon/test_account_reader.py::test_v3_config_cannot_override_a_known_position_margin_mismatch",
+    "tests/unit/recon/test_account_reader.py::test_same_read_config_helper_cannot_borrow_a_row_from_a_different_read"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 57.96583430003375,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-POSITION-FAILED11-8F311-B",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-07T01:40:12.034528+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 140148,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 36.5,
+        "tail": "{\"files\": 2206, \"directories\": 201, \"skipped\": 0}",
+        "files": 2206,
+        "directories": 201,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 9.1,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 11
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "4ab3257bd418bc6b189b4e99b9d5cae623a2e46b4c40dcccc114c006f9386383"
+}

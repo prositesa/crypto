@@ -1,0 +1,113 @@
+{
+  "status": "INTEGRATED_TECHNICAL_PROPOSAL_ONLY_NEW_AGGREGATION_SOURCE_HELD",
+  "head": "473c339ae264ecdeb2cc0fa1dc84aa4d653ebcdc",
+  "effective_P5_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "source_pins": {
+    "src/trader/sys/service/app.py": "c9db4fca200e9aeb9cd3cb85634ca2751f739a8712b795705dfb8a80c7f55d3f",
+    "src/trader/sys/service/execution_bootstrap.py": "8f8bc39f97cf137aa49133851bbbe2d21c3360cc1695820027ce5a6828143f58",
+    "src/trader/sys/service/runtime_inputs.py": "25c8dcc0aa4bc91600dbd70b3f75b8b71ec7c9d8b62eef56288daeda0ef8f81f",
+    "src/trader/sys/service/oms_runtime.py": "2d01b359d5a0dfd1246414b7b1db4c1ba3cb4c5deaafb8ce5a555cc67686b24c",
+    "src/trader/sys/service/order_records.py": "29508318c631a0bf3f2166c6946df085b1062938112b8445042966eec92f8d2b",
+    "src/trader/store/repos/order_machine.py": "99c80130ba6bddb7b37ebaae39c7aab7dcdf3a2f6e97ad529d8a8e1673892b31",
+    "src/trader/store/repos/risk_publication.py": "025f128233c74decde06031454d6c48204a36fa955383915e3a671197c41fd70",
+    "src/trader/risk/durable_repository.py": "d9dc356066ad209a8ce01a1216414ec816084009bb315cf17fe19da1d444a73b",
+    "src/trader/sys/venues/registry.py": "82a34f6da3fb1ae12702aac6ce53687823a41b1bf5a5c4b0489a07f12ad9f1f4",
+    "src/trader/sys/venues/start.py": "560d01cc8ddf5353b7302b1b01ddadb2cdf754b6a38219126968b39255ac7ff1",
+    "src/trader/sys/service/recon_runtime.py": "d41801a27fd56df3f5ade91769895c79befd97fd7217b997ab6a19e1198a389b",
+    "src/trader/recon/recovery.py": "646b7928f8aa2c30792e2f7734595b9569270f34ab3e6852a67d7856983ff9c6",
+    "src/trader/adapters/paper/venue.py": "22120e94784d4e7f5bd06dc738350be873ce529aaed729de628f2e408d832345",
+    "src/trader/store/repos/paper.py": "ae8da822b3cbc38a890cee00a5cb64c3e04970aaf5a7c21d436a950abe2c1a67",
+    "src/trader/admin/ctl/virtual_account.py": "d05cd1b913922e8d3618f3c5c1af0f57fe2e4a8a1df816ce1761f5ca6a20f1f1"
+  },
+  "current_real_defects": [
+    "ProductionExecutionBootstrap.open_inputs calls RuntimeInputs.execution_inputs without scope or writes, so the consumed default always refuses. Implementing individual source classes has not closed this defect.",
+    "ExecutionInputs.bind and AsyncOmsRuntime.bind_engine accept exactly one actual ExecEngine, while faces and planning facts are book/segment scoped.",
+    "RiskPublicationRepository binds one canonical machine per Writer, and OrderMachineRepository binds one reader/token/slot. Independent NativeOrderRecords constructors per lane cannot work and must not replace that binding.",
+    "ExecEngine.resume currently scans all journal keys; per-lane recovery must partition by actual persisted scope before O2/claim/send, preserving unknown/unregistered obligations.",
+    "DurableRiskRepository accepts LIVE only. It is not the PAPER/SIM producer, and no production PaperVenue constructor was found in the current source. This is an explicit remaining book-composition input, not permission to relabel LIVE."
+  ],
+  "shared_design_with_P6": {
+    "physical_root": "ONE actual AsyncOmsRuntime/OmsRuntime/FinancialOwner and ONE canonical NativeOrderRecords/OrderMachineRepository/reader token/sign slot per physical LIVE Store. No duplicate registered machine or legacy PRIMARY fallback.",
+    "logical_lanes": "Finite immutable registry of separate actual ExecEngine, face, NativeMarketPlans/venue-specific original plans, Guard, Recon, desk and account objects keyed by exact book+segment. Shared native records root retains the complete per-engine face/source association; it is not a fabricated Engine mux/subclass.",
+    "ownership_selection": "Original enter_primary/enter_system records the exact real Engine and Task. Off-loop callbacks carry that original actor explicitly, and validate it against persisted request/record scope plus the captured lane. No current-engine global, ContextVar, user route flag, string type facade or caller-selected token.",
+    "native_checks": "Original actual Engine/type/Store/Clock/admission/intake fence and native financial/Writer checks stay. The same native root receives exact request/record/plan origin in existing TX1. The shared sign queue remains original owned native observation, not a new permission channel.",
+    "legacy_compatibility": "Keep explicit singleton ExecutionInputs/custom ports behavior; aggregate construction must be a concrete consumed default path validated by the same native owner, not a generic Protocol adapter or unused optional API."
+  },
+  "one_startup_contract": [
+    "App creates and owns one original preflight/startup job before first await. Existing report_wait bounds observation only. Claude public startup_call performs complete same-Writer restoration off-loop; no private owner shortcut, nested finite timeout or second constructor.",
+    "Bootstrap creates the actual fixed public transports, same native Store/Clock financial root, protected read/stream opener and IMAGE registry readers. Root profile/registry DATA is not active slot, connected venue, consent or write approval.",
+    "Construct actual venue specifications from genuine per-venue producers and original registered settings. Do not infer connected accounts from default venue switches, an installed table, a retained account DTO or a role marker. Missing source has an explicit unavailable state, not a fabricated empty account.",
+    "Use existing build_registry/VenueSpec/VenueParts, actual per-venue time source/governor/account seed+persist owner and native user-stream adapters. Claude owns MV21 durable seed persistence; no duplicate seed authority. Construct each actual lane Recon/RepairExecutor/ProtectionDesk and its actual account projection against the same native financial root.",
+    "Build all actual Engines privately, with one original RiskEngine/intake/admission per LIVE native root and restrictive startup fence. Bind exact engines/native records, then actual desks/local sources. No external entry/command route is published by task creation or bytes written.",
+    "Invoke existing VenueStart ordering: boot/Store/journal checks, native SafeBox status, independent per-venue clock and buffering stream, genuine native Recon, original RecordBookRestore/S9, then S10/S11. An unavailable LIVE slot cannot become approval and does not authorize blocking lawful separate PAPER/read/protect/reduce paths.",
+    "Only after actual current owner/refusal checks expose the finite actual-engine route map through the real App/Runtime control path. Unknown/foreign/missing routes return unavailable before admission. Never leave default open_inputs calling an argument-less always-refusing method."
+  ],
+  "routing_and_financial_contract": [
+    "Route by parsed original TradeIntent book and InstrumentKey segment to one captured real Engine belonging to the registry. Validate route against actual lane/face/plans/native records before calling original Engine.submit.",
+    "NEW_TRADE_ACTIONS retain original intake before/after-await/cache fence, admitted-prepared recheck and immediate pre-commit check. Protective/reducing/system paths retain their original Guard/Recon and native write checks without a blanket entry-only operating fence.",
+    "NativeMarketPlans retains its exact callback spec/facts/capabilities/reference price and sealed approval; final Engine observer binds actual shaped request/DispatchRecord. Same-task take is consumed before off-loop TX1. Existing native TX1 fingerprints/audits those bytes with reservation/dispatch; no separate metadata commit or TTL renewal.",
+    "Actual STREAM fills and native QUERY reconciliation remain distinct. P6 native fill/desk checkpoint producer consumes original plan origin and original first reception; no first-fill/current-mark reconstructed reference price.",
+    "H1 N13 lost-commit witness must show one actual POST through the real native actor and query-before-retry. H4-D8 must close a first real OMS trade with actual financial fill, original plan/stop and native desk checkpoint; no synthetic Cover or QUERY-as-STREAM."
+  ],
+  "book_separation": {
+    "LIVE": "Existing-only DurableRiskPublication/DurableRiskRepository with genuine current Gate/slot/Guard/recovery. E17 new LIVE increases stay phase-locked; no general HUMAN/config ingress added.",
+    "PAPER": "Consume original PaperSettings/PaperMarket/PaperWire/PaperRepository/PaperVenue and its own original financial store. Do not pass PAPER to LIVE-only DurableRiskRepository or use SafeBox slot/real write approval for simulated sends. Current missing production constructor/restore ownership must be resolved explicitly before claiming complete consumed default.",
+    "SIMULATION_REPLAY": "Preserve original non-durable/simulation/replay ownership and algorithms; never restore them from LIVE or assert persistent/remote custody. No old memory source rewrite is proposed."
+  },
+  "shutdown_contract": [
+    "Revoke new entry and supplemental publication before cancellation. Preserve original protect/reduce closure until their actual owner quiesces according to original policy.",
+    "Drain the same retained startup job even after caller cancellation, including late successful opens; never publish revoked results or resurrect disposed Store/key/FD owners.",
+    "Stop/close original VenueStart/stream subscriptions, await every actual native local/checkpoint/reconciliation task, then actual per-lane Engine borrowers, then shared native settlement/read/claim/ack workers. No global sign/reader token retirement before all actual borrowers complete.",
+    "Only after physical native completion close independent transports/metadata and Store/vault. Unknown close/checkpoint/native job retains owned resources and explicit debt; task completion, loop closure or an UNKNOWN report is not cleanup proof."
+  ],
+  "real_unresolved_producers": [
+    {
+      "input": "Claude Store startup_call and current config-generation observer",
+      "owner": "Claude",
+      "rule": "Delegated APIs; no store/runtime edits or private _core_owner workaround. Missing later LIVE config publisher is not an E17 ingress expansion."
+    },
+    {
+      "input": "Current native active-slot/SafeBox status, write-channel policy/licence/LiveLock context",
+      "owner": "Root SI9/MV22 and existing publishers",
+      "rule": "Use genuine original native state; IMAGE metadata/role marker and ordinary tests cannot supply it."
+    },
+    {
+      "input": "Per-venue connected account source, original time/read/stream and market/spec/capability producers for BY/OKX (and effective connected Kraken if applicable)",
+      "owner": "UID composition plus actual released adapter/MV producers",
+      "rule": "Do not donate Binance mark/spec/clock to other venues or infer connected from enabled=true."
+    },
+    {
+      "input": "Durable per-venue account seed/persist",
+      "owner": "Claude MV21 seed store",
+      "rule": "Consume exact released native API; do not duplicate account persistence."
+    },
+    {
+      "input": "Original S9 BookFacts: midnight/flows/FX/full chained state and actual PAPER constructor/financial ownership",
+      "owner": "UID/P6 composition using original recovery/Paper producers; exact added source scope needs Root disposition",
+      "rule": "No zero genesis, guessed FX/midnight, fake RESTORED or LIVE-as-PAPER."
+    }
+  ],
+  "proposed_source_ownership": {
+    "UID_existing": [
+      "runtime_inputs.py",
+      "execution_bootstrap.py",
+      "app.py",
+      "existing owned clock/market/channel/config sources and their whole tests"
+    ],
+    "P6_existing": [
+      "oms_runtime.py",
+      "order_records.py",
+      "native machine/financial/Recon/protection sources and whole tests"
+    ],
+    "precise_extra_needed_before_edit": "Engine.resume per-scope recovery filtering and whole test_engine.py must be explicitly included with aggregation (not just observer-only scope). Any other NEW source file must be separately claimed first.",
+    "new_aggregation_source_started": false
+  },
+  "verification_before_release": [
+    "One integrated technical disposition on this complete consumed path before new aggregation edits.",
+    "Source/type/import and existing affected H1-H5 anchor qualification on exact current inputs; preserve RED/uncollected evidence and no unchanged campaign replay.",
+    "Real current native default invocation, multiple actual lane routing with foreign/replaced route negatives, scalar canonical machine lifetime, same-TX1 plan provenance and N13/OMS first-trade causals.",
+    "Startup blocked pending/same constructor/cancel/late-result/close tests with real clocks/large history, actual separate PAPER/SIM tests, private source/slot missing must never create LIVE entry or fake account readiness.",
+    "Current native x86/ARM and full required authoritative gates/review/verified integration remain required; bounded DATA tests are not factory/phase acceptance."
+  ],
+  "phase_accepted": false
+}

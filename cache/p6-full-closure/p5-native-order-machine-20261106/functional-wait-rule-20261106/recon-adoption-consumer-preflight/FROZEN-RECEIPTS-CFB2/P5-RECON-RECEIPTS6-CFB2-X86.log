@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_recon_adoption.py::test_native_read_binding_rejects_adapter_shaped_data_and_keeps_failure_sticky tests/unit/service/test_native_recon_adoption.py::test_native_read_binding_refuses_equal_input_replacement_of_actual_profile_owner tests/unit/recon/test_recon.py::test_position_receipts_are_same_pass_only_and_not_cloned_snapshot_authority tests/unit/recon/test_recon.py::test_position_receipt_owner_is_retired_when_projection_raises tests/unit/recon/test_recon.py::test_quiet_protected_account_is_consistent_after_two_stable_full_reads tests/unit/recon/test_recon.py::test_a_failed_read_is_unknown_never_flat_and_nothing_is_written
+......                                                                   [100%]
+6 passed in 22.20s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T00:48:49.993871+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 175576, "steps": {"snapshot": {"exit": 0, "seconds": 38.5, "tail": "{\"files\": 2206, \"directories\": 201, \"skipped\": 0}", "files": 2206, "directories": 201, "skipped": 0}, "install": {"exit": 0, "seconds": 4.8, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 26.4, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 6}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P5-RECON-RECEIPTS6-CFB2-X86: pytest-A

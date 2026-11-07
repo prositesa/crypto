@@ -1,0 +1,15 @@
+{
+  "status": "BRANCH_CLAIM_BEFORE_NEW_SOURCE",
+  "root_main": "faf75b98a",
+  "root_claim_sha256": "65397495e3d4ee91561e3e2e4a4bfad658f36b9c3370163c51b5d542e6b095d2",
+  "source_basis": "377120dd9324bb4436993562a6e15c4e5d6c01bd",
+  "new_paths_absent_before": [
+    "src/trader/sys/service/binance_capabilities.py",
+    "tests/unit/service/test_binance_capabilities.py"
+  ],
+  "existing_consumers": [
+    "src/trader/sys/service/runtime_inputs.py",
+    "src/trader/sys/service/execution_bootstrap.py"
+  ],
+  "scope": "Original native capability facts only; unknown/unverifieds preserved, no slot/connected/LIVE flags, same plan snapshot retained"
+}

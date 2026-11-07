@@ -1,0 +1,32 @@
+{
+  "status": "CLAIM_AND_ONE_FIXED_NATIVE_CALLER_RELEASE_BEFORE_EXECUTION",
+  "proc_arm": {
+    "owner": "Root01a187fc / win-naji",
+    "head": "2a882ebfe4d6e3f0e74df437b561975b96563f9f",
+    "caller_sha256": "9cae333dd3b0c737c66aee07f76386d32c4acc956dd165a89d01554e13c06d96",
+    "official": "router-pytest --leg B --label P6-IMPORT-PROC-2A882-ARM -- tests/unit/deploy/test_safebox_proc_metadata.py",
+    "expected": "27 strict native ordinary cases, no Root import authority",
+    "projection": "2416 full Git -> 2415, only original bootstrap.toml secret-name refusal; original Gate/source/target/fetch/cleanup chain SHA4cf03430, held source guards before/after; no fabricated retained tar digest",
+    "review": "E11 whole source/data9ee6c76d, same current product/test as25d3"
+  },
+  "census_claim": {
+    "owner": "E11 author / Root reviewer / win-naji",
+    "branch": "codex/p6-arm-installed-role-control",
+    "files": [
+      "scripts/linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py"
+    ],
+    "scope": "Actual fixed native /proc PID/PPID/birth census where per-task children file is unavailable. Original waitpid unreaped-child signalling ownership, final native ECHILD, single-thread/subreaper, native procfs/ns/held-named checks, positive PID/birth, timer/pidfd and retirement remain strict. Before enabling, native ECHILD must prove no prior child. No ENOENT/denied/malformed/partial/changed=>empty; no general Root/caller path/PID API. Preserve every prior unknown namespace."
+  },
+  "scope_claim": {
+    "owner": "Root01a187fc / win-naji",
+    "branch": "codex/p5-native-channel-scope",
+    "base": "6b7aafb1259645126573b8119865c440408c4a5a",
+    "files": [
+      "tests/architecture/rules/scope.py",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "scope": "Only two exact SCOPE-NET findings for existing actual E17 sbox_channel socket metadata import and fixed AF_UNIX read/stream open, with exact companion tripwires. Scanner unchanged, no new remote/write/secret/process/slot/GO-LIVE authority. P5 AM5 2160/2181/2182 and SI4/SI5; no safebox MANIFEST change justified. Integrates same PR134 continuation, no new goal/PR/memory."
+  },
+  "phase_accepted": false
+}

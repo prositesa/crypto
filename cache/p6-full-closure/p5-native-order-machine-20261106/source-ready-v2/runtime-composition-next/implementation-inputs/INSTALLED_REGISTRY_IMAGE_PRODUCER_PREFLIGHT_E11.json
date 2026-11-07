@@ -1,0 +1,76 @@
+{
+  "format": "p5.installed-registry.producer-preflight.v1",
+  "request_sha256": "5299de0615f4f027000b637ad62ef2c640b6366b20230c32daae615446e1dfce",
+  "source_basis": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-sbox-role-bootstrap",
+    "head": "fd0eccbcca790b494bd84fc5d603c508197f7b8a",
+    "pins": {
+      "deploy/router/supervisor_image.py": "4befb4debefcda43d9d1ac9c03c0b110d00d12dfb866ca9fd1ebda1b0edd20ce",
+      "scripts/deploy/build_image_context.py": "c7e668984de407a7ce9f643ced3e17079fef9890ae972786e25846a526dccb38",
+      "scripts/deploy/build_sbox_bootstrap.py": "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d",
+      "deploy/router/Dockerfile": "6878505742839ef6d55acd44dc2ce2771556c0305e7a80e10a4c526312af21b2",
+      "src/trader_safebox/venues/__init__.py": "0159fe7fe559646c94c31423be61649e1cd9ef74c5f80a8d763edb1d36bdcc1d",
+      "src/trader_safebox/venues/common.py": "619f9521da7c83da8b938966be4f5d541ebb6fca6b7506b03a5ebb3ecb923ebd",
+      "src/trader/adapters/base/face_context.py": "0f46d82abba94d9abf481e727bcf4fbee6b4f43de4be38e1f77bc30371cd25d0",
+      "src/trader/adapters/binance/trade_endpoints.py": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+      "src/trader/adapters/bybit/trade_endpoints.py": "d3b9311c4f3a4845f1c9ccfa642a1eac0325f96c87f0ef04e922e93a0bdce228",
+      "src/trader/adapters/okx/trade_endpoints.py": "92856fec5bef7049bb3f346b9556aa2b71b70f756f328c9c2b3a6c5f8674ae49"
+    }
+  },
+  "plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "primary": {
+      "2187": "- The authoritative rows live in trader_safebox/data/allowlist/<venue>.json:",
+      "2192": "- This plan's WRITE_TABLE (E8) and the MV17 and MV18 tables stay as core's request BUILDERS. They are pinned as SUBSETS by tests/security/test_write_path_confinement.py.",
+      "2248": "  - BinanceTradeFace and BinanceReconReads (and the MV17 and MV18 faces) build WriteRequests and call the gate; signed reads go through gate.read by read_id or path, never naming a WRITE row;",
+      "2250": "  - license.py and LiveLockOpen stay in core: no write is even requested without them;"
+    }
+  },
+  "finding": "A real producer is absent. The existing IMAGE channel publisher contains only fixed expected-peer transport DATA. The existing deterministic context copies a real SafeBox bootstrap wheel and census, but produces no Core subset registry projection. No existing Core RegistryInput DTO proves installation.",
+  "minimum_cohesive_proposal": {
+    "goal": "Publish a protected IMAGE-installed planning subset derived from the actual installed SafeBox allowlist bytes and exact current Core builder vocabulary. This is metadata, not active-slot or write authority.",
+    "build_producer": "Within build_image_context.context_files, derive only the three exact Core WRITE_TABLE literal records from the verified frozen source mapping. Add one deterministic core-builder-subsets.json context member with their six fields and original source pins. No import/eval of caller source or execution of Core/SafeBox runtime code on the build host. Include it in the existing context manifest.",
+    "installed_validator": "The actual supervisor_image Root owner first reuses _sbox_program whole installed source census, then a fixed isolated /opt/sbox-bootstrap/venv/bin/python probe loads that exact installed trader_safebox.venues.table API. Validate each whole AllowList through its original parser; compare exact Core subset endpoint/method/path/segment against actual WRITE rows. Enroll only actual enabled/licensed/non-guard-only supported rows. Unknown/malformed/duplicate input refuses the whole publication. Preserve algo_params_verified as original Core DATA (None/False/True exact); never infer or promote it from row membership. Hash the exact installed original JSON bytes, not reserialized JSON.",
+    "native_publication": "Normal genuine Core declaration and actual native IMAGE Role/PID ownership only. Fixed /run/trader-sbox-channel/registry.json, Root0:core1001 mode0440/nlink1, same already-held exclusive Root policy publication lock and directory0750. Atomic fsync publication plus conditional owned-inode withdrawal with independent cleanup. No caller path, hash approval, activation flag or generic arbitrary-file publisher. Preserve channel policy exact eight-field body. Custody/probe failure selects existing SSH maintenance path before the single supervisor constructor.",
+    "freshness": "The installed source census + actual file pin bind metadata to that IMAGE. A later signed SafeBox slot may contain different rows: this document must not be labelled current active-slot authority. SafeBox original allowlist/slot/Guard and Core original LiveLockOpen still independently decide every write. Refresh remains a genuine IMAGE/release composition task; mismatch/missing metadata holds rather than inventing default rows.",
+    "closed_schema": "Use the requested format/registries/venue/source_sha256/rows and exact six native Core row fields. Canonical one-LF JSON, strict types/enum/hash/duplicate rejection. No extra readiness or permission fields. Root must freeze literals before code.",
+    "budget": "The fixed installed pure-metadata probe needs an explicit Root engineering disposition on the existing IMAGE probe timeout/lifetime (PROBE_SECONDS60), not an invented model/HTTP/effect budget. Native transport readers retain their actual caller deadline and registered GateTimeouts; no renewed effect deadline."
+  },
+  "proposed_exact_supplemental_lease": {
+    "E11": [
+      "scripts/deploy/build_image_context.py",
+      "deploy/router/Dockerfile",
+      "deploy/router/supervisor_image.py",
+      "tests/unit/deploy/test_image_context.py",
+      "tests/unit/deploy/test_image_channel_profile.py",
+      "NEW tests/unit/deploy/test_image_registry_metadata.py"
+    ],
+    "UID_existing_owned_consumer": [
+      "src/trader/sys/service/runtime_inputs.py or existing sbox_channel.py only after Root chooses exact owner path",
+      "corresponding existing whole native metadata consumer test module; exact path must be named by UID before claim"
+    ],
+    "not_needed": [
+      "No SafeBox AllowList/parser/table/data/MANIFEST change.",
+      "No Core face WRITE_TABLE or original lock/Guard/slot change.",
+      "No new gate verb, mount, credential, release approval or arbitrary Root API."
+    ]
+  },
+  "tests_needed": [
+    "Real frozen source/context/census and exact installed parser projection, without a favorable AllowList mock.",
+    "Malformed/duplicate/full-table error refuses; disabled, guard-only or unmatched rows never become offered writes.",
+    "No algo proof promotion; exact null/bool/enum cases.",
+    "Actual file tamper/hardlink/foreign/newer publication and independent cleanup behavior.",
+    "No Core declaration/maintenance/refused native owner means no registry publication.",
+    "Consumer absence/mismatch remains HELD; original write lock and SafeBox actual enforcement remain mandatory."
+  ],
+  "blockers_before_source": [
+    "Root exact six-file claim and frozen literal schema.",
+    "Engineering ACK for the fixed installed validator process budget/lifetime.",
+    "UID exact consumer/test file ownership, no guessed extra path."
+  ],
+  "source_edited": false,
+  "tests_run": false,
+  "native_acceptance": false,
+  "phase_accepted": false
+}

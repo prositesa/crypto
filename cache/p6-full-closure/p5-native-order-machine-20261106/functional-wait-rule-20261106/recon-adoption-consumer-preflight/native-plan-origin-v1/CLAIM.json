@@ -1,0 +1,13 @@
+{
+  "parent_claim": "faf75b98a",
+  "owner": "P6 / p6_parent_failure_cleanup / win-naji",
+  "branch": "codex/p5-native-reconciliation-runtime",
+  "base": "013d6e4e4cfd1670d10aed65d7ae3c20ae5cd0b9",
+  "lease": {
+    "src/trader/sys/service/order_records.py": "29508318c631a0bf3f2166c6946df085b1062938112b8445042966eec92f8d2b",
+    "tests/unit/service/test_order_records.py": "1c81d0222c167802b7aa0fea964e325d3de7cf4292f61fb2c0b9e25b8f8f7ee0"
+  },
+  "state": "CLAIM_BEFORE_EDITS",
+  "mechanism": "Exact native plan origin consumed by order_records and appended inside existing same native TX1 through owned machine token/command. No separate transaction or inferred reference price.",
+  "pending_extra_scope": "Engine final-shape capture hook needs Root explicit lease; no edits there."
+}

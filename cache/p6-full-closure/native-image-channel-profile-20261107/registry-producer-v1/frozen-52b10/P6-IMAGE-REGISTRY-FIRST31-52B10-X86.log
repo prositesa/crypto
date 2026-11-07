@@ -1,0 +1,1514 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_image_registry_metadata.py
+F......FFFFFFFFFF....FFFFFFFFFF                                          [100%]
+=================================== FAILURES ===================================
+_ test_real_core_vocabulary_keeps_all_six_fields_sources_and_shared_bybit_aliases _
+
+    def test_real_core_vocabulary_keeps_all_six_fields_sources_and_shared_bybit_aliases() -> None:
+        source = _source()
+>       raw = build.core_builder_subsets(source)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+_ test_actual_original_allowlist_parser_projects_real_rows_and_original_json_hashes _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_original_allowlist0')
+
+    def test_actual_original_allowlist_parser_projects_real_rows_and_original_json_hashes(
+        tmp_path: Path,
+    ) -> None:
+        artifact = tmp_path / "public-subsets.json"
+>       original = build.core_builder_subsets(_source())
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+_ test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[path] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_original_parser_re0')
+damage = 'path'
+
+    @pytest.mark.parametrize("damage", ["path", "segment", "missing", "alias-conflict"])
+    def test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output(
+        tmp_path: Path,
+        damage: str,
+    ) -> None:
+>       body = json.loads(build.core_builder_subsets(_source()))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+_ test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[segment] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_original_parser_re1')
+damage = 'segment'
+
+    @pytest.mark.parametrize("damage", ["path", "segment", "missing", "alias-conflict"])
+    def test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output(
+        tmp_path: Path,
+        damage: str,
+    ) -> None:
+>       body = json.loads(build.core_builder_subsets(_source()))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+_ test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[missing] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_original_parser_re2')
+damage = 'missing'
+
+    @pytest.mark.parametrize("damage", ["path", "segment", "missing", "alias-conflict"])
+    def test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output(
+        tmp_path: Path,
+        damage: str,
+    ) -> None:
+>       body = json.loads(build.core_builder_subsets(_source()))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+_ test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[alias-conflict] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_original_parser_re3')
+damage = 'alias-conflict'
+
+    @pytest.mark.parametrize("damage", ["path", "segment", "missing", "alias-conflict"])
+    def test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output(
+        tmp_path: Path,
+        damage: str,
+    ) -> None:
+>       body = json.loads(build.core_builder_subsets(_source()))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+_ test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[bool-int] _
+
+damage = 'bool-int'
+
+    @pytest.mark.parametrize("damage", ["bool-int", "extra", "duplicate", "alias", "newline"])
+    def test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes(damage: str) -> None:
+>       raw = build.core_builder_subsets(_source())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+__ test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[extra] __
+
+damage = 'extra'
+
+    @pytest.mark.parametrize("damage", ["bool-int", "extra", "duplicate", "alias", "newline"])
+    def test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes(damage: str) -> None:
+>       raw = build.core_builder_subsets(_source())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+_ test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[duplicate] _
+
+damage = 'duplicate'
+
+    @pytest.mark.parametrize("damage", ["bool-int", "extra", "duplicate", "alias", "newline"])
+    def test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes(damage: str) -> None:
+>       raw = build.core_builder_subsets(_source())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+__ test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[alias] __
+
+damage = 'alias'
+
+    @pytest.mark.parametrize("damage", ["bool-int", "extra", "duplicate", "alias", "newline"])
+    def test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes(damage: str) -> None:
+>       raw = build.core_builder_subsets(_source())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+_ test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[newline] _
+
+damage = 'newline'
+
+    @pytest.mark.parametrize("damage", ["bool-int", "extra", "duplicate", "alias", "newline"])
+    def test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes(damage: str) -> None:
+>       raw = build.core_builder_subsets(_source())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+_ test_data_actual_file_publication_and_conditional_retirement_keep_all_original_rows _
+
+tmp_path = PosixPath('/scratch/basetemp/test_data_actual_file_publicat0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70258e53a250>
+
+    def test_data_actual_file_publication_and_conditional_retirement_keep_all_original_rows(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       registry, fd = _registry_files_data(tmp_path, monkeypatch)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:371: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_image_registry_metadata.py:320: in _registry_files_data
+    body = json.loads(build.core_builder_subsets(_source()))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+__ test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[inode] ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_data_actual_file_refusal_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70258e53a140>
+foreign = 'inode'
+
+    @pytest.mark.parametrize("foreign", ["inode", "bytes", "hardlink", "symlink", "mode"])
+    def test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        foreign: str,
+    ) -> None:
+>       registry, fd = _registry_files_data(tmp_path, monkeypatch)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:396: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_image_registry_metadata.py:320: in _registry_files_data
+    body = json.loads(build.core_builder_subsets(_source()))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+__ test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[bytes] ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_data_actual_file_refusal_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70258e74a550>
+foreign = 'bytes'
+
+    @pytest.mark.parametrize("foreign", ["inode", "bytes", "hardlink", "symlink", "mode"])
+    def test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        foreign: str,
+    ) -> None:
+>       registry, fd = _registry_files_data(tmp_path, monkeypatch)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:396: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_image_registry_metadata.py:320: in _registry_files_data
+    body = json.loads(build.core_builder_subsets(_source()))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+_ test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[hardlink] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_data_actual_file_refusal_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70258e543b50>
+foreign = 'hardlink'
+
+    @pytest.mark.parametrize("foreign", ["inode", "bytes", "hardlink", "symlink", "mode"])
+    def test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        foreign: str,
+    ) -> None:
+>       registry, fd = _registry_files_data(tmp_path, monkeypatch)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:396: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_image_registry_metadata.py:320: in _registry_files_data
+    body = json.loads(build.core_builder_subsets(_source()))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+_ test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[symlink] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_data_actual_file_refusal_3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70258e7f8410>
+foreign = 'symlink'
+
+    @pytest.mark.parametrize("foreign", ["inode", "bytes", "hardlink", "symlink", "mode"])
+    def test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        foreign: str,
+    ) -> None:
+>       registry, fd = _registry_files_data(tmp_path, monkeypatch)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:396: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_image_registry_metadata.py:320: in _registry_files_data
+    body = json.loads(build.core_builder_subsets(_source()))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+___ test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[mode] ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_data_actual_file_refusal_4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70258e7fa030>
+foreign = 'mode'
+
+    @pytest.mark.parametrize("foreign", ["inode", "bytes", "hardlink", "symlink", "mode"])
+    def test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        foreign: str,
+    ) -> None:
+>       registry, fd = _registry_files_data(tmp_path, monkeypatch)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:396: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_image_registry_metadata.py:320: in _registry_files_data
+    body = json.loads(build.core_builder_subsets(_source()))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+_ test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[valid] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_same_uid_probe_pro0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70258e80d550>
+outcome = 'valid'
+
+    @pytest.mark.parametrize("outcome", ["valid", "oversize", "nonzero", "malformed"])
+    def test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal(  # noqa: C901, PLR0915 -- One complete atomic/lifetime witness with independent cleanup.
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        outcome: str,
+    ) -> None:
+        """Actual process/pipe/pidfd lifecycle, with explicit DATA installation/UID ports.
+    
+        This does not prove a Root caller, UID1010 transition or installed custody.
+        The real production ServiceSpec is asserted before the test-only same-UID exec.
+        """
+>       original = build.core_builder_subsets(_source())
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:438: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+_ test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[oversize] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_same_uid_probe_pro1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70258e80da90>
+outcome = 'oversize'
+
+    @pytest.mark.parametrize("outcome", ["valid", "oversize", "nonzero", "malformed"])
+    def test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal(  # noqa: C901, PLR0915 -- One complete atomic/lifetime witness with independent cleanup.
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        outcome: str,
+    ) -> None:
+        """Actual process/pipe/pidfd lifecycle, with explicit DATA installation/UID ports.
+    
+        This does not prove a Root caller, UID1010 transition or installed custody.
+        The real production ServiceSpec is asserted before the test-only same-UID exec.
+        """
+>       original = build.core_builder_subsets(_source())
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:438: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+_ test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[nonzero] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_same_uid_probe_pro2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70258e574530>
+outcome = 'nonzero'
+
+    @pytest.mark.parametrize("outcome", ["valid", "oversize", "nonzero", "malformed"])
+    def test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal(  # noqa: C901, PLR0915 -- One complete atomic/lifetime witness with independent cleanup.
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        outcome: str,
+    ) -> None:
+        """Actual process/pipe/pidfd lifecycle, with explicit DATA installation/UID ports.
+    
+        This does not prove a Root caller, UID1010 transition or installed custody.
+        The real production ServiceSpec is asserted before the test-only same-UID exec.
+        """
+>       original = build.core_builder_subsets(_source())
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:438: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+_ test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[malformed] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_same_uid_probe_pro3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70258e91fd10>
+outcome = 'malformed'
+
+    @pytest.mark.parametrize("outcome", ["valid", "oversize", "nonzero", "malformed"])
+    def test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal(  # noqa: C901, PLR0915 -- One complete atomic/lifetime witness with independent cleanup.
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        outcome: str,
+    ) -> None:
+        """Actual process/pipe/pidfd lifecycle, with explicit DATA installation/UID ports.
+    
+        This does not prove a Root caller, UID1010 transition or installed custody.
+        The real production ServiceSpec is asserted before the test-only same-UID exec.
+        """
+>       original = build.core_builder_subsets(_source())
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_image_registry_metadata.py:438: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = {'src/trader/adapters/binance/trade_endpoints.py': b'"""Core request-builder vocabulary, P5 E8 effective AMENDMENT 5.\.../account/set-leverage",\n        None,\n    ),\n)\n"""The rows of the OKX trade face, in the order of the verbs."""\n'}
+
+    def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+        """Closed literal vocabulary from held source; never import or evaluate Core code."""
+        registries: list[dict[str, object]] = []
+        pins: dict[str, str] = {}
+        for venue, path in CORE_TABLES.items():
+            data = source.get(path)
+            if type(data) is not bytes:
+                raise ContextError("Core subset source missing")
+            pins[path] = rm.digest(data)
+            try:
+                tree = ast.parse(data.decode("utf-8"))
+            except (UnicodeError, SyntaxError):
+                raise ContextError("Core subset source refused") from None
+            aliases: dict[str, object] = {}
+            stores = [
+                node.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Name)
+                and isinstance(node.ctx, ast.Store)
+                and node.id in {"WRITE_TABLE", "_SEGMENT"}
+            ]
+            if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+                raise ContextError("Core subset binding ambiguous")
+    
+            tables: list[ast.expr] = []
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.value is None:
+                        continue
+                    if node.target.id == "WRITE_TABLE":
+                        tables.append(node.value)
+                    elif node.target.id == "_SEGMENT":
+                        if node.target.id in aliases:
+                            raise ContextError("Core subset alias duplicated")
+                        aliases[node.target.id] = _core_literal(node.value, aliases)
+            if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+                raise ContextError("Core subset table refused")
+            rows: list[dict[str, object]] = []
+            for call in tables[0].elts:
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != "WriteRow"
+                    or call.keywords
+                    or len(call.args) != len(_CORE_ROW_FIELDS)
+                ):
+>                   raise ContextError("Core subset row refused")
+E                   scripts.deploy.build_image_context.ContextError: Core subset row refused
+
+scripts/deploy/build_image_context.py:203: ContextError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_real_core_vocabulary_keeps_all_six_fields_sources_and_shared_bybit_aliases
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_allowlist_parser_projects_real_rows_and_original_json_hashes
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[path]
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[segment]
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[missing]
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[alias-conflict]
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[bool-int]
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[extra]
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[duplicate]
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[alias]
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[newline]
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_publication_and_conditional_retirement_keep_all_original_rows
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[inode]
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[bytes]
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[hardlink]
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[symlink]
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[mode]
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[valid]
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[oversize]
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[nonzero]
+FAILED tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[malformed]
+21 failed, 10 passed in 1.09s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T01:21:38.007294+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 68856, "steps": {"snapshot": {"exit": 0, "seconds": 35.3, "tail": "{\"files\": 2412, \"directories\": 200, \"skipped\": 0}", "files": 2412, "directories": 200, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 21, "passed": 10}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_image_registry_metadata.py::test_real_core_vocabulary_keeps_all_six_fields_sources_and_shared_bybit_aliases", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_allowlist_parser_projects_real_rows_and_original_json_hashes", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[path]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[segment]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[missing]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[alias-conflict]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[bool-int]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[extra]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[duplicate]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[alias]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[newline]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_publication_and_conditional_retirement_keep_all_original_rows", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[inode]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[bytes]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[hardlink]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[symlink]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[mode]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[valid]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[oversize]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[nonzero]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}, {"id": "tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[malformed]", "kind": "failed", "fingerprint": "a52274c0951dbf17ddb05fcf2bec98f82548be24d72a96f85008af12075b346e", "lines": ["E                   scripts.deploy.build_image_context.ContextError: Core subset row refused"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_real_core_vocabulary_keeps_all_six_fields_sources_and_shared_bybit_aliases
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_allowlist_parser_projects_real_rows_and_original_json_hashes
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[path]
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[segment]
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[missing]
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output[alias-conflict]
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[bool-int]
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[extra]
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[duplicate]
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[alias]
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_closed_registry_schema_keeps_types_aliases_and_canonical_bytes[newline]
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_publication_and_conditional_retirement_keep_all_original_rows
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[inode]
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[bytes]
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[hardlink]
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[symlink]
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_data_actual_file_refusal_preserves_foreign_or_unsafe_registry[mode]
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[valid]
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[oversize]
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[nonzero]
+  - failed: tests/unit/deploy/test_image_registry_metadata.py::test_actual_same_uid_probe_process_is_reaped_before_return_or_refusal[malformed]
+RED P6-IMAGE-REGISTRY-FIRST31-52B10-X86: pytest-A: 22 finding(s)

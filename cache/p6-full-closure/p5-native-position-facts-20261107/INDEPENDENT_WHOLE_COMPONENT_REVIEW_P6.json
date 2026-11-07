@@ -1,0 +1,29 @@
+{
+  "format": "independent-source-review.v1",
+  "reviewer": "p6_parent_failure_cleanup (non-author)",
+  "head": "822b908c2a2f78ae846016a672e8308fadf533c0",
+  "base": "8f8c14fcbd5e58a0844cb994b52a359176548235",
+  "status": "CLOSED0_SOURCE_ONLY",
+  "findings": [],
+  "source_pins_before_after": {
+    "src/trader/adapters/binance/recon_reads.py": "1a226c57b3b8ed06b508c69c274ec41b3d2c418f5488f34690bcb820ebad6f29",
+    "src/trader_domain/recon_model.py": "a0b0aaeb42f4444f69f5c37c9c6e8d0ff344bc1d32c7ee442ca36b31d700b24e",
+    "tests/unit/adapters/binance/test_recon_reads.py": "171848e7bb5481038377adf5375f867b67d251f0167c76d2a3b02300dcf99e9d",
+    "tests/unit/recon/test_account_reader.py": "b1416587670935801af6a0b874f5d5d56293fa4e1a6089c31fa6bd555a9696be"
+  },
+  "old_named_test_nodes_exact": {
+    "tests/unit/adapters/binance/test_recon_reads.py": 41,
+    "tests/unit/recon/test_account_reader.py": 4
+  },
+  "review": {
+    "adapter_custody": "Exact returned VenueResult retained strongly under id; identity of result/snapshot/outcome checked; once-only pop. Original parsed rows filtered alongside mapped rows before response creation; duplicate/parse failures cannot borrow an older receipt. Overlap retains distinct originals.",
+    "clock": "Original caller deadline is retained, no new TTL/GET; unknown/backward/expired reads remove old receipts. Supplemental failure does not change original read classification. It is observation DATA, not Clock/peer/account authority.",
+    "domain_join": "Pure same-read input agreement only. _rows validates complete/trustworthy/native typed tuple and row scope; helper requires exactly one matching position and one same-key SYMBOL_CONFIG, known margin and leverage, preserving known-position/supplement mismatch refusals. Only unknown USD-M Binance fields are qualified. No None-to-zero/FX/current-account default.",
+    "tests": "All old named test nodes exact. New adapter cases exercise custody/expiry/filter/overlap/tamper; those call a new accessor and are mechanism tests, not old-source causal failure claims. New V3 projection case exercises existing public build_account_state and retains strict negatives. No reviewer execution."
+  },
+  "limits": [
+    "Read-only source review; native results were not run or accepted by reviewer.",
+    "Generic same_read_position_config accepts pure equal input values; genuine original parser/ReadSet custody must still be enforced by actual native projection consumer.",
+    "Initializer/slot/Root/factory/full source/phase acceptance remains open."
+  ]
+}

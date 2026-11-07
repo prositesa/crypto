@@ -1,0 +1,20 @@
+{
+  "head": "46fcf2faaaddab00366bfe5cbbf304c6e05c6146",
+  "selectors": [
+    "tests/unit/service/test_binance_capabilities.py::test_same_native_graph_preserves_unproven_capabilities",
+    "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_expired_stale_or_foreign_observation",
+    "tests/unit/service/test_binance_capabilities.py::test_native_capabilities_refuse_closed_registry_and_foreign_hub",
+    "tests/unit/service/test_binance_capabilities.py::test_coin_segment_does_not_borrow_usd_algo_declaration",
+    "tests/unit/service/test_binance_capabilities.py::test_plan_spent_metadata_await_cannot_start_market_capture_after_deadline",
+    "tests/unit/service/test_order_records.py::test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference",
+    "tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing"
+  ],
+  "literal_AST_cases": 11,
+  "reserved_request_absent": true,
+  "scope": "First real producer8 + first real restored planning/TX1 bridge1 + two actual legacy helper controls affected by new optional plan source injection. No completed5/2 replay; projection8 separate UNRUN.",
+  "limits": "Scripted market, registry and Guard DATA; actual producer/Store/Engine lifetimes. No Root/slot/LIVE/default aggregate or phase approval.",
+  "pins": {
+    "tests/unit/service/test_order_records.py": "205b94450348cd1e04831ea22d939b893e5059f5b8860fcc344b5da51ffe0760",
+    "tests/unit/service/test_binance_capabilities.py": "fd37009e9d5e74270d2e07ad19c3fdfd10df8876e58be0b05340f8a1c7a29d58"
+  }
+}

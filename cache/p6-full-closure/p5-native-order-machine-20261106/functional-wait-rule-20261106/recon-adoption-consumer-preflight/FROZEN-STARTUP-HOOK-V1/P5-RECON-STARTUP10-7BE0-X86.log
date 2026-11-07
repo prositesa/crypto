@@ -1,0 +1,65 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_recon_adoption.py::test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_identity tests/unit/service/test_entry_admission.py::test_same_native_startup_fence_denies_unstarted_and_revoked_before_any_preparation tests/unit/execution/test_intake.py::test_bound_refusal_rechecks_after_real_await_and_does_not_cache_a_late_answer tests/unit/execution/test_intake.py::test_bound_refusal_cannot_be_replaced_and_blocks_cached_entry_without_risk_replay tests/unit/execution/test_intake.py::test_new_entry_refusal_does_not_intercept_original_reduction_or_protection_risk tests/unit/service/test_entry_admission.py::test_actual_tx1_projects_approval_and_commits_one_full_unit_without_sending tests/unit/execution/test_intake.py::test_concurrent_identical_intents_share_one_evaluation
+.F........                                                               [100%]
+=================================== FAILURES ===================================
+_ test_same_native_startup_fence_denies_unstarted_and_revoked_before_any_preparation _
+
+tmp_path = PosixPath('/scratch/basetemp/test_same_native_startup_fence0')
+
+    def test_same_native_startup_fence_denies_unstarted_and_revoked_before_any_preparation(
+        tmp_path: Path,
+    ) -> None:
+        """Actual native Store/owners; no positive startup or LIVE authority fixture."""
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        with handoff_rig(directory) as current:
+>           inputs = _unstarted_actual_inputs(current, tmp_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_entry_admission.py:287: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_entry_admission.py:276: in _unstarted_actual_inputs
+    source.bind(hub)
+src/trader/admin/ctl/market_source.py:614: in bind
+    self._check_risk_client()
+src/trader/admin/ctl/market_source.py:450: in _check_risk_client
+    self._risk_clock_binding(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.adapters.binance.client.ReadClient object at 0x7357777e25d0>
+settings = BinanceReadSettings(futures_origin='https://native-market.example.invalid', spot_origin=None, coin_m_origin='https://n...500, resync_interval_s=300, max_sample_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100))
+transport = ScriptedTransport(clock=<trader_domain.clock.ManualClock object at 0x7357776b6850>, uplink_ns=0, downlink_ns=0, server..._utc_ns=[], deadlines_seen=[], closed=False, hold=None, arrived=<asyncio.locks.Event object at 0x7357777e20d0 [unset]>)
+on_clock_refused = <bound method _InvalidationCell.invalidate of <trader.admin.ctl.clock_service._InvalidationCell object at 0x7357777e2350>>
+time_source = <trader.admin.ctl.clock_service._OwnedExchangeTime object at 0x7357777e2990>
+
+    def require_clock_binding(
+        self,
+        *,
+        settings: BinanceReadSettings,
+        transport: HttpTransport,
+        on_clock_refused: Callable[[], None],
+        time_source: "ExchangeTimeSource",
+    ) -> None:
+        """Check actual native bindings without a request, signing or key export."""
+        if type(self) is not ReadClient:
+            raise TypeError("an exact ReadClient is required")
+        if type(settings) is not BinanceReadSettings:
+            raise TypeError("exact native Binance settings are required")
+        if (
+            self._settings is not settings
+            or self._transport is not transport
+            or self._on_clock_refused is not on_clock_refused
+        ):
+>           raise ValueError("read client does not share the required native clock bindings")
+E           ValueError: read client does not share the required native clock bindings
+
+src/trader/adapters/binance/client.py:233: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_entry_admission.py::test_same_native_startup_fence_denies_unstarted_and_revoked_before_any_preparation
+1 failed, 9 passed in 13.57s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T00:21:21.580408+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 179784, "steps": {"snapshot": {"exit": 0, "seconds": 40.4, "tail": "{\"files\": 2206, \"directories\": 201, \"skipped\": 0}", "files": 2206, "directories": 201, "skipped": 0}, "install": {"exit": 0, "seconds": 3.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 16.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 9}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_entry_admission.py::test_same_native_startup_fence_denies_unstarted_and_revoked_before_any_preparation", "kind": "failed", "fingerprint": "f219cf7dc1969b849f8bab6fe8c545e80f082460bde000b6c5f4f1f0803f50fa", "lines": ["E           ValueError: read client does not share the required native clock bindings"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_entry_admission.py::test_same_native_startup_fence_denies_unstarted_and_revoked_before_any_preparation
+RED P5-RECON-STARTUP10-7BE0-X86: pytest-A: 2 finding(s)

@@ -1,0 +1,48 @@
+{
+  "files": [
+    "src/trader/sys/service/runtime_inputs.py",
+    "tests/unit/service/test_binance_capabilities.py"
+  ],
+  "results": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/sys/service/runtime_inputs.py",
+        "tests/unit/service/test_binance_capabilities.py"
+      ],
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/runtime_inputs.py",
+        "tests/unit/service/test_binance_capabilities.py"
+      ],
+      "returncode": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "src/trader/sys/service/runtime_inputs.py",
+        "tests/unit/service/test_binance_capabilities.py"
+      ],
+      "returncode": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "passed": true,
+  "native_run": false,
+  "hashes": {
+    "src/trader/sys/service/runtime_inputs.py": "92ef56b25e64fc33f0cfd2b31f03457d9ce629df7748640c2c92bdcfeff0eb6d",
+    "tests/unit/service/test_binance_capabilities.py": "fd37009e9d5e74270d2e07ad19c3fdfd10df8876e58be0b05340f8a1c7a29d58"
+  }
+}

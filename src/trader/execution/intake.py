@@ -4,12 +4,18 @@ import asyncio
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from types import MappingProxyType
-from typing import Final
+from typing import Final, Protocol
 
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import NEW_TRADE_ACTIONS, IntentAction, IntentOrigin, TradeIntent
 from trader_domain.risk_ports import GateAnswer, RiskGate
 from trader_domain.venues import InstrumentKey
+
+
+class EntryRefusalFence(Protocol):
+    """A restrictive current-startup check; no result can grant risk or execution."""
+
+    def check(self, intent: TradeIntent) -> None: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,11 +75,32 @@ class IntentIntake:
             raise TypeError("a native RiskGate implementation is required")
         self._risk_gate = risk_gate
         self._records: dict[str, _IntentRecord] = {}
+        self._entry_fence: EntryRefusalFence | None = None
+        self._owned_entry_fence: EntryRefusalFence | None = None
+
+    def bind_entry_refusal(self, fence: EntryRefusalFence) -> None:
+        """Bind once; an existing restrictive check can never be replaced or cleared."""
+        if (
+            self._entry_fence is not None
+            or self._owned_entry_fence is not None
+            or not callable(getattr(fence, "check", None))
+        ):
+            raise ValueError("INTAKE_ENTRY_FENCE_BINDING_REFUSED")
+        self._entry_fence = self._owned_entry_fence = fence
+
+    def _check_entry_refusal(self, intent: TradeIntent) -> None:
+        if intent.action not in NEW_TRADE_ACTIONS:
+            return
+        if self._entry_fence is not self._owned_entry_fence:
+            raise ValueError("INTAKE_ENTRY_FENCE_CHANGED")
+        if self._entry_fence is not None:
+            self._entry_fence.check(intent)
 
     async def evaluate(self, intent: TradeIntent, occupancy: OccupiedInstruments) -> IntakeResult:
         """Evaluate once, returning the current result for an exact replay."""
         if type(intent) is not TradeIntent or type(occupancy) is not OccupiedInstruments:
             raise ValueError("native intent and explicit occupancy are required")
+        self._check_entry_refusal(intent)
         record = self._records.get(intent.intent_id)
         if record is not None and record.intent != intent:
             return IntakeResult(intent, refusal=RiskCode.DUPLICATE_INTENT, replayed=True)
@@ -81,6 +108,7 @@ class IntentIntake:
             record = _IntentRecord(intent)
             self._records[intent.intent_id] = record
         async with record.lock:
+            self._check_entry_refusal(intent)
             if record.result is not None:
                 return replace(record.result, replayed=True)
             result = await self._decide(intent, occupancy)
@@ -124,6 +152,7 @@ class IntentIntake:
         occupancy: OccupiedInstruments,
         prior: GateAnswer | None = None,
     ) -> IntakeResult:
+        self._check_entry_refusal(intent)
         refusal = _ownership_refusal(intent, occupancy.owner(intent.instrument_key))
         if refusal is not None:
             return IntakeResult(intent, refusal=refusal)
@@ -132,6 +161,7 @@ class IntentIntake:
             if prior is None
             else await self._risk_gate.recheck(intent, prior)
         )
+        self._check_entry_refusal(intent)
         if type(answer) is not GateAnswer:
             raise ValueError("RiskGate must return a native GateAnswer")
         if (answer.verdict.intent_id, answer.verdict.book, answer.verdict.venue) != (

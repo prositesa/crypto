@@ -6,53 +6,25 @@ historical entries are removed, user 2026-10-31).
 
 ## Now
 
-- **E17 restored runtime inputs (UID / uid_peer_causal_repair / win-naji):** Own claim8c288959 is published on `codex/p5-live-runtime-inputs`, based on actual PR134 dbba81ff. Ordinary development merge of exact MV21 `0d453ce3d` preserves all three HANDOFF stages; only that document conflicted. Actual registry/startup APIs are reused unchanged, with dependency acceptance held. The five initial paths plus exact clock_service.py/market_source.py and their two whole tests are leased to UID before edits, under Root supplemental ACK. Both definitions are verified and original hashes saved in implementation-inputs/SUPPLEMENTAL_NATIVE_MARKET_LEASE.json. First native bridge source is implemented: existing-only same Store/Clock DurableBinanceClockBundle and exact-kind market source, preserving the whole original memory class and all old test nodes. Four-file Ruff/format and first strict mypy pass; five new native controls are unrun. FIRST_NATIVE_MARKET_SOURCE_CHECKPOINT.json records this WIP. Default runtime consumer/lifecycle source is now present as WIP in runtime_inputs.py, execution_bootstrap.py and app.py; current five-production-file strict mypy passes. Full-history startup now waits the same native Writer callback without a product-read timeout, under Root’s retained-startup disposition. App now retains one startup task and bounds only shielded caller observation, keeping STARTING/PENDING truthful; revoke/close awaits that same task before borrower disposal. The same-source late result cannot publish after revocation. Two new whole service test modules cover consumed default-factory refusal/retirement and actual SystemClock restoration over 20,000 audit rows; seven current production/test files pass strict mypy and changed-source Ruff passes. These controls are UNRUN and not yet native-qualified. A precise startup Store API request is delegated to Claude because ordinary core_writer performs a finite500ms owner check; no private shortcut or runtime.py edit was made. Actual supplied VenueStart is additionally pinned to this exact VenueRegistry and Store Clock at construction and execution-input use; foreign startup graphs cannot donate restoration. The real-service DATA cancellation schedule now observes bounded STARTING, one retained startup, no vault disposal or late socket before release, then cleanup after that same task. All nine leased files pass Ruff/format; current seven source/new-service files pass strict mypy. AST preflight finds nine new literal test functions, no reserved request, and all old42+8 ctl named nodes exact. CURRENT_CONSUMED_INPUT_WIP_CHECKPOINT.json records exact hashes/selectors. Blocked-Writer/result reuse and aggregate Recon/read/config wiring remain in progress; all nine new controls are UNRUN. This is not source-goal completion. Ordinary merge of released MV21 a55bbaed740d2c3468ca123af4591c9533d69f50 is complete without conflicts; exact eight producer/test paths replace the earlier precursor. No native acceptance transfers to this assembly. Claude owns its durable account seed producer. Ordinary dependency merge of resolved PR98 b4e0f3217 preserves its exact gate timeout/config producer; only HANDOFF conflicted and all three stages are retained in pr98-integration. No earlier eight config conflicts were re-resolved. Current source remains unqualified for native acceptance until affected dependency inputs are checked. P6 owns native reconciliation/adoption.  Root has now authorized six additional whole paths for the consumed native read opener and audited LIVE configuration owner, recorded in SUPPLEMENTAL_CHANNEL_AND_LIVE_CONFIG_LEASE.json before edits. Native read/stream transport is now implemented and consumed by the default bootstrap. It retains exact opening/retirement tasks, refuses missing profile before I/O, preserves cross-container PID0 and original frame/stream lifetimes, and cannot send gate.write. The new whole channel tests are ordinary DATA/parser/lifecycle controls, not real UID/profile approval; current source/tests Ruff and mypy pass, all remain unrun. Root and E11 have frozen the exact eight-field policy contract at CHANNEL_POLICY_CONTRACT.json; E11 owns its Root IMAGE publication. The protected reader and audited configuration files remain in progress. Root additionally authorized the new lower config/native_runtime.py path before edits to avoid Sys/admin import cycles; claim is SUPPLEMENTAL_LOWER_CONFIG_OWNER_LEASE.json. Only UID new unaccepted owner moves there, with service lifetime kept separate. E17 forbids general config ingress/manual orders/GO LIVE: the historical ingress proposal is explicitly out of scope, and no such source was written. Existing lawful PAPER/read/protect/reduce behavior must remain available. Root retains protected profile/active-slot publication; Claude retains actual HUMAN write ingress. The opener preserves cross-container PID0 support and cannot repurpose a write connection. Real engine construction is private before Recon; current exact-graph fences now gate only new-increase intake/admission/commit, preserving original reduction/protection paths. New control is unrun and the coherent goal remains unfinished. Missing native read/account/pin/slot/Clock inputs cannot expose PRIMARY. Native checks, integrated review, full gates and acceptance remain open. Current 16 owned Python files pass Ruff, format and strict mypy. The initial AR-D receipt used the canonical editable package and is historical UNQUALIFIED; corrected task-src checks pass AR-D-01-ACYC, AR-R-01-SQL and AR-P-05-TRADEFACE with 700 files and 6476 dependencies after moving only the new native configuration owner into config/native_runtime.py. The real default preflight now retains one original Store-open/grade/vault assessment job; custom ports keep the original contract, and production heartbeat reports UNKNOWN instead of waiting synchronously. Exact protected policy reads and startup-only audited configuration restoration are implemented, but current-generation observation and the shared startup Store hook remain delegated to Claude. No HUMAN ingress or LIVE permission was added. Same-graph aggregate Recon/default lifecycle remains unfinished; new controls are unrun. Evidence is implementation-inputs/CURRENT16_SOURCE_CHECKS_attempt0002.json and AFFECTED_IMPORT_CONTRACTS_attempt0003.json. Original memory bundle class and all 42+8 old ctl named nodes remain AST exact; no reserved request parameters. Independent startup and execution retirement failures are retained together instead of overwriting one another. Ordinary development merge of P6 native Recon/checkpoint source156af7d87 is now assembled; only HANDOFF conflicted and all three stages are preserved in implementation-inputs/recon-integration. No source acceptance transfers; actual aggregate consumption and affected qualification remain open.: native reconciliation runtime Current WIP removes the incompatible admission/RiskGate wrappers and reuses one actual native publication/admission plus the original RiskEngine/IntentIntake across scopes. P6 owns the restrictive bind_startup/entry_fence/bind_entry_refusal API; current mypy has exactly those three missing-method errors, so this checkpoint is NOT source-ready. The consumed lifecycle now binds the private real engine before actual Recon source/desk startup and original aggregate VenueStart.run. It retains one start/retirement task, tracks sources before any failing await, and quiesces native Recon workers before engine/Store teardown. Current three-file Ruff/format passes; no tests were run. FENCE_CONSUMER_WIP_SOURCE_CHECK.json preserves the actual pending-API check. Root owns the exact two SCOPE-NET companion rows and tests; UID does not edit those paths.
+The native startup refusal hook is implemented with the agreed exact API: admission.bind_startup(actual RuntimeInputs), admission.entry_fence, and intake.bind_entry_refusal(the same fence). Original RiskEngine/NativeEntryAdmission identities remain mandatory. Binding cannot replace or clear a restriction. NEW actions are rechecked before preparation, after awaited risk work/cached intake replay and before original commit. Original reducing/protective paths retain their checks. OMS validates the same fence identity. Ruff/format/strict mypy5 pass; old test nodes/assertions and three affected H5 anchors are preserved. New native unstarted/revoked/equal-clock negatives and DATA after-await/cache/reduction controls are UNRUN. UID owns actual callers. The first proof's incorrect breadth-first assertion-order check failed and is preserved; the corrected source-order proof passes without a source change.
 
-The atomic identity producer now has a native failure-oracle test authored: a restrictive callback observes the actual uncommitted audit row, raises its original error, and must leave no row or financial change. A successful association is then reused by a newly constructed repository with exactly one durable row. This tests real SQL rollback/duplicate identity only; it is not a restored account, new approval or native factory acceptance. Both this new control and the failed-one source-label remedy remain UNRUN.
+P6 supplemental source claim before edits: native startup refusal hook in src/trader/sys/service/entry_admission.py, src/trader/execution/intake.py and the whole test_entry_admission.py / test_intake.py modules. The existing OMS lease adds only same-fence identity validation. Root assigned and UID agreed the exact bind_startup / entry_fence / bind_entry_refusal ABI. One restrictive native RuntimeInputs owner is bound once; only NEW_TRADE_ACTIONS are checked before preparation, after awaited work and before original native commit. Existing RiskEngine/admission identities, all write guards and reducing/protect paths remain unchanged. Original file pins are saved in native-startup-refusal-hook-v1/CLAIM.json. UID exclusively owns the factory callers.
 
-FIRST original fill-reception control is RED on03cb77b2a: 0 PASS / 1 FAIL, raw56d401dd / full Git2191 / ZIPf0081619, with source/archive/image held. The real native OMS note exists; the new reader used SQL literal STREAM instead of original EvidenceSource.STREAM.value S. The source now binds that existing enum value as a SQL parameter. All test assertions and reception/quantity/identity guards remain unchanged. The failed one needs a new result; no diagnostic or passing acceptance is inferred.
+- **E17 restored runtime inputs (UID / uid_peer_causal_repair / win-naji):** Own claim8c288959 is published on `codex/p5-live-runtime-inputs`, based on actual PR134 dbba81ff. Ordinary development merge of exact MV21 `0d453ce3d` preserves all three HANDOFF stages; only that document conflicted. Actual registry/startup APIs are reused unchanged, with dependency acceptance held. The five initial paths plus exact clock_service.py/market_source.py and their two whole tests are leased to UID before edits, under Root supplemental ACK. Both definitions are verified and original hashes saved in implementation-inputs/SUPPLEMENTAL_NATIVE_MARKET_LEASE.json. First native bridge source is implemented: existing-only same Store/Clock DurableBinanceClockBundle and exact-kind market source, preserving the whole original memory class and all old test nodes. Four-file Ruff/format and first strict mypy pass; five new native controls are unrun. FIRST_NATIVE_MARKET_SOURCE_CHECKPOINT.json records this WIP. Default runtime consumer/lifecycle source is now present as WIP in runtime_inputs.py, execution_bootstrap.py and app.py; current five-production-file strict mypy passes. Full-history startup now waits the same native Writer callback without a product-read timeout, under Root’s retained-startup disposition. App now retains one startup task and bounds only shielded caller observation, keeping STARTING/PENDING truthful; revoke/close awaits that same task before borrower disposal. The same-source late result cannot publish after revocation. Two new whole service test modules cover consumed default-factory refusal/retirement and actual SystemClock restoration over 20,000 audit rows; seven current production/test files pass strict mypy and changed-source Ruff passes. These controls are UNRUN and not yet native-qualified. A precise startup Store API request is delegated to Claude because ordinary core_writer performs a finite500ms owner check; no private shortcut or runtime.py edit was made. Actual supplied VenueStart is additionally pinned to this exact VenueRegistry and Store Clock at construction and execution-input use; foreign startup graphs cannot donate restoration. The real-service DATA cancellation schedule now observes bounded STARTING, one retained startup, no vault disposal or late socket before release, then cleanup after that same task. All nine leased files pass Ruff/format; current seven source/new-service files pass strict mypy. AST preflight finds nine new literal test functions, no reserved request, and all old42+8 ctl named nodes exact. CURRENT_CONSUMED_INPUT_WIP_CHECKPOINT.json records exact hashes/selectors. Blocked-Writer/result reuse and aggregate Recon/read/config wiring remain in progress; all nine new controls are UNRUN. This is not source-goal completion. Ordinary merge of released MV21 a55bbaed740d2c3468ca123af4591c9533d69f50 is complete without conflicts; exact eight producer/test paths replace the earlier precursor. No native acceptance transfers to this assembly. Claude owns its durable account seed producer. Ordinary dependency merge of resolved PR98 b4e0f3217 preserves its exact gate timeout/config producer; only HANDOFF conflicted and all three stages are retained in pr98-integration. No earlier eight config conflicts were re-resolved. Current source remains unqualified for native acceptance until affected dependency inputs are checked. P6 owns native reconciliation/adoption.  Root has now authorized six additional whole paths for the consumed native read opener and audited LIVE configuration owner, recorded in SUPPLEMENTAL_CHANNEL_AND_LIVE_CONFIG_LEASE.json before edits. Native read/stream transport is now implemented and consumed by the default bootstrap. It retains exact opening/retirement tasks, refuses missing profile before I/O, preserves cross-container PID0 and original frame/stream lifetimes, and cannot send gate.write. The new whole channel tests are ordinary DATA/parser/lifecycle controls, not real UID/profile approval; current source/tests Ruff and mypy pass, all remain unrun. Root and E11 have frozen the exact eight-field policy contract at CHANNEL_POLICY_CONTRACT.json; E11 owns its Root IMAGE publication. The protected reader and audited configuration files remain in progress. Root additionally authorized the new lower config/native_runtime.py path before edits to avoid Sys/admin import cycles; claim is SUPPLEMENTAL_LOWER_CONFIG_OWNER_LEASE.json. Only UID new unaccepted owner moves there, with service lifetime kept separate. E17 forbids general config ingress/manual orders/GO LIVE: the historical ingress proposal is explicitly out of scope, and no such source was written. Existing lawful PAPER/read/protect/reduce behavior must remain available. Root retains protected profile/active-slot publication; Claude retains actual HUMAN write ingress. The opener preserves cross-container PID0 support and cannot repurpose a write connection. Real engine construction is private before Recon; current exact-graph fences now gate only new-increase intake/admission/commit, preserving original reduction/protection paths. New control is unrun and the coherent goal remains unfinished. Missing native read/account/pin/slot/Clock inputs cannot expose PRIMARY. Native checks, integrated review, full gates and acceptance remain open. Current 16 owned Python files pass Ruff, format and strict mypy. The initial AR-D receipt used the canonical editable package and is historical UNQUALIFIED; corrected task-src checks pass AR-D-01-ACYC, AR-R-01-SQL and AR-P-05-TRADEFACE with 700 files and 6476 dependencies after moving only the new native configuration owner into config/native_runtime.py. The real default preflight now retains one original Store-open/grade/vault assessment job; custom ports keep the original contract, and production heartbeat reports UNKNOWN instead of waiting synchronously. Exact protected policy reads and startup-only audited configuration restoration are implemented, but current-generation observation and the shared startup Store hook remain delegated to Claude. No HUMAN ingress or LIVE permission was added. Same-graph aggregate Recon/default lifecycle remains unfinished; new controls are unrun. Evidence is implementation-inputs/CURRENT16_SOURCE_CHECKS_attempt0002.json and AFFECTED_IMPORT_CONTRACTS_attempt0003.json. Original memory bundle class and all 42+8 old ctl named nodes remain AST exact; no reserved request parameters. Independent startup and execution retirement failures are retained together instead of overwriting one another. Ordinary development merge of P6 native Recon/checkpoint source156af7d87 is now assembled; only HANDOFF conflicted and all three stages are preserved in implementation-inputs/recon-integration. No source acceptance transfers; actual aggregate consumption and affected qualification remain open.: native reconciliation runtime Current WIP removes the incompatible admission/RiskGate wrappers and reuses one actual native publication/admission plus the original RiskEngine/IntentIntake across scopes. P6 owns the restrictive bind_startup/entry_fence/bind_entry_refusal API; current mypy has exactly those three missing-method errors, so this checkpoint is NOT source-ready. The consumed lifecycle now binds the private real engine before actual Recon source/desk startup and original aggregate VenueStart.run. It retains one start/retirement task, tracks sources before any failing await, and quiesces native Recon workers before engine/Store teardown. Current three-file Ruff/format passes; no tests were run. FENCE_CONSUMER_WIP_SOURCE_CHECK.json preserves the actual pending-API check. Root owns the exact two SCOPE-NET companion rows and tests; UID does not edit those paths. Exact restrictive native fence source3f106611c is now development-integrated, with original binder checks retained and all HANDOFF conflict stages preserved in recon-fence-integration. Prior three missing-method errors remain historical until current checks finish.
 
-Atomic native intent-to-execution-trade association is now authored in the same repository, UNRUN. For NEW it derives the existing trd_ format from the original canonical ti_ suffix, then records one association against actual native intent/dispatch/fill-event audit originals. Duplicates reuse that mapping; ADD retains its original reference and refuses absent native history. This is identity bookkeeping only, not financial/approval authority; original reservation None and all holds are unchanged. Complete fill/desk/QUERY consumers are still unfinished.
+- **E13/E17 native reconciliation (P6 / p6_parent_failure_cleanup / win-naji):** RUNNING on codex/p5-native-reconciliation-runtime. The current development union ordinarily consumes UID's exact 6b7aafb12 producer source, including NativeReadOpener and NativeMarketPlans. No foreign source file was edited. This changes configuration/package/startup inputs; earlier focused receipts stay bound to their own frozen source and do not qualify this union.
 
-The real initial-fill observation producer is now authored. It verifies the original same-boot primary machine/dispatch, full native fill quantity and every original journal reception through the audited Store. It round-trips the original canonical STREAM evidence and retains its received monotonic time; a later now, missing history or QUERY-only reconstruction cannot replace it. It returns DATA only. A native duplicate/later-clock control is authored and UNRUN. This supplies the missing original time/lineage for actual fill-to-desk construction; full fill/QUERY adoption is still NOT READY.
+The actual source shares the retained MV21 account reader and original Store/Clock. Native Recon pass/tick observations run in a retained worker and await actual complete native inventory/checkpoint work. The original plan checkpoint checks the real retained decision context/approval/spec and restrictive source/deadline fences inside the writer. Original financial None for NEW is preserved. Atomic execution identity is separate audit bookkeeping, not financial or approval authority. No remote key-epoch field is required or added.
 
-A source-supported first-entry lineage error is corrected before native acceptance: original risk/reservations.py maps intent trade_ref NEW to financial None, and OMS keeps that actual None in FillRow. The checkpoint now compares each fill to its audited client-bound original reservation, not the raw NEW marker. Missing reservation lineage refuses the image. Financial data and all holds remain unchanged; the incorrect WIP is retained in Git and original-plan-source-v1. New execution identity association and complete fill/desk/adoption remain unfinished.
+Latest bounded results: failed N13/owned-reap three passed on7609 (raw308ea985); owned inventory and both repaired H5 mutants passed4 ondbff (rawc7e27b2a); native async observation and affected defaults passed3 on8ea (rawa0c431a0). All source/archive/image guards held, no skipped cases. Earlier failures remain retained in their original packets. H5 M5-28/M5-33 keep their original faults/killers and every checkpoint await.
 
-The protection checkpoint worker now validates the original plan against the actual native intent, retained decision receipt and independently anchored context/release/record replay. It compares the original trade stop and instrument specification with those historical originals; it never renews the approval TTL or substitutes current market defaults. Current adjustments still require the original desk/trade/Guard path. The metadata writer also runs the restrictive owned-source/deadline/cover check before work, before append and before commit, so a known failed observation cannot acknowledge a checkpoint. All native lineage/audit checks remain unconditional. Clock sampling uses a separate short native lock so the writer callback cannot deadlock on the source lock held by its worker. Ruff/format/strict mypy pass; this delta remains UNRUN and is not restoration acceptance.
+Actual fill-origin1 is RED on03cb (raw56d401dd). Its new SQL reader used STREAM instead of original enum value S; source94d fixes only that predicate, with the test unchanged. Failed reader1 plus the new actual SQL rollback/durable identity control are RUNNING on frozen156af7d87/full2191/ZIP0fe8dd1d. Original source snapshot remains immutable during this development merge. Native original-plan/account binding and complete fill-to-desk construction remain unqualified.
 
-Actual fill-to-protection construction is still missing in current production: AsyncOmsRuntime.observed has no PARTIALLY_FILLED/FILLED consumer although FinancialOwner.fill exists. P6 and UID are coordinating the real original-plan/capability/envelope handoff before implementing that path. QUERY adoption remains a separate honest read consumer; no STREAM evidence is fabricated.
-
-FIRST native async observation and affected sync/default Recon controls are qualified 3 PASS on 8ea033469 / full Git2191 / ZIP1de3f707, rawa0c431a0. Actual held-writer observation leaves the service loop live, returns original native rows, then physically reaps the owned worker with no DB/financial effect. Equal-reading foreign Clock refusal and the affected default Sim Recon path also pass. Source/archive/image held, no skips/failures/deselections. This is not query-adoption or whole-runtime acceptance.
-
-The next native binding now captures the actual Recon and retained MV21 reader once. It continuously checks their same native local/async source, original Clock/book/venue/boot, registered account age, actual projection/cache owners and original Recon/account methods. No projection, seed or readiness DATA is supplied. Static checks pass; this binding delta is UNRUN and pass-authenticated commit remains unfinished. Native read transport lifetime checks will consume UID's real NativeReadOpener when the two producer sources integrate; no remote epoch wire field is introduced.
-
-FIRST owned-read and repaired-H5 scope is qualified 4 PASS on dbff7cca5 / full Git2191 / ZIPd2050322, rawc7e27b2a. This includes the actual held-writer whole-read control, the affected native inventory no-write control and both M5-28/M5-33 mutation rounds. Original source, archive and image held; no skips/failures/deselections. This is bounded evidence, not current E17/PR134 acceptance.
-
-The actual native runtime now routes its async Recon pass and tick observations through the same source's retained off-loop read. The public synchronous observation keeps its original wait. The whole inventory/checkpoint callback stays owned until actual writer completion; caller timeout/cancellation keeps a sticky held observation and physical quiescence remains mandatory. The native runtime supplies the same source to both ports; a different async observation owner is refused. Simulation defaults remain synchronous. New native service-loop/held-writer control is authored and UNRUN. Synchronous stream handoff, genuine pass-authenticated adoption and full protection replay remain unfinished; no complete Core-loop or restoration claim is made.
-
-The two H5 anchors are now repaired against actual checkpoint-shaped protection source. Each anchor occurs exactly once. Each mutant deletes only its original stop/replacement call and keeps every native checkpoint await. All other raw file bytes are exact under inverse replacement, and fault IDs/killers/semantics are unchanged. Static source proof is saved; meaningful affected kills are pending.
-
-Root handed over exactly H5 protect.json rows M5-28 and M5-33 before edits. P6 owns only their literal anchor/replacement repair on this branch. Preserve every fault ID, killer, required checkpoint and all other raw rows. The cache h5-protection-anchor-supplement/CLAIM.json pins the original. This is part of the same E13/E17 integrated review; it does not transfer other H5 ownership.
-
-Scope correction: no effective E13 clause has established a new remote key-epoch wire requirement. The earlier missing-epoch claim is withdrawn. Actual adoption will bind the existing MV21 account reader and its per-book/venue projection identity, the same native pass, original Clock/Store and native predecessor through commit. Existing LIVE/Guard account-change invalidation remains mandatory; transport/profile hashes cannot stand in for it. No GateOutcome field/version or new SBox capability is proposed.
-
-The pre-native source-anchor check found two concrete inherited protection hook debts: H5 M5-28 and M5-33 anchors no longer match after required checkpoint awaits. Other26 affected H5 anchors occur exactly once; the new inventory callback is not a catalogue target. Root is coordinating exact two-row anchor repair with the H5 owner. No checkpoint is removed or moved merely to retain an old string. New extraction native controls are HELD pending that source disposition. The audit callback body and all other original repository methods are independently AST-exact in owned-inventory-source-v1/PROOF.json; this does not transfer behaviour acceptance across the MV21 merge.
-
-Failed-three remedy on 7609b489d is qualified 3 PASS, raw308ea985, full Git2191 / ZIP0cf36000. Source, archive and image held with zero skips/failures/deselections. This closes only those three fixture failures; the original RED remains retained. Native inventory now has a separate internal whole-completion path for the retained worker, while the original public read wait stays unchanged. Both paths share the identical audited native callback. A real held-writer control is authored for finite observation versus actual completion; it is UNRUN. Full native query adoption and production integration remain NOT READY.
-
-Current MV21 a55bbaed740d2c3468ca123af4591c9533d69f50 is ordinarily merged into this development branch without conflicts. Its actual per-venue startup and account producer source is preserved. No registry or account-seed file was edited by this owner. Earlier focused evidence remains bound to its original source; changed registry/startup inputs require current affected qualification before integrated acceptance. The failed-three fixture run continues only on its separate immutable 7609 snapshot.
-
-FIRST new N13/DATA/owned-reap scope on 4d1f87ed1 is RED: 2 PASS and 3 FAIL. The existing changed candidate-count and closed DATA controls passed. The two new N13 fixtures used LIVE client IDs in the actual SIMULATION rig; the strict request rejected them before the scenario. The owned-reap control forgot to set its local replacement observer, then failed on the correct owner-change refusal after actual retirement. Only those fixture statements are corrected, with every assertion and production byte unchanged. Raw f7cfbfaf and the exact frozen source are retained under FROZEN-4D1F87ED1. The failed three require a new focused result; no earlier pass is upgraded.
-
-The per-lane runtime now consumes the actual registry RetainedAccountReader. It checks the original Store Clock, registered account age and venue, then passes that same reader to Recon. No parallel account cache or persistence producer is created. Ruff and strict mypy pass for the constructor change. Actual owned query adoption remains unfinished; this is not restoration or phase acceptance.
-
-P6 author / p6_parent_failure_cleanup / win-naji is RUNNING the E13/E17 native reconciliation producer on codex/p5-native-reconciliation-runtime, based on preserved PR134 dbba81ff. Root claim 7fa212b6 and its exact lease precede implementation. This branch owns native Store adoption and Recon lifecycle. UID owns app and restored runtime inputs. The per-lane ABI is agreed with UID: actual Recon, ReconStartLane and ReconAccountReader; UID owns aggregate VenueStart and app startup. First source checkpoint adds verified native inventory and a closed complete LocalState DATA codec. Inventory reuses existing OwnershipSnapshot, full audit checks and original OrderMachine history under one Writer callback; it grants no adoption authority. Ruff, formatting and strict mypy pass for both new modules. FIRST native x86 inventory/codec scope is 3 PASS on exact source 57b3da6d4, full Git 2187 / ZIP 505a219c, raw 21c09b06. Source, archive and image held before and after; strict report has no skips, failures or deselections. Audited checkpoint replay/CAS FIRST native scope is 1 PASS on fbd0c131b / full Git 2187 / ZIP eef5de77, raw 38b54337, with source/archive/image held and strict cleanup. The actual same-Store/financial/Clock local source FIRST native binding control is 1 PASS on 6a8d7d545 / full Git 2188 / ZIP 1a9263a7, raw bb053bd1, with all source/image guards held. FIRST native fill/history refusal plus new DATA checkpoint and affected protection concurrency/default scope is 6 PASS on d076601f3 / full Git 2188 / ZIP fb70aeae, raw 7f15728b, with source/archive/image held and strict cleanup. Current WIP adds the actual native checkpoint consumer: same concrete desk/Engine/AsyncOmsRuntime binding, complete cover codec, audited native entry/fill matching, one retained worker and sticky uncertainty. These consumer changes are native UNRUN. Its observation methods retain missing complete history as HELD; adoption and lifecycle remain unfinished. The original query-to-ACK failure remains RED; no native checks have run for this goal. Exact MV21 registry dependency 0d453ce3 is merged for source development only. All three HANDOFF conflict stages are preserved in canonical cache; registry acceptance is not transferred.
-
-Next: finish owned async pass authentication and OMS SQL adoption, then qualify new DATA/ownership/N13 controls on frozen source. The compiled per-lane NativeReconRuntime constructor and real reader/lane fields are available for UID app integration; construction grants no restoration and direct synchronous mutation stays denied. Preserve the first six native controls rather than replaying them unchanged. PR91 is not included or superseded; Root has authorized its exact ordinary dependency integration after a separate branch claim before edits. Do not repeat the completed inventory/codec/checkpoint cases without changed inputs. The actual ProtectionDesk is reusable, but full nonempty protection lineage requires its durable native producer hook; Root has been sent the exact additional path request before any edit. Missing complete TradeRecord/AlgoRecord/quarantine history must stay unavailable rather than being inferred from partial rows. Bind the full lifecycle to UID's actual production consumer. Keep all unresolved read, account, protection and restoration prerequisites fail closed.
+Next: complete genuine native fill/desk wiring, owned-pass QUERY adoption and full protection/trade/algo/quarantine replay; bind actual captured reads/account projections through the original commit. Preserve UNKNOWN, held quantities, original first-fill times and all native commit fences. Binance capabilities must have a real producer. Synchronous stream handoff and restart restoration are still unfinished. Full E17, PR134 and Phases5/6 are NOT READY. No new PR, main merge, LIVE, paid request or router action is authorized here.
 
 | Task | Owner | Current status |
 | --- | --- | --- |
-| E13/E17 native reconciliation runtime | P6 author / p6_parent_failure_cleanup / win-naji | RUNNING. Native inventory and strict full-state codec checkpoint; Ruff/format/mypy pass. FIRST inventory/codec 3 PASS on 57b3da6d4 and checkpoint 1 PASS on fbd0c131b. Native local binding 1 PASS on 6a8d7d545. Protection/fill scope 6 PASS on d076601f3. Current MV21 a55 is development-integrated, not accepted. FIRST new scope RED is preserved; its failed three now pass on7609. The owned whole-read path and causal held-writer test are authored and UNRUN; two exact H5 protection rows are repaired with exact inverse proof; affected native kills are now qualified on dbff; new async observation passed3 on8ea; actual Recon/account and original-plan/deadline checkpoint deltas are UNRUN. Original NEW/None reservation provenance is corrected in source (native UNRUN). FIRST native original fill reader is RED; exact enum source-filter remedy and atomic identity/rollback test are authored and UNRUN; its actual fill/desk consumer and full adoption remain unfinished. No remote epoch wire blocker is established. Registry account identity is now shared with the real MV21 producer. New native checkpoint consumer UNRUN; full adoption and production integration unfinished. |
+| E13/E17 native reconciliation runtime | P6 / p6_parent_failure_cleanup / win-naji | RUNNING, NOT READY. Four-file startup hook is implemented, static GREEN and native UNRUN; UID owns actual callers. UID producer6b7 development-integrated. Bounded native async3 and owned/H5 4 PASS retained. Fill-origin1 RED preserved; failed1 + new identity1 running on frozen156a. Actual fill/desk, full QUERY adoption and replay remain unfinished. |
 
 Supplemental producer lease, claimed before edits: src/trader/execution/protection.py and the whole test_protection.py / test_protection_closes.py modules if affected. Root explicitly assigned this missing complete-record checkpoint hook to the same owner. Current canonical claims confirm Claude MV23 owns two_leg.py, not protection.py. The hook must bind the actual desk, original trade binding and native Store lineage; it cannot accept a caller seed or imply restoration from memory. Precise original pins and boundaries are preserved in PROTECTION_HOOK_SUPPLEMENT.json. The first conditional hook source is now implemented. Original protection function/request/budget/event AST is exact after removing only the explicit checkpoint hooks and new optional binding state; proof is saved under protection-hook-source-v1. Memory defaults stay unchanged. The native checkpoint consumer and audit-verified complete cover replay are being implemented; full adoption remains unfinished.
 
@@ -62,153 +34,9 @@ Query-adoption supplement, claimed before edits: src/trader_domain/exec_publicat
 
 Necessary N13 test supplement, claimed before edit: whole tests/unit/recon/test_recon.py. Its existing explicit 4*7 candidate-count oracle must become the actual 4*9 set after adding the two real LGU slice 3 producers. Preserve its existing query-before-write and no-foreign-write controls, and add exact candidate coverage/lost-commit cases through existing public APIs. This is a precise oracle extension, not a relaxed bound. The two exact LGU slice3 candidates and two old-public-API lost-commit cases are now authored; static checks pass, native UNRUN. Original bytes/pin are retained in N13_ORACLE_SUPPLEMENT.json; no concurrent E13 test owner is claimed.
 
-## ملخص للمستخدم (Arabic summary for the user)
+## Summary for the user
 
-- مدخلات التشغيل E17: دُمج مصدر المصالحة للتطوير مع حفظ التعارضات. ربط العمر الأصلي مكتوب كعمل جارٍ، وأُزيلت أغلفة كانت ستخالف حراس الهوية. يبقى فحص الأنواع معلقًا على ثلاث واجهات أصلية يكتبها مالك القبول؛ الحالة ليست جاهزة، ولم تُشغّل اختبارات جديدة.
-
-- Atomic identity rollback/duplicate control is authored. FIRST original fill reception is RED; its exact source filter is corrected for the failed-one run. Atomic identity association remains UNRUN; native qualification and the actual protection consumer remain pending. Original reservation None is preserved for NEW; the source fix is not native acceptance. Async observation passed3. Original-plan and checkpoint guards are authored; actual native fill/protection consumer and query adoption continue before new native scope; no remote epoch API is required by the established scope. The failed three pass on7609 without product changes. Owned full-read completion is being implemented. Current MV21 was merged for development; current-input qualification remains open. FIRST new scope found three fixture failures; the failed scope is being corrected without changing product guards. The runtime now shares the actual MV21 account reader; constructor static checks pass. Current native read/snapshot/machine integration passed28 checks. The native checkpoint consumer and full cover replay remain in progress; adoption and production integration are still pending. The previous adoption failure is preserved.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-- **2026-11-05 قرار المستخدم: النشر على الراوتر وموافقة إغلاق كل مرحلة صارت لكلاود وكوديكس** بشرط بوابات خضراء وأدلة مكتملة (readme-answers). GO LIVE وأوامر RouterOS اليدوية وتسجيل الدخول تبقى له.
-- **2026-11-05 قرار المستخدم: لابد نقفل الخامسة والسادسة اليوم.** كوديكس01a187fc يقرأ مداخل كلاود85437152 في Now ويوزّع معه العمل بالتوازي بملفات منفصلة.
-- 2026-10-31: نُظّف الملف بطلبك: حُذف كل ما انتهى والمراحل المغلقة والسجلات القديمة؛ التاريخ كامل في git.
-- المراحل المغلقة: ١–٣ منجزة في الخطة، والرابعة مكتملة ومدموجة عبر PR9. لم تُغلق بعد أي مرحلة من ٥ إلى ٢٠ إغلاقًا كاملًا.
-- الخامسة والسادسة عند كوديكس01a187fc وتعملان بالتوازي. دُمج تدقيق الإدارة وقراءة الأوامر والتعبئات وربط خدمة الإدارة وإصلاح تصفية مصادقة الجلسات؛ سجل الإدارة وقراءة الصلاحيات وحالة المخاطر والتكامل الباقي مستمر. لا إغلاق كامل بعد.
-- السادسة ثم السابعة ثم الثامنة عند كوديكس01a187fc بقرارك (2026-10-30)؛ السابعة والثامنة مؤجلتان حتى تُغلق السادسة، وشغلهما المحفوظ باقٍ.
-- كيمي كود يساعد بطلبات محدودة (PR51 وPR61 وPR68)؛ حالة تشغيله في سطري متابعة كيمي في Now.
-- المراحل ٩–٢٠: كوديكس01a187fc يستكمل العمل المحفوظ حتى الإغلاق الكامل بطلبك2026-11-04؛ تأتي بعد إكمال٥/٦ ثم٧ ثم٨ وفق الاعتمادات.
-- حاوية اختبار الراوتر trader-test تعمل بصورة الاختبار 0.1.3 مع دخول root للاختبار فقط (PR69)؛ كل اختبارات الجهاز على الراوتر حسب AGENTS.md، لا داخل حاوية المنتج.
-- الحسابات الستة للذكاء مسجّل دخولها في سياق trader على الراوتر؛ واجهة البورتال وتوصيلها لم يكتملا.
-- المنتج كله على Linux في حاويات CCR2116؛ اللابتوب للتطوير والبناء والفحوص والمزامنة فقط.
+- The native startup refusal hook is implemented and awaiting meaningful checks; full adoption/protection integration continues. Bounded async/H5 checks pass; the new fill reader failure is preserved and its exact remedy is being checked. Full adoption, protection replay and phase acceptance are still open.
 
 ## Closed phases
 

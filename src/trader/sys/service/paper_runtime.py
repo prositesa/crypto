@@ -73,8 +73,10 @@ class NativePaperRuntime:
         )
         self._backend: NativePaperBackend | None = None
         self.repository: NativePaperRiskRepository | None = None
+        self._startup_result: NativePaperRiskRepository | None = None
         self._closed, self._retired = False, False
         self._starting = False
+        self._start_lock = asyncio.Lock()
         self._retirement: asyncio.Task[None] | None = None
         self._failure: BaseException | None = None
         self._timer: asyncio.TimerHandle | None = self._loop.call_later(1.0, self._retain)
@@ -84,48 +86,114 @@ class NativePaperRuntime:
         # Writer or turn uncertainty into successful retirement. Loop shutdown
         # is not proof that the native work or its resources retired.
         self._timer = None
-        if not self._retired or self._failure is not None:
+        if (
+            not self._retired
+            or self._failure is not None
+            or (self.repository is not None and self.repository._works)  # noqa: SLF001 -- Same actual captured native owner.
+        ):
             self._timer = self._loop.call_later(1.0, self._retain)
 
-    def _current(self) -> None:
+    def require_current_metadata(self) -> None:
+        """Thread-safe original lifetime DATA; no Writer wait or readiness grant."""
         if (
-            asyncio.get_running_loop() is not self._loop
-            or self._closed
+            self._closed
             or self._paper.owner is not self._writer
             or self._writer.closed
             or self._writer.clock is not self._clock
+            or (self.repository is not None and self.repository._closed)  # noqa: SLF001 -- One original constructor/work observation and actual retirement boundary.
             or self._settings.values is not self._values
             or self._settings.versions is not self._versions
         ):
             raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+        backend = self._backend
+        if backend is not None:
+            backend.check_metadata()
 
-    async def start(self) -> NativePaperRiskRepository:
-        self._current()
-        if self._starting:
-            raise RuntimeError("PAPER_RUNTIME_STARTS_ONCE")
-        self._starting = True
-
-        def restore() -> NativePaperRiskRepository:
-            self._paper.initialize_native_risk()
-            backend = self._paper.native_binding()
-            repository = NativePaperRiskRepository(backend, clock_config=self._clock_config)
-            self._backend, self.repository = backend, repository
-            repository.bind_publisher(
-                _issue_native_paper_publisher(
-                    self._publish,
-                    self._capture,
-                    self.close,
-                    repository,
-                    backend,
-                )
-            )
-            return repository
-
-        result = await self._observe(restore, wait_ms=self._report_wait)
-        self._current()
+    def require_started_repository(self) -> NativePaperRiskRepository:
+        """The SAME observed startup result, never a donor repository or ready bool."""
+        self.require_current_metadata()
+        result = self._startup_result
         if type(result) is not NativePaperRiskRepository or result is not self.repository:
-            raise RuntimeError("PAPER_RUNTIME_ORIGINAL_RESTORE_REQUIRED")
+            raise RuntimeError("PAPER_RUNTIME_ORIGINAL_STARTUP_NOT_OBSERVED")
         return result
+
+    def _current(self) -> None:
+        if asyncio.get_running_loop() is not self._loop:
+            raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+        self.require_current_metadata()
+
+    async def start(self) -> NativePaperRiskRepository | None:  # noqa: C901, PLR0915 -- One original constructor/work observation and actual retirement boundary.
+        """Observe the SAME startup job; None is pending, never entry authority."""
+        try:
+            async with self._start_lock:
+                self._current()
+                if self._startup_result is not None:
+                    return self.require_started_repository()
+                if not self._starting:
+                    self._starting = True
+
+                    def restore() -> NativePaperRiskRepository:
+                        self._paper.initialize_native_risk()
+                        backend = self._paper.native_binding()
+                        repository = NativePaperRiskRepository(
+                            backend, clock_config=self._clock_config
+                        )
+                        self._backend, self.repository = backend, repository
+                        repository.bind_publisher(
+                            _issue_native_paper_publisher(
+                                self._publish,
+                                self._capture,
+                                self.close,
+                                repository,
+                                backend,
+                            )
+                        )
+                        return repository
+
+                    # Only the observation is finite. The original worker/Writer call
+                    # reaches actual completion; subsequent observations never restart it.
+                    deadline = self._clock.monotonic_ns() + self._report_wait * 1_000_000
+                    self._job.start(lambda: self._run(restore), deadline_ns=deadline)
+                elif not self._job.uncollected:
+                    return self.require_started_repository()
+                deadline = self._clock.monotonic_ns() + self._report_wait * 1_000_000
+                try:
+                    outcome = await self._job.collect(deadline_ns=deadline)
+                except TimeoutError:
+                    if self._job.last_error is not None or not self._job.uncollected:
+                        self._withdraw()
+                        self._begin_retirement()
+                        raise
+                    self._current()
+                    return None
+                except BaseException:
+                    self._withdraw()
+                    self._begin_retirement()
+                    raise
+                self._current()
+                if outcome is None and not self._job.uncollected:
+                    # Another genuine observer consumed this same terminal startup.
+                    return self.require_started_repository()
+                if type(outcome) is not _Outcome:
+                    self._withdraw()
+                    self._begin_retirement()
+                    raise RuntimeError("PAPER_RUNTIME_ORIGINAL_STARTUP_OUTCOME_REQUIRED")
+                if outcome.error is not None:
+                    self._failure = outcome.error
+                    self._withdraw()
+                    await asyncio.shield(self._begin_retirement())
+                    raise outcome.error
+                result = outcome.value
+                if type(result) is not NativePaperRiskRepository or result is not self.repository:
+                    self._withdraw()
+                    self._begin_retirement()
+                    raise RuntimeError("PAPER_RUNTIME_ORIGINAL_RESTORE_REQUIRED")
+                self._startup_result = result
+                return result
+        except asyncio.CancelledError:
+            self._withdraw()
+            self._begin_retirement()
+            raise
 
     async def _observe(
         self, operation: Callable[[], object], *, wait_ms: int, work: NativePaperWork | None = None
@@ -136,9 +204,10 @@ class NativePaperRuntime:
         # Capture ONCE before submitting/awaiting. No clock/horizon renewal.
         deadline = self._clock.monotonic_ns() + wait_ms * 1_000_000
         if work is not None:
-            if work._deadline_ns is not None:  # noqa: SLF001 -- Exact original native owner/work custody.
-                raise RuntimeError("PAPER_RUNTIME_OPERATION_HORIZON_ALREADY_CAPTURED")
-            work._deadline_ns = deadline  # noqa: SLF001 -- Exact original native owner/work custody.
+            repository = self.repository
+            if repository is None or repository._publisher is None:  # noqa: SLF001 -- Original issued work/Store receipt custody.
+                raise RuntimeError("PAPER_RUNTIME_ORIGINAL_PUBLISHER_REQUIRED")
+            work.arm(repository._publisher, deadline)  # noqa: SLF001 -- Original issued work/Store receipt custody.
         self._job.start(lambda: self._run(operation), deadline_ns=deadline)
         try:
             outcome = await self._job.collect(deadline_ns=deadline)
@@ -169,34 +238,50 @@ class NativePaperRuntime:
             return _Outcome(error=failure)
 
     async def _publish(self, work: NativePaperWork) -> PaperDecisionCalculation:
-        self._current()
-        backend = self._backend
-        if type(backend) is not NativePaperBackend or work._owner is not self.repository:  # noqa: SLF001 -- Exact original native owner/work custody.
-            raise RuntimeError("PAPER_RUNTIME_ORIGINAL_PUBLICATION_REQUIRED")
-        work.check(caller=True)
-        result = await self._observe(
-            lambda: backend.publish(work), wait_ms=self._report_wait, work=work
-        )
-        work.check(caller=True)
-        if type(result) is not PaperDecisionCalculation:
-            raise RuntimeError("PAPER_RUNTIME_ACTUAL_FULL_RESULT_REQUIRED")
-        return result
+        if type(work) is not NativePaperWork:
+            raise RuntimeError("PAPER_RUNTIME_ISSUED_NATIVE_WORK_REQUIRED")
+        try:
+            self._current()
+            backend = self._backend
+            if type(backend) is not NativePaperBackend or work._owner is not self.repository:  # noqa: SLF001 -- Exact original native owner/work custody.
+                raise RuntimeError("PAPER_RUNTIME_ORIGINAL_PUBLICATION_REQUIRED")  # noqa: TRY301 -- One closed original native-method/FULL retirement boundary.
+            work.check(caller=True)
+            result = await self._observe(
+                lambda: backend.publish(work), wait_ms=self._report_wait, work=work
+            )
+            work.check(caller=True)
+            if type(result) is not PaperDecisionCalculation:
+                raise RuntimeError("PAPER_RUNTIME_ACTUAL_FULL_RESULT_REQUIRED")  # noqa: TRY301 -- One closed original native-method/FULL retirement boundary.
+        except BaseException:
+            self._withdraw()
+            self._begin_retirement()
+            raise
+        else:
+            return result
 
     async def _capture(self, work: NativePaperWork) -> NativePaperSourceV2:
-        self._current()
-        backend = self._backend
-        if type(backend) is not NativePaperBackend or work._owner is not self.repository:  # noqa: SLF001 -- Exact original native owner/work custody.
-            raise RuntimeError("PAPER_RUNTIME_ORIGINAL_SOURCE_REQUIRED")
-        work.check(caller=True)
-        result = await self._observe(
-            lambda: backend._capture(work),  # noqa: SLF001 -- Original retained owner/Clock.
-            wait_ms=self._read_wait,
-            work=work,
-        )
-        work.check(caller=True)
-        if type(result) is not NativePaperSourceV2:
-            raise RuntimeError("PAPER_RUNTIME_ORIGINAL_SOURCE_RESULT_REQUIRED")
-        return result
+        if type(work) is not NativePaperWork:
+            raise RuntimeError("PAPER_RUNTIME_ISSUED_NATIVE_WORK_REQUIRED")
+        try:
+            self._current()
+            backend = self._backend
+            if type(backend) is not NativePaperBackend or work._owner is not self.repository:  # noqa: SLF001 -- Exact original native owner/work custody.
+                raise RuntimeError("PAPER_RUNTIME_ORIGINAL_SOURCE_REQUIRED")  # noqa: TRY301 -- One closed original native-method/FULL retirement boundary.
+            work.check(caller=True)
+            result = await self._observe(
+                lambda: backend._capture(work),  # noqa: SLF001 -- Original retained owner/Clock.
+                wait_ms=self._read_wait,
+                work=work,
+            )
+            work.check(caller=True)
+            if type(result) is not NativePaperSourceV2:
+                raise RuntimeError("PAPER_RUNTIME_ORIGINAL_SOURCE_RESULT_REQUIRED")  # noqa: TRY301 -- One closed original native-method/FULL retirement boundary.
+        except BaseException:
+            self._withdraw()
+            self._begin_retirement()
+            raise
+        else:
+            return result
 
     def _withdraw(self) -> None:
         self._closed = True
@@ -210,10 +295,16 @@ class NativePaperRuntime:
             self._retirement.add_done_callback(self._observed_retirement)
         return self._retirement
 
-    @staticmethod
-    def _observed_retirement(task: asyncio.Task[None]) -> None:
-        if not task.cancelled():
-            task.exception()
+    def _observed_retirement(self, task: asyncio.Task[None]) -> None:
+        if task.cancelled():
+            if self._failure is None:
+                self._failure = RuntimeError("PAPER_RUNTIME_RETIREMENT_CANCELLED")
+        else:
+            failure = task.exception()
+            if failure is not None and self._failure is None:
+                self._failure = failure
+        if self._failure is not None and self._timer is None and not self._loop.is_closed():
+            self._timer = self._loop.call_later(1.0, self._retain)
 
     async def _retire(self) -> None:
         try:
@@ -226,6 +317,11 @@ class NativePaperRuntime:
             # returns. Restrict them even when the original observer vanished.
             self._withdraw()
         self._retired = self._job.physical_reaped
+        repository = self.repository
+        if self._retired and repository is not None:
+            repository._retire_accounted_work()  # noqa: SLF001 -- Original issued work/Store receipt custody.
+            if repository._works and self._failure is None:  # noqa: SLF001 -- Original registered work/physical Store proof.
+                self._failure = RuntimeError("PAPER_RUNTIME_WORK_RETIREMENT_UNCONFIRMED")
         if self._retired and self._failure is None and self._timer is not None:
             self._timer.cancel()
             self._timer = None

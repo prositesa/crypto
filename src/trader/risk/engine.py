@@ -47,6 +47,7 @@ from trader.risk.memory_store import (
     Stale,
     _model,
 )
+from trader.risk.native_paper import NativePaperRiskRepository
 from trader.risk.prepared import PreparedEntry, _issue_prepared_entry, _retire_prepared_entry
 from trader.risk.reservations import reservation_spec_from_context
 from trader_domain.candles import parse_timeframe
@@ -1122,7 +1123,26 @@ class RiskEngine:
             self._journal.append(failure)
         return answer
 
-    def _record(self, intent: TradeIntent, plain: _Plain) -> GateAnswer:
+    async def _commit(
+        self, repository: NativeRiskRepository, unit: PreparedDecision
+    ) -> Committed | Stale | CashBudgetRejected:
+        """Only the genuine original PAPER owner waits its retained FULL publisher.
+
+        Memory and LIVE execute their ORIGINAL synchronous commit unchanged;
+        this seam does not supply a prepared-entry lease or relax LIVE guards.
+        """
+        if type(repository) is NativePaperRiskRepository:
+            source = self._source
+            if self._repository is not repository:
+                raise InvalidCommit("native PAPER RiskEngine owner changed")
+            result = await repository.commit_async(unit)
+            if self._repository is not repository or self._source is not source:
+                repository.close()
+                raise InvalidCommit("native PAPER RiskEngine owner/source changed after FULL")
+            return result
+        return repository.commit(unit)
+
+    async def _record(self, intent: TradeIntent, plain: _Plain) -> GateAnswer:
         """Commit a verdict without payload with a plain record at the current stamp, under
         ``plain.under``: a recheck's revokes its prior's reservation in the same unit.
 
@@ -1146,7 +1166,8 @@ class RiskEngine:
                     guard_facts_sha256=cited.guard_facts_sha256,
                     facts_seq=cited.facts_seq,
                 )
-                outcome = repository.commit(
+                outcome = await self._commit(
+                    repository,
                     under.unit(
                         snapshot.stamp,
                         plain.answer,
@@ -1154,7 +1175,7 @@ class RiskEngine:
                         None,
                         None,
                         under.base(snapshot.ledger, plain.at_utc_ns),
-                    )
+                    ),
                 )
             except AuditWriteError:
                 return self._unwritten(plain.answer)
@@ -1168,10 +1189,10 @@ class RiskEngine:
                 return _refused(plain.answer, RiskCode.CALC_FAILURE)
         return _refused(plain.answer, RiskCode.CALC_FAILURE)
 
-    def _publish_reduction(self, intent: TradeIntent, step: _Unit) -> GateAnswer | None:
+    async def _publish_reduction(self, intent: TradeIntent, step: _Unit) -> GateAnswer | None:
         """Commit a reducing verdict; None when the book moved (collect again)."""
         try:
-            outcome = self._repository.commit(step.unit)
+            outcome = await self._commit(self._repository, step.unit)
         except RequestConflict:
             return self._duplicate(intent)
         except Exception as exc:  # noqa: BLE001 - INV-20: a failed record never refuses it
@@ -1232,8 +1253,10 @@ class RiskEngine:
                 step = self._reducing_unit(original, packet, snapshot, under)
             except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
                 fault = self._evaluate_fault(original, stage)
-                return self._record(original, _Plain(fault, _UNREAD_MOMENT, _Citations(), under))
-            published = self._publish_reduction(original, step)
+                return await self._record(
+                    original, _Plain(fault, _UNREAD_MOMENT, _Citations(), under)
+                )
+            published = await self._publish_reduction(original, step)
             if published is not None:
                 return published
             if attempt >= _ATTEMPTS:
@@ -1253,13 +1276,13 @@ class RiskEngine:
             for _attempt in range(_ATTEMPTS):
                 step = await self._decide(original)
                 if isinstance(step, _Plain):
-                    return self._record(original, step)
+                    return await self._record(original, step)
                 if isinstance(step, _Unit):
                     last = step
                     settled = (
-                        self._publish_reduction(original, step)
+                        await self._publish_reduction(original, step)
                         if step.reducing
-                        else self._settle(original, step)
+                        else await self._settle(original, step)
                     )
                     if settled is not None:
                         return settled
@@ -1270,7 +1293,7 @@ class RiskEngine:
                     _UNREAD_MOMENT,
                     _Citations(),
                 )
-                return self._record(original, plain)
+                return await self._record(original, plain)
             if last.reducing:
                 # INV-20: a reduction (a tightening seen under the lock) is never refused.
                 lost = "the publication lost every bounded race"
@@ -1278,27 +1301,27 @@ class RiskEngine:
             # The latest decided unit's moment and citations: the facts it was judged on.
             fault = self._evaluate_fault(original, "publication-attempts")
             at = last.unit.records[-1].at_utc_ns
-            return self._record(original, _Plain(fault, at, last.citations))
+            return await self._record(original, _Plain(fault, at, last.citations))
 
-    def _settle(self, original: TradeIntent, step: _Unit) -> GateAnswer | None:
+    async def _settle(self, original: TradeIntent, step: _Unit) -> GateAnswer | None:
         """Commit one decision unit; None when the book or the audit head moved (Stale)."""
         at = step.unit.records[-1].at_utc_ns
         try:
-            outcome = self._repository.commit(step.unit)
+            outcome = await self._commit(self._repository, step.unit)
         except AuditWriteError:
             return self._unwritten(step.answer)
         except RequestConflict:
             return self._duplicate(original)
         except Exception:  # noqa: BLE001 - a refused unit is a recorded fault
             fault = self._evaluate_fault(original, "publication")
-            return self._record(original, _Plain(fault, at, step.citations, step.under))
+            return await self._record(original, _Plain(fault, at, step.citations, step.under))
         if isinstance(outcome, Committed):
             return outcome.receipt.answer
         if isinstance(outcome, CashBudgetRejected):
             reason = outcome.reason
             code = reason if isinstance(reason, RiskCode) else RiskCode.CALC_FAILURE
             refusal = _refused(step.answer, code)
-            return self._record(original, _Plain(refusal, at, step.citations, step.under))
+            return await self._record(original, _Plain(refusal, at, step.citations, step.under))
         return None
 
     def _expire(self, book: RiskBook) -> None:
@@ -1589,32 +1612,32 @@ class RiskEngine:
             if step is None or isinstance(step, GateAnswer):
                 return prior if step is None else step
             if isinstance(step, _Plain):
-                return self._record(original, step)
+                return await self._record(original, step)
             if isinstance(step, _Unit):
                 last = step
                 settled = (
-                    self._publish_reduction(original, step)
+                    await self._publish_reduction(original, step)
                     if step.reducing
-                    else self._settle(original, step)
+                    else await self._settle(original, step)
                 )
                 if settled is not None:
                     return settled
             # Moved or Stale: decide again on the latest book.
-        return self._recheck_exhausted(original, last, under)
+        return await self._recheck_exhausted(original, last, under)
 
-    def _recheck_exhausted(
+    async def _recheck_exhausted(
         self, original: TradeIntent, last: _Unit | None, under: _Under
     ) -> GateAnswer:
         """Every bounded attempt lost its race: refused and recorded (the prior revoked), or a
         widening turned tightening returned and journaled (INV-20), as _increase does."""
         fault = self._evaluate_fault(original, "publication-attempts")
         if last is None:
-            return self._record(original, _Plain(fault, _UNREAD_MOMENT, _Citations(), under))
+            return await self._record(original, _Plain(fault, _UNREAD_MOMENT, _Citations(), under))
         if last.reducing:
             lost = "the publication lost every bounded race"
             return self._journaled(original, last.answer, _final(last), lost)
         at = last.unit.records[-1].at_utc_ns
-        return self._record(original, _Plain(fault, at, last.citations, under))
+        return await self._record(original, _Plain(fault, at, last.citations, under))
 
     async def _redecide(
         self, original: TradeIntent, prior: DecisionReceipt, under: _Under

@@ -989,3 +989,56 @@ def test_completed_original_source_constructor_cannot_be_replayed(tmp_path: Path
         assert paper.financial is financial
         assert paper._native_backend is None
         assert not owner.closed
+
+
+@pytest.mark.parametrize("replayed_owner", ["same_writer", "foreign_writer"])
+def test_retained_original_constructor_cannot_remint_for_changed_completed_owner(
+    tmp_path: Path, replayed_owner: str
+) -> None:
+    one, two = tmp_path / "one", tmp_path / "two"
+    one.mkdir()
+    two.mkdir()
+    with _financial(one) as (paper, _first), _financial(two) as (other, _second):
+
+        async def scenario() -> None:
+            first = await asyncio.to_thread(paper.native_binding)
+            former = weakref.ref(first)
+            owner = paper.owner if replayed_owner == "same_writer" else other.owner
+            financial = paper.financial
+            assert financial is not None
+            # Deliberately invoke the retained ORIGINAL ctor, not its replay guard.
+            # These are real native owner/policy/source objects, no fake writer.
+            await asyncio.to_thread(
+                _NATIVE_PAPER_ISSUER.constructor,
+                paper,
+                owner,
+                financial_policy=financial.policy,
+                financial_source=financial.source,
+            )
+            assert paper.owner is owner
+            assert paper.financial is not financial
+            assert paper._native_backend is None
+            del first
+            gc.collect()
+            assert former() is None
+            with pytest.raises(InvalidCommit, match="original constructor owner changed"):
+                await asyncio.to_thread(paper.native_binding)
+            assert paper._native_backend is None
+            assert not owner.closed
+
+        asyncio.run(scenario())
+
+
+def test_completed_constructor_clock_identity_cannot_be_replaced_before_binding(
+    tmp_path: Path,
+) -> None:
+    with _financial(tmp_path) as (paper, _configured):
+        original = paper.owner.clock
+        replacement = SystemClock()
+        paper.owner.clock = replacement
+        try:
+            with pytest.raises(InvalidCommit, match="original constructor owner changed"):
+                paper.native_binding()
+            assert paper._native_backend is None
+        finally:
+            paper.owner.clock = original

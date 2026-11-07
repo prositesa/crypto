@@ -170,7 +170,7 @@ def test_legacy_model_bound_version_and_public_callrun_stay_closed(
     assert owner.render(supplied, paths) == owner.render(absent, paths)
     # STATUS has its own closed model-free grammar and still needs a v2 owner.
     with pytest.raises(helper.HelperError, match="missing or unknown policy field"):
-        owner.resolve(_version(kind="STATUS", model="sonnet"))
+        owner.resolve(_version(kind="STATUS", model="sonnet", timeout_ms=5000))
     with pytest.raises(helper.HeldError, match="version2"):
         owner.resolve(_version(kind="STATUS", timeout_ms=5000))
     # Public six-field CallRun does not inherit the private IMAGE omission.

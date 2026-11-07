@@ -280,6 +280,8 @@ def test_login_does_not_require_an_auth_file_and_cannot_override_home(
     assert loaded.protocol_version == 1
     with pytest.raises(helper.HelperError):
         loaded.resolve(b'{"helper_mode":"LOGIN","provider":"claude_cli","timeout_ms":1}')
+    with pytest.raises(helper.HelperError, match="invalid account request fields"):
+        loaded.resolve(_table_request("LOGIN", timeout_ms=1))
 
 
 def test_uncaptured_device_login_and_menu_logout_remain_held(

@@ -318,7 +318,7 @@ they stay where Claude Code keeps them and on claude.ai.
   verify its reported running state. Do not count queued messages, pending initialization or completed
   agents as active progress. Resume the same ownership and reuse existing evidence.
 
-- Fixture API evolution (Root, 2026-11-07): when a retained functional or unit rig wraps a changed production callback, preserve its exact keyword-only parameters and original forwarding. Qualify positive table/render controls against the current closed account/context grammar and retain separate unbound refusals; decoded DATA never proves native HOME custody or helper authority. Source-pin tests follow the exact reviewed dependency bytes, and their native self-test acceptance is requalified separately. Preparation uses exact source literals and existing project tools before dispatch.
+- Refusal controls (Root, 2026-11-07): start with the complete currently valid request, including mandatory budgets and account/context selectors, then change only the field being refused. Preserve the valid control that reaches the intended boundary, so an earlier missing-field or unbound-owner refusal cannot make the test pass.
 
 ## 5. Before you stop (or when a usage limit is near)
 

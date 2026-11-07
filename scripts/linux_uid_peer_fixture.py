@@ -71,7 +71,8 @@ TEST_UID = 1000
 MIN_BROKER_SECONDS = 30
 STDIO_MAX_FD = 2
 MAX_CHILD_SECONDS = 30
-# User 2026-11-07: all long gate budgets 6 h; reviewed PR148 source dependency.
+# The longest gate budget (linux_gate PYTEST_TIMEOUT_S / ARM64_TIMEOUT_S, 6 h since 2026-11-07) plus
+# the fixture grace, with the same 300 s margin the 3 h budget had (10800 + 300).
 MAX_BROKER_SECONDS = 21900
 MAX_SEND_BYTES = 2 * (65536 + 4)
 MAX_CONTROL_BYTES = 196608

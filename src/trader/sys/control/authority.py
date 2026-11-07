@@ -22,10 +22,17 @@ an lva_ or a consent that a void, STOP LIVE, emergency-stop or emergency-mode ro
 such a row (or any fallback row: the audit was unwritable then) follows in time. An unreadable or
 malformed history refuses as well (fail closed). ``restore`` also requires the record's
 consent_id to be the safe box's current consent.
+
+The actual GO_LIVE audit companion binds a verified native fallback LOG prefix.
+Restore requires that committed own grant and refuses a later global reducing audit
+row or any later fallback row independently of UTC. A fallback venue note remains
+conservatively held because its native audit failed. A new HUMAN grant may bind an
+older prefix. Legacy/missing/replaced prefixes never receive an inferred binding.
 """
 
 import re
 from collections.abc import Iterable, Mapping
+from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from enum import StrEnum
 from threading import RLock
@@ -101,6 +108,11 @@ VOIDING_ACTIONS: Final = frozenset(
         ControlAction.EMERGENCY_MODE.value,
     }
 )
+_PREFIX_GLOBAL_ACTIONS: Final = VOIDING_ACTIONS | {
+    ControlAction.USER_STOP_TRIP.value,
+    ControlAction.EMERGENCY_CLOSE_ALL.value,
+    ControlAction.EMERGENCY_CANCEL_ENTRIES.value,
+}
 AT_FIELD: Final = "at_utc_ns"
 _ROW_FIELDS: Final = 2
 
@@ -123,6 +135,12 @@ class SafetyFallback(Protocol):
     def note(self, action: str, payload: Mapping[str, object], actor: str) -> None: ...
 
     def control_rows(self) -> Iterable[ControlRow]: ...
+
+    def prefix_snapshot(self) -> Mapping[str, object]: ...
+
+    def prefix_suffix(self, prefix: Mapping[str, object]) -> Iterable[ControlRow]: ...
+
+    def prefix_guard(self, prefix: Mapping[str, object]) -> AbstractContextManager[None]: ...
 
 
 def _token(value: object, name: str) -> str:
@@ -400,6 +418,34 @@ class AuthorityState:
         except Exception as error:
             raise AuthorityRefusedError("AUDIT_FAILED") from error
 
+    def _own_grant_prefix(self, record: LiveAuthorization) -> Mapping[str, object]:
+        """Read the exact committed own GO_LIVE companion, never a supplied witness."""
+        found: Mapping[str, object] | None = None
+        for row in self._audit.control_rows():
+            if type(row) is not tuple or len(row) != _ROW_FIELDS:
+                raise AuthorityError("CONTROL_GRANT_HISTORY_REFUSED")
+            action, payload = row
+            if type(action) is not str or not isinstance(payload, Mapping):
+                raise AuthorityError("CONTROL_GRANT_HISTORY_REFUSED")
+            if action == ControlAction.GO_LIVE and payload.get("lva_id") == record.lva_id:
+                prefix = payload.get("fallback_prefix")
+                if (
+                    not isinstance(prefix, Mapping)
+                    or (found is not None and found != prefix)
+                    or dict(payload) != {**record.payload(), "fallback_prefix": prefix}
+                ):
+                    raise AuthorityError("CONTROL_GRANT_PREFIX_REQUIRED")
+                found = prefix
+            elif found is not None and action in _PREFIX_GLOBAL_ACTIONS:
+                raise AuthorityError("CONTROL_GRANT_VOIDED")
+        if found is None:
+            raise AuthorityError("CONTROL_GRANT_PREFIX_REQUIRED")
+        # Every fallback suffix means a failed/unavailable audit, including a
+        # venue note. Preserve that original conservative global refusal.
+        if tuple(self._fallback.prefix_suffix(found)):
+            raise AuthorityError("CONTROL_GRANT_VOIDED")
+        return found
+
     def go_live(
         self, *, consent: ConsentRecord, package: GoLivePackage | GoLiveLocked, actor: str
     ) -> LiveAuthorization:
@@ -417,6 +463,10 @@ class AuthorityState:
                 raise AuthorityRefusedError("PACKAGE_NOT_FRESH")
             if consent.ceiling_set_sha256 != package.ceiling_set_sha256:
                 raise AuthorityRefusedError("CEILING_SET_MISMATCH")
+            try:
+                prefix = self._fallback.prefix_snapshot()
+            except Exception as error:
+                raise AuthorityRefusedError("CONTROL_PREFIX_UNAVAILABLE") from error
             if consent.consent_id in self._voided_consents or self._durable_void(
                 since_utc_ns=consent.pressed_utc_ns, consent_id=consent.consent_id, lva_id=None
             ):
@@ -425,15 +475,25 @@ class AuthorityState:
             if record.lva_id in self._voided:
                 raise AuthorityRefusedError("LVA_ALREADY_VOIDED")
             self._require_lifetime()
-            self._grant(ControlAction.GO_LIVE, record.payload(), actor)
-            self._require_lifetime()
-            self._lva = record
-            self._live_authorized = True
-            self._stop_live = False
-            self._emergency = False
+            self._grant(
+                ControlAction.GO_LIVE, {**record.payload(), "fallback_prefix": dict(prefix)}, actor
+            )
+            try:
+                if self._own_grant_prefix(record) != prefix:
+                    raise AuthorityError("CONTROL_GRANT_PREFIX_CHANGED")  # noqa: TRY301 -- Fail closed inside grant boundary.
+                with self._fallback.prefix_guard(prefix):
+                    self._require_lifetime()
+                    self._lva = record
+                    self._live_authorized = True
+                    self._stop_live = False
+                    self._emergency = False
+            except AuthorityRefusedError:
+                raise
+            except Exception as error:
+                raise AuthorityRefusedError("CONTROL_PREFIX_UNAVAILABLE") from error
             return record
 
-    def restore(
+    def restore(  # noqa: PLR0911 -- Independent original and durable-prefix fail-closed checks.
         self,
         record: LiveAuthorization,
         *,
@@ -466,13 +526,23 @@ class AuthorityState:
                 lva_id=record.lva_id,
             ):
                 return False
+            try:
+                self._own_grant_prefix(record)
+                current_prefix = self._fallback.prefix_snapshot()
+            except Exception:  # noqa: BLE001 -- Unknown own grant/prefix never restores authority.
+                return False
             if self._lifetime_has_ended():
                 return False
             self._grant(ControlAction.LIVE_RESUME, record.payload(), actor)
-            if self._lifetime_has_ended():
+            try:
+                self._own_grant_prefix(record)
+                with self._fallback.prefix_guard(current_prefix):
+                    if self._lifetime_has_ended():
+                        return False
+                    self._lva = record
+                    self._live_authorized = True
+            except Exception:  # noqa: BLE001 -- Changed prefix/retirement cannot grant.
                 return False
-            self._lva = record
-            self._live_authorized = True
             return True
 
     def mint_venue(self, identity: VenueIdentity, *, actor: str = "SYSTEM") -> VenueAuthorization:

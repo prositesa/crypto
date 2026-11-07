@@ -8,6 +8,7 @@ The required timeout detects late fsync returns, not preemption of a stuck sysca
 from __future__ import annotations
 
 import fcntl
+import json
 import os
 import threading
 from typing import TYPE_CHECKING
@@ -217,6 +218,35 @@ class ControlFiles:
             now=self.owner.clock.now_utc_ns(),
             previous_head=previous_head,
         )
+
+    def verified_prefix(self, sequence: int | None = None) -> dict[str, object]:
+        """Expose only an actual fully decoded native prefix, never an expected DTO."""
+        head, _rows = self.read()
+        count = head["seq"]
+        if type(count) is not int:
+            raise SinkFailureError("CONTROL_PREFIX_REFUSED")
+        if sequence is None:
+            sequence = count
+        if type(sequence) is not int or not 0 <= sequence <= count:
+            raise SinkFailureError("CONTROL_PREFIX_REFUSED")
+        raw = self._read(LOG, self._file, self.owner.capacity)
+        end = head["end"]
+        if type(end) is not int:
+            raise SinkFailureError("CONTROL_PREFIX_REFUSED")
+        lines = raw[:end].splitlines(keepends=True)
+        selected = lines[:sequence]
+        digest = "0" * 64 if sequence == 0 else json.loads(selected[-1])["hash"]
+        # A second complete verification must match before exposing derived fields.
+        self.read(head)
+        return {
+            "format": "control.fallback.prefix.v1",
+            "device": head["device"],
+            "inode": head["inode"],
+            "capacity": head["capacity"],
+            "seq": sequence,
+            "head": digest,
+            "end": sum(map(len, selected)),
+        }
 
     def start(self) -> int:
         started = self.owner.clock.monotonic_ns()

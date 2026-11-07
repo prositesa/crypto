@@ -6,7 +6,9 @@ No Core1001, authenticated HUMAN, deployment or full service lifetime proof.
 from __future__ import annotations
 
 import os
+from collections.abc import Mapping
 from contextlib import ExitStack, closing, contextmanager
+from threading import Event, Thread
 from typing import TYPE_CHECKING
 
 import pytest
@@ -35,6 +37,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
 
+    from trader.store.audit_db import AuditHead
     from trader.store.connection import WriterConnection
 
 type Owners = tuple[ExecutionStoreRuntime, EmergencyJournal, ManualClock]
@@ -272,7 +275,14 @@ def test_actual_audit_precedes_grant_and_normal_close_never_voids_durable_consen
         record = state.go_live(consent=consent(built), package=built, actor="HUMAN")
         audit = StoreControlAudit(store.core_writer, timeout_ms=500)
         rows = tuple(audit.control_rows())
-        assert rows == (("control.go_live", record.payload()),)
+        assert runtime._fallback is not None
+        prefix = runtime._fallback.prefix_snapshot()
+        assert rows == (("control.go_live", {**record.payload(), "fallback_prefix": prefix}),)
+        # Preserve the original exact LVA payload oracle independently of its new companion.
+        assert tuple(
+            (action, {k: v for k, v in row.items() if k != "fallback_prefix"})
+            for action, row in rows
+        ) == (("control.go_live", record.payload()),)
         assert (state.live_authorized, state.lva) == (True, record)
         before = sequence(store)
         runtime.close()
@@ -429,3 +439,133 @@ def test_physical_stop_after_grant_refuses_old_authorization_after_clock_recover
             assert (state.live_authorized, state.lva) == (False, None)
             assert after == before
     assert _history_bytes(directory) == before_files
+
+
+@pytest.mark.parametrize("damage", ["truncate", "replace", "corrupt"])
+def test_native_prefix_custody_or_chain_damage_never_restores(tmp_path: Path, damage: str) -> None:
+    directory = tmp_path / "damaged-native-prefix"
+    _native_history_fixture(directory, older_note=True)
+    path = directory / "ej" / "control-notes.ejc"
+    original = path.read_bytes()
+    if damage == "truncate":
+        path.write_bytes(original[:-1])
+    elif damage == "replace":
+        replacement = directory / "ej" / "replacement-DATA"
+        replacement.write_bytes(original)
+        replacement.replace(path)
+    else:
+        path.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+    damaged = path.read_bytes()
+    with _history_native_owners(directory, 400) as (store, ej, at):
+        before = _history_sequence(store)
+        with pytest.raises(SinkFailureError, match="CONTROL_FALLBACK_UNAVAILABLE"):
+            ControlRuntime(store, ej, at)
+        assert _history_sequence(store) == before
+        assert path.read_bytes() == damaged
+
+
+def test_actual_stop_remains_writable_while_native_grant_database_callback_is_blocked(  # noqa: PLR0915 -- One physical barrier/retirement schedule.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Barrier only delays the actual native Writer callback; no authority guard is mocked."""
+    directory = tmp_path / "stop-during-native-grant"
+    directory.mkdir(mode=0o700)
+    (directory / "db").mkdir(mode=0o700)
+    (directory / "ej").mkdir(mode=0o700)
+    entered, release, noted = Event(), Event(), Event()
+    original = AuditLog.append
+    failures: list[Exception] = []
+
+    def held_append(
+        self: AuditLog, action: str, payload: object, context: AuditContext
+    ) -> AuditHead:
+        if action == "control.go_live":
+            entered.set()
+            assert release.wait(10)
+        return original(self, action, payload, context)
+
+    monkeypatch.setattr(AuditLog, "append", held_append)
+    with (
+        _history_native_owners(directory, 300, fresh=True) as (store, ej, at),
+        closing(ControlRuntime(store, ej, at)) as runtime,
+    ):
+        state = runtime.authority
+        fallback = runtime._fallback
+        assert fallback is not None
+        built = package()
+
+        def grant() -> None:
+            try:
+                state.go_live(
+                    consent=consent(built, pressed_ns=at.now_utc_ns()),
+                    package=built,
+                    actor="HUMAN",
+                )
+            except Exception as error:  # noqa: BLE001 -- Retain worker failure for parent assertions.
+                failures.append(error)
+
+        def stop() -> None:
+            try:
+                fallback.note(
+                    "control.emergency_mode",
+                    {
+                        "command": "STOP",
+                        "run_id": "run_barrier_DATA",
+                        "lva_id": None,
+                        "at_utc_ns": at.now_utc_ns(),
+                    },
+                    "ROOT",
+                )
+                noted.set()
+            except Exception as error:  # noqa: BLE001 -- Retain worker failure for parent assertions.
+                failures.append(error)
+
+        granting, stopping = Thread(target=grant), Thread(target=stop)
+        granting.start()
+        try:
+            assert entered.wait(10)
+            stopping.start()
+            assert noted.wait(10), "STOP must not wait for the native database callback"
+        finally:
+            release.set()
+            granting.join(10)
+            if stopping.ident is not None:
+                stopping.join(10)
+        assert not granting.is_alive()
+        assert not stopping.is_alive()
+        assert len(failures) == 1
+        assert isinstance(failures[0], AuthorityRefusedError)
+        assert (state.live_authorized, state.lva) == (False, None)
+        rows = tuple(
+            StoreControlAudit(
+                store.core_writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+            ).control_rows()
+        )
+        assert len(rows) == 1
+        assert rows[0][0] == "control.go_live"
+        prefix = rows[0][1]["fallback_prefix"]
+        assert isinstance(prefix, Mapping)
+        assert fallback.prefix_suffix(prefix)[0][0] == "control.emergency_mode"
+
+
+def test_physically_closed_native_prefix_owner_cannot_publish_permission(tmp_path: Path) -> None:
+    directory = tmp_path / "closed-native-prefix"
+    directory.mkdir(mode=0o700)
+    (directory / "db").mkdir(mode=0o700)
+    (directory / "ej").mkdir(mode=0o700)
+    with (
+        _history_native_owners(directory, 300, fresh=True) as (store, ej, at),
+        closing(ControlRuntime(store, ej, at)) as runtime,
+    ):
+        state = runtime.authority
+        assert runtime._fallback is not None
+        runtime._fallback.close()
+        before = _history_sequence(store)
+        built = package()
+        with pytest.raises(AuthorityRefusedError, match="CONTROL_PREFIX_UNAVAILABLE"):
+            state.go_live(
+                consent=consent(built, pressed_ns=at.now_utc_ns()), package=built, actor="HUMAN"
+            )
+        assert (state.live_authorized, state.lva) == (False, None)
+        assert _history_sequence(store) == before
+        assert store.core_writer.clock is at

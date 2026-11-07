@@ -707,3 +707,58 @@ def test_original_reduction_only_port_stays_legal_but_cannot_grant() -> None:
         state.go_live(consent=consent(built), package=built, actor="HUMAN")
     assert audit.rows == before
     assert (state.live_authorized, state.lva) == (False, None)
+
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        ControlAction.USER_STOP_TRIP,
+        ControlAction.EMERGENCY_CLOSE_ALL,
+        ControlAction.EMERGENCY_CANCEL_ENTRIES,
+    ],
+)
+def test_global_reducing_effect_during_pending_grant_invalidates_publication(
+    action: ControlAction,
+) -> None:
+    """Reentrant port schedule DATA complements the actual native STOP boundary case."""
+
+    class ReducingAudit(RecordingAudit):
+        state: AuthorityState | None = None
+
+        def append(self, verb: str, payload: Mapping[str, object], actor: str) -> None:
+            if verb == ControlAction.GO_LIVE:
+                assert self.state is not None
+                result = self.state.record_reducing(action, {}, "ROOT")
+                assert result.audited
+            super().append(verb, payload, actor)
+
+    audit = ReducingAudit()
+    state = authority(audit)
+    audit.state = state
+    built = package()
+    with pytest.raises(AuthorityRefusedError, match="CONTROL_REDUCED_DURING_GRANT"):
+        state.go_live(consent=consent(built), package=built, actor="HUMAN")
+    assert audit.actions() == [action.value, ControlAction.GO_LIVE.value]
+    assert (state.live_authorized, state.lva) == (False, None)
+
+
+def test_successful_venue_only_reduction_during_pending_grant_is_not_a_global_gate() -> None:
+    class VenueAudit(RecordingAudit):
+        state: AuthorityState | None = None
+
+        def append(self, verb: str, payload: Mapping[str, object], actor: str) -> None:
+            if verb == ControlAction.GO_LIVE:
+                assert self.state is not None
+                result = self.state.void(
+                    VoidReason.KEY_CHANGED, actor="HUMAN", venue=VenueId.BINANCE
+                )
+                assert result.outcome.audited
+            super().append(verb, payload, actor)
+
+    audit = VenueAudit()
+    state = authority(audit)
+    audit.state = state
+    built = package()
+    record = state.go_live(consent=consent(built), package=built, actor="HUMAN")
+    assert audit.actions() == [ControlAction.VAU_VOID.value, ControlAction.GO_LIVE.value]
+    assert (state.live_authorized, state.lva) == (True, record)

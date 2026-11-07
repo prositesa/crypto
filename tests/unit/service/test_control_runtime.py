@@ -687,3 +687,140 @@ def test_actual_audit_stop_after_last_grant_read_cannot_be_cleared_by_ram_public
         assert isinstance(failures[0], AuthorityRefusedError)
         assert _history_sequence(store) == before + 2
         assert _history_bytes(directory) == before_files
+
+
+def test_actual_audit_stop_after_last_restore_read_cannot_revive_ram_permission(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory = tmp_path / "audit-stop-restore-publication"
+    directory.mkdir(mode=0o700)
+    (directory / "db").mkdir(mode=0o700)
+    (directory / "ej").mkdir(mode=0o700)
+    reached, release = Event(), Event()
+    returned: list[bool] = []
+    failures: list[Exception] = []
+    original = ControlFallback.prefix_guard
+
+    @contextmanager
+    def held_guard(self: ControlFallback, prefix: Mapping[str, object]) -> Iterator[None]:
+        reached.set()
+        assert release.wait(10)
+        with original(self, prefix):
+            yield
+
+    with _history_native_owners(directory, 300, fresh=True) as (store, ej, at):
+        built = package()
+        with closing(ControlRuntime(store, ej, at)) as first:
+            record = first.authority.go_live(
+                consent=consent(built, pressed_ns=at.now_utc_ns()), package=built, actor="HUMAN"
+            )
+        monkeypatch.setattr(ControlFallback, "prefix_guard", held_guard)
+        with closing(ControlRuntime(store, ej, at)) as runtime:
+            state = runtime.authority
+            before = _history_sequence(store)
+            before_files = _history_bytes(directory)
+
+            def restore() -> None:
+                try:
+                    returned.append(
+                        state.restore(
+                            record, recovery_passed=True, current_consent_id=record.consent_id
+                        )
+                    )
+                except Exception as error:  # noqa: BLE001 -- Surface the owned worker failure.
+                    failures.append(error)
+
+            worker = Thread(target=restore)
+            worker.start()
+            try:
+                assert reached.wait(10)
+                stopped = state.void(VoidReason.STOP_LIVE, actor="HUMAN")
+                assert stopped.outcome.audited
+                assert state.stop_live_active
+                assert _history_sequence(store) == before + 2
+            finally:
+                release.set()
+                worker.join(10)
+            assert not worker.is_alive()
+            assert failures == []
+            assert returned == [False]
+            assert (state.live_authorized, state.lva) == (False, None)
+            assert state.stop_live_active
+            assert _history_sequence(store) == before + 2
+            assert _history_bytes(directory) == before_files
+
+
+def test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_blocked(  # noqa: PLR0915 -- One physical RAM/DB/retirement schedule.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Real Writer wait cannot own the RAM decision lock; harness time is not product authority."""
+    directory = tmp_path / "ram-stop-during-native-db"
+    directory.mkdir(mode=0o700)
+    (directory / "db").mkdir(mode=0o700)
+    (directory / "ej").mkdir(mode=0o700)
+    entered, release, ram_reduced = Event(), Event(), Event()
+    failures: list[Exception] = []
+    stopped: list[bool] = []
+    original = AuditLog.append
+    original_control_append = StoreControlAudit.append
+
+    def held_append(
+        self: AuditLog, action: str, payload: object, context: AuditContext
+    ) -> AuditHead:
+        if action == "control.go_live":
+            entered.set()
+            assert release.wait(10)
+        return original(self, action, payload, context)
+
+    def observed_append(
+        self: StoreControlAudit, action: str, payload: Mapping[str, object], actor: str
+    ) -> None:
+        if action == "control.lva_void":
+            assert state.stop_live_active
+            assert not state.live_authorized
+            ram_reduced.set()
+        original_control_append(self, action, payload, actor)
+
+    monkeypatch.setattr(StoreControlAudit, "append", observed_append)
+    monkeypatch.setattr(AuditLog, "append", held_append)
+    with (
+        _history_native_owners(directory, 300, fresh=True) as (store, ej, at),
+        closing(ControlRuntime(store, ej, at)) as runtime,
+    ):
+        state = runtime.authority
+        built = package()
+
+        def grant() -> None:
+            try:
+                state.go_live(
+                    consent=consent(built, pressed_ns=at.now_utc_ns()), package=built, actor="HUMAN"
+                )
+            except Exception as error:  # noqa: BLE001 -- Preserve actual owned worker failure.
+                failures.append(error)
+
+        def stop() -> None:
+            result = state.void(VoidReason.STOP_LIVE, actor="HUMAN")
+            stopped.append(result.outcome.audited)
+
+        granting, stopping = Thread(target=grant), Thread(target=stop)
+        granting.start()
+        try:
+            assert entered.wait(10)
+            stopping.start()
+            assert ram_reduced.wait(10), "RAM STOP blocked behind actual database IO"
+            assert state.stop_live_active
+            assert not state.live_authorized
+            assert stopping.is_alive(), "native audit cannot finish before Writer release"
+        finally:
+            release.set()
+            granting.join(10)
+            if stopping.ident is not None:
+                stopping.join(10)
+        assert not granting.is_alive()
+        assert not stopping.is_alive()
+        assert stopped == [True]
+        assert len(failures) == 1
+        assert isinstance(failures[0], AuthorityRefusedError)
+        assert (state.live_authorized, state.lva) == (False, None)
+        assert state.stop_live_active
+        assert _history_sequence(store) == 2

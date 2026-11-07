@@ -332,6 +332,8 @@ class AuthorityState:
         if any(port is None for port in (audit, fallback, clock)):
             raise AuthorityError("AuthorityState needs its audit, fallback and clock ports")
         self._lifetime_lock, self._ended = RLock(), False
+        # RAM-only synchronization, not a durable generation or permission witness.
+        self._decision_lock, self._reduction_revision = RLock(), 0
         self._audit = audit
         self._fallback = fallback
         self._clock = clock
@@ -422,6 +424,11 @@ class AuthorityState:
         except Exception as error:
             raise AuthorityRefusedError("AUDIT_FAILED") from error
 
+    def _require_reduction_revision(self, observed: int) -> None:
+        """Under the short decision lock: an actual intervening reduction only refuses."""
+        if observed != self._reduction_revision:
+            raise AuthorityRefusedError("CONTROL_REDUCED_DURING_GRANT")
+
     @property
     def _prefix_fallback(self) -> _PrefixFallback:
         # Typing only, never a custody/permission proof. Missing actual methods raise
@@ -461,6 +468,8 @@ class AuthorityState:
     ) -> LiveAuthorization:
         """Mint the lva_ from sbox's consent on the fresh package; audit first, then grant."""
         with self._lifetime_lock:
+            with self._decision_lock:
+                reduction_revision = self._reduction_revision
             self._require_lifetime()
             if type(package) is GoLiveLocked:
                 raise AuthorityRefusedError("LIVE_LOCKED")
@@ -491,8 +500,9 @@ class AuthorityState:
             try:
                 if self._own_grant_prefix(record) != prefix:
                     raise AuthorityError("CONTROL_GRANT_PREFIX_CHANGED")  # noqa: TRY301 -- Fail closed inside grant boundary.
-                with self._prefix_fallback.prefix_guard(prefix):
+                with self._prefix_fallback.prefix_guard(prefix), self._decision_lock:
                     self._require_lifetime()
+                    self._require_reduction_revision(reduction_revision)
                     self._lva = record
                     self._live_authorized = True
                     self._stop_live = False
@@ -515,6 +525,8 @@ class AuthorityState:
         only for the safe box's current consent, and never once a durable void follows it.
         A closed instance returns False without validating or restoring the record."""
         with self._lifetime_lock:
+            with self._decision_lock:
+                reduction_revision = self._reduction_revision
             if self._ended:
                 return False
             if type(record) is not LiveAuthorization:
@@ -546,9 +558,10 @@ class AuthorityState:
             self._grant(ControlAction.LIVE_RESUME, record.payload(), actor)
             try:
                 self._own_grant_prefix(record)
-                with self._prefix_fallback.prefix_guard(current_prefix):
+                with self._prefix_fallback.prefix_guard(current_prefix), self._decision_lock:
                     if self._lifetime_has_ended():
                         return False
+                    self._require_reduction_revision(reduction_revision)
                     self._lva = record
                     self._live_authorized = True
             except Exception:  # noqa: BLE001 -- Changed prefix/retirement cannot grant.
@@ -641,14 +654,16 @@ class AuthorityState:
     # ----- removals: effect FIRST, audit after ------------------------------------------------
 
     def _drop_lva(self) -> LiveAuthorization | None:
-        self._live_authorized = False
-        old = self._lva
-        self._lva = None
-        if old is None:
-            return None
-        self._voided.add(old.lva_id)
-        self._voided_consents.add(old.consent_id)
-        return old
+        with self._decision_lock:
+            self._reduction_revision += 1
+            self._live_authorized = False
+            old = self._lva
+            self._lva = None
+            if old is None:
+                return None
+            self._voided.add(old.lva_id)
+            self._voided_consents.add(old.consent_id)
+            return old
 
     def record_reducing(
         self, action: ControlAction, payload: Mapping[str, object], actor: str
@@ -656,6 +671,9 @@ class AuthorityState:
         """Audit a risk-reducing step that already took effect; never undoes it. Every row is
         stamped with ``at_utc_ns`` so a later restore can order it against an lva_."""
         _token(actor, "actor")
+        if action.value in _PREFIX_GLOBAL_ACTIONS:
+            with self._decision_lock:
+                self._reduction_revision += 1
         payload = {**payload, AT_FIELD: self._clock.now_utc_ns()}
         try:
             self._audit.append(action.value, payload, actor)
@@ -687,12 +705,13 @@ class AuthorityState:
             return VoidReceipt(
                 reason=reason, lva_id=None, venue=venue, vau_id=vau_id, outcome=outcome
             )
-        if reason is VoidReason.STOP_LIVE:
-            self._stop_live = True
-        elif reason is VoidReason.EMERGENCY_STOP:
-            self._stop_live = True
-            self._emergency = True
-        lost = self._drop_lva()
+        with self._decision_lock:
+            if reason is VoidReason.STOP_LIVE:
+                self._stop_live = True
+            elif reason is VoidReason.EMERGENCY_STOP:
+                self._stop_live = True
+                self._emergency = True
+            lost = self._drop_lva()
         lva_id = None if lost is None else lost.lva_id
         payload = {
             "reason": reason.value,

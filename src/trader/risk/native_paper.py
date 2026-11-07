@@ -778,6 +778,7 @@ class NativePaperBackend:
                 self._committed,
                 self._retire,
                 self._returned,
+                self._configuration_read,
             ),
             self._operations,
             strict=True,

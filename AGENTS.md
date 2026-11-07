@@ -298,12 +298,61 @@ they stay where Claude Code keeps them and on claude.ai.
 - Talk to the user in Arabic, plainly and briefly. Record every decision he makes in
   `docs/spec/readme-answers.md` in the same commit as the work it changes.
 
+- Execution contract preflight (user 2026-11-07, «من الان وطالع ماعاد نبي اخطاء تسوون الشي صح من البدايه»):
+  before changing a capability, trace its actual consumed path from construction and startup through
+  routing, original commit and retirement. Confirm the current concrete input/output types, model
+  constructors, table grammar, scope, identities and dependency contracts from the real source.
+  Qualify test fixtures against those same contracts before running them; a disconnected helper or
+  an always-refusing default factory is not an implemented path. Do this for the affected scope,
+  reuse the preflight while its inputs are unchanged, and keep all existing checks and acceptance
+  gates. This applies to Claude, Codex, Kimi and every helper.
+
 - Test authoring, three mistakes not to repeat (user 2026-11-06, «علمه ماعاد يعيد نفس الخطا»): (1) a functional test that commits
   through the Core writer imports `FUNCTIONAL_JOURNAL_WAIT_MS` from `tests/support/journal_wait.py`; the product's 500 ms wait stays
   only where the timeout itself is the subject, with a deterministic block (a 500 ms wait on a FULL-sync COMMIT turns gates RED under
   load: the DB_WRITE_FAILED class); (2) before moving, renaming or splitting product code, run `tests/hardening` (h1-h5 pin exact
   source text) and fix or report what breaks in the same PR; (3) test a read path with a real clock at production-sized data, not
   only ManualClock and a few hundred rows, so it stays within its product budget.
+- Lessons of 2026-11-07, and the rule that keeps this list growing (user «هاذي المشاكل والأخطاء اللي تكتشفونها
+  تعلموها عشان ماتعيدونها»): every defect class an assistant finds gets one short rule here, in the same commit as its
+  fix, and every assistant reads this list at session start. (4) Any real-clock caller deadline in a functional test
+  that is not the test's subject (a fill or settlement deadline, not only the journal wait) uses
+  `FUNCTIONAL_JOURNAL_WAIT_MS`; a 1 s fill deadline turned TRAIN5R RED under load. (5) A test that waits for another
+  thread never spins `await asyncio.sleep(0)` or a bare loop: on the router's arm64 the spin keeps the GIL and starves
+  the thread it waits for (train6c-arm RED; rs-gil-arm proof); wait with a real tick (`asyncio.sleep(0.001)`) or an
+  Event. (6) A test that runs a nested process with a time bound starts it in its own session and kills the whole
+  session at the bound (`run_bounded`, tests/unit/scaffold/test_hypothesis.py): `subprocess.run(timeout=...)` waits
+  forever when a grandchild holds its pipes (TRAIN5R2 sat 3 h). (7) A `pytest.raises(match=...)` or `re` pattern with
+  regex metacharacters is a raw string (ruff RUF043 turned a whole gate RED). (8) Diagnose before fixing: a failure
+  seen only on one platform or only under load gets stack dumps (`faulthandler.dump_traceback(all_threads=True)`) or
+  timings on that platform first; never stack guesses (a bigger budget and a warm-up read both failed before the GIL
+  cause was measured), and revert the guesses once the cause is known. (9) A leg killed at the 3 h limit with no
+  faulthandler dump at the kill was slow, not hung: report it INFRA, and start a full gate only on a quiet laptop (at
+  most 2 slots busy) without adding your own Docker work while it runs. (10) A branch written before another PR
+  registered the same settings reads them from Settings, or pins its copies to the registered defaults with an
+  equality test; it never keeps its own defaults or a narrower domain than the config accepts (train-6c review:
+  MV21/MV23 copies vs PR95's keys). (11) Before removing a HANDOFF or memory entry because another entry keeps its
+  fact, check that the other entry survives the same cleanup (two paired deletions nearly lost PR106's FIRST36 result).
+  (12) Every gate or router run whose result may support a merge records its source identity before and after
+  (HEAD, tree, git status with untracked files, tracked count and index digest), e.g. through
+  `_wf/claude-85437152/run_with_receipt.py`; a summary that says `head: unknown` cannot carry an exact-head ACK, and a
+  receipt is never written after the fact.
+  (13) Known repeated fault metadata (Root, 2026-11-07, from the Guard 6f43 remedy 32) keeps the exact physical
+  owner, task and job of each occurrence, and deduplicates only an exactly repeated debt: distinct tasks or jobs,
+  cancellation uncertainty and the original effect, retry and incident history are never merged away.
+  (14) Final in-memory boundary (Root, 2026-11-07): publishing a permission is serialized with the immediate in-memory
+  reduction it allows; a history read or one sink's prefix lock does not fence another sink. The short in-memory lock
+  never waits on the database or other I/O, and a test proves STOP at the final publication boundary with the actual
+  owners, not stand-ins.
+  (15) Concurrency fixture observations must not call a getter taking the lock deliberately held by the barrier.
+  Observe actual nonblocking metadata or the real RAM fields under their short RAM-only lock, then retain the final
+  public-getter oracles after physical completion. A blocked observation is a fixture contract fault, not source proof.
+- Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
+  ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
+  (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with
+  `_wf/claude-85437152/watch_inbox.py` (exits with the new lines so the waiting session is woken), and acts on or
+  answers each one in HANDOFF in its next step, never only when the user asks. A request is answered by a line
+  starting `ANSWER <date time> TO <name>:` in the asker's entry or the answerer's own entry. Nobody waits silently.
 
 - Test authoring: pytest reserves the parameter name `request`; never use it in
   `@pytest.mark.parametrize`. Check new literal parametrize names before the first native run. On a

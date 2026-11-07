@@ -769,15 +769,17 @@ def test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_bl
     ) -> AuditHead:
         if action == "control.go_live":
             entered.set()
-            assert release.wait(10)
+            assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
         return original(self, action, payload, context)
 
     def observed_append(
         self: StoreControlAudit, action: str, payload: Mapping[str, object], actor: str
     ) -> None:
         if action == "control.lva_void":
-            assert state.stop_live_active
-            assert not state.live_authorized
+            with state._decision_lock:
+                assert state._stop_live
+                assert not state._live_authorized
+                assert state._lva is None
             ram_reduced.set()
         original_control_append(self, action, payload, actor)
 
@@ -805,17 +807,21 @@ def test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_bl
         granting, stopping = Thread(target=grant), Thread(target=stop)
         granting.start()
         try:
-            assert entered.wait(10)
+            assert entered.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
             stopping.start()
-            assert ram_reduced.wait(10), "RAM STOP blocked behind actual database IO"
-            assert state.stop_live_active
-            assert not state.live_authorized
+            assert ram_reduced.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000), (
+                "RAM STOP blocked behind actual database IO"
+            )
+            with state._decision_lock:
+                assert state._stop_live
+                assert not state._live_authorized
+                assert state._lva is None
             assert stopping.is_alive(), "native audit cannot finish before Writer release"
         finally:
             release.set()
-            granting.join(10)
+            granting.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
             if stopping.ident is not None:
-                stopping.join(10)
+                stopping.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
         assert not granting.is_alive()
         assert not stopping.is_alive()
         assert stopped == [True]

@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Self
 
 import pytest
+from deploy.router import brain_account_homes as homes
 from deploy.router import brain_root_policy as policy
 from deploy.router import brain_spawn_helper as helper
 
@@ -72,6 +73,117 @@ def _call(**changes: object) -> bytes:
     }
     value.update(changes)
     return json.dumps(value, ensure_ascii=True).encode("ascii")
+
+
+_TABLE_ACCOUNT = "acc_" + "0" * 26
+_TABLE_BOOT = "01234567-89ab-cdef-0123-456789abcdef"
+
+
+def _table_context_row(mode: str) -> dict[str, object]:
+    # Closed DATA only. This fixture never supplies HOME custody or spawns a CLI.
+    shared: dict[str, object] = {
+        "provider_id": "claude_cli",
+        "runner_uid": 1131,
+        "account_id": _TABLE_ACCOUNT,
+        "boot_id": _TABLE_BOOT,
+        "time_namespace": "time:[7]",
+        "issued_mono_ns": 1,
+        "expires_mono_ns": 100,
+        "start_nonce": "a" * 32,
+    }
+    if mode == "LOGIN":
+        return shared | {
+            "format": "brain.account-login-context.v1",
+            "core_signin_session_id": "sgn_" + "0" * 26,
+            "account_add_record_hash": "b" * 64,
+            "signin_admin_record_hash": "c" * 64,
+        }
+    return shared | {
+        "format": "brain.account-call-context.v1",
+        "call_id": "cal_" + "0" * 26,
+        "call_payload_sha256": "d" * 64,
+        "kind": "FINAL",
+        "model": "sonnet",
+        "episode_id": "epi_" + "0" * 26,
+        "request_sha256": "e" * 64,
+        "dispatch_record_hash": "f" * 64,
+        "invocation_record_hash": "a" * 64,
+    }
+
+
+def _table_context_bytes(mode: str) -> bytes:
+    return (
+        json.dumps(_table_context_row(mode), sort_keys=True, separators=(",", ":")) + "\n"
+    ).encode("ascii")
+
+
+def _table_context_ref(mode: str) -> str:
+    return (
+        "login/claude_cli.json"
+        if mode == "LOGIN"
+        else "calls/cal_" + "0" * 26 + "." + "d" * 64 + ".json"
+    )
+
+
+def _table_request(mode: str = "CALL", **changes: object) -> bytes:
+    value = (
+        json.loads(_call()) if mode == "CALL" else {"helper_mode": mode, "provider": "claude_cli"}
+    )
+    value.update(
+        {
+            "helper_version": 2,
+            "account_id": _TABLE_ACCOUNT,
+            "context_ref": _table_context_ref(mode),
+            "context_sha256": hashlib.sha256(_table_context_bytes(mode)).hexdigest(),
+        }
+    )
+    value.update(changes)
+    return json.dumps(value, ensure_ascii=True).encode("ascii")
+
+
+class _TableContextData:
+    """Only the context-source seam of the old pure table fixture, never AccountHomes."""
+
+    def __init__(self) -> None:
+        self.issued: list[homes.AccountContext] = []
+
+    def resolve(
+        self,
+        provider: str,
+        account_id: str,
+        mode: str,
+        kind: str,
+        model: str,
+        reference: str,
+        sha256: str,
+    ) -> homes.AccountContext:
+        result = homes.decode_context(
+            _table_context_bytes(mode),
+            provider=provider,
+            account_id=account_id,
+            mode=mode,
+            kind=kind,
+            model=model,
+            reference=reference,
+            sha256=sha256,
+            stamp=homes.KernelStamp(_TABLE_BOOT, "time:[7]", 10),
+        )
+        self.issued.append(result)
+        return result
+
+    def check_context(self, context: homes.AccountContext) -> None:
+        assert any(context is issued for issued in self.issued)
+
+
+def _table_bound_policy(
+    installed: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> policy.RootPolicy:
+    loaded = policy.RootPolicy.from_paths(installed[0])
+    # Original production path really refuses the old unbound request first.
+    with pytest.raises(helper.HeldError, match="version2"):
+        loaded.resolve(_call())
+    monkeypatch.setattr(loaded, "account_homes", _TableContextData())
+    return loaded
 
 
 def test_real_protected_reader_refuses_non_root_or_writable_source(tmp_path: Path) -> None:
@@ -143,21 +255,25 @@ def test_empty_cli_pin_never_becomes_a_trusted_launch(installed_table: tuple[Pat
 
 def test_final_timeout_can_only_narrow_trusted_role_limit(
     installed_table: tuple[Path, Path],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    loaded = policy.RootPolicy.from_paths(installed_table[0])
-    assert loaded.resolve(_call(timeout_ms=300000)).timeout_ms == 210000
-    assert loaded.resolve(_call(timeout_ms=17)).timeout_ms == 17
+    loaded = _table_bound_policy(installed_table, monkeypatch)
+    assert loaded.resolve(_table_request(timeout_ms=300000)).timeout_ms == 210000
+    assert loaded.resolve(_table_request(timeout_ms=17)).timeout_ms == 17
     with pytest.raises(helper.HelperError, match="bounded policy integer"):
-        loaded.resolve(_call(timeout_ms=True))
+        loaded.resolve(_table_request(timeout_ms=True))
 
 
 def test_login_does_not_require_an_auth_file_and_cannot_override_home(
     installed_table: tuple[Path, Path],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    loaded = policy.RootPolicy.from_paths(installed_table[0])
-    launch = loaded.resolve(b'{"helper_mode":"LOGIN","provider":"claude_cli"}')
+    loaded = _table_bound_policy(installed_table, monkeypatch)
+    launch = loaded.resolve(_table_request("LOGIN"))
     assert launch.account == ()
-    assert launch.home == Path("/home/ai/claude")
+    assert type(launch.account_context) is homes.AccountContext
+    assert launch.home_custody is None  # Pure decoded DATA is not native HOME custody.
+    assert launch.home == Path("/home/ai/claude/accounts") / _TABLE_ACCOUNT / "home"
     assert launch.timeout_ms == helper.SIGN_IN_TTL_MS
     assert launch.cli_uid == 1101
     assert launch.protocol_version == 1
@@ -168,25 +284,29 @@ def test_login_does_not_require_an_auth_file_and_cannot_override_home(
 
 def test_uncaptured_device_login_and_menu_logout_remain_held(
     installed_table: tuple[Path, Path],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     release, table = installed_table
     table.write_bytes(
         table.read_bytes().replace(b'tree_sha256 = ""', b'tree_sha256 = "' + b"a" * 64 + b'"')
     )
     _receipt(release, table)
-    loaded = policy.RootPolicy.from_paths(release)
+    loaded = _table_bound_policy((release, table), monkeypatch)
     for provider_name, mode in (("codex_cli", "LOGIN"), ("agy_cli", "REMOVE")):
-        with pytest.raises(helper.HeldError, match="command is absent or uncaptured"):
-            loaded.resolve(
-                json.dumps({"helper_mode": mode, "provider": provider_name}).encode("ascii")
-            )
+        reason = (
+            "command is absent or uncaptured"
+            if mode == "LOGIN"
+            else "genuine logout operation context unavailable"
+        )
+        with pytest.raises(helper.HeldError, match=reason):
+            loaded.resolve(_table_request(mode, provider=provider_name))
 
 
 def test_render_uses_frozen_rows_and_literal_json_braces(
-    installed_table: tuple[Path, Path], tmp_path: Path
+    installed_table: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    loaded = policy.RootPolicy.from_paths(installed_table[0])
-    launch = loaded.resolve(_call())
+    loaded = _table_bound_policy(installed_table, monkeypatch)
+    launch = loaded.resolve(_table_request())
     paths = helper.RunPaths(tmp_path, tmp_path / "in", tmp_path / "tmp", tmp_path / "cwd")
     rendered = loaded.render(launch, paths)
     assert rendered.argv[rendered.argv.index("--tools") + 1] == ""
@@ -199,16 +319,18 @@ def test_render_uses_frozen_rows_and_literal_json_braces(
         paths.inputs / "system.txt"
     )
     assert "--bare" not in rendered.argv
-    assert dict(rendered.env)["HOME"] == "/home/ai/claude"
+    assert dict(rendered.env)["HOME"] == str(
+        Path("/home/ai/claude/accounts") / _TABLE_ACCOUNT / "home"
+    )
     assert dict(rendered.env)["DISABLE_AUTOUPDATER"] == "1"
     assert rendered.prompt == b"actual prompt"
 
 
 def test_login_render_uses_pty_term_and_frozen_command(
-    installed_table: tuple[Path, Path], tmp_path: Path
+    installed_table: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    loaded = policy.RootPolicy.from_paths(installed_table[0])
-    launch = loaded.resolve(b'{"helper_mode":"LOGIN","provider":"claude_cli"}')
+    loaded = _table_bound_policy(installed_table, monkeypatch)
+    launch = loaded.resolve(_table_request("LOGIN"))
     rendered = loaded.render(
         launch, helper.RunPaths(tmp_path, tmp_path / "in", tmp_path / "tmp", tmp_path / "cwd")
     )
@@ -266,9 +388,10 @@ def test_unsafe_signed_table_still_refuses_image_constraints(
 
 def test_forged_launch_binary_never_passes_table_binding(
     installed_table: tuple[Path, Path],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    loaded = policy.RootPolicy.from_paths(installed_table[0])
-    launch = loaded.resolve(_call())
+    loaded = _table_bound_policy(installed_table, monkeypatch)
+    launch = loaded.resolve(_table_request())
     with pytest.raises(helper.HelperError, match="approved profile"):
         loaded.verify_tree(dataclasses.replace(launch, binary=Path("/bin/sh")))
 

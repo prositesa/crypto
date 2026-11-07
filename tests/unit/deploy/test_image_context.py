@@ -156,9 +156,9 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
             "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
         ),
         "brain_account_operations.py": (
-            "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed"
+            "d9fb3477d332ab0ae7b0ade87ac3119d11c9e6b853d7ee9833492d2753267771"
         ),
-        "brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+        "brain_clock_probe.py": "bb56970b3adaaffae9bdf24d67bccc84cd2984644b32c1494a265e823c6ac060",
     }
     source = dict(synthetic.source)
     for name, expected in pins.items():

@@ -43,12 +43,12 @@ from tests.unit.deploy import test_brain_spawn_helper as native  # noqa: E402
 from trader_domain.clock import SystemClock  # noqa: E402
 
 _PINS = {
-    "brain_spawn_helper.py": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
-    "brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
-    "brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
-    "brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+    "brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+    "brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+    "brain_root_policy.py": "fececfdcae4bc53a19c09a69158420c88e0a73942d2f9b2d4be93bfe8ac82e62",
+    "brain_clock_probe.py": "bb56970b3adaaffae9bdf24d67bccc84cd2984644b32c1494a265e823c6ac060",
     "brain_startup_coordinator.py": (
-        "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f"
+        "d911d5cceb44b3628ad9866683ecb379b65604926c37b94b4335639d60803240"
     ),
 }
 _IMAGE = Path("/usr/local/lib/trader-vps")

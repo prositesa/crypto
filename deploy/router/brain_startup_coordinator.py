@@ -33,6 +33,7 @@ if TYPE_CHECKING:
 
 PUBLIC_PATH: Final = Path("/run/trader-brain-installed/providers.json")
 OBSERVATIONS: Final = Path("/run/brain/startup")
+CALL_LEASES: Final = Path("/run/brain/calls")
 BOOT_ID: Final = Path("/proc/sys/kernel/random/boot_id")
 TIME_NAMESPACE: Final = Path("/proc/self/ns/time")
 MOUNTINFO: Final = Path("/proc/self/mountinfo")
@@ -48,6 +49,8 @@ _MOUNT_FIELDS: Final = 10
 _RENAME_NOREPLACE: Final = 1
 _DIR_MODE: Final = 0o755
 _FILE_MODE: Final = 0o444
+_LEASE_UID: Final = 0
+_LEASE_MODE: Final = 0o600
 _SUPPORTED: Final = frozenset({"claude_cli", "agy_cli", "codex_cli", "grok_cli"})
 _DIGEST: Final = re.compile(r"[0-9a-f]{64}")
 _TIME_NAMESPACE: Final = re.compile(r"(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)")
@@ -1219,6 +1222,7 @@ class _InstalledInputs:
     receipt: bytes
     age_ms: int
     lead_ms: int
+    margin_ms: int
     boot: str
     domain: str
 
@@ -1245,13 +1249,16 @@ def _installed_inputs(release: BrainRelease) -> _InstalledInputs:
     if any(type(value) is not int or not 0 < value <= _MAX_INT for value in limits):
         raise InstallationHeldError("INSTALLATION_FRESHNESS_REQUIRED")
     age, timeout, frame, cleanup = limits
+    lead = max(1, min(age // 2, timeout + frame + cleanup))
     return _InstalledInputs(
         image,
         policy,
         record,
         receipt,
         age,
-        max(1, min(age // 2, timeout + frame + cleanup)),
+        lead,
+        # Kernel accept/retry bound; never above the lead, so a not-yet-due row keeps its place.
+        min(frame, lead),
         _boot_id(),
         _time_namespace(),
     )
@@ -1263,6 +1270,7 @@ def _same_inputs(before: _InstalledInputs, after: _InstalledInputs) -> None:
         or before.receipt != after.receipt
         or before.age_ms != after.age_ms
         or before.lead_ms != after.lead_ms
+        or before.margin_ms != after.margin_ms
         or before.boot != after.boot
         or before.domain != after.domain
     ):
@@ -1370,6 +1378,52 @@ def _operational_row_failure(error: RuntimeError) -> None:
     raise InstallationHeldError("INSTALLATION_COMPLETION_UNKNOWN")
 
 
+def _lease_file(info: os.stat_result) -> None:
+    """The Root helper's own provider-lease custody rule (brain_spawn_helper._require_lock)."""
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or info.st_uid != _LEASE_UID
+        or stat.S_IMODE(info.st_mode) != _LEASE_MODE
+        or info.st_nlink != 1
+    ):
+        raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+
+
+def _provider_busy(provider: str) -> bool:
+    """True only while the Root helper actually holds this provider's lease now.
+
+    The helper holds LOCK_EX|LOCK_NB on calls/<provider>.lock for a whole leased
+    connection (an attestd CALL or sign-in), so a VERSION probe would only be
+    refused and abort every provider. This never creates the lease file and
+    releases a free lease before the probe. A lease taken in between still fails
+    that probe, which stays a global abort; an unprotected lease is refused.
+    """
+    path = CALL_LEASES / (provider + ".lock")
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return False  # The helper creates the file before any lease is held.
+    with _parent(path) as directory:
+        prior = os.stat(path.name, dir_fd=directory, follow_symlinks=False)
+        _lease_file(prior)
+        descriptor = os.open(
+            path.name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
+        )
+        try:
+            held = os.fstat(descriptor)
+            _lease_file(held)
+            if (prior.st_dev, prior.st_ino) != (held.st_dev, held.st_ino):
+                raise InstallationHeldError("INSTALLATION_FILE_CHANGED")
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return True
+            fcntl.flock(descriptor, fcntl.LOCK_UN)
+            return False
+        finally:
+            os.close(descriptor)
+
+
 def _installed_due(
     installed: tuple[str, ...],
     rows: dict[str, dict[str, object]],
@@ -1396,6 +1450,42 @@ def _installed_due(
     )
 
 
+def _renew_provider(
+    inputs: _InstalledInputs,
+    trusted_release: BrainRelease,
+    provider: str,
+    profiles: dict[str, Profile],
+    rows: dict[str, dict[str, object]],
+    probe_started: int,
+) -> None:
+    """One due provider; a busy helper lease keeps only its exact retained row."""
+    if _provider_busy(provider):
+        return  # Nothing invented; the publication age filter still applies to that row.
+    try:
+        path = inputs.image.observe_brain_version(trusted_release, provider)
+    except inputs.image.VersionOperationalError as error:
+        _operational_row_failure(error)
+        rows.pop(provider, None)
+        return
+    if path != OBSERVATIONS / (provider + ".json"):
+        raise InstallationHeldError("INSTALLATION_OBSERVATION_REFUSED")
+    rows[provider] = _observation(_read(path), profiles[provider], inputs.release, probe_started)
+
+
+def _publishable(
+    row: dict[str, object], inputs: _InstalledInputs, started: int, published: int
+) -> bool:
+    """Exact age; a retained row this run did not renew also needs the accept margin left.
+
+    Root's parent reader re-filters by its own later clock and refuses the WHOLE
+    projection when a row is gone, so a retained (for example busy) row with less
+    than margin_ms left is dropped here: that provider is UNKNOWN, never extended.
+    """
+    measured = cast("int", row["measured_mono_ns"])
+    limit = inputs.age_ms - (inputs.margin_ms if measured < started else 0)
+    return 0 <= published - measured <= limit * _MS_NS
+
+
 def coordinate_installed(
     trusted_release: BrainRelease,
     *,
@@ -1409,7 +1499,11 @@ def coordinate_installed(
     Retained bytes/due/deadline are private native Root owner state, never caller
     IPC/model/path/UID authority. The legacy selected-model API above is exact.
     Common uncertainty aborts globally; only authentic completed CLI operational
-    failures are isolated. Unsupported/failed providers remain unpinned UNKNOWN.
+    failures are isolated. A provider whose actual Root helper lease is held now
+    (a busy CALL/sign-in) is not probed: it keeps only its exact retained row, which
+    still ages normally and is published only while the accept margin remains before
+    its actual expiry, and gets no new observation. Unsupported/failed providers
+    remain unpinned UNKNOWN.
     """
     inputs = _installed_inputs(trusted_release)
     if _identity(inputs.image.verified_brain_release()) != _identity(trusted_release):
@@ -1431,17 +1525,7 @@ def coordinate_installed(
         probe_started = _mono()
         if probe_started >= deadline:
             raise InstallationHeldError("INSTALLATION_OPERATION_DEADLINE")
-        try:
-            path = inputs.image.observe_brain_version(trusted_release, provider)
-        except inputs.image.VersionOperationalError as error:
-            _operational_row_failure(error)
-            rows.pop(provider, None)
-            continue
-        if path != OBSERVATIONS / (provider + ".json"):
-            raise InstallationHeldError("INSTALLATION_OBSERVATION_REFUSED")
-        rows[provider] = _observation(
-            _read(path), profiles[provider], inputs.release, probe_started
-        )
+        _renew_provider(inputs, trusted_release, provider, profiles, rows, probe_started)
     if _identity(inputs.image.verified_brain_release()) != _identity(trusted_release):
         raise InstallationHeldError("INSTALLATION_RELEASE_CHANGED")
     after = _installed_inputs(trusted_release)
@@ -1454,7 +1538,7 @@ def coordinate_installed(
     rows = {
         provider: row
         for provider, row in rows.items()
-        if 0 <= published - cast("int", row["measured_mono_ns"]) <= inputs.age_ms * _MS_NS
+        if _publishable(row, inputs, started, published)
     }
     if not rows:
         _withdraw_installed_projection(retained)

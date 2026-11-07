@@ -473,3 +473,49 @@ def test_desk_refuses_a_foreign_key_table() -> None:
     rig = filled_rig()
     with pytest.raises(ProtectionError):
         ProtectionDesk(clock=rig.clock, writer=rig.engine, reads=rig.venue, keys=object())  # type: ignore[arg-type]
+
+
+def test_checkpoint_data_port_observes_actual_cover_before_any_system_write() -> None:
+    """DATA ordering only; this recorder proves no native Store/adoption authority."""
+    rig = filled_rig()
+    seen: list[tuple[str, int, bool]] = []
+
+    class Recorder:
+        async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
+            assert desk is rig.desk
+            cover = desk.cover(trade_id)
+            seen.append((trade_id, len(rig.executed("submit_algo")), cover.algo is not None))
+
+    rig.desk._bind_native_checkpoint(Recorder())
+    assert protect(rig) is ProtectionStatus.VERIFIED
+    assert seen[0] == (TRADE_ID, 0, False)
+    assert (TRADE_ID, 0, True) in seen
+    assert seen[-1][1] == 1
+    assert len(rig.executed("submit_algo")) == 1
+
+
+def test_failed_checkpoint_keeps_original_error_and_refuses_before_system_write() -> None:
+    """No failure/late retry may turn the DATA port into restored custody."""
+    rig = filled_rig()
+    failure = RuntimeError("DECLARED_DATA_CHECKPOINT_FAILURE")
+    calls = 0
+
+    class FailingRecorder:
+        async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
+            nonlocal calls
+            assert desk is rig.desk
+            assert trade_id == TRADE_ID
+            calls += 1
+            if desk.cover(trade_id).algo is not None:
+                raise failure
+
+    rig.desk._bind_native_checkpoint(FailingRecorder())
+    with pytest.raises(RuntimeError) as caught:
+        protect(rig)
+    assert caught.value is failure
+    assert calls == 2
+    assert rig.executed("submit_algo") == []
+    assert rig.desk.cover(TRADE_ID).status is ProtectionStatus.PENDING
+    with pytest.raises(ProtectionError, match="PROTECTION_CHECKPOINT_BINDING_REFUSED"):
+        rig.desk._bind_native_checkpoint(FailingRecorder())
+    assert rig.executed("submit_algo") == []

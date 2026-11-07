@@ -29,6 +29,8 @@ from decimal import Decimal
 from itertools import pairwise
 from typing import TYPE_CHECKING
 
+import pytest
+
 from tests.unit.execution.e12_support import TRADE_ID
 from tests.unit.recon.e13_support import (
     COIN_KEY,
@@ -48,7 +50,14 @@ from trader.recon.recon import LinkState, PassKind, ReconPass, classify_closure
 from trader.recon.repairs import RepairResult
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import OrderStatus, Side
-from trader_domain.exec_ids import Ownership
+from trader_domain.exec_ids import (
+    BookLetter,
+    ClientIdRole,
+    DispatchKey,
+    DispatchPurpose,
+    Ownership,
+    client_id,
+)
 from trader_domain.recon_model import (
     ClientBinding,
     DriftRule,
@@ -70,7 +79,7 @@ from trader_domain.risk_inputs import (
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_money import cum_continuity_report
 from trader_domain.user_events import AccountBalanceUpdate, AccountEvent, EventStamp
-from trader_domain.venue_models import OrderStore, VenueFill
+from trader_domain.venue_models import OrderRequest, OrderStore, VenueFill
 from trader_domain.venue_ports import DispatchToken
 from trader_domain.venues import InstrumentKey, VenueId
 
@@ -283,7 +292,7 @@ def test_rc_ft18_old_backup_orphan_is_cancelled_by_id_after_n13_and_foreign_is_u
     assert any(
         v.rule is DriftRule.D3 and v.kind is ReconKind.MISMATCH for v in result.verdicts.verdicts
     )
-    assert len(result.n13_queries) == 4 * 7
+    assert len(result.n13_queries) == 4 * 9
     log = rig.venue.log
     cancel_at = next(
         i
@@ -989,3 +998,45 @@ def test_h5_09_brackets_and_commission_are_reloaded_on_contract_info() -> None:
     assert continuous is cum_continuity_report(table).continuous
     assert table.source is BracketSource.SYNTHETIC_PAPER  # SimExchange's own table
     assert best_bracket_table(RiskBook.LIVE, (table,)) is None  # CALC_FAILURE on LIVE
+
+
+@pytest.mark.parametrize("purpose", [DispatchPurpose.EXCESS_CLOSE, DispatchPurpose.EMERGENCY])
+def test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close(
+    purpose: DispatchPurpose,
+) -> None:
+    """Real Recon/Sim public APIs; synthetic exchange DATA, no native custody claim."""
+    rig = recon_rig(wrap=True)
+    resting_entry(rig.venue, serial=7, price="80000.00")
+    original = close_request(rig.rig.binding, CloseRole.EMERGENCY, D("0.010"), long=True, attempt=0)
+    dispatch = DispatchKey(original.dispatch_key.intent_id, purpose, 0, 3)
+    cid = client_id(dispatch, ClientIdRole.LGU, BookLetter.SIMULATION, rig.key.segment, 0)
+    fields = {name: getattr(original, name) for name in OrderRequest.model_fields}
+    fields.update(dispatch_key=dispatch, client_id=cid)
+    close = OrderRequest.model_validate(fields, strict=True)
+    sent = asyncio.run(
+        rig.venue.submit_order(
+            DispatchToken(dispatch), close, deadline_ns=rig.clock.monotonic_ns() + NS
+        )
+    )
+    assert sent.outcome.data_trustworthy
+    held: list[frozenset[InstrumentKey]] = []
+
+    def watch(name: str, observed_cid: str | None) -> None:
+        if name == "order_by_client_id" and observed_cid == cid:
+            held.append(rig.recon.n13_pending)
+
+    rig.reader().on_read = watch
+    result = rig.full(boot=True)
+    assert cid in result.n13_queries
+    assert cid in result.n13_found
+    assert held == [frozenset({rig.key})]
+    found = [row for packet in result.read.segments for row in packet.by_id if row.client_id == cid]
+    assert len(found) == 1
+    assert found[0].result.snapshot is not None
+    assert found[0].result.snapshot.status is OrderStatus.FILLED
+    assert [
+        observed
+        for operation, observed in rig.writes()
+        if operation == "submit_order" and observed and observed.startswith("lgu")
+    ] == [cid]
+    assert rig.recon.n13_pending == frozenset()

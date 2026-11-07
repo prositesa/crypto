@@ -600,6 +600,16 @@ def _retry_after_ns(report: SystemReport) -> int:
     return 0 if delay is None else delay * NS_PER_MS
 
 
+class ProtectionCheckpointOwner(Protocol):
+    """Internal persistence act; it returns no approval or restored/healthy flag.
+
+    The production service binds its actual native reconciliation owner. A
+    simulation implementation of this port is DATA and proves no Store custody.
+    """
+
+    async def checkpoint_protection(self, desk: "ProtectionDesk", trade_id: str) -> None: ...
+
+
 class ProtectionDesk:
     """Protection of every own trade: place, verify, escalate, move and close (EXECUTION 9)."""
 
@@ -621,6 +631,28 @@ class ProtectionDesk:
         self._forms = forms
         self._covers: dict[str, Cover] = {}
         self._locks: dict[str, asyncio.Lock] = {}
+        self._checkpoint_owner: ProtectionCheckpointOwner | None = None
+        self._checkpoint_failed = False
+
+    def _bind_native_checkpoint(self, owner: ProtectionCheckpointOwner) -> None:
+        """Bind once; the actual service independently checks this same owner."""
+        if self._checkpoint_owner is not None or self._covers:
+            raise ProtectionError("PROTECTION_CHECKPOINT_BINDING_REFUSED")
+        self._checkpoint_owner = owner
+
+    async def _checkpoint(self, cover: Cover) -> None:
+        owner = self._checkpoint_owner
+        if owner is None:
+            return  # Preserve the original memory/simulation path.
+        if self._checkpoint_failed:
+            raise ProtectionError("PROTECTION_CHECKPOINT_UNCONFIRMED")
+        try:
+            await owner.checkpoint_protection(self, cover.trade.trade_id)
+        except BaseException:
+            # A cancelled/failed observer cannot turn uncertain work into a
+            # durable restoration. Keep the debt; never auto-clear or retry it.
+            self._checkpoint_failed = True
+            raise
 
     # --- views -----------------------------------------------------------------------------
     def cover(self, trade_id: str) -> Cover:
@@ -679,7 +711,9 @@ class ProtectionDesk:
         if note is not None:
             cover.incidents.append(note)
         self._covers[trade_id] = cover
+        await self._checkpoint(cover)
         await self._place_stop(cover)
+        await self._checkpoint(cover)
         return cover.status
 
     def _bounded(self, trade: TradeRecord) -> tuple[TradeRecord, str | None]:
@@ -782,6 +816,7 @@ class ProtectionDesk:
             record, LocalEvidence(LocalAction.TX1_COMMITTED, self._now())
         )
         cover.status = ProtectionStatus.PENDING
+        await self._checkpoint(cover)
         report = await self._writer.submit_system(
             planned.stop,
             family=trade.family,
@@ -806,6 +841,7 @@ class ProtectionDesk:
                 algo, LocalEvidence(LocalAction.NOT_SENT, now)
             )
             await self._act(cover, effects)
+            await self._checkpoint(cover)
             return
         if report.status is SystemStatus.DUPLICATE:
             # The row exists (a restart or a racing caller): never a second blind stop.
@@ -814,6 +850,7 @@ class ProtectionDesk:
                 cover.algo, LocalEvidence(LocalAction.RESTART_UNRESOLVED, self._now())
             )
             await self._act(cover, effects)
+            await self._checkpoint(cover)
             return
         cover.algo, _ = apply_algo_evidence(algo, LocalEvidence(LocalAction.TX2_COMMITTED, now))
         result = report.result
@@ -822,6 +859,7 @@ class ProtectionDesk:
                 cover.algo, LocalEvidence(LocalAction.RESTART_UNRESOLVED, self._now())
             )
             await self._act(cover, effects)
+            await self._checkpoint(cover)
             return
         await self._algo_result(cover, result, EvidenceSource.REST)
 
@@ -853,6 +891,7 @@ class ProtectionDesk:
             cover.incidents.append(str(error))
             return
         await self._act(cover, effects)
+        await self._checkpoint(cover)
 
     async def _query(self, cover: Cover) -> None:
         """The machine asked for a read of the stop by its client algo id (never a resend)."""
@@ -884,6 +923,7 @@ class ProtectionDesk:
         if AlgoEffectKind.VERIFY_POSITION in {effect.kind for effect in effects}:
             return  # Still not decidable: the next tick reads again, never a tight loop.
         await self._act(cover, effects)
+        await self._checkpoint(cover)
 
     async def _act(self, cover: Cover, effects: tuple[AlgoEffect, ...]) -> None:
         kinds = {effect.kind for effect in effects}
@@ -983,36 +1023,43 @@ class ProtectionDesk:
         except ValueError as error:
             cover.incidents.append(str(error))
             cover.status = ProtectionStatus.UNKNOWN
+            await self._checkpoint(cover)
             return cover.status
         if state is ProtectionReadState.PROTECTED:
             cover.status = ProtectionStatus.VERIFIED
             await self._retire(cover)
+            await self._checkpoint(cover)
             return cover.status
         if state is ProtectionReadState.FLAT:
             cover.status = ProtectionStatus.FLAT
             await self._cleanup(cover)
+            await self._checkpoint(cover)
             return cover.status
         if state is ProtectionReadState.UNKNOWN:
             # RC-FT10: a failed store read is UNKNOWN, never MISSING, and no second stop.
             cover.status = ProtectionStatus.UNKNOWN
             if TradeEffectKind.EMERGENCY_CLOSE in effects:
                 await self._emergency(cover, CloseRole.EMERGENCY)
+            await self._checkpoint(cover)
             return cover.status
         if TradeEffectKind.EMERGENCY_CLOSE in effects:
             cover.status = ProtectionStatus.MISSING
             cover.alarms.append(RiskCode.MISSING_PROTECTION)
             await self._emergency(cover, CloseRole.EMERGENCY)
+            await self._checkpoint(cover)
             return cover.status
         if await self._lagging(cover, evidence):
             # Our accepted stop is working but the store read does not show it yet: verify
             # again inside the deadline, never a second stop (no duplicate order).
             cover.status = ProtectionStatus.PENDING
+            await self._checkpoint(cover)
             return cover.status
         cover.status = ProtectionStatus.MISSING
         cover.alarms.append(RiskCode.MISSING_PROTECTION)
         # Inside the deadline: re-place a vanished stop (RC-FT08) or resize a short one
         # (RC-FT06). A working stop of ours that covers less stays until the new one verifies.
         await self._replace_soon(cover)
+        await self._checkpoint(cover)
         return cover.status
 
     async def _lagging(self, cover: Cover, evidence: ProtectionEvidence) -> bool:
@@ -1077,6 +1124,7 @@ class ProtectionDesk:
                 slot=slot,
                 attempt=attempt,
             )
+            await self._checkpoint(cover)
             report = await self._writer.submit_system(
                 request,
                 family=cover.trade.family,
@@ -1120,6 +1168,7 @@ class ProtectionDesk:
         if cover.status is ProtectionStatus.FLAT or cover.closing is not None:
             if not whole and cover.closing is not None:
                 cover.incidents.append("PROTECTION_REDUCE_WHILE_CLOSING")
+                await self._checkpoint(cover)
                 return cover.status
             return await self._verify_close(cover)
         return await self._send_close(cover, role, fraction)
@@ -1168,19 +1217,23 @@ class ProtectionDesk:
         if whole and cover.close_refused:
             # A categorical guard refusal is never retried as the same write (E11).
             cover.incidents.append("PROTECTION_CLOSE_REFUSED_HELD")
+            await self._checkpoint(cover)
             return cover.status
         for immediate in range(_IMMEDIATE_RETRIES):
             quantity = await self._close_quantity(cover, whole=whole, fraction=fraction)
             if quantity is None:
+                await self._checkpoint(cover)
                 return cover.status
             attempt = cover.closes.get(role, -1) + 1
             if attempt > MAX_COVER_ATTEMPTS:
                 cover.incidents.append("PROTECTION_CLOSE_ATTEMPTS_EXHAUSTED")
                 cover.alarms.append(RiskCode.MISSING_PROTECTION)
                 cover.close_owed = None
+                await self._checkpoint(cover)
                 return cover.status
             cover.closes[role] = attempt
             request = close_request(cover.binding, role, quantity, long=cover.long, attempt=attempt)
+            await self._checkpoint(cover)
             report = await self._writer.submit_system(
                 request,
                 family=cover.trade.family,
@@ -1195,6 +1248,7 @@ class ProtectionDesk:
                 if not whole:
                     # A partial reduction (LIQ_REDUCE) is not a close: its own reducing fill
                     # reaches the trade machine through on_fills, and the stop stays.
+                    await self._checkpoint(cover)
                     return cover.status
                 cover.status = ProtectionStatus.CLOSING
                 cover.closing = CloseFlight(role, attempt, request.client_id, self._now())
@@ -1208,6 +1262,7 @@ class ProtectionDesk:
                 if whole:
                     cover.close_refused = True
                     cover.close_owed = None
+                await self._checkpoint(cover)
                 return cover.status
             if not whole:
                 return cover.status  # A reduction is one Guard decision, never re-sent here.
@@ -1215,6 +1270,7 @@ class ProtectionDesk:
                 continue  # One immediate retry (GUARD.RATE once; NOT_READY; never sent).
             cover.close_owed = role
             cover.close_owed_after_ns = self._now() + _retry_after_ns(report)
+        await self._checkpoint(cover)
         return cover.status
 
     def _record_close(self, cover: Cover, request: OrderRequest) -> None:
@@ -1247,8 +1303,10 @@ class ProtectionDesk:
             cover.closing = None
             cover.close_owed = None
             await self._cleanup(cover)
+            await self._checkpoint(cover)
             return cover.status
         if flight is None or position is None or not self._close_ended(flight, order):
+            await self._checkpoint(cover)
             return cover.status
         cover.incidents.append("PROTECTION_CLOSE_ENDED_OPEN")
         cover.closing = None
@@ -1256,6 +1314,7 @@ class ProtectionDesk:
         if not resend:
             cover.close_owed = flight.role
             cover.close_owed_after_ns = self._now()
+            await self._checkpoint(cover)
             return cover.status
         return await self._send_close(cover, flight.role, None)
 
@@ -1307,6 +1366,7 @@ class ProtectionDesk:
                 )
             except ValueError as error:
                 cover.incidents.append(str(error))
+                await self._checkpoint(cover)
                 return cover.status
             cover.fills = _merge(
                 cover.fills, tuple(f for f in fills if f.side is cover.trade.entry_side)
@@ -1317,6 +1377,7 @@ class ProtectionDesk:
             }:
                 cover.status = ProtectionStatus.PENDING
                 return await self._verify(cover)
+            await self._checkpoint(cover)
             return cover.status
 
     async def on_algo_event(self, trade_id: str, event: AlgoEvent) -> None:
@@ -1344,6 +1405,7 @@ class ProtectionDesk:
                 cover.incidents.append(str(error))
                 return
             await self._act(cover, effects)
+            await self._checkpoint(cover)
 
     async def tick(self) -> None:
         """Timers: the original deadline, the trigger stall, owed closes, cancels and stops.
@@ -1354,6 +1416,7 @@ class ProtectionDesk:
             try:
                 async with self._lock(trade_id):
                     await self._tick_one(cover)
+                    await self._checkpoint(cover)
             except Exception as error:  # noqa: BLE001 - one trade's fault never stops the rest
                 cover.incidents.append(f"PROTECTION_TICK_FAULT:{type(error).__name__}")
 
@@ -1381,6 +1444,7 @@ class ProtectionDesk:
             cover.algo, effects = apply_algo_evidence(algo, TimerEvidence(now))
             if effects:
                 await self._act(cover, effects)
+                await self._checkpoint(cover)
                 return
             if algo.state is AlgoState.TRIGGERED or (algo.triggering_since_mono_ns is not None):
                 await self._query(cover)
@@ -1402,6 +1466,7 @@ class ProtectionDesk:
                 ProtectionStatus.CLOSING,
                 ProtectionStatus.FLAT,
             }:
+                await self._checkpoint(cover)
                 return cover.status
             if type(mark) is not Decimal or not mark.is_finite() or mark <= 0:
                 raise ProtectionError("PROTECTION_MARK_REFUSED")
@@ -1409,9 +1474,11 @@ class ProtectionDesk:
             trigger = cover.trade.stop.trigger_price
             if not stop_breached(long=cover.long, trigger=trigger, mark=mark):
                 cover.breach_since_mono_ns = None
+                await self._checkpoint(cover)
                 return cover.status
             if cover.breach_since_mono_ns is None:
                 cover.breach_since_mono_ns = now
+                await self._checkpoint(cover)
                 return cover.status
             held = now - cover.breach_since_mono_ns
             progress = cover.last_algo_progress_mono_ns
@@ -1419,6 +1486,7 @@ class ProtectionDesk:
                 progress is None or progress <= cover.breach_since_mono_ns
             ):
                 return await self._emergency(cover, CloseRole.BACKSTOP)
+            await self._checkpoint(cover)
             return cover.status
 
     # --- moves, take-profit, trailing -----------------------------------------------------------
@@ -1553,6 +1621,7 @@ class ProtectionDesk:
     async def _extra(self, cover: Cover, request: OrderRequest | AlgoRequest) -> SystemReport:
         store = OrderStore.ORDER if isinstance(request, OrderRequest) else OrderStore.ALGO
         cover.extras = (*cover.extras, (store, request.client_id))
+        await self._checkpoint(cover)
         return await self._writer.submit_system(
             request,
             family=cover.trade.family,

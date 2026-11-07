@@ -352,6 +352,10 @@ they stay where Claude Code keeps them and on claude.ai.
   checked Writer call times out before the subject, preserve that setup failure and retain every record,
   original producer and per-call budget when batching setup; never report a setup timeout as the intended
   product cause or weaken the subject watchdog, physical-state assertions or cleanup.
+  (51) Native SYSTEM recovery journal operations use the existing retained worker and original registered
+  actor, scope and journal. Freeze original bound primitive functions at genuine binding and revalidate
+  their custody before use. A missing/None observation, timeout or cancellation never proves physical
+  never-sent completion: retain the actual operation and unobserved outcome until real callback retirement.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

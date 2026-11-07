@@ -394,13 +394,47 @@ def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_co
         entered, release = Event(), Event()
         financial = current.risk.durable.repository.financial_snapshot()
         owner = runtime.core_writer
+        cross_first: tuple[int, int] | None = None
+        cross_second_marker: int | None = None
+        cross_second_refused = False
+        cross_before_journal = None
+        if fault == "chain-cross-full":
+            assert declared_source is not None
+            assert type(data) is NativeAlgoChainCheckpoint
+            first_source = declared_source
+            first_data = data
+
+            def first_full(writer: WriterConnection) -> tuple[int, int]:
+                # Exit this actual original FULL before the later controlled
+                # chain FULL. Equal pass/finance does not merge intervals.
+                with writer.transaction():
+                    sequence = repository._algo_source_read_pending(writer, first_source)
+                    marker = repository._publication_marker_pending(
+                        writer, before.scope.book, first_data.native_pass_sha256, digest, digest
+                    )
+                    return sequence, marker
+
+            cross_first = owner.call(first_full, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+            assert 0 < cross_first[0] < cross_first[1]
+            assert current.risk.durable.repository.financial_snapshot() == financial
+            assert repository._algo_pending_owned(before.scope.book, before.scope.venue_id) == ()
+            cross_before_journal = owner.call(
+                lambda writer: (
+                    tuple(writer.query("SELECT * FROM audit_log ORDER BY seq")),
+                    tuple(writer.query("SELECT * FROM event_outbox ORDER BY seq")),
+                ),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
 
         def write(writer: WriterConnection) -> str:
-            nonlocal data
+            nonlocal data, cross_second_marker
             with writer.transaction():
                 if type(data) is NativeAlgoChainCheckpoint:
                     assert declared_source is not None
-                    if fault != "chain-missing-source":
+                    if fault == "chain-cross-full":
+                        assert cross_first is not None
+                        data = replace(data, source_read_sequence=cross_first[0])
+                    elif fault != "chain-missing-source":
                         sequence = repository._algo_source_read_pending(writer, declared_source)
                         data = replace(data, source_read_sequence=sequence)
                     if fault == "chain-financial-root":
@@ -415,18 +449,21 @@ def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_co
                 entered.set()
                 assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
                 if fault != "missing-marker":
-                    repository._publication_marker_pending(
+                    marker = repository._publication_marker_pending(
                         writer,
                         before.scope.book,
                         "f" * 64 if fault == "wrong-marker" else data.native_pass_sha256,
                         digest,
                         digest,
                     )
+                    if fault == "chain-cross-full":
+                        cross_second_marker = marker
                 if fault == "rollback":
                     raise RuntimeError("DECLARED_NATIVE_FULL_ROLLBACK_DATA")
                 return key
 
         async def scenario() -> str | None:
+            nonlocal cross_second_refused
             await source.start(config)
             jobs = source._owned_jobs
             assert jobs is not None
@@ -437,6 +474,17 @@ def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_co
             )
             physical = asyncio.create_task(source._collect_native_full_physical(jobs))
             try:
+                if fault == "chain-cross-full":
+                    # This oracle permits an original safe refusal before
+                    # commit OR at replay. No future error string is invented.
+                    release.set()
+                    try:
+                        actual_key = await physical
+                    except RepositoryConflictError:
+                        cross_second_refused = True
+                        return None
+                    assert type(actual_key) is str
+                    return actual_key
                 if fault.startswith("chain-"):
                     with pytest.raises(RepositoryConflictError, match="RECON_ALGO_CHAIN_"):
                         await physical
@@ -474,6 +522,70 @@ def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_co
 
         key = asyncio.run(scenario())
         assert current.risk.durable.repository.financial_snapshot() == financial
+        if fault == "chain-cross-full":
+            assert cross_first is not None
+            assert cross_before_journal is not None
+            # This SQL/collector test has no real Source install receipt, so
+            # no RAM Cover or external effect can have been installed/cleared.
+            assert _native_recon_cover_image(cover) == initial.image
+            if cross_second_refused:
+                assert key is None
+                assert (
+                    repository._protection_snapshots_owned(
+                        before.scope.book, before.scope.venue_id, digest
+                    )
+                    == snapshots
+                )
+                assert (
+                    owner.call(
+                        lambda writer: (
+                            tuple(writer.query("SELECT * FROM audit_log ORDER BY seq")),
+                            tuple(writer.query("SELECT * FROM event_outbox ORDER BY seq")),
+                        ),
+                        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                    )
+                    == cross_before_journal
+                )
+                assert (
+                    repository._algo_pending_owned(before.scope.book, before.scope.venue_id) == ()
+                )
+                return
+            assert key is not None
+            assert cross_second_marker is not None
+            rows = owner.call(
+                lambda writer: writer.query(
+                    "SELECT seq,action FROM audit_log WHERE seq>? ORDER BY seq", (cross_first[1],)
+                ),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+            (cover_sequence,) = [seq for seq, action in rows if action == "protection.native.cover"]
+            (debt_sequence,) = [
+                seq for seq, action in rows if action == "execution.native.algo.chain_pending"
+            ]
+            assert type(cover_sequence) is int
+            assert type(debt_sequence) is int
+            assert (
+                cross_first[0]
+                < cross_first[1]
+                < cover_sequence
+                < debt_sequence
+                < cross_second_marker
+            )
+            try:
+                returned = repository._algo_pending_owned(before.scope.book, before.scope.venue_id)
+            except RepositoryConflictError:
+                return
+            # Retain the actual accepted journal's source/cover/debt/markers
+            # in the causal failure. This is not a native RootREADY receipt.
+            refs = tuple((item.key, item.audit_sequence, item.marker_sequence) for item in returned)
+            assert len(returned) == 1, refs
+            assert returned[0].key == key, refs
+            pytest.fail(
+                "ORIGINAL_CROSS_FULL_CHAIN_REPLAY_ACCEPTED "
+                f"source={cross_first[0]} first_marker={cross_first[1]} "
+                f"cover={cover_sequence} debt={debt_sequence} second_marker={cross_second_marker} "
+                f"pass={data.native_pass_sha256} before={digest} after={digest} returned={refs!r}"
+            )
         if fault.startswith("chain-") or fault in {"rollback", "stale-cover"}:
             assert key is None
             assert repository._algo_pending_owned(before.scope.book, before.scope.venue_id) == ()
@@ -504,6 +616,19 @@ def test_actual_native_chain_requires_its_exact_unique_source_read_in_same_full(
     """Original native SQL transaction/collector; bad read binding rolls back every row."""
     test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion(
         tmp_path, damage, "chain"
+    )
+
+
+def test_actual_native_child_replay_refuses_a_source_read_from_an_earlier_full_interval(
+    tmp_path: Path,
+) -> None:
+    """Original native two-FULL causal control; no Source/native acceptance grant.
+
+    Root must run the unchanged same-FULL chain/none positive alongside this
+    diagnostic before interpreting a refusal as evidence of this boundary.
+    """
+    test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion(
+        tmp_path, "chain-cross-full", "chain"
     )
 
 

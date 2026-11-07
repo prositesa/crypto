@@ -514,20 +514,20 @@ class AuthorityState:
         return observed
 
     @staticmethod
-    def _history_time_refused(action: object, payload: object, observed_utc_ns: int) -> bool:
+    def _history_time_refused(payload: Mapping[str, object], observed_utc_ns: int) -> bool:
         """A readable historical note is not permission across an ambiguous UTC step.
 
         Ordinary grant rows have no at_utc_ns and keep their original semantics.
         The caller supplies only rows read from this owner's actual durable sinks.
         """
-        if type(action) is not str or not isinstance(payload, Mapping):
-            return True
         if AT_FIELD not in payload:
             return False
         at = payload[AT_FIELD]
         return type(at) is not int or not 0 <= at <= observed_utc_ns
 
-    def _durable_void(self, *, since_utc_ns: int, consent_id: str, lva_id: str | None) -> bool:
+    def _durable_void(  # noqa: PLR0911 -- Separate original and temporal fail-closed refusal checks.
+        self, *, since_utc_ns: int, consent_id: str, lva_id: str | None
+    ) -> bool:
         """True when a durable row ends this consent (or lva_); fail closed on any doubt."""
         try:
             sources = (
@@ -542,7 +542,9 @@ class AuthorityState:
                 if type(row) is not tuple or len(row) != _ROW_FIELDS:
                     return True
                 action, payload = row
-                if self._history_time_refused(action, payload, observed_utc_ns):
+                if type(action) is not str or not isinstance(payload, Mapping):
+                    return True
+                if self._history_time_refused(payload, observed_utc_ns):
                     return True
                 voiding = action in VOIDING_ACTIONS
                 if voiding and (

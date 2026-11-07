@@ -21,11 +21,11 @@ from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.config.keys import REGISTERED_KEYS
 from trader.config.settings import Settings
 from trader.execution.engine import ExecEngine
-from trader.execution.protection import Cover, ProtectionDesk
+from trader.execution.protection import Cover, ProtectionDesk, system_envelope
 from trader.recon.recon import Recon, ReconKeys
 from trader.recon.repairs import RepairExecutor
 from trader.risk.durable_repository import DurableRiskRepository, native_method_matches
-from trader.risk.memory_store import EvaluationRequest
+from trader.risk.memory_store import EvaluationRequest, RecheckRequest
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.recon_runtime import NativeProtectionImage, NativeReconRepository
 from trader.store.repos.reconciliation import ReconciliationRepository
@@ -40,6 +40,8 @@ from trader.sys.venues.start import ReconStartLane
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
 from trader_domain.exchange_models import MarginType
+from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exec_plan import PlanFacts
 from trader_domain.recon_model import (
     ClientBinding,
     Quarantine,
@@ -48,9 +50,11 @@ from trader_domain.recon_model import (
     ReconVerdicts,
 )
 from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import RiskBook, parse_intent_json
 from trader_domain.risk_replay import decode_decision_context
-from trader_domain.venue_models import VenueAlgo, VenuePosition, VenueScope
+from trader_domain.risk_verdict import ApprovedOrderIntent
+from trader_domain.venue_models import OrderRequest, VenueAlgo, VenuePosition, VenueScope
 from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
@@ -438,10 +442,40 @@ class NativeLocalStateSource:
         if row is None:
             raise NativeReconHeldError("RECON_PROTECTION_ORIGINAL_INTENT_REQUIRED")
         intent = parse_intent_json(row.intent_json)
+        dispatches = tuple(
+            DispatchRecord.from_body(loads_strict(item.record_json.encode("ascii")))
+            for item in inventory.ownership.dispatches
+            if item.intent_id == intent.intent_id
+            and item.client_id in cover.binding.trade.entry_client_ids
+        )
+        if len(dispatches) != 1:
+            raise NativeReconHeldError("RECON_PROTECTION_ORIGINAL_DISPATCH_REQUIRED")
+        dispatch = dispatches[0]
+        raw_origin = self._machine._plan_origin_owned(dispatch.key)
+        if raw_origin is None:
+            raise NativeReconHeldError("RECON_PROTECTION_COMMITTED_PLAN_REQUIRED")
+        document = loads_strict(raw_origin)
+        if not isinstance(document, dict):
+            raise NativeReconHeldError("RECON_PROTECTION_COMMITTED_PLAN_CHANGED")
+        approval = TypeAdapter(ApprovedOrderIntent).validate_json(
+            document["approval_json"], strict=True
+        )
+        spec = TypeAdapter(InstrumentRiskSpec).validate_json(document["spec_json"], strict=True)
+        facts = TypeAdapter(PlanFacts).validate_json(document["facts_json"], strict=True)
+        request = TypeAdapter(OrderRequest).validate_json(document["request_json"], strict=True)
         receipt = self._repository.lookup(EvaluationRequest(intent))
-        if receipt is None or receipt.context is None or receipt.answer.approval is None:
+        seen: set[str] = set()
+        while receipt is not None:
+            if receipt.answer.approval == approval:
+                break
+            parent = receipt.records[-1].record_hash
+            if parent in seen:
+                raise NativeReconHeldError("RECON_PROTECTION_DECISION_CHAIN_CHANGED")
+            seen.add(parent)
+            receipt = self._repository.lookup(RecheckRequest(intent, parent))
+        if receipt is None or receipt.context is None:
             raise NativeReconHeldError("RECON_PROTECTION_ORIGINAL_PLAN_REQUIRED")
-        binding, approval = receipt.context, receipt.answer.approval
+        binding = receipt.context
         anchored = self._repository.load_context(binding.record_hash)
         if (
             anchored is None
@@ -473,9 +507,24 @@ class NativeLocalStateSource:
                 trade.entry_side,
             )
             or trade.stop != approval.stop
-            or original.inputs.instrument(trade.key) != cover.binding.spec
+            or original.inputs.instrument(trade.key) != spec
+            or spec != cover.binding.spec
+            or facts.capabilities != cover.binding.capabilities
+            or request.envelope is None
+            or system_envelope(request.envelope) != cover.binding.envelope
+            or facts.remainder_policy is not cover.binding.remainder_policy
+            or facts.reference_price != trade.reference_price
         ):
             raise NativeReconHeldError("RECON_PROTECTION_ORIGINAL_PLAN_CHANGED")
+        received = self._native._fill_observation_owned(dispatch.key, self._repository._digest)
+        if (
+            received.record != dispatch
+            or received.order.client_id not in cover.trade.entry_client_ids
+            or received.order.cumulative_quantity != cover.trade.filled_quantity
+            or received.first_evidence.observed_mono_ns != cover.trade.first_fill_mono_ns
+            or cover.trade.reference_price != facts.reference_price
+        ):
+            raise NativeReconHeldError("RECON_PROTECTION_ORIGINAL_FILL_CHANGED")
 
     async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
         """Capture the actual owning cover, never caller-provided snapshot data."""

@@ -865,3 +865,53 @@ def test_native_surviving_intents_read_is_owned_off_loop_until_writer_retires(  
                 blocker.result(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
         assert db_state(current) == before
         assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
+
+
+@pytest.mark.parametrize("foreign_client", [False, True])
+def test_native_protection_refuses_donated_cover_without_committed_plan_origin(
+    tmp_path: Path, *, foreign_client: bool
+) -> None:
+    """Actual Store refusal; the donated simulation cover is DATA, not restoration."""
+    from dataclasses import replace  # noqa: PLC0415
+
+    from tests.unit.execution.e12_support import TRADE_ID, filled_rig  # noqa: PLC0415
+
+    donated = filled_rig().desk.cover(TRADE_ID)
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        client = "foreign" if foreign_client else current.record.client_id
+        assert type(client) is str
+        trade = replace(
+            donated.binding.trade,
+            entry_client_id=client,
+            entry_client_ids=(client,),
+        )
+        cover = replace(
+            donated,
+            binding=replace(
+                donated.binding,
+                intent_id=current.record.key.intent_id,
+                trade=trade,
+            ),
+        )
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+        error = (
+            "RECON_PROTECTION_ORIGINAL_DISPATCH_REQUIRED"
+            if foreign_client
+            else "RECON_PROTECTION_COMMITTED_PLAN_REQUIRED"
+        )
+        try:
+            with pytest.raises(NativeReconHeldError, match=error):
+                source._check_original_protection_plan(cover)
+            assert db_state(current) == before
+            assert current.risk.durable.repository.financial_snapshot() == financial
+        finally:
+            source.close()

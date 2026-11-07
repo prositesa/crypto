@@ -348,6 +348,13 @@ they stay where Claude Code keeps them and on claude.ai.
   the moment the agent ends: an agent in an isolated worktree cannot write the canonical `.cache`, so the coordinator
   copies the file there and announces path and sha256 in HANDOFF at once (the E17 SIGNATURES.md sat two hours in a
   session worktree while Codex waited for it).
+  (16) Fixture API evolution (Root, 2026-11-07, first written inside PR48 and moved here so every assistant sees it
+  now): when a retained functional or unit rig wraps a changed production callback, preserve its exact keyword-only
+  parameters and original forwarding. Qualify positive table/render controls against the current closed
+  account/context grammar and keep separate unbound refusals; decoded DATA never proves native HOME custody or helper
+  authority. Source-pin tests follow the exact reviewed dependency bytes, and their native self-test acceptance is
+  requalified separately. Preparation uses exact source literals and existing project tools before dispatch. New
+  rules go here as numbered lessons in an ordinary docs commit on main, never only inside a feature PR.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

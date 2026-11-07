@@ -10,13 +10,16 @@ from __future__ import annotations
 # ruff: noqa: SLF001 -- Pin actual native owners; no caller-created replacement receipts.
 import asyncio
 from dataclasses import dataclass
+from decimal import Context, Decimal, localcontext
 from types import MappingProxyType
 from typing import TYPE_CHECKING
-from weakref import WeakKeyDictionary
+from weakref import WeakKeyDictionary, WeakSet
 
 from pydantic import TypeAdapter
 
 from trader.adapters.base.face_context import RegistryInput
+from trader.adapters.base.sbox_verbs import SboxGateReader
+from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.adapters.binance.trade_face import BinanceTradeFace
 from trader.adapters.bybit.trade_face import BybitTradeFace
 from trader.adapters.okx.trade_face import OkxTradeFace
@@ -35,6 +38,7 @@ from trader.config.settings import Settings
 from trader.execution.engine import ExecEngine, ExecTiming, PlanInputs
 from trader.execution.intake import IntentIntake
 from trader.execution.protection import ProtectionDesk
+from trader.recon.recon import Recon
 from trader.recon.repairs import RepairExecutor
 from trader.risk.engine import RiskEngine
 from trader.risk.inputs import (
@@ -58,21 +62,54 @@ from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.recon_runtime import NativeLocalStateSource
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_config import NativeRuntimeConfiguration
-from trader.sys.service.sbox_channel import NativeImageRegistry
+from trader.sys.service.sbox_channel import (
+    NativeImageChannelProfile,
+    NativeImageRegistry,
+    NativeReadOpener,
+)
 from trader.sys.service.trade_wiring import StoreOccupiedInstruments
 from trader.sys.venues.registry import VenueRegistry
 from trader.sys.venues.start import ReconStartLane, VenueStart
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS
-from trader_domain.exchange_models import Side
+from trader_domain.exchange_models import (
+    AlgoStatus,
+    MarginType,
+    OrderStatus,
+    Position,
+    PositionDirection,
+    Side,
+)
 from trader_domain.exec_ids import ClientIdRole
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_plan import PlanFacts, RemainderPolicy
-from trader_domain.risk_inputs import InstrumentRiskSpec
+from trader_domain.outcomes import OutcomeClass
+from trader_domain.recon_model import (
+    AccountLifetime,
+    AccountProjectionFacts,
+    PositionRiskFact,
+    ReadSet,
+    SegmentReads,
+    same_read_position_config,
+)
+from trader_domain.risk_inputs import (
+    HeldPosition,
+    InstrumentRiskSpec,
+    PoolBalance,
+    WorkingEntry,
+    WorkingEntryState,
+)
 from trader_domain.risk_intent import NEW_TRADE_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_limits import LIMIT_KEYS, LimitSetStatus, RiskLimitSet
 from trader_domain.risk_verdict import ApprovedOrderIntent
-from trader_domain.venue_models import OrderRequest, VenueScope
+from trader_domain.venue_models import (
+    OrderRequest,
+    VenueAlgo,
+    VenueOrder,
+    VenuePosition,
+    VenueResult,
+    VenueScope,
+)
 from trader_domain.venues import VenueId, venue_of
 
 if TYPE_CHECKING:
@@ -81,6 +118,7 @@ if TYPE_CHECKING:
     from trader.adapters.base.gate_face import GateFaceCore
     from trader.marketdata.session import MarketHub
     from trader.risk.inputs import LiveAuthorizationSource
+    from trader_domain.contract_family import ContractVenue
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.risk_inputs import GlobalQuality, OperatingFacts
     from trader_domain.venue_ports import VenueWrites
@@ -355,6 +393,417 @@ class NativeMarketPlans(PlanInputs):
         return origin.payload
 
 
+_POSITION_FACTS = BinanceReconReads.position_facts
+_RECON_POSITION_RECEIPTS = Recon.position_receipts
+
+
+@dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
+class _NativePositionFacts:
+    owner: NativeBinanceProjection
+    task: asyncio.Task[object]
+    reader: BinanceReconReads
+    result: VenueResult[tuple[VenuePosition, ...]]
+    positions: tuple[Position, ...]
+
+
+class NativeBinanceProjection:
+    """Actual signed-read supplements, bound to the native Recon pass lifetime.
+
+    Parsed positions are consumed before the next await and retained only by the
+    actual pass. The pure model still validates every exposure and derives local
+    protection/trade attribution; this producer supplies neither readiness nor
+    new risk authority, midnight equity, FX, a stop or an invented key epoch.
+    """
+
+    def __init__(
+        self,
+        settings: Settings,
+        store: ExecutionStoreRuntime,
+        financial: DurableRiskPublication,
+        *,
+        book: RiskBook,
+        reads: Mapping[ContractVenue, BinanceReconReads],
+    ) -> None:
+        if (
+            type(settings) is not Settings
+            or type(store) is not ExecutionStoreRuntime
+            or type(financial) is not DurableRiskPublication
+            or financial._store.owner is not store.core_writer
+            or financial._store.owner.clock is not store.clock
+            or type(book) is not RiskBook
+            or not reads
+        ):
+            raise TypeError("NATIVE_PROJECTION_OWNERS_REQUIRED")
+        self._settings = settings
+        self._store, self._financial, self._clock, self._book = store, financial, store.clock, book
+        self._reads = MappingProxyType(dict(reads))
+        self._recon: Recon | None = None
+        self._closed = False
+        self._issued: WeakSet[_NativePositionFacts] = WeakSet()
+        self._last_mono = -1
+        self._graphs: dict[
+            ContractVenue, tuple[SboxGateReader, NativeReadOpener, NativeImageChannelProfile]
+        ] = {}
+        for segment, reader in self._reads.items():
+            if type(reader) is not BinanceReconReads or reader.scope != VenueScope(
+                book=book,
+                venue_id=VenueId.BINANCE,
+                segment=segment,
+            ):
+                raise TypeError("NATIVE_PROJECTION_READ_SCOPE_REQUIRED")
+            gate = reader._reader
+            if (
+                type(gate) is not SboxGateReader
+                or type(gate._opener) is not NativeReadOpener
+                or type(gate._opener._source) is not NativeImageChannelProfile
+            ):
+                raise TypeError("NATIVE_PROJECTION_READ_GRAPH_REQUIRED")
+            self._graphs[segment] = gate, gate._opener, gate._opener._source
+            self._check_reader(reader)
+
+    def _check_reader(self, reader: BinanceReconReads) -> None:
+        gate = reader._reader
+        captured = self._graphs.get(reader.scope.segment)
+        if (
+            captured is None
+            or gate is not captured[0]
+            or gate._opener is not captured[1]
+            or gate._opener._source is not captured[2]
+            or self._closed
+            or self._store._closed
+            or reader._clock is not self._clock
+            or self._reads.get(reader.scope.segment) is not reader
+            or type(gate) is not SboxGateReader
+            or gate._clock is not self._clock
+            or type(gate._opener) is not NativeReadOpener
+            or gate._opener._clock is not self._clock
+            or gate._opener._purpose != "gate.read"
+            or type(gate._opener._source) is not NativeImageChannelProfile
+            or gate._opener._source._settings is not self._settings
+            or gate._opener._source._clock is not self._clock
+            or gate._opener._source.closed_now()
+            or gate._opener._closed
+            or getattr(reader.position_facts, "__func__", None) is not _POSITION_FACTS
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_PROJECTION_READ_OWNER_CHANGED")
+
+    def bind(self, recon: Recon) -> None:
+        if (
+            self._closed
+            or self._recon is not None
+            or type(recon) is not Recon
+            or recon._clock is not self._clock
+            or recon._book is not self._book
+            or recon._venue is not VenueId.BINANCE
+            or recon._projection is not self
+            or type(recon._local) is not NativeLocalStateSource
+            or recon._local._store is not self._store
+            or recon._local._financial is not self._financial
+            or set(recon._reads) != set(self._reads)
+            or any(recon._reads[key] is not value for key, value in self._reads.items())
+            or getattr(recon.position_receipts, "__func__", None) is not _RECON_POSITION_RECEIPTS
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_PROJECTION_RECON_OWNER_REQUIRED")
+        self._recon = recon
+
+    def capture_positions(
+        self,
+        reader: object,
+        result: VenueResult[tuple[VenuePosition, ...]],
+    ) -> object:
+        recon, task = self._recon, asyncio.current_task()
+        if (
+            recon is None
+            or task is None
+            or recon._pass_task is not task
+            or type(reader) is not BinanceReconReads
+            or type(result) is not VenueResult
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_PROJECTION_PASS_REQUIRED")
+        self._check_reader(reader)
+        before = self._clock.monotonic_ns()
+        if before < self._last_mono:
+            raise RuntimeInputsUnavailableError("NATIVE_PROJECTION_CLOCK_ROLLBACK")
+        self._last_mono = before
+        parsed = reader.position_facts(result)
+        after = self._clock.monotonic_ns()
+        if after < before:
+            raise RuntimeInputsUnavailableError("NATIVE_PROJECTION_CLOCK_ROLLBACK")
+        self._last_mono = after
+        if parsed is None:
+            return None
+        receipt = _NativePositionFacts(self, task, reader, result, parsed)
+        self._issued.add(receipt)
+        return receipt
+
+    def facts(  # noqa: PLR0911 -- Keep native receipt/data refusals explicit.
+        self, read: ReadSet
+    ) -> AccountProjectionFacts | None:
+        recon, task = self._recon, asyncio.current_task()
+        if (
+            self._closed
+            or recon is None
+            or task is None
+            or type(read) is not ReadSet
+            or read.book is not self._book
+            or read.venue_id is not VenueId.BINANCE
+            or not read.full
+            or self._store._closed
+        ):
+            return None
+        current = self._clock.monotonic_ns()
+        if current < self._last_mono or current < read.observed_mono_ns:
+            return None
+        self._last_mono = current
+        receipts = recon.position_receipts(read)
+        if len(receipts) != len(self._reads):
+            return None
+        positions: list[PositionRiskFact] = []
+        pools: list[PoolBalance] = []
+        entries: list[WorkingEntry] = []
+        try:
+            for reader in self._reads.values():
+                self._check_reader(reader)
+                owned = tuple(item for item in receipts if item[0] is reader)
+                if len(owned) != 1:
+                    return None
+                _, result, receipt = owned[0]
+                if (
+                    type(receipt) is not _NativePositionFacts
+                    or receipt not in self._issued
+                    or receipt.owner is not self
+                    or receipt.task is not task
+                    or receipt.reader is not reader
+                    or receipt.result is not result
+                ):
+                    return None
+                self._issued.discard(receipt)
+                packet = read.segment(reader.scope)
+                if packet is None or packet.positions is None or packet.balances is None:
+                    return None
+                if (
+                    not packet.positions.complete
+                    or not packet.balances.complete
+                    or packet.positions.result.outcome.outcome_class is not OutcomeClass.ACCEPTED
+                    or packet.balances.result.outcome.outcome_class is not OutcomeClass.ACCEPTED
+                    or packet.positions.result.snapshot != result.snapshot
+                    or result.snapshot is None
+                    or len(receipt.positions) != len(result.snapshot)
+                    or packet.balances.result.snapshot is None
+                ):
+                    return None
+                segment_facts = _native_projection_segment(read, packet, receipt.positions)
+                if segment_facts is None:
+                    return None
+                native_pools, native_positions, native_entries = segment_facts
+                pools.extend(native_pools)
+                positions.extend(native_positions)
+                entries.extend(native_entries)
+            return AccountProjectionFacts(
+                book=self._book,
+                venue_id=VenueId.BINANCE,
+                observed_mono_ns=read.observed_mono_ns,
+                as_of_utc_ns=read.as_of_utc_ns,
+                lifetime=AccountLifetime.EXCHANGE_ACCOUNT,
+                lifetime_source="BINANCE_GATE_READ",
+                pools=tuple(pools),
+                positions=tuple(positions),
+                working_entries=tuple(entries),
+            )
+        except ValueError:
+            # Native typed-data disagreement is an unavailable projection, not
+            # a fabricated empty/healthy account or a new read/retry.
+            return None
+
+    def close(self) -> None:
+        # Only supplemental DATA is retired here. Native Recon/Store worker
+        # quiescence remains the original owners' physical responsibility.
+        self._closed = True
+        self._issued.clear()
+
+
+def _native_projection_segment(  # noqa: C901, PLR0911, PLR0912 -- Explicit unavailable-data refusals.
+    read: ReadSet,
+    packet: SegmentReads,
+    original_positions: tuple[Position, ...],
+) -> tuple[tuple[PoolBalance, ...], tuple[PositionRiskFact, ...], tuple[WorkingEntry, ...]] | None:
+    """Pure same-packet agreement/math; these inputs themselves grant no custody."""
+    if (
+        packet.positions is None
+        or packet.balances is None
+        or not packet.positions.complete
+        or not packet.balances.complete
+        or packet.positions.result.outcome.outcome_class is not OutcomeClass.ACCEPTED
+        or packet.balances.result.outcome.outcome_class is not OutcomeClass.ACCEPTED
+        or packet.positions.result.snapshot is None
+        or packet.balances.result.snapshot is None
+        or len(packet.positions.result.snapshot) != len(original_positions)
+    ):
+        return None
+    segment = packet.scope.segment
+    positions: list[PositionRiskFact] = []
+    pools: list[PoolBalance] = []
+    entries: list[WorkingEntry] = []
+    isolated_pnl: dict[str, Decimal] = {}
+    for row in packet.positions.result.snapshot:
+        original = tuple(p for p in original_positions if p.symbol == row.key.symbol)
+        if len(original) != 1:
+            return None
+        parsed = original[0]
+        if (
+            parsed.position_amount != row.signed_quantity
+            or parsed.unrealized_pnl != row.unrealized_pnl
+            or parsed.entry_price != row.entry_price
+            or (parsed.mark_price if parsed.mark_price > 0 else None) != row.mark_price
+            or parsed.liquidation_price != row.liquidation_price
+        ):
+            return None
+        if row.signed_quantity == 0:
+            if parsed.unrealized_pnl != 0:
+                return None
+            continue
+        margin, leverage = row.margin_type, row.leverage
+        if margin is MarginType.UNKNOWN:
+            margin, leverage = same_read_position_config(read, row)
+        if margin not in {MarginType.CROSSED, MarginType.ISOLATED} or leverage is None:
+            return None
+        if parsed.margin_asset is not None and parsed.margin_asset != row.margin_asset:
+            return None
+        if parsed.margin_type is not None and parsed.margin_type is not margin:
+            return None
+        if parsed.leverage is not None and parsed.leverage != leverage:
+            return None
+        if margin is MarginType.CROSSED and parsed.isolated_wallet not in {
+            None,
+            Decimal(0),
+        }:
+            return None
+        if margin is MarginType.ISOLATED:
+            if parsed.isolated_wallet is None:
+                return None
+            with localcontext(Context(prec=400)):
+                isolated_pnl[row.margin_asset] = (
+                    isolated_pnl.get(row.margin_asset, Decimal(0)) + parsed.unrealized_pnl
+                )
+        positions.append(
+            PositionRiskFact(
+                packet.scope,
+                HeldPosition(
+                    symbol=row.key.symbol,
+                    venue=segment,
+                    direction=(
+                        PositionDirection.LONG
+                        if row.signed_quantity > 0
+                        else PositionDirection.SHORT
+                    ),
+                    quantity=abs(row.signed_quantity),
+                    entry_price=parsed.entry_price,
+                    liquidation_price=(
+                        parsed.liquidation_price if parsed.liquidation_price > 0 else None
+                    ),
+                    margin_type=margin,
+                    leverage=leverage,
+                    isolated_wallet=(
+                        parsed.isolated_wallet if margin is MarginType.ISOLATED else None
+                    ),
+                    margin_asset=row.margin_asset,
+                    stop_price=None,
+                    trade_ref=None,
+                ),
+            )
+        )
+    balances = packet.balances.result.snapshot
+    if any(asset not in {balance.asset for balance in balances} for asset in isolated_pnl):
+        return None
+    for balance in balances:
+        if balance.unrealized_pnl is None or balance.available_balance is None:
+            return None
+        with localcontext(Context(prec=400)):
+            margin_balance = (
+                balance.wallet_balance
+                + balance.unrealized_pnl
+                + isolated_pnl.get(balance.asset, Decimal(0))
+            )
+        pools.append(
+            PoolBalance(
+                venue=segment,
+                asset=balance.asset,
+                wallet_balance=balance.wallet_balance,
+                margin_balance=margin_balance,
+                available_balance=balance.available_balance,
+            )
+        )
+    supplied = _native_working_entries(packet)
+    if supplied is None:
+        return None
+    entries.extend(supplied)
+    return tuple(pools), tuple(positions), tuple(entries)
+
+
+def _native_working_entries(packet: SegmentReads) -> tuple[WorkingEntry, ...] | None:
+    entries: list[WorkingEntry] = []
+    quantity: Decimal | None
+    price: Decimal | None
+    for captured in (packet.orders, packet.algos):
+        if (
+            captured is None
+            or not captured.complete
+            or captured.result.outcome.outcome_class is not OutcomeClass.ACCEPTED
+            or captured.result.snapshot is None
+        ):
+            return None
+        for row in captured.result.snapshot:
+            if type(row) is VenueOrder:
+                active = row.status in {
+                    OrderStatus.NEW,
+                    OrderStatus.PARTIALLY_FILLED,
+                    OrderStatus.UNKNOWN,
+                }
+                reducing = row.reduce_only is True
+                quantity, price = row.quantity - row.executed_quantity, row.price
+            elif type(row) is VenueAlgo:
+                active = row.status in {
+                    AlgoStatus.NEW,
+                    AlgoStatus.TRIGGERING,
+                    AlgoStatus.TRIGGERED,
+                    AlgoStatus.UNKNOWN,
+                }
+                reducing = row.reduce_only is True or row.close_position is True
+                quantity, price = row.quantity, row.limit_price
+            else:
+                return None
+            if not active or reducing:
+                continue
+            if (
+                quantity is None
+                or quantity <= 0
+                or price is None
+                or price <= 0
+                or row.client_id is None
+            ):
+                return None
+            if row.side not in {Side.BUY, Side.SELL}:
+                return None
+            entries.append(
+                WorkingEntry(
+                    symbol=row.key.symbol,
+                    venue=row.scope.segment,
+                    direction=PositionDirection.LONG
+                    if row.side is Side.BUY
+                    else PositionDirection.SHORT,
+                    quantity=quantity,
+                    price=price,
+                    stop_price=None,
+                    client_order_id=row.client_id,
+                    trade_ref=None,
+                    state=WorkingEntryState.UNKNOWN
+                    if row.status.value == "UNKNOWN"
+                    else WorkingEntryState.WORKING,
+                )
+            )
+    return tuple(entries)
+
+
 class RuntimeInputs:
     """One service session's real restored owners, never a readiness DTO.
 
@@ -473,11 +922,30 @@ class RuntimeInputs:
         self._admission = NativeEntryAdmission(store, self.risk, self._publication)
         self._admission.bind_startup(self)
         self.intake.bind_entry_refusal(self._admission.entry_fence)
+        self._projections: dict[RiskBook, NativeBinanceProjection] = {}
         self._execution: AsyncOmsRuntime | None = None
         self._starting: asyncio.Task[None] | None = None
         self._retiring: asyncio.Task[None] | None = None
         self._native_sources: list[NativeLocalStateSource] = []
         self._startup_error: BaseException | None = None
+
+    def native_binance_projection(
+        self, book: RiskBook, reads: Mapping[ContractVenue, BinanceReconReads]
+    ) -> NativeBinanceProjection:
+        if self._closed:
+            raise RuntimeInputsUnavailableError("RUNTIME_INPUT_OWNER_CLOSED")
+        original = self._projections.get(book)
+        if original is not None:
+            if set(original._reads) != set(reads) or any(
+                original._reads[key] is not value for key, value in reads.items()
+            ):
+                raise RuntimeInputsUnavailableError("NATIVE_PROJECTION_REPLACEMENT_REFUSED")
+            return original
+        source = NativeBinanceProjection(
+            self.settings, self.store, self.financial, book=book, reads=reads
+        )
+        self._projections[book] = source
+        return source
 
     def execution_inputs(  # noqa: C901, PLR0912 -- Distinct actual owner/face/registry refusals remain explicit.
         self,
@@ -639,6 +1107,17 @@ class RuntimeInputs:
                 # Retain before the first potentially failing bind/await so a
                 # partially initialized native source cannot escape teardown.
                 self._native_sources.append(source)
+                if bundle.accounts.venue is VenueId.BINANCE:
+                    projection = lane._recon._projection
+                    if (
+                        type(projection) is not NativeBinanceProjection
+                        or self._projections.get(lane._recon._book) is not projection
+                    ):
+                        raise RuntimeInputsUnavailableError("NATIVE_STARTUP_PROJECTION_REQUIRED")
+                    if projection._recon is None:
+                        projection.bind(lane._recon)
+                    elif projection._recon is not lane._recon:
+                        raise RuntimeInputsUnavailableError("NATIVE_STARTUP_PROJECTION_CHANGED")
                 source.bind_desk(repairs.desk, execution=execution)
                 await source.start(self.settings)
         if self._closed:
@@ -744,6 +1223,8 @@ class RuntimeInputs:
     def revoke(self) -> None:
         self._closed = True
         self._admission.close()
+        for projection in self._projections.values():
+            projection.close()
         if self._configuration is not None:
             self._configuration.close()
 

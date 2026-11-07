@@ -67,7 +67,7 @@ from trader_domain.guard_wire import (
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.risk_inputs import BracketBasis
 from trader_domain.risk_intent import RiskBook
-from trader_domain.venue_models import ConfigKind, VenueScope
+from trader_domain.venue_models import ConfigKind, VenueResult, VenueScope
 from trader_domain.venues import InstrumentKey, VenueId, venue_of
 from trader_safebox import venues
 from trader_safebox.gate.server import RESPONSE_BODY_CAP_BYTES
@@ -170,6 +170,158 @@ def reads(
 
 def run[T](awaitable: Coroutine[Any, Any, T]) -> T:
     return asyncio.run(awaitable)
+
+
+def _position_facts_body(symbol: str = "BTCUSDT", wallet: str = "500") -> dict[str, object]:
+    """V3 parser DATA with no margin/leverage field; never account authority."""
+    return {
+        "symbol": symbol,
+        "positionSide": "BOTH",
+        "positionAmt": "0.01",
+        "entryPrice": "60000",
+        "markPrice": "60100",
+        "unRealizedProfit": "1",
+        "liquidationPrice": "20000",
+        "notional": "601",
+        "marginAsset": "USDT",
+        "isolatedWallet": wallet,
+        "isolatedMargin": "501",
+        "updateTime": 1_790_000_000_000,
+    }
+
+
+def test_positions_facts_preserve_same_parse_and_public_v3_unknowns_once() -> None:
+    gate = GoldenGate({"BN-UM-R-POSITION-RISK": [_position_facts_body()]})
+    reader = reads(UM, gate)
+    result = run(reader.positions(BTC_UM, deadline_ns=DEADLINE))
+    assert result.snapshot is not None
+    assert result.snapshot[0].margin_type is MarginType.UNKNOWN
+    assert result.snapshot[0].leverage is None
+    facts = reader.position_facts(result)
+    assert facts is not None
+    assert len(facts) == 1
+    assert facts[0].isolated_wallet == Decimal(500)
+    assert facts[0].isolated_margin == Decimal(501)
+    assert facts[0].unrealized_pnl == Decimal(1)
+    assert facts[0].margin_type is None
+    assert facts[0].leverage is None
+    assert reader.position_facts(result) is None
+    assert len(gate.requests) == 1  # No extra config/account read or write.
+
+
+def test_positions_facts_do_not_follow_equal_or_foreign_responses() -> None:
+    gate = GoldenGate({"BN-UM-R-POSITION-RISK": [_position_facts_body()]})
+    reader = reads(UM, gate)
+    other = reads(UM, gate)
+    result = run(reader.positions(BTC_UM, deadline_ns=DEADLINE))
+    copied = VenueResult(result.outcome, result.snapshot)
+    foreign = run(other.positions(BTC_UM, deadline_ns=DEADLINE))
+    assert copied == result
+    assert copied is not result
+    assert reader.position_facts(copied) is None
+    assert reader.position_facts(foreign) is None
+    assert reader.position_facts(result) is not None
+    assert other.position_facts(foreign) is not None
+
+
+def test_positions_facts_keep_overlapping_original_responses_separate() -> None:
+    async def scenario() -> None:
+        release = asyncio.Event()
+
+        class OverlappingGate:
+            def __init__(self) -> None:
+                self.calls = 0
+
+            async def read(self, query: GateReadRequest, *, deadline_ns: int) -> GateOutcome:
+                assert deadline_ns == DEADLINE
+                self.calls += 1
+                number = self.calls
+                venues.build_read(Venue.BINANCE, query.segment, query.read_id, dict(query.params))
+                if number == 1:
+                    await release.wait()
+                else:
+                    release.set()
+                return sent(query.request_id, [_position_facts_body(wallet=str(number * 111))])
+
+        gate = OverlappingGate()
+        reader = reads(UM, gate)
+        first, second = await asyncio.gather(
+            reader.positions(BTC_UM, deadline_ns=DEADLINE),
+            reader.positions(BTC_UM, deadline_ns=DEADLINE),
+        )
+        first_facts, second_facts = reader.position_facts(first), reader.position_facts(second)
+        assert first_facts is not None
+        assert second_facts is not None
+        assert first_facts[0].isolated_wallet == Decimal(111)
+        assert second_facts[0].isolated_wallet == Decimal(222)
+        assert gate.calls == 2
+
+    run(scenario())
+
+
+@pytest.mark.parametrize("offset", [-1, 0, 1])
+def test_positions_facts_use_only_the_original_read_deadline(offset: int) -> None:
+    clock = ManualClock(1_790_000_000_000_000_000, 100)
+    gate = GoldenGate({"BN-UM-R-POSITION-RISK": [_position_facts_body()]})
+    reader = reads(UM, gate, clock)
+    result = run(reader.positions(BTC_UM, deadline_ns=200))
+    assert result.outcome.outcome_class is OutcomeClass.ACCEPTED
+    clock.advance_ns(100 + offset)
+    assert (reader.position_facts(result) is not None) is (offset < 0)
+    assert result.snapshot is not None  # Original immutable read classification unchanged.
+
+
+@pytest.mark.parametrize("fault", ["backward", "error", "bool"])
+def test_positions_facts_never_restore_after_unknown_clock(
+    monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    clock = ManualClock(1_790_000_000_000_000_000, 100)
+    reader = reads(UM, GoldenGate({"BN-UM-R-POSITION-RISK": [_position_facts_body()]}), clock)
+    result = run(reader.positions(BTC_UM, deadline_ns=200))
+
+    def bad_clock() -> int:
+        if fault == "error":
+            raise ValueError("DATA clock unavailable")
+        return True if fault == "bool" else 99
+
+    monkeypatch.setattr(clock, "monotonic_ns", bad_clock)
+    assert reader.position_facts(result) is None
+    monkeypatch.setattr(clock, "monotonic_ns", lambda: 100)
+    assert reader.position_facts(result) is None
+
+
+@pytest.mark.parametrize("answer", ["parse", "duplicate", "empty", "filtered", "hedged"])
+def test_new_positions_response_never_borrows_an_earlier_parse(answer: str) -> None:
+    gate = GoldenGate({"BN-UM-R-POSITION-RISK": [_position_facts_body()]})
+    reader = reads(UM, gate)
+    earlier = run(reader.positions(BTC_UM, deadline_ns=DEADLINE))
+    row = _position_facts_body("ETHUSDT" if answer == "filtered" else "BTCUSDT", "999")
+    if answer == "parse":
+        row["positionAmt"] = "not-a-number"
+    elif answer == "hedged":
+        row["positionSide"] = "LONG"
+    body = [] if answer == "empty" else [row, row] if answer == "duplicate" else [row]
+    gate.bodies["BN-UM-R-POSITION-RISK"] = body
+    current = run(reader.positions(BTC_UM, deadline_ns=DEADLINE))
+    facts = reader.position_facts(current)
+    if answer in {"empty", "filtered"}:
+        assert current.snapshot == ()
+        assert facts == ()
+    else:
+        assert current.snapshot is None
+        assert facts is None
+        assert current.outcome.outcome_class is OutcomeClass.INDETERMINATE
+    original = reader.position_facts(earlier)
+    assert original is not None
+    assert original[0].isolated_wallet == Decimal(500)
+
+
+def test_positions_facts_refuse_rebinding_of_the_original_result() -> None:
+    reader = reads(UM, GoldenGate({"BN-UM-R-POSITION-RISK": [_position_facts_body()]}))
+    result = run(reader.positions(BTC_UM, deadline_ns=DEADLINE))
+    # Explicit DTO tampering only; no native process/receipt/permission is forged.
+    object.__setattr__(result, "snapshot", ())
+    assert reader.position_facts(result) is None
 
 
 # --- the allow-list rows -----------------------------------------------------------------------

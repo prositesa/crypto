@@ -105,6 +105,7 @@ _NATIVE_RECON_STORE_OPERATIONS = (
     NativeReconRepository._protection_adjustment_owned,
     NativeReconRepository.protection_snapshots,
     NativeReconRepository._protection_snapshots_owned,
+    NativeReconRepository._protection_transition_history_owned,
     NativeReconRepository._protection_snapshots_pending,
 )
 _OWNERSHIP_SNAPSHOT = IntentRepository.ownership_snapshot
@@ -570,13 +571,42 @@ class NativeLocalStateSource:
             self._last_now = now
             return now
 
-    def _check_original_protection_plan(self, cover: Cover) -> None:
+    def _check_original_protection_plan(self, cover: Cover) -> None:  # noqa: C901, PLR0912, PLR0915 -- Keep opening and adjustment decision provenance in the same validation chain.
         """Bind the original stop/filters to the actual committed decision context.
 
         Replay checks historical DATA only: it neither renews the original TTL
         nor creates an approval. Current protection adjustments remain subject
         to the original desk/trade/guard checks and actual venue verification.
         """
+        histories = self._native._protection_transition_history_owned(
+            self._book, self._venue, self._repository._digest
+        )
+        history = next((item for item in histories if item.trade_id == cover.trade.trade_id), None)
+        original_cover = cover
+        if history is not None and history.adjustments:
+            original_cover = _COVER_CODEC.validate_json(
+                history.adjustments[0].before_image, strict=True
+            )
+            transition = history.adjustments[-1]
+            previous_cover = _COVER_CODEC.validate_json(transition.before_image, strict=True)
+            expected_envelope = previous_cover.binding.envelope
+            if cover.trade.stop == transition.moved.stop:
+                old_trigger, new_trigger = (
+                    transition.before.stop.trigger_price,
+                    transition.moved.stop.trigger_price,
+                )
+                widening = new_trigger < old_trigger if cover.long else new_trigger > old_trigger
+                if widening:
+                    expected_envelope = replace(expected_envelope, declared_stop=new_trigger)
+            elif cover.trade.stop != transition.before.stop:
+                raise NativeReconHeldError("RECON_ADJUSTMENT_RESULT_STOP_CHANGED")
+            if (
+                cover.binding.envelope != expected_envelope
+                or cover.trade.protection_deadline_mono_ns != transition.deadline_ns
+            ):
+                raise NativeReconHeldError("RECON_ADJUSTMENT_RESULT_WINDOW_CHANGED")
+            for adjustment in history.adjustments:
+                self._check_adjustment_decision(adjustment.evidence)
         inventory = self._native._inventory_owned(self._book, self._venue, self._repository._digest)
         row = next(
             (
@@ -653,12 +683,12 @@ class NativeLocalStateSource:
                 trade.family,
                 trade.entry_side,
             )
-            or trade.stop != approval.stop
+            or original_cover.trade.stop != approval.stop
             or original.inputs.instrument(trade.key) != spec
             or spec != cover.binding.spec
             or facts.capabilities != cover.binding.capabilities
             or request.envelope is None
-            or system_envelope(request.envelope) != cover.binding.envelope
+            or system_envelope(request.envelope) != original_cover.binding.envelope
             or facts.remainder_policy is not cover.binding.remainder_policy
             or facts.reference_price != trade.reference_price
             or facts.liquidation_price != replayed.answer.verdict.liq_price_estimate

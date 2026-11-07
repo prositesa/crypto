@@ -44,6 +44,8 @@ from trader_domain.risk_records import content_hash
 from trader_domain.user_events import OrderEvent
 from trader_domain.venues import VenueId
 
+_SHA256_HEX_LENGTH = 64
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -90,12 +92,22 @@ class NativeProtectionImage:
 
 
 @dataclass(frozen=True, slots=True)
+class NativeProtectionAdjustment:
+    before: TradeRecord
+    evidence: TradeCommandEvidence
+    moved: TradeRecord
+    deadline_ns: int
+    before_image: bytes
+
+
+@dataclass(frozen=True, slots=True)
 class NativeProtectionSnapshot:
     trade_id: str
     intent_id: str
     boot_id: str
     image: bytes
     financial_sha256: str
+    adjustments: tuple[NativeProtectionAdjustment, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -669,7 +681,8 @@ class NativeReconRepository:
         """
         self._check()
         if (
-            type(before) is not TradeRecord
+            type(image) is not NativeProtectionImage
+            or type(before) is not TradeRecord
             or type(evidence) is not TradeCommandEvidence
             or type(moved) is not TradeRecord
             or evidence.action is not TradeAction.ADJUST
@@ -677,6 +690,10 @@ class NativeReconRepository:
             or deadline_ns <= evidence.observed_mono_ns
             or before.trade_id != image.trade_id
             or moved.trade_id != before.trade_id
+            or before.scope.book is not image.book
+            or before.scope.venue_id is not image.venue_id
+            or before.entry_client_ids != image.entry_clients
+            or before.filled_quantity != image.filled_quantity
         ):
             raise RepositoryConflictError("RECON_PROTECTION_ADJUSTMENT_BINDING_CHANGED")
         replayed, _ = trade_step(before, evidence)
@@ -685,6 +702,14 @@ class NativeReconRepository:
         before_json = TypeAdapter(TradeRecord).dump_json(before).decode("ascii")
         evidence_json = TypeAdapter(TradeCommandEvidence).dump_json(evidence).decode("ascii")
         moved_json = TypeAdapter(TradeRecord).dump_json(moved).decode("ascii")
+        image_body = loads_strict(image.image)
+        if (
+            not isinstance(image_body, dict)
+            or canonical_bytes(image_body) != image.image
+            or canonical_bytes(image_body.get("trade"))
+            != canonical_bytes(loads_strict(before_json.encode("ascii")))
+        ):
+            raise RepositoryConflictError("RECON_PROTECTION_ADJUSTMENT_IMAGE_CHANGED")
 
         def write(writer: WriterConnection) -> str:
             self._check()
@@ -757,12 +782,27 @@ class NativeReconRepository:
         self._check()
         return result
 
-    def _protection_snapshots_pending(
+    def _protection_transition_history_owned(
+        self, book: RiskBook, venue_id: VenueId, expected_financial: str
+    ) -> tuple[NativeProtectionSnapshot, ...]:
+        """Historical transition DATA; unresolved preparation never proves a cover."""
+        self._check()
+        result = self._owner.call(
+            lambda writer: self._protection_snapshots_pending(
+                writer, book, venue_id, expected_financial, allow_prepared=True
+            )
+        )
+        self._check()
+        return result
+
+    def _protection_snapshots_pending(  # noqa: C901, PLR0912, PLR0915 -- Replay the ordered native cover/adjustment prefix in one pass.
         self,
         writer: WriterConnection,
         book: RiskBook,
         venue_id: VenueId,
         expected_financial: str,
+        *,
+        allow_prepared: bool = False,
     ) -> tuple[NativeProtectionSnapshot, ...]:
         self._check()
         if self._owner._writer is not writer:  # noqa: SLF001 -- Exact native owner connection, never a caller substitute.
@@ -772,7 +812,135 @@ class NativeReconRepository:
             audit = AuditLog(writer, self._clock)
             audit.verify()
             found: dict[str, NativeProtectionSnapshot] = {}
+            prepared: dict[str, NativeProtectionAdjustment] = {}
             for action, payload in audit.rows_with_prefix("protection.native."):
+                if action == "protection.native.adjustment":
+                    if (
+                        set(payload)
+                        != {
+                            "format",
+                            "book",
+                            "venue_id",
+                            "trade_id",
+                            "intent_id",
+                            "boot_id",
+                            "financial_sha256",
+                            "before_image_sha256",
+                            "before_json",
+                            "evidence_json",
+                            "moved_json",
+                            "deadline_ns",
+                        }
+                        or payload["format"] != "trader.native-protection-adjustment.v1"
+                    ):
+                        raise RepositoryConflictError("RECON_ADJUSTMENT_PREFIX_DAMAGED")
+                    raw_scope = payload["book"], payload["venue_id"]
+                    financial = payload["financial_sha256"]
+                    if (
+                        any(type(value) is not str for value in raw_scope)
+                        or type(financial) is not str
+                        or len(financial) != _SHA256_HEX_LENGTH
+                        or any(char not in "0123456789abcdef" for char in financial)
+                    ):
+                        raise RepositoryConflictError("RECON_ADJUSTMENT_FIELDS_CHANGED")
+                    if not isinstance(raw_scope[0], str) or not isinstance(raw_scope[1], str):
+                        raise RepositoryConflictError("RECON_ADJUSTMENT_FIELDS_CHANGED")
+                    scope_book, scope_venue = RiskBook(raw_scope[0]), VenueId(raw_scope[1])
+                    if scope_book is not book or scope_venue is not venue_id:
+                        # Other venues do not donate lineage, but malformed
+                        # records anywhere in this native prefix remain damage.
+                        for field in (
+                            "trade_id",
+                            "intent_id",
+                            "boot_id",
+                            "before_image_sha256",
+                            "before_json",
+                            "evidence_json",
+                            "moved_json",
+                        ):
+                            if type(payload[field]) is not str:
+                                raise RepositoryConflictError("RECON_ADJUSTMENT_FIELDS_CHANGED")
+                        raw_before = payload["before_json"]
+                        raw_evidence = payload["evidence_json"]
+                        raw_moved = payload["moved_json"]
+                        if not (
+                            isinstance(raw_before, str)
+                            and isinstance(raw_evidence, str)
+                            and isinstance(raw_moved, str)
+                            and type(payload["deadline_ns"]) is int
+                        ):
+                            raise RepositoryConflictError("RECON_ADJUSTMENT_FIELDS_CHANGED")
+                        foreign_before = TypeAdapter(TradeRecord).validate_json(
+                            raw_before, strict=True
+                        )
+                        foreign_evidence = TypeAdapter(TradeCommandEvidence).validate_json(
+                            raw_evidence, strict=True
+                        )
+                        foreign_moved = TypeAdapter(TradeRecord).validate_json(
+                            raw_moved, strict=True
+                        )
+                        if (
+                            foreign_evidence.action is not TradeAction.ADJUST
+                            or trade_step(foreign_before, foreign_evidence)[0] != foreign_moved
+                            or TypeAdapter(TradeRecord).dump_json(foreign_before).decode("ascii")
+                            != raw_before
+                            or TypeAdapter(TradeCommandEvidence)
+                            .dump_json(foreign_evidence)
+                            .decode("ascii")
+                            != raw_evidence
+                            or TypeAdapter(TradeRecord).dump_json(foreign_moved).decode("ascii")
+                            != raw_moved
+                        ):
+                            raise RepositoryConflictError("RECON_ADJUSTMENT_REPLAY_CHANGED")
+                        continue
+                    identity = payload["trade_id"]
+                    if type(identity) is not str or identity in prepared:
+                        raise RepositoryConflictError("RECON_ADJUSTMENT_PREFIX_DAMAGED")
+                    previous = found.get(identity)
+                    if (
+                        previous is None
+                        or payload["intent_id"] != previous.intent_id
+                        or payload["boot_id"] != previous.boot_id
+                        or payload["before_image_sha256"] != sha256(previous.image).hexdigest()
+                    ):
+                        raise RepositoryConflictError("RECON_ADJUSTMENT_PREFIX_CHANGED")
+                    before_json, evidence_json, moved_json = (
+                        payload["before_json"],
+                        payload["evidence_json"],
+                        payload["moved_json"],
+                    )
+                    deadline = payload["deadline_ns"]
+                    if (
+                        type(before_json) is not str
+                        or type(evidence_json) is not str
+                        or type(moved_json) is not str
+                        or type(deadline) is not int
+                    ):
+                        raise RepositoryConflictError("RECON_ADJUSTMENT_FIELDS_CHANGED")
+                    before = TypeAdapter(TradeRecord).validate_json(before_json, strict=True)
+                    evidence = TypeAdapter(TradeCommandEvidence).validate_json(
+                        evidence_json, strict=True
+                    )
+                    moved = TypeAdapter(TradeRecord).validate_json(moved_json, strict=True)
+                    prior_body = loads_strict(previous.image)
+                    if not isinstance(prior_body, dict):
+                        raise RepositoryConflictError("RECON_ADJUSTMENT_IMAGE_CHANGED")
+                    if (
+                        TypeAdapter(TradeRecord).dump_json(before).decode("ascii") != before_json
+                        or TypeAdapter(TradeCommandEvidence).dump_json(evidence).decode("ascii")
+                        != evidence_json
+                        or TypeAdapter(TradeRecord).dump_json(moved).decode("ascii") != moved_json
+                        or canonical_bytes(prior_body.get("trade"))
+                        != canonical_bytes(loads_strict(before_json.encode("ascii")))
+                        or evidence.action is not TradeAction.ADJUST
+                        or trade_step(before, evidence)[0] != moved
+                        or deadline <= evidence.observed_mono_ns
+                    ):
+                        raise RepositoryConflictError("RECON_ADJUSTMENT_REPLAY_CHANGED")
+                    prepared[identity] = NativeProtectionAdjustment(
+                        before, evidence, moved, deadline, previous.image
+                    )
+                    continue
                 if action != "protection.native.cover" or set(payload) != {
                     "format",
                     "book",
@@ -827,9 +995,64 @@ class NativeReconRepository:
                 ):
                     raise RepositoryConflictError("RECON_PROTECTION_IMAGE_CHANGED")
                 if scope_book is book and scope_venue is venue_id:
+                    previous = found.get(trade_id)
+                    history = () if previous is None else previous.adjustments
+                    transition = prepared.pop(trade_id, None)
+                    if transition is not None:
+                        body = loads_strict(encoded)
+                        if not isinstance(body, dict):
+                            raise RepositoryConflictError("RECON_ADJUSTMENT_IMAGE_CHANGED")
+                        current = TypeAdapter(TradeRecord).validate_json(
+                            canonical_bytes(body.get("trade")), strict=True
+                        )
+                        before = transition.before
+                        if (
+                            current.stop not in (before.stop, transition.moved.stop)
+                            or current.protection_deadline_mono_ns != transition.deadline_ns
+                            or (
+                                current.trade_id,
+                                current.scope,
+                                current.key,
+                                current.family,
+                                current.entry_client_id,
+                                current.entry_client_ids,
+                                current.entry_side,
+                                current.reference_price,
+                                current.filled_quantity,
+                                current.fill_ids,
+                                current.first_fill_mono_ns,
+                            )
+                            != (
+                                before.trade_id,
+                                before.scope,
+                                before.key,
+                                before.family,
+                                before.entry_client_id,
+                                before.entry_client_ids,
+                                before.entry_side,
+                                before.reference_price,
+                                before.filled_quantity,
+                                before.fill_ids,
+                                before.first_fill_mono_ns,
+                            )
+                        ):
+                            raise RepositoryConflictError("RECON_ADJUSTMENT_RESULT_CHANGED")
+                        history = (*history, transition)
                     found[trade_id] = NativeProtectionSnapshot(
-                        trade_id, intent_id, boot_id, encoded, financial
+                        trade_id, intent_id, boot_id, encoded, financial, history
                     )
+            if prepared and not allow_prepared:
+                raise RepositoryConflictError("RECON_ADJUSTMENT_PREPARED_UNCONFIRMED")
+            for identity, transition in prepared.items():
+                previous = found[identity]
+                found[identity] = NativeProtectionSnapshot(
+                    previous.trade_id,
+                    previous.intent_id,
+                    previous.boot_id,
+                    previous.image,
+                    previous.financial_sha256,
+                    (*previous.adjustments, transition),
+                )
             self._check()
             return tuple(found[key] for key in sorted(found))
 

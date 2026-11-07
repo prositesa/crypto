@@ -26,7 +26,7 @@ from trader.config.keys import (
     EXEC_SETTLE_WINDOW_MS,
 )
 from trader.recon.recon import Recon, ReconKeys
-from trader.store.audit_db import AuditLog
+from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.repos.base import RepositoryConflictError
 from trader.store.repos.recon_runtime import (
     NativeProtectionImage,
@@ -107,6 +107,49 @@ def test_native_adjustment_refuses_untrusted_transition_before_any_writer_effect
                 abort_check=lambda: invoked.append(None),
             )
         assert invoked == []
+        assert db_state(current) == before
+        assert current.risk.durable.repository.financial_snapshot() == financial
+
+
+def test_native_adjustment_reader_refuses_preparation_without_actual_previous_cover(
+    tmp_path: Path,
+) -> None:
+    """An audit-valid DATA preparation is not an actual native protection lineage."""
+    with machine_rig(tmp_path) as current:
+        owner = current.risk.runtime.intents
+        repository = NativeReconRepository(
+            owner, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        financial = current.risk.durable.repository.financial_snapshot()
+        payload = {
+            "format": "trader.native-protection-adjustment.v1",
+            "book": current.record.scope.book.value,
+            "venue_id": current.record.scope.venue_id.value,
+            "trade_id": "trd_untrusted",
+            "intent_id": current.record.key.intent_id,
+            "boot_id": "untrusted-negative-data",
+            "financial_sha256": current.risk.durable.repository._digest,
+            "before_image_sha256": "0" * 64,
+            "before_json": "{}",
+            "evidence_json": "{}",
+            "moved_json": "{}",
+            "deadline_ns": 1,
+        }
+        owner.owner.call(
+            lambda writer: AuditLog(writer, current.risk.runtime.clock).append(
+                "protection.native.adjustment",
+                payload,
+                AuditContext("SYSTEM", "test.untrusted.adjustment", current.record.scope.book),
+            ),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        before = db_state(current)
+        with pytest.raises(RepositoryConflictError, match="RECON_ADJUSTMENT_PREFIX_CHANGED"):
+            repository._protection_snapshots_owned(
+                current.record.scope.book,
+                current.record.scope.venue_id,
+                current.risk.durable.repository._digest,
+            )
         assert db_state(current) == before
         assert current.risk.durable.repository.financial_snapshot() == financial
 

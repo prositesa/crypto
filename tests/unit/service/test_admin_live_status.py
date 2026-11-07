@@ -1,9 +1,10 @@
-"""E17 actual AuthorityState/Store DATA reads; no LIVE grant, peer or factory proof.
+"""E17 actual AuthorityState/Store DATA reads; no production LIVE, peer or factory proof.
 
 The existing E4 owner is a real local core.db writer. RecordingFallback is an
 explicit DATA reducing-fallback port; no safe-box consent or venue permission exists.
-The one restored lva_ below is fixture DATA built by the original minting function and
-admitted only through AuthorityState.restore, never by a GO LIVE press.
+The restored lva_ fixture now first uses the actual public GO_LIVE audit producer
+with a declared DATA package/consent, then restores over the same committed grant and
+same DATA fallback. This is no authenticated HUMAN, peer or production LIVE proof.
 Ported from PR89 (head cba0d47a45c69c9ee6c73ae7dc1d04db8f8baa2d) with its review fixes.
 """
 
@@ -28,8 +29,7 @@ from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.journal_db import DbJournal
 from trader.store.writer_thread import WriterThread
-from trader.sys.control import authority as authority_module
-from trader.sys.control.authority import AuthorityState, ConsentRecord, VoidReason
+from trader.sys.control.authority import AuthorityState, VoidReason
 from trader.sys.service.admin_reads import StoreAdminReads
 from trader.sys.service.admin_wiring import StoreControlAudit
 from trader_domain.admin_wire import (
@@ -124,13 +124,16 @@ def test_restored_actual_lva_is_observed_as_authorized_without_projecting_it(
 ) -> None:
     state = _authority(owner)
     adapter = StoreAdminReads(owner, timeout_ms=WAIT_MS, authority=state)
-    consent = ConsentRecord(
-        consent_id=CONSENT,
-        package_sha256="a" * 64,
-        ceiling_set_sha256="c" * 64,
-        pressed_utc_ns=owner.clock.now_utc_ns(),
+    # Public fixture DATA now supplies the real committed own grant/prefix prerequisite.
+    built = package()
+    record = state.go_live(
+        consent=consent(built, consent_id=CONSENT, pressed_ns=owner.clock.now_utc_ns()),
+        package=built,
+        actor="HUMAN",
     )
-    record = authority_module._mint_lva(consent, owner.clock.now_utc_ns())
+    state.end_lifetime()
+    state = AuthorityState(audit=state._audit, fallback=state._fallback, clock=owner.clock)
+    adapter = StoreAdminReads(owner, timeout_ms=WAIT_MS, authority=state)
     assert state.restore(record, recovery_passed=True, current_consent_id=CONSENT) is True
     assert state.live_authorized is True
     restored = _changes(owner)

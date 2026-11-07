@@ -90,7 +90,7 @@ def compose_admin(
         controls is not None
         and controls.desk is not None
         # Identity read of the desk's own AuthorityState; nothing is changed.
-        and (authority is None or controls.desk._authority is not authority)  # noqa: SLF001
+        and (authority is None or controls.desk.authority is not authority)
     ):
         raise AdminApiError("ADMIN_DESK_AUTHORITY_MISMATCH")
     owner = store.core_writer

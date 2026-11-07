@@ -8,16 +8,13 @@ journal wait budget. Opening Core does not pretend that paper or market opened.
 from __future__ import annotations
 
 import asyncio
-import sqlite3
 from dataclasses import dataclass
-from threading import Event, RLock
+from threading import RLock
 from typing import TYPE_CHECKING
 
 from trader.store import Store
 from trader.store.audit_db import AuditContext, AuditLog
-from trader.store.errors import StoreError
 from trader.store.journal_db import DbJournal
-from trader.store.migrate import MigrationError
 from trader.store.repos.amendments import AmendmentRepository
 from trader.store.repos.events import Outbox
 from trader.store.repos.execution import IntentRepository
@@ -27,7 +24,6 @@ from trader.store.repos.reconciliation import ReconciliationRepository
 from trader.store.repos.risk import RiskAuditSink, SqlRiskStore
 from trader.store.settings import DatabaseSettings, SynchronousMode
 from trader.store.writer_thread import WriterClosedError, WriterThread
-from trader_domain.clock import NS_PER_MS, NS_PER_S
 from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
@@ -38,8 +34,6 @@ if TYPE_CHECKING:
     from trader.store.migrate import SchemaFact
     from trader_domain.clock import Clock
     from trader_domain.paper_financial import PaperFinancialPolicy, PaperFinancialSource
-
-_Mark = tuple[int, int, int, int]
 
 
 def _settings(proposed: DatabaseSettings, name: str) -> DatabaseSettings:
@@ -83,32 +77,6 @@ class ConfigurationGeneration:
     config_epoch: int
 
 
-class _ConfigurationProbe:
-    """The one coalesced metadata job of one core Writer, queued through the public call.
-
-    ``started`` is read and written only under the runtime's ``_lifetime`` lock.
-    """
-
-    __slots__ = ("done", "mark", "started")
-
-    def __init__(self) -> None:
-        self.started = False
-        self.done = Event()
-        self.mark: _Mark | None = None
-
-
-@dataclass(frozen=True, slots=True)
-class _ProbeTicket:
-    """One caller's admitted share of the coalesced metadata job."""
-
-    owner: WriterThread
-    token: object
-    clock: Clock
-    probe: _ConfigurationProbe
-    bound_ms: int
-    submit: bool
-
-
 class ExecutionStoreRuntime:
     """One lifetime for the actual durable execution ports of this Core process.
 
@@ -134,7 +102,6 @@ class ExecutionStoreRuntime:
         self._paper: WriterThread | None = None
         self._generation: object | None = None
         self._paper_repository_claimed = False
-        self._config_probe: _ConfigurationProbe | None = None
 
     def _core_owner(self) -> WriterThread:
         if self._closed or self._core is None:
@@ -162,17 +129,25 @@ class ExecutionStoreRuntime:
             raise WriterClosedError("EXECUTION_STORE_NOT_OPEN")
         return self._store.grade()
 
-    def startup_call[T](self, operation: Callable[[WriterConnection], T]) -> T:
+    def startup_call[T](self, operation: Callable[[WriterThread, WriterConnection], T]) -> T:
         """Run one startup operation on the SAME opened native core Writer, unbounded.
 
         Only for a retained startup worker thread, never an asyncio loop thread. No Store lock
         is held while the job waits. The original ``WriterThread.call`` runs the original
         FULL/pragma/lock/file custody checks first; then, on the Writer thread, the captured
         owner, Store and Clock must still be this runtime's current ones, or the operation is
-        not invoked (``STORE_STARTUP_OWNER_REVOKED``). One call submits one job and invokes
+        not invoked (``STORE_STARTUP_OWNER_REVOKED``). Only then is ``operation(owner, writer)``
+        invoked with that SAME owner and its own connection, so a consumer can build its
+        repository on the owner and run its public calls inline through the original
+        ``WriterThread.call`` in this one revalidated job. One call submits one job and invokes
         ``operation`` at most once; nothing retries, re-submits or cancels it. It grants no
         approval, LIVE authority, entry permission or timeout, and leaves ``core_writer``'s
         finite bound unchanged.
+
+        Inside the operation the legacy getters that take this runtime's Store lock
+        (``core_writer``, ``journal``, ``intents``, ``grade``, the repositories and schema
+        facts) are FORBIDDEN: ``close`` holds that lock while it waits on this same Writer,
+        so the two would deadlock. Use the passed owner and connection only.
         """
         if not callable(operation):
             raise TypeError("STORE_STARTUP_OPERATION_REQUIRED")
@@ -195,7 +170,7 @@ class ExecutionStoreRuntime:
                 )
             if not current:
                 raise WriterClosedError("STORE_STARTUP_OWNER_REVOKED")
-            return operation(writer)
+            return operation(owner, writer)
 
         return owner.call(loaned)
 
@@ -225,71 +200,15 @@ class ExecutionStoreRuntime:
             config_epoch=config_epoch,
         )
 
-    def _probe_job(
-        self, owner: WriterThread, probe: _ConfigurationProbe
-    ) -> Callable[[WriterConnection], None]:
-        def job(writer: WriterConnection) -> None:
-            with self._lifetime:
-                probe.started = True
-            try:
-                if owner.audit_connection_is_owned(writer) and not writer.transaction_active:
-                    probe.mark = writer.configuration_mark()
-            except (StoreError, sqlite3.Error):
-                probe.mark = None  # No proof; the consumer keeps configuration unavailable.
-            finally:
-                probe.done.set()
-
-        return job
-
-    def _admit_observation(
-        self, baseline: ConfigurationGeneration, deadline_ns: int
-    ) -> _ProbeTicket | None:
+    def _generation_current(self, owner: WriterThread, token: object, clock: Clock) -> bool:
         with self._lifetime:
-            owner, token, clock = self._core, self._generation, self.clock
-            if self._closed or owner is None or token is None:
-                return None
-            if baseline.lifetime is not token:
-                raise ValueError("CONFIGURATION_BASELINE_FOREIGN")
-            now = clock.monotonic_ns()
-            if (
-                owner.clock is not clock
-                or type(now) is not int
-                or type(deadline_ns) is not int
-                or now < 0
-                or now >= deadline_ns
-            ):
-                return None
-            probe, bound_ms = self._config_probe, (deadline_ns - now) // NS_PER_MS
-            if probe is None or probe.done.is_set():
-                if bound_ms < 1:
-                    return None
-                probe = self._config_probe = _ConfigurationProbe()
-                return _ProbeTicket(owner, token, clock, probe, bound_ms, submit=True)
-            if probe.started:
-                return None  # A running job cannot attest freshness for this newer caller.
-            return _ProbeTicket(owner, token, clock, probe, bound_ms, submit=False)
-
-    def _await_mark(self, ticket: _ProbeTicket, deadline_ns: int) -> _Mark | None:
-        probe = ticket.probe
-        if ticket.submit:
-            try:
-                ticket.owner.call(
-                    self._probe_job(ticket.owner, probe), wait_timeout_ms=ticket.bound_ms
-                )
-            except TimeoutError:
-                return None  # The one probe stays queued; callers arriving now share it.
-            except (WriterClosedError, MigrationError, StoreError, sqlite3.Error):
-                probe.done.set()  # Not run (closed/own thread) or refused before the job.
-                return None
-            return probe.mark
-        current = ticket.clock.monotonic_ns()
-        if (
-            type(current) is not int
-            or current >= deadline_ns
-            or not probe.done.wait(timeout=(deadline_ns - current) / NS_PER_S)
-        ):
-            return None
-        return probe.mark
+            return (
+                not self._closed
+                and self._core is owner
+                and self._generation is token
+                and self.clock is clock
+                and owner.clock is clock
+            )
 
     def observe_configuration(
         self, baseline: ConfigurationGeneration, *, deadline_ns: int
@@ -297,35 +216,33 @@ class ExecutionStoreRuntime:
         """A fresh O(1) observation of the same core Writer, or None (unavailable now).
 
         The consumer may use its baseline only while the result equals it. ``deadline_ns`` is
-        the caller's own budget on the runtime Clock's monotonic scale; no default exists. At
-        most one metadata job is queued or running per runtime: callers that arrive while it is
-        still queued share it, a caller that arrives after it started gets None (it cannot
-        attest freshness for that caller). A deadline that passes leaves the job queued, never
-        cancelled; close() retires it with the Writer's FIFO.
+        the caller's own budget on the runtime Clock's monotonic scale; no default exists. The
+        Writer's own coalesced metadata job (``WriterThread.observe_configuration``) answers:
+        None at once behind any queued or running write job, on the Writer thread, after
+        close or once the one job already started; never a queue behind finance. The captured
+        owner, lifetime token and Clock are checked again before a mark is returned.
         """
         if type(baseline) is not ConfigurationGeneration:
             raise TypeError("CONFIGURATION_BASELINE_REQUIRED")
         _require_off_loop("STORE_METADATA_WAIT_ON_EVENT_LOOP_REFUSED")
-        ticket = self._admit_observation(baseline, deadline_ns)
-        mark = None if ticket is None else self._await_mark(ticket, deadline_ns)
-        if ticket is None or mark is None:
-            return None
         with self._lifetime:
-            current = (
-                not self._closed
-                and self._core is ticket.owner
-                and self._generation is ticket.token
-                and self.clock is ticket.clock
-                and ticket.owner.clock is ticket.clock
-            )
-        if not current:
+            owner, token, clock = self._core, self._generation, self.clock
+            if self._closed or owner is None or token is None:
+                return None
+            if baseline.lifetime is not token:
+                raise ValueError("CONFIGURATION_BASELINE_FOREIGN")
+            if owner.clock is not clock:
+                return None
+        mark = owner.observe_configuration(deadline_ns)
+        if mark is None or not self._generation_current(owner, token, clock):
             return None
+        data_version, schema_version, schema_epoch, config_epoch = mark
         return ConfigurationGeneration(
-            lifetime=ticket.token,
-            data_version=mark[0],
-            schema_version=mark[1],
-            schema_epoch=mark[2],
-            config_epoch=mark[3],
+            lifetime=token,
+            data_version=data_version,
+            schema_version=schema_version,
+            schema_epoch=schema_epoch,
+            config_epoch=config_epoch,
         )
 
     def open_paper_repository(
@@ -493,7 +410,7 @@ class ExecutionStoreRuntime:
             with self._lifetime:
                 if self._closed:
                     return
-                # Set before any Writer wait: a queued startup/paper/metadata job then refuses.
+                # Set before any Writer wait: a queued startup or paper job then refuses.
                 self._closed = True
             try:
                 if self._paper is not None:

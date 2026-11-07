@@ -364,14 +364,23 @@ class WriterConnection:
         """
         return self._config_epoch
 
+    def _fold_stale_config_flag(self) -> None:
+        # A flag raised by an unwrapped path (a PRAGMA, BEGIN/COMMIT, checkpoint) counts once,
+        # conservatively, and is never charged to an unrelated SQL text.
+        if self._config_prepared:
+            self._config_prepared = False
+            self._config_epoch += 1
+
     @contextmanager
     def _config_execution(self, sql: str) -> Iterator[None]:
         """Count every execution of a config-writing statement, cached ones included.
 
         The authorizer runs only when a statement is prepared, and sqlite3 reuses a prepared
         statement by its exact SQL text; so a text once classified as writing ``config`` counts
-        at every later execution too. A flag left by any other path counts at the next call.
+        at every later execution too. Only a flag raised during THIS call classifies ``sql``;
+        a flag left by any other path counts once at entry and classifies nothing.
         """
+        self._fold_stale_config_flag()
         cached = sql in self._config_statements
         try:
             yield
@@ -393,6 +402,7 @@ class WriterConnection:
             StoreError: a PRAGMA answered no single native int (PRAGMA_MISMATCH).
         """
         conn = self._connection()
+        self._fold_stale_config_flag()
         data_version = _scalar(conn, "data_version")
         schema_version = _scalar(conn, "schema_version")
         if type(data_version) is not int or type(schema_version) is not int:

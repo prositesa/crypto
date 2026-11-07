@@ -224,8 +224,10 @@ def test_synthetic_actual_dash_fd3_is_fifo_and_child_env_is_clean(
     top = entry[start : start + len(key_copy)]
     begin = entry.index("for key_slot in current next; do")
     sanitize = entry[begin : entry.index("unset candidate", begin) + len("unset candidate")]
-    first = entry.index("current=${_trader_current}\n")
-    payload = entry[first : entry.index("VAULT_PAYLOAD\n", first) + len("VAULT_PAYLOAD\n")]
+    payload_boundary = "\ncurrent=${_trader_current}\nnext=${_trader_next}\nVAULT_PAYLOAD\n"
+    assert entry.count(payload_boundary) == 1
+    first = entry.index(payload_boundary) + 1
+    payload = entry[first : first + len(payload_boundary) - 1]
     program = """
 import hashlib, json, os, stat
 data = bytearray()

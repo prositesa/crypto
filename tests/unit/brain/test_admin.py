@@ -5,10 +5,11 @@ account or live decision authority. Native wrong UID is tested without a patch.
 """
 
 import asyncio
+import hashlib
 import os
 import stat
 from collections.abc import Iterator
-from contextlib import AsyncExitStack, contextmanager, suppress
+from contextlib import AsyncExitStack, ExitStack, contextmanager, suppress
 from dataclasses import replace
 from pathlib import Path
 from typing import cast
@@ -18,9 +19,13 @@ import pytest
 from tests.unit.brain import record_builders as old
 from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Explicit scoped pytest fixture re-export.
 from tests.unit.brain.test_budget import P, debit
-from tests.unit.brain.test_runtime import TREE, Channel, answer, connect, probe
+from tests.unit.brain.test_runtime import TREE, Channel, answer, probe
 from tests.unit.config.support import HUMAN, row, valid_bootstrap
 from tests.unit.marketdata.hubrig import make_hub
+from tests.unit.service import brain_status_fixture as status_data
+from tests.unit.service.brain_status_fixture import (
+    owned_status_files as owned_status_files,  # noqa: PLC0414 -- Explicit actual STATUS fixture prerequisite.
+)
 from tests.unit.service.test_app import make_ports, settings_at
 from tests.unit.service.test_brain_account_context import (
     files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
@@ -36,10 +41,16 @@ from trader.config.registry import Registry
 from trader.config.settings import Settings, build_settings
 from trader.sys.service import app, brain, server
 from trader.sys.service import brain_admin as admin
+from trader.sys.service import brain_installation as installation_data
+from trader.sys.service import brain_status_listener as status_listener_data
+from trader.sys.service import brain_status_rpc as status_rpc_data
+from trader.sys.service.brain_account_context import AccountContextPublisher, ContextIdentity
+from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader.sys.service.brain_cycle import cycle_policy
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId, VendorPlan
 from trader_domain.brain_records import (
+    AccountOperationRecordV1,
     AdminVerb,
     BrainAdminRecord,
     BrainAdminRecordV2,
@@ -47,9 +58,9 @@ from trader_domain.brain_records import (
     SwitchReason,
 )
 from trader_domain.brain_specs import CLAUDE_SPEC, SPECS
-from trader_domain.brain_wire import BrainReason
+from trader_domain.brain_wire import AccountOperationRequestV1, BrainReason
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
-from trader_domain.clock import NS_PER_S, ManualClock
+from trader_domain.clock import NS_PER_S, Clock, ManualClock
 from trader_domain.health_wire import (
     HealthReply,
     HealthRequest,
@@ -63,6 +74,8 @@ from trader_domain.health_wire import (
 def owners(
     tmp_path: Path,
     base: Settings | None = None,
+    *,
+    account_operations: Path | None = None,
 ) -> Iterator[
     tuple[Settings, ManualClock, BrainJournal, BrainRuntime, admin.SettingsFile, admin.BrainAdmin]
 ]:
@@ -84,10 +97,165 @@ def owners(
         )
         files = admin.SettingsFile(tmp_path, journal, base)
         try:
-            controller = admin.BrainAdmin(base, runtime, files)
-            yield base, clock, journal, runtime, files, controller
+            with ExitStack() as entered:
+                controller = admin.BrainAdmin(base, runtime, files)
+                if account_operations is not None:
+                    controller = entered.enter_context(
+                        operation_controller_data(base, runtime, files, account_operations)
+                    )
+                yield base, clock, journal, runtime, files, controller
         finally:
             files.close()
+
+
+@pytest.fixture
+def account_operation_files(owned_status_files: Path) -> Path:
+    """Explicit original file-mechanics DATA; no native account/CLI authority."""
+    child = owned_status_files / "operations"
+    child.mkdir(mode=0o755)
+    child.chmod(0o755)
+    return owned_status_files
+
+
+def operation_files_data(clock: Clock, root: Path, identity: ContextIdentity) -> tuple[Path, Path]:
+    """Reuse/reify existing closed unit DATA; no native producer authority."""
+    from tests.unit.brain.test_account_operation_current_rpc import policy_data  # noqa: PLC0415 -- Reuse the existing closed projection/policy DATA builder after test-module initialization.
+
+    value, template = policy_data()
+    projection = cast("dict[str, object]", loads_strict(template.data))
+    now = clock.monotonic_ns()
+    projection.update(
+        boot_id=identity.boot_id,
+        time_namespace=identity.time_namespace,
+        published_mono_ns=now,
+    )
+    observations = cast("list[dict[str, object]]", projection["observations"])
+    observed = next(row for row in observations if row["provider_id"] == P.value)
+    observed.update(tree_pin_sha256=TREE, tree_sha256=TREE, measured_mono_ns=now)
+    projection["observations"] = [observed]
+    raw = canonical_bytes(projection) + b"\n"
+    projection_path = root / "installation-DATA.json"
+    projection_path.write_bytes(raw)
+    projection_path.chmod(0o444)
+    body = cast("dict[str, object]", value["policy"])
+    budget = cast("list[dict[str, object]]", body["providers"])[0]
+    budget.update(tree_pin_sha256=TREE, tree_sha256=TREE)
+    value.update(
+        boot_id=identity.boot_id,
+        time_namespace=identity.time_namespace,
+        published_mono_ns=now,
+        installation_projection_sha256=hashlib.sha256(raw).hexdigest(),
+        policy_sha256=canonical_sha256(body),
+    )
+    policy_path = root / "account-operation-policy-DATA.json"
+    policy_path.write_bytes(canonical_bytes(value) + b"\n")
+    policy_path.chmod(0o444)
+    return projection_path, policy_path
+
+
+@contextmanager
+def operation_controller_data(
+    base: Settings, runtime: BrainRuntime, files: admin.SettingsFile, root: Path
+) -> Iterator[admin.BrainAdmin]:
+    """Real owners/files with an explicit installation reader DATA boundary.
+
+    The same boundary as installation-factory unit tests supplies closed synthetic
+    projection/policy bytes. Original codecs, double reads, freshness, original
+    Clock and actual owner lifecycle still run. No UID/stat/mount/Root/CLI result
+    is fabricated, and PUBLISHED is never treated as physical completion.
+    """
+    identity_reader = brain._CoreContextIdentityReader()
+    identity = identity_reader.measure()
+    projection_path, policy_path = operation_files_data(runtime.clock, root, identity)
+
+    def installed_data(clock: Clock, *, max_age_ms: int) -> installation_data.InstallationSnapshot:
+        assert clock is runtime.clock
+        assert max_age_ms == 300_000
+        current = identity_reader.measure()
+        data = projection_path.read_bytes()
+        specs = installation_data.decode_specs(
+            data,
+            now_mono_ns=clock.monotonic_ns(),
+            boot_id=current.boot_id,
+            time_namespace=current.time_namespace,
+            max_age_ms=max_age_ms,
+        )
+        return installation_data.InstallationSnapshot(data, specs)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(brain, "installed_snapshot", installed_data)
+        patch.setattr(installation_data, "installed_snapshot", installed_data)
+        patch.setattr(installation_data, "_protected_account_policy", policy_path.read_bytes)
+        native_server = server.BrainServer(
+            runtime, path=root / "brain.sock", socket_gid=os.getegid()
+        )
+        installed = brain._InstallationOwner(runtime, native_server, make_ports([]).log)
+        runtime._bind_installation(installed)
+        native_server.bind_installation(installed)
+        contexts = AccountContextPublisher(runtime.journal, runtime.clock, identity_reader)
+        runtime.bind_login_contexts(contexts)
+        runtime.bind_status_contexts(contexts)
+        operation = AccountOperationOwner(runtime, contexts)
+        operation.recover()
+        runtime.bind_account_operation_retirement(operation)
+        controller = admin.BrainAdmin(base, runtime, files, contexts=contexts)
+        controller.bind_account_operations(operation)
+        try:
+            yield controller
+        finally:
+            if not runtime._closed:
+                operation.retire_provider(P)
+            installed.begin_close()
+
+
+def published_operation(
+    controller: admin.BrainAdmin, reply: aw.AdminReply
+) -> AccountOperationRequestV1:
+    """Observe original publication DATA/lineage; never manufacture completion."""
+    assert type(reply) is aw.AdminActionStateV2
+    assert reply.state == "DEFERRED"
+    assert reply.effective_utc_ns is None
+    operation = controller._account_operations
+    assert type(operation) is AccountOperationOwner
+    entries = operation.runtime.journal.replay()
+    rows = [
+        entry
+        for entry in entries
+        if type(entry.record) is AccountOperationRecordV1
+        and entry.record.admin_record_hash == reply.journal_hash
+    ]
+    assert [cast("AccountOperationRecordV1", entry.record).stage for entry in rows] == [
+        "INTENT",
+        "PUBLISHED",
+    ]
+    intent, publication = rows
+    assert type(intent.record) is AccountOperationRecordV1
+    assert type(publication.record) is AccountOperationRecordV1
+    assert intent.record.result is publication.record.result is None
+    assert publication.record.previous_operation_record_hash == intent.record_hash
+    assert entries.index(intent) < entries.index(publication)
+    human = next(entry for entry in entries if entry.record_hash == reply.journal_hash)
+    assert type(human.record) is BrainAdminRecord
+    assert entries.index(human) < entries.index(intent)
+    pending = operation._pending[intent.record.operation_id]
+    native = pending.request
+    assert type(native) is AccountOperationRequestV1
+    assert native.action == "RUN"
+    assert native.admin_record_hash == human.record_hash
+    assert native.intent_record_hash == intent.record_hash
+    assert native.publication_record_hash == publication.record_hash
+    assert native.operation_id == publication.record.operation_id
+    assert native.account_id == reply.account_id == human.record.account_id
+    assert native.start_nonce == pending.session.hello.start_nonce
+    assert pending.completion is None
+    operation.contexts.check_operation_context(pending.context, native.context_sha256)
+    witness = operation.contexts.read_operation_current(native.provider_id, native.account_id)
+    assert witness is not None
+    current = cast("dict[str, object]", loads_strict(witness))
+    assert current["stage"] == "PUBLISHED"
+    assert current["request"] == native.model_dump(mode="json")
+    assert current["core_dispatch_claim_sha256"] is None
+    return native
 
 
 def request(
@@ -602,9 +770,15 @@ def test_actual_unpatched_kernel_uid1000_never_reaches_admin(tmp_path: Path) -> 
     asyncio.run(run())
 
 
-@pytest.mark.usefixtures("account_context_files")
+def status_service_data(patch: pytest.MonkeyPatch, root: Path) -> None:
+    """Same explicit tester DATA profile as installation-factory composition."""
+    assert (root / "status").is_dir()
+    patch.setattr(status_listener_data, "_group", os.getegid)
+    patch.setattr(status_rpc_data, "_CORE_UID", os.geteuid())
+
+
 def test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owned_status_files: Path
 ) -> None:
     async def run() -> None:
         settings = settings_at(tmp_path / "service")
@@ -613,6 +787,9 @@ def test_production_component_binds_same_admin_on_existing_core_socket_and_relea
         # Explicit unit composition seams, not nativeCoreUID/brainrun provisioning.
         monkeypatch.setattr(brain, "_CORE_UID", os.geteuid())
         monkeypatch.setattr(brain, "_native_group", os.getegid)
+        # The same opt-in tester DATA profile used by installation-factory
+        # composition; the real status listener still owns its socket and files.
+        status_service_data(monkeypatch, owned_status_files)
         monkeypatch.setattr(brain, "_BRAIN_SOCKET", endpoint / "brain.sock")
         monkeypatch.setattr(server, "peer_identity", lambda _peer: server.PeerIdentity(1, 1002, 1))
         rig = make_hub()
@@ -675,18 +852,22 @@ def test_production_component_binds_same_admin_on_existing_core_socket_and_relea
 
 def test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund(
     tmp_path: Path,
+    owned_status_files: Path,
 ) -> None:
     async def run() -> None:
         base = build_settings(
             valid_bootstrap(),
             (row(MODEL_KEYS[(P, "forecaster")], '"' + old.MODEL + '"', actor=HUMAN),),
         )
-        with owners(tmp_path, base) as (_base, clock, journal, runtime, files, controller):
+        with owners(tmp_path, base) as (_base, clock, journal, runtime, files, _controller):
             # The real B7 HUMAN path: add, first activation, enable with the terms shown.
-            account = enable_through_admin(controller, files)
-            assert P in runtime.settings.enabled
+            status_owner, controller = status_data.bind_owner(
+                runtime, _base, files, owned_status_files
+            )
             channel = Channel(journal)
-            session = connect(runtime, channel, account)
+            completed = await status_owner.connect(channel)
+            account, session = completed.account, completed.session
+            assert P in runtime.settings.enabled
             await runtime.start()
             try:
                 job = probe(clock, account=account)

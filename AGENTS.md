@@ -430,6 +430,8 @@ they stay where Claude Code keeps them and on claude.ai.
   (44) Shell fixture slices end at a unique complete top-level command boundary, not the first repeated
   substring inside a new branch or heredoc. Preserve the original full guard and validate syntax separately
   before interpreting its refusal exit code; changing a prefix selector never changes product or refusal oracles.
+  Qualify EVERY extracted fragment, including payload delimiters: an earlier sibling heredoc can match the
+  same first line while silently expanding unrelated shell body in a transport fixture.
   (45) Compare stable native state separately from per-read observation metadata. If the original census
   re-samples its monotonic/UTC observation fields, normalize only those two incidental fields in comparison
   copies, retain the actual observations, and keep every audit/root/generation/owner and execution row strict.
@@ -445,6 +447,18 @@ they stay where Claude Code keeps them and on claude.ai.
   (48) When generated IMAGE inputs change, update the exact source, COPY and report provenance censuses
   together. Keep generated artifacts bound to their original source producer, preserve legacy field order,
   and test missing or substituted new leaves; never solve drift with a broad COPY allowlist or omitted hashes.
+  (49) Bound large DATA setup batches independently from the behavior under test. If an original
+  checked Writer call times out before the subject, preserve that setup failure and retain every record,
+  original producer and per-call budget when batching setup; never report a setup timeout as the intended
+  product cause or weaken the subject watchdog, physical-state assertions or cleanup.
+  (51) A static scanner of hosts, names or identifiers ends every match at a token boundary. A prefix
+  match ("turn.completed" read as host "turn.com") is a scanner defect: narrow the pattern to the sibling
+  scanner's boundary and replay old versus new over the whole scope, showing only the false matches drop and
+  every real one stays. Never add the false name to an allow-list.
+  (52) A derived artifact built on a pinned base (trader-test 0.1.3 on trader-vps 0.1.2) compares against a
+  frozen, sha256-pinned copy of that base's input, never against a source path that later work keeps changing.
+  (53) A test that pins a whole table imports it in any form, including `from package import module`; the
+  affected-test graph (pregate) resolves every import form, so a changed table file always selects its pins.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with
@@ -500,3 +514,7 @@ they stay where Claude Code keeps them and on claude.ai.
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run
 `sync`. Uncommitted work is still saved as a `sync-wip` snapshot, but a commit is clearer.
+
+## Mandatory external-component phase-exit checklist (user 2026-11-08)
+
+COMPONENT-PHASE-EXIT-20261108: before claiming a phase complete or merging/releasing its whole-phase acceptance, close every (phase,project,scope) obligation from the existing17-project allocation. Require owner/task, pinned upstream/license, measured gap/baseline, concrete useful adopted/reference deliverable and consumed path/control, exact source identity, appropriate acceptance/review/merge/release evidence and disposition in existing phase evidence/HANDOFF. Reading/downloading/planning is not completed benefit. Future-phase scope does not block earlier phases; reuse valid evidence without replay. Unmeasured, license-pending or unfinished obligations stay OPEN/BLOCKING; no silent omission or claim of integration for rejected items. See the binding readme-answers decision for reviewed NOT_SELECTED and scope-amendment rules. No new full frameworks, risk/tool privileges, phase1-4 reopening or gate waiver is implied.

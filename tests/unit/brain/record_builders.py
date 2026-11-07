@@ -35,6 +35,7 @@ from trader_domain.brain_invocation import InvocationKind, invocation_id_of
 from trader_domain.brain_pack import OutcomeClass, PackSession, pack_sha256
 from trader_domain.brain_records import (
     AbortReason,
+    AccountOperationRecordV1,
     AdminVerb,
     AiCallRecord,
     AiDispatchRecord,
@@ -337,6 +338,24 @@ def sample_records() -> dict[RecordKind, JournalRecord]:
                 output_schema_id="brain.forecast.v1",
                 schema_sha256=OTHER_SHA,
             ),
+        )
+    )
+    records.append(
+        AccountOperationRecordV1(
+            at_utc_ns=AT_NS,
+            stage="INTENT",
+            provider_id=P.CLAUDE_CLI,
+            account_id=ACCOUNT,
+            purpose="LOGOUT",
+            request_id="synthetic-record-operation",
+            operation_id=OTHER_SHA,
+            admin_record_hash=OTHER_SHA,
+            account_add_record_hash=EMPTY_SHA,
+            previous_operation_record_hash=None,
+            context_sha256=None,
+            start_nonce=None,
+            request=None,
+            result=None,
         )
     )
     return {record.kind: record for record in records}

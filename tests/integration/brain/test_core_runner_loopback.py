@@ -23,7 +23,7 @@ import subprocess
 import sys
 import uuid
 from collections.abc import AsyncIterator, Callable, Sequence
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
@@ -33,15 +33,28 @@ from scripts.linux_uid_peer_fixture import Sender, start_sender
 
 from tests.unit.brain import record_builders as old
 from tests.unit.brain.pack_builders import ACCOUNT
+from tests.unit.brain.test_admin import action, enable_through_admin
 from tests.unit.brain.test_budget import P, enabled
 from tests.unit.brain.test_runtime import TREE, activation, answer, hello, owner, probe
+from tests.unit.service import brain_status_fixture as status_data
+from tests.unit.service.brain_status_fixture import (
+    owned_status_files as owned_status_files,  # noqa: PLC0414 -- Explicit real STATUS context fixture; not native CLI proof.
+)
 from tests.unit.service.test_app import make_ports, settings_at
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import provider_state_digest
-from trader.agent.brain.runtime import RUNNER_UID_OF, BrainRuntime, RuntimeRefusedError
+from trader.agent.brain.runtime import (
+    RUNNER_UID_OF,
+    BrainRuntime,
+    RuntimeRefusedError,
+    Session,
+    _StatusPhase,
+)
 from trader.sys.service import brain
 from trader.sys.service import server as native
+from trader_domain import brain_adminwire as aw
 from trader_domain.brain_records import (
+    AdminVerb,
     AiCallRecord,
     AiDispatchRecord,
     BrainAdminRecordV2,
@@ -53,9 +66,12 @@ from trader_domain.brain_records import (
 )
 from trader_domain.brain_wire import (
     MAX_FRAME_BYTES,
+    AccountStatusReportV1,
     LinkFrame,
     LinkVerb,
     ProviderStatusReport,
+    SignInEvent,
+    SignInState,
     WireModel,
     encode_frame,
 )
@@ -75,6 +91,7 @@ class Core:
     runtime: BrainRuntime
     journal: BrainJournal
     clock: ManualClock
+    status_owner: status_data.StatusOwnerData | None = None
 
 
 def frame(verb: LinkVerb, body: WireModel) -> bytes:
@@ -117,7 +134,7 @@ async def until(predicate: Callable[[], bool], polls: int = 500) -> None:
 
 
 @asynccontextmanager
-async def core(tmp_path: Path) -> AsyncIterator[Core]:
+async def core(tmp_path: Path, *, status_root: Path | None = None) -> AsyncIterator[Core]:
     endpoint = tmp_path / "endpoint"
     endpoint.mkdir(mode=0o710)
     directory = tmp_path / "journal"
@@ -126,16 +143,25 @@ async def core(tmp_path: Path) -> AsyncIterator[Core]:
     with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
         # Synthetic HUMAN history and release pin of the unit owners; no provider exists.
         enabled(journal, clock)
-        activation(journal, clock)
+        if status_root is None:
+            activation(journal, clock)
         runtime = owner(journal, clock)
-        server = native.BrainServer(runtime, path=endpoint / "brain.sock", socket_gid=os.getegid())
-        await server.start()
-        await runtime.start()
-        try:
-            yield Core(server, runtime, journal, clock)
-        finally:
-            await runtime.close()
-            await server.close()
+        async with AsyncExitStack() as entered:
+            status_owner = None
+            if status_root is not None:
+                status_owner = await entered.enter_async_context(
+                    status_data.owned_runtime(runtime, status_root, tmp_path)
+                )
+            server = native.BrainServer(
+                runtime, path=endpoint / "brain.sock", socket_gid=os.getegid()
+            )
+            await server.start()
+            await runtime.start()
+            try:
+                yield Core(server, runtime, journal, clock, status_owner)
+            finally:
+                await runtime.close()
+                await server.close()
         assert not (endpoint / "brain.sock").exists()
 
 
@@ -208,25 +234,108 @@ def test_runner_uid_of_another_provider_cannot_claim_this_provider(tmp_path: Pat
     asyncio.run(run())
 
 
+async def complete_status_data(c: Core, account: str, current: Session) -> None:
+    """Original publisher/receipt on this kernel session; no STATUS transport/CLI proof."""
+    status_owner = c.status_owner
+    assert status_owner is not None
+    reply = status_owner.controller.handle(action(AdminVerb.SIGNIN_START, account=account))
+    assert type(reply) is aw.AdminActionStateV2
+    sid = reply.session_id
+    assert sid is not None
+    verifying = SignInEvent(
+        session_id=sid,
+        provider_id=P,
+        account_id=account,
+        state=SignInState.VERIFYING,
+        url=None,
+        user_code=None,
+        needs_paste=False,
+        expires_utc_ns=None,
+        reason=None,
+    )
+    c.runtime.signin_event(current, verifying)
+    intent = c.runtime.pending_status(current, sid)
+    assert intent is not None
+    status_owner.publisher.check_status(intent)
+    # Observe actual original send completion; never donate an exchange phase.
+    await until(lambda: c.runtime._status_exchanges[sid].phase is _StatusPhase.SENT)
+    c.runtime.account_status(
+        current,
+        AccountStatusReportV1(
+            operation_version=1,
+            session_id=sid,
+            operation_id=intent.operation_id,
+            context_sha256=intent.context_sha256,
+            provider_id=P,
+            account_id=account,
+            installed=True,
+            cli_version=current.hello.cli_version,
+            tree_sha256=current.hello.tree_sha256,
+            version_ok=True,
+            signed_in=True,
+            auth_method="oauth",
+            reason=None,
+            observed_utc_ns=c.clock.now_utc_ns(),
+        ),
+    )
+    c.runtime.signin_event(current, verifying.model_copy(update={"state": SignInState.DONE_OK}))
+    c.runtime.check_context_retirement()
+    assert not (status_owner.root / "status" / f"{P.value}.json").exists()
+    assert not (status_owner.root / "login" / f"{P.value}.json").exists()
+
+
 def test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped(
     tmp_path: Path,
+    owned_status_files: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def run() -> None:
-        async with core(tmp_path) as c:
-            job, stray = probe(c.clock), probe(c.clock, 1)
-            data = HELLO + frame(LinkVerb.STATUS_REPORT, status(c.clock))
+        async with core(tmp_path, status_root=owned_status_files) as c:
+            assert c.status_owner is not None
+            account = enable_through_admin(
+                c.status_owner.controller, c.status_owner.controller._files
+            )
+            job, stray = probe(c.clock, account=account), probe(c.clock, 1, account)
+            report = status(c.clock).model_copy(update={"account_id": account})
+            data = HELLO + frame(LinkVerb.STATUS_REPORT, report)
+            dispatch_ready = asyncio.Event()
+            original_next = c.server._next_frame
+            count = 0
+
+            async def scheduled_next(reader: asyncio.StreamReader) -> bytes | None:
+                nonlocal count
+                raw = await original_next(reader)
+                count += 1
+                if raw is not None and count > 1:
+                    # Native size/deadline/read already ran on unchanged bytes.
+                    # This bounded DATA schedule proves no production timing.
+                    async with asyncio.timeout(5):
+                        await dispatch_ready.wait()
+                return raw
+
+            monkeypatch.setattr(c.server, "_next_frame", scheduled_next)
             later = (
                 (1.0, frame(LinkVerb.CALL_RESULT, answer(c.clock, stray))),
                 (1.0, frame(LinkVerb.CALL_RESULT, answer(c.clock, job))),
             )
-            async with kernel_runner(c.server, 1131, data, later):
-                await until(lambda: P in c.runtime._reports)
-                assert c.runtime._sessions[P].peer_uid == 1131
-                done = c.runtime.submit(job)
-                await until(
-                    lambda: any(type(e.record) is AiDispatchRecord for e in c.journal.replay())
-                )
-                receipt = await asyncio.wait_for(done, 5)
+            try:
+                async with kernel_runner(c.server, 1131, data, later):
+                    await until(lambda: P in c.runtime._reports)
+                    current = c.runtime._sessions[P]
+                    assert current.peer_uid == 1131
+                    await complete_status_data(c, account, current)
+                    done = c.runtime.submit(job)
+                    await until(
+                        lambda: any(
+                            type(e.record) is AiDispatchRecord
+                            and e.record.request_id == job.request.request_id
+                            for e in c.journal.replay()
+                        )
+                    )
+                    dispatch_ready.set()
+                    receipt = await asyncio.wait_for(done, 5)
+            finally:
+                dispatch_ready.set()
             assert receipt.result.request_id == job.request.request_id
             calls = [e.record for e in c.journal.replay() if type(e.record) is AiCallRecord]
             assert [call.request_id for call in calls] == [job.request.request_id]
@@ -240,7 +349,7 @@ def test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped
                 (SecurityEventKind.UNSOLICITED_RESULT, 1131)
             ]
             assert security(c.journal) == [(SecurityEventKind.UNSOLICITED_RESULT, 1131, P)]
-            state = c.runtime.book.state_record(P, ACCOUNT)
+            state = c.runtime.book.state_record(P, account)
             assert state is not None
             assert state.state is ProviderBookState.OK
 

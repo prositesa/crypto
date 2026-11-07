@@ -321,12 +321,12 @@
     "fault": "run_due ignores the protective priority (FIFO by due time)",
     "kind": "RUN",
     "module": "trader.execution.guard",
-    "anchor": "            key=lambda job: (_PRIORITY[job.kind], job.due_mono_ns),\n",
-    "replacement": "            key=lambda job: job.due_mono_ns,\n",
+    "anchor": "            key=lambda item: (_PRIORITY[item[1].job.kind], item[1].job.due_mono_ns),\n",
+    "replacement": "            key=lambda item: item[1].job.due_mono_ns,\n",
     "killing": [
       "tests/hardening/h5/test_protect_kills.py::test_due_jobs_run_by_protective_priority_not_by_due_time"
     ],
-    "note": "E12 review mutant (.cache/claude-85437152/r6/e12-review/mutation-results.json: SURVIVED 2026-10-30 on the PR source; the edit itself was not retained, the anchor is re-derived from its name on the current source). The in-tree test never has two due jobs whose due order differs from their priority; the H5 node does."
+    "note": "E12 review mutant (.cache/claude-85437152/r6/e12-review/mutation-results.json: SURVIVED 2026-10-30 on the PR source; the edit itself was not retained, the anchor is re-derived from its name on the current source). The in-tree test never has two due jobs whose due order differs from their priority; the H5 node does. The finite shared executor uses this actual global comparator across original queue occurrences. Only priority is removed; occurrence retirement remains exact and independent of ordering. The original killing node is unchanged."
   },
   {
     "id": "E12R-S01",

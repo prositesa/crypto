@@ -443,6 +443,8 @@ async def _execute_due(
             owner._queue.jobs = [
                 entry for entry in owner._queue.jobs if entry.job.due_mono_ns > now
             ]
+            if not due:
+                continue
             work = GuardWork(asyncio.current_task(), tuple(entry.job for entry in due))
             owner._active_work.append(work)
             batches.append(_DueBatch(owner, due, work))
@@ -469,12 +471,15 @@ async def _execute_due(
                     owner._retain_fault(GuardWork(work.task, (job,)))
                 result = GuardResult(job, error=code)
             results.append(_Completed(owner, entry, result))
-            if not batch.remaining or batch.remaining[0] is not entry:
-                raise ProtectionError("GUARD_BATCH_OCCURRENCE_ORDER_REFUSED")
-            batch.remaining = batch.remaining[1:]
+            occurrence_at = batch.remaining.index(entry)
+            batch.remaining = batch.remaining[:occurrence_at] + batch.remaining[occurrence_at + 1 :]
             replacement = GuardWork(work.task, tuple(item.job for item in batch.remaining))
             owner._active_work[owner._active_work.index(work)] = replacement
             batch.work = replacement
+            if coordinator is not None:
+                coordinator._inflight = tuple(
+                    (remaining.owner, item) for remaining in batches for item in remaining.remaining
+                )
     finally:
         for batch in batches:
             batch.owner._active_work.remove(batch.work)
@@ -500,6 +505,7 @@ class GuardBatchCoordinator:
             if (
                 type(guard) is not Guard
                 or guard._batch_coordinator is not None
+                or guard._active_work
                 or guard._clock is not clock
                 or guard._desk._clock is not clock
                 or guard._desk._writer is not guard._writer
@@ -541,8 +547,9 @@ class GuardBatchCoordinator:
             entries = tuple(entry for entry in guard._queue.jobs if entry.job.due_mono_ns <= now)
             entries += tuple(entry for owner, entry in self._inflight if owner is guard)
             targets.extend(entries)
-            work = GuardWork(task, tuple(entry.job for entry in entries))
-            waiting.append((guard, work))
+            if entries:
+                work = GuardWork(task, tuple(entry.job for entry in entries))
+                waiting.append((guard, work))
         observer = _BatchObserver(tuple(targets))
         self._observers.append(observer)
         for guard, work in waiting:

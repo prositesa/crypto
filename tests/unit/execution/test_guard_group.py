@@ -543,3 +543,209 @@ def test_changed_original_writer_refuses_group_and_direct_primitive_without_runn
         asyncio.run(first.guard.run_due())
     assert first.guard.pending() == (job,)
     assert rig.executed("submit_algo") == []
+
+
+def test_concurrent_group_and_primitive_never_pass_a_claimed_protect_with_lower_work(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rig, first, second = owners()
+    group = group_for(rig, first, second)
+    first.guard.enqueue(protect(first))
+    second.guard.enqueue(protect(second))
+    first.guard.enqueue(GuardJob(kind=GuardJobKind.OUTAGE_POLICY, trade_id=TRADE_ID))
+    seen: list[str] = []
+
+    async def scenario() -> None:
+        entered, release = asyncio.Event(), asyncio.Event()
+
+        async def blocked(
+            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
+        ) -> ProtectionStatus:
+            seen.append("first-protect")
+            entered.set()
+            await release.wait()
+            return ProtectionStatus.VERIFIED
+
+        async def other(
+            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
+        ) -> ProtectionStatus:
+            seen.append("second-protect")
+            return ProtectionStatus.VERIFIED
+
+        async def low(_trade: str) -> ProtectionStatus:
+            seen.append("lower-work")
+            return ProtectionStatus.VERIFIED
+
+        monkeypatch.setattr(first.guard.desk, "protect", blocked)
+        monkeypatch.setattr(second.guard.desk, "protect", other)
+        monkeypatch.setattr(first.guard.desk, "verify", low)
+        original = asyncio.create_task(group.run_due())
+        await asyncio.wait_for(entered.wait(), WAIT_S)
+        observer = asyncio.create_task(second.guard.run_due())
+        try:
+            await asyncio.sleep(0)
+            assert seen == ["first-protect"]
+            assert any(work.task is observer for work in second.guard.work_snapshot().active)
+            release.set()
+            rows, own_rows = await asyncio.gather(original, observer)
+        finally:
+            release.set()
+            await asyncio.gather(original, observer, return_exceptions=True)
+        assert seen == ["first-protect", "second-protect", "lower-work"]
+        assert len(rows) == 3
+        assert len(own_rows) == 1
+        assert own_rows[0] is rows[1][1]
+
+    asyncio.run(scenario())
+
+
+def test_group_poll_cancellation_preserves_original_task_and_trade_debt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rig, first, second = owners()
+    group = group_for(rig, first, second)
+    binding = replace(
+        first.binding,
+        capabilities=VenueCapabilities.model_validate(
+            first.binding.capabilities.model_dump(mode="python") | {"algo_push": False}
+        ),
+    )
+    cover = Cover(binding, binding.trade, (), rig.clock.monotonic_ns() + 1)
+    monkeypatch.setattr(first.guard.desk, "covers", lambda: (cover,))
+
+    async def scenario() -> None:
+        entered = asyncio.Event()
+
+        async def blocked(_trade: str) -> ProtectionStatus:
+            entered.set()
+            await asyncio.Event().wait()
+            raise AssertionError("unreachable")
+
+        monkeypatch.setattr(first.guard.desk, "verify", blocked)
+        task = asyncio.create_task(group.poll())
+        await asyncio.wait_for(entered.wait(), WAIT_S)
+        assert first.guard.work_snapshot().active[0].task is task
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        snapshot = first.guard.work_snapshot()
+        assert not snapshot.active
+        assert snapshot.uncertain[0].task is task
+        assert snapshot.uncertain[0].trades == (TRADE_ID,)
+        assert group.pending() == ()
+        assert group.work_snapshots()[0][1].uncertain[0] is snapshot.uncertain[0]
+
+    asyncio.run(scenario())
+
+
+def test_later_owner_clock_refusal_keeps_prior_popped_work_and_other_original_queue(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rig, first, second = owners()
+    group = group_for(rig, first, second)
+    first_job, second_job = protect(first), protect(second)
+    first.guard.enqueue(first_job)
+    second.guard.enqueue(second_job)
+    original_now = second.guard._now
+    observed: list[int] = []
+
+    def refused_observation() -> int:
+        observed.append(1)
+        if len(observed) == 2:
+            raise ProtectionError("public DATA clock refusal after first owner capture")
+        return original_now()
+
+    monkeypatch.setattr(second.guard, "_now", refused_observation)
+    with pytest.raises(ProtectionError, match="public DATA clock refusal"):
+        asyncio.run(group.run_due())
+    assert first.guard.pending() == ()
+    assert first.guard.work_snapshot().uncertain[0].jobs[0] is first_job
+    assert second.guard.pending() == (second_job,)
+    assert not first.guard.work_snapshot().active
+    assert not second.guard.work_snapshot().active
+    assert rig.executed("submit_algo") == []
+
+
+def test_late_new_occurrence_never_receives_a_completed_same_object_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rig, first, second = owners()
+    group = group_for(rig, first, second)
+    repeated = protect(second)
+    second.guard.enqueue(repeated)
+    first.guard.enqueue(GuardJob(kind=GuardJobKind.OUTAGE_POLICY, trade_id=TRADE_ID))
+    writes: list[str] = []
+
+    async def scenario() -> None:
+        entered, release = asyncio.Event(), asyncio.Event()
+
+        async def complete(
+            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
+        ) -> ProtectionStatus:
+            writes.append("one-original-occurrence")
+            return ProtectionStatus.VERIFIED
+
+        async def blocked(_trade: str) -> ProtectionStatus:
+            entered.set()
+            await release.wait()
+            return ProtectionStatus.VERIFIED
+
+        monkeypatch.setattr(second.guard.desk, "protect", complete)
+        monkeypatch.setattr(first.guard.desk, "verify", blocked)
+        original = asyncio.create_task(group.run_due())
+        await asyncio.wait_for(entered.wait(), WAIT_S)
+        assert writes == ["one-original-occurrence"]
+        second.guard.enqueue(repeated)
+        observer = asyncio.create_task(second.guard.run_due())
+        try:
+            await asyncio.sleep(0)
+            release.set()
+            old_results, new_results = await asyncio.gather(original, observer)
+        finally:
+            release.set()
+            await asyncio.gather(original, observer, return_exceptions=True)
+        assert len(new_results) == 1
+        assert old_results[0][1].job is repeated
+        assert new_results[0].job is repeated
+        assert new_results[0] is not old_results[0][1]
+        assert writes == ["one-original-occurrence", "one-original-occurrence"]
+        assert await group.run_due() == ()
+        assert not group._coordinator._observers
+        assert not group._coordinator._inflight
+
+    asyncio.run(scenario())
+
+
+def test_binding_refuses_an_existing_uncoordinated_task_without_partial_adoption(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rig, first, second = owners()
+    job = protect(second)
+    second.guard.enqueue(job)
+
+    async def scenario() -> None:
+        entered, release = asyncio.Event(), asyncio.Event()
+
+        async def blocked(
+            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
+        ) -> ProtectionStatus:
+            entered.set()
+            await release.wait()
+            return ProtectionStatus.VERIFIED
+
+        monkeypatch.setattr(second.guard.desk, "protect", blocked)
+        task = asyncio.create_task(second.guard.run_due())
+        try:
+            await asyncio.wait_for(entered.wait(), WAIT_S)
+            with pytest.raises(ProtectionError, match="GUARD_BATCH_BINDING_REFUSED"):
+                group_for(rig, first, second)
+            assert first.guard._batch_coordinator is None
+            assert second.guard._batch_coordinator is None
+            assert second.guard.work_snapshot().active[0].task is task
+            release.set()
+            assert (await task)[0].job is job
+        finally:
+            release.set()
+            await task
+
+    asyncio.run(scenario())

@@ -45,6 +45,7 @@ from trader_domain.exec_machine import (
     apply_evidence,
 )
 from trader_domain.risk_intent import RiskBook
+from trader_domain.venue_models import VenueScope
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -169,6 +170,7 @@ class _NativeRead:
     key: DispatchKey
     reader: OrderRecords | None
     thread_id: int | None = None
+    engine: ExecEngine | None = None
 
 
 class _ClaimRefusal(Enum):
@@ -216,7 +218,9 @@ class AsyncOmsRuntime:
         self._loop_thread = get_ident()
         self._engine: ExecEngine | None = None
         self._engine_ports: tuple[object, ...] = ()
-        self._users: dict[asyncio.Task[object], tuple[asyncio.Future[None], int]] = {}
+        self._engine_actors: dict[ExecEngine, tuple[object, ...]] = {}
+        self._engine_scopes: dict[VenueScope, ExecEngine] = {}
+        self._users: dict[asyncio.Task[object], tuple[asyncio.Future[None], int, ExecEngine]] = {}
         self._active: tuple[DispatchKey, int] | None = None
         self._time_lock = Lock()
         self._native: OmsRuntime | None = None
@@ -314,11 +318,20 @@ class AsyncOmsRuntime:
         ):
             raise RuntimeError("ASYNC_OMS_SETTLEMENT_HELD")
         settlement._check()  # Captured native identities/config only; no writer call.
-        engine = self._engine
-        if engine is not None:
+        if self._engine is not None and (
+            self._engine not in self._engine_actors
+            or any(
+                bound is not captured
+                for bound, captured in zip(
+                    self._engine_actors[self._engine], self._engine_ports, strict=True
+                )
+            )
+        ):
+            raise ValueError("ASYNC_OMS_ENGINE_BINDING_CHANGED")
+        for engine, captured_ports in self._engine_actors.items():
             if any(
                 current is not captured
-                for current, captured in zip(self._ports(engine), self._engine_ports, strict=True)
+                for current, captured in zip(self._ports(engine), captured_ports, strict=True)
             ):
                 raise ValueError("ASYNC_OMS_ENGINE_BINDING_CHANGED")
             admission = engine._admission
@@ -337,16 +350,18 @@ class AsyncOmsRuntime:
                 raise ValueError("ASYNC_OMS_ENGINE_BINDING_CHANGED")
 
     def _enter(self, engine: ExecEngine) -> None:
-        if engine is not self._engine or self._closed:
+        if engine not in self._engine_actors or self._closed:
             raise RuntimeError("ASYNC_OMS_ENGINE_LIFETIME_CLOSED")
         task = asyncio.current_task()
         if task is None:
             raise RuntimeError("ASYNC_OMS_ACTUAL_TASK_REQUIRED")
         previous = self._users.get(task)
         if previous is None:
-            self._users[task] = asyncio.get_running_loop().create_future(), 1
+            self._users[task] = asyncio.get_running_loop().create_future(), 1, engine
         else:
-            self._users[task] = previous[0], previous[1] + 1
+            if previous[2] is not engine:
+                raise RuntimeError("ASYNC_OMS_NESTED_ACTOR_CHANGED")
+            self._users[task] = previous[0], previous[1] + 1, engine
 
     def enter_primary(self, engine: ExecEngine) -> None:
         from trader.sys.service.order_records import NativeOrderRecords  # noqa: PLC0415 -- Explicit native startup exclusion only.
@@ -367,14 +382,33 @@ class AsyncOmsRuntime:
 
     def leave(self, engine: ExecEngine) -> None:
         task = asyncio.current_task()
-        if engine is not self._engine or task is None or task not in self._users:
+        if (
+            engine not in self._engine_actors
+            or task is None
+            or task not in self._users
+            or self._users[task][2] is not engine
+        ):
             raise RuntimeError("ASYNC_OMS_ENGINE_LIFETIME_CHANGED")
-        future, depth = self._users[task]
+        future, depth, actor = self._users[task]
         if depth == 1:
             del self._users[task]
             future.set_result(None)
         else:
-            self._users[task] = future, depth - 1
+            self._users[task] = future, depth - 1, actor
+
+    def task_engine(self) -> ExecEngine:
+        """Capture the original actual actor; singleton retains its legacy API."""
+        task = asyncio.current_task()
+        owned = self._users.get(task) if task is not None else None
+        if owned is not None:
+            engine = owned[2]
+        elif len(self._engine_actors) == 1:
+            engine = next(iter(self._engine_actors))
+        else:
+            raise RuntimeError("ASYNC_OMS_OWNED_ACTOR_REQUIRED")
+        if engine not in self._engine_actors:
+            raise RuntimeError("ASYNC_OMS_REGISTERED_ACTOR_REQUIRED")
+        return engine
 
     def native_composition(self) -> OmsRuntime:
         """The actual borrowed native owner, not a ready/authority DTO."""
@@ -406,7 +440,12 @@ class AsyncOmsRuntime:
 
     def bind_engine(self, engine: ExecEngine) -> None:
         native = self.native_composition()
-        if type(engine) is not ExecEngine or self._orders is not None:
+        if (
+            type(engine) is not ExecEngine
+            or engine in self._engine_actors
+            or self._users
+            or (self._orders is not None and engine._orders is not self._orders)
+        ):
             raise ValueError("ASYNC_OMS_NATIVE_ENGINE_REQUIRED")
         admission = engine._admission
         journal = engine._journal
@@ -427,12 +466,25 @@ class AsyncOmsRuntime:
             raise ValueError("ASYNC_OMS_ENGINE_BINDING_CHANGED")
         from trader.sys.service.order_records import NativeOrderRecords  # noqa: PLC0415 -- Explicit native reader integration, avoid the fixed module cycle.
 
+        scope: VenueScope | None = None
         if type(engine._orders) is NativeOrderRecords:
-            engine._orders.bind_runtime(native, engine, self)
+            scope = engine._writes.scope
+            if type(scope) is not VenueScope or scope in self._engine_scopes:
+                raise ValueError("ASYNC_OMS_UNIQUE_NATIVE_SCOPE_REQUIRED")
+            if self._orders is None:
+                engine._orders.bind_runtime(native, engine, self)
+            else:
+                engine._orders.register_runtime_actor(native, engine, self)
+        elif self._orders is not None:
+            raise ValueError("ASYNC_OMS_SHARED_NATIVE_RECORDS_REQUIRED")
         engine.bind_async_settlement(self)
         self._orders = engine._orders
-        self._engine = engine
-        self._engine_ports = self._ports(engine)
+        if self._engine is None:
+            self._engine = engine
+            self._engine_ports = self._ports(engine)
+        self._engine_actors[engine] = self._ports(engine)
+        if scope is not None:
+            self._engine_scopes[scope] = engine
         if type(self._orders) is NativeOrderRecords:
             self._orders._check()
 
@@ -449,6 +501,7 @@ class AsyncOmsRuntime:
             or call.key != key
             or call.reader is not orders
             or call.thread_id is not None
+            or call.engine not in self._engine_actors
             or thread_id == self._loop_thread
         ):
             raise RuntimeError("ASYNC_OMS_OWNED_READ_CALLBACK_REQUIRED")
@@ -461,7 +514,7 @@ class AsyncOmsRuntime:
     async def _order(self, key: DispatchKey, deadline: int) -> OrderRecord | None:
         if self._read_call is not None:
             raise RuntimeError("ASYNC_OMS_OWNED_READ_STILL_RETAINED")
-        self._read_call = _NativeRead(key, self._orders)
+        self._read_call = _NativeRead(key, self._orders, engine=self.task_engine())
         try:
             self._reads.start(lambda: self._read_order(key), deadline_ns=deadline)
             result = await self._reads.collect(deadline_ns=deadline)
@@ -471,10 +524,14 @@ class AsyncOmsRuntime:
             if not self._reads.uncollected:
                 self._read_call = None
 
-    def _claim_native(self, record: DispatchRecord) -> bool | _ClaimRefusal:
+    def _claim_native(self, record: DispatchRecord, engine: ExecEngine) -> bool | _ClaimRefusal:
         self._sample()
-        native, engine = self._native, self._engine
-        if native is None or engine is None or engine._journal is not native._journal:
+        native = self._native
+        if (
+            native is None
+            or engine not in self._engine_actors
+            or engine._journal is not native._journal
+        ):
             raise RuntimeError("ASYNC_OMS_NATIVE_CLAIM_OWNER_CHANGED")
         native._check()
         orders = self._orders
@@ -484,6 +541,9 @@ class AsyncOmsRuntime:
 
         if type(orders) is not NativeOrderRecords:
             raise RuntimeError("ASYNC_OMS_NATIVE_CLAIM_OWNER_REQUIRED")
+        orders.check_engine(engine)
+        if record.scope != engine._writes.scope:
+            raise ValueError("ASYNC_OMS_NATIVE_CLAIM_ACTOR_SCOPE_CHANGED")
         try:
             return native._journal._claim_sent_owned(orders._token, record)
         except OrderMachineDataHeldError:
@@ -495,12 +555,12 @@ class AsyncOmsRuntime:
         from trader.sys.service.order_records import NativeOrderRecords  # noqa: PLC0415 -- Explicit actual native owner only.
 
         self.check_available()
-        engine, orders = self._engine, self._orders
+        engine, orders = self.task_engine(), self._orders
         if (
             type(record) is not DispatchRecord
             or record.key.purpose is not DispatchPurpose.PRIMARY
             or record.scope.book is not RiskBook.LIVE
-            or engine is None
+            or record.scope != engine._writes.scope
             or type(orders) is not NativeOrderRecords
             or engine._orders is not orders
             or engine._machine_port is not orders
@@ -508,10 +568,10 @@ class AsyncOmsRuntime:
             or deadline_ns != send_window(record, engine._bounds)[0]
         ):
             raise ValueError("ASYNC_OMS_ACTUAL_CLAIM_SCOPE_REQUIRED")
-        orders._check()
+        orders.check_engine(engine)
         self._active = record.key, deadline_ns
         try:
-            self._claims.start(lambda: self._claim_native(record), deadline_ns=deadline_ns)
+            self._claims.start(lambda: self._claim_native(record, engine), deadline_ns=deadline_ns)
             claimed = await self._claims.collect(deadline_ns=deadline_ns)
         except TimeoutError:
             raise DispatchClaimPendingError("DISPATCH_CLAIM_COMPLETION_UNCONFIRMED") from None
@@ -525,8 +585,15 @@ class AsyncOmsRuntime:
         self._active = None
         return claimed
 
+    def _record_actor(self, record: DispatchRecord) -> ExecEngine:
+        engine = self.task_engine()
+        if type(record) is not DispatchRecord or record.scope != engine._writes.scope:
+            raise ValueError("ASYNC_OMS_PERSISTED_ACTOR_SCOPE_CHANGED")
+        return engine
+
     async def never_sent(self, record: DispatchRecord, observed_ns: int) -> OrderState:
         self.check_available()
+        self._record_actor(record)
         deadline = self._deadline()
         self._active = record.key, deadline
         order = await self._order(record.key, deadline)
@@ -549,6 +616,7 @@ class AsyncOmsRuntime:
 
     async def observed(self, record: DispatchRecord, evidence: OrderEvidence) -> OrderState | None:
         self.check_available()
+        self._record_actor(record)
         deadline = self._deadline()
         self._active = record.key, deadline
         order = await self._order(record.key, deadline)
@@ -697,7 +765,7 @@ class ExecutionInputs:
     """
 
     financial: DurableRiskPublication
-    build_engine: Callable[[OmsRuntime], ExecEngine]
+    build_engine: Callable[[OmsRuntime], ExecEngine | tuple[ExecEngine, ...]]
 
     def create(self, settings: Settings, store: ExecutionStoreRuntime) -> AsyncOmsRuntime:
         if type(self.financial) is not DurableRiskPublication or not callable(self.build_engine):
@@ -707,7 +775,17 @@ class ExecutionInputs:
     def bind(self, runtime: AsyncOmsRuntime) -> None:
         if type(runtime) is not AsyncOmsRuntime or runtime._financial is not self.financial:
             raise TypeError("ACTUAL_EXECUTION_RUNTIME_REQUIRED")
-        runtime.bind_engine(self.build_engine(runtime.native_composition()))
+        built = self.build_engine(runtime.native_composition())
+        engines = (built,) if type(built) is ExecEngine else built
+        if (
+            type(engines) is not tuple
+            or not engines
+            or any(type(engine) is not ExecEngine for engine in engines)
+            or len({id(engine) for engine in engines}) != len(engines)
+        ):
+            raise TypeError("ACTUAL_FINITE_EXECUTION_ENGINES_REQUIRED")
+        for engine in engines:
+            runtime.bind_engine(engine)
 
 
 @dataclass(frozen=True, slots=True)

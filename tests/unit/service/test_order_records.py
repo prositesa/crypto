@@ -71,7 +71,7 @@ from trader_domain.risk_ports import AuditWriteError
 from trader_domain.risk_reservations import ReservationPhase, empty_ledger
 from trader_domain.venue_models import VenueScope
 from trader_domain.venue_write_binding import WriteOperation
-from trader_domain.venues import VenueId, venue_of
+from trader_domain.venues import ContractVenue, VenueId, venue_of
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable
@@ -740,3 +740,123 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
                     )
 
         asyncio.run(run())
+
+
+def additional_native_engine(current: RecordsRig, scope: VenueScope) -> ExecEngine:
+    """Actual keyless native face; test market/risk remains explicitly fixture DATA."""
+    runtime, original = current.owner, current.engine
+    store = current.risk.runtime
+    row = row_for(scope.segment, WriteOperation.ORDER_NEW)
+    face = compose_trade_face(
+        scope,
+        store.clock,
+        gate=SignedVenueClient(store.clock, profile_source=None, live_lock=None),
+        registry=RegistryInput(RegistryData(RegistryBinding(row, PIN)), PIN),
+        contexts=StoreDispatchContexts(
+            store.journal, boot_id=original._boot_id, bounds=original._bounds
+        ),
+        governor=RateGovernor(
+            {VenueId.BINANCE: VenueRatePolicy(2400, 0.5, 1200, 0.5)},
+            store.clock,
+            WeightBudget,
+        ),
+    )
+    native = runtime.native_composition()
+    return ExecEngine(
+        clock=store.clock,
+        journal=native._journal,
+        writes=face,
+        rows=WRITE_TABLE,
+        admission=original._admission,
+        plans=NativePlans(current.risk),
+        uncertainty=Uncertainty(),
+        orders=current.records,
+        oms=native._oms,
+        outcomes=native._publication,
+        occupancy=Vacant(),
+        intake=original._intake,
+        timing=TIMING,
+        boot_id=original._boot_id,
+    )
+
+
+def test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned(
+    tmp_path: Path,
+) -> None:
+    """Actual native registration/recovery; no market approval or keyed send claim."""
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+        clock = cast("ManualClock", risk.runtime.clock)
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+
+        async def scenario() -> None:
+            async with compose_records(settings, risk) as current:
+                record = await commit_created(current)
+                scope = VenueScope(
+                    book=record.scope.book,
+                    venue_id=record.scope.venue_id,
+                    segment=ContractVenue.COIN_M,
+                )
+                other = additional_native_engine(current, scope)
+                machine, token = current.records._machine, current.records._token
+                current.owner.bind_engine(other)
+                assert other._orders is current.records
+                assert other._machine_port is current.records
+                assert current.records._machine is machine
+                assert current.records._token is token
+                first = current.records._actors[current.engine]
+                second = current.records._actors[other]
+                assert first.data is not second.data
+                assert first.data._signed_slot is second.data._signed_slot
+                assert first.data._signed_token is second.data._signed_token
+                financial = risk.durable.repository.financial_snapshot()
+                assert await other.resume() == ()
+                stored = await asyncio.to_thread(snapshot, current)
+                assert stored.stage == "CREATED"
+                assert risk.durable.repository.financial_snapshot() == financial
+                current.owner.enter_system(other)
+                try:
+                    assert current.owner.task_engine() is other
+                    current.owner.enter_system(other)
+                    try:
+                        with pytest.raises(RuntimeError, match="ASYNC_OMS_NESTED_ACTOR_CHANGED"):
+                            current.owner.enter_system(current.engine)
+                    finally:
+                        current.owner.leave(other)
+                    assert current.owner.task_engine() is other
+                finally:
+                    current.owner.leave(other)
+                with pytest.raises(RuntimeError, match="ASYNC_OMS_OWNED_ACTOR_REQUIRED"):
+                    current.owner.task_engine()
+                assert current.owner._users == {}
+
+        asyncio.run(scenario())
+
+
+def test_duplicate_native_scope_refuses_without_replacing_original_actor(
+    tmp_path: Path,
+) -> None:
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+        clock = cast("ManualClock", risk.runtime.clock)
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+
+        async def scenario() -> None:
+            async with compose_records(settings, risk) as current:
+                actor = current.records._actors[current.engine]
+                duplicate = additional_native_engine(current, actor.scope)
+                with pytest.raises(ValueError, match="ASYNC_OMS_UNIQUE_NATIVE_SCOPE_REQUIRED"):
+                    current.owner.bind_engine(duplicate)
+                assert current.records._actors == {current.engine: actor}
+                assert duplicate._settlement is None
+                assert duplicate._machine_port is None
+                assert current.owner.task_engine() is current.engine
+                current.records.check_engine(current.engine)
+
+        asyncio.run(scenario())

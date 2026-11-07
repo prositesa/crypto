@@ -352,9 +352,10 @@ class NativeLocalStateSource:
         desk, execution = self._desk, self._execution
         if desk is None or execution is None:
             raise NativeReconHeldError("RECON_NATIVE_DESK_UNAVAILABLE")
-        engine = execution._engine
+        engine = desk._writer
         if (
             type(engine) is not ExecEngine
+            or engine not in execution._engine_actors
             or execution.borrowed_store is not self._store
             or execution._financial is not self._financial
             or execution._clock is not self._clock

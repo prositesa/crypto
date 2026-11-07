@@ -5,6 +5,7 @@ write permission. Original SignedVenueClient must still refuse without its lock.
 """
 
 import asyncio
+from dataclasses import replace
 from pathlib import Path
 from threading import Event
 from typing import cast
@@ -57,7 +58,7 @@ def test_only_the_same_actual_metadata_settings_and_clock_are_borrowed(
     supplied = cast("NativeImageChannelProfile", object()) if foreign == "metadata" else metadata
     with pytest.raises(TypeError, match="SBOX_WRITE_PROFILE_OWNER_REQUIRED"):
         NativeGateWriteProfile(
-            configured(tmp_path) if foreign == "settings" else settings,
+            replace(settings) if foreign == "settings" else settings,
             SystemClock() if foreign == "clock" else clock,
             metadata=supplied,
         )
@@ -222,7 +223,7 @@ def test_owner_change_or_expiry_during_native_observation_is_not_donated(
         try:
             assert await asyncio.to_thread(entered.wait, WAIT_S)
             if changed == "settings":
-                metadata._settings = configured(tmp_path)
+                metadata._settings = replace(settings)
             elif changed == "clock":
                 metadata._clock = SystemClock()
             else:

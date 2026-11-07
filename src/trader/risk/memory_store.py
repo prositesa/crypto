@@ -2316,5 +2316,6 @@ def is_native_repository(value: object) -> TypeGuard[NativeRiskRepository]:
     if type(value) is MemoryRiskRepository:
         return True
     from trader.risk.durable_repository import DurableRiskRepository  # noqa: PLC0415 - exact native owner cycle
+    from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 - exact original paper.db owner cycle
 
-    return type(value) is DurableRiskRepository
+    return type(value) in (DurableRiskRepository, NativePaperRiskRepository)

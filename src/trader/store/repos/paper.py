@@ -38,10 +38,17 @@ from hashlib import sha256
 from typing import TYPE_CHECKING, Final
 
 from trader.risk.native_paper import (
+    NativePaperBackend,
+    NativePaperRiskRepository,
     NativePaperRestoreData,
+    NativePaperWork,
+    PaperDecisionCalculation,
+    _issue_native_paper_backend,
     decode_paper_root,
     encode_native_paper_genesis,
+    prepare_native_paper_decision,
 )
+from trader.risk.durable_repository import native_method_matches
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.migrate import require_full
 from trader.store.repos import paper_delta
@@ -312,6 +319,152 @@ class PaperRepository:
         self._known: dict[str, _Known] = {}
         self._risk: PaperRiskRepository | None = None
         self._risk_publication: PaperRiskPublication | None = None
+        self._native_backend: NativePaperBackend | None = None
+        self._native_owner: NativePaperRiskRepository | None = None
+
+    def native_binding(self) -> NativePaperBackend:
+        """Issue only the original repository methods over this same paper.db owner."""
+        self._verify_native_owner()
+        if self._native_backend is None:
+            methods = (
+                self.restore_native_risk, self._publish_native_decision,
+                self._bind_native_owner, self._verify_native_owner, self._current_native_work,
+                self._capture_native_work,
+            )
+            originals = (
+                PaperRepository.restore_native_risk, PaperRepository._publish_native_decision,
+                PaperRepository._bind_native_owner, PaperRepository._verify_native_owner,
+                PaperRepository._current_native_work,
+                PaperRepository._capture_native_work,
+            )
+            if any(not native_method_matches(op, self, original)
+                   for op, original in zip(methods, originals, strict=True)):
+                raise RepositoryError("PAPER_NATIVE_ORIGINAL_METHOD_REQUIRED")
+            self._native_backend = _issue_native_paper_backend(*methods)
+        return self._native_backend
+
+    def _verify_native_owner(self) -> None:
+        if (type(self) is not PaperRepository or type(self.owner) is not WriterThread
+            or self.owner.closed or self.owner.schema.database_name != "paper.db"
+            or type(self.financial) is not PaperFinancialRepository
+            or self.financial.owner is not self.owner
+            or not native_method_matches(self.owner.call, self.owner, WriterThread.call)):
+            raise RepositoryError("PAPER_NATIVE_ORIGINAL_FINANCIAL_OWNER_REQUIRED")
+        self.owner.call(self._home)
+
+    def _bind_native_owner(self, repository: NativePaperRiskRepository,
+                           backend: NativePaperBackend) -> None:
+        self._verify_native_owner()
+        if (self._native_owner is not None or backend is not self._native_backend
+            or type(repository) is not NativePaperRiskRepository
+            or repository._store is not backend):
+            raise RepositoryError("PAPER_NATIVE_ROOT_BINDS_ONCE")
+        capture = self.restore_native_risk()
+        if (repository._digest != capture.risk_digest
+            or repository._source != capture.source):
+            raise RepositoryConflictError("PAPER_NATIVE_RESTORED_ROOT_CHANGED")
+        self._native_owner = repository
+
+    def _current_native_work(self, work: NativePaperWork) -> None:
+        """RAM custody only; SQL/FULL checks remain on the actual writer callback."""
+        if (type(work) is not NativePaperWork or work._owner is not self._native_owner
+            or work._backend is not self._native_backend
+            or work._publication is not self._risk_publication
+            or work._cut is not self._financial_cut):
+            raise RepositoryConflictError("PAPER_NATIVE_COMPLETED_WORK_CHANGED")
+        work.check(caller=False)
+
+    def _publish_native_decision(self, work: NativePaperWork) -> PaperDecisionCalculation:
+        """Calculate, append original risk records and STEP in ONE original FULL unit."""
+        self._verify_native_owner()
+        if (type(work) is not NativePaperWork or work._owner is not self._native_owner
+            or work._backend is not self._native_backend):
+            raise RepositoryError("PAPER_NATIVE_ORIGINAL_WORK_REQUIRED")
+        work.check(caller=False)
+        owner, financial, clock = self.owner, self.financial, self.owner.clock
+
+        def publish(writer: WriterConnection) -> PaperDecisionCalculation:
+            if writer.transaction_active or not owner.audit_connection_is_owned(writer):
+                raise RepositoryError("PAPER_NATIVE_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+            before = self._fingerprint(writer)
+            self._sync(writer, self._financial_scopes)
+            journal, current, cut = self._risk, self._risk_publication, self._financial_cut
+            if journal is None or current is None or cut is None:
+                raise RepositoryError("PAPER_NATIVE_CURRENT_PUBLICATION_REQUIRED")
+            if journal.current_digest(writer) != work._owner._digest:
+                raise RepositoryConflictError("PAPER_NATIVE_CURRENT_DIGEST_CHANGED")
+            source = journal.capture_source(writer, cut)
+            if (source.risk_revision != work._before.books[RiskBook.PAPER].revision
+                or source.risk_audit_head != work._before.head
+                or source.reservation_ledger != work._before.books[RiskBook.PAPER].ledger):
+                raise RepositoryConflictError("PAPER_NATIVE_CURRENT_ROOT_CHANGED")
+            calculated = prepare_native_paper_decision(
+                work._before, work.unit(), source, parent=work._owner._digest,
+            )
+            if calculated.after is not None:
+                raw = calculated.step
+                if raw is None:
+                    raise RepositoryError("PAPER_NATIVE_CALCULATED_STEP_REQUIRED")
+                value = PaperRiskEvent(
+                    format="trader.paper-risk-publication.v2", operation="RISK",
+                    parent_publication_id=current.event_id,
+                    policy_sha256=cut.policy_sha256,
+                    economic_event_id=current.value.economic_event_id,
+                    economic_audit_sequence=current.value.economic_audit_sequence,
+                    economic_cut_sha256=sha256(encode_financial(cut)).hexdigest(),
+                    risk_codec="STEP", risk_json=raw.decode("ascii"),
+                    risk_payload_sha256=sha256(raw).hexdigest(), risk_audit_sequences=(),
+                    dispatch_previous_sha256=None, dispatch_json=None, effects={},
+                    order_previous_sha256=None, order_json=None,
+                    order_evidence_json=None, plan_origin_json=None,
+                )
+                with writer.transaction():
+                    work.check(caller=False)
+                    if (self._fingerprint(writer) != before or self.owner is not owner
+                        or self.financial is not financial or owner.clock is not clock
+                        or self._risk_publication is not current or self._financial_cut is not cut):
+                        raise RepositoryConflictError("PAPER_NATIVE_PUBLICATION_CAPTURE_CHANGED")
+                    sequences = journal.append_records_pending(writer, value)
+                    value = value.model_copy(update={"risk_audit_sequences": sequences})
+                    journal.publish_pending(writer, value, cut)
+                self._trust = None
+                self._sync(writer, self._financial_scopes)
+            elif self._fingerprint(writer) != before:
+                raise RepositoryConflictError("PAPER_NATIVE_NO_CHANGE_CAPTURE_CHANGED")
+            work._publication, work._cut = self._risk_publication, self._financial_cut
+            return calculated
+
+        result = owner.call(publish)
+        # Only return from the original Writer call establishes physical completion.
+        work._physical_result = result
+        return result
+
+    def _capture_native_work(self, work: NativePaperWork) -> NativePaperSourceV2:
+        self._verify_native_owner()
+        if (type(work) is not NativePaperWork or work._owner is not self._native_owner
+            or work._backend is not self._native_backend or work._unit_json is not None):
+            raise RepositoryError("PAPER_NATIVE_ORIGINAL_READ_REQUIRED")
+        work.check(caller=False)
+
+        def read(writer: WriterConnection) -> NativePaperSourceV2:
+            if writer.transaction_active:
+                raise RepositoryError("PAPER_NATIVE_COMMITTED_SNAPSHOT_REQUIRED")
+            before = self._fingerprint(writer)
+            self._sync(writer, self._financial_scopes)
+            journal, cut = self._risk, self._financial_cut
+            if journal is None or cut is None or journal.current_digest(writer) != work._owner._digest:
+                raise RepositoryConflictError("PAPER_NATIVE_SOURCE_ROOT_CHANGED")
+            result = journal.capture_source(writer, cut)
+            work.check(caller=False)
+            if self._fingerprint(writer) != before:
+                self._trust = None
+                raise RepositoryConflictError("PAPER_NATIVE_SOURCE_CAPTURE_CHANGED")
+            work._publication, work._cut = self._risk_publication, self._financial_cut
+            return result
+
+        result = self.owner.call(read)
+        work._physical_result = result
+        return result
 
     def bind_native_risk(self, repository: PaperRiskRepository) -> None:
         """Bind the same original journal, never issue risk or runtime authority."""

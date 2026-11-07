@@ -5,8 +5,8 @@
     "fault": "the stop is placed before the first fill or not at all (first fill records the cover but never places the stop)",
     "kind": "RUN",
     "module": "trader.execution.protection",
-    "anchor": "        self._covers[trade_id] = cover\n        await self._checkpoint(cover)\n        await self._place_stop(cover)\n        await self._checkpoint(cover)\n        return cover.status\n",
-    "replacement": "        self._covers[trade_id] = cover\n        await self._checkpoint(cover)\n        await self._checkpoint(cover)\n        return cover.status\n",
+    "anchor": "        self._covers[trade_id] = cover\n        await self._place_stop(cover)\n        return cover.status\n",
+    "replacement": "        self._covers[trade_id] = cover\n        return cover.status\n",
     "killing": [
       "tests/unit/execution/test_protection.py::test_first_fill_places_one_pinned_whole_position_stop_and_verifies"
     ],
@@ -57,8 +57,8 @@
     "fault": "a vanished stop is not re-placed inside the deadline (RC-FT08: a MISSING join inside the deadline places nothing)",
     "kind": "RUN",
     "module": "trader.execution.protection",
-    "anchor": "        await self._replace_soon(cover)\n        await self._checkpoint(cover)\n        return cover.status\n",
-    "replacement": "        await self._checkpoint(cover)\n        return cover.status\n",
+    "anchor": "        await self._replace_soon(cover)\n        return cover.status\n",
+    "replacement": "        return cover.status\n",
     "killing": [
       "tests/unit/execution/test_protection.py::test_rc_ft08_vanished_stop_is_replaced_inside_the_deadline"
     ],
@@ -461,12 +461,12 @@
     "fault": "breaks PLAN.md:1652 (the lva_ binds the package hash): a press with a stale package hash is accepted",
     "kind": "RUN",
     "module": "trader.sys.control.authority",
-    "anchor": "        if consent.package_sha256 != package.sha256:\n            raise AuthorityRefusedError(\"PACKAGE_NOT_FRESH\")\n",
+    "anchor": "            if consent.package_sha256 != package.sha256:\n                raise AuthorityRefusedError(\"PACKAGE_NOT_FRESH\")\n",
     "replacement": "",
     "killing": [
       "tests/unit/control/test_authority.py::test_a_press_needs_the_fresh_package_hash_and_the_bound_ceilings"
     ],
-    "note": "Explicitly NEW E16 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Payload taken from the independent E16 review mutant A1_package_freshness_unchecked (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required."
+    "note": "Explicitly NEW E16 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Payload taken from the independent E16 review mutant A1_package_freshness_unchecked (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required. Anchor retargeted to the same fresh-package guard inside the inherited lifetime lock; only that guard is removed by this mutation."
   },
   {
     "id": "NEW-E16-CF-03",
@@ -474,12 +474,12 @@
     "fault": "breaks PLAN.md:1652 (the audit row is written first): GO LIVE grants before its audit row",
     "kind": "RUN",
     "module": "trader.sys.control.authority",
-    "anchor": "        self._grant(ControlAction.GO_LIVE, record.payload(), actor)\n        self._lva = record\n        self._live_authorized = True\n",
-    "replacement": "        self._lva = record\n        self._live_authorized = True\n        self._grant(ControlAction.GO_LIVE, record.payload(), actor)\n",
+    "anchor": "            self._grant(\n                ControlAction.GO_LIVE, {**record.payload(), \"fallback_prefix\": dict(prefix)}, actor\n            )\n            try:\n                if self._own_grant_prefix(record) != prefix:\n                    raise AuthorityError(\"CONTROL_GRANT_PREFIX_CHANGED\")  # noqa: TRY301 -- Fail closed inside grant boundary.\n                with self._prefix_fallback.prefix_guard(prefix), self._decision_lock:\n                    self._require_lifetime()\n                    self._require_reduction_revision(reduction_revision)\n                    self._lva = record\n                    self._live_authorized = True\n                    self._stop_live = False\n                    self._emergency = False\n            except AuthorityRefusedError:\n                raise\n            except Exception as error:\n                raise AuthorityRefusedError(\"CONTROL_PREFIX_UNAVAILABLE\") from error\n",
+    "replacement": "            self._lva = record\n            self._live_authorized = True\n            self._grant(\n                ControlAction.GO_LIVE, {**record.payload(), \"fallback_prefix\": dict(prefix)}, actor\n            )\n            try:\n                if self._own_grant_prefix(record) != prefix:\n                    raise AuthorityError(\"CONTROL_GRANT_PREFIX_CHANGED\")  # noqa: TRY301 -- Fail closed inside grant boundary.\n                with self._prefix_fallback.prefix_guard(prefix), self._decision_lock:\n                    self._require_lifetime()\n                    self._require_reduction_revision(reduction_revision)\n                    self._stop_live = False\n                    self._emergency = False\n            except AuthorityRefusedError:\n                raise\n            except Exception as error:\n                raise AuthorityRefusedError(\"CONTROL_PREFIX_UNAVAILABLE\") from error\n",
     "killing": [
       "tests/unit/control/test_authority.py::test_an_unwritable_audit_grants_nothing"
     ],
-    "note": "Explicitly NEW E16 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Payload taken from the independent E16 review mutant A2_grant_before_audit (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required."
+    "note": "Explicitly NEW E16 contract fault (ROOT method rule 2 of .cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json; E1/E2 clarification precedent PLAN.md:1106/1170): not a recovered definition, alias, equivalent or kill of any original M5 label (the coverage mapping is kept only in the UNKNOWN rows' notes; renamed from its former slot-derived id by the independent review RV-H5-A-12b3d1caf). Payload taken from the independent E16 review mutant A2_grant_before_audit (.cache/claude-85437152/r6/e16-review, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required. Anchor retargeted under the inherited lifetime lock: RAM authorization still moves before audit, while all original lifetime checks and the lock remain. Persistent-prefix producer successor: move only RAM authorization before the actual committed prefix-companion audit and final short native prefix guard; all lifetime checks, locks, prefix validation and other rows remain. No old-source mutation execution is inferred."
   },
   {
     "id": "NEW-E16-CF-04",

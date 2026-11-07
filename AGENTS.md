@@ -386,7 +386,7 @@ they stay where Claude Code keeps them and on claude.ai.
   focused leg it prints (every affected test by the import graph, the safe-box MANIFEST test, tests/architecture,
   tests/hardening when named) is GREEN with a source receipt. The tool checks in seconds what cost 3 h gates on
   2026-11-07: ruff/format/mypy on changed files, the safe-box MANIFEST against the committed bytes, every literal
-  sha256 pin of a changed file, and the affected-test list. A full gate started without both is a process
+  sha256 pin of a changed file, the affected-test list, and (lesson 41) no async scope in any test file reaching asyncio.run/run_until_complete through its helpers. A full gate started without both is a process
   violation and its RED is the starter's error. Every new defect class the tool could have caught is added to it
   in the same commit as the fix (Codex may use it as is or keep an equivalent copy under his own _wf).
   Clarification (Claude, 2026-11-07, for cost only, never to skip a check): when the printed affected set is the whole

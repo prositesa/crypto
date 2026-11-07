@@ -76,6 +76,7 @@ _BOOL_KEYS: Final = (
     "trigger.session_filter.enabled",
     "stream.compression",  # Phase 3 hub (task T11), decision D5
     "exec.entry.resting_allowed",  # P5 E2: EXECUTION EX-34, RD-Q-33 (a switch)
+    "exec.manual.symbol_lock",  # P5 E11: HUMAN boolean switch
 )
 _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, DP section 6)
     "phase.live_requires",
@@ -147,6 +148,17 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "intel.history.concurrency",
     "exec.entry.gtd_s",  # P5 E2: EXECUTION EX-34 (seconds)
     "exec.entry.gtx_ttl_s",  # P5 E2, C-12/C-13 (seconds)
+    "exec.report_wait_ms",  # P5 E11: existing EX-03 caller report wait (milliseconds)
+    "exec.intent.max_revisions",
+    "exec.settle_window_ms",
+    "exec.indeterminate.recheck_ms",
+    "exec.indeterminate.max_wait_s",
+    "exec.retry.entry_attempts",
+    "exec.retry.reduce_only_attempts",
+    "exec.fault.unknown_trip_count",
+    "exec.fault.unknown_trip_window_s",
+    "exec.gate.read_timeout_ms",
+    "exec.gate.write_timeout_ms",
     "exec.journal.db_timeout_ms",  # P5 E5: EXECUTION EX-16 (milliseconds)
     "exec.journal.db_retry_s",  # P5 E5: EXECUTION EX-16 (seconds)
     "exec.ejournal.prealloc_mb",  # P5 E5: EXECUTION EX-15 (megabytes)
@@ -206,6 +218,7 @@ EXPECTED_TYPES: Final[Mapping[str, type]] = MappingProxyType(
         **dict.fromkeys(_FLOAT_KEYS, float),
         **dict.fromkeys(_STR_KEYS, str),
         **dict.fromkeys(_LIST_KEYS, tuple),
+        "exec.retry.backoff_ms": tuple,  # E11 integer array, not a _LIST_KEYS string array
         **_ENUM_KEYS,
         **_PHASE_4_TYPES,
         **{name: type(value) for name, value in MAP_DEFAULTS.items()},  # task MV2

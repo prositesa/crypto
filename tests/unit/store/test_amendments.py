@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - fixture registration
 from trader.store import DatabaseSettings, WriterConnection
@@ -27,7 +28,7 @@ from trader_domain.venues import InstrumentKey
 
 
 def observed(owner: WriterThread, **changes: object) -> OrderRow:
-    original = DbJournal(owner, timeout_ms=500).initial_order(make_record())
+    original = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).initial_order(make_record())
     row = OrderRow.model_validate(
         {
             **vars(original),
@@ -111,8 +112,8 @@ def test_amend_counter_uses_real_chain_and_retries_never_allocate_a_second_ident
 def test_actual_runtime_amend_port_survives_restart_without_recreating_identity(
     core_settings: DatabaseSettings, clock: ManualClock
 ) -> None:
-    first = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
-    second = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    first = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    second = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         first.open_writer(core_settings, wait_for_dead_holder=True)
         row = observed(first.journal.owner)

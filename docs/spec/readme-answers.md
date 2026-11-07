@@ -1128,7 +1128,7 @@ closed, without persistent trust or prompts. The user subsequently explicitly ap
 
 ## 2026-10-25 — Finish phases 5 and 6 completely, then continue through the final phase
 
-The user instructed: after finishing phases 5 and 6, continue phase 7 and every remaining phase until the final one; each phase must close completely. This authorizes continued implementation without another routine hand-over question. Full closure includes the actual phase scope, required authoritative gates and review, verified merges, required release/deployment, current HANDOFF and the existing shared memory. A component proof or merged PR alone does not close a phase. Existing LIVE authorization, secret-handling rules, router deploy mechanism and phase-gate requirements stay binding. Explicitly claimed independent work may continue in parallel without taking over another session's files.
+The user instructed: after finishing phases 5 and 6, continue phase 7 and every remaining phase until the final one; each phase must close completely. Reaffirmed 2026-11-07: «كمل ولاعاد توقف لين تقفلهم» — continue the same coordinated work until full Phases 5/6 closure, not a bounded component handback; reuse existing evidence and keep all original acceptance/deployment/LIVE boundaries. This authorizes continued implementation without another routine hand-over question. Full closure includes the actual phase scope, required authoritative gates and review, verified merges, required release/deployment, current HANDOFF and the existing shared memory. A component proof or merged PR alone does not close a phase. Existing LIVE authorization, secret-handling rules, router deploy mechanism and phase-gate requirements stay binding. Explicitly claimed independent work may continue in parallel without taking over another session's files.
 
 
 ## 2026-10-26 — Continue locally while away from the home router
@@ -1629,6 +1629,12 @@ The user's later instruction is «ركز عالخامسه والسادسه إل�
 
 The user reaffirmed on 2026-11-05 that phases 5 and 6 must be closed completely; this continuation keeps all capacity on their actual prerequisites, full acceptance and permitted deployment before later-phase expansion or cleanup. Existing gates, review, verified-merge and user-reserved RouterOS/LIVE acts remain unchanged.
 
+## 2026-10-31 — Kimi resumes only independent logical parts of 17, 19/20, then 18
+
+The user told Kimi Code to continue from the saved backup-model delivery and PR75, selecting the next actually missing, unclaimed part in the order Phase 17, then the independent logical parts of Phases 19/20, then Phase 18. Each part needs an exclusive file claim before editing, meaningful checks and current HANDOFF/shared-memory records. Preserve PR26/29/33/30/34/27/44/75 and their qualified evidence; do not repeat GREEN checks without changed input, a failure or a concrete concern. Do not duplicate LE0 or admin_wire work owned elsewhere, and do not touch Phase 5/6 or 11–16 files.
+
+If no documented executable independent part remains, perform only the integrated logical review of the delivered parts and name the specific dependency rather than inventing scope. This grants no full-phase acceptance, real runtime, router, deployment or LIVE authority and no new follow-up schedule; the existing external five-hour follow-up remains.
+
 ## 2026-11-05 — Finish Kimi's open PRs now
 
 The user to Claude 85437152: «شوف طلبات كيمي المفتوحه خلصها». This lifts, for Kimi's open PRs only, the 2026-10-29 rule that kept phase 17-20 branches and PRs unchanged until their phase's turn: the bounded, independent pieces (PR75, PR33, PR34 L0 models; PR61 power primitives) are integrated, gated and merged now. Merging them closes no phase; each phase still needs its full scope and acceptance. PR68 (Phase 6) stays with the Phase 6 owner.
@@ -1636,6 +1642,12 @@ The user to Claude 85437152: «شوف طلبات كيمي المفتوحه خل�
 ## 2026-11-05 — Close phases 5 and 6 today; Codex reads Claude's entries
 
 The user to Claude 85437152: «علم كوديكس يقراها لابد نقفل خمسه وسته اليوم». Phases 5 and 6 are to be closed today. Claude and Codex 01a187fc work in parallel by disjoint file leases claimed on the HANDOFF board; Codex reads Claude's Now entries (reviews, defects, claims) and acts on them. Closing still means the full scope, the authoritative gates on x86 and the router, mutations, the integrated review, verified merges and the required deployment; no gate is waived to meet the day.
+
+## 2026-11-01 — Resume the saved independent logical scope after the usage window
+
+At 01:19 Riyadh time the user asked Kimi Code to continue the same saved session and branches after the five-hour usage stop. Continue the CODE_TEXT claim `972dbffa` or the current independent part after checking HANDOFF, plans/amendments and ownership: Phase 17 fixtures/contracts and logical gates, then Phase 19/20 models, then Phase 18 registration/monitoring only. Preserve completed work and qualified GREEN checks; claim exclusive files, implement, test and document each missing part, then continue to the next.
+
+No Phase 5/6, B10/SI5 or 11–16 files, real runtime, router, LIVE, deployment or full-phase acceptance claim is authorized. Do not purchase usage, switch accounts or create another follow-up schedule. If the provider limit persists, record its time and save the state without retrying around it.
 
 ## 2026-11-05 — Router deployment and phase-closure approval delegated to the assistants
 
@@ -1658,3 +1670,99 @@ final approval to close each phase, the user said to Claude 85437152: «مواف
 ## 2026-11-05 — Fix the defects the hardening finds, not only record them
 
 Told that the hardening adversaries' product defects (Recon H4-D1..D7, e-journal H2-D1) were recorded in HANDOFF for their owner, the user asked Claude 85437152: «ليش تسجل الاخطاء بس بهاند اوف ليش ماتصلحها». Decision: the assistant that finds a product defect also fixes it, with a HANDOFF claim and its own branch, ONE independent review, the required gates and a verified merge. Ownership still holds: two assistants never edit the same file at the same time; when the file is already leased by an open branch of another assistant, the fixer works on a separate later branch that touches only the lines the defect needs and merges after the earlier one, resolving against it. No gate, review or acceptance rule is waived.
+
+## 2026-11-05 — Claude and Codex take turns until phases 5 and 6 are fully closed
+
+The user to Claude 85437152: «لازم انت وكوديكس تتناوبون عالمهام الى ان تقفلون ٥ و ٦ بشكل كامل اليوم بدون ماتعيدون شغل بعض». Claude and Codex 01a187fc share the remaining Phase 5 and Phase 6 work in turns until both phases are fully closed today (full acceptance, not bounded components). Neither redoes the other's work: no second implementation of a claimed item, no repeated review, no re-run of a check the other already recorded, unless a changed input, a failure or a concrete concern requires it. The split is kept in the HANDOFF Now entry addressed to Codex and in the work board; each item has one owner, and the owners change it only by editing that entry. No gate, review, acceptance, ownership or user-only rule is waived.
+
+## 2026-11-06 — توضيح تشغيل الراوتر واللابتوب
+
+المستخدم: «لاتطفي اللابتوب» ثم أكد استمرار العمل. لا يطفئ المساعد اللابتوب ولا ينفذ اختبارًا بإطفائه. المقصود باستقلال المنتج أن خادمه وحاوياته تعمل على الراوتر ولا تعتمد على اللابتوب كخادم؛ التحقق من ذلك لا يفوض أي تغيير في طاقة جهاز المستخدم. يستمر العمل على إغلاق المرحلتين٥ و٦ بالتوزيع القائم مع كلاودي، دون إعادة العمل المنتهي.
+
+## 2026-11-06 — DB_WRITE_FAILED whole-gate failures move from Codex to Claude
+
+Told that one failure class (DB_WRITE_FAILED from the Core journal, cause hidden) turns every full gate RED for both assistants and that Codex owned its diagnosis without a result, the user said to Claude 85437152: «اي خذها منه وعلمه وتاكد انه مو شغال عليها الحين». Decision: Claude owns the diagnosis and the repair of that class from now on, after checking that Codex is not working on it at that moment, and tells Codex in HANDOFF. Ownership of the files other branches have open stays as it is; no gate, review or assertion rule is waived.
+
+## 2026-11-06 — Codex writes plainly: colloquial Arabic to the user, readable HANDOFF
+
+Reading a Codex progress message (formal, compressed, internal terms), the user asked Claude 85437152 «وليش كاتب كذا كوديكس», and when offered to tell Codex to write plainly he said «ايوه علمه». Decision: Codex's messages to the user are short, plain, colloquial Arabic that say in everyday words what is done, what is left and what is next, without internal jargon, hashes or run ids unless the user asks; Codex's HANDOFF entries are readable English with normal spaces and short sentences, keeping only the ids a successor needs. This changes how things are written, not what must be proved.
+
+## 2026-11-06 — Claude also takes the integration of Codex's stuck PRs, and B2 then B3
+
+Asked «وش كمان تقدر تستلم عشان تسرع العمليه لخمسه وسته ومو ماسكها كوديكس الحين», then offered three items, the user chose two: (1) Claude integrates Codex's stuck draft PRs through gated integration trains, merging each PR only with Codex's ACK, never pushing to Codex's branches; (2) Claude takes over B2 (Codex's PR102, idle since 2026-11-05) and then does B3 in the same Bybit file. MV23 was offered and not chosen; it stays with Codex.
+
+## 2026-11-06 — Codex is told not to repeat the integration mistakes the train reviews found
+
+Told that the integrated reviews of trains 5 and 6 found Codex's PRs reintroducing 500 ms functional writer waits after the DB_WRITE_FAILED repair, breaking the hardening mutants and H5 anchors by moving product code without running the hardening suites, and making admin reads re-verify the whole audit chain within the 500 ms budget, the user said to Claude 85437152: «علمه ماعاد يعيد نفس الخطا». Decision: these three become working rules for every assistant's PRs (AGENTS.md section 4, Test authoring): functional tests use FUNCTIONAL_JOURNAL_WAIT_MS; moving or splitting product code is checked against tests/hardening in the same PR; read paths are tested with a real clock at production-sized data.
+
+## 2026-11-06 — Kimi takes independent work from phases 7–9 in parallel
+
+The user said: «خل كيمي يستلم شي من ٧-٩ عشان نقفل بدري». Kimi Code may resume a concrete independent task from phases 7–9 while Root Codex and Claude continue full closure of phases 5 and 6. Root assigns the preserved Phase8 Gemini continuation and PR53 first. This supersedes the old source-work pause for this claimed parallel assignment only; it does not waive actual dependencies, phase acceptance order, gates, integrated review, verified merges or required deployment. Preserve Kimi's old17–20 work and all passed evidence. Claim disjoint files before editing, reuse existing branches/PRs and shared memory, and do not touch another active session's files or repeat GREEN checks. No LIVE, paid requests, sign-in/credentials, RouterOS act or new schedule is authorized.
+
+## 2026-11-06 — MV21, MV23 and MV24 move from Codex to Claude
+
+Asked «كوديكس كم باقيله ويخلص كل شغله» and told that the multi-venue tasks MV21-MV24 were not started while Codex works on E17, SI9 and Phase 6, the user said to Claude 85437152: «خذهم كلهم اللي اقترحتهم وعلمه». Decision: Claude owns MV21, MV23 and MV24 (MV22 stays with Codex, after SI9), starting with new files and wiring into Codex's service composition only after it is on main; no gate, review or ownership rule is waived.
+
+## 2026-11-07 — Claude and Codex close phases 5 and 6 together, in parallel, handing work to each other
+
+The user said: «كملو انت وموديلي لازم تقفلون ٥ و ٦ اليوم كملو مع بعض وبالتوازي وعلمه وخله يعلمك وسلمو بعض عشان تنجزون اسرع». Decision: Claude 85437152 and Codex 01a187fc keep working on phases 5 and 6 at the same time, each tells the other in HANDOFF what he is doing, what he hands over and what he needs, and the receiver takes a handed-over piece without asking the user again. Disjoint file ownership, gates, integrated review, verified merges and phase acceptance are not waived; no LIVE, paid request, sign-in or RouterOS act is authorized.
+
+## 2026-11-07 — Prevent avoidable execution errors before implementation and tests
+
+The user said: «من الان وطالع ماعاد نبي اخطاء تسوون الشي صح من البدايه», then «ثبتها» and «ثبت القرار ووين صرتو». Decision: this is a shared working rule for all assistants. Before changing the affected capability, inspect the actual consumed construction/startup, routing, original commit and retirement path, and verify its real types, native model inputs, table grammar, scopes, identities and dependency contracts. Test fixtures must match those actual contracts before execution. Disconnected classes and a default factory that always refuses do not count as implemented integration. Reuse valid preflight and passed evidence while inputs stay unchanged; required tests, strict failures, source identity, ownership and full phase acceptance remain in force. The permanent rule is in AGENTS.md under Execution contract preflight. Continue the existing Phase5/6 closure work with the current disjoint owners.
+
+## 2026-11-07 — Every error found becomes a written rule so no assistant repeats it
+
+The user said: «هاذي المشاكل والأخطاء اللي تكتشفونها تعلموها عشان ماتعيدونها». Decision: each defect class an assistant finds (in a gate, a review, a router run or a cleanup) gets one short rule in AGENTS.md section 4 in the same commit as its fix, and every assistant reads that list at session start. The first list (items 4-11, after the three of 2026-11-06) covers today's classes: functional real-clock deadlines, busy-spin waits that starve threads on arm64, nested processes that must be killed as a session, raw regex patterns, diagnosing before fixing, slow-vs-hung gates and quiet-laptop full gates, settings copied before their keys were registered, and paired deletions in cleanups.
+
+## 2026-11-07 — Live coordination: each assistant watches for messages addressed to it
+
+The user asked why Claude and Codex are not synchronized in real time («ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان ماتزامنتو لحظيا»): Codex had left requests for Claude in HANDOFF that Claude only read when the user asked for status. Decision: while working, each assistant watches HANDOFF on origin/main for new or changed lines addressed to it at least every two minutes (Claude runs `_wf/claude-85437152/watch_inbox.py`, which wakes the session with the new lines) and acts on or answers each one in its next step, without waiting for the user. Rule in AGENTS.md section 4.
+
+Codex startup clarification (user, 2026-11-07): run `C:/Python314/python.exe -I _wf/codex-01a187fc/watch_inbox.py --once`, read every existing addressed request and act or answer in HANDOFF before `--ack`. Do not use `--seed` to mark old requests read. While working, use `--once` between steps and at least every two minutes, or background `--loop 90`; handle a new request in the next step before acknowledging it. Replies start `ANSWER <date time> TO CLAUDE:`. Exact-head merge ACKs follow actual TRAIN6C GREEN plus the current router source receipt; E17 and staged-MV21 signatures are answered when their actual files arrive. This is ongoing coordination, not permission to waive gates or to claim a phase complete.
+
+## 2026-11-07 — Long gate budgets are 6 hours; Claude raises them without waiting for Codex
+
+Told that whole-gate legs were being cut off at the 3 h limit (TRAIN5R3 and TRAIN6C both at 87 % while still progressing) and that the limit lives in Codex's scripts/linux_gate.py, the user said «ارفعها انت لاتستنى كوديكس», then «ارفع كل شي مستقبلي الى ٦ ساعات عشان مانلف حول بعض كل شوي». Decision: the long budgets are 6 h (PYTEST_TIMEOUT_S, ARM64_TIMEOUT_S and SLOT_WAIT_S = 21600 s; the UID broker cap follows at 21600 + 300 s); short steps (tools, builds, venv) keep their bounds. These are infrastructure bounds only: no test, assertion, selection or judgement changes. Claude made the change directly on claude/gate-leg-timeout; it rides the next integration train.
+
+## 2026-11-07 — Pre-gate before every gate, no guessing, and a parallel-work law (until phase 20)
+
+Asked why the assistants do not get things right the first time, and told the causes (failures found only by 3 h full gates, many hands on the same code, guessed fixes), the user said: «حطو قاعده او سوو شي لها عشان ماتتكرر من الآن إلى نهايه المراحل كامله إلى ٢٠», «ممنوع التخمين سواء لك او لكوديكس وعلمه» and «حطو قانون منظم للتوازي بالعمل». Decisions, binding for Claude, Codex and every helper until phase 20 ends: (1) no merge-supporting gate starts before the pre-gate tool `_wf/claude-85437152/pregate.py` is GREEN on the exact clean tree and its focused leg of affected tests is GREEN with a receipt (the tool caught the TRAIN6E MANIFEST error in 18 s and lists tests/unit/paper for the store change); (2) no guessed fix: every fix states its measured cause, otherwise the next step is measurement; (3) the parallel-work law in AGENTS.md section 4: one writer per file, the changer runs every owner's affected tests and repairs what he breaks, integration only through trains, notices before shared-infrastructure changes, exclusive full-gate turns on the laptop.
+
+## 2026-11-07 — Claude takes the integration of the Phase 6 PR48 group from Codex
+
+Asked whether Claude should take from Codex the integration (train, gates, merge) of the Phase 6 foundation group (PR48 and the PRs around it) after train 6f merges, the user said «ايوه وعلمه». Decision: Claude builds, pre-gates, full-gates, router-checks and merges that group through integration trains, exactly as for Codex's Phase 5 PRs: exact heads, Codex's ACK per PR, Claude never pushes to codex/* branches or edits a file another owner's open branch changes (parallel-work law); a needed source change goes back to its owner or to a claude/* branch after a RELEASE. Codex keeps the source of those PRs, SI9 and the remaining Phase 6 producers. No gate, review, router or user-only act is waived.
+
+## 2026-11-07 - Selective external-component integration by phase
+
+The user approved the proposed selective, actual integration and said to put each project in its expected phase. Decision ID: EXTERNAL-COMPONENTS-20261107. This authorizes the phase allocations below, acquisition for review/qualification, necessary adapters and measured-gap implementation under the existing task owners. It does not authorize installing every full project, bypassing phase gates, reopening accepted work without a changed input, or replacing the single financial/order/risk authority. Phases 5/6 closure stays first; later work follows existing dependencies and retained parallel ownership.
+
+| Project | Owning phase/task | Approved useful scope | Current upstream license | Source |
+|---|---|---|---|---|
+| CCXT | 5: venue adapters/reconciliation; 12: BT5-6 | Capability, identity, precision/limits/errors comparison; optional public backfill. Private transport requires separate SafeBox/signing qualification. | MIT | https://github.com/ccxt/ccxt |
+| Cryptofeed | Existing market-data MV/KR/FV owners; 12: BT3-6/11; 13: BT17 | Captured feed/book/gap/resync comparison, optional qualified data adapter and recording/replay bridge; one channel owner. | AGPL-3.0-or-later + attribution | https://github.com/bmoscon/cryptofeed |
+| OpenMausBot | 6-8: B5-7/B12-14; 9: B4/B9; 17: B11/FN8 | Pinned official CLI/quota/error references, network controls, bounded task/debate lifecycle, selective OSS UI; retain stateless no-tools brains. | Apache-2.0 outside enterprise/; separate enterprise license | https://github.com/milind-soni/OpenMausBot |
+| TA-Lib Python | 10: analysis/features; 12: BT7/11-13; 15: LE12 | Selected indicators and numerical oracle; explicit seed/warm-up/NaN/closed-bar/prefix checks. | BSD-2-Clause wrapper; verify bundled native notices | https://github.com/TA-Lib/ta-lib-python |
+| DuckDB | 12: BT2/5-6/8/11-13; 14-16: LE10-13 | Bounded offline historical/trial analytics over immutable exports; financial Store remains unchanged. | MIT | https://github.com/duckdb/duckdb |
+| Freqtrade | 12: BT11-13; 13: BT17-22; 15: LE12 | Reference/external comparison for lookahead, recursive warm-up and fee/fill/paper assumptions; no second live bot. | GPL-3.0; check selected version/file notices | https://github.com/freqtrade/freqtrade |
+| VectorBT | 15: LE12; 16: LE13 consumes qualified output | Fast idea/parameter screening, journal all trials, then existing FM2/cost/OOS/PAPER/admission gates. | Apache-2.0 + Commons Clause; not unrestricted open source | https://github.com/polakowo/vectorbt |
+| skfolio | 15: LE12; 16: LE13 | Portfolio/risk/correlation/concentration candidate weights; reject infeasible output, existing Risk/SafeBox validates every result. | BSD-3-Clause | https://github.com/skfolio/skfolio |
+| QuantStats | 12: BT13/15; 13: BT21-22; 16: LE13; 17: reports | Reconciled net-return reports/metric comparisons with explicit sampling/annualization/calendar/cash-flow rules. | Apache-2.0 | https://github.com/ranaroussi/quantstats |
+| APScheduler | 14: LE11; 15: LE12; 17: schedule status | Conditional noncritical research/report/maintenance scheduling if a measured gap exists; no second trading clock/recovery owner. | MIT; qualify stable release, not upstream v4 prerelease | https://github.com/agronholm/apscheduler |
+| Lightweight Charts | 17: FN market/chart consumers | Locally packaged candles/price/volume/trade markers, attribution/link; custom unsupported visuals retained. | Apache-2.0 + required NOTICE/attribution/link | https://github.com/tradingview/lightweight-charts |
+
+Implementation conditions: freeze the upstream commit/version, exact file licenses, NOTICE and dependencies; demonstrate a gap versus our current implementation; assign one task owner in HANDOFF before coding. Qualify correctness, failure/UNKNOWN handling, units/product/channel support and resource cost with the affected authoritative checks and native Linux ARM64/Python 3.14 requirements. Existing same-engine simulation/PAPER, risk ceilings, HUMAN switches, vault/KeyManager/SI9, per-provider UID/no-tools boundaries and no-network lab rules remain binding. Keep research dependencies out of Core and use existing audited interfaces. No LIVE/paid requests, sign-in/credential imports, router deployment or test bypass is authorized here.
+
+Every project must receive an evidence-backed disposition (ADOPTED, REFERENCE_ONLY or NOT_SELECTED), not a silent omission or forced dependency. Reading a project is not copying its code; translating copied code does not remove its license obligations. GPL/AGPL, Commons Clause, enterprise carve-outs and transitive licenses require a compatible disposition before code incorporation; this is not a blanket claim that every listed repository is unrestricted open source. Preserve appropriate notices and do not claim that a separate process automatically settles license scope. The project currently declares LicenseRef-Proprietary.
+
+P17 exception: the previous blanket rejection of Lightweight Charts/own-Canvas-only choice is superseded for this selected component. Authorize review acquisition and qualified local packaging with required TradingView notice/link and hashes; other branding/download/security rules remain. No CDN/runtime asset fetching. React/TypeScript remains a separate candidate: this decision does not itself approve a wholesale frontend rewrite or Electron runtime. The early portal stays usable. Trading features remain on the router; charts render in the browser.
+
+Owning existing plans amended in place: .cache/ROADMAP.md, p5-design/PLAN.md, brain-design/PLAN.md, p10-design/PLAN.md, p12-design/PLAN.md, learning-design/PLAN.md, p17-design/PLAN.md, mv-design/PLAN.md and fv-design/PLAN.md. Original bytes/input SHA-256s: .cache/external-components-20261107/before/ and preflight.json (sync-state cache mapping). These are planning allocations only: no runtime/library adoption, new gate result, phase closure or profitability claim.
+
+## 2026-11-07 — Include the new approved additions in current Phase5/6 closure
+
+The user said: «صار في تعديلات وإضافات جديده تاكد انك تدخلهم الان بخمسه وسته». Reaffirm the current EXTERNAL-COMPONENTS-20261107 allocation as actual Phase5/6 closure scope now, not a completed planning-only note. The applicable P5 CCXT adapter/reconciliation comparison and P6 OpenMausBot provider/no-tools/network reference qualification, plus consumed MV/KR/FV market-data prerequisites, must have explicit owners, measured-gap dispositions and any required implementation/acceptance before the current phases close. Keep each other approved component in its existing owning phase unless later explicitly moved. No whole-project installation, private signing/second order-risk authority, waived gates, LIVE/paid call or credential access is implied. Root recorded the live acceptance checklist and handed P6 reference qualification to Claude in HANDOFF.
+
+## 2026-11-07 — Balance the new current-phase additions without overloading Claude
+
+The user asked: «ليش كل شي تكلف فيه كلاودي بزياده ؟». Correct the allocation: Root withdraws its extra P6 OpenMausBot assignment to Claude and owns both new CCXT-P5 and OpenMausBot-P6 qualification with its existing team. Claude continues the already authorized active integration train/queue; Root adds no further component assignment while that train is active. E11 uses available read-only capacity for the P6 reference audit while Root performs CCXT. The new additions remain part of current5/6 acceptance; file ownership, no duplicated completed checks, existing authorized Claude work and phase gates remain unchanged.

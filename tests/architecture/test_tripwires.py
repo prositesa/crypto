@@ -32,6 +32,8 @@ from tests.architecture.rules.scope import (
     PHASE_10_PACKAGES,
     PHASE_11_GRANTS,
     PHASE_11_PACKAGES,
+    PHASE_19_GRANTS,
+    PHASE_19_PACKAGES,
     RUNTIME_GRANTS,
     Grant,
     apply_grants,
@@ -65,6 +67,7 @@ from tests.architecture.rules.scope_mv import (
 from tests.architecture.rules.scope_sb import (
     PINNED_SB_GATE_STREAM,
     PINNED_SB_GUARD_STREAM,
+    PINNED_SB_PAGE_STREAM,
     PINNED_SB_RESTRICTED,
     PINNED_SB_SIGNING_STREAM,
     SB_GRANTS,
@@ -72,6 +75,7 @@ from tests.architecture.rules.scope_sb import (
     SB_PLAN,
     pinned_safe_box_gate_stream_grants,
     pinned_safe_box_guard_stream_grants,
+    pinned_safe_box_page_stream_grants,
     pinned_safe_box_signing_stream_grants,
 )
 from tests.architecture.rules.sources import (
@@ -153,6 +157,8 @@ BEFORE_PHASE_10_PACKAGES = CODE_PACKAGES
 BEFORE_PHASE_10_GRANTS = ALL_GRANTS
 CODE_PACKAGES |= PHASE_10_PACKAGES | PHASE_11_PACKAGES
 ALL_GRANTS += PHASE_10_GRANTS + PHASE_11_GRANTS
+CODE_PACKAGES |= PHASE_19_PACKAGES
+ALL_GRANTS += PHASE_19_GRANTS
 # FN15 opens only trader.obs for the bounded secret-sink scanner (.cache/p17-design/PLAN.md).
 PHASE_18_PACKAGES = frozenset({"trader.obs"})
 CODE_PACKAGES |= PHASE_18_PACKAGES
@@ -376,12 +382,14 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
     _assert_si4_signing_vocabulary_occurrences(stream)
     _assert_si5_gate_stream_occurrences(stream)
     _assert_si6_guard_stream_occurrences(stream)
+    _assert_si8_page_stream_occurrences(stream)
     allowed = (
         pinned_kraken_stream_grants()
         + tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
         + pinned_safe_box_signing_stream_grants()
         + pinned_safe_box_gate_stream_grants()
         + pinned_safe_box_guard_stream_grants()
+        + pinned_safe_box_page_stream_grants()
         + pinned_mv_stream_grants()  # MV17/MV18: the write tables' identity-pinned rows
     )
     assert _render(apply_grants(stream, allowed)) == []
@@ -1022,6 +1030,7 @@ def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
         ),
         ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
         ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+        ("src/trader_safebox/approve/web.py", "SCOPE-STREAM", "identifier POST"),
     )
     assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_SB_RESTRICTED)
 
@@ -1156,6 +1165,7 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
     )
     safe_box = pinned_safe_box_signing_stream_grants() + pinned_safe_box_gate_stream_grants()
     safe_box += pinned_safe_box_guard_stream_grants()
+    safe_box += pinned_safe_box_page_stream_grants()
     safe_box += pinned_mv_stream_grants()  # MV17/MV18: the write tables' identity-pinned rows
     all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
     rows = [row for row in all_rows if not any(row is owned for owned in phase5 + safe_box)]
@@ -3235,6 +3245,22 @@ def _assert_si6_guard_stream_occurrences(findings: list[Violation]) -> None:
     assert actual == wanted
     assert {row[0] for row in expected} == SI6_GUARD_FILES
     assert tuple(row[:3] for row in expected) == PINNED_SB_GUARD_STREAM
+
+
+def _assert_si8_page_stream_occurrences(findings: list[Violation]) -> None:
+    """The SI8 page's one stream identity (sbweb's inbound POST, 4.8) at exactly one occurrence;
+    any other stream finding under approve/ fails."""
+    expected = (("src/trader_safebox/approve/web.py", "SCOPE-STREAM", "identifier POST", 1),)
+    actual = sorted(
+        (finding.path, finding.rule, finding.detail)
+        for finding in findings
+        if finding.path.startswith("src/trader_safebox/approve/") and finding.rule == "SCOPE-STREAM"
+    )
+    wanted = sorted(
+        (path, rule, detail) for path, rule, detail, count in expected for _ in range(count)
+    )
+    assert actual == wanted
+    assert tuple(row[:3] for row in expected) == PINNED_SB_PAGE_STREAM
 
 
 def test_si4_signing_vocabulary_has_exact_identity_and_occurrences() -> None:

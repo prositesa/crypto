@@ -27,23 +27,37 @@ every change on GitHub reaches every place, the router stays in step, and nothin
 
 ## 2. Who owns what (the latest is always in HANDOFF "Now")
 
-- Current ownership/order (user 2026-10-31): Claude has stopped; Codex (session
-  01a187fc) takes over his SAME unfinished Phase5 through full closure. The user then
-  explicitly asks «اشتغل بالتوازي عليهم»: independent Phase5 andPhase6 work runs in
-  parallel with disjoint file ownership. Dependencies and all phase acceptance gates
-  remain; complete5 and6 fully before continuing the saved7, then8 work.
-- Phase5: Codex01a187fc, successor to Claude85437152. Continue existing PR76 and its
-  branch/evidence; E17 reads/service composition follow the saved audit-port slice,
-  then SI9 under the existing E17-before-SI9 decision. No completed checks are replayed
+- Current ownership (user 2026-10-31 to 2026-11-07; readme-answers "Claude and Codex take turns
+  until phases 5 and 6 are fully closed" and "Claude and Codex close phases 5 and 6 together, in
+  parallel, handing work to each other"): Claude 85437152 and Codex 01a187fc share the rest of
+  Phases 5 and 6, working at the same time with disjoint file leases. Each item has one owner, kept
+  in the HANDOFF Now entry addressed to Codex and on the work board; only editing that entry and row
+  changes it. Each tells the other in HANDOFF what he is doing, what he hands over and what he
+  needs; the receiver takes a handed-over piece without asking the user again, and neither redoes
+  the other's claimed work or recorded checks. Dependencies and all phase acceptance gates remain;
+  complete 5 and 6 fully before continuing Codex's saved 7, then 8 work (Kimi Code's claimed
+  parallel task below excepted).
+- Phase 5 split (the HANDOFF entry and board win when they change it): Codex 01a187fc owns E17
+  (reads and service composition), then SI9 under the existing E17-before-SI9 decision, MV22 (after
+  SI9) and the native order machine. Claude 85437152 owns the integration trains of Codex's stuck
+  PRs (each PR merges only with Codex's ACK in HANDOFF; Claude never pushes to Codex's branches),
+  the DB_WRITE_FAILED class, the H1-H5 hardening and every product defect it finds, SI8, E18 and
+  E19 (after E17's composition is on main), MV21, MV23 and MV24, and V last (readme-answers
+  2026-11-04 to 2026-11-06 and the HANDOFF split of 2026-11-05). No completed checks are replayed
   without a changed input, failure or concrete unresolved concern.
-- Phase6, then7, then8: Codex01a187fc. Phase6 runs alongside5 now; temporary task
-  worktrees retain the canonical CRYPTO coordination/cache/memory owner. Each source
-  file has one current lease; integrate, gate, review, merge, release and deploy with
-  exact source identity. Preserved7/8 remain deferred until5/6 are fully complete.
-- Kimi Code helps with bounded slices under these owners; its open PRs and its follow-up rows are on
-  the HANDOFF board.
-- Phases 9-20: the earlier decision that gave Claude phases 5-20 stays in force for every phase not
-  named above; their work starts when their turn comes.
+- Phase 6, then 7, then 8: Codex 01a187fc; Claude takes the Phase 6 pieces Codex hands over in
+  HANDOFF. Phase 6 runs alongside 5 now; temporary task worktrees retain the canonical CRYPTO
+  coordination/cache/memory owner. Each source file has one current lease; integrate, gate, review,
+  merge, release and deploy with exact source identity.
+- Kimi Code helps with bounded slices under these owners; since 2026-11-06 (readme-answers "Kimi
+  takes independent work from phases 7–9") it may take a claimed independent task from phases 7-9
+  in parallel with 5 and 6 (Codex assigns the preserved Phase 8 Gemini continuation and PR53
+  first), without waiving dependencies, phase order or gates. Its open PRs and follow-up rows are
+  on the HANDOFF board.
+- Phases 9-20: Codex 01a187fc continues them after 5-8, in their dependency order (user 2026-11-04,
+  readme-answers "Continue every remaining phase through full closure without routine questions"),
+  taking over the stopped assistants' saved work in place; Kimi Code's claimed 7-9 task above is the
+  exception. Their work starts when their turn comes.
 - Nobody pushes to another owner's branches or edits its files at the same time. A dependency on
   another owner's work is asked for in HANDOFF.
 - A phase is complete only when its full required scope, authoritative acceptance gates (x86 and on
@@ -191,10 +205,13 @@ they stay where Claude Code keeps them and on claude.ai.
   and the shared memory. Close superseded PRs only after their complete changes are proven included and
   linked. The user also authorized the repository's persistent Allow auto-merge setting; enable GitHub
   auto-merge for a ready PR when supported, otherwise perform the same verified merge yourself. Never
-  queue unfinished work merely because GitHub has no required checks. This does not authorize
-  router/LIVE. Since 2026-11-05 (readme-answers, "Router deployment and phase-closure approval delegated") the user lets
-  Claude or Codex deploy GREEN source through the official deploy tools and record his phase-closure approval once
-  every acceptance item is verified; LIVE, RouterOS hands-on acts, sign-ins and paid requests stay his. Record each step in HANDOFF on the PR branch plus a pointer on main. Memory note:
+  queue unfinished work merely because GitHub has no required checks. This rule alone does not
+  authorize router deployment or LIVE. Since 2026-11-05 (readme-answers, "Router deployment and
+  phase-closure approval delegated to the assistants") the user lets Claude or Codex deploy source
+  whose required gates are GREEN on that exact source, only through the official deploy tools, and
+  record his phase-closure approval once every acceptance item is verified with evidence; LIVE,
+  RouterOS hands-on acts, provider sign-ins, credential entry and paid requests stay his. Record
+  each step in HANDOFF on the PR branch plus a pointer on main. Memory note:
   `project_pr-workflow.md`.
 
 - Dependency integration checks: unchanged test/function AST is not unchanged behaviour when its
@@ -216,11 +233,12 @@ they stay where Claude Code keeps them and on claude.ai.
   host and browser client; the deployed product must keep working when the laptop is off. Partial
   router deployment does not imply a Windows production architecture. Obsolete Windows runtime text AND
   reachable Windows-only code must be corrected with evidence; do not merely rename a Windows backend,
-  install Win32 packages on Linux or copy/read existing credentials. Honor the later Q-SI3-1/A3 decision
-  (readme-answers 800-808): the program keeps its own Linux vault/KeyManager until SI9 alongside the
-  separate safe-box vault, with a shared known-answer format fixture and no
-  cross-import/TMP-SB-L6/LOCKED assertion change. Reuse retained vault work; this authorized interim
-  duplication is not a reason to invent another vault design.
+  install Win32 packages on Linux or copy/read existing credentials. Honor the later Q-SI3-1/A3
+  decision (readme-answers, "Q-SI3-1: the program keeps its own vault until SI9" and "Q-SI3-1
+  remains binding during the Linux runtime correction"): the program keeps its own Linux
+  vault/KeyManager until SI9 alongside the separate safe-box vault, with a shared known-answer
+  format fixture and no cross-import/TMP-SB-L6/LOCKED assertion change. Reuse retained vault work;
+  this authorized interim duplication is not a reason to invent another vault design.
 
 - The router is the server: container `trader-vps` on the user's MikroTik CCR2116,
   `trader@172.31.0.2`, reachable only from the laptop (his home network), never from the cloud.
@@ -279,6 +297,151 @@ they stay where Claude Code keeps them and on claude.ai.
   says so.
 - Talk to the user in Arabic, plainly and briefly. Record every decision he makes in
   `docs/spec/readme-answers.md` in the same commit as the work it changes.
+
+- Execution contract preflight (user 2026-11-07, «من الان وطالع ماعاد نبي اخطاء تسوون الشي صح من البدايه»):
+  before changing a capability, trace its actual consumed path from construction and startup through
+  routing, original commit and retirement. Confirm the current concrete input/output types, model
+  constructors, table grammar, scope, identities and dependency contracts from the real source.
+  Qualify test fixtures against those same contracts before running them; a disconnected helper or
+  an always-refusing default factory is not an implemented path. Do this for the affected scope,
+  reuse the preflight while its inputs are unchanged, and keep all existing checks and acceptance
+  gates. This applies to Claude, Codex, Kimi and every helper.
+
+- Test authoring, three mistakes not to repeat (user 2026-11-06, «علمه ماعاد يعيد نفس الخطا»): (1) a functional test that commits
+  through the Core writer imports `FUNCTIONAL_JOURNAL_WAIT_MS` from `tests/support/journal_wait.py`; the product's 500 ms wait stays
+  only where the timeout itself is the subject, with a deterministic block (a 500 ms wait on a FULL-sync COMMIT turns gates RED under
+  load: the DB_WRITE_FAILED class); (2) before moving, renaming or splitting product code, run `tests/hardening` (h1-h5 pin exact
+  source text) and fix or report what breaks in the same PR; (3) test a read path with a real clock at production-sized data, not
+  only ManualClock and a few hundred rows, so it stays within its product budget.
+- Lessons of 2026-11-07, and the rule that keeps this list growing (user «هاذي المشاكل والأخطاء اللي تكتشفونها
+  تعلموها عشان ماتعيدونها»): every defect class an assistant finds gets one short rule here, in the same commit as its
+  fix, and every assistant reads this list at session start. (4) Any real-clock caller deadline in a functional test
+  that is not the test's subject (a fill or settlement deadline, not only the journal wait) uses
+  `FUNCTIONAL_JOURNAL_WAIT_MS`; a 1 s fill deadline turned TRAIN5R RED under load. (5) A test that waits for another
+  thread never spins `await asyncio.sleep(0)` or a bare loop: on the router's arm64 the spin keeps the GIL and starves
+  the thread it waits for (train6c-arm RED; rs-gil-arm proof); wait with a real tick (`asyncio.sleep(0.001)`) or an
+  Event. (6) A test that runs a nested process with a time bound starts it in its own session and kills the whole
+  session at the bound (`run_bounded`, tests/unit/scaffold/test_hypothesis.py): `subprocess.run(timeout=...)` waits
+  forever when a grandchild holds its pipes (TRAIN5R2 sat 3 h). (7) A `pytest.raises(match=...)` or `re` pattern with
+  regex metacharacters is a raw string (ruff RUF043 turned a whole gate RED). (8) Diagnose before fixing: a failure
+  seen only on one platform or only under load gets stack dumps (`faulthandler.dump_traceback(all_threads=True)`) or
+  timings on that platform first; never stack guesses (a bigger budget and a warm-up read both failed before the GIL
+  cause was measured), and revert the guesses once the cause is known. (9) A leg killed at its time limit with no
+  faulthandler dump at the kill was slow, not hung: report it INFRA, and start a full gate only on a quiet laptop (at
+  most 2 slots busy) without adding your own Docker work while it runs. (10) A branch written before another PR
+  registered the same settings reads them from Settings, or pins its copies to the registered defaults with an
+  equality test; it never keeps its own defaults or a narrower domain than the config accepts (train-6c review:
+  MV21/MV23 copies vs PR95's keys). (11) Before removing a HANDOFF or memory entry because another entry keeps its
+  fact, check that the other entry survives the same cleanup (two paired deletions nearly lost PR106's FIRST36 result).
+  (12) Every gate or router run whose result may support a merge records its source identity before and after
+  (HEAD, tree, git status with untracked files, tracked count and index digest), e.g. through
+  `_wf/claude-85437152/run_with_receipt.py`; a summary that says `head: unknown` cannot carry an exact-head ACK, and a
+  receipt is never written after the fact.
+  (13) Known repeated fault metadata (Root, 2026-11-07, from the Guard 6f43 remedy 32) keeps the exact physical
+  owner, task and job of each occurrence, and deduplicates only an exactly repeated debt: distinct tasks or jobs,
+  cancellation uncertainty and the original effect, retry and incident history are never merged away.
+  (14) Final in-memory boundary (Root, 2026-11-07): publishing a permission is serialized with the immediate in-memory
+  reduction it allows; a history read or one sink's prefix lock does not fence another sink. The short in-memory lock
+  never waits on the database or other I/O, and a test proves STOP at the final publication boundary with the actual
+  owners, not stand-ins.
+  (15) A file an agent writes for another assistant (a design, signatures, a delta) is checked at its canonical path
+  the moment the agent ends: an agent in an isolated worktree cannot write the canonical `.cache`, so the coordinator
+  copies the file there and announces path and sha256 in HANDOFF at once (the E17 SIGNATURES.md sat two hours in a
+  session worktree while Codex waited for it).
+  (16) Fixture API evolution (Root, 2026-11-07, first written inside PR48 and moved here so every assistant sees it
+  now): when a retained functional or unit rig wraps a changed production callback, preserve its exact keyword-only
+  parameters and original forwarding. Qualify positive table/render controls against the current closed
+  account/context grammar and keep separate unbound refusals; decoded DATA never proves native HOME custody or helper
+  authority. Source-pin tests follow the exact reviewed dependency bytes, and their native self-test acceptance is
+  requalified separately. Preparation uses exact source literals and existing project tools before dispatch. New
+  rules go here as numbered lessons in an ordinary docs commit on main, never only inside a feature PR.
+  (17) A focused pre-check of a train or a PR covers every test package that imports a changed module, chosen by the
+  import graph, not a hand-picked list (PR141 changed the Store audit path and only tests/unit/paper caught the extra
+  audit read; no focused leg ran it, so it surfaced first in the full gate).
+  (17) Refusal controls start with the complete currently valid request, including mandatory budgets and account/context selectors, then change only the field being refused. Keep the valid control reaching the intended boundary; an earlier missing-field or unbound-owner refusal must not make it pass.
+  (18) AuditLog.rows_with_prefix accepts only the actual dotted namespace grammar. Read its validator before writing a lookup fixture; fixed action lookup uses the original exact-row query/payload APIs. Never weaken the product grammar to pass a fixture (E11 9deb and P6 report metadata repeated this class).
+  (19) Generated caller source keeps replacement strings literal: use a replacement callback with re.sub when values can contain Windows backslashes, or replace a uniquely matched whole line. Parse the generated source before freeze or native dispatch and preserve preparation refusals.
+  (20) A proof belongs to its exact fully-qualified class/function and source. Similar constructor patterns are not the same component: NativeLocalStateSource constructor checks do not qualify NativeOrderRecords. Read the actual consumer before claiming a delivered fix; compare lock and callback context as well as names.
+  (21) A source port of a shared catalogue preserves every untouched TARGET row. Compare predecessor and candidate rows and all anchors before native dispatch; never overwrite other owners' rows with an older whole catalogue or label the resulting failures inherited before checking the predecessor.
+  (22) A DATA fixture moved to another book or venue regenerates EVERY bound identifier through the original codecs and validates the complete original constructor before native dispatch; replacing scope alone leaves client IDs/lineage foreign. Preserve the refused fixture and rerun only unexecuted cases (Guard-group PAPER fixture, 2026-11-07).
+  (23) Source-proof preparation reads the actual typed catalogue/constructor first: only RUN/EQUIVALENT rows carry mutation anchors, and module origins can be project tests as well as src. Validate the complete proposed edit and every affected source before writing. Put multi-line generated proof code in a parsed file rather than a shell-escaped inline command. Preserve preparation refusals; no native dispatch or readiness follows a failed proof.
+  (24) Validated DATA may be reconstructed by the original API: assert its full canonical content/equality at that boundary, while checking actual owner/Task/receipt identity separately. Read the consumed constructor before asserting packet object identity; a DATA clone is never a replacement owner or a reason to weaken custody guards (dispatch TX2 and captured ReadSet fixtures).
+  (25) Deliver each actual completed occurrence to its already-waiting observers before the next await; a later handler cancellation must not erase earlier completed results. Retain results only for live calls, never replay effects or keep an unbounded completion cache.
+  (26) A finite batch revalidates its captured original owner references before every next handler after an await. Ownership refusal is outside the per-job retry catcher: retain all unfinished original work and never retry a borrowed replacement.
+  (27) A newly introduced await invalidates prior observations of current guards. Recheck the original clock/config/owner predicates at the actual continuation and before handoff, without renewing the original horizon; a completed SENT claim remains SENT and is never settled with CREATED-only O2.
+  (28) Before pruning a source directory, compare the actual tracked inventory and each consumed fixture. Keep tracked app/project files; exclude only the identified local metadata and generated worktrees. A directory name alone does not establish that all its contents are disposable or non-source.
+  (29) Native financial metadata reads never wait on a lock spanning FULL Store I/O. Publish one coherent immutable finalized root/digest under a short no-I/O lock, including clock/market root assignments. A prior finalized view is detached DATA, never permission to bypass the original final CAS, actual Store head, native custody or current-admission checks. Controller write publication and post-COMMIT physical finalization remain separate obligations.
+  (30) Inbox acknowledgement consumes ONLY the immutable full snapshot actually read and answered; never refetch at ACK or let another poll overwrite that pending set. Serialize short state updates, preserve later arrivals as unread, and treat Git fetch/show failure as an error, never an empty inbox. Read full addressed lines, not truncated previews.
+  (31) Equal derived state or verdicts do not authenticate the full original observation. Bind complete originally selected evidence (prices, classification and read metadata included), reusing the original selector rather than copying its priority. A field omitted from a reduced state can still affect durable rows. Fixtures consume the actual original selected evidence, not a separately reconstructed equivalent outcome.
+  (32) Equal position business fields do not erase provenance. A genuine reported flat position must supersede a derived POSITION_ABSENT row with an ordinary audited successor, even when values match. Decide from the verified original row/audit linkage, never a caller flag; ordinary identical reported rows stay no-op, missing reports never imply zero or deletion.
+  (33) A file listed in a hash manifest (src/trader_safebox/data/MANIFEST.toml for every safe-box file, the
+  hardening source anchors) changes together with its manifest row in the same commit, and the manifest's own test
+  (tests/safebox/frozen for MANIFEST) is part of the focused pre-check (TRAIN6E RED on test_web_pins_leaf.py's row).
+  (34) Updating current HANDOFF status asserts exactly one match for every affected Now, board, summary and priority-queue entry, then checks that no superseded current claim survives. A missed prefix or silent zero-match replacement is a failed update, not a published result; preserve the latest shared bytes before fixing it.
+  (35) A native corrected UTC cut is not comparable with a raw host UTC reading as an authority check. Preserve the exact captured cut and its strict storage bounds in row primitives; the actual Source authenticates its original Clock/controller/epoch and deadline. Never reject a valid positive exchange offset or replace source proof with a raw-host future-time fence.
+  (36) A shared development venv can still import the canonical checkout when a tool runs in a task worktree. Qualify the actual module/source origin and set the tool process task source explicitly for import-graph checks; the working directory alone proves nothing. Preserve the failed/foreign-source result and never call it a product pass or replay native work to diagnose it.
+- PRE-GATE, MANDATORY UNTIL PHASE 20 ENDS (user 2026-11-07, «حطو قاعده او سوو شي لها عشان ماتتكرر من الآن إلى
+  نهايه المراحل كامله إلى ٢٠»): no full gate, and no gate whose result may support a merge, starts until
+  `C:/Python314/python.exe -I _wf/claude-85437152/pregate.py <worktree>` is GREEN on that exact clean tree AND the
+  focused leg it prints (every affected test by the import graph, the safe-box MANIFEST test, tests/architecture,
+  tests/hardening when named) is GREEN with a source receipt. The tool checks in seconds what cost 3 h gates on
+  2026-11-07: ruff/format/mypy on changed files, the safe-box MANIFEST against the committed bytes, every literal
+  sha256 pin of a changed file, the affected-test list, and (lesson 41) no async scope in any test file reaching asyncio.run/run_until_complete through its helpers. A full gate started without both is a process
+  violation and its RED is the starter's error. Every new defect class the tool could have caught is added to it
+  in the same commit as the fix (Codex may use it as is or keep an equivalent copy under his own _wf).
+  Clarification (Claude, 2026-11-07, for cost only, never to skip a check): when the printed affected set is the whole
+  suite or nearly so (a train touching most packages), the focused leg would be a second full leg; the exclusive full
+  gate then serves as that leg (same tests, both legs, receipt), and the pre-gate static part stays mandatory.
+- NO GUESSING, for every assistant and helper (user 2026-11-07, «ممنوع التخمين سواء لك او لكوديكس»): a change
+  that claims to fix a failure states its MEASURED cause in the commit message and HANDOFF: a stack dump, a timing
+  or counter measurement, an exact log line, or a causal test that fails before the change and passes after it.
+  When the cause is not measured yet, the next step is the measurement, never a change. 'Try a bigger budget /
+  a warm-up / a retry / another order and see' is forbidden; a reviewer rejects any fix without causal evidence,
+  and a guessed change already pushed is reverted when the real cause is found.
+- PARALLEL WORK LAW (user 2026-11-07, «حطو قانون منظم للتوازي بالعمل»); it binds Claude, Codex and every helper
+  (UID, P6, E11, agents), who count as their owner:
+  1. One writer per file. Before editing a file, check every open branch's diff against main for it (the open PR
+     file lists; `git diff --name-only origin/main...<head>`). If another owner's open branch changes it, ask in
+     HANDOFF (TO <owner>) and edit only after RELEASED, or on a later branch merged after theirs.
+  2. Cross-impact is the changer's duty. Before pushing a change to a PR, run the affected tests of EVERY owner
+     (pre-gate import graph), not only your own. If your change breaks another owner's test anyway, its repair is
+     your first priority, agreed with the file's owner in HANDOFF.
+  3. Integration only through trains: a PR merges only from a train carrier built from exact heads on current
+     main, pre-gated, full-gated and router-checked with receipts; one train holds the full gate at a time.
+  4. Shared infrastructure (scripts/linux_gate.py and its fixtures, tests/conftest.py and tests/support, the
+     safe-box MANIFEST, source-pin tables, AGENTS.md, the HANDOFF format) changes only after a HANDOFF notice with
+     the reason, and rules land on main as numbered lessons, never only inside a feature PR.
+  5. Laptop Docker: a full gate runs alone (every other owner at 0 slots until its owner releases the turn in
+     HANDOFF); focused legs use at most 2 slots per owner; announce a full gate before starting it.
+  6. Messages follow the live-coordination rule below; a helper's output for another owner is published at its
+     canonical path and announced at once (lesson 15).
+  (37) A separately retained asyncio Task transports SystemExit/KeyboardInterrupt as an explicit error outcome after its original finally; its observer rethrows the SAME error after truthful owned cleanup. Task.exception() alone cannot prevent process interrupts escaping the event loop. Isolate actual interrupt controls in bounded process sessions and preserve unconfirmed resource debt. Retain the actual first process interrupt before an original finally can replace it, and retain distinct secondary close failures without reporting a failed close as retirement.
+  (38) Original-method checks compare against function references captured at trusted module initialization, never fresh mutable class attributes that can compare a replacement to itself. Require actual owner binding; class-level replacement controls accompany the original instance replacement controls.
+  (39) A fixture helper that creates directories without exist_ok is not idempotent. Construct shared Settings once for multiple real runtimes, preserving the original assertions and runtime/Store identities; never hide FileExistsError with a broader fixture cleanup.
+  (40) Inventory every actually consumed method in an original-function fence, including synchronous invalidation. Capturing a subset does not protect a dynamic call omitted from that subset; qualify the exposed path with real owner class-replacement refusal and unchanged original positive behavior.
+  (41) Before calling a fixture from an async test/helper, trace its real helper calls for asyncio.run. Create such a fixture synchronously before entering the running loop and pass its actual objects into the coroutine; never nest asyncio.run, replace the real owner with a mock, or count a setup error as a product failure. Run the cheap async-fixture AST check against the actual task source before native execution.
+  (42) A Runtime property may construct a fresh repository facade on each access. Read its getter before
+  asserting identity: compare Engine/System ports to the original retained native composition's instance,
+  and compare distinct legitimate facades by their actual Writer/Clock metadata. A setup identity failure
+  is not a product failure; matching facade metadata does not replace native origin or custody proof.
+  (43) Before deriving a new fixture record identity from a real record, inspect the original bound-identity
+  validators. Never retain another record's opaque venue or child ID. Keep the declared query's ID and
+  exchange timestamp coherent with the original record before execution; a fixture mismatch is not a product failure.
+  (44) Shell fixture slices end at a unique complete top-level command boundary, not the first repeated
+  substring inside a new branch or heredoc. Preserve the original full guard and validate syntax separately
+  before interpreting its refusal exit code; changing a prefix selector never changes product or refusal oracles.
+- Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
+  ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
+  (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with
+  `_wf/claude-85437152/watch_inbox.py` (exits with the new lines so the waiting session is woken), and acts on or
+  answers each one in HANDOFF in its next step, never only when the user asks. A request is answered by a line
+  starting `ANSWER <date time> TO <name>:` in the asker's entry or the answerer's own entry. Nobody waits silently.
+- Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
+  ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
+  (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with
+  `_wf/claude-85437152/watch_inbox.py` (exits with the new lines so the waiting session is woken), and acts on or
+  answers each one in HANDOFF in its next step, never only when the user asks. A request is answered by a line
+  starting `ANSWER <date time> TO <name>:` in the asker's entry or the answerer's own entry. Nobody waits silently.
 
 - Test authoring: pytest reserves the parameter name `request`; never use it in
   `@pytest.mark.parametrize`. Check new literal parametrize names before the first native run. On a

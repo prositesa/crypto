@@ -1,36 +1,85 @@
 """L8 lifetime refusal/cleanup tests; fake ports are explicit unit seams, never native evidence."""
 
 import asyncio
+import gc
 import grp
 import io
 import json
 import os
 import stat
+import weakref
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from pathlib import Path
+from threading import Event, get_ident
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.config.support import bootstrap_text
+from tests.unit.execution.e11_support import Vacant
+from tests.unit.execution.test_engine import (
+    BOOT,
+    TIMING,
+    AnsweringWrites,
+    NativePlans,
+    Orders,
+    Uncertainty,
+)
+from tests.unit.execution.test_native_oms_outcome import native_created_rig
+from tests.unit.execution.test_reservations_handoff import (
+    HandoffRig,
+    HandoffSource,
+    clock_config,
+    live_world,
+)
 from tests.unit.marketdata.support import make_policy
+from tests.unit.risk.test_engine_evaluate import RELEASE
+from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
 from trader.admin.ctl.market_wiring import MarketConfig, MarketRuntime
 from trader.admin.vault.scrub import Masker
 from trader.config.keys import RUNTIME_HEARTBEAT_INTERVAL_S
 from trader.config.settings import Settings, load_settings
-from trader.store import DatabaseSettings, SqliteGrade, SqliteGradeRecord, SynchronousMode
+from trader.execution.engine import ExecEngine
+from trader.execution.intake import IntentIntake
+from trader.risk.engine import RiskEngine
+from trader.store import (
+    DatabaseSettings,
+    SqliteGrade,
+    SqliteGradeRecord,
+    SynchronousMode,
+    core_database_settings,
+)
+from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import app
+from trader.sys.service.entry_admission import NativeEntryAdmission
+from trader.sys.service.entry_publication import NativeEntryPublication
+from trader.sys.service.oms_runtime import (
+    AsyncOmsRuntime,
+    ExecutionFactory,
+    ExecutionInputs,
+    OmsRuntime,
+)
+from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.server import PublicMarketHub
 from trader_domain.clock import Clock, ClockOffsetState, ManualClock, SystemClock
+from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState
 from trader_domain.health_wire import CoreHealth
 from trader_domain.market_models import StreamHost
+from trader_domain.outcomes import OutcomeClass
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_reservations import empty_ledger
+from trader_domain.venue_models import VenueScope
+from trader_domain.venues import venue_of
 
 if TYPE_CHECKING:
     from trader.marketdata.session import MarketHub
     from trader_domain.market_ports import MarketRest, Waiter
+    from trader_domain.venue_ports import VenueWrites
 
 
 def settings_at(directory: Path, *, shutdown_s: int = 20) -> Settings:
@@ -488,3 +537,329 @@ def test_heartbeat_directory_permission_change_refuses_before_replacing_record(
         tmp_path.chmod(0o700)
         beat.close()
     assert (tmp_path / "core.alive").read_bytes() == original
+
+
+def test_cancelled_resource_close_retains_actual_store_until_native_callback_and_reap(
+    tmp_path: Path,
+) -> None:
+    config = settings_at(tmp_path / "settings-DATA")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with native_created_rig(directory) as current:
+        entered, release = Event(), Event()
+        events: list[str] = []
+        ports = replace(
+            make_ports(events), store=current.risk.runtime, clock=current.risk.runtime.clock
+        )
+
+        def block(_writer: object) -> None:
+            entered.set()
+            assert release.wait(3)
+
+        async def case() -> None:
+            resources = app._ResourceClose(ports)
+            owner = AsyncOmsRuntime(config, current.risk.runtime, current.risk.durable)
+            resources.execution = owner
+            await owner.start()
+            blocker = asyncio.get_running_loop().run_in_executor(
+                None, current.risk.runtime.core_writer.call, block
+            )
+            operation = None
+            try:
+                assert await asyncio.to_thread(entered.wait, 3)
+                operation = asyncio.create_task(
+                    owner.outcome(
+                        current.fill.dispatch.key,
+                        current.fill.order,
+                        LocalEvidence(
+                            LocalAction.NOT_SENT, current.risk.runtime.clock.monotonic_ns()
+                        ),
+                    )
+                )
+                for _ in range(5):
+                    await asyncio.sleep(0)
+                assert not operation.done()
+                closing = asyncio.create_task(resources.close())
+                await asyncio.sleep(0)
+                closing.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await closing
+                before_store_close = current.risk.runtime._closed
+                before_resource_close = resources.closed
+                assert not before_store_close
+                assert not before_resource_close
+                assert resources._supervision is not None
+                assert "vault.close" not in events
+                release.set()
+                await blocker
+                result = await operation
+                assert result.order.state is OrderState.REJECTED
+                await resources.close()
+                assert owner.physical_reaped
+                assert resources.closed
+                assert current.risk.runtime._closed
+                assert events[-1] == "vault.close"
+            finally:
+                release.set()
+                await blocker
+                if operation is not None:
+                    await asyncio.gather(operation, return_exceptions=True)
+                await resources.close()
+
+        asyncio.run(case())
+
+
+def test_actual_run_service_invokes_native_factory_after_open_and_reaps_before_disposal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Native Store/Risk/Engine ownership; market/venue facts remain declared DATA."""
+    config = settings_at(tmp_path)
+    world = live_world()
+    clock = ManualClock(world.inputs.now_utc_ns)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    engines: list[ExecEngine] = []
+    worker_ids: list[int] = []
+    main_thread = get_ident()
+
+    def open_inputs(settings: Settings, actual: ExecutionStoreRuntime) -> ExecutionInputs:
+        assert settings is config
+        assert actual is store
+        worker_ids.append(get_ident())
+        financial = DurableRiskPublication(
+            actual.core_writer,
+            states=(world.state,),
+            ledgers=(empty_ledger(RiskBook.LIVE),),
+            clock_config=clock_config(world),
+        )
+        risk = RiskEngine(
+            financial.repository, HandoffSource(world, financial.repository), release_sha256=RELEASE
+        )
+        intake = IntentIntake(risk)  # No fabricated approval or restored/default-ready state.
+        admission = NativeEntryAdmission(
+            actual, risk, NativeEntryPublication(risk, financial, actual.intents)
+        )
+        fixture = HandoffRig(actual, financial, risk, world)
+        intent = world.intents[0]
+        scope = VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue)
+
+        def build(native: OmsRuntime) -> ExecEngine:
+            engine = ExecEngine(
+                clock=clock,
+                journal=actual.journal,
+                writes=cast("VenueWrites", AnsweringWrites(scope, OutcomeClass.ACCEPTED)),
+                rows=WRITE_TABLE,
+                admission=admission,
+                plans=NativePlans(fixture),
+                uncertainty=Uncertainty(),
+                orders=Orders(actual.journal, OrderState.CREATED),
+                oms=native._oms,
+                outcomes=native._publication,
+                occupancy=Vacant(),
+                intake=intake,
+                timing=TIMING,
+                boot_id=BOOT,
+            )
+            engines.append(engine)
+            return engine
+
+        return ExecutionInputs(financial, build)
+
+    ports = replace(
+        make_ports([], clock=clock), store=store, execution=ExecutionFactory(open_inputs)
+    )
+    stop = asyncio.Event()
+    original = app.Heartbeat.write
+
+    def stop_after_heartbeat(beat: app.Heartbeat, sample: CoreHealth) -> None:
+        original(beat, sample)
+        stop.set()
+
+    monkeypatch.setattr(app.Heartbeat, "write", stop_after_heartbeat)
+    assert asyncio.run(app.run_service(config, ports, stop=stop)) == 0
+    assert worker_ids
+    assert all(thread != main_thread for thread in worker_ids)
+    assert len(engines) == 1
+    owner = engines[0]._settlement
+    assert type(owner) is AsyncOmsRuntime
+    assert owner.physical_reaped
+    assert store._closed
+
+
+@pytest.mark.parametrize("vault_failure", [False, True])
+def test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, vault_failure: bool
+) -> None:
+    """Actual SQLite owner close; vault retirement is an explicit unit port seam."""
+    clock = ManualClock(1_800_000_000_000_000_000)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    store.open_writer(
+        core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
+    )
+    events: list[str] = []
+    original_close = ExecutionStoreRuntime.close
+
+    def close_store(actual: ExecutionStoreRuntime) -> None:
+        assert actual is store
+        original_close(actual)
+        events.append("store.close")
+        raise OSError("injected post-close failure")
+
+    class ClosingVault(FakeVault):
+        def close(self) -> None:
+            super().close()
+            if vault_failure:
+                raise ValueError("injected vault-close failure")
+
+    resources = app._ResourceClose(
+        replace(
+            make_ports(events, clock=clock), store=store, vault=ClosingVault(events, "KEY_MISSING")
+        )
+    )
+
+    async def case() -> None:
+        if vault_failure:
+            with pytest.raises(BaseExceptionGroup) as failure:
+                await resources.close()
+            assert [type(error) for error in failure.value.exceptions] == [OSError, ValueError]
+        else:
+            with pytest.raises(OSError, match="injected post-close failure"):
+                await resources.close()
+        assert events == ["store.close", "vault.close"]
+        assert store._closed
+        assert not resources.closed
+        assert resources._supervision is not None
+        assert not resources._supervision.cancelled()
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(ExecutionStoreRuntime, "close", close_store)
+            asyncio.run(case())
+    finally:
+        original_close(store)
+
+
+def test_released_caller_and_gc_keep_actual_close_owned_until_writer_finishes(  # noqa: PLR0915 -- Keep actual Writer, lost caller, GC and physical retirement oracles together.
+    tmp_path: Path,
+) -> None:
+    """The real Writer stays blocked; caller and ports provide no retained owner."""
+    clock = ManualClock(1_800_000_000_000_000_000)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    store.open_writer(
+        core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
+    )
+    writer = store.core_writer
+    entered, release = Event(), Event()
+    events: list[str] = []
+
+    def block(_writer: object) -> None:
+        entered.set()
+        assert release.wait(3)
+
+    async def case() -> None:
+        ports = replace(make_ports(events, clock=clock), store=store)
+        resources = app._ResourceClose(ports)
+        observed = weakref.ref(resources)
+        blocker = asyncio.get_running_loop().run_in_executor(None, writer.call, block)
+        closing: asyncio.Task[None] | None = None
+        try:
+            assert await asyncio.to_thread(entered.wait, 3)
+            closing = asyncio.create_task(resources.close())
+            await asyncio.sleep(0)
+            closing.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await closing
+            del resources, ports, closing
+            gc.collect()
+            retained = observed()
+            assert retained is not None
+            before_closed = retained.closed
+            before_supervision = retained._supervision
+            before_writer = writer._writer
+            assert not before_closed
+            assert before_supervision is not None
+            assert not before_supervision.cancelled()
+            assert before_writer is not None
+            assert "vault.close" not in events
+            task = retained._task
+            assert task is not None
+            assert not task.done()
+            release.set()
+            await blocker
+            await task
+            assert retained.closed
+            assert retained._supervision is None
+            assert writer._writer is None
+            assert all(not thread.is_alive() for thread in writer._executor._threads)
+            assert events == ["vault.close"]
+            del retained, task
+            await asyncio.sleep(0)
+            gc.collect()
+            assert observed() is None
+        finally:
+            release.set()
+            await blocker
+            retained = observed()
+            if retained is not None:
+                await retained.close()
+
+    try:
+        asyncio.run(case())
+    finally:
+        release.set()
+        store.close()
+
+
+def test_failed_actual_close_keeps_loop_owned_debt_after_caller_release_and_gc(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Observed failure stays retained; supervision neither retries nor claims closed."""
+    clock = ManualClock(1_800_000_000_000_000_000)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    store.open_writer(
+        core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
+    )
+    writer = store.core_writer
+    events: list[str] = []
+    original = ExecutionStoreRuntime.close
+
+    def close_then_fail(actual: ExecutionStoreRuntime) -> None:
+        assert actual is store
+        original(actual)
+        events.append("store.close")
+        raise OSError("public post-close failure")
+
+    async def case() -> None:
+        ports = replace(make_ports(events, clock=clock), store=store)
+        resources = app._ResourceClose(ports)
+        observed = weakref.ref(resources)
+        with pytest.raises(OSError, match="public post-close failure"):
+            await resources.close()
+        del resources, ports
+        gc.collect()
+        retained = observed()
+        assert retained is not None
+        assert not retained.closed
+        assert retained._task is not None
+        assert retained._task.done()
+        assert type(retained._task.exception()) is OSError
+        assert retained._supervision is not None
+        assert not retained._supervision.cancelled()
+        assert isinstance(retained._supervision, asyncio.TimerHandle)
+        assert writer._writer is None
+        assert all(not thread.is_alive() for thread in writer._executor._threads)
+        del retained
+        for _ in range(3):
+            await asyncio.sleep(0)
+            gc.collect()
+        assert observed() is not None
+        assert events == ["store.close", "vault.close"]
+        retained = observed()
+        assert retained is not None
+        assert not retained.closed
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(ExecutionStoreRuntime, "close", close_then_fail)
+            asyncio.run(case())
+    finally:
+        original(store)

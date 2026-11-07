@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_native_tx1 import dispatch_data, publication
 from tests.unit.execution.test_oms import audit_head, evidence_count, outbox, stored_order
 from tests.unit.execution.test_oms_fills import FillRig, event_copy, fill_count, fill_evidence
@@ -331,7 +332,8 @@ def test_restart_recovers_financial_fill_and_original_effects_without_fresh_auth
         count = financial_count(current)
         current.risk.runtime.close()
         later = ExecutionStoreRuntime(
-            ManualClock(current.risk.world.inputs.now_utc_ns), journal_timeout_ms=500
+            ManualClock(current.risk.world.inputs.now_utc_ns),
+            journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
         )
         try:
             later.open_writer(
@@ -680,7 +682,8 @@ def test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_wi
         ) == previous
         current.risk.runtime.close()
         later = ExecutionStoreRuntime(
-            ManualClock(current.risk.world.inputs.now_utc_ns), journal_timeout_ms=500
+            ManualClock(current.risk.world.inputs.now_utc_ns),
+            journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
         )
         try:
             later.open_writer(

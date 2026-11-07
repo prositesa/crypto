@@ -430,6 +430,8 @@ they stay where Claude Code keeps them and on claude.ai.
   (44) Shell fixture slices end at a unique complete top-level command boundary, not the first repeated
   substring inside a new branch or heredoc. Preserve the original full guard and validate syntax separately
   before interpreting its refusal exit code; changing a prefix selector never changes product or refusal oracles.
+  Qualify EVERY extracted fragment, including payload delimiters: an earlier sibling heredoc can match the
+  same first line while silently expanding unrelated shell body in a transport fixture.
   (45) Compare stable native state separately from per-read observation metadata. If the original census
   re-samples its monotonic/UTC observation fields, normalize only those two incidental fields in comparison
   copies, retain the actual observations, and keep every audit/root/generation/owner and execution row strict.
@@ -445,6 +447,10 @@ they stay where Claude Code keeps them and on claude.ai.
   (48) When generated IMAGE inputs change, update the exact source, COPY and report provenance censuses
   together. Keep generated artifacts bound to their original source producer, preserve legacy field order,
   and test missing or substituted new leaves; never solve drift with a broad COPY allowlist or omitted hashes.
+  (49) Bound large DATA setup batches independently from the behavior under test. If an original
+  checked Writer call times out before the subject, preserve that setup failure and retain every record,
+  original producer and per-call budget when batching setup; never report a setup timeout as the intended
+  product cause or weaken the subject watchdog, physical-state assertions or cleanup.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

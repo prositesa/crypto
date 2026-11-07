@@ -161,6 +161,7 @@ class NativeLocalCensus:
     checkpoint: ReconLocalState | None
     covers: tuple[NativeProtectionSnapshot, ...]
     algo_pending: tuple[NativeAlgoPending, ...] = ()
+    associations: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -520,10 +521,11 @@ class NativeReconRepository:
             checkpoint = self._checkpoint_read_pending(writer, book, venue_id)
             covers = self._protection_snapshots_pending(writer, book, venue_id, expected_financial)
             algo_pending = self._algo_pending_owned(book, venue_id)
+            associations = tuple(sorted(self._trade_associations_pending(writer).items()))
             self._check()
             if AuditLog(writer, self._clock).head() != inventory.audit:
                 raise RepositoryConflictError("RECON_LOCAL_CENSUS_PREDECESSOR_CHANGED")
-            return NativeLocalCensus(inventory, checkpoint, covers, algo_pending)
+            return NativeLocalCensus(inventory, checkpoint, covers, algo_pending, associations)
 
         result = self._owner.call(read)
         self._check()

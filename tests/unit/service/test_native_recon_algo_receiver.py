@@ -32,7 +32,7 @@ from trader.store.audit_db import AuditLog
 from trader.store.repos.base import RepositoryConflictError
 from trader.store.repos.recon_runtime import NativeAlgoCheckpoint, NativeProtectionImage
 from trader.sys.service.oms_publication import NativeOmsPublication
-from trader.sys.service.recon_runtime import NativeLocalStateSource
+from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_machine import AlgoEvidence, EvidenceSource, apply_algo_evidence
@@ -332,6 +332,100 @@ def test_cancelled_observer_cannot_release_actual_preparation_task_cover_lock() 
         assert rig.desk._native_recon_prepared == {}
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("observation", ["original-empty", "copied-empty", "changed-financial"])
+def test_actual_retained_empty_census_never_grants_a_desk_restore(  # noqa: PLR0915 -- Keep genuine native census, original financial update and refusal in one causal control.
+    tmp_path: Path, observation: str
+) -> None:
+    """Actual native read/root/Task custody, with no installed execution actor.
+
+    Authenticated empty DATA is a legitimate empty census. Its original issued
+    object, an equal copy, and a stale real financial predecessor all remain
+    unable to authorize a donated simulation Desk or a native READY state.
+    """
+    from tests.unit.risk.test_durable_metadata_frame import (  # noqa: PLC0415
+        native_case,
+        restored_data,
+    )
+    from trader.risk.memory_store import StateEventsCommitted  # noqa: PLC0415
+    from trader.store.repos.order_machine import OrderMachineRepository  # noqa: PLC0415
+    from trader.sys.power.boot import read_boot_id  # noqa: PLC0415
+    from trader_domain.venues import VenueId  # noqa: PLC0415
+
+    config = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    model = filled_rig()
+    cover = Cover(
+        model.binding,
+        model.binding.trade,
+        model.fills,
+        model.binding.trade.protection_deadline_mono_ns,
+    )
+    with native_case(directory) as current:
+        machine = OrderMachineRepository(
+            current.runtime.intents.owner,
+            boot_id=read_boot_id(),
+            timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            settle_window_ns=0,
+        )
+        current.publication._store.bind_order_machine(machine)
+        current.runtime.journal.bind_order_machine(machine)
+        source = NativeLocalStateSource(
+            current.runtime,
+            current.publication,
+            machine,
+            book=RiskBook.LIVE,
+            venue_id=VenueId.BINANCE,
+        )
+        before = current.publication.repository.financial_snapshot()
+
+        async def scenario() -> None:
+            await source.start(config)
+            jobs = source._owned_jobs
+            task = asyncio.current_task()
+            assert jobs is not None
+            assert task is not None
+            deadline = current.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            jobs.start(
+                lambda: source._load_native_cover_census(task, deadline), deadline_ns=deadline
+            )
+            try:
+                digest = await jobs.collect(deadline_ns=deadline)
+                assert type(digest) is str
+                issued = source._cover_restore
+                assert issued is not None
+                assert issued.task is task
+                assert issued.census.covers == ()
+                assert issued.census.associations == ()
+                assert issued.items == ()
+                assert issued.unknown == ()
+                assert issued in source._issued_cover_restores
+                source._financial_frame(issued.root, issued.financial_sha256)
+                if observation == "changed-financial":
+                    unit = await asyncio.to_thread(restored_data, current, current.publication)
+                    result = await asyncio.to_thread(
+                        current.publication.repository.commit_state_events,
+                        unit,
+                    )
+                    assert isinstance(result, StateEventsCommitted)
+                    with pytest.raises(NativeReconHeldError, match="FINANCIAL_PREDECESSOR_CHANGED"):
+                        source._financial_frame(issued.root, issued.financial_sha256)
+                receipt = replace(issued) if observation == "copied-empty" else issued
+                if observation == "copied-empty":
+                    assert receipt not in source._issued_cover_restores
+                model.desk._bind_native_checkpoint(source)
+                async with model.desk._lock(cover.trade.trade_id):
+                    with pytest.raises(NativeReconHeldError, match="ISSUED_CENSUS_REQUIRED"):
+                        model.desk._restore_native_recon_cover(source, cover, receipt)
+                assert model.desk.covers() == ()
+            finally:
+                await source.quiesce()
+
+        asyncio.run(scenario())
+        if observation != "changed-financial":
+            assert current.publication.repository.financial_snapshot() == before
 
 
 def test_memory_checkpoint_data_cannot_authenticate_postcommit_cover_installation() -> None:

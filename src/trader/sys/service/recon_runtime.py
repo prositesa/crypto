@@ -51,6 +51,7 @@ from trader.store.repos.recon_positions import NativeReportedPositions
 from trader.store.repos.recon_runtime import (
     NativeAlgoCheckpoint,
     NativeAlgoPending,
+    NativeLocalCensus,
     NativeProtectionImage,
     NativeProtectionSnapshot,
     NativeQueryFillReception,
@@ -163,6 +164,8 @@ _NATIVE_RECON_STORE_OPERATIONS = (
     NativeReconRepository._protection_snapshots_pending,
     NativeReconRepository._algo_checkpoint_pending,
     NativeReconRepository._algo_pending_owned,
+    NativeReconRepository._trade_associations_pending,
+    NativeReconRepository._query_fill_reception_pending,
 )
 _OWNERSHIP_SNAPSHOT = IntentRepository.ownership_snapshot
 _NATIVE_WRITER_CALL = WriterThread.call
@@ -210,6 +213,24 @@ class _NativeFirstCover:
     binding: TradeBinding
     fills: tuple[VenueFill, ...]
     financial_before: str
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeRestoredCover:
+    desk: ProtectionDesk
+    cover: Cover
+    snapshot: NativeProtectionSnapshot
+
+
+@dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
+class _NativeCoverRestoreBatch:
+    source: NativeLocalStateSource
+    task: asyncio.Task[object]
+    root: _Root
+    financial_sha256: str
+    census: NativeLocalCensus
+    items: tuple[_NativeRestoredCover, ...]
+    unknown: tuple[NativeProtectionSnapshot, ...]
 
 
 @dataclass(frozen=True, slots=True, weakref_slot=True, eq=False)
@@ -439,6 +460,8 @@ class NativeLocalStateSource:
         self._pass_observer: asyncio.Task[object] | None = None
         self._physical_pass: _NativePhysicalPass | None = None
         self._algo_completion: asyncio.Task[str] | None = None
+        self._cover_restore: _NativeCoverRestoreBatch | None = None
+        self._issued_cover_restores: WeakSet[_NativeCoverRestoreBatch] = WeakSet()
         self._native = NativeReconRepository(intents, machine, timeout_ms=self._budget)
         self._reported_positions = NativeReportedPositions(self._writer)
         self._check()
@@ -584,6 +607,10 @@ class NativeLocalStateSource:
                     NativeLocalStateSource._validate_native_algo_commit,
                     NativeLocalStateSource._collect_native_full_physical,
                     NativeLocalStateSource._observe_native_algo_completion,
+                    NativeLocalStateSource._load_native_cover_census,
+                    NativeLocalStateSource._restore_native_covers,
+                    NativeLocalStateSource._validate_native_cover_restore,
+                    NativeLocalStateSource._native_cover_projection,
                 )
             )
         ):
@@ -813,6 +840,7 @@ class NativeLocalStateSource:
             (desk._install_native_recon_algo, desk, ProtectionDesk._install_native_recon_algo),
             (desk._check_native_recon_algo, desk, ProtectionDesk._check_native_recon_algo),
             (desk._retire_native_recon_algo, desk, ProtectionDesk._retire_native_recon_algo),
+            (desk._restore_native_recon_cover, desk, ProtectionDesk._restore_native_recon_cover),
             (engine.submit_system, engine, ExecEngine.submit_system),
         ):
             if not native_method_matches(operation, owner, original):
@@ -1428,6 +1456,259 @@ class NativeLocalStateSource:
             raise NativeReconHeldError("RECON_FIRST_PROTECTION_PREDECESSOR_CHANGED")
         return _NativeFirstCover(desk, binding, fills, before)
 
+    def _load_native_cover_census(self, task: asyncio.Task[object], deadline: int) -> str:
+        """Retain the actual native census and original plan/fill lineage off-loop."""
+        self._check_first_cover_deadline(deadline)
+        root, digest = self._repository._capture_published()
+        census = self._native._local_census_owned(self._book, self._venue, digest)
+        associations = dict(census.associations)
+        items: list[_NativeRestoredCover] = []
+        unknown: list[NativeProtectionSnapshot] = []
+        seen: set[str] = set()
+        for snapshot in census.covers:
+            cover = _COVER_CODEC.validate_json(snapshot.image, strict=True)
+            trade = cover.trade
+            desk = self._desks.get(trade.scope)
+            if (
+                _cover_bytes(cover) != snapshot.image
+                or snapshot.trade_id != trade.trade_id
+                or snapshot.intent_id != cover.binding.intent_id
+                or associations.get(snapshot.intent_id) != snapshot.trade_id
+                or snapshot.trade_id in seen
+                or (trade.scope.book, trade.scope.venue_id) != (self._book, self._venue)
+                or desk is None
+                or cover.binding.trade.trade_id != trade.trade_id
+                or cover.binding.trade.scope != trade.scope
+                or cover.binding.trade.key != trade.key
+                or cover.binding.trade.family is not trade.family
+                or cover.deadline_mono_ns != trade.protection_deadline_mono_ns
+                or type(trade.first_fill_mono_ns) is not int
+                or type(cover.deadline_mono_ns) is not int
+                or trade.first_fill_mono_ns < 0
+                or cover.deadline_mono_ns <= trade.first_fill_mono_ns
+                or not trade.entry_client_ids
+            ):
+                raise NativeReconHeldError("RECON_NATIVE_RESTORE_IMAGE_CHANGED")
+            seen.add(snapshot.trade_id)
+            self._check_desk(bound=True, desk=desk)
+            if snapshot.boot_id != self._boot_id:
+                unknown.append(snapshot)
+                continue  # Historical monotonic values never enter the current boot.
+            self._check_original_protection_plan(cover)
+            dispatches = tuple(
+                DispatchRecord.from_body(loads_strict(row.record_json.encode("ascii")))
+                for row in census.inventory.ownership.dispatches
+                if row.intent_id == snapshot.intent_id
+                and row.client_id in trade.entry_client_ids
+                and row.purpose == DispatchPurpose.PRIMARY.value
+            )
+            if len(dispatches) != 1:
+                raise NativeReconHeldError("RECON_NATIVE_RESTORE_DISPATCH_REQUIRED")
+            received = self._native._fill_observation_owned(dispatches[0].key, digest)
+            actual_fills = tuple(
+                VenueFill(
+                    scope=VenueScope(book=row.book, venue_id=row.venue_id, segment=row.venue),
+                    key=InstrumentKey(row.venue, row.symbol),
+                    trade_id=row.trade_id,
+                    order_id=row.order_id,
+                    client_id=row.client_id,
+                    side=Side(row.side),
+                    quantity=row.qty,
+                    price=row.price,
+                    commission=row.commission,
+                    commission_asset=row.commission_asset,
+                    realized_pnl=row.realized_pnl,
+                    event_time_ms=row.event_time_ms,
+                    ownership=Ownership(row.ownership),
+                )
+                for row in received.fills
+            )
+            if (
+                sorted(cover.fills, key=lambda fill: (fill.order_id, fill.trade_id))
+                != sorted(actual_fills, key=lambda fill: (fill.order_id, fill.trade_id))
+                or not {(fill.order_id, fill.trade_id) for fill in actual_fills}
+                <= set(trade.fill_ids)
+                or received.first_received_mono_ns != trade.first_fill_mono_ns
+            ):
+                raise NativeReconHeldError("RECON_NATIVE_RESTORE_FILLS_CHANGED")
+            reductions = tuple(
+                fill
+                for fill in census.inventory.fills
+                if (fill.order_id, fill.trade_id) in set(trade.fill_ids)
+                and fill.book is trade.scope.book
+                and fill.venue_id is trade.scope.venue_id
+                and fill.venue is trade.key.segment
+                and fill.symbol == trade.key.symbol
+                and fill.side != trade.entry_side.value
+                and fill.ownership == Ownership.OWN.value
+            )
+            if (
+                set(trade.fill_ids)
+                != {(fill.order_id, fill.trade_id) for fill in (*received.fills, *reductions)}
+                or sum((fill.qty for fill in reductions), Decimal(0)) != trade.reduced_quantity
+            ):
+                raise NativeReconHeldError("RECON_NATIVE_RESTORE_REDUCTIONS_CHANGED")
+            for algo in (*cover.retired, *((cover.algo,) if cover.algo is not None else ())):
+                if (
+                    (algo.scope, algo.key, algo.family) != (trade.scope, trade.key, trade.family)
+                    or algo.entry_client_id not in trade.entry_client_ids
+                    or algo.request.dispatch_key.intent_id != snapshot.intent_id
+                ):
+                    raise NativeReconHeldError("RECON_NATIVE_RESTORE_ALGO_CHANGED")
+            if received.first_reception_boot_id != self._boot_id:
+                unknown.append(snapshot)
+                continue
+            # A cover or machine boot cannot donate a boot to the first fill.
+            # Historical STREAM notes remain boot=None and therefore unknown.
+            # No age-dependent Desk transition can run from that old monotonic
+            # value merely because a later cover checkpoint used this boot.
+            items.append(_NativeRestoredCover(desk, cover, snapshot))
+        self._check_first_cover_deadline(deadline)
+        self._financial_frame(root, digest)
+        # A second actual census refuses an intervening Writer mutation during
+        # original decision/fill verification; no database lock spans that I/O.
+        if self._native._local_census_owned(self._book, self._venue, digest) != census:
+            raise NativeReconHeldError("RECON_NATIVE_RESTORE_CENSUS_CHANGED")
+        batch = _NativeCoverRestoreBatch(
+            self, task, root, digest, census, tuple(items), tuple(unknown)
+        )
+        with self._lock:
+            self._cover_restore = batch
+            self._issued_cover_restores.add(batch)
+        return sha256(b"".join(item.snapshot.image for item in batch.items)).hexdigest()
+
+    def _validate_native_cover_restore(
+        self, desk: ProtectionDesk, cover: Cover, receipt: object
+    ) -> None:
+        """Authenticate only this Source's issued original census on its pass task.
+
+        Called while the actual sorted Desk locks are held. No I/O or await is
+        permitted in validation or installation; readiness is never conferred.
+        """
+        batch = self._cover_restore
+        if (
+            type(receipt) is not _NativeCoverRestoreBatch
+            or batch is not receipt
+            or batch not in self._issued_cover_restores
+            or batch.source is not self
+            or batch.task is not asyncio.current_task()
+            or self._pass_observer is not batch.task
+            or batch.unknown
+            or self._execution is None
+            or get_ident() != self._execution._loop_thread
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_ISSUED_CENSUS_REQUIRED")
+        self._financial_frame(batch.root, batch.financial_sha256)
+        self._check_desk(bound=True, desk=desk)
+        selected = tuple(item for item in batch.items if item.desk is desk and item.cover is cover)
+        lock = desk._locks.get(cover.trade.trade_id)
+        if (
+            len(selected) != 1
+            or _cover_bytes(cover) != selected[0].snapshot.image
+            or selected[0].snapshot.boot_id != self._boot_id
+            or lock is None
+            or not lock.locked()
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_RESTORE_CUSTODY_CHANGED")
+
+    async def _restore_native_covers(self, *, deadline: int) -> None:  # noqa: C901, PLR0912 -- Validate the complete issued batch before any installation.
+        """Validate the entire retained batch before installing any missing cover."""
+        if not self._desks:
+            return
+        task = asyncio.current_task()
+        jobs, lock = self._jobs, self._job_lock
+        if task is None or task is not self._pass_observer or jobs is None or lock is None:
+            raise NativeReconHeldError("RECON_NATIVE_RESTORE_PASS_REQUIRED")
+        acquired: list[asyncio.Lock] = []
+        try:
+            remaining = deadline - self._sample_now()
+            if remaining <= 0:
+                raise TimeoutError("RECON_NATIVE_RESTORE_DEADLINE_EXPIRED")  # noqa: TRY301 -- Every observer failure retains actual debt.
+            async with asyncio.timeout(remaining / 1_000_000_000), lock:
+                jobs.start(
+                    partial(self._load_native_cover_census, task, deadline), deadline_ns=deadline
+                )
+                digest = await jobs.collect(deadline_ns=deadline)
+                batch = self._cover_restore
+                if (
+                    batch is None
+                    or batch.task is not task
+                    or batch not in self._issued_cover_restores
+                    or digest
+                    != sha256(b"".join(item.snapshot.image for item in batch.items)).hexdigest()
+                    or batch.unknown
+                ):
+                    raise NativeReconHeldError("RECON_NATIVE_RESTORE_UNKNOWN_OBLIGATION")  # noqa: TRY301 -- Unknown original boot never permits a partial restore.
+                for item in sorted(
+                    batch.items,
+                    key=lambda row: (row.cover.trade.scope.segment.value, row.cover.trade.trade_id),
+                ):
+                    current_lock = item.desk._lock(item.cover.trade.trade_id)
+                    await current_lock.acquire()
+                    acquired.append(current_lock)
+                self._check()
+                self._check_first_cover_deadline(deadline)
+                if self._execution is not None:
+                    self._execution.check_local_idle()
+                expected = {
+                    (item.cover.trade.scope, item.cover.trade.trade_id) for item in batch.items
+                }
+                existing_ids = {
+                    (scope, cover.trade.trade_id)
+                    for scope, desk in self._owned_desks
+                    for cover in desk.covers()
+                }
+                if not existing_ids <= expected:
+                    raise NativeReconHeldError("RECON_NATIVE_RESTORE_EXTRA_COVER")  # noqa: TRY301 -- An unpersisted actual Cover cannot disappear from a claimed complete census.
+                for item in batch.items:
+                    self._validate_native_cover_restore(item.desk, item.cover, batch)
+                    existing = item.desk._covers.get(item.cover.trade.trade_id)
+                    if existing is not None and _cover_bytes(existing) != item.snapshot.image:
+                        raise NativeReconHeldError("RECON_NATIVE_RESTORE_EXISTING_CHANGED")  # noqa: TRY301 -- Validate every image before the first loop mutation.
+                # No await/I/O between complete validation and all installations.
+                for item in batch.items:
+                    if item.cover.trade.trade_id not in item.desk._covers:
+                        item.desk._restore_native_recon_cover(self, item.cover, batch)
+        except BaseException:
+            self._observation_failed = True
+            raise
+        finally:
+            for current_lock in reversed(acquired):
+                current_lock.release()
+
+    def _native_cover_projection(
+        self, census: NativeLocalCensus
+    ) -> tuple[tuple[TradeRecord, ...], tuple[AlgoRecord, ...]]:
+        """Project only actual bound Desk images identical to the current census."""
+        trades: list[TradeRecord] = []
+        algos: list[AlgoRecord] = []
+        actual_ids = {
+            cover.trade.trade_id for _scope, desk in self._owned_desks for cover in desk.covers()
+        }
+        if actual_ids != {snapshot.trade_id for snapshot in census.covers}:
+            raise NativeReconHeldError("RECON_NATIVE_COVER_CENSUS_INCOMPLETE")
+        for snapshot in census.covers:
+            copied = _COVER_CODEC.validate_json(snapshot.image, strict=True)
+            desk = self._desks.get(copied.trade.scope)
+            actual = None if desk is None else desk._covers.get(snapshot.trade_id)
+            if (
+                desk is None
+                or actual is None
+                or snapshot.boot_id != self._boot_id
+                or _cover_bytes(actual) != snapshot.image
+                or dict(census.associations).get(snapshot.intent_id) != snapshot.trade_id
+            ):
+                raise NativeReconHeldError("RECON_NATIVE_RESTORED_PROJECTION_REQUIRED")
+            self._check_desk(bound=True, desk=desk)
+            trades.append(actual.trade)
+            algos.extend(actual.retired)
+            if actual.algo is not None:
+                algos.append(actual.algo)
+        identities = [(algo.scope, algo.client_id) for algo in algos]
+        if len(set(identities)) != len(identities):
+            raise NativeReconHeldError("RECON_NATIVE_RESTORE_ALGO_REPEATED")
+        return tuple(trades), tuple(algos)
+
     def _prepare_first_cover_batch(self, staged: list[_NativeFirstCover], deadline: int) -> str:
         self._check()
         if self._sample_now() >= deadline:
@@ -1746,6 +2027,7 @@ class NativeLocalStateSource:
         deadline = self._checkpoint_deadline()
         if self._execution is not None:
             self._execution.check_local_idle()
+        await self._restore_native_covers(deadline=deadline)
         await self._protect_native_fills(deadline=deadline)
         jobs, lock = self._jobs, self._job_lock
         if jobs is None or lock is None:
@@ -1847,13 +2129,15 @@ class NativeLocalStateSource:
             raise NativeReconHeldError("RECON_ORIGINAL_NATIVE_CLOCK_CUT_REQUIRED")
         self._captured_clock_cut = sample
 
-    def _read_local_state(self, *, owned: bool) -> ReconLocalState:
+    def _read_local_state(self, *, owned: bool) -> ReconLocalState:  # noqa: PLR0915 -- Preserve the original complete native read and consume actual bound cover projections.
         self._check()  # Refuse sticky observer debt before waiting on its worker lock.
         with self._lock, self._repository._publication:
             self._check()
             root = self._repository._root
             covers: tuple[NativeProtectionSnapshot, ...] = ()
             algo_pending: tuple[NativeAlgoPending, ...] = ()
+            cover_trades: tuple[TradeRecord, ...] = ()
+            cover_algos: tuple[AlgoRecord, ...] = ()
             if owned:
                 census = self._native._local_census_owned(
                     self._book, self._venue, self._repository._digest
@@ -1861,6 +2145,7 @@ class NativeLocalStateSource:
                 inventory, checkpoint = census.inventory, census.checkpoint
                 covers = census.covers
                 algo_pending = census.algo_pending
+                cover_trades, cover_algos = self._native_cover_projection(census)
             else:
                 inventory = self._native.inventory(
                     self._book, self._venue, self._repository._digest
@@ -1884,16 +2169,40 @@ class NativeLocalStateSource:
             )
             if checkpoint is None:
                 if (
-                    trades
-                    or conditional
+                    {row.trade_id for row in trades} - {trade.trade_id for trade in cover_trades}
+                    or {row.client_id for row in conditional}
+                    - {algo.client_id for algo in cover_algos}
                     or inventory.quarantines
-                    or any(order.cumulative_quantity > 0 for order in inventory.orders)
+                    or any(
+                        order.cumulative_quantity > 0
+                        and order.client_id
+                        not in {
+                            client for trade in cover_trades for client in trade.entry_client_ids
+                        }
+                        for order in inventory.orders
+                    )
                 ):
                     raise NativeReconHeldError("RECON_COMPLETE_EXECUTION_HISTORY_REQUIRED")
                 checkpoint = ReconLocalState(
                     book=self._book,
                     venue_id=self._venue,
                     ntc=(RiskCode.RECONCILIATION_PENDING,),
+                )
+            if cover_trades or cover_algos:
+                native_trades = {trade.trade_id: trade for trade in checkpoint.trades}
+                native_trades.update((trade.trade_id, trade) for trade in cover_trades)
+                native_algos = {(algo.scope, algo.client_id): algo for algo in checkpoint.algos}
+                native_algos.update(((algo.scope, algo.client_id), algo) for algo in cover_algos)
+                checkpoint = replace(
+                    checkpoint,
+                    trades=tuple(native_trades[key] for key in sorted(native_trades)),
+                    algos=tuple(
+                        native_algos[key]
+                        for key in sorted(
+                            native_algos,
+                            key=lambda value: (value[0].segment.value, value[1]),
+                        )
+                    ),
                 )
             if not {row.trade_id for row in trades} <= {row.trade_id for row in checkpoint.trades}:
                 raise NativeReconHeldError("RECON_TRADE_HISTORY_CHANGED")

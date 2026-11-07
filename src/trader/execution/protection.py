@@ -630,6 +630,13 @@ class _AdjustmentCheckpointOwner(Protocol):
 
 
 @runtime_checkable
+class _NativeReconCoverRestoreOwner(Protocol):
+    def _validate_native_cover_restore(
+        self, desk: "ProtectionDesk", cover: Cover, receipt: object
+    ) -> None: ...
+
+
+@runtime_checkable
 class _NativeReconAlgoCheckpointOwner(Protocol):
     def _validate_native_algo_commit(
         self, desk: "ProtectionDesk", prepared: "_NativeReconAlgoPreparation", receipt: object
@@ -684,6 +691,28 @@ class ProtectionDesk:
         self._checkpoint_owner: ProtectionCheckpointOwner | None = None
         self._checkpoint_failed = False
         self._native_recon_prepared: dict[str, _NativeReconAlgoPreparation] = {}
+
+    def _restore_native_recon_cover(
+        self, owner: ProtectionCheckpointOwner, cover: Cover, receipt: object
+    ) -> None:
+        """Install only under the actual Source's issued census and held trade lock.
+
+        No read, checkpoint, dispatch, timing renewal or readiness grant occurs
+        here. The Source validates the complete batch before its first install.
+        """
+        identity = cover.trade.trade_id
+        lock = self._locks.get(identity)
+        if (
+            owner is not self._checkpoint_owner
+            or not isinstance(owner, _NativeReconCoverRestoreOwner)
+            or self._checkpoint_failed
+            or identity in self._covers
+            or lock is None
+            or not lock.locked()
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_RESTORE_OWNER_REQUIRED")
+        owner._validate_native_cover_restore(self, cover, receipt)  # noqa: SLF001 -- Actual bound Source authenticates its own issued census, not caller DATA.
+        self._covers[identity] = cover
 
     async def _prepare_native_recon_algo(
         self,

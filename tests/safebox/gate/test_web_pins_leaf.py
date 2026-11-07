@@ -436,22 +436,62 @@ def test_the_decoder_keeps_the_fields_and_yields_every_0_3_ms() -> None:
     assert len(pauses) >= 100  # one yield per <= 0.3 ms of (virtual) decoding
 
 
+class RunQueueWait:
+    """How long this thread has waited on a run queue (Linux schedstat field 2, run_delay, ns):
+    ready to run but kept off the CPU by the OS, so no decoding happens in that time. It reads 0
+    where the kernel does not report it (another OS, no CONFIG_SCHED_INFO): nothing is then
+    taken off a wall interval."""
+
+    def __init__(self) -> None:
+        try:
+            self._fd = os.open("/proc/thread-self/schedstat", os.O_RDONLY)
+        except OSError:
+            self._fd = -1
+
+    def _read(self) -> int:
+        return int(os.pread(self._fd, 128, 0).split()[1]) if self._fd >= 0 else 0
+
+    def stamp(self) -> tuple[int, int]:
+        """(monotonic ns, run-queue wait ns) with no wait between the two: a wait that ends
+        while the clock is read changes the counter around it, and the pair is read again."""
+        while True:
+            before = self._read()
+            now = CLOCK.monotonic_ns()
+            if self._read() == before:
+                return now, before
+
+    def close(self) -> None:
+        if self._fd >= 0:
+            os.close(self._fd)
+
+
 @pytest.mark.usefixtures("earlier_garbage_collected")
 def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load() -> None:
+    """A hold is the wall time between two yields less the run-queue wait inside it (TRAIN6D
+    leg B, a loaded laptop: one 9.1 ms interval among 0.3 ms ones was the OS preempting the
+    thread, not decoding). Everything else counts: the CPU work, and a wait made with the GIL
+    held, sleeping, blocked or faulting."""
     data = bench.exchange_info_document()
+    waits = RunQueueWait()
     held: list[int] = []
-    last = [CLOCK.monotonic_ns()]
+    queued: list[int] = []
+    last = [waits.stamp()]
 
     def pause() -> None:
-        now = CLOCK.monotonic_ns()
-        held.append(now - last[0])
-        last[0] = now
+        now, waited = waits.stamp()
+        queued.append(waited - last[0][1])
+        held.append(now - last[0][0] - queued[-1])
+        last[0] = (now, waited)
 
-    decoder.decode_array(data, ("symbols",), frozenset({"symbol"}), pause=pause, reload=True)
+    try:
+        decoder.decode_array(data, ("symbols",), frozenset({"symbol"}), pause=pause, reload=True)
+    finally:
+        waits.close()
     assert len(held) > 10, "the decoder never yielded"
     # The first interval holds the plan's gc.collect before a reload; every later one is
     # pure decoding between two yields: each GIL hold stays bounded (PC2-12).
-    assert max(held[1:]) < 5_000_000
+    longest = max(range(1, len(held)), key=held.__getitem__)
+    assert held[longest] < 5_000_000, (held[longest], queued[longest])
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="sbox runs on Linux; the yield waits there")

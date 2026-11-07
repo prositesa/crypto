@@ -345,6 +345,9 @@ they stay where Claude Code keeps them and on claude.ai.
   never waits on the database or other I/O, and a test proves STOP at the final publication boundary with the actual
   owners, not stand-ins.
   (41) Before calling a fixture from an async test/helper, trace its real helper calls for asyncio.run. Create such a fixture synchronously before entering the running loop and pass its actual objects into the coroutine; never nest asyncio.run, replace the real owner with a mock, or count a setup error as a product failure. Run the cheap async-fixture AST check against the actual task source before native execution.
+  (43) Before deriving a new fixture record identity from a real record, inspect the original bound-identity
+  validators. Never retain another record's opaque venue or child ID. Keep the declared query's ID and
+  exchange timestamp coherent with the original record before execution; a fixture mismatch is not a product failure.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

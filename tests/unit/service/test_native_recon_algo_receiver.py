@@ -42,6 +42,7 @@ from trader.sys.service.oms_publication import NativeOmsPublication
 from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import OrderStatus
+from trader_domain.exec_ids import BookLetter, ClientIdRole, client_id
 from trader_domain.exec_machine import AlgoEvidence, EvidenceSource, apply_algo_evidence
 from trader_domain.risk_intent import RiskBook
 
@@ -92,11 +93,22 @@ async def _case(
 
 def _other_algo_record(before: AlgoRecord, ordinal: int = 0) -> AlgoRecord:
     """Different declared original identity DATA, never an opaque child or CID grant."""
-    suffix = [value for value in "0123456789" if value != before.client_id[-1]][ordinal]
-    request = type(before.request).model_validate(
-        {**vars(before.request), "client_id": before.client_id[:-1] + suffix}, strict=True
+    if before.child_order_id is not None:
+        raise ValueError("FIXTURE_DIFFERENT_PARENT_REQUIRES_ITS_OWN_CHILD_EVIDENCE")
+    dispatch = replace(
+        before.request.dispatch_key, attempt=before.request.dispatch_key.attempt + ordinal + 1
     )
-    return replace(before, request=request)
+    identity = client_id(
+        dispatch,
+        ClientIdRole(before.client_id[:3]),
+        BookLetter(before.client_id[3]),
+        before.scope.segment,
+        dispatch.attempt,
+    )
+    request = type(before.request).model_validate(
+        {**vars(before.request), "dispatch_key": dispatch, "client_id": identity}, strict=True
+    )
+    return replace(before, request=request, algo_id=None)
 
 
 def test_original_desk_stages_same_reducer_tuple_without_mutating_complete_cover() -> None:
@@ -687,7 +699,7 @@ async def _group_case(
     rig, owner, cover, first = await _case(original)
     # The declared different parent client has no donated opaque algo ID.
     # Its original query resolves that nullable ID through the existing reducer.
-    second = replace(_other_algo_record(first[0]), algo_id=None)
+    second = _other_algo_record(first[0])
     evidence = algo_data.observation(second, update_ms=second.last_exchange_ms)
     after, effects = apply_algo_evidence(second, evidence)
     second_selection = (second, after, evidence, effects)

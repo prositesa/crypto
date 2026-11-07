@@ -60,6 +60,7 @@ from trader_domain.risk_ceilings import (
 from trader_domain.risk_inputs import NativePaperRecheckData, NativePaperSourceV2, RiskInputs
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_records import plain_object
 from trader_domain.risk_reservations import (
     ReservationLedger,
     empty_ledger,
@@ -181,7 +182,7 @@ def test_coincident_roots_replay_original_entry_and_cash_math_without_revaluatio
     inputs = original_case[1].model_copy(
         update={"native_paper": source, "accounts": projection.accounts}
     )
-    inputs = RiskInputs.model_validate_json(inputs.model_dump_json(), strict=True)
+    inputs = RiskInputs.model_validate_json(canonical_bytes(plain_object(inputs)), strict=True)
     policy = replace(original_case[5], guard=native_paper_guard_facts(source, None))
     combined_case = (*original_case[:1], inputs, *original_case[2:5], policy)
     original = native_context(original_case)

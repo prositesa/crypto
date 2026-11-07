@@ -730,7 +730,19 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
                     encoded = await asyncio.to_thread(
                         current.records._machine._plan_origin_owned, current.key
                     )
-                    assert encoded is not None
+                    # Enum-only refusal context; never dump financial/authority values.
+                    latest = actual_intake.latest(intent)
+                    verdict = (
+                        None if latest is None or latest.answer is None else latest.answer.verdict
+                    )
+                    assert encoded is not None, (
+                        report.status.value,
+                        None if report.code is None else report.code.value,
+                        None if verdict is None else verdict.decision.value,
+                        ()
+                        if verdict is None
+                        else tuple(code.value for code in verdict.reason_codes),
+                    )
                     payload = loads_strict(encoded)
                     assert isinstance(payload, dict)
                     assert payload["format"] == "trader.native-plan-origin.v1"

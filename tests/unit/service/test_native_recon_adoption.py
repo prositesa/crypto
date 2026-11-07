@@ -1677,3 +1677,73 @@ def test_native_pass_retains_account_predecessor_before_remote_read_awaits(
         asyncio.run(scenario())
         assert db_state(current) == before
         assert current.risk.durable.repository.financial_snapshot() == financial
+
+
+def test_native_source_refuses_replaced_projection_preparation_before_callback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with machine_rig(tmp_path) as current:
+        source = NativeLocalStateSource(
+            current.risk.runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        invoked: list[None] = []
+
+        def donated_preparation(*_args: object) -> None:
+            invoked.append(None)
+
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(source, "_prepare_native_projection", donated_preparation)
+                with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_BINDING_CHANGED"):
+                    source.local_state()
+            assert invoked == []
+            assert source.local_state().orders == (current.initial,)
+            assert db_state(current) == before
+        finally:
+            source.close()
+
+
+def test_native_projection_capture_refuses_missing_actual_projection_without_conversion(
+    tmp_path: Path,
+) -> None:
+    """Complete-looking DATA does not replace an actual bound projection owner."""
+    with machine_rig(tmp_path) as current:
+        source = NativeLocalStateSource(
+            current.risk.runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        local = source.local_state()
+
+        async def scenario() -> None:
+            clock = current.risk.runtime.clock
+            read = ReadSet(
+                book=local.book,
+                venue_id=local.venue_id,
+                boot_id=current.machine.boot_id,
+                started_mono_ns=clock.monotonic_ns(),
+                observed_mono_ns=clock.monotonic_ns(),
+                as_of_utc_ns=clock.now_utc_ns(),
+                full=True,
+                sbox_sent_cids=frozenset(),
+                segments=(),
+            )
+            with pytest.raises(
+                NativeReconHeldError, match="RECON_ACTUAL_NATIVE_PROJECTION_REQUIRED"
+            ):
+                source._prepare_native_projection(read, local, compare(local, read))
+            assert source._captured_pass is None
+
+        try:
+            asyncio.run(scenario())
+            assert db_state(current) == before
+        finally:
+            source.close()

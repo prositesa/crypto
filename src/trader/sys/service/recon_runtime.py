@@ -64,12 +64,15 @@ from trader_domain.exec_machine import (
 )
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.recon_model import (
+    AccountProjection,
+    AccountProjectionFacts,
     ClientBinding,
     Quarantine,
     ReadSet,
     ReconLocalState,
     ReconVerdicts,
     ReportIdentity,
+    build_account_state,
 )
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
@@ -209,6 +212,18 @@ class _NativeCapturedPass:
     targets: frozenset[InstrumentKey]
     account: object
     retained_account: object
+    projection: _NativeProjectionCapture | None
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeProjectionCapture:
+    """Strong once-only conversion DATA, never an account/adoption permission."""
+
+    owner: object
+    opaque: object
+    facts: AccountProjectionFacts
+    positions: tuple[VenuePosition, ...]
+    account: AccountProjection
 
 
 class NativeLocalStateSource:
@@ -362,6 +377,11 @@ class NativeLocalStateSource:
                 self.capture_pass, self, NativeLocalStateSource.capture_pass
             )
             or not native_method_matches(self.retire_pass, self, NativeLocalStateSource.retire_pass)
+            or not native_method_matches(
+                self._prepare_native_projection,
+                self,
+                NativeLocalStateSource._prepare_native_projection,
+            )
             or self._writer.clock is not self._clock
             or self._store._core is not self._writer
             or type(self._store.journal_timeout_ms) is not int
@@ -1573,6 +1593,9 @@ class NativeLocalStateSource:
         state, compared = recon._judge(base, read, full=read.full)
         if state != judged_local or compared != verdicts:
             raise NativeReconHeldError("RECON_ORIGINAL_PASS_COMPARISON_CHANGED")
+        projection = None
+        if read.full:
+            projection = self._prepare_native_projection(read, state, compared)
         self._captured_pass = _NativeCapturedPass(
             self,
             observation,
@@ -1582,7 +1605,50 @@ class NativeLocalStateSource:
             targets,
             observation.account,
             observation.retained_account,
+            projection,
         )
+
+    def _prepare_native_projection(
+        self, read: ReadSet, local: ReconLocalState, verdicts: ReconVerdicts
+    ) -> _NativeProjectionCapture:
+        # Actual intra-Sys type import after RuntimeInputs initialization; no
+        # Protocol/name facade or donated projection can issue this receipt.
+        from trader.sys.service.runtime_inputs import (  # noqa: PLC0415
+            NativeBinanceProjection,
+            _NativeProjectionResult,
+        )
+
+        recon, task = self._recon, asyncio.current_task()
+        projection = None if recon is None else recon._projection
+        if type(projection) is not NativeBinanceProjection or recon is None or task is None:
+            raise NativeReconHeldError("RECON_ACTUAL_NATIVE_PROJECTION_REQUIRED")
+        for operation, original in (
+            (projection.prepare_native, NativeBinanceProjection.prepare_native),
+            (projection.retained_facts, NativeBinanceProjection.retained_facts),
+            (projection.facts, NativeBinanceProjection.facts),
+        ):
+            if not native_method_matches(operation, projection, original):
+                raise NativeReconHeldError("RECON_NATIVE_PROJECTION_OPERATION_CHANGED")
+        opaque = projection.prepare_native(read, self)
+        if (
+            type(opaque) is not _NativeProjectionResult
+            or opaque not in projection._native_results
+            or opaque.owner is not projection
+            or opaque.read is not read
+            or opaque.task is not task
+            or opaque.source is not self
+            or opaque.store is not self._store
+            or opaque.financial is not self._financial
+            or opaque.clock is not self._clock
+            or type(opaque.facts) is not AccountProjectionFacts
+            or type(opaque.positions) is not tuple
+            or any(type(row) is not VenuePosition for row in opaque.positions)
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_PROJECTION_RESULT_CHANGED")
+        account = build_account_state(local, read, opaque.facts, verdicts, policy=recon._policy)
+        # Conversion is once-only. The physical publication must strongly keep
+        # this same opaque object and facts until its commit actually retires.
+        return _NativeProjectionCapture(projection, opaque, opaque.facts, opaque.positions, account)
 
     def retire_pass(self) -> None:
         """Retire only this task's logical references, never physical work or debt."""

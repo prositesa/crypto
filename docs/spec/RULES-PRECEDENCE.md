@@ -109,3 +109,7 @@ COMPONENT-PHASE-EXIT-20261108 in readme-answers requires closing all allocated p
 ## User amendment: official React+TypeScript full portal (2026-11-08)
 
 PORTAL-REACT-TS-20261108 in readme-answers formally adopts React+TypeScript for full P17 as static router-served browser assets. It supersedes previous candidate-only/plain-JS/textContent-only full-portal implementation wording and permits necessary pinned build-time dependencies/static packaging. P18 security,P19 recovery,P20 release/deploy qualify the change. Earlier B11/L12 stays until accepted migration;5/6 unchanged. Original backend/API/SafeBox/HUMAN/no-tools/secret isolation/CSP/local-hosting/full-gate rules prevail. No runtime Node/Electron/SSR service, CDN/external hosting, arbitrary download or extra financial authority is approved.
+
+## User reaffirmation: preserve selected portal design (2026-11-08)
+
+PORTAL-DESIGN-CONTINUITY-20261108 in readme-answers binds PORTAL-REACT-TS-20261108 to the existing "Portal look, replaced (2026-10-15)"/LX PORTAL STYLE AMENDMENT2 design: light warm off-white/white cards, Arabic-first navigation, summary/limit rings/activity/provider tiles, original safety colors. React adoption does not authorize a redesign or imported template identity. Retain visual parity at P17 migration acceptance; earlier dark reference is optional only. Runtime/security/financial contracts and5/6 remain unchanged.

@@ -78,6 +78,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from trader.config.settings import Settings
+    from trader.execution.engine import PlanInputs
     from trader.store.connection import WriterConnection
     from trader.sys.service.oms_runtime import OmsRuntime
     from trader_domain.clock import Clock
@@ -104,6 +105,7 @@ async def compose_records(
     boot_id: str | None = None,
     gate_factory: Callable[[Clock], SignedVenueClient] | None = None,
     evaluate: bool = True,
+    plans: PlanInputs | None = None,
 ) -> AsyncIterator[RecordsRig]:
     actual_boot = read_boot_id() if boot_id is None else boot_id
     intent = risk.world.intents[0]
@@ -146,7 +148,7 @@ async def compose_records(
                 writes=face,
                 rows=WRITE_TABLE,
                 admission=admission,
-                plans=NativePlans(risk),
+                plans=NativePlans(risk) if plans is None else plans,
                 uncertainty=Uncertainty(),
                 orders=source,
                 oms=native._oms,
@@ -575,5 +577,151 @@ def test_plan_origin_metadata_commits_or_rolls_back_with_actual_native_tx1(  # n
                     assert (await asyncio.to_thread(snapshot, current)).stage == "CREATED"
                 assert machine._plan_origin is None
                 assert machine._primary is None
+
+        asyncio.run(run())
+
+
+def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_reference(  # noqa: PLR0915 -- Keep actual producer, native TX1 and complete owner retirement in one witness.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Real restored producers/Store with public scripted market and Guard DATA.
+
+    This is no Root registry, native SafeBox Guard, LIVE permission or default
+    RuntimeInputs readiness proof. The original Risk/Engine/admission/TX1 run.
+    """
+    from tests.unit.marketdata.support import mark_event, receipt_at, tick, top_event  # noqa: PLC0415
+    from tests.unit.risk.fakes import StaticGuard, StaticLeverage  # noqa: PLC0415
+    from tests.unit.risk.test_collector import _terms  # noqa: PLC0415
+    from tests.unit.service.test_binance_capabilities import _native_parts, _publish_data  # noqa: PLC0415
+    from trader.marketdata.state import SourceClass  # noqa: PLC0415
+    from trader.risk.inputs import GuardSources  # noqa: PLC0415
+    from trader.sys.service.runtime_inputs import NativeMarketPlans  # noqa: PLC0415
+    from trader.sys.service.sbox_channel import NativeImageRegistry  # noqa: PLC0415
+    from trader_domain.exec_plan import PlanFacts  # noqa: PLC0415
+    from trader_domain.guard_wire import GuardFacts  # noqa: PLC0415
+    from trader_domain.risk_verdict import ApprovedOrderIntent  # noqa: PLC0415
+    from trader_domain.venues import InstrumentKey  # noqa: PLC0415
+
+    _publish_data(monkeypatch)  # DATA file seam, explicitly not Root source custody.
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with native_machine_risk(directory, requested_leverage=1) as original:
+        clock = original.runtime.clock
+        assert type(clock) is ManualClock
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+
+        async def run() -> None:
+            async with _native_parts(tmp_path / "market", original) as (capabilities, _clock):
+                bundle, source, hub = (
+                    capabilities._bundle,
+                    capabilities._source,
+                    capabilities._hub,
+                )
+                financial = bundle.financial
+                assert type(financial) is DurableRiskPublication
+                actual = HandoffRig(
+                    original.runtime,
+                    financial,
+                    RiskEngine(
+                        bundle.repository,
+                        HandoffSource(original.world, bundle.repository),
+                        release_sha256=RELEASE,
+                    ),
+                    original.world,
+                )
+                intent = actual.world.intents[0]
+                market = next(
+                    row
+                    for row in actual.world.inputs.markets
+                    if row.key == InstrumentKey(intent.venue, intent.symbol)
+                )
+                assert market.mark is not None
+                assert market.liquidity.top is not None
+                original_reference = market.mark.mark_price
+                event_ms = clock.now_utc_ns() // 1_000_000
+                hub._store.apply_book_top(
+                    top_event(
+                        symbol=intent.symbol,
+                        event_ms=event_ms,
+                        bid=str(market.liquidity.top.best_bid),
+                        ask=str(market.liquidity.top.best_ask),
+                    ),
+                    receipt_at(clock),
+                    source_class=SourceClass.REALTIME,
+                    connection="fstream/public",
+                )
+                hub._store.apply_mark(
+                    mark_event(
+                        tick(symbol=intent.symbol, event_ms=event_ms, mark=original_reference)
+                    ),
+                    receipt_at(clock),
+                    connection="fstream/market",
+                )
+                policy = actual.world.policy_of(intent)
+                assert policy.ceiling is not None
+                assert type(policy.guard) is GuardFacts
+                assert policy.guard_leverage is not None
+                guard_data = StaticGuard(view=policy.ceiling, snapshot=policy.guard)
+                registry_source = capabilities._registry.source
+                assert type(registry_source) is NativeImageRegistry
+                settings = registry_source._settings
+                plans = NativeMarketPlans(
+                    settings,
+                    bundle,
+                    source,
+                    hub,
+                    scope=capabilities._scope,
+                    capabilities=capabilities,
+                    guards=GuardSources(
+                        live_ceilings=guard_data,
+                        live_facts=guard_data,
+                        live_leverage=StaticLeverage(
+                            {policy.guard_leverage.key: policy.guard_leverage}
+                        ),
+                    ),
+                    terms=_terms(policy),
+                )
+                async with compose_records(settings, actual, plans=plans) as current:
+                    assert current.engine._plans is plans
+                    assert current.records._financial is bundle.financial
+                    report = await current.engine.submit(intent, deadline_ns=DEADLINE)
+                    assert report.intent_id == intent.intent_id
+                    encoded = await asyncio.to_thread(
+                        current.records._machine._plan_origin_owned, current.key
+                    )
+                    assert encoded is not None
+                    payload = loads_strict(encoded)
+                    assert isinstance(payload, dict)
+                    assert payload["format"] == "trader.native-plan-origin.v1"
+                    facts = TypeAdapter(PlanFacts).validate_json(payload["facts_json"], strict=True)
+                    approved = ApprovedOrderIntent.model_validate_json(payload["approval_json"])
+                    approved.verify()
+                    assert facts.reference_price == original_reference
+                    assert facts.dispatch_key == current.key
+                    assert approved.intent_id == intent.intent_id
+                    assert facts.capabilities.scope == capabilities._scope
+                    task = asyncio.current_task()
+                    assert task not in plans._planned
+                    assert task not in plans._origins
+                    clock.advance_ns(1)
+                    hub._store.apply_mark(
+                        mark_event(
+                            tick(
+                                symbol=intent.symbol,
+                                event_ms=event_ms + 1,
+                                mark=original_reference + 1,
+                            )
+                        ),
+                        receipt_at(clock),
+                        connection="fstream/market",
+                    )
+                    assert (
+                        await asyncio.to_thread(
+                            current.records._machine._plan_origin_owned, current.key
+                        )
+                        == encoded
+                    )
 
         asyncio.run(run())

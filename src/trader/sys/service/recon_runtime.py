@@ -1593,7 +1593,16 @@ class NativeLocalStateSource:
         self._financial_frame(root, digest)
         # A second actual census refuses an intervening Writer mutation during
         # original decision/fill verification; no database lock spans that I/O.
-        if self._native._local_census_owned(self._book, self._venue, digest) != census:
+        current_census = self._native._local_census_owned(self._book, self._venue, digest)
+        observed = replace(
+            current_census.inventory.ownership,
+            observed_monotonic_ns=census.inventory.ownership.observed_monotonic_ns,
+            observed_utc_ns=census.inventory.ownership.observed_utc_ns,
+        )
+        comparable = replace(
+            current_census, inventory=replace(current_census.inventory, ownership=observed)
+        )
+        if comparable != census:
             raise NativeReconHeldError("RECON_NATIVE_RESTORE_CENSUS_CHANGED")
         batch = _NativeCoverRestoreBatch(
             self, task, root, digest, census, tuple(items), tuple(unknown)

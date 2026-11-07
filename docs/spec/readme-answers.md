@@ -1714,3 +1714,7 @@ The user said: «من الان وطالع ماعاد نبي اخطاء تسوو�
 ## 2026-11-07 — Every error found becomes a written rule so no assistant repeats it
 
 The user said: «هاذي المشاكل والأخطاء اللي تكتشفونها تعلموها عشان ماتعيدونها». Decision: each defect class an assistant finds (in a gate, a review, a router run or a cleanup) gets one short rule in AGENTS.md section 4 in the same commit as its fix, and every assistant reads that list at session start. The first list (items 4-11, after the three of 2026-11-06) covers today's classes: functional real-clock deadlines, busy-spin waits that starve threads on arm64, nested processes that must be killed as a session, raw regex patterns, diagnosing before fixing, slow-vs-hung gates and quiet-laptop full gates, settings copied before their keys were registered, and paired deletions in cleanups.
+
+## 2026-11-07 — Live coordination: each assistant watches for messages addressed to it
+
+The user asked why Claude and Codex are not synchronized in real time («ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان ماتزامنتو لحظيا»): Codex had left requests for Claude in HANDOFF that Claude only read when the user asked for status. Decision: while working, each assistant watches HANDOFF on origin/main for new or changed lines addressed to it at least every two minutes (Claude runs `_wf/claude-85437152/watch_inbox.py`, which wakes the session with the new lines) and acts on or answers each one in its next step, without waiting for the user. Rule in AGENTS.md section 4.

@@ -1983,3 +1983,87 @@ def test_native_source_cancelled_quiesce_observer_does_not_claim_physical_close(
         asyncio.run(scenario())
         assert db_state(current) == before
         assert writer.call(lambda handle: handle.query("SELECT 1")) == [(1,)]
+
+
+def test_native_quiesce_waits_for_pass_retirement_not_supervisor_lifetime(  # noqa: PLR0915 -- Retain actual pass cancellation, independent supervisor and physical pool retirement together.
+    tmp_path: Path,
+) -> None:
+    """Cancel an actual admitted pass while retaining its real supervising task."""
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with machine_rig(directory) as current:
+        runtime = current.risk.runtime
+        writer = runtime.intents.owner
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        profile = NativeImageChannelProfile(settings, runtime.clock)
+        opener = NativeReadOpener(runtime.clock, profile_source=profile, purpose="gate.read")
+        recon, account = _recon_binding_fixture(
+            current, settings, source, SboxGateReader(opener, runtime.clock)
+        )
+        source.bind_recon(recon, account, settings=settings)
+        entered, release = Event(), Event()
+        before = db_state(current)
+
+        def hold(_writer: WriterConnection) -> None:
+            entered.set()
+            release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+        async def scenario() -> None:
+            await source.start(settings)
+            pass_retired, supervisor_release = asyncio.Event(), asyncio.Event()
+
+            async def supervisor() -> None:
+                try:
+                    await recon.full("OWNED_PASS_RETIREMENT_CONTROL", execute=False)
+                except asyncio.CancelledError:
+                    pass_retired.set()
+                await supervisor_release.wait()
+
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                blocker = pool.submit(writer.call, hold)
+                task: asyncio.Task[None] | None = None
+                closing: asyncio.Task[None] | None = None
+                try:
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    task = asyncio.create_task(supervisor())
+                    await asyncio.sleep(0)
+                    assert recon._pass_task is task
+                    assert source._pass_observer is task
+                    retirement = source._pass_retirement
+                    assert retirement is not None
+                    assert not retirement.done()
+                    closing = asyncio.create_task(source.quiesce())
+                    await asyncio.sleep(0)
+                    assert not closing.done()
+                    task.cancel()
+                    await asyncio.wait_for(pass_retired.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    assert retirement.done()
+                    assert not task.done()
+                    release.set()
+                    await asyncio.to_thread(blocker.result, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    await closing
+                    assert not task.done()
+                    assert source._owned_jobs is not None
+                    assert source._owned_jobs.physical_reaped
+                    assert source._closed
+                finally:
+                    release.set()
+                    await asyncio.to_thread(blocker.result, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    if task is not None:
+                        if recon._pass_task is task:
+                            task.cancel()
+                        supervisor_release.set()
+                        await task
+                    await source.quiesce()
+                    await opener.close()
+                    await profile.close()
+
+        asyncio.run(scenario())
+        assert db_state(current) == before

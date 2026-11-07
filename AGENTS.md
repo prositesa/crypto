@@ -399,3 +399,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run
 `sync`. Uncommitted work is still saved as a `sync-wip` snapshot, but a commit is clearer.
+
+
+- Source ports preserve the current target mutation catalogue. Transfer only explicitly leased source-related rows; compare every other row to the target before execution. An old whole-file match is not permission to overwrite another owner's updated anchors.
+
+- Mutation witnesses must reach the actual current invariant and pytest phase. Preserve redundant guards when proving a single guard, or explicitly mutate all guards of the same claimed invariant with an AST inverse. Keep native construction inside the witness call when schema admission is an oracle; never count setup failures as call-phase kills.

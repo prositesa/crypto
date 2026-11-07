@@ -69,6 +69,7 @@ from trader.adapters.base.transport.wire import (
     session_origin,
 )
 from trader.admin.ctl import market_real_wiring, real_wiring, risk_wiring
+from trader.sys.service import execution_bootstrap
 from trader_domain.clock import Clock
 from trader_domain.stream_seam import (
     StreamAccess,
@@ -105,6 +106,7 @@ FACTORY_SITES: Final[tuple[ModuleType, ...]] = (
     real_wiring,
     market_real_wiring,
     risk_wiring,
+    execution_bootstrap,
 )
 """Every module that binds ``create_transport`` / ``create_stream_transport``; the AST test of
 test_write_paths pins that src holds no other call site."""

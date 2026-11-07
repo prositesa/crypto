@@ -39,7 +39,7 @@ import re
 from collections.abc import Callable, Mapping
 from dataclasses import replace
 from pathlib import Path
-from typing import Final, cast
+from typing import TYPE_CHECKING, Final, cast
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
@@ -129,11 +129,13 @@ from trader.adapters.base.sbox_client import (
 )
 from trader.adapters.base.sbox_verbs import GateReadRequest
 from trader.adapters.base.transport import (
+    Deadlines,
     HttpMethod,
     HttpRequest,
     HttpResponse,
     Secret,
     TransportKind,
+    TransportSettings,
 )
 from trader.adapters.base.transport.faults import (
     FaultClass,
@@ -177,7 +179,7 @@ from trader.recon.repairs import RepairExecutor, RepairResult, WorkingEntry
 from trader.risk.inputs import ceiling_bound_limit_keys
 from trader.sys.marketcheck import runner as core_marketcheck
 from trader.sys.service import app as service_app
-from trader.sys.service import emergency_entry
+from trader.sys.service import emergency_entry, execution_bootstrap
 from trader.sys.service.trade_rates import GovernorRateSource
 from trader_domain.admin_wire import VERB_RULES, AdminVerb
 from trader_domain.clock import NS_PER_MS, Clock, ManualClock, SystemClock
@@ -196,6 +198,9 @@ from trader_domain.venue_ports import DispatchToken, VenueReads, VenueWrites
 from trader_domain.venue_write_binding import WriteOperation
 from trader_domain.venues import InstrumentKey, VenueId
 from trader_safebox.venues.common import Kind
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT: Final = Path(__file__).resolve().parents[3]
 RAN: Final = frozenset({EXIT_OK, EXIT_CHECK_FAILED, EXIT_UNVERIFIED})
@@ -238,6 +243,7 @@ FACTORY_REFERENCES: Final = frozenset(
         "src/trader/admin/ctl/real_wiring.py",
         "src/trader/admin/ctl/market_real_wiring.py",
         "src/trader/admin/ctl/risk_wiring.py",
+        "src/trader/sys/service/execution_bootstrap.py",
     }
 )
 """The re-export and the three ctl composition roots: every spied FACTORY_SITE of spies.py."""
@@ -301,9 +307,44 @@ def test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site() -> 
         "src/trader/admin/ctl/real_wiring.py",
         "src/trader/admin/ctl/market_real_wiring.py",
         "src/trader/admin/ctl/risk_wiring.py",
+        "src/trader/sys/service/execution_bootstrap.py",
     }
     assert _calls_of(TRANSPORT_NAMES) == {FACTORY_LABEL}
     assert_factory_pinned()
+
+
+def test_actual_bootstrap_factory_binding_records_public_get_at_the_spy(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    site: ModuleType = execution_bootstrap
+    original = site.create_transport
+    log = install_tripwire(monkeypatch)
+    assert site.create_transport is not original
+    transport = site.create_transport(
+        TransportKind.STDLIB,
+        TransportSettings(
+            allowed_origins=frozenset({PRODUCTION_FUTURES_ORIGIN}),
+            max_response_bytes=4096,
+            max_concurrent_requests=1,
+        ),
+        sim_clock(),
+    )
+
+    async def public_get() -> None:
+        try:
+            response = await transport.send(
+                HttpRequest(origin=PRODUCTION_FUTURES_ORIGIN, path="/fapi/v1/time"),
+                Deadlines(connect_ms=1000, write_ms=1000, read_ms=1000, total_ms=1000),
+            )
+            assert response.status == 404
+        finally:
+            await transport.aclose()
+
+    asyncio.run(public_get())
+    assert len(log.rows) == 1
+    assert log.rows[0].channel is Channel.HTTP
+    assert log.rows[0].method == "GET"
+    assert not log.rows[0].refused
 
 
 RECON_LABEL: Final = "src/trader/recon/recon.py"

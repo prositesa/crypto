@@ -277,6 +277,22 @@ class NativeOrderRecords:
         self._machine._begin_recovery(self._token)
         self._recovery_task = task
 
+    def owns_recovery(self, engine: ExecEngine, record: DispatchRecord) -> bool:
+        """Restrict restart effects to this actual native face's complete scope."""
+        self._check()
+        runtime = self._runtime
+        task = asyncio.current_task()
+        if (
+            engine is not self._engine
+            or runtime is None
+            or task is None
+            or task not in runtime._users
+            or engine._submitted
+            or type(record) is not DispatchRecord
+        ):
+            raise ValueError("ORDER_RECORDS_ACTUAL_RECOVERY_ACTOR_REQUIRED")
+        return record.scope == self._face._scope
+
     def end_recovery(self, engine: ExecEngine) -> None:
         from trader.sys.service.oms_runtime import AsyncOmsRuntime  # noqa: PLC0415 -- Retain the actual callback lifetime.
 

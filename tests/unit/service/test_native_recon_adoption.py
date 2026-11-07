@@ -886,10 +886,13 @@ def test_native_protection_refuses_donated_cover_without_committed_plan_origin(
             book=current.record.scope.book,
             venue_id=current.record.scope.venue_id,
         )
-        client = "foreign" if foreign_client else current.record.client_id
+        client = current.record.client_id
         assert type(client) is str
+        if foreign_client:
+            client = client[:-1] + ("0" if client[-1] != "0" else "1")
         trade = replace(
             donated.binding.trade,
+            scope=current.initial.scope,
             entry_client_id=client,
             entry_client_ids=(client,),
         )
@@ -899,6 +902,9 @@ def test_native_protection_refuses_donated_cover_without_committed_plan_origin(
                 donated.binding,
                 intent_id=current.record.key.intent_id,
                 trade=trade,
+                capabilities=donated.binding.capabilities.model_copy(
+                    update={"scope": current.initial.scope}
+                ),
             ),
         )
         before = db_state(current)

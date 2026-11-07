@@ -715,6 +715,10 @@ class NativeBinanceProjection:
             or source._store is not self._store
             or source._financial is not self._financial
             or self._native_attempts.get(task) is read
+            or type(read) is not ReadSet
+            or len(read.segments) != len(self._reads)
+            or {packet.scope for packet in read.segments}
+            != {reader.scope for reader in self._reads.values()}
             or not recon.position_receipts(read)
         ):
             raise RuntimeInputsUnavailableError("NATIVE_PROJECTION_ATTEMPT_REFUSED")

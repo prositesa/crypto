@@ -12,6 +12,10 @@ import asyncio
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from trader.adapters.base.face_context import RegistryInput
+from trader.adapters.binance.trade_face import BinanceTradeFace
+from trader.adapters.bybit.trade_face import BybitTradeFace
+from trader.adapters.okx.trade_face import OkxTradeFace
 from trader.admin.ctl.clock_service import DurableBinanceClockBundle
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.admin.ctl.virtual_account import policy_terms_from_settings, risk_release_sha256
@@ -49,6 +53,7 @@ from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.recon_runtime import NativeLocalStateSource
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_config import NativeRuntimeConfiguration
+from trader.sys.service.sbox_channel import NativeImageRegistry
 from trader.sys.service.trade_wiring import StoreOccupiedInstruments
 from trader.sys.venues.registry import VenueRegistry
 from trader.sys.venues.start import ReconStartLane, VenueStart
@@ -64,6 +69,7 @@ from trader_domain.venues import venue_of
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
+    from trader.adapters.base.gate_face import GateFaceCore
     from trader.marketdata.session import MarketHub
     from trader.risk.inputs import LiveAuthorizationSource
     from trader_domain.exec_ids import DispatchKey
@@ -220,6 +226,7 @@ class RuntimeInputs:
         hub: MarketHub,
         *,
         configuration: NativeRuntimeConfiguration | None = None,
+        registry_metadata: Mapping[VenueId, RegistryInput] | None = None,
         registry: VenueRegistry | None = None,
         venues: Mapping[VenueId, VenueSources] | None = None,
         guards: GuardSources | None = None,
@@ -259,6 +266,20 @@ class RuntimeInputs:
         ):
             raise ValueError("NATIVE_CONFIGURATION_SOURCE_OWNER_CHANGED")
         self._configuration = configuration
+        self.registry_metadata = MappingProxyType(dict(registry_metadata or {}))
+        for venue, binding in self.registry_metadata.items():
+            if type(binding) is not RegistryInput or type(binding.pin) is not str:
+                raise RuntimeInputsUnavailableError("NATIVE_INSTALLED_REGISTRY_INPUT_REQUIRED")
+            metadata = binding.source
+            if (
+                type(metadata) is not NativeImageRegistry
+                or metadata._venue is not venue
+                or metadata._clock is not store.clock
+                or metadata._settings is not settings
+                or metadata._pin != binding.pin
+                or metadata.closed_now()
+            ):
+                raise RuntimeInputsUnavailableError("NATIVE_INSTALLED_REGISTRY_OWNER_CHANGED")
         if startup is not None and (
             type(startup) is not VenueStart
             or startup._registry is not registry
@@ -311,7 +332,7 @@ class RuntimeInputs:
         self._native_sources: list[NativeLocalStateSource] = []
         self._startup_error: BaseException | None = None
 
-    def execution_inputs(
+    def execution_inputs(  # noqa: C901 -- Distinct actual owner/face/registry refusals remain explicit.
         self,
         *,
         scope: VenueScope | None = None,
@@ -342,6 +363,23 @@ class RuntimeInputs:
             or not registry.is_connected(scope.venue_id)
         ):
             raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_SCOPE_CHANGED")
+        metadata = self.registry_metadata.get(scope.venue_id)
+        if metadata is None or type(metadata.source) is not NativeImageRegistry:
+            raise RuntimeInputsUnavailableError("NATIVE_INSTALLED_REGISTRY_REQUIRED")
+        face: BinanceTradeFace | GateFaceCore
+        if type(writes) is BinanceTradeFace:
+            face = writes
+        elif type(writes) is BybitTradeFace or type(writes) is OkxTradeFace:
+            face = writes._core
+        else:
+            raise RuntimeInputsUnavailableError("NATIVE_ORIGINAL_TRADE_FACE_REQUIRED")
+        if (
+            face._scope != scope
+            or face._registry is not metadata.source
+            or face._registry_pin != metadata.pin
+            or metadata.source.closed_now()
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_FACE_INSTALLED_REGISTRY_CHANGED")
         boot = read_boot_id()
         records = NativeOrderRecords(
             self.settings, self.store, self.financial, writes, boot_id=boot

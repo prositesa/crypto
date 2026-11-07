@@ -54,6 +54,7 @@ from trader.risk.durable_state import decode_state
 from trader.store import SqliteGradeRecord, core_database_settings
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service.gate_timeouts import GateTimeouts
 from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionFactory, ExecutionInputs
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
@@ -61,11 +62,17 @@ from trader.sys.service.runtime_config import (
     NativeRuntimeConfiguration,
 )
 from trader.sys.service.runtime_inputs import RuntimeInputs, RuntimeInputsUnavailableError
-from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
+from trader.sys.service.sbox_channel import (
+    NativeImageChannelProfile,
+    NativeImageRegistry,
+    NativeReadOpener,
+)
+from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Mapping
 
+    from trader.adapters.base.face_context import RegistryInput
     from trader.adapters.binance.budget import WeightBudget
     from trader.adapters.binance.settings import BinanceReadSettings
     from trader.store.connection import WriterConnection
@@ -166,6 +173,12 @@ class ProductionExecutionBootstrap:
         # Only the fixed protected IMAGE publication supplies expected-peer DATA.
         # Missing/unsafe publication refuses before socket I/O; it is not a slot.
         self._profile = NativeImageChannelProfile(settings, store.clock)
+        self._metadata_timeouts = GateTimeouts.from_settings(settings, store.clock)
+        self._registries = {
+            venue: NativeImageRegistry(settings, store.clock, venue=venue)
+            for venue in (VenueId.BINANCE, VenueId.BYBIT, VenueId.OKX)
+        }
+        self._registry_inputs: dict[VenueId, RegistryInput] = {}
         self._read_opener = NativeReadOpener(
             store.clock, profile_source=self._profile, purpose="gate.read"
         )
@@ -341,6 +354,9 @@ class ProductionExecutionBootstrap:
             self._hub = hub
             source.bind(hub)
             if native is not None:
+                await self._load_registry_metadata()
+                if self._closed:
+                    raise RuntimeInputsUnavailableError("NATIVE_STARTUP_REVOKED")
                 inputs_job = RetainedJob[RuntimeInputs](clock, wait_ms=wait)
                 self._inputs_job = inputs_job
                 actual_hub = hub
@@ -394,6 +410,21 @@ class ProductionExecutionBootstrap:
             if failures:
                 raise BaseExceptionGroup("NATIVE_INPUT_LIFETIME_FAILURE", failures)
 
+    async def _load_registry_metadata(self) -> None:
+        # All three fixed readers share this original read deadline. This reads
+        # installed planning DATA only; it neither declares connected venues
+        # nor approves a current slot/software lock/private request.
+        deadline = self._metadata_timeouts.read_deadline_ns()
+        for venue, owner in self._registries.items():
+            if self._closed:
+                return
+            try:
+                native = await owner.load(deadline_ns=deadline)
+            except TimeoutError:
+                native = None
+            if native is not None and not self._closed:
+                self._registry_inputs[venue] = native
+
     def _restore_inputs(
         self, native: DurableBinanceClockBundle, source: BinanceMarketSource, hub: MarketHub
     ) -> RuntimeInputs:
@@ -408,7 +439,13 @@ class ProductionExecutionBootstrap:
             self._configuration = config
             source.bind_configuration(config.native)
         inputs = RuntimeInputs(
-            self._settings, self._store, native, source, hub, configuration=config
+            self._settings,
+            self._store,
+            native,
+            source,
+            hub,
+            configuration=config,
+            registry_metadata=self._registry_inputs,
         )
         if self._closed:
             inputs.revoke()
@@ -448,6 +485,11 @@ class ProductionExecutionBootstrap:
         except BaseException as error:  # noqa: BLE001 -- Retain native lane debt while retiring independent channels.
             failures.append(error)
         self.streams.close()
+        for owner in self._registries.values():
+            try:
+                await owner.close()
+            except BaseException as error:  # noqa: BLE001 -- Preserve each fixed metadata-reader FD/pool debt.
+                failures.append(error)
         for channel in (self._stream_opener, self._read_opener):
             try:
                 await channel.close()
@@ -482,6 +524,7 @@ class ProductionExecutionBootstrap:
             and self._read_opener.release_ready
             and self._stream_opener.release_ready
             and self._profile.release_ready
+            and all(owner.release_ready for owner in self._registries.values())
             and (self.inputs is None or self.inputs.reconciliation_retired)
         )
 

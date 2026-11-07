@@ -8,6 +8,7 @@ import weakref
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import replace
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -66,9 +67,14 @@ from trader.sys.service.paper_configuration import NativePaperConfiguration
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.clock import ClockOffsetPolicy, SystemClock
 from trader_domain.paper_config import PaperConfigAvailability
-from trader_domain.paper_financial import PaperFinancialPolicy, decode_financial
+from trader_domain.paper_financial import (
+    PaperFinancialPolicy,
+    decode_financial,
+    derive_financial,
+    encode_financial,
+)
 from trader_domain.paper_ports import PaperTransition
-from trader_domain.risk_inputs import NativePaperSourceV2
+from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_state import StateStatus
 from trader_domain.risk_verdict import check_record
@@ -1163,11 +1169,13 @@ def test_issued_backend_tombstone_survives_gc_with_unchanged_completed_source(
 @contextmanager
 def _existing_financial_store(
     settings: Settings,
+    *,
+    financial_data: NativePaperSource | None = None,
 ) -> Iterator[
     tuple[ExecutionStoreRuntime, OwnedClockConfig, PaperFinancialPolicy, _DeclaredFinancialData]
 ]:
     """Original financial GENESIS, physically closed before the real Store reopens it."""
-    declared = native_source()
+    declared = native_source() if financial_data is None else financial_data
     cut = decode_financial(declared.cut_json.encode("ascii"))
     policy = PaperFinancialPolicy.model_validate_json(declared.policy_json, strict=True)
     source = _DeclaredFinancialData(cut)
@@ -1189,7 +1197,7 @@ def _existing_financial_store(
                 PaperTransition(
                     format_version=1,
                     scope=cut.states[0].scope,
-                    operation_id="PUBLIC-NATIVE-PAPER-STORE-GENESIS",
+                    operation_id="PUBLIC-NATIVE-PAPER-GENESIS",
                     operation="GENESIS",
                     input_digest="0" * 64,
                     expected_revision=0,
@@ -1527,5 +1535,98 @@ def test_native_configuration_full_activation_and_same_task_source_read(  # noqa
                 assert configuration.capture().availability is PaperConfigAvailability.CLOSED
             finally:
                 await runtime.close()
+
+        asyncio.run(scenario())
+
+
+def _declared_different_financial_fee() -> NativePaperSource:
+    """Different declared policy BEFORE GENESIS, using the original financial derivation."""
+    original = native_source()
+    cut = decode_financial(original.cut_json.encode("ascii"))
+    policy = PaperFinancialPolicy.model_validate_json(original.policy_json, strict=True)
+    assert len(policy.instruments) == len(cut.states) == 1
+    instrument = policy.instruments[0]
+    profile = instrument.profile.model_copy(update={"maker_fee": Decimal("0.0003")})
+    policy = policy.model_copy(
+        update={"instruments": (instrument.model_copy(update={"profile": profile}),)}
+    )
+    state = cut.states[0]
+    assert len(state.engines) == 1
+    state = state.model_copy(
+        update={"engines": (state.engines[0].model_copy(update={"profile": profile}),)}
+    )
+    transition = PaperTransition(
+        format_version=1,
+        scope=state.scope,
+        operation_id="PUBLIC-NATIVE-PAPER-GENESIS",
+        operation="GENESIS",
+        input_digest="0" * 64,
+        expected_revision=0,
+        utc_ns=cut.inputs.utc_ns,
+        state=state,
+        orders=(),
+        fills=(),
+        events=(),
+        wire_fault="NONE",
+        reply_kind="NONE",
+        reply_json="null",
+    )
+    actual = derive_financial(policy, None, transition, cut.inputs)
+    return NativePaperSource(
+        version=1,
+        cut_json=encode_financial(actual).decode("ascii"),
+        policy_json=encode_financial(policy).decode("ascii"),
+    )
+
+
+def test_native_configuration_fee_mismatch_rolls_back_and_keeps_initial_failure_fatal(
+    tmp_path: Path,
+) -> None:
+    settings = settings_at(tmp_path / "settings")
+    declared = _declared_different_financial_fee()
+    with _existing_financial_store(settings, financial_data=declared) as (
+        store,
+        configured,
+        policy,
+        source,
+    ):
+        assert type(configured.clock) is SystemClock
+        clock_config = replace(configured, time_source=_DeclaredPublicClock(configured.clock))
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(
+                settings, store, clock_config, financial_policy=policy, financial_source=source
+            )
+            owner = await _started(runtime)
+            await owner.clock_source().probe_once()
+            configuration = owner.paper_configuration(RiskBook.PAPER)
+            assert type(configuration) is NativePaperConfigurationOwner
+            paper = runtime._paper
+            assert type(paper) is PaperRepository
+            before, digest = owner.read(RiskBook.PAPER), owner._digest
+            assert configuration.capture().availability is PaperConfigAvailability.UNAVAILABLE
+            with pytest.raises(RepositoryError, match="FINANCIAL_FEES_MISMATCH") as refused:
+                await configuration.activate_initial_async()
+            with pytest.raises(RepositoryError) as retired:
+                await runtime.close()
+            assert retired.value is refused.value
+            assert _physical_reaped(runtime)
+            assert owner._closed
+            assert owner.read(RiskBook.PAPER) == before
+            assert owner._digest == digest
+            assert paper._configuration_publication is None
+            assert configuration._record is None
+            assert configuration._historical is None
+            assert configuration._works  # No invented no-effect receipt clears failed work.
+            assert not paper._configuration_commits
+            assert configuration.capture().availability is PaperConfigAvailability.CLOSED
+            rows = await paper.owner.read_snapshot(
+                lambda reader, _check: reader.query(
+                    "SELECT COUNT(*) FROM event_outbox "
+                    "WHERE kind='PAPER_CONFIGURATION_ACTIVATION_V1'"
+                ),
+                timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+            assert rows == [(0,)]
 
         asyncio.run(scenario())

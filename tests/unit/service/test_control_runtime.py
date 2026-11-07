@@ -614,3 +614,76 @@ def test_identical_native_go_live_commits_bind_the_same_prefix_without_regrantin
             assert (state.live_authorized, state.lva) == (False, None)
             assert _history_sequence(store) == stopped
         assert _history_bytes(directory) == before_files
+
+
+def test_actual_audit_stop_after_last_grant_read_cannot_be_cleared_by_ram_publication(  # noqa: PLR0915 -- One indivisible native causal schedule.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Native class scheduling DATA; not a deployed GO_LIVE/E13 ingress proof."""
+    directory = tmp_path / "audit-stop-publication"
+    directory.mkdir(mode=0o700)
+    (directory / "db").mkdir(mode=0o700)
+    (directory / "ej").mkdir(mode=0o700)
+    reached, release = Event(), Event()
+    original = ControlFallback.prefix_guard
+    returned: list[LiveAuthorization] = []
+    failures: list[Exception] = []
+
+    @contextmanager
+    def held_guard(self: ControlFallback, prefix: Mapping[str, object]) -> Iterator[None]:
+        # Actual go_live reaches this only AFTER its final native own-grant audit read.
+        reached.set()
+        assert release.wait(10)
+        with original(self, prefix):
+            yield
+
+    monkeypatch.setattr(ControlFallback, "prefix_guard", held_guard)
+    with (
+        _history_native_owners(directory, 300, fresh=True) as (store, ej, at),
+        closing(ControlRuntime(store, ej, at)) as runtime,
+    ):
+        state = runtime.authority
+        built = package()
+        before = _history_sequence(store)
+        before_files = _history_bytes(directory)
+
+        def grant() -> None:
+            try:
+                returned.append(
+                    state.go_live(
+                        consent=consent(built, pressed_ns=at.now_utc_ns()),
+                        package=built,
+                        actor="HUMAN",
+                    )
+                )
+            except Exception as error:  # noqa: BLE001 -- Surface exact owned worker failure.
+                failures.append(error)
+
+        worker = Thread(target=grant)
+        worker.start()
+        try:
+            assert reached.wait(10), "last actual own-grant audit read was not reached"
+            stopped = state.void(VoidReason.STOP_LIVE, actor="HUMAN")
+            assert stopped.outcome.audited
+            assert not stopped.outcome.fallback_noted
+            assert state.stop_live_active
+            audit = StoreControlAudit(store.core_writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+            assert [action for action, _ in audit.control_rows()] == [
+                "control.go_live",
+                "control.lva_void",
+            ]
+            assert _history_sequence(store) == before + 2
+            assert _history_bytes(directory) == before_files
+        finally:
+            release.set()
+            worker.join(10)
+        assert not worker.is_alive()
+        observed = (state.live_authorized, state.stop_live_active, len(returned), len(failures))
+        assert not state.live_authorized, observed
+        assert state.stop_live_active
+        assert state.lva is None
+        assert returned == []
+        assert len(failures) == 1
+        assert isinstance(failures[0], AuthorityRefusedError)
+        assert _history_sequence(store) == before + 2
+        assert _history_bytes(directory) == before_files

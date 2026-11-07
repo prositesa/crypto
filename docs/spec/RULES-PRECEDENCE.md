@@ -101,3 +101,7 @@ JESSE-20261108 in readme-answers adds the thirteenth selective candidate to exis
 ## User amendment: four agent/execution research references (2026-11-08)
 
 AGENT-ENGINE-REFERENCES-20261108 in readme-answers adds TradingAgents, AI Hedge Fund, NautilusTrader and HKUDS AI-Trader as candidates14-17 at existing P5, P9, P12-17 seams. Selective measured-gap reuse only; current5/6 priority/leases/gates and one OMS/Store/risk/SafeBox owner prevail. HKUDS copying remains blocked pending verified actual license; Nautilus LGPL and all other selected-source licenses require compatible dispositions. No Rust/product-engine rewrite, new paid/external platform/copy-trading/MCP/brain-tool authority, Phase6 rewrite or live/deploy permission is created. Original FM2/PAPER/OOS/promotion acceptance remains authoritative.
+
+## User amendment: component evidence is a phase-exit condition (2026-11-08)
+
+COMPONENT-PHASE-EXIT-20261108 in readme-answers requires closing all allocated per-project/per-phase obligations for the seventeen candidates before claiming that phase accepted/complete. Evidence-backed actual useful delivery is mandatory; planning/download/reference reading alone is insufficient. Pending/unmeasured/license-blocked/unimplemented/unqualified obligations remain explicit blockers; no silent drop or forced unsafe install. Existing evidence is reused, phases1-4 remain closed, and full gates/review/verified merge/release and original financial/brain/license boundaries remain. The same amendment is appended to all nine existing owning plans.

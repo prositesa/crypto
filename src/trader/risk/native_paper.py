@@ -8,13 +8,16 @@ unchanged. Actual publication must still own the original paper.db FULL unit.
 from __future__ import annotations
 
 import asyncio
+import sys
 from asyncio import Lock as AdmissionLock
 from dataclasses import dataclass, replace
 from enum import Enum
 from fractions import Fraction
-from threading import Lock
-from types import MappingProxyType, MethodType
+from functools import update_wrapper
+from threading import Lock, RLock, get_ident
+from types import FunctionType, MappingProxyType, MethodType, ModuleType
 from typing import TYPE_CHECKING, ClassVar, Final, Literal
+from weakref import ReferenceType, WeakKeyDictionary, ref
 
 from pydantic import ConfigDict, TypeAdapter
 
@@ -651,7 +654,7 @@ def _issue_native_paper_commit(
     )
 
 
-@dataclass(frozen=True, slots=True, init=False)
+@dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
 class NativePaperBackend:
     """Closed original-paper.db binding; issued by the actual PaperRepository only."""
 
@@ -673,34 +676,15 @@ class NativePaperBackend:
     _schema: object
     _operations: tuple[object, ...]
     _seal: object
+    _issuer: _NativePaperIssuer
 
-    def __init__(  # noqa: PLR0913, PLR0917 -- One closed original native-method/FULL retirement boundary.
-        self,
-        restore: Callable[[], NativePaperRestoreData],
-        publish: Callable[[NativePaperWork], NativePaperCalculation],
-        bind: Callable[[NativePaperRiskRepository, NativePaperBackend], None],
-        verify: Callable[[], None],
-        current: Callable[[NativePaperWork], None],
-        capture: Callable[[NativePaperWork], NativePaperSourceV2],
-        committed: Callable[[NativePaperWork, NativePaperPhysicalCommit], None],
-        retire: Callable[[NativePaperWork, NativePaperPhysicalCommit | None], None],
-        returned: Callable[[NativePaperWork, NativePaperCalculation | NativePaperSourceV2], None],
-        *,
-        seal: object,
-    ) -> None:
-        operations = (restore, publish, bind, verify, current, capture, committed, retire, returned)
-        if seal is not _NATIVE_PAPER_BACKEND_SEAL or any(
-            not isinstance(op, MethodType) for op in operations
-        ):
-            raise InvalidCommit("original native PAPER backend methods required")
-        if not isinstance(restore, MethodType):
-            raise InvalidCommit("native PAPER original restore method required")
-        source = restore.__self__
+    def __init__(self, source: object, *, issuer: _NativePaperIssuer, ticket: object) -> None:
+        if type(issuer) is not _NativePaperIssuer:
+            raise InvalidCommit("native PAPER canonical concrete issuer required")
+        issuer.canonical()
+        operations = issuer._materialize(source, ticket, self)  # noqa: SLF001 -- Closed actual issuer consumes original binding ticket.
+        restore, publish, bind, verify, current, capture, committed, retire, returned = operations
         writer = getattr(source, "owner", None)
-        if writer is None or any(
-            not isinstance(op, MethodType) or op.__self__ is not source for op in operations
-        ):
-            raise InvalidCommit("native PAPER backend changes its original owner")
         for name, value in (
             ("_restore", restore),
             ("_publish", publish),
@@ -718,12 +702,17 @@ class NativePaperBackend:
             ("_policy", getattr(getattr(source, "financial", None), "policy", None)),
             ("_settings", getattr(writer, "settings", None)),
             ("_schema", getattr(writer, "schema", None)),
-            ("_operations", tuple(op.__func__ for op in operations if isinstance(op, MethodType))),
-            ("_seal", seal),
+            ("_operations", tuple(op.__func__ for op in operations)),
+            ("_seal", _NATIVE_PAPER_BACKEND_SEAL),
+            ("_issuer", issuer),
         ):
             object.__setattr__(self, name, value)
 
     def check_metadata(self) -> None:
+        if type(self) is not NativePaperBackend:
+            raise InvalidCommit("actual original native PAPER backend required")
+        self._issuer.canonical()
+        self._issuer._authenticate(self._source, self, _OriginCheck.CURRENT)  # noqa: SLF001 -- Actual closed native issuance registry.
         if (
             type(self) is not NativePaperBackend
             or self._seal is not _NATIVE_PAPER_BACKEND_SEAL
@@ -764,6 +753,8 @@ class NativePaperBackend:
         # not current observation permission or an arbitrary publisher result.
         if type(self) is not NativePaperBackend or self._seal is not _NATIVE_PAPER_BACKEND_SEAL:
             raise InvalidCommit("native PAPER original physical backend required")
+        self._issuer.canonical(current=False)
+        self._issuer._authenticate(self._source, self, _OriginCheck.PHYSICAL)  # noqa: SLF001 -- Past genuine FULL origin, independent observer lifetime.
         operation = self._committed
         original = self._operations[6]
         if not native_method_matches(
@@ -795,29 +786,9 @@ class NativePaperBackend:
         return result
 
 
-def _issue_native_paper_backend(  # noqa: PLR0913, PLR0917 -- One closed original native-method/FULL retirement boundary.
-    restore: Callable[[], NativePaperRestoreData],
-    publish: Callable[[NativePaperWork], NativePaperCalculation],
-    bind: Callable[[NativePaperRiskRepository, NativePaperBackend], None],
-    verify: Callable[[], None],
-    current: Callable[[NativePaperWork], None],
-    capture: Callable[[NativePaperWork], NativePaperSourceV2],
-    committed: Callable[[NativePaperWork, NativePaperPhysicalCommit], None],
-    retire: Callable[[NativePaperWork, NativePaperPhysicalCommit | None], None],
-    returned: Callable[[NativePaperWork, NativePaperCalculation | NativePaperSourceV2], None],
-) -> NativePaperBackend:
-    return NativePaperBackend(
-        restore,
-        publish,
-        bind,
-        verify,
-        current,
-        capture,
-        committed,
-        retire,
-        returned,
-        seal=_NATIVE_PAPER_BACKEND_SEAL,
-    )
+def _issue_native_paper_backend(source: object) -> NativePaperBackend:
+    """Only the canonical original binding wrapper holds its one invocation ticket."""
+    return _native_paper_issuer()._issue(source)  # noqa: SLF001 -- Only closed original binding ticket may issue.
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -1538,3 +1509,197 @@ class NativePaperRiskRepository:
         publisher = self._publisher
         if publisher is not None:
             await publisher._retire()  # noqa: SLF001 -- Exact original native owner/work custody.
+
+
+class _OriginCheck(Enum):
+    CURRENT = "CURRENT"
+    PHYSICAL = "PHYSICAL"
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativePaperIssuer:
+    kind: type[object]
+    constructor: FunctionType
+    binding: FunctionType
+    operations: tuple[FunctionType, ...]
+    wrapped_constructor: Callable[..., None]
+    wrapped_binding: Callable[[object], NativePaperBackend]
+    _issue: Callable[[object], NativePaperBackend]
+    _materialize: Callable[[object, object, NativePaperBackend], tuple[MethodType, ...]]
+    _authenticate: Callable[[object, NativePaperBackend, _OriginCheck], None]
+
+    def canonical(self, *, current: bool = True) -> None:
+        module = _paper_source_module()
+        namespace = vars(module)
+        if (
+            namespace.get("PaperRepository") is not self.kind
+            or namespace.get("_NATIVE_PAPER_ISSUER") is not self
+            or self.constructor.__globals__ is not namespace
+            or self.binding.__globals__ is not namespace
+            or any(operation.__globals__ is not namespace for operation in self.operations)
+        ):
+            raise InvalidCommit("native PAPER canonical concrete issuer required")
+        if current and (
+            vars(self.kind).get("__init__") is not self.wrapped_constructor
+            or vars(self.kind).get("native_binding") is not self.wrapped_binding
+            or any(
+                vars(self.kind).get(operation.__name__) is not operation
+                for operation in self.operations
+            )
+        ):
+            raise InvalidCommit("native PAPER original concrete source methods changed")
+
+
+def _paper_source_module() -> ModuleType:
+    # Lookup address only. Authority is the actual namespace/class/functions,
+    # canonical capsule identity and its closed completed-instance registry.
+    module = sys.modules.get("trader.store.repos.paper")
+    if type(module) is not ModuleType:
+        raise InvalidCommit("native PAPER original source module is not loaded")
+    return module
+
+
+def _native_paper_issuer() -> _NativePaperIssuer:
+    candidate: object = vars(_paper_source_module()).get("_NATIVE_PAPER_ISSUER")
+    if type(candidate) is not _NativePaperIssuer:
+        raise InvalidCommit("native PAPER original source issuer unavailable")
+    candidate.canonical()
+    return candidate
+
+
+def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 -- One closed actual source-definition/instance/issuance boundary.
+    """Trusted Store declaration only; no caller class, callback or register API."""
+    namespace = vars(_paper_source_module())
+    kind: object = namespace.get("PaperRepository")
+    if type(kind) is not type:
+        raise InvalidCommit("native PAPER original source definition required")
+    constructor, binding = vars(kind).get("__init__"), vars(kind).get("native_binding")
+    names = (
+        "restore_native_risk",
+        "_publish_native_decision",
+        "_bind_native_owner",
+        "_verify_native_owner",
+        "_current_native_work",
+        "_capture_native_work",
+        "_verify_native_commit",
+        "_retire_native_commit",
+        "_verify_native_return",
+    )
+    operations = tuple(vars(kind).get(name) for name in names)
+    if (
+        type(constructor) is not FunctionType
+        or type(binding) is not FunctionType
+        or any(type(operation) is not FunctionType for operation in operations)
+        or constructor.__globals__ is not namespace
+        or binding.__globals__ is not namespace
+        or any(
+            operation.__globals__ is not namespace
+            for operation in operations
+            if isinstance(operation, FunctionType)
+        )
+        or namespace.get("_NATIVE_PAPER_ISSUER") is not None
+    ):
+        raise InvalidCommit("native PAPER source declaration is not original")
+    originals = tuple(operation for operation in operations if isinstance(operation, FunctionType))
+    lock = RLock()
+    completed: WeakKeyDictionary[
+        object, tuple[object, ReferenceType[NativePaperBackend] | None]
+    ] = WeakKeyDictionary()
+    active: dict[object, tuple[object, int, bool]] = {}
+    constructing: set[object] = set()
+
+    def require_instance(source: object) -> None:
+        if type(source) is not kind or source not in completed:
+            raise InvalidCommit("native PAPER completed original source instance required")
+
+    def construct(source: object, *args: object, **kwargs: object) -> None:
+        issuer.canonical()
+        if type(source) is not kind:
+            raise InvalidCommit("native PAPER exact original constructor owner required")
+        with lock:
+            if source in completed or source in constructing:
+                raise InvalidCommit("native PAPER source constructor cannot be replayed")
+            constructing.add(source)
+        try:
+            constructor(source, *args, **kwargs)
+            issuer.canonical()
+            with lock:
+                completed[source] = (object(), None)
+        finally:
+            with lock:
+                constructing.discard(source)
+
+    def bind(source: object) -> NativePaperBackend:
+        issuer.canonical()
+        with lock:
+            require_instance(source)
+            if source in active:
+                raise InvalidCommit("native PAPER source binding already active")
+            active[source] = (object(), get_ident(), False)
+        try:
+            result = binding(source)
+            if type(result) is not NativePaperBackend:
+                raise InvalidCommit("native PAPER original binding result required")
+            authenticate(source, result, _OriginCheck.CURRENT)
+        finally:
+            with lock:
+                active.pop(source, None)
+        return result
+
+    def issue(source: object) -> NativePaperBackend:
+        issuer.canonical()
+        with lock:
+            require_instance(source)
+            ticket = active.get(source)
+            if ticket is None or ticket[1] != get_ident() or ticket[2]:
+                raise InvalidCommit("native PAPER original binding invocation required")
+            return NativePaperBackend(source, issuer=issuer, ticket=ticket[0])
+
+    def materialize(
+        source: object, ticket: object, backend: NativePaperBackend
+    ) -> tuple[MethodType, ...]:
+        issuer.canonical()
+        with lock:
+            require_instance(source)
+            actual = active.get(source)
+            if actual is None or actual[0] is not ticket or actual[1] != get_ident() or actual[2]:
+                raise InvalidCommit("native PAPER one-use original binding ticket required")
+            token, previous = completed[source]
+            if previous is not None and previous() is not None:
+                raise InvalidCommit("native PAPER original backend already issued")
+            methods = tuple(getattr(source, operation.__name__, None) for operation in originals)
+            if any(
+                not native_method_matches(method, source, original)
+                for method, original in zip(methods, originals, strict=True)
+            ):
+                raise InvalidCommit("native PAPER original fixed source callbacks required")
+            active[source] = (ticket, actual[1], True)
+            completed[source] = (token, ref(backend))
+            return tuple(method for method in methods if isinstance(method, MethodType))
+
+    def authenticate(source: object, backend: NativePaperBackend, mode: _OriginCheck) -> None:
+        current = mode is _OriginCheck.CURRENT
+        issuer.canonical(current=current)
+        with lock:
+            require_instance(source)
+            registered = completed[source][1]
+            if (
+                type(backend) is not NativePaperBackend
+                or registered is None
+                or registered() is not backend
+                or backend._issuer is not issuer  # noqa: SLF001 -- Closed actual issuer registry, never a callback-shaped capsule.
+                or backend._source is not source  # noqa: SLF001 -- Same actual completed source.
+                or (current and getattr(source, "_native_backend", None) is not backend)
+            ):
+                raise InvalidCommit("native PAPER actual original backend issuance required")
+
+    issuer = _NativePaperIssuer(
+        kind, constructor, binding, originals, construct, bind, issue, materialize, authenticate
+    )
+    # Explicit trusted declaration installs only the two ownership wrappers;
+    # original constructor/binding algorithms above remain unchanged and captured.
+    update_wrapper(construct, constructor)
+    update_wrapper(bind, binding)
+    setattr(kind, "__init__", construct)  # noqa: B010 -- Closed trusted declaration wraps original constructor.
+    setattr(kind, "native_binding", bind)  # noqa: B010 -- Closed trusted declaration wraps original binding.
+    return issuer

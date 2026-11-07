@@ -28,19 +28,22 @@ from trader.risk.memory_store import (
 )
 from trader.risk.native_paper import (
     _NATIVE_PAPER_WORK_SEAL,
+    NativePaperBackend,
     NativePaperRiskRepository,
     NativePaperWork,
     PaperDecisionCalculation,
     _ExpiryCut,
+    _issue_native_paper_backend,
     _issue_native_paper_commit,
     _issue_native_paper_publisher,
+    _make_native_paper_issuer,
     encode_paper_root,
 )
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.migrate import paper_database_settings
 from trader.store.repos.base import RepositoryError
-from trader.store.repos.paper import PaperRepository
+from trader.store.repos.paper import _NATIVE_PAPER_ISSUER, PaperRepository
 from trader.store.writer_thread import WriterThread
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.clock import ClockOffsetPolicy, SystemClock
@@ -896,3 +899,93 @@ def test_native_expiry_future_time_donation_is_not_owner_issued_cut(tmp_path: Pa
                 await runtime.close()
 
         asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("counterfeit", ["foreign", "real_class_shell"])
+def test_backend_origin_rejects_unissued_source_before_any_callback(
+    tmp_path: Path, counterfeit: str
+) -> None:
+    with _financial(tmp_path) as (paper, _configured):
+
+        class ForeignSourceData:
+            # Genuine borrowed owner/financial references still are not issuance.
+            owner = paper.owner
+            financial = paper.financial
+
+        source = (
+            ForeignSourceData() if counterfeit == "foreign" else object.__new__(PaperRepository)
+        )
+        before = paper._native_backend
+        with pytest.raises(InvalidCommit, match="completed original source instance"):
+            _issue_native_paper_backend(source)
+        assert paper._native_backend is before
+        assert not paper.owner.closed
+
+
+@pytest.mark.parametrize("attempt", ["duplicate_capsule", "direct_ticket"])
+def test_backend_origin_cannot_remint_original_definition_or_binding_ticket(
+    tmp_path: Path, attempt: str
+) -> None:
+    settings = settings_at(tmp_path / "settings")
+    with _financial(tmp_path) as (paper, configured):
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(settings, paper, configured)
+            try:
+                owner = await _started(runtime)
+                actual = owner._store
+                assert actual is paper._native_backend
+                actual.check_metadata()
+                if attempt == "duplicate_capsule":
+                    with pytest.raises(InvalidCommit, match="declaration is not original"):
+                        _make_native_paper_issuer()
+                    copied = replace(_NATIVE_PAPER_ISSUER)
+                    with pytest.raises(InvalidCommit, match="canonical concrete issuer"):
+                        NativePaperBackend(paper, issuer=copied, ticket=object())
+                else:
+                    with pytest.raises(InvalidCommit, match="one-use original binding ticket"):
+                        NativePaperBackend(paper, issuer=_NATIVE_PAPER_ISSUER, ticket=object())
+                assert paper._native_backend is actual
+                assert actual._issuer is _NATIVE_PAPER_ISSUER
+                assert owner._works == {}
+                actual.check_metadata()
+            finally:
+                await runtime.close()
+
+        asyncio.run(scenario())
+
+
+def test_real_completed_source_has_one_registered_backend_and_original_startup_owner(
+    tmp_path: Path,
+) -> None:
+    settings = settings_at(tmp_path / "settings")
+    with _financial(tmp_path) as (paper, configured):
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(settings, paper, configured)
+            try:
+                owner = await _started(runtime)
+                backend = owner._store
+                assert type(backend) is NativePaperBackend
+                assert backend is paper._native_backend
+                assert backend._source is paper
+                assert backend._issuer is _NATIVE_PAPER_ISSUER
+                assert await asyncio.to_thread(paper.native_binding) is backend
+                assert await runtime.start() is owner
+                backend.check_metadata()
+                assert not owner._works
+            finally:
+                await runtime.close()
+
+        asyncio.run(scenario())
+
+
+def test_completed_original_source_constructor_cannot_be_replayed(tmp_path: Path) -> None:
+    with _financial(tmp_path) as (paper, _configured):
+        owner, financial = paper.owner, paper.financial
+        with pytest.raises(InvalidCommit, match="constructor cannot be replayed"):
+            PaperRepository.__init__(paper, owner)
+        assert paper.owner is owner
+        assert paper.financial is financial
+        assert paper._native_backend is None
+        assert not owner.closed

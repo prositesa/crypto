@@ -50,6 +50,7 @@ from trader.risk.native_paper import (
     PaperExpiryCalculation,
     _issue_native_paper_backend,
     _issue_native_paper_commit,
+    _make_native_paper_issuer,
     decode_paper_root,
     encode_native_paper_genesis,
     prepare_native_paper_decision,
@@ -363,7 +364,7 @@ class PaperRepository:
                 for op, original in zip(methods, originals, strict=True)
             ):
                 raise RepositoryError("PAPER_NATIVE_ORIGINAL_METHOD_REQUIRED")
-            self._native_backend = _issue_native_paper_backend(*methods)
+            self._native_backend = _issue_native_paper_backend(self)
         return self._native_backend
 
     def _verify_native_owner(self) -> None:
@@ -1443,3 +1444,7 @@ class PaperRepository:
                 self._trust = _Trust(weakref.ref(writer), self._fingerprint(writer))
 
         await self.owner.run(apply)
+
+
+# One actual loaded Store declaration; no runtime caller registration.
+_NATIVE_PAPER_ISSUER = _make_native_paper_issuer()

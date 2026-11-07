@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from threading import Event
 from typing import TYPE_CHECKING, cast
 
@@ -15,6 +16,7 @@ from tests.unit.execution.test_engine import START_MONO
 from tests.unit.execution.test_native_oms_outcome import NativeFillRig, partial
 from tests.unit.execution.test_oms_fills import FillRig, fill_evidence
 from tests.unit.execution.test_order_table import native
+from tests.unit.execution.test_ownership_supplier import _absence_codec_data
 from tests.unit.service.test_app import settings_at
 from tests.unit.service.test_order_records import commit_created, compose_records
 from tests.unit.store.test_order_machine import db_state, machine_rig, native_machine_risk
@@ -27,7 +29,8 @@ from trader.config.keys import (
 )
 from trader.recon.recon import Recon, ReconKeys
 from trader.store.audit_db import AuditContext, AuditLog
-from trader.store.repos.base import RepositoryConflictError
+from trader.store.repos.base import Repository, RepositoryConflictError
+from trader.store.repos.models import PositionRow
 from trader.store.repos.recon_runtime import (
     NativeProtectionImage,
     NativeReconInventory,
@@ -217,6 +220,81 @@ def test_actual_native_management_receipt_expires_only_for_new_preparation(
                 source._check_new_adjustment(evidence)
             assert repository.protection_receipt(approval) == receipt
             assert repository.financial_snapshot() == financial
+        finally:
+            source.close()
+
+
+def test_native_source_refuses_derived_financial_absence_without_owned_checkpoint(
+    tmp_path: Path,
+) -> None:
+    """Audit-valid declared projection DATA cannot mint a remote-flat observation."""
+    with machine_rig(tmp_path) as current:
+        runtime, financial = current.risk.runtime, current.risk.durable
+        owner, clock = runtime.journal.owner, runtime.clock
+        intents = runtime.intents
+        source = NativeLocalStateSource(
+            runtime,
+            financial,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        data = _absence_codec_data()
+        before = PositionRow.model_validate(
+            {
+                **vars(data.before),
+                "book": current.record.scope.book,
+                "ts_utc_ns": clock.now_utc_ns(),
+            },
+            strict=True,
+        )
+        rows = Repository(owner, AuditContext("SYSTEM", "absence.negative-data", before.book))
+        rows.insert(before, event_kind=None)
+        projection = PositionRow.model_validate(
+            {**vars(data.projection), "book": before.book, "ts_utc_ns": clock.now_utc_ns()},
+            strict=True,
+        )
+
+        def write(writer: WriterConnection) -> None:
+            with writer.transaction():
+                sequences = writer.query(
+                    'SELECT audit_seq FROM "position" WHERE book=? AND venue_id=? '
+                    "AND venue=? AND symbol=?",
+                    (before.book.value, before.venue_id.value, before.venue.value, before.symbol),
+                )
+                assert len(sequences) == 1
+                sequence = sequences[0][0]
+                assert type(sequence) is int
+                proof = replace(
+                    data,
+                    before=before,
+                    projection=projection,
+                    before_audit_sequence=sequence,
+                    as_of_utc_ns=projection.ts_utc_ns,
+                )
+                reference = intents.position_absence_pending(writer, proof)
+                AuditLog(writer, clock).append_pending(
+                    "reconciliation.native.full_pass",
+                    {
+                        "format": "trader.native-reconciliation-publication.v1",
+                        "native_pass_sha256": proof.native_pass_sha256,
+                        "financial_before_sha256": proof.financial_before_sha256,
+                        "financial_after_sha256": proof.financial_after_sha256,
+                        "position_absence_effects": [reference],
+                    },
+                    rows.context,
+                )
+
+        owner.call(write)
+        state_before = db_state(current)
+        financial_before = financial.repository.financial_snapshot()
+        try:
+            with pytest.raises(
+                NativeReconHeldError, match="RECON_DERIVED_ABSENCE_CHECKPOINT_REQUIRED"
+            ):
+                source.local_state()
+            assert db_state(current) == state_before
+            assert financial.repository.financial_snapshot() == financial_before
         finally:
             source.close()
 

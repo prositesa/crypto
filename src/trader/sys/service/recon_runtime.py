@@ -1452,6 +1452,24 @@ class NativeLocalStateSource:
                     or row.closed_qty != actual.reduced_quantity
                 ):
                     raise NativeReconHeldError("RECON_TRADE_QUANTITIES_CHANGED")
+            # A derived financial mirror is not an exchange-reported zero.
+            # Keep its key under reconciliation, but never mint VenuePosition
+            # or exchange update-time evidence from that declared projection.
+            absent_keys = frozenset(
+                InstrumentKey(row.venue, row.symbol)
+                for row in ownership.positions
+                if row.venue_id is self._venue
+                and any(
+                    observed.absence is not None and observed.row == row
+                    for observed in ownership.position_history
+                )
+            )
+            if absent_keys and (
+                retained_checkpoint is None
+                or any(position.key in absent_keys for position in checkpoint.positions)
+                or not absent_keys <= checkpoint.tracked_keys
+            ):
+                raise NativeReconHeldError("RECON_DERIVED_ABSENCE_CHECKPOINT_REQUIRED")
             positions = tuple(
                 VenuePosition(
                     scope=VenueScope(book=row.book, venue_id=row.venue_id, segment=row.venue),
@@ -1470,6 +1488,7 @@ class NativeLocalStateSource:
                 )
                 for row in ownership.positions
                 if row.venue_id is self._venue
+                and InstrumentKey(row.venue, row.symbol) not in absent_keys
             )
             bindings = frozenset(
                 ClientBinding(order.scope, order.key, order.client_id) for order in inventory.orders
@@ -1480,7 +1499,9 @@ class NativeLocalStateSource:
                 positions=positions,
                 journal_clients=bindings,
                 tracked_keys=frozenset(
-                    {row.key for row in inventory.orders} | {row.key for row in positions}
+                    {row.key for row in inventory.orders}
+                    | {row.key for row in positions}
+                    | absent_keys
                 ),
             )
             if owned:

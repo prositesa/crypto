@@ -33,7 +33,11 @@ from trader.risk.virtual_account import _owned_reading
 from trader.store.journal_db import DbJournal
 from trader.store.repos.execution import IntentRepository
 from trader.store.repos.order_machine import OrderMachineRepository
-from trader.store.repos.recon_runtime import NativeProtectionImage, NativeReconRepository
+from trader.store.repos.recon_runtime import (
+    NativeProtectionImage,
+    NativeQueryFillReception,
+    NativeReconRepository,
+)
 from trader.store.repos.reconciliation import ReconciliationRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
@@ -64,6 +68,7 @@ from trader_domain.recon_model import (
     ReadSet,
     ReconLocalState,
     ReconVerdicts,
+    ReportIdentity,
 )
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
@@ -100,6 +105,7 @@ if TYPE_CHECKING:
 
 _NATIVE_RECON_STORE_OPERATIONS = (
     NativeReconRepository._check,
+    NativeReconRepository._record_report_owned,
     NativeReconRepository.inventory,
     NativeReconRepository._inventory_owned,
     NativeReconRepository._inventory_pending,
@@ -246,6 +252,7 @@ class NativeLocalStateSource:
         self._job_pool: ThreadPoolExecutor | None = None
         self._job_lock: asyncio.Lock | None = None
         self._last_now = -1
+        self._reported_read: ReadSet | None = None
         self._native = NativeReconRepository(intents, machine, timeout_ms=self._budget)
         self._check()
 
@@ -398,6 +405,7 @@ class NativeLocalStateSource:
             or type(account) is not RetainedAccountReader
             or recon._local is not self
             or recon._async_local is not self
+            or recon._async_reports is not self
             or recon._account is not account
             or recon._clock is not self._clock
             or recon._book is not self._book
@@ -1188,6 +1196,88 @@ class NativeLocalStateSource:
                 ):
                     raise NativeReconHeldError("RECON_FIRST_PROTECTION_PREDECESSOR_CHANGED")  # noqa: TRY301 -- Never publish from stale worker output.
                 await item.desk.protect(item.binding, item.fills)
+        except BaseException:
+            self._observation_failed = True
+            raise
+
+    async def record_report(
+        self,
+        identity: ReportIdentity,
+        local: ReconLocalState,
+        read: ReadSet,
+        verdicts: ReconVerdicts,
+    ) -> ReportIdentity:
+        """Retain native receive metadata and original report off the Core loop."""
+        self._check()
+        recon, task = self._recon, asyncio.current_task()
+        if (
+            type(identity) is not ReportIdentity
+            or type(local) is not ReconLocalState
+            or type(read) is not ReadSet
+            or type(verdicts) is not ReconVerdicts
+            or (local.book, local.venue_id) != (self._book, self._venue)
+            or (read.book, read.venue_id) != (self._book, self._venue)
+            or (verdicts.book, verdicts.venue_id) != (self._book, self._venue)
+            or recon is None
+            or task is None
+            or recon._pass_task is not task
+            or recon._async_reports is not self
+            or recon._fill_receipt_read is not read
+            or self._reported_read is read
+            or self._admission_closed
+            or type(recon._reports) is not ReconciliationRepository
+            or recon._reports.owner is not self._writer
+        ):
+            raise NativeReconHeldError("RECON_ACTUAL_REPORT_OWNER_REQUIRED")
+        reports = recon._reports
+        receptions: list[NativeQueryFillReception] = []
+        for reader, result, opaque in recon.fill_receipts(read):
+            if (
+                type(opaque) is not _NativeFillReceipt
+                or opaque.source is not self
+                or opaque.task is not task
+                or opaque.reader is not reader
+                or opaque.result is not result
+            ):
+                raise NativeReconHeldError("RECON_NATIVE_FILL_RECEPTION_CHANGED")
+            if result.outcome.data_trustworthy and result.snapshot is not None:
+                encoded = TypeAdapter(VenueResult[tuple[VenueFill, ...]]).dump_json(result)
+                receptions.append(
+                    NativeQueryFillReception(
+                        reader.scope,
+                        self._boot_id,
+                        opaque.received_mono_ns,
+                        sha256(encoded).hexdigest(),
+                        result.snapshot,
+                    )
+                )
+        jobs, lock = self._jobs, self._job_lock
+        if jobs is None or lock is None:
+            raise NativeReconHeldError("RECON_NATIVE_LIFECYCLE_NOT_STARTED")
+        deadline = self._checkpoint_deadline()
+        self._reported_read = read
+
+        def write() -> str:
+            # Once admitted, complete the same metadata operation even when its
+            # observer leaves. It owns no financial or account publication.
+            return self._native._record_report_owned(
+                reports, identity, local, read, verdicts, tuple(receptions)
+            )
+
+        try:
+            remaining = deadline - self._sample_now()
+            if remaining <= 0:
+                raise TimeoutError("RECON_REPORT_OBSERVATION_EXPIRED")  # noqa: TRY301 -- Preserve the admitted operation and sticky uncertainty.
+            async with asyncio.timeout(remaining / 1_000_000_000), lock:
+                self._check()
+                jobs.start(write, deadline_ns=deadline)
+                recorded_id = await jobs.collect(deadline_ns=deadline)
+                self._check()
+                if type(recorded_id) is not str or not recorded_id.startswith(
+                    identity.report_id + "-a"
+                ):
+                    raise NativeReconHeldError("RECON_NATIVE_REPORT_RESULT_CHANGED")  # noqa: TRY301 -- An owned report is not an adoption receipt.
+                return ReportIdentity(recorded_id, identity.trigger, identity.scope)
         except BaseException:
             self._observation_failed = True
             raise

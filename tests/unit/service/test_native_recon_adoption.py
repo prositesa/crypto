@@ -260,6 +260,124 @@ def test_native_fill_capture_refuses_response_data_without_actual_bound_pass(
             source.close()
 
 
+@pytest.mark.parametrize("fault", ["none", "bool-time", "missing-scope"])
+def test_native_report_preserves_query_time_and_restart_identity_without_adopting_data(
+    tmp_path: Path, fault: str
+) -> None:
+    """Actual metadata transactions over explicit untrusted business DATA only."""
+    from decimal import Decimal  # noqa: PLC0415
+
+    from trader.store.repos.recon_runtime import NativeQueryFillReception  # noqa: PLC0415
+    from trader.store.repos.reconciliation import ReconciliationRepository  # noqa: PLC0415
+    from trader_domain.exchange_models import Side  # noqa: PLC0415
+    from trader_domain.exec_ids import Ownership  # noqa: PLC0415
+    from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass  # noqa: PLC0415
+    from trader_domain.recon_model import CapturedRead, ReportIdentity, SegmentReads  # noqa: PLC0415
+    from trader_domain.venue_models import VenueFill, VenueResult  # noqa: PLC0415
+
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        owner = runtime.intents.owner
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        reports = ReconciliationRepository(owner)
+        received = runtime.clock.monotonic_ns()
+        event_time_ms = runtime.clock.now_utc_ns() // 1_000_000
+        assert type(runtime.clock) is ManualClock
+        runtime.clock.advance_ns(1_000_000_000)
+        quantity = current.record.quantity
+        assert type(quantity) is Decimal
+        fill = VenueFill(
+            scope=current.record.scope,
+            key=current.record.instrument,
+            trade_id="declared-query-data",
+            order_id="declared-query-order",
+            client_id=current.record.client_id,
+            side=Side.BUY,
+            quantity=quantity,
+            price=Decimal(82760),
+            commission=None,
+            commission_asset=None,
+            realized_pnl=None,
+            event_time_ms=event_time_ms,
+            ownership=Ownership.OWN,
+        )
+        packet = SegmentReads(
+            scope=current.record.scope,
+            fills=CapturedRead(
+                current.record.scope,
+                runtime.clock.monotonic_ns(),
+                VenueResult(
+                    ClassifiedOutcome(OutcomeClass.ACCEPTED, "declared-query-data"), (fill,)
+                ),
+                complete=True,
+            ),
+        )
+        local = ReconLocalState(
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+            orders=(current.initial,),
+        )
+        read = ReadSet(
+            book=local.book,
+            venue_id=local.venue_id,
+            boot_id=current.machine.boot_id,
+            started_mono_ns=received,
+            observed_mono_ns=runtime.clock.monotonic_ns(),
+            as_of_utc_ns=runtime.clock.now_utc_ns(),
+            full=True,
+            sbox_sent_cids=frozenset(),
+            segments=() if fault == "missing-scope" else (packet,),
+        )
+        verdicts = compare(local, read)
+        reception = NativeQueryFillReception(
+            current.record.scope,
+            current.machine.boot_id,
+            True if fault == "bool-time" else received,
+            "1" * 64,
+            (fill,),
+        )
+        identity = ReportIdentity("recon-same-boot-restart-data", "DATA", "FULL")
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+        if fault != "none":
+            with pytest.raises(
+                RepositoryConflictError, match="RECON_NATIVE_QUERY_RECEPTION_CHANGED"
+            ):
+                repository._record_report_owned(
+                    reports, identity, local, read, verdicts, (reception,)
+                )
+            assert db_state(current) == before
+        else:
+            first = repository._record_report_owned(
+                reports, identity, local, read, verdicts, (reception,)
+            )
+            reloaded = NativeReconRepository(
+                runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+            )
+            second = reloaded._record_report_owned(
+                ReconciliationRepository(owner), identity, local, read, verdicts, (reception,)
+            )
+            assert first != second
+            assert first.startswith(identity.report_id + "-a")
+            assert second.startswith(identity.report_id + "-a")
+            rows = owner.call(
+                lambda writer: AuditLog(writer, runtime.clock).rows_with_prefix(
+                    "reconciliation.native.query-fill"
+                ),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+            assert len(rows) == 2
+            assert all(body["received_mono_ns"] == received for _action, body in rows)
+            assert all(body["received_mono_ns"] != read.observed_mono_ns for _action, body in rows)
+            with pytest.raises(RepositoryConflictError, match="RECON_NATIVE_FILL_HISTORY_REQUIRED"):
+                repository._fill_observation_owned(
+                    current.record.key, current.risk.durable.repository._digest
+                )
+        assert current.risk.durable.repository.financial_snapshot() == financial
+
+
 def test_native_inventory_reads_exact_machine_without_writing_or_releasing_risk(
     tmp_path: Path,
 ) -> None:

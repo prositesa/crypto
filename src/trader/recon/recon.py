@@ -420,6 +420,19 @@ class AsyncLocalObservation(LocalStateSource, Protocol):
     ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]: ...
 
 
+@runtime_checkable
+class AsyncReportSink(AsyncLocalObservation, Protocol):
+    """Owned report completion; metadata never grants financial adoption."""
+
+    async def record_report(
+        self,
+        identity: ReportIdentity,
+        local: ReconLocalState,
+        read: ReadSet,
+        verdicts: ReconVerdicts,
+    ) -> ReportIdentity: ...
+
+
 class GuardSentStatus(Protocol):
     """sbox's write.status of one guard-minted client id (E13 hand-off of AMENDMENT 5):
     True SENT, False NEVER_SENT, None UNKNOWN."""
@@ -748,6 +761,7 @@ class Recon:
             raise ReconError("RECON_ASYNC_LOCAL_OWNER_REFUSED")
         self._local = local
         self._async_local = async_local
+        self._async_reports = async_local if isinstance(async_local, AsyncReportSink) else None
         self._pass_task: asyncio.Task[object] | None = None
         self._position_receipt_read: ReadSet | None = None
         self._fill_receipt_read: ReadSet | None = None
@@ -1425,9 +1439,16 @@ class Recon:
         self._sequence += 1
         report_id = f"recon-{self._book.value}-{self._venue.value}-{self._boot}-{self._sequence}"
         if self._reports is not None:
-            self._reports.record(
-                ReportIdentity(report_id, trigger, kind.value), state, read, verdicts
-            )
+            identity = ReportIdentity(report_id, trigger, kind.value)
+            if self._async_reports is None:
+                self._reports.record(identity, state, read, verdicts)
+            else:
+                self._fill_receipt_read = read
+                self._fill_receipts = tuple(collected.fill_results)
+                actual = await self._async_reports.record_report(identity, state, read, verdicts)
+                if (actual.trigger, actual.scope) != (identity.trigger, identity.scope):
+                    raise ReconError("RECON_NATIVE_REPORT_IDENTITY_CHANGED")
+                report_id = actual.report_id
         self._position_receipt_read = read
         self._position_receipts = tuple(collected.position_results)
         self._fill_receipt_read = read

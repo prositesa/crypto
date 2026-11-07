@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 from hashlib import sha256
+from types import MethodType
 from typing import TYPE_CHECKING
 
 from pydantic import TypeAdapter
@@ -27,6 +28,7 @@ from trader.store.repos.models import (
     TradeIntentRow,
 )
 from trader.store.repos.order_machine import OrderMachineRepository
+from trader.store.repos.reconciliation import ReconciliationRepository
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord, note_payload
@@ -38,13 +40,15 @@ from trader_domain.exec_machine import (
     TradeRecord,
     trade_step,
 )
-from trader_domain.recon_model import ReconLocalState
+from trader_domain.recon_model import ReadSet, ReconLocalState, ReconVerdicts, ReportIdentity
 from trader_domain.risk_intent import NEW_TRADE, RiskBook, parse_intent_json
 from trader_domain.risk_records import content_hash
 from trader_domain.user_events import OrderEvent
+from trader_domain.venue_models import VenueFill, VenueScope
 from trader_domain.venues import VenueId
 
 _SHA256_HEX_LENGTH = 64
+_NATIVE_REPORT_RECORD = ReconciliationRepository.record
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -119,6 +123,17 @@ class NativeLocalCensus:
     covers: tuple[NativeProtectionSnapshot, ...]
 
 
+@dataclass(frozen=True, slots=True)
+class NativeQueryFillReception:
+    """Original-response observations; DATA alone grants no adoption or release."""
+
+    scope: VenueScope
+    boot_id: str
+    received_mono_ns: int
+    result_sha256: str
+    fills: tuple[VenueFill, ...]
+
+
 class NativeReconRepository:
     """Read existing native owners without inventing missing execution records."""
 
@@ -149,6 +164,120 @@ class NativeReconRepository:
             or self._owner.schema is not self._schema
         ):
             raise RepositoryConflictError("RECON_NATIVE_OWNER_CHANGED")
+
+    def _record_report_owned(
+        self,
+        reports: ReconciliationRepository,
+        identity: ReportIdentity,
+        local: ReconLocalState,
+        read: ReadSet,
+        verdicts: ReconVerdicts,
+        receptions: tuple[NativeQueryFillReception, ...],
+    ) -> str:
+        """Complete original report and reception metadata on one actual Writer job.
+
+        A reception is historical DATA, not an order event, financial transition
+        or proof of an empty account. Its original monotonic point is retained.
+        The native audit sequence keeps report IDs unique after a same-boot
+        service restart; the generic legacy report factory stays unchanged.
+        """
+        self._check()
+        if (
+            type(identity) is not ReportIdentity
+            or type(local) is not ReconLocalState
+            or type(read) is not ReadSet
+            or type(verdicts) is not ReconVerdicts
+            or (local.book, local.venue_id) != (read.book, read.venue_id)
+            or (verdicts.book, verdicts.venue_id) != (read.book, read.venue_id)
+        ):
+            raise RepositoryConflictError("RECON_NATIVE_REPORT_DATA_CHANGED")
+        if type(reports) is not ReconciliationRepository or reports.owner is not self._owner:
+            raise RepositoryConflictError("RECON_NATIVE_REPORT_OWNER_CHANGED")
+        operation = reports.record
+        if (
+            type(operation) is not MethodType
+            or operation.__self__ is not reports
+            or operation.__func__ is not _NATIVE_REPORT_RECORD
+        ):
+            raise RepositoryConflictError("RECON_NATIVE_REPORT_OPERATION_CHANGED")
+        if type(receptions) is not tuple or any(
+            type(item) is not NativeQueryFillReception for item in receptions
+        ):
+            raise RepositoryConflictError("RECON_NATIVE_QUERY_RECEPTION_DATA_REQUIRED")
+
+        def write(writer: WriterConnection) -> str:
+            self._check()
+            current = reports.record
+            if (
+                reports.owner is not self._owner
+                or type(current) is not MethodType
+                or current.__self__ is not reports
+                or current.__func__ is not _NATIVE_REPORT_RECORD
+            ):
+                raise RepositoryConflictError("RECON_NATIVE_REPORT_OPERATION_CHANGED")
+            with writer.transaction():
+                audit = AuditLog(writer, self._clock)
+                audit.verify_new()
+                for reception in receptions:
+                    if type(reception.scope) is not VenueScope:
+                        raise RepositoryConflictError("RECON_NATIVE_QUERY_RECEPTION_CHANGED")
+                    packet = next(
+                        (item for item in read.segments if item.scope == reception.scope), None
+                    )
+                    if (
+                        (reception.scope.book, reception.scope.venue_id)
+                        != (read.book, read.venue_id)
+                        or type(reception.boot_id) is not str
+                        or reception.boot_id != read.boot_id
+                        or type(reception.received_mono_ns) is not int
+                        or not read.started_mono_ns
+                        <= reception.received_mono_ns
+                        <= read.observed_mono_ns
+                        or type(reception.result_sha256) is not str
+                        or len(reception.result_sha256) != _SHA256_HEX_LENGTH
+                        or any(char not in "0123456789abcdef" for char in reception.result_sha256)
+                        or type(reception.fills) is not tuple
+                        or packet is None
+                    ):
+                        raise RepositoryConflictError("RECON_NATIVE_QUERY_RECEPTION_CHANGED")
+                    for fill in reception.fills:
+                        if (
+                            type(fill) is not VenueFill
+                            or fill.scope != reception.scope
+                            or (
+                                packet.fills is not None
+                                and packet.fills.complete
+                                and packet.fills.result.snapshot is not None
+                                and fill not in packet.fills.result.snapshot
+                            )
+                        ):
+                            raise RepositoryConflictError("RECON_NATIVE_QUERY_FILL_SCOPE_CHANGED")
+                        encoded = canonical_bytes(
+                            loads_strict(TypeAdapter(VenueFill).dump_json(fill))
+                        )
+                        audit.append_pending(
+                            "reconciliation.native.query-fill",
+                            {
+                                "format": "trader.native-query-fill-observation.v1",
+                                "book": read.book.value,
+                                "venue_id": read.venue_id.value,
+                                "segment": reception.scope.segment.value,
+                                "boot_id": reception.boot_id,
+                                "received_mono_ns": reception.received_mono_ns,
+                                "result_sha256": reception.result_sha256,
+                                "fill_json": encoded.decode("ascii"),
+                            },
+                            AuditContext("SYSTEM", "reconciliation.query-reception", read.book),
+                        )
+            # The same callback still owns the single Writer: no other writer
+            # can consume this next sequence between allocation and recording.
+            sequence = AuditLog(writer, self._clock).head().sequence + 1
+            actual = ReportIdentity(
+                f"{identity.report_id}-a{sequence}", identity.trigger, identity.scope
+            )
+            return reports.record(actual, local, read, verdicts).report_id
+
+        return self._owner.call(write)
 
     def _fills_pending(
         self, writer: WriterConnection, book: RiskBook, venue_id: VenueId

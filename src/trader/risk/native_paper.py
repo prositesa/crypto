@@ -32,16 +32,32 @@ from trader.risk.durable_state import (
 )
 from trader.risk.memory_store import (
     AnchoredDecision,
+    CashBudgetRejected,
+    Committed,
     DecisionReceipt,
     InvalidCommit,
+    MemoryRiskRepository,
+    PreparedDecision,
+    RecheckRequest,
     RequestKey,
+    Stale,
     _Book,
+    _decision_candidate,
+    _decision_parts,
+    _executable_context_kernel,
     _ledger,
+    _prior_receipt,
+    _receipt,
+    _replayed_context,
+    _request,
     _Root,
+    _stamp,
 )
 from trader.risk.replay_scope import _snapshot_replay_scope
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_inputs import NativePaperSourceV2
+from trader_domain.risk_intent import IntentEffect, RiskBook
+from trader_domain.risk_replay import DecisionContextV3
 
 if TYPE_CHECKING:
     from trader_domain.risk_reservations import ReservationLedger
@@ -309,3 +325,120 @@ class PaperRiskGraph:
         data = _root_bytes(value)
         decode_paper_root(data)
         return data
+
+
+@dataclass(frozen=True, slots=True)
+class PaperDecisionCalculation:
+    """Original calculated successor DATA; not an issued or committed native receipt."""
+
+    before: _Root
+    after: _Root | None
+    result: Committed | Stale | CashBudgetRejected
+    step: bytes | None
+
+
+def prepare_native_paper_decision(  # noqa: C901, PLR0912 -- One closed native source/original request/context calculation; no publication.
+    base: _Root, unit: PreparedDecision, source: NativePaperSourceV2, *, parent: str
+) -> PaperDecisionCalculation:
+    """Recalculate against the native owner's actual current root/source inside its FULL unit.
+
+    The caller must supply these from the ORIGINAL paper.db owner and revalidate
+    its physical publication. This pure function cannot install a root or mint a
+    prepared-entry lease. Memory and LIVE entrypoints are deliberately unchanged.
+    """
+    book = _paper_root_book(base)
+    if (
+        type(unit) is not PreparedDecision
+        or type(source) is not NativePaperSourceV2
+        or source.recheck is not None
+        or source.risk_revision != book.revision
+        or source.risk_audit_head != base.head
+        or source.reservation_ledger != book.ledger
+        or not _digest_text(parent)
+    ):
+        raise InvalidCommit("native PAPER current source/root association changed")
+    request, key, content = _request(unit.request)
+    if key[0] is not RiskBook.PAPER:
+        raise InvalidCommit("native PAPER decision names another book")
+    previous = MemoryRiskRepository._find(base, key, content)  # noqa: SLF001 -- Original exact request identity algorithm.
+    if previous is not None:
+        return PaperDecisionCalculation(
+            base,
+            None,
+            Committed(_receipt(previous, state_copy=durable_state), duplicate=True),
+            None,
+        )
+    expected = _stamp(unit.expected)
+    current = MemoryRiskRepository._current(base, RiskBook.PAPER)  # noqa: SLF001 -- Original admission stamp algorithm.
+    if expected.book is not RiskBook.PAPER:
+        raise InvalidCommit("native PAPER decision stamp names another book")
+    if expected != current:
+        return PaperDecisionCalculation(base, None, Stale(current), None)
+    parts = _decision_parts(base, unit, request, key, content, expected, state_copy=durable_state)
+    executable = parts.answer.verdict.effect is IntentEffect.RISK_INCREASING and (
+        parts.answer.approval is not None or parts.answer.protection_approval is not None
+    )
+    binding = parts.binding
+    if binding is None:
+        if executable:
+            raise InvalidCommit("native PAPER executable decision requires original full context")
+    else:
+        final = parts.records[-1]
+        if binding.record_hash != final.record_hash:
+            raise InvalidCommit("native PAPER context names another final record")
+        context = _replayed_context(binding, final, parts.answer)
+        if type(context) is not DecisionContextV3:
+            raise InvalidCommit("native PAPER decision requires its original v3 context")
+        supplied = context.payload.decision.inputs.native_paper
+        if type(supplied) is not NativePaperSourceV2 or (
+            canonical_bytes(supplied.model_dump(exclude={"recheck"}))
+            != canonical_bytes(source.model_dump())
+        ):
+            raise InvalidCommit("native PAPER decision changes its current physical source")
+        view = supplied.recheck
+        if isinstance(request, RecheckRequest):
+            prior = _prior_receipt(base, request, content)
+            if prior is None:
+                raise InvalidCommit("native PAPER recheck lacks its original committed receipt")
+            approval = prior.answer.approval
+            if approval is not None and approval.reservation_id is not None:
+                if (
+                    view is None
+                    or view.prior_answer != prior.answer
+                    or view.prior_record.to_json() != prior.records[-1].to_json()
+                ):
+                    raise InvalidCommit("native PAPER recheck changes its original receipt pair")
+            elif view is not None:
+                raise InvalidCommit("native PAPER recheck invents an original reservation")
+        elif view is not None:
+            raise InvalidCommit("native PAPER evaluation cannot carry a recheck view")
+        if supplied.evaluation_ledger != parts.prior:
+            raise InvalidCommit("native PAPER context differs from original supersession ledger")
+        if executable:
+            _executable_context_kernel(
+                context, binding, final, parts.answer, parts.states, parts.prior, parts.ledger
+            )
+    candidate, result = _decision_candidate(base, parts, state_copy=durable_state)
+    step = None if candidate is None else encode_paper_step(base, candidate, parent)
+    return PaperDecisionCalculation(base, candidate, result, step)
+
+
+@dataclass(frozen=True, slots=True)
+class NativePaperRestoreData:
+    """One original committed startup capture; its shape never establishes ownership."""
+
+    risk_snapshot: bytes
+    source: NativePaperSourceV2
+
+    def __post_init__(self) -> None:
+        if type(self.risk_snapshot) is not bytes or type(self.source) is not NativePaperSourceV2:
+            raise InvalidCommit("native PAPER restore requires exact original model DATA")
+        restored = decode_paper_root(self.risk_snapshot)
+        book = restored.financial.books[0]
+        if (
+            self.source.recheck is not None
+            or self.source.risk_revision != book.revision
+            or self.source.risk_audit_head != restored.financial.head
+            or self.source.reservation_ledger != book.ledger
+        ):
+            raise InvalidCommit("native PAPER restore risk/source coordinates differ")

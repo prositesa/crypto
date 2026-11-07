@@ -163,7 +163,7 @@ class _DeclaredFinancialData:
         return self.cut.inputs
 
 
-def test_native_risk_source_is_actual_same_writer_data_and_rollback_cannot_publish(
+def test_native_risk_source_is_actual_same_writer_data_and_rollback_cannot_publish(  # noqa: PLR0915 -- One original FULL commit/rollback/startup snapshot provenance schedule.
     data_dir: Path,
 ) -> None:
     declared = native_source()
@@ -269,6 +269,10 @@ def test_native_risk_source_is_actual_same_writer_data_and_rollback_cannot_publi
 
         asyncio.run(loop_refuses_source())
         actual = repository.native_risk_source()
+        restored_data = repository.restore_native_risk()
+        assert restored_data.source == actual
+        assert restored_data.risk_snapshot == root
+        assert repository.restore_native_risk() == restored_data
         assert actual.economic_source.cut_json == declared.cut_json
         assert actual.economic_source.policy_json == declared.policy_json
         assert actual.risk_revision == 0

@@ -17,12 +17,22 @@ from tests.unit.risk.test_paper_native_context import (
 )
 from tests.unit.risk.test_paper_native_inputs import native_source
 from trader.risk.cash import opening_cash_requirement_from_context
-from trader.risk.memory_store import InvalidCommit, _Book, _Root
+from trader.risk.memory_store import (
+    AdmissionStamp,
+    Committed,
+    ContextBinding,
+    EvaluationRequest,
+    InvalidCommit,
+    PreparedDecision,
+    _Book,
+    _Root,
+)
 from trader.risk.native_paper import (
     PaperRiskGraph,
     decode_paper_step,
     encode_paper_root,
     encode_paper_step,
+    prepare_native_paper_decision,
     replay_paper_step,
 )
 from trader.risk.reservations import reservation_spec_from_context
@@ -47,7 +57,15 @@ from trader_domain.risk_ceilings import (
 from trader_domain.risk_inputs import NativePaperRecheckData, NativePaperSourceV2, RiskInputs
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_ports import GateAnswer
-from trader_domain.risk_reservations import ReservationLedger, empty_ledger, reserve, revoke
+from trader_domain.risk_reservations import (
+    ReservationLedger,
+    empty_ledger,
+    reservation_views,
+    reserve,
+    revoke,
+)
+from trader_domain.risk_state import RiskState, StateStatus, establish_restored
+from trader_domain.risk_verify import _guard_snapshot_sha256
 from trader_domain.venue_models import VenueScope
 
 
@@ -355,7 +373,15 @@ def test_native_order_replay_uses_original_evidence_and_independent_predecessor(
 def _paper_graph_data() -> _Root:
     # Explicit pure graph DATA, never an installed repository/restoration producer.
     original = _repo(_case())._capture_root()
-    state = paper_native_case()[3]
+    supplied = paper_native_case()[3]
+    state = RiskState.start(
+        book=RiskBook.PAPER,
+        scope=supplied.scope,
+        equity=supplied.ledger.equity,
+        durable=True,
+        now_ns=supplied.last_observed_ns,
+    )
+    assert state.status is StateStatus.UNRESTORED
     book = _Book(0, (state,), empty_ledger(RiskBook.PAPER), (), None)
     return replace(original, books=MappingProxyType({RiskBook.PAPER: book}))
 
@@ -526,3 +552,126 @@ def test_recheck_original_seal_is_checked_and_cannot_be_an_exclusion_flag() -> N
             view.model_dump() | {"excluded_id": "caller-data"}, strict=True
         )
     assert "recheck" not in base.model_dump()
+
+
+def _native_decision_calculation_data() -> tuple[_Root, PreparedDecision, NativePaperSourceV2]:
+    """Pure DATA, not a native owner or a durable prepared-entry lease."""
+    before = _paper_graph_data()
+    initial = before.books[RiskBook.PAPER].states[0]
+    # Original transition with declared clean-reconciliation DATA ONLY. This is
+    # not an installed native owner or a production S9/restoration receipt.
+    restored = establish_restored(
+        initial,
+        ledger=initial.ledger,
+        day=initial.day,
+        now_ns=initial.last_observed_ns,
+        reconciled=True,
+    ).state
+    before = replace(
+        before,
+        books=MappingProxyType(
+            {RiskBook.PAPER: replace(before.books[RiskBook.PAPER], states=(restored,))}
+        ),
+    )
+    source = _source()
+    supplied = paper_native_case(source.economic_source)
+    projection = native_paper_projection(source)
+    inputs = RiskInputs.model_validate(
+        supplied[1].model_dump()
+        | {
+            "native_paper": source,
+            "accounts": projection.accounts,
+            "reservations": reservation_views(projection.reservation_ledger).views,
+        },
+        strict=True,
+    )
+    guard = native_paper_guard_facts(source, None)
+    original_origin = supplied[5].guard_origin
+    assert original_origin is not None
+    assert original_origin.virtual_account_hash == guard.virtual_account_hash
+    policy = replace(supplied[5], guard=guard)
+    context = native_context((supplied[0], inputs, supplied[2], restored, supplied[4], policy))
+    answer = context.replay(**anchors(context)).answer
+    record = context.cited_record()
+    spec = reservation_spec_from_context(context.to_bytes(), **anchors(context))
+    ledger = reserve(before.books[RiskBook.PAPER].ledger, spec).ledger
+    unit = PreparedDecision(
+        EvaluationRequest(supplied[0]),
+        AdmissionStamp(RiskBook.PAPER, 0, before.head),
+        answer,
+        (),
+        (record,),
+        ContextBinding(
+            context.to_bytes(),
+            context.context_hash,
+            context.payload.release_sha256,
+            record.record_hash,
+        ),
+        spec,
+        ledger,
+    )
+    return before, unit, source
+
+
+def test_native_paper_calculation_uses_original_context_cash_and_bounded_step_only() -> None:
+    before, unit, source = _native_decision_calculation_data()
+    parent = sha256(encode_paper_root(before)).hexdigest()
+    calculated = prepare_native_paper_decision(before, unit, source, parent=parent)
+    assert calculated.before is before
+    assert isinstance(calculated.result, Committed)
+    assert calculated.after is not None
+    assert calculated.step is not None
+    assert before.books[RiskBook.PAPER].revision == 0
+    assert calculated.after.books[RiskBook.PAPER].revision == 1
+    assert calculated.result.receipt.cash is not None
+    assert calculated.result.receipt.context is not None
+    assert calculated.result.receipt.answer == unit.answer
+    replayed = replay_paper_step(before, calculated.step, parent)
+    assert encode_paper_root(replayed) == encode_paper_root(calculated.after)
+    assert replayed.clock is before.clock
+    assert replayed.market is before.market
+
+
+@pytest.mark.parametrize("changed", ["revision", "head", "book", "memory"])
+def test_native_paper_calculation_refuses_foreign_root_or_current_source(changed: str) -> None:
+    before, unit, source = _native_decision_calculation_data()
+    if changed == "revision":
+        source = NativePaperSourceV2.model_validate(
+            source.model_dump() | {"risk_revision": 1}, strict=True
+        )
+    elif changed == "head":
+        source = NativePaperSourceV2.model_validate(
+            source.model_dump() | {"risk_audit_head": "f" * 64}, strict=True
+        )
+    elif changed == "book":
+        unit = replace(unit, expected=replace(unit.expected, book=RiskBook.LIVE))
+    else:
+        before = _repo(_case())._capture_root()
+    with pytest.raises(InvalidCommit):
+        prepare_native_paper_decision(before, unit, source, parent="a" * 64)
+
+
+def test_independent_guard_hash_preserves_source1_and_matches_explicit_source2() -> None:
+    source = _source()
+    for actual in (source.economic_source, source):
+        guard = native_paper_guard_facts(actual, None)
+        record = native_guard_record(guard)
+        assert record["version"] == actual.version
+        assert _guard_snapshot_sha256(guard) == sha256(canonical_bytes(record)).hexdigest()
+    old = native_paper_guard_facts(source.economic_source, None)
+    expected = {"version": 1, "source": source.economic_source.model_dump(), "canary": None}
+    assert _guard_snapshot_sha256(old) == sha256(canonical_bytes(expected)).hexdigest()
+
+
+@pytest.mark.parametrize("changed", ["derived", "foreign", "version"])
+def test_independent_source2_guard_hash_refuses_tampered_or_foreign_data(changed: str) -> None:
+    source = _source()
+    guard = native_paper_guard_facts(source, None)
+    if changed == "derived":
+        object.__setattr__(guard, "facts_seq", guard.facts_seq + 1)
+    elif changed == "foreign":
+        object.__setattr__(guard, "source", object())
+    else:
+        object.__setattr__(guard.source, "version", True)
+    with pytest.raises((ValueError, TypeError, AttributeError)):
+        _guard_snapshot_sha256(guard)

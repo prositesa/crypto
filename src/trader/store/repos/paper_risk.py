@@ -592,6 +592,17 @@ class PaperRiskRepository:
             graph.commit(prepared, raw)
             self._risk_graph = graph
 
+    def restore_snapshot(self, writer: WriterConnection) -> bytes:
+        """Complete graph only for the original owned startup/restart operation."""
+        self._home(writer)
+        if writer.transaction_active:
+            raise RepositoryError("PAPER_NATIVE_COMMITTED_SNAPSHOT_REQUIRED")
+        self.check_complete(writer)
+        graph = self._risk_graph
+        if graph is None or self._publication is None:
+            raise RepositoryError("PAPER_NATIVE_RISK_GENESIS_MISSING")
+        return graph.snapshot()
+
     def capture_source(
         self, writer: WriterConnection, cut: PaperFinancialCut
     ) -> NativePaperSourceV2:

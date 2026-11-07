@@ -205,7 +205,9 @@ def _guard_snapshot_sha256(guard: GuardFacts | PaperNativeGuardFacts) -> str:
             for venue, facts in fresh.canary.items()
         }
     )
-    return canonical_sha256({"version": 1, "source": fresh.source.model_dump(), "canary": canary})
+    return canonical_sha256(
+        {"version": fresh.source.version, "source": fresh.source.model_dump(), "canary": canary}
+    )
 
 
 def _up(value: Fraction) -> Fraction:

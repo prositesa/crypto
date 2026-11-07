@@ -37,6 +37,7 @@ from decimal import Decimal
 from hashlib import sha256
 from typing import TYPE_CHECKING, Final
 
+from trader.risk.native_paper import NativePaperRestoreData
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.migrate import require_full
 from trader.store.repos import paper_delta
@@ -660,6 +661,31 @@ class PaperRepository:
         return self._rebuild(writer, chain, index, index + 1)[0]
 
     # -- reads -----------------------------------------------------------------------
+
+    def restore_native_risk(self) -> NativePaperRestoreData:
+        """One off-loop actual paper.db capture, never a full ROOT per event."""
+        try:
+            get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            raise RepositoryError("PAPER_NATIVE_RESTORE_WORKER_REQUIRED")
+
+        def restore(writer: WriterConnection) -> NativePaperRestoreData:
+            if writer.transaction_active:
+                raise RepositoryError("PAPER_NATIVE_COMMITTED_SNAPSHOT_REQUIRED")
+            before = self._fingerprint(writer)
+            self._sync(writer, self._financial_scopes)
+            if self._risk is None or self._financial_cut is None:
+                raise RepositoryError("PAPER_NATIVE_RISK_OWNER_NOT_BOUND")
+            risk = self._risk.restore_snapshot(writer)
+            source = self._risk.capture_source(writer, self._financial_cut)
+            if self._fingerprint(writer) != before:
+                self._trust = None
+                raise AuditIntegrityError("PAPER_NATIVE_RESTORE_CAPTURE_CHANGED")
+            return NativePaperRestoreData(risk, source)
+
+        return self.owner.call(restore)
 
     def native_risk_source(self) -> NativePaperSourceV2:
         """Capture only actual audited economic/risk roots in the same Writer view."""

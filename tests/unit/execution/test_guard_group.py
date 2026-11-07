@@ -28,6 +28,122 @@ if TYPE_CHECKING:
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 
 
+def test_completed_occurrence_reaches_overlap_observer_when_later_handler_is_cancelled(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rig, first, second = owners()
+    group = group_for(rig, first, second)
+    first_job, second_job = protect(first), protect(second)
+    first.guard.enqueue(first_job)
+    second.guard.enqueue(second_job)
+    calls: list[str] = []
+
+    async def scenario() -> None:
+        first_entered, finish_first, second_entered = (
+            asyncio.Event(),
+            asyncio.Event(),
+            asyncio.Event(),
+        )
+
+        async def first_handler(
+            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
+        ) -> ProtectionStatus:
+            calls.append("first")
+            first_entered.set()
+            await finish_first.wait()
+            return ProtectionStatus.VERIFIED
+
+        async def second_handler(
+            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
+        ) -> ProtectionStatus:
+            calls.append("second")
+            second_entered.set()
+            await asyncio.Event().wait()
+            return ProtectionStatus.VERIFIED
+
+        monkeypatch.setattr(first.guard.desk, "protect", first_handler)
+        monkeypatch.setattr(second.guard.desk, "protect", second_handler)
+        physical = asyncio.create_task(group.run_due())
+        await asyncio.wait_for(first_entered.wait(), WAIT_S)
+        observer = asyncio.create_task(first.guard.run_due())
+        try:
+            await asyncio.sleep(0)
+            assert any(work.task is observer for work in first.guard.work_snapshot().active)
+            finish_first.set()
+            await asyncio.wait_for(second_entered.wait(), WAIT_S)
+            physical.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await physical
+            (result,) = await asyncio.wait_for(observer, WAIT_S)
+            assert result.job is first_job
+            assert result.status is ProtectionStatus.VERIFIED
+            assert calls == ["first", "second"]
+            assert first.guard.work_snapshot().uncertain == ()
+            assert any(
+                second_job is job
+                for work in second.guard.work_snapshot().uncertain
+                for job in work.jobs
+            )
+            assert await group.run_due() == ()
+            assert calls == ["first", "second"]
+            assert not group._coordinator._observers
+        finally:
+            physical.cancel()
+            observer.cancel()
+            await asyncio.gather(physical, observer, return_exceptions=True)
+
+    asyncio.run(scenario())
+
+
+def test_owner_change_during_handler_refuses_next_original_handler_and_retains_work(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rig, first, second = owners()
+    group_for(rig, first, second)
+    first_job, second_job = protect(first), protect(second)
+    first.guard.enqueue(first_job)
+    second.guard.enqueue(second_job)
+    calls: list[str] = []
+
+    async def scenario() -> None:
+        entered, release = asyncio.Event(), asyncio.Event()
+
+        async def first_handler(
+            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
+        ) -> ProtectionStatus:
+            calls.append("first")
+            entered.set()
+            await release.wait()
+            return ProtectionStatus.VERIFIED
+
+        async def second_handler(
+            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
+        ) -> ProtectionStatus:
+            calls.append("second")
+            return ProtectionStatus.VERIFIED
+
+        monkeypatch.setattr(first.guard.desk, "protect", first_handler)
+        monkeypatch.setattr(second.guard.desk, "protect", second_handler)
+        task = asyncio.create_task(first.guard.run_due())
+        try:
+            await asyncio.wait_for(entered.wait(), WAIT_S)
+            monkeypatch.setattr(second.guard, "_writer", object())
+            release.set()
+            with pytest.raises(ProtectionError, match="GUARD_BATCH_OWNER_CHANGED"):
+                await task
+            assert calls == ["first"]
+            assert first.guard.work_snapshot().uncertain == ()
+            snapshot = second.guard.work_snapshot()
+            assert snapshot.active == ()
+            assert any(second_job is job for work in snapshot.uncertain for job in work.jobs)
+            assert rig.executed("submit_algo") == []
+        finally:
+            release.set()
+            await asyncio.gather(task, return_exceptions=True)
+
+    asyncio.run(scenario())
+
+
 @dataclass(frozen=True)
 class Owner:
     scope: VenueScope

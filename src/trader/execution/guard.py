@@ -460,6 +460,8 @@ async def _execute_due(
             key=lambda item: (_PRIORITY[item[1].job.kind], item[1].job.due_mono_ns),
         )
         for batch, entry in ordered:
+            if coordinator is not None:
+                coordinator.check()
             owner, job, work = batch.owner, entry.job, batch.work
             try:
                 result = await owner._run(job)
@@ -472,13 +474,15 @@ async def _execute_due(
                     owner.incidents.append(f"GUARD_JOB_DROPPED:{job.kind.value}")
                     owner._retain_fault(GuardWork(work.task, (job,)), occurrence=entry)
                 result = GuardResult(job, error=code)
-            results.append(_Completed(owner, entry, result))
+            completed = _Completed(owner, entry, result)
+            results.append(completed)
             occurrence_at = batch.remaining.index(entry)
             batch.remaining = batch.remaining[:occurrence_at] + batch.remaining[occurrence_at + 1 :]
             replacement = GuardWork(work.task, tuple(item.job for item in batch.remaining))
             owner._active_work[owner._active_work.index(work)] = replacement
             batch.work = replacement
             if coordinator is not None:
+                coordinator._completed(completed)
                 coordinator._inflight = tuple(
                     (remaining.owner, item) for remaining in batches for item in remaining.remaining
                 )
@@ -520,6 +524,7 @@ class GuardBatchCoordinator:
         self._owner: asyncio.Task[object] | None = None
         self._inflight: tuple[tuple[Guard, _Occurrence], ...] = ()
         self._observers: list[_BatchObserver] = []
+        self._executing_observer: _BatchObserver | None = None
         for guard in guards:
             guard._batch_coordinator = self
 
@@ -535,6 +540,13 @@ class GuardBatchCoordinator:
                 or desk._writer is not writer
             ):
                 raise ProtectionError("GUARD_BATCH_OWNER_CHANGED")
+
+    def _completed(self, row: _Completed) -> None:
+        # Completion belongs to each actual overlapping call immediately, even
+        # when a later occurrence suspends and its physical batch is cancelled.
+        for observer in self._observers:
+            if observer is self._executing_observer or row.occurrence in observer.targets:
+                observer.results.append(row)
 
     async def run_due(self) -> tuple[tuple[Guard, GuardResult], ...]:
         self.check()
@@ -560,20 +572,16 @@ class GuardBatchCoordinator:
             async with self._lock:
                 self.check()
                 self._owner = task
+                self._executing_observer = observer
                 for guard, work in waiting:
                     guard._active_work.remove(work)
                 waiting.clear()
                 try:
-                    completed = await _execute_due(guards, self)
-                    for registered in self._observers:
-                        registered.results.extend(
-                            row
-                            for row in completed
-                            if registered is observer or row.occurrence in registered.targets
-                        )
+                    await _execute_due(guards, self)
                     return tuple((row.owner, row.result) for row in observer.results)
                 finally:
                     self._owner = None
+                    self._executing_observer = None
                     self._inflight = ()
         finally:
             for guard, work in waiting:

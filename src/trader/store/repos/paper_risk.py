@@ -9,7 +9,15 @@ from dataclasses import dataclass
 from hashlib import sha256
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictInt,
+    StrictStr,
+    TypeAdapter,
+    model_validator,
+)
 
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import WriterConnection
@@ -19,11 +27,21 @@ from trader.store.repos.events import OutboxEvent, read_events
 from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.exec_journal import DispatchRecord, note_payload
+from trader_domain.exec_machine import Evidence, OrderRecord
+from trader_domain.exec_plan import PlanFacts
+from trader_domain.guard_wire import WriteRequest, decode
 from trader_domain.paper_financial import PaperFinancialCut, encode_financial
+from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_verdict import ApprovedOrderIntent
+from trader_domain.venue_models import OrderRequest
 
-PAPER_RISK_EVENT_KIND = "PAPER_RISK_PUBLICATION_V1"
+_EVIDENCE: TypeAdapter[Evidence] = TypeAdapter(Evidence)
+_ORDER: TypeAdapter[OrderRecord] = TypeAdapter(OrderRecord)
+
+PAPER_RISK_EVENT_KIND = "PAPER_RISK_PUBLICATION_V2"
 Digest = Annotated[StrictStr, Field(pattern=r"^[0-9a-f]{64}$")]
 SequenceNumber = Annotated[StrictInt, Field(ge=1)]
 
@@ -39,7 +57,7 @@ class PaperRiskEvent(BaseModel):
     """Exact original native publication references; never runtime authority."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
-    format: Literal["trader.paper-risk-publication.v1"]
+    format: Literal["trader.paper-risk-publication.v2"]
     operation: Literal["GENESIS", "RISK", "ENTRY", "LIFECYCLE", "JOURNAL", "ECONOMIC"]
     parent_publication_id: Digest | None
     policy_sha256: Digest
@@ -53,6 +71,10 @@ class PaperRiskEvent(BaseModel):
     dispatch_previous_sha256: Digest | None
     dispatch_json: StrictStr | None
     effects: dict[StrictStr, object] = Field(max_length=0)
+    order_previous_sha256: Digest | None
+    order_json: StrictStr | None
+    order_evidence_json: StrictStr | None
+    plan_origin_json: StrictStr | None
 
     @model_validator(mode="after")
     def closed_bindings(self) -> Self:
@@ -88,6 +110,161 @@ class PaperRiskEvent(BaseModel):
             if genesis:
                 raise ValueError("PAPER_RISK_GENESIS_CANNOT_DISPATCH")
         return self
+
+    @model_validator(mode="after")
+    def order_bindings(self) -> Self:
+        if self.order_json is None:
+            if self.order_previous_sha256 is not None:
+                raise ValueError("PAPER_RISK_ORDER_PREDECESSOR_WITHOUT_RECORD")
+        else:
+            raw_order = _canonical_text(self.order_json)
+            order = _ORDER.validate_json(raw_order, strict=True)
+            if (
+                canonical_bytes(loads_strict(_ORDER.dump_json(order))) != raw_order
+                or order.scope.book is not RiskBook.PAPER
+            ):
+                raise ValueError("PAPER_RISK_ORIGINAL_PAPER_ORDER_REQUIRED")
+            if self.dispatch_json is None:
+                raise ValueError("PAPER_RISK_ORDER_DISPATCH_REQUIRED")
+            dispatch = DispatchRecord.from_body(loads_strict(self.dispatch_json.encode("ascii")))
+            if (order.scope, order.key, order.family, order.client_id) != (
+                dispatch.scope,
+                dispatch.instrument,
+                dispatch.family,
+                dispatch.client_id,
+            ):
+                raise ValueError("PAPER_RISK_ORDER_DISPATCH_BINDING_CHANGED")
+        return self
+
+    @model_validator(mode="after")
+    def evidence_bindings(self) -> Self:
+        if self.order_evidence_json is not None:
+            raw_evidence = _canonical_text(self.order_evidence_json)
+            evidence: Evidence = _EVIDENCE.validate_json(raw_evidence, strict=True)
+            if canonical_bytes(loads_strict(_EVIDENCE.dump_json(evidence))) != raw_evidence:
+                raise ValueError("PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED")
+            if self.dispatch_json is None:
+                raise ValueError("PAPER_RISK_EVIDENCE_DISPATCH_REQUIRED")
+            dispatch = DispatchRecord.from_body(loads_strict(self.dispatch_json.encode("ascii")))
+            original_note = loads_strict(note_payload(dispatch.key, evidence))
+            if (
+                not isinstance(original_note, dict)
+                or canonical_bytes(original_note["evidence"]) != raw_evidence
+            ):
+                raise ValueError("PAPER_RISK_ORIGINAL_JOURNAL_EVIDENCE_REQUIRED")
+        return self
+
+    @model_validator(mode="after")
+    def origin_bindings(self) -> Self:
+        if self.operation == "GENESIS" and any(
+            value is not None
+            for value in (self.order_json, self.order_evidence_json, self.plan_origin_json)
+        ):
+            raise ValueError("PAPER_RISK_GENESIS_CANNOT_CARRY_ORDER")
+        if self.dispatch_json is not None:
+            dispatch = DispatchRecord.from_body(loads_strict(self.dispatch_json.encode("ascii")))
+            new_primary = (
+                dispatch.key.purpose is DispatchPurpose.PRIMARY
+                and self.dispatch_previous_sha256 is None
+            )
+            if new_primary and self.plan_origin_json is None:
+                raise ValueError("PAPER_RISK_NEW_PRIMARY_ORIGIN_REQUIRED")
+        elif self.plan_origin_json is not None:
+            raise ValueError("PAPER_RISK_ORIGIN_WITHOUT_DISPATCH")
+        if self.plan_origin_json is not None:
+            origin = loads_strict(_canonical_text(self.plan_origin_json))
+            expected = {
+                "format",
+                "approval_json",
+                "spec_json",
+                "facts_json",
+                "request_json",
+                "record_json",
+            }
+            if (
+                not isinstance(origin, dict)
+                or set(origin) != expected
+                or any(type(value) is not str for value in origin.values())
+                or origin["format"] != "trader.native-plan-origin.v1"
+                or origin["record_json"] != self.dispatch_json
+            ):
+                raise ValueError("PAPER_RISK_ORIGINAL_PLAN_BINDING_REQUIRED")
+            for name in expected - {"format"}:
+                _canonical_text(origin[name])
+            self._original_plan_models(origin)
+        return self
+
+    def _original_plan_models(self, origin: dict[str, object]) -> None:
+        # These original models/seals establish DATA agreement, never native custody.
+        def text(name: str) -> str:
+            value = origin[name]
+            if type(value) is not str:
+                raise ValueError("PAPER_RISK_ORIGINAL_PLAN_MODEL_REQUIRED")
+            return value
+
+        approval = TypeAdapter(ApprovedOrderIntent).validate_json(
+            text("approval_json"), strict=True
+        )
+        spec = TypeAdapter(InstrumentRiskSpec).validate_json(text("spec_json"), strict=True)
+        facts = TypeAdapter(PlanFacts).validate_json(text("facts_json"), strict=True)
+        request = TypeAdapter(OrderRequest).validate_json(text("request_json"), strict=True)
+        approval.verify()
+        for model, name in (
+            (approval, "approval_json"),
+            (spec, "spec_json"),
+            (facts, "facts_json"),
+            (request, "request_json"),
+        ):
+            if canonical_bytes(loads_strict(TypeAdapter(type(model)).dump_json(model))) != text(
+                name
+            ).encode("ascii"):
+                raise ValueError("PAPER_RISK_PLAN_MODEL_NONCANONICAL")
+        record = DispatchRecord.from_body(loads_strict(text("record_json").encode("ascii")))
+        wire = decode(WriteRequest, record.canonical_request)
+        if (
+            (
+                approval.intent_id,
+                approval.book,
+                approval.venue,
+                approval.symbol,
+                approval.family,
+                approval.side,
+            )
+            != (
+                record.key.intent_id,
+                record.scope.book,
+                record.instrument.segment,
+                record.instrument.symbol,
+                record.family,
+                record.side,
+            )
+            or (spec.key, spec.family) != (record.instrument, record.family)
+            or (facts.scope, facts.dispatch_key, facts.capabilities.scope)
+            != (record.scope, record.key, record.scope)
+            or (
+                request.scope,
+                request.key,
+                request.dispatch_key,
+                request.client_id,
+                request.quantity,
+                request.side,
+                request.reduce_only,
+            )
+            != (
+                record.scope,
+                record.instrument,
+                record.key,
+                record.client_id,
+                record.quantity,
+                record.side,
+                record.reduce_only,
+            )
+            or wire.envelope is None
+            or wire.envelope != request.envelope
+            or wire.client_id != record.client_id
+            or wire.intent_id != approval.intent_id
+        ):
+            raise ValueError("PAPER_RISK_PLAN_MODELS_DISAGREE")
 
     def to_bytes(self) -> bytes:
         if type(self) is not PaperRiskEvent:

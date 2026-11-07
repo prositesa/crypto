@@ -398,6 +398,8 @@ class PaperRepository:
                     self._transition_event(event)
                 elif event.kind == FINANCIAL_EVENT_KIND and self.financial is not None:
                     self._financial_event(writer, event)
+                elif event.kind == "PAPER_RISK_PUBLICATION_V1":
+                    raise AuditIntegrityError("PAPER_UNQUALIFIED_RISK_V1_REFUSED")
                 elif event.kind == PAPER_RISK_EVENT_KIND:
                     if self._risk is None or self._financial_cut is None:
                         raise AuditIntegrityError("PAPER_NATIVE_RISK_OWNER_NOT_BOUND")

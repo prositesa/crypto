@@ -6,6 +6,7 @@ from hashlib import sha256
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
+from tests.unit.execution.test_journal_model import make_record
 from tests.unit.risk.test_memory_store import _case, _repo
 from tests.unit.risk.test_paper_native_context import anchors, native_context, paper_native_case
 from tests.unit.risk.test_paper_native_inputs import native_source
@@ -23,6 +24,7 @@ from trader_domain.risk_ceilings import (
 from trader_domain.risk_inputs import NativePaperSourceV2, RiskInputs
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationLedger
+from trader_domain.venue_models import VenueScope
 
 
 def _source() -> NativePaperSourceV2:
@@ -97,7 +99,7 @@ def test_native_paper_root_does_not_adopt_original_memory_owner() -> None:
 def test_combined_event_rejects_unknown_effects_and_changed_risk_bytes() -> None:
     raw = canonical_bytes({"public": "DATA"})
     event = PaperRiskEvent(
-        format="trader.paper-risk-publication.v1",
+        format="trader.paper-risk-publication.v2",
         operation="GENESIS",
         parent_publication_id=None,
         policy_sha256="a" * 64,
@@ -110,6 +112,10 @@ def test_combined_event_rejects_unknown_effects_and_changed_risk_bytes() -> None
         risk_audit_sequences=(),
         dispatch_previous_sha256=None,
         dispatch_json=None,
+        order_previous_sha256=None,
+        order_json=None,
+        order_evidence_json=None,
+        plan_origin_json=None,
         effects={},
     )
     assert PaperRiskEvent.from_bytes(event.to_bytes()) == event
@@ -147,3 +153,75 @@ def test_coincident_roots_replay_original_entry_and_cash_math_without_revaluatio
     assert (
         combined.payload.decision.inputs.now_utc_ns == original.payload.decision.inputs.now_utc_ns
     )
+
+
+def _publication_v2(**changes: object) -> PaperRiskEvent:
+    raw = canonical_bytes({"public": "DATA"})
+    values: dict[str, object] = {
+        "format": "trader.paper-risk-publication.v2",
+        "operation": "GENESIS",
+        "parent_publication_id": None,
+        "policy_sha256": "a" * 64,
+        "economic_event_id": "b" * 64,
+        "economic_audit_sequence": 1,
+        "economic_cut_sha256": "c" * 64,
+        "risk_codec": "ROOT",
+        "risk_json": raw.decode("ascii"),
+        "risk_payload_sha256": sha256(raw).hexdigest(),
+        "risk_audit_sequences": (),
+        "dispatch_previous_sha256": None,
+        "dispatch_json": None,
+        "effects": {},
+        "order_previous_sha256": None,
+        "order_json": None,
+        "order_evidence_json": None,
+        "plan_origin_json": None,
+    }
+    values.update(changes)
+    return PaperRiskEvent.model_validate(values, strict=True)
+
+
+def test_publication_v2_requires_exact_eighteen_fields_and_refuses_legacy_upgrade() -> None:
+    value = _publication_v2()
+    document = loads_strict(value.to_bytes())
+    assert isinstance(document, dict)
+    assert len(document) == 18
+    assert document["order_json"] is None
+    assert document["order_evidence_json"] is None
+    assert document["plan_origin_json"] is None
+    old = dict(document)
+    old["format"] = "trader.paper-risk-publication.v1"
+    for name in ("order_previous_sha256", "order_json", "order_evidence_json", "plan_origin_json"):
+        del old[name]
+    with pytest.raises(ValidationError):
+        PaperRiskEvent.from_bytes(canonical_bytes(old))
+    document["created_mono_ns"] = 1
+    with pytest.raises(ValidationError):
+        PaperRiskEvent.from_bytes(canonical_bytes(document))
+
+
+@pytest.mark.parametrize("slice_number", [0, 1, 7])
+def test_every_primary_slice_requires_its_own_original_plan(slice_number: int) -> None:
+    original = make_record()
+    scope = VenueScope(
+        book=RiskBook.PAPER, venue_id=original.scope.venue_id, segment=original.scope.segment
+    )
+    record = replace(original, scope=scope, key=replace(original.key, slice=slice_number))
+    with pytest.raises(ValidationError, match="PAPER_RISK_NEW_PRIMARY_ORIGIN_REQUIRED"):
+        _publication_v2(
+            operation="JOURNAL",
+            parent_publication_id="d" * 64,
+            risk_codec="UNCHANGED",
+            risk_json=None,
+            risk_payload_sha256=None,
+            dispatch_json=canonical_bytes(record.body()).decode("ascii"),
+        )
+
+
+@pytest.mark.parametrize(
+    "field", ["order_previous_sha256", "order_evidence_json", "plan_origin_json"]
+)
+def test_publication_does_not_accept_detached_order_metadata(field: str) -> None:
+    value = "e" * 64 if field == "order_previous_sha256" else "{}"
+    with pytest.raises(ValidationError):
+        _publication_v2(**{field: value})

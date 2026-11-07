@@ -196,9 +196,7 @@ class NativeReconRepository:
         def read(writer: WriterConnection) -> NativeLocalCensus:
             inventory = self._inventory_pending(writer, book, venue_id, expected_financial)
             checkpoint = self._checkpoint_read_pending(writer, book, venue_id)
-            # This call stays on its actual owner thread, so the original read
-            # budget is not repurposed as an outer startup/report wait.
-            covers = self.protection_snapshots(book, venue_id, expected_financial)
+            covers = self._protection_snapshots_pending(writer, book, venue_id, expected_financial)
             self._check()
             if AuditLog(writer, self._clock).head() != inventory.audit:
                 raise RepositoryConflictError("RECON_LOCAL_CENSUS_PREDECESSOR_CHANGED")
@@ -637,76 +635,100 @@ class NativeReconRepository:
         self._check()
 
         def read(writer: WriterConnection) -> tuple[NativeProtectionSnapshot, ...]:
-            self._check()
-            self._intents.ownership_snapshot(book, expected_financial)
-            with writer.transaction():
-                audit = AuditLog(writer, self._clock)
-                audit.verify()
-                found: dict[str, NativeProtectionSnapshot] = {}
-                for action, payload in audit.rows_with_prefix("protection.native."):
-                    if action != "protection.native.cover" or set(payload) != {
-                        "format",
-                        "book",
-                        "venue_id",
-                        "trade_id",
-                        "intent_id",
-                        "boot_id",
-                        "entry_clients",
-                        "financial_sha256",
-                        "image_sha256",
-                        "image_json",
-                    }:
-                        raise RepositoryConflictError("RECON_PROTECTION_PREFIX_DAMAGED")
-                    if payload["format"] != "trader.native-protection-cover.v1":
-                        raise RepositoryConflictError("RECON_PROTECTION_FORMAT_REFUSED")
-                    raw_book, raw_venue = payload["book"], payload["venue_id"]
-                    trade_id, intent_id = payload["trade_id"], payload["intent_id"]
-                    boot_id, image_json = payload["boot_id"], payload["image_json"]
-                    financial = payload["financial_sha256"]
-                    if any(
-                        type(value) is not str
-                        for value in (
-                            raw_book,
-                            raw_venue,
-                            trade_id,
-                            intent_id,
-                            boot_id,
-                            image_json,
-                            financial,
-                        )
-                    ):
-                        raise RepositoryConflictError("RECON_PROTECTION_FIELDS_REFUSED")
-                    # The exact type guards above are repeated as narrowing rather
-                    # than permitting a coercion of persisted field types.
-                    if not (
-                        isinstance(raw_book, str)
-                        and isinstance(raw_venue, str)
-                        and isinstance(trade_id, str)
-                        and isinstance(intent_id, str)
-                        and isinstance(boot_id, str)
-                        and isinstance(image_json, str)
-                        and isinstance(financial, str)
-                    ):
-                        raise RepositoryConflictError("RECON_PROTECTION_FIELDS_REFUSED")
-                    scope_book, scope_venue = RiskBook(raw_book), VenueId(raw_venue)
-                    encoded = image_json.encode("ascii")
-                    if (
-                        not boot_id
-                        or not trade_id.startswith("trd_")
-                        or canonical_bytes(loads_strict(encoded)) != encoded
-                        or sha256(encoded).hexdigest() != payload["image_sha256"]
-                    ):
-                        raise RepositoryConflictError("RECON_PROTECTION_IMAGE_CHANGED")
-                    if scope_book is book and scope_venue is venue_id:
-                        found[trade_id] = NativeProtectionSnapshot(
-                            trade_id, intent_id, boot_id, encoded, financial
-                        )
-                self._check()
-                return tuple(found[key] for key in sorted(found))
+            return self._protection_snapshots_pending(writer, book, venue_id, expected_financial)
 
         result = self._owner.call(read, wait_timeout_ms=self._timeout_ms)
         self._check()
         return result
+
+    def _protection_snapshots_owned(
+        self, book: RiskBook, venue_id: VenueId, expected_financial: str
+    ) -> tuple[NativeProtectionSnapshot, ...]:
+        """Whole original reader for the retained worker, not a new public wait budget."""
+        self._check()
+        result = self._owner.call(
+            lambda writer: self._protection_snapshots_pending(
+                writer, book, venue_id, expected_financial
+            )
+        )
+        self._check()
+        return result
+
+    def _protection_snapshots_pending(
+        self,
+        writer: WriterConnection,
+        book: RiskBook,
+        venue_id: VenueId,
+        expected_financial: str,
+    ) -> tuple[NativeProtectionSnapshot, ...]:
+        self._check()
+        if self._owner._writer is not writer:  # noqa: SLF001 -- Exact native owner connection, never a caller substitute.
+            raise RepositoryConflictError("RECON_PROTECTION_NATIVE_WRITER_REQUIRED")
+        self._intents.ownership_snapshot(book, expected_financial)
+        with writer.transaction():
+            audit = AuditLog(writer, self._clock)
+            audit.verify()
+            found: dict[str, NativeProtectionSnapshot] = {}
+            for action, payload in audit.rows_with_prefix("protection.native."):
+                if action != "protection.native.cover" or set(payload) != {
+                    "format",
+                    "book",
+                    "venue_id",
+                    "trade_id",
+                    "intent_id",
+                    "boot_id",
+                    "entry_clients",
+                    "financial_sha256",
+                    "image_sha256",
+                    "image_json",
+                }:
+                    raise RepositoryConflictError("RECON_PROTECTION_PREFIX_DAMAGED")
+                if payload["format"] != "trader.native-protection-cover.v1":
+                    raise RepositoryConflictError("RECON_PROTECTION_FORMAT_REFUSED")
+                raw_book, raw_venue = payload["book"], payload["venue_id"]
+                trade_id, intent_id = payload["trade_id"], payload["intent_id"]
+                boot_id, image_json = payload["boot_id"], payload["image_json"]
+                financial = payload["financial_sha256"]
+                if any(
+                    type(value) is not str
+                    for value in (
+                        raw_book,
+                        raw_venue,
+                        trade_id,
+                        intent_id,
+                        boot_id,
+                        image_json,
+                        financial,
+                    )
+                ):
+                    raise RepositoryConflictError("RECON_PROTECTION_FIELDS_REFUSED")
+                # The exact type guards above are repeated as narrowing rather
+                # than permitting a coercion of persisted field types.
+                if not (
+                    isinstance(raw_book, str)
+                    and isinstance(raw_venue, str)
+                    and isinstance(trade_id, str)
+                    and isinstance(intent_id, str)
+                    and isinstance(boot_id, str)
+                    and isinstance(image_json, str)
+                    and isinstance(financial, str)
+                ):
+                    raise RepositoryConflictError("RECON_PROTECTION_FIELDS_REFUSED")
+                scope_book, scope_venue = RiskBook(raw_book), VenueId(raw_venue)
+                encoded = image_json.encode("ascii")
+                if (
+                    not boot_id
+                    or not trade_id.startswith("trd_")
+                    or canonical_bytes(loads_strict(encoded)) != encoded
+                    or sha256(encoded).hexdigest() != payload["image_sha256"]
+                ):
+                    raise RepositoryConflictError("RECON_PROTECTION_IMAGE_CHANGED")
+                if scope_book is book and scope_venue is venue_id:
+                    found[trade_id] = NativeProtectionSnapshot(
+                        trade_id, intent_id, boot_id, encoded, financial
+                    )
+            self._check()
+            return tuple(found[key] for key in sorted(found))
 
     def checkpoint(
         self, book: RiskBook, venue_id: VenueId, *, expected_audit: AuditHead

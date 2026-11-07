@@ -768,9 +768,7 @@ class NativeLocalStateSource:
             abort_check=partial(self._check_first_cover_deadline, deadline),
         )
         # An existing durable image is never replaced with a fresh initial state.
-        images = self._writer.call(
-            lambda _writer: self._native.protection_snapshots(self._book, self._venue, before)
-        )
+        images = self._native._protection_snapshots_owned(self._book, self._venue, before)
         if any(image.trade_id == identity for image in images):
             raise NativeReconHeldError("RECON_EXISTING_PROTECTION_REPLAY_REQUIRED")
         trade = TradeRecord(

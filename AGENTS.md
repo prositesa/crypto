@@ -313,6 +313,26 @@ they stay where Claude Code keeps them and on claude.ai.
   load: the DB_WRITE_FAILED class); (2) before moving, renaming or splitting product code, run `tests/hardening` (h1-h5 pin exact
   source text) and fix or report what breaks in the same PR; (3) test a read path with a real clock at production-sized data, not
   only ManualClock and a few hundred rows, so it stays within its product budget.
+- Lessons of 2026-11-07, and the rule that keeps this list growing (user «هاذي المشاكل والأخطاء اللي تكتشفونها
+  تعلموها عشان ماتعيدونها»): every defect class an assistant finds gets one short rule here, in the same commit as its
+  fix, and every assistant reads this list at session start. (4) Any real-clock caller deadline in a functional test
+  that is not the test's subject (a fill or settlement deadline, not only the journal wait) uses
+  `FUNCTIONAL_JOURNAL_WAIT_MS`; a 1 s fill deadline turned TRAIN5R RED under load. (5) A test that waits for another
+  thread never spins `await asyncio.sleep(0)` or a bare loop: on the router's arm64 the spin keeps the GIL and starves
+  the thread it waits for (train6c-arm RED; rs-gil-arm proof); wait with a real tick (`asyncio.sleep(0.001)`) or an
+  Event. (6) A test that runs a nested process with a time bound starts it in its own session and kills the whole
+  session at the bound (`run_bounded`, tests/unit/scaffold/test_hypothesis.py): `subprocess.run(timeout=...)` waits
+  forever when a grandchild holds its pipes (TRAIN5R2 sat 3 h). (7) A `pytest.raises(match=...)` or `re` pattern with
+  regex metacharacters is a raw string (ruff RUF043 turned a whole gate RED). (8) Diagnose before fixing: a failure
+  seen only on one platform or only under load gets stack dumps (`faulthandler.dump_traceback(all_threads=True)`) or
+  timings on that platform first; never stack guesses (a bigger budget and a warm-up read both failed before the GIL
+  cause was measured), and revert the guesses once the cause is known. (9) A leg killed at the 3 h limit with no
+  faulthandler dump at the kill was slow, not hung: report it INFRA, and start a full gate only on a quiet laptop (at
+  most 2 slots busy) without adding your own Docker work while it runs. (10) A branch written before another PR
+  registered the same settings reads them from Settings, or pins its copies to the registered defaults with an
+  equality test; it never keeps its own defaults or a narrower domain than the config accepts (train-6c review:
+  MV21/MV23 copies vs PR95's keys). (11) Before removing a HANDOFF or memory entry because another entry keeps its
+  fact, check that the other entry survives the same cleanup (two paired deletions nearly lost PR106's FIRST36 result).
 
 - Test authoring: pytest reserves the parameter name `request`; never use it in
   `@pytest.mark.parametrize`. Check new literal parametrize names before the first native run. On a

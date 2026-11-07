@@ -298,6 +298,15 @@ they stay where Claude Code keeps them and on claude.ai.
 - Talk to the user in Arabic, plainly and briefly. Record every decision he makes in
   `docs/spec/readme-answers.md` in the same commit as the work it changes.
 
+- Execution contract preflight (user 2026-11-07, «من الان وطالع ماعاد نبي اخطاء تسوون الشي صح من البدايه»):
+  before changing a capability, trace its actual consumed path from construction and startup through
+  routing, original commit and retirement. Confirm the current concrete input/output types, model
+  constructors, table grammar, scope, identities and dependency contracts from the real source.
+  Qualify test fixtures against those same contracts before running them; a disconnected helper or
+  an always-refusing default factory is not an implemented path. Do this for the affected scope,
+  reuse the preflight while its inputs are unchanged, and keep all existing checks and acceptance
+  gates. This applies to Claude, Codex, Kimi and every helper.
+
 - Test authoring, three mistakes not to repeat (user 2026-11-06, «علمه ماعاد يعيد نفس الخطا»): (1) a functional test that commits
   through the Core writer imports `FUNCTIONAL_JOURNAL_WAIT_MS` from `tests/support/journal_wait.py`; the product's 500 ms wait stays
   only where the timeout itself is the subject, with a deterministic block (a 500 ms wait on a FULL-sync COMMIT turns gates RED under

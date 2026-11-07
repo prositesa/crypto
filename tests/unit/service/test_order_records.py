@@ -604,7 +604,7 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
     from tests.unit.risk.test_collector import _terms  # noqa: PLC0415
     from tests.unit.service.test_binance_capabilities import _native_parts, _publish_data  # noqa: PLC0415
     from trader.marketdata.state import SourceClass  # noqa: PLC0415
-    from trader.risk.inputs import GuardSources  # noqa: PLC0415
+    from trader.risk.inputs import GuardSources, OwnedInstruments, read_guard  # noqa: PLC0415
     from trader.store.repos.native import intent_copy  # noqa: PLC0415
     from trader.sys.service.runtime_inputs import NativeMarketPlans  # noqa: PLC0415
     from trader.sys.service.sbox_channel import NativeImageRegistry  # noqa: PLC0415
@@ -647,8 +647,11 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
         clock.advance_ns(START_MONO)
         clock.step_utc_ns(-START_MONO)
 
-        async def run() -> None:
-            async with _native_parts(tmp_path / "market", original) as (capabilities, _clock):
+        async def run() -> None:  # noqa: PLR0915 -- Keep complete native producer preflight and original cleanup together.
+            async with _native_parts(tmp_path / "market", original, prepare_risk=True) as (
+                capabilities,
+                _clock,
+            ):
                 bundle, source, hub = (
                     capabilities._bundle,
                     capabilities._source,
@@ -656,15 +659,42 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
                 )
                 financial = bundle.financial
                 assert type(financial) is DurableRiskPublication
+                # Risk and planning consume the SAME genuinely published native
+                # spec before evaluation. Historical fixture timestamps are not
+                # rewritten, nor are captured filters altered to make approval.
+                key = InstrumentKey(
+                    original.world.intents[0].venue, original.world.intents[0].symbol
+                )
+                captured = source.reader.capture_risk_listing(key.segment)
+                assert captured is not None
+                native_spec = OwnedInstruments(bundle.repository.market_source()).instrument(key)
+                assert native_spec is not None
+                assert native_spec == captured.listing.spec(key.symbol)
+                historical_spec = original.world.inputs.instrument(key)
+                assert historical_spec is not None
+                assert native_spec.model_dump(
+                    exclude={"as_of_utc_ns"}
+                ) == historical_spec.model_dump(exclude={"as_of_utc_ns"})
+                consumed_world = replace(
+                    original.world,
+                    inputs=original.world.inputs.model_copy(
+                        update={
+                            "instruments": tuple(
+                                native_spec if item.key == key else item
+                                for item in original.world.inputs.instruments
+                            )
+                        }
+                    ),
+                )
                 actual = HandoffRig(
                     original.runtime,
                     financial,
                     RiskEngine(
                         bundle.repository,
-                        HandoffSource(original.world, bundle.repository),
+                        HandoffSource(consumed_world, bundle.repository),
                         release_sha256=RELEASE,
                     ),
-                    original.world,
+                    consumed_world,
                 )
                 intent = actual.world.intents[0]
                 market = next(
@@ -725,12 +755,67 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
                 ) as current:
                     assert current.engine._plans is plans
                     assert current.records._financial is bundle.financial
+                    held = actual_intake.latest(intent)
+                    assert held is not None
+                    assert held.answer is not None
+                    approved = held.answer.approval
+                    assert approved is not None
+                    assert plans._held_result(approved) is held
+                    assert plans._instruments.instrument(key) == native_spec
+                    assert actual.world.inputs.instrument(key) is native_spec
+                    view = hub.view.symbol(intent.symbol)
+                    assert view is not None
+                    assert view.mark is not None
+                    assert view.top is not None
+                    assert view.record.venue is intent.venue
+                    now = plans._corrected.now_utc_ns()
+                    assert now is not None
+                    assert now < approved.valid_until_utc_ns
+                    assert clock.monotonic_ns() < DEADLINE
+                    assert view.mark_received_mono_ns is not None
+                    assert view.top_received_mono_ns is not None
+                    assert (
+                        0
+                        <= clock.monotonic_ns() - view.mark_received_mono_ns
+                        <= (hub._policy.max_age_mark_ms * 1_000_000)
+                    )
+                    top_age = (
+                        hub._policy.max_age_book_top_throttled_ms
+                        if view.top_throttled
+                        else hub._policy.max_age_book_top_ms
+                    )
+                    assert (
+                        0 <= clock.monotonic_ns() - view.top_received_mono_ns <= top_age * 1_000_000
+                    )
+                    capabilities._check_graph()
+                    selection = read_guard(
+                        approved.book,
+                        live_ceilings=plans._guards.live_ceilings,
+                        live_facts=plans._guards.live_facts,
+                        live_leverage=plans._guards.live_leverage,
+                        virtual_guard=None,
+                    ).select(now_utc_ns=now, max_age_ns=plans._terms.max_guard_age_ns)
+                    assert selection.guard is not None
+                    assert selection.entry_cap_bps(approved.family) is not None
+                    assert plans._held_result(approved) is held
                     report = await current.engine.submit(intent, deadline_ns=DEADLINE)
                     assert report.intent_id == intent.intent_id
                     encoded = await asyncio.to_thread(
                         current.records._machine._plan_origin_owned, current.key
                     )
-                    assert encoded is not None
+                    # Enum-only refusal context; never dump financial/authority values.
+                    latest = actual_intake.latest(intent)
+                    verdict = (
+                        None if latest is None or latest.answer is None else latest.answer.verdict
+                    )
+                    assert encoded is not None, (
+                        report.status.value,
+                        None if report.code is None else report.code.value,
+                        None if verdict is None else verdict.decision.value,
+                        ()
+                        if verdict is None
+                        else tuple(code.value for code in verdict.reason_codes),
+                    )
                     payload = loads_strict(encoded)
                     assert isinstance(payload, dict)
                     assert payload["format"] == "trader.native-plan-origin.v1"
@@ -816,14 +901,20 @@ def test_two_actual_native_engines_share_one_machine_but_recovery_is_scope_owned
         clock.advance_ns(START_MONO)
         clock.step_utc_ns(-START_MONO)
 
-        async def scenario() -> None:
+        async def scenario() -> None:  # noqa: PLR0915 -- One complete actual actor/TX1/recovery/cleanup lifetime.
             scope = VenueScope(
                 book=risk.world.intents[0].book,
                 venue_id=VenueId.BINANCE,
                 segment=ContractVenue.COIN_M,
             )
             async with compose_records(settings, risk, additional_scopes=(scope,)) as current:
-                record = await commit_created(current)
+                # The direct native TX1 fixture uses the exact registered task
+                # lifetime that the original Engine wraps around its operation.
+                current.owner.enter_primary(current.engine)
+                try:
+                    record = await commit_created(current)
+                finally:
+                    current.owner.leave(current.engine)
                 assert record.scope != scope
                 other = current.owner._engine_scopes[scope]
                 machine, token = current.records._machine, current.records._token

@@ -148,7 +148,11 @@ class NativeLocalStateSource:
         self._checkpoint_failed = False
         self._observation_failed = False
         self._desk: ProtectionDesk | None = None
+        self._desks: dict[VenueScope, ProtectionDesk] = {}
+        self._desks_frozen = False
+        self._owned_desks: tuple[tuple[VenueScope, ProtectionDesk], ...] = ()
         self._recon: Recon | None = None
+        self._repair_routes: object | None = None
         self._account: RetainedAccountReader | None = None
         self._account_cache: object | None = None
         self._account_retained: object | None = None
@@ -177,7 +181,15 @@ class NativeLocalStateSource:
         self._native = NativeReconRepository(store.intents, machine, timeout_ms=self._budget)
         self._check()
 
+    def _check_desks(self) -> None:
+        if self._desks_frozen and (
+            len(self._desks) != len(self._owned_desks)
+            or any(self._desks.get(scope) is not desk for scope, desk in self._owned_desks)
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_DESK_MAP_CHANGED")
+
     def _check(self) -> None:
+        self._check_desks()
         if self._closed:
             raise NativeReconHeldError("RECON_NATIVE_SOURCE_CLOSED")
         if self._observation_failed:
@@ -202,8 +214,8 @@ class NativeLocalStateSource:
             raise NativeReconHeldError("RECON_NATIVE_BINDING_CHANGED")
         if self._recon is not None:
             self._check_recon()
-        if self._desk is not None:
-            self._check_desk(bound=True)
+        for desk in self._desks.values():
+            self._check_desk(bound=True, desk=desk)
         jobs = self._jobs
         if jobs is not self._owned_jobs:
             raise NativeReconHeldError("RECON_NATIVE_JOB_OWNER_CHANGED")
@@ -250,6 +262,8 @@ class NativeLocalStateSource:
             self._bound_keys, self._bound_policy = recon._keys, recon._policy
             self._account_cache, self._account_retained = account._held, account._last
             self._bound_settings, self._read_map = settings, recon._reads
+            repairs = recon._repairs
+            self._repair_routes = repairs._scoped if type(repairs) is RepairExecutor else None
             try:
                 self._read_graph = _native_read_graph(recon)
                 self._check_recon()
@@ -293,6 +307,13 @@ class NativeLocalStateSource:
             if not native_method_matches(operation, owner, original):
                 raise NativeReconHeldError("RECON_NATIVE_PASS_ACCOUNT_OPERATION_CHANGED")
 
+        repairs = recon._repairs
+        if repairs is not None:
+            if type(repairs) is not RepairExecutor or repairs._scoped is not self._repair_routes:
+                raise NativeReconHeldError("RECON_ACTUAL_SCOPED_REPAIRS_REQUIRED")
+            _check_native_repair_scopes(repairs)
+        elif self._desks or self._repair_routes is not None:
+            raise NativeReconHeldError("RECON_ACTUAL_SCOPED_REPAIRS_REQUIRED")
         self._check_read_graph()
 
     def _check_read_graph(self) -> None:
@@ -332,25 +353,36 @@ class NativeLocalStateSource:
                     raise NativeReconHeldError("RECON_NATIVE_READ_OPERATION_CHANGED")
 
     def bind_desk(self, desk: ProtectionDesk, *, execution: AsyncOmsRuntime) -> None:
-        """Bind the actual native Engine/desk once, before it owns any cover."""
+        """Capture each real scoped desk privately, before this venue source starts."""
         with self._lock:
             self._check()
-            if self._desk is not None or type(desk) is not ProtectionDesk:
-                raise NativeReconHeldError("RECON_NATIVE_DESK_BINDING_REFUSED")
-            if type(execution) is not AsyncOmsRuntime:
-                raise TypeError("RECON_ACTUAL_EXECUTION_RUNTIME_REQUIRED")
-            self._desk, self._execution = desk, execution
+            if self._jobs is not None or self._desks_frozen:
+                raise NativeReconHeldError("RECON_NATIVE_DESK_REGISTRATION_CLOSED")
+            if type(desk) is not ProtectionDesk or type(execution) is not AsyncOmsRuntime:
+                raise TypeError("RECON_ACTUAL_EXECUTION_DESK_REQUIRED")
+            if self._execution is not None and self._execution is not execution:
+                raise NativeReconHeldError("RECON_NATIVE_DESK_RUNTIME_CHANGED")
+            self._execution = execution
             try:
-                self._check_desk(bound=False)
+                self._check_desk(bound=False, desk=desk)
+                engine = desk._writer
+                if type(engine) is not ExecEngine:
+                    raise NativeReconHeldError("RECON_ACTUAL_DESK_ENGINE_REQUIRED")  # noqa: TRY301 -- Preserve sticky failure after a partial native binding.
+                scope = engine._writes.scope
+                if scope in self._desks or any(item is desk for item in self._desks.values()):
+                    raise NativeReconHeldError("RECON_UNIQUE_SCOPED_DESK_REQUIRED")  # noqa: TRY301 -- A failed native binding cannot be retried into a clean source.
                 desk._bind_native_checkpoint(self)
-                self._check_desk(bound=True)
+                self._desks[scope] = desk
+                if self._desk is None:
+                    self._desk = desk  # Retained singleton reference, never scope routing.
+                self._check_desk(bound=True, desk=desk)
             except BaseException:
                 self._checkpoint_failed = True
                 raise
 
-    def _check_desk(self, *, bound: bool) -> None:
-        desk, execution = self._desk, self._execution
-        if desk is None or execution is None:
+    def _check_desk(self, *, bound: bool, desk: ProtectionDesk) -> None:
+        execution = self._execution
+        if execution is None or type(desk) is not ProtectionDesk:
             raise NativeReconHeldError("RECON_NATIVE_DESK_UNAVAILABLE")
         engine = desk._writer
         if (
@@ -361,17 +393,25 @@ class NativeLocalStateSource:
             or execution._clock is not self._clock
             or execution._closed
             or desk._clock is not self._clock
-            or desk._writer is not engine
             or engine._settlement is not execution
             or type(engine._orders) is not NativeOrderRecords
             or engine._machine_port is not engine._orders
             or engine._orders is not execution._orders
             or engine._orders._machine is not self._machine
             or engine._orders._kernel_boot != self._boot_id
-            or (bound and desk._checkpoint_owner is not self)
             or desk._checkpoint_failed
         ):
             raise NativeReconHeldError("RECON_NATIVE_DESK_OWNER_CHANGED")
+        engine._orders.check_engine(engine)
+        scope = engine._writes.scope
+        if (
+            (scope.book, scope.venue_id) != (self._book, self._venue)
+            or self._recon is None
+            or self._recon._reads.get(scope.segment) is not desk._reads
+            or (bound and self._desks.get(scope) is not desk)
+            or (bound and desk._checkpoint_owner is not self)
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_SCOPED_DESK_CHANGED")
         for operation, owner, original in (
             (desk.protect, desk, ProtectionDesk.protect),
             (desk._checkpoint, desk, ProtectionDesk._checkpoint),
@@ -395,6 +435,10 @@ class NativeLocalStateSource:
         wait = settings.get(keys[0])
         if type(wait) is not int or wait <= 0:
             raise NativeReconHeldError("RECON_REGISTERED_REPORT_WAIT_REQUIRED")
+        for desk in self._desks.values():
+            self._check_desk(bound=True, desk=desk)
+        self._owned_desks = tuple(self._desks.items())
+        self._desks_frozen = True
         self._settings, self._report_wait_ms = settings, wait
         self._jobs = RetainedJob[str | ReconLocalState](self._clock, wait_ms=wait)
         self._owned_jobs = self._jobs
@@ -531,16 +575,18 @@ class NativeLocalStateSource:
     async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
         """Capture the actual owning cover, never caller-provided snapshot data."""
         self._check()
-        self._check_desk(bound=True)
-        if desk is not self._desk or self._admission_closed:
+        self._check_desk(bound=True, desk=desk)
+        if self._admission_closed:
             raise NativeReconHeldError("RECON_NATIVE_CHECKPOINT_ADMISSION_CLOSED")
         execution = self._execution
         if execution is None or get_ident() != execution._loop_thread:
             raise NativeReconHeldError("RECON_NATIVE_CHECKPOINT_THREAD_CHANGED")
         cover = desk.cover(trade_id)
-        if type(cover) is not Cover or (cover.trade.scope.book, cover.trade.scope.venue_id) != (
-            self._book,
-            self._venue,
+        engine = desk._writer
+        if (
+            type(engine) is not ExecEngine
+            or type(cover) is not Cover
+            or cover.trade.scope != engine._writes.scope
         ):
             raise NativeReconHeldError("RECON_NATIVE_COVER_SCOPE_CHANGED")
         encoded = _cover_bytes(cover)
@@ -561,7 +607,7 @@ class NativeLocalStateSource:
 
         def abort_checkpoint() -> None:
             self._check()
-            self._check_desk(bound=True)
+            self._check_desk(bound=True, desk=desk)
             if self._sample_now() >= deadline:
                 raise TimeoutError("RECON_CHECKPOINT_DEADLINE_EXPIRED")
             if desk.cover(trade_id) is not cover or _cover_bytes(cover) != encoded:
@@ -837,6 +883,71 @@ class NativeLocalStateSource:
             self._closed = True  # Borrowed native owners remain open.
 
 
+def _native_repair_routes(
+    children: tuple[RepairExecutor, ...],
+) -> tuple[tuple[VenueScope, RepairExecutor], ...]:
+    """Bind routing only from the actual sealed Engine actors of one native venue."""
+    if type(children) is not tuple or not children:
+        raise NativeReconHeldError("RECON_NATIVE_REPAIR_CHILDREN_REQUIRED")
+    routes: list[tuple[VenueScope, RepairExecutor]] = []
+    root: ExecEngine | None = None
+    for child in children:
+        if type(child) is not RepairExecutor:
+            raise NativeReconHeldError("RECON_ACTUAL_REPAIR_CHILD_REQUIRED")
+        engine, desk = child._writer, child._desk
+        if (
+            type(engine) is not ExecEngine
+            or type(desk) is not ProtectionDesk
+            or desk._writer is not engine
+            or child._clock is not engine._clock
+            or desk._clock is not engine._clock
+            or type(engine._settlement) is not AsyncOmsRuntime
+            or type(engine._orders) is not NativeOrderRecords
+            or engine._machine_port is not engine._orders
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_REPAIR_ENGINE_REQUIRED")
+        engine._orders.check_engine(engine)
+        if not engine._settlement._registration_closed:
+            raise NativeReconHeldError("RECON_SEALED_REPAIR_ACTORS_REQUIRED")
+        if root is None:
+            root = engine
+        if (
+            engine._clock is not root._clock
+            or engine._journal is not root._journal
+            or engine._orders is not root._orders
+            or engine._settlement is not root._settlement
+        ):
+            raise NativeReconHeldError("RECON_SHARED_REPAIR_ROOT_REQUIRED")
+        routes.append((engine._writes.scope, child))
+    return tuple(routes)
+
+
+def bind_native_repair_scopes(children: tuple[RepairExecutor, ...]) -> RepairExecutor:
+    """Bind the actual native service owners, not caller routing facts as authority."""
+    routes = _native_repair_routes(children)
+    first = children[0]
+    first.bind_scopes(routes)
+    return first
+
+
+def _check_native_repair_scopes(repairs: RepairExecutor) -> None:
+    captured = repairs._scoped
+    if captured is None:
+        raise NativeReconHeldError("RECON_NATIVE_REPAIR_ROUTES_REQUIRED")
+    routes = _native_repair_routes(tuple(row[1] for row in captured))
+    if len(routes) != len(captured) or any(
+        scope != actual_scope
+        or child is not actual_child
+        or child._writer is not writer
+        or child._desk is not desk
+        or child._scope_parent is not repairs
+        for (scope, child), (actual_scope, actual_child, writer, desk) in zip(
+            routes, captured, strict=True
+        )
+    ):
+        raise NativeReconHeldError("RECON_NATIVE_REPAIR_ROUTES_CHANGED")
+
+
 class NativeReconRuntime:
     """Concrete per-lane objects consumed by the actual aggregate startup owner.
 
@@ -856,7 +967,7 @@ class NativeReconRuntime:
         reads: Mapping[ContractVenue, VenueReads],
         corrected: CorrectedTime,
         boot_id: str,
-        desk: ProtectionDesk,
+        desk: ProtectionDesk | tuple[ProtectionDesk, ...],
         repairs: RepairExecutor,
         account: RetainedAccountReader,
         sent_status: GuardSentStatus | None = None,
@@ -868,18 +979,31 @@ class NativeReconRuntime:
         live_void: LiveAuthorizationVoid | None = None,
         terms: TermsSink | None = None,
     ) -> None:
-        if type(settings) is not Settings or type(desk) is not ProtectionDesk:
+        desks = (desk,) if type(desk) is ProtectionDesk else desk
+        if (
+            type(settings) is not Settings
+            or type(desks) is not tuple
+            or not desks
+            or any(type(item) is not ProtectionDesk for item in desks)
+            or len({id(item) for item in desks}) != len(desks)
+        ):
             raise TypeError("RECON_ACTUAL_SETTINGS_DESK_REQUIRED")
         if (
             type(repairs) is not RepairExecutor
-            or repairs._desk is not desk
             or repairs._clock is not store.clock
-            or desk._clock is not store.clock
+            or any(item._clock is not store.clock for item in desks)
+            or len(repairs.desks) != len(desks)
+            or any(not any(actual is item for actual in repairs.desks) for item in desks)
             or machine.boot_id != boot_id
         ):
             raise NativeReconHeldError("RECON_NATIVE_LANE_BINDING_REFUSED")
+        if repairs._scoped is None:
+            if len(desks) != 1:
+                raise NativeReconHeldError("RECON_SCOPED_REPAIRS_REQUIRED")
+            bind_native_repair_scopes((repairs,))
+        _check_native_repair_scopes(repairs)
         self._settings, self._store = settings, store
-        self.desk, self.repairs = desk, repairs
+        self._desks, self.repairs = desks, repairs
         self.local = NativeLocalStateSource(store, financial, machine, book=book, venue_id=venue_id)
         keys = ReconKeys.from_settings(
             settings,
@@ -920,8 +1044,27 @@ class NativeReconRuntime:
         self.local.bind_recon(self.recon, self.account, settings=settings)
         self.lane = ReconStartLane(self.recon, repairs)
 
+    @property
+    def desks(self) -> tuple[ProtectionDesk, ...]:
+        return self._desks
+
+    @property
+    def desk(self) -> ProtectionDesk:
+        if len(self._desks) != 1:
+            raise NativeReconHeldError("RECON_EXPLICIT_SCOPED_DESK_REQUIRED")
+        return self._desks[0]
+
     async def start(self, *, execution: AsyncOmsRuntime) -> None:
-        self.local.bind_desk(self.desk, execution=execution)
+        if self.repairs._scoped is None:
+            if len(self._desks) != 1:
+                raise NativeReconHeldError("RECON_SCOPED_REPAIRS_REQUIRED")
+            bind_native_repair_scopes((self.repairs,))
+        if len(self.repairs.desks) != len(self._desks) or any(
+            not any(actual is desk for actual in self.repairs.desks) for desk in self._desks
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_REPAIR_DESKS_CHANGED")
+        for desk in self._desks:
+            self.local.bind_desk(desk, execution=execution)
         await self.local.start(self._settings)
 
     async def tick(self) -> None:

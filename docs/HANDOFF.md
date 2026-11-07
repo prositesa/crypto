@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now
 
+Exact cbb5 scoped-repair dependency is now ordinarily integrated; only HANDOFF conflicted and every stage is retained. Its actual source API and scoped6 bounded receipt are reused without rerunning or claiming complete adoption. Own all-desks consumer source is next.
+
 UID claims ordinary development integration of exact P6 scoped-repair sourcecbb5 before its own RuntimeInputs consumer repair. Actual service bind_native_repair_scopes validates the concrete sealed Engine graph; one source/Recon/account per book+venue must bind all genuine segment desks before one start, and protection heartbeat must inspect all desks. Existing scoped6 receipt is retained bounded; full adoption/fill/PAPER/default factory remains unfinished. Evidence: implementation-inputs/scoped-repair-consumer-integration.
 
 The one-line status fixture remedy is verified on commitd1049ed64. An initial Windows text write changed physical LF toCRLF and format refused; an incorrect dependent command sequence still committed the Git-normalized one-line source. Before dispatch, exact original LF bytes plus only append_pending were restored and proven identical to committed Git. Ruff/format/strict mypy and diff-check now pass under checked fail-fast subprocesses. Original refused bytes/proof are retained in seed-transaction-remedy; no native run occurred. Root still owns only the failed20k case, not25 replay.

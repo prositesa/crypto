@@ -35,8 +35,6 @@ if TYPE_CHECKING:
 
     from trader_domain.risk_state import RiskState
 
-type _Captured = tuple[tuple[RiskState, ...] | None, str]
-
 
 class NativeRiskReads:
     def __init__(self, runtime: ExecutionStoreRuntime, publication: DurableRiskPublication) -> None:
@@ -76,7 +74,9 @@ class NativeRiskReads:
             and native._source is store
         )
 
-    def _capture(self, deadline_ns: int, check: Callable[[], None]) -> _Captured:
+    def _capture(
+        self, deadline_ns: int, check: Callable[[], None]
+    ) -> tuple[tuple[RiskState, ...] | None, str]:
         """Runs on the reader thread inside its admitted snapshot, before the head row read."""
         remaining_ns = deadline_ns - self._clock.monotonic_ns()
         if remaining_ns <= 0:

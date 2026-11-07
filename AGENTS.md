@@ -355,6 +355,9 @@ they stay where Claude Code keeps them and on claude.ai.
   authority. Source-pin tests follow the exact reviewed dependency bytes, and their native self-test acceptance is
   requalified separately. Preparation uses exact source literals and existing project tools before dispatch. New
   rules go here as numbered lessons in an ordinary docs commit on main, never only inside a feature PR.
+  (17) A focused pre-check of a train or a PR covers every test package that imports a changed module, chosen by the
+  import graph, not a hand-picked list (PR141 changed the Store audit path and only tests/unit/paper caught the extra
+  audit read; no focused leg ran it, so it surfaced first in the full gate).
   (17) Refusal controls start with the complete currently valid request, including mandatory budgets and account/context selectors, then change only the field being refused. Keep the valid control reaching the intended boundary; an earlier missing-field or unbound-owner refusal must not make it pass.
   (18) AuditLog.rows_with_prefix accepts only the actual dotted namespace grammar. Read its validator before writing a lookup fixture; fixed action lookup uses the original exact-row query/payload APIs. Never weaken the product grammar to pass a fixture (E11 9deb and P6 report metadata repeated this class).
   (19) Generated caller source keeps replacement strings literal: use a replacement callback with re.sub when values can contain Windows backslashes, or replace a uniquely matched whole line. Parse the generated source before freeze or native dispatch and preserve preparation refusals.

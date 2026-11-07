@@ -749,3 +749,34 @@ def test_binding_refuses_an_existing_uncoordinated_task_without_partial_adoption
             await task
 
     asyncio.run(scenario())
+
+
+def test_exhausted_duplicate_occurrences_retain_both_actual_fault_records(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rig, first, second = owners()
+    group = group_for(rig, first, second)
+    repeated = GuardJob(
+        kind=GuardJobKind.OUTAGE_POLICY, trade_id=TRADE_ID, faults=MAX_JOB_FAULTS - 1
+    )
+    first.guard.enqueue(repeated)
+    first.guard.enqueue(repeated)
+    observed: list[str] = []
+
+    async def fault(_trade: str) -> ProtectionStatus:
+        observed.append("one-actual-occurrence")
+        raise RuntimeError("public DATA exhausted occurrence")
+
+    monkeypatch.setattr(first.guard.desk, "verify", fault)
+    results = asyncio.run(group.run_due())
+    assert len(results) == 2
+    assert observed == ["one-actual-occurrence", "one-actual-occurrence"]
+    faults = first.guard.work_snapshot().faulted
+    assert len(faults) == 2
+    assert faults[0] is not faults[1]
+    assert faults[0].jobs[0] is repeated
+    assert faults[1].jobs[0] is repeated
+    assert faults[0].task is faults[1].task
+    assert asyncio.run(group.run_due()) == ()
+    assert first.guard.work_snapshot().faulted[0] is faults[0]
+    assert first.guard.work_snapshot().faulted[1] is faults[1]

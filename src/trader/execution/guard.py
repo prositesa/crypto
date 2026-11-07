@@ -207,7 +207,7 @@ class Guard:
         self._active_work: list[GuardWork] = []
         self._uncertain_work: list[GuardWork] = []
         # Values retain every key's actual objects: Python identity cannot be reused.
-        self._faulted_work: dict[tuple[int, tuple[int, ...], tuple[str, ...]], GuardWork] = {}
+        self._faulted_work: dict[tuple[object, ...], GuardWork] = {}
         self._polled: dict[str, int] = {}
         self._entry_attempts: dict[str, int] = {}
         self.incidents: list[str] = []
@@ -228,8 +228,10 @@ class Guard:
             tuple(self._faulted_work.values()),
         )
 
-    def _retain_fault(self, work: GuardWork) -> None:
-        key = id(work.task), tuple(id(job) for job in work.jobs), work.trades
+    def _retain_fault(self, work: GuardWork, *, occurrence: _Occurrence | None = None) -> None:
+        # Poll/default identity dedup is unchanged. A popped queue occurrence is
+        # retained itself, so distinct enqueues cannot collapse or reuse its id.
+        key = id(work.task), tuple(id(job) for job in work.jobs), work.trades, occurrence
         self._faulted_work.setdefault(key, work)
 
     def enqueue(self, job: GuardJob) -> None:
@@ -468,7 +470,7 @@ async def _execute_due(
                     owner.enqueue(replace(job, due_mono_ns=owner._later(), faults=job.faults + 1))
                 else:
                     owner.incidents.append(f"GUARD_JOB_DROPPED:{job.kind.value}")
-                    owner._retain_fault(GuardWork(work.task, (job,)))
+                    owner._retain_fault(GuardWork(work.task, (job,)), occurrence=entry)
                 result = GuardResult(job, error=code)
             results.append(_Completed(owner, entry, result))
             occurrence_at = batch.remaining.index(entry)

@@ -350,6 +350,8 @@ they stay where Claude Code keeps them and on claude.ai.
   (16) A native fixture includes its constructor's durable rows, such as SQLITE_STARTUP_GRADE. Capture the actual
   pre-operation head and assert the exact new rows and delta; never assume a fresh database starts at audit zero
   or repair an oracle by changing an unexplained absolute count.
+  (17) Read the called helper's exact input grammar before executing a new fixture. An exact action or row ID is
+  not automatically a valid query prefix; use the actual owned exact-row API and never relax product validation.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

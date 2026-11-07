@@ -793,10 +793,16 @@ def test_actual_ram_stop_is_immediate_while_native_database_grant_callback_is_bl
         built = package()
         before = _history_sequence(store)
         startup = store.core_writer.call(
-            lambda writer: AuditLog(writer, at).rows_with_prefix("SQLITE_STARTUP_GRADE"),
+            lambda writer: (
+                AuditLog(writer, at).verify(),
+                writer.query("SELECT action FROM audit_log WHERE seq=?", (before,)),
+                AuditLog(writer, at).payload(before),
+            ),
             wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
         )
-        assert [action for action, _ in startup] == ["SQLITE_STARTUP_GRADE"]
+        assert startup[0].sequence == before
+        assert startup[1] == [("SQLITE_STARTUP_GRADE",)]
+        assert startup[2]["ts_utc_ns"] == at.now_utc_ns()
         audit = StoreControlAudit(store.core_writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
         assert tuple(audit.control_rows()) == ()
         assert _history_sequence(store) == before

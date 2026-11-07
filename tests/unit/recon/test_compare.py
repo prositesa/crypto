@@ -1842,3 +1842,69 @@ def test_rc12_discarded_algo_does_not_shadow_eligible_same_financial_fact(discar
     assert len(contributions) == 1
     assert contributions[0].buffered == events[1]
     assert contributions[0].algo_effects == effects
+
+
+@pytest.mark.parametrize(
+    "status", [AlgoStatus.NEW, AlgoStatus.TRIGGERING, AlgoStatus.FINISHED, AlgoStatus.UNKNOWN]
+)
+def test_algo_query_sidecar_retains_original_evidence_effects_and_verdicts(
+    status: AlgoStatus,
+) -> None:
+    old = algos.record()
+    observed = algos.observation(old, status, observed=20 * NS)
+    assert observed.result is not None
+    row = observed.result.snapshot
+    assert row is not None
+    current = read(segments=(packet(algos=capture((row,))),))
+    source = local(algos=(old,))
+    sink: list[
+        tuple[
+            machine.AlgoRecord,
+            machine.AlgoRecord,
+            machine.AlgoEvidence,
+            tuple[machine.AlgoEffect, ...],
+        ]
+    ] = []
+    legacy = recon.compare(source, current)
+    actual = recon.compare(source, current, algo_evidence=sink)
+    assert actual == legacy
+    assert len(sink) == 1
+    before, after, evidence, effects = sink[0]
+    assert before == old
+    assert actual.algo_updates == (after,)
+    assert machine.apply_algo_evidence(before, evidence) == (after, effects)
+    assert evidence.source is machine.EvidenceSource.QUERY
+    assert evidence.observed_mono_ns == current.observed_mono_ns
+    assert evidence.result is not None
+    assert evidence.result.snapshot == row
+    assert evidence.result.snapshot is not row
+    with pytest.raises(ValueError, match="RECON_EMPTY_ALGO_EVIDENCE_DATA_SINK_REQUIRED"):
+        recon.compare(source, current, algo_evidence=sink)
+
+
+@pytest.mark.parametrize("sink", [(), {}, _UntrustedEvidenceList(), lambda: None])
+def test_algo_query_sidecar_refuses_non_builtin_empty_list(sink: object) -> None:
+    with pytest.raises(ValueError, match="RECON_EMPTY_ALGO_EVIDENCE_DATA_SINK_REQUIRED"):
+        recon.compare(
+            local(),
+            read(),
+            algo_evidence=cast(
+                "list[tuple[machine.AlgoRecord, machine.AlgoRecord, "
+                "machine.AlgoEvidence, tuple[machine.AlgoEffect, ...]]]",
+                sink,
+            ),
+        )
+
+
+def test_algo_query_sidecar_does_not_invent_missing_observation() -> None:
+    sink: list[
+        tuple[
+            machine.AlgoRecord,
+            machine.AlgoRecord,
+            machine.AlgoEvidence,
+            tuple[machine.AlgoEffect, ...],
+        ]
+    ] = []
+    actual = recon.compare(local(algos=(algos.record(),)), read(), algo_evidence=sink)
+    assert actual.algo_updates == ()
+    assert sink == []

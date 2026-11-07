@@ -3021,14 +3021,73 @@ def test_linux_runtime_has_exact_local_network_grants_and_no_other_capability() 
         ("src/trader/sys/service/server.py", "SCOPE-NET", "imports socket"),
         ("src/trader/sys/service/server.py", "SCOPE-NET", "calls open_unix_connection"),
         ("src/trader/sys/service/server.py", "SCOPE-NET", "calls start_unix_server"),
+        ("src/trader/sys/service/sbox_channel.py", "SCOPE-NET", "imports socket"),
+        ("src/trader/sys/service/sbox_channel.py", "SCOPE-NET", "calls open_unix_connection"),
     ]
     assert new_restricted_grants(BEFORE_LINUX_RUNTIME_GRANTS, RUNTIME_GRANTS) == []
     for row in RUNTIME_GRANTS:
         assert (PROJECT_ROOT / row.path).is_file()
-        assert row.document == ".cache/linux-design/PLAN.md L8; Linux-only runtime decision"
+        assert row.document == (
+            ".cache/linux-design/PLAN.md L8; Linux-only runtime decision"
+            if row.path == "src/trader/sys/service/server.py"
+            else ".cache/p5-design/PLAN.md AMENDMENT 5; SI4/SI5 native peer matrix"
+        )
         assert row.reason.strip()
         assert sum(grant is row for grant in ALL_GRANTS) == 1
     assert {row.rule for row in RUNTIME_GRANTS} == {"SCOPE-NET"}
+
+
+def test_e17_native_channel_grant_names_exact_read_only_unix_context() -> None:
+    target = "src/trader/sys/service/sbox_channel.py"
+    source = ast.parse((PROJECT_ROOT / target).read_text(encoding="utf-8"))
+    findings = scan_scope_law(source, target)
+    assert [(item.rule, item.detail) for item in findings] == [
+        ("SCOPE-NET", "imports socket"),
+        ("SCOPE-NET", "calls open_unix_connection"),
+    ]
+    grants = tuple(row for row in RUNTIME_GRANTS if row.path == target)
+    assert len(grants) == 2
+    assert apply_grants(findings, grants) == []
+    assert unused_grants(findings, grants) == []
+    imports = [
+        node
+        for node in ast.walk(source)
+        if isinstance(node, ast.Import) and any(item.name == "socket" for item in node.names)
+    ]
+    assert [ast.dump(node) for node in imports] == [ast.dump(ast.parse("import socket").body[0])]
+    # The imported module supplies peer metadata only, never a network socket.
+    assert sorted(
+        node.attr
+        for node in ast.walk(source)
+        if isinstance(node, ast.Attribute)
+        and isinstance(node.value, ast.Name)
+        and node.value.id == "socket"
+    ) == ["SOL_SOCKET", "SO_PEERCRED"]
+    openers = [
+        node
+        for node in ast.walk(source)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "open_unix_connection"
+    ]
+    assert [ast.dump(node) for node in openers] == [
+        ast.dump(ast.parse("asyncio.open_unix_connection(str(_SOCKET))", mode="eval").body)
+    ]
+    bindings = [
+        node
+        for node in ast.walk(source)
+        if isinstance(node, ast.Name) and node.id == "_SOCKET" and isinstance(node.ctx, ast.Store)
+    ]
+    assert len(bindings) == 1
+    definition = next(
+        node
+        for node in source.body
+        if isinstance(node, ast.Assign)
+        and any(isinstance(item, ast.Name) and item.id == "_SOCKET" for item in node.targets)
+    )
+    assert ast.dump(definition.value) == ast.dump(
+        ast.parse('Path("/run/trader-sbox/sbox.sock")', mode="eval").body
+    )
 
 
 def test_relocated_marketcheck_keeps_the_phase_3_capability_boundary() -> None:

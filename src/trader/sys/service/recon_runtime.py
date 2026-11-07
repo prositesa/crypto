@@ -873,6 +873,45 @@ class NativeLocalStateSource:
             self._closed = True  # Borrowed native owners remain open.
 
 
+def bind_native_repair_scopes(children: tuple[RepairExecutor, ...]) -> RepairExecutor:
+    """Bind routing only from the actual sealed Engine actors of one native venue."""
+    if type(children) is not tuple or not children:
+        raise NativeReconHeldError("RECON_NATIVE_REPAIR_CHILDREN_REQUIRED")
+    routes: list[tuple[VenueScope, RepairExecutor]] = []
+    root: ExecEngine | None = None
+    for child in children:
+        if type(child) is not RepairExecutor:
+            raise NativeReconHeldError("RECON_ACTUAL_REPAIR_CHILD_REQUIRED")
+        engine, desk = child._writer, child._desk
+        if (
+            type(engine) is not ExecEngine
+            or type(desk) is not ProtectionDesk
+            or desk._writer is not engine
+            or child._clock is not engine._clock
+            or desk._clock is not engine._clock
+            or engine._settlement is None
+            or type(engine._orders) is not NativeOrderRecords
+            or engine._machine_port is not engine._orders
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_REPAIR_ENGINE_REQUIRED")
+        engine._orders.check_engine(engine)
+        if not engine._settlement._actors_sealed:
+            raise NativeReconHeldError("RECON_SEALED_REPAIR_ACTORS_REQUIRED")
+        if root is None:
+            root = engine
+        if (
+            engine._clock is not root._clock
+            or engine._journal is not root._journal
+            or engine._orders is not root._orders
+            or engine._settlement is not root._settlement
+        ):
+            raise NativeReconHeldError("RECON_SHARED_REPAIR_ROOT_REQUIRED")
+        routes.append((engine._writes.scope, child))
+    first = children[0]
+    first.bind_scopes(tuple(routes))
+    return first
+
+
 class NativeReconRuntime:
     """Concrete per-lane objects consumed by the actual aggregate startup owner.
 
@@ -978,7 +1017,7 @@ class NativeReconRuntime:
         if self.repairs._scoped is None:
             if len(self._desks) != 1:
                 raise NativeReconHeldError("RECON_SCOPED_REPAIRS_REQUIRED")
-            self.repairs.bind_scopes((self.repairs,))
+            bind_native_repair_scopes((self.repairs,))
         if len(self.repairs.desks) != len(self._desks) or any(
             not any(actual is desk for actual in self.repairs.desks) for desk in self._desks
         ):

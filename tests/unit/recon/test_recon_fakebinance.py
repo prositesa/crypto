@@ -179,6 +179,7 @@ async def _actual_scoped_repair_graph(
     from trader.adapters.base.sbox_verbs import SboxGateReader  # noqa: PLC0415
     from trader.execution.protection import ProtectionDesk  # noqa: PLC0415
     from trader.recon.repairs import RepairExecutor  # noqa: PLC0415
+    from trader.sys.service.recon_runtime import bind_native_repair_scopes  # noqa: PLC0415
     from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener  # noqa: PLC0415
 
     calls: list[VenueScope] = []
@@ -211,8 +212,7 @@ async def _actual_scoped_repair_graph(
                     handoff_ms=KEYS.handoff_ms,
                 )
             )
-        root = children[0]
-        root.bind_scopes(tuple(children))
+        root = bind_native_repair_scopes(tuple(children))
         yield root, tuple(children), readers, calls
     finally:
         for opener in openers:
@@ -307,8 +307,10 @@ def test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime( 
                     assert all(
                         item.result is RepairResult.REFUSED
                         for i, item in enumerate(outcomes)
-                        if i != 2
+                        if i not in (2, 5)
                     )
+                    assert outcomes[5].result is RepairResult.HELD
+                    assert outcomes[5].detail == "TARGET_NOT_IN_READ"
                     assert (
                         await root.adopt_and_verify(foreign, usd_key)
                     ).result is RepairResult.HELD
@@ -334,7 +336,7 @@ def test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime( 
                         child._clock = original
                 elif mode == "frozen-scope":
                     with pytest.raises(ReconError, match="REPAIR_SCOPE_BINDING_REFUSED"):
-                        root.bind_scopes(children)
+                        root.bind_scopes(())
                     with pytest.raises(ReconError, match="EXPLICIT_SCOPED_DESK_REQUIRED"):
                         _ = root.desk
                     assert root.desks == tuple(item._desk for item in children)

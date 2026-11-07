@@ -56,7 +56,14 @@ _BASE_OPEN_SESSION = _BinanceClockService._open_session
 _SERVICE_METHODS = MappingProxyType(
     {
         name: getattr(_BinanceClockService, name)
-        for name in ("refresh_once", "refresh_round", "calibrate_adapter", "_round", "_read_time")
+        for name in (
+            "refresh_once",
+            "refresh_round",
+            "calibrate_adapter",
+            "_round",
+            "_read_time",
+            "invalidate",
+        )
     }
 )
 _READER_METHODS = MappingProxyType(
@@ -85,6 +92,8 @@ class _OperationOutcome:
 class _OperationLoan:
     task: asyncio.Task[object] | None = None
     sessions: list[_SessionLoan] = field(default_factory=list)
+    interrupt: BaseException | None = None
+    close_failures: list[BaseException] = field(default_factory=list)
 
 
 class _SessionLoan:
@@ -94,14 +103,34 @@ class _SessionLoan:
 
     async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
         self._bundle.require_current_metadata()
-        response = await self._original.send(request, deadlines)
+        try:
+            response = await self._original.send(request, deadlines)
+        except (SystemExit, KeyboardInterrupt) as failure:
+            # The original service's finally may itself fail while closing.
+            # Retain the SAME first process interrupt before that finally.
+            with self._bundle._loan_lock:
+                loan = self._bundle._active.get()
+                if (
+                    loan is not None
+                    and loan.task is asyncio.current_task()
+                    and loan.interrupt is None
+                ):
+                    loan.interrupt = failure
+            raise
         self._bundle.require_current_metadata()
         return response
 
     async def aclose(self) -> None:
         # Cleanup must remain callable after admission/lifetime withdrawal.
         # Returning from the ORIGINAL close is the witness, not Task.done().
-        await self._original.aclose()
+        try:
+            await self._original.aclose()
+        except BaseException as failure:
+            with self._bundle._loan_lock:
+                loan = self._bundle._active.get()
+                if loan is not None and loan.task is asyncio.current_task():
+                    loan.close_failures.append(failure)
+            raise
         with self._bundle._loan_lock:
             self._closed = True
 
@@ -181,7 +210,7 @@ class _ClockService:
 
     def invalidate(self) -> None:
         self._bundle.require_current_metadata()
-        self._original.invalidate()
+        _SERVICE_METHODS["invalidate"](self._original)
         self._bundle.require_current_metadata()
 
     async def refresh_once(self) -> ClockRefreshResult:
@@ -447,7 +476,12 @@ class NativePaperClockBundle:
                 self.require_current_metadata()
                 return _OperationOutcome(value=result)
             except BaseException as failure:  # noqa: BLE001 - original finally completes before transporting process interrupts
-                return _OperationOutcome(error=failure)
+                with self._loan_lock:
+                    if loan.close_failures and self._close_failure is None:
+                        self._close_failure = loan.close_failures[0]
+                return _OperationOutcome(
+                    error=loan.interrupt if loan.interrupt is not None else failure
+                )
             finally:
                 self._active.reset(token)
 
@@ -466,7 +500,8 @@ class NativePaperClockBundle:
                         self.close()
                         await asyncio.shield(self._ensure_quiesce())
                     except BaseException as cleanup:  # noqa: BLE001 - retain cleanup debt and preserve SAME original interrupt
-                        self._close_failure = cleanup
+                        if self._close_failure is None:
+                            self._close_failure = cleanup
                 raise outcome.error
             return cast("T", outcome.value)
         except asyncio.CancelledError:

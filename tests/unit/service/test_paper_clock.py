@@ -20,7 +20,7 @@ from tests.unit.service.test_paper_runtime import _financial, _started
 from trader.adapters.base.transport import HttpResponse
 from trader.adapters.binance.adapter import default_budgets
 from trader.adapters.binance.settings import BinanceReadSettings
-from trader.admin.ctl.clock_service import BinanceNativeClockParts
+from trader.admin.ctl.clock_service import BinanceNativeClockParts, _BinanceClockService
 from trader.sys.service.paper_clock import NativePaperClockBundle
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.clock_service import ClockRefreshResult
@@ -89,7 +89,9 @@ class _Session:
         if self.transport.hold_close:
             await self.transport.release_close.wait()
         if self.transport.fail_close:
-            raise RuntimeError("DECLARED_ORIGINAL_SESSION_CLOSE_FAILURE")
+            failure = RuntimeError("DECLARED_ORIGINAL_SESSION_CLOSE_FAILURE")
+            self.transport.close_failures.append(failure)
+            raise failure
         self.closed = True
 
 
@@ -102,6 +104,7 @@ class _SessionTransport(_PublicClockTransport):
         self.close_entered = asyncio.Event()
         self.release_close = asyncio.Event()
         self.interrupt_close: BaseException | None = None
+        self.close_failures: list[BaseException] = []
 
     def open_session(self, origin: str) -> _Session:
         assert origin == "https://clock.example.invalid"
@@ -428,7 +431,7 @@ def test_failed_original_session_close_is_not_reported_as_physical_retirement(
         asyncio.run(scenario())
 
 
-def _native_interrupt_child(directory: Path, kind: str, phase: str) -> None:
+def _native_interrupt_child(directory: Path, kind: str, phase: str) -> None:  # noqa: PLR0915 - one actual owner/loop lifetime and physical recovery stay in the same isolated child
     """Real native owner in a child; an interrupt must return to its observer."""
     original: BaseException = SystemExit(23) if kind == "system_exit" else KeyboardInterrupt()
     with parts(directory, sessions=True) as (paper, native, transport):
@@ -438,8 +441,9 @@ def _native_interrupt_child(directory: Path, kind: str, phase: str) -> None:
             runtime = NativePaperRuntime(settings_at(directory), paper, native.clock_config)
             await _started(runtime)
             bundle = NativePaperClockBundle(parts=native, runtime=runtime)
-            if phase == "send":
+            if phase in {"send", "send_close_failure"}:
                 transport.interrupt_send = original
+                transport.fail_close = phase == "send_close_failure"
             else:
                 assert phase == "close"
                 transport.interrupt_close = original
@@ -462,6 +466,13 @@ def _native_interrupt_child(directory: Path, kind: str, phase: str) -> None:
                     assert not bundle.release_ready
                     assert bundle._close_failure is not None
                     assert all(task.done() for task in bundle._loans)
+                    if phase == "send_close_failure":
+                        assert bundle._close_failure is transport.close_failures[0]
+                        assert any(
+                            loan.interrupt is original
+                            and loan.close_failures == transport.close_failures
+                            for loan in bundle._loans.values()
+                        )
                 sys.stdout.write("ORIGINAL_OBSERVER_SAME_INTERRUPT_AFTER_OWNED_CLEANUP\n")
                 sys.stdout.flush()
             finally:
@@ -469,6 +480,7 @@ def _native_interrupt_child(directory: Path, kind: str, phase: str) -> None:
                 # Recover only the SAME actual fixture resources before disposal.
                 transport.interrupt_send = None
                 transport.interrupt_close = None
+                transport.fail_close = False
                 for loan in bundle._loans.values():
                     for session in loan.sessions:
                         await session.aclose()
@@ -483,7 +495,7 @@ def _native_interrupt_child(directory: Path, kind: str, phase: str) -> None:
 
 
 @pytest.mark.parametrize("kind", ["system_exit", "keyboard_interrupt"])
-@pytest.mark.parametrize("phase", ["send", "close"])
+@pytest.mark.parametrize("phase", ["send", "close", "send_close_failure"])
 def test_native_process_interrupt_reaches_original_observer_after_actual_cleanup(
     tmp_path: Path, kind: str, phase: str
 ) -> None:
@@ -526,3 +538,31 @@ def test_native_process_interrupt_reaches_original_observer_after_actual_cleanup
         assert "ORIGINAL_OBSERVER_SAME_INTERRUPT_AFTER_OWNED_CLEANUP" in stdout
         assert "ORIGINAL_LOOP_RETURNED" in stdout
         assert not stderr, stderr
+
+
+def test_consumed_service_invalidate_cannot_be_replaced_at_the_original_class(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with parts(tmp_path) as (paper, native, transport):
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(settings_at(tmp_path), paper, native.clock_config)
+            repository = await _started(runtime)
+            bundle = NativePaperClockBundle(parts=native, runtime=runtime)
+            service = bundle.service
+            try:
+                assert await service.refresh_once() is ClockRefreshResult.INSTALLED
+                assert not repository.clock_source().capture().snapshot.invalidated
+                with monkeypatch.context() as patch:
+                    patch.setattr(_BinanceClockService, "invalidate", lambda _self: None)
+                    with pytest.raises(RuntimeError, match="ORIGINAL_SERVICE_METHOD_REQUIRED"):
+                        service.invalidate()
+                assert not repository.clock_source().capture().snapshot.invalidated
+                assert transport.requests == 1
+                service.invalidate()
+                assert repository.clock_source().capture().snapshot.invalidated
+            finally:
+                await bundle.quiesce()
+                await runtime.close()
+
+        asyncio.run(scenario())

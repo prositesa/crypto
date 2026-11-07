@@ -430,6 +430,10 @@ they stay where Claude Code keeps them and on claude.ai.
   (44) Shell fixture slices end at a unique complete top-level command boundary, not the first repeated
   substring inside a new branch or heredoc. Preserve the original full guard and validate syntax separately
   before interpreting its refusal exit code; changing a prefix selector never changes product or refusal oracles.
+  (45) Compare stable native state separately from per-read observation metadata. If the original census
+  re-samples its monotonic/UTC observation fields, normalize only those two incidental fields in comparison
+  copies, retain the actual observations, and keep every audit/root/generation/owner and execution row strict.
+  Prove the original equality cause and changed-row refusal; a host value probe never counts as native runtime acceptance.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

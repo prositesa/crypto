@@ -320,6 +320,7 @@ class NativeOrderRecords:
             or type(engine._admission) is not NativeEntryAdmission
             or engine._admission._repository is not self._financial.repository
             or runtime._users
+            or runtime._registration_closed
         ):
             raise ValueError("ORDER_RECORDS_SAME_NATIVE_ACTOR_ROOT_REQUIRED")
         writes = engine._writes

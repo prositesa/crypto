@@ -27,7 +27,9 @@ from trader.execution.protection import Cover, ProtectionDesk, TradeBinding, sys
 from trader.recon.recon import Recon, ReconKeys
 from trader.recon.repairs import RepairExecutor
 from trader.risk.durable_repository import DurableRiskRepository, native_method_matches
+from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import EvaluationRequest, RecheckRequest
+from trader.risk.virtual_account import _owned_reading
 from trader.store.journal_db import DbJournal
 from trader.store.repos.execution import IntentRepository
 from trader.store.repos.order_machine import OrderMachineRepository
@@ -84,6 +86,7 @@ if TYPE_CHECKING:
         StreamControl,
         TermsSink,
     )
+    from trader.risk.memory_store import DecisionReceipt
     from trader_domain.exec_machine import OrderRecord
     from trader_domain.venue_ports import VenueReads
 
@@ -517,6 +520,9 @@ class NativeLocalStateSource:
         for operation, owner, original in (
             (desk.protect, desk, ProtectionDesk.protect),
             (desk._checkpoint, desk, ProtectionDesk._checkpoint),
+            (desk.move_stop, desk, ProtectionDesk.move_stop),
+            (desk._move_stop, desk, ProtectionDesk._move_stop),
+            (desk._checkpoint_adjustment, desk, ProtectionDesk._checkpoint_adjustment),
             (engine.submit_system, engine, ExecEngine.submit_system),
         ):
             if not native_method_matches(operation, owner, original):
@@ -704,7 +710,7 @@ class NativeLocalStateSource:
         ):
             raise NativeReconHeldError("RECON_PROTECTION_ORIGINAL_FILL_CHANGED")
 
-    async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
+    async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:  # noqa: C901 -- Keep captured root and physical checkpoint in one owned operation.
         """Capture the actual owning cover, never caller-provided snapshot data."""
         self._check()
         self._check_desk(bound=True, desk=desk)
@@ -746,9 +752,12 @@ class NativeLocalStateSource:
                 raise NativeReconHeldError("RECON_NATIVE_COVER_CHANGED_DURING_CHECKPOINT")
 
         def write() -> str:
+            root = self._repository._capture_root()
+            abort_checkpoint()
+            self._check_original_protection_plan(cover)
             with self._lock, self._repository._publication:
-                abort_checkpoint()
-                self._check_original_protection_plan(cover)
+                if self._repository._root is not root:
+                    raise NativeReconHeldError("RECON_CHECKPOINT_FINANCIAL_ROOT_CHANGED")
                 abort_checkpoint()
                 return self._native._protection_checkpoint_owned(
                     image, self._repository._digest, abort_check=abort_checkpoint
@@ -769,31 +778,21 @@ class NativeLocalStateSource:
             self._checkpoint_failed = True
             raise
 
-    def _check_adjustment_decision(self, evidence: TradeCommandEvidence) -> None:
+    def _check_adjustment_decision(self, evidence: TradeCommandEvidence) -> DecisionReceipt | None:
         """Replay the original retained management decision, without renewing it."""
         approval = evidence.protection_approval
         if approval is None:
-            return
-        inventory = self._native._inventory_owned(self._book, self._venue, self._repository._digest)
-        row = next(
-            (item for item in inventory.ownership.intents if item.intent_id == approval.intent_id),
-            None,
-        )
-        if row is None:
-            raise NativeReconHeldError("RECON_ADJUSTMENT_ORIGINAL_INTENT_REQUIRED")
-        intent = parse_intent_json(row.intent_json)
-        receipt = self._repository.lookup(EvaluationRequest(intent))
-        seen: set[str] = set()
-        while receipt is not None:
-            if receipt.answer.protection_approval == approval:
-                break
-            parent = receipt.records[-1].record_hash
-            if parent in seen:
-                raise NativeReconHeldError("RECON_ADJUSTMENT_DECISION_CHAIN_CHANGED")
-            seen.add(parent)
-            receipt = self._repository.lookup(RecheckRequest(intent, parent))
+            return None
+        if not native_method_matches(
+            self._repository.protection_receipt,
+            self._repository,
+            DurableRiskRepository.protection_receipt,
+        ):
+            raise NativeReconHeldError("RECON_ADJUSTMENT_RECEIPT_OPERATION_CHANGED")
+        receipt = self._repository.protection_receipt(approval)
         if receipt is None or receipt.context is None:
             raise NativeReconHeldError("RECON_ADJUSTMENT_ORIGINAL_DECISION_REQUIRED")
+        intent = receipt.request.intent
         binding = receipt.context
         anchored = self._repository.load_context(binding.record_hash)
         if (
@@ -817,8 +816,29 @@ class NativeLocalStateSource:
             or intent.intent_id != approval.intent_id
         ):
             raise NativeReconHeldError("RECON_ADJUSTMENT_DECISION_REPLAY_CHANGED")
+        return receipt
 
-    async def checkpoint_adjustment(
+    def _check_new_adjustment(self, evidence: TradeCommandEvidence) -> None:
+        """Fresh preparation only; archived transition replay never uses this fence."""
+        self._check()
+        receipt = self._check_adjustment_decision(evidence)
+        approval = evidence.protection_approval
+        if approval is None:
+            return
+        now = RepositoryClock(self._repository).now_utc_ns()
+        snapshot = self._repository.read(self._book)
+        if (
+            type(now) is not int
+            or now < 0
+            or now >= approval.valid_until_utc_ns
+            or receipt is None
+            or snapshot is None
+            or snapshot.stamp != receipt.after
+            or approval.book is not self._book
+        ):
+            raise NativeReconHeldError("RECON_ADJUSTMENT_NEW_APPROVAL_STALE")
+
+    async def checkpoint_adjustment(  # noqa: C901, PLR0915 -- Preserve command, root and original deadline across the single owned operation.
         self,
         desk: ProtectionDesk,
         before: TradeRecord,
@@ -850,6 +870,14 @@ class NativeLocalStateSource:
             cover = desk.cover(before.trade_id)
             if cover.trade is not before or trade_step(before, evidence)[0] != moved:
                 raise NativeReconHeldError("RECON_ADJUSTMENT_COMMAND_CHANGED")  # noqa: TRY301 -- Every failure retains sticky checkpoint debt.
+            approval = evidence.protection_approval
+            if approval is not None and (
+                approval.trade_ref != before.trade_id
+                or approval.key != before.key
+                or approval.family is not before.family
+                or approval.held_quantity != before.open_quantity
+            ):
+                raise NativeReconHeldError("RECON_ADJUSTMENT_NEW_POSITION_CHANGED")  # noqa: TRY301 -- Every failure retains sticky checkpoint debt.
             encoded = _cover_bytes(cover)
             image = NativeProtectionImage(
                 self._book,
@@ -874,11 +902,24 @@ class NativeLocalStateSource:
                     raise NativeReconHeldError("RECON_ADJUSTMENT_COVER_CHANGED")  # noqa: TRY301 -- Every failure retains sticky checkpoint debt.
 
             def write() -> str:
+                root = self._repository._capture_root()
+                check()
+                self._check_original_protection_plan(cover)
+                self._check_new_adjustment(evidence)
+
+                def commit_check() -> None:
+                    check()
+                    if self._repository._root is not root:
+                        raise NativeReconHeldError("RECON_ADJUSTMENT_FINANCIAL_ROOT_CHANGED")  # noqa: TRY301 -- Keep sticky debt for every uncertain exit.
+                    if approval is not None:
+                        # Same captured native root under its publication lock.
+                        # Do not reacquire that non-reentrant lock on the Writer.
+                        now = _owned_reading(root, self._clock)[3]
+                        if now >= approval.valid_until_utc_ns:
+                            raise NativeReconHeldError("RECON_ADJUSTMENT_NEW_APPROVAL_STALE")  # noqa: TRY301 -- Keep sticky debt for every uncertain exit.
+
                 with self._lock, self._repository._publication:
-                    check()
-                    self._check_original_protection_plan(cover)
-                    self._check_adjustment_decision(evidence)
-                    check()
+                    commit_check()
                     return self._native._protection_adjustment_owned(
                         image,
                         before,
@@ -886,7 +927,7 @@ class NativeLocalStateSource:
                         moved,
                         deadline_ns,
                         self._repository._digest,
-                        abort_check=check,
+                        abort_check=commit_check,
                     )
 
             remaining = deadline_ns - self._sample_now()
@@ -894,6 +935,7 @@ class NativeLocalStateSource:
                 raise TimeoutError("RECON_ADJUSTMENT_ORIGINAL_DEADLINE_EXPIRED")  # noqa: TRY301 -- Every failure retains sticky checkpoint debt.
             async with asyncio.timeout(remaining / 1_000_000_000), lock:
                 check()
+                self._check_new_adjustment(evidence)
                 jobs.start(write, deadline_ns=deadline_ns)
                 await jobs.collect(deadline_ns=deadline_ns)
                 check()

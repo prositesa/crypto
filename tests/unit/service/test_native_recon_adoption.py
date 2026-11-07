@@ -154,6 +154,73 @@ def test_native_adjustment_reader_refuses_preparation_without_actual_previous_co
         assert current.risk.durable.repository.financial_snapshot() == financial
 
 
+def test_actual_native_management_receipt_expires_only_for_new_preparation(
+    tmp_path: Path,
+) -> None:
+    """Native decision custody over declared risk DATA, not a live held-position claim.
+
+    The original evaluator and native FULL repository create the approval and
+    context. No executable adjustment/venue write is issued by this helper
+    freshness witness; full native desk/position custody is a separate scope.
+    """
+    from tests.unit.execution.test_reservations_handoff import HandoffSource  # noqa: PLC0415
+    from tests.unit.risk.engine_support import management_case, on_book  # noqa: PLC0415
+    from tests.unit.risk.test_engine_evaluate import RELEASE, World  # noqa: PLC0415
+    from trader.risk.engine import RiskEngine  # noqa: PLC0415
+    from trader.risk.inputs import RepositoryClock  # noqa: PLC0415
+    from trader.store.repos.order_machine import OrderMachineRepository  # noqa: PLC0415
+    from trader.sys.power.boot import read_boot_id  # noqa: PLC0415
+
+    with native_machine_risk(tmp_path) as current:
+        case = on_book(management_case(), RiskBook.LIVE)
+        world = World((case[0],), case[1], case[2], current.world.state, case[4], case[5], {})
+        repository = current.durable.repository
+        engine = RiskEngine(repository, HandoffSource(world, repository), release_sha256=RELEASE)
+        answer = asyncio.run(engine.evaluate(case[0]))
+        approval = answer.protection_approval
+        assert approval is not None
+        receipt = repository.protection_receipt(approval)
+        assert receipt is not None
+        assert receipt.context is not None
+        assert receipt.answer.protection_approval == approval
+        journal = current.runtime.journal
+        machine = OrderMachineRepository(
+            journal.owner,
+            boot_id=read_boot_id(),
+            timeout_ms=500,
+            settle_window_ns=1_000_000_000,
+        )
+        current.durable._store.bind_order_machine(machine)
+        journal.bind_order_machine(machine)
+        source = NativeLocalStateSource(
+            current.runtime,
+            current.durable,
+            machine,
+            book=RiskBook.LIVE,
+            venue_id=VenueId.BINANCE,
+        )
+        evidence = TradeCommandEvidence(
+            TradeAction.ADJUST, None, current.runtime.clock.monotonic_ns(), approval
+        )
+        financial = repository.financial_snapshot()
+        try:
+            assert source._check_adjustment_decision(evidence) == receipt
+            source._check_new_adjustment(evidence)
+            clock = current.runtime.clock
+            assert type(clock) is ManualClock
+            corrected = RepositoryClock(repository).now_utc_ns()
+            assert type(corrected) is int
+            clock.advance_ns(approval.valid_until_utc_ns - corrected)
+            assert RepositoryClock(repository).now_utc_ns() == approval.valid_until_utc_ns
+            assert source._check_adjustment_decision(evidence) == receipt
+            with pytest.raises(NativeReconHeldError, match="RECON_ADJUSTMENT_NEW_APPROVAL_STALE"):
+                source._check_new_adjustment(evidence)
+            assert repository.protection_receipt(approval) == receipt
+            assert repository.financial_snapshot() == financial
+        finally:
+            source.close()
+
+
 def test_native_inventory_reads_exact_machine_without_writing_or_releasing_risk(
     tmp_path: Path,
 ) -> None:

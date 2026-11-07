@@ -451,6 +451,14 @@ they stay where Claude Code keeps them and on claude.ai.
   checked Writer call times out before the subject, preserve that setup failure and retain every record,
   original producer and per-call budget when batching setup; never report a setup timeout as the intended
   product cause or weaken the subject watchdog, physical-state assertions or cleanup.
+  (51) A static scanner of hosts, names or identifiers ends every match at a token boundary. A prefix
+  match ("turn.completed" read as host "turn.com") is a scanner defect: narrow the pattern to the sibling
+  scanner's boundary and replay old versus new over the whole scope, showing only the false matches drop and
+  every real one stays. Never add the false name to an allow-list.
+  (52) A derived artifact built on a pinned base (trader-test 0.1.3 on trader-vps 0.1.2) compares against a
+  frozen, sha256-pinned copy of that base's input, never against a source path that later work keeps changing.
+  (53) A test that pins a whole table imports it in any form, including `from package import module`; the
+  affected-test graph (pregate) resolves every import form, so a changed table file always selects its pins.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

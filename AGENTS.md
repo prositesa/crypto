@@ -344,6 +344,10 @@ they stay where Claude Code keeps them and on claude.ai.
   reduction it allows; a history read or one sink's prefix lock does not fence another sink. The short in-memory lock
   never waits on the database or other I/O, and a test proves STOP at the final publication boundary with the actual
   owners, not stand-ins.
+  (15) A file an agent writes for another assistant (a design, signatures, a delta) is checked at its canonical path
+  the moment the agent ends: an agent in an isolated worktree cannot write the canonical `.cache`, so the coordinator
+  copies the file there and announces path and sha256 in HANDOFF at once (the E17 SIGNATURES.md sat two hours in a
+  session worktree while Codex waited for it).
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

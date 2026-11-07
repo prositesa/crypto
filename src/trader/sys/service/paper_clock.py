@@ -13,8 +13,8 @@ import asyncio
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from threading import RLock
-from types import MethodType
-from typing import TYPE_CHECKING
+from types import MappingProxyType, MethodType
+from typing import TYPE_CHECKING, cast
 
 from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.market_client import BinanceMarketClient, ExchangeNow
@@ -45,6 +45,40 @@ if TYPE_CHECKING:
         OwnedClockService,
         OwnedExchangeTime,
     )
+
+
+_RUNTIME_STARTED = NativePaperRuntime.require_started_repository
+_RUNTIME_METADATA = NativePaperRuntime.require_current_metadata
+_REPOSITORY_CLOCK = NativePaperRiskRepository.clock_source
+_CLIENT_BINDING = ReadClient.require_clock_binding
+_CONTROLLER_INVALIDATE = OwnedClockController.invalidate
+_BASE_OPEN_SESSION = _BinanceClockService._open_session
+_SERVICE_METHODS = MappingProxyType(
+    {
+        name: getattr(_BinanceClockService, name)
+        for name in ("refresh_once", "refresh_round", "calibrate_adapter", "_round", "_read_time")
+    }
+)
+_READER_METHODS = MappingProxyType(
+    {
+        name: getattr(_OwnedExchangeTime, name)
+        for name in ("estimate", "corrected_utc_ns", "signing_timestamp_ms")
+    }
+)
+_CONTROLLER_METHODS = MappingProxyType(
+    {
+        name: getattr(OwnedClockController, name)
+        for name in ("capture", "estimate", "probe_once", "invalidate")
+    }
+)
+
+
+@dataclass(frozen=True, slots=True)
+class _OperationOutcome:
+    """Actual operation result/error; never a native source or permission."""
+
+    value: object = None
+    error: BaseException | None = None
 
 
 @dataclass(eq=False, slots=True)
@@ -82,13 +116,16 @@ class _RetainedClockService(_BinanceClockService):
         if loan is None or loan.task is not asyncio.current_task():
             raise RuntimeError("PAPER_CLOCK_ORIGINAL_OPERATION_REQUIRED")
         self._paper_bundle.require_current_metadata()
-        original = super()._open_session()
+        original = _BASE_OPEN_SESSION(self)
         if original is None:
             return None
         session = _SessionLoan(self._paper_bundle, original)
         with self._paper_bundle._loan_lock:
             loan.sessions.append(session)
         return session
+
+
+_RETAINED_OPEN_SESSION = _RetainedClockService._open_session
 
 
 class _ExchangeReader:
@@ -162,7 +199,7 @@ class NativePaperClockBundle:
         if type(parts) is not BinanceNativeClockParts or type(runtime) is not NativePaperRuntime:
             raise TypeError("PAPER_CLOCK_ORIGINAL_PARTS_RUNTIME_REQUIRED")
         self._check_runtime_methods(runtime)
-        repository = NativePaperRuntime.require_started_repository(runtime)
+        repository = _RUNTIME_STARTED(runtime)
         backend = runtime._backend
         if (
             type(repository) is not NativePaperRiskRepository
@@ -174,7 +211,7 @@ class NativePaperClockBundle:
             or parts._clock is not runtime._clock
         ):
             raise TypeError("PAPER_CLOCK_ORIGINAL_FINANCIAL_OWNER_REQUIRED")
-        owner = repository.clock_source()
+        owner = _REPOSITORY_CLOCK(repository)
         cell, provider, client = parts._cell, parts._provider, parts._client
         handler = parts._handler
         if (
@@ -224,7 +261,7 @@ class NativePaperClockBundle:
         self._quiescing: asyncio.Task[None] | None = None
         self._close_failure: BaseException | None = None
         self._reader = _ExchangeReader(self, _OwnedExchangeTime(owner, self._clock))
-        ReadClient.require_clock_binding(
+        _CLIENT_BINDING(
             client,
             settings=self._settings,
             transport=self._transport,
@@ -281,10 +318,10 @@ class NativePaperClockBundle:
         runtime, parts = self._runtime, self._parts
         self._check_runtime_methods(runtime)
         if (
-            NativePaperRuntime.require_started_repository(runtime) is not self._repository
+            _RUNTIME_STARTED(runtime) is not self._repository
             or runtime._backend is not self._backend
             or runtime._clock is not self._clock
-            or self._repository.clock_source() is not self._owner
+            or _REPOSITORY_CLOCK(self._repository) is not self._owner
             or self._owner._repository is not self._repository
             or self._owner._time_source is not self._provider
             or self._owner._clock is not self._clock
@@ -322,12 +359,8 @@ class NativePaperClockBundle:
         ):
             raise RuntimeError("PAPER_CLOCK_ORIGINAL_SERVICE_GRAPH_REQUIRED")
         for name, original in (
-            ("refresh_once", _BinanceClockService.refresh_once),
-            ("refresh_round", _BinanceClockService.refresh_round),
-            ("calibrate_adapter", _BinanceClockService.calibrate_adapter),
-            ("_round", _BinanceClockService._round),
-            ("_read_time", _BinanceClockService._read_time),
-            ("_open_session", _RetainedClockService._open_session),
+            *_SERVICE_METHODS.items(),
+            ("_open_session", _RETAINED_OPEN_SESSION),
         ):
             operation = getattr(service, name)
             if (
@@ -336,7 +369,19 @@ class NativePaperClockBundle:
                 or operation.__func__ is not original
             ):
                 raise RuntimeError("PAPER_CLOCK_ORIGINAL_SERVICE_METHOD_REQUIRED")
-        ReadClient.require_clock_binding(
+        for owner, originals in (
+            (self._reader._original, _READER_METHODS),
+            (self._owner, _CONTROLLER_METHODS),
+        ):
+            for name, original in originals.items():
+                operation = getattr(owner, name)
+                if (
+                    not isinstance(operation, MethodType)
+                    or operation.__self__ is not owner
+                    or operation.__func__ is not original
+                ):
+                    raise RuntimeError("PAPER_CLOCK_ORIGINAL_OWNER_METHOD_REQUIRED")
+        _CLIENT_BINDING(
             self._raw_client,
             settings=self._settings,
             transport=self._transport,
@@ -347,8 +392,8 @@ class NativePaperClockBundle:
     @staticmethod
     def _check_runtime_methods(runtime: NativePaperRuntime) -> None:
         for name, original in (
-            ("require_started_repository", NativePaperRuntime.require_started_repository),
-            ("require_current_metadata", NativePaperRuntime.require_current_metadata),
+            ("require_started_repository", _RUNTIME_STARTED),
+            ("require_current_metadata", _RUNTIME_METADATA),
         ):
             operation = getattr(runtime, name)
             if (
@@ -394,13 +439,15 @@ class NativePaperClockBundle:
             raise RuntimeError("PAPER_CLOCK_ORIGINAL_LOOP_REQUIRED")
         loan = _OperationLoan()
 
-        async def run() -> T:
+        async def run() -> _OperationOutcome:
             token = self._active.set(loan)
             try:
                 self.require_current_metadata()
                 result = await operation()
                 self.require_current_metadata()
-                return result
+                return _OperationOutcome(value=result)
+            except BaseException as failure:  # noqa: BLE001 - original finally completes before transporting process interrupts
+                return _OperationOutcome(error=failure)
             finally:
                 self._active.reset(token)
 
@@ -412,7 +459,16 @@ class NativePaperClockBundle:
             self._loans[task] = loan
         task.add_done_callback(self._observe)
         try:
-            return await asyncio.shield(task)
+            outcome = await asyncio.shield(task)
+            if outcome.error is not None:
+                if isinstance(outcome.error, (SystemExit, KeyboardInterrupt)):
+                    try:
+                        self.close()
+                        await asyncio.shield(self._ensure_quiesce())
+                    except BaseException as cleanup:  # noqa: BLE001 - retain cleanup debt and preserve SAME original interrupt
+                        self._close_failure = cleanup
+                raise outcome.error
+            return cast("T", outcome.value)
         except asyncio.CancelledError:
             try:
                 self.close()
@@ -424,14 +480,24 @@ class NativePaperClockBundle:
             self._retire_completed()
 
     def _observe(self, task: asyncio.Task[object]) -> None:
+        outcome = None
         if not task.cancelled():
-            task.exception()
+            failure = task.exception()
+            if failure is None:
+                result = task.result()
+                if type(result) is _OperationOutcome:
+                    outcome = result
         with self._loan_lock:
             loan = self._loans.get(task)
             uncertain = loan is not None and (
-                task.cancelled() or any(not session._closed for session in loan.sessions)
+                task.cancelled()
+                or outcome is None
+                or isinstance(outcome.error, asyncio.CancelledError)
+                or any(not session._closed for session in loan.sessions)
             )
-        if uncertain:
+        if uncertain or (
+            outcome is not None and isinstance(outcome.error, (SystemExit, KeyboardInterrupt))
+        ):
             try:
                 self.close()
             except BaseException as failure:  # noqa: BLE001 - retain the callback's actual withdrawal failure
@@ -444,6 +510,11 @@ class NativePaperClockBundle:
                 if (
                     task.done()
                     and not task.cancelled()
+                    and task.exception() is None
+                    and type(task.result()) is _OperationOutcome
+                    and not isinstance(
+                        cast("_OperationOutcome", task.result()).error, asyncio.CancelledError
+                    )
                     and all(session._closed for session in loan.sessions)
                 ):
                     self._loans.pop(task)
@@ -459,7 +530,7 @@ class NativePaperClockBundle:
                 self._close_failure = RuntimeError("PAPER_CLOCK_ORIGINAL_OWNER_CHANGED")
                 raise self._close_failure
             try:
-                OwnedClockController.invalidate(self._owner)
+                _CONTROLLER_INVALIDATE(self._owner)
             except BaseException as failure:
                 self._close_failure = failure
                 raise

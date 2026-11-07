@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
+import signal
+import subprocess
+import sys
 from contextlib import contextmanager
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
@@ -22,7 +27,6 @@ from trader_domain.clock_service import ClockRefreshResult
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
-    from pathlib import Path
 
     from trader.adapters.base.transport import Deadlines, HttpRequest
     from trader.store.repos.paper import PaperRepository
@@ -39,6 +43,7 @@ class _PublicClockTransport:
         self.hold_response = False
         self.entered = asyncio.Event()
         self.release = asyncio.Event()
+        self.interrupt_send: BaseException | None = None
 
     async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
         del deadlines
@@ -48,6 +53,8 @@ class _PublicClockTransport:
         assert not any(name.lower() == "x-mbx-apikey" for name, _ in request.headers)
         self.requests += 1
         self.entered.set()
+        if self.interrupt_send is not None:
+            raise self.interrupt_send
         if self.hold_response:
             await self.release.wait()
         return HttpResponse(
@@ -77,6 +84,8 @@ class _Session:
 
     async def aclose(self) -> None:
         self.transport.close_entered.set()
+        if self.transport.interrupt_close is not None:
+            raise self.transport.interrupt_close
         if self.transport.hold_close:
             await self.transport.release_close.wait()
         if self.transport.fail_close:
@@ -92,6 +101,7 @@ class _SessionTransport(_PublicClockTransport):
         self.fail_close = False
         self.close_entered = asyncio.Event()
         self.release_close = asyncio.Event()
+        self.interrupt_close: BaseException | None = None
 
     def open_session(self, origin: str) -> _Session:
         assert origin == "https://clock.example.invalid"
@@ -236,10 +246,9 @@ def test_replacing_observed_runtime_result_with_another_real_repository_is_refus
     ):
 
         async def scenario() -> None:
-            runtime = NativePaperRuntime(settings_at(tmp_path), paper, native.clock_config)
-            other = NativePaperRuntime(
-                settings_at(tmp_path), other_paper, other_native.clock_config
-            )
+            settings = settings_at(tmp_path)
+            runtime = NativePaperRuntime(settings, paper, native.clock_config)
+            other = NativePaperRuntime(settings, other_paper, other_native.clock_config)
             original = await _started(runtime)
             foreign = await _started(other)
             bundle = NativePaperClockBundle(parts=native, runtime=runtime)
@@ -254,6 +263,35 @@ def test_replacing_observed_runtime_result_with_another_real_repository_is_refus
                 await bundle.quiesce()
                 await runtime.close()
                 await other.close()
+
+        asyncio.run(scenario())
+
+
+def test_class_replacement_cannot_define_its_own_original_runtime_method(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with parts(tmp_path) as (paper, native, transport):
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(settings_at(tmp_path), paper, native.clock_config)
+            repository = await _started(runtime)
+            try:
+                with monkeypatch.context() as patch:
+                    patch.setattr(
+                        NativePaperRuntime,
+                        "require_started_repository",
+                        lambda _self: repository,
+                    )
+                    patch.setattr(
+                        NativePaperRuntime, "require_current_metadata", lambda _self: None
+                    )
+                    with pytest.raises(RuntimeError, match="ORIGINAL_RUNTIME_METHOD_REQUIRED"):
+                        NativePaperClockBundle(parts=native, runtime=runtime)
+                assert native._cell._owner is None
+                assert native._provider._owner is None
+                assert transport.requests == 0
+            finally:
+                await runtime.close()
 
         asyncio.run(scenario())
 
@@ -388,3 +426,103 @@ def test_failed_original_session_close_is_not_reported_as_physical_retirement(
                 await runtime.close()
 
         asyncio.run(scenario())
+
+
+def _native_interrupt_child(directory: Path, kind: str, phase: str) -> None:
+    """Real native owner in a child; an interrupt must return to its observer."""
+    original: BaseException = SystemExit(23) if kind == "system_exit" else KeyboardInterrupt()
+    with parts(directory, sessions=True) as (paper, native, transport):
+        assert type(transport) is _SessionTransport
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(settings_at(directory), paper, native.clock_config)
+            await _started(runtime)
+            bundle = NativePaperClockBundle(parts=native, runtime=runtime)
+            if phase == "send":
+                transport.interrupt_send = original
+            else:
+                assert phase == "close"
+                transport.interrupt_close = original
+            try:
+                with pytest.raises(type(original)) as caught:
+                    await bundle.service.calibrate_adapter()
+                assert caught.value is original
+                assert bundle._closed
+                assert bundle._quiescing is not None
+                assert bundle._quiescing.done()
+                assert not runtime._closed
+                assert not paper.owner.closed
+                assert not transport.closed
+                assert len(transport.sessions) == 1
+                if phase == "send":
+                    assert transport.sessions[0].closed
+                    assert bundle.release_ready
+                else:
+                    assert not transport.sessions[0].closed
+                    assert not bundle.release_ready
+                    assert bundle._close_failure is not None
+                    assert all(task.done() for task in bundle._loans)
+                sys.stdout.write("ORIGINAL_OBSERVER_SAME_INTERRUPT_AFTER_OWNED_CLEANUP\n")
+                sys.stdout.flush()
+            finally:
+                # The failed close branch deliberately retains physical debt.
+                # Recover only the SAME actual fixture resources before disposal.
+                transport.interrupt_send = None
+                transport.interrupt_close = None
+                for loan in bundle._loans.values():
+                    for session in loan.sessions:
+                        await session.aclose()
+                bundle._retire_completed()
+                assert all(session.closed for session in transport.sessions)
+                assert not bundle._loans
+                await runtime.close()
+
+        asyncio.run(scenario())
+    sys.stdout.write("ORIGINAL_LOOP_RETURNED\n")
+    sys.stdout.flush()
+
+
+@pytest.mark.parametrize("kind", ["system_exit", "keyboard_interrupt"])
+@pytest.mark.parametrize("phase", ["send", "close"])
+def test_native_process_interrupt_reaches_original_observer_after_actual_cleanup(
+    tmp_path: Path, kind: str, phase: str
+) -> None:
+    root = Path(__file__).resolve().parents[3]
+    script = (
+        "import sys\nfrom pathlib import Path\n"
+        "root = Path(sys.argv[1])\n"
+        "sys.path[:0] = [str(root / 'src'), str(root)]\n"
+        "from tests.unit.service.test_paper_clock import _native_interrupt_child\n"
+        "_native_interrupt_child(Path(sys.argv[2]), sys.argv[3], sys.argv[4])\n"
+    )
+    with subprocess.Popen(
+        [
+            sys.executable,
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "-c",
+            script,
+            str(root),
+            str(tmp_path),
+            kind,
+            phase,
+        ],
+        cwd=root,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        start_new_session=True,
+    ) as child:
+        try:
+            stdout, stderr = child.communicate(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000 * 10)
+        except subprocess.TimeoutExpired:
+            os.killpg(child.pid, signal.SIGKILL)
+            stdout, stderr = child.communicate()
+            pytest.fail(f"native interrupt child timed out:\n{stdout}\n{stderr}")
+        assert child.returncode == 0, (child.returncode, stdout, stderr)
+        assert "ORIGINAL_OBSERVER_SAME_INTERRUPT_AFTER_OWNED_CLEANUP" in stdout
+        assert "ORIGINAL_LOOP_RETURNED" in stdout
+        assert not stderr, stderr

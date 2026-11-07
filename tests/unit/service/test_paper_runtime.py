@@ -1403,6 +1403,9 @@ def test_native_configuration_full_activation_and_same_task_source_read(  # noqa
                 assert configuration.capture().availability is PaperConfigAvailability.UNAVAILABLE
                 await owner.clock_source().probe_once()
                 before = owner._capture_root()
+                configuration_source = runtime._configuration_load
+                assert type(configuration_source) is NativePaperConfiguration
+                original_audit_head = configuration_source._origin.audit_head
                 view = await configuration.activate_initial_async()
                 assert view.availability is PaperConfigAvailability.ACTIVE
                 assert view.activation is not None
@@ -1416,7 +1419,13 @@ def test_native_configuration_full_activation_and_same_task_source_read(  # noqa
                 publication = paper._configuration_publication
                 assert publication is not None
                 assert publication.event_id == view.publication_id
-                assert view.activation.origins.configuration_audit_sequence == 0
+                assert (
+                    view.activation.origins.configuration_audit_sequence
+                    == original_audit_head.sequence
+                )
+                assert (
+                    view.activation.origins.configuration_audit_head == original_audit_head.row_hash
+                )
                 assert (
                     view.activation.selection.maker_rate == policy.instruments[0].profile.maker_fee
                 )
@@ -1628,5 +1637,168 @@ def test_native_configuration_fee_mismatch_rolls_back_and_keeps_initial_failure_
                 timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
             )
             assert rows == [(0,)]
+
+        asyncio.run(scenario())
+
+
+def test_closed_optional_configuration_source_preserves_actual_financial_read(
+    tmp_path: Path,
+) -> None:
+    """Original actual read remains financial truth when optional config is withdrawn."""
+    settings = settings_at(tmp_path / "settings")
+    with _existing_financial_store(settings) as (store, configured, policy, source):
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(
+                settings, store, configured, financial_policy=policy, financial_source=source
+            )
+            try:
+                owner = await _started(runtime)
+                paper = runtime._paper
+                assert type(paper) is PaperRepository
+                configuration = owner.paper_configuration(RiskBook.PAPER)
+                assert type(configuration) is NativePaperConfigurationOwner
+                loaded = runtime._configuration_load
+                assert type(loaded) is NativePaperConfiguration
+                loaded.check_capture()
+                snapshot = owner.read(RiskBook.PAPER)
+                assert snapshot is not None
+                baseline = await owner.capture_source_async(snapshot.stamp)
+                assert baseline.reservation_ledger == snapshot.ledger
+                assert not owner._works
+                assert not paper._native_returns
+                assert not paper._configuration_read_scopes
+                assert configuration.capture().availability is PaperConfigAvailability.UNAVAILABLE
+
+                loaded.close()  # Genuine optional source withdrawal, not Runtime/root closure.
+                assert not owner._closed
+                financial = await owner.capture_source_async(snapshot.stamp)
+                assert financial.economic_source == baseline.economic_source
+                assert financial.reservation_ledger == snapshot.ledger
+                assert financial.risk_revision == baseline.risk_revision
+                assert financial.risk_audit_head == baseline.risk_audit_head
+                assert not owner._closed
+                assert owner.read(RiskBook.PAPER) == snapshot
+                assert configuration.capture().availability is PaperConfigAvailability.UNAVAILABLE
+                assert not owner._works
+                assert not paper._native_returns
+                assert not paper._configuration_read_scopes
+            finally:
+                await runtime.close()
+            assert _physical_reaped(runtime)
+            assert not paper.owner.closed
+
+        asyncio.run(scenario())
+
+
+def test_foreign_registered_backend_refuses_actual_issued_configuration_before_full(  # noqa: PLR0915 -- Two genuine native lifetimes and one original live operation.
+    tmp_path: Path,
+) -> None:
+    """Direct backend surface only; the normal Publisher's existing join stays intact."""
+    settings_a = settings_at(tmp_path / "a")
+    settings_b = settings_at(tmp_path / "b")
+    with (
+        _existing_financial_store(settings_a) as (store_a, clock_a, policy_a, source_a),
+        _existing_financial_store(settings_b) as (store_b, clock_b, policy_b, source_b),
+    ):
+        assert type(clock_a.clock) is SystemClock
+        original_clock_a = replace(clock_a, time_source=_DeclaredPublicClock(clock_a.clock))
+
+        async def scenario() -> None:  # noqa: PLR0915 -- Preserve both native owners through actual physical cleanup.
+            runtime_a = NativePaperRuntime(
+                settings_a,
+                store_a,
+                original_clock_a,
+                financial_policy=policy_a,
+                financial_source=source_a,
+            )
+            runtime_b = NativePaperRuntime(
+                settings_b, store_b, clock_b, financial_policy=policy_b, financial_source=source_b
+            )
+            cleanup_errors: list[Exception] = []
+            try:
+                owner_a, owner_b = await _started(runtime_a), await _started(runtime_b)
+                await owner_a.clock_source().probe_once()
+                paper_a, paper_b = runtime_a._paper, runtime_b._paper
+                assert type(paper_a) is PaperRepository
+                assert type(paper_b) is PaperRepository
+                assert paper_a is not paper_b
+                assert paper_a.owner is not paper_b.owner
+                assert paper_a.owner.settings.path != paper_b.owner.settings.path
+                backend_a, backend_b = runtime_a._backend, runtime_b._backend
+                assert type(backend_a) is NativePaperBackend
+                assert type(backend_b) is NativePaperBackend
+                assert backend_a is not backend_b
+                backend_a.check_metadata()
+                backend_b.check_metadata()
+                assert backend_a._source is paper_a
+                assert backend_b._source is paper_b
+                assert owner_a._store is backend_a
+                assert owner_b._store is backend_b
+                assert owner_a is not owner_b
+                assert owner_a._digest == owner_b._digest
+                configuration = owner_a.paper_configuration(RiskBook.PAPER)
+                assert type(configuration) is NativePaperConfigurationOwner
+                publisher = owner_a._publisher
+                assert publisher is not None
+                publisher.check(owner_a)
+                held = HeldWriter(paper_a.owner)
+                await asyncio.to_thread(held.__enter__)
+                activation = asyncio.create_task(configuration.activate_initial_async())
+                try:
+
+                    def issued_and_armed() -> bool:
+                        return bool(configuration._works) and queued_jobs(paper_a.owner) >= 2
+
+                    await asyncio.to_thread(wait_until, issued_and_armed)
+                    work = next(iter(configuration._works))
+                    assert type(work) is NativePaperConfigurationWork
+                    assert work._task is activation
+                    assert work._capture.deadline_ns is not None
+                    assert work._backend is backend_a
+                    assert runtime_a._backend is backend_a
+                    assert not activation.done()
+                    work.check(caller=False)
+                    with pytest.raises((InvalidCommit, RepositoryError)):
+                        # Exact genuine registered entry, actual off-loop worker;
+                        # no Runtime/Publisher replacement or supplied callback.
+                        await asyncio.to_thread(backend_b.publish, work)
+                    work.check(caller=False)  # Expired/withdrawn work cannot qualify this cause.
+                    for paper in (paper_a, paper_b):
+                        rows = await paper.owner.read_snapshot(
+                            lambda reader, _check: reader.query(
+                                "SELECT COUNT(*) FROM event_outbox "
+                                "WHERE kind='PAPER_CONFIGURATION_ACTIVATION_V1'"
+                            ),
+                            timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                        )
+                        assert rows == [(0,)]
+                        assert not paper._configuration_commits
+                        assert not paper._configuration_returns
+                    assert work._physical_commit is None
+                    held.release.set()
+                    actual = await activation
+                    assert actual.availability is PaperConfigAvailability.ACTIVE
+                    assert not owner_a._closed
+                    assert not owner_b._closed
+                    assert paper_b._configuration_publication is None
+                finally:
+                    held.release.set()
+                    await asyncio.to_thread(held.__exit__, None, None, None)
+                    await asyncio.gather(activation, return_exceptions=True)
+            finally:
+                for runtime in (runtime_a, runtime_b):
+                    try:
+                        await runtime.close()
+                    except (
+                        InvalidCommit,
+                        RepositoryError,
+                        PaperConfigurationUnavailable,
+                        RuntimeError,
+                        TimeoutError,
+                    ) as error:  # Preserve original primary failure; successful control needs none.
+                        cleanup_errors.append(error)
+                    assert _physical_reaped(runtime)
+            assert cleanup_errors == []
 
         asyncio.run(scenario())

@@ -420,6 +420,35 @@ class AsyncLocalObservation(LocalStateSource, Protocol):
     ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]: ...
 
 
+@runtime_checkable
+class AsyncReportSink(AsyncLocalObservation, Protocol):
+    """Owned report completion; metadata never grants financial adoption."""
+
+    async def record_report(
+        self,
+        identity: ReportIdentity,
+        local: ReconLocalState,
+        read: ReadSet,
+        verdicts: ReconVerdicts,
+    ) -> ReportIdentity: ...
+
+
+@runtime_checkable
+class OwnedPassCapture(AsyncLocalObservation, Protocol):
+    """Capture actual pass inputs before history retirement; DATA is not adoption."""
+
+    def capture_pass(
+        self,
+        observed_local: ReconLocalState,
+        judged_local: ReconLocalState,
+        read: ReadSet,
+        verdicts: ReconVerdicts,
+        targets: frozenset[InstrumentKey],
+    ) -> None: ...
+
+    def retire_pass(self) -> None: ...
+
+
 class GuardSentStatus(Protocol):
     """sbox's write.status of one guard-minted client id (E13 hand-off of AMENDMENT 5):
     True SENT, False NEVER_SENT, None UNKNOWN."""
@@ -479,6 +508,15 @@ class ProjectionFacts(Protocol):
     """The AccountReader's supplemental facts of one read (H5-04), or None when unknown."""
 
     def facts(self, read: ReadSet) -> "AccountProjectionFacts | None": ...
+
+
+@runtime_checkable
+class FillReceptionCapture(Protocol):
+    """Optional original-response observation, never a financial adoption port."""
+
+    def capture_fills(
+        self, reader: "VenueReads", result: VenueResult[tuple[VenueFill, ...]]
+    ) -> object: ...
 
 
 @runtime_checkable
@@ -674,6 +712,9 @@ class _Collected:
         field(default_factory=list)
     )
     """Exact adapter-minted responses, retained before snapshot/model copying."""
+    fill_results: list[tuple["VenueReads", VenueResult[tuple[VenueFill, ...]], object]] = field(
+        default_factory=list
+    )
     accepted: int = 0
     transport: int = 0
     banned: bool = False
@@ -736,8 +777,14 @@ class Recon:
             raise ReconError("RECON_ASYNC_LOCAL_OWNER_REFUSED")
         self._local = local
         self._async_local = async_local
+        self._async_reports = async_local if isinstance(async_local, AsyncReportSink) else None
+        self._pass_capture = async_local if isinstance(async_local, OwnedPassCapture) else None
         self._pass_task: asyncio.Task[object] | None = None
         self._position_receipt_read: ReadSet | None = None
+        self._fill_receipt_read: ReadSet | None = None
+        self._fill_receipts: tuple[
+            tuple[VenueReads, VenueResult[tuple[VenueFill, ...]], object], ...
+        ] = ()
         self._position_receipts: tuple[
             tuple[VenueReads, VenueResult[tuple[VenuePosition, ...]], object], ...
         ] = ()
@@ -1292,13 +1339,19 @@ class Recon:
             result = await self._run_pass(kind, keys, trigger, boot=boot, execute=execute)
             finished = True
         finally:
-            self._position_receipt_read = None
-            self._position_receipts = ()
-            self._pass_task = None
-            if not finished:
-                self._consecutive_consistent = 0
-                self._full_owed = self._full_owed or "RECON_PASS_RAISED"
-                self.incidents.append(f"RECON_PASS_RAISED:{kind.value}")
+            try:
+                if self._pass_capture is not None:
+                    self._pass_capture.retire_pass()
+            finally:
+                self._position_receipt_read = None
+                self._position_receipts = ()
+                self._fill_receipt_read = None
+                self._fill_receipts = ()
+                self._pass_task = None
+                if not finished:
+                    self._consecutive_consistent = 0
+                    self._full_owed = self._full_owed or "RECON_PASS_RAISED"
+                    self.incidents.append(f"RECON_PASS_RAISED:{kind.value}")
         return result
 
     async def _run_pass(  # noqa: PLR0912, PLR0915, C901 - the pass is one ordered sequence
@@ -1403,15 +1456,30 @@ class Recon:
                 state, verdicts = self._judge(base, read, full=full)
         covered = targets if not full else self._relevant_keys(local) | flagged
         self._n13_done -= {k for k in covered if k not in flagged}
+        if self._pass_capture is not None:
+            self._position_receipt_read = read
+            self._position_receipts = tuple(collected.position_results)
+            self._fill_receipt_read = read
+            self._fill_receipts = tuple(collected.fill_results)
+            self._pass_capture.capture_pass(local, state, read, verdicts, targets)
         self._remember(coverage, read)
         self._sequence += 1
         report_id = f"recon-{self._book.value}-{self._venue.value}-{self._boot}-{self._sequence}"
         if self._reports is not None:
-            self._reports.record(
-                ReportIdentity(report_id, trigger, kind.value), state, read, verdicts
-            )
+            identity = ReportIdentity(report_id, trigger, kind.value)
+            if self._async_reports is None:
+                self._reports.record(identity, state, read, verdicts)
+            else:
+                self._fill_receipt_read = read
+                self._fill_receipts = tuple(collected.fill_results)
+                actual = await self._async_reports.record_report(identity, state, read, verdicts)
+                if (actual.trigger, actual.scope) != (identity.trigger, identity.scope):
+                    raise ReconError("RECON_NATIVE_REPORT_IDENTITY_CHANGED")
+                report_id = actual.report_id
         self._position_receipt_read = read
         self._position_receipts = tuple(collected.position_results)
+        self._fill_receipt_read = read
+        self._fill_receipts = tuple(collected.fill_results)
         self._hand_void(verdicts, report_id)
         self._local.adopt(verdicts, read)
         if collected.algo_rows:
@@ -1498,6 +1566,29 @@ class Recon:
             return state, verdicts
         state = replace(local, unresolved_since_mono_ns=min(since))
         return state, compare(state, read, self._policy)
+
+    def _capture_fill_receipt(
+        self,
+        reader: "VenueReads",
+        result: VenueResult[tuple[VenueFill, ...]],
+        collected: _Collected,
+    ) -> None:
+        source: object = self._async_local
+        if isinstance(source, FillReceptionCapture):
+            receipt = source.capture_fills(reader, result)
+            collected.fill_results.append((reader, result, receipt))
+
+    def fill_receipts(
+        self, read: ReadSet
+    ) -> tuple[tuple["VenueReads", VenueResult[tuple[VenueFill, ...]], object], ...]:
+        """Keep exact responses available only inside this same active read/task."""
+        if (
+            self._pass_task is None
+            or asyncio.current_task() is not self._pass_task
+            or read is not self._fill_receipt_read
+        ):
+            raise ReconError("RECON_FILL_RECEIPT_OWNER_REFUSED")
+        return self._fill_receipts
 
     def _capture_position_receipt(
         self,
@@ -1903,6 +1994,9 @@ class Recon:
             fills_reads.append(
                 await reader.fills_since(key, since, until_ms=None, deadline_ns=self._deadline())
             )
+            # Capture the actual return before a history read or another await
+            # can turn its later completion time into a renewed first-fill time.
+            self._capture_fill_receipt(reader, fills_reads[-1], collected)
             history_reads.append(
                 await reader.orders_since(key, since, until_ms=None, deadline_ns=self._deadline())
             )

@@ -906,3 +906,166 @@ def test_ownership_history_projects_only_audit_rows_after_its_verified_head(
         assert projected  # the order history exists and the full projection reads it
         assert full.position_history == first.position_history
         assert full.order_economic_sequences == first.order_economic_sequences
+
+
+def _absence_codec_data() -> execution_repository.PositionAbsenceProof:
+    """Untrusted codec DATA only; no read, native pass or financial owner is minted."""
+    intent = make_intent()
+    before = PositionRow(
+        book=intent.book,
+        venue_id=intent.instrument_key.venue,
+        venue=intent.venue,
+        symbol=intent.symbol,
+        family=ContractFamily.CRYPTO_PERPETUAL,
+        signed_qty=Decimal(2),
+        qty_unit="BASE",
+        margin_type="ISOLATED",
+        margin_asset="USDT",
+        ts_utc_ns=1,
+    )
+    projection = PositionRow.model_validate(
+        {
+            **vars(before),
+            "signed_qty": Decimal(0),
+            "margin_type": "UNKNOWN",
+            "revision": before.revision + 1,
+            "ts_utc_ns": 2,
+        },
+        strict=True,
+    )
+    return execution_repository.PositionAbsenceProof(
+        before,
+        1,
+        projection,
+        "1" * 64,
+        "2" * 64,
+        "3" * 64,
+        "4" * 64,
+        "codec-data-only",
+        1,
+        2,
+        2,
+    )
+
+
+def test_position_absence_codec_distinguishes_projection_from_exchange_observation() -> None:
+    proof = _absence_codec_data()
+    body = proof.body()
+    decoded = execution_repository.position_absence_proof(body, proof.projection)
+    assert decoded == proof
+    assert decoded.before.signed_qty == Decimal(2)
+    assert decoded.projection.signed_qty == Decimal(0)
+    assert decoded.projection.update_time_ms is None
+    assert decoded.projection.mark_price is None
+    assert decoded.projection.unrealized_pnl is None
+    assert decoded.projection.margin_type == "UNKNOWN"
+    assert body["before_hash"] == effect_hash(proof.before)
+    assert body["projection_hash"] == effect_hash(proof.projection)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("signed_qty", Decimal(1)),
+        ("mark_price", Decimal(1)),
+        ("unrealized_pnl", Decimal(0)),
+        ("update_time_ms", 1),
+        ("margin_type", "ISOLATED"),
+        ("symbol", "FOREIGN"),
+        ("revision", 1),
+        ("ts_utc_ns", 3),
+    ],
+)
+def test_position_absence_codec_refuses_donated_exchange_or_foreign_facts(
+    field: str, value: object
+) -> None:
+    proof = _absence_codec_data()
+    projection = PositionRow.model_validate({**vars(proof.projection), field: value}, strict=True)
+    with pytest.raises(RepositoryConflictError, match="OWNERSHIP_POSITION_ABSENCE_DATA_CHANGED"):
+        replace(proof, projection=projection).body()
+
+
+@pytest.mark.parametrize("fault", ["none", "missing-marker", "duplicate-reference", "rollback"])
+def test_position_absence_native_sql_pair_is_closed_data_not_adoption(
+    tmp_path: Path, fault: str
+) -> None:
+    """Real FULL row/history mechanics only; no complete read or Source permission."""
+    with ownership_rig(tmp_path, observe=False) as rig:
+        owner = rig.runtime.journal.owner
+        repository = Repository(owner, AuditContext("SYSTEM", "absence.codec-data", RiskBook.LIVE))
+        data = _absence_codec_data()
+        before = PositionRow.model_validate(
+            {**vars(data.before), "book": RiskBook.LIVE, "ts_utc_ns": rig.clock.now_utc_ns()},
+            strict=True,
+        )
+        repository.insert(before, event_kind=None)
+        projection = PositionRow.model_validate(
+            {**vars(data.projection), "book": RiskBook.LIVE, "ts_utc_ns": rig.clock.now_utc_ns()},
+            strict=True,
+        )
+
+        def write(writer: WriterConnection) -> None:
+            with writer.transaction():
+                rows = writer.query(
+                    'SELECT audit_seq FROM "position" WHERE book=? AND venue_id=? '
+                    "AND venue=? AND symbol=?",
+                    (before.book.value, before.venue_id.value, before.venue.value, before.symbol),
+                )
+                assert len(rows) == 1
+                assert type(rows[0][0]) is int
+                proof = replace(
+                    data,
+                    before=before,
+                    projection=projection,
+                    before_audit_sequence=rows[0][0],
+                    as_of_utc_ns=projection.ts_utc_ns,
+                )
+                reference = rig.intents.position_absence_pending(writer, proof)
+                if fault != "missing-marker":
+                    AuditLog(writer, rig.clock).append_pending(
+                        "reconciliation.native.full_pass",
+                        {
+                            "format": "trader.native-reconciliation-publication.v1",
+                            "native_pass_sha256": proof.native_pass_sha256,
+                            "financial_before_sha256": proof.financial_before_sha256,
+                            "financial_after_sha256": proof.financial_after_sha256,
+                            "position_absence_effects": [reference, reference]
+                            if fault == "duplicate-reference"
+                            else [reference],
+                        },
+                        repository.context,
+                    )
+                if fault == "rollback":
+                    raise RuntimeError("declared rollback")
+
+        if fault == "rollback":
+            with pytest.raises(RuntimeError, match="declared rollback"):
+                owner.call(write)
+            assert (
+                repository.get(
+                    PositionRow,
+                    *(before.book.value, before.venue_id.value, before.venue.value, before.symbol),
+                )
+                == before
+            )
+            return
+        owner.call(write)
+        financial = rig.financial.repository.financial_snapshot()
+        if fault != "none":
+            with pytest.raises(RepositoryConflictError):
+                rig.intents.ownership_snapshot(RiskBook.LIVE, financial)
+            return
+        observed = rig.intents.ownership_snapshot(RiskBook.LIVE, financial)
+        assert len(observed.position_history) == 1
+        history = observed.position_history[0]
+        assert history.absence is not None
+        assert history.absence.before == before
+        assert history.row == projection
+        assert (
+            repository.get(
+                PositionRow,
+                *(before.book.value, before.venue_id.value, before.venue.value, before.symbol),
+            )
+            == projection
+        )
+        assert rig.financial.repository.financial_snapshot() == financial

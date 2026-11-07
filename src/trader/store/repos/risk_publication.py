@@ -829,7 +829,7 @@ class RiskPublicationRepository:
         if actual is None or actual.sha256 != expected:
             raise AuditWriteError(prefix + "_FINAL_CHECKPOINT_CHANGED")
 
-    def complete_reconciliation_pending(
+    def complete_reconciliation_pending(  # noqa: C901, PLR0912 -- Keep all original per-step math/parent fences and final native batch check together.
         self,
         writer: WriterConnection,
         before: str,
@@ -863,19 +863,27 @@ class RiskPublicationRepository:
                 step = native_mark_unknown(ledger, item.reservation_id, event)
             else:
                 raise AuditWriteError("DB_FINANCIAL_RECON_LIFECYCLE_REFUSED")
-            self._lifecycle_pending(
-                writer,
-                cursor,
-                (raw,),
-                (event,),
-                reservation_id=item.reservation_id,
-                ledgers=(ledger, step.ledger),
-                fresh=event.kind,
-                prefix="DB_FINANCIAL_RECON",
-            )
-            ledger, cursor = step.ledger, _digest(raw)
+            if step.duplicate or step.faults or not step.changed:
+                raise AuditWriteError("DB_FINANCIAL_RECON_LIFECYCLE_NOT_FRESH")
+            proposal = decode_step(raw)
+            if proposal.parent != current.row.sha256 or proposal.parent != cursor:
+                raise AuditWriteError("DB_FINANCIAL_RECON_COMPLETE_SUCCESSOR_CHANGED")
+            prepared = current.head.prepare(proposal)
+            if (
+                not prepared.ledger_only
+                or prepared.ledger != step.ledger
+                or prepared.revision != current.row.sequence
+            ):
+                raise AuditWriteError("DB_FINANCIAL_RECON_COMPLETE_SUCCESSOR_CHANGED")
+            current = self._append(writer, current, raw, prepared)
+            ledger, cursor = step.ledger, current.row.sha256
         if ledger != data.ledger_after:
             raise AuditWriteError("DB_FINANCIAL_RECON_FINAL_LEDGER_CHANGED")
+        # All native order/fill rows and reservation effects belong to this
+        # SAME FULL batch. Their materialized ledger is the final ledger, not
+        # each historical intermediate step. Preserve every original pure
+        # transition/parent check above, then verify the actual final ledger.
+        _observed_head(writer, current.head, "DB_FINANCIAL_RECON_FINAL_LEDGER_CHANGED")
         # An ACK/position adoption with no financial event keeps the complete
         # existing ledger and original cash holds; it never fabricates a release.
         actual = self._read(writer)

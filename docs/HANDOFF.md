@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now
 
+UID ordinarily integrates P6 development unione8bed0065, including actual released GuardGroup3554 and coherent current native Source/Engine/desk APIs. Only HANDOFF conflicted; stages retained. Constructor/source acceptance does not transfer: complete authenticated Guard census, missing-checkpoint PENDING and native full publisher remain P6-owned OPEN; source6/batch UNRUN. UID still owns actual staged aggregate consumption and no first-child/Guard-as-proof fallback. No native or passed-cohort replay.
+
 UID restore now consumes actual delivered Store.startup_call(owner,connection) directly from its retained worker, without the prior finite core_writer probe. Original restore transaction/financial snapshot/math and native parts are unchanged. One real SystemClock held-Writer case is authored, UNRUN: 500 ms is explicitly the finite-probe timeout subject, functional native hold uses shared wait; missing financial genesis remains unavailable. Two-file Ruff/format/strict mypy PASS; old named tests exact. Evidence PAIRED_RESTORE_SOURCE_CHECKS/PROOF.json. Full aggregate/config-generation/issuer/current native/full acceptance remain OPEN; no passed restore cohort replay.
 
 UID claims exact current startup_call consumption in already-owned execution_bootstrap.py and whole test_production_execution_inputs.py before source. Restore must enter the actual delivered paired owner/connection callback directly from its retained worker, without prior finite core_writer observation; parts stay captured once and native root restore/math remain unchanged. This is prerequisite consumption, not complete aggregate wiring or producer acceptance. No Store producer edit/private owner bypass.

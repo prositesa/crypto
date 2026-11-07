@@ -42,6 +42,7 @@ from trader.adapters.base.face_context import RegistryBinding, RegistryInput
 from trader.adapters.base.sbox_client import SignedVenueClient
 from trader.adapters.binance.budget import WeightBudget
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE, row_for
+from trader.adapters.binance.trade_face import BinanceTradeFace
 from trader.execution.engine import ExecEngine, ExecEngineError, ExecStatus, stored_horizon_ns
 from trader.execution.intake import IntentIntake, OccupiedInstruments
 from trader.execution.rate import RateGovernor, VenueRatePolicy
@@ -1025,3 +1026,149 @@ def test_finite_native_builder_refuses_duplicate_scope_before_publication(
             assert risk.durable.repository.financial_snapshot() == before
 
         asyncio.run(scenario())
+
+
+def _unbound_native_records_face(risk: HandoffRig) -> object:
+    """Original native face over declared registry/profile DATA; zero send capability."""
+    scope = VenueScope(
+        book=risk.world.intents[0].book,
+        venue_id=VenueId.BINANCE,
+        segment=risk.world.intents[0].venue,
+    )
+    row = row_for(scope.segment, WriteOperation.ORDER_NEW)
+    return compose_trade_face(
+        scope,
+        risk.runtime.clock,
+        gate=SignedVenueClient(risk.runtime.clock, profile_source=None, live_lock=None),
+        registry=RegistryInput(RegistryData(RegistryBinding(row, PIN)), PIN),
+        contexts=StoreDispatchContexts(risk.runtime.journal, boot_id=read_boot_id(), bounds=BOUNDS),
+        governor=RateGovernor(
+            {VenueId.BINANCE: VenueRatePolicy(2400, 0.5, 1200, 0.5)},
+            risk.runtime.clock,
+            WeightBudget,
+        ),
+    )
+
+
+def test_native_orders_constructor_retains_held_writer_without_500ms_probe(tmp_path: Path) -> None:
+    """Actual constructor/FULL owner wait, not a Core-loop or paired-loan permission."""
+    from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
+
+    config = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    # This ONE runtime adapter is the intentional 500 ms timeout subject.
+    # All other new functional fixtures retain the patient shared default.
+    with native_machine_risk(directory, requested_leverage=1, journal_timeout_ms=500) as risk:
+        face = _unbound_native_records_face(risk)
+        assert type(face) is BinanceTradeFace
+        owner = risk.runtime.intents.owner
+        assert risk.runtime.journal_timeout_ms == 500
+        entered, release, constructing = Event(), Event(), Event()
+        financial = risk.durable.repository.financial_snapshot()
+
+        def hold(writer: WriterConnection) -> None:
+            assert writer is owner._writer
+            entered.set()
+            assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+        def construct() -> NativeOrderRecords:
+            constructing.set()
+            return NativeOrderRecords(
+                config, risk.runtime, risk.durable, face, boot_id=read_boot_id()
+            )
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            blocked = pool.submit(owner.call, hold)
+            assert entered.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+            pending = pool.submit(construct)
+            try:
+                assert constructing.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                # The historical public probe would finish with its own 500 ms
+                # TimeoutError. This observer times out while the SAME real
+                # constructor remains physically retained, then releases it.
+                with pytest.raises(TimeoutError):
+                    pending.result(timeout=0.75)
+                assert not pending.done()
+            finally:
+                release.set()
+            assert blocked.result(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000) is None
+            records = pending.result(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        assert records._writer is owner
+        assert records._clock is risk.runtime.clock
+        assert records._machine.owner is owner
+        assert records._contexts._owner is owner
+        assert risk.durable._store._machine is records._machine
+        assert risk.durable.repository.financial_snapshot() == financial
+        with pytest.raises(ValueError, match="ORDER_RECORDS_NATIVE_RUNTIME_NOT_BOUND"):
+            records._check()
+
+
+def test_native_orders_constructor_refuses_writer_callback_before_public_runtime_lock(
+    tmp_path: Path,
+) -> None:
+    """The constructor runs outside the paired loan, never takes runtime locks in Writer."""
+    config = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+        face = _unbound_native_records_face(risk)
+        assert type(face) is BinanceTradeFace
+        owner = risk.runtime.intents.owner
+        before = risk.durable.repository.financial_snapshot()
+        with pytest.raises(ValueError, match="ORDER_RECORDS_NATIVE_STARTUP_WORKER_REQUIRED"):
+            owner.call(
+                lambda _writer: NativeOrderRecords(
+                    config, risk.runtime, risk.durable, face, boot_id=read_boot_id()
+                ),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+        assert risk.durable._store._machine is None
+        assert risk.durable.repository.financial_snapshot() == before
+
+
+def test_native_orders_constructor_refuses_foreign_same_clock_public_store_owner(
+    tmp_path: Path,
+) -> None:
+    """Only the actual Store owner changes; the real Clock and financial producer remain."""
+    config = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+        face = _unbound_native_records_face(risk)
+        assert type(face) is BinanceTradeFace
+        foreign = ExecutionStoreRuntime(
+            risk.runtime.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        try:
+            foreign_home = tmp_path / "foreign"
+            foreign_home.mkdir(mode=0o700)
+            foreign.open_writer(
+                core_database_settings(foreign_home, busy_timeout_ms=500),
+                wait_for_dead_holder=True,
+            )
+            assert foreign.clock is risk.runtime.clock
+            assert foreign.intents.owner is not risk.runtime.intents.owner
+            before = risk.durable.repository.financial_snapshot()
+            with pytest.raises(ValueError, match="ORDER_RECORDS_ACTUAL_NATIVE_INPUTS_REQUIRED"):
+                NativeOrderRecords(config, foreign, risk.durable, face, boot_id=read_boot_id())
+            assert risk.durable._store._machine is None
+            assert risk.durable.repository.financial_snapshot() == before
+        finally:
+            foreign.close()
+
+
+def test_native_orders_constructor_refuses_closed_public_store(tmp_path: Path) -> None:
+    from trader.store.writer_thread import WriterClosedError  # noqa: PLC0415
+
+    config = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+        face = _unbound_native_records_face(risk)
+        assert type(face) is BinanceTradeFace
+        owner = risk.runtime.intents.owner
+        risk.runtime.close()
+        assert owner.closed
+        with pytest.raises(WriterClosedError, match="EXECUTION_STORE_NOT_OPEN"):
+            NativeOrderRecords(config, risk.runtime, risk.durable, face, boot_id=read_boot_id())

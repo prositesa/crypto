@@ -1155,7 +1155,7 @@ class RuntimeInputs:
             self._starting.add_done_callback(_observe_lifetime)
         await asyncio.shield(self._starting)
 
-    async def _start_execution(self, execution: AsyncOmsRuntime) -> None:
+    async def _start_execution(self, execution: AsyncOmsRuntime) -> None:  # noqa: C901, PLR0912 -- One actual per-venue source binds every captured segment desk before start.
         registry, startup = self.registry, self._startup
         if type(registry) is not VenueRegistry or type(startup) is not VenueStart:
             raise RuntimeInputsUnavailableError("NATIVE_AGGREGATE_STARTUP_REQUIRED")
@@ -1171,9 +1171,17 @@ class RuntimeInputs:
                     or source._recon is not lane._recon
                     or source._account is not bundle.accounts
                     or type(repairs) is not RepairExecutor
-                    or type(repairs.desk) is not ProtectionDesk
                 ):
                     raise RuntimeInputsUnavailableError("NATIVE_STARTUP_SOURCE_CHANGED")
+                desks = repairs.desks
+                if (
+                    type(desks) is not tuple
+                    or not desks
+                    or any(type(desk) is not ProtectionDesk for desk in desks)
+                    or len({id(desk) for desk in desks}) != len(desks)
+                    or any(owned is source for owned in self._native_sources)
+                ):
+                    raise RuntimeInputsUnavailableError("NATIVE_STARTUP_DESK_SET_CHANGED")
                 # Retain before the first potentially failing bind/await so a
                 # partially initialized native source cannot escape teardown.
                 self._native_sources.append(source)
@@ -1188,7 +1196,8 @@ class RuntimeInputs:
                         projection.bind(lane._recon)
                     elif projection._recon is not lane._recon:
                         raise RuntimeInputsUnavailableError("NATIVE_STARTUP_PROJECTION_CHANGED")
-                source.bind_desk(repairs.desk, execution=execution)
+                for desk in desks:
+                    source.bind_desk(desk, execution=execution)
                 await source.start(self.settings)
         if self._closed:
             raise RuntimeInputsUnavailableError("NATIVE_STARTUP_REVOKED")
@@ -1253,20 +1262,28 @@ class RuntimeInputs:
         now = self.store.clock.monotonic_ns()
         values: list[int] = []
         for source in self._native_sources:
-            desk = source._desk
+            desks = source._owned_desks
             if (
                 source._closed
                 or source._checkpoint_failed
                 or source._observation_failed
-                or type(desk) is not ProtectionDesk
-                or desk._checkpoint_owner is not source
+                or not source._desks_frozen
+                or not desks
+                or len(desks) != len(source._desks)
             ):
                 return None
-            for cover in desk.covers():
-                stamp = cover.trade.protection_verified_mono_ns
-                if stamp is None or not 0 <= stamp <= now:
+            for scope, desk in desks:
+                if (
+                    type(desk) is not ProtectionDesk
+                    or source._desks.get(scope) is not desk
+                    or desk._checkpoint_owner is not source
+                ):
                     return None
-                values.append(stamp)
+                for cover in desk.covers():
+                    stamp = cover.trade.protection_verified_mono_ns
+                    if stamp is None or not 0 <= stamp <= now:
+                        return None
+                    values.append(stamp)
         return min(values) if values else None
 
     def require_entry(self, intent: TradeIntent) -> None:

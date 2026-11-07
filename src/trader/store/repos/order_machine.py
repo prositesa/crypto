@@ -77,11 +77,13 @@ def _validated_plan_origin(
         raise OrderMachineError("ORDER_MACHINE_PLAN_ORIGIN_BYTES_REQUIRED")
     value = loads_strict(raw)
     fields = {"format", "approval_json", "spec_json", "facts_json", "request_json", "record_json"}
+    if isinstance(value, dict) and value.get("format") == "trader.native-plan-origin.v2":
+        fields = fields | {"read_context_json"}
     if (
         not isinstance(value, dict)
         or set(value) != fields
         or any(type(item) is not str for item in value.values())
-        or value["format"] != "trader.native-plan-origin.v1"
+        or value["format"] not in {"trader.native-plan-origin.v1", "trader.native-plan-origin.v2"}
         or canonical_json(value).encode("ascii") != raw
     ):
         raise OrderMachineError("ORDER_MACHINE_PLAN_ORIGIN_SHAPE_CHANGED")
@@ -155,7 +157,71 @@ def _validated_plan_origin(
         or wire.intent_id != approved.intent_id
     ):
         raise OrderMachineError("ORDER_MACHINE_PLAN_ORIGIN_BINDING_CHANGED")
+    if value["format"] == "trader.native-plan-origin.v2":
+        _validated_dispatch_read_context(value["read_context_json"], record)
     return raw.decode("ascii")
+
+
+def _validated_dispatch_read_context(
+    encoded: object, record: DispatchRecord
+) -> tuple[VenuePosition, str]:
+    """Closed historical DATA; actual issuer custody stays with the native stage."""
+    if type(encoded) is not str:
+        raise OrderMachineError("ORDER_MACHINE_READ_CONTEXT_ENCODING_REQUIRED")
+    value = loads_strict(encoded.encode("ascii"))
+    fields = {
+        "format",
+        "dispatch_key",
+        "request_sha256",
+        "boot_id",
+        "position_json",
+        "fills_cursor",
+        "fills_until_ms",
+        "pre_fill_ids",
+        "position_received_mono_ns",
+        "fills_received_mono_ns",
+        "position_result_sha256",
+        "fills_result_sha256",
+    }
+    if (
+        type(value) is not dict
+        or set(value) != fields
+        or canonical_json(value) != encoded
+        or value["format"] != "trader.native-dispatch-read-context.v1"
+        or value["dispatch_key"] != _key(record.key)
+        or value["request_sha256"] != record.request_hash
+        or value["boot_id"] != record.tx2_boot_id
+    ):
+        raise OrderMachineError("ORDER_MACHINE_READ_CONTEXT_BINDING_CHANGED")
+    cursor, until = value["fills_cursor"], value["fills_until_ms"]
+    first, last = value["position_received_mono_ns"], value["fills_received_mono_ns"]
+    ids = value["pre_fill_ids"]
+    if (
+        type(cursor) is not str
+        or re.fullmatch(r"0|[1-9][0-9]*", cursor) is None
+        or type(until) is not int
+        or until < int(cursor)
+        or type(first) is not int
+        or type(last) is not int
+        or not 0 <= first <= last
+        or type(ids) is not list
+        or any(type(item) is not str or not item for item in ids)
+        or ids != sorted(set(ids))
+        or any(
+            type(value[name]) is not str or re.fullmatch(r"[0-9a-f]{64}", value[name]) is None
+            for name in ("position_result_sha256", "fills_result_sha256")
+        )
+        or type(value["position_json"]) is not str
+    ):
+        raise OrderMachineError("ORDER_MACHINE_READ_CONTEXT_FIELDS_CHANGED")
+    position = TypeAdapter(VenuePosition).validate_json(value["position_json"], strict=True)
+    if _model_origin_json(position) != value["position_json"] or (
+        position.scope,
+        position.key,
+        position.family,
+    ) != (record.scope, record.instrument, record.family):
+        raise OrderMachineError("ORDER_MACHINE_READ_CONTEXT_POSITION_CHANGED")
+    return position, cursor
 
 
 _KERNEL_BOOT_ID_PATH = Path("/proc/sys/kernel/random/boot_id")
@@ -420,6 +486,7 @@ class _PlanOrigin:
     baseline: str
     origin_json: str
     approval_json: str
+    retained_read_context: object | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -747,6 +814,8 @@ class OrderMachineRepository:
         record: DispatchRecord,
         order: OrderRecord,
         origin: bytes,
+        *,
+        retained_read_context: object | None = None,
     ) -> _PlanOrigin:
         """Retain exact producer DATA for the existing original native TX1 only."""
         if (
@@ -765,6 +834,27 @@ class OrderMachineRepository:
             raise OrderMachineError("ORDER_MACHINE_PLAN_ORIGIN_ADMISSION_REQUIRED")
         self._identity(record, order)
         encoded = _validated_plan_origin(origin, record, approval)
+        document = loads_strict(encoded.encode("ascii"))
+        if type(document) is not dict:
+            raise OrderMachineError("ORDER_MACHINE_PLAN_ORIGIN_SHAPE_CHANGED")
+        if document["format"] == "trader.native-plan-origin.v2":
+            position, cursor = _validated_dispatch_read_context(
+                document["read_context_json"], record
+            )
+            if (
+                retained_read_context is None
+                or self._reader is None
+                or getattr(self._reader, "_pending_read_context", None) is not retained_read_context
+                or order.pre_dispatch_position != position
+                or order.fills_cursor != cursor
+            ):
+                raise OrderMachineError("ORDER_MACHINE_NATIVE_READ_CONTEXT_REQUIRED")
+        elif (
+            retained_read_context is not None
+            or order.pre_dispatch_position is not None
+            or order.fills_cursor is not None
+        ):
+            raise OrderMachineError("ORDER_MACHINE_LEGACY_READ_CONTEXT_REFUSED")
         staged = _PlanOrigin(
             self,
             prepared,
@@ -772,6 +862,7 @@ class OrderMachineRepository:
             order_json(order),
             encoded,
             _model_origin_json(approval),
+            retained_read_context,
         )
         self._plan_origin = staged
         return staged
@@ -785,6 +876,43 @@ class OrderMachineRepository:
         ):
             raise OrderMachineError("ORDER_MACHINE_PLAN_ORIGIN_STILL_OWNED")
         self._plan_origin = None
+
+    def _staged_read_context(
+        self, prepared: PreparedEntry, record: DispatchRecord, baseline: OrderRecord
+    ) -> bool:
+        staged = self._plan_origin
+        if (
+            type(staged) is not _PlanOrigin
+            or staged.owner is not self
+            or staged.prepared is not prepared
+            or staged.record_json != canonical_json(record.body())
+            or staged.baseline != order_json(baseline)
+            or staged.retained_read_context is None
+        ):
+            return False
+        value = loads_strict(staged.origin_json.encode("ascii"))
+        if type(value) is not dict:
+            raise OrderMachineError("ORDER_MACHINE_PLAN_ORIGIN_SHAPE_CHANGED")
+        if value["format"] != "trader.native-plan-origin.v2":
+            return False
+        position, cursor = _validated_dispatch_read_context(value["read_context_json"], record)
+        return (baseline.pre_dispatch_position, baseline.fills_cursor) == (position, cursor)
+
+    def _historical_read_context(
+        self, writer: WriterConnection, record: DispatchRecord, baseline: OrderRecord
+    ) -> bool:
+        # Reuse the full original verified origin namespace. No extra companion
+        # scan or direct-index/bounded-read claim is introduced.
+        encoded = self._plan_origin_pending(writer, record.key)
+        if encoded is None:
+            return False
+        value = loads_strict(encoded.encode("ascii"))
+        if type(value) is not dict:
+            raise OrderMachineError("ORDER_MACHINE_PLAN_ORIGIN_SHAPE_CHANGED")
+        if value["format"] != "trader.native-plan-origin.v2":
+            return False
+        position, cursor = _validated_dispatch_read_context(value["read_context_json"], record)
+        return (baseline.pre_dispatch_position, baseline.fills_cursor) == (position, cursor)
 
     def prepare_primary(
         self, prepared: PreparedEntry, record: DispatchRecord, order: OrderRecord | None
@@ -829,8 +957,10 @@ class OrderMachineRepository:
                 or checked.last_observed_mono_ns is not None
                 or checked.verification_due_mono_ns is not None
                 or checked.expiry_reason_raw is not None
-                or checked.fills_cursor is not None
-                or checked.pre_dispatch_position is not None
+                or (
+                    (checked.fills_cursor is not None or checked.pre_dispatch_position is not None)
+                    and not self._staged_read_context(prepared, record, checked)
+                )
                 or checked.settle_window_ns != self._settle_window_ns
             ):
                 raise OrderMachineError("ORDER_MACHINE_CREATED_BASELINE_REQUIRED")
@@ -1042,8 +1172,10 @@ class OrderMachineRepository:
             or baseline.last_observed_mono_ns is not None
             or baseline.verification_due_mono_ns is not None
             or baseline.expiry_reason_raw is not None
-            or baseline.fills_cursor is not None
-            or baseline.pre_dispatch_position is not None
+            or (
+                (baseline.fills_cursor is not None or baseline.pre_dispatch_position is not None)
+                and not self._historical_read_context(writer, record, baseline)
+            )
             or row.stage not in {"CREATED", "CLAIMED", "SIGNED", "SETTLED"}
             or (row.claim_mono_ns is None) != (row.claim_utc_ns is None)
             or current.sent_mono_ns != row.claim_mono_ns

@@ -231,11 +231,12 @@ class StatusOwnerData:
             ),
         )
 
-    async def connect(self, channel: ChannelData) -> CompletedData:
+    async def connect(self, channel: ChannelData, *, account: str | None = None) -> CompletedData:
         from tests.unit.brain import test_runtime as inputs  # noqa: PLC0415 -- Reuse unchanged HELLO DATA, not the legacy positive report helper.
 
         session = self.runtime.attach(1131, inputs.hello(), channel)
-        account = _applied(self.controller.handle(_action(AdminVerb.ACCOUNT_ADD))).account_id
+        if account is None:
+            account = _applied(self.controller.handle(_action(AdminVerb.ACCOUNT_ADD))).account_id
         assert account is not None
         _applied(self.controller.handle(_action(AdminVerb.ACCOUNT_ACTIVATE, account=account)))
         enabled = self.controller.handle(

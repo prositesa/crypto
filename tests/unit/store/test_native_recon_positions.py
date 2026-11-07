@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from decimal import Decimal
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -123,6 +123,46 @@ def test_identical_report_keeps_revision_timestamp_and_audit(owner: WriterThread
     assert apply(owner, (first,), (report,)) == (first,)
     assert audit_count(owner) == count
     assert read(owner) == first
+
+
+def test_captured_corrected_utc_is_not_compared_with_raw_store_clock(owner: WriterThread) -> None:
+    """The caller owns cut authority; this positive-offset timestamp is only row DATA."""
+    pending = NativeReportedPositions(owner)
+    native_cut = owner.clock.now_utc_ns() + 2_000_000_000
+
+    def write(writer: WriterConnection) -> tuple[PositionRow, ...]:
+        with writer.transaction():
+            return pending.pending(
+                writer, RiskBook.LIVE, VenueId.BINANCE, (scope(),), (), (position(),), native_cut
+            )
+
+    (row,) = owner.call(write)
+    assert row.ts_utc_ns == native_cut > owner.clock.now_utc_ns()
+    assert read(owner) == row
+
+
+@pytest.mark.parametrize("invalid_utc", [-1, True, 1 << 63, "1"])
+def test_corrected_cut_data_keeps_original_strict_sql_count_bounds(
+    owner: WriterThread, invalid_utc: object
+) -> None:
+    pending = NativeReportedPositions(owner)
+
+    def write(writer: WriterConnection) -> None:
+        with writer.transaction():
+            with pytest.raises(RepositoryConflictError, match="RECON_POSITIONS_INPUT_REFUSED"):
+                pending.pending(
+                    writer,
+                    RiskBook.LIVE,
+                    VenueId.BINANCE,
+                    (scope(),),
+                    (),
+                    (position(),),
+                    cast("int", invalid_utc),
+                )
+            assert writer.query("SELECT COUNT(*) FROM position") == [(0,)]
+            assert writer.query("SELECT COUNT(*) FROM audit_log") == [(0,)]
+
+    owner.call(write)
 
 
 def test_missing_report_never_deletes_or_infers_flat_and_other_scope_is_untouched(

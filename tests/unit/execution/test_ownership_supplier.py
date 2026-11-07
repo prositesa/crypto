@@ -983,3 +983,89 @@ def test_position_absence_codec_refuses_donated_exchange_or_foreign_facts(
     projection = PositionRow.model_validate({**vars(proof.projection), field: value}, strict=True)
     with pytest.raises(RepositoryConflictError, match="OWNERSHIP_POSITION_ABSENCE_DATA_CHANGED"):
         replace(proof, projection=projection).body()
+
+
+@pytest.mark.parametrize("fault", ["none", "missing-marker", "duplicate-reference", "rollback"])
+def test_position_absence_native_sql_pair_is_closed_data_not_adoption(
+    tmp_path: Path, fault: str
+) -> None:
+    """Real FULL row/history mechanics only; no complete read or Source permission."""
+    with ownership_rig(tmp_path, observe=False) as rig:
+        owner = rig.runtime.journal.owner
+        repository = Repository(owner, AuditContext("SYSTEM", "absence.codec-data", RiskBook.LIVE))
+        data = _absence_codec_data()
+        before = PositionRow.model_validate(
+            {**vars(data.before), "book": RiskBook.LIVE, "ts_utc_ns": rig.clock.now_utc_ns()},
+            strict=True,
+        )
+        repository.insert(before, event_kind=None)
+        projection = PositionRow.model_validate(
+            {**vars(data.projection), "book": RiskBook.LIVE, "ts_utc_ns": rig.clock.now_utc_ns()},
+            strict=True,
+        )
+
+        def write(writer: WriterConnection) -> None:
+            with writer.transaction():
+                rows = writer.query(
+                    'SELECT audit_seq FROM "position" WHERE book=? AND venue_id=? '
+                    "AND venue=? AND symbol=?",
+                    (before.book.value, before.venue_id.value, before.venue.value, before.symbol),
+                )
+                assert len(rows) == 1
+                assert type(rows[0][0]) is int
+                proof = replace(
+                    data,
+                    before=before,
+                    projection=projection,
+                    before_audit_sequence=rows[0][0],
+                    as_of_utc_ns=projection.ts_utc_ns,
+                )
+                reference = rig.intents.position_absence_pending(writer, proof)
+                if fault != "missing-marker":
+                    AuditLog(writer, rig.clock).append_pending(
+                        "reconciliation.native.full_pass",
+                        {
+                            "format": "trader.native-reconciliation-publication.v1",
+                            "native_pass_sha256": proof.native_pass_sha256,
+                            "financial_before_sha256": proof.financial_before_sha256,
+                            "financial_after_sha256": proof.financial_after_sha256,
+                            "position_absence_effects": [reference, reference]
+                            if fault == "duplicate-reference"
+                            else [reference],
+                        },
+                        repository.context,
+                    )
+                if fault == "rollback":
+                    raise RuntimeError("declared rollback")
+
+        if fault == "rollback":
+            with pytest.raises(RuntimeError, match="declared rollback"):
+                owner.call(write)
+            assert (
+                repository.get(
+                    PositionRow,
+                    *(before.book.value, before.venue_id.value, before.venue.value, before.symbol),
+                )
+                == before
+            )
+            return
+        owner.call(write)
+        financial = rig.financial.repository.financial_snapshot()
+        if fault != "none":
+            with pytest.raises(RepositoryConflictError):
+                rig.intents.ownership_snapshot(RiskBook.LIVE, financial)
+            return
+        observed = rig.intents.ownership_snapshot(RiskBook.LIVE, financial)
+        assert len(observed.position_history) == 1
+        history = observed.position_history[0]
+        assert history.absence is not None
+        assert history.absence.before == before
+        assert history.row == projection
+        assert (
+            repository.get(
+                PositionRow,
+                *(before.book.value, before.venue_id.value, before.venue.value, before.symbol),
+            )
+            == projection
+        )
+        assert rig.financial.repository.financial_snapshot() == financial

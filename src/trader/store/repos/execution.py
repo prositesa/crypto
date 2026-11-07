@@ -756,6 +756,56 @@ class IntentRepository:
         self.owner = owner
         self.journal = DbJournal(owner, timeout_ms=timeout_ms)
 
+    def position_absence_pending(
+        self, writer: WriterConnection, proof: PositionAbsenceProof
+    ) -> JsonObject:
+        """Append one derived mirror effect inside the caller's owned FULL publication.
+
+        This is a row primitive, not a pass/adoption capability. The native Source
+        must authorize the complete publication and append its final paired marker
+        before commit. A lone effect is rejected by ownership-history replay.
+        """
+        if (
+            type(writer) is not WriterConnection
+            or not self.owner.audit_connection_is_owned(writer)
+            or not writer.transaction_active
+            or type(proof) is not PositionAbsenceProof
+        ):
+            raise RepositoryConflictError("OWNERSHIP_POSITION_ABSENCE_NATIVE_TRANSACTION_REQUIRED")
+        require_full(writer)
+        payload = proof.body()
+        before, projection = proof.before, proof.projection
+        key = (before.book.value, before.venue_id.value, before.venue.value, before.symbol)
+        actual = load_row(writer, PositionRow, key, self.owner.clock)
+        if actual != before or writer.query(
+            'SELECT audit_seq FROM "position" WHERE book=? AND venue_id=? AND venue=? AND symbol=?',
+            key,
+        ) != [(proof.before_audit_sequence,)]:
+            raise RepositoryConflictError("OWNERSHIP_POSITION_ABSENCE_CURRENT_ROW_CHANGED")
+        # Source captures the original Clock once for the whole FULL batch.
+        # A second SystemClock sample cannot equal that earlier capture exactly.
+        if projection.ts_utc_ns > now(self.owner.clock):
+            raise RepositoryConflictError("OWNERSHIP_POSITION_ABSENCE_FUTURE_CLOCK_REFUSED")
+        context = AuditContext("SYSTEM", "reconciliation.native.position_absence", before.book)
+        head = Audit(writer, self.owner.clock).append_pending(
+            "reconciliation.native.position_absence", payload, context
+        )
+        sequence = replace_pending(
+            writer, projection, before, self.owner.clock, context, "POSITION_ABSENT"
+        )
+        if sequence != head.sequence + 1:
+            raise RepositoryConflictError("OWNERSHIP_POSITION_ABSENCE_ADJACENT_EFFECT_REQUIRED")
+        return plain_object(
+            {
+                "position_key": list(key),
+                "proof_audit_sequence": head.sequence,
+                "effect_audit_sequence": sequence,
+                "proof_sha256": content_hash(payload),
+                "before_hash": effect_hash(before),
+                "projection_hash": effect_hash(projection),
+            }
+        )
+
     def receive(self, intent: TradeIntent) -> TradeIntentRow:
         # Refuse non-native content before queueing; trade_intent has its own writer
         # (never the generic Repository), the same one recovery uses in its transaction.

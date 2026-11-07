@@ -70,7 +70,14 @@ from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import NEW_TRADE, RiskBook, parse_intent_json
 from trader_domain.risk_replay import decode_decision_context
 from trader_domain.risk_verdict import ApprovedOrderIntent
-from trader_domain.venue_models import OrderRequest, VenueAlgo, VenueFill, VenuePosition, VenueScope
+from trader_domain.venue_models import (
+    OrderRequest,
+    VenueAlgo,
+    VenueFill,
+    VenuePosition,
+    VenueResult,
+    VenueScope,
+)
 from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
@@ -156,6 +163,15 @@ class _NativeFirstCover:
     binding: TradeBinding
     fills: tuple[VenueFill, ...]
     financial_before: str
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeFillReceipt:
+    source: NativeLocalStateSource
+    task: asyncio.Task[object]
+    reader: BinanceReconReads
+    result: VenueResult[tuple[VenueFill, ...]]
+    received_mono_ns: int
 
 
 class NativeLocalStateSource:
@@ -298,6 +314,9 @@ class NativeLocalStateSource:
             raise NativeReconHeldError("RECON_PROTECTION_CHECKPOINT_UNCONFIRMED")
         if (
             self._store.clock is not self._clock
+            or not native_method_matches(
+                self.capture_fills, self, NativeLocalStateSource.capture_fills
+            )
             or self._writer.clock is not self._clock
             or self._store._core is not self._writer
             or type(self._store.journal_timeout_ms) is not int
@@ -399,6 +418,8 @@ class NativeLocalStateSource:
             (recon._run, recon, Recon._run),
             (recon._run_pass, recon, Recon._run_pass),
             (recon.position_receipts, recon, Recon.position_receipts),
+            (recon.fill_receipts, recon, Recon.fill_receipts),
+            (recon._capture_fill_receipt, recon, Recon._capture_fill_receipt),
             (recon._capture_position_receipt, recon, Recon._capture_position_receipt),
             (recon._judge, recon, Recon._judge),
             (recon._segment, recon, Recon._segment),
@@ -1170,6 +1191,24 @@ class NativeLocalStateSource:
         except BaseException:
             self._observation_failed = True
             raise
+
+    def capture_fills(
+        self, reader: VenueReads, result: VenueResult[tuple[VenueFill, ...]]
+    ) -> object:
+        """Observe the exact native return on its original Recon task, not a later clock."""
+        self._check()
+        recon, task = self._recon, asyncio.current_task()
+        if (
+            recon is None
+            or task is None
+            or recon._pass_task is not task
+            or recon._async_local is not self
+            or type(reader) is not BinanceReconReads
+            or not any(actual is reader for _, actual, _, _, _ in self._read_graph)
+            or type(result) is not VenueResult
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_FILL_RECEPTION_OWNER_REQUIRED")
+        return _NativeFillReceipt(self, task, reader, result, self._sample_now())
 
     async def read_local_state(self) -> ReconLocalState:
         """Observe a complete actual native read off the service loop.

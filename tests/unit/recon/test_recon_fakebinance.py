@@ -8,6 +8,7 @@ naming it. No executor is composed: Recon itself holds no write port.
 
 import asyncio
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -27,13 +28,13 @@ from trader.config.keys import (
     EXEC_RETRY_REDUCE_ONLY_ATTEMPTS,
     EXEC_SETTLE_WINDOW_MS,
 )
-from trader.recon.recon import Recon, ReconKeys
+from trader.recon.recon import Recon, ReconError, ReconKeys
 from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.guard_wire import GateOutcome
 from trader_domain.recon_model import DriftRule, ReadSet, ReconKind, ReconLocalState, ReconVerdicts
 from trader_domain.risk_intent import RiskBook
-from trader_domain.venue_models import VenueScope
+from trader_domain.venue_models import VenueFill, VenueOrder, VenueResult, VenueScope
 from trader_domain.venues import InstrumentKey, VenueId
 from trader_safebox import venues
 from trader_safebox.venues.common import Kind
@@ -104,6 +105,102 @@ class Corrected:
 
     def corrected_utc_ns(self) -> int | None:
         return self.clock.now_utc_ns()
+
+
+@pytest.mark.parametrize("fault", ["none", "adopt-error", "history-cancel"])
+def test_fill_response_is_captured_before_later_history_and_retired_with_original_pass(
+    fault: str,
+) -> None:
+    """Actual adapter/FakeBinance timing DATA; no native Store/adoption authority."""
+    from trader_domain.venue_ports import VenueReads  # noqa: PLC0415
+
+    venue, clock = world()
+    gate = ReadOnlyGate(venue)
+    captured: list[tuple[VenueReads, VenueResult[tuple[VenueFill, ...]], int]] = []
+    failure = RuntimeError("DECLARED_ADOPTION_DATA_FAILURE")
+    cancellation = asyncio.CancelledError("DECLARED_HISTORY_DATA_CANCELLATION")
+
+    class LaterHistory(BinanceReconReads):
+        async def orders_since(
+            self, key: InstrumentKey, since_ms: int, *, until_ms: int | None, deadline_ns: int
+        ) -> VenueResult[tuple[VenueOrder, ...]]:
+            assert captured
+            assert captured[-1][0] is self
+            result = await super().orders_since(
+                key, since_ms, until_ms=until_ms, deadline_ns=deadline_ns
+            )
+            clock.advance_ns(1_000_000_000)
+            if fault == "history-cancel":
+                raise cancellation
+            return result
+
+    class CapturingBelief(Belief):
+        async def read_local_state(self) -> ReconLocalState:
+            return self.local_state()
+
+        async def read_surviving_intents(self) -> tuple[()]:
+            return ()
+
+        def capture_fills(
+            self, reader: VenueReads, result: VenueResult[tuple[VenueFill, ...]]
+        ) -> object:
+            receipt = reader, result, clock.monotonic_ns()
+            captured.append(receipt)
+            return receipt
+
+        def adopt(self, verdicts: ReconVerdicts, read: ReadSet) -> None:
+            receipts = recon.fill_receipts(read)
+            assert len(receipts) == len(captured) == 1
+            assert receipts[0][0] is captured[0][0]
+            assert receipts[0][1] is captured[0][1]
+            assert receipts[0][2] is captured[0]
+            fills = read.segments[0].fills
+            assert fills is not None
+            assert captured[0][2] < fills.received_mono_ns
+            with pytest.raises(ReconError, match="RECON_FILL_RECEIPT_OWNER_REFUSED"):
+                recon.fill_receipts(replace(read))
+            if fault == "adopt-error":
+                raise failure
+            super().adopt(verdicts, read)
+
+    reader = LaterHistory(
+        VenueScope(book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M),
+        reader=gate,
+        clock=clock,
+        listing=LISTING,
+    )
+    belief = CapturingBelief()
+    recon = Recon(
+        book=RiskBook.LIVE,
+        venue_id=VenueId.BINANCE,
+        reads={ContractVenue.USD_M: reader},
+        clock=clock,
+        corrected=Corrected(clock),
+        local=belief,
+        async_local=belief,
+        keys=ReconKeys(),
+        boot_id="fill-receipt-data",
+    )
+
+    async def scenario() -> None:
+        if fault == "none":
+            result = await recon.full("FILL_RECEPTION_DATA", boot=True)
+            assert result is not None
+            assert belief.adopted == [result.verdicts]
+        else:
+            expected = failure if fault == "adopt-error" else cancellation
+            with pytest.raises(type(expected)) as caught:
+                await recon.full("FILL_RECEPTION_DATA", boot=True)
+            assert caught.value is expected
+            assert belief.adopted == []
+        assert captured
+        assert recon._fill_receipt_read is None
+        assert recon._fill_receipts == ()
+        assert recon._pass_task is None
+        assert gate.methods == {"GET"}
+        assert gate.kinds == {Kind.READ}
+
+    asyncio.run(scenario())
 
 
 def test_a_live_full_run_is_reads_only_and_a_foreign_order_freezes_its_symbol() -> None:

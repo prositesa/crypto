@@ -221,6 +221,45 @@ def test_actual_native_management_receipt_expires_only_for_new_preparation(
             source.close()
 
 
+def test_native_fill_capture_refuses_response_data_without_actual_bound_pass(
+    tmp_path: Path,
+) -> None:
+    """A native Store and adapter-shaped response alone cannot mint a receipt."""
+    from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass  # noqa: PLC0415
+    from trader_domain.venue_models import VenueFill, VenueResult  # noqa: PLC0415
+
+    with machine_rig(tmp_path) as current:
+        source = NativeLocalStateSource(
+            current.risk.runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        settings = settings_at(tmp_path / "settings")
+        recon, _account = _recon_binding_fixture(current, settings, source, _AbsentGateReaderData())
+        reader = recon._reads[current.record.instrument.segment]
+        response: VenueResult[tuple[VenueFill, ...]] = VenueResult(
+            ClassifiedOutcome(OutcomeClass.ACCEPTED, "declared-response-data"), ()
+        )
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+
+        async def scenario() -> None:
+            with pytest.raises(
+                NativeReconHeldError, match="RECON_NATIVE_FILL_RECEPTION_OWNER_REQUIRED"
+            ):
+                source.capture_fills(reader, response)
+            assert source._jobs is None
+
+        try:
+            asyncio.run(scenario())
+            assert db_state(current) == before
+            assert current.risk.durable.repository.financial_snapshot() == financial
+        finally:
+            source.close()
+
+
 def test_native_inventory_reads_exact_machine_without_writing_or_releasing_risk(
     tmp_path: Path,
 ) -> None:

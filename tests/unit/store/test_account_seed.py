@@ -64,7 +64,7 @@ from trader.store.repos.base import (
     load_row,
     record_plain,
 )
-from trader.store.repos.models import ExchangeCursorRow
+from trader.store.repos.models import ExchangeCursorRow, PositionRow
 from trader.store.writer_thread import WriterClosedError, WriterThread
 from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock, SystemClock
 from trader_domain.risk_inputs import AccountState
@@ -652,7 +652,15 @@ def _cold_ownership_scan(
     writer that has not scanned yet, as the first ownership read after a start: every audit row
     of the LIVE book, the seeds' included, is read and its payload parsed."""
     with writer.transaction():
-        return execution_repository._ownership_history(writer, LIVE, clock, (), ())
+        positions = execution_repository._ownership_rows(
+            writer,
+            PositionRow,
+            "SELECT book,venue_id,venue,symbol FROM position WHERE book=? "
+            "ORDER BY venue_id,venue,symbol",
+            LIVE,
+            clock,
+        )
+        return execution_repository._ownership_history(writer, LIVE, clock, (), (), positions)
 
 
 def test_the_seed_read_path_at_production_size_with_a_real_clock(data_dir: Path) -> None:

@@ -97,3 +97,7 @@ HUMMINGBOT-20261108 in readme-answers supplements EXTERNAL-COMPONENTS-20261107 w
 ## User amendment: selective Jesse research integration (2026-11-08)
 
 JESSE-20261108 in readme-answers adds the thirteenth selective candidate to existing P12/P13 validation/PAPER outcome analysis, P14-16 learning/research/promotion and P17 research/replay views. Current5/6 source/scope/priority, leases and all product acceptance remain. Selected source MIT license does not grant every advertised premium feature. No full-framework or second financial/execution/risk engine, paid feature, unrestricted MCP/brain tools, new live authority or router change is approved. Original FM2/PAPER/statistical/point-in-time/risk/learning contracts prevail over library scores or marketing claims.
+
+## User amendment: four agent/execution research references (2026-11-08)
+
+AGENT-ENGINE-REFERENCES-20261108 in readme-answers adds TradingAgents, AI Hedge Fund, NautilusTrader and HKUDS AI-Trader as candidates14-17 at existing P5, P9, P12-17 seams. Selective measured-gap reuse only; current5/6 priority/leases/gates and one OMS/Store/risk/SafeBox owner prevail. HKUDS copying remains blocked pending verified actual license; Nautilus LGPL and all other selected-source licenses require compatible dispositions. No Rust/product-engine rewrite, new paid/external platform/copy-trading/MCP/brain-tool authority, Phase6 rewrite or live/deploy permission is created. Original FM2/PAPER/OOS/promotion acceptance remains authoritative.

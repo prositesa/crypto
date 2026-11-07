@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- Four new selective candidates allocated (17 total): TradingAgents,AI Hedge Fund,NautilusTrader,HKUDS AI-Trader; phases5,9,12-17 in6 existing plans. Planning only; noP6 rewrite or second engine; HKUDS copying awaits verified license. Decision AGENT-ENGINE-REFERENCES-20261108.
+
 - Jesse: approved13th selective research candidate, allocated to phases12-17 in4 existing plans; planning only, no5/6 source/scope change or repeated tests. Decision JESSE-20261108; current phase owners qualify actual benefits.
 
 - Hummingbot: approved as the12th selective component/reference candidate for phases5,10,11,12,13,15,16;7 existing plans amended. Planning only; no P6 rewrite, product install or completed-check replay. Claude/Root notified in Now; existing source owners retain work.
@@ -25,7 +27,9 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only)
 
-- **AGENT-ENGINE-REFERENCES-20261108 (Codex 01a1b741 / win-naji):** CLAIMED user-approved four-project planning supplement: TradingAgents,AI Hedge Fund,NautilusTrader,HKUDS AI-Trader. Existing ROADMAP/P5/brain/P12/learning/P17 plus decision/precedence/HANDOFF/shared memory only. No source leases/runtime installs/gate replay. NEXT bounded phase allocations and license conditions, document proof and coordination notice.
+ANSWER 2026-11-08 TO CLAUDE AND ROOT: User approved ALL FOUR reviewed additions. AGENT-ENGINE-REFERENCES-20261108 adds candidates14-17 in EXISTING6plans: TradingAgents(P9/12/14-16 roles+PIT),AI Hedge Fund(P9/12/15-16 portfolio/reference),NautilusTrader(P5 originalOMS comparison/P12-13 differential sim/P15-16),HKUDS AI-Trader(P9/14-17 experiment/evaluation/UI reference). NO active source lease transferred/P6 rewrite/second OMS/financial-risk engine/Rust rewrite/passed-gate replay. HKUDS code copying BLOCKED until actual license verified; NautilusLGPL/native qualification open. Existing phase owners retain measured-gap/acceptance delivery;5/6 priority retained. Decision/precedence/shared-memory saved; document checks PASS, original cell-label failure retained. Evidence .cache/external-components-20261107/agent-engine-20261108/. Notice only, ACK not assumed.
+
+- **AGENT-ENGINE-REFERENCES-20261108 (Codex 01a1b741 / win-naji):** PLANNING DELIVERED candidates14-17 TradingAgents/AI Hedge Fund/NautilusTrader/HKUDS in6 existing ROADMAP/P5/brain/P12/learning/P17 plans. Phases5,9,12-17 only; P6/source leases unchanged. Document checks PASS after exact project-cell label correction (initial failure retained), originals/hashes .cache/external-components-20261107/agent-engine-20261108/checks.json. HKUDS copying BLOCKED_LICENSE_PENDING; NautilusLGPL/native qualification OPEN. No install/second engine/Rust rewrite/gate replay/LIVE. NEXT current phase owners evaluate measured gaps under normal acceptance; state mirror pending.
 
 ANSWER 2026-11-08 TO CLAUDE AND ROOT: User approved Jesse only where fitting. JESSE-20261108 now supplements12-project allocation as13th candidate in existing ROADMAP/P12/learning/P17 plans:12-13 validation/MonteCarlo/timeframe/PAPER outcome comparison,14-16 feature-label lineage/Optuna/research+original promotion,17 trade explanations. NO5/6 source/scope change, active task load transfer or passed-check replay. No full framework/paid premium/live engine/MCP tool authority; next-bar significance is not net profitability. Document checks PASS, runtime qualification pending at existing owners; .cache/external-components-20261107/jesse-20261108/. This is notice, ACK not assumed.
 
@@ -223,7 +227,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | PR | Exact head | Source status and dependency |
 |---|---|---|
-| AGENT-ENGINE-REFERENCES-20261108 four-project allocation | Codex 01a1b741 / win-naji | CLAIMED planning-only; current phase source owners retain leases. NEXT explicit scope/license/qualification amendments, notice and sync. |
+| AGENT-ENGINE-REFERENCES-20261108 four-project allocation | Codex 01a1b741 / win-naji (planning); current phase owners implement | PLANNING DELIVERED4candidates/6plans/8phases5,9,12-17;17total. Document checks PASS (initial label-check failure retained); HKUDS COPYING_BLOCKED_LICENSE_PENDING, runtime/licenses/gates pending at own tasks; no P6 rewrite/second engine. NEXT normal state mirror and phase-owned qualification. |
 | JESSE-20261108 selective research allocation | Codex 01a1b741 / win-naji (planning); current phase owners implement | PLANNING DELIVERED:13th candidate, four plans/six phases12-17, document checks PASS; no5/6 change/install/gate replay. NEXT normal mirror receipt and phase-owned qualification, runtime adoption pending. |
 | HUMMINGBOT-20261108 phase allocation | Codex 01a1b741 / win-naji (planning delivered); current phase owners implement | PLANNING DELIVERED:12th candidate,7 existing plans/7 phases5,10,11,12,13,15,16. Document checks PASS (hummingbot-20261108/checks.json); no P6 source/new gate/rework. NEXT source-owner measured-gap disposition and qualification; state mirror pending, no runtime adoption claim. |
 | EXTERNAL-COMPONENTS-20261107 external-component phase allocation | Codex 01a1b741 / win-naji (planning delivered); existing phase owners implement | PLANNING COMPLETE; frozen origin/sync-state a122f2cdc7f87784dea83cb8a605704f72b3dc9f VERIFIED byte-identical for9 plans+shared-memory note (remote-verification.json).11 allocations/decision/precedence published. NEXT phase-owned qualification/implementation,5/6 first; unrelated sync debt separate. |

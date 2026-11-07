@@ -1042,3 +1042,27 @@ def test_completed_constructor_clock_identity_cannot_be_replaced_before_binding(
             assert paper._native_backend is None
         finally:
             paper.owner.clock = original
+
+
+def test_issued_backend_tombstone_survives_gc_with_unchanged_completed_source(
+    tmp_path: Path,
+) -> None:
+    with _financial(tmp_path) as (paper, _configured):
+
+        async def scenario() -> None:
+            first = await asyncio.to_thread(paper.native_binding)
+            former = weakref.ref(first)
+            owner, financial, clock = paper.owner, paper.financial, paper.owner.clock
+            paper._native_backend = None
+            del first
+            gc.collect()
+            assert former() is None
+            assert paper.owner is owner
+            assert paper.financial is financial
+            assert paper.owner.clock is clock
+            with pytest.raises(InvalidCommit, match="original backend already issued"):
+                await asyncio.to_thread(paper.native_binding)
+            assert paper._native_backend is None
+            assert not owner.closed
+
+        asyncio.run(scenario())

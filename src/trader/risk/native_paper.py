@@ -1696,7 +1696,7 @@ def _make_native_paper_issuer() -> _NativePaperIssuer:  # noqa: C901, PLR0915 --
             if actual is None or actual[0] is not ticket or actual[1] != get_ident() or actual[2]:
                 raise InvalidCommit("native PAPER one-use original binding ticket required")
             origin_ref, previous = completed[source]
-            if previous is not None and previous() is not None:
+            if previous is not None:
                 raise InvalidCommit("native PAPER original backend already issued")
             methods = tuple(getattr(source, operation.__name__, None) for operation in originals)
             if any(

@@ -29,6 +29,7 @@ from tests.unit.store.test_e4_paper import _DeclaredFinancialData
 from tests.unit.store.test_native_configuration import _seed_data
 from trader.admin.ctl.market_source import _make_configuration_reader
 from trader.config.keys import PAPER_FEE_MAKER_RATE, PHASE_5_JOURNAL_KEYS
+from trader.config.rows import ConfigRow
 from trader.config.settings import Settings, build_settings
 from trader.risk.clock_source import OwnedClockConfig
 from trader.risk.engine import PreviewPacket, RiskEngine
@@ -85,13 +86,14 @@ from trader_domain.risk_verdict import check_record
 from trader_domain.venues import VenueId
 
 
-def _functional_native_configuration_settings(directory: Path) -> Settings:
+def _functional_native_configuration_settings(
+    directory: Path,
+) -> tuple[Settings, tuple[ConfigRow, ...]]:
     """Actual registered functional wait; production and deadline subjects stay unchanged."""
     base = settings_at(directory)
     key = next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms")
-    return build_settings(
-        base.bootstrap, (configuration_row(key, str(FUNCTIONAL_JOURNAL_WAIT_MS)),)
-    )
+    rows = (configuration_row(key, str(FUNCTIONAL_JOURNAL_WAIT_MS)),)
+    return build_settings(base.bootstrap, rows), rows
 
 
 def _physical_reaped(runtime: NativePaperRuntime) -> bool:
@@ -203,12 +205,17 @@ def test_paper_runtime_owns_real_genesis_source_and_reaps_without_live_or_restor
 def test_configuration_actual_full_survives_observer_loss_without_active_permission(  # noqa: PLR0915 -- One original FULL/observer/physical-reap lifecycle.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str
 ) -> None:
-    settings = (
+    settings, configuration_rows = (
         _functional_native_configuration_settings(tmp_path / "settings")
         if mode == "cancel"
-        else settings_at(tmp_path / "settings")
+        else (settings_at(tmp_path / "settings"), ())
     )
-    with _existing_financial_store(settings) as (store, configured, policy, source):
+    with _existing_financial_store(settings, configuration_rows=configuration_rows) as (
+        store,
+        configured,
+        policy,
+        source,
+    ):
         assert type(configured.clock) is SystemClock
         clock_config = replace(configured, time_source=_DeclaredPublicClock(configured.clock))
 
@@ -1188,6 +1195,7 @@ def _existing_financial_store(
     settings: Settings,
     *,
     financial_data: NativePaperSource | None = None,
+    configuration_rows: tuple[ConfigRow, ...] = (),
 ) -> Iterator[
     tuple[ExecutionStoreRuntime, OwnedClockConfig, PaperFinancialPolicy, _DeclaredFinancialData]
 ]:
@@ -1207,6 +1215,14 @@ def _existing_financial_store(
     prior = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         prior.open_writer(core_database_settings(data), wait_for_dead_holder=True)
+        if configuration_rows:
+
+            def seed_configuration(actual_owner: WriterThread, writer: WriterConnection) -> None:
+                assert actual_owner.clock is clock
+                for document in configuration_rows:
+                    _seed_data(writer, document, clock)
+
+            prior.startup_call(seed_configuration)
         prior.open_paper(paper_database_settings(data, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS))
         seed = prior.open_paper_repository(financial_policy=policy, financial_source=source)
         asyncio.run(
@@ -1406,12 +1422,17 @@ def test_native_configuration_full_activation_and_same_task_source_read(  # noqa
     *,
     _diagnostic_settings: Settings | None = None,  # noqa: PT019, PT028 -- Explicit direct diagnostic call preserves original default500; pytest ordinary case uses functional settings.
 ) -> None:
-    settings = (
+    settings, configuration_rows = (
         _functional_native_configuration_settings(tmp_path / "settings")
         if _diagnostic_settings is None
-        else _diagnostic_settings
+        else (_diagnostic_settings, ())
     )
-    with _existing_financial_store(settings) as (store, configured, policy, source):
+    with _existing_financial_store(settings, configuration_rows=configuration_rows) as (
+        store,
+        configured,
+        policy,
+        source,
+    ):
         assert type(configured.clock) is SystemClock
         clock_config = replace(configured, time_source=_DeclaredPublicClock(configured.clock))
 
@@ -1614,9 +1635,11 @@ def _declared_different_financial_fee() -> NativePaperSource:
 def test_native_configuration_fee_mismatch_rolls_back_and_keeps_initial_failure_fatal(
     tmp_path: Path,
 ) -> None:
-    settings = _functional_native_configuration_settings(tmp_path / "settings")
+    settings, configuration_rows = _functional_native_configuration_settings(tmp_path / "settings")
     declared = _declared_different_financial_fee()
-    with _existing_financial_store(settings, financial_data=declared) as (
+    with _existing_financial_store(
+        settings, financial_data=declared, configuration_rows=configuration_rows
+    ) as (
         store,
         configured,
         policy,
@@ -1668,8 +1691,13 @@ def test_closed_optional_configuration_source_preserves_actual_financial_read(
     tmp_path: Path,
 ) -> None:
     """Original actual read remains financial truth when optional config is withdrawn."""
-    settings = _functional_native_configuration_settings(tmp_path / "settings")
-    with _existing_financial_store(settings) as (store, configured, policy, source):
+    settings, configuration_rows = _functional_native_configuration_settings(tmp_path / "settings")
+    with _existing_financial_store(settings, configuration_rows=configuration_rows) as (
+        store,
+        configured,
+        policy,
+        source,
+    ):
 
         async def scenario() -> None:
             runtime = NativePaperRuntime(
@@ -1718,11 +1746,21 @@ def test_foreign_registered_backend_refuses_actual_issued_configuration_before_f
     tmp_path: Path,
 ) -> None:
     """Direct backend surface only; the normal Publisher's existing join stays intact."""
-    settings_a = _functional_native_configuration_settings(tmp_path / "a")
-    settings_b = _functional_native_configuration_settings(tmp_path / "b")
+    settings_a, configuration_rows_a = _functional_native_configuration_settings(tmp_path / "a")
+    settings_b, configuration_rows_b = _functional_native_configuration_settings(tmp_path / "b")
     with (
-        _existing_financial_store(settings_a) as (store_a, clock_a, policy_a, source_a),
-        _existing_financial_store(settings_b) as (store_b, clock_b, policy_b, source_b),
+        _existing_financial_store(settings_a, configuration_rows=configuration_rows_a) as (
+            store_a,
+            clock_a,
+            policy_a,
+            source_a,
+        ),
+        _existing_financial_store(settings_b, configuration_rows=configuration_rows_b) as (
+            store_b,
+            clock_b,
+            policy_b,
+            source_b,
+        ),
     ):
         assert type(clock_a.clock) is SystemClock
         original_clock_a = replace(clock_a, time_source=_DeclaredPublicClock(clock_a.clock))

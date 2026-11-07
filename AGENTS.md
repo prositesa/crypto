@@ -410,3 +410,4 @@ Commit what is finished, update the board and the "Now" section of `docs/HANDOFF
   variants must join the actual issued work, backend and physical owner before effects; a guard on a sibling
   variant is not coverage. Keep actual no-effect and healthy-owner controls, with functional database waits
   explicit; separate production-default deadline failures from those functional results.
+  Test Settings and the actual native Core audit/value/version must represent the SAME explicit rows.

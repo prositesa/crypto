@@ -433,6 +433,22 @@ class AsyncReportSink(AsyncLocalObservation, Protocol):
     ) -> ReportIdentity: ...
 
 
+@runtime_checkable
+class OwnedPassCapture(AsyncLocalObservation, Protocol):
+    """Capture actual pass inputs before history retirement; DATA is not adoption."""
+
+    def capture_pass(
+        self,
+        observed_local: ReconLocalState,
+        judged_local: ReconLocalState,
+        read: ReadSet,
+        verdicts: ReconVerdicts,
+        targets: frozenset[InstrumentKey],
+    ) -> None: ...
+
+    def retire_pass(self) -> None: ...
+
+
 class GuardSentStatus(Protocol):
     """sbox's write.status of one guard-minted client id (E13 hand-off of AMENDMENT 5):
     True SENT, False NEVER_SENT, None UNKNOWN."""
@@ -762,6 +778,7 @@ class Recon:
         self._local = local
         self._async_local = async_local
         self._async_reports = async_local if isinstance(async_local, AsyncReportSink) else None
+        self._pass_capture = async_local if isinstance(async_local, OwnedPassCapture) else None
         self._pass_task: asyncio.Task[object] | None = None
         self._position_receipt_read: ReadSet | None = None
         self._fill_receipt_read: ReadSet | None = None
@@ -1322,15 +1339,19 @@ class Recon:
             result = await self._run_pass(kind, keys, trigger, boot=boot, execute=execute)
             finished = True
         finally:
-            self._position_receipt_read = None
-            self._position_receipts = ()
-            self._fill_receipt_read = None
-            self._fill_receipts = ()
-            self._pass_task = None
-            if not finished:
-                self._consecutive_consistent = 0
-                self._full_owed = self._full_owed or "RECON_PASS_RAISED"
-                self.incidents.append(f"RECON_PASS_RAISED:{kind.value}")
+            try:
+                if self._pass_capture is not None:
+                    self._pass_capture.retire_pass()
+            finally:
+                self._position_receipt_read = None
+                self._position_receipts = ()
+                self._fill_receipt_read = None
+                self._fill_receipts = ()
+                self._pass_task = None
+                if not finished:
+                    self._consecutive_consistent = 0
+                    self._full_owed = self._full_owed or "RECON_PASS_RAISED"
+                    self.incidents.append(f"RECON_PASS_RAISED:{kind.value}")
         return result
 
     async def _run_pass(  # noqa: PLR0912, PLR0915, C901 - the pass is one ordered sequence
@@ -1435,6 +1456,12 @@ class Recon:
                 state, verdicts = self._judge(base, read, full=full)
         covered = targets if not full else self._relevant_keys(local) | flagged
         self._n13_done -= {k for k in covered if k not in flagged}
+        if self._pass_capture is not None:
+            self._position_receipt_read = read
+            self._position_receipts = tuple(collected.position_results)
+            self._fill_receipt_read = read
+            self._fill_receipts = tuple(collected.fill_results)
+            self._pass_capture.capture_pass(local, state, read, verdicts, targets)
         self._remember(coverage, read)
         self._sequence += 1
         report_id = f"recon-{self._book.value}-{self._venue.value}-{self._boot}-{self._sequence}"

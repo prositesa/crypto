@@ -1473,3 +1473,44 @@ def test_native_local_source_refuses_donated_native_writer_callback_before_invoc
             assert db_state(current) == before
         finally:
             source.close()
+
+
+def test_native_pass_capture_refuses_local_and_read_data_without_actual_owned_observation(
+    tmp_path: Path,
+) -> None:
+    """An actual Store does not authorize a donated consistent pass or account."""
+    with machine_rig(tmp_path) as current:
+        source = NativeLocalStateSource(
+            current.risk.runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        local = ReconLocalState(
+            book=current.record.scope.book, venue_id=current.record.scope.venue_id
+        )
+        read = ReadSet(
+            book=local.book,
+            venue_id=local.venue_id,
+            boot_id=current.machine.boot_id,
+            started_mono_ns=current.risk.runtime.clock.monotonic_ns(),
+            observed_mono_ns=current.risk.runtime.clock.monotonic_ns(),
+            as_of_utc_ns=current.risk.runtime.clock.now_utc_ns(),
+            full=True,
+            sbox_sent_cids=frozenset(),
+            segments=(),
+        )
+        financial = current.risk.durable.repository.financial_snapshot()
+
+        async def scenario() -> None:
+            with pytest.raises(NativeReconHeldError, match="RECON_ACTUAL_CAPTURED_PASS_REQUIRED"):
+                source.capture_pass(local, local, read, compare(local, read), frozenset())
+            assert source._captured_pass is None
+            assert source._local_observation is None
+
+        try:
+            asyncio.run(scenario())
+            assert current.risk.durable.repository.financial_snapshot() == financial
+        finally:
+            source.close()

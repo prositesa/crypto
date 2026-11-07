@@ -24,7 +24,7 @@ from trader.config.keys import REGISTERED_KEYS
 from trader.config.settings import Settings
 from trader.execution.engine import ExecEngine
 from trader.execution.protection import Cover, ProtectionDesk, TradeBinding, system_envelope
-from trader.recon.recon import Recon, ReconKeys
+from trader.recon.recon import Recon, ReconKeys, _scoped_local
 from trader.recon.repairs import RepairExecutor
 from trader.risk.durable_repository import DurableRiskRepository, native_method_matches
 from trader.risk.inputs import RepositoryClock
@@ -36,6 +36,7 @@ from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.recon_runtime import (
     NativeProtectionImage,
     NativeQueryFillReception,
+    NativeReconInventory,
     NativeReconRepository,
 )
 from trader.store.repos.reconciliation import ReconciliationRepository
@@ -180,6 +181,34 @@ class _NativeFillReceipt:
     received_mono_ns: int
 
 
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeLocalResult:
+    source: NativeLocalStateSource
+    root: object
+    financial_sha256: str
+    inventory: NativeReconInventory
+    checkpoint: ReconLocalState | None
+    local: ReconLocalState
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeLocalObservation:
+    physical: _NativeLocalResult
+    task: asyncio.Task[object]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeCapturedPass:
+    source: NativeLocalStateSource
+    observation: _NativeLocalObservation
+    local: ReconLocalState
+    read: ReadSet
+    verdicts: ReconVerdicts
+    targets: frozenset[InstrumentKey]
+    account: object
+    retained_account: object
+
+
 class NativeLocalStateSource:
     """One book/venue bound to the actual opened Store and financial publication.
 
@@ -253,6 +282,9 @@ class NativeLocalStateSource:
         self._job_lock: asyncio.Lock | None = None
         self._last_now = -1
         self._reported_read: ReadSet | None = None
+        self._physical_local: _NativeLocalResult | None = None
+        self._local_observation: _NativeLocalObservation | None = None
+        self._captured_pass: _NativeCapturedPass | None = None
         self._native = NativeReconRepository(intents, machine, timeout_ms=self._budget)
         self._check()
 
@@ -324,6 +356,10 @@ class NativeLocalStateSource:
             or not native_method_matches(
                 self.capture_fills, self, NativeLocalStateSource.capture_fills
             )
+            or not native_method_matches(
+                self.capture_pass, self, NativeLocalStateSource.capture_pass
+            )
+            or not native_method_matches(self.retire_pass, self, NativeLocalStateSource.retire_pass)
             or self._writer.clock is not self._clock
             or self._store._core is not self._writer
             or type(self._store.journal_timeout_ms) is not int
@@ -406,6 +442,7 @@ class NativeLocalStateSource:
             or recon._local is not self
             or recon._async_local is not self
             or recon._async_reports is not self
+            or recon._pass_capture is not self
             or recon._account is not account
             or recon._clock is not self._clock
             or recon._book is not self._book
@@ -1222,6 +1259,7 @@ class NativeLocalStateSource:
             or task is None
             or recon._pass_task is not task
             or recon._async_reports is not self
+            or recon._pass_capture is not self
             or recon._fill_receipt_read is not read
             or self._reported_read is read
             or self._admission_closed
@@ -1336,6 +1374,17 @@ class NativeLocalStateSource:
                     self._execution.check_local_idle()
                 if type(result) is not ReconLocalState:
                     raise NativeReconHeldError("RECON_NATIVE_READ_RESULT_CHANGED")  # noqa: TRY301 -- Wrong native result must remain held.
+                physical, task = self._physical_local, asyncio.current_task()
+                if (
+                    physical is None
+                    or physical.source is not self
+                    or physical.local is not result
+                    or physical.root is not self._repository._root
+                    or physical.financial_sha256 != self._repository._digest
+                    or task is None
+                ):
+                    raise NativeReconHeldError("RECON_NATIVE_LOCAL_RESULT_CHANGED")  # noqa: TRY301 -- Only the actual owned result can enter this pass.
+                self._local_observation = _NativeLocalObservation(physical, task)
                 return result
         except BaseException:
             self._observation_failed = True
@@ -1364,6 +1413,7 @@ class NativeLocalStateSource:
             self._check()
             if self._repository._root is not root:
                 raise NativeReconHeldError("RECON_FINANCIAL_PREDECESSOR_CHANGED")
+            retained_checkpoint = checkpoint
             ownership = inventory.ownership
             trades = tuple(row for row in ownership.trades if row.venue_id is self._venue)
             conditional = tuple(
@@ -1424,7 +1474,7 @@ class NativeLocalStateSource:
             bindings = frozenset(
                 ClientBinding(order.scope, order.key, order.client_id) for order in inventory.orders
             )
-            return replace(
+            local = replace(
                 checkpoint,
                 orders=inventory.orders,
                 positions=positions,
@@ -1433,6 +1483,77 @@ class NativeLocalStateSource:
                     {row.key for row in inventory.orders} | {row.key for row in positions}
                 ),
             )
+            if owned:
+                self._physical_local = _NativeLocalResult(
+                    self,
+                    root,
+                    self._repository._digest,
+                    inventory,
+                    retained_checkpoint,
+                    local,
+                )
+            return local
+
+    def capture_pass(
+        self,
+        observed_local: ReconLocalState,
+        judged_local: ReconLocalState,
+        read: ReadSet,
+        verdicts: ReconVerdicts,
+        targets: frozenset[InstrumentKey],
+    ) -> None:
+        """Retain the original actual pass before its agreeing-read deque advances."""
+        self._check()
+        recon, observation, task = self._recon, self._local_observation, asyncio.current_task()
+        if (
+            recon is None
+            or observation is None
+            or task is None
+            or observation.task is not task
+            or observation.physical.source is not self
+            or observation.physical.local is not observed_local
+            or observation.physical.root is not self._repository._root
+            or observation.physical.financial_sha256 != self._repository._digest
+            or recon._pass_task is not task
+            or recon._pass_capture is not self
+            or recon._position_receipt_read is not read
+            or recon._fill_receipt_read is not read
+            or self._captured_pass is not None
+            or self._account is None
+            or type(targets) is not frozenset
+        ):
+            raise NativeReconHeldError("RECON_ACTUAL_CAPTURED_PASS_REQUIRED")
+        coverage = (
+            ("FULL",)
+            if read.full
+            else tuple(sorted(f"{key.segment.value}:{key.symbol}" for key in targets))
+        )
+        scoped = observed_local if read.full else _scoped_local(observed_local, targets)
+        base = replace(
+            scoped, previous_reads=recon._ordered_history(coverage, read.started_mono_ns)
+        )
+        state, compared = recon._judge(base, read, full=read.full)
+        if state != judged_local or compared != verdicts:
+            raise NativeReconHeldError("RECON_ORIGINAL_PASS_COMPARISON_CHANGED")
+        self._captured_pass = _NativeCapturedPass(
+            self,
+            observation,
+            state,
+            read,
+            compared,
+            targets,
+            self._account._held.get((self._book, self._venue)),
+            self._account._last.get(self._book),
+        )
+
+    def retire_pass(self) -> None:
+        """Retire only this task's logical references, never physical work or debt."""
+        recon, task = self._recon, asyncio.current_task()
+        if recon is None or task is None or recon._pass_task is not task:
+            raise NativeReconHeldError("RECON_ACTUAL_PASS_RETIREMENT_REQUIRED")
+        self._captured_pass = None
+        self._local_observation = None
+        self._physical_local = None
 
     def adopt(self, verdicts: ReconVerdicts, read: ReadSet) -> None:
         """Native mutations require the owned async pass, never this sync DATA port."""

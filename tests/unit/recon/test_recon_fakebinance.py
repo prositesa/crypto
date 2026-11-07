@@ -805,3 +805,91 @@ def test_native_local_census_refuses_actual_live_actor_until_original_leave(
                 assert risk.durable.repository.financial_snapshot() == before
 
         asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("fault", [False, True])
+def test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task(
+    *, fault: bool
+) -> None:
+    """Actual generic pass ordering; the DATA observer grants no native authority."""
+    venue, clock = world()
+    gate = ReadOnlyGate(venue)
+    captured: list[ReadSet] = []
+    retired: list[object] = []
+    failure = RuntimeError("DECLARED_CAPTURE_FAILURE")
+
+    class CapturingBelief(Belief):
+        observed: ReconLocalState | None = None
+
+        async def read_local_state(self) -> ReconLocalState:
+            self.observed = self.local_state()
+            return self.observed
+
+        async def read_surviving_intents(self) -> tuple[()]:
+            return ()
+
+        def capture_pass(
+            self,
+            observed_local: ReconLocalState,
+            judged_local: ReconLocalState,
+            read: ReadSet,
+            verdicts: ReconVerdicts,
+            targets: frozenset[InstrumentKey],
+        ) -> None:
+            assert observed_local is self.observed
+            assert targets == frozenset({BTC})
+            assert judged_local.previous_reads == tuple(captured)
+            assert (verdicts.book, verdicts.venue_id) == (read.book, read.venue_id)
+            assert recon.position_receipts(read) == ()
+            assert recon.fill_receipts(read) == ()
+            # Original history has not yet been changed by this current read.
+            assert recon._ordered_history(("FULL",), read.started_mono_ns) == tuple(captured)
+            captured.append(read)
+            if fault:
+                raise failure
+
+        def retire_pass(self) -> None:
+            assert recon._pass_task is asyncio.current_task()
+            retired.append(recon._pass_task)
+
+    belief = CapturingBelief()
+    reader = BinanceReconReads(
+        VenueScope(book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M),
+        reader=gate,
+        clock=clock,
+        listing=LISTING,
+    )
+    recon = Recon(
+        book=RiskBook.LIVE,
+        venue_id=VenueId.BINANCE,
+        reads={ContractVenue.USD_M: reader},
+        clock=clock,
+        corrected=Corrected(clock),
+        local=belief,
+        async_local=belief,
+        keys=ReconKeys(),
+        boot_id="capture-pass-data",
+    )
+
+    async def scenario() -> None:
+        if fault:
+            with pytest.raises(RuntimeError) as caught:
+                await recon.full("CAPTURE_DATA", boot=True)
+            assert caught.value is failure
+            assert belief.adopted == []
+            assert len(captured) == 1
+            assert len(retired) == 1
+        else:
+            first = await recon.full("CAPTURE_DATA", boot=True)
+            assert first is not None
+            clock.advance_ns(1_000_000)
+            second = await recon.full("CAPTURE_DATA")
+            assert second is not None
+            assert captured == [first.read, second.read]
+            assert len(retired) == 2
+            assert belief.adopted == [first.verdicts, second.verdicts]
+        assert recon._pass_task is None
+        assert recon._position_receipt_read is None
+        assert recon._fill_receipt_read is None
+
+    asyncio.run(scenario())

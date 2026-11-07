@@ -134,6 +134,12 @@ class NativeQueryFillReception:
     fills: tuple[VenueFill, ...]
 
 
+def _query_reception_digest(receptions: tuple[NativeQueryFillReception, ...]) -> str:
+    """Integrity of admitted metadata DATA, never read/adoption authority."""
+    encoded = TypeAdapter(tuple[NativeQueryFillReception, ...]).dump_json(receptions)
+    return sha256(canonical_bytes(loads_strict(encoded))).hexdigest()
+
+
 class NativeReconRepository:
     """Read existing native owners without inventing missing execution records."""
 
@@ -164,6 +170,77 @@ class NativeReconRepository:
             or self._owner.schema is not self._schema
         ):
             raise RepositoryConflictError("RECON_NATIVE_OWNER_CHANGED")
+
+    def _record_query_receptions_owned(
+        self,
+        book: RiskBook,
+        venue_id: VenueId,
+        receptions: tuple[NativeQueryFillReception, ...],
+    ) -> str:
+        """Keep original received facts even when the logical pass is discarded.
+
+        There is deliberately no later ReadSet/start-time or financial-parent
+        prerequisite: these are historical observations, not adoption receipts.
+        The Source authenticates original reader/result/task before admission.
+        """
+        self._check()
+        if (
+            type(book) is not RiskBook
+            or type(venue_id) is not VenueId
+            or type(receptions) is not tuple
+        ):
+            raise RepositoryConflictError("RECON_NATIVE_QUERY_RECEPTION_CHANGED")
+
+        def write(writer: WriterConnection) -> str:
+            self._check()
+            if not self._owner.audit_connection_is_owned(writer):
+                raise RepositoryConflictError("RECON_NATIVE_QUERY_RECEPTION_OWNER_REQUIRED")
+            with writer.transaction():
+                audit = AuditLog(writer, self._clock)
+                audit.verify_new()
+                for reception in receptions:
+                    if (
+                        type(reception) is not NativeQueryFillReception
+                        or type(reception.scope) is not VenueScope
+                        or (reception.scope.book, reception.scope.venue_id) != (book, venue_id)
+                        or type(reception.boot_id) is not str
+                        or reception.boot_id != self._machine.boot_id
+                        or type(reception.received_mono_ns) is not int
+                        or not 0 <= reception.received_mono_ns <= self._clock.monotonic_ns()
+                        or type(reception.result_sha256) is not str
+                        or len(reception.result_sha256) != _SHA256_HEX_LENGTH
+                        or any(char not in "0123456789abcdef" for char in reception.result_sha256)
+                        or type(reception.fills) is not tuple
+                    ):
+                        raise RepositoryConflictError("RECON_NATIVE_QUERY_RECEPTION_CHANGED")
+                    for fill in reception.fills:
+                        if (
+                            type(fill) is not VenueFill
+                            or fill.scope != reception.scope
+                            or fill.key.segment is not reception.scope.segment
+                        ):
+                            raise RepositoryConflictError("RECON_NATIVE_QUERY_FILL_SCOPE_CHANGED")
+                        encoded = canonical_bytes(
+                            loads_strict(TypeAdapter(VenueFill).dump_json(fill))
+                        )
+                        audit.append_pending(
+                            "reconciliation.native.query-fill",
+                            {
+                                "format": "trader.native-query-fill-observation.v1",
+                                "book": book.value,
+                                "venue_id": venue_id.value,
+                                "segment": reception.scope.segment.value,
+                                "boot_id": reception.boot_id,
+                                "received_mono_ns": reception.received_mono_ns,
+                                "result_sha256": reception.result_sha256,
+                                "fill_json": encoded.decode("ascii"),
+                            },
+                            AuditContext("SYSTEM", "reconciliation.query-reception", book),
+                        )
+                self._check()
+                return _query_reception_digest(receptions)
+
+        return self._owner.call(write)
 
     def _record_report_owned(
         self,

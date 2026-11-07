@@ -41,6 +41,12 @@ KEY = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
 FAMILY = ContractFamily.CRYPTO_PERPETUAL
 
 
+class _UntrustedEvidenceList(
+    list[tuple[machine.OrderRecord, machine.OrderRecord, machine.OrderEvidence]]
+):
+    """Explicit negative DATA; an empty list subclass is not the closed sink."""
+
+
 def capture[T](
     rows: tuple[T, ...], scope: vm.VenueScope | None = None, at: int = 20 * NS
 ) -> recon.CapturedRead[tuple[T, ...]]:
@@ -114,6 +120,84 @@ def own_order(**changes: object) -> vm.VenueOrder:
     }
     fields.update(changes)
     return native.observed_order(**fields)
+
+
+@pytest.mark.parametrize("selected", ["lookup", "open", "history"])
+def test_query_evidence_sink_uses_original_selected_result_without_changing_verdicts(
+    selected: str,
+) -> None:
+    old = orders.order()
+    row = own_order(
+        status=OrderStatus.PARTIALLY_FILLED, executed_quantity=D(1), average_price=D(101)
+    )
+    assert row.client_id == CID
+    outcome = ClassifiedOutcome(OutcomeClass.ACCEPTED, "synthetic:selected-query", 200)
+    lookup = machine.ReadObservation(
+        row.scope, row.key, row.family, CID, 20 * NS, vm.VenueResult(outcome, row)
+    )
+    p = packet(
+        orders=capture((row,) if selected == "open" else ()),
+        all_orders=capture((row,) if selected == "history" else ()),
+        by_id=(lookup,) if selected == "lookup" else (),
+    )
+    source = local(orders=(old,), journal_clients=frozenset({binding()}))
+    current = read(segments=(p, packet(scope=native.scope(ContractVenue.COIN_M))))
+    sink: list[tuple[machine.OrderRecord, machine.OrderRecord, machine.OrderEvidence]] = []
+    legacy = recon.compare(source, current)
+    actual = recon.compare(source, current, order_evidence=sink)
+    assert actual == legacy
+    assert len(sink) == 1
+    before, after, evidence = sink[0]
+    assert before == old
+    assert actual.order_updates == (after,)
+    assert machine.apply_evidence(before, evidence)[0] == after
+    assert evidence.source is machine.EvidenceSource.QUERY
+    assert evidence.observed_mono_ns == current.observed_mono_ns
+    assert evidence.result is not None
+    assert evidence.result.snapshot == row
+    assert evidence.result.snapshot is not row  # Original compare isolates input DATA.
+    assert evidence.result.snapshot.average_price == D(101)
+    with pytest.raises(ValueError, match="RECON_EMPTY_ORDER_EVIDENCE_DATA_SINK_REQUIRED"):
+        recon.compare(source, current, order_evidence=sink)
+
+
+def test_same_after_does_not_erase_the_original_query_average_price_evidence() -> None:
+    source = local(orders=(orders.order(),), journal_clients=frozenset({binding()}))
+    first: list[tuple[machine.OrderRecord, machine.OrderRecord, machine.OrderEvidence]] = []
+    second: list[tuple[machine.OrderRecord, machine.OrderRecord, machine.OrderEvidence]] = []
+    for average, sink in ((D(101), first), (D(102), second)):
+        row = own_order(
+            status=OrderStatus.PARTIALLY_FILLED, executed_quantity=D(1), average_price=average
+        )
+        recon.compare(source, read(segments=(packet(orders=capture((row,))),)), order_evidence=sink)
+    assert len(first) == len(second) == 1
+    assert first[0][1] == second[0][1]
+    assert first[0][2] != second[0][2]
+    assert first[0][2].result is not None
+    assert second[0][2].result is not None
+    assert first[0][2].result.snapshot is not None
+    assert second[0][2].result.snapshot is not None
+    assert first[0][2].result.snapshot.average_price == D(101)
+    assert second[0][2].result.snapshot.average_price == D(102)
+
+
+@pytest.mark.parametrize("sink", [(), {}, _UntrustedEvidenceList(), lambda: None])
+def test_query_evidence_sink_refuses_non_builtin_list_data(sink: object) -> None:
+    with pytest.raises(ValueError, match="RECON_EMPTY_ORDER_EVIDENCE_DATA_SINK_REQUIRED"):
+        recon.compare(
+            local(),
+            read(),
+            order_evidence=cast(
+                "list[tuple[machine.OrderRecord, machine.OrderRecord, machine.OrderEvidence]]", sink
+            ),
+        )
+
+
+def test_missing_order_observation_does_not_mint_query_evidence() -> None:
+    sink: list[tuple[machine.OrderRecord, machine.OrderRecord, machine.OrderEvidence]] = []
+    verdicts = recon.compare(local(orders=(orders.order(),)), read(), order_evidence=sink)
+    assert verdicts.order_updates == ()
+    assert sink == []
 
 
 def held(**changes: object) -> vm.VenuePosition:

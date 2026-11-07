@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from decimal import Decimal
 from threading import Event
 from typing import TYPE_CHECKING, cast
 
@@ -33,8 +34,10 @@ from trader.store.repos.base import Repository, RepositoryConflictError
 from trader.store.repos.models import PositionRow
 from trader.store.repos.recon_runtime import (
     NativeProtectionImage,
+    NativeQueryFillReception,
     NativeReconInventory,
     NativeReconRepository,
+    _query_reception_digest,
     decode_local_state,
     encode_local_state,
 )
@@ -45,7 +48,8 @@ from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeRea
 from trader.sys.venues.registry import RetainedAccountReader
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
-from trader_domain.exchange_models import OrderStatus
+from trader_domain.exchange_models import OrderStatus, Side
+from trader_domain.exec_ids import Ownership
 from trader_domain.exec_machine import EvidenceSource, OrderState, TradeAction, TradeCommandEvidence
 from trader_domain.exec_publication import (
     PreparedReconPublication,
@@ -61,6 +65,8 @@ from trader_domain.recon_model import (
 )
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import empty_ledger
+from trader_domain.venue_models import VenueFill as NativeVenueFillData
+from trader_domain.venue_models import VenueScope
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
@@ -1747,3 +1753,317 @@ def test_native_projection_capture_refuses_missing_actual_projection_without_con
             assert db_state(current) == before
         finally:
             source.close()
+
+
+@pytest.mark.parametrize("operation", ["capture", "snapshot"])
+def test_native_guard_census_refuses_missing_consumed_owner_instead_of_empty_work(
+    tmp_path: Path, operation: str
+) -> None:
+    """An actual observation-only Store is not an empty native Guard census."""
+    with machine_rig(tmp_path) as current:
+        source = NativeLocalStateSource(
+            current.risk.runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+        try:
+            assert source.local_state().orders == (current.initial,)
+            if operation == "capture":
+                with pytest.raises(NativeReconHeldError, match="RECON_ACTUAL_GUARD_OWNER_REQUIRED"):
+                    source._capture_guard_binding()
+            else:
+                with pytest.raises(
+                    NativeReconHeldError, match="RECON_ACTUAL_GUARD_CENSUS_UNAVAILABLE"
+                ):
+                    source._guard_work()
+            assert source._guard_binding is None
+            assert source.local_state().orders == (current.initial,)
+            assert db_state(current) == before
+            assert current.risk.durable.repository.financial_snapshot() == financial
+        finally:
+            source.close()
+
+
+@pytest.mark.parametrize("method", ["_capture_guard_binding", "_guard_work"])
+def test_native_guard_census_rejects_replaced_owner_method_before_callback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, method: str
+) -> None:
+    with machine_rig(tmp_path) as current:
+        source = NativeLocalStateSource(
+            current.risk.runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        invoked: list[None] = []
+
+        def donated_empty_census() -> tuple[()]:
+            invoked.append(None)
+            return ()
+
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(source, method, donated_empty_census)
+                with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_BINDING_CHANGED"):
+                    source.local_state()
+            assert invoked == []
+            assert source.local_state().orders == (current.initial,)
+            assert db_state(current) == before
+        finally:
+            source.close()
+
+
+def _early_query_reception_data(current: MachineRig) -> NativeQueryFillReception:
+    """Explicit untrusted fill DATA; no successful read/pass/financial act is issued."""
+    quantity = current.record.quantity
+    assert type(quantity) is Decimal
+    fill = NativeVenueFillData(
+        scope=current.record.scope,
+        key=current.record.instrument,
+        trade_id="early-reception-DATA",
+        order_id="early-reception-order-DATA",
+        client_id=current.record.client_id,
+        side=Side.BUY,
+        quantity=quantity,
+        price=Decimal(82760),
+        commission=None,
+        commission_asset=None,
+        realized_pnl=None,
+        event_time_ms=current.risk.runtime.clock.now_utc_ns() // 1_000_000,
+        ownership=Ownership.OWN,
+    )
+    return NativeQueryFillReception(
+        current.record.scope,
+        current.machine.boot_id,
+        current.risk.runtime.clock.monotonic_ns(),
+        "1" * 64,
+        (fill,),
+    )
+
+
+@pytest.mark.parametrize(
+    "fault", ["none", "future-time", "foreign-boot", "bool-time", "foreign-book", "partial"]
+)
+def test_native_early_query_metadata_keeps_original_time_without_later_pass_authority(
+    tmp_path: Path, fault: str
+) -> None:
+    """Native FULL metadata mechanics; DATA cannot create fills or an adopted account."""
+    with machine_rig(tmp_path) as current:
+        runtime, scope = current.risk.runtime, current.record.scope
+        owner = runtime.intents.owner
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        reception = _early_query_reception_data(current)
+        assert type(runtime.clock) is ManualClock
+        runtime.clock.advance_ns(1_000_000_000)
+        later_pass_start = runtime.clock.monotonic_ns()
+        assert reception.received_mono_ns < later_pass_start
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+        if fault == "future-time":
+            reception = replace(reception, received_mono_ns=later_pass_start + 1)
+        elif fault == "foreign-boot":
+            reception = replace(reception, boot_id="foreign-boot-DATA")
+        elif fault == "bool-time":
+            reception = replace(reception, received_mono_ns=True)
+        elif fault == "foreign-book":
+            reception = replace(
+                reception,
+                scope=VenueScope(
+                    book=RiskBook.PAPER, venue_id=scope.venue_id, segment=scope.segment
+                ),
+            )
+        batch: tuple[NativeQueryFillReception, ...] = (reception,)
+        if fault == "partial":
+            batch = (reception, replace(reception, received_mono_ns=later_pass_start + 1))
+        if fault != "none":
+            with pytest.raises(
+                RepositoryConflictError, match="RECON_NATIVE_QUERY_RECEPTION_CHANGED"
+            ):
+                repository._record_query_receptions_owned(scope.book, scope.venue_id, batch)
+            assert db_state(current) == before
+        else:
+            digest = repository._record_query_receptions_owned(scope.book, scope.venue_id, batch)
+            assert digest == _query_reception_digest(batch)
+            rows = owner.call(
+                lambda writer: tuple(
+                    (action, body)
+                    for action, body in AuditLog(writer, runtime.clock).rows_with_prefix(
+                        "reconciliation.native."
+                    )
+                    if action == "reconciliation.native.query-fill"
+                )
+            )
+            assert len(rows) == 1
+            assert rows[0][1]["received_mono_ns"] == reception.received_mono_ns
+            assert rows[0][1]["received_mono_ns"] != later_pass_start
+            assert rows[0][1]["boot_id"] == current.machine.boot_id
+            with pytest.raises(RepositoryConflictError, match="RECON_NATIVE_FILL_HISTORY_REQUIRED"):
+                repository._fill_observation_owned(
+                    current.record.key, current.risk.durable.repository._digest
+                )
+        assert current.risk.durable.repository.financial_snapshot() == financial
+
+
+def test_native_source_cancelled_quiesce_observer_does_not_claim_physical_close(
+    tmp_path: Path,
+) -> None:
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with machine_rig(directory) as current:
+        runtime = current.risk.runtime
+        writer = runtime.intents.owner
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        digest = current.risk.durable.repository._digest
+        entered, release, reading = Event(), Event(), Event()
+
+        def hold(_writer: WriterConnection) -> None:
+            entered.set()
+            release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+        def read() -> str:
+            reading.set()
+            source._native._inventory_owned(source._book, source._venue, digest)
+            return "native-read-complete"
+
+        async def scenario() -> None:
+            await source.start(settings)
+            jobs = source._owned_jobs
+            assert type(jobs) is RetainedJob
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                blocker = pool.submit(writer.call, hold)
+                closing: asyncio.Task[None] | None = None
+                try:
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    jobs.start(
+                        read,
+                        deadline_ns=runtime.clock.monotonic_ns()
+                        + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                    )
+                    assert await asyncio.to_thread(reading.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    closing = asyncio.create_task(source.quiesce())
+                    await asyncio.sleep(0)
+                    assert jobs._reaping is not None
+                    assert not closing.done()
+                    closing.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await closing
+                    assert not jobs.physical_reaped
+                    assert not source._closed
+                    with pytest.raises(
+                        NativeReconHeldError, match="RECON_NATIVE_SOURCE_REAP_REQUIRED"
+                    ):
+                        source.close()
+                finally:
+                    release.set()
+                    await asyncio.to_thread(blocker.result, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    await source.quiesce()
+
+                def actual_retirement() -> tuple[bool, bool, bool]:
+                    # Re-read all mutable state after the physical await.
+                    return jobs.physical_reaped, source._closed, jobs.pending
+
+                assert actual_retirement() == (True, True, False)
+
+        asyncio.run(scenario())
+        assert db_state(current) == before
+        assert writer.call(lambda handle: handle.query("SELECT 1")) == [(1,)]
+
+
+def test_native_quiesce_waits_for_pass_retirement_not_supervisor_lifetime(  # noqa: PLR0915 -- Retain actual pass cancellation, independent supervisor and physical pool retirement together.
+    tmp_path: Path,
+) -> None:
+    """Cancel an actual admitted pass while retaining its real supervising task."""
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with machine_rig(directory) as current:
+        runtime = current.risk.runtime
+        writer = runtime.intents.owner
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        profile = NativeImageChannelProfile(settings, runtime.clock)
+        opener = NativeReadOpener(runtime.clock, profile_source=profile, purpose="gate.read")
+        recon, account = _recon_binding_fixture(
+            current, settings, source, SboxGateReader(opener, runtime.clock)
+        )
+        source.bind_recon(recon, account, settings=settings)
+        entered, release = Event(), Event()
+        before = db_state(current)
+
+        def hold(_writer: WriterConnection) -> None:
+            entered.set()
+            release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+        async def scenario() -> None:
+            await source.start(settings)
+            pass_retired, supervisor_release = asyncio.Event(), asyncio.Event()
+
+            async def supervisor() -> None:
+                try:
+                    await recon.full("OWNED_PASS_RETIREMENT_CONTROL", execute=False)
+                except asyncio.CancelledError:
+                    pass_retired.set()
+                await supervisor_release.wait()
+
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                blocker = pool.submit(writer.call, hold)
+                task: asyncio.Task[None] | None = None
+                closing: asyncio.Task[None] | None = None
+                try:
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    task = asyncio.create_task(supervisor())
+                    await asyncio.sleep(0)
+                    assert recon._pass_task is task
+                    assert source._pass_observer is task
+                    retirement = source._pass_retirement
+                    assert retirement is not None
+                    assert not retirement.done()
+                    closing = asyncio.create_task(source.quiesce())
+                    await asyncio.sleep(0)
+                    assert not closing.done()
+                    task.cancel()
+                    await asyncio.wait_for(pass_retired.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    assert retirement.done()
+                    assert not task.done()
+                    release.set()
+                    await asyncio.to_thread(blocker.result, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    await closing
+                    assert not task.done()
+                    assert source._owned_jobs is not None
+                    assert source._owned_jobs.physical_reaped
+                    assert source._closed
+                finally:
+                    release.set()
+                    await asyncio.to_thread(blocker.result, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    if task is not None:
+                        if recon._pass_task is task:
+                            task.cancel()
+                        supervisor_release.set()
+                        await task
+                    await source.quiesce()
+                    await opener.close()
+                    await profile.close()
+
+        asyncio.run(scenario())
+        assert db_state(current) == before

@@ -234,7 +234,7 @@ def test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop
         with writer.transaction():
             audit = AuditLog(writer, native.clock)
             for index in range(20_000):
-                audit.append(
+                audit.append_pending(
                     "public.status.history", {"index": index}, AuditContext("unit.DATA", "status")
                 )
             return audit.verify().sequence

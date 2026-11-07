@@ -1071,3 +1071,86 @@ def test_native_local_source_refuses_replaced_store_data_callback_before_invocat
             assert current.risk.durable.repository.financial_snapshot() == financial
         finally:
             source.close()
+
+
+def test_native_local_source_constructor_keeps_loop_live_while_original_writer_is_held(
+    tmp_path: Path,
+) -> None:
+    """Construction observes public native metadata; actual reads still own the Writer."""
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        writer = runtime.core_writer
+        before = db_state(current)
+        entered, release = Event(), Event()
+
+        def hold(_writer: WriterConnection) -> None:
+            entered.set()
+            assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+        with ThreadPoolExecutor(max_workers=1) as blocker_pool:
+            blocker = blocker_pool.submit(writer.call, hold)
+            assert entered.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+            async def scenario() -> None:
+                source: NativeLocalStateSource | None = None
+                # The old synchronous Writer probe cannot run this callback
+                # until its constructor returns; a native wait would freeze it.
+                asyncio.get_running_loop().call_soon(release.set)
+                try:
+                    source = NativeLocalStateSource(
+                        runtime,
+                        current.risk.durable,
+                        current.machine,
+                        book=current.record.scope.book,
+                        venue_id=current.record.scope.venue_id,
+                    )
+                    assert blocker.running()
+                    assert not release.is_set()
+                    assert source._writer is writer
+                    assert source._jobs is None
+                    await asyncio.sleep(0)
+                    assert release.is_set()
+                finally:
+                    release.set()
+                    if source is not None:
+                        source.close()
+
+            try:
+                asyncio.run(scenario())
+            finally:
+                release.set()
+                blocker.result(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        assert db_state(current) == before
+        assert writer.call(lambda connection: connection.query("SELECT 1")) == [(1,)]
+
+
+def test_native_local_source_refuses_donated_native_writer_callback_before_invocation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Negative DATA mutation of a real owner cannot replace physical native Writer work."""
+    with machine_rig(tmp_path) as current:
+        source = NativeLocalStateSource(
+            current.risk.runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        calls: list[None] = []
+
+        def donated_data(*_args: object, **_kwargs: object) -> None:
+            calls.append(None)
+
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(source._writer, "call", donated_data)
+                with pytest.raises(
+                    NativeReconHeldError, match="RECON_NATIVE_REPOSITORY_OWNER_CHANGED"
+                ):
+                    source.local_state()
+                assert calls == []
+            assert source.local_state().orders == (current.initial,)
+            assert db_state(current) == before
+        finally:
+            source.close()

@@ -34,6 +34,7 @@ from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.recon_runtime import NativeProtectionImage, NativeReconRepository
 from trader.store.repos.reconciliation import ReconciliationRepository
 from trader.store.runtime import ExecutionStoreRuntime
+from trader.store.writer_thread import WriterThread
 from trader.sys.service.oms_runtime import AsyncOmsRuntime
 from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.retained_job import RetainedJob
@@ -99,6 +100,7 @@ _NATIVE_RECON_STORE_OPERATIONS = (
     NativeReconRepository._protection_snapshots_pending,
 )
 _OWNERSHIP_SNAPSHOT = IntentRepository.ownership_snapshot
+_NATIVE_WRITER_CALL = WriterThread.call
 
 
 _NATIVE_RECON_READ_METHODS = (
@@ -172,7 +174,10 @@ class NativeLocalStateSource:
         self._lock = RLock()
         self._time_lock = Lock()
         self._store, self._financial = store, financial
-        self._writer, self._clock = store.core_writer, store.clock
+        # Public native metadata custody, not a bounded Writer wait on the Core loop.
+        # The original native callbacks still verify FULL/file/lock ownership.
+        intents = store.intents
+        self._writer, self._clock = intents.owner, store.clock
         self._repository, self._financial_store = financial.repository, financial._store
         self._machine, self._book, self._venue = machine, book, venue_id
         self._boot_id = machine.boot_id
@@ -213,7 +218,7 @@ class NativeLocalStateSource:
         self._job_pool: ThreadPoolExecutor | None = None
         self._job_lock: asyncio.Lock | None = None
         self._last_now = -1
-        self._native = NativeReconRepository(store.intents, machine, timeout_ms=self._budget)
+        self._native = NativeReconRepository(intents, machine, timeout_ms=self._budget)
         self._check()
 
     def _check_all_desks(self) -> None:
@@ -248,7 +253,10 @@ class NativeLocalStateSource:
     def _check_native_repository(self) -> None:
         native = self._native
         if (
-            type(native) is not NativeReconRepository
+            type(self._writer) is not WriterThread
+            or self._writer.closed
+            or not native_method_matches(self._writer.call, self._writer, _NATIVE_WRITER_CALL)
+            or type(native) is not NativeReconRepository
             or native._owner is not self._writer
             or native._clock is not self._clock
             or native._schema is not self._writer.schema

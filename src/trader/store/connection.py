@@ -278,6 +278,12 @@ _AUDIT_SCHEMA_ACTIONS = frozenset(
         "SQLITE_REINDEX",
     )
 )
+# Authorizer actions of a statement that writes rows of the ``config`` table (trigger bodies
+# included: SQLite authorizes them while preparing the outer statement).
+_CONFIG_WRITE_ACTIONS = frozenset(
+    {sqlite3.SQLITE_INSERT, sqlite3.SQLITE_UPDATE, sqlite3.SQLITE_DELETE}
+)
+_CONFIG_TABLE = "config"
 
 
 class WriterConnection:
@@ -299,6 +305,9 @@ class WriterConnection:
         self._authorizer = authorizer
         self._in_transaction = False
         self._schema_epoch = 0
+        self._config_epoch = 0
+        self._config_prepared = False
+        self._config_statements: set[str] = set()
         self.audit_prefix_owner: object | None = None
         self._audit_observer: Callable[..., int] | None = None
 
@@ -311,6 +320,13 @@ class WriterConnection:
         source: str | None,
     ) -> int:
         decision = self._authorizer(action, arg1, arg2, dbname, source)
+        if (
+            decision == sqlite3.SQLITE_OK
+            and action in _CONFIG_WRITE_ACTIONS
+            and arg1 is not None
+            and arg1.casefold() == _CONFIG_TABLE
+        ):
+            self._config_prepared = True
         if decision == sqlite3.SQLITE_OK and (
             action in _AUDIT_SCHEMA_ACTIONS
             or (
@@ -339,6 +355,62 @@ class WriterConnection:
     @property
     def transaction_active(self) -> bool:
         return self._connection().in_transaction
+
+    @property
+    def config_write_epoch(self) -> int:
+        """Executions on THIS connection of a statement that writes the ``config`` table.
+
+        Never decreases (a rollback included). Diagnostic continuity, never permission.
+        """
+        return self._config_epoch
+
+    def _fold_stale_config_flag(self) -> None:
+        # A flag raised by an unwrapped path (a PRAGMA, BEGIN/COMMIT, checkpoint) counts once,
+        # conservatively, and is never charged to an unrelated SQL text.
+        if self._config_prepared:
+            self._config_prepared = False
+            self._config_epoch += 1
+
+    @contextmanager
+    def _config_execution(self, sql: str) -> Iterator[None]:
+        """Count every execution of a config-writing statement, cached ones included.
+
+        The authorizer runs only when a statement is prepared, and sqlite3 reuses a prepared
+        statement by its exact SQL text; so a text once classified as writing ``config`` counts
+        at every later execution too. Only a flag raised during THIS call classifies ``sql``;
+        a flag left by any other path counts once at entry and classifies nothing.
+        """
+        self._fold_stale_config_flag()
+        cached = sql in self._config_statements
+        try:
+            yield
+        finally:
+            prepared, self._config_prepared = self._config_prepared, False
+            if prepared:
+                self._config_statements.add(sql)
+            if cached or prepared:
+                self._config_epoch += 1
+
+    def configuration_mark(self) -> tuple[int, int, int, int]:
+        """(data_version, schema_version, audit_schema_epoch, config_write_epoch) of THIS
+        connection, read now on its owning thread. DATA only: no rows, values or approval.
+
+        ``PRAGMA data_version`` changes when another connection commits; this connection's own
+        commits leave it unchanged, so its config writes count in ``config_write_epoch``.
+
+        Raises:
+            StoreError: a PRAGMA answered no single native int (PRAGMA_MISMATCH).
+        """
+        conn = self._connection()
+        self._fold_stale_config_flag()
+        data_version = _scalar(conn, "data_version")
+        schema_version = _scalar(conn, "schema_version")
+        if type(data_version) is not int or type(schema_version) is not int:
+            raise StoreError(
+                StoreRefusal.PRAGMA_MISMATCH,
+                f"{self._settings.path}: data_version/schema_version is not a native int",
+            )
+        return (data_version, schema_version, self._schema_epoch, self._config_epoch)
 
     @classmethod
     def open(
@@ -423,7 +495,7 @@ class WriterConnection:
         Raises:
             StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
         """
-        with _writer_refusals(sql):
+        with self._config_execution(sql), _writer_refusals(sql):
             cursor = self._connection().execute(sql, params)
         try:
             return [tuple(row) for row in cursor.fetchall()]
@@ -436,7 +508,7 @@ class WriterConnection:
         Raises:
             StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
         """
-        with _writer_refusals(sql):
+        with self._config_execution(sql), _writer_refusals(sql):
             cursor = self._connection().execute(sql, params)
         try:
             return WriteResult(rowcount=cursor.rowcount, lastrowid=cursor.lastrowid)
@@ -445,7 +517,7 @@ class WriterConnection:
 
     def executemany(self, sql: str, seq_of_params: Sequence[Params]) -> int:
         """Run one write statement for every parameter set; returns the total rowcount."""
-        with _writer_refusals(sql):
+        with self._config_execution(sql), _writer_refusals(sql):
             cursor = self._connection().executemany(sql, seq_of_params)
         try:
             return cursor.rowcount

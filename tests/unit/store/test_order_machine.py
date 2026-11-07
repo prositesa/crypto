@@ -164,7 +164,7 @@ def machine_rig(tmp_path: Path) -> Iterator[MachineRig]:
         machine = OrderMachineRepository(
             journal.owner,
             boot_id=actual_boot,
-            timeout_ms=500,
+            timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
             settle_window_ns=SETTLE_NS,
         )
         # Explicit original-engine test DATA bounds, not a registered timing producer.
@@ -485,3 +485,110 @@ def test_native_postcommit_observer_refuses_the_actual_open_sqlite_transaction(
         assert current.machine._gate_slot.empty()
         assert current.machine._sign is None
         assert not current.risk.runtime.journal.handed(current.record.key)
+
+
+def _predispatch_context_codec_data() -> tuple[DispatchRecord, dict[str, object]]:
+    """Public closed DATA only; hashes/boot labels are not native read custody."""
+    from tests.unit.execution.test_venue_models import position  # noqa: PLC0415
+
+    record = make_record()
+    original = position()
+    assert (original.scope, original.key, original.family) == (
+        record.scope,
+        record.instrument,
+        record.family,
+    )
+    value: dict[str, object] = {
+        "format": "trader.native-dispatch-read-context.v1",
+        "dispatch_key": key_text(record.key),
+        "request_sha256": record.request_hash,
+        "boot_id": record.tx2_boot_id,
+        "position_json": module._model_origin_json(original),
+        "fills_cursor": "1700000000000",
+        "fills_until_ms": 1700000000010,
+        "pre_fill_ids": ["fixture-trade-1", "fixture-trade-2"],
+        "position_received_mono_ns": 10,
+        "fills_received_mono_ns": 20,
+        "position_result_sha256": "a" * 64,
+        "fills_result_sha256": "b" * 64,
+    }
+    return record, value
+
+
+def test_closed_predispatch_context_codec_retains_exact_original_position_and_cursor_data() -> None:
+    record, value = _predispatch_context_codec_data()
+    raw = canonical_json(value)
+    actual, cursor = module._validated_dispatch_read_context(raw, record)
+    assert module._model_origin_json(actual) == value["position_json"]
+    assert cursor == value["fills_cursor"]
+    assert canonical_json(value) == raw
+    assert set(value) == {
+        "format",
+        "dispatch_key",
+        "request_sha256",
+        "boot_id",
+        "position_json",
+        "fills_cursor",
+        "fills_until_ms",
+        "pre_fill_ids",
+        "position_received_mono_ns",
+        "fills_received_mono_ns",
+        "position_result_sha256",
+        "fills_result_sha256",
+    }
+
+
+@pytest.mark.parametrize(
+    ("field", "replacement"),
+    [
+        ("format", "trader.native-dispatch-read-context.v2"),
+        ("dispatch_key", "foreign"),
+        ("request_sha256", "c" * 64),
+        ("boot_id", "foreign-boot"),
+        ("fills_cursor", "01700000000000"),
+        ("fills_cursor", True),
+        ("fills_until_ms", True),
+        ("fills_until_ms", 1),
+        ("position_received_mono_ns", True),
+        ("fills_received_mono_ns", 9),
+        ("pre_fill_ids", ["fixture-trade-1", "fixture-trade-1"]),
+        ("pre_fill_ids", ["fixture-trade-2", "fixture-trade-1"]),
+        ("position_result_sha256", "A" * 64),
+        ("fills_result_sha256", None),
+    ],
+)
+def test_closed_predispatch_context_codec_refuses_foreign_or_noncanonical_field(
+    field: str,
+    replacement: object,
+) -> None:
+    record, value = _predispatch_context_codec_data()
+    # Qualify the currently valid baseline before changing exactly one field.
+    module._validated_dispatch_read_context(canonical_json(value), record)
+    value[field] = replacement
+    with pytest.raises(OrderMachineError, match="READ_CONTEXT"):
+        module._validated_dispatch_read_context(canonical_json(value), record)
+
+
+@pytest.mark.parametrize("change", ["extra", "missing", "noncanonical", "foreign-position"])
+def test_closed_predispatch_context_refuses_shape_or_position_binding(change: str) -> None:
+    from trader_domain.canonical_json import loads_strict  # noqa: PLC0415
+
+    record, value = _predispatch_context_codec_data()
+    module._validated_dispatch_read_context(canonical_json(value), record)
+    if change == "extra":
+        value["ready"] = True
+    elif change == "missing":
+        del value["fills_result_sha256"]
+    elif change == "foreign-position":
+        assert type(value["position_json"]) is str
+        position = loads_strict(value["position_json"].encode("ascii"))
+        assert isinstance(position, dict)
+        scope = position["scope"]
+        assert isinstance(scope, dict)
+        scope["book"] = "PAPER"
+        value["position_json"] = canonical_json(position)
+    raw = canonical_json(value)
+    if change == "noncanonical":
+        raw += " "
+    with pytest.raises(OrderMachineError, match="READ_CONTEXT"):
+        module._validated_dispatch_read_context(raw, record)

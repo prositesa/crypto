@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from threading import get_ident
 from typing import TYPE_CHECKING, Final, cast
 
@@ -168,6 +168,7 @@ class NativeOrderRecords:
         self._plans: object | None = None
         self._actors: dict[ExecEngine, _RecordsActor] = {}
         self._recovery_task: asyncio.Task[object] | None = None
+        self._pending_read_context: object | None = None
         self._check_face()
 
     def _check_face(self, actor: _RecordsActor | None = None) -> None:
@@ -477,6 +478,8 @@ class NativeOrderRecords:
 
     def commit(self, admitted: AdmittedEntry, record: DispatchRecord) -> RiskCode | None:
         self._check()
+        if self._pending_read_context is not None:
+            raise ValueError("ORDER_RECORDS_READ_CONTEXT_STILL_OWNED")
         actor = self._task_actor()
         engine, runtime = actor.engine, self._runtime
         if (
@@ -503,7 +506,7 @@ class NativeOrderRecords:
             pre_dispatch_position=None,
             state=OrderState.CREATED,
         )
-        from trader.sys.service.runtime_inputs import NativeMarketPlans  # noqa: PLC0415 -- Exact actual native producer, never a callback-shaped DTO.
+        from trader.sys.service.runtime_inputs import NativeMarketPlans, _NativeDispatchReads  # noqa: PLC0415 -- Exact actual native producer, never a callback-shaped DTO.
 
         plans = actor.plans
         if type(plans) is not NativeMarketPlans:
@@ -512,6 +515,7 @@ class NativeOrderRecords:
         for operation, original in (
             (plans.retain_dispatch, NativeMarketPlans.retain_dispatch),
             (plans.take_dispatch_origin, NativeMarketPlans.take_dispatch_origin),
+            (plans.take_dispatch_read_context, NativeMarketPlans.take_dispatch_read_context),
         ):
             if not native_method_matches(operation, plans, original):
                 raise ValueError("ORDER_RECORDS_ORIGINAL_PLAN_PRODUCER_REQUIRED")
@@ -519,21 +523,43 @@ class NativeOrderRecords:
         if approval is None:
             raise ValueError("ORDER_RECORDS_PLAN_APPROVAL_REQUIRED")
         # Consume on the original Engine task, before the complete native TX1 worker.
-        origin = plans.take_dispatch_origin(engine, approval, record)
-        staged = self._machine._stage_plan_origin(
-            self._token, admitted._prepared, record, seed, origin
+        context = plans.take_dispatch_read_context(engine, approval, record)
+        if (
+            type(context) is not _NativeDispatchReads
+            or context.owner is not plans
+            or context.task is not asyncio.current_task()
+        ):
+            raise ValueError("ORDER_RECORDS_REGISTERED_READ_CONTEXT_REQUIRED")
+        seed = replace(
+            seed, fills_cursor=str(context.cursor), pre_dispatch_position=context.position
         )
+        origin = plans.take_dispatch_origin(engine, approval, record)
+        self._pending_read_context = context
+        try:
+            staged = self._machine._stage_plan_origin(
+                self._token,
+                admitted._prepared,
+                record,
+                seed,
+                origin,
+                retained_read_context=context,
+            )
+        except BaseException:
+            self._pending_read_context = None
+            raise
         try:
             result = admitted.commit_order(record, seed)
         except BaseException as primary:
             try:
                 self._machine._retire_plan_origin(staged)
+                self._pending_read_context = None
             except BaseException as cleanup:  # noqa: BLE001 -- Preserve primary failure and separate owned retirement uncertainty.
                 raise BaseExceptionGroup(
                     "native plan completion and retirement failed", [primary, cleanup]
                 ) from None
             raise
         self._machine._retire_plan_origin(staged)
+        self._pending_read_context = None
         return result
 
     async def claim_sent_async(self, record: DispatchRecord, *, deadline_ns: int) -> bool:

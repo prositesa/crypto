@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
 from decimal import Context, Decimal, localcontext
+from hashlib import sha256
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 from weakref import WeakKeyDictionary, WeakSet
@@ -23,7 +24,7 @@ from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.adapters.binance.trade_face import BinanceTradeFace
 from trader.adapters.bybit.trade_face import BybitTradeFace
 from trader.adapters.okx.trade_face import OkxTradeFace
-from trader.admin.ctl.clock_service import DurableBinanceClockBundle
+from trader.admin.ctl.clock_service import DurableBinanceClockBundle, _OwnedExchangeTime
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.admin.ctl.virtual_account import policy_terms_from_settings, risk_release_sha256
 from trader.config.keys import (
@@ -51,6 +52,7 @@ from trader.risk.inputs import (
     VenueSources,
     read_guard,
 )
+from trader.store.journal_db import key_text
 from trader.store.repos.execution import IntentRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.power.boot import read_boot_id
@@ -68,8 +70,8 @@ from trader.sys.service.sbox_channel import (
     NativeReadOpener,
 )
 from trader.sys.service.trade_wiring import StoreOccupiedInstruments
-from trader.sys.venues.registry import VenueRegistry
-from trader.sys.venues.start import ReconStartLane, VenueStart
+from trader.sys.venues.registry import RegistryPhase, VenueRegistry
+from trader.sys.venues.start import ReconStartLane, VenueStart, VenueStartPorts
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS, Clock
 from trader_domain.exchange_models import (
@@ -106,6 +108,7 @@ from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
 from trader_domain.venue_models import (
     OrderRequest,
     VenueAlgo,
+    VenueFill,
     VenueOrder,
     VenuePosition,
     VenueResult,
@@ -119,10 +122,13 @@ if TYPE_CHECKING:
     from trader.adapters.base.gate_face import GateFaceCore
     from trader.marketdata.session import MarketHub
     from trader.risk.inputs import LiveAuthorizationSource
+    from trader.store.writer_thread import WriterThread
+    from trader.sys.venues.registry import VenueFinisher
     from trader_domain.contract_family import ContractVenue
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.risk_inputs import GlobalQuality, OperatingFacts
     from trader_domain.venue_ports import VenueWrites
+    from trader_domain.venues import InstrumentKey
 
 
 class RuntimeInputsUnavailableError(RuntimeError):
@@ -151,6 +157,7 @@ class _NativePlanned:
     approval_json: str
     spec_json: str
     facts_json: str
+    read_context: _NativeDispatchReads
 
 
 @dataclass(frozen=True, slots=True)
@@ -159,6 +166,63 @@ class _NativeDispatchOrigin:
     record: DispatchRecord
     approval_json: str
     payload: bytes
+    read_context: _NativeDispatchReads
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeDispatchReads:
+    """Registered original completed reads, not a deserialized approval."""
+
+    owner: NativeMarketPlans
+    task: asyncio.Task[object]
+    reader: BinanceReconReads
+    key: InstrumentKey
+    position: VenuePosition
+    positions: VenueResult[tuple[VenuePosition, ...]]
+    fills: VenueResult[tuple[VenueFill, ...]]
+    cursor: int
+    until: int
+    position_mono: int
+    fills_mono: int
+    deadline: int
+    boot_id: str
+    positions_sha: str
+    fills_sha: str
+
+    def document(self, record: DispatchRecord) -> str:
+        self.owner._check_dispatch_reads(self)
+        if (record.scope, record.instrument, record.tx2_boot_id) != (
+            self.position.scope,
+            self.key,
+            self.boot_id,
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_DISPATCH_READ_RECORD_CHANGED")
+        return canonical_bytes(
+            {
+                "format": "trader.native-dispatch-read-context.v1",
+                "dispatch_key": key_text(record.key),
+                "request_sha256": record.request_hash,
+                "boot_id": self.boot_id,
+                "position_json": _origin_json(VenuePosition, self.position),
+                "fills_cursor": str(self.cursor),
+                "fills_until_ms": self.until,
+                "pre_fill_ids": sorted(row.trade_id for row in self.fills.snapshot or ()),
+                "position_received_mono_ns": self.position_mono,
+                "fills_received_mono_ns": self.fills_mono,
+                "position_result_sha256": self.positions_sha,
+                "fills_result_sha256": self.fills_sha,
+            }
+        ).decode("ascii")
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _RegisteredDispatchReads:
+    context: _NativeDispatchReads
+    seal: str
+    positions: VenueResult[tuple[VenuePosition, ...]]
+    fills: VenueResult[tuple[VenueFill, ...]]
+    position_snapshot: tuple[VenuePosition, ...]
+    fills_snapshot: tuple[VenueFill, ...]
 
 
 def _origin_json[T](model: type[T], value: T) -> str:
@@ -170,6 +234,12 @@ def _origin_json[T](model: type[T], value: T) -> str:
 _INTAKE_LATEST = IntentIntake.latest
 _RISK_EVALUATE = RiskEngine.evaluate
 _RISK_RECHECK = RiskEngine.recheck
+_DISPATCH_POSITIONS = BinanceReconReads.positions
+_DISPATCH_FILLS = BinanceReconReads.fills_since
+_DISPATCH_POSITION_FACTS = BinanceReconReads.position_facts
+_DISPATCH_TIME_SAMPLE = _OwnedExchangeTime.signing_timestamp_ms
+_DISPATCH_TIME_ESTIMATE = _OwnedExchangeTime.estimate
+_DISPATCH_STORE_CURRENT = ExecutionStoreRuntime._generation_current
 
 
 class NativeMarketPlans(PlanInputs):
@@ -191,6 +261,7 @@ class NativeMarketPlans(PlanInputs):
         capabilities: NativeBinanceCapabilities,
         guards: GuardSources,
         terms: PolicyTerms,
+        projection: NativeBinanceProjection | None = None,
     ) -> None:
         if (
             type(source) is not BinanceMarketSource
@@ -219,6 +290,35 @@ class NativeMarketPlans(PlanInputs):
         self._corrected = RepositoryClock(bundle.repository)
         self._instruments = OwnedInstruments(bundle.repository.market_source())
         self._last_mono = -1
+        self._projection = projection
+        self._dispatch_store = (
+            projection._store if type(projection) is NativeBinanceProjection else None
+        )
+        self._dispatch_owner: WriterThread | None = None
+        self._dispatch_generation: object | None = None
+        store = self._dispatch_store
+        if store is not None:
+            if type(store) is not ExecutionStoreRuntime:
+                raise TypeError("NATIVE_DISPATCH_STORE_OWNER_REQUIRED")
+            # This original short lock protects lifetime fields only. Actual
+            # SQL custody stays at the original Writer/FULL publication boundary.
+            with store._lifetime:
+                owner, generation = store._core, store._generation
+                if (
+                    owner is None
+                    or generation is None
+                    or owner is not bundle.financial._store.owner
+                    or owner.closed
+                    or not _DISPATCH_STORE_CURRENT(store, owner, generation, self._clock)
+                ):
+                    raise TypeError("NATIVE_DISPATCH_STORE_OWNER_REQUIRED")
+                self._dispatch_owner, self._dispatch_generation = owner, generation
+        exchange_time = bundle.exchange_time
+        if type(exchange_time) is not _OwnedExchangeTime:
+            raise TypeError("NATIVE_DISPATCH_CLOCK_OWNER_REQUIRED")
+        self._exchange_time = exchange_time
+        self._clock_owner = bundle.repository.clock_source()
+        self._dispatch_reads: dict[asyncio.Task[object], _RegisteredDispatchReads] = {}
         # Only the actual callback Task can hand its own result to the native
         # TX1 consumer. Weak keys discard abandoned DATA with the caller; these
         # records own no writer job, key, descriptor or physical cleanup debt.
@@ -226,6 +326,199 @@ class NativeMarketPlans(PlanInputs):
         self._origins: WeakKeyDictionary[asyncio.Task[object], _NativeDispatchOrigin] = (
             WeakKeyDictionary()
         )
+
+    def _private_dispatch_reader(self) -> BinanceReconReads:
+        projection = self._projection
+        if type(projection) is not NativeBinanceProjection:
+            raise RuntimeInputsUnavailableError("NATIVE_DISPATCH_READ_OWNER_REQUIRED")
+        owner, generation = self._dispatch_owner, self._dispatch_generation
+        if (
+            type(projection._store) is not ExecutionStoreRuntime
+            or projection._store is not self._dispatch_store
+            or projection._financial is not self._bundle.financial
+            or owner is None
+            or generation is None
+            or owner is not self._bundle.financial._store.owner
+            or owner.closed
+            or not _DISPATCH_STORE_CURRENT(projection._store, owner, generation, self._clock)
+            or projection._clock is not self._clock
+            or projection._settings is not self._settings
+            or projection._book is not self._scope.book
+            or self._bundle.exchange_time is not self._exchange_time
+            or self._bundle.repository.clock_source() is not self._clock_owner
+            or self._exchange_time._owner is not self._clock_owner
+            or self._exchange_time._clock is not self._clock
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_DISPATCH_READ_GRAPH_CHANGED")
+        candidate = projection._reads.get(self._scope.segment)
+        if candidate is None:
+            raise RuntimeInputsUnavailableError("NATIVE_DISPATCH_READ_SCOPE_REQUIRED")
+        reader: BinanceReconReads = candidate
+        if type(reader) is not BinanceReconReads or reader.scope != self._scope:
+            raise RuntimeInputsUnavailableError("NATIVE_DISPATCH_READ_SCOPE_REQUIRED")
+        projection._check_reader(reader)
+        for name, original in (
+            ("positions", _DISPATCH_POSITIONS),
+            ("position_facts", _DISPATCH_POSITION_FACTS),
+            ("fills_since", _DISPATCH_FILLS),
+        ):
+            operation = getattr(reader, name)
+            if (
+                getattr(operation, "__self__", None) is not reader
+                or getattr(operation, "__func__", None) is not original
+            ):
+                raise RuntimeInputsUnavailableError("NATIVE_DISPATCH_ORIGINAL_READ_REQUIRED")
+        for clock_name, clock_original in (
+            ("signing_timestamp_ms", _DISPATCH_TIME_SAMPLE),
+            ("estimate", _DISPATCH_TIME_ESTIMATE),
+        ):
+            clock_operation = getattr(self._exchange_time, clock_name)
+            if (
+                getattr(clock_operation, "__self__", None) is not self._exchange_time
+                or getattr(clock_operation, "__func__", None) is not clock_original
+            ):
+                raise RuntimeInputsUnavailableError("NATIVE_DISPATCH_ORIGINAL_CLOCK_REQUIRED")
+        if not self._exchange_time.estimate().usable_for_signing:
+            raise RuntimeInputsUnavailableError("NATIVE_DISPATCH_CLOCK_UNAVAILABLE")
+        return reader
+
+    async def _capture_dispatch_reads(
+        self, key: InstrumentKey, task: asyncio.Task[object], deadline_ns: int
+    ) -> _NativeDispatchReads | None:
+        reader = self._private_dispatch_reader()
+        before = self._clock.monotonic_ns()
+        boot = read_boot_id()
+        lower = self._exchange_time.signing_timestamp_ms()
+        if type(lower) is not int or lower < 0 or before >= deadline_ns:
+            return None
+        positions = await reader.positions(key, deadline_ns=deadline_ns)
+        # Consume only THIS exact result, synchronously before any next await.
+        original = reader.position_facts(positions)
+        position_mono = self._clock.monotonic_ns()
+        if self._private_dispatch_reader() is not reader:
+            raise RuntimeInputsUnavailableError("NATIVE_DISPATCH_READ_OWNER_CHANGED")
+        if (
+            original is None
+            or not positions.outcome.data_trustworthy
+            or positions.snapshot is None
+            or len(positions.snapshot) != 1
+            or len(original) != 1
+            or not before <= position_mono < deadline_ns
+        ):
+            return None
+        position = positions.snapshot[0]
+        if (position.scope, position.key) != (self._scope, key):
+            return None
+        upper = self._exchange_time.signing_timestamp_ms()
+        if type(upper) is not int or upper < lower:
+            return None
+        fills = await reader.fills_since(key, lower, until_ms=upper, deadline_ns=deadline_ns)
+        fills_mono = self._clock.monotonic_ns()
+        if self._private_dispatch_reader() is not reader or read_boot_id() != boot:
+            raise RuntimeInputsUnavailableError("NATIVE_DISPATCH_READ_OWNER_CHANGED")
+        if (
+            not fills.outcome.data_trustworthy
+            or fills.snapshot is None
+            or not position_mono <= fills_mono < deadline_ns
+            or asyncio.current_task() is not task
+            or any((row.scope, row.key) != (self._scope, key) for row in fills.snapshot)
+            or len({row.trade_id for row in fills.snapshot}) != len(fills.snapshot)
+        ):
+            return None
+        captured = _NativeDispatchReads(
+            self,
+            task,
+            reader,
+            key,
+            position,
+            positions,
+            fills,
+            lower,
+            upper,
+            position_mono,
+            fills_mono,
+            deadline_ns,
+            boot,
+            sha256(
+                TypeAdapter(VenueResult[tuple[VenuePosition, ...]]).dump_json(
+                    positions, warnings="error"
+                )
+            ).hexdigest(),
+            sha256(
+                TypeAdapter(VenueResult[tuple[VenueFill, ...]]).dump_json(fills, warnings="error")
+            ).hexdigest(),
+        )
+        self._dispatch_reads[task] = _RegisteredDispatchReads(
+            captured,
+            self._dispatch_read_seal(captured),
+            positions,
+            fills,
+            positions.snapshot,
+            fills.snapshot,
+        )
+        task.add_done_callback(self._retire_dispatch_task)
+        return captured
+
+    def _retire_dispatch_task(self, task: asyncio.Task[object]) -> None:
+        # Completed reads own no socket; a consumed context is already retained
+        # by the exact machine-owned original plan stage through physical TX1.
+        self._dispatch_reads.pop(task, None)
+        self._planned.pop(task, None)
+        self._origins.pop(task, None)
+
+    def _check_dispatch_reads(self, value: _NativeDispatchReads) -> None:
+        if type(value) is not _NativeDispatchReads:
+            raise RuntimeInputsUnavailableError("NATIVE_DISPATCH_REGISTERED_READ_CONTEXT_REQUIRED")
+        registered = self._dispatch_reads.get(value.task)
+        if (
+            type(value) is not _NativeDispatchReads
+            or value.owner is not self
+            or asyncio.current_task() is not value.task
+            or registered is None
+            or registered.context is not value
+            or registered.seal != self._dispatch_read_seal(value)
+            or registered.positions is not value.positions
+            or registered.fills is not value.fills
+            or value.positions.snapshot is not registered.position_snapshot
+            or value.fills.snapshot is not registered.fills_snapshot
+            or value.position is not registered.position_snapshot[0]
+            or self._private_dispatch_reader() is not value.reader
+            or not value.fills_mono <= self._clock.monotonic_ns() < value.deadline
+            or read_boot_id() != value.boot_id
+            or sha256(
+                TypeAdapter(VenueResult[tuple[VenuePosition, ...]]).dump_json(
+                    value.positions, warnings="error"
+                )
+            ).hexdigest()
+            != value.positions_sha
+            or sha256(
+                TypeAdapter(VenueResult[tuple[VenueFill, ...]]).dump_json(
+                    value.fills, warnings="error"
+                )
+            ).hexdigest()
+            != value.fills_sha
+            or value.positions.snapshot != (value.position,)
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_DISPATCH_REGISTERED_READ_CONTEXT_REQUIRED")
+
+    @staticmethod
+    def _dispatch_read_seal(value: _NativeDispatchReads) -> str:
+        return sha256(
+            canonical_bytes(
+                {
+                    "key": {"segment": value.key.segment.value, "symbol": value.key.symbol},
+                    "position": _origin_json(VenuePosition, value.position),
+                    "cursor": value.cursor,
+                    "until": value.until,
+                    "position_mono": value.position_mono,
+                    "fills_mono": value.fills_mono,
+                    "deadline": value.deadline,
+                    "boot": value.boot_id,
+                    "position_result_sha256": value.positions_sha,
+                    "fills_result_sha256": value.fills_sha,
+                }
+            )
+        ).hexdigest()
 
     def _held_result(self, approved: ApprovedOrderIntent) -> IntakeResult | None:
         if (
@@ -266,6 +559,7 @@ class NativeMarketPlans(PlanInputs):
             raise RuntimeInputsUnavailableError("NATIVE_PLAN_TASK_REQUIRED")
         self._planned.pop(task, None)
         self._origins.pop(task, None)
+        self._dispatch_reads.pop(task, None)
         approved.verify()
         record = self._intake._records.get(approved.intent_id)
         held = self._held_result(approved)
@@ -286,6 +580,19 @@ class NativeMarketPlans(PlanInputs):
         if (
             capabilities is None
             or observed < before
+            or observed >= deadline_ns
+            or self._intake._records.get(approved.intent_id) is not record
+            or self._held_result(approved) is not held
+        ):
+            return None
+        self._last_mono = observed
+        captured = await self._capture_dispatch_reads(approved.key, task, deadline_ns)
+        self._capabilities._check_graph()
+        observed = self._clock.monotonic_ns()
+        if (
+            captured is None
+            or captured.position.family is not approved.family
+            or observed < self._last_mono
             or observed >= deadline_ns
             or self._intake._records.get(approved.intent_id) is not record
             or self._held_result(approved) is not held
@@ -372,6 +679,7 @@ class NativeMarketPlans(PlanInputs):
             _origin_json(ApprovedOrderIntent, approved),
             _origin_json(InstrumentRiskSpec, spec),
             _origin_json(PlanFacts, facts),
+            captured,
         )
         return spec, facts
 
@@ -432,15 +740,35 @@ class NativeMarketPlans(PlanInputs):
         approved.verify()
         payload = canonical_bytes(
             {
-                "format": "trader.native-plan-origin.v1",
+                "format": "trader.native-plan-origin.v2",
                 "approval_json": planned.approval_json,
                 "spec_json": planned.spec_json,
                 "facts_json": planned.facts_json,
                 "request_json": _origin_json(OrderRequest, request),
                 "record_json": canonical_bytes(record.body()).decode("ascii"),
+                "read_context_json": planned.read_context.document(record),
             }
         )
-        self._origins[task] = _NativeDispatchOrigin(engine, record, planned.approval_json, payload)
+        self._origins[task] = _NativeDispatchOrigin(
+            engine, record, planned.approval_json, payload, planned.read_context
+        )
+
+    def take_dispatch_read_context(
+        self, engine: ExecEngine, admitted_approval: ApprovedOrderIntent, record: DispatchRecord
+    ) -> _NativeDispatchReads:
+        self._origin_engine(engine)
+        task = asyncio.current_task()
+        origin = None if task is None else self._origins.get(task)
+        admitted_approval.verify()
+        if (
+            origin is None
+            or origin.engine is not engine
+            or origin.record is not record
+            or origin.approval_json != _origin_json(ApprovedOrderIntent, admitted_approval)
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_PLAN_DISPATCH_ORIGIN_REFUSED")
+        self._check_dispatch_reads(origin.read_context)
+        return origin.read_context
 
     def take_dispatch_origin(
         self,
@@ -461,6 +789,8 @@ class NativeMarketPlans(PlanInputs):
             or origin.approval_json != _origin_json(ApprovedOrderIntent, admitted_approval)
         ):
             raise RuntimeInputsUnavailableError("NATIVE_PLAN_DISPATCH_ORIGIN_REFUSED")
+        self._check_dispatch_reads(origin.read_context)
+        self._dispatch_reads.pop(task)
         return origin.payload
 
 
@@ -983,7 +1313,7 @@ class RuntimeInputs:
     result; it cannot replace missing inputs with an empty/healthy account.
     """
 
-    def __init__(  # noqa: PLR0913 -- Explicit service-owned read/registry/Guard collaborators.
+    def __init__(  # noqa: C901, PLR0913 -- Explicit native owner and staged/finalized lifetime checks remain together.
         self,
         settings: Settings,
         store: ExecutionStoreRuntime,
@@ -999,6 +1329,8 @@ class RuntimeInputs:
         operating: OperatingReader | None = None,
         authorization: LiveAuthorizationSource | None = None,
         startup: VenueStart | None = None,
+        staged_finishers: Mapping[VenueId, VenueFinisher] | None = None,
+        startup_ports: VenueStartPorts | None = None,
     ) -> None:
         if (
             type(settings) is not Settings
@@ -1052,6 +1384,21 @@ class RuntimeInputs:
             or startup._ports.clock is not store.clock
         ):
             raise ValueError("NATIVE_REGISTRY_STARTUP_OWNER_CHANGED")
+        if (staged_finishers is not None or startup_ports is not None) and (
+            registry is None
+            or registry.phase is not RegistryPhase.STAGED
+            or startup is not None
+            or staged_finishers is None
+            or type(startup_ports) is not VenueStartPorts
+            or startup_ports.clock is not store.clock
+            or set(staged_finishers) != set(registry.venues)
+            or any(not callable(finisher) for finisher in staged_finishers.values())
+        ):
+            raise ValueError("NATIVE_STAGED_STARTUP_BINDING_REQUIRED")
+        self._finishers = (
+            None if staged_finishers is None else MappingProxyType(dict(staged_finishers))
+        )
+        self._startup_ports = startup_ports
         self._startup = startup
         self._venues = MappingProxyType(dict(venues or {}))
         for venue, ports in self._venues.items():
@@ -1117,12 +1464,14 @@ class RuntimeInputs:
         self._projections[book] = source
         return source
 
-    def execution_inputs(  # noqa: C901, PLR0912 -- Distinct actual owner/face/registry refusals remain explicit.
+    def execution_inputs(  # noqa: C901, PLR0912, PLR0915 -- One finite native actor graph; preserve original owner checks together.
         self,
         *,
         scope: VenueScope | None = None,
         writes: VenueWrites | None = None,
         capabilities: NativeBinanceCapabilities | None = None,
+        scopes: tuple[tuple[VenueScope, VenueWrites, NativeBinanceCapabilities | None], ...]
+        | None = None,
     ) -> ExecutionInputs:
         """Construct the real per-scope ports in the existing native startup worker.
 
@@ -1132,102 +1481,160 @@ class RuntimeInputs:
         if self._closed:
             raise RuntimeInputsUnavailableError("RUNTIME_INPUT_OWNER_CLOSED")
         registry, startup = self.registry, self._startup
-        if registry is None or not self._venues or type(startup) is not VenueStart:
+        staged = (
+            type(registry) is VenueRegistry
+            and registry.phase is RegistryPhase.STAGED
+            and self._finishers is not None
+            and type(self._startup_ports) is VenueStartPorts
+        )
+        if registry is None or not self._venues or (not staged and type(startup) is not VenueStart):
             raise RuntimeInputsPendingError("NATIVE_ACCOUNT_READ_GUARD_REGISTRY_BINDINGS_REQUIRED")
-        if startup._registry is not registry or startup._ports.clock is not self.store.clock:
+        if startup is not None and (
+            startup._registry is not registry or startup._ports.clock is not self.store.clock
+        ):
             raise RuntimeInputsUnavailableError("NATIVE_REGISTRY_STARTUP_OWNER_CHANGED")
-        if scope is not None and type(scope) is not VenueScope:
-            raise TypeError("NATIVE_EXECUTION_SCOPE_REQUIRED")
-        if scope is None or writes is None:
-            raise RuntimeInputsPendingError("NATIVE_PER_LANE_EXECUTION_BINDING_REQUIRED")
-        if (
-            scope.book is not RiskBook.LIVE
-            or writes.scope != scope
-            or not registry.is_connected(scope.venue_id)
-        ):
-            raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_SCOPE_CHANGED")
-        metadata = self.registry_metadata.get(scope.venue_id)
-        if metadata is None or type(metadata.source) is not NativeImageRegistry:
-            raise RuntimeInputsUnavailableError("NATIVE_INSTALLED_REGISTRY_REQUIRED")
-        face: BinanceTradeFace | GateFaceCore
-        if type(writes) is BinanceTradeFace:
-            face = writes
-        elif type(writes) is BybitTradeFace or type(writes) is OkxTradeFace:
-            face = writes._core
+        scope_fields = 3
+        selected: tuple[tuple[VenueScope, VenueWrites, NativeBinanceCapabilities | None], ...]
+        if scopes is None:
+            if scope is None or writes is None:
+                raise RuntimeInputsPendingError("NATIVE_PER_LANE_EXECUTION_BINDING_REQUIRED")
+            selected = ((scope, writes, capabilities),)
         else:
-            raise RuntimeInputsUnavailableError("NATIVE_ORIGINAL_TRADE_FACE_REQUIRED")
-        if (
-            face._scope != scope
-            or face._registry is not metadata.source
-            or face._registry_pin != metadata.pin
-            or metadata.source.closed_now()
-        ):
-            raise RuntimeInputsUnavailableError("NATIVE_FACE_INSTALLED_REGISTRY_CHANGED")
-        if scope.venue_id is not VenueId.BINANCE:
-            raise RuntimeInputsPendingError("NATIVE_OTHER_VENUE_PLAN_SOURCE_REQUIRED")
-        if capabilities is None:
-            capabilities = NativeBinanceCapabilities(
+            if (
+                type(scopes) is not tuple
+                or not scopes
+                or scope is not None
+                or writes is not None
+                or capabilities is not None
+                or any(type(row) is not tuple or len(row) != scope_fields for row in scopes)
+                or len({row[0] for row in scopes}) != len(scopes)
+            ):
+                raise RuntimeInputsUnavailableError("NATIVE_FINITE_EXECUTION_SCOPES_REQUIRED")
+            selected = scopes
+        boot = read_boot_id()
+        records: NativeOrderRecords | None = None
+        prepared = []
+        for actor_scope, actor_writes, supplied_capabilities in selected:
+            actor_capabilities = supplied_capabilities
+            if type(actor_scope) is not VenueScope:
+                raise TypeError("NATIVE_EXECUTION_SCOPE_REQUIRED")
+            if (
+                actor_scope.book is not RiskBook.LIVE
+                or actor_writes.scope != actor_scope
+                or not registry.is_connected(actor_scope.venue_id)
+            ):
+                raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_SCOPE_CHANGED")
+            metadata = self.registry_metadata.get(actor_scope.venue_id)
+            if metadata is None or type(metadata.source) is not NativeImageRegistry:
+                raise RuntimeInputsUnavailableError("NATIVE_INSTALLED_REGISTRY_REQUIRED")
+            face: BinanceTradeFace | GateFaceCore
+            if type(actor_writes) is BinanceTradeFace:
+                face = actor_writes
+            elif type(actor_writes) is BybitTradeFace or type(actor_writes) is OkxTradeFace:
+                face = actor_writes._core
+            else:
+                raise RuntimeInputsUnavailableError("NATIVE_ORIGINAL_TRADE_FACE_REQUIRED")
+            if (
+                face._scope != actor_scope
+                or face._registry is not metadata.source
+                or face._registry_pin != metadata.pin
+                or metadata.source.closed_now()
+            ):
+                raise RuntimeInputsUnavailableError("NATIVE_FACE_INSTALLED_REGISTRY_CHANGED")
+            if actor_scope.venue_id is not VenueId.BINANCE:
+                raise RuntimeInputsPendingError("NATIVE_OTHER_VENUE_PLAN_SOURCE_REQUIRED")
+            if actor_capabilities is None:
+                actor_capabilities = NativeBinanceCapabilities(
+                    self.settings,
+                    self.bundle,
+                    self.source,
+                    self.hub,
+                    scope=actor_scope,
+                    registry=metadata,
+                )
+            if records is None:
+                records = NativeOrderRecords(
+                    self.settings, self.store, self.financial, actor_writes, boot_id=boot
+                )
+            occupancy = StoreOccupiedInstruments(
+                self._intents, self.financial, book_terms=self._terms.book_terms
+            )
+            projection = self._projections.get(actor_scope.book)
+            if (
+                type(projection) is not NativeBinanceProjection
+                or projection._store is not self.store
+            ):
+                raise RuntimeInputsPendingError("NATIVE_PREDISPATCH_READ_OWNER_REQUIRED")
+            plans = NativeMarketPlans(
                 self.settings,
                 self.bundle,
                 self.source,
                 self.hub,
-                scope=scope,
-                registry=metadata,
+                scope=actor_scope,
+                intake=self.intake,
+                capabilities=actor_capabilities,
+                guards=self._guards,
+                terms=self._terms,
+                projection=projection,
             )
-        boot = read_boot_id()
-        records = NativeOrderRecords(
-            self.settings, self.store, self.financial, writes, boot_id=boot
-        )
-        occupancy = StoreOccupiedInstruments(
-            self._intents, self.financial, book_terms=self._terms.book_terms
-        )
-        plans = NativeMarketPlans(
-            self.settings,
-            self.bundle,
-            self.source,
-            self.hub,
-            scope=scope,
-            intake=self.intake,
-            capabilities=capabilities,
-            guards=self._guards,
-            terms=self._terms,
-        )
-        timing = ExecTiming(
-            recv_window_write_ms=_registered_int(self.settings, "exec.recv_window_write_ms"),
-            acceptance_margin_ms=_registered_int(self.settings, "exec.acceptance_margin_ms"),
-            gate_write_timeout_ms=_registered_int(self.settings, "exec.gate.write_timeout_ms"),
-            max_clock_uncertainty_ms=_registered_int(self.settings, "time.max_uncertainty_ms"),
-        )
-        rows = records._face._rows
-        if type(rows) is not tuple:
-            raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_ROWS_REQUIRED")
+            timing = ExecTiming(
+                recv_window_write_ms=_registered_int(self.settings, "exec.recv_window_write_ms"),
+                acceptance_margin_ms=_registered_int(self.settings, "exec.acceptance_margin_ms"),
+                gate_write_timeout_ms=_registered_int(self.settings, "exec.gate.write_timeout_ms"),
+                max_clock_uncertainty_ms=_registered_int(self.settings, "time.max_uncertainty_ms"),
+            )
+            rows = face._rows
+            if type(rows) is not tuple:
+                raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_ROWS_REQUIRED")
 
-        def build(native: OmsRuntime) -> ExecEngine:
+            prepared.append((actor_writes, rows, plans, occupancy, timing))
+        if records is None:
+            raise RuntimeInputsUnavailableError("NATIVE_FINITE_EXECUTION_SCOPES_REQUIRED")
+
+        def build(native: OmsRuntime) -> ExecEngine | tuple[ExecEngine, ...]:
             if (
                 self._closed
                 or native._store is not self.store
                 or native._financial is not self.financial
             ):
                 raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_OWNER_CHANGED")
-            return ExecEngine(
-                clock=self.store.clock,
-                journal=native._journal,
-                writes=writes,
-                rows=rows,
-                admission=self._admission,
-                plans=plans,
-                uncertainty=NativeClockUncertainty(self.bundle),
-                orders=records,
-                oms=native._oms,
-                outcomes=native._publication,
-                occupancy=occupancy,
-                intake=self.intake,
-                timing=timing,
-                boot_id=boot,
-                system=self.store.journal,
-            )
+            actors = []
+            for native_writes, rows, plans, occupancy, timing in prepared:
+                engine = ExecEngine(
+                    clock=self.store.clock,
+                    journal=native._journal,
+                    writes=native_writes,
+                    rows=rows,
+                    admission=self._admission,
+                    plans=plans,
+                    uncertainty=NativeClockUncertainty(self.bundle),
+                    orders=records,
+                    oms=native._oms,
+                    outcomes=native._publication,
+                    occupancy=occupancy,
+                    intake=self.intake,
+                    timing=timing,
+                    boot_id=boot,
+                    system=self.store.journal,
+                )
+
+                actors.append(engine)
+            return actors[0] if len(actors) == 1 else tuple(actors)
 
         return ExecutionInputs(self.financial, build)
+
+    def _retain_startup_source(self, source: NativeLocalStateSource) -> None:
+        """Capture a real allocation before its finisher can perform another fallible step."""
+        if (
+            self._closed
+            or type(source) is not NativeLocalStateSource
+            or source._store is not self.store
+            or source._financial is not self.financial
+            or source._clock is not self.store.clock
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_FINISHER_SOURCE_OWNER_CHANGED")
+        if not any(owned is source for owned in self._native_sources):
+            self._native_sources.append(source)
 
     async def start_execution(self, execution: AsyncOmsRuntime) -> None:
         """Bind the private actual Engine before native desks and aggregate recovery.
@@ -1256,8 +1663,32 @@ class RuntimeInputs:
 
     async def _start_execution(self, execution: AsyncOmsRuntime) -> None:  # noqa: C901, PLR0912 -- One actual per-venue source binds every captured segment desk before start.
         registry, startup = self.registry, self._startup
+        if type(registry) is VenueRegistry and registry.phase is RegistryPhase.STAGED:
+            if (
+                self._closed
+                or not execution._registration_closed
+                or not execution._engine_actors
+                or self._finishers is None
+                or type(self._startup_ports) is not VenueStartPorts
+            ):
+                raise RuntimeInputsUnavailableError("NATIVE_SEALED_STAGED_ACTORS_REQUIRED")
+            for engine in execution._engine_actors:
+                if (
+                    engine._admission is not self._admission
+                    or engine._intake is not self.intake
+                    or engine._clock is not self.store.clock
+                    or type(engine._orders) is not NativeOrderRecords
+                ):
+                    raise RuntimeInputsUnavailableError("NATIVE_STAGED_ACTOR_OWNER_CHANGED")
+                engine._orders.check_engine(engine)
+            registry.finalize(self._finishers)
+            if self._closed:
+                raise RuntimeInputsUnavailableError("NATIVE_STARTUP_REVOKED")
+            startup = VenueStart(registry, self._startup_ports)
+            self._startup = startup
         if type(registry) is not VenueRegistry or type(startup) is not VenueStart:
             raise RuntimeInputsUnavailableError("NATIVE_AGGREGATE_STARTUP_REQUIRED")
+        started_sources: list[NativeLocalStateSource] = []
         for bundle in registry.bundles():
             for lane in bundle.lanes.values():
                 if self._closed or type(lane) is not ReconStartLane:
@@ -1278,12 +1709,13 @@ class RuntimeInputs:
                     or not desks
                     or any(type(desk) is not ProtectionDesk for desk in desks)
                     or len({id(desk) for desk in desks}) != len(desks)
-                    or any(owned is source for owned in self._native_sources)
+                    or any(owned is source for owned in started_sources)
                 ):
                     raise RuntimeInputsUnavailableError("NATIVE_STARTUP_DESK_SET_CHANGED")
                 # Retain before the first potentially failing bind/await so a
                 # partially initialized native source cannot escape teardown.
-                self._native_sources.append(source)
+                self._retain_startup_source(source)
+                started_sources.append(source)
                 if bundle.accounts.venue is VenueId.BINANCE:
                     projection = lane._recon._projection
                     if (
@@ -1329,8 +1761,13 @@ class RuntimeInputs:
                 await source.quiesce()
             except BaseException as error:  # noqa: BLE001 -- Attempt each exact owned native source once.
                 failures.append(error)
+        interrupted = self._startup_error
         if failures:
+            if interrupted is not None and not isinstance(interrupted, Exception):
+                failures.insert(0, interrupted)
             raise BaseExceptionGroup("NATIVE_RECONCILIATION_RETIREMENT_UNCONFIRMED", failures)
+        if interrupted is not None and not isinstance(interrupted, Exception):
+            raise interrupted
 
     @property
     def reconciliation_retired(self) -> bool:
@@ -1342,12 +1779,13 @@ class RuntimeInputs:
     def non_flat(self) -> bool | None:
         """Fresh original registry projections only; never wait on a writer/read."""
         registry = self.registry
-        if self._closed or type(registry) is not VenueRegistry or not self._native_sources:
+        if self._closed or type(registry) is not VenueRegistry:
             return None
         unknown = False
-        for bundle in registry.bundles():
-            for book in bundle.books:
-                account = bundle.accounts.account(book, bundle.venue)
+        for venue in registry.venues:
+            port = registry.account_port(venue)
+            for book in registry.books(venue):
+                account = port.account(book, venue)
                 if account is None:
                     unknown = True
                 elif account.positions:
@@ -1392,6 +1830,11 @@ class RuntimeInputs:
         if intent.action not in NEW_TRADE_ACTIONS:
             return
         registry, startup = self.registry, self._startup
+        finalization = registry.finalization if type(registry) is VenueRegistry else None
+        if finalization is not None and any(
+            intent.book in failure.unseeded for failure in finalization.failed.values()
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_UNSEEDED_BOOK_EXPOSURE_UNKNOWN")
         if (
             self._closed
             or self.store._closed

@@ -318,8 +318,6 @@ they stay where Claude Code keeps them and on claude.ai.
   verify its reported running state. Do not count queued messages, pending initialization or completed
   agents as active progress. Resume the same ownership and reuse existing evidence.
 
-- Refusal controls (Root, 2026-11-07): start with the complete currently valid request, including mandatory budgets and account/context selectors, then change only the field being refused. Preserve the valid control that reaches the intended boundary, so an earlier missing-field or unbound-owner refusal cannot make the test pass.
-
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

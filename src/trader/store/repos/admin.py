@@ -1,12 +1,13 @@
-"""E17 LIVE orders/fills and audit metadata on an owned core.db read snapshot."""
+"""E17 LIVE orders/fills, audit metadata and the financial head on an owned core.db snapshot."""
 
 from __future__ import annotations
 
+import hashlib
 import sqlite3
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from trader.store.audit_db import AuditLog, now
+from trader.store.audit_db import AuditIntegrityError, AuditLog, now
 from trader.store.migrate import MigrationError
 from trader.store.repos.base import RepositoryError, load_row
 from trader.store.repos.models import FillRow, OrderRow
@@ -158,6 +159,41 @@ class AdminReadRepository:
                     )
                 )
             return JournalSnapshot(now(self._clock), tuple(result))
+
+        try:
+            return await self.owner.read_snapshot(read, timeout_ms=self._timeout_ms)
+        except (sqlite3.Error, MigrationError):
+            raise AdminReadError("ADMIN_READ_DATABASE_UNAVAILABLE") from None
+
+    async def financial_head[T](
+        self, capture: Callable[[Callable[[], None]], T]
+    ) -> tuple[T, str | None]:
+        """ONE snapshot: the caller's bounded in-memory capture, the verified audit chain, then
+        the newest risk_publication row, whose stored body must hash to its stored digest.
+
+        Returns the capture and that digest (None when no row exists). The capture runs on the
+        reader thread with the snapshot's deadline check. Native SQLite errors stay inside
+        Store; a damaged head row raises AuditIntegrityError.
+        """
+
+        def read(reader: ReaderConnection, check: Callable[[], None]) -> tuple[T, str | None]:
+            if reader.settings != self.owner.settings:
+                raise AdminReadError("ADMIN_READ_OWNER_CHANGED")
+            captured = capture(check)
+            AuditLog(reader, self._clock, abort_check=check).verify_new()
+            rows = reader.query(
+                "SELECT snapshot_json,snapshot_sha256 FROM risk_publication "
+                "ORDER BY seq DESC LIMIT 1"
+            )
+            check()
+            if not rows:
+                return captured, None
+            body, stored = rows[0]
+            if type(body) is not str or type(stored) is not str:
+                raise AdminReadError("ADMIN_RISK_HEAD_CHANGED")
+            if hashlib.sha256(body.encode("ascii")).hexdigest() != stored:
+                raise AuditIntegrityError("ADMIN_RISK_PUBLICATION_BYTES_CHANGED")
+            return captured, stored
 
         try:
             return await self.owner.read_snapshot(read, timeout_ms=self._timeout_ms)

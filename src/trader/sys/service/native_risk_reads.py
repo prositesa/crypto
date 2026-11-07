@@ -1,27 +1,27 @@
 """E17 detached LIVE risk states of the service's actual FULL financial publisher.
 
 This observes an existing owner; it creates no state, working limit or admission and
-writes nothing. One read is ONE operation on the core writer's own ReaderThread: off the
-event loop, one admitted snapshot at a time, cancelled at its deadline. Inside it the
-publication lock is waited for at most the remaining registered wait (never an unbounded
-acquire), the published root and its digest are copied and the lock is released at once.
-The same mode=ro snapshot then verifies the audit chain and requires the newest
-risk_publication row to hold exactly that digest. No writer job is queued by a read.
+writes nothing. One read is ONE Store snapshot on the core writer's own ReaderThread
+(AdminReadRepository.financial_head): off the event loop, one admitted snapshot at a time,
+cancelled at its deadline. Inside it the publication lock is waited for at most the
+remaining registered wait (never an unbounded acquire), the published root and its digest
+are copied and the lock is released at once; the same mode=ro snapshot then verifies the
+audit chain and requires the newest risk_publication row to hold exactly that digest.
+No writer job is queued by a read, and no SQL or SQLite error leaves the Store package.
 """
 
 # ruff: noqa: SLF001 -- Composition pins the existing native publication, its lock and writer.
 from __future__ import annotations
 
-import sqlite3
 from functools import partial
 from typing import TYPE_CHECKING
 
 from trader.risk.durable_repository import DurableRiskRepository, NativeFinancialStore
-from trader.risk.durable_state import body_digest, durable_state
+from trader.risk.durable_state import durable_state
 from trader.risk.memory_store import InvalidCommit
-from trader.store.audit_db import AuditIntegrityError, AuditLog
+from trader.store.audit_db import AuditIntegrityError
 from trader.store.errors import StoreError
-from trader.store.migrate import MigrationError
+from trader.store.repos.admin import AdminReadRepository
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterClosedError
@@ -33,10 +33,9 @@ from trader_domain.risk_ports import AuditWriteError
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from trader.store.connection import ReaderConnection
     from trader_domain.risk_state import RiskState
 
-_HEAD = "SELECT snapshot_json,snapshot_sha256 FROM risk_publication ORDER BY seq DESC LIMIT 1"
+type _Captured = tuple[tuple[RiskState, ...] | None, str]
 
 
 class NativeRiskReads:
@@ -56,6 +55,7 @@ class NativeRiskReads:
         self._clock, self._wait_ms = runtime.clock, wait_ms
         if type(self._repository) is not DurableRiskRepository or not self._bound():
             raise ValueError("ADMIN_NATIVE_RISK_OWNER_REQUIRED")
+        self._reads = AdminReadRepository(owner, timeout_ms=wait_ms)
 
     def _bound(self) -> bool:
         """Identity of every pinned owner, without I/O or a lock the writer may hold."""
@@ -76,10 +76,8 @@ class NativeRiskReads:
             and native._source is store
         )
 
-    def _observe(
-        self, deadline_ns: int, reader: ReaderConnection, check: Callable[[], None]
-    ) -> tuple[RiskState, ...] | None:
-        """Runs on the reader thread inside its admitted snapshot."""
+    def _capture(self, deadline_ns: int, check: Callable[[], None]) -> _Captured:
+        """Runs on the reader thread inside its admitted snapshot, before the head row read."""
         remaining_ns = deadline_ns - self._clock.monotonic_ns()
         if remaining_ns <= 0:
             raise TimeoutError("ADMIN_RISK_READ_EXPIRED")
@@ -96,23 +94,8 @@ class NativeRiskReads:
         if self._clock.monotonic_ns() >= deadline_ns:
             raise TimeoutError("ADMIN_RISK_READ_EXPIRED")
         book = root.books.get(RiskBook.LIVE)
-        if book is None:
-            return None
-        AuditLog(reader, self._clock, abort_check=check).verify_new()
-        rows = reader.query(_HEAD)
-        check()
-        if len(rows) != 1:
-            return None
-        body, stored = rows[0]
-        if type(body) is not str or type(stored) is not str:
-            return None
-        if body_digest(body.encode("ascii")) != stored:
-            raise AuditIntegrityError("ADMIN_RISK_PUBLICATION_BYTES_CHANGED")
-        if stored != digest:
-            return None
-        states = tuple(durable_state(state) for state in book.states)
-        check()
-        return states
+        states = None if book is None else tuple(durable_state(state) for state in book.states)
+        return states, digest
 
     async def states(self) -> tuple[RiskState, ...] | None:
         """One coherent existing LIVE view; None on drift, failure, busy owner or lateness.
@@ -127,8 +110,8 @@ class NativeRiskReads:
             return None
         deadline_ns = started + wait_ms * NS_PER_MS
         try:
-            states = await self._owner.read_snapshot(
-                partial(self._observe, deadline_ns), timeout_ms=wait_ms
+            (current, digest), head = await self._reads.financial_head(
+                partial(self._capture, deadline_ns)
             )
         except AuditIntegrityError:
             raise
@@ -136,21 +119,21 @@ class NativeRiskReads:
             AuditWriteError,
             InvalidCommit,
             StoreError,
-            MigrationError,
             WriterClosedError,
-            sqlite3.Error,
             OSError,
             TimeoutError,
             ValueError,
         ):
-            # Includes the reader's own file/schema-change refusals (ValueError).
+            # ValueError includes AdminReadError and the reader's file/schema refusals.
             return None
         finished = self._clock.monotonic_ns()
         if (
-            states is None
+            current is None
+            or head is None
+            or head != digest
             or type(finished) is not int
             or not started <= finished < deadline_ns
             or not self._bound()
         ):
             return None
-        return states
+        return current

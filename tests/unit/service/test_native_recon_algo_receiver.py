@@ -299,7 +299,18 @@ def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_co
             first_fill_mono_ns=actual.first_received_mono_ns,
             protection_deadline_mono_ns=before.protection_deadline_mono_ns,
         )
-        binding = replace(model.binding, trade=trade, intent_id=current.record.key.intent_id)
+        # This is declared Cover DATA, not native LIVE adapter capability evidence.
+        # The rebased trade and its paired DATA facts must name the same scope.
+        capabilities = type(model.binding.capabilities).model_validate(
+            {**model.binding.capabilities.model_dump(mode="python"), "scope": trade.scope},
+            strict=True,
+        )
+        binding = replace(
+            model.binding,
+            trade=trade,
+            capabilities=capabilities,
+            intent_id=current.record.key.intent_id,
+        )
         cover = Cover(binding, trade, (), trade.protection_deadline_mono_ns, algo=before)
         if slot == "retired":
             cover.algo = _other_algo_record(before)

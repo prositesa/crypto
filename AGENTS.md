@@ -352,6 +352,11 @@ they stay where Claude Code keeps them and on claude.ai.
   re-samples its monotonic/UTC observation fields, normalize only those two incidental fields in comparison
   copies, retain the actual observations, and keep every audit/root/generation/owner and execution row strict.
   Prove the original equality cause and changed-row refusal; a host value probe never counts as native runtime acceptance.
+  (47) A test isolating a downstream policy supplies newly mandatory upstream metadata explicitly and
+  proves the intended subject is reached. Synthetic role/account fixture input stays DATA, with its own
+  retirement assertion; it never relaxes product guards or counts as native role, permission or process proof.
+  When a composite DATA fixture changes book or scope, rebuild its paired scoped facts through the
+  original closed validators too. A new LIVE label on synthetic facts never promotes them to native evidence.
 - Live coordination between assistants (user 2026-11-07, «ليش مافي تناسق لحظي بينك وبينه يعني لو ماسألتك كان
   ماتزامنتو لحظيا»): while working, each assistant watches origin/main HANDOFF for new or changed lines addressed to it
   (TO CLAUDE / TO CODEX, RELEASED TO, MERGE ACK) at least every two minutes, e.g. with

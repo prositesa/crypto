@@ -285,7 +285,7 @@ class NativePaperRuntime:
             raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
         self.require_current_metadata()
 
-    async def start(self) -> NativePaperRiskRepository | None:  # noqa: C901, PLR0915 -- One original constructor/work observation and actual retirement boundary.
+    async def start(self) -> NativePaperRiskRepository | None:  # noqa: C901, PLR0912, PLR0915 -- One original constructor/work observation and actual retirement boundary.
         """Observe the SAME startup job; None is pending, never entry authority."""
         try:
             async with self._start_lock:
@@ -370,6 +370,14 @@ class NativePaperRuntime:
                     self._begin_retirement()
                     raise RuntimeError("PAPER_RUNTIME_ORIGINAL_RESTORE_REQUIRED")
                 self._startup_result = result
+                if self._configuration_load is not None:
+                    try:
+                        result.bind_configuration(self._configuration_load)
+                    except BaseException:
+                        self._startup_result = None
+                        self._withdraw()
+                        self._begin_retirement()
+                        raise
                 return result
         except asyncio.CancelledError:
             self._withdraw()

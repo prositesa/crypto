@@ -66,7 +66,9 @@ from trader.risk.durable_repository import DurableRiskRepository
 from trader.risk.inputs import NativeStageA, NativeStageAUnavailable
 from trader.risk.market_source import OwnedMarketController, _market_blocked
 from trader.risk.memory_store import MemoryRiskRepository, NativeRiskRepository
+from trader.risk.native_paper import NativePaperRiskRepository
 from trader.risk.paper_config import (
+    NativePaperConfigurationOwner,
     PaperConfigurationOwner,
     PaperConfigurationUnavailable,
     _ConfigActive,
@@ -1511,7 +1513,7 @@ def _make_native_method_check() -> Callable[[object], None]:
     return require_native_method
 
 
-def _make_configuration_reader() -> Callable[
+def _make_configuration_reader() -> Callable[  # noqa: C901 -- Preserve original concrete legacy/LIVE checks with the additive native PAPER branch.
     [
         "NativeRiskRepository",
         "_Root",
@@ -1530,7 +1532,7 @@ def _make_configuration_reader() -> Callable[
     require_native_method = _make_native_method_check()
     same_method = _same_risk_native
 
-    def configuration(
+    def configuration(  # noqa: C901, PLR0912 -- No original model/ownership guards moved or relaxed.
         repository: "NativeRiskRepository",
         root: "_Root",
         book: RiskBook,
@@ -1547,6 +1549,17 @@ def _make_configuration_reader() -> Callable[
             if expected_method is not None and not same_method(live_method, expected_method):
                 raise NativeStageAUnavailable("native LIVE method changed during Stage A")
             return live_method, live_settings
+        if book is RiskBook.PAPER and type(repository) is NativePaperRiskRepository:
+            configured = repository.paper_configuration(book)
+            if type(configured) is not NativePaperConfigurationOwner:
+                raise NativeStageAUnavailable("native PAPER configuration is unavailable")
+            native_method, native_settings = configured.read_configured(root)
+            if type(native_settings) is not Settings:
+                raise NativeStageAUnavailable("native PAPER original settings are unavailable")
+            require_native_method(native_method)
+            if expected_method is not None and not same_method(native_method, expected_method):
+                raise NativeStageAUnavailable("native PAPER method changed during Stage A")
+            return native_method, native_settings
         if repository._capture_root() is not root:  # noqa: SLF001 - same captured predecessor
             raise NativeStageAUnavailable("Stage A configuration predecessor changed")
         virtual = root.books[book].virtual

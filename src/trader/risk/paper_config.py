@@ -11,7 +11,9 @@ callbacks run off-lock.
 
 from __future__ import annotations
 
+import asyncio
 import sys
+import weakref
 from dataclasses import dataclass, fields, is_dataclass
 from decimal import Decimal
 from enum import StrEnum
@@ -29,6 +31,7 @@ from pydantic import BaseModel
 
 from trader.risk.clock_source import _copy_clock_snapshot
 from trader_domain import clock_plan as _clock_plan_module
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import (
     NS_PER_MS,
     ClockBracketRead,
@@ -53,6 +56,8 @@ from trader_domain.paper_config import (
     _LIMIT_MODEL_FIELDS,
     _METHOD_MODEL_FIELDS,
     PAPER_RISK_KEYS,
+    NativePaperConfigActivation,
+    NativePaperConfigView,
     PaperConfigActivation,
     PaperConfigActivationPayload,
     PaperConfigAvailability,
@@ -76,7 +81,10 @@ from trader_domain.paper_config import (
     copy_paper_config_final_time,
     copy_paper_fee_selection,
     copy_paper_risk_selection,
+    native_paper_configuration_from_bytes,
+    native_paper_risk_selection_record,
     paper_fee_model_record,
+    paper_fee_selection_record,
     same_paper_risk_selection,
 )
 from trader_domain.risk_book import BookTerms
@@ -97,6 +105,7 @@ if TYPE_CHECKING:
     from typing import Concatenate
 
     from trader.risk.memory_store import MemoryRiskRepository, _Book, _OwnedClock, _Root
+    from trader.risk.native_paper import NativePaperRiskRepository
     from trader.risk.paper_guard import _GuardState
     from trader.risk.virtual_account import VirtualGenesisReceipt, _OwnedVirtual
     from trader_domain.clock import Clock
@@ -2284,3 +2293,197 @@ def _make_prepare_config_activation(
 _prepare_config_activation = _make_prepare_config_activation(
     _OWNER_DISPATCH_NATIVE, _core_current, _binding_current, _owner_storage_preflight
 )
+
+
+_NATIVE_CONFIGURATION_INPUTS = 2
+
+
+def _native_configuration_source(source: object) -> MappingProxyType[str, object]:
+    """Actual closed service composition, following the original loaded-module boundary."""
+    module = sys.modules.get("trader.sys.service.paper_configuration")
+    if type(module) is not ModuleType:
+        raise PaperConfigurationUnavailable("native configuration producer is not loaded")
+    namespace = vars(module)
+    capsule = namespace.get("_NATIVE_CONFIGURATION_COMPOSITION")
+    kind = namespace.get("NativePaperConfiguration")
+    if type(capsule) is not MappingProxyType or type(kind) is not type or type(source) is not kind:
+        raise PaperConfigurationUnavailable("native configuration requires its actual producer")
+    methods = (
+        "check_capture",
+        "check_generation",
+        "close",
+        "fee_selection",
+        "risk_selection",
+        "historical_settings",
+        "repository",
+        "publication_inputs",
+        "configuration_audit",
+        "check_historical_origin",
+    )
+    if set(capsule) != {"kind", "constructor", "construct", "check", *methods}:
+        raise PaperConfigurationUnavailable("native configuration composition changed")
+    if capsule["kind"] is not kind or capsule["constructor"] is not vars(kind).get("__init__"):
+        raise PaperConfigurationUnavailable("native configuration constructor changed")
+    for name in ("constructor", *methods, "construct", "check"):
+        operation = capsule[name]
+        if type(operation) is not FunctionType or operation.__globals__ is not namespace:
+            raise PaperConfigurationUnavailable("native configuration original operation changed")
+        if name in methods and vars(kind).get(name) is not operation:
+            raise PaperConfigurationUnavailable("native configuration original method changed")
+    if capsule["construct"] is not namespace.get("_CONSTRUCT_CONFIGURATION") or capsule[
+        "check"
+    ] is not namespace.get("_CHECK_CONFIGURATION"):
+        raise PaperConfigurationUnavailable("native configuration closed registry changed")
+    cast("Callable[[object], None]", capsule["check"])(source)
+    cast("Callable[[object], None]", capsule["check_capture"])(source)
+    return cast("MappingProxyType[str, object]", capsule)
+
+
+@dataclass(frozen=True, slots=True)
+class _NativeConfigurationRecord:
+    """Detached historical activation DATA; no Task, Source or Runtime reference."""
+
+    raw: bytes
+    publication_id: str
+    activation: NativePaperConfigActivation
+
+
+@dataclass(frozen=True, slots=True)
+class _NativeConfigurationObservation:
+    """Only immutable DATA in a weak Task association, never a Task back-reference."""
+
+    root: _Root
+    epoch: object
+    record: _NativeConfigurationRecord
+    deadline_ns: int
+
+
+class NativePaperConfigurationOwner:
+    """Native PAPER configured-model owner, distinct from the original Memory owner."""
+
+    def __init__(self, repository: NativePaperRiskRepository, source: object) -> None:
+        from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 -- The actual same-layer native class is loaded before binding.
+
+        if type(repository) is not NativePaperRiskRepository:
+            raise PaperConfigurationUnavailable("native configuration requires its original root")
+        capsule = _native_configuration_source(source)
+        actual = cast("Callable[[object], object]", capsule["repository"])(source)
+        if actual is not repository:
+            raise PaperConfigurationUnavailable("native configuration belongs to another root")
+        inputs_raw = cast("Callable[[object], object]", capsule["publication_inputs"])(source)
+        if (
+            type(inputs_raw) is not tuple
+            or len(inputs_raw) != _NATIVE_CONFIGURATION_INPUTS
+            or any(type(raw) is not bytes for raw in inputs_raw)
+        ):
+            raise PaperConfigurationUnavailable(
+                "native configuration original compiler inputs lost"
+            )
+        self._repository, self._source, self._capsule = repository, source, capsule
+        self._inputs = cast("tuple[bytes, bytes]", inputs_raw)
+        self._epoch: object = object()
+        self._closed = self._attempted = False
+        self._record: _NativeConfigurationRecord | None = None
+        self._historical: _NativeConfigurationRecord | None = None
+        self._observations: weakref.WeakKeyDictionary[
+            asyncio.Task[object], _NativeConfigurationObservation
+        ] = weakref.WeakKeyDictionary()
+
+    def _current(self) -> None:
+        repository = self._repository
+        if (
+            type(self) is not NativePaperConfigurationOwner
+            or self._closed
+            or repository._closed  # noqa: SLF001 -- Exact original native owner/index, not a DTO.
+            or repository._paper_configurations.get(RiskBook.PAPER) is not self  # noqa: SLF001
+            or _native_configuration_source(self._source) is not self._capsule
+        ):
+            raise PaperConfigurationUnavailable("native configuration is not this current source")
+        if (
+            cast("Callable[[object], object]", self._capsule["repository"])(self._source)
+            is not repository
+        ):
+            raise PaperConfigurationUnavailable("native configuration root was replaced")
+
+    def check_generation(self, *, deadline_ns: int) -> None:
+        self._current()
+        operation = cast("Callable[..., None]", self._capsule["check_generation"])
+        operation(self._source, deadline_ns=deadline_ns)
+        self._current()
+
+    def capture(self) -> NativePaperConfigView:
+        """Only an actual same-task read/activation observation supplies ACTIVE DATA."""
+        try:
+            self._current()
+            task = asyncio.current_task()
+            observed = None if task is None else self._observations.get(task)
+            clock = self._repository._store._clock  # noqa: SLF001 -- Actual original clock, no caller timestamp.
+            record = self._record
+            if (
+                observed is None
+                or record is None
+                or observed.record is not record
+                or observed.epoch is not self._epoch
+                or self._repository._configuration is not self._epoch  # noqa: SLF001
+                or self._repository._capture_root() is not observed.root  # noqa: SLF001
+                or type(clock) is not SystemClock
+                or type(now := SystemClock.monotonic_ns(clock)) is not int
+                or now >= observed.deadline_ns
+            ):
+                raise PaperConfigurationUnavailable("native configuration has no current task read")  # noqa: TRY301 -- Fixed inspection boundary, no native job or cleanup here.
+        except (PaperConfigurationUnavailable, RuntimeError):
+            return NativePaperConfigView(
+                book=RiskBook.PAPER,
+                availability=PaperConfigAvailability.CLOSED
+                if self._closed
+                else PaperConfigAvailability.UNAVAILABLE,
+                activation=None,
+                publication_id=None,
+            )
+        return NativePaperConfigView(
+            book=RiskBook.PAPER,
+            availability=PaperConfigAvailability.ACTIVE,
+            activation=record.activation,
+            publication_id=record.publication_id,
+        )
+
+    def _match_record(self, record: _NativeConfigurationRecord) -> None:
+        activation = native_paper_configuration_from_bytes(record.raw)
+        actual = (
+            canonical_bytes(paper_fee_selection_record(activation.selection)),
+            canonical_bytes(native_paper_risk_selection_record(activation.risk_selection)),
+        )
+        if actual != self._inputs:
+            raise PaperConfigurationUnavailable(
+                "native activation differs from its original loader"
+            )
+
+    def fee_rates(self, key: InstrumentKey) -> FeeRates | None:
+        view = self.capture()
+        activation = view.activation
+        if type(key) is not InstrumentKey or type(activation) is not NativePaperConfigActivation:
+            return None
+        require_binance_segment(key.segment)
+        return FeeRates(
+            symbol=key.symbol,
+            venue=key.segment,
+            maker_rate=activation.selection.maker_rate,
+            taker_rate=activation.selection.taker_rate,
+            as_of_utc_ns=activation.final_time.activation_utc_ns,
+        )
+
+    def read_configured(self, root: _Root) -> tuple[RiskMethod, object]:
+        view = self.capture()
+        if view.activation is None or self._repository._capture_root() is not root:  # noqa: SLF001
+            raise PaperConfigurationUnavailable("native configured Stage A has no same-task source")
+        settings = cast("Callable[[object], object]", self._capsule["historical_settings"])(
+            self._source
+        )
+        return view.activation.risk_selection.method, settings
+
+    def close(self) -> None:
+        self._closed = True
+        self._observations.clear()
+        if self._repository._configuration is self._epoch:  # noqa: SLF001
+            self._epoch = object()
+            self._repository._configuration = self._epoch  # noqa: SLF001

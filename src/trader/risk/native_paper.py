@@ -78,6 +78,7 @@ from trader.risk.memory_store import (
     _Root,
     _stamp,
 )
+from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.risk.replay_scope import _snapshot_replay_scope
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.paper_financial import native_paper_projection
@@ -1188,9 +1189,9 @@ class NativePaperRiskRepository:
         self._store, self._digest, self._source = store, capture.risk_digest, capture.source
         self._publication = Lock()
         self._admissions = {RiskBook.PAPER: AdmissionLock()}
-        self._paper_configurations: MappingProxyType[RiskBook, PaperConfigurationOwner] = (
-            MappingProxyType({})
-        )
+        self._paper_configurations: MappingProxyType[
+            RiskBook, PaperConfigurationOwner | NativePaperConfigurationOwner
+        ] = MappingProxyType({})
         self._configuration: object | None = None
         self._clock_controller: OwnedClockController = OwnedClockController(self, configured)
         self._market_controller = OwnedMarketController(self)
@@ -1233,10 +1234,19 @@ class NativePaperRiskRepository:
             raise InvalidCommit("exact native PAPER book required")
         return None
 
-    def paper_configuration(self, book: RiskBook) -> PaperConfigurationOwner | None:
+    def paper_configuration(
+        self, book: RiskBook
+    ) -> PaperConfigurationOwner | NativePaperConfigurationOwner | None:
         if type(book) is not RiskBook:
             raise InvalidCommit("exact native PAPER book required")
-        return None
+        return self._paper_configurations.get(book)
+
+    def bind_configuration(self, source: object) -> None:
+        if self._closed or self._paper_configurations:
+            raise InvalidCommit("native PAPER configuration binds once")
+        configured = NativePaperConfigurationOwner(self, source)
+        self._paper_configurations = MappingProxyType({RiskBook.PAPER: configured})
+        self._configuration = configured._epoch  # noqa: SLF001 -- Exact original native configured owner token.
 
     def paper_guard(self, book: RiskBook) -> PaperGuardOwner | None:
         if type(book) is not RiskBook:

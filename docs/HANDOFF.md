@@ -721,3 +721,5 @@ namespaces with the gate's own leg environments, and judges them with the gate's
 authority.
 
 Current P6 publisher checkpoint: actual financial/clock source split is authored and static-qualified, with four new controls UNRUN. Full native publication and Phases 5/6 remain incomplete. Next is the reviewed reported-position supplier and actual ALGO/quarantine effects; no Docker dispatch during TRAIN6E.
+
+Reported-position supplier 8e80 is ordinarily integrated after whole-component source review CLOSED0 (0950b189). The two incoming files are retained exactly. Native22 remains UNRUN during TRAIN6E. The helper returns all final scoped rows and preserves missing rows; Source wiring and full pass authority remain required. HANDOFF conflict stages are preserved in native-reported-position-pending-v1/p6-integration.

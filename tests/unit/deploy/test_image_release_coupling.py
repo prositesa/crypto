@@ -14,7 +14,8 @@ import json
 import os
 import subprocess
 from pathlib import Path
-from typing import Literal, cast
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, Literal, cast
 
 import pytest
 from deploy.router import release_manifest as rm
@@ -24,9 +25,34 @@ from deploy.router import trader_release as release
 from tests.unit.deploy.test_bundle import bundle
 from tests.unit.deploy.test_release_tool import UnitBroker, UnitCommands, UnitFacts
 
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
 K = cast("image.Kernel", kernel)
 REFUSED = (image.ImageError, kernel.SupervisorError)
 EPOCH_NS = 1_700_000_000 * 1_000_000_000
+
+
+@pytest.fixture
+def role_input_data(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Declared unit role input, not an IMAGE/native role ownership witness."""
+    opened: list[object] = []
+    closed: list[object] = []
+
+    def live(role: str) -> SimpleNamespace:
+        assert role == "vps"
+        token = object()
+        opened.append(token)
+        return SimpleNamespace(close=lambda: closed.append(token))
+
+    def require(k: object, role: str) -> None:
+        assert k is K
+        assert role == "vps"
+
+    monkeypatch.setattr(image, "_role_live", live)
+    monkeypatch.setattr(image, "_require_live_role", require)
+    yield
+    assert closed == opened  # Only the simulated metadata lease, no native cleanup claim.
 
 
 @pytest.fixture
@@ -275,6 +301,7 @@ class Recorder:
 
 
 @pytest.mark.parametrize("outcome", ["absent", "refused", "declared"])
+@pytest.mark.usefixtures("role_input_data")
 def test_serve_keeps_ssh_and_names_the_held_state(
     monkeypatch: pytest.MonkeyPatch, outcome: str
 ) -> None:
@@ -317,6 +344,7 @@ def test_serve_keeps_ssh_and_names_the_held_state(
     ],
     ids=["os", "supervisor", "timeout", "recursion", "memory", "runtime"],
 )
+@pytest.mark.usefixtures("role_input_data")
 def test_any_release_refusal_keeps_ssh_and_names_the_refused_state(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], error: Exception
 ) -> None:
@@ -340,6 +368,7 @@ def test_any_release_refusal_keeps_ssh_and_names_the_refused_state(
     assert capsys.readouterr().err == ""
 
 
+@pytest.mark.usefixtures("role_input_data")
 def test_deeply_nested_receipt_is_a_closed_refusal_and_ssh_still_serves(
     installed: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -387,6 +416,7 @@ def test_run_services_rejects_an_unknown_held_state(monkeypatch: pytest.MonkeyPa
 
 
 @pytest.mark.parametrize(("mode", "kind"), [("--wrapper-vault", "vault"), ("--wrapper-ctl", "ctl")])
+@pytest.mark.usefixtures("role_input_data")
 def test_wrapper_executes_only_the_selected_release(
     installed: Path,
     monkeypatch: pytest.MonkeyPatch,

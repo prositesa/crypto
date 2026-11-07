@@ -590,3 +590,52 @@ def test_poll_work_remains_visible_after_interrupted_original_verification(
         assert len(rig.executed("submit_algo")) == 1
 
     asyncio.run(scenario())
+
+
+def test_repeated_poll_fault_retains_one_exact_work_without_losing_distinct_task(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rig = filled_rig()
+    g = protected(rig)
+    (cover,) = rig.desk.covers()
+    cover.binding = replace(
+        cover.binding,
+        capabilities=cover.binding.capabilities.model_copy(update={"algo_push": False}),
+    )
+    calls: list[str] = []
+
+    async def fault(trade_id: str) -> ProtectionStatus:
+        calls.append(trade_id)
+        raise RuntimeError("public DATA poll fault")
+
+    monkeypatch.setattr(rig.desk, "verify", fault)
+
+    async def scenario() -> None:
+        task = asyncio.current_task()
+        assert task is not None
+        assert await g.poll() == ()
+        (first,) = g.work_snapshot().faulted
+        assert first.task is task
+        assert first.trades == (TRADE_ID,)
+        rig.advance_ms(KEYS.coinm_algo_poll_s * 1000)
+        assert await g.poll() == ()
+        (same,) = g.work_snapshot().faulted
+        assert same is first
+        assert calls == [TRADE_ID, TRADE_ID]
+        assert g.incidents == ["GUARD_POLL_FAULT:RuntimeError"] * 2
+        rig.advance_ms(KEYS.coinm_algo_poll_s * 1000)
+        distinct = asyncio.create_task(g.poll())
+        assert await distinct == ()
+        faults = g.work_snapshot().faulted
+        assert len(faults) == 2
+        assert faults[0] is first
+        assert faults[1].task is distinct
+        assert faults[1].trades == first.trades
+        assert calls == [TRADE_ID] * 3
+        assert g.incidents == ["GUARD_POLL_FAULT:RuntimeError"] * 3
+        assert not g.work_snapshot().active
+        assert not g.work_snapshot().uncertain
+        assert g.pending() == ()
+        assert len(rig.executed("submit_algo")) == 1
+
+    asyncio.run(scenario())

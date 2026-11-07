@@ -197,7 +197,8 @@ class Guard:
         self._queue = _Queue()
         self._active_work: list[GuardWork] = []
         self._uncertain_work: list[GuardWork] = []
-        self._faulted_work: list[GuardWork] = []
+        # Values retain every key's actual objects: Python identity cannot be reused.
+        self._faulted_work: dict[tuple[int, tuple[int, ...], tuple[str, ...]], GuardWork] = {}
         self._polled: dict[str, int] = {}
         self._entry_attempts: dict[str, int] = {}
         self.incidents: list[str] = []
@@ -215,8 +216,12 @@ class Guard:
             tuple(self._queue.jobs),
             tuple(self._active_work),
             tuple(self._uncertain_work),
-            tuple(self._faulted_work),
+            tuple(self._faulted_work.values()),
         )
+
+    def _retain_fault(self, work: GuardWork) -> None:
+        key = id(work.task), tuple(id(job) for job in work.jobs), work.trades
+        self._faulted_work.setdefault(key, work)
 
     def enqueue(self, job: GuardJob) -> None:
         if type(job) is not GuardJob:
@@ -299,7 +304,7 @@ class Guard:
                         self.enqueue(replace(job, due_mono_ns=self._later(), faults=job.faults + 1))
                     else:
                         self.incidents.append(f"GUARD_JOB_DROPPED:{job.kind.value}")
-                        self._faulted_work.append(GuardWork(work.task, (job,)))
+                        self._retain_fault(GuardWork(work.task, (job,)))
                     results.append(GuardResult(job, error=code))
                 remaining = remaining[1:]
                 replacement = GuardWork(work.task, remaining)
@@ -411,7 +416,7 @@ class Guard:
             finally:
                 self._active_work.remove(work)
                 if faulted:
-                    self._faulted_work.append(work)
+                    self._retain_fault(work)
                 elif not completed:
                     self._uncertain_work.append(work)
             polled.append(trade_id)

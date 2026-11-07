@@ -41,7 +41,7 @@ import asyncio
 from dataclasses import dataclass, field, replace
 from decimal import ROUND_FLOOR, Decimal
 from enum import StrEnum
-from typing import TYPE_CHECKING, Final, Protocol
+from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
 
 from trader.config.keys import (
     EXEC_STOP_LOOSEN_POLICY,
@@ -610,6 +610,21 @@ class ProtectionCheckpointOwner(Protocol):
     async def checkpoint_protection(self, desk: "ProtectionDesk", trade_id: str) -> None: ...
 
 
+@runtime_checkable
+class _AdjustmentCheckpointOwner(Protocol):
+    """Native command lineage, before any changed cover or new venue effect."""
+
+    async def checkpoint_adjustment(
+        self,
+        desk: "ProtectionDesk",
+        before: TradeRecord,
+        evidence: TradeCommandEvidence,
+        moved: TradeRecord,
+        *,
+        deadline_ns: int,
+    ) -> None: ...
+
+
 class ProtectionDesk:
     """Protection of every own trade: place, verify, escalate, move and close (EXECUTION 9)."""
 
@@ -651,6 +666,30 @@ class ProtectionDesk:
         except BaseException:
             # A cancelled/failed observer cannot turn uncertain work into a
             # durable restoration. Keep the debt; never auto-clear or retry it.
+            self._checkpoint_failed = True
+            raise
+
+    async def _checkpoint_adjustment(
+        self,
+        before: TradeRecord,
+        evidence: TradeCommandEvidence,
+        moved: TradeRecord,
+        *,
+        deadline_ns: int,
+    ) -> None:
+        owner = self._checkpoint_owner
+        if owner is None:
+            return  # Preserve the original memory/simulation path.
+        if self._checkpoint_failed:
+            raise ProtectionError("PROTECTION_CHECKPOINT_UNCONFIRMED")
+        try:
+            if not isinstance(owner, _AdjustmentCheckpointOwner):
+                raise ProtectionError("PROTECTION_ADJUSTMENT_CHECKPOINT_REQUIRED")  # noqa: TRY301 -- Retain the same failed native owner debt.
+            await owner.checkpoint_adjustment(
+                self, before, evidence, moved, deadline_ns=deadline_ns
+            )
+        except BaseException:
+            # A persisted preparation is not a placed or verified replacement.
             self._checkpoint_failed = True
             raise
 
@@ -1537,15 +1576,14 @@ class ProtectionDesk:
         old, before, binding = cover.algo, cover.trade, cover.binding
         try:
             # The trade machine re-checks the loosening approval's binding itself.
-            moved, _ = trade_step(
-                before,
-                TradeCommandEvidence(
-                    TradeAction.ADJUST, _stop_probe(old.request, trigger), self._now(), approval
-                ),
+            evidence = TradeCommandEvidence(
+                TradeAction.ADJUST, _stop_probe(old.request, trigger), self._now(), approval
             )
+            moved, _ = trade_step(before, evidence)
         except ValueError:
             return MoveOutcome(applied=False, code=RiskCode.STOP_LOOSENING_REFUSED)
         window = self._now() + self._keys.replace_max_gap_ms * NS_PER_MS
+        await self._checkpoint_adjustment(before, evidence, moved, deadline_ns=window)
         # Re-armed on ADJUST: a lagging read of the new stop is verified again inside the
         # window instead of meeting the first fill's long-past deadline.
         cover.trade = replace(moved, protection_deadline_mono_ns=window)

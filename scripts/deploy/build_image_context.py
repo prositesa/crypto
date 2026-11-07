@@ -8,6 +8,7 @@ release approval or image/target acceptance. No Git metadata is needed inside it
 from __future__ import annotations
 
 import argparse
+import ast
 import ctypes
 import errno
 import json
@@ -63,6 +64,32 @@ ROUTER_FILES: Final = (
     "wrappers.sh",
 )
 MANIFEST: Final = "context-manifest.json"
+CORE_SUBSETS: Final = "core-builder-subsets.json"
+CORE_TABLES: Final = {
+    "BINANCE": "src/trader/adapters/binance/trade_endpoints.py",
+    "BYBIT": "src/trader/adapters/bybit/trade_endpoints.py",
+    "OKX": "src/trader/adapters/okx/trade_endpoints.py",
+}
+_CORE_SEGMENTS: Final = frozenset({"USD_M", "COIN_M", "BYBIT_LINEAR", "OKX_SWAP"})
+_CORE_OPERATIONS: Final = frozenset(
+    {
+        "ORDER_NEW",
+        "ORDER_CANCEL",
+        "ORDER_AMEND",
+        "ALGO_NEW",
+        "ALGO_CANCEL",
+        "LEVERAGE",
+        "MARGIN_TYPE",
+    }
+)
+_CORE_ROW_FIELDS: Final = (
+    "endpoint_id",
+    "segment",
+    "operation",
+    "method",
+    "path",
+    "algo_params_verified",
+)
 MAX_SOURCE_FILES: Final = 10_000
 MAX_SOURCE_BYTES: Final = 256 * 1024 * 1024
 _DENIED: Final = frozenset({".git", ".cache", ".venv", "_wf", "__pycache__", ".env"})
@@ -111,6 +138,93 @@ def _source_pins(source: Mapping[str, bytes]) -> dict[str, str]:
             raise ContextError("frozen source size refused")
         pins[name] = rm.digest(data)
     return pins
+
+
+def _core_literal(node: ast.expr, aliases: Mapping[str, object]) -> object:
+    if isinstance(node, ast.Constant) and (node.value is None or type(node.value) in {str, bool}):
+        return node.value
+    if isinstance(node, ast.Name) and node.id in aliases:
+        return aliases[node.id]
+    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+        allowed = {"ContractVenue": _CORE_SEGMENTS, "WriteOperation": _CORE_OPERATIONS}.get(
+            node.value.id
+        )
+        if allowed is not None and node.attr in allowed:
+            return node.attr
+    raise ContextError("Core subset literal refused")
+
+
+def core_builder_subsets(source: Mapping[str, bytes]) -> bytes:  # noqa: C901, PLR0912 -- Closed literal decoder, no execution of caller source.
+    """Closed literal vocabulary from held source; never import or evaluate Core code."""
+    registries: list[dict[str, object]] = []
+    pins: dict[str, str] = {}
+    for venue, path in CORE_TABLES.items():
+        data = source.get(path)
+        if type(data) is not bytes:
+            raise ContextError("Core subset source missing")
+        pins[path] = rm.digest(data)
+        try:
+            tree = ast.parse(data.decode("utf-8"))
+        except (UnicodeError, SyntaxError):
+            raise ContextError("Core subset source refused") from None
+        aliases: dict[str, object] = {}
+        stores = [
+            node.id
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Name)
+            and isinstance(node.ctx, ast.Store)
+            and node.id in {"WRITE_TABLE", "_SEGMENT"}
+        ]
+        if stores.count("WRITE_TABLE") != 1 or stores.count("_SEGMENT") > 1:
+            raise ContextError("Core subset binding ambiguous")
+
+        tables: list[ast.expr] = []
+        for node in tree.body:
+            if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                if node.value is None:
+                    continue
+                if node.target.id == "WRITE_TABLE":
+                    tables.append(node.value)
+                elif node.target.id == "_SEGMENT":
+                    if node.target.id in aliases:
+                        raise ContextError("Core subset alias duplicated")
+                    aliases[node.target.id] = _core_literal(node.value, aliases)
+        if len(tables) != 1 or not isinstance(tables[0], ast.Tuple) or not tables[0].elts:
+            raise ContextError("Core subset table refused")
+        rows: list[dict[str, object]] = []
+        for call in tables[0].elts:
+            if (
+                not isinstance(call, ast.Call)
+                or not isinstance(call.func, ast.Name)
+                or call.func.id != "WriteRow"
+            ):
+                raise ContextError("Core subset row refused")
+            if len(call.args) == len(_CORE_ROW_FIELDS) and not call.keywords:
+                arguments = call.args
+            elif (
+                len(call.args) == len(_CORE_ROW_FIELDS) - 1
+                and len(call.keywords) == 1
+                and call.keywords[0].arg == "algo_params_verified"
+            ):
+                arguments = [*call.args, call.keywords[0].value]
+            else:
+                raise ContextError("Core subset row refused")
+            values = [_core_literal(value, aliases) for value in arguments]
+            if (
+                any(type(values[i]) is not str for i in range(len(values) - 1))
+                or values[1] not in _CORE_SEGMENTS
+                or values[2] not in _CORE_OPERATIONS
+                or (values[-1] is not None and type(values[-1]) is not bool)
+            ):
+                raise ContextError("Core subset row types refused")
+            row = dict(zip(_CORE_ROW_FIELDS, values, strict=True))
+            if row in rows:
+                raise ContextError("Core subset duplicate full row")
+            rows.append(row)
+        registries.append({"venue": venue, "rows": rows})
+    return _canonical(
+        {"format": "trader.core-builder-subsets.v1", "sources": pins, "registries": registries}
+    )
 
 
 def _locked_wheels(lock: bytes, wheels: Mapping[str, bytes], target: rm.Target) -> None:
@@ -170,6 +284,7 @@ def context_files(
     bootstrap, census = distribution(held_source)
     output["sbox-bootstrap/" + WHEEL_NAME] = bootstrap
     output["sbox-bootstrap/source.json"] = census
+    output[CORE_SUBSETS] = core_builder_subsets(held_source)
     output[MANIFEST] = _canonical(
         {
             "format": "trader.image-context.v1",

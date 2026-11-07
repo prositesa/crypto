@@ -26,7 +26,13 @@ from trader.config.settings import Settings
 from trader.execution.engine import ExecEngine
 from trader.execution.guard import Guard, GuardBatchCoordinator, GuardWorkSnapshot
 from trader.execution.oms import OMS, NativeReconPreparation
-from trader.execution.protection import Cover, ProtectionDesk, TradeBinding, system_envelope
+from trader.execution.protection import (
+    Cover,
+    ProtectionDesk,
+    TradeBinding,
+    _NativeReconAlgoPreparation,
+    system_envelope,
+)
 from trader.recon.recon import Recon, ReconKeys, _scoped_local
 from trader.recon.repairs import RepairExecutor
 from trader.risk.durable_repository import (
@@ -43,6 +49,8 @@ from trader.store.repos.execution import IntentRepository
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.recon_positions import NativeReportedPositions
 from trader.store.repos.recon_runtime import (
+    NativeAlgoCheckpoint,
+    NativeAlgoPending,
     NativeProtectionImage,
     NativeProtectionSnapshot,
     NativeQueryFillReception,
@@ -70,6 +78,9 @@ from trader_domain.exchange_models import MarginType, Side
 from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import (
+    AlgoEffect,
+    AlgoEvidence,
+    AlgoRecord,
     TradeAction,
     TradeCommandEvidence,
     TradeFillEvidence,
@@ -150,6 +161,8 @@ _NATIVE_RECON_STORE_OPERATIONS = (
     NativeReconRepository._protection_snapshots_owned,
     NativeReconRepository._protection_transition_history_owned,
     NativeReconRepository._protection_snapshots_pending,
+    NativeReconRepository._algo_checkpoint_pending,
+    NativeReconRepository._algo_pending_owned,
 )
 _OWNERSHIP_SNAPSHOT = IntentRepository.ownership_snapshot
 _NATIVE_WRITER_CALL = WriterThread.call
@@ -218,6 +231,7 @@ class _NativeLocalResult:
     checkpoint: ReconLocalState | None
     covers: tuple[NativeProtectionSnapshot, ...]
     local: ReconLocalState
+    algo_pending: tuple[NativeAlgoPending, ...] = ()
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -265,6 +279,7 @@ class _NativeCapturedPass:
     clock_cut: _NativeClockCut
     market: object
     projection: _NativeProjectionCapture | None
+    algos: tuple[tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]], ...] = ()
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -299,6 +314,9 @@ class _NativePhysicalPass:
     preparation: NativeReconPreparation | None = None
     receipt: _NativeCommittedPass | None = None
     finalized: _NativeFinalizedPass | None = None
+    algos: tuple[_NativeReconAlgoPreparation, ...] = ()
+    algo_keys: tuple[str, ...] = ()
+    installed: _NativeInstalledPass | None = None
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -320,11 +338,19 @@ class _NativeFinalizedPass:
     financial_sha256: str
 
 
+@dataclass(frozen=True, slots=True, eq=False)
+class _NativeInstalledPass:
+    finalized: _NativeFinalizedPass
+    task: asyncio.Task[object]
+    images: tuple[tuple[VenueScope, tuple[tuple[str, bytes], ...]], ...]
+
+
 class NativeLocalStateSource:
     """One book/venue bound to the actual opened Store and financial publication.
 
-    This initial source checkpoint implements native local observation. Owned-pass
-    adoption and the lifecycle consumer are not yet delivered by this class.
+    Actual captured passes retain their original native writer and transaction
+    through physical completion. Missing producers and unresolved effect custody
+    keep the account unavailable; persisted DATA alone grants no restoration.
     """
 
     def __init__(  # noqa: PLR0915 -- Capture the original owner graph and owned retirement state together.
@@ -412,6 +438,7 @@ class NativeLocalStateSource:
         self._pass_retirement: asyncio.Future[None] | None = None
         self._pass_observer: asyncio.Task[object] | None = None
         self._physical_pass: _NativePhysicalPass | None = None
+        self._algo_completion: asyncio.Task[str] | None = None
         self._native = NativeReconRepository(intents, machine, timeout_ms=self._budget)
         self._reported_positions = NativeReportedPositions(self._writer)
         self._check()
@@ -552,6 +579,11 @@ class NativeLocalStateSource:
                     NativeLocalStateSource._financial_frame,
                     NativeLocalStateSource.corrected_utc_ns,
                     NativeLocalStateSource.capture_clock_cut,
+                    NativeLocalStateSource._prepare_native_algo_batch,
+                    NativeLocalStateSource._complete_native_algo_publication,
+                    NativeLocalStateSource._validate_native_algo_commit,
+                    NativeLocalStateSource._collect_native_full_physical,
+                    NativeLocalStateSource._observe_native_algo_completion,
                 )
             )
         ):
@@ -777,6 +809,10 @@ class NativeLocalStateSource:
             (desk.move_stop, desk, ProtectionDesk.move_stop),
             (desk._move_stop, desk, ProtectionDesk._move_stop),
             (desk._checkpoint_adjustment, desk, ProtectionDesk._checkpoint_adjustment),
+            (desk._prepare_native_recon_algo, desk, ProtectionDesk._prepare_native_recon_algo),
+            (desk._install_native_recon_algo, desk, ProtectionDesk._install_native_recon_algo),
+            (desk._check_native_recon_algo, desk, ProtectionDesk._check_native_recon_algo),
+            (desk._retire_native_recon_algo, desk, ProtectionDesk._retire_native_recon_algo),
             (engine.submit_system, engine, ExecEngine.submit_system),
         ):
             if not native_method_matches(operation, owner, original):
@@ -1205,7 +1241,7 @@ class NativeLocalStateSource:
             self._checkpoint_failed = True
             raise
 
-    async def quiesce(self) -> None:  # noqa: C901, PLR0912 -- Independently retire admitted pass, metadata flush and physical pool without losing failures.
+    async def quiesce(self) -> None:  # noqa: C901, PLR0912, PLR0915 -- Independently retire actual pass, metadata, completion task and native pool without losing failures.
         """Stop admission, retain actual work and join only this owned executor."""
         self._admission_closed = True
         jobs = self._owned_jobs
@@ -1233,6 +1269,18 @@ class NativeLocalStateSource:
                 except BaseException as error:  # noqa: BLE001 -- Preserve this failure while independently retiring the pool, then rethrow.
                     failure = error
             if jobs is not None:
+                completion = self._algo_completion
+                if completion is not None:
+                    try:
+                        await asyncio.shield(completion)
+                    except asyncio.CancelledError:
+                        if not completion.cancelled():
+                            raise
+                        if failure is None:
+                            failure = asyncio.CancelledError()
+                    except BaseException as error:  # noqa: BLE001 -- Preserve actual failure while still reaping the native pool.
+                        if failure is None:
+                            failure = error
                 try:
                     await jobs.reap()
                 except asyncio.CancelledError:
@@ -1245,6 +1293,7 @@ class NativeLocalStateSource:
                 (jobs is None or jobs.physical_reaped)
                 and (flushing is None or flushing.done())
                 and (self._pass_retirement is None or self._pass_retirement.done())
+                and (self._algo_completion is None or self._algo_completion.done())
             ):
                 self._closed = True
         if failure is not None:
@@ -1258,7 +1307,7 @@ class NativeLocalStateSource:
             raise TimeoutError("RECON_FIRST_PROTECTION_DEADLINE_EXPIRED")
 
     def _first_cover_owned(self, order: OrderRecord, *, deadline: int) -> _NativeFirstCover:
-        """Derive a first binding from native TX1/original context/STREAM fills only."""
+        """Derive a first binding from native TX1/context and original fill reception."""
         self._check_first_cover_deadline(deadline)
         before = self._repository._digest
         desk = self._desks.get(order.scope)
@@ -1804,18 +1853,23 @@ class NativeLocalStateSource:
             self._check()
             root = self._repository._root
             covers: tuple[NativeProtectionSnapshot, ...] = ()
+            algo_pending: tuple[NativeAlgoPending, ...] = ()
             if owned:
                 census = self._native._local_census_owned(
                     self._book, self._venue, self._repository._digest
                 )
                 inventory, checkpoint = census.inventory, census.checkpoint
                 covers = census.covers
+                algo_pending = census.algo_pending
             else:
                 inventory = self._native.inventory(
                     self._book, self._venue, self._repository._digest
                 )
                 checkpoint = self._native.checkpoint(
                     self._book, self._venue, expected_audit=inventory.audit
+                )
+                algo_pending = self._native._algo_pending_owned(
+                    self._book, self._venue, wait_timeout_ms=self._budget
                 )
             self._check()
             if self._repository._root is not root:
@@ -1920,6 +1974,7 @@ class NativeLocalStateSource:
                     retained_checkpoint,
                     covers,
                     local,
+                    algo_pending,
                 )
             return local
 
@@ -1983,7 +2038,14 @@ class NativeLocalStateSource:
         state, compared = recon._judge(base, read, full=read.full)
         if state != judged_local or compared != verdicts:
             raise NativeReconHeldError("RECON_ORIGINAL_PASS_COMPARISON_CHANGED")
-        orders = self._query_orders(state, read, compared, observation.physical)
+        algo_evidence: list[
+            tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]]
+        ] = []
+        orders = self._query_orders(
+            state, read, compared, observation.physical, algo_evidence=algo_evidence
+        )
+        if tuple(item[1] for item in algo_evidence) != verdicts.algo_updates:
+            raise NativeReconHeldError("RECON_ORIGINAL_ALGO_COMPARISON_CHANGED")
         fill_receipts: list[_NativeFillReceipt] = []
         receptions: list[NativeQueryFillReception] = []
         for reader, result, opaque in recon.fill_receipts(read):
@@ -2032,6 +2094,7 @@ class NativeLocalStateSource:
             clock_cut,
             frame.market,
             projection,
+            tuple(algo_evidence),
         )
 
     def _query_orders(
@@ -2040,13 +2103,21 @@ class NativeLocalStateSource:
         read: ReadSet,
         verdicts: ReconVerdicts,
         physical: _NativeLocalResult,
+        *,
+        algo_evidence: list[tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]]]
+        | None = None,
     ) -> tuple[ReconOrderData, ...]:
         """Bind the original selected evidence DATA to the already audited dispatch."""
         recon = self._recon
         if recon is None or physical.source is not self or physical is not self._physical_local:
             raise NativeReconHeldError("RECON_ACTUAL_QUERY_PASS_REQUIRED")
         selected: list[tuple[OrderRecord, OrderRecord, OrderEvidence]] = []
-        if compare(local, read, recon._policy, order_evidence=selected) != verdicts:
+        if (
+            compare(
+                local, read, recon._policy, order_evidence=selected, algo_evidence=algo_evidence
+            )
+            != verdicts
+        ):
             raise NativeReconHeldError("RECON_ORIGINAL_QUERY_COMPARISON_CHANGED")
         if tuple(after for _, after, _ in selected) != verdicts.order_updates:
             # A real ABSENT transition needs its original AbsenceFacts path.
@@ -2358,6 +2429,8 @@ class NativeLocalStateSource:
         if (
             physical is not None
             and physical.finalized is not None
+            and physical.installed is not None
+            and (self._algo_completion is None or self._algo_completion.done())
             and jobs is not None
             and not jobs.uncollected
         ):
@@ -2498,6 +2571,7 @@ class NativeLocalStateSource:
                 replace(current, ownership=observed, audit=old.audit) != old
                 or census.checkpoint != physical.checkpoint
                 or census.covers != physical.covers
+                or census.algo_pending != physical.algo_pending
             ):
                 raise NativeReconHeldError("RECON_NATIVE_FULL_PREDECESSOR_CHANGED")
             with writer.transaction():
@@ -2528,6 +2602,39 @@ class NativeLocalStateSource:
                     else sha256(encode_local_state(physical.checkpoint)).hexdigest()
                 )
                 self._native._checkpoint_pending(writer, lease.checkpoint, previous)
+                algo_keys: list[str] = []
+                for staged in lease.algos:
+                    snapshots = tuple(
+                        snapshot
+                        for snapshot in physical.covers
+                        if snapshot.trade_id == staged.cover.trade.trade_id
+                    )
+                    if len(snapshots) != 1 or snapshots[0].image != staged.before_image:
+                        raise NativeReconHeldError("RECON_ALGO_DURABLE_PREDECESSOR_REQUIRED")
+                    image = NativeProtectionImage(
+                        self._book,
+                        self._venue,
+                        staged.cover.trade.trade_id,
+                        staged.cover.binding.intent_id,
+                        staged.cover.trade.entry_client_ids,
+                        staged.cover.trade.filled_quantity,
+                        staged.after_image,
+                        self._boot_id,
+                    )
+                    algo_keys.append(
+                        self._native._algo_checkpoint_pending(
+                            writer,
+                            NativeAlgoCheckpoint(
+                                snapshots[0],
+                                image,
+                                staged.selected,
+                                prepared._sha256,
+                                before,
+                                after,
+                            ),
+                        )
+                    )
+                lease.algo_keys = tuple(algo_keys)
                 self._financial_store.complete_reconciliation_pending(
                     writer, before, candidates, data
                 )
@@ -2581,6 +2688,151 @@ class NativeLocalStateSource:
         lease.finalized = finalized
         return digest
 
+    async def _prepare_native_algo_batch(self, lease: _NativePhysicalPass) -> None:
+        self._check()
+        if asyncio.current_task() is not self._algo_completion or lease is not self._physical_pass:
+            raise NativeReconHeldError("RECON_ALGO_PHYSICAL_TASK_REQUIRED")
+        routes: list[
+            tuple[
+                ProtectionDesk,
+                Cover,
+                tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]],
+            ]
+        ] = []
+        for selected in lease.captured.algos:
+            before = selected[0]
+            desk = self._desks.get(before.scope)
+            if desk is None:
+                raise NativeReconHeldError("RECON_ALGO_ACTUAL_DESK_REQUIRED")
+            self._check_desk(bound=True, desk=desk)
+            covers = tuple(cover for cover in desk.covers() if cover.algo == before)
+            if len(covers) != 1 or any(route[1] is covers[0] for route in routes):
+                raise NativeReconHeldError("RECON_ALGO_UNIQUE_ORIGINAL_COVER_REQUIRED")
+            routes.append((desk, covers[0], selected))
+        prepared: list[_NativeReconAlgoPreparation] = []
+        try:
+            for desk, cover, selected in sorted(
+                routes,
+                key=lambda item: (item[1].trade.scope.segment.value, item[1].trade.trade_id),
+            ):
+                stage = await desk._prepare_native_recon_algo(self, cover, selected)
+                prepared.append(stage)
+            lease.algos = tuple(prepared)
+        except BaseException:
+            for stage in reversed(prepared):
+                stage.desk._abort_native_recon_algo(stage)
+            raise
+
+    def _validate_native_algo_commit(
+        self, desk: ProtectionDesk, prepared: _NativeReconAlgoPreparation, receipt: object
+    ) -> None:
+        """Actual physical custody after COMMIT, never current observer permission."""
+        lease = self._physical_pass
+        if (
+            lease is None
+            or type(receipt) is not _NativeCommittedPass
+            or receipt is not lease.receipt
+            or receipt.physical is not lease
+            or lease.source is not self
+            or lease.finalized is None
+            or lease.finalized.committed is not receipt
+            or receipt.writer is not self._writer
+            or self._store._core is not self._writer
+            or prepared.owner is not self
+            or prepared.desk is not desk
+            or self._desks.get(prepared.before.scope) is not desk
+            or desk._checkpoint_owner is not self
+            or asyncio.current_task() is not self._algo_completion
+            or prepared.task is not self._algo_completion
+            or not any(stage is prepared for stage in lease.algos)
+            or not native_method_matches(
+                self._validate_native_algo_commit,
+                self,
+                NativeLocalStateSource._validate_native_algo_commit,
+            )
+        ):
+            raise NativeReconHeldError("RECON_ALGO_ACTUAL_COMMIT_RECEIPT_REQUIRED")
+        self._validate_full_pass(lease, receipt.prepared)
+        if receipt.after != lease.finalized.financial_sha256:
+            raise NativeReconHeldError("RECON_ALGO_ACTUAL_COMMIT_RECEIPT_REQUIRED")
+
+    async def _complete_native_algo_publication(self, lease: _NativePhysicalPass) -> str:
+        """Physical completion task owns locks, worker and installation, not its observer."""
+        jobs, lock = self._owned_jobs, self._job_lock
+        if jobs is None or lock is None or asyncio.current_task() is not self._algo_completion:
+            raise NativeReconHeldError("RECON_ALGO_PHYSICAL_TASK_REQUIRED")
+        await self._prepare_native_algo_batch(lease)
+        try:
+            async with lock:
+                self._check()
+                jobs.start(partial(self._commit_full_owned, lease), deadline_ns=lease.deadline_ns)
+                result = await self._collect_native_full_physical(jobs)
+                finalized = lease.finalized
+                if (
+                    type(result) is not str
+                    or finalized is None
+                    or finalized.financial_sha256 != result
+                ):
+                    raise NativeReconHeldError("RECON_ALGO_PHYSICAL_COMPLETION_REQUIRED")  # noqa: TRY301 -- Retain failure until physical Cover lock retirement.
+                for stage in lease.algos:
+                    stage.desk._install_native_recon_algo(stage, lease.receipt)
+                expected_images = tuple(
+                    (
+                        scope,
+                        tuple(
+                            (
+                                identity,
+                                next(
+                                    (
+                                        stage.after_image
+                                        for stage in lease.algos
+                                        if stage.before.scope == scope
+                                        and stage.cover.trade.trade_id == identity
+                                    ),
+                                    image,
+                                ),
+                            )
+                            for identity, image in images
+                        ),
+                    )
+                    for scope, images in lease.captured.desk_images
+                )
+                if self._desk_images() != expected_images:
+                    raise NativeReconHeldError("RECON_ALGO_INSTALLED_IMAGE_CHANGED")  # noqa: TRY301 -- Keep true COMMIT while holding current account publication on changed actors.
+                task = asyncio.current_task()
+                if task is None:
+                    raise NativeReconHeldError("RECON_ALGO_PHYSICAL_TASK_REQUIRED")  # noqa: TRY301 -- Retain actual physical lock retirement on every outcome.
+                lease.installed = _NativeInstalledPass(finalized, task, expected_images)
+                return result
+        except BaseException:
+            self._checkpoint_failed = True
+            raise
+        finally:
+            # This is the actual owned completion task, after the original
+            # native callback has returned. Observer timeout never runs it.
+            for stage in reversed(lease.algos):
+                if lease.receipt is None:
+                    stage.desk._abort_native_recon_algo(stage)
+                elif lease.finalized is not None:
+                    stage.desk._retire_native_recon_algo(stage, lease.receipt)
+
+    async def _collect_native_full_physical(
+        self, jobs: RetainedJob[str | ReconLocalState]
+    ) -> str | ReconLocalState | None:
+        """An explicit cancellation cannot retire a still-running original callback."""
+        while True:
+            try:
+                return await jobs._collect()
+            except asyncio.CancelledError:
+                if not jobs.uncollected:
+                    raise
+                # Keep the SAME physical task and Cover locks. Its observer
+                # normally shields it; even shutdown must drain native work.
+
+    def _observe_native_algo_completion(self, task: asyncio.Task[str]) -> None:
+        if task.cancelled() or task.exception() is not None:
+            self._checkpoint_failed = True
+
     def _recon_policy(self) -> ReconPolicy:
         recon = self._recon
         if recon is None or recon._policy is not self._bound_policy:
@@ -2602,7 +2854,7 @@ class NativeLocalStateSource:
             for scope, desk in self._owned_desks
         )
 
-    async def publish_pass(
+    async def publish_pass(  # noqa: PLR0915 -- Same pass/physical job and finite observer stay one auditable sequence.
         self,
         verdicts: ReconVerdicts,
         read: ReadSet,
@@ -2630,8 +2882,8 @@ class NativeLocalStateSource:
             raise NativeReconHeldError("RECON_ACTUAL_PUBLICATION_PASS_REQUIRED")
         execution.check_local_idle()
         physical = captured.observation.physical
-        if algos or verdicts.algo_updates:
-            raise NativeReconHeldError("RECON_NATIVE_ALGO_PUBLICATION_REQUIRED")
+        if tuple(item[1] for item in captured.algos) != verdicts.algo_updates:
+            raise NativeReconHeldError("RECON_ORIGINAL_ALGO_COMPARISON_CHANGED")
         if quarantines != physical.local.quarantines:
             raise NativeReconHeldError("RECON_NATIVE_QUARANTINE_PUBLICATION_REQUIRED")
         reported_positions = (
@@ -2666,6 +2918,17 @@ class NativeLocalStateSource:
                 for fill in reception.fills
             ),
             quarantines=quarantines,
+            algos=tuple(
+                next(
+                    (
+                        after
+                        for before, after, _evidence, _effects in captured.algos
+                        if before == old
+                    ),
+                    old,
+                )
+                for old in physical.local.algos
+            ),
         )
         deadline = self._checkpoint_deadline()
         self._journal = native._journal
@@ -2681,11 +2944,13 @@ class NativeLocalStateSource:
             remaining = deadline - self._sample_now()
             if remaining <= 0:
                 raise TimeoutError("RECON_PUBLICATION_OBSERVATION_EXPIRED")  # noqa: TRY301 -- Retain the actual job and sticky observer debt.
-            async with asyncio.timeout(remaining / 1_000_000_000), lock:
+            async with asyncio.timeout(remaining / 1_000_000_000):
                 self._check()
                 execution.check_local_idle()
-                jobs.start(partial(self._commit_full_owned, lease), deadline_ns=deadline)
-                result = await jobs.collect(deadline_ns=deadline)
+                completion = asyncio.create_task(self._complete_native_algo_publication(lease))
+                self._algo_completion = completion
+                completion.add_done_callback(self._observe_native_algo_completion)
+                result = await asyncio.shield(completion)
                 finalized = lease.finalized
                 if (
                     type(result) is not str
@@ -2702,7 +2967,7 @@ class NativeLocalStateSource:
             self._observation_failed = True
             raise
 
-    def projection_facts(self, read: ReadSet) -> AccountProjectionFacts | None:
+    def projection_facts(self, read: ReadSet) -> AccountProjectionFacts | None:  # noqa: C901 -- Check actual account, installed physical Cover and durable effect debt together.
         """Release the once-converted facts only after current native completion."""
         from trader.sys.service.runtime_inputs import NativeBinanceProjection  # noqa: PLC0415 -- Original same-layer concrete producer, after initialization.
 
@@ -2718,6 +2983,7 @@ class NativeLocalStateSource:
             or captured.read is not read
             or captured.observation.task is not task
             or lease.finalized is None
+            or lease.installed is None
             or lease.receipt is not lease.finalized.committed
             or account is None
             or account._held.get((self._book, self._venue)) is not captured.account
@@ -2733,8 +2999,12 @@ class NativeLocalStateSource:
             or self._corrected_clock.now_utc_ns() is None
         ):
             raise NativeReconHeldError("RECON_CURRENT_NATIVE_ACCOUNT_CLOCK_CONTROL_CHANGED")
-        if self._desk_images() != captured.desk_images:
+        if self._desk_images() != lease.installed.images:
             raise NativeReconHeldError("RECON_CURRENT_NATIVE_ACCOUNT_PROTECTION_CHANGED")
+        if any(stage.effects for stage in lease.algos) or any(
+            item.checkpoint.selected[3] for item in captured.observation.physical.algo_pending
+        ):
+            raise NativeReconHeldError("RECON_NATIVE_ALGO_EFFECT_RECOVERY_REQUIRED")
         current_guards = self._guard_work()
         if len(current_guards) != len(captured.guards):
             raise NativeReconHeldError("RECON_CURRENT_NATIVE_ACCOUNT_GUARDS_CHANGED")
@@ -2862,6 +3132,8 @@ class NativeLocalStateSource:
                 raise NativeReconHeldError("RECON_NATIVE_PASS_RETIREMENT_REQUIRED")
             if self._reception_flush_task is not None and not self._reception_flush_task.done():
                 raise NativeReconHeldError("RECON_NATIVE_RECEPTION_REAP_REQUIRED")
+            if self._algo_completion is not None and not self._algo_completion.done():
+                raise NativeReconHeldError("RECON_NATIVE_ALGO_COMPLETION_REQUIRED")
             if self._owned_jobs is not None and not self._owned_jobs.physical_reaped:
                 raise NativeReconHeldError("RECON_NATIVE_SOURCE_REAP_REQUIRED")
             self._closed = True  # Borrowed native owners remain open.

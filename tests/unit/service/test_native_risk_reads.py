@@ -57,8 +57,14 @@ if TYPE_CHECKING:
 
 # The product's registered wait (exec.journal.db_timeout_ms) where the wait IS the subject.
 PRODUCT_WAIT_MS = 500
-# The off-loop held-lock test: room for the reader's own open and prefix check under load.
-HELD_LOCK_WAIT_MS = 5_000
+# One turn of a test loop that waits for a store thread. Never asyncio.sleep(0): a loop that only
+# re-enters select(0) drops and re-takes the GIL on every turn, and each drop wakes a thread that
+# waits for the GIL and restarts its switch-interval timer, so it never forces a switch; it gets the
+# GIL only when it wins the race against the loop thread. On the router's arm64 cores it almost
+# never wins (rsdiag1: the reader took over 5 s from admission to its snapshot, which needs 10 ms
+# with the loop idle; a 0.5 ms switch interval changed nothing), on x86 it often does (rsdiag-x86:
+# 50 ms). A real timer sleep releases the GIL for the whole tick and still runs the loop.
+LOOP_TICK_S = 0.001
 
 
 def states(reads: NativeRiskReads) -> tuple[RiskState, ...] | None:
@@ -79,7 +85,7 @@ async def reader_retired(runtime: ExecutionStoreRuntime) -> None:
     """The admitted reader operation has ended (a timed-out one finishes on its thread)."""
     async with asyncio.timeout(timeout_s()):
         while runtime.core_writer._reader._admission.locked():  # noqa: ASYNC110
-            await asyncio.sleep(0)
+            await asyncio.sleep(LOOP_TICK_S)
 
 
 def raw_damage(
@@ -525,15 +531,14 @@ def test_real_read_waits_for_the_held_publication_lock_off_the_core_event_loop(
     """The actual NativeRiskReads through StoreAdminReads: while the real publication lock is
     held, the read's lock wait runs on the store reader thread and the loop keeps running.
 
-    The subject is WHERE the wait runs, not the size of the budget. Each read opens its own
-    reader and offers the audit prefix before it reaches the lock; on the router under a full
-    test run that took the whole 500 ms (train6c-arm run-0001: ADMIN_READER_EXPIRED before the
-    lock), so the test never saw the wait it is about. ``HELD_LOCK_WAIT_MS`` leaves room for
-    that; the 500 ms budget itself is held by the busy-lock test above."""
+    The loop turns on ``LOOP_TICK_S`` timer sleeps. Its earlier asyncio.sleep(0) spin starved the
+    reader thread of the GIL on the router: the read ended ADMIN_READER_EXPIRED before its reader
+    reached the lock with a 500 ms wait (train6c-arm), a 5 s wait (train6c2-arm) and a 5 s wait
+    after a warm-up read (rs-warm-arm). That was the test's own loop, not the read path."""
     with handoff_rig(tmp_path) as rig:
-        rig.runtime.journal_timeout_ms = HELD_LOCK_WAIT_MS
+        rig.runtime.journal_timeout_ms = PRODUCT_WAIT_MS  # The subject: the registered wait.
         reads = NativeRiskReads(rig.runtime, rig.durable)
-        adapter = StoreAdminReads(rig.runtime.core_writer, timeout_ms=HELD_LOCK_WAIT_MS, risk=reads)
+        adapter = StoreAdminReads(rig.runtime.core_writer, timeout_ms=PRODUCT_WAIT_MS, risk=reads)
         repository = rig.durable.repository
         inner, waiting = repository._publication, Event()
         waiters: list[str] = []
@@ -547,10 +552,10 @@ def test_real_read_waits_for_the_held_publication_lock_off_the_core_event_loop(
             ticks = 0
             async with asyncio.timeout(timeout_s()):
                 while not waiting.is_set():  # noqa: ASYNC110 - the reader reached the lock
-                    await asyncio.sleep(0)
+                    await asyncio.sleep(LOOP_TICK_S)
                 while not pending.done():
                     ticks += 1  # Loop work keeps running during the read's lock wait.
-                    await asyncio.sleep(0)
+                    await asyncio.sleep(LOOP_TICK_S)
             result = await pending
             return result, ticks
 
@@ -571,7 +576,7 @@ def test_real_read_waits_for_the_held_publication_lock_off_the_core_event_loop(
         assert ticks > 0
         assert waiters
         assert all(name.startswith("store-reader") for name in waiters)
-        assert HELD_LOCK_WAIT_MS // 2 <= elapsed_ms < timeout_s() * 1000
+        assert PRODUCT_WAIT_MS // 2 <= elapsed_ms < timeout_s() * 1000
         assert states(reads) is not None
 
 

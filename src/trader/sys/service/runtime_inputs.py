@@ -364,13 +364,13 @@ class NativeMarketPlans(PlanInputs):
             or engine._clock is not self._clock
             or engine._intake is not self._intake
             or type(engine._orders) is not NativeOrderRecords
-            or engine._orders._engine is not engine
             or engine._orders._writer is not self._bundle.financial._store.owner
             or engine._orders._financial is not self._bundle.financial
             or engine._orders._clock is not self._clock
             or engine._orders._store.clock is not self._clock
         ):
             raise RuntimeInputsUnavailableError("NATIVE_PLAN_ENGINE_OWNER_CHANGED")
+        engine._orders.check_engine(engine)
         self._capabilities._check_graph()
 
     def retain_dispatch(

@@ -97,7 +97,8 @@ class NativeAdmittedEntry(AdmittedEntry):
         if self._closed:
             raise InvalidCommit("ENTRY_ADMISSION_CONTEXT_CLOSED")
         self._prepared._check(self._owner._repository)
-        self._owner._check_startup(self._prepared.intent)
+        if self._owner._entry_fence is not None:
+            self._owner._check_startup(self._prepared.intent)
 
     @property
     def approval(self) -> ApprovedOrderIntent | None:

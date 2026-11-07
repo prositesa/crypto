@@ -513,9 +513,11 @@ def test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_i
         financial = current.risk.durable.repository.financial_snapshot()
         failure = RuntimeError("DECLARED_OWNED_ABORT_DATA")
 
+        actual_writer = runtime.core_writer  # Capture the validated owner before its callback.
+
         def rows() -> tuple[tuple[str, object], ...]:
             return tuple(
-                runtime.core_writer.call(
+                actual_writer.call(
                     lambda writer: AuditLog(writer, runtime.clock).rows_with_prefix(
                         "execution.native.trade."
                     )

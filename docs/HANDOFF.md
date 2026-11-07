@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now
 
+Fill/identity scope on frozen156af7d87 is RED: 1 PASS / 1 FAIL, raw5fd71d49. The original fill reader source fix passes; the new rollback test called the public bounded core_writer getter from the real writer thread, so the existing self-wait guard correctly refused it before the intended abort. The test now captures that actual public owner before its callback; all error-identity/rollback/financial assertions remain unchanged. Only failed identity1 plus new startup-hook7 and genuinely affected no-fence controls need the next focused run. Earlier passes are not replayed.
+
 The native startup refusal hook is implemented with the agreed exact API: admission.bind_startup(actual RuntimeInputs), admission.entry_fence, and intake.bind_entry_refusal(the same fence). Original RiskEngine/NativeEntryAdmission identities remain mandatory. Binding cannot replace or clear a restriction. NEW actions are rechecked before preparation, after awaited risk work/cached intake replay and before original commit. Original reducing/protective paths retain their checks. OMS validates the same fence identity. Ruff/format/strict mypy5 pass; old test nodes/assertions and three affected H5 anchors are preserved. New native unstarted/revoked/equal-clock negatives and DATA after-await/cache/reduction controls are UNRUN. UID owns actual callers. The first proof's incorrect breadth-first assertion-order check failed and is preserved; the corrected source-order proof passes without a source change.
 
 P6 supplemental source claim before edits: native startup refusal hook in src/trader/sys/service/entry_admission.py, src/trader/execution/intake.py and the whole test_entry_admission.py / test_intake.py modules. The existing OMS lease adds only same-fence identity validation. Root assigned and UID agreed the exact bind_startup / entry_fence / bind_entry_refusal ABI. One restrictive native RuntimeInputs owner is bound once; only NEW_TRADE_ACTIONS are checked before preparation, after awaited work and before original native commit. Existing RiskEngine/admission identities, all write guards and reducing/protect paths remain unchanged. Original file pins are saved in native-startup-refusal-hook-v1/CLAIM.json. UID exclusively owns the factory callers.
@@ -18,7 +20,7 @@ The actual source shares the retained MV21 account reader and original Store/Clo
 
 Latest bounded results: failed N13/owned-reap three passed on7609 (raw308ea985); owned inventory and both repaired H5 mutants passed4 ondbff (rawc7e27b2a); native async observation and affected defaults passed3 on8ea (rawa0c431a0). All source/archive/image guards held, no skipped cases. Earlier failures remain retained in their original packets. H5 M5-28/M5-33 keep their original faults/killers and every checkpoint await.
 
-Actual fill-origin1 is RED on03cb (raw56d401dd). Its new SQL reader used STREAM instead of original enum value S; source94d fixes only that predicate, with the test unchanged. Failed reader1 plus the new actual SQL rollback/durable identity control are RUNNING on frozen156af7d87/full2191/ZIP0fe8dd1d. Original source snapshot remains immutable during this development merge. Native original-plan/account binding and complete fill-to-desk construction remain unqualified.
+Actual fill-origin1 is RED on03cb (raw56d401dd). Its new SQL reader used STREAM instead of original enum value S; source94d fixes only that predicate, with the test unchanged. Failed reader1 passed; the actual SQL rollback/durable identity control failed on a test-only bounded owner lookup. Its exact captured-owner remedy is authored, native pending. Original result is frozen156af7d87/full2191/ZIP0fe8dd1d. Original source snapshot remains immutable during this development merge. Native original-plan/account binding and complete fill-to-desk construction remain unqualified.
 
 Next: complete genuine native fill/desk wiring, owned-pass QUERY adoption and full protection/trade/algo/quarantine replay; bind actual captured reads/account projections through the original commit. Preserve UNKNOWN, held quantities, original first-fill times and all native commit fences. Binance capabilities must have a real producer. Synchronous stream handoff and restart restoration are still unfinished. Full E17, PR134 and Phases5/6 are NOT READY. No new PR, main merge, LIVE, paid request or router action is authorized here.
 
@@ -36,7 +38,7 @@ Necessary N13 test supplement, claimed before edit: whole tests/unit/recon/test_
 
 ## Summary for the user
 
-- The native startup refusal hook is implemented and awaiting meaningful checks; full adoption/protection integration continues. Bounded async/H5 checks pass; the new fill reader failure is preserved and its exact remedy is being checked. Full adoption, protection replay and phase acceptance are still open.
+- The fill reader passes; the identity test fixture is corrected. New startup-hook checks remain pending; full adoption/protection integration continues. Bounded async/H5 checks pass; the new fill reader failure is preserved and its exact remedy is being checked. Full adoption, protection replay and phase acceptance are still open.
 
 ## Closed phases
 

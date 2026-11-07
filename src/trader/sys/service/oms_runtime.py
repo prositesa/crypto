@@ -326,6 +326,7 @@ class AsyncOmsRuntime:
                 or admission._store is not self._store
                 or admission._repository is not self._financial_owner().repository
                 or engine._intake._risk_gate is not admission._engine
+                or engine._intake._entry_fence is not admission._entry_fence
                 or engine._clock is not self._clock
                 or engine._orders is not self._orders
                 or engine._oms is not self._native._oms
@@ -414,6 +415,7 @@ class AsyncOmsRuntime:
             or admission._store is not self._store
             or admission._repository is not self._financial_owner().repository
             or engine._intake._risk_gate is not admission._engine
+            or engine._intake._entry_fence is not admission._entry_fence
             or engine._clock is not self._clock
             or type(database) is not DbJournal
             or database.owner is not native._writer

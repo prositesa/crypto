@@ -28,7 +28,8 @@ from tests.unit.store.runtime_support import Background, HeldWriter, queued_jobs
 from tests.unit.store.test_e4_paper import _DeclaredFinancialData
 from tests.unit.store.test_native_configuration import _seed_data
 from trader.admin.ctl.market_source import _make_configuration_reader
-from trader.config.keys import PAPER_FEE_MAKER_RATE, PHASE_5_JOURNAL_KEYS
+from trader.config.keys import EXEC_REPORT_WAIT_MS, PAPER_FEE_MAKER_RATE, PHASE_5_JOURNAL_KEYS
+from trader.config.registry import Key
 from trader.config.rows import ConfigRow
 from trader.config.settings import Settings, build_settings
 from trader.risk.clock_source import OwnedClockConfig
@@ -94,6 +95,15 @@ def _functional_native_configuration_settings(
     key = next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms")
     rows = (configuration_row(key, str(FUNCTIONAL_JOURNAL_WAIT_MS)),)
     return build_settings(base.bootstrap, rows), rows
+
+
+def _functional_paper_runtime_settings(
+    directory: Path, keys: tuple[Key[int] | Key[object], ...]
+) -> Settings:
+    """Direct Paper borrows no Core; these are explicit registered test settings only."""
+    base = settings_at(directory)
+    rows = tuple(configuration_row(key, str(FUNCTIONAL_JOURNAL_WAIT_MS)) for key in keys)
+    return build_settings(base.bootstrap, rows)
 
 
 def _physical_reaped(runtime: NativePaperRuntime) -> bool:
@@ -172,7 +182,10 @@ def _financial(tmp_path: Path) -> Iterator[tuple[PaperRepository, OwnedClockConf
 def test_paper_runtime_owns_real_genesis_source_and_reaps_without_live_or_restored_claim(
     tmp_path: Path,
 ) -> None:
-    settings = settings_at(tmp_path / "settings")
+    settings = _functional_paper_runtime_settings(
+        tmp_path / "settings",
+        (next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),),
+    )
     with _financial(tmp_path) as (paper, clock_config):
 
         async def scenario() -> None:
@@ -293,7 +306,7 @@ def test_paper_runtime_cancelled_start_keeps_one_real_constructor_and_physical_w
         def held(writer: WriterConnection) -> None:
             assert writer.transaction_active is False
             entered.set()
-            assert release.wait(10)
+            assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
 
         holder = threading.Thread(
             target=lambda: paper.owner.call(
@@ -302,7 +315,7 @@ def test_paper_runtime_cancelled_start_keeps_one_real_constructor_and_physical_w
             )
         )
         holder.start()
-        assert entered.wait(10)
+        assert entered.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
 
         async def scenario() -> None:
             runtime = NativePaperRuntime(settings, paper, clock_config)
@@ -332,7 +345,7 @@ def test_paper_runtime_cancelled_start_keeps_one_real_constructor_and_physical_w
             asyncio.run(scenario())
         finally:
             release.set()
-            holder.join(10)
+            holder.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
         assert not holder.is_alive()
         kinds = paper.owner.call(
             lambda writer: writer.query(
@@ -444,7 +457,13 @@ def test_paper_runtime_foreign_book_source_refuses_before_native_read(tmp_path: 
 def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias(
     tmp_path: Path,
 ) -> None:
-    settings = settings_at(tmp_path / "settings")
+    settings = _functional_paper_runtime_settings(
+        tmp_path / "settings",
+        (
+            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
+            EXEC_REPORT_WAIT_MS,
+        ),
+    )
     with _financial(tmp_path) as (paper, clock_config):
 
         async def scenario() -> None:
@@ -489,7 +508,7 @@ def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_al
 def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit(
     tmp_path: Path,
 ) -> None:
-    settings = settings_at(tmp_path / "settings")
+    settings = _functional_paper_runtime_settings(tmp_path / "settings", (EXEC_REPORT_WAIT_MS,))
     with _financial(tmp_path) as (paper, clock_config):
         entered, release = threading.Event(), threading.Event()
 
@@ -503,7 +522,7 @@ def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit
             def hold(writer: WriterConnection) -> None:
                 assert not writer.transaction_active
                 entered.set()
-                assert release.wait(10)
+                assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
 
             holder = threading.Thread(
                 target=lambda: paper.owner.call(
@@ -512,14 +531,13 @@ def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit
                 )
             )
             holder.start()
-            assert await asyncio.to_thread(entered.wait, 10)
+            assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
             engine = RiskEngine(owner, _UnavailablePreview())
             task = asyncio.create_task(engine.evaluate(on_book(entry_case(), RiskBook.PAPER)[0]))
             try:
-                for _ in range(100):
-                    if runtime._job.pending:
-                        break
-                    await asyncio.sleep(0.001)
+                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    while not runtime._job.pending:  # noqa: ASYNC110 -- Original task-owned metadata has no Event; bounded real1ms yield preserves loop progress.
+                        await asyncio.sleep(0.001)
                 assert runtime._job.pending
                 task.cancel()
                 with pytest.raises(asyncio.CancelledError):
@@ -531,7 +549,7 @@ def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit
                 release.set()
                 with pytest.raises(InvalidCommit, match="lifetime/root/task changed") as caught:
                     await runtime.close()
-                await asyncio.to_thread(holder.join, 10)
+                await asyncio.to_thread(holder.join, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
             assert not holder.is_alive()
             assert _physical_reaped(runtime)
             assert runtime._failure is caught.value
@@ -585,7 +603,7 @@ def _pause_actual_full(monkeypatch: pytest.MonkeyPatch) -> tuple[threading.Event
         with original(writer):
             yield
         committed.set()
-        assert release.wait(10)
+        assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
 
     monkeypatch.setattr(WriterConnection, "transaction", pause)
     return committed, release
@@ -597,7 +615,11 @@ def test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_cl
     monkeypatch: pytest.MonkeyPatch,
     mode: str,
 ) -> None:
-    settings = settings_at(tmp_path / "settings")
+    settings = (
+        _functional_paper_runtime_settings(tmp_path / "settings", (EXEC_REPORT_WAIT_MS,))
+        if mode == "cancel"
+        else settings_at(tmp_path / "settings")
+    )
     with _financial(tmp_path) as (paper, clock_config):
 
         async def scenario() -> NativePaperRiskRepository:
@@ -614,7 +636,7 @@ def test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_cl
                 )
             )
             try:
-                assert await asyncio.to_thread(committed.wait, 10)
+                assert await asyncio.to_thread(committed.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
                 # Independent original native reader proves the actual COMMIT,
                 # while the financial Writer callback is still held.
                 rows = await paper.owner.read_snapshot(
@@ -674,7 +696,7 @@ def test_pending_paper_start_observes_one_original_constructor_and_reuses_same_r
         def hold(writer: WriterConnection) -> None:
             assert not writer.transaction_active
             entered.set()
-            assert release.wait(10)
+            assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
 
         holder = threading.Thread(
             target=lambda: paper.owner.call(
@@ -683,7 +705,7 @@ def test_pending_paper_start_observes_one_original_constructor_and_reuses_same_r
             )
         )
         holder.start()
-        assert entered.wait(10)
+        assert entered.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
 
         async def scenario() -> None:
             runtime = NativePaperRuntime(settings, paper, clock_config)
@@ -709,7 +731,7 @@ def test_pending_paper_start_observes_one_original_constructor_and_reuses_same_r
             asyncio.run(scenario())
         finally:
             release.set()
-            holder.join(10)
+            holder.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
         assert not holder.is_alive()
         assert paper.owner.call(
             lambda writer: writer.query(
@@ -723,7 +745,7 @@ def test_pending_paper_start_observes_one_original_constructor_and_reuses_same_r
 def test_actual_issued_work_altered_unit_is_refused_before_effect(  # noqa: PLR0915 -- One actual issued-work/held-Writer tamper schedule.
     tmp_path: Path, tamper: str
 ) -> None:
-    settings = settings_at(tmp_path / "settings")
+    settings = _functional_paper_runtime_settings(tmp_path / "settings", (EXEC_REPORT_WAIT_MS,))
     with _financial(tmp_path) as (paper, clock_config):
         entered, release = threading.Event(), threading.Event()
 
@@ -737,7 +759,7 @@ def test_actual_issued_work_altered_unit_is_refused_before_effect(  # noqa: PLR0
             def hold(writer: WriterConnection) -> None:
                 assert not writer.transaction_active
                 entered.set()
-                assert release.wait(10)
+                assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
 
             holder = threading.Thread(
                 target=lambda: paper.owner.call(
@@ -746,17 +768,16 @@ def test_actual_issued_work_altered_unit_is_refused_before_effect(  # noqa: PLR0
                 )
             )
             holder.start()
-            assert await asyncio.to_thread(entered.wait, 10)
+            assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
             task = asyncio.create_task(
                 RiskEngine(owner, _UnavailablePreview()).evaluate(
                     on_book(entry_case(), RiskBook.PAPER)[0],
                 )
             )
             try:
-                for _ in range(100):
-                    if runtime._job.pending:
-                        break
-                    await asyncio.sleep(0.001)
+                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    while not runtime._job.pending:  # noqa: ASYNC110 -- Original task-owned metadata has no Event; bounded real1ms yield preserves loop progress.
+                        await asyncio.sleep(0.001)
                 assert runtime._job.pending
                 assert len(owner._works) == 1
                 work, captured = next(iter(owner._works.items()))
@@ -782,7 +803,7 @@ def test_actual_issued_work_altered_unit_is_refused_before_effect(  # noqa: PLR0
                 assert owner._works  # No invented proof clearing unknown failed work.
             finally:
                 release.set()
-                await asyncio.to_thread(holder.join, 10)
+                await asyncio.to_thread(holder.join, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
             assert not holder.is_alive()
 
         try:
@@ -906,7 +927,10 @@ def test_fabricated_callback_result_and_hash_consistent_receipt_are_not_native_f
 def test_native_paper_start_restores_actual_20k_audit_history_with_live_loop(
     tmp_path: Path,
 ) -> None:
-    settings = settings_at(tmp_path / "settings")
+    settings = _functional_paper_runtime_settings(
+        tmp_path / "settings",
+        (next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),),
+    )
     with _financial(tmp_path) as (paper, clock_config):
         paper.initialize_native_risk()
 

@@ -398,3 +398,34 @@ def test_real_ej_close_revokes_getter_and_leaves_borrowed_store_open(owners: Own
     with pytest.raises(RuntimeError, match="CONTROL_RUNTIME_CLOSED"):
         _ = runtime.authority
     assert store.core_writer.clock is at
+
+
+def test_physical_stop_after_grant_refuses_old_authorization_after_clock_recovery(
+    tmp_path: Path,
+) -> None:
+    """Real stored chronology; recovered UTC/recovery flag are DATA, not E13 proof."""
+    directory = tmp_path / "recovered-clock-history"
+    record = _native_history_fixture(directory, older_note=False)
+    before_files = _history_bytes(directory)
+    with _history_native_owners(directory, 400) as (store, ej, at):
+        before = _history_sequence(store)
+        with closing(ControlRuntime(store, ej, at)) as runtime:
+            state = runtime.authority
+            assert runtime._fallback is not None
+            rows = runtime._fallback.control_rows()
+            assert len(rows) == 1
+            assert rows[0][1]["command"] == "STOP"
+            assert rows[0][1]["lva_id"] is None
+            assert rows[0][1]["at_utc_ns"] == START_NS + 200
+            assert rows[0][1]["at_utc_ns"] < record.minted_utc_ns < at.now_utc_ns()
+            restored = state.restore(
+                record, recovery_passed=True, current_consent_id=record.consent_id
+            )
+            after = _history_sequence(store)
+            after_files = _history_bytes(directory)
+            # Evaluate all actual observations before the expected permission refusal.
+            assert after_files == before_files
+            assert not restored, (restored, state.live_authorized, after - before)
+            assert (state.live_authorized, state.lva) == (False, None)
+            assert after == before
+    assert _history_bytes(directory) == before_files

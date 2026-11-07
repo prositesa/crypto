@@ -1792,11 +1792,6 @@ def _native_algo_checkpoint_bytes(data: NativeAlgoCheckpoint) -> bytes:
     if (
         canonical_bytes(old_body) != previous.image
         or canonical_bytes(new_body) != image.image
-        or canonical_bytes({**new_body, "algo": old_body.get("algo")}) != previous.image
-        or canonical_bytes(old_body.get("algo"))
-        != canonical_bytes(loads_strict(TypeAdapter(AlgoRecord).dump_json(before)))
-        or canonical_bytes(new_body.get("algo"))
-        != canonical_bytes(loads_strict(TypeAdapter(AlgoRecord).dump_json(after)))
         or (previous.trade_id, previous.intent_id, previous.boot_id)
         != (image.trade_id, image.intent_id, image.boot_id)
         or type(before) is not AlgoRecord
@@ -1813,6 +1808,7 @@ def _native_algo_checkpoint_bytes(data: NativeAlgoCheckpoint) -> bytes:
         or before.entry_client_id not in image.entry_clients
     ):
         raise RepositoryConflictError("RECON_ALGO_SELECTION_OR_COVER_CHANGED")
+    _native_algo_image_delta(old_body, new_body, before, after)
     trade = TypeAdapter(TradeRecord).validate_json(
         canonical_bytes(new_body.get("trade")), strict=True
     )
@@ -1832,6 +1828,49 @@ def _native_algo_checkpoint_bytes(data: NativeAlgoCheckpoint) -> bytes:
     if canonical_bytes(loads_strict(_NATIVE_ALGO_CODEC.dump_json(parsed))) != encoded:
         raise RepositoryConflictError("RECON_ALGO_FIELDS_OR_COERCION_CHANGED")
     return encoded
+
+
+def _native_algo_image_delta(
+    old_body: Mapping[str, object],
+    new_body: Mapping[str, object],
+    before: AlgoRecord,
+    after: AlgoRecord,
+) -> None:
+    """Derive the unique original slot from complete images, never an index claim."""
+    old_retired, new_retired = old_body.get("retired"), new_body.get("retired")
+    if type(old_retired) is not list or type(new_retired) is not list:
+        raise RepositoryConflictError("RECON_ALGO_RETIRED_IMAGE_REQUIRED")
+    codec = TypeAdapter(AlgoRecord)
+    identity = before.scope, before.key, before.family, before.client_id
+    slots: list[tuple[int | None, AlgoRecord]] = []
+    for index, raw in [(None, old_body.get("algo")), *enumerate(old_retired)]:
+        if raw is None and index is None:
+            continue
+        record = codec.validate_json(canonical_bytes(raw), strict=True)
+        if (record.scope, record.key, record.family, record.client_id) == identity:
+            slots.append((index, record))
+    if len(slots) != 1 or slots[0][1] != before:
+        raise RepositoryConflictError("RECON_ALGO_ORIGINAL_SLOT_REQUIRED")
+    slot = slots[0][0]
+    expected = dict(new_body)
+    before_json = canonical_bytes(loads_strict(codec.dump_json(before)))
+    after_json = canonical_bytes(loads_strict(codec.dump_json(after)))
+    if slot is None:
+        original, successor = old_body.get("algo"), new_body.get("algo")
+        expected["algo"] = original
+    else:
+        if len(old_retired) != len(new_retired) or not 0 <= slot < len(new_retired):
+            raise RepositoryConflictError("RECON_ALGO_RETIRED_SLOT_CHANGED")
+        original, successor = old_retired[slot], new_retired[slot]
+        restored = list(new_retired)
+        restored[slot] = original
+        expected["retired"] = restored
+    if (
+        canonical_bytes(original) != before_json
+        or canonical_bytes(successor) != after_json
+        or canonical_bytes(expected) != canonical_bytes(old_body)
+    ):
+        raise RepositoryConflictError("RECON_ALGO_SELECTION_OR_COVER_CHANGED")
 
 
 def _native_algo_pending_data(payload: Mapping[str, object]) -> NativeAlgoCheckpoint:

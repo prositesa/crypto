@@ -660,6 +660,7 @@ class _NativeReconAlgoPreparation:
     before_image: bytes
     after_image: bytes
     staged: Cover
+    retired_index: int | None = None
 
 
 def _native_recon_cover_image(cover: Cover) -> bytes:
@@ -742,11 +743,11 @@ class ProtectionDesk:
         lock = self._lock(identity)
         await lock.acquire()
         try:
+            retired_index = self._native_recon_algo_slot(cover, before)
             if (
                 owner is not self._checkpoint_owner
                 or self._covers.get(identity) is not cover
                 or identity in self._native_recon_prepared
-                or cover.algo != before
                 or type(before) is not AlgoRecord
                 or type(after) is not AlgoRecord
                 or type(evidence) is not AlgoEvidence
@@ -762,7 +763,15 @@ class ProtectionDesk:
             # binding, trade and timing. Existing original algorithms stay put.
             staged = replace(
                 cover,
-                algo=after,
+                algo=after if retired_index is None else cover.algo,
+                retired=(
+                    cover.retired
+                    if retired_index is None
+                    else tuple(
+                        after if index == retired_index else record
+                        for index, record in enumerate(cover.retired)
+                    )
+                ),
                 closes=dict(cover.closes),
                 cancel_attempts=dict(cover.cancel_attempts),
                 cancels_owed=dict(cover.cancels_owed),
@@ -783,12 +792,33 @@ class ProtectionDesk:
                 _native_recon_cover_image(cover),
                 _native_recon_cover_image(staged),
                 staged,
+                retired_index,
             )
             self._native_recon_prepared[identity] = prepared
         except BaseException:
             lock.release()
             raise
         return prepared
+
+    def _native_recon_algo_slot(self, cover: Cover, before: AlgoRecord) -> int | None:
+        """Find one original complete record, with no donated positional authority."""
+        if type(before) is not AlgoRecord:
+            raise ProtectionError("PROTECTION_NATIVE_ALGO_PREPARE_CHANGED")
+        identity = before.scope, before.key, before.family, before.client_id
+        slots: list[tuple[int | None, AlgoRecord]] = [
+            (index, record)
+            for index, record in enumerate(cover.retired)
+            if (record.scope, record.key, record.family, record.client_id) == identity
+        ]
+        current = cover.algo
+        if (
+            current is not None
+            and (current.scope, current.key, current.family, current.client_id) == identity
+        ):
+            slots.append((None, current))
+        if len(slots) != 1 or slots[0][1] != before:
+            raise ProtectionError("PROTECTION_NATIVE_ALGO_ORIGINAL_SLOT_REQUIRED")
+        return slots[0][0]
 
     def _check_native_recon_algo(self, prepared: _NativeReconAlgoPreparation) -> None:
         if type(prepared) is not _NativeReconAlgoPreparation:
@@ -804,6 +834,15 @@ class ProtectionDesk:
             or not prepared.lock.locked()
             or _native_recon_cover_image(prepared.cover) != prepared.before_image
             or _native_recon_cover_image(prepared.staged) != prepared.after_image
+            or (
+                prepared.retired_index is not None
+                and (
+                    type(prepared.retired_index) is not int
+                    or not 0 <= prepared.retired_index < len(prepared.cover.retired)
+                )
+            )
+            or self._native_recon_algo_slot(prepared.cover, prepared.before)
+            != prepared.retired_index
         ):
             raise ProtectionError("PROTECTION_NATIVE_ALGO_PREPARATION_CHANGED")
 
@@ -827,7 +866,13 @@ class ProtectionDesk:
             raise ProtectionError("PROTECTION_NATIVE_ALGO_COMMIT_OWNER_REQUIRED")
         owner._validate_native_algo_commit(self, prepared, receipt)  # noqa: SLF001 -- The actual bound native Source must authenticate its own physical COMMIT.
         self._check_native_recon_algo(prepared)
-        prepared.cover.algo = prepared.after
+        if prepared.retired_index is None:
+            prepared.cover.algo = prepared.after
+        else:
+            prepared.cover.retired = tuple(
+                prepared.after if index == prepared.retired_index else record
+                for index, record in enumerate(prepared.cover.retired)
+            )
 
     def _retire_native_recon_algo(
         self, prepared: _NativeReconAlgoPreparation, receipt: object

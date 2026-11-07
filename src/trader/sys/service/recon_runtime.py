@@ -841,6 +841,7 @@ class NativeLocalStateSource:
             (desk._check_native_recon_algo, desk, ProtectionDesk._check_native_recon_algo),
             (desk._retire_native_recon_algo, desk, ProtectionDesk._retire_native_recon_algo),
             (desk._restore_native_recon_cover, desk, ProtectionDesk._restore_native_recon_cover),
+            (desk._native_recon_algo_slot, desk, ProtectionDesk._native_recon_algo_slot),
             (engine.submit_system, engine, ExecEngine.submit_system),
         ):
             if not native_method_matches(operation, owner, original):
@@ -3014,7 +3015,18 @@ class NativeLocalStateSource:
             if desk is None:
                 raise NativeReconHeldError("RECON_ALGO_ACTUAL_DESK_REQUIRED")
             self._check_desk(bound=True, desk=desk)
-            covers = tuple(cover for cover in desk.covers() if cover.algo == before)
+            covers = tuple(
+                cover
+                for cover in desk.covers()
+                if any(
+                    (record.scope, record.key, record.family, record.client_id)
+                    == (before.scope, before.key, before.family, before.client_id)
+                    for record in (
+                        *cover.retired,
+                        *((cover.algo,) if cover.algo is not None else ()),
+                    )
+                )
+            )
             if len(covers) != 1 or any(route[1] is covers[0] for route in routes):
                 raise NativeReconHeldError("RECON_ALGO_UNIQUE_ORIGINAL_COVER_REQUIRED")
             routes.append((desk, covers[0], selected))

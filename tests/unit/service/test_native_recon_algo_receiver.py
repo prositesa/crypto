@@ -30,7 +30,12 @@ from trader.execution.protection import (
 )
 from trader.store.audit_db import AuditLog
 from trader.store.repos.base import RepositoryConflictError
-from trader.store.repos.recon_runtime import NativeAlgoCheckpoint, NativeProtectionImage
+from trader.store.repos.recon_runtime import (
+    NativeAlgoCheckpoint,
+    NativeProtectionImage,
+    NativeProtectionSnapshot,
+    _native_algo_checkpoint_bytes,
+)
 from trader.sys.service.oms_publication import NativeOmsPublication
 from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
 from trader_domain.clock import ManualClock
@@ -83,6 +88,15 @@ async def _case(
     return rig, owner, cover, (before, after, evidence, effects)
 
 
+def _other_algo_record(before: AlgoRecord, ordinal: int = 0) -> AlgoRecord:
+    """Different declared original identity DATA, never an opaque child or CID grant."""
+    suffix = [value for value in "0123456789" if value != before.client_id[-1]][ordinal]
+    request = type(before.request).model_validate(
+        {**vars(before.request), "client_id": before.client_id[:-1] + suffix}, strict=True
+    )
+    return replace(before, request=request)
+
+
 def test_original_desk_stages_same_reducer_tuple_without_mutating_complete_cover() -> None:
     original = filled_rig()
 
@@ -117,8 +131,9 @@ def test_original_desk_stages_same_reducer_tuple_without_mutating_complete_cover
 @pytest.mark.parametrize(
     "fault", ["none", "rollback", "missing-marker", "wrong-marker", "stale-cover"]
 )
-def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion(  # noqa: PLR0915 -- Actual native fill/association/cover SQL followed by one controlled retained transaction.
-    tmp_path: Path, fault: str
+@pytest.mark.parametrize("slot", ["current", "retired"])
+def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion(  # noqa: C901, PLR0915 -- Actual native fill/association/cover SQL followed by one controlled retained transaction.
+    tmp_path: Path, fault: str, slot: str
 ) -> None:
     """Real native SQL/Source worker, with explicitly declared protection/read DATA.
 
@@ -191,6 +206,9 @@ def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_co
         )
         binding = replace(model.binding, trade=trade, intent_id=current.record.key.intent_id)
         cover = Cover(binding, trade, (), trade.protection_deadline_mono_ns, algo=before)
+        if slot == "retired":
+            cover.algo = _other_algo_record(before)
+            cover.retired = (before,)
         initial = NativeProtectionImage(
             before.scope.book,
             before.scope.venue_id,
@@ -208,7 +226,10 @@ def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_co
         assert len(snapshots) == 1
         evidence = algo_data.observation(before)
         after, effects = apply_algo_evidence(before, evidence)
-        image = replace(initial, image=_native_recon_cover_image(replace(cover, algo=after)))
+        successor = (
+            replace(cover, algo=after) if slot == "current" else replace(cover, retired=(after,))
+        )
+        image = replace(initial, image=_native_recon_cover_image(successor))
         previous = snapshots[0]
         if fault == "stale-cover":
             previous = replace(previous, financial_sha256="9" * 64)
@@ -426,6 +447,143 @@ def test_actual_retained_empty_census_never_grants_a_desk_restore(  # noqa: PLR0
         asyncio.run(scenario())
         if observation != "changed-financial":
             assert current.publication.repository.financial_snapshot() == before
+
+
+def test_retired_original_slot_stages_only_its_record_and_keeps_complete_history() -> None:
+    original = filled_rig()
+
+    async def scenario() -> None:
+        rig, owner, cover, selected = await _case(original)
+        prior = selected[0]
+        current = _other_algo_record(prior)
+        first, last = _other_algo_record(prior, 1), _other_algo_record(prior, 2)
+        cover.algo = current
+        cover.retired = (first, prior, last)
+        before_image = _native_recon_cover_image(cover)
+        staged = await rig.desk._prepare_native_recon_algo(owner, cover, selected)
+        assert staged.selected is selected
+        assert staged.retired_index == 1
+        assert staged.staged.algo is current
+        assert staged.staged.retired == (first, selected[1], last)
+        assert cover.retired == (first, prior, last)
+        assert staged.staged.trade is cover.trade
+        assert staged.staged.binding is cover.binding
+        assert staged.before_image == before_image
+        assert _native_recon_cover_image(cover) == before_image
+        # Even the original memory port cannot turn the valid slot into a real
+        # Source post-COMMIT receipt or dispatch its original owed effects.
+        with pytest.raises(ProtectionError, match="COMMIT_OWNER_REQUIRED"):
+            rig.desk._install_native_recon_algo(staged, object())
+        assert _native_recon_cover_image(cover) == before_image
+        rig.desk._abort_native_recon_algo(staged)
+        assert not staged.lock.locked()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("ambiguity", ["current-retired", "duplicate-retired", "same-identity"])
+def test_retired_original_slot_refuses_ambiguous_complete_history(ambiguity: str) -> None:
+    original = filled_rig()
+
+    async def scenario() -> None:
+        rig, owner, cover, selected = await _case(original)
+        before = selected[0]
+        if ambiguity == "current-retired":
+            cover.retired = (before,)
+        else:
+            cover.algo = _other_algo_record(before)
+            second = before if ambiguity == "duplicate-retired" else selected[1]
+            cover.retired = (before, second)
+        image = _native_recon_cover_image(cover)
+        with pytest.raises(ProtectionError, match="ORIGINAL_SLOT_REQUIRED"):
+            await rig.desk._prepare_native_recon_algo(owner, cover, selected)
+        assert _native_recon_cover_image(cover) == image
+        assert rig.desk._native_recon_prepared == {}
+        assert not rig.desk._locks[cover.trade.trade_id].locked()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("bad_index", [True, -1, 3, 0])
+def test_retired_original_slot_refuses_boolean_bounds_or_different_real_position(
+    bad_index: int,
+) -> None:
+    original = filled_rig()
+
+    async def scenario() -> None:
+        rig, owner, cover, selected = await _case(original)
+        before = selected[0]
+        cover.algo = _other_algo_record(before)
+        cover.retired = (_other_algo_record(before, 1), before, _other_algo_record(before, 2))
+        image = _native_recon_cover_image(cover)
+        staged = await rig.desk._prepare_native_recon_algo(owner, cover, selected)
+        assert staged.retired_index == 1
+        # Corrupt the actual retained preparation, preserving its issued object
+        # identity so the strict slot checks themselves are exercised.
+        object.__setattr__(staged, "retired_index", bad_index)
+        with pytest.raises(ProtectionError, match="PREPARATION_CHANGED"):
+            rig.desk._check_native_recon_algo(staged)
+        assert _native_recon_cover_image(cover) == image
+        assert staged.lock.locked()
+        object.__setattr__(staged, "retired_index", 1)
+        rig.desk._abort_native_recon_algo(staged)
+        assert not staged.lock.locked()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("corruption", ["other-slot", "current", "reorder", "duplicate-original"])
+def test_closed_retired_image_data_refuses_any_unselected_cover_change(corruption: str) -> None:
+    """Closed codec refusal DATA, independent of genuine SQL/Source custody controls."""
+    original = filled_rig()
+
+    async def scenario() -> None:
+        _rig, _owner, cover, selected = await _case(original)
+        before, after, _evidence, _effects = selected
+        current = _other_algo_record(before)
+        neighbor = _other_algo_record(before, 1)
+        cover.algo = current
+        cover.retired = (neighbor, before)
+        image = _native_recon_cover_image(cover)
+        successor = replace(cover, retired=(neighbor, after))
+        if corruption == "other-slot":
+            successor.retired = (
+                replace(neighbor, last_observed_mono_ns=(neighbor.last_observed_mono_ns or 0) + 1),
+                after,
+            )
+        elif corruption == "current":
+            successor.algo = replace(
+                current, last_observed_mono_ns=(current.last_observed_mono_ns or 0) + 1
+            )
+        elif corruption == "reorder":
+            successor.retired = (after, neighbor)
+        else:
+            cover.algo = before
+            image = _native_recon_cover_image(cover)
+            successor.algo = before
+        snapshot = NativeProtectionSnapshot(
+            cover.trade.trade_id, cover.binding.intent_id, "DECLARED_BOOT_DATA", image, "0" * 64
+        )
+        produced = NativeProtectionImage(
+            cover.trade.scope.book,
+            cover.trade.scope.venue_id,
+            cover.trade.trade_id,
+            cover.binding.intent_id,
+            cover.trade.entry_client_ids,
+            cover.trade.filled_quantity,
+            _native_recon_cover_image(successor),
+            snapshot.boot_id,
+        )
+        data = NativeAlgoCheckpoint(snapshot, produced, selected, "1" * 64, "0" * 64, "2" * 64)
+        expected = (
+            "ORIGINAL_SLOT_REQUIRED"
+            if corruption == "duplicate-original"
+            else "SELECTION_OR_COVER_CHANGED"
+        )
+        with pytest.raises(RepositoryConflictError, match=expected):
+            _native_algo_checkpoint_bytes(data)
+
+    asyncio.run(scenario())
 
 
 def test_memory_checkpoint_data_cannot_authenticate_postcommit_cover_installation() -> None:

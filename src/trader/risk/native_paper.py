@@ -6,6 +6,7 @@ unchanged. Actual publication must still own the original paper.db FULL unit.
 """
 
 from dataclasses import dataclass
+from fractions import Fraction
 from types import MappingProxyType
 from typing import TYPE_CHECKING, ClassVar, Literal
 
@@ -55,9 +56,13 @@ from trader.risk.memory_store import (
 )
 from trader.risk.replay_scope import _snapshot_replay_scope
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.risk_inputs import NativePaperSourceV2
+from trader_domain.paper_financial import native_paper_projection
+from trader_domain.risk_book import RiskScope, _down
+from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2
 from trader_domain.risk_intent import IntentEffect, RiskBook
+from trader_domain.risk_records import GENESIS_HASH
 from trader_domain.risk_replay import DecisionContextV3
+from trader_domain.risk_state import RiskState
 
 if TYPE_CHECKING:
     from trader_domain.risk_reservations import ReservationLedger
@@ -429,9 +434,14 @@ class NativePaperRestoreData:
 
     risk_snapshot: bytes
     source: NativePaperSourceV2
+    risk_digest: str
 
     def __post_init__(self) -> None:
-        if type(self.risk_snapshot) is not bytes or type(self.source) is not NativePaperSourceV2:
+        if (
+            type(self.risk_snapshot) is not bytes
+            or type(self.source) is not NativePaperSourceV2
+            or not _digest_text(self.risk_digest)
+        ):
             raise InvalidCommit("native PAPER restore requires exact original model DATA")
         restored = decode_paper_root(self.risk_snapshot)
         book = restored.financial.books[0]
@@ -442,3 +452,70 @@ class NativePaperRestoreData:
             or self.source.reservation_ledger != book.ledger
         ):
             raise InvalidCommit("native PAPER restore risk/source coordinates differ")
+
+
+def encode_native_paper_genesis(source: NativePaperSource) -> bytes:
+    """Original GR1 allocation DATA -> native UNRESTORED states, never a restore verdict.
+
+    Only the actual PaperRepository may establish the separately checked
+    original GENESIS-only history and publish these bytes in its FULL unit.
+    No policy, amount, FX, epoch, reservation or RESTORED state is invented here.
+    """
+    if type(source) is not NativePaperSource:
+        raise InvalidCommit("native PAPER genesis requires its original economic source")
+    projection = native_paper_projection(source)
+    cut, policy = projection.cut, projection.policy
+    ledger = cut.inputs.reservation_ledger
+    if (
+        ledger.items
+        or ledger.revision != 0
+        or cut.fill_ids
+        or cut.income_ids
+        or cut.settlements
+        or cut.unpublished_scopes
+        or any(account.positions or account.working_entries for account in projection.accounts)
+    ):
+        raise InvalidCommit("native PAPER genesis cannot reconstruct existing financial work")
+    states = []
+    venues = tuple(sorted({row.venue for row in policy.pools}, key=lambda venue: venue.value))
+    for venue in venues:
+        equity = sum(
+            (
+                Fraction(row.wallet) * Fraction(row.usd_price)
+                for row in policy.pools
+                if row.venue is venue
+            ),
+            Fraction(0),
+        )
+        states.append(
+            RiskState.start(
+                book=RiskBook.PAPER,
+                scope=RiskScope.of_venue(venue),
+                equity=_down(equity),
+                durable=True,
+                now_ns=cut.inputs.utc_ns,
+            )
+        )
+    states.append(
+        RiskState.start(
+            book=RiskBook.PAPER,
+            scope=RiskScope.aggregate(),
+            equity=_down(projection.reference_equity),
+            durable=True,
+            now_ns=cut.inputs.utc_ns,
+        )
+    )
+    value = PaperRiskRoot(
+        "trader.paper-risk-root.v1",
+        NativeFinancialState(
+            1,
+            GENESIS_HASH,
+            (FinancialBook(RiskBook.PAPER, 0, tuple(states), ledger, ()),),
+            (),
+            (),
+            (),
+        ),
+    )
+    raw = _root_bytes(value)
+    decode_paper_root(raw)
+    return raw

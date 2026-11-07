@@ -29,7 +29,9 @@ from trader.risk.memory_store import (
 )
 from trader.risk.native_paper import (
     PaperRiskGraph,
+    decode_paper_root,
     decode_paper_step,
+    encode_native_paper_genesis,
     encode_paper_root,
     encode_paper_step,
     prepare_native_paper_decision,
@@ -675,3 +677,31 @@ def test_independent_source2_guard_hash_refuses_tampered_or_foreign_data(changed
         object.__setattr__(guard.source, "version", True)
     with pytest.raises((ValueError, TypeError, AttributeError)):
         _guard_snapshot_sha256(guard)
+
+
+def test_native_genesis_uses_original_gr1_capital_and_stays_unrestored() -> None:
+    source = native_source()
+    original = source.model_dump_json()
+    projection = native_paper_projection(source)
+    raw = encode_native_paper_genesis(source)
+    root = decode_paper_root(raw)
+    book = root.financial.books[0]
+    assert book.book is RiskBook.PAPER
+    assert book.revision == 0
+    assert book.ledger == projection.cut.inputs.reservation_ledger
+    assert root.financial.records == ()
+    assert root.financial.receipts == ()
+    assert root.financial.contexts == ()
+    assert all(state.durable and state.status is StateStatus.UNRESTORED for state in book.states)
+    assert all(state.last_observed_ns == projection.cut.inputs.utc_ns for state in book.states)
+    assert len(book.states) == len({row.venue for row in projection.policy.pools}) + 1
+    assert source.model_dump_json() == original
+
+
+@pytest.mark.parametrize("unknown", [False, True])
+def test_native_genesis_never_reconstructs_original_pending_or_unknown_work(unknown: bool) -> None:
+    source, _retained, _context = pending_native_source(unknown=unknown)
+    before = source.model_dump_json()
+    with pytest.raises(InvalidCommit, match="existing financial work"):
+        encode_native_paper_genesis(source)
+    assert source.model_dump_json() == before

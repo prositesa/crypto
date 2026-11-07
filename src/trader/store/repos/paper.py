@@ -37,7 +37,11 @@ from decimal import Decimal
 from hashlib import sha256
 from typing import TYPE_CHECKING, Final
 
-from trader.risk.native_paper import NativePaperRestoreData
+from trader.risk.native_paper import (
+    NativePaperRestoreData,
+    decode_paper_root,
+    encode_native_paper_genesis,
+)
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.migrate import require_full
 from trader.store.repos import paper_delta
@@ -58,6 +62,7 @@ from trader.store.repos.models import PaperFillRow, PaperOrderRow
 from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND, PaperFinancialRepository
 from trader.store.repos.paper_risk import (
     PAPER_RISK_EVENT_KIND,
+    PaperRiskEvent,
     PaperRiskPublication,
     PaperRiskRepository,
 )
@@ -74,6 +79,8 @@ from trader_domain.paper_ports import (
     decode_transition,
     encode_transition,
 )
+from trader_domain.risk_book import RiskScope
+from trader_domain.risk_inputs import NativePaperSource
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import JsonObject, JsonValue, canonical_json, plain_object
 from trader_domain.venue_models import VenueOrder, VenueScope
@@ -662,6 +669,115 @@ class PaperRepository:
 
     # -- reads -----------------------------------------------------------------------
 
+    def initialize_native_risk(self) -> NativePaperSourceV2:  # noqa: C901, PLR0915 -- One original GENESIS-only source/FULL/replay sequence.
+        """Establish only native UNRESTORED bookkeeping from actual empty GR1 history.
+
+        Existing roots are verified/reused. Legacy work is never reconstructed,
+        upgraded or replaced, and neither a native risk approval nor S9 is issued.
+        """
+        try:
+            get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            raise RepositoryError("PAPER_NATIVE_GENESIS_WORKER_REQUIRED")
+        owner, financial = self.owner, self.financial
+        clock = owner.clock
+        if (
+            type(self) is not PaperRepository
+            or type(financial) is not PaperFinancialRepository
+            or financial.owner is not owner
+        ):
+            raise RepositoryError("PAPER_NATIVE_ORIGINAL_FINANCIAL_OWNER_REQUIRED")
+        if self._risk is None:
+            self.bind_native_risk(PaperRiskRepository(self.owner))
+
+        def initialize(writer: WriterConnection) -> NativePaperSourceV2:
+            if (
+                self.owner is not owner
+                or self.financial is not financial
+                or owner.clock is not clock
+            ):
+                raise RepositoryConflictError("PAPER_NATIVE_GENESIS_OWNER_CHANGED")
+            if writer.transaction_active:
+                raise RepositoryError("PAPER_NATIVE_COMMITTED_SNAPSHOT_REQUIRED")
+            before = self._fingerprint(writer)
+            self._sync(writer, self._financial_scopes)
+            journal, cut = self._risk, self._financial_cut
+            if journal is None or cut is None:
+                raise RepositoryError("PAPER_NATIVE_ORIGINAL_FINANCIAL_GENESIS_REQUIRED")
+            if self._risk_publication is not None:
+                raw, _digest = journal.restore_snapshot(writer)
+                installed = decode_paper_root(raw).financial.books[0]
+                expected_scopes = {RiskScope.of_venue(row.venue) for row in financial.policy.pools}
+                expected_scopes.add(RiskScope.aggregate())
+                if {state.scope for state in installed.states} != expected_scopes:
+                    raise RepositoryConflictError(
+                        "PAPER_NATIVE_EXISTING_SCOPE_CONFIGURATION_CHANGED"
+                    )
+                current = journal.capture_source(writer, cut)
+                if self._fingerprint(writer) != before:
+                    self._trust = None
+                    raise RepositoryConflictError("PAPER_NATIVE_GENESIS_SOURCE_CHANGED")
+                return current
+            if set(self._chains) != self._financial_keys or any(
+                chain.latest.revision != 1
+                or chain.latest.transition.operation != "GENESIS"
+                or chain.orders
+                or chain.fills
+                for chain in self._chains.values()
+            ):
+                raise RepositoryError("PAPER_NATIVE_GENESIS_REQUIRES_ORIGINAL_EMPTY_HISTORY")
+            rows = writer.query(
+                "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq DESC LIMIT 1",
+                (FINANCIAL_EVENT_KIND,),
+            )
+            if len(rows) != 1 or type(rows[0][0]) is not str:
+                raise AuditIntegrityError("PAPER_NATIVE_ORIGINAL_ECONOMIC_EVENT_REQUIRED")
+            economic = journal._event(writer, rows[0][0])  # noqa: SLF001 -- Same package's original audited outbox lookup.
+            policy_json = economic.payload.get("policy_json")
+            if type(policy_json) is not str:
+                raise AuditIntegrityError("PAPER_NATIVE_ORIGINAL_POLICY_REQUIRED")
+            financial_json = encode_financial(cut)
+            source = NativePaperSource(
+                version=1, cut_json=financial_json.decode("ascii"), policy_json=policy_json
+            )
+            root = encode_native_paper_genesis(source)
+            value = PaperRiskEvent(
+                format="trader.paper-risk-publication.v2",
+                operation="GENESIS",
+                parent_publication_id=None,
+                policy_sha256=cut.policy_sha256,
+                economic_event_id=economic.event_id,
+                economic_audit_sequence=economic.audit_sequence,
+                economic_cut_sha256=sha256(financial_json).hexdigest(),
+                risk_codec="ROOT",
+                risk_json=root.decode("ascii"),
+                risk_payload_sha256=sha256(root).hexdigest(),
+                risk_audit_sequences=(),
+                dispatch_previous_sha256=None,
+                dispatch_json=None,
+                effects={},
+                order_previous_sha256=None,
+                order_json=None,
+                order_evidence_json=None,
+                plan_origin_json=None,
+            )
+            with writer.transaction():
+                if (
+                    self._fingerprint(writer) != before
+                    or self.owner is not owner
+                    or self.financial is not financial
+                    or owner.clock is not clock
+                ):
+                    raise RepositoryConflictError("PAPER_NATIVE_GENESIS_SOURCE_CHANGED")
+                journal.publish_pending(writer, value, cut)
+            self._trust = None
+            self._sync(writer, self._financial_scopes)
+            return journal.capture_source(writer, cut)
+
+        return owner.call(initialize)
+
     def restore_native_risk(self) -> NativePaperRestoreData:
         """One off-loop actual paper.db capture, never a full ROOT per event."""
         try:
@@ -678,12 +794,12 @@ class PaperRepository:
             self._sync(writer, self._financial_scopes)
             if self._risk is None or self._financial_cut is None:
                 raise RepositoryError("PAPER_NATIVE_RISK_OWNER_NOT_BOUND")
-            risk = self._risk.restore_snapshot(writer)
+            risk, digest = self._risk.restore_snapshot(writer)
             source = self._risk.capture_source(writer, self._financial_cut)
             if self._fingerprint(writer) != before:
                 self._trust = None
                 raise AuditIntegrityError("PAPER_NATIVE_RESTORE_CAPTURE_CHANGED")
-            return NativePaperRestoreData(risk, source)
+            return NativePaperRestoreData(risk, source, digest)
 
         return self.owner.call(restore)
 
@@ -699,10 +815,15 @@ class PaperRepository:
         def read(writer: WriterConnection) -> NativePaperSourceV2:
             if writer.transaction_active:
                 raise RepositoryError("PAPER_NATIVE_COMMITTED_SNAPSHOT_REQUIRED")
+            before = self._fingerprint(writer)
             self._sync(writer, self._financial_scopes)
             if self._risk is None or self._financial_cut is None:
                 raise RepositoryError("PAPER_NATIVE_RISK_OWNER_NOT_BOUND")
-            return self._risk.capture_source(writer, self._financial_cut)
+            source = self._risk.capture_source(writer, self._financial_cut)
+            if self._fingerprint(writer) != before:
+                self._trust = None
+                raise AuditIntegrityError("PAPER_NATIVE_SOURCE_CAPTURE_CHANGED")
+            return source
 
         return self.owner.call(read)
 

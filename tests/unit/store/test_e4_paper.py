@@ -12,7 +12,7 @@ from tests.unit.risk.test_paper_native_inputs import native_source
 from tests.unit.risk.test_paper_native_issuer import _paper_graph_data
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - pytest fixture registration
 from trader.admin.audit.audit import AuditContext
-from trader.risk.native_paper import encode_paper_root
+from trader.risk.native_paper import decode_paper_root, encode_paper_root
 from trader.store.audit_db import AuditIntegrityError, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.migrate import paper_database_settings
@@ -33,6 +33,7 @@ from trader_domain.paper_financial import (
 )
 from trader_domain.paper_ports import PaperTransition, encode_transition
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_state import StateStatus
 from trader_domain.venues import VenueId
 
 
@@ -272,6 +273,7 @@ def test_native_risk_source_is_actual_same_writer_data_and_rollback_cannot_publi
         restored_data = repository.restore_native_risk()
         assert restored_data.source == actual
         assert restored_data.risk_snapshot == root
+        assert restored_data.risk_digest == sha256(root).hexdigest()
         assert repository.restore_native_risk() == restored_data
         assert actual.economic_source.cut_json == declared.cut_json
         assert actual.economic_source.policy_json == declared.policy_json
@@ -282,6 +284,85 @@ def test_native_risk_source_is_actual_same_writer_data_and_rollback_cannot_publi
             lambda writer: writer.query("SELECT COUNT(*) FROM paper_order"),
             wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
         ) == [(0,)]
+        assert clock.now_utc_ns() != cut.inputs.utc_ns
+    finally:
+        owner.close()
+
+
+def test_native_paper_genesis_is_one_real_full_event_without_revaluing_original_financial_cut(
+    data_dir: Path,
+) -> None:
+    declared = native_source()
+    cut = decode_financial(declared.cut_json.encode("ascii"))
+    policy = PaperFinancialPolicy.model_validate_json(declared.policy_json, strict=True)
+    state = cut.states[0]
+    transition = PaperTransition(
+        format_version=1,
+        scope=state.scope,
+        operation_id="PUBLIC-NATIVE-PAPER-GENESIS",
+        operation="GENESIS",
+        input_digest="0" * 64,
+        expected_revision=0,
+        utc_ns=cut.inputs.utc_ns,
+        state=state,
+        orders=(),
+        fills=(),
+        events=(),
+        wire_fault="NONE",
+        reply_kind="NONE",
+        reply_json="null",
+    )
+    assert sha256(encode_transition(transition)).hexdigest() == cut.transition_sha256
+    clock = SystemClock()
+    owner = WriterThread(
+        paper_database_settings(data_dir, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
+    try:
+        repository = PaperRepository(
+            owner, financial_policy=policy, financial_source=_DeclaredFinancialData(cut)
+        )
+        asyncio.run(repository.commit(transition))
+        before_cut = repository.financial_cut()
+        before_audit = owner.call(
+            lambda writer: AuditLog(writer, clock).verify(),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        source = repository.initialize_native_risk()
+        after_audit = owner.call(
+            lambda writer: AuditLog(writer, clock).verify(),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        assert after_audit.sequence == before_audit.sequence + 1
+        assert source.economic_source == declared
+        assert repository.financial_cut() == before_cut
+        assert repository.initialize_native_risk() == source
+        assert (
+            owner.call(
+                lambda writer: AuditLog(writer, clock).verify(),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+            == after_audit
+        )
+        restored = repository.restore_native_risk()
+        assert restored.source == source
+        native = decode_paper_root(restored.risk_snapshot)
+        assert all(
+            row.durable and row.status is StateStatus.UNRESTORED
+            for row in native.financial.books[0].states
+        )
+        assert all(
+            row.last_observed_ns == cut.inputs.utc_ns for row in native.financial.books[0].states
+        )
+        assert native.financial.records == ()
+        assert native.financial.receipts == ()
+        assert owner.call(
+            lambda writer: writer.query("SELECT COUNT(*) FROM paper_order"),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        ) == [(0,)]
+        assert owner.call(
+            lambda writer: writer.query("SELECT kind,COUNT(*) FROM event_outbox GROUP BY kind"),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        ) == [(FINANCIAL_EVENT_KIND, 1), (PAPER_RISK_EVENT_KIND, 1), ("PAPER_TRANSITION_V1", 1)]
         assert clock.now_utc_ns() != cut.inputs.utc_ns
     finally:
         owner.close()

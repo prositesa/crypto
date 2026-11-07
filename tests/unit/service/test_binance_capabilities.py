@@ -12,6 +12,7 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.binance_read.scripted import ScriptedTransport, response
 from tests.unit.ctl.market_source_support import listing_body, native_world
+from tests.unit.ctl.test_risk_instrument_source import _body as risk_listing_body
 from tests.unit.execution.test_reservations_handoff import HandoffRig, HandoffSource, handoff_rig
 from tests.unit.marketdata.hubkit import LoggingTransport, VirtualWaiter
 from tests.unit.risk.test_engine_evaluate import RELEASE
@@ -24,7 +25,7 @@ from trader.admin.ctl.virtual_account import policy_terms_from_settings
 from trader.execution.intake import IntakeResult, IntentIntake, OccupiedInstruments
 from trader.marketdata.session import MarketHub
 from trader.risk.engine import RiskEngine
-from trader.risk.inputs import GuardSources
+from trader.risk.inputs import GuardSources, OwnedInstruments
 from trader.sys.service import sbox_channel
 from trader.sys.service.binance_capabilities import NativeBinanceCapabilities
 from trader.sys.service.execution_bootstrap import restore_durable_binance_clock_bundle
@@ -50,6 +51,7 @@ async def _native_parts(
     current: HandoffRig,
     *,
     segment: ContractVenue = ContractVenue.USD_M,
+    prepare_risk: bool = False,
 ) -> AsyncIterator[tuple[NativeBinanceCapabilities, ManualClock]]:
     model = native_world(bind=False)
     clock = current.runtime.clock
@@ -100,6 +102,20 @@ async def _native_parts(
     async def prepare() -> NativeBinanceCapabilities:
         assert (await bundle.service.refresh_round()).installed == 3
         assert await hub._universe.read_once(segment)
+        if prepare_risk:
+            # Only the real origin bridge needs the separate original full risk
+            # listing. Universe rows cannot donate an InstrumentRiskSpec.
+            path = (
+                "/fapi/v1/exchangeInfo"
+                if segment is ContractVenue.USD_M
+                else "/dapi/v1/exchangeInfo"
+            )
+            transport.on(path, response(risk_listing_body(segment)))
+            listing = await bundle.market.fetch_instrument_risk(segment)
+            assert listing.specs
+            assert source.reader.capture_risk_listing(segment) is not None
+            owned = OwnedInstruments(bundle.repository.market_source())
+            assert owned.instrument(listing.specs[0].key) == listing.specs[0]
         binding = await registry.load(deadline_ns=clock.monotonic_ns() + 5_000_000_000)
         assert binding is not None
         return NativeBinanceCapabilities(

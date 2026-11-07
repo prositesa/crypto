@@ -36,7 +36,7 @@ from trader.sys.control.emergency_mode import FLAG as EMERGENCY_FLAG
 from trader.sys.service.admin_composition import AdminServerFactory
 from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionFactory
-from trader.sys.service.runtime_inputs import RuntimeInputsUnavailableError
+from trader.sys.service.runtime_inputs import RuntimeInputsPendingError
 from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.clock import Clock, SystemClock
 from trader_domain.health_wire import CoreHealth
@@ -525,25 +525,18 @@ async def _start_execution(
             state="UNCOMPOSED",
             reason="NATIVE_RISK_INTAKE_PLAN_FACE_ORDER_INPUTS_REQUIRED",
         )
+        if ports.bootstrap is not None:
+            raise RuntimeInputsPendingError("NATIVE_EXECUTION_PRODUCER_REQUIRED")
     else:
         if type(inputs) is not ExecutionFactory or type(ports.store) is not ExecutionStoreRuntime:
             raise TypeError("ACTUAL_EXECUTION_COMPOSITION_REQUIRED")
         # Transfer lifetime ownership before the first native startup await.
         execution = inputs.create(settings, ports.store)
         resources.execution = execution
-        try:
-            await execution.start()
-            inputs.bind(execution)
-            if ports.bootstrap is not None:
-                await ports.bootstrap.start_execution(execution)
-        except RuntimeInputsUnavailableError:
-            if ports.bootstrap is None:
-                raise
-            ports.log.emit(
-                "execution",
-                state="UNAVAILABLE",
-                reason="NATIVE_RESTORED_ACCOUNT_READ_PIN_INPUTS_REQUIRED",
-            )
+        await execution.start()
+        inputs.bind(execution)
+        if ports.bootstrap is not None:
+            await ports.bootstrap.start_execution(execution)
 
 
 async def run_service(  # noqa: C901, PLR0915 -- One consumed startup/IPC/heartbeat lifetime.
@@ -594,7 +587,7 @@ async def run_service(  # noqa: C901, PLR0915 -- One consumed startup/IPC/heartb
         if halted.is_set():
             return EXIT_OK
 
-        async def start_owned() -> None:
+        async def start_owned() -> None:  # noqa: PLR0911 -- Independent stopping barriers and typed uncomposed READ continuation.
             if ports.bootstrap is not None:
                 actual = await ports.bootstrap.prepare(ports.vault)
                 if resources.stopping_now():
@@ -619,9 +612,13 @@ async def run_service(  # noqa: C901, PLR0915 -- One consumed startup/IPC/heartb
             await runtime.hub.start()
             if resources.stopping_now():
                 return
-            await _start_execution(settings, ports, resources)
-            if resources.stopping_now():
-                return
+            # Preserve explicit/custom ports' original contract. Production READ
+            # owns a separate authenticated socket lifetime; no effect port or
+            # entry readiness follows from exposing health/public market data.
+            if ports.bootstrap is None:
+                await _start_execution(settings, ports, resources)
+                if resources.stopping_now():
+                    return
             ports.log.emit("clock", state=runtime.hub.diagnostics().clock_estimate.state.value)
             server = ports.server_factory(
                 runtime.hub,
@@ -635,6 +632,16 @@ async def run_service(  # noqa: C901, PLR0915 -- One consumed startup/IPC/heartb
             if resources.stopping_now():
                 await server.close()
                 return
+            if ports.bootstrap is not None:
+                try:
+                    await _start_execution(settings, ports, resources)
+                except RuntimeInputsPendingError:
+                    ports.log.emit(
+                        "execution", state="UNCOMPOSED", reason="NATIVE_INPUT_PRODUCER_UNAVAILABLE"
+                    )
+                    return
+                if resources.stopping_now():
+                    return
             health.service_state = "RUNNING"
             ports.log.emit("service", state="RUNNING")
 

@@ -61,7 +61,11 @@ from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_config import (
     NativeRuntimeConfiguration,
 )
-from trader.sys.service.runtime_inputs import RuntimeInputs, RuntimeInputsUnavailableError
+from trader.sys.service.runtime_inputs import (
+    RuntimeInputs,
+    RuntimeInputsPendingError,
+    RuntimeInputsUnavailableError,
+)
 from trader.sys.service.sbox_channel import (
     NativeImageChannelProfile,
     NativeImageRegistry,
@@ -456,7 +460,7 @@ class ProductionExecutionBootstrap:
             raise RuntimeInputsUnavailableError("EXECUTION_INPUT_OWNER_CHANGED")
         inputs = self.inputs
         if inputs is None:
-            raise RuntimeInputsUnavailableError("EXISTING_NATIVE_FINANCIAL_INPUTS_REQUIRED")
+            raise RuntimeInputsPendingError("EXISTING_NATIVE_FINANCIAL_INPUTS_REQUIRED")
         return inputs.execution_inputs()
 
     async def start_execution(self, execution: AsyncOmsRuntime) -> None:

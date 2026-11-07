@@ -129,6 +129,10 @@ class RuntimeInputsUnavailableError(RuntimeError):
     """An actual prerequisite is absent; neither retry nor entry is authorized."""
 
 
+class RuntimeInputsPendingError(RuntimeInputsUnavailableError):
+    """A known missing producer: public READ can remain, effects stay unavailable."""
+
+
 class _UnobservedOperating:
     """No operating/health producer has reported a fact; never default healthy."""
 
@@ -1030,15 +1034,13 @@ class RuntimeInputs:
             raise RuntimeInputsUnavailableError("RUNTIME_INPUT_OWNER_CLOSED")
         registry, startup = self.registry, self._startup
         if registry is None or not self._venues or type(startup) is not VenueStart:
-            raise RuntimeInputsUnavailableError(
-                "NATIVE_ACCOUNT_READ_GUARD_REGISTRY_BINDINGS_REQUIRED"
-            )
+            raise RuntimeInputsPendingError("NATIVE_ACCOUNT_READ_GUARD_REGISTRY_BINDINGS_REQUIRED")
         if startup._registry is not registry or startup._ports.clock is not self.store.clock:
             raise RuntimeInputsUnavailableError("NATIVE_REGISTRY_STARTUP_OWNER_CHANGED")
         if scope is not None and type(scope) is not VenueScope:
             raise TypeError("NATIVE_EXECUTION_SCOPE_REQUIRED")
         if scope is None or writes is None:
-            raise RuntimeInputsUnavailableError("NATIVE_PER_LANE_EXECUTION_BINDING_REQUIRED")
+            raise RuntimeInputsPendingError("NATIVE_PER_LANE_EXECUTION_BINDING_REQUIRED")
         if (
             scope.book is not RiskBook.LIVE
             or writes.scope != scope
@@ -1063,7 +1065,7 @@ class RuntimeInputs:
         ):
             raise RuntimeInputsUnavailableError("NATIVE_FACE_INSTALLED_REGISTRY_CHANGED")
         if scope.venue_id is not VenueId.BINANCE:
-            raise RuntimeInputsUnavailableError("NATIVE_OTHER_VENUE_PLAN_SOURCE_REQUIRED")
+            raise RuntimeInputsPendingError("NATIVE_OTHER_VENUE_PLAN_SOURCE_REQUIRED")
         if capabilities is None:
             capabilities = NativeBinanceCapabilities(
                 self.settings,

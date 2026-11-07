@@ -7,6 +7,12 @@ cancelled at its deadline. Inside it the publication lock is waited for at most 
 remaining registered wait (never an unbounded acquire), the published root and its digest
 are copied and the lock is released at once; the same mode=ro snapshot then verifies the
 audit chain and requires the newest risk_publication row to hold exactly that digest.
+
+A publication holds that lock across its writer COMMIT, so a capture that waited for it can be
+newer than a snapshot that began before the COMMIT landed. Such a capture is then checked
+against ONE fresh snapshot, begun after it, inside the same deadline: the states are shown only
+when a verified durable head names exactly the captured digest. A capture the durable head never
+names (a commit that failed or landed late, a newer head) stays UNAVAILABLE.
 No writer job is queued by a read, and no SQL or SQLite error leaves the Store package.
 """
 
@@ -91,11 +97,19 @@ class NativeRiskReads:
         finally:
             lock.release()
         check()
+        # Defence in depth: the reader's own deadline began at its admission, never earlier.
         if self._clock.monotonic_ns() >= deadline_ns:
             raise TimeoutError("ADMIN_RISK_READ_EXPIRED")
         book = root.books.get(RiskBook.LIVE)
         states = None if book is None else tuple(durable_state(state) for state in book.states)
         return states, digest
+
+    def _fresh(self, deadline_ns: int, check: Callable[[], None]) -> None:
+        """The fresh snapshot's capture step: no lock, only the remaining deadline."""
+        check()
+        # Defence in depth: this snapshot's own reader deadline is a fresh full wait.
+        if self._clock.monotonic_ns() >= deadline_ns:
+            raise TimeoutError("ADMIN_RISK_READ_EXPIRED")
 
     async def states(self) -> tuple[RiskState, ...] | None:
         """One coherent existing LIVE view; None on drift, failure, busy owner or lateness.
@@ -113,6 +127,10 @@ class NativeRiskReads:
             (current, digest), head = await self._reads.financial_head(
                 partial(self._capture, deadline_ns)
             )
+            if current is not None and head is not None and head != digest:
+                # The capture may have waited for a COMMIT that landed after this snapshot
+                # began; the SAME capture must be named by one snapshot begun after it.
+                _, head = await self._reads.financial_head(partial(self._fresh, deadline_ns))
         except AuditIntegrityError:
             raise
         except (
@@ -127,6 +145,7 @@ class NativeRiskReads:
             # ValueError includes AdminReadError and the reader's file/schema refusals.
             return None
         finished = self._clock.monotonic_ns()
+        # The whole read, a fresh snapshot included, ends inside the one registered wait.
         if (
             current is None
             or head is None

@@ -4,32 +4,47 @@ Ported from PR87 (head 9397474c91b3b95b9ce6547ce2c2c3f9c2eaadb5) and repaired af
 the read is bounded (a real held publication lock ends at the registered wait), off the event
 loop (the core writer's own ReaderThread) and queues nothing on the writer. Stored damage that
 needs a dropped append-only trigger restores the trigger's exact SQL, so the schema stays the
-same and the read's own checks, not the schema guard, are what refuse it.
+same and the read's own checks, not the schema guard, are what refuse it. Tampering with the
+newest row is an integrity event (the audit chain names every row); a valid head that names
+another digest is UNAVAILABLE without one. A publication whose COMMIT lands after the read's
+snapshot began is read from one fresh snapshot inside the same registered wait.
 """
 
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
-from threading import Event, Lock
-from typing import TYPE_CHECKING, cast
+from threading import Event, Lock, current_thread
+from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
-from tests.unit.execution.test_reservations_handoff import handoff_rig
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.execution.test_reservations_handoff import (
+    approve,
+    clock_config,
+    handoff_rig,
+    live_world,
+)
 from tests.unit.store.support import timeout_s
-from trader.store.audit_db import AuditIntegrityError
-from trader.store.connection import ReaderConnection
+from trader.store import audit_db, core_database_settings
+from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+from trader.store.connection import ReaderConnection, WriterConnection
 from trader.store.reader_thread import ReaderThread
 from trader.store.repos.risk_publication import RiskPublicationRepository
+from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
+from trader.sys.service.admin_composition import compose_admin
 from trader.sys.service.admin_reads import StoreAdminReads
 from trader.sys.service.native_risk_reads import NativeRiskReads
-from trader_domain.admin_wire import RiskStatusRequest
+from trader.sys.service.risk_wiring import DurableRiskPublication
+from trader_domain.admin_wire import ReadReply, RiskStatusRequest
 from trader_domain.clock import NS_PER_MS, ManualClock, SystemClock
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_reservations import empty_ledger
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -37,8 +52,7 @@ if TYPE_CHECKING:
 
     from tests.unit.execution.test_reservations_handoff import HandoffRig
     from trader.risk.durable_repository import DurableRiskRepository
-    from trader.store.runtime import ExecutionStoreRuntime
-    from trader.sys.service.risk_wiring import DurableRiskPublication
+    from trader_domain.risk_records import JsonObject
     from trader_domain.risk_state import RiskState
 
 # The product's registered wait (exec.journal.db_timeout_ms) where the wait IS the subject.
@@ -53,6 +67,17 @@ def clock_of(rig: HandoffRig) -> ManualClock:
     clock = rig.runtime.clock
     assert type(clock) is ManualClock
     return clock
+
+
+def risk_message(request_id: str = "risk-read") -> RiskStatusRequest:
+    return RiskStatusRequest(v=1, request_id=request_id, verb="risk.status")
+
+
+async def reader_retired(runtime: ExecutionStoreRuntime) -> None:
+    """The admitted reader operation has ended (a timed-out one finishes on its thread)."""
+    async with asyncio.timeout(timeout_s()):
+        while runtime.core_writer._reader._admission.locked():  # noqa: ASYNC110
+            await asyncio.sleep(0)
 
 
 def raw_damage(
@@ -401,3 +426,268 @@ def test_lock_wait_uses_only_the_remaining_registered_wait(
             finally:
                 lock.release()
         assert wait_ms // 8 <= elapsed_ms < wait_ms * 3 // 4
+
+
+def test_valid_head_that_names_another_digest_is_unavailable_without_an_integrity_event(
+    tmp_path: Path,
+) -> None:
+    """The in-memory owner names an older VALID row (as after an AuditWriteError whose COMMIT
+    landed late): the verified newest row does not name the captured digest, so risk.status
+    must not show that in-memory state, and nothing was tampered with."""
+    with handoff_rig(tmp_path) as rig:
+        reads = NativeRiskReads(rig.runtime, rig.durable)
+        owner = rig.runtime.core_writer
+        repository = rig.durable.repository
+        rows = owner.call(
+            lambda writer: writer.query("SELECT snapshot_sha256 FROM risk_publication ORDER BY seq")
+        )
+        assert len(rows) >= 2
+        older, newest = rows[-2][0], rows[-1][0]
+        assert type(older) is str
+        seen: list[str] = []
+        adapter = StoreAdminReads(
+            owner, timeout_ms=rig.runtime.journal_timeout_ms, risk=reads, integrity=seen.append
+        )
+        with repository._publication:
+            assert repository._digest == newest
+            repository._digest = older
+        try:
+            assert states(reads) is None
+            assert asyncio.run(adapter.read(risk_message("risk-older"))) is None
+        finally:
+            with repository._publication:
+                repository._digest = newest
+        assert seen == []
+        assert states(reads) is not None
+
+
+@pytest.mark.parametrize("case", ["rewrite", "non-ascii", "column-type"])
+def test_tampered_newest_row_is_an_integrity_event_not_a_silent_unavailable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    with handoff_rig(tmp_path) as rig:
+        reads = NativeRiskReads(rig.runtime, rig.durable)
+        owner = rig.runtime.core_writer
+        assert states(reads) is not None
+        ((body,),) = owner.call(
+            lambda writer: writer.query(
+                "SELECT snapshot_json FROM risk_publication ORDER BY seq DESC LIMIT 1"
+            )
+        )
+        assert type(body) is str
+        if case == "column-type":
+            # SQLite's STRICT table refuses this type in SQL; it models damage below SQLite.
+            original = ReaderConnection.query
+
+            def typed(reader: ReaderConnection, sql: str, params: Any = ()) -> Any:
+                rows = original(reader, sql, params)
+                if "FROM risk_publication" in sql and rows:
+                    head = rows[0]
+                    rows = [(*head[:5], str(head[5]), *head[6:])]
+                return rows
+
+            monkeypatch.setattr(ReaderConnection, "query", typed)
+            refusal = "ADMIN_RISK_PUBLICATION_ROW_CHANGED"
+        else:
+            digit = next(char for char in body if char.isdigit())
+            other = "7" if digit != "7" else "8"
+            changed = body.replace(digit, "\u0661" if case == "non-ascii" else other, 1)
+            assert changed != body
+            # Self-consistent: the stored digest is the hash of the stored (changed) body.
+            digest = hashlib.sha256(changed.encode("utf-8")).hexdigest()
+            raw_damage(
+                rig,
+                "risk_publication_no_update",
+                "UPDATE risk_publication SET snapshot_json=?,snapshot_sha256=? "
+                "WHERE seq=(SELECT MAX(seq) FROM risk_publication)",
+                (changed, digest),
+            )
+            refusal = (
+                "ADMIN_RISK_PUBLICATION_BYTES_CHANGED"
+                if case == "non-ascii"
+                else "ADMIN_RISK_PUBLICATION_AUDIT_CHANGED"
+            )
+        with pytest.raises(AuditIntegrityError, match=refusal):
+            states(reads)
+        seen: list[str] = []
+        adapter = StoreAdminReads(
+            owner, timeout_ms=rig.runtime.journal_timeout_ms, risk=reads, integrity=seen.append
+        )
+        assert asyncio.run(adapter.read(risk_message("risk-tamper"))) is None
+        assert seen == ["risk.status"]
+
+
+def test_real_read_waits_for_the_held_publication_lock_off_the_core_event_loop(
+    tmp_path: Path,
+) -> None:
+    """The actual NativeRiskReads through StoreAdminReads: while the real publication lock is
+    held, the read's lock wait runs on the store reader thread and the loop keeps running."""
+    with handoff_rig(tmp_path) as rig:
+        rig.runtime.journal_timeout_ms = PRODUCT_WAIT_MS  # The subject: the registered wait.
+        reads = NativeRiskReads(rig.runtime, rig.durable)
+        adapter = StoreAdminReads(rig.runtime.core_writer, timeout_ms=PRODUCT_WAIT_MS, risk=reads)
+        repository = rig.durable.repository
+        inner, waiting = repository._publication, Event()
+        waiters: list[str] = []
+
+        def reached() -> None:
+            waiters.append(current_thread().name)
+            waiting.set()
+
+        async def scenario() -> tuple[object, int]:
+            pending = asyncio.create_task(adapter.read(risk_message("risk-held")))
+            ticks = 0
+            async with asyncio.timeout(timeout_s()):
+                while not waiting.is_set():  # noqa: ASYNC110 - the reader reached the lock
+                    await asyncio.sleep(0)
+                while not pending.done():
+                    ticks += 1  # Loop work keeps running during the read's lock wait.
+                    await asyncio.sleep(0)
+            result = await pending
+            return result, ticks
+
+        real = SystemClock()
+        repository._publication = SignalingLock(inner, reached)  # type: ignore[assignment]
+        try:
+            inner.acquire()
+            try:
+                started = real.monotonic_ns()
+                result, ticks = asyncio.run(scenario())
+                elapsed_ms = (real.monotonic_ns() - started) // NS_PER_MS
+            finally:
+                inner.release()
+            asyncio.run(reader_retired(rig.runtime))
+        finally:
+            repository._publication = inner
+        assert result is None
+        assert ticks > 0
+        assert waiters
+        assert all(name.startswith("store-reader") for name in waiters)
+        assert PRODUCT_WAIT_MS // 2 <= elapsed_ms < timeout_s() * 1000
+        assert states(reads) is not None
+
+
+@pytest.mark.parametrize("late", [False, True], ids=["in-wait", "past-wait"])
+def test_publication_committed_after_the_snapshot_began_is_read_from_one_fresh_snapshot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, late: bool
+) -> None:
+    """A real engine publication holds the lock across its COMMIT; the read's first snapshot
+    began before that COMMIT landed, so its head is older than the capture. One fresh snapshot,
+    begun after the capture, names it. ManualClock moves only in the past-wait case, where the
+    fresh snapshot ends after the registered wait and the read is UNAVAILABLE."""
+    with handoff_rig(tmp_path) as rig:
+        clock = clock_of(rig)
+        reads = NativeRiskReads(rig.runtime, rig.durable)
+        repository = rig.durable.repository
+        wait_ns = rig.runtime.journal_timeout_ms * NS_PER_MS
+        inserting, go, waiting = Event(), Event(), Event()
+        original_execute = WriterConnection.execute
+
+        def gated(writer: WriterConnection, sql: str, params: Any = ()) -> Any:
+            if "INSERT INTO risk_publication" in sql and not inserting.is_set():
+                inserting.set()  # The publisher holds the lock; its COMMIT has not landed.
+                if not go.wait(timeout_s()):
+                    raise TimeoutError("test scheduling release did not arrive")
+            return original_execute(writer, sql, params)
+
+        heads: list[int] = []
+        original_query = ReaderConnection.query
+
+        def observed(reader: ReaderConnection, sql: str, params: Any = ()) -> Any:
+            result = original_query(reader, sql, params)
+            if "FROM risk_publication" in sql:
+                heads.append(len(result))
+                if late:
+                    clock.advance_ns(wait_ns * 3 // 4 if len(heads) == 1 else wait_ns // 2)
+            return result
+
+        def reached() -> None:
+            if current_thread().name.startswith("store-reader"):
+                waiting.set()
+
+        monkeypatch.setattr(WriterConnection, "execute", gated)
+        monkeypatch.setattr(ReaderConnection, "query", observed)
+        inner = repository._publication
+        repository._publication = SignalingLock(inner, reached)  # type: ignore[assignment]
+        try:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                publication = pool.submit(approve, rig)
+                read = None
+                try:
+                    assert inserting.wait(timeout_s())
+                    read = pool.submit(states, reads)
+                    # The read's snapshot has begun; its capture now waits for the lock.
+                    assert waiting.wait(timeout_s())
+                finally:
+                    go.set()
+                assert publication.result(timeout=timeout_s())
+                assert read is not None
+                current = read.result(timeout=timeout_s())
+        finally:
+            repository._publication = inner
+        expected = repository.read(RiskBook.LIVE)
+        assert expected is not None
+        assert heads == [1, 1]  # The first snapshot's head, then exactly one fresh snapshot.
+        assert current == (None if late else expected.states)
+
+
+def test_real_clock_long_history_risk_status_keeps_the_registered_read_wait(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Real SystemClock/SQLite, the actual native publication and AdminApi through
+    compose_admin(publication=...) at the registered 500 ms wait, over 20,000 audit rows."""
+    world = live_world()
+    clock = SystemClock()
+    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=PRODUCT_WAIT_MS)
+    try:
+        runtime.open_writer(
+            core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
+        )
+        owner = runtime.core_writer
+        durable = DurableRiskPublication(
+            owner,
+            states=(world.state,),
+            ledgers=(empty_ledger(RiskBook.LIVE),),
+            clock_config=clock_config(world),
+        )
+
+        def seed(writer: WriterConnection) -> None:
+            audit = AuditLog(writer, clock)
+            with writer.transaction():
+                for index in range(20_000):
+                    audit.append_pending(
+                        "LONG_HISTORY",
+                        {"index": index},
+                        AuditContext("SYSTEM", "test.long-history"),
+                    )
+
+        owner.call(seed, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        expected = durable.repository.read(RiskBook.LIVE)
+        assert expected is not None
+        before = (
+            RiskPublicationRepository(owner).load(),
+            owner.call(lambda writer: AuditLog(writer, clock).head()),
+        )
+        original = audit_db._body
+        checked: list[object] = []
+
+        def rows(values: dict[str, object]) -> JsonObject:
+            checked.append(values["seq"])
+            return original(values)
+
+        monkeypatch.setattr(audit_db, "_body", rows)
+        api = compose_admin(runtime, publication=durable)
+        assert runtime.journal_timeout_ms == PRODUCT_WAIT_MS
+        reply = asyncio.run(api.handle(1002, risk_message("risk-long-history")))
+        assert isinstance(reply, ReadReply)
+        assert [(dict(row)["scope"], dict(row)["status"]) for row in reply.rows] == [
+            (state.scope.kind.value, state.status.value) for state in expected.states
+        ]
+        assert len(checked) == 1  # One complete anchor body: the verified prefix is reused.
+        after = (
+            RiskPublicationRepository(owner).load(),
+            owner.call(lambda writer: AuditLog(writer, clock).head()),
+        )
+        assert after == before
+    finally:
+        runtime.close()

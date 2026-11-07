@@ -43,6 +43,8 @@ def _activation_data() -> NativePaperConfigActivation:
             economic_audit_sequence=2,
             economic_cut_sha256="6" * 64,
             policy_sha256="7" * 64,
+            configuration_audit_sequence=0,
+            configuration_audit_head="0" * 64,
             prior_configuration_id=None,
         ),
         selection=loaded.selection,
@@ -80,6 +82,12 @@ def test_native_activation_roundtrip_retains_original_default_origins_without_vi
     assert decoded.origins == original.origins
     assert b"VirtualGenesis" not in raw
     assert b'"genesis_before"' not in raw
+    assert b'"ewma_lambda"' not in raw
+    assert b'"degraded_fraction_hex"' in raw
+    assert (
+        decoded.clock_snapshot.policy.degraded_fraction.hex()
+        == original.clock_snapshot.policy.degraded_fraction.hex()
+    )
 
 
 @pytest.mark.parametrize(
@@ -131,3 +139,18 @@ def test_native_activation_rejects_foreign_or_incoherent_data(changed: str) -> N
         candidate = replace(original, origins=replace(original.origins, risk_audit_sequence=True))
     with pytest.raises((ValueError, TypeError, ValidationError)):
         native_paper_configuration_bytes(candidate)
+
+
+@pytest.mark.parametrize("kind", ["decimal", "enum:DrawdownAction", "list[enum:ContractFamily]"])
+def test_native_risk_input_codec_refuses_untagged_or_foreign_leaf_values(kind: str) -> None:
+    original = _activation_data()
+    origin = next(row for row in original.risk_selection.origins if row.type_name == kind)
+    record = loads_strict(native_paper_configuration_bytes(original))
+    assert isinstance(record, dict)
+    selected = record["risk_selection"]
+    assert isinstance(selected, dict)
+    values = selected["values"]
+    assert isinstance(values, dict)
+    values[origin.key] = 0 if kind == "decimal" else "NOT_AN_ORIGINAL_ENUM"
+    with pytest.raises((ValueError, TypeError, ValidationError)):
+        native_paper_configuration_from_bytes(canonical_bytes(record))

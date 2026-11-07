@@ -1,6 +1,7 @@
 """Real same-paper.db startup/retirement; declared market/policy DATA is explicit."""
 
 import asyncio
+import copy
 import gc
 import threading
 import weakref
@@ -15,7 +16,9 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.risk.engine_support import entry_case, on_book
 from tests.unit.risk.test_paper_native_inputs import native_source
 from tests.unit.service.test_app import settings_at
+from tests.unit.store.runtime_support import Background, HeldWriter, queued_jobs, wait_until
 from tests.unit.store.test_e4_paper import _DeclaredFinancialData
+from trader.config.settings import Settings
 from trader.risk.clock_source import OwnedClockConfig
 from trader.risk.engine import PreviewPacket, RiskEngine
 from trader.risk.inputs import CollectorUnavailable
@@ -39,12 +42,16 @@ from trader.risk.native_paper import (
     _make_native_paper_issuer,
     encode_paper_root,
 )
+from trader.risk.paper_config import PaperConfigurationUnavailable
+from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.migrate import paper_database_settings
 from trader.store.repos.base import RepositoryError
 from trader.store.repos.paper import _NATIVE_PAPER_ISSUER, PaperRepository
+from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
+from trader.sys.service.paper_configuration import NativePaperConfiguration
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.clock import ClockOffsetPolicy, SystemClock
 from trader_domain.paper_financial import PaperFinancialPolicy, decode_financial
@@ -1064,5 +1071,211 @@ def test_issued_backend_tombstone_survives_gc_with_unchanged_completed_source(
                 await asyncio.to_thread(paper.native_binding)
             assert paper._native_backend is None
             assert not owner.closed
+
+        asyncio.run(scenario())
+
+
+@contextmanager
+def _existing_financial_store(
+    settings: Settings,
+) -> Iterator[
+    tuple[ExecutionStoreRuntime, OwnedClockConfig, PaperFinancialPolicy, _DeclaredFinancialData]
+]:
+    """Original financial GENESIS, physically closed before the real Store reopens it."""
+    declared = native_source()
+    cut = decode_financial(declared.cut_json.encode("ascii"))
+    policy = PaperFinancialPolicy.model_validate_json(declared.policy_json, strict=True)
+    source = _DeclaredFinancialData(cut)
+    data = Path(settings.bootstrap.paths.data_dir)
+    clock = SystemClock()
+    configured = OwnedClockConfig(
+        source=VenueId.BINANCE,
+        policy=ClockOffsetPolicy(),
+        clock=clock,
+        time_source=_UnavailableTime(),
+    )
+    prior = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        prior.open_writer(core_database_settings(data), wait_for_dead_holder=True)
+        prior.open_paper(paper_database_settings(data, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS))
+        seed = prior.open_paper_repository(financial_policy=policy, financial_source=source)
+        asyncio.run(
+            seed.commit(
+                PaperTransition(
+                    format_version=1,
+                    scope=cut.states[0].scope,
+                    operation_id="PUBLIC-NATIVE-PAPER-STORE-GENESIS",
+                    operation="GENESIS",
+                    input_digest="0" * 64,
+                    expected_revision=0,
+                    utc_ns=cut.inputs.utc_ns,
+                    state=cut.states[0],
+                    orders=(),
+                    fills=(),
+                    events=(),
+                    wire_fault="NONE",
+                    reply_kind="NONE",
+                    reply_json="null",
+                )
+            )
+        )
+    finally:
+        prior.close()
+    assert seed.owner.closed
+    store = ExecutionStoreRuntime(configured.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        store.open_writer(core_database_settings(data), wait_for_dead_holder=True)
+        store.open_paper(paper_database_settings(data, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS))
+        yield store, configured, policy, source
+    finally:
+        store.close()
+
+
+def test_store_open_runtime_retains_original_public_result_and_one_startup(tmp_path: Path) -> None:
+    settings = settings_at(tmp_path / "settings")
+    with _existing_financial_store(settings) as (store, configured, policy, source):
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(
+                settings, store, configured, financial_policy=policy, financial_source=source
+            )
+            try:
+                with pytest.raises(RuntimeError, match="ORIGINAL_STARTUP_NOT_OBSERVED"):
+                    runtime.require_configuration_store()
+                left, right = await asyncio.gather(_started(runtime), _started(runtime))
+                assert left is right
+                assert runtime.require_configuration_store() is store
+                paper = runtime._paper
+                assert type(paper) is PaperRepository
+                assert runtime._opened_paper is paper
+                assert left._store._source is paper
+                assert left._store._writer is paper.owner
+                assert paper.owner.clock is store.clock
+                configuration = runtime._configuration_load
+                assert type(configuration) is NativePaperConfiguration
+                configuration.check_capture()
+                assert configuration.repository() is left
+                assert configuration.fee_selection().maker_origin.selected_version == 0
+                assert configuration.fee_selection().maker_origin.history == ()
+                assert configuration._origin.compiled.bundle is None
+                assert configuration._origin.compiled.account is None
+                assert configuration._origin.compiled.genesis is None
+                deadline = configured.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                await asyncio.to_thread(configuration.check_generation, deadline_ns=deadline)
+                second = Background(store.open_paper_repository)
+                second.join()
+                assert type(second.error) is ValueError
+                assert str(second.error) == "PAPER_REPOSITORY_ALREADY_CONSTRUCTED"
+                assert await runtime.start() is left
+            finally:
+                await runtime.close()
+            assert _physical_reaped(runtime)
+            assert not paper.owner.closed
+            with pytest.raises(RuntimeError, match="LIFETIME_CHANGED"):
+                runtime.require_configuration_store()
+
+        asyncio.run(scenario())
+
+
+def test_legacy_direct_paper_runtime_cannot_donate_a_store_link(tmp_path: Path) -> None:
+    settings = settings_at(tmp_path / "settings")
+    with _financial(tmp_path) as (paper, configured):
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(settings, paper, configured)
+            try:
+                await _started(runtime)
+                with pytest.raises(RuntimeError, match="ORIGINAL_STORE_RESULT_REQUIRED"):
+                    runtime.require_configuration_store()
+                assert runtime._store is None
+                assert runtime._opened_paper is None
+            finally:
+                await runtime.close()
+            assert _physical_reaped(runtime)
+            assert not paper.owner.closed
+
+        asyncio.run(scenario())
+
+
+def test_cancelled_store_open_keeps_original_pending_worker_until_actual_reap(
+    tmp_path: Path,
+) -> None:
+    settings = settings_at(tmp_path / "settings")
+    with _existing_financial_store(settings) as (store, configured, policy, source):
+        paper_owner = store._paper
+        assert paper_owner is not None
+        with HeldWriter(paper_owner) as held:
+
+            async def scenario() -> None:
+                runtime = NativePaperRuntime(
+                    settings, store, configured, financial_policy=policy, financial_source=source
+                )
+                start = asyncio.create_task(runtime.start())
+                try:
+                    await asyncio.to_thread(wait_until, lambda: queued_jobs(paper_owner) >= 2)
+                    assert runtime.repository is None
+                    assert not start.done()
+                    start.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await start
+                    with pytest.raises(RuntimeError, match="LIFETIME_CHANGED"):
+                        runtime.require_configuration_store()
+                    closing = asyncio.create_task(runtime.close())
+                    await asyncio.sleep(0)
+                    assert not closing.done()
+                    assert not _physical_reaped(runtime)
+                    held.release.set()
+                    with pytest.raises(RuntimeError, match="STORE_OPEN_REVOKED"):
+                        await closing
+                    assert _physical_reaped(runtime)
+                    assert runtime._opened_paper is not None
+                    assert runtime._opened_paper.owner is paper_owner
+                    assert runtime.repository is None
+                    assert not paper_owner.closed
+                finally:
+                    held.release.set()
+                    if not start.done():
+                        start.cancel()
+                    await asyncio.gather(start, return_exceptions=True)
+                    try:
+                        await runtime.close()
+                    except RuntimeError:
+                        assert _physical_reaped(runtime)
+
+            asyncio.run(scenario())
+
+
+def test_copied_runtime_cannot_donate_genuine_store_open_origin(tmp_path: Path) -> None:
+    settings = settings_at(tmp_path / "settings")
+    with _existing_financial_store(settings) as (store, configured, policy, source):
+
+        async def scenario() -> None:
+            runtime = NativePaperRuntime(
+                settings, store, configured, financial_policy=policy, financial_source=source
+            )
+            try:
+                owner = await _started(runtime)
+                counterfeit = copy.copy(runtime)
+                assert type(counterfeit) is NativePaperRuntime
+                assert counterfeit.repository is owner
+                assert counterfeit._store_paper_origin is runtime._store_paper_origin
+                assert counterfeit._opened_paper is runtime._opened_paper
+                assert counterfeit._job is runtime._job
+                with pytest.raises(RuntimeError, match="ORIGINAL_STORE_RESULT_REQUIRED"):
+                    counterfeit.require_configuration_store()
+                original_configuration = runtime._configuration_load
+                assert type(original_configuration) is NativePaperConfiguration
+                copied_configuration = copy.copy(original_configuration)
+                assert type(copied_configuration) is NativePaperConfiguration
+                assert copied_configuration._origin is original_configuration._origin
+                with pytest.raises(PaperConfigurationUnavailable, match="UNISSUED_SOURCE"):
+                    copied_configuration.check_capture()
+                original_configuration.check_capture()
+                assert runtime.require_configuration_store() is store
+                assert runtime.require_started_repository() is owner
+                assert not owner._closed
+            finally:
+                await runtime.close()
+            assert _physical_reaped(runtime)
 
         asyncio.run(scenario())

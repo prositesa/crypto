@@ -102,7 +102,7 @@ from trader_domain.risk_inputs import (
     LiveAuthorization,
     MarketFacts,
     MarkSample,
-    NativePaperSource,
+    NativePaperDataSource,
     OperatingFacts,
     PaperAccountState,
     PriceImpact,
@@ -1355,7 +1355,7 @@ def _inputs(
     reservations: tuple[ReservationView, ...],
     read: _Read,
     mappings: tuple[CoinMappingFacts, ...],
-    native_paper: NativePaperSource | None = None,
+    native_paper: NativePaperDataSource | None = None,
 ) -> RiskInputs:
     """The RiskInputs of one collection; a global fact that was not read is UNKNOWN at the
     moment (L0 reads None as failing), never a favorable default."""
@@ -1578,9 +1578,7 @@ class RiskCollector:
         native = None if projection is None else projection.source
         native_accounts = None if projection is None else projection.accounts
         native_reservations = (
-            ()
-            if projection is None
-            else reservation_views(projection.cut.inputs.reservation_ledger).views
+            () if projection is None else reservation_views(projection.reservation_ledger).views
         )
         own = (
             {venue: self._account(book, venue)}
@@ -1750,7 +1748,7 @@ class RiskCollector:
         native = self._capture_native_paper(book)
         if native is not None:
             _require(
-                reservations == reservation_views(native.cut.inputs.reservation_ledger).views,
+                reservations == reservation_views(native.reservation_ledger).views,
                 "native PAPER financial and risk reservation cuts differ",
             )
         accounts = self._accounts(book, {}) if native is None else native.accounts
@@ -1797,7 +1795,7 @@ class RiskCollector:
 
     @staticmethod
     def _native_paper_guard(
-        native: NativePaperSource,
+        native: NativePaperDataSource,
         guards: GuardSources,
         terms: PolicyTerms,
         bounds: Mapping[RiskBook, LeverageBoundSource],

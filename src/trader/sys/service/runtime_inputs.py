@@ -8,7 +8,7 @@ No key, Core signer, caller readiness flag or replacement financial state exists
 from __future__ import annotations
 
 # ruff: noqa: SLF001 -- Pin actual native owners; no caller-created replacement receipts.
-from contextlib import asynccontextmanager
+import asyncio
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
@@ -26,6 +26,8 @@ from trader.config.keys import (
 from trader.config.settings import Settings
 from trader.execution.engine import ExecEngine, ExecTiming, PlanInputs
 from trader.execution.intake import IntentIntake
+from trader.execution.protection import ProtectionDesk
+from trader.recon.repairs import RepairExecutor
 from trader.risk.engine import RiskEngine
 from trader.risk.inputs import (
     GuardSources,
@@ -40,15 +42,16 @@ from trader.risk.inputs import (
 from trader.store.repos.execution import IntentRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.power.boot import read_boot_id
-from trader.sys.service.entry_admission import NativeAdmittedEntry, NativeEntryAdmission
+from trader.sys.service.entry_admission import NativeEntryAdmission
 from trader.sys.service.entry_publication import NativeEntryPublication
-from trader.sys.service.oms_runtime import ExecutionInputs, OmsRuntime
+from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionInputs, OmsRuntime
 from trader.sys.service.order_records import NativeOrderRecords
+from trader.sys.service.recon_runtime import NativeLocalStateSource
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_config import NativeRuntimeConfiguration
 from trader.sys.service.trade_wiring import StoreOccupiedInstruments
 from trader.sys.venues.registry import VenueRegistry
-from trader.sys.venues.start import VenueStart
+from trader.sys.venues.start import ReconStartLane, VenueStart
 from trader_domain.clock import NS_PER_MS
 from trader_domain.exchange_models import Side
 from trader_domain.exec_ids import ClientIdRole
@@ -59,17 +62,13 @@ from trader_domain.venue_models import VenueScope
 from trader_domain.venues import venue_of
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Mapping
+    from collections.abc import Mapping
 
     from trader.marketdata.session import MarketHub
     from trader.risk.inputs import LiveAuthorizationSource
     from trader_domain.exec_ids import DispatchKey
-    from trader_domain.exec_journal import DispatchRecord
-    from trader_domain.exec_machine import OrderRecord
-    from trader_domain.risk_codes import RiskCode
     from trader_domain.risk_inputs import GlobalQuality, InstrumentRiskSpec, OperatingFacts
-    from trader_domain.risk_ports import GateAnswer
-    from trader_domain.risk_verdict import ApprovedOrderIntent, FeasibilityAnswer
+    from trader_domain.risk_verdict import ApprovedOrderIntent
     from trader_domain.venue_models import VenueCapabilities
     from trader_domain.venue_ports import VenueWrites
     from trader_domain.venues import VenueId
@@ -87,65 +86,6 @@ class _UnobservedOperating:
 
     def global_quality(self) -> GlobalQuality | None:
         return None
-
-
-class _StartupRiskGate:
-    """Refusal-only entry fence over the same real risk owner, not a new verdict."""
-
-    def __init__(self, owner: RuntimeInputs) -> None:
-        self._owner = owner
-
-    async def evaluate(self, intent: TradeIntent) -> GateAnswer:
-        self._owner.require_entry(intent)
-        return await self._owner.risk.evaluate(intent)
-
-    async def dry_run(self, intent: TradeIntent) -> GateAnswer:
-        self._owner.require_entry(intent)
-        return await self._owner.risk.dry_run(intent)
-
-    async def recheck(self, intent: TradeIntent, prior: GateAnswer) -> GateAnswer:
-        self._owner.require_entry(intent)
-        return await self._owner.risk.recheck(intent, prior)
-
-    async def feasibility(self, intent: TradeIntent) -> FeasibilityAnswer:
-        self._owner.require_entry(intent)
-        return await self._owner.risk.feasibility(intent)
-
-
-class _ReconciledAdmitted:
-    def __init__(
-        self, owner: RuntimeInputs, intent: TradeIntent, native: NativeAdmittedEntry
-    ) -> None:
-        self._owner, self._intent, self._native = owner, intent, native
-
-    @property
-    def approval(self) -> ApprovedOrderIntent | None:
-        self._owner.require_entry(self._intent)
-        return self._native.approval
-
-    @property
-    def refusal(self) -> RiskCode | None:
-        return self._native.refusal
-
-    def commit(self, record: DispatchRecord) -> RiskCode | None:
-        self._owner.require_entry(self._intent)
-        return self._native.commit(record)
-
-    def commit_order(self, record: DispatchRecord, order: OrderRecord | None) -> RiskCode | None:
-        self._owner.require_entry(self._intent)
-        return self._native.commit_order(record, order)
-
-
-class _ReconciledAdmission:
-    def __init__(self, owner: RuntimeInputs, native: NativeEntryAdmission) -> None:
-        self._owner, self._native = owner, native
-
-    @asynccontextmanager
-    async def admit(self, intent: TradeIntent) -> AsyncIterator[_ReconciledAdmitted]:
-        self._owner.require_entry(intent)
-        async with self._native.admit(intent) as native:
-            self._owner.require_entry(intent)
-            yield _ReconciledAdmitted(self._owner, intent, native)
 
 
 class NativeMarketPlans(PlanInputs):
@@ -326,7 +266,6 @@ class RuntimeInputs:
         ):
             raise ValueError("NATIVE_REGISTRY_STARTUP_OWNER_CHANGED")
         self._startup = startup
-        self._admissions: list[NativeEntryAdmission] = []
         self._venues = MappingProxyType(dict(venues or {}))
         for venue, ports in self._venues.items():
             if (
@@ -356,8 +295,21 @@ class RuntimeInputs:
         self.risk = RiskEngine(
             self.financial.repository, collector, release_sha256=risk_release_sha256()
         )
-        self.intake = IntentIntake(_StartupRiskGate(self))
         self._closed = False
+        # One genuine native admission serves every venue through its actual
+        # PreparedEntry. Preserve exact RiskEngine/intake identities required by
+        # the original AsyncOmsRuntime binder; no adapter replaces that owner.
+        self.intake = IntentIntake(self.risk)
+        self._intents = IntentRepository(store.core_writer, timeout_ms=store.journal_timeout_ms)
+        self._publication = NativeEntryPublication(self.risk, self.financial, self._intents)
+        self._admission = NativeEntryAdmission(store, self.risk, self._publication)
+        self._admission.bind_startup(self)
+        self.intake.bind_entry_refusal(self._admission.entry_fence)
+        self._execution: AsyncOmsRuntime | None = None
+        self._starting: asyncio.Task[None] | None = None
+        self._retiring: asyncio.Task[None] | None = None
+        self._native_sources: list[NativeLocalStateSource] = []
+        self._startup_error: BaseException | None = None
 
     def execution_inputs(
         self,
@@ -394,12 +346,8 @@ class RuntimeInputs:
         records = NativeOrderRecords(
             self.settings, self.store, self.financial, writes, boot_id=boot
         )
-        intents = IntentRepository(self.store.core_writer, timeout_ms=self.store.journal_timeout_ms)
-        publication = NativeEntryPublication(self.risk, self.financial, intents)
-        admission = NativeEntryAdmission(self.store, self.risk, publication)
-        self._admissions.append(admission)
         occupancy = StoreOccupiedInstruments(
-            intents, self.financial, book_terms=self._terms.book_terms
+            self._intents, self.financial, book_terms=self._terms.book_terms
         )
         plans = NativeMarketPlans(
             self.settings,
@@ -433,7 +381,7 @@ class RuntimeInputs:
                 journal=native._journal,
                 writes=writes,
                 rows=rows,
-                admission=_ReconciledAdmission(self, admission),
+                admission=self._admission,
                 plans=plans,
                 uncertainty=NativeClockUncertainty(self.bundle),
                 orders=records,
@@ -447,6 +395,96 @@ class RuntimeInputs:
             )
 
         return ExecutionInputs(self.financial, build)
+
+    async def start_execution(self, execution: AsyncOmsRuntime) -> None:
+        """Bind the private actual Engine before native desks and aggregate recovery.
+
+        One exact session task retains startup, including a cancelled observer.
+        Actual lane/source checks and VenueStart keep every original refusal.
+        Neither successful task creation nor completion is a readiness receipt.
+        """
+        if (
+            self._closed
+            or type(execution) is not AsyncOmsRuntime
+            or execution.borrowed_store is not self.store
+            or execution._financial is not self.financial
+            or execution._engine is None
+            or execution._engine._admission is not self._admission
+            or execution._engine._intake is not self.intake
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_PRIVATE_ENGINE_BINDING_REQUIRED")
+        if self._execution is not None and self._execution is not execution:
+            raise RuntimeInputsUnavailableError("NATIVE_STARTUP_EXECUTION_CHANGED")
+        if self._starting is None:
+            self._execution = execution
+            self._starting = asyncio.create_task(self._start_execution(execution))
+            self._starting.add_done_callback(_observe_lifetime)
+        await asyncio.shield(self._starting)
+
+    async def _start_execution(self, execution: AsyncOmsRuntime) -> None:
+        registry, startup = self.registry, self._startup
+        if type(registry) is not VenueRegistry or type(startup) is not VenueStart:
+            raise RuntimeInputsUnavailableError("NATIVE_AGGREGATE_STARTUP_REQUIRED")
+        for bundle in registry.bundles():
+            for lane in bundle.lanes.values():
+                if self._closed or type(lane) is not ReconStartLane:
+                    raise RuntimeInputsUnavailableError("NATIVE_STARTUP_LANE_REQUIRED")
+                source, repairs = lane._recon._async_local, lane._executor
+                if (
+                    type(source) is not NativeLocalStateSource
+                    or source._store is not self.store
+                    or source._financial is not self.financial
+                    or source._recon is not lane._recon
+                    or source._account is not bundle.accounts
+                    or type(repairs) is not RepairExecutor
+                    or type(repairs.desk) is not ProtectionDesk
+                ):
+                    raise RuntimeInputsUnavailableError("NATIVE_STARTUP_SOURCE_CHANGED")
+                # Retain before the first potentially failing bind/await so a
+                # partially initialized native source cannot escape teardown.
+                self._native_sources.append(source)
+                source.bind_desk(repairs.desk, execution=execution)
+                await source.start(self.settings)
+        if self._closed:
+            raise RuntimeInputsUnavailableError("NATIVE_STARTUP_REVOKED")
+        await startup.run()
+        if self._closed:
+            raise RuntimeInputsUnavailableError("NATIVE_STARTUP_REVOKED")
+
+    async def quiesce(self) -> None:
+        """Retire owned lane tasks and real native workers before borrowed owners."""
+        self.revoke()
+        if self._retiring is None:
+            self._retiring = asyncio.create_task(self._quiesce())
+            self._retiring.add_done_callback(_observe_lifetime)
+        await asyncio.shield(self._retiring)
+
+    async def _quiesce(self) -> None:
+        failures: list[BaseException] = []
+        if self._starting is not None:
+            try:
+                await asyncio.shield(self._starting)
+            except BaseException as error:  # noqa: BLE001 -- Preserve the startup result separately from physical retirement.
+                self._startup_error = error
+        if self._startup is not None:
+            try:
+                await self._startup.close()
+            except BaseException as error:  # noqa: BLE001 -- Native source retirement is independent of lane cancellation.
+                failures.append(error)
+        for source in self._native_sources:
+            try:
+                await source.quiesce()
+            except BaseException as error:  # noqa: BLE001 -- Attempt each exact owned native source once.
+                failures.append(error)
+        if failures:
+            raise BaseExceptionGroup("NATIVE_RECONCILIATION_RETIREMENT_UNCONFIRMED", failures)
+
+    @property
+    def reconciliation_retired(self) -> bool:
+        task = self._retiring
+        return (
+            task is not None and task.done() and not task.cancelled() and task.exception() is None
+        )
 
     def require_entry(self, intent: TradeIntent) -> None:
         """Every increase path checks current real startup; reductions keep original checks."""
@@ -471,8 +509,9 @@ class RuntimeInputs:
 
     def revoke(self) -> None:
         self._closed = True
-        for admission in self._admissions:
-            admission.close()
+        self._admission.close()
+        if self._configuration is not None:
+            self._configuration.close()
 
 
 class NativeClockUncertainty:
@@ -494,3 +533,8 @@ def _registered_int(settings: Settings, name: str) -> int:
     if type(value) is not int or value < 0:
         raise RuntimeInputsUnavailableError("NATIVE_REGISTERED_EXECUTION_INPUT_REFUSED")
     return value
+
+
+def _observe_lifetime(task: asyncio.Task[None]) -> None:
+    if not task.cancelled():
+        task.exception()

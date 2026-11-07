@@ -1574,7 +1574,7 @@ class RiskCollector:
         book = intent.book
         # The intent's own venue first: classify_effect and a reduction read nothing else.
         venue = venue_of(intent.venue)
-        projection = self._capture_native_paper(book)
+        projection = await self._capture_native_paper(book, expected)
         native = None if projection is None else projection.source
         native_accounts = None if projection is None else projection.accounts
         native_reservations = (
@@ -1745,7 +1745,7 @@ class RiskCollector:
             raise CollectorUnavailable("no statistics source of the whole book")
         snapshot = self._snapshot(book, expected)
         reservations = reservation_views(snapshot.ledger).views
-        native = self._capture_native_paper(book)
+        native = await self._capture_native_paper(book, expected)
         if native is not None:
             _require(
                 reservations == reservation_views(native.reservation_ledger).views,
@@ -1779,14 +1779,32 @@ class RiskCollector:
         )
         return inputs, _collected_book_terms(self._terms, stage_a)
 
-    def _capture_native_paper(self, book: RiskBook) -> PaperNativeProjection | None:
-        if book is not RiskBook.PAPER or self._native_paper_reader is None:
+    async def _capture_native_paper(
+        self, book: RiskBook, expected: AdmissionStamp
+    ) -> PaperNativeProjection | None:
+        if book is not RiskBook.PAPER:
             return None
+        from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 -- Exact same original paper.db owner, no generic async reader.
         from trader_domain.paper_financial import (  # noqa: PLC0415 - pure late source dependency
             native_paper_projection,
         )
 
-        projection = native_paper_projection(self._native_paper_reader.capture_source())
+        if type(self._repository) is NativePaperRiskRepository:
+            repository = self._repository
+            source = await repository.capture_source_async(expected)
+            _require(self._repository is repository, "native PAPER collector owner changed")
+            current = repository.read(book)
+            _require(
+                current is not None and current.stamp == expected,
+                "native PAPER book moved during source capture",
+            )
+            projection = native_paper_projection(source)
+        else:
+            # Original V1 reader branch is synchronous and unchanged. It does
+            # not acquire the new native service worker or a donated cut.
+            if self._native_paper_reader is None:
+                return None
+            projection = native_paper_projection(self._native_paper_reader.capture_source())
         _require(
             {row.venue_id for row in projection.accounts} <= set(self._venues),
             "native PAPER source lacks configured venue read ports",

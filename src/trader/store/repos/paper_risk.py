@@ -592,6 +592,14 @@ class PaperRiskRepository:
             graph.commit(prepared, raw)
             self._risk_graph = graph
 
+    def current_digest(self, writer: WriterConnection) -> str:
+        """Bounded original verified graph identity, without a ROOT serialization."""
+        self._home(writer)
+        self.check_complete(writer)
+        if self._risk_graph is None or self._publication is None:
+            raise RepositoryError("PAPER_NATIVE_RISK_GENESIS_MISSING")
+        return self._risk_graph.digest
+
     def restore_snapshot(self, writer: WriterConnection) -> tuple[bytes, str]:
         """Complete graph only for the original owned startup/restart operation."""
         self._home(writer)

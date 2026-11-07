@@ -596,17 +596,32 @@ def test_actual_native_market_plan_origin_reaches_same_tx1_and_keeps_original_re
     from tests.unit.service.test_binance_capabilities import _native_parts, _publish_data  # noqa: PLC0415
     from trader.marketdata.state import SourceClass  # noqa: PLC0415
     from trader.risk.inputs import GuardSources  # noqa: PLC0415
+    from trader.store.repos.native import intent_copy  # noqa: PLC0415
     from trader.sys.service.runtime_inputs import NativeMarketPlans  # noqa: PLC0415
     from trader.sys.service.sbox_channel import NativeImageRegistry  # noqa: PLC0415
     from trader_domain.exec_plan import PlanFacts  # noqa: PLC0415
     from trader_domain.guard_wire import GuardFacts  # noqa: PLC0415
+    from trader_domain.risk_intent import parse_intent_json  # noqa: PLC0415
+    from trader_domain.risk_records import plain_object  # noqa: PLC0415
     from trader_domain.risk_verdict import ApprovedOrderIntent  # noqa: PLC0415
     from trader_domain.venues import InstrumentKey  # noqa: PLC0415
 
     _publish_data(monkeypatch)  # DATA file seam, explicitly not Root source custody.
     directory = tmp_path / "native"
     directory.mkdir(mode=0o700)
-    with native_machine_risk(directory, requested_leverage=1) as original:
+    with native_machine_risk(directory, requested_leverage=1) as baseline:
+        # Choose the original legal LIMIT/IOC input before evaluation/approval.
+        # Actual Binance capability evidence does not establish GTD support.
+        intent_data = plain_object(intent_copy(baseline.world.intents[0]))
+        assert isinstance(intent_data, dict)
+        intent_data["time_in_force"] = "IOC"
+        original = replace(
+            baseline,
+            world=replace(
+                baseline.world,
+                intents=(parse_intent_json(canonical_bytes(intent_data)),),
+            ),
+        )
         clock = original.runtime.clock
         assert type(clock) is ManualClock
         clock.advance_ns(START_MONO)

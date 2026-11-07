@@ -445,7 +445,7 @@ class SliceAdmission(Protocol):
 
 
 @runtime_checkable
-class AsyncSliceAdmission(Protocol):
+class AsyncSliceAdmission(SliceAdmission, Protocol):
     """Same schedule, original validation and physical native owner.
 
     Release/END are no-send bookkeeping. Their receiver captures the original
@@ -1140,7 +1140,10 @@ class ExecEngine:
                 return await self._resume()
             port.begin_recovery(self)
             try:
-                return await self._resume()
+                reports = await self._resume()
+                if isinstance(port, AsyncNativeOrderMachinePort):
+                    await port.finish_recovery_async(self)
+                return reports
             finally:
                 port.end_recovery(self)
         finally:

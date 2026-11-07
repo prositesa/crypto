@@ -500,7 +500,7 @@ class SliceLedger(Protocol):
 
 
 @runtime_checkable
-class AsyncSliceLedger(Protocol):
+class AsyncSliceLedger(SliceLedger, Protocol):
     """Optional physical native operations on the SAME original schedule owner.
 
     A successful None follows the actual FULL receipt. The owner retains work and

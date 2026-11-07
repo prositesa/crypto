@@ -66,7 +66,7 @@ class SystemLedger(Protocol):
 
 
 @runtime_checkable
-class AsyncSystemLedger(AsyncDispatchClaim, Protocol):
+class AsyncSystemLedger(SystemLedger, AsyncDispatchClaim, Protocol):
     """Optional same-owner native FULL operations, never a send capability.
 
     The receiver retains one physical job before awaiting it. None confirms the

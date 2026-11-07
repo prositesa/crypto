@@ -75,7 +75,9 @@ from trader.store.repos.events import Outbox, OutboxEvent, read_events
 from trader.store.repos.models import PaperFillRow, PaperOrderRow
 from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND, PaperFinancialRepository
 from trader.store.repos.paper_risk import (
+    PAPER_CONFIGURATION_EVENT_KIND,
     PAPER_RISK_EVENT_KIND,
+    PaperConfigurationPublication,
     PaperRiskEvent,
     PaperRiskPublication,
     PaperRiskRepository,
@@ -326,6 +328,7 @@ class PaperRepository:
         self._known: dict[str, _Known] = {}
         self._risk: PaperRiskRepository | None = None
         self._risk_publication: PaperRiskPublication | None = None
+        self._configuration_publication: PaperConfigurationPublication | None = None
         self._native_backend: NativePaperBackend | None = None
         self._native_owner: NativePaperRiskRepository | None = None
         self._native_commits: dict[NativePaperWork, NativePaperPhysicalCommit] = {}
@@ -686,6 +689,7 @@ class PaperRepository:
         self._unpublished = {}
         self._known = {}
         self._risk_publication = None
+        self._configuration_publication = None
 
     def _scopes(self, scope: VenueScope) -> tuple[VenueScope, ...]:
         return (scope, *self._financial_scopes)
@@ -717,6 +721,17 @@ class PaperRepository:
             chain.fills_removed = False
         self._trust = _Trust(weakref.ref(writer), fingerprint)
 
+    def _configuration_event(self, writer: WriterConnection, event: OutboxEvent) -> None:
+        if self._risk is None or self.financial is None or self._financial_cut is None:
+            raise AuditIntegrityError("PAPER_CONFIGURATION_NATIVE_OWNER_NOT_BOUND")
+        self._configuration_publication = self._risk.verify_configuration(
+            writer,
+            event,
+            self._financial_cut,
+            self.financial.policy,
+            self._configuration_publication,
+        )
+
     def _consume(self, writer: WriterConnection) -> None:
         while events := read_events(writer, after=self._after, limit=_BATCH):
             for event in events:
@@ -732,6 +747,8 @@ class PaperRepository:
                     self._risk_publication = self._risk.verify(
                         writer, event, self._financial_cut, self._risk_publication
                     )
+                elif event.kind == PAPER_CONFIGURATION_EVENT_KIND:
+                    self._configuration_event(writer, event)
                 self._after = event.sequence
         if self._risk is not None:
             self._risk.check_complete(writer)

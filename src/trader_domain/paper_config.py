@@ -14,9 +14,10 @@ from math import isfinite
 from types import GetSetDescriptorType, MemberDescriptorType
 from typing import Final, Literal, cast
 
-from pydantic import BaseModel
+from pydantic import BaseModel, TypeAdapter
 
 from trader_domain.candles import Timeframe
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import (
     NS_PER_MS,
     NS_PER_S,
@@ -351,6 +352,124 @@ class PaperConfigView:
     unavailable_reason: PaperConfigUnavailableReason | None
     closure: PaperConfigClosure | None
     current_coordinate: PaperConfigCoordinate
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NativePaperConfigOrigins:
+    """Audited native coordinates; their representation never establishes custody."""
+
+    economic_genesis_id: str
+    risk_genesis_id: str
+    risk_publication_id: str
+    risk_audit_sequence: int
+    risk_payload_sha256: str
+    economic_event_id: str
+    economic_audit_sequence: int
+    economic_cut_sha256: str
+    policy_sha256: str
+    prior_configuration_id: str | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NativePaperConfigActivation:
+    """A distinct native activation, with no invented virtual-account genesis.
+
+    The original native owner must authenticate the loaded configuration, actual
+    clock operation and successful FULL publication. This codec supplies none of
+    those permissions, including when every supplied digest agrees.
+    """
+
+    format: Literal["trader.native-paper-configuration.v1"]
+    book: RiskBook
+    origins: NativePaperConfigOrigins
+    selection: PaperFeeSelection
+    risk_selection: PaperRiskSelection
+    clock_source: VenueId
+    clock_snapshot: ClockOffsetSnapshot
+    preparation_read: ClockBracketRead
+    selected_sample_index: int
+    selected_offset_ns: int
+    final_time: PaperConfigFinalTime
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NativePaperConfigView:
+    """Current inspection from an actual owner, never an entry approval."""
+
+    book: RiskBook
+    availability: PaperConfigAvailability
+    activation: NativePaperConfigActivation | None
+    publication_id: str | None
+
+
+def native_paper_configuration_bytes(value: NativePaperConfigActivation) -> bytes:
+    """Closed canonical DATA encoding; preserve every original legacy codec."""
+    if type(value) is not NativePaperConfigActivation or value.book is not RiskBook.PAPER:
+        raise ValueError("native configuration requires its distinct PAPER record")
+    selection = copy_paper_fee_selection(value.selection)
+    risk = copy_paper_risk_selection(value.risk_selection)
+    if selection.book is not value.book or risk.book is not value.book:
+        raise ValueError("native configuration selections belong to another book")
+    origins = value.origins
+    if type(origins) is not NativePaperConfigOrigins:
+        raise ValueError("native configuration requires exact origin records")
+    for name in (
+        "economic_genesis_id",
+        "risk_genesis_id",
+        "risk_publication_id",
+        "risk_payload_sha256",
+        "economic_event_id",
+        "economic_cut_sha256",
+        "policy_sha256",
+    ):
+        digest = getattr(origins, name)
+        if (
+            type(digest) is not str
+            or len(digest) != _SHA256_HEX_LENGTH
+            or any(char not in "0123456789abcdef" for char in digest)
+        ):
+            raise ValueError("native configuration origin must retain its exact digest")
+    for sequence in (origins.risk_audit_sequence, origins.economic_audit_sequence):
+        if type(sequence) is not int or not 0 < sequence <= MAX_INT64:
+            raise ValueError("native configuration needs original audit coordinates")
+    prior = origins.prior_configuration_id
+    if prior is not None and (
+        type(prior) is not str
+        or len(prior) != _SHA256_HEX_LENGTH
+        or any(char not in "0123456789abcdef" for char in prior)
+    ):
+        raise ValueError("native configuration predecessor is malformed")
+    # The original model/copiers validate snapshot/sample and selected config
+    # DATA; the actual native publisher separately checks the original plan.
+    snapshot = value.clock_snapshot
+    if type(snapshot) is not ClockOffsetSnapshot or value.clock_source is not VenueId.BINANCE:
+        raise ValueError("native configuration requires the original clock source")
+    if (
+        type(value.selected_sample_index) is not int
+        or not 0 <= value.selected_sample_index < len(snapshot.samples)
+        or type(value.selected_offset_ns) is not int
+        or snapshot.samples[value.selected_sample_index].offset_ns != value.selected_offset_ns
+        or type(value.final_time) is not PaperConfigFinalTime
+        or value.final_time.usable_membership_stable is not True
+        or not 0 <= value.final_time.activation_utc_ns <= MAX_INT64
+    ):
+        raise ValueError("native configuration clock DATA is incoherent")
+    adapter = TypeAdapter(NativePaperConfigActivation)
+    raw = canonical_bytes(loads_strict(adapter.dump_json(value, warnings="error")))
+    decoded = adapter.validate_json(raw, strict=True)
+    if canonical_bytes(loads_strict(adapter.dump_json(decoded, warnings="error"))) != raw:
+        raise ValueError("native configuration must retain exact canonical DATA")
+    return raw
+
+
+def native_paper_configuration_from_bytes(raw: bytes) -> NativePaperConfigActivation:
+    """Strict round-trip rejects ignored extra fields at every original nesting."""
+    if type(raw) is not bytes or canonical_bytes(loads_strict(raw)) != raw:
+        raise ValueError("native configuration requires canonical bytes")
+    value = TypeAdapter(NativePaperConfigActivation).validate_json(raw, strict=True)
+    if native_paper_configuration_bytes(value) != raw:
+        raise ValueError("native configuration contains non-original DATA")
+    return value
 
 
 def _storage[T](original: T, kind: type[T]) -> dict[str, object]:

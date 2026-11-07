@@ -18,6 +18,7 @@ from tests.unit.execution.test_native_oms_outcome import NativeFillRig, partial
 from tests.unit.execution.test_oms_fills import FillRig, fill_evidence
 from tests.unit.execution.test_order_table import native
 from tests.unit.execution.test_ownership_supplier import _absence_codec_data
+from tests.unit.recon import test_compare as query_cases
 from tests.unit.service.test_app import settings_at
 from tests.unit.service.test_order_records import commit_created, compose_records
 from tests.unit.store.test_order_machine import db_state, machine_rig, native_machine_risk
@@ -66,7 +67,7 @@ from trader_domain.recon_model import (
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import empty_ledger
 from trader_domain.venue_models import VenueFill as NativeVenueFillData
-from trader_domain.venue_models import VenueScope
+from trader_domain.venue_models import VenueResult, VenueScope
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
@@ -2064,6 +2065,82 @@ def test_native_quiesce_waits_for_pass_retirement_not_supervisor_lifetime(  # no
                     await source.quiesce()
                     await opener.close()
                     await profile.close()
+
+        asyncio.run(scenario())
+        assert db_state(current) == before
+
+
+@pytest.mark.parametrize("copied_observation", [False, True])
+def test_native_query_evidence_data_binds_the_actual_read_and_audited_dispatch(
+    tmp_path: Path, *, copied_observation: bool
+) -> None:
+    """Native SQL association plus declared QUERY DATA, never full-pass authority."""
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with machine_rig(directory) as current:
+        runtime = current.risk.runtime
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        profile = NativeImageChannelProfile(settings, runtime.clock)
+        opener = NativeReadOpener(runtime.clock, profile_source=profile, purpose="gate.read")
+        recon, account = _recon_binding_fixture(
+            current, settings, source, SboxGateReader(opener, runtime.clock)
+        )
+        source.bind_recon(recon, account, settings=settings)
+        before = db_state(current)
+
+        async def scenario() -> None:
+            await source.start(settings)
+            try:
+                local = await source.read_local_state()
+                assert local.orders == (current.initial,)
+                observed = native(
+                    current.initial, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000
+                ).result
+                assert type(observed) is VenueResult
+                assert observed.snapshot is not None
+                at = 20_000_000_000  # Explicit public QUERY DATA time, not native freshness.
+                packet = query_cases.packet(
+                    at,
+                    current.record.scope,
+                    orders=query_cases.capture((observed.snapshot,), current.record.scope, at),
+                )
+                read = query_cases.read(
+                    at,
+                    book=source._book,
+                    venue_id=source._venue,
+                    boot_id=source._boot_id,
+                    full=False,
+                    segments=(packet,),
+                )
+                verdicts = compare(local, read, recon._policy)
+                physical = source._physical_local
+                assert physical is not None
+                if copied_observation:
+                    with pytest.raises(
+                        NativeReconHeldError, match="RECON_ACTUAL_QUERY_PASS_REQUIRED"
+                    ):
+                        source._query_orders(local, read, verdicts, replace(physical))
+                else:
+                    changes = source._query_orders(local, read, verdicts, physical)
+                    assert len(changes) == 1
+                    assert changes[0].key == current.record.key
+                    assert changes[0].before == current.initial
+                    assert changes[0].after == verdicts.order_updates[0]
+                    assert changes[0].evidence.result is not None
+                    assert changes[0].evidence.result.snapshot == observed.snapshot
+                    assert source._captured_pass is None
+                    assert account._held == {}
+            finally:
+                await source.quiesce()
+                await opener.close()
+                await profile.close()
 
         asyncio.run(scenario())
         assert db_state(current) == before

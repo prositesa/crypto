@@ -68,6 +68,7 @@ from trader_domain.exec_machine import (
     trade_step,
 )
 from trader_domain.exec_plan import PlanFacts
+from trader_domain.exec_publication import ReconOrderData
 from trader_domain.recon_model import (
     AccountProjection,
     AccountProjectionFacts,
@@ -78,6 +79,7 @@ from trader_domain.recon_model import (
     ReconVerdicts,
     ReportIdentity,
     build_account_state,
+    compare,
 )
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
@@ -108,7 +110,7 @@ if TYPE_CHECKING:
         TermsSink,
     )
     from trader.risk.memory_store import DecisionReceipt
-    from trader_domain.exec_machine import OrderRecord
+    from trader_domain.exec_machine import OrderEvidence, OrderRecord
     from trader_domain.venue_ports import VenueReads
 
 
@@ -242,6 +244,7 @@ class _NativeCapturedPass:
     guards: tuple[tuple[VenueScope, GuardWorkSnapshot], ...]
     fill_receipts: tuple[_NativeFillReceipt, ...]
     receptions: tuple[NativeQueryFillReception, ...]
+    orders: tuple[ReconOrderData, ...]
     projection: _NativeProjectionCapture | None
 
 
@@ -424,6 +427,9 @@ class NativeLocalStateSource:
                 self._capture_guard_binding, self, NativeLocalStateSource._capture_guard_binding
             )
             or not native_method_matches(self._guard_work, self, NativeLocalStateSource._guard_work)
+            or not native_method_matches(
+                self._query_orders, self, NativeLocalStateSource._query_orders
+            )
             or not native_method_matches(
                 self._flush_receptions_owned, self, NativeLocalStateSource._flush_receptions_owned
             )
@@ -1801,6 +1807,7 @@ class NativeLocalStateSource:
         state, compared = recon._judge(base, read, full=read.full)
         if state != judged_local or compared != verdicts:
             raise NativeReconHeldError("RECON_ORIGINAL_PASS_COMPARISON_CHANGED")
+        orders = self._query_orders(state, read, compared, observation.physical)
         fill_receipts: list[_NativeFillReceipt] = []
         receptions: list[NativeQueryFillReception] = []
         for reader, result, opaque in recon.fill_receipts(read):
@@ -1844,8 +1851,50 @@ class NativeLocalStateSource:
             guards,
             tuple(fill_receipts),
             tuple(receptions),
+            orders,
             projection,
         )
+
+    def _query_orders(
+        self,
+        local: ReconLocalState,
+        read: ReadSet,
+        verdicts: ReconVerdicts,
+        physical: _NativeLocalResult,
+    ) -> tuple[ReconOrderData, ...]:
+        """Bind the original selected evidence DATA to the already audited dispatch."""
+        recon = self._recon
+        if recon is None or physical.source is not self or physical is not self._physical_local:
+            raise NativeReconHeldError("RECON_ACTUAL_QUERY_PASS_REQUIRED")
+        selected: list[tuple[OrderRecord, OrderRecord, OrderEvidence]] = []
+        if compare(local, read, recon._policy, order_evidence=selected) != verdicts:
+            raise NativeReconHeldError("RECON_ORIGINAL_QUERY_COMPARISON_CHANGED")
+        if tuple(after for _, after, _ in selected) != verdicts.order_updates:
+            # A real ABSENT transition needs its original AbsenceFacts path.
+            # It cannot be encoded as a fabricated normal QUERY snapshot.
+            raise NativeReconHeldError("RECON_NATIVE_ABSENCE_PRODUCER_REQUIRED")
+        records = tuple(
+            DispatchRecord.from_body(loads_strict(row.record_json.encode("ascii")))
+            for row in physical.inventory.ownership.dispatches
+        )
+        updates: list[ReconOrderData] = []
+        for before, after, evidence in selected:
+            if before not in physical.inventory.orders:
+                raise NativeReconHeldError("RECON_ORIGINAL_QUERY_ORDER_REQUIRED")
+            candidates = tuple(
+                record
+                for record in records
+                if record.client_id == before.client_id
+                and record.scope == before.scope
+                and record.instrument == before.key
+            )
+            if len(candidates) != 1:
+                raise NativeReconHeldError("RECON_ORIGINAL_QUERY_DISPATCH_REQUIRED")
+            record = candidates[0]
+            if record.key.purpose is not DispatchPurpose.PRIMARY or read.book is not RiskBook.LIVE:
+                raise NativeReconHeldError("RECON_NATIVE_QUERY_PURPOSE_PRODUCER_REQUIRED")
+            updates.append(ReconOrderData(record.key, before, after, evidence))
+        return tuple(updates)
 
     def _prepare_native_projection(
         self, read: ReadSet, local: ReconLocalState, verdicts: ReconVerdicts

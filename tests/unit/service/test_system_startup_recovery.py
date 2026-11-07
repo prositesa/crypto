@@ -121,6 +121,11 @@ async def _native_system_actors(
     def open_inputs(config: Settings, store: ExecutionStoreRuntime) -> ExecutionInputs:
         assert config is settings
         assert store is risk.runtime
+        governor = RateGovernor(
+            {VenueId.BINANCE: VenueRatePolicy(2400, 0.5, 1200, 0.5)},
+            store.clock,
+            WeightBudget,
+        )
         faces = tuple(
             compose_trade_face(
                 scope,
@@ -133,11 +138,7 @@ async def _native_system_actors(
                     PIN,
                 ),
                 contexts=StoreDispatchContexts(store.journal, boot_id=boot, bounds=BOUNDS),
-                governor=RateGovernor(
-                    {VenueId.BINANCE: VenueRatePolicy(2400, 0.5, 1200, 0.5)},
-                    store.clock,
-                    WeightBudget,
-                ),
+                governor=governor,
             )
             for scope in scopes
         )

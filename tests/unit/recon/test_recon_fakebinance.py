@@ -815,8 +815,16 @@ def test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task(
     venue, clock = world()
     gate = ReadOnlyGate(venue)
     captured: list[ReadSet] = []
+    original_positions: list[tuple[object, object]] = []
     retired: list[object] = []
     failure = RuntimeError("DECLARED_CAPTURE_FAILURE")
+
+    class PositionObserver:
+        def capture_positions(self, reader: object, result: object) -> None:
+            original_positions.append((reader, result))
+
+        def facts(self, read: ReadSet) -> None:
+            del read  # Observations grant no account facts or native authority.
 
     class CapturingBelief(Belief):
         observed: ReconLocalState | None = None
@@ -847,7 +855,10 @@ def test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task(
             packet = read.segment(reader.scope)
             assert packet is not None
             assert packet.positions is not None
-            assert actual_result is packet.positions.result
+            assert original_positions[-1][0] is actual_reader
+            assert original_positions[-1][1] is actual_result
+            assert packet.positions.result == actual_result
+            assert packet.positions.result is not actual_result
             assert supplement is None
             assert recon.fill_receipts(read) == ()
             # Original history has not yet been changed by this current read.
@@ -877,6 +888,7 @@ def test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task(
         async_local=belief,
         keys=ReconKeys(),
         boot_id="capture-pass-data",
+        projection=PositionObserver(),
     )
 
     async def scenario() -> None:

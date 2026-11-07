@@ -914,6 +914,8 @@ class NativeLocalStateSource:
         if self._admission_closed:
             raise NativeReconHeldError("RECON_NATIVE_READ_ADMISSION_CLOSED")
         deadline = self._checkpoint_deadline()
+        if self._execution is not None:
+            self._execution.check_local_idle()
         await self._protect_native_fills(deadline=deadline)
         jobs, lock = self._jobs, self._job_lock
         if jobs is None or lock is None:
@@ -934,6 +936,8 @@ class NativeLocalStateSource:
                 jobs.start(read, deadline_ns=deadline)
                 result = await jobs.collect(deadline_ns=deadline)
                 self._check()
+                if self._execution is not None:
+                    self._execution.check_local_idle()
                 if type(result) is not ReconLocalState:
                     raise NativeReconHeldError("RECON_NATIVE_READ_RESULT_CHANGED")  # noqa: TRY301 -- Wrong native result must remain held.
                 return result

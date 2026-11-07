@@ -577,3 +577,39 @@ def test_native_source_refuses_missing_registered_scope_before_worker_allocation
                 assert current.owner._users == {}
 
         asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("actor_kind", ["primary", "system"])
+def test_native_local_census_refuses_actual_live_actor_until_original_leave(
+    tmp_path: Path, actor_kind: str
+) -> None:
+    """Real native task ownership is not an empty-work DTO or a restored account."""
+    from tests.unit.service.test_app import settings_at  # noqa: PLC0415
+    from tests.unit.service.test_order_records import compose_records  # noqa: PLC0415
+    from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
+
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+
+        async def scenario() -> None:
+            async with compose_records(settings, risk, evaluate=False) as current:
+                before = risk.durable.repository.financial_snapshot()
+                current.owner.check_local_idle()
+                if actor_kind == "primary":
+                    current.owner.enter_primary(current.engine)
+                else:
+                    current.owner.enter_system(current.engine)
+                try:
+                    with pytest.raises(RuntimeError, match="ASYNC_OMS_LOCAL_WORK_HELD"):
+                        current.owner.check_local_idle()
+                    assert asyncio.current_task() in current.owner._users
+                    assert risk.durable.repository.financial_snapshot() == before
+                finally:
+                    current.owner.leave(current.engine)
+                current.owner.check_local_idle()
+                assert current.owner._users == {}
+                assert risk.durable.repository.financial_snapshot() == before
+
+        asyncio.run(scenario())

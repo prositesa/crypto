@@ -193,7 +193,29 @@ class NativeLocalStateSource:
         self._native = NativeReconRepository(store.intents, machine, timeout_ms=self._budget)
         self._check()
 
+    def _check_all_desks(self) -> None:
+        execution = self._execution
+        if execution is None:
+            if self._desks:
+                raise NativeReconHeldError("RECON_ACTUAL_EXECUTION_DESKS_REQUIRED")
+            return  # Original observation-only source has no effect owner.
+        if not execution._registration_closed:
+            raise NativeReconHeldError("RECON_SEALED_NATIVE_ACTORS_REQUIRED")
+        expected = {
+            scope: engine
+            for scope, engine in execution._engine_scopes.items()
+            if (scope.book, scope.venue_id) == (self._book, self._venue)
+        }
+        if (
+            not expected
+            or set(self._desks) != set(expected)
+            or any(self._desks[scope]._writer is not engine for scope, engine in expected.items())
+        ):
+            raise NativeReconHeldError("RECON_COMPLETE_NATIVE_DESKS_REQUIRED")
+
     def _check_desks(self) -> None:
+        if self._desks_frozen:
+            self._check_all_desks()
         if self._desks_frozen and (
             len(self._desks) != len(self._owned_desks)
             or any(self._desks.get(scope) is not desk for scope, desk in self._owned_desks)
@@ -402,6 +424,7 @@ class NativeLocalStateSource:
             or engine not in execution._engine_actors
             or execution.borrowed_store is not self._store
             or execution._financial is not self._financial
+            or execution._settings is not self._bound_settings
             or execution._clock is not self._clock
             or execution._closed
             or desk._clock is not self._clock
@@ -409,6 +432,9 @@ class NativeLocalStateSource:
             or type(engine._orders) is not NativeOrderRecords
             or engine._machine_port is not engine._orders
             or engine._orders is not execution._orders
+            or engine._orders._store is not self._store
+            or engine._orders._financial is not self._financial
+            or engine._orders._writer is not self._writer
             or engine._orders._machine is not self._machine
             or engine._orders._kernel_boot != self._boot_id
             or desk._checkpoint_failed
@@ -447,6 +473,7 @@ class NativeLocalStateSource:
         wait = settings.get(keys[0])
         if type(wait) is not int or wait <= 0:
             raise NativeReconHeldError("RECON_REGISTERED_REPORT_WAIT_REQUIRED")
+        self._check_all_desks()
         for desk in self._desks.values():
             self._check_desk(bound=True, desk=desk)
         self._owned_desks = tuple(self._desks.items())

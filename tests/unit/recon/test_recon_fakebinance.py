@@ -489,3 +489,91 @@ def test_native_unfilled_source_retains_first_fill_worker_and_never_claims_resto
                 assert current.owner._users == {}
 
         asyncio.run(scenario())
+
+
+def test_native_source_refuses_missing_registered_scope_before_worker_allocation(
+    tmp_path: Path,
+) -> None:
+    """Actual sealed two-scope owner; one desk cannot prove the whole venue inventory."""
+    from tests.unit.service.test_app import settings_at  # noqa: PLC0415
+    from tests.unit.service.test_order_records import compose_records  # noqa: PLC0415
+    from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
+    from trader.sys.service.recon_runtime import NativeReconHeldError, NativeReconRuntime  # noqa: PLC0415
+    from trader.sys.venues.registry import RetainedAccountReader  # noqa: PLC0415
+
+    settings = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+        coin = VenueScope(
+            book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.COIN_M
+        )
+
+        async def scenario() -> None:
+            async with (
+                compose_records(
+                    settings, risk, evaluate=False, additional_scopes=(coin,)
+                ) as current,
+                _actual_scoped_repair_graph(current, settings) as parts,
+            ):
+                repairs, _children, readers, calls = parts
+                keys = ReconKeys.from_settings(
+                    settings,
+                    settle_window_ms=settings.get(EXEC_SETTLE_WINDOW_MS),
+                    indeterminate_recheck_ms=settings.get(EXEC_INDETERMINATE_RECHECK_MS),
+                    reduce_only_attempts=settings.get(EXEC_RETRY_REDUCE_ONLY_ATTEMPTS),
+                )
+                account = RetainedAccountReader(
+                    venue=VenueId.BINANCE,
+                    clock=risk.runtime.clock,
+                    max_age_ms=keys.account_max_age_ms,
+                )
+
+                class UnavailableCorrectedTime:
+                    def corrected_utc_ns(self) -> None:
+                        return None
+
+                lane = NativeReconRuntime(
+                    settings,
+                    risk.runtime,
+                    risk.durable,
+                    current.records._machine,
+                    book=RiskBook.LIVE,
+                    venue_id=VenueId.BINANCE,
+                    reads=readers,
+                    corrected=UnavailableCorrectedTime(),
+                    boot_id=current.records._kernel_boot,
+                    desk=repairs.desks,
+                    repairs=repairs,
+                    account=account,
+                )
+                before = risk.durable.repository.financial_snapshot()
+                try:
+                    lane.local.bind_desk(repairs.desks[0], execution=current.owner)
+                    assert len(current.owner._engine_scopes) == 2
+                    with pytest.raises(
+                        NativeReconHeldError, match="COMPLETE_NATIVE_DESKS_REQUIRED"
+                    ):
+                        await lane.local.start(settings)
+                    assert lane.local._jobs is None
+                    assert lane.local._owned_jobs is None
+                    registration_was_frozen = lane.local._desks_frozen
+                    assert not registration_was_frozen
+                    # No worker or effect started: finish private construction,
+                    # then start the one complete source, not a second source.
+                    lane.local.bind_desk(repairs.desks[1], execution=current.owner)
+                    await lane.local.start(settings)
+                    assert len(lane.local._owned_desks) == 2
+                    assert lane.local._desks_frozen
+                    observed = await lane.local.read_local_state()
+                    assert observed.orders == ()
+                    assert observed.trades == ()
+                    assert account.account(RiskBook.LIVE, VenueId.BINANCE) is None
+                    assert calls == []
+                    assert risk.durable.repository.financial_snapshot() == before
+                finally:
+                    await lane.close()
+                assert lane.local._closed
+                assert current.owner._users == {}
+
+        asyncio.run(scenario())

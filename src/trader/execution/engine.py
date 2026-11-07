@@ -263,6 +263,21 @@ class OutcomePublisher(Protocol):
     ) -> OrderOutcomeTransition: ...
 
 
+class AsyncSettlement(Protocol):
+    """Explicit service-owned asynchronous native settlement, never dispatch authority."""
+
+    def check_available(self) -> None: ...
+    def enter_primary(self, engine: "ExecEngine") -> None: ...
+    def enter_system(self, engine: "ExecEngine") -> None: ...
+    def leave(self, engine: "ExecEngine") -> None: ...
+
+    async def never_sent(self, record: DispatchRecord, observed_ns: int) -> OrderState: ...
+
+    async def observed(
+        self, record: DispatchRecord, evidence: OrderEvidence
+    ) -> OrderState | None: ...
+
+
 _SYSTEM_PURPOSES: Final = frozenset(
     {
         DispatchPurpose.PROTECT_STOP,
@@ -456,6 +471,12 @@ class _Stored:
     slices: tuple[TwapSlice, ...] = ()
 
 
+@dataclass(frozen=True, slots=True)
+class _DeferredUnsent:
+    record: DispatchRecord
+    code: RiskCode
+
+
 class ExecEngine:
     """The one LIVE entry path: approved intent -> plan -> TX1 -> dispatch -> OMS."""
 
@@ -478,6 +499,7 @@ class ExecEngine:
         boot_id: str,
         system: SystemLedger | None = None,
         twap: TwapPort | None = None,
+        settlement: AsyncSettlement | None = None,
     ) -> None:
         if (
             type(intake) is not IntentIntake
@@ -498,6 +520,7 @@ class ExecEngine:
         self._orders = orders
         self._oms = oms
         self._outcomes = outcomes
+        self._settlement = settlement
         self._occupancy = occupancy
         self._intake = intake
         self._timing = timing
@@ -512,6 +535,16 @@ class ExecEngine:
         self._twap = twap
         # The SliceAdmission of each schedule this instance admitted, while its run lasts.
         self._reservations: dict[str, SliceAdmission] = {}
+
+    def _check_settlement(self) -> None:
+        if self._settlement is not None:
+            self._settlement.check_available()
+
+    def bind_async_settlement(self, settlement: AsyncSettlement) -> None:
+        """Service composition only, before any submit/restart activity."""
+        if self._submitted or self._locks or self._settlement is not None:
+            raise ExecEngineError("EXEC_SETTLEMENT_ALREADY_ACTIVE")
+        self._settlement = settlement
 
     @property
     def bounds(self) -> AcceptanceBounds:
@@ -530,10 +563,22 @@ class ExecEngine:
             raise ExecEngineError("EXEC_ROW_AMBIGUOUS_OR_MISSING")
         return rows[0]
 
-    async def submit(  # noqa: PLR0911 - each refusal ends the submit at its own step
+    async def submit(self, intent: TradeIntent, *, deadline_ns: int) -> ExecutionReport:
+        """Run the original operation in this Task, with actual borrowed-resource ownership."""
+        settlement = self._settlement
+        if settlement is not None:
+            settlement.enter_primary(self)
+        try:
+            return await self._submit(intent, deadline_ns=deadline_ns)
+        finally:
+            if settlement is not None:
+                settlement.leave(self)
+
+    async def _submit(  # noqa: PLR0911 - each refusal ends the submit at its own step
         self, intent: TradeIntent, *, deadline_ns: int
     ) -> ExecutionReport:
         """Run one entry intent once; ``deadline_ns`` is the last monotonic handoff time."""
+        self._check_settlement()
         self._submitted = True
         if type(intent) is not TradeIntent or intent.action not in NEW_TRADE_ACTIONS:
             raise ExecEngineError("EXEC_ENTRY_INTENT_REQUIRED")
@@ -551,6 +596,17 @@ class ExecEngine:
             rechecked = await self._preconditions(intent)
             if isinstance(rechecked, RiskCode):
                 return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=rechecked)
+            # All plan/source/TWAP awaits precede the native prepared root pin.
+            # Admission then revalidates the retained approval before synchronous TX1.
+            stored = await self._stored(
+                GateOrigin(intent.origin.value),
+                rechecked,
+                key,
+                deadline_ns,
+                partial(self._entry_request, rechecked, deadline_ns),
+            )
+            if isinstance(stored, RiskCode):
+                return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=stored)
             async with self._admission.admit(intent) as admitted:
                 approved = admitted.approval
                 if approved is None:
@@ -573,26 +629,41 @@ class ExecEngine:
                     return ExecutionReport(
                         key.intent_id, ExecStatus.REFUSED, code=RiskCode.CALC_FAILURE
                     )
-                stored = await self._stored(
-                    GateOrigin(intent.origin.value),
-                    approved,
-                    key,
-                    deadline_ns,
-                    partial(self._entry_request, approved, deadline_ns),
-                )
-                if isinstance(stored, RiskCode):
-                    return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=stored)
+                # Planning and native source collection may have awaited a new clock sample.
+                # Keep K3 current at the synchronous TX1 boundary, with the SAME original cap.
+                uncertainty = self._uncertainty.uncertainty_ns()
+                if (
+                    type(uncertainty) is not int
+                    or uncertainty < 0
+                    or uncertainty > stored.bounds.clock_uncertainty_ns
+                ):
+                    return ExecutionReport(
+                        key.intent_id, ExecStatus.REFUSED, code=RiskCode.CLOCK_SKEW
+                    )
                 refused = self._commit(admitted, approved, stored)
-                if refused is not None:
-                    return refused
+            # A native financial callback never awaits under the prepared-entry lease.
+            if refused is not None:
+                return await self._finish_commit(refused)
             first = await self._handoff(stored)
         if not stored.slices:
             return first
         return await self._schedule(approved, stored.slices, first, handoff_ns)
 
+    async def _finish_commit(self, result: ExecutionReport | _DeferredUnsent) -> ExecutionReport:
+        if isinstance(result, ExecutionReport):
+            return result
+        unsent = await self._settle_never_sent(result.record)
+        return ExecutionReport(
+            result.record.key.intent_id,
+            ExecStatus.NOT_SENT,
+            client_id=unsent.client_id,
+            order_state=unsent.order_state,
+            code=result.code,
+        )
+
     def _commit(
         self, admitted: AdmittedEntry, approved: ApprovedOrderIntent, stored: _Stored
-    ) -> ExecutionReport | None:
+    ) -> ExecutionReport | _DeferredUnsent | None:
         """TX1 under the admission, and a TWAP schedule's opening on the ledger; the report
         that ends the submit, or None when the stored row may be handed off."""
         record = stored.record
@@ -610,6 +681,8 @@ class ExecEngine:
             self._reservations[record.key.intent_id] = reservation
             return None
         # No schedule on the ledger: slice 0 is never sent (O2 releases its reservation).
+        if self._settlement is not None:
+            return _DeferredUnsent(record, code)
         unsent = self._never_sent(record)
         return ExecutionReport(
             record.key.intent_id,
@@ -666,6 +739,24 @@ class ExecEngine:
         *,
         deadline_ns: int,
     ) -> ExecutionReport:
+        """Run the original operation in this Task, with actual borrowed-resource ownership."""
+        settlement = self._settlement
+        if settlement is not None:
+            settlement.enter_primary(self)
+        try:
+            return await self._dispatch_slice(approved, key, quantity, deadline_ns=deadline_ns)
+        finally:
+            if settlement is not None:
+                settlement.leave(self)
+
+    async def _dispatch_slice(
+        self,
+        approved: ApprovedOrderIntent,
+        key: DispatchKey,
+        quantity: Decimal,
+        *,
+        deadline_ns: int,
+    ) -> ExecutionReport:
         """One later slice of a schedule this instance admitted (the TwapPort's SliceSender).
 
         The same steps as ``submit`` after its admission: the per-instrument lock, the duplicate
@@ -673,6 +764,7 @@ class ExecEngine:
         reservation, one dispatch and the OMS outcome. It sets the in-flight flag, so
         ``resume`` is refused while a slice may be in flight. Nothing is retried.
         """
+        self._check_settlement()
         self._submitted = True
         twap = self._twap
         if (
@@ -868,19 +960,30 @@ class ExecEngine:
         except DispatchBindingError:
             # Refused before the venue. O2 applies only while the row never left CREATED.
             if self._journal.dispatch_state(record.key) == "CREATED":
-                return self._never_sent(record)
+                return await self._settle_never_sent(record)
             return self._unknown(record)
         if observation.stage is DispatchStage.NOT_SENT:
-            return self._never_sent(record)
+            return await self._settle_never_sent(record)
         if observation.stage is DispatchStage.ALREADY_HANDED:
             return ExecutionReport(
                 record.key.intent_id, ExecStatus.DUPLICATE, code=RiskCode.DUPLICATE_INTENT
             )
         if observation.stage is DispatchStage.CLAIMED_NOT_SENT:
             return self._unknown(record)
-        return self._observed(record, observation)
+        return await self._settle_observed(record, observation)
 
     async def resume(self) -> tuple[ExecutionReport, ...]:
+        """Run the original operation in this Task, with actual borrowed-resource ownership."""
+        settlement = self._settlement
+        if settlement is not None:
+            settlement.enter_primary(self)
+        try:
+            return await self._resume()
+        finally:
+            if settlement is not None:
+                settlement.leave(self)
+
+    async def _resume(self) -> tuple[ExecutionReport, ...]:
         """Restart scan of the PRIMARY entry rows earlier engine instances left (P5 S3; O2
         "restart finds no tx2"). It runs at start, before this instance's first submit, and is
         refused (EXEC_RESUME_AFTER_SUBMIT) once a submit or a TWAP slice began, because a row of
@@ -921,7 +1024,7 @@ class ExecEngine:
             async with lock:
                 state = self._journal.dispatch_state(key)
                 if state == "CREATED":
-                    reports.append(self._never_sent(record))
+                    reports.append(await self._settle_never_sent(record))
                 elif state == "SENT":
                     reports.append(self._unknown(record))
         if self._twap is not None:
@@ -929,6 +1032,17 @@ class ExecEngine:
         return tuple(reports)
 
     async def resume_system(self) -> tuple[SystemReport, ...]:
+        """Retain existing system operation resources, without a financial-busy gate."""
+        settlement = self._settlement
+        if settlement is not None:
+            settlement.enter_system(self)
+        try:
+            return await self._resume_system()
+        finally:
+            if settlement is not None:
+                settlement.leave(self)
+
+    async def _resume_system(self) -> tuple[SystemReport, ...]:
         """Restart scan of the system rows (P5 E12) earlier instances left, before this
         instance's first write (refused EXEC_RESUME_AFTER_SUBMIT afterwards, as resume()).
 
@@ -961,6 +1075,35 @@ class ExecEngine:
         return tuple(reports)
 
     async def submit_system(
+        self,
+        request: SystemWrite,
+        *,
+        family: ContractFamily,
+        envelope: GateEnvelope | None,
+        origin: GateOrigin,
+        trade_id: str | None,
+        safety_exit: bool,
+        deadline_ns: int,
+    ) -> SystemReport:
+        """Retain existing system operation resources, without a financial-busy gate."""
+        settlement = self._settlement
+        if settlement is not None:
+            settlement.enter_system(self)
+        try:
+            return await self._submit_system(
+                request,
+                family=family,
+                envelope=envelope,
+                origin=origin,
+                trade_id=trade_id,
+                safety_exit=safety_exit,
+                deadline_ns=deadline_ns,
+            )
+        finally:
+            if settlement is not None:
+                settlement.leave(self)
+
+    async def _submit_system(
         self,
         request: SystemWrite,
         *,
@@ -1131,6 +1274,44 @@ class ExecEngine:
     def _unknown(self, record: DispatchRecord) -> ExecutionReport:
         return ExecutionReport(
             record.key.intent_id, ExecStatus.UNKNOWN_OUTCOME, client_id=record.client_id
+        )
+
+    async def _settle_never_sent(self, record: DispatchRecord) -> ExecutionReport:
+        settlement = self._settlement
+        if settlement is None:
+            return self._never_sent(record)
+        state = await settlement.never_sent(record, self._now())
+        if type(state) is not OrderState:
+            raise ExecEngineError("EXEC_NATIVE_SETTLEMENT_UNAVAILABLE")
+        return ExecutionReport(
+            record.key.intent_id, ExecStatus.NOT_SENT, client_id=record.client_id, order_state=state
+        )
+
+    async def _settle_observed(
+        self, record: DispatchRecord, observation: DispatchObservation
+    ) -> ExecutionReport:
+        settlement = self._settlement
+        if settlement is None:
+            return self._observed(record, observation)
+        result = observation.result
+        if result is None or record.client_id is None:
+            return self._unknown(record)
+        if result.snapshot is not None and type(result.snapshot) is not VenueOrder:
+            return self._unknown(record)
+        evidence = OrderEvidence(
+            source=EvidenceSource.REST,
+            scope=record.scope,
+            key=record.instrument,
+            family=record.family,
+            client_id=record.client_id,
+            observed_mono_ns=self._now(),
+            result=VenueResult(result.outcome, result.snapshot),
+        )
+        state = await settlement.observed(record, evidence)
+        if state is None or state is OrderState.UNKNOWN:
+            return self._unknown(record)
+        return ExecutionReport(
+            record.key.intent_id, ExecStatus.RECORDED, client_id=record.client_id, order_state=state
         )
 
     def _never_sent(self, record: DispatchRecord) -> ExecutionReport:

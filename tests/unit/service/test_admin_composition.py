@@ -31,11 +31,14 @@ from trader.sys.service.admin_wiring import StoreControlAudit
 from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.admin_wire import (
     AdminReply,
+    AdminRequest,
+    LiveStatusRequest,
     LiveStopRequest,
     OrdersListRequest,
     ReadReply,
     RefusalCode,
     RefusedReply,
+    RiskStatusRequest,
 )
 from trader_domain.clock import ManualClock
 from trader_domain.health_wire import CoreHealth
@@ -294,3 +297,47 @@ def test_uncomposed_live_stop_is_unavailable_before_audit(runtime: ExecutionStor
         v=1, request_id="stop", verb="refused", code=RefusalCode.UNAVAILABLE
     )
     assert sequence(runtime) == before
+
+
+@pytest.mark.parametrize(
+    "request_",
+    [
+        LiveStatusRequest(v=1, request_id="l", verb="live.status"),
+        RiskStatusRequest(v=1, request_id="r", verb="risk.status"),
+    ],
+)
+def test_composition_never_invents_authority_or_financial_state(
+    runtime: ExecutionStoreRuntime,
+    request_: AdminRequest,
+) -> None:
+    """Ported from PR83 f194f8482: without their actual owners both reads stay UNAVAILABLE."""
+    before = sequence(runtime)
+    reply = asyncio.run(composition.compose_admin(runtime).handle(0, request_))
+    assert reply == RefusedReply(
+        v=1, request_id=request_.request_id, verb="refused", code=RefusalCode.UNAVAILABLE
+    )
+    assert sequence(runtime) == before
+
+
+def test_composed_native_publication_serves_risk_status_on_the_same_store(
+    tmp_path: Path,
+) -> None:
+    from tests.unit.execution.test_reservations_handoff import handoff_rig  # noqa: PLC0415
+
+    with handoff_rig(tmp_path) as rig:
+        expected = rig.durable.repository.read(RiskBook.LIVE)
+        assert expected is not None
+        seen: list[str] = []
+        api = composition.compose_admin(rig.runtime, publication=rig.durable, integrity=seen.append)
+        before = sequence(rig.runtime)
+        reply = asyncio.run(
+            api.handle(1002, RiskStatusRequest(v=1, request_id="risk", verb="risk.status"))
+        )
+        assert isinstance(reply, ReadReply)
+        assert [dict(row)["scope"] for row in reply.rows] == [
+            state.scope.kind.value for state in expected.states
+        ]
+        assert sequence(rig.runtime) == before
+        assert seen == []
+        with pytest.raises(ValueError, match="ADMIN_NATIVE_RISK_OWNER_REQUIRED"):
+            composition.compose_admin(rig.runtime, publication=object())  # type: ignore[arg-type]

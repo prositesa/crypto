@@ -54,6 +54,10 @@ GENERIC_WRITE_TABLES: Final = frozenset(
         "income",
         "guard_job",
         "quarantine",
+        # exchange_cursor also holds the MV-0 account seeds (repos/account_seed.py): cursor_id
+        # "RECONCILED_ACCOUNT:<book>:<venue>", kind "RECONCILED_ACCOUNT_V<n>", symbol NULL and a
+        # whole account in cursor_value. A reader of exchange read cursors (E13 userTrades)
+        # selects by kind, never by (book, venue_id, venue) alone.
         "exchange_cursor",
         "reconciliation_run",
         "recon_finding",

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 from asyncio import Lock as AdmissionLock
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from threading import Lock
 from types import MappingProxyType, MethodType
@@ -549,6 +549,75 @@ def encode_native_paper_genesis(source: NativePaperSource) -> bytes:
 _NATIVE_PAPER_BACKEND_SEAL: Final = object()
 _NATIVE_PAPER_PUBLISHER_SEAL: Final = object()
 _NATIVE_PAPER_WORK_SEAL: Final = object()
+_NATIVE_PAPER_COMMIT_SEAL: Final = object()
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class NativePaperPhysicalCommit:
+    """Actual post-FULL receipt, issued at the original transaction exit.
+
+    Model/hash agreement is not issuance. The only producer is the original
+    PaperRepository callback after its SQLite transaction context returned.
+    Financial accounting is separate from returning permission to an observer.
+    """
+
+    work: NativePaperWork
+    capture: _WorkCapture
+    calculation: PaperDecisionCalculation
+    writer: object
+    publication_id: str
+    digest: str
+    _seal: object
+
+    def __init__(
+        self,
+        work: NativePaperWork,
+        capture: _WorkCapture,
+        calculation: PaperDecisionCalculation,
+        writer: object,
+        publication_id: str,
+        *,
+        seal: object,
+    ) -> None:
+        if (
+            seal is not _NATIVE_PAPER_COMMIT_SEAL
+            or type(work) is not NativePaperWork
+            or type(calculation) is not PaperDecisionCalculation
+            or type(capture) is not _WorkCapture
+            or capture.seal is not _NATIVE_PAPER_WORK_SEAL
+            or capture.registry.get(work) is not capture
+            or calculation.before is not capture.before
+            or calculation.after is None
+            or calculation.step is None
+            or writer is not capture.backend._writer  # noqa: SLF001 -- Original issued work/Store receipt custody.
+            or not _digest_text(publication_id)
+            or work._physical_commit is not None  # noqa: SLF001 -- Original issued work/Store receipt custody.
+        ):
+            raise InvalidCommit("original native PAPER physical FULL receipt required")
+        for name, value in (
+            ("work", work),
+            ("capture", capture),
+            ("calculation", calculation),
+            ("writer", writer),
+            ("publication_id", publication_id),
+            ("digest", body_digest(calculation.step)),
+            ("_seal", seal),
+        ):
+            object.__setattr__(self, name, value)
+
+
+def _issue_native_paper_commit(
+    work: NativePaperWork,
+    capture: _WorkCapture,
+    calculation: PaperDecisionCalculation,
+    writer: object,
+    publication_id: str,
+) -> NativePaperPhysicalCommit:
+    # ONLY PaperRepository._publish_native_decision after the actual original
+    # FULL transaction context returns, before fallible replay/observation.
+    return NativePaperPhysicalCommit(
+        work, capture, calculation, writer, publication_id, seal=_NATIVE_PAPER_COMMIT_SEAL
+    )
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -561,6 +630,9 @@ class NativePaperBackend:
     _verify: Callable[[], None]
     _current: Callable[[NativePaperWork], None]
     _capture: Callable[[NativePaperWork], NativePaperSourceV2]
+    _committed: Callable[[NativePaperWork, NativePaperPhysicalCommit], None]
+    _retire: Callable[[NativePaperWork, NativePaperPhysicalCommit | None], None]
+    _returned: Callable[[NativePaperWork, PaperDecisionCalculation | NativePaperSourceV2], None]
     _source: object
     _writer: object
     _clock: object
@@ -571,7 +643,7 @@ class NativePaperBackend:
     _operations: tuple[object, ...]
     _seal: object
 
-    def __init__(
+    def __init__(  # noqa: PLR0913, PLR0917 -- One closed original native-method/FULL retirement boundary.
         self,
         restore: Callable[[], NativePaperRestoreData],
         publish: Callable[[NativePaperWork], PaperDecisionCalculation],
@@ -579,10 +651,13 @@ class NativePaperBackend:
         verify: Callable[[], None],
         current: Callable[[NativePaperWork], None],
         capture: Callable[[NativePaperWork], NativePaperSourceV2],
+        committed: Callable[[NativePaperWork, NativePaperPhysicalCommit], None],
+        retire: Callable[[NativePaperWork, NativePaperPhysicalCommit | None], None],
+        returned: Callable[[NativePaperWork, PaperDecisionCalculation | NativePaperSourceV2], None],
         *,
         seal: object,
     ) -> None:
-        operations = (restore, publish, bind, verify, current, capture)
+        operations = (restore, publish, bind, verify, current, capture, committed, retire, returned)
         if seal is not _NATIVE_PAPER_BACKEND_SEAL or any(
             not isinstance(op, MethodType) for op in operations
         ):
@@ -602,6 +677,9 @@ class NativePaperBackend:
             ("_verify", verify),
             ("_current", current),
             ("_capture", capture),
+            ("_committed", committed),
+            ("_retire", retire),
+            ("_returned", returned),
             ("_source", source),
             ("_writer", writer),
             ("_clock", getattr(writer, "clock", None)),
@@ -629,7 +707,17 @@ class NativePaperBackend:
         ):
             raise InvalidCommit("native PAPER backend lifetime changed")
         for operation, original in zip(
-            (self._restore, self._publish, self._bind, self._verify, self._current, self._capture),
+            (
+                self._restore,
+                self._publish,
+                self._bind,
+                self._verify,
+                self._current,
+                self._capture,
+                self._committed,
+                self._retire,
+                self._returned,
+            ),
             self._operations,
             strict=True,
         ):
@@ -639,6 +727,21 @@ class NativePaperBackend:
                 getattr(self._source, operation.__name__, None), self._source, original
             ):
                 raise InvalidCommit("native PAPER backend original operation changed")
+
+    def verify_physical(self, work: NativePaperWork, receipt: NativePaperPhysicalCommit) -> None:
+        # Financial accounting authenticates the original post-FULL registry,
+        # not current observation permission or an arbitrary publisher result.
+        if type(self) is not NativePaperBackend or self._seal is not _NATIVE_PAPER_BACKEND_SEAL:
+            raise InvalidCommit("native PAPER original physical backend required")
+        operation = self._committed
+        original = self._operations[6]
+        if not native_method_matches(
+            operation, self._source, original
+        ) or not native_method_matches(
+            getattr(self._source, operation.__name__, None), self._source, original
+        ):
+            raise InvalidCommit("native PAPER original physical registry changed")
+        operation(work, receipt)
 
     def restore(self) -> NativePaperRestoreData:
         self.check_metadata()
@@ -650,6 +753,9 @@ class NativePaperBackend:
         return result
 
     def publish(self, work: NativePaperWork) -> PaperDecisionCalculation:
+        if type(work) is not NativePaperWork:
+            raise InvalidCommit("issued native PAPER work required before Writer observation")
+        work.check(caller=False)
         self.check_metadata()
         self._verify()
         result = self._publish(work)
@@ -658,16 +764,28 @@ class NativePaperBackend:
         return result
 
 
-def _issue_native_paper_backend(
+def _issue_native_paper_backend(  # noqa: PLR0913, PLR0917 -- One closed original native-method/FULL retirement boundary.
     restore: Callable[[], NativePaperRestoreData],
     publish: Callable[[NativePaperWork], PaperDecisionCalculation],
     bind: Callable[[NativePaperRiskRepository, NativePaperBackend], None],
     verify: Callable[[], None],
     current: Callable[[NativePaperWork], None],
     capture: Callable[[NativePaperWork], NativePaperSourceV2],
+    committed: Callable[[NativePaperWork, NativePaperPhysicalCommit], None],
+    retire: Callable[[NativePaperWork, NativePaperPhysicalCommit | None], None],
+    returned: Callable[[NativePaperWork, PaperDecisionCalculation | NativePaperSourceV2], None],
 ) -> NativePaperBackend:
     return NativePaperBackend(
-        restore, publish, bind, verify, current, capture, seal=_NATIVE_PAPER_BACKEND_SEAL
+        restore,
+        publish,
+        bind,
+        verify,
+        current,
+        capture,
+        committed,
+        retire,
+        returned,
+        seal=_NATIVE_PAPER_BACKEND_SEAL,
     )
 
 
@@ -721,12 +839,20 @@ class NativePaperPublisher:
             object.__setattr__(self, name, value)
 
     def check(self, repository: NativePaperRiskRepository) -> None:
+        if type(self) is not NativePaperPublisher or type(self._backend) is not NativePaperBackend:
+            raise InvalidCommit("native PAPER exact retained publisher/backend required")
         self._backend.check_metadata()
         if (
             type(self) is not NativePaperPublisher
             or self._seal is not _NATIVE_PAPER_PUBLISHER_SEAL
             or repository is not self._repository
             or repository._store is not self._backend  # noqa: SLF001 -- Exact original native owner/work custody.
+            or (
+                repository._original_publisher is not None  # noqa: SLF001 -- Original issued work/Store receipt custody.
+                and (
+                    repository._original_publisher is not self or repository._publisher is not self  # noqa: SLF001 -- Original issued work/Store receipt custody.
+                )
+            )
             or getattr(self._source, "repository", None) is not repository
             or getattr(self._source, "_backend", None) is not self._backend
         ):
@@ -754,6 +880,24 @@ def _issue_native_paper_publisher(
     )
 
 
+@dataclass(frozen=True, slots=True)
+class _WorkCapture:
+    owner: NativePaperRiskRepository
+    registry: dict[NativePaperWork, _WorkCapture]
+    before: _Root
+    task: asyncio.Task[object]
+    backend: NativePaperBackend
+    configuration: object
+    publisher: NativePaperPublisher | None
+    clock: object
+    controller: OwnedClockController
+    expected: AdmissionStamp
+    expected_coordinates: tuple[RiskBook, int, str]
+    unit_json: bytes | None
+    deadline_ns: int | None
+    seal: object
+
+
 class NativePaperWork:
     """One actual caller Task/root operation, strongly retained by its native job."""
 
@@ -774,6 +918,7 @@ class NativePaperWork:
             or expected.book is not RiskBook.PAPER
         ):
             raise InvalidCommit("native PAPER original task operation required")
+        _stamp(expected)  # Original strict coordinates; retain original capture identity below.
         before = owner._capture_root()  # noqa: SLF001 -- Exact original native owner/work custody.
         if unit is None and expected != owner._current(before, RiskBook.PAPER):  # noqa: SLF001 -- Source reads require the exact current stamp; decision kernel preserves original Stale/duplicate semantics.
             raise InvalidCommit("native PAPER operation captures another current stamp")
@@ -797,13 +942,87 @@ class NativePaperWork:
         self._cut: object | None = None
         self._consumed = False
         self._deadline_ns: int | None = None
+        self._physical_commit: NativePaperPhysicalCommit | None = None
+        self._accounted_root: _Root | None = None
+        self._seal = seal
+        self._expected = expected
+        self._capture = _WorkCapture(
+            owner=owner,
+            registry=owner._works,  # noqa: SLF001 -- Same actual captured native owner.
+            before=before,
+            task=task,
+            backend=self._backend,
+            configuration=self._config,
+            publisher=owner._original_publisher,  # noqa: SLF001 -- Same actual captured native owner.
+            clock=self._clock,
+            controller=self._controller,
+            expected=expected,
+            expected_coordinates=(expected.book, expected.revision, expected.audit_head),
+            unit_json=self._unit_json,
+            deadline_ns=None,
+            seal=seal,
+        )
+
+    def _issued(self) -> None:
+        if type(self) is not NativePaperWork:
+            raise InvalidCommit("issued native PAPER exact work required")
+        captured = self._capture
+        if type(captured) is not _WorkCapture:
+            raise InvalidCommit("issued native PAPER immutable capture required")
+        owner = captured.owner
+        if (
+            type(self) is not NativePaperWork
+            or self._seal is not _NATIVE_PAPER_WORK_SEAL
+            or type(captured) is not _WorkCapture
+            or captured.seal is not _NATIVE_PAPER_WORK_SEAL
+            or type(owner) is not NativePaperRiskRepository
+            or owner._works is not captured.registry  # noqa: SLF001 -- Original actual work/receipt and failure-retirement boundary.
+            or captured.registry.get(self) is not captured
+        ):
+            raise InvalidCommit("issued native PAPER work registry identity required")
+        strict_expected = _stamp(self._expected)
+        if (
+            (strict_expected.book, strict_expected.revision, strict_expected.audit_head)
+            != captured.expected_coordinates
+            or self._owner is not captured.owner
+            or self._before is not captured.before
+            or self._task is not captured.task
+            or self._backend is not captured.backend
+            or self._config is not captured.configuration
+            or self._owner._original_publisher is not captured.publisher  # noqa: SLF001 -- Original issued work/Store receipt custody.
+            or self._owner._publisher is not captured.publisher  # noqa: SLF001 -- Original issued work/Store receipt custody.
+            or self._clock is not captured.clock
+            or self._controller is not captured.controller
+            or self._expected is not captured.expected
+            or self._unit_json is not captured.unit_json
+            or type(self._deadline_ns) is not type(captured.deadline_ns)
+            or self._deadline_ns != captured.deadline_ns
+        ):
+            raise InvalidCommit("native PAPER immutable work capture changed")
+
+    def arm(self, publisher: NativePaperPublisher, deadline_ns: int) -> None:
+        self._issued()
+        self.check(caller=True)
+        if (
+            publisher is not self._owner._publisher  # noqa: SLF001 -- Original issued work/Store receipt custody.
+            or type(deadline_ns) is not int
+            or deadline_ns <= 0
+            or self._deadline_ns is not None
+        ):
+            raise InvalidCommit("native PAPER original registered work horizon required once")
+        publisher.check(self._owner)
+        captured = replace(self._capture, deadline_ns=deadline_ns)
+        self._deadline_ns, self._capture = deadline_ns, captured
+        self._owner._works[self] = captured  # noqa: SLF001 -- Original issued work/Store receipt custody.
 
     def unit(self) -> PreparedDecision:
+        self._issued()
         if self._unit_json is None:
             raise InvalidCommit("native PAPER source read is not a decision")
         return TypeAdapter(PreparedDecision).validate_json(self._unit_json, strict=True)
 
     def check(self, *, caller: bool) -> None:
+        self._issued()
         owner = self._owner
         owner._store.check_metadata()  # noqa: SLF001 -- Exact original native owner/work custody.
         if (
@@ -815,10 +1034,16 @@ class NativePaperWork:
             or owner._store._clock is not self._clock  # noqa: SLF001 -- Exact original native owner/work custody.
             or owner._clock_controller is not self._controller  # noqa: SLF001 -- Exact original native owner/work custody.
             or self._controller._clock is not self._clock  # noqa: SLF001 -- Exact original native owner/work custody.
-            or owner._capture_root() is not self._before  # noqa: SLF001 -- Exact original native owner/work custody.
+            or owner._capture_root()  # noqa: SLF001 -- Original issued work/Store receipt custody.
+            is not (self._before if self._accounted_root is None else self._accounted_root)
             or (caller and asyncio.current_task() is not self._task)
         ):
             raise InvalidCommit("native PAPER operation lifetime/root/task changed")
+        if self._accounted_root is not None and (
+            self._accounted_root.clock is not self._before.clock
+            or self._accounted_root.market is not self._before.market
+        ):
+            raise InvalidCommit("native PAPER observer clock/market was invalidated after FULL")
         # The registered observation horizon is captured once, never renewed.
         if (
             self._deadline_ns is not None
@@ -872,8 +1097,9 @@ class NativePaperRiskRepository:
         self._clock_controller: OwnedClockController = OwnedClockController(self, configured)
         self._market_controller = OwnedMarketController(self)
         self._publisher: NativePaperPublisher | None = None
+        self._original_publisher: NativePaperPublisher | None = None
         self._closed = False
-        self._works: set[NativePaperWork] = set()
+        self._works: dict[NativePaperWork, _WorkCapture] = {}
         store._bind(self, store)  # noqa: SLF001 -- Exact original native owner/work custody.
 
     @staticmethod
@@ -892,7 +1118,7 @@ class NativePaperRiskRepository:
         ):
             raise InvalidCommit("native PAPER publisher is bound once")
         publisher.check(self)
-        self._publisher = publisher
+        self._publisher = self._original_publisher = publisher
 
     def clock_source(self) -> OwnedClockController:
         return self._clock_controller
@@ -921,8 +1147,8 @@ class NativePaperRiskRepository:
         return not self._closed
 
     def admission(self, book: RiskBook) -> AbstractAsyncContextManager[None]:
-        if type(book) is not RiskBook or book not in self._admissions:
-            raise InvalidCommit("native PAPER book is not configured")
+        if self._closed or type(book) is not RiskBook or book not in self._admissions:
+            raise InvalidCommit("native PAPER book is unavailable or not configured")
         return self._admissions[book]
 
     def read(self, book: RiskBook) -> BookSnapshot | None:
@@ -959,29 +1185,108 @@ class NativePaperRiskRepository:
         del unit
         raise InvalidCommit("native PAPER requires its actual asynchronous FULL publisher")
 
+    def _account_physical(self, work: NativePaperWork, receipt: NativePaperPhysicalCommit) -> None:
+        """Account committed finance even after observer revocation/cancellation.
+
+        Deadline/config/current-entry checks still gate caller consumption.
+        This fixed-field accounting preserves the latest restrictive siblings.
+        """
+        if type(work) is not NativePaperWork or type(receipt) is not NativePaperPhysicalCommit:
+            raise InvalidCommit("native PAPER exact physical work/receipt required")
+        if (
+            type(work) is not NativePaperWork
+            or work not in self._works
+            or type(receipt) is not NativePaperPhysicalCommit
+            or receipt._seal is not _NATIVE_PAPER_COMMIT_SEAL  # noqa: SLF001 -- Original issued work/Store receipt custody.
+            or work._physical_commit is not receipt  # noqa: SLF001 -- Original issued work/Store receipt custody.
+            or receipt.work is not work
+            or receipt.writer is not receipt.capture.backend._writer  # noqa: SLF001 -- Original issued work/Store receipt custody.
+            or receipt.capture.registry.get(work) is not receipt.capture
+            or receipt.capture.owner is not self
+            or receipt.calculation.before is not receipt.capture.before
+            or receipt.calculation.after is None
+            or work._accounted_root is not None  # noqa: SLF001 -- Original issued work/Store receipt custody.
+        ):
+            raise InvalidCommit("native PAPER actual physical accounting receipt changed")
+        receipt.capture.backend.verify_physical(work, receipt)
+        after, before = receipt.calculation.after, receipt.capture.before
+        with self._publication:
+            latest = self._root
+            if (
+                latest.head != before.head
+                or latest.books is not before.books
+                or latest.receipts is not before.receipts
+                or latest.contexts is not before.contexts
+                or latest.records is not before.records
+            ):
+                raise InvalidCommit("native PAPER physical financial predecessor changed")
+            installed = _Root(
+                after.head,
+                after.books,
+                after.receipts,
+                after.contexts,
+                after.records,
+                latest.clock,
+                latest.market,
+            )
+            self._root, self._digest = installed, receipt.digest
+            work._accounted_root = installed  # noqa: SLF001 -- Original issued work/Store receipt custody.
+
+    def _retire_accounted_work(self) -> None:
+        """Only the service calls this after its real retained worker reaped."""
+        for work in tuple(self._works):
+            receipt = work._physical_commit  # noqa: SLF001 -- Original issued work/Store receipt custody.
+            if receipt is not None:
+                if work._accounted_root is None:  # noqa: SLF001 -- Original issued work/Store receipt custody.
+                    self._account_physical(work, receipt)
+                if (
+                    receipt.work is not work
+                    or receipt._seal is not _NATIVE_PAPER_COMMIT_SEAL  # noqa: SLF001 -- Original issued work/Store receipt custody.
+                    or receipt.calculation.after is None
+                ):
+                    raise InvalidCommit("native PAPER retirement accounting changed")
+                receipt.capture.backend._retire(work, receipt)  # noqa: SLF001 -- Original issued work/Store receipt custody.
+                del self._works[work]
+            elif work._physical_result is not None:  # noqa: SLF001 -- Original issued work/Store receipt custody.
+                work._capture.backend._returned(work, work._physical_result)  # noqa: SLF001 -- Original issued work/Store receipt custody.
+                work._capture.backend._retire(work, None)  # noqa: SLF001 -- Original issued work/Store receipt custody.
+                del self._works[work]
+
     async def commit_async(self, unit: PreparedDecision) -> Committed | Stale | CashBudgetRejected:
         publisher = self._publisher
-        if self._closed or self._works or type(unit) is not PreparedDecision or publisher is None:
+        if (
+            self._closed
+            or self._works
+            or type(unit) is not PreparedDecision
+            or type(publisher) is not NativePaperPublisher
+        ):
             raise InvalidCommit("native PAPER publisher is unavailable")
         publisher.check(self)
+        backend = self._store
         work = NativePaperWork(self, unit.expected, unit, seal=_NATIVE_PAPER_WORK_SEAL)
-        self._works.add(work)
+        self._works[work] = work._capture  # noqa: SLF001 -- Original issued work/Store receipt custody.
         try:
             result = await publisher._publish(work)  # noqa: SLF001 -- Exact original native owner/work custody.
+            work._issued()  # noqa: SLF001 -- Original registered work/physical Store proof.
+            backend._returned(work, result)  # noqa: SLF001 -- Original registered work/physical Store proof.
             work.check(caller=True)
             publisher.check(self)
             self._store._current(work)  # noqa: SLF001 -- Exact original native owner/work custody.
-            if work._physical_result is not result or result.before is not work._before:  # noqa: SLF001 -- Exact original native owner/work custody.
-                raise InvalidCommit("native PAPER actual FULL result changed")  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.
+            if result.before is not work._capture.before:  # noqa: SLF001 -- Original registered work/physical Store proof.
+                raise InvalidCommit("native PAPER actual Store result predecessor changed")  # noqa: TRY301 -- Original actual work/receipt and failure-retirement boundary.
             if result.after is not None:
-                if result.step is None:
-                    raise InvalidCommit("native PAPER actual FULL step missing")  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.
-                with self._publication:
-                    if self._root is not work._before:  # noqa: SLF001 -- Exact original native owner/work custody.
-                        raise InvalidCommit("native PAPER root changed after FULL")  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.
-                    self._root, self._digest = result.after, body_digest(result.step)
+                receipt = work._physical_commit  # noqa: SLF001 -- Original issued work/Store receipt custody.
+                if (
+                    type(receipt) is not NativePaperPhysicalCommit
+                    or receipt.calculation is not result
+                    or work._accounted_root is None  # noqa: SLF001 -- Original issued work/Store receipt custody.
+                    or self._digest != receipt.digest
+                ):
+                    raise InvalidCommit("native PAPER financial FULL result is not accounted")  # noqa: TRY301 -- One closed original native-method/FULL retirement boundary.
+                receipt.capture.backend.verify_physical(work, receipt)
             work._consumed = True  # noqa: SLF001 -- Exact original native owner/work custody.
-            self._works.remove(work)
+            work._capture.backend._retire(work, work._physical_commit)  # noqa: SLF001 -- Original issued work/Store receipt custody.
+            del self._works[work]
         except BaseException:
             self._closed = True
             raise
@@ -990,20 +1295,27 @@ class NativePaperRiskRepository:
 
     async def capture_source_async(self, expected: AdmissionStamp) -> NativePaperSourceV2:
         publisher = self._publisher
-        if self._closed or self._works or publisher is None:
+        if self._closed or self._works or type(publisher) is not NativePaperPublisher:
             raise InvalidCommit("native PAPER source publisher unavailable")
         publisher.check(self)
+        backend = self._store
         work = NativePaperWork(self, expected, None, seal=_NATIVE_PAPER_WORK_SEAL)
-        self._works.add(work)
-        source = await publisher._capture(work)  # noqa: SLF001 -- Exact original native owner/work custody.
-        work.check(caller=True)
-        publisher.check(self)
-        self._store._current(work)  # noqa: SLF001 -- Exact original native owner/work custody.
-        if work._physical_result is not source:  # noqa: SLF001 -- Exact original native owner/work custody.
-            raise InvalidCommit("native PAPER source result changed")
-        work._consumed = True  # noqa: SLF001 -- Exact original native owner/work custody.
-        self._works.remove(work)
-        return source
+        self._works[work] = work._capture  # noqa: SLF001 -- Original issued work/Store receipt custody.
+        try:
+            source = await publisher._capture(work)  # noqa: SLF001 -- Exact original native owner/work custody.
+            work._issued()  # noqa: SLF001 -- Original registered work/physical Store proof.
+            backend._returned(work, source)  # noqa: SLF001 -- Original registered work/physical Store proof.
+            work.check(caller=True)
+            publisher.check(self)
+            self._store._current(work)  # noqa: SLF001 -- Exact original native owner/work custody.
+            work._consumed = True  # noqa: SLF001 -- Exact original native owner/work custody.
+            work._capture.backend._retire(work, None)  # noqa: SLF001 -- Original issued work/Store receipt custody.
+            del self._works[work]
+        except BaseException:
+            self._closed = True
+            raise
+        else:
+            return source
 
     def apply_lifecycle(
         self, book: RiskBook, expected: AdmissionStamp, event: LifecycleEvent

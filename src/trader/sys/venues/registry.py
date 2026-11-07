@@ -890,20 +890,20 @@ class VenueRegistry:
     def finalize(self, finishers: Mapping[VenueId, VenueFinisher]) -> RegistryFinalization:
         """Install every staged venue's genuine lanes and Guard, ONCE.
 
-        Refused, before any finisher runs and with nothing changed (a refused call leaves the
-        phase STAGED again): a closed registry, a second finalize (or any registry built from
-        bundles), a reentry, ``finishers`` that is not a mapping of ``VenueId`` to callables, or
-        a finisher of a venue this registry did not stage. The phase is FINALIZING before the
-        caller's ``finishers`` is first read (reading a mapping runs its code), so a finalize
-        from inside that read is a reentry too. Otherwise each venue's finisher is called once,
-        in ``VenueId`` order, with ``self.parts(venue)``; a venue whose finisher is missing,
-        raises an ``Exception`` or returns a value refused is FAILED (``VenueFailure``) and
-        joins ``unknown`` at the commit; every other venue is READY. Nothing but the phase is
-        observable before the commit. A ``BaseException`` that is not an ``Exception`` from a
-        finisher propagates and leaves the registry FINALIZING for good (closable, never
-        startable); the results of the finishers called before it are not reachable through the
-        registry (their owner holds what its finishers built), so such an interrupt at boot
-        ends the process."""
+        Refused, before any finisher runs and with nothing changed: a closed registry, a second
+        finalize (or any registry built from bundles), a reentry, ``finishers`` that is not a
+        mapping of ``VenueId`` to callables, or a finisher of a venue this registry did not
+        stage. The phase is FINALIZING before the caller's ``finishers`` is first read (reading
+        a mapping runs its code), so a finalize from inside that read is a reentry too; a read
+        or check of ``finishers`` that is refused or raises restores STAGED. Otherwise each
+        venue's finisher is called once, in ``VenueId`` order, with ``self.parts(venue)``; a
+        venue whose finisher is missing, raises an ``Exception`` or returns a value refused is
+        FAILED (``VenueFailure``) and joins ``unknown`` at the commit; every other venue is
+        READY. Nothing but the phase is observable before the commit. A ``BaseException`` that
+        is not an ``Exception`` from a finisher propagates and leaves the registry FINALIZING
+        for good (closable, never startable); the results of the finishers called before it are
+        not reachable through the registry (their owner holds what its finishers built), so
+        such an interrupt at boot ends the process."""
         if self._closed:
             raise RuntimeError("VENUE_REGISTRY_CLOSED")
         if self._phase is RegistryPhase.FINALIZED:

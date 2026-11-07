@@ -840,6 +840,8 @@ class NativePaperBackend:
     ) -> NativePaperOperationResult:
         if type(work) not in (NativePaperWork, NativePaperConfigurationWork):
             raise InvalidCommit("issued native PAPER work required before Writer observation")
+        if work._backend is not self or work._owner._store is not self:  # noqa: SLF001 -- Exact registered work/backend joins before any native callback.
+            raise InvalidCommit("native PAPER work belongs to another backend")
         work.check(caller=False)
         self.check_metadata()
         self._verify()

@@ -588,6 +588,11 @@ class PaperRepository:
     def _publish_native_configuration(  # noqa: PLR0915 -- Concrete original owner/closed work boundary; original algorithms retained.
         self, work: NativePaperConfigurationWork
     ) -> NativePaperConfigurationResult:
+        if (
+            work._owner is not self._native_owner  # noqa: SLF001 -- Exact actual registered owner before any Writer observation.
+            or work._backend is not self._native_backend  # noqa: SLF001 -- Same backend that issued the original work.
+        ):
+            raise RepositoryError("PAPER_CONFIGURATION_ORIGINAL_OWNER_REQUIRED")
         work.check(caller=False)
         self._verify_native_owner()
         owner, financial, clock = self.owner, self.financial, self.owner.clock

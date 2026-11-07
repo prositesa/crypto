@@ -2575,7 +2575,6 @@ class NativePaperConfigurationOwner:
     def observe_native_read(self, work: object, result: NativePaperSourceV2) -> None:
         from trader.risk.native_paper import NativePaperWork, NativePaperWorkKind  # noqa: PLC0415 -- Concrete original owner/closed work boundary; original algorithms retained.
 
-        self._current()
         if type(work) is not NativePaperWork or work._owner is not self._repository:  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             raise PaperConfigurationUnavailable(
                 "native configuration needs its original source read"
@@ -2590,6 +2589,7 @@ class NativePaperConfigurationOwner:
         proof = work._backend.configuration_observation(work)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
         if proof is None:
             return
+        self._current()
         if (
             type(proof) is not _NativeConfigurationObservation
             or work._kind is not NativePaperWorkKind.READ  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.

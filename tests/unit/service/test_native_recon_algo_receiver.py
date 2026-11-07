@@ -1,27 +1,49 @@
-"""Prepared Cover/real-lock DATA witnesses; full native Source receiver stays OPEN.
+"""Real locks and native SQL/Source worker; full Source acceptance stays OPEN.
 
 The original Desk/ExecEngine/SimExchange produce the Cover and reducer result.
 This memory-only checkpoint port is explicitly NOT the actual native Source,
-SQL/full-pass custody, a post-COMMIT receipt or any exchange/LIVE permission.
+full-pass custody, a post-COMMIT install receipt or any exchange/LIVE permission.
+The SQL controls use original native fills/association, Writer and Source-owned
+collector, while their declared cover/marker DATA never mint a Source pass.
 """
 
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
+from threading import Event
 from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.execution import oms_algo_inputs as algo_data
 from tests.unit.execution.e12_support import filled_rig
+from tests.unit.execution.test_oms_fills import FillRig, fill_evidence
+from tests.unit.execution.test_order_table import native
+from tests.unit.service.test_app import settings_at
+from tests.unit.store.test_order_machine import machine_rig
 from trader.execution.protection import (
+    Cover,
     ProtectionError,
     _native_recon_cover_image,
 )
+from trader.store.audit_db import AuditLog
+from trader.store.repos.base import RepositoryConflictError
+from trader.store.repos.recon_runtime import NativeAlgoCheckpoint, NativeProtectionImage
+from trader.sys.service.oms_publication import NativeOmsPublication
+from trader.sys.service.recon_runtime import NativeLocalStateSource
+from trader_domain.clock import ManualClock
+from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_machine import AlgoEvidence, EvidenceSource, apply_algo_evidence
+from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from tests.unit.execution.e12_support import E12Rig
-    from trader.execution.protection import Cover, ProtectionDesk, _NativeReconAlgoPreparation
+    from trader.execution.protection import ProtectionDesk, _NativeReconAlgoPreparation
+    from trader.store.connection import WriterConnection
     from trader_domain.exec_machine import AlgoEffect, AlgoRecord
 
 
@@ -87,6 +109,187 @@ def test_original_desk_stages_same_reducer_tuple_without_mutating_complete_cover
         assert _native_recon_cover_image(cover) == before
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "fault", ["none", "rollback", "missing-marker", "wrong-marker", "stale-cover"]
+)
+def test_actual_native_sql_and_source_task_retain_pending_debt_until_physical_completion(  # noqa: PLR0915 -- Actual native fill/association/cover SQL followed by one controlled retained transaction.
+    tmp_path: Path, fault: str
+) -> None:
+    """Real native SQL/Source worker, with explicitly declared protection/read DATA.
+
+    This does not mint an actual Source pass or post-COMMIT install receipt. Its
+    genuine SQL/collector lifetime complements the separately guarded full
+    Source endpoint; a matching fixture marker grants no account permission.
+    """
+    config = settings_at(tmp_path / "settings")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    model = filled_rig()
+    with machine_rig(directory) as current:
+        runtime = current.risk.runtime
+        assert runtime.journal.claim_sent(current.record)
+        sent = current.machine.read(current.record.key)
+        accepted = current.oms.acknowledge(
+            current.record.key,
+            sent,
+            native(sent, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000),
+        )
+        state = current.risk.durable.repository.read(RiskBook.LIVE)
+        assert state is not None
+        fill = FillRig(
+            runtime, runtime.journal, current.oms, current.record, accepted.order, state.ledger
+        )
+        publisher = NativeOmsPublication(current.oms, current.risk.durable)
+        publisher.fill(
+            current.record.key,
+            accepted.order,
+            fill_evidence(fill, delta=accepted.order.quantity / 4),
+        )
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        repository = source._native
+        digest = current.risk.durable.repository._digest
+        identity = repository._associate_trade_owned(
+            current.record.key, digest, abort_check=lambda: None
+        )
+        actual = repository._fill_observation_owned(current.record.key, digest)
+        entry_client = current.record.client_id
+        assert type(entry_client) is str
+        before = algo_data.record(entry_client_id=entry_client)
+        before = replace(
+            before,
+            request=type(before.request).model_validate(
+                {
+                    **vars(before.request),
+                    "dispatch_key": replace(
+                        before.request.dispatch_key, intent_id=current.record.key.intent_id
+                    ),
+                },
+                strict=True,
+            ),
+        )
+        assert before.scope == current.record.scope
+        trade = replace(
+            model.binding.trade,
+            trade_id=identity,
+            scope=before.scope,
+            entry_client_id=entry_client,
+            entry_client_ids=(entry_client,),
+            filled_quantity=actual.order.cumulative_quantity,
+            first_fill_mono_ns=actual.first_received_mono_ns,
+            protection_deadline_mono_ns=before.protection_deadline_mono_ns,
+        )
+        binding = replace(model.binding, trade=trade, intent_id=current.record.key.intent_id)
+        cover = Cover(binding, trade, (), trade.protection_deadline_mono_ns, algo=before)
+        initial = NativeProtectionImage(
+            before.scope.book,
+            before.scope.venue_id,
+            identity,
+            binding.intent_id,
+            trade.entry_client_ids,
+            trade.filled_quantity,
+            _native_recon_cover_image(cover),
+            current.machine.boot_id,
+        )
+        repository._protection_checkpoint_owned(initial, digest, abort_check=lambda: None)
+        snapshots = repository._protection_snapshots_owned(
+            before.scope.book, before.scope.venue_id, digest
+        )
+        assert len(snapshots) == 1
+        evidence = algo_data.observation(before)
+        after, effects = apply_algo_evidence(before, evidence)
+        image = replace(initial, image=_native_recon_cover_image(replace(cover, algo=after)))
+        previous = snapshots[0]
+        if fault == "stale-cover":
+            previous = replace(previous, financial_sha256="9" * 64)
+        data = NativeAlgoCheckpoint(
+            previous, image, (before, after, evidence, effects), "3" * 64, digest, digest
+        )
+        entered, release = Event(), Event()
+        financial = current.risk.durable.repository.financial_snapshot()
+        owner = runtime.core_writer
+
+        def write(writer: WriterConnection) -> str:
+            with writer.transaction():
+                key = repository._algo_checkpoint_pending(writer, data)
+                entered.set()
+                assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                if fault != "missing-marker":
+                    repository._publication_marker_pending(
+                        writer,
+                        before.scope.book,
+                        "f" * 64 if fault == "wrong-marker" else data.native_pass_sha256,
+                        digest,
+                        digest,
+                    )
+                if fault == "rollback":
+                    raise RuntimeError("DECLARED_NATIVE_FULL_ROLLBACK_DATA")
+                return key
+
+        async def scenario() -> str | None:
+            await source.start(config)
+            jobs = source._owned_jobs
+            assert jobs is not None
+            assert type(runtime.clock) is ManualClock
+            jobs.start(
+                lambda: owner.call(write),
+                deadline_ns=runtime.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+            )
+            physical = asyncio.create_task(source._collect_native_full_physical(jobs))
+            try:
+                if fault == "stale-cover":
+                    with pytest.raises(RepositoryConflictError, match="COVER_PREDECESSOR_CHANGED"):
+                        await physical
+                    return None
+                assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+                async def observe() -> object:
+                    return await asyncio.shield(physical)
+
+                observer = asyncio.create_task(observe())
+                await asyncio.sleep(0)
+                observer.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await observer
+                assert not physical.done()
+                assert jobs.pending
+                assert current.risk.durable.repository.financial_snapshot() == financial
+                release.set()
+                if fault == "rollback":
+                    with pytest.raises(RuntimeError, match="DECLARED_NATIVE_FULL_ROLLBACK_DATA"):
+                        await physical
+                    return None
+                result = await physical
+                assert type(result) is str
+                return result
+            finally:
+                release.set()
+                if not physical.done():
+                    await asyncio.shield(physical)
+                await source.quiesce()
+
+        key = asyncio.run(scenario())
+        assert current.risk.durable.repository.financial_snapshot() == financial
+        if fault in {"rollback", "stale-cover"}:
+            assert key is None
+            assert repository._algo_pending_owned(before.scope.book, before.scope.venue_id) == ()
+        elif fault in {"missing-marker", "wrong-marker"}:
+            with pytest.raises(RepositoryConflictError, match="FINALIZED_MARKER_"):
+                repository._algo_pending_owned(before.scope.book, before.scope.venue_id)
+        else:
+            pending = repository._algo_pending_owned(before.scope.book, before.scope.venue_id)
+            assert len(pending) == 1
+            assert pending[0].key == key
+            assert pending[0].checkpoint == data
+            assert pending[0].marker_sequence > pending[0].audit_sequence
+            assert owner.call(lambda writer: AuditLog(writer, runtime.clock).verify().sequence) > 0
 
 
 def test_cancelled_observer_cannot_release_actual_preparation_task_cover_lock() -> None:

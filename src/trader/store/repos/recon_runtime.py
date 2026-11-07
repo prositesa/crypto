@@ -36,6 +36,9 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord, note_payload
 from trader_domain.exec_machine import (
+    AlgoEffect,
+    AlgoEvidence,
+    AlgoRecord,
     EvidenceSource,
     OrderEvidence,
     TradeAction,
@@ -52,6 +55,7 @@ from trader_domain.venues import VenueId
 
 _SHA256_HEX_LENGTH = 64
 _NATIVE_REPORT_RECORD = ReconciliationRepository.record
+_NATIVE_ALGO_PREFIX = "execution.native.algo."
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -130,12 +134,33 @@ class NativeProtectionSnapshot:
 
 
 @dataclass(frozen=True, slots=True)
+class NativeAlgoCheckpoint:
+    """Complete historical DATA; actual Source/FULL custody authorizes publication."""
+
+    previous: NativeProtectionSnapshot
+    image: NativeProtectionImage
+    selected: tuple[AlgoRecord, AlgoRecord, AlgoEvidence, tuple[AlgoEffect, ...]]
+    native_pass_sha256: str
+    financial_before_sha256: str
+    financial_after_sha256: str
+
+
+@dataclass(frozen=True, slots=True)
+class NativeAlgoPending:
+    key: str
+    checkpoint: NativeAlgoCheckpoint
+    audit_sequence: int
+    marker_sequence: int
+
+
+@dataclass(frozen=True, slots=True)
 class NativeLocalCensus:
     """One native writer-turn inventory; DATA, never restoration authority."""
 
     inventory: NativeReconInventory
     checkpoint: ReconLocalState | None
     covers: tuple[NativeProtectionSnapshot, ...]
+    algo_pending: tuple[NativeAlgoPending, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -494,10 +519,11 @@ class NativeReconRepository:
             inventory = self._inventory_pending(writer, book, venue_id, expected_financial)
             checkpoint = self._checkpoint_read_pending(writer, book, venue_id)
             covers = self._protection_snapshots_pending(writer, book, venue_id, expected_financial)
+            algo_pending = self._algo_pending_owned(book, venue_id)
             self._check()
             if AuditLog(writer, self._clock).head() != inventory.audit:
                 raise RepositoryConflictError("RECON_LOCAL_CENSUS_PREDECESSOR_CHANGED")
-            return NativeLocalCensus(inventory, checkpoint, covers)
+            return NativeLocalCensus(inventory, checkpoint, covers, algo_pending)
 
         result = self._owner.call(read)
         self._check()
@@ -1053,6 +1079,153 @@ class NativeReconRepository:
         self._check()
         return result
 
+    def _algo_checkpoint_pending(self, writer: WriterConnection, data: NativeAlgoCheckpoint) -> str:
+        """Append a complete cover successor and retained effects in the SAME FULL.
+
+        No nested ownership/snapshot transaction, reducer replay or approval is
+        performed. The actual Source owns the original pass and final marker.
+        """
+        self._check()
+        if (
+            not self._owner.audit_connection_is_owned(writer)
+            or not writer.transaction_active
+            or type(data) is not NativeAlgoCheckpoint
+        ):
+            raise RepositoryConflictError("RECON_ALGO_NATIVE_FULL_REQUIRED")
+        require_full(writer)
+        encoded = _native_algo_checkpoint_bytes(data)
+        previous, image = data.previous, data.image
+        audit = AuditLog(writer, self._clock)
+        audit.verify_new()
+        covers = tuple(
+            payload
+            for action, payload in audit.rows_with_prefix("protection.native.")
+            if action == "protection.native.cover"
+            and (payload.get("book"), payload.get("venue_id"), payload.get("trade_id"))
+            == (image.book.value, image.venue_id.value, image.trade_id)
+        )
+        if not covers or (
+            covers[-1].get("image_json") != previous.image.decode("ascii")
+            or covers[-1].get("image_sha256") != sha256(previous.image).hexdigest()
+            or covers[-1].get("intent_id") != previous.intent_id
+            or covers[-1].get("boot_id") != previous.boot_id
+            or covers[-1].get("financial_sha256") != previous.financial_sha256
+        ):
+            raise RepositoryConflictError("RECON_ALGO_COVER_PREDECESSOR_CHANGED")
+        if self._trade_associations_pending(writer).get(image.intent_id) != image.trade_id:
+            raise RepositoryConflictError("RECON_ALGO_NATIVE_TRADE_REQUIRED")
+        context = AuditContext("SYSTEM", "reconciliation.native.algo", image.book)
+        cover_sequence = audit.append_pending(
+            "protection.native.cover",
+            {
+                "format": "trader.native-protection-cover.v1",
+                "book": image.book.value,
+                "venue_id": image.venue_id.value,
+                "trade_id": image.trade_id,
+                "intent_id": image.intent_id,
+                "boot_id": image.boot_id,
+                "entry_clients": image.entry_clients,
+                "financial_sha256": data.financial_after_sha256,
+                "image_sha256": sha256(image.image).hexdigest(),
+                "image_json": image.image.decode("ascii"),
+            },
+            context,
+        ).sequence
+        payload = {
+            "format": "trader.native-recon-algo-pending.v1",
+            "data_json": encoded.decode("ascii"),
+            "cover_audit_sequence": cover_sequence,
+        }
+        key = content_hash(payload)
+        payload["key"] = key
+        sequence = audit.append_pending("execution.native.algo.pending", payload, context).sequence
+        if sequence != cover_sequence + 1:
+            raise RepositoryConflictError("RECON_ALGO_ADJACENT_COVER_REQUIRED")
+        # The outbox is the durable debt, not permission to execute or restore.
+        from trader.store.repos.base import outbox_pending  # noqa: PLC0415 -- Original Store outbox primitive, no engine import.
+
+        outbox_pending(writer, self._clock, context, "PROTECTION_ALGO_PENDING", payload, sequence)
+        return key
+
+    def _algo_pending_owned(  # noqa: C901 -- Keep exact audit/cover/outbox/subsequent marker custody in one replay.
+        self, book: RiskBook, venue_id: VenueId, *, wait_timeout_ms: int | None = None
+    ) -> tuple[NativeAlgoPending, ...]:
+        """Replay only original paired DATA whose real subsequent marker agrees."""
+        self._check()
+
+        def read(writer: WriterConnection) -> tuple[NativeAlgoPending, ...]:
+            with writer.transaction():
+                audit = AuditLog(writer, self._clock)
+                audit.verify()
+                found: list[NativeAlgoPending] = []
+                seen: set[str] = set()
+                for sequence, action in writer.query(
+                    "SELECT seq,action FROM audit_log WHERE substr(action,1,?)=? ORDER BY seq",
+                    (len(_NATIVE_ALGO_PREFIX), _NATIVE_ALGO_PREFIX),
+                ):
+                    if type(sequence) is not int or action != "execution.native.algo.pending":
+                        raise RepositoryConflictError("RECON_ALGO_PENDING_PREFIX_DAMAGED")
+                    payload = audit.payload(sequence)
+                    data = _native_algo_pending_data(payload)
+                    if writer.query(
+                        "SELECT book,actor,component FROM audit_log WHERE seq=?", (sequence,)
+                    ) != [(data.image.book.value, "SYSTEM", "reconciliation.native.algo")]:
+                        raise RepositoryConflictError("RECON_ALGO_PENDING_AUDIT_OWNER_CHANGED")
+                    key = payload["key"]
+                    if not isinstance(key, str) or key in seen:
+                        raise RepositoryConflictError("RECON_ALGO_PENDING_REPEATED")
+                    seen.add(key)
+                    cover_sequence = payload["cover_audit_sequence"]
+                    if type(cover_sequence) is not int or cover_sequence + 1 != sequence:
+                        raise RepositoryConflictError("RECON_ALGO_ADJACENT_COVER_REQUIRED")
+                    _native_algo_cover_reference(writer, audit, cover_sequence, data)
+                    outbox = writer.query(
+                        "SELECT seq FROM event_outbox WHERE audit_seq=?", (sequence,)
+                    )
+                    if len(outbox) != 1 or type(outbox[0][0]) is not int:
+                        raise RepositoryConflictError("RECON_ALGO_PENDING_OUTBOX_REQUIRED")
+                    events = read_events(writer, after=outbox[0][0] - 1, limit=1)
+                    if (
+                        len(events) != 1
+                        or events[0].payload != payload
+                        or events[0].audit_sequence != sequence
+                        or events[0].kind != "PROTECTION_ALGO_PENDING"
+                    ):
+                        raise RepositoryConflictError("RECON_ALGO_PENDING_OUTBOX_CHANGED")
+                    markers = writer.query(
+                        "SELECT seq FROM audit_log WHERE action=? AND seq>? ORDER BY seq LIMIT 1",
+                        ("reconciliation.native.full_pass", sequence),
+                    )
+                    if len(markers) != 1 or type(markers[0][0]) is not int:
+                        raise RepositoryConflictError("RECON_ALGO_FINALIZED_MARKER_REQUIRED")
+                    marker = audit.payload(markers[0][0])
+                    if writer.query(
+                        "SELECT book,actor,component FROM audit_log WHERE seq=?", (markers[0][0],)
+                    ) != [(data.image.book.value, "SYSTEM", "reconciliation.native.publication")]:
+                        raise RepositoryConflictError("RECON_ALGO_MARKER_AUDIT_OWNER_CHANGED")
+                    if (
+                        set(marker)
+                        != {
+                            "format",
+                            "native_pass_sha256",
+                            "financial_before_sha256",
+                            "financial_after_sha256",
+                            "position_absence_effects",
+                        }
+                        or marker["format"] != "trader.native-reconciliation-publication.v1"
+                        or marker["native_pass_sha256"] != data.native_pass_sha256
+                        or marker["financial_before_sha256"] != data.financial_before_sha256
+                        or marker["financial_after_sha256"] != data.financial_after_sha256
+                        or type(marker["position_absence_effects"]) is not list
+                    ):
+                        raise RepositoryConflictError("RECON_ALGO_FINALIZED_MARKER_CHANGED")
+                    if data.image.book is book and data.image.venue_id is venue_id:
+                        found.append(NativeAlgoPending(key, data, sequence, markers[0][0]))
+                self._check()
+                return tuple(found)
+
+        return self._owner.call(read, wait_timeout_ms=wait_timeout_ms)
+
     def _protection_adjustment_owned(
         self,
         image: NativeProtectionImage,
@@ -1593,6 +1766,119 @@ def decode_local_state(data: bytes) -> ReconLocalState:
 
 
 _ORDER_EVIDENCE_CODEC = TypeAdapter(OrderEvidence)
+_NATIVE_ALGO_CODEC = TypeAdapter(NativeAlgoCheckpoint)
+
+
+def _native_algo_checkpoint_bytes(data: NativeAlgoCheckpoint) -> bytes:
+    """Strict complete DATA codec; the original Source authenticates its selection."""
+    image, previous = data.image, data.previous
+    before, after, evidence, effects = data.selected
+    for digest in (
+        data.native_pass_sha256,
+        data.financial_before_sha256,
+        data.financial_after_sha256,
+    ):
+        if (
+            type(digest) is not str
+            or len(digest) != _SHA256_HEX_LENGTH
+            or any(char not in "0123456789abcdef" for char in digest)
+        ):
+            raise RepositoryConflictError("RECON_ALGO_HASH_REQUIRED")
+    old_body, new_body = loads_strict(previous.image), loads_strict(image.image)
+    if not isinstance(old_body, dict) or not isinstance(new_body, dict):
+        raise RepositoryConflictError("RECON_ALGO_COMPLETE_COVER_REQUIRED")
+    if (
+        canonical_bytes(old_body) != previous.image
+        or canonical_bytes(new_body) != image.image
+        or canonical_bytes({**new_body, "algo": old_body.get("algo")}) != previous.image
+        or canonical_bytes(old_body.get("algo"))
+        != canonical_bytes(loads_strict(TypeAdapter(AlgoRecord).dump_json(before)))
+        or canonical_bytes(new_body.get("algo"))
+        != canonical_bytes(loads_strict(TypeAdapter(AlgoRecord).dump_json(after)))
+        or (previous.trade_id, previous.intent_id, previous.boot_id)
+        != (image.trade_id, image.intent_id, image.boot_id)
+        or type(before) is not AlgoRecord
+        or type(after) is not AlgoRecord
+        or type(evidence) is not AlgoEvidence
+        or type(effects) is not tuple
+        or any(type(effect) is not AlgoEffect for effect in effects)
+        or (before.scope, before.key, before.family, before.client_id)
+        != (after.scope, after.key, after.family, after.client_id)
+        or (evidence.scope, evidence.key, evidence.family, evidence.client_id)
+        != (before.scope, before.key, before.family, before.client_id)
+        or (image.book, image.venue_id) != (before.scope.book, before.scope.venue_id)
+        or before.request.dispatch_key.intent_id != image.intent_id
+        or before.entry_client_id not in image.entry_clients
+    ):
+        raise RepositoryConflictError("RECON_ALGO_SELECTION_OR_COVER_CHANGED")
+    trade = TypeAdapter(TradeRecord).validate_json(
+        canonical_bytes(new_body.get("trade")), strict=True
+    )
+    binding = new_body.get("binding")
+    if (
+        not isinstance(binding, dict)
+        or binding.get("intent_id") != image.intent_id
+        or trade.trade_id != image.trade_id
+        or trade.scope != before.scope
+        or trade.entry_client_ids != image.entry_clients
+        or trade.filled_quantity != image.filled_quantity
+        or image.filled_quantity <= 0
+    ):
+        raise RepositoryConflictError("RECON_ALGO_ENTRY_CHANGED")
+    encoded = canonical_bytes(loads_strict(_NATIVE_ALGO_CODEC.dump_json(data, warnings="error")))
+    parsed = _NATIVE_ALGO_CODEC.validate_json(encoded, strict=True)
+    if canonical_bytes(loads_strict(_NATIVE_ALGO_CODEC.dump_json(parsed))) != encoded:
+        raise RepositoryConflictError("RECON_ALGO_FIELDS_OR_COERCION_CHANGED")
+    return encoded
+
+
+def _native_algo_pending_data(payload: Mapping[str, object]) -> NativeAlgoCheckpoint:
+    if (
+        set(payload) != {"format", "data_json", "cover_audit_sequence", "key"}
+        or payload["format"] != "trader.native-recon-algo-pending.v1"
+        or type(payload["data_json"]) is not str
+        or type(payload["cover_audit_sequence"]) is not int
+        or payload["key"]
+        != content_hash({name: value for name, value in payload.items() if name != "key"})
+    ):
+        raise RepositoryConflictError("RECON_ALGO_PENDING_FORMAT_CHANGED")
+    body = payload["data_json"]
+    if not isinstance(body, str):
+        raise RepositoryConflictError("RECON_ALGO_PENDING_FORMAT_CHANGED")
+    data = _NATIVE_ALGO_CODEC.validate_json(body, strict=True)
+    if _native_algo_checkpoint_bytes(data) != body.encode("ascii"):
+        raise RepositoryConflictError("RECON_ALGO_PENDING_DATA_CHANGED")
+    return data
+
+
+def _native_algo_cover_reference(
+    writer: WriterConnection, audit: AuditLog, sequence: int, data: NativeAlgoCheckpoint
+) -> None:
+    image = data.image
+    if writer.query("SELECT action FROM audit_log WHERE seq=?", (sequence,)) != [
+        ("protection.native.cover",)
+    ]:
+        raise RepositoryConflictError("RECON_ALGO_COVER_REFERENCE_CHANGED")
+    if writer.query("SELECT book,actor,component FROM audit_log WHERE seq=?", (sequence,)) != [
+        (image.book.value, "SYSTEM", "reconciliation.native.algo")
+    ]:
+        raise RepositoryConflictError("RECON_ALGO_COVER_REFERENCE_CHANGED")
+    expected = plain_object(
+        {
+            "format": "trader.native-protection-cover.v1",
+            "book": image.book.value,
+            "venue_id": image.venue_id.value,
+            "trade_id": image.trade_id,
+            "intent_id": image.intent_id,
+            "boot_id": image.boot_id,
+            "entry_clients": image.entry_clients,
+            "financial_sha256": data.financial_after_sha256,
+            "image_sha256": sha256(image.image).hexdigest(),
+            "image_json": image.image.decode("ascii"),
+        }
+    )
+    if audit.payload(sequence) != expected:
+        raise RepositoryConflictError("RECON_ALGO_COVER_REFERENCE_CHANGED")
 
 
 def _original_query_fill_reception(

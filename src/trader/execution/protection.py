@@ -800,6 +800,32 @@ class ProtectionDesk:
         self._check_native_recon_algo(prepared)
         prepared.cover.algo = prepared.after
 
+    def _retire_native_recon_algo(
+        self, prepared: _NativeReconAlgoPreparation, receipt: object
+    ) -> None:
+        """Release only after the real physical owner authenticates completion.
+
+        Current data may already be the installed successor. A failure remains
+        held at Source; it cannot strand an otherwise retired physical lock.
+        """
+        if (
+            type(prepared) is not _NativeReconAlgoPreparation
+            or prepared.desk is not self
+            or prepared.task is not asyncio.current_task()
+            or prepared.owner is not self._checkpoint_owner
+            or self._native_recon_prepared.get(prepared.cover.trade.trade_id) is not prepared
+            or self._covers.get(prepared.cover.trade.trade_id) is not prepared.cover
+            or self._locks.get(prepared.cover.trade.trade_id) is not prepared.lock
+            or not prepared.lock.locked()
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_ALGO_RETIREMENT_OWNER_REQUIRED")
+        owner = prepared.owner
+        if not isinstance(owner, _NativeReconAlgoCheckpointOwner):
+            raise ProtectionError("PROTECTION_NATIVE_ALGO_COMMIT_OWNER_REQUIRED")
+        owner._validate_native_algo_commit(self, prepared, receipt)  # noqa: SLF001 -- Actual post-COMMIT Source custody, independent of observer or mutable successor data.
+        del self._native_recon_prepared[prepared.cover.trade.trade_id]
+        prepared.lock.release()
+
     def _bind_native_checkpoint(self, owner: ProtectionCheckpointOwner) -> None:
         """Bind once; the actual service independently checks this same owner."""
         if self._checkpoint_owner is not None or self._covers:

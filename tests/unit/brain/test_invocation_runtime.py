@@ -10,8 +10,12 @@ from tests.unit.brain import record_builders as old
 from tests.unit.brain.discussion_builders import PACK_REF
 from tests.unit.brain.pack_builders import CYCLE
 from tests.unit.brain.test_budget import P, enabled, policy
-from tests.unit.brain.test_runtime import TREE, Channel, activation, answer, connect, hello, probe
+from tests.unit.brain.test_runtime import TREE, Channel, hello
 from tests.unit.brain.test_wire import call_request
+from tests.unit.service import brain_status_fixture as status_data
+from tests.unit.service.brain_status_fixture import (
+    owned_status_files as owned_status_files,  # noqa: PLC0414 -- Explicit current STATUS fixture, no legacy-positive shortcut.
+)
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import (
@@ -189,12 +193,13 @@ def test_existing_debit_cannot_be_bound_to_a_different_native_prompt(tmp_path: P
             )
 
 
-def test_production_context_is_fsynced_before_send_and_keeps_budget_rules(tmp_path: Path) -> None:
+def test_production_context_is_fsynced_before_send_and_keeps_budget_rules(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
     async def run() -> None:
         clock = ManualClock(old.AT_NS)
         with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
             enabled(journal, clock)
-            activation(journal, clock)
             runtime = BrainRuntime(
                 journal,
                 clock,
@@ -205,41 +210,46 @@ def test_production_context_is_fsynced_before_send_and_keeps_budget_rules(tmp_pa
                 charter_hash=None,
             )
             runtime.bind_invocations(CoreInvocationProducer(journal, clock))
-            channel = Channel(journal)
-            current = connect(runtime, channel)
-            await runtime.start()
-            job = replace(probe(clock), invocation=InvocationIntent.probe())
-            future = runtime.submit(job)
-            framed = await asyncio.wait_for(channel.sent.get(), 1)
-            assert framed.verb is LinkVerb.CALL_INVOKE
-            assert type(framed.body) is BrainInvocationV1
-            assert framed.body.request == job.request
-            assert framed.body.context.episode_id is None
-            assert framed.body.context.probe_only is True
-            entries = journal.replay()
-            invocation_entries = [e for e in entries if type(e.record) is AiInvocationRecord]
-            assert len(invocation_entries) == 1
-            assert any(
-                e.record_hash == framed.body.context.dispatch_record_hash
-                and type(e.record) is AiDispatchRecord
-                for e in entries[: entries.index(invocation_entries[0])]
-            )
-            receipt = runtime.receive(current, answer(clock, job))
-            assert receipt is await future
-            assert runtime.budget.view(P).hour == 1
-            assert runtime.budget.view(P).in_flight == 0
-            assert runtime.receive(current, answer(clock, job)) is None
-            await runtime.close()
+            async with status_data.owned_runtime(
+                runtime, owned_status_files, tmp_path
+            ) as status_owner:
+                channel = Channel(journal)
+                completed = await status_owner.connect(channel)
+                current = completed.session
+                await runtime.start()
+                job = replace(completed.probe(clock), invocation=InvocationIntent.probe())
+                future = runtime.submit(job)
+                framed = await asyncio.wait_for(channel.sent.get(), 1)
+                assert framed.verb is LinkVerb.CALL_INVOKE
+                assert type(framed.body) is BrainInvocationV1
+                assert framed.body.request == job.request
+                assert framed.body.context.episode_id is None
+                assert framed.body.context.probe_only is True
+                entries = journal.replay()
+                invocation_entries = [e for e in entries if type(e.record) is AiInvocationRecord]
+                assert len(invocation_entries) == 1
+                assert any(
+                    e.record_hash == framed.body.context.dispatch_record_hash
+                    and type(e.record) is AiDispatchRecord
+                    for e in entries[: entries.index(invocation_entries[0])]
+                )
+                receipt = runtime.receive(current, completed.answer(clock, job))
+                assert receipt is await future
+                assert runtime.budget.view(P).hour == 1
+                assert runtime.budget.view(P).in_flight == 0
+                assert runtime.receive(current, completed.answer(clock, job)) is None
+                await runtime.close()
 
     asyncio.run(run())
 
 
-def test_bound_runtime_refuses_missing_explicit_intent_before_any_debit(tmp_path: Path) -> None:
+def test_bound_runtime_refuses_missing_explicit_intent_before_any_debit(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
     async def run() -> None:
         clock = ManualClock(old.AT_NS)
         with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
             enabled(journal, clock)
-            activation(journal, clock)
             runtime = BrainRuntime(
                 journal,
                 clock,
@@ -253,15 +263,18 @@ def test_bound_runtime_refuses_missing_explicit_intent_before_any_debit(tmp_path
             runtime.bind_invocations(producer)
             with pytest.raises(RuntimeRefusedError, match="CORE_INVOCATION_OWNER_REQUIRED"):
                 runtime.bind_invocations(producer)
-            channel = Channel(journal)
-            connect(runtime, channel)
-            await runtime.start()
-            future = runtime.submit(probe(clock))
-            with pytest.raises(RuntimeRefusedError, match="EXPLICIT_INVOCATION_REQUIRED"):
-                await asyncio.wait_for(future, 1)
-            assert channel.sent.empty()
-            assert runtime.budget.view(P).hour == 0
-            assert not any(type(e.record) is AiInvocationRecord for e in journal.replay())
-            await runtime.close()
+            async with status_data.owned_runtime(
+                runtime, owned_status_files, tmp_path
+            ) as status_owner:
+                channel = Channel(journal)
+                completed = await status_owner.connect(channel)
+                await runtime.start()
+                future = runtime.submit(completed.probe(clock))
+                with pytest.raises(RuntimeRefusedError, match="EXPLICIT_INVOCATION_REQUIRED"):
+                    await asyncio.wait_for(future, 1)
+                assert channel.sent.empty()
+                assert runtime.budget.view(P).hour == 0
+                assert not any(type(e.record) is AiInvocationRecord for e in journal.replay())
+                await runtime.close()
 
     asyncio.run(run())

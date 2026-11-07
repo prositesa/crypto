@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.unit.brain.test_admin import action, owners, request
+from tests.unit.brain.test_admin import action, owners, published_operation, request
 from tests.unit.brain.test_admin_accounts import add, applied, code_request
 from tests.unit.brain.test_budget import P
 from tests.unit.brain.test_runtime import Channel, connect, hello
@@ -123,16 +123,36 @@ def rig(
     bound: bool = True,
     retire: bool = True,
     admission: bool = False,
+    physical: bool = False,
 ) -> Iterator[Rig]:
-    with owners(tmp_path) as (base, clock, journal, runtime, settings_file, _controller):
-        publisher = context.AccountContextPublisher(journal, clock, IdentityData())
-        runtime.bind_login_contexts(publisher)
-        if bound:
-            runtime.bind_status_contexts(publisher)
-        installed = AdmissionData(clock) if admission else None
-        if installed is not None:
-            runtime._bind_installation(installed)
-        controller = BrainAdmin(base, runtime, settings_file, contexts=publisher)
+    if physical:
+        category = root / "operations"
+        category.mkdir(mode=0o755)
+        category.chmod(0o755)
+    with owners(tmp_path, account_operations=root if physical else None) as (
+        base,
+        clock,
+        journal,
+        runtime,
+        settings_file,
+        _controller,
+    ):
+        if physical:
+            assert bound
+            assert not admission
+            controller = _controller
+            publisher = controller._contexts
+            assert type(publisher) is context.AccountContextPublisher
+            installed = None
+        else:
+            publisher = context.AccountContextPublisher(journal, clock, IdentityData())
+            runtime.bind_login_contexts(publisher)
+            if bound:
+                runtime.bind_status_contexts(publisher)
+            installed = AdmissionData(clock) if admission else None
+            if installed is not None:
+                runtime._bind_installation(installed)
+            controller = BrainAdmin(base, runtime, settings_file, contexts=publisher)
         current = connect(runtime, Channel(journal))
         account = add(controller)
         reply = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
@@ -322,8 +342,9 @@ def test_verifying_shape_and_late_state_cannot_mint_or_refresh(
 def test_real_journal_signout_defeats_old_signin_lineage(
     status_files: Path, tmp_path: Path
 ) -> None:
-    with rig(tmp_path, status_files) as value:
-        applied(value.controller.handle(action(AdminVerb.ACCOUNT_SIGNOUT, account=value.account)))
+    with rig(tmp_path, status_files, physical=True) as value:
+        reply = value.controller.handle(action(AdminVerb.ACCOUNT_SIGNOUT, account=value.account))
+        published_operation(value.controller, reply)
         with pytest.raises(RuntimeRefusedError, match="ACCOUNT_CONTEXT_UNAVAILABLE"):
             value.verify()
         assert not value.path.exists()
@@ -378,7 +399,7 @@ def test_newer_genuine_status_permit_is_preserved(status_files: Path, tmp_path: 
 def test_actual_lifecycle_retires_only_its_pending_status_intent(
     status_files: Path, tmp_path: Path, end: str
 ) -> None:
-    with rig(tmp_path, status_files) as value:
+    with rig(tmp_path, status_files, physical=end == "signout") as value:
         value.verify()
         if end == "cancel":
             applied(value.controller.handle(action(AdminVerb.SIGNIN_CANCEL, session=value.sid)))
@@ -387,9 +408,10 @@ def test_actual_lifecycle_retires_only_its_pending_status_intent(
         elif end == "switch":
             value.runtime.account_switched(P)
         else:
-            applied(
-                value.controller.handle(action(AdminVerb.ACCOUNT_SIGNOUT, account=value.account))
+            reply = value.controller.handle(
+                action(AdminVerb.ACCOUNT_SIGNOUT, account=value.account)
             )
+            published_operation(value.controller, reply)
         assert not value.path.exists()
         assert value.sid not in value.runtime._status_pending
         assert value.runtime.available

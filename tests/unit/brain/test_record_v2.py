@@ -13,6 +13,7 @@ from trader_domain.brain_records import (
     GENESIS_HASH,
     RECORD_PAIRS,
     RECORD_READER_REVISION,
+    AccountOperationRecordV1,
     AdminVerb,
     BrainAdminRecord,
     BrainAdminRecordV2,
@@ -113,7 +114,8 @@ def test_v2_terminal_has_an_independent_literal_golden_and_exact_pair() -> None:
     entry = JournalEntry.seal(GENESIS_HASH, record)
     assert entry.record_hash == "3527fd4fd0f173f95087a59b5d911b04ce81952b23d1fdbe4eb9afe020037b6e"
     assert read_entry(entry.line()) == entry
-    assert len(RECORD_PAIRS) == 23
+    assert len(RECORD_PAIRS) == 24
+    assert RECORD_PAIRS[RecordKind.ACCOUNT_OPERATION, 1] is AccountOperationRecordV1
     assert RECORD_PAIRS[RecordKind.CYCLE_FINISHED, 2] is CycleFinishedRecord
     assert (RecordKind.CYCLE_FINISHED, 1) not in RECORD_PAIRS
     assert BrainRecord not in type(record).__mro__

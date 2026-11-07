@@ -29,6 +29,7 @@ from trader.recon.recon import Recon, ReconKeys
 from trader.store.audit_db import AuditLog
 from trader.store.repos.base import RepositoryConflictError
 from trader.store.repos.recon_runtime import (
+    NativeProtectionImage,
     NativeReconInventory,
     NativeReconRepository,
     decode_local_state,
@@ -42,7 +43,7 @@ from trader.sys.venues.registry import RetainedAccountReader
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import OrderStatus
-from trader_domain.exec_machine import EvidenceSource, OrderState
+from trader_domain.exec_machine import EvidenceSource, OrderState, TradeAction, TradeCommandEvidence
 from trader_domain.exec_publication import (
     PreparedReconPublication,
     ReconPublicationData,
@@ -61,6 +62,53 @@ if TYPE_CHECKING:
     from trader.adapters.base.sbox_verbs import GateReadRequest
     from trader.config.settings import Settings
     from trader.store.connection import WriterConnection
+
+
+@pytest.mark.parametrize("invalid_deadline", [False, True])
+def test_native_adjustment_refuses_untrusted_transition_before_any_writer_effect(
+    tmp_path: Path, *, invalid_deadline: bool
+) -> None:
+    """A complete simulation trade cannot donate native adjustment authority."""
+    from tests.unit.execution.e12_support import filled_rig  # noqa: PLC0415
+
+    trade = filled_rig().binding.trade
+    observed = trade.first_fill_mono_ns
+    assert type(observed) is int
+    action = TradeAction.ADJUST if invalid_deadline else TradeAction.UNCERTAIN
+    evidence = TradeCommandEvidence(action, None, observed, None)
+    with machine_rig(tmp_path) as current:
+        owner = current.risk.runtime.intents
+        repository = NativeReconRepository(
+            owner, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        before = db_state(current)
+        financial = current.risk.durable.repository.financial_snapshot()
+        invoked: list[None] = []
+        image = NativeProtectionImage(
+            current.record.scope.book,
+            current.record.scope.venue_id,
+            trade.trade_id,
+            current.record.key.intent_id,
+            trade.entry_client_ids,
+            trade.filled_quantity,
+            b"{}",
+            "untrusted-negative-data",
+        )
+        with pytest.raises(
+            RepositoryConflictError, match="RECON_PROTECTION_ADJUSTMENT_BINDING_CHANGED"
+        ):
+            repository._protection_adjustment_owned(
+                image,
+                trade,
+                evidence,
+                trade,
+                True if invalid_deadline else observed + 1,
+                current.risk.durable.repository._digest,
+                abort_check=lambda: invoked.append(None),
+            )
+        assert invoked == []
+        assert db_state(current) == before
+        assert current.risk.durable.repository.financial_snapshot() == financial
 
 
 def test_native_inventory_reads_exact_machine_without_writing_or_releasing_risk(

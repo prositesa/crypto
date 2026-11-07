@@ -30,7 +30,14 @@ from trader.store.repos.order_machine import OrderMachineRepository
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord, note_payload
-from trader_domain.exec_machine import EvidenceSource, OrderEvidence
+from trader_domain.exec_machine import (
+    EvidenceSource,
+    OrderEvidence,
+    TradeAction,
+    TradeCommandEvidence,
+    TradeRecord,
+    trade_step,
+)
 from trader_domain.recon_model import ReconLocalState
 from trader_domain.risk_intent import NEW_TRADE, RiskBook, parse_intent_json
 from trader_domain.risk_records import content_hash
@@ -636,6 +643,88 @@ class NativeReconRepository:
                 )
                 self._check()
                 abort_check()  # An uncertain source exit rolls this metadata transaction back.
+                return digest
+
+        result = self._owner.call(write)
+        self._check()
+        return result
+
+    def _protection_adjustment_owned(
+        self,
+        image: NativeProtectionImage,
+        before: TradeRecord,
+        evidence: TradeCommandEvidence,
+        moved: TradeRecord,
+        deadline_ns: int,
+        expected_financial: str,
+        *,
+        abort_check: Callable[[], None],
+    ) -> str:
+        """Keep a prepared transition, never a claim that its stop was installed.
+
+        The service authenticates the original decision context. This native
+        boundary independently replays the command and binds the preceding
+        durable cover. An unresolved prepared row deliberately refuses the
+        ordinary cover reader until its complete transition replay is available.
+        """
+        self._check()
+        if (
+            type(before) is not TradeRecord
+            or type(evidence) is not TradeCommandEvidence
+            or type(moved) is not TradeRecord
+            or evidence.action is not TradeAction.ADJUST
+            or type(deadline_ns) is not int
+            or deadline_ns <= evidence.observed_mono_ns
+            or before.trade_id != image.trade_id
+            or moved.trade_id != before.trade_id
+        ):
+            raise RepositoryConflictError("RECON_PROTECTION_ADJUSTMENT_BINDING_CHANGED")
+        replayed, _ = trade_step(before, evidence)
+        if replayed != moved:
+            raise RepositoryConflictError("RECON_PROTECTION_ADJUSTMENT_REPLAY_CHANGED")
+        before_json = TypeAdapter(TradeRecord).dump_json(before).decode("ascii")
+        evidence_json = TypeAdapter(TradeCommandEvidence).dump_json(evidence).decode("ascii")
+        moved_json = TypeAdapter(TradeRecord).dump_json(moved).decode("ascii")
+
+        def write(writer: WriterConnection) -> str:
+            self._check()
+            abort_check()
+            snapshots = self._protection_snapshots_pending(
+                writer, image.book, image.venue_id, expected_financial
+            )
+            with writer.transaction():
+                previous = next(
+                    (item for item in snapshots if item.trade_id == image.trade_id), None
+                )
+                if (
+                    previous is None
+                    or previous.image != image.image
+                    or previous.intent_id != image.intent_id
+                    or previous.boot_id != image.boot_id
+                ):
+                    raise RepositoryConflictError("RECON_PROTECTION_ADJUSTMENT_PREFIX_REQUIRED")
+                payload = {
+                    "format": "trader.native-protection-adjustment.v1",
+                    "book": image.book.value,
+                    "venue_id": image.venue_id.value,
+                    "trade_id": image.trade_id,
+                    "intent_id": image.intent_id,
+                    "boot_id": image.boot_id,
+                    "financial_sha256": expected_financial,
+                    "before_image_sha256": sha256(image.image).hexdigest(),
+                    "before_json": before_json,
+                    "evidence_json": evidence_json,
+                    "moved_json": moved_json,
+                    "deadline_ns": deadline_ns,
+                }
+                digest = sha256(canonical_bytes(payload)).hexdigest()
+                AuditLog(writer, self._clock).append_pending(
+                    "protection.native.adjustment",
+                    payload,
+                    AuditContext("SYSTEM", "protection.adjustment.prepared", image.book),
+                )
+                abort_check()
+                self._check()
                 return digest
 
         result = self._owner.call(write)

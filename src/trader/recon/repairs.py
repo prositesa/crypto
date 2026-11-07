@@ -27,7 +27,6 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Final, Protocol
 
-from trader.execution.engine import ExecEngine
 from trader.execution.guard import EntryTarget, Guard, GuardJob, GuardJobKind
 from trader.execution.protection import (
     CloseRole,
@@ -207,70 +206,46 @@ class RepairExecutor:
         "LIQ_REDUCE:<symbol>", "EXCESS:<symbol>", "CANCEL:<client id>"."""
         self.incidents: list[str] = []
         self._scoped: (
-            tuple[tuple[VenueScope, RepairExecutor, ExecEngine, ProtectionDesk], ...] | None
+            tuple[tuple[VenueScope, RepairExecutor, SystemWriter, ProtectionDesk], ...] | None
         ) = None
         self._scope_parent: RepairExecutor | None = None
-        self._scope_runtime: object | None = None
-        self._scope_orders: object | None = None
-        self._scope_journal: object | None = None
 
-    def bind_scopes(self, children: tuple["RepairExecutor", ...]) -> None:
-        """Capture the real finite native scope owners once, before source start."""
+    def bind_scopes(self, routes: tuple[tuple[VenueScope, "RepairExecutor"], ...]) -> None:
+        """Capture finite routing DATA; native custody belongs to service composition.
+
+        This adds no permission to the original SystemWriter. Every actual
+        native write retains its original Engine/desk and current owner guards.
+        """
         if (
             self._scoped is not None
             or self._scope_parent is not None
-            or type(children) is not tuple
-            or not children
-            or not any(child is self for child in children)
+            or type(routes) is not tuple
+            or not routes
         ):
             raise ReconError("RECON_REPAIR_SCOPE_BINDING_REFUSED")
-        routes: list[tuple[VenueScope, RepairExecutor, ExecEngine, ProtectionDesk]] = []
-        root: ExecEngine | None = None
-        for child in children:
-            if (
-                type(child) is not RepairExecutor
-                or child._scoped is not None
-                or child._scope_parent is not None
-            ):
-                raise ReconError("RECON_REPAIR_ACTUAL_CHILD_REQUIRED")
-            engine, desk = child._writer, child._desk
-            if (
-                type(engine) is not ExecEngine
-                or type(desk) is not ProtectionDesk
-                or desk._writer is not engine
-                or engine._clock is not self._clock
-                or child._clock is not self._clock
-                or desk._clock is not self._clock
-                or engine._machine_port is None
-                or engine._machine_port is not engine._orders
-                or engine._settlement is None
-            ):
-                raise ReconError("RECON_REPAIR_NATIVE_CHILD_BINDING_REFUSED")
-            if root is None:
-                root = engine
-            if (
-                engine._journal is not root._journal
-                or engine._orders is not root._orders
-                or engine._settlement is not root._settlement
-            ):
-                raise ReconError("RECON_REPAIR_SHARED_NATIVE_ROOT_REQUIRED")
-            scope, root_scope = engine._writes.scope, root._writes.scope
+        captured: list[tuple[VenueScope, RepairExecutor, SystemWriter, ProtectionDesk]] = []
+        for scope, child in routes:
             if (
                 type(scope) is not VenueScope
-                or (scope.book, scope.venue_id) != (root_scope.book, root_scope.venue_id)
-                or any(scope == row[0] for row in routes)
+                or type(child) is not RepairExecutor
+                or child._scoped is not None
+                or child._scope_parent is not None
+                or child._clock is not self._clock
+                or child._desk._clock is not self._clock
+                or child._desk._writer is not child._writer
+                or any(scope == row[0] or child is row[1] for row in captured)
+                or (
+                    captured
+                    and (scope.book, scope.venue_id)
+                    != (captured[0][0].book, captured[0][0].venue_id)
+                )
             ):
-                raise ReconError("RECON_REPAIR_UNIQUE_VENUE_SCOPE_REQUIRED")
-            routes.append((scope, child, engine, desk))
-        if root is None:
-            raise ReconError("RECON_REPAIR_NATIVE_ROOT_REQUIRED")
-        self._scope_runtime, self._scope_orders, self._scope_journal = (
-            root._settlement,
-            root._orders,
-            root._journal,
-        )
-        self._scoped = tuple(routes)
-        for _scope, child, _engine, _desk in routes:
+                raise ReconError("RECON_REPAIR_SCOPED_CHILD_BINDING_REFUSED")
+            captured.append((scope, child, child._writer, child._desk))
+        if not any(child is self for _scope, child, _writer, _desk in captured):
+            raise ReconError("RECON_REPAIR_SCOPE_BINDING_REFUSED")
+        self._scoped = tuple(captured)
+        for _scope, child, _writer, _desk in captured:
             child._scope_parent = self
 
     @property
@@ -284,20 +259,14 @@ class RepairExecutor:
                 return self  # Original singleton/memory behavior.
             return self if parent._scoped_child(scope) is self else None
         found = None
-        for captured_scope, child, engine, desk in self._scoped:
+        for captured_scope, child, writer, desk in self._scoped:
             if (
                 child._scope_parent is not self
-                or child._writer is not engine
+                or child._writer is not writer
                 or child._desk is not desk
                 or child._clock is not self._clock
-                or engine._clock is not self._clock
-                or desk._writer is not engine
+                or desk._writer is not writer
                 or desk._clock is not self._clock
-                or engine._writes.scope != captured_scope
-                or engine._settlement is not self._scope_runtime
-                or engine._orders is not self._scope_orders
-                or engine._journal is not self._scope_journal
-                or engine._machine_port is not engine._orders
             ):
                 raise ReconError("RECON_REPAIR_SCOPED_CHILD_CHANGED")
             if captured_scope == scope:

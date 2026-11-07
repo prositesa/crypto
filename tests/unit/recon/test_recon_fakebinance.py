@@ -179,6 +179,7 @@ async def _actual_scoped_repair_graph(
     from trader.adapters.base.sbox_verbs import SboxGateReader  # noqa: PLC0415
     from trader.execution.protection import ProtectionDesk  # noqa: PLC0415
     from trader.recon.repairs import RepairExecutor  # noqa: PLC0415
+    from trader.sys.service.recon_runtime import bind_native_repair_scopes  # noqa: PLC0415
     from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener  # noqa: PLC0415
 
     calls: list[VenueScope] = []
@@ -211,8 +212,7 @@ async def _actual_scoped_repair_graph(
                     handoff_ms=KEYS.handoff_ms,
                 )
             )
-        root = children[0]
-        root.bind_scopes(tuple(children))
+        root = bind_native_repair_scopes(tuple(children))
         yield root, tuple(children), readers, calls
     finally:
         for opener in openers:
@@ -221,7 +221,9 @@ async def _actual_scoped_repair_graph(
             await profile.close()
 
 
-@pytest.mark.parametrize("mode", ["order", "replaced-clock", "frozen-scope", "source-map"])
+@pytest.mark.parametrize(
+    "mode", ["order", "replaced-clock", "frozen-scope", "source-map", "service-custody"]
+)
 def test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime(  # noqa: PLR0915 -- Preserve native actor/read/source and all cleanup in one witness.
     tmp_path: Path,
     mode: str,
@@ -232,7 +234,11 @@ def test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime( 
     from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
     from trader.recon.recon import ReconError  # noqa: PLC0415
     from trader.recon.repairs import RepairResult  # noqa: PLC0415
-    from trader.sys.service.recon_runtime import NativeReconHeldError, NativeReconRuntime  # noqa: PLC0415
+    from trader.sys.service.recon_runtime import (  # noqa: PLC0415
+        NativeReconHeldError,
+        NativeReconRuntime,
+        bind_native_repair_scopes,
+    )
     from trader.sys.venues.registry import RetainedAccountReader  # noqa: PLC0415
     from trader_domain.recon_model import RepairAction, RepairKind  # noqa: PLC0415
     from trader_domain.venue_models import OrderStore  # noqa: PLC0415
@@ -307,8 +313,10 @@ def test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime( 
                     assert all(
                         item.result is RepairResult.REFUSED
                         for i, item in enumerate(outcomes)
-                        if i != 2
+                        if i not in (2, 5)
                     )
+                    assert outcomes[5].result is RepairResult.HELD
+                    assert outcomes[5].detail == "TARGET_NOT_IN_READ"
                     assert (
                         await root.adopt_and_verify(foreign, usd_key)
                     ).result is RepairResult.HELD
@@ -332,9 +340,21 @@ def test_actual_native_scoped_repairs_keep_global_order_and_one_venue_lifetime( 
                         assert calls == []
                     finally:
                         child._clock = original
+                elif mode == "service-custody":
+                    engine = current.engine
+                    original_owner = engine._settlement
+                    engine._settlement = None
+                    try:
+                        with pytest.raises(
+                            NativeReconHeldError, match="NATIVE_REPAIR_ENGINE_REQUIRED"
+                        ):
+                            bind_native_repair_scopes(children)
+                        assert calls == []
+                    finally:
+                        engine._settlement = original_owner
                 elif mode == "frozen-scope":
                     with pytest.raises(ReconError, match="REPAIR_SCOPE_BINDING_REFUSED"):
-                        root.bind_scopes(children)
+                        root.bind_scopes(())
                     with pytest.raises(ReconError, match="EXPLICIT_SCOPED_DESK_REQUIRED"):
                         _ = root.desk
                     assert root.desks == tuple(item._desk for item in children)

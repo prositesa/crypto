@@ -9,9 +9,17 @@ from __future__ import annotations
 
 # ruff: noqa: SLF001 -- Pin actual native owners; no caller-created replacement receipts.
 import asyncio
+from dataclasses import dataclass
 from types import MappingProxyType
 from typing import TYPE_CHECKING
+from weakref import WeakKeyDictionary
 
+from pydantic import TypeAdapter
+
+from trader.adapters.base.face_context import RegistryInput
+from trader.adapters.binance.trade_face import BinanceTradeFace
+from trader.adapters.bybit.trade_face import BybitTradeFace
+from trader.adapters.okx.trade_face import OkxTradeFace
 from trader.admin.ctl.clock_service import DurableBinanceClockBundle
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.admin.ctl.virtual_account import policy_terms_from_settings, risk_release_sha256
@@ -42,6 +50,7 @@ from trader.risk.inputs import (
 from trader.store.repos.execution import IntentRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.power.boot import read_boot_id
+from trader.sys.service.binance_capabilities import NativeBinanceCapabilities
 from trader.sys.service.entry_admission import NativeEntryAdmission
 from trader.sys.service.entry_publication import NativeEntryPublication
 from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionInputs, OmsRuntime
@@ -49,29 +58,32 @@ from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.recon_runtime import NativeLocalStateSource
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_config import NativeRuntimeConfiguration
+from trader.sys.service.sbox_channel import NativeImageRegistry
 from trader.sys.service.trade_wiring import StoreOccupiedInstruments
 from trader.sys.venues.registry import VenueRegistry
 from trader.sys.venues.start import ReconStartLane, VenueStart
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS
 from trader_domain.exchange_models import Side
 from trader_domain.exec_ids import ClientIdRole
+from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_plan import PlanFacts, RemainderPolicy
+from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import NEW_TRADE_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_limits import LIMIT_KEYS, LimitSetStatus, RiskLimitSet
-from trader_domain.venue_models import VenueScope
-from trader_domain.venues import venue_of
+from trader_domain.risk_verdict import ApprovedOrderIntent
+from trader_domain.venue_models import OrderRequest, VenueScope
+from trader_domain.venues import VenueId, venue_of
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
+    from trader.adapters.base.gate_face import GateFaceCore
     from trader.marketdata.session import MarketHub
     from trader.risk.inputs import LiveAuthorizationSource
     from trader_domain.exec_ids import DispatchKey
-    from trader_domain.risk_inputs import GlobalQuality, InstrumentRiskSpec, OperatingFacts
-    from trader_domain.risk_verdict import ApprovedOrderIntent
-    from trader_domain.venue_models import VenueCapabilities
+    from trader_domain.risk_inputs import GlobalQuality, OperatingFacts
     from trader_domain.venue_ports import VenueWrites
-    from trader_domain.venues import VenueId
 
 
 class RuntimeInputsUnavailableError(RuntimeError):
@@ -86,6 +98,30 @@ class _UnobservedOperating:
 
     def global_quality(self) -> GlobalQuality | None:
         return None
+
+
+@dataclass(frozen=True, slots=True)
+class _NativePlanned:
+    approved: ApprovedOrderIntent
+    spec: InstrumentRiskSpec
+    facts: PlanFacts
+    approval_json: str
+    spec_json: str
+    facts_json: str
+
+
+@dataclass(frozen=True, slots=True)
+class _NativeDispatchOrigin:
+    engine: ExecEngine
+    record: DispatchRecord
+    approval_json: str
+    payload: bytes
+
+
+def _origin_json[T](model: type[T], value: T) -> str:
+    return canonical_bytes(
+        loads_strict(TypeAdapter(model).dump_json(value, warnings="error"))
+    ).decode("ascii")
 
 
 class NativeMarketPlans(PlanInputs):
@@ -103,7 +139,7 @@ class NativeMarketPlans(PlanInputs):
         hub: MarketHub,
         *,
         scope: VenueScope,
-        capabilities: VenueCapabilities,
+        capabilities: NativeBinanceCapabilities,
         guards: GuardSources,
         terms: PolicyTerms,
     ) -> None:
@@ -111,6 +147,11 @@ class NativeMarketPlans(PlanInputs):
             type(source) is not BinanceMarketSource
             or type(bundle) is not DurableBinanceClockBundle
             or type(scope) is not VenueScope
+            or type(capabilities) is not NativeBinanceCapabilities
+            or capabilities._bundle is not bundle
+            or capabilities._source is not source
+            or capabilities._hub is not hub
+            or capabilities._scope != scope
         ):
             raise TypeError("NATIVE_MARKET_PLAN_OWNERS_REQUIRED")
         self._settings, self._bundle, self._source, self._hub = settings, bundle, source, hub
@@ -124,10 +165,22 @@ class NativeMarketPlans(PlanInputs):
         self._corrected = RepositoryClock(bundle.repository)
         self._instruments = OwnedInstruments(bundle.repository.market_source())
         self._last_mono = -1
+        # Only the actual callback Task can hand its own result to the native
+        # TX1 consumer. Weak keys discard abandoned DATA with the caller; these
+        # records own no writer job, key, descriptor or physical cleanup debt.
+        self._planned: WeakKeyDictionary[asyncio.Task[object], _NativePlanned] = WeakKeyDictionary()
+        self._origins: WeakKeyDictionary[asyncio.Task[object], _NativeDispatchOrigin] = (
+            WeakKeyDictionary()
+        )
 
     async def inputs(  # noqa: PLR0911 -- Independent unknown/stale source refusals.
         self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int
     ) -> tuple[InstrumentRiskSpec, PlanFacts] | None:
+        task = asyncio.current_task()
+        if task is None:
+            raise RuntimeInputsUnavailableError("NATIVE_PLAN_TASK_REQUIRED")
+        self._planned.pop(task, None)
+        self._origins.pop(task, None)
         approved.verify()
         before = self._clock.monotonic_ns()
         if type(deadline_ns) is not int or before < self._last_mono or before >= deadline_ns:
@@ -138,6 +191,9 @@ class NativeMarketPlans(PlanInputs):
             self._scope.segment,
             approved.intent_id,
         ):
+            return None
+        capabilities = await self._capabilities.snapshot(approved.key, deadline_ns=deadline_ns)
+        if capabilities is None:
             return None
         spec = self._instruments.instrument(approved.key)
         snapshot = self._hub.view.symbol(approved.symbol)
@@ -181,7 +237,7 @@ class NativeMarketPlans(PlanInputs):
         # This is a planned bounded protection deadline, never a first-fill receipt.
         facts = PlanFacts(
             scope=self._scope,
-            capabilities=self._capabilities,
+            capabilities=capabilities,
             dispatch_key=key,
             role=ClientIdRole.ENT,
             revision=0,
@@ -199,7 +255,102 @@ class NativeMarketPlans(PlanInputs):
             protection_deadline_mono_ns=end
             + self._settings.get(PROTECT_VERIFY_DEADLINE_MS) * NS_PER_MS,
         )
+        self._planned[task] = _NativePlanned(
+            approved,
+            spec,
+            facts,
+            _origin_json(ApprovedOrderIntent, approved),
+            _origin_json(InstrumentRiskSpec, spec),
+            _origin_json(PlanFacts, facts),
+        )
         return spec, facts
+
+    def _origin_engine(self, engine: ExecEngine) -> None:
+        if (
+            type(engine) is not ExecEngine
+            or engine._plans is not self
+            or engine._clock is not self._clock
+            or type(engine._orders) is not NativeOrderRecords
+            or engine._orders._engine is not engine
+            or engine._orders._writer is not self._bundle.financial._store.owner
+            or engine._orders._financial is not self._bundle.financial
+            or engine._orders._clock is not self._clock
+            or engine._orders._store.clock is not self._clock
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_PLAN_ENGINE_OWNER_CHANGED")
+        self._capabilities._check_graph()
+
+    def retain_dispatch(
+        self,
+        engine: ExecEngine,
+        approved: ApprovedOrderIntent,
+        spec: InstrumentRiskSpec,
+        facts: PlanFacts,
+        request: OrderRequest,
+        record: DispatchRecord,
+    ) -> None:
+        self._origin_engine(engine)
+        task = asyncio.current_task()
+        if task is None:
+            raise RuntimeInputsUnavailableError("NATIVE_PLAN_TASK_REQUIRED")
+        planned = self._planned.pop(task, None)
+        if (
+            planned is None
+            or task in self._origins
+            or planned.approved is not approved
+            or planned.spec is not spec
+            or planned.facts is not facts
+            or planned.approval_json != _origin_json(ApprovedOrderIntent, approved)
+            or planned.spec_json != _origin_json(InstrumentRiskSpec, spec)
+            or planned.facts_json != _origin_json(PlanFacts, facts)
+            or type(request) is not OrderRequest
+            or type(record) is not DispatchRecord
+            or request.scope != self._scope
+            or record.scope != self._scope
+            or request.dispatch_key != facts.dispatch_key
+            or record.key != facts.dispatch_key
+            or request.key != record.instrument
+            or request.key != approved.key
+            or request.client_id != record.client_id
+            or record.family is not approved.family
+            or request.quantity != record.quantity
+            or request.side is not record.side
+            or request.reduce_only != record.reduce_only
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_PLAN_CALLBACK_ORIGIN_REFUSED")
+        approved.verify()
+        payload = canonical_bytes(
+            {
+                "format": "trader.native-plan-origin.v1",
+                "approval_json": planned.approval_json,
+                "spec_json": planned.spec_json,
+                "facts_json": planned.facts_json,
+                "request_json": _origin_json(OrderRequest, request),
+                "record_json": canonical_bytes(record.body()).decode("ascii"),
+            }
+        )
+        self._origins[task] = _NativeDispatchOrigin(engine, record, planned.approval_json, payload)
+
+    def take_dispatch_origin(
+        self,
+        engine: ExecEngine,
+        admitted_approval: ApprovedOrderIntent,
+        record: DispatchRecord,
+    ) -> bytes:
+        self._origin_engine(engine)
+        task = asyncio.current_task()
+        if task is None:
+            raise RuntimeInputsUnavailableError("NATIVE_PLAN_TASK_REQUIRED")
+        origin = self._origins.pop(task, None)
+        admitted_approval.verify()
+        if (
+            origin is None
+            or origin.engine is not engine
+            or origin.record is not record
+            or origin.approval_json != _origin_json(ApprovedOrderIntent, admitted_approval)
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_PLAN_DISPATCH_ORIGIN_REFUSED")
+        return origin.payload
 
 
 class RuntimeInputs:
@@ -220,6 +371,7 @@ class RuntimeInputs:
         hub: MarketHub,
         *,
         configuration: NativeRuntimeConfiguration | None = None,
+        registry_metadata: Mapping[VenueId, RegistryInput] | None = None,
         registry: VenueRegistry | None = None,
         venues: Mapping[VenueId, VenueSources] | None = None,
         guards: GuardSources | None = None,
@@ -259,6 +411,20 @@ class RuntimeInputs:
         ):
             raise ValueError("NATIVE_CONFIGURATION_SOURCE_OWNER_CHANGED")
         self._configuration = configuration
+        self.registry_metadata = MappingProxyType(dict(registry_metadata or {}))
+        for venue, binding in self.registry_metadata.items():
+            if type(binding) is not RegistryInput or type(binding.pin) is not str:
+                raise RuntimeInputsUnavailableError("NATIVE_INSTALLED_REGISTRY_INPUT_REQUIRED")
+            metadata = binding.source
+            if (
+                type(metadata) is not NativeImageRegistry
+                or metadata._venue is not venue
+                or metadata._clock is not store.clock
+                or metadata._settings is not settings
+                or metadata._pin != binding.pin
+                or metadata.closed_now()
+            ):
+                raise RuntimeInputsUnavailableError("NATIVE_INSTALLED_REGISTRY_OWNER_CHANGED")
         if startup is not None and (
             type(startup) is not VenueStart
             or startup._registry is not registry
@@ -311,12 +477,12 @@ class RuntimeInputs:
         self._native_sources: list[NativeLocalStateSource] = []
         self._startup_error: BaseException | None = None
 
-    def execution_inputs(
+    def execution_inputs(  # noqa: C901, PLR0912 -- Distinct actual owner/face/registry refusals remain explicit.
         self,
         *,
         scope: VenueScope | None = None,
         writes: VenueWrites | None = None,
-        capabilities: VenueCapabilities | None = None,
+        capabilities: NativeBinanceCapabilities | None = None,
     ) -> ExecutionInputs:
         """Construct the real per-scope ports in the existing native startup worker.
 
@@ -334,7 +500,7 @@ class RuntimeInputs:
             raise RuntimeInputsUnavailableError("NATIVE_REGISTRY_STARTUP_OWNER_CHANGED")
         if scope is not None and type(scope) is not VenueScope:
             raise TypeError("NATIVE_EXECUTION_SCOPE_REQUIRED")
-        if scope is None or writes is None or capabilities is None:
+        if scope is None or writes is None:
             raise RuntimeInputsUnavailableError("NATIVE_PER_LANE_EXECUTION_BINDING_REQUIRED")
         if (
             scope.book is not RiskBook.LIVE
@@ -342,6 +508,34 @@ class RuntimeInputs:
             or not registry.is_connected(scope.venue_id)
         ):
             raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_SCOPE_CHANGED")
+        metadata = self.registry_metadata.get(scope.venue_id)
+        if metadata is None or type(metadata.source) is not NativeImageRegistry:
+            raise RuntimeInputsUnavailableError("NATIVE_INSTALLED_REGISTRY_REQUIRED")
+        face: BinanceTradeFace | GateFaceCore
+        if type(writes) is BinanceTradeFace:
+            face = writes
+        elif type(writes) is BybitTradeFace or type(writes) is OkxTradeFace:
+            face = writes._core
+        else:
+            raise RuntimeInputsUnavailableError("NATIVE_ORIGINAL_TRADE_FACE_REQUIRED")
+        if (
+            face._scope != scope
+            or face._registry is not metadata.source
+            or face._registry_pin != metadata.pin
+            or metadata.source.closed_now()
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_FACE_INSTALLED_REGISTRY_CHANGED")
+        if scope.venue_id is not VenueId.BINANCE:
+            raise RuntimeInputsUnavailableError("NATIVE_OTHER_VENUE_PLAN_SOURCE_REQUIRED")
+        if capabilities is None:
+            capabilities = NativeBinanceCapabilities(
+                self.settings,
+                self.bundle,
+                self.source,
+                self.hub,
+                scope=scope,
+                registry=metadata,
+            )
         boot = read_boot_id()
         records = NativeOrderRecords(
             self.settings, self.store, self.financial, writes, boot_id=boot
@@ -485,6 +679,44 @@ class RuntimeInputs:
         return (
             task is not None and task.done() and not task.cancelled() and task.exception() is None
         )
+
+    def non_flat(self) -> bool | None:
+        """Fresh original registry projections only; never wait on a writer/read."""
+        registry = self.registry
+        if self._closed or type(registry) is not VenueRegistry or not self._native_sources:
+            return None
+        unknown = False
+        for bundle in registry.bundles():
+            for book in bundle.books:
+                account = bundle.accounts.account(book, bundle.venue)
+                if account is None:
+                    unknown = True
+                elif account.positions:
+                    return True
+        return None if unknown else False
+
+    def last_protect_verified_ns(self) -> int | None:
+        """Original machine verification time; missing/failed custody stays unknown."""
+        if self._closed or not self._native_sources:
+            return None
+        now = self.store.clock.monotonic_ns()
+        values: list[int] = []
+        for source in self._native_sources:
+            desk = source._desk
+            if (
+                source._closed
+                or source._checkpoint_failed
+                or source._observation_failed
+                or type(desk) is not ProtectionDesk
+                or desk._checkpoint_owner is not source
+            ):
+                return None
+            for cover in desk.covers():
+                stamp = cover.trade.protection_verified_mono_ns
+                if stamp is None or not 0 <= stamp <= now:
+                    return None
+                values.append(stamp)
+        return min(values) if values else None
 
     def require_entry(self, intent: TradeIntent) -> None:
         """Every increase path checks current real startup; reductions keep original checks."""

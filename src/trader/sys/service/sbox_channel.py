@@ -15,9 +15,11 @@ import socket
 import stat
 import struct
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
+from trader.adapters.base.face_context import RegistryBinding, RegistryInput
 from trader.adapters.base.sbox_client import (
     ChannelLimits,
     ChannelProfile,
@@ -26,11 +28,17 @@ from trader.adapters.base.sbox_client import (
     PeerMode,
 )
 from trader.adapters.base.sbox_verbs import FRAME_CAP_BYTES, StreamLink, VerbRefusedError
+from trader.adapters.binance.trade_endpoints import WRITE_TABLE as _BINANCE_ROWS
+from trader.adapters.bybit.trade_endpoints import WRITE_TABLE as _BYBIT_ROWS
+from trader.adapters.okx.trade_endpoints import WRITE_TABLE as _OKX_ROWS
 from trader.config.keys import EXEC_GATE_READ_TIMEOUT_MS
 from trader.config.settings import Settings
 from trader.sys.service.gate_timeouts import GateTimeouts
 from trader.sys.service.retained_job import RetainedJob
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.contract_family import ContractVenue
+from trader_domain.venue_write_binding import WriteOperation, WriteRow
+from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
     from trader.adapters.base.sbox_client import ChannelProfileSource
@@ -523,3 +531,277 @@ class _PurposeLink:
             self._closing = asyncio.create_task(self._retire())
             self._closing.add_done_callback(_observe_close)
         await asyncio.shield(self._closing)
+
+
+_REGISTRY_FILE: Final = "registry.json"
+_REGISTRY_CAP: Final = FRAME_CAP_BYTES
+_SHA256_HEX_LENGTH: Final = 64
+_REGISTRY_TABLES: Final = (
+    (VenueId.BINANCE, _BINANCE_ROWS),
+    (VenueId.BYBIT, _BYBIT_ROWS),
+    (VenueId.OKX, _OKX_ROWS),
+)
+
+
+@dataclass(frozen=True, slots=True)
+class _RegistryRecord:
+    venue: VenueId
+    source_sha256: str
+    rows: tuple[WriteRow, ...]
+
+
+def _registry_row(value: object) -> WriteRow | None:
+    if type(value) is not dict or set(value) != {
+        "endpoint_id",
+        "segment",
+        "operation",
+        "method",
+        "path",
+        "algo_params_verified",
+    }:
+        return None
+    endpoint, segment, operation, method, path, proof = (
+        value["endpoint_id"],
+        value["segment"],
+        value["operation"],
+        value["method"],
+        value["path"],
+        value["algo_params_verified"],
+    )
+    if any(type(item) is not str for item in (endpoint, segment, operation, method, path)):
+        return None
+    if proof is not None and type(proof) is not bool:
+        return None
+    try:
+        return WriteRow(
+            endpoint, ContractVenue(segment), WriteOperation(operation), method, path, proof
+        )
+    except ValueError:
+        return None
+
+
+def _registry_bytes(raw: bytes) -> tuple[_RegistryRecord, ...] | None:  # noqa: PLR0911 -- Closed enum/type/alias/source-shape refusals are independent.
+    """Installed planning DATA only; no current slot, vendor proof or write admission."""
+    if type(raw) is not bytes or not 0 < len(raw) <= _REGISTRY_CAP or not raw.endswith(b"\n"):
+        return None
+    try:
+        document = loads_strict(raw[:-1])
+    except ValueError:
+        return None
+    if (
+        type(document) is not dict
+        or set(document) != {"format", "registries"}
+        or document["format"] != "trader.sbox-registry-metadata.v1"
+        or canonical_bytes(document) + b"\n" != raw
+    ):
+        return None
+    records = document["registries"]
+    if type(records) is not list or len(records) != len(_REGISTRY_TABLES):
+        return None
+    result: list[_RegistryRecord] = []
+    for (venue, original), record in zip(_REGISTRY_TABLES, records, strict=True):
+        if type(record) is not dict or set(record) != {"venue", "source_sha256", "rows"}:
+            return None
+        digest = record["source_sha256"]
+        if (
+            type(record["venue"]) is not str
+            or record["venue"] != venue.value
+            or type(digest) is not str
+            or len(digest) != _SHA256_HEX_LENGTH
+            or any(char not in "0123456789abcdef" for char in digest)
+            or type(record["rows"]) is not list
+        ):
+            return None
+        rows: list[WriteRow] = []
+        for value in record["rows"]:
+            row = _registry_row(value)
+            if row is None or row in rows:
+                return None
+            aliases = [old for old in rows if old.endpoint_id == row.endpoint_id]
+            if any(
+                (old.segment, old.method, old.path, old.algo_params_verified)
+                != (row.segment, row.method, row.path, row.algo_params_verified)
+                for old in aliases
+            ):
+                return None
+            rows.append(row)
+        # These are the original Core planning subsets, never a substitute SB
+        # allow-list. Full rows/order/null-vs-bool stay exact for every venue.
+        if tuple(rows) != original:
+            return None
+        result.append(_RegistryRecord(venue, digest, tuple(rows)))
+    return tuple(result)
+
+
+def _fixed_registry_read() -> bytes | None:  # noqa: C901, PLR0912, PLR0915 -- One fixed native FD lifetime with independent cleanup.
+    """Native Core reads one protected Root registry publication; no arbitrary path or effect."""
+    if sys.platform != "linux" or os.geteuid() != _CORE_UID:
+        return None
+    descriptors: list[int] = []
+    failure: BaseException | None = None
+    result = None
+    try:
+        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+        root = os.open("/", flags)
+        descriptors.append(root)
+        run = os.open("run", flags, dir_fd=root)
+        descriptors.append(run)
+        for descriptor in (root, run):
+            current = os.fstat(descriptor)
+            if current.st_uid != 0 or not stat.S_ISDIR(current.st_mode) or current.st_mode & 0o022:
+                raise ValueError("SBOX_REGISTRY_ANCESTRY_REFUSED")  # noqa: TRY301 -- Same held FD cleanup.
+        directory = os.open(_POLICY_DIRECTORY, flags, dir_fd=run)
+        descriptors.append(directory)
+        parent = os.fstat(directory)
+        if (
+            parent.st_uid != 0
+            or parent.st_gid != _CORE_UID
+            or stat.S_IMODE(parent.st_mode) != _POLICY_DIRECTORY_MODE
+        ):
+            raise ValueError("SBOX_REGISTRY_DIRECTORY_REFUSED")  # noqa: TRY301 -- Same held FD cleanup.
+        descriptor = os.open(
+            _REGISTRY_FILE,
+            os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK,
+            dir_fd=directory,
+        )
+        descriptors.append(descriptor)
+        before = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_uid != 0
+            or before.st_gid != _CORE_UID
+            or stat.S_IMODE(before.st_mode) != _POLICY_FILE_MODE
+            or before.st_nlink != 1
+            or not 0 < before.st_size <= _REGISTRY_CAP
+        ):
+            raise ValueError("SBOX_REGISTRY_FILE_REFUSED")  # noqa: TRY301 -- Same held FD cleanup.
+        chunks: list[bytes] = []
+        remaining = before.st_size + 1
+        while remaining:
+            chunk = os.read(descriptor, remaining)
+            if not chunk:
+                break
+            chunks.append(chunk)
+            remaining -= len(chunk)
+        raw = b"".join(chunks)
+        after = os.fstat(descriptor)
+        named = os.stat(_REGISTRY_FILE, dir_fd=directory, follow_symlinks=False)
+        if (
+            len(raw) != before.st_size
+            or _identity(before) != _identity(after)
+            or before.st_size != after.st_size
+            or before.st_mtime_ns != after.st_mtime_ns
+            or before.st_ctime_ns != after.st_ctime_ns
+            or _identity(after) != _identity(named)
+            or named.st_size != after.st_size
+            or named.st_mtime_ns != after.st_mtime_ns
+            or named.st_ctime_ns != after.st_ctime_ns
+            or _identity(os.fstat(directory)) != _identity(parent)
+            or _identity(os.stat(_POLICY_DIRECTORY, dir_fd=run, follow_symlinks=False))
+            != _identity(parent)
+            or _identity(os.stat("run", dir_fd=root, follow_symlinks=False))
+            != _identity(os.fstat(run))
+            or _registry_bytes(raw) is None
+        ):
+            raise ValueError("SBOX_REGISTRY_CHANGED_OR_REFUSED")  # noqa: TRY301 -- Same held FD cleanup.
+        result = raw
+    except (OSError, ValueError):
+        # Missing/unsafe publication is unavailable, never a default profile.
+        result = None
+    except BaseException as error:  # noqa: BLE001 -- Preserve original failure after every FD attempt.
+        failure = error
+    cleanup: list[BaseException] = []
+    for descriptor in reversed(descriptors):
+        try:
+            os.close(descriptor)
+        except BaseException as error:  # noqa: BLE001 -- Every exact FD is consumed once.
+            cleanup.append(error)
+    if cleanup:
+        raise BaseExceptionGroup(
+            "SBOX_REGISTRY_FD_RETIREMENT_UNCONFIRMED",
+            ([] if failure is None else [failure]) + cleanup,
+        )
+    if failure is not None:
+        raise failure
+    return result
+
+
+class NativeImageRegistry:
+    """Fresh fixed IMAGE metadata; the native face and gate keep all authority."""
+
+    def __init__(self, settings: Settings, clock: Clock, *, venue: VenueId) -> None:
+        if type(settings) is not Settings or type(venue) is not VenueId:
+            raise TypeError("SBOX_NATIVE_REGISTRY_SETTINGS_VENUE_REQUIRED")
+        if venue not in tuple(row[0] for row in _REGISTRY_TABLES):
+            raise VerbRefusedError("SBOX_NATIVE_REGISTRY_VENUE_UNAVAILABLE")
+        self._settings, self._clock, self._venue = settings, clock, venue
+        self._timeouts = GateTimeouts.from_settings(settings, clock)
+        self._job: RetainedJob[bytes | None] | None = None
+        self._lock: asyncio.Lock | None = None
+        self._pin: str | None = None
+        self._closed = False
+
+    def closed_now(self) -> bool:
+        return self._closed
+
+    async def _read(self, deadline_ns: int) -> _RegistryRecord | None:
+        if type(deadline_ns) is not int or deadline_ns <= 0:
+            raise VerbRefusedError("SBOX_REGISTRY_DEADLINE_REFUSED")
+        if self.closed_now():
+            return None
+        duration = self._settings.get(EXEC_GATE_READ_TIMEOUT_MS)
+        end = min(deadline_ns, self._timeouts.read_deadline_ns())
+        if self._lock is None:
+            self._lock = asyncio.Lock()
+        async with asyncio.timeout((end - self._clock.monotonic_ns()) / 1_000_000_000):
+            async with self._lock:
+                if self.closed_now():
+                    return None
+                if self._job is None:
+                    self._job = RetainedJob(self._clock, wait_ms=duration)
+                job = self._job
+                if job.uncollected:
+                    if job.pending:
+                        return None
+                    await job.collect(deadline_ns=end)  # Drain late DATA, never donate it.
+                job.start(_fixed_registry_read, deadline_ns=end)
+                raw = await job.collect(deadline_ns=end)
+                records = None if raw is None else _registry_bytes(raw)
+                if self.closed_now() or records is None:
+                    return None
+                return next(record for record in records if record.venue is self._venue)
+
+    async def load(self, *, deadline_ns: int) -> RegistryInput | None:
+        record = await self._read(deadline_ns)
+        if record is None or (self._pin is not None and self._pin != record.source_sha256):
+            return None
+        if self._pin is None:
+            self._pin = record.source_sha256
+        return RegistryInput(self, self._pin)
+
+    async def row(self, endpoint_id: str, *, deadline_ns: int) -> RegistryBinding | None:
+        if type(endpoint_id) is not str or self._pin is None:
+            return None
+        record = await self._read(deadline_ns)
+        if record is None or record.source_sha256 != self._pin:
+            return None
+        # Original table order defines the equivalent shared-endpoint projection.
+        # Binance's original receiver still requires full row equality.
+        row = next((item for item in record.rows if item.endpoint_id == endpoint_id), None)
+        return None if row is None else RegistryBinding(row, self._pin)
+
+    async def close(self) -> None:
+        self._closed = True
+        if self._job is not None:
+            await self._job.reap()
+
+    @property
+    def release_ready(self) -> bool:
+        return self._closed and (
+            self._job is None
+            or (
+                self._job.physical_reaped
+                and self._job.last_error is None
+                and not self._job.uncollected
+            )
+        )

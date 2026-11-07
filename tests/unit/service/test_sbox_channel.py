@@ -23,7 +23,11 @@ from trader.adapters.base.sbox_verbs import (
     VerbRefusedError,
 )
 from trader.sys.service import sbox_channel
-from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
+from trader.sys.service.sbox_channel import (
+    NativeImageChannelProfile,
+    NativeImageRegistry,
+    NativeReadOpener,
+)
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import SystemClock
 from trader_domain.venues import VenueId
@@ -269,3 +273,213 @@ def test_completed_late_policy_data_is_not_donated_to_a_fresh_read(
         assert owner.release_ready
 
     asyncio.run(scenario())
+
+
+# All hashes and callback publications below are declared public DATA. They are
+# not installed IMAGE receipts, native Root custody, active slot or write approval.
+def _registry_document_data() -> dict[str, object]:
+    return {
+        "format": "trader.sbox-registry-metadata.v1",
+        "registries": [
+            {
+                "venue": venue.value,
+                "source_sha256": str(index) * 64,
+                "rows": [
+                    {
+                        "endpoint_id": row.endpoint_id,
+                        "segment": row.segment.value,
+                        "operation": row.operation.value,
+                        "method": row.method,
+                        "path": row.path,
+                        "algo_params_verified": row.algo_params_verified,
+                    }
+                    for row in rows
+                ],
+            }
+            for index, (venue, rows) in enumerate(sbox_channel._REGISTRY_TABLES, 1)
+        ],
+    }
+
+
+def test_registry_codec_retains_full_original_rows_and_legitimate_shared_endpoint_aliases() -> None:
+    data = canonical_bytes(_registry_document_data()) + b"\n"
+    records = sbox_channel._registry_bytes(data)
+    assert records is not None
+    assert tuple((record.venue, record.rows) for record in records) == sbox_channel._REGISTRY_TABLES
+    bybit = next(record for record in records if record.venue is VenueId.BYBIT)
+    shared = tuple(
+        row
+        for row in bybit.rows
+        if sum(old.endpoint_id == row.endpoint_id for old in bybit.rows) > 1
+    )
+    assert shared
+    assert len(set(shared)) == len(shared)
+    assert any(
+        a.endpoint_id == b.endpoint_id and a.operation is not b.operation
+        for a in shared
+        for b in shared
+    )
+    assert sbox_channel._registry_bytes(data[:-1]) is None
+    assert sbox_channel._registry_bytes(data + b"\n") is None
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "extra",
+        "missing",
+        "proof-int",
+        "hash-bool",
+        "duplicate",
+        "conflict",
+        "row-order",
+        "venue-order",
+        "unknown-venue",
+    ],
+)
+def test_registry_codec_rejects_malformed_foreign_or_conflicting_metadata(mutation: str) -> None:
+    document = _registry_document_data()
+    records = cast("list[dict[str, object]]", document["registries"])
+    rows = cast("list[dict[str, object]]", records[0]["rows"])
+    if mutation == "extra":
+        document["approved"] = True
+    elif mutation == "missing":
+        del rows[0]["operation"]
+    elif mutation == "proof-int":
+        rows[0]["algo_params_verified"] = 1
+    elif mutation == "hash-bool":
+        records[0]["source_sha256"] = True
+    elif mutation == "duplicate":
+        rows.append(dict(rows[0]))
+    elif mutation == "conflict":
+        rows.append(dict(rows[0], path="/foreign", operation=rows[1]["operation"]))
+    elif mutation == "row-order":
+        rows.reverse()
+    elif mutation == "venue-order":
+        records.reverse()
+    else:
+        records[0]["venue"] = "FOREIGN"
+    assert sbox_channel._registry_bytes(canonical_bytes(document) + b"\n") is None
+
+
+def test_actual_registry_owner_fresh_reads_pin_once_and_never_adopts_newer_publication(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock = SystemClock()
+    document = _registry_document_data()
+    publication = [canonical_bytes(document) + b"\n"]
+    calls: list[None] = []
+
+    def read_data() -> bytes:
+        calls.append(None)
+        return publication[0]
+
+    monkeypatch.setattr(sbox_channel, "_fixed_registry_read", read_data)
+    owner = NativeImageRegistry(settings_at(tmp_path), clock, venue=VenueId.BYBIT)
+
+    async def scenario() -> None:
+        try:
+            binding = await owner.load(deadline_ns=clock.monotonic_ns() + 5_000_000_000)
+            assert binding is not None
+            assert binding.source is owner
+            original = next(
+                rows for venue, rows in sbox_channel._REGISTRY_TABLES if venue is VenueId.BYBIT
+            )
+            selected = original[0]
+            row = await owner.row(
+                selected.endpoint_id, deadline_ns=clock.monotonic_ns() + 5_000_000_000
+            )
+            assert row is not None
+            assert row.row == next(
+                item for item in original if item.endpoint_id == selected.endpoint_id
+            )
+            assert row.registry_sha256 == binding.pin
+            assert len(calls) == 2
+            records = cast("list[dict[str, object]]", document["registries"])
+            records[1]["source_sha256"] = "a" * 64
+            publication[0] = canonical_bytes(document) + b"\n"
+            assert (
+                await owner.row(
+                    selected.endpoint_id, deadline_ns=clock.monotonic_ns() + 5_000_000_000
+                )
+                is None
+            )
+            assert await owner.load(deadline_ns=clock.monotonic_ns() + 5_000_000_000) is None
+            assert not bool(owner.release_ready)
+        finally:
+            await owner.close()
+        assert bool(owner.release_ready)
+        assert (
+            await owner.row(selected.endpoint_id, deadline_ns=clock.monotonic_ns() + 5_000_000_000)
+            is None
+        )
+
+    asyncio.run(scenario())
+
+
+def test_registry_cancelled_observer_keeps_exact_native_worker_until_close_reaps(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock = SystemClock()
+    entered, release = Event(), Event()
+    data = canonical_bytes(_registry_document_data()) + b"\n"
+
+    def read_data() -> bytes:
+        entered.set()
+        release.wait()
+        return data
+
+    monkeypatch.setattr(sbox_channel, "_fixed_registry_read", read_data)
+    owner = NativeImageRegistry(settings_at(tmp_path), clock, venue=VenueId.BINANCE)
+
+    async def scenario() -> None:
+        observation = asyncio.create_task(
+            owner.load(deadline_ns=clock.monotonic_ns() + 5_000_000_000)
+        )
+        retirement = None
+        try:
+            assert await asyncio.to_thread(entered.wait, 5)
+            observation.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await observation
+            assert owner._job is not None
+            assert owner._job.pending
+            assert owner._job.uncollected
+            assert owner._pin is None
+            retirement = asyncio.create_task(owner.close())
+            await asyncio.sleep(0)
+            assert not retirement.done()
+            assert not bool(owner.release_ready)
+        finally:
+            release.set()
+            if retirement is None:
+                await owner.close()
+            else:
+                await retirement
+        assert bool(owner.release_ready)
+        assert owner._pin is None
+        assert await owner.load(deadline_ns=clock.monotonic_ns() + 5_000_000_000) is None
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "mutation", ["proof-zero", "proof-promoted", "hash-upper", "row-extra", "row-id-type"]
+)
+def test_registry_codec_does_not_coerce_proof_hash_or_row_fields(mutation: str) -> None:
+    document = _registry_document_data()
+    records = cast("list[dict[str, object]]", document["registries"])
+    rows = cast("list[dict[str, object]]", records[0]["rows"])
+    if mutation == "proof-zero":
+        rows[0]["algo_params_verified"] = 0
+    elif mutation == "proof-promoted":
+        rows[0]["algo_params_verified"] = True
+    elif mutation == "hash-upper":
+        records[0]["source_sha256"] = "A" * 64
+    elif mutation == "row-extra":
+        rows[0]["approved"] = True
+    else:
+        rows[0]["endpoint_id"] = True
+    assert sbox_channel._registry_bytes(canonical_bytes(document) + b"\n") is None

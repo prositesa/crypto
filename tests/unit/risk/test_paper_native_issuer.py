@@ -7,7 +7,9 @@ import pytest
 from pydantic import TypeAdapter, ValidationError
 
 from tests.unit.risk.test_memory_store import _case, _repo
+from tests.unit.risk.test_paper_native_context import anchors, native_context, paper_native_case
 from tests.unit.risk.test_paper_native_inputs import native_source
+from trader.risk.cash import opening_cash_requirement_from_context
 from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import encode_paper_root
 from trader.store.repos.paper_risk import PaperRiskEvent
@@ -18,7 +20,7 @@ from trader_domain.risk_ceilings import (
     native_guard_record,
     native_paper_guard_facts,
 )
-from trader_domain.risk_inputs import NativePaperSourceV2
+from trader_domain.risk_inputs import NativePaperSourceV2, RiskInputs
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationLedger
 
@@ -118,3 +120,30 @@ def test_combined_event_rejects_unknown_effects_and_changed_risk_bytes() -> None
     event.effects["unexpected"] = "DATA"
     with pytest.raises(ValidationError):
         event.to_bytes()
+
+
+def test_coincident_roots_replay_original_entry_and_cash_math_without_revaluation() -> None:
+    source = _source()
+    original_case = paper_native_case(source.economic_source)
+    projection = native_paper_projection(source)
+    inputs = original_case[1].model_copy(
+        update={"native_paper": source, "accounts": projection.accounts}
+    )
+    inputs = RiskInputs.model_validate_json(inputs.model_dump_json(), strict=True)
+    policy = replace(original_case[5], guard=native_paper_guard_facts(source, None))
+    combined_case = (*original_case[:1], inputs, *original_case[2:5], policy)
+    original = native_context(original_case)
+    combined = native_context(combined_case)
+    old_cash = opening_cash_requirement_from_context(original.to_bytes(), **anchors(original))
+    new_cash = opening_cash_requirement_from_context(combined.to_bytes(), **anchors(combined))
+    assert new_cash.reservation_spec == old_cash.reservation_spec
+    assert new_cash.paying_pool == old_cash.paying_pool
+    assert new_cash.native_amount == old_cash.native_amount
+    assert new_cash.e_usd == old_cash.e_usd
+    assert new_cash.v_usd == old_cash.v_usd
+    assert new_cash.collateral_usd_price == old_cash.collateral_usd_price
+    assert combined.context_hash != original.context_hash
+    assert combined.payload.native_paper == source
+    assert (
+        combined.payload.decision.inputs.now_utc_ns == original.payload.decision.inputs.now_utc_ns
+    )

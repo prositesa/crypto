@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_recon_adoption.py::test_native_source_refuses_derived_financial_absence_without_owned_checkpoint tests/unit/service/test_native_recon_adoption.py::test_native_local_source_reads_own_store_and_refuses_equal_reading_foreign_clock
+..                                                                       [100%]
+2 passed in 12.07s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T10:29:43.064300+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 191796, "steps": {"snapshot": {"exit": 0, "seconds": 61.9, "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}", "files": 2476, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 4.1, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 15.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

@@ -1,0 +1,73 @@
+{
+  "status": "PROPOSED_CLOSED_SCHEMA_AMENDMENT_BEFORE_PUBLICATION_SOURCE",
+  "basis": "Current14-field WIP has no native data written or acceptance. DispatchRecord cannot carry full OMS/evidence or original plan facts. Existing paper_order is a native PaperVenue state mirror and cannot be pre-populated as a Core CREATED row. Original paper.db has no order/risk_check/dispatch tables; no schema addition proposed.",
+  "proposed_kind": "PAPER_RISK_PUBLICATION_V2",
+  "proposed_format": "trader.paper-risk-publication.v2",
+  "preserve_original_fields": [
+    "operation",
+    "parent_publication_id",
+    "policy_sha256",
+    "economic_event_id",
+    "economic_audit_sequence",
+    "economic_cut_sha256",
+    "risk_codec",
+    "risk_json",
+    "risk_payload_sha256",
+    "risk_audit_sequences",
+    "dispatch_previous_sha256",
+    "dispatch_json",
+    "effects"
+  ],
+  "new_fields": {
+    "order_previous_sha256": "Original current OrderRecord canonical hash, or null only first seed/no order.",
+    "order_json": "Canonical original trader_domain.exec_machine.OrderRecord JSON, including all original state/source/time fields; null only events without order state.",
+    "order_evidence_json": "Canonical original Evidence union (LocalEvidence/OrderEvidence/AbsenceFacts/TimerEvidence). Original apply_evidence reproduces placed-order successors. Original LocalEvidence also records CREATED-only SYSTEM O2 when no OrderRecord exists; no-order system dispatch keeps original CREATED/SENT/NOT_SENT CAS semantics. Null only when there is no observation/transition.",
+    "plan_origin_json": "Canonical original six-field trader.native-plan-origin.v1 from actual final callback; required first PRIMARY TX1, bound exact record/request/approval/spec/facts. Never current-market reconstruction."
+  },
+  "total_keys": 18,
+  "semantics": [
+    "GENESIS has original risk ROOT and no dispatch/order/evidence/origin.",
+    "ENTRY stores actual original CREATED OrderRecord seed exactly as NativeOrderRecords.commit creates it: no fabricated created timestamp. Same FULL unit carries risk/context/H1/cash, final DispatchRecord and exact plan origin.",
+    "JOURNAL/OMS mutations carry exact old order digest, successor and original Evidence; original apply_evidence replays it. Dispatch and order predecessor CAS are independent actual persisted comparisons.",
+    "System non-placement records may have no OrderRecord; placement seeds use original model. No entry risk approval is manufactured for protective operations.",
+    "ECONOMIC references actual original financial event/cut; unchanged risk is explicit and does not fabricate an ACK. Actual native economic/risk/current-root validation occurs inside the original transaction.",
+    "Original source1/cut1/V3 bytes/math/refusals stay exact. Old unqualified publication v1 is refused as runtime native authority, not silently upgraded."
+  ],
+  "actual_order_record_fields": [
+    "scope",
+    "key",
+    "family",
+    "client_id",
+    "quantity",
+    "settle_window_ns",
+    "fills_cursor",
+    "pre_dispatch_position",
+    "state",
+    "cumulative_quantity",
+    "order_id",
+    "pending_op",
+    "sent_mono_ns",
+    "sent_exchange_ms",
+    "acceptance_horizon_mono_ns",
+    "last_source",
+    "last_exchange_ms",
+    "last_observed_mono_ns",
+    "verification_due_mono_ns",
+    "expiry_reason_raw"
+  ],
+  "correction": "Prior created_mono_ns wording was wrong and is superseded; actual model has no such field. No source used it.",
+  "source_pins": {
+    "src/trader/execution/engine.py": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+    "src/trader/execution/tools.py": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+    "src/trader/execution/system.py": "1ef6069b8e4ddf124aa4bab6d2b873d1060cb2b4dc250b9151ea846307b115ab",
+    "src/trader/execution/dispatch.py": "0b92f9d1b135fcc22a12a71273f402c4640b213d3605390d97e3315d830f39f6",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+    "src/trader/store/migrations/0002_paper.sql": "25621d8fc930c380a91d9cd6e6805473701b2d233f060a7ac29fb3ffaddf922d",
+    "src/trader/sys/service/order_records.py": "d5fac3278417c6e1717918f889744095b909d15eba7be0a207aa51ad99f6201f",
+    "src/trader/sys/service/entry_admission.py": "5febabc29362f8662079c1ce051d7813d0790a152038a94aaf6781a0018c4bab",
+    "src/trader/risk/prepared.py": "9ea14f73b0f3f825a40faed9127e858a9f5be4bbd8918fa48a733678529e33c2",
+    "src/trader/store/repos/paper.py": "3d896be07284159424a302e095a43c02c7301c5189c23563fb6bf4760f3163e0",
+    "src/trader/store/repos/paper_risk.py": "f0e206554968c52a681bfba12959e01786ac56c0947e0b42db915e1266b8ad67"
+  },
+  "root_disposition_required": true
+}

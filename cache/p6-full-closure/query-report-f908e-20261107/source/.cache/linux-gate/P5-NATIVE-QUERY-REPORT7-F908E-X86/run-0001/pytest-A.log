@@ -1,0 +1,161 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_recon_adoption.py::test_native_report_preserves_query_time_and_restart_identity_without_adopting_data tests/unit/recon/test_recon_fakebinance.py::test_async_report_port_owns_completion_before_adoption_and_retires_on_failure tests/unit/recon/test_recon_fakebinance.py::test_a_live_full_run_is_reads_only_and_a_foreign_order_freezes_its_symbol tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration
+F......                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_native_report_preserves_query_time_and_restart_identity_without_adopting_data[none] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_report_preserves_q0')
+fault = 'none'
+
+    @pytest.mark.parametrize("fault", ["none", "bool-time", "missing-scope"])
+    def test_native_report_preserves_query_time_and_restart_identity_without_adopting_data(
+        tmp_path: Path, fault: str
+    ) -> None:
+        """Actual metadata transactions over explicit untrusted business DATA only."""
+        from decimal import Decimal  # noqa: PLC0415
+    
+        from trader.store.repos.recon_runtime import NativeQueryFillReception  # noqa: PLC0415
+        from trader.store.repos.reconciliation import ReconciliationRepository  # noqa: PLC0415
+        from trader_domain.exchange_models import Side  # noqa: PLC0415
+        from trader_domain.exec_ids import Ownership  # noqa: PLC0415
+        from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass  # noqa: PLC0415
+        from trader_domain.recon_model import CapturedRead, ReportIdentity, SegmentReads  # noqa: PLC0415
+        from trader_domain.venue_models import VenueFill, VenueResult  # noqa: PLC0415
+    
+        with machine_rig(tmp_path) as current:
+            runtime = current.risk.runtime
+            owner = runtime.intents.owner
+            repository = NativeReconRepository(
+                runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+            )
+            reports = ReconciliationRepository(owner)
+            received = runtime.clock.monotonic_ns()
+            event_time_ms = runtime.clock.now_utc_ns() // 1_000_000
+            assert type(runtime.clock) is ManualClock
+            runtime.clock.advance_ns(1_000_000_000)
+            quantity = current.record.quantity
+            assert type(quantity) is Decimal
+            fill = VenueFill(
+                scope=current.record.scope,
+                key=current.record.instrument,
+                trade_id="declared-query-data",
+                order_id="declared-query-order",
+                client_id=current.record.client_id,
+                side=Side.BUY,
+                quantity=quantity,
+                price=Decimal(82760),
+                commission=None,
+                commission_asset=None,
+                realized_pnl=None,
+                event_time_ms=event_time_ms,
+                ownership=Ownership.OWN,
+            )
+            packet = SegmentReads(
+                scope=current.record.scope,
+                fills=CapturedRead(
+                    current.record.scope,
+                    runtime.clock.monotonic_ns(),
+                    VenueResult(
+                        ClassifiedOutcome(OutcomeClass.ACCEPTED, "declared-query-data"), (fill,)
+                    ),
+                    complete=True,
+                ),
+            )
+            local = ReconLocalState(
+                book=current.record.scope.book,
+                venue_id=current.record.scope.venue_id,
+                orders=(current.initial,),
+            )
+            read = ReadSet(
+                book=local.book,
+                venue_id=local.venue_id,
+                boot_id=current.machine.boot_id,
+                started_mono_ns=received,
+                observed_mono_ns=runtime.clock.monotonic_ns(),
+                as_of_utc_ns=runtime.clock.now_utc_ns(),
+                full=True,
+                sbox_sent_cids=frozenset(),
+                segments=() if fault == "missing-scope" else (packet,),
+            )
+            verdicts = compare(local, read)
+            reception = NativeQueryFillReception(
+                current.record.scope,
+                current.machine.boot_id,
+                True if fault == "bool-time" else received,
+                "1" * 64,
+                (fill,),
+            )
+            identity = ReportIdentity("recon-same-boot-restart-data", "DATA", "FULL")
+            before = db_state(current)
+            financial = current.risk.durable.repository.financial_snapshot()
+            if fault != "none":
+                with pytest.raises(
+                    RepositoryConflictError, match="RECON_NATIVE_QUERY_RECEPTION_CHANGED"
+                ):
+                    repository._record_report_owned(
+                        reports, identity, local, read, verdicts, (reception,)
+                    )
+                assert db_state(current) == before
+            else:
+                first = repository._record_report_owned(
+                    reports, identity, local, read, verdicts, (reception,)
+                )
+                reloaded = NativeReconRepository(
+                    runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+                )
+                second = reloaded._record_report_owned(
+                    ReconciliationRepository(owner), identity, local, read, verdicts, (reception,)
+                )
+                assert first != second
+                assert first.startswith(identity.report_id + "-a")
+                assert second.startswith(identity.report_id + "-a")
+>               rows = owner.call(
+                    lambda writer: AuditLog(writer, runtime.clock).rows_with_prefix(
+                        "reconciliation.native.query-fill"
+                    ),
+                    wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+
+tests/unit/service/test_native_recon_adoption.py:365: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/writer_thread.py:236: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:132: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:116: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_recon_adoption.py:366: in <lambda>
+    lambda writer: AuditLog(writer, runtime.clock).rows_with_prefix(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.audit_db.AuditLog object at 0x78b62a23fd90>
+prefix = 'reconciliation.native.query-fill'
+
+    def rows_with_prefix(self, prefix: str) -> tuple[tuple[str, JsonObject], ...]:
+        """(action, payload) of every row whose action starts with ``prefix``, in seq order:
+        P5 E16/E17 read the durable control rows (``control.``) back at start."""
+        if type(prefix) is not str or not prefix.isascii() or not prefix.endswith("."):
+>           raise AuditIntegrityError("AUDIT_PREFIX_REFUSED")
+E           trader.store.audit_db.AuditIntegrityError: AUDIT_PREFIX_REFUSED
+
+src/trader/store/audit_db.py:309: AuditIntegrityError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_recon_adoption.py::test_native_report_preserves_query_time_and_restart_identity_without_adopting_data[none]
+1 failed, 6 passed in 15.36s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T08:34:46.344130+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 197588, "steps": {"snapshot": {"exit": 0, "seconds": 31.8, "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}", "files": 2476, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 4.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 18.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 6}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_recon_adoption.py::test_native_report_preserves_query_time_and_restart_identity_without_adopting_data[none]", "kind": "failed", "fingerprint": "387d983aeeacbcb5b923526273e4438a848cf51166a6c8cf7760cad0385ba57c", "lines": ["E           trader.store.audit_db.AuditIntegrityError: AUDIT_PREFIX_REFUSED"]}], "skips": {}, "skip_ids": {}}}}}

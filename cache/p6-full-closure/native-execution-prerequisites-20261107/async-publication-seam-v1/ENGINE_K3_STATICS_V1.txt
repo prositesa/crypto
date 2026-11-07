@@ -1,0 +1,10 @@
+C:\Users\NSDAA\CRYPTO\.venv\Scripts\ruff.exe format src/trader/execution/engine.py tests/unit/execution/test_async_native_publication.py tests/unit/execution/test_async_slice_lifecycle.py
+2 files reformatted, 1 file left unchanged
+
+C:\Users\NSDAA\CRYPTO\.venv\Scripts\ruff.exe check src/trader/execution/engine.py tests/unit/execution/test_async_native_publication.py tests/unit/execution/test_async_slice_lifecycle.py
+All checks passed!
+
+C:\Users\NSDAA\CRYPTO\.venv\Scripts\mypy.exe --strict src/trader/execution/engine.py tests/unit/execution/test_async_native_publication.py tests/unit/execution/test_async_slice_lifecycle.py
+tests\unit\execution\test_async_slice_lifecycle.py:198: error: Module "tests.unit.execution.test_execution_tools" does not explicitly export attribute "Uncertainty"  [attr-defined]
+tests\unit\execution\test_async_slice_lifecycle.py:215: error: Module "tests.unit.execution.test_execution_tools" does not explicitly export attribute "NS_PER_MS"  [attr-defined]
+Found 2 errors in 1 file (checked 3 source files)

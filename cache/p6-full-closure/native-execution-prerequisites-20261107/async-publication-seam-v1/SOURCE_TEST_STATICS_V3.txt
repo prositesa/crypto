@@ -1,0 +1,13 @@
+C:\Users\NSDAA\CRYPTO\.venv\Scripts\ruff.exe format --check src/trader/execution/engine.py src/trader/execution/tools.py src/trader/execution/system.py tests/unit/execution/test_async_native_publication.py tests/unit/execution/test_async_slice_lifecycle.py
+5 files already formatted
+
+C:\Users\NSDAA\CRYPTO\.venv\Scripts\ruff.exe check src/trader/execution/engine.py src/trader/execution/tools.py src/trader/execution/system.py tests/unit/execution/test_async_native_publication.py tests/unit/execution/test_async_slice_lifecycle.py
+All checks passed!
+
+C:\Users\NSDAA\CRYPTO\.venv\Scripts\mypy.exe --strict src/trader/execution/engine.py src/trader/execution/tools.py src/trader/execution/system.py tests/unit/execution/test_async_native_publication.py tests/unit/execution/test_async_slice_lifecycle.py
+tests\unit\execution\test_async_native_publication.py:160: error: Argument "writes" to "ExecEngine" has incompatible type "AnsweringWrites"; expected "VenueWrites"  [arg-type]
+tests\unit\execution\test_async_native_publication.py:283: error: Statement is unreachable  [unreachable]
+tests\unit\execution\test_async_native_publication.py:366: error: Argument 1 to "AsyncSystem" has incompatible type "SinkLike"; expected "MemoryJournal"  [arg-type]
+tests\unit\execution\test_async_native_publication.py:393: error: Argument 1 to "AsyncSystem" has incompatible type "SinkLike"; expected "MemoryJournal"  [arg-type]
+tests\unit\execution\test_async_native_publication.py:435: error: Argument 1 to "Partial" has incompatible type "SinkLike"; expected "MemoryJournal"  [arg-type]
+Found 5 errors in 1 file (checked 5 source files)

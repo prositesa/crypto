@@ -1,0 +1,76 @@
+{
+  "format": "independent-integrated-source-delta-review.v1",
+  "reviewer": "/root/e11_integrated_review",
+  "head": "dd36aa7c840664c53e135b49692234f25c907d0e",
+  "base": "529d041ed",
+  "prior_review_preserved_sha256": "b61e1198fff14efc739d8d44f6c702a070c94eaff22609a50ec8414f7544bc7c",
+  "status": "OPEN_PENDING_ACTUAL_COHERENT_CONTROLS",
+  "root_authored_source_findings": [],
+  "prior_finding": {
+    "id": "ASYNC-K3-POSTAWAIT-01",
+    "disposition": "Root-authored Engine continuations source-remedied; actual combined controls still unrun at review time."
+  },
+  "owned_dispatch_exclusion": "Reviewer authored dispatch.py and its new test file. Their unchanged bytes are pinned only for source identity, NOT independently reviewed here. Root is the independent reviewer for that subtask.",
+  "source_pins": {
+    "src/trader/execution/engine.py": "d9c6ad97efe621d771d6826fcf094565cfa506fb28c6e9c29dfaea3ce1cb99c3",
+    "tests/unit/execution/test_async_native_publication.py": "d685e499e27b94ce131d1f7aab3907365e3d10da0ed7d50bf6de272762991604",
+    "tests/unit/execution/test_async_slice_lifecycle.py": "f833dd6e308a44be7ee9d797e5aca3253d854160e893d916a5ef2b57a10814a6"
+  },
+  "exact_changed_engine_methods": [
+    "_current_clock_refused",
+    "_handoff",
+    "_handoff_committed",
+    "_submit_system",
+    "_system_handoff"
+  ],
+  "all_other_engine_methods_and_module_nodes_exact": true,
+  "test_inverse": {
+    "tests/unit/execution/test_async_native_publication.py": {
+      "old_named_nodes_exact": 16,
+      "new_named_functions": [
+        "test_clock_drift_during_native_claim_keeps_sent_without_handoff_or_o2",
+        "test_system_clock_drift_after_owned_wait_preserves_created_or_sent_truth"
+      ],
+      "literal_new_cases": 3
+    },
+    "tests/unit/execution/test_async_slice_lifecycle.py": {
+      "old_named_nodes_exact": 5,
+      "new_named_functions": [
+        "test_slice_only_clock_drift_after_publication_never_hands_off_that_slice"
+      ],
+      "literal_new_cases": 2
+    }
+  },
+  "actual_affected_engine_RUN_anchors_exact_once": [
+    "M5-04",
+    "NEW-E11-CF-03",
+    "NEW-E11-CF-05",
+    "NEW-E11-CF-06",
+    "NEW-E11-CF-06b",
+    "NEW-E11-CF-07",
+    "NEW-E11-CF-08",
+    "NEW-E11-CF-09",
+    "E12R-E01",
+    "E12R-E02"
+  ],
+  "all_catalogues_exact_to_base": true,
+  "reviewed_semantics": [
+    "The helper uses the original strict int/nonnegative/captured-cap predicate, alpha-renamed current only; original inline K3 guard and NEW-E11-CF-06 anchor/killer remain untouched.",
+    "_handoff_committed now checks after logical TX1/open/commit independent of machine shape. A slice-only async reservation cannot bypass the predicate merely because _machine_port is None.",
+    "Primary handoff passes the same actual self._uncertainty object to dispatch when an actual machine claim owner exists. No wrapper clock/boolean receipt/default or renewed budget is created.",
+    "SYSTEM checks the same original predicate after actual async reserve completion, before dispatch. Refusal invokes original owner never_sent_async on its newly CREATED operation, awaits honest completion and reports CLOCK_SKEW/NOT_SENT; uncertainty at actual claim is routed to dispatch and remains SENT/UNKNOWN, not O2.",
+    "The SYSTEM native owner remains responsible for independent CREATED-only CAS and physical retirement; this protocol carrier adds no permission from DATA or synthesized effect truth.",
+    "Both dispatch paths retain original bounds, original stored record and latest_sign calculation. Reduction has no newly invented exemption or global permission gate; original SYSTEM uncertainty policy is preserved across its new suspension.",
+    "Five new integration cases pause actual named commit/claim barriers. They distinguish CREATED O2 from durable SENT/no-O2, and cover slice-only open and later commit. Tests explicitly remain synthetic owners/ManualClock metadata over original mechanics, not native financial/PAPER authority."
+  ],
+  "native": {
+    "reviewer_executed": false,
+    "combined_proposed_scope": "15 new plus 12 genuinely affected = 27, preparing/not run",
+    "retained_evidence": "Original35 and isolated fixture1 remain separate, no fresh36."
+  },
+  "remaining": [
+    "Actual coherent 27-case terminal and all original source/image/archive/retirement guards.",
+    "Root independent dispatch subtask source disposition.",
+    "Actual native receiver/full factory/full required gates and phase acceptance stay separate."
+  ]
+}

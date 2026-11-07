@@ -1,0 +1,1830 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_guard_group.py tests/unit/execution/test_guard_jobs.py::test_work_snapshot_retains_popped_batch_until_original_run_completes tests/unit/execution/test_guard_jobs.py::test_work_snapshot_cancellation_keeps_current_and_unstarted_original_jobs tests/unit/execution/test_guard_jobs.py::test_work_snapshot_late_original_completion_stays_active_until_task_retires tests/unit/execution/test_guard_jobs.py::test_work_snapshot_original_fault_retry_and_exhaustion_remain_visible tests/unit/execution/test_guard_jobs.py::test_repeated_poll_fault_retains_one_exact_work_without_losing_distinct_task tests/unit/execution/test_guard_jobs.py::test_protective_modules_never_import_risk_or_the_engine_composition[guard.py] tests/unit/execution/test_guard_jobs.py::test_no_bulk_cancel_dead_man_or_margin_add_path[guard.py] tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E12R-G03] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-G03]
+FFFFFFFFFFFFFFFFFFFFFFFFFFF.........                                     [100%]
+=================================== FAILURES ===================================
+____ test_group_borrows_every_original_owner_and_structurally_fits_registry ____
+
+    def test_group_borrows_every_original_owner_and_structurally_fits_registry() -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_________ test_one_real_protection_write_uses_original_desk_and_engine _________
+
+    def test_one_real_protection_write_uses_original_desk_and_engine() -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_ test_direct_primitive_call_obeys_global_original_priority_and_own_result_shape _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a01505a3f0>
+
+    def test_direct_primitive_call_obeys_global_original_priority_and_own_result_shape(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_ test_every_popped_child_and_future_job_is_visible_before_first_handler_await _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a018717490>
+
+    def test_every_popped_child_and_future_job_is_visible_before_first_handler_await(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+__ test_overlapping_primitive_observer_preserves_duplicate_queue_occurrences ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a015224710>
+
+    def test_overlapping_primitive_observer_preserves_duplicate_queue_occurrences(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_ test_new_occurrence_while_batch_runs_is_executed_once_without_replaying_old_ones _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a015070380>
+
+    def test_new_occurrence_while_batch_runs_is_executed_once_without_replaying_old_ones(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_ test_cancelled_scheduler_waiter_does_not_cancel_or_retire_original_physical_work _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a015071040>
+
+    def test_cancelled_scheduler_waiter_does_not_cancel_or_retire_original_physical_work(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:296: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_ test_cancelled_physical_batch_retains_every_uncompleted_original_occurrence __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a015063050>
+
+    def test_cancelled_physical_batch_retains_every_uncompleted_original_occurrence(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_ test_late_cancel_suppressed_by_original_handler_stays_visible_until_completion _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a015062c50>
+
+    def test_late_cancel_suppressed_by_original_handler_stays_visible_until_completion(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:385: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_ test_original_fault_boundary_does_not_drop_other_child_or_clear_fault_debt[0] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a0152857c0>
+faults = 0
+
+    @pytest.mark.parametrize("faults", [0, MAX_JOB_FAULTS - 1])
+    def test_original_fault_boundary_does_not_drop_other_child_or_clear_fault_debt(
+        monkeypatch: pytest.MonkeyPatch,
+        faults: int,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:425: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_ test_original_fault_boundary_does_not_drop_other_child_or_clear_fault_debt[2] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a015286d50>
+faults = 2
+
+    @pytest.mark.parametrize("faults", [0, MAX_JOB_FAULTS - 1])
+    def test_original_fault_boundary_does_not_drop_other_child_or_clear_fault_debt(
+        monkeypatch: pytest.MonkeyPatch,
+        faults: int,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:425: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_ test_same_task_reentrant_primitive_refuses_without_deadlock_or_dropped_jobs __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a0152a73f0>
+
+    def test_same_task_reentrant_primitive_refuses_without_deadlock_or_dropped_jobs(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:463: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+________ test_poll_keeps_identical_trade_ids_separate_by_original_scope ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a0152a7150>
+
+    def test_poll_keeps_identical_trade_ids_separate_by_original_scope(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:482: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_____ test_group_refuses_incomplete_foreign_or_rebound_owner_graph[empty] ______
+
+failure = 'empty'
+
+    @pytest.mark.parametrize(
+        "failure",
+        ["empty", "duplicate-scope", "duplicate-guard", "duplicate-desk", "clock", "row", "rebind"],
+    )
+    def test_group_refuses_incomplete_foreign_or_rebound_owner_graph(failure: str) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:507: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_ test_group_refuses_incomplete_foreign_or_rebound_owner_graph[duplicate-scope] _
+
+failure = 'duplicate-scope'
+
+    @pytest.mark.parametrize(
+        "failure",
+        ["empty", "duplicate-scope", "duplicate-guard", "duplicate-desk", "clock", "row", "rebind"],
+    )
+    def test_group_refuses_incomplete_foreign_or_rebound_owner_graph(failure: str) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:507: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_ test_group_refuses_incomplete_foreign_or_rebound_owner_graph[duplicate-guard] _
+
+failure = 'duplicate-guard'
+
+    @pytest.mark.parametrize(
+        "failure",
+        ["empty", "duplicate-scope", "duplicate-guard", "duplicate-desk", "clock", "row", "rebind"],
+    )
+    def test_group_refuses_incomplete_foreign_or_rebound_owner_graph(failure: str) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:507: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_ test_group_refuses_incomplete_foreign_or_rebound_owner_graph[duplicate-desk] _
+
+failure = 'duplicate-desk'
+
+    @pytest.mark.parametrize(
+        "failure",
+        ["empty", "duplicate-scope", "duplicate-guard", "duplicate-desk", "clock", "row", "rebind"],
+    )
+    def test_group_refuses_incomplete_foreign_or_rebound_owner_graph(failure: str) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:507: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_____ test_group_refuses_incomplete_foreign_or_rebound_owner_graph[clock] ______
+
+failure = 'clock'
+
+    @pytest.mark.parametrize(
+        "failure",
+        ["empty", "duplicate-scope", "duplicate-guard", "duplicate-desk", "clock", "row", "rebind"],
+    )
+    def test_group_refuses_incomplete_foreign_or_rebound_owner_graph(failure: str) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:507: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+______ test_group_refuses_incomplete_foreign_or_rebound_owner_graph[row] _______
+
+failure = 'row'
+
+    @pytest.mark.parametrize(
+        "failure",
+        ["empty", "duplicate-scope", "duplicate-guard", "duplicate-desk", "clock", "row", "rebind"],
+    )
+    def test_group_refuses_incomplete_foreign_or_rebound_owner_graph(failure: str) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:507: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_____ test_group_refuses_incomplete_foreign_or_rebound_owner_graph[rebind] _____
+
+failure = 'rebind'
+
+    @pytest.mark.parametrize(
+        "failure",
+        ["empty", "duplicate-scope", "duplicate-guard", "duplicate-desk", "clock", "row", "rebind"],
+    )
+    def test_group_refuses_incomplete_foreign_or_rebound_owner_graph(failure: str) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:507: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_ test_changed_original_writer_refuses_group_and_direct_primitive_without_running _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a015583ad0>
+
+    def test_changed_original_writer_refuses_group_and_direct_primitive_without_running(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:535: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_ test_concurrent_group_and_primitive_never_pass_a_claimed_protect_with_lower_work _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a014c747d0>
+
+    def test_concurrent_group_and_primitive_never_pass_a_claimed_protect_with_lower_work(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:551: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_____ test_group_poll_cancellation_preserves_original_task_and_trade_debt ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a014c77110>
+
+    def test_group_poll_cancellation_preserves_original_task_and_trade_debt(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:605: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_ test_later_owner_clock_refusal_keeps_prior_popped_work_and_other_original_queue _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a014ef24c0>
+
+    def test_later_owner_clock_refusal_keeps_prior_popped_work_and_other_original_queue(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:644: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+____ test_late_new_occurrence_never_receives_a_completed_same_object_result ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a014ef2200>
+
+    def test_late_new_occurrence_never_receives_a_completed_same_object_result(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:672: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+_ test_binding_refuses_an_existing_uncoordinated_task_without_partial_adoption _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a014c53e30>
+
+    def test_binding_refuses_an_existing_uncoordinated_task_without_partial_adoption(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:722: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+____ test_exhausted_duplicate_occurrences_retain_both_actual_fault_records _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a014c53570>
+
+    def test_exhausted_duplicate_occurrences_retain_both_actual_fault_records(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+>       rig, first, second = owners()
+                             ^^^^^^^^
+
+tests/unit/execution/test_guard_group.py:757: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_guard_group.py:47: in owners
+    trade=replace(rig.binding.trade, scope=scope),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:25: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeRecord(trade_id='trd_e12_sim_0001', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: '..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0'))
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str
+            or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.state) is not TradeState
+            or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price)
+            or self.reference_price == 0
+            or not _decimal(self.filled_quantity)
+            or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple
+            or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
+        if (
+            type(self.entry_client_ids) is not tuple
+            or self.entry_client_id not in self.entry_client_ids
+            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
+        ):
+            raise ValueError("E2_INVALID_TRADE_CLIENTS")
+        for identifier in self.entry_client_ids:
+            if (
+                type(identifier) is not str
+                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
+                or (identifier[3] != _BOOK_LETTER[self.scope.book])
+            ):
+>               raise ValueError("E2_INVALID_TRADE_CLIENTS")
+E               ValueError: E2_INVALID_TRADE_CLIENTS
+
+src/trader_domain/exec_machine.py:2768: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_guard_group.py::test_group_borrows_every_original_owner_and_structurally_fits_registry
+FAILED tests/unit/execution/test_guard_group.py::test_one_real_protection_write_uses_original_desk_and_engine
+FAILED tests/unit/execution/test_guard_group.py::test_direct_primitive_call_obeys_global_original_priority_and_own_result_shape
+FAILED tests/unit/execution/test_guard_group.py::test_every_popped_child_and_future_job_is_visible_before_first_handler_await
+FAILED tests/unit/execution/test_guard_group.py::test_overlapping_primitive_observer_preserves_duplicate_queue_occurrences
+FAILED tests/unit/execution/test_guard_group.py::test_new_occurrence_while_batch_runs_is_executed_once_without_replaying_old_ones
+FAILED tests/unit/execution/test_guard_group.py::test_cancelled_scheduler_waiter_does_not_cancel_or_retire_original_physical_work
+FAILED tests/unit/execution/test_guard_group.py::test_cancelled_physical_batch_retains_every_uncompleted_original_occurrence
+FAILED tests/unit/execution/test_guard_group.py::test_late_cancel_suppressed_by_original_handler_stays_visible_until_completion
+FAILED tests/unit/execution/test_guard_group.py::test_original_fault_boundary_does_not_drop_other_child_or_clear_fault_debt[0]
+FAILED tests/unit/execution/test_guard_group.py::test_original_fault_boundary_does_not_drop_other_child_or_clear_fault_debt[2]
+FAILED tests/unit/execution/test_guard_group.py::test_same_task_reentrant_primitive_refuses_without_deadlock_or_dropped_jobs
+FAILED tests/unit/execution/test_guard_group.py::test_poll_keeps_identical_trade_ids_separate_by_original_scope
+FAILED tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[empty]
+FAILED tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[duplicate-scope]
+FAILED tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[duplicate-guard]
+FAILED tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[duplicate-desk]
+FAILED tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[clock]
+FAILED tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[row]
+FAILED tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[rebind]
+FAILED tests/unit/execution/test_guard_group.py::test_changed_original_writer_refuses_group_and_direct_primitive_without_running
+FAILED tests/unit/execution/test_guard_group.py::test_concurrent_group_and_primitive_never_pass_a_claimed_protect_with_lower_work
+FAILED tests/unit/execution/test_guard_group.py::test_group_poll_cancellation_preserves_original_task_and_trade_debt
+FAILED tests/unit/execution/test_guard_group.py::test_later_owner_clock_refusal_keeps_prior_popped_work_and_other_original_queue
+FAILED tests/unit/execution/test_guard_group.py::test_late_new_occurrence_never_receives_a_completed_same_object_result
+FAILED tests/unit/execution/test_guard_group.py::test_binding_refuses_an_existing_uncoordinated_task_without_partial_adoption
+FAILED tests/unit/execution/test_guard_group.py::test_exhausted_duplicate_occurrences_retain_both_actual_fault_records
+27 failed, 9 passed in 21.17s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T10:02:37.379703+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 151888, "steps": {"snapshot": {"exit": 0, "seconds": 36.7, "tail": "{\"files\": 2478, \"directories\": 203, \"skipped\": 0}", "files": 2478, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 10.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 26.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 27, "passed": 9}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_guard_group.py::test_group_borrows_every_original_owner_and_structurally_fits_registry", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_one_real_protection_write_uses_original_desk_and_engine", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_direct_primitive_call_obeys_global_original_priority_and_own_result_shape", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_every_popped_child_and_future_job_is_visible_before_first_handler_await", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_overlapping_primitive_observer_preserves_duplicate_queue_occurrences", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_new_occurrence_while_batch_runs_is_executed_once_without_replaying_old_ones", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_cancelled_scheduler_waiter_does_not_cancel_or_retire_original_physical_work", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_cancelled_physical_batch_retains_every_uncompleted_original_occurrence", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_late_cancel_suppressed_by_original_handler_stays_visible_until_completion", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_original_fault_boundary_does_not_drop_other_child_or_clear_fault_debt[0]", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_original_fault_boundary_does_not_drop_other_child_or_clear_fault_debt[2]", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_same_task_reentrant_primitive_refuses_without_deadlock_or_dropped_jobs", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_poll_keeps_identical_trade_ids_separate_by_original_scope", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[empty]", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[duplicate-scope]", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[duplicate-guard]", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[duplicate-desk]", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[clock]", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[row]", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[rebind]", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_changed_original_writer_refuses_group_and_direct_primitive_without_running", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_concurrent_group_and_primitive_never_pass_a_claimed_protect_with_lower_work", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_group_poll_cancellation_preserves_original_task_and_trade_debt", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_later_owner_clock_refusal_keeps_prior_popped_work_and_other_original_queue", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_late_new_occurrence_never_receives_a_completed_same_object_result", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_binding_refuses_an_existing_uncoordinated_task_without_partial_adoption", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}, {"id": "tests/unit/execution/test_guard_group.py::test_exhausted_duplicate_occurrences_retain_both_actual_fault_records", "kind": "failed", "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081", "lines": ["E               ValueError: E2_INVALID_TRADE_CLIENTS"]}], "skips": {}, "skip_ids": {}}}}}

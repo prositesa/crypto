@@ -1,0 +1,27 @@
+{
+  "head": "91d17a5768ad3033c771d94dfdac354fb5924677",
+  "reuse_dependency": "516f62fc7",
+  "working_tree_clean": true,
+  "pins": {
+    "src/trader/execution/engine.py": "c9094fbb524d6bc98b5f8c22f36331806bc61c277a412f51bb6b1f1f6f1c9809",
+    "src/trader/execution/tools.py": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47",
+    "src/trader/execution/system.py": "06e76289289cbd3a98253a8b200abe9978b5758b93ad08295f25cf435f3c19d1",
+    "tests/unit/execution/test_async_native_publication.py": "ea8f0a86f7b4419346be4db89332b4f938fd2ac71e912ae1d7c14a398f542896",
+    "tests/unit/execution/test_async_slice_lifecycle.py": "b33ac11a82331c4034684fad8517de0bd0f180bb04cda1183460c51ad43dcf79",
+    "tests/hardening/h5/rows/exec.json": "62c03b0ad2234c761db1786d806ea4438f5e4bf37847dd98b3820371dc9f4911"
+  },
+  "exact_changed_h5_rows": [
+    "M5-04",
+    "E14R-R12"
+  ],
+  "row_inverse": {
+    "M5-04": "Only both submitted guards removed; all other whole-module AST exact.",
+    "E14R-R12": {
+      "anchor": "        if report.status is ExecStatus.NOT_SENT:\n            # Provably unsent (a PRICE_BAND race included): its share is released and the\n            # next slice reprices.\n            return await self._released(run, reservation, key, Decimal(0))\n",
+      "killing": [
+        "tests/unit/execution/test_execution_tools.py::test_twap_not_sent_slice_releases_its_share_and_the_rest_continue"
+      ]
+    }
+  },
+  "no_imports_or_test_execution": true
+}

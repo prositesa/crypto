@@ -1,0 +1,49 @@
+{
+  "status": "SOURCE_WIP_NATIVE_UNRUN",
+  "old_test_nodes_exact": [
+    "test_native_adjustment_refuses_untrusted_transition_before_any_writer_effect",
+    "test_native_adjustment_reader_refuses_preparation_without_actual_previous_cover",
+    "test_actual_native_management_receipt_expires_only_for_new_preparation",
+    "test_native_fill_capture_refuses_response_data_without_actual_bound_pass",
+    "test_native_report_preserves_query_time_and_restart_identity_without_adopting_data",
+    "test_native_inventory_reads_exact_machine_without_writing_or_releasing_risk",
+    "test_native_inventory_rejects_foreign_financial_predecessor_without_effect",
+    "test_closed_local_codec_round_trips_and_refuses_unknown_or_missing_fields",
+    "test_complete_checkpoint_persists_exact_native_order_data_without_financial_effect",
+    "test_native_local_source_reads_own_store_and_refuses_equal_reading_foreign_clock",
+    "test_actual_financial_fill_is_not_reconstructed_as_an_empty_protected_trade",
+    "test_reconciliation_batch_is_closed_data_and_preparation_cannot_grant_adoption",
+    "test_native_source_reaps_its_actual_job_after_public_job_reference_is_replaced",
+    "test_owned_inventory_keeps_the_actual_read_until_writer_completion",
+    "test_native_async_observation_leaves_service_loop_live_while_writer_is_held",
+    "test_native_fill_observation_retains_original_receive_time_across_duplicate_and_later_clock",
+    "test_native_trade_association_rolls_back_on_owned_abort_and_reuses_durable_identity",
+    "_NoCorrectedTimeData",
+    "_AbsentGateReaderData",
+    "_recon_binding_fixture",
+    "test_native_read_binding_rejects_adapter_shaped_data_and_keeps_failure_sticky",
+    "test_native_read_binding_refuses_equal_input_replacement_of_actual_profile_owner",
+    "test_actual_async_observed_stream_fill_commits_native_financial_state_once",
+    "test_native_read_binding_refuses_replaced_positions_operation_before_any_read",
+    "test_native_surviving_intents_read_is_owned_off_loop_until_writer_retires",
+    "test_native_protection_refuses_donated_cover_without_committed_plan_origin",
+    "test_native_inventory_captures_guard_jobs_in_all_owned_segments_without_effect",
+    "test_native_owned_census_retains_actual_recovery_owner_without_effect",
+    "test_native_local_source_refuses_replaced_store_data_callback_before_invocation",
+    "test_native_local_source_constructor_keeps_loop_live_while_original_writer_is_held",
+    "test_native_local_source_refuses_donated_native_writer_callback_before_invocation",
+    "test_native_pass_capture_refuses_local_and_read_data_without_actual_owned_observation"
+  ],
+  "selectors": [
+    "tests/unit/service/test_native_recon_adoption.py::test_native_source_refuses_derived_financial_absence_without_owned_checkpoint",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_local_source_reads_own_store_and_refuses_equal_reading_foreign_clock"
+  ],
+  "new": 1,
+  "affected_old": 1,
+  "files": {
+    "src/trader/sys/service/recon_runtime.py": "86115fa8be1680142ad12891784ece6fd6d5a1f9012c8cd39e8fc0fc6c883216",
+    "tests/unit/service/test_native_recon_adoption.py": "8322bde128e95ee1f61725b48c945cff3e253f0f27e7d407506a74c960159397"
+  },
+  "statics": "Ruff/format/strict mypy2 PASS",
+  "limits": "No complete Source adoption or genuine derived-positive checkpoint acceptance; declared FULL DATA must not create exchange observation"
+}

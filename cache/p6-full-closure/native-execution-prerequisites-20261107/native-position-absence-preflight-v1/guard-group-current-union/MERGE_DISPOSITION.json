@@ -1,0 +1,41 @@
+{
+  "status": "ORDINARY_DEVELOPMENT_UNION_NOT_READY",
+  "ours": "8b43bdb23",
+  "incoming": "3554f177450cd70cc421cc772c5896f3395ecfcd",
+  "conflicts": [
+    "docs/HANDOFF.md"
+  ],
+  "stages": {
+    "1": "fb47fc5f9ddc1380b90a0880d596080888196d46f0a04430c5378fb1d4e2d1f9",
+    "2": "1642c4b894db3ccf1db63bc112e0e4bc3ab05eb12df9202f1ab113e9d187ae82",
+    "3": "d358723b2bfc404d9fd1e09fd0ebdc1312a2191b7c43e38089a122e95a7215ca"
+  },
+  "actual_paths": {
+    "AGENTS.md": "643b0a51d1790e4c655b2d365fff3a23b514b0c73b4b98325371fc5ef3dda244",
+    "src/trader/execution/guard.py": "7706ec4edfc7154aaee94390dc253207f7f8424ea0999323779fda5a4064b205",
+    "src/trader/sys/control/authority.py": "ba426a3c5b2007e6a8b4790278a6dc826375faa32383d4cb7a8cd15b03ed1e55",
+    "src/trader/sys/service/control_fallback.py": "d688ff8b2c30cb5399388abb3d475d2395ce95c8dacb32a79a091416146880ed",
+    "src/trader/sys/service/control_fallback_files.py": "8f72dfb33f2d101845de64bdbb704c31df7c07726d7ec26d05fe86fad84f9cae",
+    "src/trader/sys/service/guard_group.py": "78f55a889854e7726e25275f4de6ef23e6cab607bcdab8aa28bea568fe65d436",
+    "tests/hardening/h1/test_mutations.py": "3f78e5ce53fcf29a4c14195249a37780d47489adef0340d9109d91f0c22e2a18",
+    "tests/hardening/h3/spies.py": "f89522b63b3488b109c34aeb21ab9b56482087d2ce2886d8fa14626cac374638",
+    "tests/hardening/h3/test_write_paths.py": "fd964361f0809a383b71864b93586eb400050d9490a0b7bb7f23abc33b05b10b",
+    "tests/hardening/h4/catalogue.py": "6d3f36b0325e83efb6b50ec3c13fedcebedc540559ea1c7929b2715afc942972",
+    "tests/hardening/h4/test_guard_backstop.py": "bf0d9953e5a6e927dd4549dbe166538b68ae785af39dc74f88a34f8caa55b808",
+    "tests/hardening/h5/rows/exec.json": "55100d9904ee6f04a3e28e8e057931f1c0923493621d25eaa1ad4e3a48890bf5",
+    "tests/hardening/h5/rows/protect.json": "57cce8b340c480e7bca92a09188ee567480537e1b00c286fece0bbd6a2183773",
+    "tests/hardening/h5/test_patient_kills.py": "81aab79abcfa44baf1164568b4941ec9b5a9e79d915c8416fdbb6876442f355e",
+    "tests/unit/control/support.py": "9ec25a5e316e577628f5dfeffaa07decfcc7a1b9f4152d45cacc4602e196d453",
+    "tests/unit/control/test_authority.py": "9ba15920c72525ba0b02d5991b14e3ee91ec74475deae71620b64b25df5fd39e",
+    "tests/unit/execution/test_guard_group.py": "e2697488352a1a9099e078e4bbe1d41ba7ea6179719c2b32f527be2b82dc0dd1",
+    "tests/unit/service/test_admin_live_status.py": "018f328048ea20b42087ab64392d7ae1273eef44f9b235231c88d074b662bb80",
+    "tests/unit/service/test_control_runtime.py": "284ab4d734cb229b2130349d3010f75e4b210883539e0f47942c26558a2c08aa",
+    "tests/unit/store/test_e4_journal.py": "db3d3fe31e9b8b74c92dde5ddf0d4e574b3bdf3d129dbfd071d42c40dcd5bf36"
+  },
+  "source_conflicts": [],
+  "native": "No replay; current source checks pending",
+  "limits": [
+    "Includes released control/H1-H5 repair ancestry",
+    "No current union full gate/hardening/Source adoption/phase acceptance"
+  ]
+}

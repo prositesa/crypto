@@ -1,0 +1,17 @@
+import hashlib,json
+from pathlib import Path
+C=Path(__file__).parent;P=C/'CAPTURE_FIRST6_OUTER_RESULT.json';r=json.loads(P.read_text(encoding='utf-8'))
+assert r['qualified'] and r['host_identity_held'] and not r['owned_label_cids']
+assert r['inner']['summary']['steps']['pytest-A']['report']['outcomes']=={'passed':6}
+q={'status':'QUALIFIED_FOCUSED_CUSTODY_AND_REFUSAL_ONLY','source':r['source'],'full_git_files':2478,'archive_sha256':r['inner']['archive_sha256'],'raw_sha256':r['inner']['log_sha256'],'outer_path':str(P),'outer_sha256':hashlib.sha256(P.read_bytes()).hexdigest(),'passed':6,'new':4,'affected_old':2,'all_guards_held':True,'owned_cid_absent':True,'limits':['Actual unavailable-account replacement/withdrawal and original native local observer/refusal','Projection helper/missing-owner negatives; no complete native remote pass or positive projection-to-SQL/account publication','Linux imports reached by selected scope only, not all architecture','Financial multi-event batch and complete Guard owner consumer remain UNRUN/unimplemented']}
+(C/'CAPTURE_TERMINAL_QUALIFICATION.json').write_text(json.dumps(q,indent=2)+'\n',encoding='utf-8')
+h=Path('C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-native-reconciliation-runtime/docs/HANDOFF.md');s=h.read_text(encoding='utf-8');a=s.index('P6 is RUNNING, NOT READY. Actual Source now retains');b=s.index('\n\n',a);prior=s[a:b]
+prefix='P6 captured-account/projection FIRST6 is strict native x86 PASS6 on e8bed0065, raw1a041d640dd9223da6053ef761dd16d9c542af093c491fe461da1ee658ec98f3. Full2478/ZIP6e226bea; all host HEAD/index/physical/helper/frozen/archive/image guards held, no skips/deselections/failures and owned CID is absent. Actual unavailable MV21 account replacement/withdrawal, retained local worker and unowned pass/projection refusal pass. Actual Linux imports reached by these cases work; the prior Windows fcntl limitation remains a host-only unqualified attempt. This does not qualify all architecture, complete remote pass/positive projection/SQL/account publication, financial batch or full phase acceptance. Source remains RUNNING, NOT READY. E11 may use the released slot for required pre-extraction H1-H5. Next: authenticate every actual Guard owner/scope and finish genuine QUERY/full publisher. Evidence: native-position-absence-preflight-v1/CAPTURE_TERMINAL_QUALIFICATION.json. '
+prior=prior.replace('New4 source negatives plus affected2 are UNRUN; static3 and old test-node preservation pass.','New4 source negatives plus affected2 now have the bounded exact-source FIRST6 receipt; static3 and old test-node preservation pass.')
+s=s[:a]+prefix+prior+s[b:];lines=s.splitlines()
+for i,line in enumerate(lines):
+ if line.startswith('| E13/E17 native reconciliation runtime |'):
+  lines[i]='| E13/E17 native reconciliation runtime | P6 / p6_parent_failure_cleanup / win-naji | RUNNING, NOT READY. Released GuardGroup/control ordinary union e8bed; capture/refusal FIRST6 strict PASS/all guards/CID0. Absence23/Source2 stay bounded. Financial batch/complete Guard owners/full native publisher and integrated gates remain open. |'
+ elif line.startswith('- P6 absence23/Source2 remain bounded qualified.'):
+  lines[i]='- P6 capture/refusal FIRST6 strict PASS on e8bed with all guards/CID0; absence23/Source2 retain exact bounded scope. Complete financial batch/Guard owner/full publisher and phase acceptance remain unfinished.'
+h.write_text('\n'.join(lines)+'\n',encoding='utf-8');print(json.dumps(q))

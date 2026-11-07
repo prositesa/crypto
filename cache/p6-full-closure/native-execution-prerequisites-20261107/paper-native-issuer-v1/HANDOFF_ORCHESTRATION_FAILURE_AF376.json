@@ -1,0 +1,11 @@
+{
+  "status": "PRESERVED_DOCUMENTATION_FAIL_FAST_VIOLATION",
+  "source_commit": "af3765c8c",
+  "failed_step": "HANDOFF marker replacement",
+  "error_class": "ValueError",
+  "error": "substring not found",
+  "cause": "Shell block lacked immediate check after Python; it fell through to the already-qualified source commit/push.",
+  "native_executed": false,
+  "source_checks": "15 statics/import32/222 anchors already passed before source commit. No native/source acceptance implied.",
+  "remedy": "Ordinary explicit HANDOFF correction, preserving history; all dependent Git actions in this correction use Python subprocess.run(check=True)."
+}

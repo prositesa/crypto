@@ -1,0 +1,39 @@
+{
+  "status": "RED_OR_UNQUALIFIED",
+  "original_exit": 1,
+  "source_head": "91d17a5768ad3033c771d94dfdac354fb5924677",
+  "caller_sha256": "1a322739bee0f8cc4086ffa3e0227747d1166558cfcfbe84a260aa406b26da2a",
+  "runner_sha256": "6fff3a3ee6639bc29a711d2a9fbe23080cf0ef3098a7ad45a0869d992c779ed3",
+  "literal_test_cases": 36,
+  "actual_report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 35
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/execution/test_async_native_publication.py::test_tx1_and_tx2_are_awaited_on_final_record_before_one_real_handoff",
+        "kind": "failed",
+        "fingerprint": "53dc0aaa742c9cb2c4f32ea8f51d2d788cb747fb2237de116a41ea287b9160ab",
+        "lines": [
+          "E       assert DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PER"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "after": [],
+  "own_observed_container_images_and_users": {
+    "12b8f22566712180f3ba75360ecd296efe006f51e49b2bb24615f3d9762b303c": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba 0:0"
+  },
+  "monitor_errors": [],
+  "own_remaining_containers": [],
+  "raw_result_sha256": "515322209ec4cd7eba04a96cd0398893241e6cb6718f54187f8e4f8bb5dcec6c",
+  "raw_log_sha256": "adcc00ea5e13fa8a3ca2dc61cc58a291324363fce2d662748d4e1decea18e6cc",
+  "qualified": false,
+  "native_Root_import_accepted": false,
+  "phase_accepted": false
+}

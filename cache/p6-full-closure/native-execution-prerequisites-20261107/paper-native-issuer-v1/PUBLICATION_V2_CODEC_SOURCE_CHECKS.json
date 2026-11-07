@@ -1,0 +1,57 @@
+{
+  "status": "SOURCE_CODEC_ONLY_NOT_NATIVE_OWNER_ACCEPTANCE",
+  "base": "3f6d6db88616daf461fbca0ce1fd9951496c16b6",
+  "claim": "26620535e",
+  "root_disposition": "56d6faca0",
+  "files": {
+    "src/trader/store/repos/paper_risk.py": "eecfefd9aac3e12931b83f3414c71f5f5c8a4a6fc7f7a7a641994ed65fac1a7b",
+    "src/trader/store/repos/paper.py": "068845443572bdaa8ff6b09d9be29074a4020625fdffceb91e6ed9f5efa59cb8",
+    "tests/unit/risk/test_paper_native_issuer.py": "ddda1a1ff4d98039157bba0cb1a4e527653d706539be4e5fb98a6c7b24d6dc5b"
+  },
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/store/repos/paper_risk.py",
+        "src/trader/store/repos/paper.py",
+        "tests/unit/risk/test_paper_native_issuer.py"
+      ],
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/store/repos/paper_risk.py",
+        "src/trader/store/repos/paper.py",
+        "tests/unit/risk/test_paper_native_issuer.py"
+      ],
+      "exit": 0,
+      "output": "3 files already formatted\n"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "src/trader/store/repos/paper_risk.py",
+        "src/trader/store/repos/paper.py",
+        "tests/unit/risk/test_paper_native_issuer.py"
+      ],
+      "exit": 0,
+      "output": "Success: no issues found in 3 source files\n"
+    }
+  ],
+  "original_closed_bindings_AST_exact": true,
+  "durable_state_byte_exact": true,
+  "new_literal_cases": 7,
+  "native_executed": false,
+  "open": [
+    "actual native owner publication and replay/current root CAS",
+    "STEP before-move baseline RED19",
+    "prepared/PRIMARY/SYSTEM/TWAP and original async consumer union",
+    "independent review/current native/full acceptance"
+  ]
+}

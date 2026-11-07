@@ -1,0 +1,19 @@
+C:\Users\NSDAA\CRYPTO\.venv\Scripts\ruff.exe check --select PT018 --fix src/trader/execution/engine.py src/trader/execution/tools.py src/trader/execution/system.py tests/unit/execution/test_async_native_publication.py tests/unit/execution/test_async_slice_lifecycle.py
+Found 26 errors (26 fixed, 0 remaining).
+
+C:\Users\NSDAA\CRYPTO\.venv\Scripts\ruff.exe format src/trader/execution/engine.py src/trader/execution/tools.py src/trader/execution/system.py tests/unit/execution/test_async_native_publication.py tests/unit/execution/test_async_slice_lifecycle.py
+1 file reformatted, 4 files left unchanged
+
+C:\Users\NSDAA\CRYPTO\.venv\Scripts\ruff.exe check src/trader/execution/engine.py src/trader/execution/tools.py src/trader/execution/system.py tests/unit/execution/test_async_native_publication.py tests/unit/execution/test_async_slice_lifecycle.py
+pytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`
+   --> tests\unit\execution\test_async_native_publication.py:244:35
+    |
+244 | @pytest.mark.parametrize("fault", ("deadline", "clock"))
+    |                                   ^^^^^^^^^^^^^^^^^^^^^
+245 | def test_postpublication_cutoff_or_k3_change_never_sends_and_uses_o2(
+246 |     tmp_path: Path, fault: str
+    |
+help: Use `list` for parameter values
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

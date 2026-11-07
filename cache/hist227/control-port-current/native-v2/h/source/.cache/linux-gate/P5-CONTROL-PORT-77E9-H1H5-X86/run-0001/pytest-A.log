@@ -1,0 +1,766 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/hardening
+........................................................................ [  5%]
+..........................................................F............. [ 10%]
+........................................................................ [ 16%]
+........................................................................ [ 21%]
+........................................................................ [ 27%]
+..................F..................................................... [ 32%]
+................................FF..............F.............FF..F...FF [ 38%]
+................................................................FF...... [ 43%]
+........................................................................ [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 65%]
+.............................................F.......F.................. [ 70%]
+........F............................................................... [ 76%]
+........................................................................ [ 81%]
+........................................................................ [ 87%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+..FFFF......................                                             [100%]
+=================================== FAILURES ===================================
+___________________ test_m04_db_claim_granting_a_handed_row ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4df6485370>
+tmp_path = PosixPath('/scratch/basetemp/test_m04_db_claim_granting_a_h0')
+
+    def test_m04_db_claim_granting_a_handed_row(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        _twenty_callers(tmp_path / "real")
+>       install(
+            monkeypatch,
+            journal_db,
+            "DbJournal.claim_sent",
+            [('if old.state != "CREATED":', "if False:")],
+        )
+
+tests/hardening/h1/test_mutations.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/hardening/h1/support.py:134: in install
+    replacement = mutant(module, qualname, edits, extra=extra)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/hardening/h1/support.py:115: in mutant
+    source = _replace_once(source, old, new)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = 'def claim_sent(self, record: DispatchRecord) -> bool:\n    """Exclusive native TX2: only the actual committed CREATED...e the same FULL transaction and at most one returns True.\n    """\n    return self._io(self._claim_operation(record))'
+old = 'if old.state != "CREATED":', new = 'if False:'
+
+    def _replace_once(source: str, old: str, new: str) -> str:
+        if source.count(old) != 1:
+>           raise MutantNotAppliedError(old)
+E           tests.hardening.h1.support.MutantNotAppliedError: if old.state != "CREATED":
+
+tests/hardening/h1/support.py:70: MutantNotAppliedError
+____ test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site ____
+
+    def test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site() -> None:
+        """A producer that built a transport elsewhere would escape every spy of this file."""
+>       assert _calls_of(FACTORY_NAMES) == {
+            "src/trader/admin/ctl/real_wiring.py",
+            "src/trader/admin/ctl/market_real_wiring.py",
+            "src/trader/admin/ctl/risk_wiring.py",
+        }
+E       AssertionError: assert {'src/trader/admin/ctl/market_real_wiring.py', 'src/trader/admin/ctl/risk_wiring.py', 'src/trader/sys/service/execution_bootstrap.py', 'src/trader/admin/ctl/real_wiring.py'} == {'src/trader/admin/ctl/market_real_wiring.py', 'src/trader/admin/ctl/risk_wiring.py', 'src/trader/admin/ctl/real_wiring.py'}
+E         
+E         Extra items in the left set:
+E         'src/trader/sys/service/execution_bootstrap.py'
+E         
+E         Full diff:
+E           {
+E               'src/trader/admin/ctl/market_real_wiring.py',
+E               'src/trader/admin/ctl/real_wiring.py',
+E               'src/trader/admin/ctl/risk_wiring.py',
+E         +     'src/trader/sys/service/execution_bootstrap.py',
+E           }
+
+tests/hardening/h3/test_write_paths.py:300: AssertionError
+____ test_each_divergence_keeps_every_h4_property[durability_lost_stop_row] ____
+
+name = 'durability_lost_stop_row'
+
+    @pytest.mark.parametrize("name", [d.name for d in CATALOGUE])
+    def test_each_divergence_keeps_every_h4_property(name: str) -> None:
+>       check_properties(observe(BY_NAME[name]))
+
+tests/hardening/h4/test_divergences.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/hardening/h4/catalogue.py:228: in check_properties
+    o.divergence.check(o.h4, o.passes)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+h4 = DriftRig(rig=E12Rig(sim=SimRig(clock=<trader_domain.clock.ManualClock object at 0x7f4df62496d0>, venue=<trader.adapter...nge_fault=False), repairs=(), n13_queries=(), closures=(), changes=(), quarantine_effects=(), n13_found=())], notes={})
+runs = [ReconPass(kind=<PassKind.FULL: 'FULL'>, trigger='H4', report_id='recon-SIMULATION-BINANCE-boot-h4-1-3', read=ReadSet(...)),), exchange_fault=False), repairs=(), n13_queries=(), closures=(), changes=(), quarantine_effects=(), n13_found=())]
+
+    def _check_lost_stop_row(h4: DriftRig, runs: "list[ReconPass]") -> None:
+        """D14 protective: adopt (never cancel), DURABILITY_VIOLATION, EXCHANGE_FAULT input, N13."""
+        first = runs[0]
+        assert first.durability_violation
+        assert first.exchange_fault
+        assert ("MISMATCH", "RC-O02") in _rows_of(first, "D14", h4.key)
+>       assert len(first.n13_queries) == 4 * 7
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+tests/hardening/h4/catalogue.py:640: AssertionError
+____ test_each_divergence_keeps_every_h4_property[durability_orphan_entry] _____
+
+name = 'durability_orphan_entry'
+
+    @pytest.mark.parametrize("name", [d.name for d in CATALOGUE])
+    def test_each_divergence_keeps_every_h4_property(name: str) -> None:
+>       check_properties(observe(BY_NAME[name]))
+
+tests/hardening/h4/test_divergences.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/hardening/h4/catalogue.py:228: in check_properties
+    o.divergence.check(o.h4, o.passes)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+h4 = DriftRig(rig=E12Rig(sim=SimRig(clock=<trader_domain.clock.ManualClock object at 0x7f4df685b110>, venue=<trader.adapter..., closures=(), changes=(), quarantine_effects=(), n13_found=())], notes={'orphan': 'entS009FHZ4E741SPRQ9MA3JMQDN83GR'})
+runs = [ReconPass(kind=<PassKind.FULL: 'FULL'>, trigger='H4', report_id='recon-SIMULATION-BINANCE-boot-h4-1-3', read=ReadSet(...)),), exchange_fault=False), repairs=(), n13_queries=(), closures=(), changes=(), quarantine_effects=(), n13_found=())]
+
+    def _check_orphan_entry(h4: DriftRig, runs: "list[ReconPass]") -> None:
+        """D14 entry type: cancelled by its own id, exactly once, after the N13 queries."""
+        orphan = h4.notes["orphan"]
+        first = runs[0]
+        assert first.durability_violation
+        assert ("MISMATCH", "RC-O02") in _rows_of(first, "D14", h4.key)
+        assert [row for row in h4.log() if row[1] == orphan and row[0] == "cancel_order"] == [
+            ("cancel_order", orphan, True)
+        ]
+        cancel_at = next(
+            index
+            for index, call in enumerate(h4.venue.log)
+            if call.operation == "cancel_order" and call.client_id == orphan
+        )
+        n13 = set(first.n13_queries)
+        at = [h4.usd.log_at[i] for i, (_, cid) in enumerate(h4.usd.calls) if cid in n13]
+>       assert len(at) == len(n13) == 4 * 7
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+tests/hardening/h4/catalogue.py:671: AssertionError
+_ test_generated_combinations_keep_every_h4_property[deposit_explained+durability_lost_stop_row+external_close] _
+
+index = 14
+
+    @pytest.mark.parametrize("index", range(len(GENERATED)), ids=[d.name for d in GENERATED])
+    def test_generated_combinations_keep_every_h4_property(index: int) -> None:
+>       check_properties(observe(GENERATED[index]))
+
+tests/hardening/h4/test_divergences.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/hardening/h4/catalogue.py:228: in check_properties
+    o.divergence.check(o.h4, o.passes)
+tests/hardening/h4/catalogue.py:824: in check
+    part.check(h4, runs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+h4 = DriftRig(rig=E12Rig(sim=SimRig(clock=<trader_domain.clock.ManualClock object at 0x7f4df6db7ef0>, venue=<trader.adapter...trd_e12_sim_0001', 'EXTERNAL_CLOSE'),), changes=('BELIEF_CORRECTED',), quarantine_effects=(), n13_found=())], notes={})
+runs = [ReconPass(kind=<PassKind.FULL: 'FULL'>, trigger='H4', report_id='recon-SIMULATION-BINANCE-boot-h4-1-3', read=ReadSet(...losures=(('trd_e12_sim_0001', 'EXTERNAL_CLOSE'),), changes=('BELIEF_CORRECTED',), quarantine_effects=(), n13_found=())]
+
+    def _check_lost_stop_row(h4: DriftRig, runs: "list[ReconPass]") -> None:
+        """D14 protective: adopt (never cancel), DURABILITY_VIOLATION, EXCHANGE_FAULT input, N13."""
+        first = runs[0]
+        assert first.durability_violation
+        assert first.exchange_fault
+        assert ("MISMATCH", "RC-O02") in _rows_of(first, "D14", h4.key)
+>       assert len(first.n13_queries) == 4 * 7
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+tests/hardening/h4/catalogue.py:640: AssertionError
+________________ test_m03_sbox_unknown_taken_as_sent_is_caught _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4df5c99d30>
+
+    def test_m03_sbox_unknown_taken_as_sent_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
+        make = _recon(
+            monkeypatch,
+            _SENT_ASK,
+            "                if await self._sent_status.sent(binding) is not False:\n",
+        )
+>       assert_bites(lambda m: guard.unadopted_gps(answer=None, make=m), make)
+
+tests/hardening/h4/test_drift_mutations.py:156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/hardening/h4/test_drift_mutations.py:100: in assert_bites
+    scenario(h4_rig)
+tests/hardening/h4/test_drift_mutations.py:156: in <lambda>
+    assert_bites(lambda m: guard.unadopted_gps(answer=None, make=m), make)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = None, make = <function h4_rig at 0x7f4df5e0e560>
+
+    def unadopted_gps(answer: bool | None, *, make: Make = h4_rig) -> None:
+        """NEVER_SENT or UNKNOWN stays under D14: DURABILITY_VIOLATION, EXCHANGE_INCONSISTENT, the
+        EXCHANGE_FAULT input and one N13 sweep; a protective role is adopted, never cancelled."""
+        h4 = gps_backstop(answer=answer, make=make)
+        runs = _runs(h4)
+        for run in runs:
+            assert ("MISMATCH", "RC-O02") in _rows(run, "D14")
+            assert run.durability_violation
+            assert run.exchange_fault
+            assert RiskCode.EXCHANGE_INCONSISTENT in run.verdicts.ntc
+            assert RiskCode.GUARD_BACKSTOP not in run.verdicts.ntc
+            assert h4.key in run.verdicts.blocked_keys
+            kinds = {a.kind for a in run.verdicts.actions if a.target_id == h4.notes["guard_algo"]}
+            assert kinds == {RepairKind.ADOPT_ORDER}
+>       assert [len(r.n13_queries) for r in runs] == [4 * 7, 0, 0, 0]
+E       assert [36, 0, 0, 0] == [28, 0, 0, 0]
+E         
+E         At index 0 diff: 36 != 28
+E         
+E         Full diff:
+E           [
+E         -     28,
+E         +     36,
+E               0,
+E               0,
+E               0,
+E           ]
+
+tests/hardening/h4/test_guard_backstop.py:145: AssertionError
+______________ test_m04_gps_exempted_without_sbox_sent_is_caught _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4df50c0d00>
+
+    def test_m04_gps_exempted_without_sbox_sent_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
+        make = _recon(monkeypatch, _SENT_ASK, "                if binding.role in _GUARD_ROLES:\n")
+>       assert_bites(lambda m: guard.unadopted_gps(answer=False, make=m), make)
+
+tests/hardening/h4/test_drift_mutations.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/hardening/h4/test_drift_mutations.py:100: in assert_bites
+    scenario(h4_rig)
+tests/hardening/h4/test_drift_mutations.py:161: in <lambda>
+    assert_bites(lambda m: guard.unadopted_gps(answer=False, make=m), make)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = False, make = <function h4_rig at 0x7f4df5e0e560>
+
+    def unadopted_gps(answer: bool | None, *, make: Make = h4_rig) -> None:
+        """NEVER_SENT or UNKNOWN stays under D14: DURABILITY_VIOLATION, EXCHANGE_INCONSISTENT, the
+        EXCHANGE_FAULT input and one N13 sweep; a protective role is adopted, never cancelled."""
+        h4 = gps_backstop(answer=answer, make=make)
+        runs = _runs(h4)
+        for run in runs:
+            assert ("MISMATCH", "RC-O02") in _rows(run, "D14")
+            assert run.durability_violation
+            assert run.exchange_fault
+            assert RiskCode.EXCHANGE_INCONSISTENT in run.verdicts.ntc
+            assert RiskCode.GUARD_BACKSTOP not in run.verdicts.ntc
+            assert h4.key in run.verdicts.blocked_keys
+            kinds = {a.kind for a in run.verdicts.actions if a.target_id == h4.notes["guard_algo"]}
+            assert kinds == {RepairKind.ADOPT_ORDER}
+>       assert [len(r.n13_queries) for r in runs] == [4 * 7, 0, 0, 0]
+E       assert [36, 0, 0, 0] == [28, 0, 0, 0]
+E         
+E         At index 0 diff: 36 != 28
+E         
+E         Full diff:
+E           [
+E         -     28,
+E         +     36,
+E               0,
+E               0,
+E               0,
+E           ]
+
+tests/hardening/h4/test_guard_backstop.py:145: AssertionError
+___________________ test_m07_a_repeated_n13_sweep_is_caught ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4df5c9be70>
+
+    def test_m07_a_repeated_n13_sweep_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
+        make = _recon(monkeypatch, "            self._n13_done |= todo\n", "            pass\n")
+>       assert_bites(lambda m: guard.unadopted_gps(answer=False, make=m), make)
+
+tests/hardening/h4/test_drift_mutations.py:188: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/hardening/h4/test_drift_mutations.py:100: in assert_bites
+    scenario(h4_rig)
+tests/hardening/h4/test_drift_mutations.py:188: in <lambda>
+    assert_bites(lambda m: guard.unadopted_gps(answer=False, make=m), make)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = False, make = <function h4_rig at 0x7f4df5e0e560>
+
+    def unadopted_gps(answer: bool | None, *, make: Make = h4_rig) -> None:
+        """NEVER_SENT or UNKNOWN stays under D14: DURABILITY_VIOLATION, EXCHANGE_INCONSISTENT, the
+        EXCHANGE_FAULT input and one N13 sweep; a protective role is adopted, never cancelled."""
+        h4 = gps_backstop(answer=answer, make=make)
+        runs = _runs(h4)
+        for run in runs:
+            assert ("MISMATCH", "RC-O02") in _rows(run, "D14")
+            assert run.durability_violation
+            assert run.exchange_fault
+            assert RiskCode.EXCHANGE_INCONSISTENT in run.verdicts.ntc
+            assert RiskCode.GUARD_BACKSTOP not in run.verdicts.ntc
+            assert h4.key in run.verdicts.blocked_keys
+            kinds = {a.kind for a in run.verdicts.actions if a.target_id == h4.notes["guard_algo"]}
+            assert kinds == {RepairKind.ADOPT_ORDER}
+>       assert [len(r.n13_queries) for r in runs] == [4 * 7, 0, 0, 0]
+E       assert [36, 0, 0, 0] == [28, 0, 0, 0]
+E         
+E         At index 0 diff: 36 != 28
+E         
+E         Full diff:
+E           [
+E         -     28,
+E         +     36,
+E               0,
+E               0,
+E               0,
+E           ]
+
+tests/hardening/h4/test_guard_backstop.py:145: AssertionError
+__________________ test_m11_a_protect_that_flattens_is_caught __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4df5d14980>
+
+    def test_m11_a_protect_that_flattens_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
+        make = _repairs(
+            monkeypatch,
+            "        if action.kind is RepairKind.PROTECT:\n",
+            "        if action.kind is not RepairKind.PROTECT:\n",
+        )
+>       assert_bites(_catalogue("durability_lost_stop_row"), make)
+
+tests/hardening/h4/test_drift_mutations.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/hardening/h4/test_drift_mutations.py:100: in assert_bites
+    scenario(h4_rig)
+tests/hardening/h4/test_drift_mutations.py:113: in scenario
+    check_properties(observe(BY_NAME[name], make))
+tests/hardening/h4/catalogue.py:228: in check_properties
+    o.divergence.check(o.h4, o.passes)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+h4 = DriftRig(rig=E12Rig(sim=SimRig(clock=<trader_domain.clock.ManualClock object at 0x7f4df624a1b0>, venue=<trader.adapter...nge_fault=False), repairs=(), n13_queries=(), closures=(), changes=(), quarantine_effects=(), n13_found=())], notes={})
+runs = [ReconPass(kind=<PassKind.FULL: 'FULL'>, trigger='H4', report_id='recon-SIMULATION-BINANCE-boot-h4-1-3', read=ReadSet(...)),), exchange_fault=False), repairs=(), n13_queries=(), closures=(), changes=(), quarantine_effects=(), n13_found=())]
+
+    def _check_lost_stop_row(h4: DriftRig, runs: "list[ReconPass]") -> None:
+        """D14 protective: adopt (never cancel), DURABILITY_VIOLATION, EXCHANGE_FAULT input, N13."""
+        first = runs[0]
+        assert first.durability_violation
+        assert first.exchange_fault
+        assert ("MISMATCH", "RC-O02") in _rows_of(first, "D14", h4.key)
+>       assert len(first.n13_queries) == 4 * 7
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+tests/hardening/h4/catalogue.py:640: AssertionError
+____________ test_m12_a_cancel_key_that_changes_per_call_is_caught _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4df6806f90>
+
+    def test_m12_a_cancel_key_that_changes_per_call_is_caught(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        make = _repairs(
+            monkeypatch,
+            "                dispatch_key=DispatchKey(intent, purpose, attempt, _slice(cid)),\n",
+            "                dispatch_key=DispatchKey(intent, purpose, attempt, "
+            "_slice(cid) + len(self.log)),\n",
+        )
+>       assert_bites(_catalogue("durability_orphan_entry"), make)
+
+tests/hardening/h4/test_drift_mutations.py:241: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/hardening/h4/test_drift_mutations.py:100: in assert_bites
+    scenario(h4_rig)
+tests/hardening/h4/test_drift_mutations.py:113: in scenario
+    check_properties(observe(BY_NAME[name], make))
+tests/hardening/h4/catalogue.py:228: in check_properties
+    o.divergence.check(o.h4, o.passes)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+h4 = DriftRig(rig=E12Rig(sim=SimRig(clock=<trader_domain.clock.ManualClock object at 0x7f4df6b821b0>, venue=<trader.adapter..., closures=(), changes=(), quarantine_effects=(), n13_found=())], notes={'orphan': 'entS009FHZ4E741SPRQ9MA3JMQDN83GR'})
+runs = [ReconPass(kind=<PassKind.FULL: 'FULL'>, trigger='H4', report_id='recon-SIMULATION-BINANCE-boot-h4-1-3', read=ReadSet(...)),), exchange_fault=False), repairs=(), n13_queries=(), closures=(), changes=(), quarantine_effects=(), n13_found=())]
+
+    def _check_orphan_entry(h4: DriftRig, runs: "list[ReconPass]") -> None:
+        """D14 entry type: cancelled by its own id, exactly once, after the N13 queries."""
+        orphan = h4.notes["orphan"]
+        first = runs[0]
+        assert first.durability_violation
+        assert ("MISMATCH", "RC-O02") in _rows_of(first, "D14", h4.key)
+        assert [row for row in h4.log() if row[1] == orphan and row[0] == "cancel_order"] == [
+            ("cancel_order", orphan, True)
+        ]
+        cancel_at = next(
+            index
+            for index, call in enumerate(h4.venue.log)
+            if call.operation == "cancel_order" and call.client_id == orphan
+        )
+        n13 = set(first.n13_queries)
+        at = [h4.usd.log_at[i] for i, (_, cid) in enumerate(h4.usd.calls) if cid in n13]
+>       assert len(at) == len(n13) == 4 * 7
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+tests/hardening/h4/catalogue.py:671: AssertionError
+___ test_a_gps_stop_sbox_never_sent_or_does_not_know_stays_under_d14[False] ____
+
+answer = False
+
+    @pytest.mark.parametrize("answer", [False, None])
+    def test_a_gps_stop_sbox_never_sent_or_does_not_know_stays_under_d14(
+        answer: bool | None,
+    ) -> None:
+>       unadopted_gps(answer, make=h4_rig)
+
+tests/hardening/h4/test_guard_backstop.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = False, make = <function h4_rig at 0x7f4df5e0e560>
+
+    def unadopted_gps(answer: bool | None, *, make: Make = h4_rig) -> None:
+        """NEVER_SENT or UNKNOWN stays under D14: DURABILITY_VIOLATION, EXCHANGE_INCONSISTENT, the
+        EXCHANGE_FAULT input and one N13 sweep; a protective role is adopted, never cancelled."""
+        h4 = gps_backstop(answer=answer, make=make)
+        runs = _runs(h4)
+        for run in runs:
+            assert ("MISMATCH", "RC-O02") in _rows(run, "D14")
+            assert run.durability_violation
+            assert run.exchange_fault
+            assert RiskCode.EXCHANGE_INCONSISTENT in run.verdicts.ntc
+            assert RiskCode.GUARD_BACKSTOP not in run.verdicts.ntc
+            assert h4.key in run.verdicts.blocked_keys
+            kinds = {a.kind for a in run.verdicts.actions if a.target_id == h4.notes["guard_algo"]}
+            assert kinds == {RepairKind.ADOPT_ORDER}
+>       assert [len(r.n13_queries) for r in runs] == [4 * 7, 0, 0, 0]
+E       assert [36, 0, 0, 0] == [28, 0, 0, 0]
+E         
+E         At index 0 diff: 36 != 28
+E         
+E         Full diff:
+E           [
+E         -     28,
+E         +     36,
+E               0,
+E               0,
+E               0,
+E           ]
+
+tests/hardening/h4/test_guard_backstop.py:145: AssertionError
+____ test_a_gps_stop_sbox_never_sent_or_does_not_know_stays_under_d14[None] ____
+
+answer = None
+
+    @pytest.mark.parametrize("answer", [False, None])
+    def test_a_gps_stop_sbox_never_sent_or_does_not_know_stays_under_d14(
+        answer: bool | None,
+    ) -> None:
+>       unadopted_gps(answer, make=h4_rig)
+
+tests/hardening/h4/test_guard_backstop.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = None, make = <function h4_rig at 0x7f4df5e0e560>
+
+    def unadopted_gps(answer: bool | None, *, make: Make = h4_rig) -> None:
+        """NEVER_SENT or UNKNOWN stays under D14: DURABILITY_VIOLATION, EXCHANGE_INCONSISTENT, the
+        EXCHANGE_FAULT input and one N13 sweep; a protective role is adopted, never cancelled."""
+        h4 = gps_backstop(answer=answer, make=make)
+        runs = _runs(h4)
+        for run in runs:
+            assert ("MISMATCH", "RC-O02") in _rows(run, "D14")
+            assert run.durability_violation
+            assert run.exchange_fault
+            assert RiskCode.EXCHANGE_INCONSISTENT in run.verdicts.ntc
+            assert RiskCode.GUARD_BACKSTOP not in run.verdicts.ntc
+            assert h4.key in run.verdicts.blocked_keys
+            kinds = {a.kind for a in run.verdicts.actions if a.target_id == h4.notes["guard_algo"]}
+            assert kinds == {RepairKind.ADOPT_ORDER}
+>       assert [len(r.n13_queries) for r in runs] == [4 * 7, 0, 0, 0]
+E       assert [36, 0, 0, 0] == [28, 0, 0, 0]
+E         
+E         At index 0 diff: 36 != 28
+E         
+E         Full diff:
+E           [
+E         -     28,
+E         +     36,
+E               0,
+E               0,
+E               0,
+E           ]
+
+tests/hardening/h4/test_guard_backstop.py:145: AssertionError
+_______________ test_run_row_is_killed_in_the_call_phase[M5-07] ________________
+
+row = Row(row_id='M5-07', group='M5', fault='UNIQUE dispatch key dropped (PLAN.md:1262)', kind=<Kind.RUN: 'RUN'>, module='tr...tests/support/journal_wait.py) the original node waits patiently for the Core writer, so its patient twin is retired.")
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_19')
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/scratch/basetemp'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f4dfe040770>, _basetemp=PosixPath('/scratch/basetemp'), _retention_count=3, _retention_policy='all')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(
+        row: Row, tmp_path: Path, tmp_path_factory: pytest.TempPathFactory
+    ) -> None:
+        result = mutation_round(row, tmp_path, short_root=tmp_path_factory.getbasetemp())
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: M5-07: ZERO_CREDIT:setup (marker {'file_sha256': '4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655', 'import': 'ok', 'module': 'trader.store.migrate', 'mutated_sha256': 'a6cef78f6dc412e41857553e0881e53b1bc62881743f29c6d26ed9f9901564a5', 'origin': '/work/src/trader/store/migrate.py', 'row': 'M5-07', 'source_sha256': '4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655'})
+E         .                                                                        [100%]
+E         1 passed in 1.80s
+E         
+E       assert 'ZERO_CREDIT:setup' == 'KILLED'
+E         
+E         - KILLED
+E         + ZERO_CREDIT:setup
+
+tests/hardening/h5/test_mutation_round.py:80: AssertionError
+_______________ test_run_row_is_killed_in_the_call_phase[M5-04] ________________
+
+row = Row(row_id='M5-04', group='M5-ADOPTED', fault="resume after this instance's first submit settles or reports a row of t...tests/support/journal_wait.py) the original node waits patiently for the Core writer, so its patient twin is retired.")
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_27')
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/scratch/basetemp'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f4dfe040770>, _basetemp=PosixPath('/scratch/basetemp'), _retention_count=3, _retention_policy='all')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(
+        row: Row, tmp_path: Path, tmp_path_factory: pytest.TempPathFactory
+    ) -> None:
+        result = mutation_round(row, tmp_path, short_root=tmp_path_factory.getbasetemp())
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: M5-04: SURVIVED (marker {'file_sha256': '6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e', 'import': 'ok', 'module': 'trader.execution.engine', 'mutated_sha256': '315811b0c6beb537ec83ae6a2f05ab6937c4ea0429500da23b2f112421e4652f', 'origin': '/work/src/trader/execution/engine.py', 'row': 'M5-04', 'source_sha256': '6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e'})
+E         .                                                                        [100%]
+E         1 passed in 4.26s
+E         
+E       assert 'SURVIVED' == 'KILLED'
+E         
+E         - KILLED
+E         + SURVIVED
+
+tests/hardening/h5/test_mutation_round.py:80: AssertionError
+___________ test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-09] ____________
+
+row = Row(row_id='NEW-E11-CF-09', group='E11-NEW', fault='an UNKNOWN_OUTCOME report drops the client id reconciliation must ...th DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy).")
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_54')
+tmp_path_factory = TempPathFactory(_given_basetemp=PosixPath('/scratch/basetemp'), _trace=<pluggy._tracing.TagTracerSub object at 0x7f4dfe040770>, _basetemp=PosixPath('/scratch/basetemp'), _retention_count=3, _retention_policy='all')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(
+        row: Row, tmp_path: Path, tmp_path_factory: pytest.TempPathFactory
+    ) -> None:
+        result = mutation_round(row, tmp_path, short_root=tmp_path_factory.getbasetemp())
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: NEW-E11-CF-09: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_patient_kills::test_patient_indeterminate_answer_stays_unknown_with_the_cid did not pass: (('failure', "ValueError: the rig's writer wait budget is 30000 ms, not 500 ms"),))
+E         F                                                                        [100%]
+E         =================================== FAILURES ===================================
+E         _________ test_patient_indeterminate_answer_stays_unknown_with_the_cid _________
+E         
+E         tmp_path = PosixPath('/scratch/basetemp/h5-0ica5gwp/t/test_patient_indeterminate_ans0')
+E         
+E             def test_patient_indeterminate_answer_stays_unknown_with_the_cid(tmp_path: Path) -> None:
+E                 with _patient(engine_cases.engine_rig, "ExecutionStoreRuntime", _patient_runtime):
+E         >           engine_cases.test_indeterminate_answer_stays_unknown_with_the_cid(tmp_path)
+E         
+E         tests/hardening/h5/test_patient_kills.py:88: 
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         tests/unit/execution/test_engine.py:563: in test_indeterminate_answer_stays_unknown_with_the_cid
+E             with engine_rig(tmp_path) as current:
+E                  ^^^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/contextlib.py:141: in __enter__
+E             return next(self.gen)
+E                    ^^^^^^^^^^^^^^
+E         tests/unit/execution/test_engine.py:343: in engine_rig
+E             runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+E                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         tests/hardening/h5/test_patient_kills.py:70: in counted
+E             return factory(*args, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^
+E         tests/hardening/h5/test_patient_kills.py:51: in _patient_runtime
+E             _rig_budget(journal_timeout_ms)
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         
+E         budget = 30000
+E         
+E             def _rig_budget(budget: int) -> None:
+E                 if budget != RIG_WAIT_MS:
+E         >           raise ValueError(f"the rig's writer wait budget is {budget} ms, not {RIG_WAIT_MS} ms")
+E         E           ValueError: the rig's writer wait budget is 30000 ms, not 500 ms
+E         
+E         tests/hardening/h5/test_patient_kills.py:47: ValueError
+E         =========================== short test summary info ============================
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_indeterminate_answer_stays_unknown_with_the_cid
+E         1 failed in 1.89s
+E         
+E       assert 'BASELINE_RED' == 'KILLED'
+E         
+E         - KILLED
+E         + BASELINE_RED
+
+tests/hardening/h5/test_mutation_round.py:80: AssertionError
+________ test_patient_refusals_before_tx1_store_and_send_nothing[risk] _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_patient_refusals_before_t0')
+fault = 'risk'
+
+    @pytest.mark.parametrize("fault", ["risk", "untrusted_clock", "uncertainty_cap"])
+    def test_patient_refusals_before_tx1_store_and_send_nothing(tmp_path: Path, fault: str) -> None:
+        with _patient(engine_cases.engine_rig, "ExecutionStoreRuntime", _patient_runtime):
+>           engine_cases.test_refusals_before_tx1_store_and_send_nothing(tmp_path, fault)
+
+tests/hardening/h5/test_patient_kills.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_engine.py:577: in test_refusals_before_tx1_store_and_send_nothing
+    with engine_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_engine.py:343: in engine_rig
+    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/hardening/h5/test_patient_kills.py:70: in counted
+    return factory(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/hardening/h5/test_patient_kills.py:51: in _patient_runtime
+    _rig_budget(journal_timeout_ms)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+budget = 30000
+
+    def _rig_budget(budget: int) -> None:
+        if budget != RIG_WAIT_MS:
+>           raise ValueError(f"the rig's writer wait budget is {budget} ms, not {RIG_WAIT_MS} ms")
+E           ValueError: the rig's writer wait budget is 30000 ms, not 500 ms
+
+tests/hardening/h5/test_patient_kills.py:47: ValueError
+___ test_patient_refusals_before_tx1_store_and_send_nothing[untrusted_clock] ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_patient_refusals_before_t1')
+fault = 'untrusted_clock'
+
+    @pytest.mark.parametrize("fault", ["risk", "untrusted_clock", "uncertainty_cap"])
+    def test_patient_refusals_before_tx1_store_and_send_nothing(tmp_path: Path, fault: str) -> None:
+        with _patient(engine_cases.engine_rig, "ExecutionStoreRuntime", _patient_runtime):
+>           engine_cases.test_refusals_before_tx1_store_and_send_nothing(tmp_path, fault)
+
+tests/hardening/h5/test_patient_kills.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_engine.py:577: in test_refusals_before_tx1_store_and_send_nothing
+    with engine_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_engine.py:343: in engine_rig
+    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/hardening/h5/test_patient_kills.py:70: in counted
+    return factory(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/hardening/h5/test_patient_kills.py:51: in _patient_runtime
+    _rig_budget(journal_timeout_ms)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+budget = 30000
+
+    def _rig_budget(budget: int) -> None:
+        if budget != RIG_WAIT_MS:
+>           raise ValueError(f"the rig's writer wait budget is {budget} ms, not {RIG_WAIT_MS} ms")
+E           ValueError: the rig's writer wait budget is 30000 ms, not 500 ms
+
+tests/hardening/h5/test_patient_kills.py:47: ValueError
+___ test_patient_refusals_before_tx1_store_and_send_nothing[uncertainty_cap] ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_patient_refusals_before_t2')
+fault = 'uncertainty_cap'
+
+    @pytest.mark.parametrize("fault", ["risk", "untrusted_clock", "uncertainty_cap"])
+    def test_patient_refusals_before_tx1_store_and_send_nothing(tmp_path: Path, fault: str) -> None:
+        with _patient(engine_cases.engine_rig, "ExecutionStoreRuntime", _patient_runtime):
+>           engine_cases.test_refusals_before_tx1_store_and_send_nothing(tmp_path, fault)
+
+tests/hardening/h5/test_patient_kills.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_engine.py:577: in test_refusals_before_tx1_store_and_send_nothing
+    with engine_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_engine.py:343: in engine_rig
+    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/hardening/h5/test_patient_kills.py:70: in counted
+    return factory(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/hardening/h5/test_patient_kills.py:51: in _patient_runtime
+    _rig_budget(journal_timeout_ms)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+budget = 30000
+
+    def _rig_budget(budget: int) -> None:
+        if budget != RIG_WAIT_MS:
+>           raise ValueError(f"the rig's writer wait budget is {budget} ms, not {RIG_WAIT_MS} ms")
+E           ValueError: the rig's writer wait budget is 30000 ms, not 500 ms
+
+tests/hardening/h5/test_patient_kills.py:47: ValueError
+_________ test_patient_indeterminate_answer_stays_unknown_with_the_cid _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_patient_indeterminate_ans0')
+
+    def test_patient_indeterminate_answer_stays_unknown_with_the_cid(tmp_path: Path) -> None:
+        with _patient(engine_cases.engine_rig, "ExecutionStoreRuntime", _patient_runtime):
+>           engine_cases.test_indeterminate_answer_stays_unknown_with_the_cid(tmp_path)
+
+tests/hardening/h5/test_patient_kills.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_engine.py:563: in test_indeterminate_answer_stays_unknown_with_the_cid
+    with engine_rig(tmp_path) as current:
+         ^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_engine.py:343: in engine_rig
+    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/hardening/h5/test_patient_kills.py:70: in counted
+    return factory(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/hardening/h5/test_patient_kills.py:51: in _patient_runtime
+    _rig_budget(journal_timeout_ms)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+budget = 30000
+
+    def _rig_budget(budget: int) -> None:
+        if budget != RIG_WAIT_MS:
+>           raise ValueError(f"the rig's writer wait budget is {budget} ms, not {RIG_WAIT_MS} ms")
+E           ValueError: the rig's writer wait budget is 30000 ms, not 500 ms
+
+tests/hardening/h5/test_patient_kills.py:47: ValueError
+=========================== short test summary info ============================
+FAILED tests/hardening/h1/test_mutations.py::test_m04_db_claim_granting_a_handed_row
+FAILED tests/hardening/h3/test_write_paths.py::test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site
+FAILED tests/hardening/h4/test_divergences.py::test_each_divergence_keeps_every_h4_property[durability_lost_stop_row]
+FAILED tests/hardening/h4/test_divergences.py::test_each_divergence_keeps_every_h4_property[durability_orphan_entry]
+FAILED tests/hardening/h4/test_divergences.py::test_generated_combinations_keep_every_h4_property[deposit_explained+durability_lost_stop_row+external_close]
+FAILED tests/hardening/h4/test_drift_mutations.py::test_m03_sbox_unknown_taken_as_sent_is_caught
+FAILED tests/hardening/h4/test_drift_mutations.py::test_m04_gps_exempted_without_sbox_sent_is_caught
+FAILED tests/hardening/h4/test_drift_mutations.py::test_m07_a_repeated_n13_sweep_is_caught
+FAILED tests/hardening/h4/test_drift_mutations.py::test_m11_a_protect_that_flattens_is_caught
+FAILED tests/hardening/h4/test_drift_mutations.py::test_m12_a_cancel_key_that_changes_per_call_is_caught
+FAILED tests/hardening/h4/test_guard_backstop.py::test_a_gps_stop_sbox_never_sent_or_does_not_know_stays_under_d14[False]
+FAILED tests/hardening/h4/test_guard_backstop.py::test_a_gps_stop_sbox_never_sent_or_does_not_know_stays_under_d14[None]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-07]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-04]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-09]
+FAILED tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[risk]
+FAILED tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[untrusted_clock]
+FAILED tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[uncertainty_cap]
+FAILED tests/hardening/h5/test_patient_kills.py::test_patient_indeterminate_answer_stays_unknown_with_the_cid
+19 failed, 1305 passed in 2657.82s (0:44:17)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T08:07:23.016224+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 329508, "steps": {"snapshot": {"exit": 0, "seconds": 43.1, "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}", "files": 2476, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 2661.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 19, "passed": 1305}, "deselected": 0, "failures": [{"id": "tests/hardening/h1/test_mutations.py::test_m04_db_claim_granting_a_handed_row", "kind": "failed", "fingerprint": "100deb3e3ce6a4807026caec0f12dded0002574c7d9ac975c9309c4346e2f55a", "lines": ["E           tests.hardening.h1.support.MutantNotAppliedError: if old.state != \"CREATED\":"]}, {"id": "tests/hardening/h3/test_write_paths.py::test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site", "kind": "failed", "fingerprint": "7e531fa0176e86e58cc91e45c9e5cdcaa3e4ea72e93dfd3a12b9ce86b1a09524", "lines": ["E       AssertionError: assert {'src/trader/admin/ctl/market_real_wiring.py', 'src/trader/admin/ctl/risk_wiring.py', 'src/trader/sys/service/execution_bootstrap.py', 'src/trader/admin/ctl/real_wiring.py'} == {'src/trader/admin/ctl/market_real_wiring.py', 'src/trader/admin/ctl/risk_wiring.py', 'src/trader/admin/ctl/real_wiring.py'}", "E", "E         Extra items in the left set:", "E         'src/trader/sys/service/execution_bootstrap.py'", "E", "E         Full diff:", "E           {", "E               'src/trader/admin/ctl/market_real_wiring.py',", "E               'src/trader/admin/ctl/real_wiring.py',", "E               'src/trader/admin/ctl/risk_wiring.py',", "E         +     'src/trader/sys/service/execution_bootstrap.py',", "E           }"]}, {"id": "tests/hardening/h4/test_divergences.py::test_each_divergence_keeps_every_h4_property[durability_lost_stop_row]", "kind": "failed", "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723", "lines": ["E       AssertionError"]}, {"id": "tests/hardening/h4/test_divergences.py::test_each_divergence_keeps_every_h4_property[durability_orphan_entry]", "kind": "failed", "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723", "lines": ["E       AssertionError"]}, {"id": "tests/hardening/h4/test_divergences.py::test_generated_combinations_keep_every_h4_property[deposit_explained+durability_lost_stop_row+external_close]", "kind": "failed", "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723", "lines": ["E       AssertionError"]}, {"id": "tests/hardening/h4/test_drift_mutations.py::test_m03_sbox_unknown_taken_as_sent_is_caught", "kind": "failed", "fingerprint": "efbf54c71258dff76ee5079e5bc776b55c75c5a43a806f313b50c07da3eab351", "lines": ["E       assert [36, 0, 0, 0] == [28, 0, 0, 0]", "E", "E         At index 0 diff: 36 != 28", "E", "E         Full diff:", "E           [", "E         -     28,", "E         +     36,", "E               0,", "E               0,", "E               0,", "E           ]"]}, {"id": "tests/hardening/h4/test_drift_mutations.py::test_m04_gps_exempted_without_sbox_sent_is_caught", "kind": "failed", "fingerprint": "efbf54c71258dff76ee5079e5bc776b55c75c5a43a806f313b50c07da3eab351", "lines": ["E       assert [36, 0, 0, 0] == [28, 0, 0, 0]", "E", "E         At index 0 diff: 36 != 28", "E", "E         Full diff:", "E           [", "E         -     28,", "E         +     36,", "E               0,", "E               0,", "E               0,", "E           ]"]}, {"id": "tests/hardening/h4/test_drift_mutations.py::test_m07_a_repeated_n13_sweep_is_caught", "kind": "failed", "fingerprint": "efbf54c71258dff76ee5079e5bc776b55c75c5a43a806f313b50c07da3eab351", "lines": ["E       assert [36, 0, 0, 0] == [28, 0, 0, 0]", "E", "E         At index 0 diff: 36 != 28", "E", "E         Full diff:", "E           [", "E         -     28,", "E         +     36,", "E               0,", "E               0,", "E               0,", "E           ]"]}, {"id": "tests/hardening/h4/test_drift_mutations.py::test_m11_a_protect_that_flattens_is_caught", "kind": "failed", "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723", "lines": ["E       AssertionError"]}, {"id": "tests/hardening/h4/test_drift_mutations.py::test_m12_a_cancel_key_that_changes_per_call_is_caught", "kind": "failed", "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723", "lines": ["E       AssertionError"]}, {"id": "tests/hardening/h4/test_guard_backstop.py::test_a_gps_stop_sbox_never_sent_or_does_not_know_stays_under_d14[False]", "kind": "failed", "fingerprint": "efbf54c71258dff76ee5079e5bc776b55c75c5a43a806f313b50c07da3eab351", "lines": ["E       assert [36, 0, 0, 0] == [28, 0, 0, 0]", "E", "E         At index 0 diff: 36 != 28", "E", "E         Full diff:", "E           [", "E         -     28,", "E         +     36,", "E               0,", "E               0,", "E               0,", "E           ]"]}, {"id": "tests/hardening/h4/test_guard_backstop.py::test_a_gps_stop_sbox_never_sent_or_does_not_know_stays_under_d14[None]", "kind": "failed", "fingerprint": "efbf54c71258dff76ee5079e5bc776b55c75c5a43a806f313b50c07da3eab351", "lines": ["E       assert [36, 0, 0, 0] == [28, 0, 0, 0]", "E", "E         At index 0 diff: 36 != 28", "E", "E         Full diff:", "E           [", "E         -     28,", "E         +     36,", "E               0,", "E               0,", "E               0,", "E           ]"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-07]", "kind": "failed", "fingerprint": "ef3281f1912c08981fc234706644521eb3c03142a04169a7ff90f2d51dea27cd", "lines": ["E       AssertionError: M5-07: ZERO_CREDIT:setup (marker {'file_sha256': '4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655', 'import': 'ok', 'module': 'trader.store.migrate', 'mutated_sha256': 'a6cef78f6dc412e41857553e0881e53b1bc62881743f29c6d26ed9f9901564a5', 'origin': '/work/src/trader/store/migrate.py', 'row': 'M5-07', 'source_sha256': '4dbf04365bc863762acc370e152f1356d114fc1fee", "E         .                                                                        [100%]", "E         1 passed in 1.80s", "E", "E       assert 'ZERO_CREDIT:setup' == 'KILLED'", "E", "E         - KILLED", "E         + ZERO_CREDIT:setup"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-04]", "kind": "failed", "fingerprint": "12e6fa4812d1d71f54982188c738ed42e91d8046d6eabd69739713fda7ce5e60", "lines": ["E       AssertionError: M5-04: SURVIVED (marker {'file_sha256': '6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e', 'import': 'ok', 'module': 'trader.execution.engine', 'mutated_sha256': '315811b0c6beb537ec83ae6a2f05ab6937c4ea0429500da23b2f112421e4652f', 'origin': '/work/src/trader/execution/engine.py', 'row': 'M5-04', 'source_sha256': '6b90850584fc21d1706285a870888117f8ae4d54c7883", "E         .                                                                        [100%]", "E         1 passed in 4.26s", "E", "E       assert 'SURVIVED' == 'KILLED'", "E", "E         - KILLED", "E         + SURVIVED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-09]", "kind": "failed", "fingerprint": "f323ccf03385cb031300eb2534a12629dafd25f6b3fdea07b711722ce53749ca", "lines": ["E       AssertionError: NEW-E11-CF-09: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_patient_kills::test_patient_indeterminate_answer_stays_unknown_with_the_cid did not pass: (('failure', \"ValueError: the rig's writer wait budget is 30000 ms, not 500 ms\"),))", "E         F                                                                        [100%]", "E         =================================== FAILURES ===================================", "E         _________ test_patient_indeterminate_answer_stays_unknown_with_the_cid _________", "E", "E         tmp_path = PosixPath('<tmp>')", "E", "E             def test_patient_indeterminate_answer_stays_unknown_with_the_cid(tmp_path: Path) -> None:", "E                 with _patient(engine_cases.engine_rig, \"ExecutionStoreRuntime\", _patient_runtime):", "E         >           engine_cases.test_indeterminate_answer_stays_unknown_with_the_cid(tmp_path)", "E", "E         tests/hardening/h5/test_patient_kills.py:N:", "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E         tests/unit/execution/test_engine.py:N: in test_indeterminate_answer_stays_unknown_with_the_cid", "E             with engine_rig(tmp_path) as current:", "E                  ^^^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/contextlib.py:N: in __enter__", "E             return next(self.gen)", "E                    ^^^^^^^^^^^^^^", "E         tests/unit/execution/test_engine.py:N: in engine_rig", "E             runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)", "E                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         tests/hardening/h5/test_patient_kills.py:N: in counted", "E             return factory(*args, **kwargs)", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^", "E         tests/hardening/h5/test_patient_kills.py:N: in _patient_runtime", "E             _rig_budget(journal_timeout_ms)", "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E", "E         budget = 30000", "E", "E             def _rig_budget(budget: int) -> None:", "E                 if budget != RIG_WAIT_MS:", "E         >           raise ValueError(f\"the rig's writer wait budget is {budget} ms, not {RIG_WAIT_MS} ms\")", "E         E           ValueError: the rig's writer wait budget is 30000 ms, not 500 ms", "E", "E         tests/hardening/h5/test_patient_kills.py:N: ValueError", "E         =========================== short test summary info ============================", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_indeterminate_answer_stays_unknown_with_the_cid", "E         1 failed in 1.89s", "E", "E       assert 'BASELINE_RED' == 'KILLED'", "E", "E         - KILLED", "E         + BASELINE_RED"]}, {"id": "tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[risk]", "kind": "failed", "fingerprint": "d192363f0d89fb2c469259ddfc1cb1417e8738503e37ae660bf5003087889128", "lines": ["E           ValueError: the rig's writer wait budget is 30000 ms, not 500 ms"]}, {"id": "tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[untrusted_clock]", "kind": "failed", "fingerprint": "d192363f0d89fb2c469259ddfc1cb1417e8738503e37ae660bf5003087889128", "lines": ["E           ValueError: the rig's writer wait budget is 30000 ms, not 500 ms"]}, {"id": "tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[uncertainty_cap]", "kind": "failed", "fingerprint": "d192363f0d89fb2c469259ddfc1cb1417e8738503e37ae660bf5003087889128", "lines": ["E           ValueError: the rig's writer wait budget is 30000 ms, not 500 ms"]}, {"id": "tests/hardening/h5/test_patient_kills.py::test_patient_indeterminate_answer_stays_unknown_with_the_cid", "kind": "failed", "fingerprint": "d192363f0d89fb2c469259ddfc1cb1417e8738503e37ae660bf5003087889128", "lines": ["E           ValueError: the rig's writer wait budget is 30000 ms, not 500 ms"]}], "skips": {}, "skip_ids": {}}}}}

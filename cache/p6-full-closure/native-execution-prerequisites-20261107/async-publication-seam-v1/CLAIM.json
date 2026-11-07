@@ -1,0 +1,22 @@
+{
+  "claim_head": "88714d0010b201a98503eb774b062cb3e1967a88",
+  "base": "b7670cddbc2ca59b2f7550c423c68194aebf7f54",
+  "actual_hardening_baseline": "77e97161f982793c5f9586d00aedc9db070f5ea7",
+  "baseline": "RED1305PASS19FAIL retained; E11 repair owner",
+  "paths": [
+    "src/trader/execution/engine.py",
+    "src/trader/execution/tools.py",
+    "src/trader/execution/system.py"
+  ],
+  "new_tests": [
+    "tests/unit/execution/test_async_native_publication.py",
+    "tests/unit/execution/test_async_slice_lifecycle.py"
+  ],
+  "pins": {
+    "src/trader/execution/engine.py": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+    "src/trader/execution/tools.py": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+    "src/trader/execution/system.py": "1ef6069b8e4ddf124aa4bab6d2b873d1060cb2b4dc250b9151ea846307b115ab"
+  },
+  "claim": "CLAIM BEFORE SOURCE Root01a187fc/win-naji: actual keylessPAPER optional async publication seam in execution/engine.py, execution/tools.py, execution/system.py; NEW tests/unit/execution/test_async_native_publication.py and test_async_slice_lifecycle.py, existing affected oldengine/TWAP/system tests READONLY unlessprecisefixtureclaim. Proposed publiccarriers AsyncNativeOrderMachinePort.commit_async(admitted,finalrecord,*,deadline_ns)->RiskCode|None; AsyncSliceAdmission/Ledger open_async/commit_async keeporiginalperslice deadline, release_async/end_async use actualnativeowner-captured registeredEXEC_REPORT_WAIT_MS observation only, onecapture/job no sendhorizonrenewal, nativequiescenceunbounded originaldrain. AsyncSystemLedger.reserve_async/never_sent_async must mirror actualSystemLedger None-on-confirmed-success semantics, no inventedRiskCode/bool success; receiverretainsphysicalunknownandraisesexistingtypedfailureotherwise. All-or-nothing actualnative slice capability; partialnativecapability mustnotfall back toblocking fake syncfacade. ExistingLIVE syncinterfaces/behavior, exactmath/share/quantity/currentK3/guards/origin/oneTX2/SENT-beforePOST/reduce/protect/legacyRoot scopes stayoriginal. No service/risk imports intoexecution, no NativeEntryPublication alias, no newThreadPool/Writer, no fakeprecommit/currentreceipt, no TWAPdisable. Source branch codex/p5-native-async-publication from immutableE11currentcontrolP6base77e97161f with6hinputs; Root will freezeactualHEAD beforecoding. Original H1-H5baseline77e9 actual1305PASS19FAIL is RED, E11owns exactfailedhardening repair; no functionmove/algorithm extraction without thatactualfailure disposition/sourceguardedproof, no RED->GREEN upgrade fromfocused tests. One finalintegratedreview/currentaffectednative/fullgates/dependencyqualification/verifiedMAIN needed, nativePAPER actualreceiver/currentFactory/phase5/6 remainOPEN. Actualbranchbaseb7670cddbc2ca59b2f7550c423c68194aebf7f54 is docs-only successor of executedH1-H5source77e9 (1305P19F, guarded); exactthreeproductinputs match UIDcontract sourcepins. Effective P5plan sha256a370c679, E14TWAP/E17composition Rootownership, currentAM5exchange-write separation and explicitkeylessPAPER/source-onlyscope unchanged. Newasyncinterfaces are protocol carriers, nevernativecustody orpermission. E11owns all19 oldhardeningrepair/actualM5-04policyguard/M5-07CALLwitness, no Rootresume mutation/sourceedit. Branchsourceoldbaseline originalRED remains untilrequiredcurrentgates, no fullGREEN. Next Root step: implement actualoptionalawaitpoints on SAME originalowners/records/deadlines, preservelegacytrace and one-use physicalreceipt/canceluncertainty semantics, then focused meaningful delegation/lifecycle tests and current affected oldscope, integratedpeerreview.",
+  "plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d"
+}

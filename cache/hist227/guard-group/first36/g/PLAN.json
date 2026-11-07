@@ -1,0 +1,43 @@
+{
+  "source_head": "e9f35fccaa765799b879531e8808a8777031759f",
+  "outer_current_head": "e9f35fccaa765799b879531e8808a8777031759f",
+  "source_kind": "current_Git",
+  "selectors": [
+    "tests/unit/execution/test_guard_group.py",
+    "tests/unit/execution/test_guard_jobs.py::test_work_snapshot_retains_popped_batch_until_original_run_completes",
+    "tests/unit/execution/test_guard_jobs.py::test_work_snapshot_cancellation_keeps_current_and_unstarted_original_jobs",
+    "tests/unit/execution/test_guard_jobs.py::test_work_snapshot_late_original_completion_stays_active_until_task_retires",
+    "tests/unit/execution/test_guard_jobs.py::test_work_snapshot_original_fault_retry_and_exhaustion_remain_visible",
+    "tests/unit/execution/test_guard_jobs.py::test_repeated_poll_fault_retains_one_exact_work_without_losing_distinct_task",
+    "tests/unit/execution/test_guard_jobs.py::test_protective_modules_never_import_risk_or_the_engine_composition[guard.py]",
+    "tests/unit/execution/test_guard_jobs.py::test_no_bulk_cancel_dead_man_or_margin_add_path[guard.py]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E12R-G03]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-G03]"
+  ],
+  "expected_cases": 36,
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\hist227\\guard-group\\first36\\g\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-GUARD-GROUP-E9F-NEW27-AFFECTED9-X86",
+    "--",
+    "tests/unit/execution/test_guard_group.py",
+    "tests/unit/execution/test_guard_jobs.py::test_work_snapshot_retains_popped_batch_until_original_run_completes",
+    "tests/unit/execution/test_guard_jobs.py::test_work_snapshot_cancellation_keeps_current_and_unstarted_original_jobs",
+    "tests/unit/execution/test_guard_jobs.py::test_work_snapshot_late_original_completion_stays_active_until_task_retires",
+    "tests/unit/execution/test_guard_jobs.py::test_work_snapshot_original_fault_retry_and_exhaustion_remain_visible",
+    "tests/unit/execution/test_guard_jobs.py::test_repeated_poll_fault_retains_one_exact_work_without_losing_distinct_task",
+    "tests/unit/execution/test_guard_jobs.py::test_protective_modules_never_import_risk_or_the_engine_composition[guard.py]",
+    "tests/unit/execution/test_guard_jobs.py::test_no_bulk_cancel_dead_man_or_margin_add_path[guard.py]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E12R-G03]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-G03]"
+  ],
+  "before": [],
+  "projection": "Minimal non-Git .git/HEAD is declared metadata; not an inner-Git/source acceptance claim.",
+  "no_Root_or_phase_authority": true
+}

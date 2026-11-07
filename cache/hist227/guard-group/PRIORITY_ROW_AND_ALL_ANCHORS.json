@@ -1,0 +1,8 @@
+{
+  "all_other_rows_exact": true,
+  "anchors": 222,
+  "row": "E12R-G03",
+  "actual_global_comparator": "            key=lambda item: (_PRIORITY[item[1].job.kind], item[1].job.due_mono_ns),\n",
+  "replacement": "            key=lambda item: item[1].job.due_mono_ns,\n",
+  "original_killer_unchanged": true
+}

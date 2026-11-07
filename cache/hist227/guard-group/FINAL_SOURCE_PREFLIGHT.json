@@ -1,0 +1,36 @@
+{
+  "source_paths": {
+    "src/trader/execution/guard.py": "79699e0ba095574da6a1ef166fa12b9308c626f271bbcb7bfbc2872bc2dce1a6",
+    "src/trader/sys/service/guard_group.py": "78f55a889854e7726e25275f4de6ef23e6cab607bcdab8aa28bea568fe65d436",
+    "tests/unit/execution/test_guard_group.py": "5b72f87d5a41aea4866236965f22a978c2be84e483cb2470dadbcbfb012a0716"
+  },
+  "new_cases": 26,
+  "new_functions": [
+    "test_group_borrows_every_original_owner_and_structurally_fits_registry",
+    "test_one_real_protection_write_uses_original_desk_and_engine",
+    "test_direct_primitive_call_obeys_global_original_priority_and_own_result_shape",
+    "test_every_popped_child_and_future_job_is_visible_before_first_handler_await",
+    "test_overlapping_primitive_observer_preserves_duplicate_queue_occurrences",
+    "test_new_occurrence_while_batch_runs_is_executed_once_without_replaying_old_ones",
+    "test_cancelled_scheduler_waiter_does_not_cancel_or_retire_original_physical_work",
+    "test_cancelled_physical_batch_retains_every_uncompleted_original_occurrence",
+    "test_late_cancel_suppressed_by_original_handler_stays_visible_until_completion",
+    "test_original_fault_boundary_does_not_drop_other_child_or_clear_fault_debt",
+    "test_same_task_reentrant_primitive_refuses_without_deadlock_or_dropped_jobs",
+    "test_poll_keeps_identical_trade_ids_separate_by_original_scope",
+    "test_group_refuses_incomplete_foreign_or_rebound_owner_graph",
+    "test_changed_original_writer_refuses_group_and_direct_primitive_without_running",
+    "test_concurrent_group_and_primitive_never_pass_a_claimed_protect_with_lower_work",
+    "test_group_poll_cancellation_preserves_original_task_and_trade_debt",
+    "test_later_owner_clock_refusal_keeps_prior_popped_work_and_other_original_queue",
+    "test_late_new_occurrence_never_receives_a_completed_same_object_result",
+    "test_binding_refuses_an_existing_uncoordinated_task_without_partial_adoption"
+  ],
+  "static3": "Ruff_format_strictmypy_PASS",
+  "native": "UNRUN",
+  "active_owner_binding_refused": true,
+  "result_retention": "actual overlapping observers and current physical batch only",
+  "queue_occurrences": "one opaque internal occurrence per original enqueue, no job-id collapse",
+  "scheduling_boundary": "finite captured physical batch; future queued occurrences stay original until next serialized batch",
+  "readiness_or_authority": false
+}

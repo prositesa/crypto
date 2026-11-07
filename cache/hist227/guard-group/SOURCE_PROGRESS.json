@@ -1,0 +1,31 @@
+{
+  "base": "d0258f099",
+  "Guard_changed_methods": [
+    "__init__",
+    "pending",
+    "work_snapshot",
+    "enqueue",
+    "run_due"
+  ],
+  "other_original_Guard_methods_AST_exact": true,
+  "test_functions": [
+    "test_group_borrows_every_original_owner_and_structurally_fits_registry",
+    "test_one_real_protection_write_uses_original_desk_and_engine",
+    "test_direct_primitive_call_obeys_global_original_priority_and_own_result_shape",
+    "test_every_popped_child_and_future_job_is_visible_before_first_handler_await",
+    "test_overlapping_primitive_observer_preserves_duplicate_queue_occurrences",
+    "test_new_occurrence_while_batch_runs_is_executed_once_without_replaying_old_ones",
+    "test_cancelled_scheduler_waiter_does_not_cancel_or_retire_original_physical_work",
+    "test_cancelled_physical_batch_retains_every_uncompleted_original_occurrence",
+    "test_late_cancel_suppressed_by_original_handler_stays_visible_until_completion",
+    "test_original_fault_boundary_does_not_drop_other_child_or_clear_fault_debt",
+    "test_same_task_reentrant_primitive_refuses_without_deadlock_or_dropped_jobs",
+    "test_poll_keeps_identical_trade_ids_separate_by_original_scope",
+    "test_group_refuses_incomplete_foreign_or_rebound_owner_graph",
+    "test_changed_original_writer_refuses_group_and_direct_primitive_without_running"
+  ],
+  "literal_cases": 21,
+  "static3": "Ruff_format_strictmypy_PASS",
+  "native": "UNRUN",
+  "phase_accepted": false
+}

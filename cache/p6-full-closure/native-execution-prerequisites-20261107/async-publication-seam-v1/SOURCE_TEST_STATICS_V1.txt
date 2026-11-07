@@ -1,0 +1,609 @@
+C:\Users\NSDAA\CRYPTO\.venv\Scripts\ruff.exe check --select I --fix src/trader/execution/engine.py src/trader/execution/tools.py src/trader/execution/system.py tests/unit/execution/test_async_native_publication.py tests/unit/execution/test_async_slice_lifecycle.py
+All checks passed!
+
+C:\Users\NSDAA\CRYPTO\.venv\Scripts\ruff.exe format src/trader/execution/engine.py src/trader/execution/tools.py src/trader/execution/system.py tests/unit/execution/test_async_native_publication.py tests/unit/execution/test_async_slice_lifecycle.py
+2 files reformatted, 3 files left unchanged
+
+C:\Users\NSDAA\CRYPTO\.venv\Scripts\ruff.exe check src/trader/execution/engine.py src/trader/execution/tools.py src/trader/execution/system.py tests/unit/execution/test_async_native_publication.py tests/unit/execution/test_async_slice_lifecycle.py
+unused-method-argument: Unused method argument: `admitted`
+   --> tests\unit\execution\test_async_native_publication.py:108:22
+    |
+106 |         return Orders(self.rig.runtime.journal, OrderState.CREATED).order(key)
+107 |
+108 |     def commit(self, admitted: AdmittedEntry, record: DispatchRecord) -> RiskCode | None:
+    |                      ^^^^^^^^
+109 |         raise AssertionError("Engine must not repeat the async owner's consumed commit")
+    |
+
+unused-method-argument: Unused method argument: `record`
+   --> tests\unit\execution\test_async_native_publication.py:108:47
+    |
+106 |         return Orders(self.rig.runtime.journal, OrderState.CREATED).order(key)
+107 |
+108 |     def commit(self, admitted: AdmittedEntry, record: DispatchRecord) -> RiskCode | None:
+    |                                               ^^^^^^
+109 |         raise AssertionError("Engine must not repeat the async owner's consumed commit")
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:184:13
+    |
+182 |             task = asyncio.create_task(engine.submit(current.intent, deadline_ns=DEADLINE))
+183 |             await reached(machine.started)
+184 |             assert current.stored() is None and writes.calls == []
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+185 |             assert settlement.active is engine and not task.done()
+186 |             admitted, final, deadline, caller = machine.commits[0]
+    |
+help: Break down assertion into multiple parts
+    |
+183 |             await reached(machine.started)
+    -             assert current.stored() is None and writes.calls == []
+184 +             assert current.stored() is None
+185 +             assert writes.calls == []
+186 |             assert settlement.active is engine and not task.done()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:185:13
+    |
+183 |             await reached(machine.started)
+184 |             assert current.stored() is None and writes.calls == []
+185 |             assert settlement.active is engine and not task.done()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+186 |             admitted, final, deadline, caller = machine.commits[0]
+187 |             assert admitted.approval is current.approved
+    |
+help: Break down assertion into multiple parts
+    |
+184 |             assert current.stored() is None and writes.calls == []
+    -             assert settlement.active is engine and not task.done()
+185 +             assert settlement.active is engine
+186 +             assert not task.done()
+187 |             admitted, final, deadline, caller = machine.commits[0]
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:188:13
+    |
+186 |             admitted, final, deadline, caller = machine.commits[0]
+187 |             assert admitted.approval is current.approved
+188 |             assert caller is task and deadline == DEADLINE
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+189 |             machine.publish.set()
+190 |             await reached(machine.claimed)
+    |
+help: Break down assertion into multiple parts
+    |
+187 |             assert admitted.approval is current.approved
+    -             assert caller is task and deadline == DEADLINE
+188 +             assert caller is task
+189 +             assert deadline == DEADLINE
+190 |             machine.publish.set()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:191:13
+    |
+189 |             machine.publish.set()
+190 |             await reached(machine.claimed)
+191 |             assert writes.calls == [] and not task.done()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+192 |             assert current.runtime.journal.dispatch_state(final.key) == "CREATED"
+193 |             assert machine.claims[0][0] is final
+    |
+help: Break down assertion into multiple parts
+    |
+190 |             await reached(machine.claimed)
+    -             assert writes.calls == [] and not task.done()
+191 +             assert writes.calls == []
+192 +             assert not task.done()
+193 |             assert current.runtime.journal.dispatch_state(final.key) == "CREATED"
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:210:9
+    |
+208 |         report = asyncio.run(engine.submit(current.intent, deadline_ns=DEADLINE))
+209 |         assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.CALC_FAILURE)
+210 |         assert current.stored() is None and machine.claims == [] and writes.calls == []
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+211 |         assert settlement.never == [] and settlement.active is None
+    |
+help: Break down assertion into multiple parts
+    |
+209 |         assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.CALC_FAILURE)
+    -         assert current.stored() is None and machine.claims == [] and writes.calls == []
+210 +         assert current.stored() is None and machine.claims == []
+211 +         assert writes.calls == []
+212 |         assert settlement.never == [] and settlement.active is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:211:9
+    |
+209 |         assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.CALC_FAILURE)
+210 |         assert current.stored() is None and machine.claims == [] and writes.calls == []
+211 |         assert settlement.never == [] and settlement.active is None
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+210 |         assert current.stored() is None and machine.claims == [] and writes.calls == []
+    -         assert settlement.never == [] and settlement.active is None
+211 +         assert settlement.never == []
+212 +         assert settlement.active is None
+213 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:223:13
+    |
+221 |             with pytest.raises(asyncio.CancelledError):
+222 |                 await task
+223 |             assert settlement.active is None and current.stored() is None
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+224 |             (job,) = machine.physical
+225 |             assert not job.done()
+    |
+help: Break down assertion into multiple parts
+    |
+222 |                 await task
+    -             assert settlement.active is None and current.stored() is None
+223 +             assert settlement.active is None
+224 +             assert current.stored() is None
+225 |             (job,) = machine.physical
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:229:13
+    |
+227 |             assert await job is None
+228 |             assert current.stored() is not None
+229 |             assert writes.calls == [] and machine.claims == [] and settlement.never == []
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+230 |
+231 |         asyncio.run(run())
+    |
+help: Break down assertion into multiple parts
+    |
+228 |             assert current.stored() is not None
+    -             assert writes.calls == [] and machine.claims == [] and settlement.never == []
+229 +             assert writes.calls == [] and machine.claims == []
+230 +             assert settlement.never == []
+231 |
+    |
+
+pytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`
+   --> tests\unit\execution\test_async_native_publication.py:234:35
+    |
+234 | @pytest.mark.parametrize("fault", ("deadline", "clock"))
+    |                                   ^^^^^^^^^^^^^^^^^^^^^
+235 | def test_postpublication_cutoff_or_k3_change_never_sends_and_uses_o2(
+236 |     tmp_path: Path, fault: str
+    |
+help: Use `list` for parameter values
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:252:13
+    |
+250 |             assert len(settlement.never) == 1
+251 |             assert settlement.never[0] is machine.commits[0][1]
+252 |             assert machine.claims == [] and writes.calls == []
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+253 |             assert settlement.active is None
+    |
+help: Break down assertion into multiple parts
+    |
+251 |             assert settlement.never[0] is machine.commits[0][1]
+    -             assert machine.claims == [] and writes.calls == []
+252 +             assert machine.claims == []
+253 +             assert writes.calls == []
+254 |             assert settlement.active is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:264:13
+    |
+262 |             task = asyncio.create_task(engine.resume())
+263 |             await reached(machine.finish_started)
+264 |             assert machine.recovery is engine and settlement.active is engine
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+265 |             assert machine.ended == [] and not task.done()
+266 |             machine.finish.set()
+    |
+help: Break down assertion into multiple parts
+    |
+263 |             await reached(machine.finish_started)
+    -             assert machine.recovery is engine and settlement.active is engine
+264 +             assert machine.recovery is engine
+265 +             assert settlement.active is engine
+266 |             assert machine.ended == [] and not task.done()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:265:13
+    |
+263 |             await reached(machine.finish_started)
+264 |             assert machine.recovery is engine and settlement.active is engine
+265 |             assert machine.ended == [] and not task.done()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+266 |             machine.finish.set()
+267 |             assert await task == ()
+    |
+help: Break down assertion into multiple parts
+    |
+264 |             assert machine.recovery is engine and settlement.active is engine
+    -             assert machine.ended == [] and not task.done()
+265 +             assert machine.ended == []
+266 +             assert not task.done()
+267 |             machine.finish.set()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:269:13
+    |
+267 |             assert await task == ()
+268 |             assert machine.finished == machine.ended == [engine]
+269 |             assert machine.recovery is None and settlement.active is None and writes.calls == []
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+270 |
+271 |         asyncio.run(run())
+    |
+help: Break down assertion into multiple parts
+    |
+268 |             assert machine.finished == machine.ended == [engine]
+    -             assert machine.recovery is None and settlement.active is None and writes.calls == []
+269 +             assert machine.recovery is None and settlement.active is None
+270 +             assert writes.calls == []
+271 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:282:9
+    |
+280 |         with pytest.raises(RuntimeError, match="synthetic O2 refusal"):
+281 |             asyncio.run(engine.resume())
+282 |         assert machine.finished == [] and not machine.finish_started.is_set()
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+283 |         assert machine.ended == [engine] and settlement.active is None and writes.calls == []
+    |
+help: Break down assertion into multiple parts
+    |
+281 |             asyncio.run(engine.resume())
+    -         assert machine.finished == [] and not machine.finish_started.is_set()
+282 +         assert machine.finished == []
+283 +         assert not machine.finish_started.is_set()
+284 |         assert machine.ended == [engine] and settlement.active is None and writes.calls == []
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:283:9
+    |
+281 |             asyncio.run(engine.resume())
+282 |         assert machine.finished == [] and not machine.finish_started.is_set()
+283 |         assert machine.ended == [engine] and settlement.active is None and writes.calls == []
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+282 |         assert machine.finished == [] and not machine.finish_started.is_set()
+    -         assert machine.ended == [engine] and settlement.active is None and writes.calls == []
+283 +         assert machine.ended == [engine] and settlement.active is None
+284 +         assert writes.calls == []
+285 |
+    |
+
+unused-method-argument: Unused method argument: `admitted`
+   --> tests\unit\execution\test_async_native_publication.py:291:23
+    |
+289 |         class Partial:
+290 |             async def commit_async(
+291 |                 self, admitted: AdmittedEntry, record: DispatchRecord, *, deadline_ns: int
+    |                       ^^^^^^^^
+292 |             ) -> RiskCode | None:
+293 |                 raise AssertionError("incomplete owner cannot publish")
+    |
+
+unused-method-argument: Unused method argument: `record`
+   --> tests\unit\execution\test_async_native_publication.py:291:48
+    |
+289 |         class Partial:
+290 |             async def commit_async(
+291 |                 self, admitted: AdmittedEntry, record: DispatchRecord, *, deadline_ns: int
+    |                                                ^^^^^^
+292 |             ) -> RiskCode | None:
+293 |                 raise AssertionError("incomplete owner cannot publish")
+    |
+
+unused-method-argument: Unused method argument: `deadline_ns`
+   --> tests\unit\execution\test_async_native_publication.py:291:75
+    |
+289 |         class Partial:
+290 |             async def commit_async(
+291 |                 self, admitted: AdmittedEntry, record: DispatchRecord, *, deadline_ns: int
+    |                                                                           ^^^^^^^^^^^
+292 |             ) -> RiskCode | None:
+293 |                 raise AssertionError("incomplete owner cannot publish")
+    |
+
+unused-method-argument: Unused method argument: `record`
+   --> tests\unit\execution\test_async_native_publication.py:314:23
+    |
+312 |         self.records: list[DispatchRecord] = []
+313 |
+314 |     def reserve(self, record: DispatchRecord) -> None:
+    |                       ^^^^^^
+315 |         raise AssertionError("async SYSTEM must not call the sync facade")
+    |
+
+unused-method-argument: Unused method argument: `key`
+   --> tests\unit\execution\test_async_native_publication.py:317:26
+    |
+315 |         raise AssertionError("async SYSTEM must not call the sync facade")
+316 |
+317 |     def never_sent(self, key: DispatchKey) -> None:
+    |                          ^^^
+318 |         raise AssertionError("async SYSTEM O2 must not call the sync facade")
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:356:9
+    |
+354 |         task = asyncio.create_task(desk.protect(current.binding, current.fills))
+355 |         await reached(sink.started)
+356 |         assert current.calls("submit_algo") == [] and not task.done()
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+357 |         sink.publish.set()
+358 |         await reached(sink.claimed)
+    |
+help: Break down assertion into multiple parts
+    |
+355 |         await reached(sink.started)
+    -         assert current.calls("submit_algo") == [] and not task.done()
+356 +         assert current.calls("submit_algo") == []
+357 +         assert not task.done()
+358 |         sink.publish.set()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:359:9
+    |
+357 |         sink.publish.set()
+358 |         await reached(sink.claimed)
+359 |         assert current.calls("submit_algo") == [] and not task.done()
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+360 |         assert sink.journal.dispatch_state(sink.records[0].key) == "CREATED"
+361 |         sink.claim.set()
+    |
+help: Break down assertion into multiple parts
+    |
+358 |         await reached(sink.claimed)
+    -         assert current.calls("submit_algo") == [] and not task.done()
+359 +         assert current.calls("submit_algo") == []
+360 +         assert not task.done()
+361 |         assert sink.journal.dispatch_state(sink.records[0].key) == "CREATED"
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:392:9
+    |
+390 |         recovery = asyncio.create_task(restarted.resume_system())
+391 |         await reached(sink.cleaning)
+392 |         assert not recovery.done() and sink.never == []
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+393 |         sink.clean.set()
+394 |         reports = await recovery
+    |
+help: Break down assertion into multiple parts
+    |
+391 |         await reached(sink.cleaning)
+    -         assert not recovery.done() and sink.never == []
+392 +         assert not recovery.done()
+393 +         assert sink.never == []
+394 |         sink.clean.set()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_native_publication.py:395:9
+    |
+393 |         sink.clean.set()
+394 |         reports = await recovery
+395 |         assert len(reports) == 1 and reports[0].key == record.key
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+396 |         assert sink.never == [record.key]
+397 |         assert sink.journal.dispatch_state(record.key) == "NOT_SENT"
+    |
+help: Break down assertion into multiple parts
+    |
+394 |         reports = await recovery
+    -         assert len(reports) == 1 and reports[0].key == record.key
+395 +         assert len(reports) == 1
+396 +         assert reports[0].key == record.key
+397 |         assert sink.never == [record.key]
+    |
+
+unused-method-argument: Unused method argument: `record`
+   --> tests\unit\execution\test_async_native_publication.py:407:39
+    |
+406 |     class Partial(SystemSink):
+407 |         async def reserve_async(self, record: DispatchRecord, *, deadline_ns: int) -> None:
+    |                                       ^^^^^^
+408 |             raise AssertionError("incomplete SYSTEM owner cannot publish")
+    |
+
+unused-method-argument: Unused method argument: `deadline_ns`
+   --> tests\unit\execution\test_async_native_publication.py:407:66
+    |
+406 |     class Partial(SystemSink):
+407 |         async def reserve_async(self, record: DispatchRecord, *, deadline_ns: int) -> None:
+    |                                                                  ^^^^^^^^^^^
+408 |             raise AssertionError("incomplete SYSTEM owner cannot publish")
+    |
+
+typing-only-first-party-import: Move application import `trader_domain.exec_ids.DispatchKey` into a type-checking block
+  --> tests\unit\execution\test_async_slice_lifecycle.py:20:36
+   |
+18 | from trader.execution.engine import ExecJournal, ExecStatus
+19 | from trader.risk.slices import LedgerSlices
+20 | from trader_domain.exec_ids import DispatchKey
+   |                                    ^^^^^^^^^^^
+21 | from trader_domain.exec_journal import DispatchRecord
+22 | from trader_domain.risk_codes import RiskCode
+   |
+help: Move into type-checking block
+
+unused-method-argument: Unused method argument: `first`
+  --> tests\unit\execution\test_async_slice_lifecycle.py:38:20
+   |
+36 |         self.calls: list[tuple[str, DispatchKey | str, int | None]] = []
+37 |
+38 |     def open(self, first: DispatchRecord) -> RiskCode | None:
+   |                    ^^^^^
+39 |         raise AssertionError("async schedule must not use the sync open")
+   |
+
+unused-method-argument: Unused method argument: `record`
+  --> tests\unit\execution\test_async_slice_lifecycle.py:41:22
+   |
+39 |         raise AssertionError("async schedule must not use the sync open")
+40 |
+41 |     def commit(self, record: DispatchRecord) -> RiskCode | None:
+   |                      ^^^^^^
+42 |         raise AssertionError("async schedule must not use the sync commit")
+   |
+
+unused-method-argument: Unused method argument: `record`
+  --> tests\unit\execution\test_async_slice_lifecycle.py:44:23
+   |
+42 |         raise AssertionError("async schedule must not use the sync commit")
+43 |
+44 |     def release(self, record: DispatchRecord, filled: Decimal) -> RiskCode | None:
+   |                       ^^^^^^
+45 |         raise AssertionError("async schedule must not use the sync release")
+   |
+
+unused-method-argument: Unused method argument: `filled`
+  --> tests\unit\execution\test_async_slice_lifecycle.py:44:47
+   |
+42 |         raise AssertionError("async schedule must not use the sync commit")
+43 |
+44 |     def release(self, record: DispatchRecord, filled: Decimal) -> RiskCode | None:
+   |                                               ^^^^^^
+45 |         raise AssertionError("async schedule must not use the sync release")
+   |
+
+unused-method-argument: Unused method argument: `book`
+  --> tests\unit\execution\test_async_slice_lifecycle.py:47:19
+   |
+45 |         raise AssertionError("async schedule must not use the sync release")
+46 |
+47 |     def end(self, book: RiskBook, intent_id: str) -> RiskCode | None:
+   |                   ^^^^
+48 |         raise AssertionError("async schedule must not use the sync end")
+   |
+
+unused-method-argument: Unused method argument: `intent_id`
+  --> tests\unit\execution\test_async_slice_lifecycle.py:47:35
+   |
+45 |         raise AssertionError("async schedule must not use the sync release")
+46 |
+47 |     def end(self, book: RiskBook, intent_id: str) -> RiskCode | None:
+   |                                   ^^^^^^^^^
+48 |         raise AssertionError("async schedule must not use the sync end")
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_slice_lifecycle.py:114:9
+    |
+112 |         committing = asyncio.create_task(held.commit_async(rows[1], deadline_ns=234567))
+113 |         await reached(port.committing)
+114 |         assert stored.reserved == [] and not committing.done()
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+115 |         port.allow_commit.set()
+116 |         assert await committing is None
+    |
+help: Break down assertion into multiple parts
+    |
+113 |         await reached(port.committing)
+    -         assert stored.reserved == [] and not committing.done()
+114 +         assert stored.reserved == []
+115 +         assert not committing.done()
+116 |         port.allow_commit.set()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_slice_lifecycle.py:121:9
+    |
+119 |         too_large = replace(rows[2], quantity=approved.quantity + Decimal(1))
+120 |         assert await held.commit_async(too_large, deadline_ns=345678) is RiskCode.CALC_FAILURE
+121 |         assert len(port.calls) == count and repository.read(approved.book) == before
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+122 |         assert await held.release_async(rows[1], Decimal(0)) is None
+123 |         assert held.outstanding() == rows[0].quantity
+    |
+help: Break down assertion into multiple parts
+    |
+120 |         assert await held.commit_async(too_large, deadline_ns=345678) is RiskCode.CALC_FAILURE
+    -         assert len(port.calls) == count and repository.read(approved.book) == before
+121 +         assert len(port.calls) == count
+122 +         assert repository.read(approved.book) == before
+123 |         assert await held.release_async(rows[1], Decimal(0)) is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_slice_lifecycle.py:152:9
+    |
+150 |         task = asyncio.create_task(engine.submit(intent, deadline_ns=deadline))
+151 |         await reached(ledger.opened)
+152 |         assert current.submits() == [] and not task.done()
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+153 |         ledger.allow_open.set()
+154 |         await reached(ledger.ending)
+    |
+help: Break down assertion into multiple parts
+    |
+151 |         await reached(ledger.opened)
+    -         assert current.submits() == [] and not task.done()
+152 +         assert current.submits() == []
+153 +         assert not task.done()
+154 |         ledger.allow_open.set()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_async_slice_lifecycle.py:157:9
+    |
+155 |         assert not task.done()
+156 |         sent = tuple(current.submits())
+157 |         assert len(sent) > 1 and len(set(sent)) == len(sent)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+158 |         ledger.allow_end.set()
+159 |         report = await task
+    |
+help: Break down assertion into multiple parts
+    |
+156 |         sent = tuple(current.submits())
+    -         assert len(sent) > 1 and len(set(sent)) == len(sent)
+157 +         assert len(sent) > 1
+158 +         assert len(set(sent)) == len(sent)
+159 |         ledger.allow_end.set()
+    |
+
+unused-method-argument: Unused method argument: `first`
+   --> tests\unit\execution\test_async_slice_lifecycle.py:175:36
+    |
+174 |     class Partial(LedgerSlices):
+175 |         async def open_async(self, first: DispatchRecord, *, deadline_ns: int) -> RiskCode | None:
+    |                                    ^^^^^
+176 |             raise AssertionError("incomplete owner cannot open")
+    |
+
+unused-method-argument: Unused method argument: `deadline_ns`
+   --> tests\unit\execution\test_async_slice_lifecycle.py:175:62
+    |
+174 |     class Partial(LedgerSlices):
+175 |         async def open_async(self, first: DispatchRecord, *, deadline_ns: int) -> RiskCode | None:
+    |                                                              ^^^^^^^^^^^
+176 |             raise AssertionError("incomplete owner cannot open")
+    |
+
+Found 41 errors.
+[*] 22 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

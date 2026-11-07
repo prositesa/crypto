@@ -1,0 +1,20 @@
+{
+  "state": "CACHE_ONLY_BEFORE_EXACT_BRANCH_CLAIM_SOURCE",
+  "basis": "9a7b2bb29",
+  "path": "src\\trader\\sys\\service\\order_records.py",
+  "old_sha256": "d5fac3278417c6e1717918f889744095b909d15eba7be0a207aa51ad99f6201f",
+  "candidate_sha256": "b66b61ef188083d19589d4be8a560280c34f6e3448cf73ddd8092240a0b7e698",
+  "actual_consumer": "retained off-loop startup worker before paired startup_call; never Writer callback",
+  "original_full_owner_guard": "financial.bind_order_machine -> _verify_native_owner -> original Writer.call(require_full) completes without finite wait; unchanged",
+  "no_donated_owner_argument": true,
+  "old_core_writer_public_budget": "unchanged; no use from this constructor after candidate",
+  "no_general_nonblocking_claim": "store.intents uses original runtime lock; startup worker must quiesce before Store.close",
+  "required_controls": [
+    "held real Writer crosses500 without constructor bounded probe and completes after release",
+    "same actual native owner/Clock/FULL/face/context binding",
+    "foreign financial owner refusal",
+    "closed Store refusal",
+    "unbound runtime still refuses operation",
+    "current paired loan validates actual constructor owner after producer delivery"
+  ]
+}

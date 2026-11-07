@@ -1,0 +1,53 @@
+{
+ "label": "P5-ASYNC-91D-NEW14-AFFECTED22-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/execution/test_async_native_publication.py::test_tx1_and_tx2_are_awaited_on_final_record_before_one_real_handoff"
+ ],
+ "started_utc": "2026-11-07T10:17:16.485276+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 199760,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 36.0,
+   "tail": "{\"files\": 2478, \"directories\": 203, \"skipped\": 0}",
+   "files": 2478,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 78.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 35
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_async_native_publication.py::test_tx1_and_tx2_are_awaited_on_final_record_before_one_real_handoff",
+      "kind": "failed",
+      "fingerprint": "53dc0aaa742c9cb2c4f32ea8f51d2d788cb747fb2237de116a41ea287b9160ab",
+      "lines": [
+       "E       assert DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PER"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

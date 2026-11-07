@@ -1,0 +1,54 @@
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+index 6fba04e63..f90f3b7d2 100644
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -330,13 +330,17 @@ ARM64_SPOT_TESTS: Final = (
+ # --- time budgets (subprocess timeouts; no clock is read by this module) -------------------------
+ # A whole leg took 3093-3365 s on its own (gates P4-R11-B2/B3) and was killed at 3600 s when other
+ # slots were busy (P4-R11 run-0001, 2026-10-23). With the Phase 5 suite both legs reached 86 % at
+-# 7200 s beside another gate (PR20-foundation-90ab47820 run-0001, 2026-10-30), so the budget is 3 h.
+-PYTEST_TIMEOUT_S: Final = 10800
++# 7200 s beside another gate (PR20-foundation-90ab47820 run-0001, 2026-10-30): 3 h then.
++# With trains 5 and 6 both legs reached 87 % at 10800 s while still progressing (TRAIN5R3-4fcbadb36
++# run-0001; TRAIN6C-ffcb3e0c8, started on an idle machine, 87 % at 9960 s; 2026-11-07). The user set
++# every long budget to 6 h that day so gates stop being cut off as the suite grows: a whole leg, a
++# router ARM64 run and the wait for a free slot. Short steps (tools, builds, venv) keep theirs.
++PYTEST_TIMEOUT_S: Final = 21600
+ TOOLS_TIMEOUT_S: Final = 2400
+-ARM64_TIMEOUT_S: Final = 5400
++ARM64_TIMEOUT_S: Final = 21600
+ BUILD_TIMEOUT_S: Final = 5400
+ QUICK_TIMEOUT_S: Final = 120
+-SLOT_WAIT_S: Final = 7200
++SLOT_WAIT_S: Final = 21600
+ SLOT_POLL_S: Final = 10
+ NS_PER_S: Final = 1_000_000_000
+ 
+diff --git a/scripts/linux_uid_peer_fixture.py b/scripts/linux_uid_peer_fixture.py
+index be4ddcbcb..f9a263508 100644
+--- a/scripts/linux_uid_peer_fixture.py
++++ b/scripts/linux_uid_peer_fixture.py
+@@ -73,7 +73,9 @@ TEST_UID = 1000
+ MIN_BROKER_SECONDS = 30
+ STDIO_MAX_FD = 2
+ MAX_CHILD_SECONDS = 30
+-MAX_BROKER_SECONDS = 11100
++# The longest gate budget (linux_gate PYTEST_TIMEOUT_S / ARM64_TIMEOUT_S, 6 h since 2026-11-07) plus
++# the fixture grace, with the same 300 s margin the 3 h budget had (10800 + 300).
++MAX_BROKER_SECONDS = 21900
+ MAX_SEND_BYTES = 2 * (65536 + 4)
+ MAX_CONTROL_BYTES = 196608
+ _CONTROL_TIMEOUT_S = 5
+diff --git a/tests/unit/scaffold/test_linux_gate.py b/tests/unit/scaffold/test_linux_gate.py
+index a79aa08be..6a95d563e 100644
+--- a/tests/unit/scaffold/test_linux_gate.py
++++ b/tests/unit/scaffold/test_linux_gate.py
+@@ -189,7 +189,7 @@ def test_a_leg_gets_an_ext4_basetemp_volume_and_its_own_hypothesis_volume(leg: s
+         "/opt/venv/bin/python",
+         "-I",
+         "/src/scripts/linux_uid_peer_fixture.py",
+-        "--lifetime=10830",
++        "--lifetime=21630",  # PYTEST_TIMEOUT_S 21600 + FIXTURE_GRACE_S 30
+         "--",
+     )
+     original = spec.command[5:]

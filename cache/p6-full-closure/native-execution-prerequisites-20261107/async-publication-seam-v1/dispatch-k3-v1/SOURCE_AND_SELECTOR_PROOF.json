@@ -1,0 +1,32 @@
+{
+  "claim_head": "f1269ee1ec77c6096f0992de35e4c4cca9ddeac1",
+  "owned_paths": [
+    "src/trader/execution/dispatch.py",
+    "tests/unit/execution/test_async_dispatch_uncertainty.py"
+  ],
+  "dispatch_inverse": "Whole original module AST exact after removing only new protocol, optional keyword/default and postclaim uncertainty conditional.",
+  "actual_dispatch_h5_anchors_exact_once": [],
+  "selectors": [
+    {
+      "selector": "tests/unit/execution/test_async_dispatch_uncertainty.py::test_bad_current_uncertainty_after_actual_async_claim_holds_sent_without_post",
+      "literal_cases": 6
+    },
+    {
+      "selector": "tests/unit/execution/test_async_dispatch_uncertainty.py::test_valid_current_uncertainty_including_exact_bound_preserves_one_original_write",
+      "literal_cases": 3
+    },
+    {
+      "selector": "tests/unit/execution/test_async_dispatch_uncertainty.py::test_missing_optional_uncertainty_keeps_actual_async_claim_legacy_handoff",
+      "literal_cases": 1
+    }
+  ],
+  "new_literal_cases_unrun": 10,
+  "tests_input_contract": "Original context_rig ready/native_row/command/ObservedWrites/stored, actual DbJournal.claim_sent and record(key), ClassifiedOutcome.rule and typed ClassifiedWriteOutcome.reason_code; functional Writer wait unchanged.",
+  "pins": {
+    "src/trader/execution/dispatch.py": "234743023e34b9ed6459ec05de24f7e319c1e73dc0159f0611757652596e64da",
+    "tests/unit/execution/test_async_dispatch_uncertainty.py": "b7067cab15a50a52a2b70fbaf2197b8489a619b8cd96ee147522d8aba1b7cb18"
+  },
+  "statics": "Ruff/check/format and strict mypy2 PASS; initial static API-name refusals corrected before any native.",
+  "native_or_financial_authority": false,
+  "h5_in_suite_dispatch_H1_M03": "Original actual H1-M03 lost-claim anchor remains exact once; no RUN row targets dispatch and no catalogue edited."
+}

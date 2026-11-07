@@ -1,0 +1,320 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[False] _
+
+fault = False
+
+    @pytest.mark.parametrize("fault", [False, True])
+    def test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task(
+        *, fault: bool
+    ) -> None:
+        """Actual generic pass ordering; the DATA observer grants no native authority."""
+        venue, clock = world()
+        gate = ReadOnlyGate(venue)
+        captured: list[ReadSet] = []
+        retired: list[object] = []
+        failure = RuntimeError("DECLARED_CAPTURE_FAILURE")
+    
+        class CapturingBelief(Belief):
+            observed: ReconLocalState | None = None
+    
+            async def read_local_state(self) -> ReconLocalState:
+                self.observed = self.local_state()
+                return self.observed
+    
+            async def read_surviving_intents(self) -> tuple[()]:
+                return ()
+    
+            def capture_pass(
+                self,
+                observed_local: ReconLocalState,
+                judged_local: ReconLocalState,
+                read: ReadSet,
+                verdicts: ReconVerdicts,
+                targets: frozenset[InstrumentKey],
+            ) -> None:
+                assert observed_local is self.observed
+                assert targets == frozenset({BTC})
+                assert judged_local.previous_reads == tuple(captured)
+                assert (verdicts.book, verdicts.venue_id) == (read.book, read.venue_id)
+                positions = recon.position_receipts(read)
+                assert len(positions) == 1
+                actual_reader, actual_result, supplement = positions[0]
+                assert actual_reader is reader
+                packet = read.segment(reader.scope)
+                assert packet is not None
+                assert packet.positions is not None
+                assert actual_result is packet.positions.result
+                assert supplement is None
+                assert recon.fill_receipts(read) == ()
+                # Original history has not yet been changed by this current read.
+                assert recon._ordered_history(("FULL",), read.started_mono_ns) == tuple(captured)
+                captured.append(read)
+                if fault:
+                    raise failure
+    
+            def retire_pass(self) -> None:
+                assert recon._pass_task is asyncio.current_task()
+                retired.append(recon._pass_task)
+    
+        belief = CapturingBelief()
+        reader = BinanceReconReads(
+            VenueScope(book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M),
+            reader=gate,
+            clock=clock,
+            listing=LISTING,
+        )
+        recon = Recon(
+            book=RiskBook.LIVE,
+            venue_id=VenueId.BINANCE,
+            reads={ContractVenue.USD_M: reader},
+            clock=clock,
+            corrected=Corrected(clock),
+            local=belief,
+            async_local=belief,
+            keys=ReconKeys(),
+            boot_id="capture-pass-data",
+        )
+    
+        async def scenario() -> None:
+            if fault:
+                with pytest.raises(RuntimeError) as caught:
+                    await recon.full("CAPTURE_DATA", boot=True)
+                assert caught.value is failure
+                assert belief.adopted == []
+                assert len(captured) == 1
+                assert len(retired) == 1
+            else:
+                first = await recon.full("CAPTURE_DATA", boot=True)
+                assert first is not None
+                clock.advance_ns(1_000_000)
+                second = await recon.full("CAPTURE_DATA")
+                assert second is not None
+                assert captured == [first.read, second.read]
+                assert len(retired) == 2
+                assert belief.adopted == [first.verdicts, second.verdicts]
+            assert recon._pass_task is None
+            assert recon._position_receipt_read is None
+            assert recon._fill_receipt_read is None
+    
+>       asyncio.run(scenario())
+
+tests/unit/recon/test_recon_fakebinance.py:903: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/recon/test_recon_fakebinance.py:891: in scenario
+    first = await recon.full("CAPTURE_DATA", boot=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/recon/recon.py:1305: in full
+    return await self._run(PassKind.FULL, None, trigger, boot=boot, execute=execute)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/recon/recon.py:1339: in _run
+    result = await self._run_pass(kind, keys, trigger, boot=boot, execute=execute)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/recon/recon.py:1464: in _run_pass
+    self._pass_capture.capture_pass(local, state, read, verdicts, targets)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.recon.test_recon_fakebinance.test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task.<locals>.CapturingBelief object at 0x7b458f70f620>
+observed_local = ReconLocalState(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, orders=(), algos=(), trades=(), p...unresolved_since_mono_ns=None, live_authorized=False, quarantines=(), take_profit_requirements=(), intent_exposures=())
+judged_local = ReconLocalState(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, orders=(), algos=(), trades=(), p...unresolved_since_mono_ns=None, live_authorized=False, quarantines=(), take_profit_requirements=(), intent_exposures=())
+read = ReadSet(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, boot_id='capture-pass-data', started_mono...(one_way=None, single_asset_ok=None, trading_locked=None, unified_wallet=None, pnl_usd_symbols=None), permissions=None)
+verdicts = ReconVerdicts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, as_of_utc_ns=1790000000000000000, v...uthorization=False, actions=(), read_keys=(), order_updates=(), algo_updates=(), take_profits=(), exchange_fault=False)
+targets = frozenset({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')})
+
+    def capture_pass(
+        self,
+        observed_local: ReconLocalState,
+        judged_local: ReconLocalState,
+        read: ReadSet,
+        verdicts: ReconVerdicts,
+        targets: frozenset[InstrumentKey],
+    ) -> None:
+        assert observed_local is self.observed
+        assert targets == frozenset({BTC})
+        assert judged_local.previous_reads == tuple(captured)
+        assert (verdicts.book, verdicts.venue_id) == (read.book, read.venue_id)
+        positions = recon.position_receipts(read)
+        assert len(positions) == 1
+        actual_reader, actual_result, supplement = positions[0]
+        assert actual_reader is reader
+        packet = read.segment(reader.scope)
+        assert packet is not None
+        assert packet.positions is not None
+>       assert actual_result is packet.positions.result
+E       AssertionError: assert VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None) is VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None)
+E        +  where VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None) = CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, since_exchange_ms=None, cursor=None).result
+E        +    where CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, since_exchange_ms=None, cursor=None) = SegmentReads(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), orders=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, since_exchange_ms=None, cursor=None), algos=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, since_exchange_ms=None, cursor=None), positions=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, since_exchange_ms=None, cursor=None), fills=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='recon:combined-read', http_status=None, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, since_exchange_ms=1789913600000, cursor='1789913600000'), all_orders=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='code:-1100', http_status=400, exchange_code=-1100, retry_after_s=None), snapshot=None, native_code=None), complete=False, since_exchange_ms=1789913600000, cursor=None), balances=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='code:-1100', http_status=400, exchange_code=-1100, retry_after_s=None), snapshot=None, native_code=None), complete=False, since_exchange_ms=None, cursor=None), configs=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='code:-1100', http_status=400, exchange_code=-1100, retry_after_s=None), snapshot=None, native_code=None), complete=False, since_exchange_ms=None, cursor=None), income=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='code:-1100', http_status=400, exchange_code=-1100, retry_after_s=None), snapshot=None, native_code=None), complete=False, since_exchange_ms=1789913600000, cursor=None), all_algos=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='recon:combined-read', http_status=None, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, since_exchange_ms=1789913600000, cursor=None), force_orders=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='code:-1100', http_status=400, exchange_code=-1100, retry_after_s=None), snapshot=None, native_code=None), complete=False, since_exchange_ms=1789913600000, cursor=None), by_id=(), account_events=()).positions
+
+tests/unit/recon/test_recon_fakebinance.py:850: AssertionError
+_ test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[True] _
+
+fault = True
+
+    @pytest.mark.parametrize("fault", [False, True])
+    def test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task(
+        *, fault: bool
+    ) -> None:
+        """Actual generic pass ordering; the DATA observer grants no native authority."""
+        venue, clock = world()
+        gate = ReadOnlyGate(venue)
+        captured: list[ReadSet] = []
+        retired: list[object] = []
+        failure = RuntimeError("DECLARED_CAPTURE_FAILURE")
+    
+        class CapturingBelief(Belief):
+            observed: ReconLocalState | None = None
+    
+            async def read_local_state(self) -> ReconLocalState:
+                self.observed = self.local_state()
+                return self.observed
+    
+            async def read_surviving_intents(self) -> tuple[()]:
+                return ()
+    
+            def capture_pass(
+                self,
+                observed_local: ReconLocalState,
+                judged_local: ReconLocalState,
+                read: ReadSet,
+                verdicts: ReconVerdicts,
+                targets: frozenset[InstrumentKey],
+            ) -> None:
+                assert observed_local is self.observed
+                assert targets == frozenset({BTC})
+                assert judged_local.previous_reads == tuple(captured)
+                assert (verdicts.book, verdicts.venue_id) == (read.book, read.venue_id)
+                positions = recon.position_receipts(read)
+                assert len(positions) == 1
+                actual_reader, actual_result, supplement = positions[0]
+                assert actual_reader is reader
+                packet = read.segment(reader.scope)
+                assert packet is not None
+                assert packet.positions is not None
+                assert actual_result is packet.positions.result
+                assert supplement is None
+                assert recon.fill_receipts(read) == ()
+                # Original history has not yet been changed by this current read.
+                assert recon._ordered_history(("FULL",), read.started_mono_ns) == tuple(captured)
+                captured.append(read)
+                if fault:
+                    raise failure
+    
+            def retire_pass(self) -> None:
+                assert recon._pass_task is asyncio.current_task()
+                retired.append(recon._pass_task)
+    
+        belief = CapturingBelief()
+        reader = BinanceReconReads(
+            VenueScope(book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M),
+            reader=gate,
+            clock=clock,
+            listing=LISTING,
+        )
+        recon = Recon(
+            book=RiskBook.LIVE,
+            venue_id=VenueId.BINANCE,
+            reads={ContractVenue.USD_M: reader},
+            clock=clock,
+            corrected=Corrected(clock),
+            local=belief,
+            async_local=belief,
+            keys=ReconKeys(),
+            boot_id="capture-pass-data",
+        )
+    
+        async def scenario() -> None:
+            if fault:
+                with pytest.raises(RuntimeError) as caught:
+                    await recon.full("CAPTURE_DATA", boot=True)
+                assert caught.value is failure
+                assert belief.adopted == []
+                assert len(captured) == 1
+                assert len(retired) == 1
+            else:
+                first = await recon.full("CAPTURE_DATA", boot=True)
+                assert first is not None
+                clock.advance_ns(1_000_000)
+                second = await recon.full("CAPTURE_DATA")
+                assert second is not None
+                assert captured == [first.read, second.read]
+                assert len(retired) == 2
+                assert belief.adopted == [first.verdicts, second.verdicts]
+            assert recon._pass_task is None
+            assert recon._position_receipt_read is None
+            assert recon._fill_receipt_read is None
+    
+>       asyncio.run(scenario())
+
+tests/unit/recon/test_recon_fakebinance.py:903: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/recon/test_recon_fakebinance.py:885: in scenario
+    await recon.full("CAPTURE_DATA", boot=True)
+src/trader/recon/recon.py:1305: in full
+    return await self._run(PassKind.FULL, None, trigger, boot=boot, execute=execute)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/recon/recon.py:1339: in _run
+    result = await self._run_pass(kind, keys, trigger, boot=boot, execute=execute)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/recon/recon.py:1464: in _run_pass
+    self._pass_capture.capture_pass(local, state, read, verdicts, targets)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.recon.test_recon_fakebinance.test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task.<locals>.CapturingBelief object at 0x7b458f6001a0>
+observed_local = ReconLocalState(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, orders=(), algos=(), trades=(), p...unresolved_since_mono_ns=None, live_authorized=False, quarantines=(), take_profit_requirements=(), intent_exposures=())
+judged_local = ReconLocalState(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, orders=(), algos=(), trades=(), p...unresolved_since_mono_ns=None, live_authorized=False, quarantines=(), take_profit_requirements=(), intent_exposures=())
+read = ReadSet(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, boot_id='capture-pass-data', started_mono...(one_way=None, single_asset_ok=None, trading_locked=None, unified_wallet=None, pnl_usd_symbols=None), permissions=None)
+verdicts = ReconVerdicts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, as_of_utc_ns=1790000000000000000, v...uthorization=False, actions=(), read_keys=(), order_updates=(), algo_updates=(), take_profits=(), exchange_fault=False)
+targets = frozenset({InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')})
+
+    def capture_pass(
+        self,
+        observed_local: ReconLocalState,
+        judged_local: ReconLocalState,
+        read: ReadSet,
+        verdicts: ReconVerdicts,
+        targets: frozenset[InstrumentKey],
+    ) -> None:
+        assert observed_local is self.observed
+        assert targets == frozenset({BTC})
+        assert judged_local.previous_reads == tuple(captured)
+        assert (verdicts.book, verdicts.venue_id) == (read.book, read.venue_id)
+        positions = recon.position_receipts(read)
+        assert len(positions) == 1
+        actual_reader, actual_result, supplement = positions[0]
+        assert actual_reader is reader
+        packet = read.segment(reader.scope)
+        assert packet is not None
+        assert packet.positions is not None
+>       assert actual_result is packet.positions.result
+E       AssertionError: assert VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None) is VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None)
+E        +  where VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None) = CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, since_exchange_ms=None, cursor=None).result
+E        +    where CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, since_exchange_ms=None, cursor=None) = SegmentReads(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), orders=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, since_exchange_ms=None, cursor=None), algos=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, since_exchange_ms=None, cursor=None), positions=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, since_exchange_ms=None, cursor=None), fills=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='recon:combined-read', http_status=None, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, since_exchange_ms=1789913600000, cursor='1789913600000'), all_orders=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='code:-1100', http_status=400, exchange_code=-1100, retry_after_s=None), snapshot=None, native_code=None), complete=False, since_exchange_ms=1789913600000, cursor=None), balances=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='code:-1100', http_status=400, exchange_code=-1100, retry_after_s=None), snapshot=None, native_code=None), complete=False, since_exchange_ms=None, cursor=None), configs=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='code:-1100', http_status=400, exchange_code=-1100, retry_after_s=None), snapshot=None, native_code=None), complete=False, since_exchange_ms=None, cursor=None), income=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='code:-1100', http_status=400, exchange_code=-1100, retry_after_s=None), snapshot=None, native_code=None), complete=False, since_exchange_ms=1789913600000, cursor=None), all_algos=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='recon:combined-read', http_status=None, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, since_exchange_ms=1789913600000, cursor=None), force_orders=CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='code:-1100', http_status=400, exchange_code=-1100, retry_after_s=None), snapshot=None, native_code=None), complete=False, since_exchange_ms=1789913600000, cursor=None), by_id=(), account_events=()).positions
+
+tests/unit/recon/test_recon_fakebinance.py:850: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[False]
+FAILED tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[True]
+2 failed in 2.22s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-07T08:54:34.010482+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 114524, "steps": {"snapshot": {"exit": 0, "seconds": 31.4, "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}", "files": 2476, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 4.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[False]", "kind": "failed", "fingerprint": "d00baf9ea22496691f94574c9e63d3be0307a3fa710512b8fbecffa993cce356", "lines": ["E       AssertionError: assert VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None) is VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapsho", "E        +  where VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None) = CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcom", "E        +    where CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, si"]}, {"id": "tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[True]", "kind": "failed", "fingerprint": "d00baf9ea22496691f94574c9e63d3be0307a3fa710512b8fbecffa993cce356", "lines": ["E       AssertionError: assert VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None) is VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapsho", "E        +  where VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None) = CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcom", "E        +    where CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, si"]}], "skips": {}, "skip_ids": {}}}}}

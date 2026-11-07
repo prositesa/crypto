@@ -1,0 +1,27 @@
+{
+  "before_move_dependency": "b7d0f642b",
+  "native_prebaseline": "77e9 1305P19F retained; failed19+affected4 f472 strict23P; Rootbde49 CLOSED0",
+  "before_source_checks": "control-dependency-integration/CURRENT_INPUT_CHECKS.json:13 statics/32 contracts;222 anchors",
+  "durable_changed_original_nodes": [
+    "_step_states",
+    "prepare_step",
+    "root_base",
+    "encode_step"
+  ],
+  "all_other_original_durable_nodes_AST_exact": true,
+  "shared_original_math_inverse_AST_exact": true,
+  "LIVE_public_guards_error_order_exact": true,
+  "Memory_after_refusal_kernel_AST_exact": true,
+  "both_original_Memory_V3_refusals_preserved": true,
+  "postmove_anchors": 222,
+  "postmove_anchor_failures": [],
+  "native_executed": false,
+  "postmove_native_qualification": "OPEN",
+  "files": {
+    "src/trader/risk/durable_state.py": "f3c1fc147bee277d2a2120f4037e2939befef9396c5bb72875e0e333afcfa9aa",
+    "src/trader/risk/native_paper.py": "38fe0e4ce079450c5476ccadfe4336212263fc2e624892f0cda1ee5f8a7d21af",
+    "src/trader/risk/memory_store.py": "4cb8d7db63c62a6a79a134b8d017924e3c4ff744752ef63ff2dde0a4fd5e26eb",
+    "tests/unit/risk/test_paper_native_issuer.py": "bc861015feb1968af88b43ce2330faf17d54ad599dffde7eeb9954f973994bba"
+  },
+  "test_format_AST_exact": true
+}

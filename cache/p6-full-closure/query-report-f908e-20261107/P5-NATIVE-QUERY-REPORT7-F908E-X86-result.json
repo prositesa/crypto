@@ -1,0 +1,95 @@
+{
+  "head": "f908e4d58ce5f7afe0720894dab7a63775ea4bca",
+  "archive_sha256": "1f92d08086034196e4b919c55cb57936651283479a9813d49112b600bb898a02",
+  "file_count": 2476,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-NATIVE-QUERY-REPORT7-F908E-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/service/test_native_recon_adoption.py::test_native_report_preserves_query_time_and_restart_identity_without_adopting_data",
+    "tests/unit/recon/test_recon_fakebinance.py::test_async_report_port_owns_completion_before_adoption_and_retires_on_failure",
+    "tests/unit/recon/test_recon_fakebinance.py::test_a_live_full_run_is_reads_only_and_a_foreign_order_freezes_its_symbol",
+    "tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\query-report-f908e-20261107\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-NATIVE-QUERY-REPORT7-F908E-X86",
+    "--",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_report_preserves_query_time_and_restart_identity_without_adopting_data",
+    "tests/unit/recon/test_recon_fakebinance.py::test_async_report_port_owns_completion_before_adoption_and_retires_on_failure",
+    "tests/unit/recon/test_recon_fakebinance.py::test_a_live_full_run_is_reads_only_and_a_foreign_order_freezes_its_symbol",
+    "tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 60.52830950007774,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-NATIVE-QUERY-REPORT7-F908E-X86",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "failed: tests/unit/service/test_native_recon_adoption.py::test_native_report_preserves_query_time_and_restart_identity_without_adopting_data[none]"
+    ],
+    "started_utc": "2026-11-07T08:34:46.344130+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 197588,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 31.8,
+        "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}",
+        "files": 2476,
+        "directories": 203,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.0,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 18.6,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 6
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_native_recon_adoption.py::test_native_report_preserves_query_time_and_restart_identity_without_adopting_data[none]",
+              "kind": "failed",
+              "fingerprint": "387d983aeeacbcb5b923526273e4438a848cf51166a6c8cf7760cad0385ba57c",
+              "lines": [
+                "E           trader.store.audit_db.AuditIntegrityError: AUDIT_PREFIX_REFUSED"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "f27be1b5ef4be005e973b9a6b8368f7bbfa1c3206fe921b0b4a68b3f22d9ca2e"
+}

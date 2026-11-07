@@ -1,0 +1,70 @@
+{
+  "format": "independent-integrated-source-review.v1",
+  "reviewer": "/root/e11_integrated_review",
+  "status": "OPEN_ONE_SOURCE_FINDING",
+  "source_head": "91d17a5768ad3033c771d94dfdac354fb5924677",
+  "comparison": "88714d001..91d17a; reuse already reviewed 516f dependency rather than review it again",
+  "scope": [
+    "src/trader/execution/engine.py",
+    "src/trader/execution/tools.py",
+    "src/trader/execution/system.py",
+    "tests/unit/execution/test_async_native_publication.py",
+    "tests/unit/execution/test_async_slice_lifecycle.py",
+    "tests/hardening/h5/rows/exec.json"
+  ],
+  "input_proof_sha256": "21d01cc4a7c9f749dbcfb02b45cba15d705e3369ebbf484eea5e0e60d8d51a60",
+  "source_pins": {
+    "src/trader/execution/engine.py": "c9094fbb524d6bc98b5f8c22f36331806bc61c277a412f51bb6b1f1f6f1c9809",
+    "src/trader/execution/tools.py": "289bf460086d8e095d11ecede8d6c3384067f955211f1a05f2b720da51796c47",
+    "src/trader/execution/system.py": "06e76289289cbd3a98253a8b200abe9978b5758b93ad08295f25cf435f3c19d1",
+    "tests/unit/execution/test_async_native_publication.py": "ea8f0a86f7b4419346be4db89332b4f938fd2ac71e912ae1d7c14a398f542896",
+    "tests/unit/execution/test_async_slice_lifecycle.py": "b33ac11a82331c4034684fad8517de0bd0f180bb04cda1183460c51ad43dcf79",
+    "tests/hardening/h5/rows/exec.json": "62c03b0ad2234c761db1786d806ea4438f5e4bf37847dd98b3820371dc9f4911"
+  },
+  "findings": [
+    {
+      "id": "ASYNC-K3-POSTAWAIT-01",
+      "severity": "MEDIUM",
+      "classification": "Source-reachable current uncertainty check bypass after newly asynchronous publication; not a measured native failure or deployed exploit.",
+      "locations": [
+        "engine.py:751-763",
+        "engine.py:803-806",
+        "engine.py:941-949",
+        "engine.py:1325-1356",
+        "dispatch.py:285-302"
+      ],
+      "invariant": "Preserve the original strict current uncertainty predicate after the newly introduced publication suspension and before handoff; retain immutable stored bounds, original horizon and honest CREATED/SENT distinctions.",
+      "slice_path": "SliceReservation is a full AsyncSliceAdmission with async SliceLedger even when machine port is absent/synchronous. Public submit awaits open_async and later slice dispatch awaits commit_async. _handoff_committed conditions its uncertainty check solely on AsyncNativeOrderMachinePort, so these paths skip a fresh uncertainty sample. New test_public_engine_waits_for_slice_open_and_end_without_duplicate_send constructs this supported combination.",
+      "system_path": "_submit_system checks the original uncertainty predicate before reserve_async, awaits it, then directly calls _system_handoff. dispatch has monotonic cutoff checks but no uncertainty source.",
+      "claim_boundary": "Even full async machine checks uncertainty before dispatch awaits claim_sent_async. After actual claim completes dispatch checks monotonic time only. Preserve actual native receiver checks; a current Engine-side predicate should not be represented as checked after this await when it is not.",
+      "existing_coverage": "Current postpublication clock test exercises async machine TX1 only; it does not exercise async slice-only open/commit, SYSTEM reserve or async TX2 claim uncertainty drift.",
+      "suggested_coherent_controls": [
+        "Pause slice-only open/commit, change supplied current uncertainty beyond original captured bound while keeping monotonic deadline valid; require zero handoff and honest O2.",
+        "Pause SYSTEM reserve and change uncertainty; require original refusal predicate and truthful CREATED/O2 handling.",
+        "Pause native TX2 claim and change uncertainty; require zero handoff without falsely treating durable SENT as CREATED/no-claim."
+      ],
+      "implementation_boundary": "Use actual consumed Engine continuation or a closed dispatch pre-handoff hook with the existing owned uncertainty source. No renewed deadline, default, global reduction gate, new custody claim, or synchronous writer query after uncertain async claim. Keep short predicate work separate from retained physical I/O ownership."
+    }
+  ],
+  "reviewed_relations": [
+    "All-or-nothing async protocol families retain sync protocols; partial advertised capabilities refuse at actual constructor/bind points.",
+    "Primary commit receives actual admitted entry/final record/original deadline and returns None only through declared receiver contract; Engine does not double commit.",
+    "Dispatch preserves canonical reconstruction, token-first original claim, stored cutoff and postclaim monotonic checks. Canonical equality, not Python identity, is the established claim boundary.",
+    "Cancellation propagates; synthetic test owners retain shielded actual tasks and prove late CREATED without send. No proof that these synthetic owners establish production PAPER custody.",
+    "Recovery async finish occurs only after original scan succeeds and before end_recovery/settlement leave. Original scan failure does not invoke schedule finish.",
+    "Slice validation and release arithmetic remain original; extracted refusal helpers preserve original conditions, held rows and record membership. Async END is awaited on success/error; cleanup failure annotates/preserves original exception. Receiver physical retirement remains external contract.",
+    "SYSTEM reserve/never-sent preserve original None-on-confirmed-success semantics and actual original SystemSink CAS; pending/held claim returns UNKNOWN rather than on-loop writer query or fabricated no-send.",
+    "H5 only M5-04 and E14R-R12 differ from reviewed516f. Independent inverse proves M5-04 removes only both submitted guards; E14R-R12 removes only original not-sent release at its newly awaited call. Killers retained."
+  ],
+  "native_evidence": {
+    "reviewer_executed": false,
+    "parent_report": "Root reports first36 as 35PASS/1 fixture FAIL with guards/CID0, raw adcc00ea prefix. Full raw not independently judged here. Sole fixture Python identity expectation conflicts with unchanged dispatch canonical clone. Preserve failed result; no fresh36 or acceptance inferred."
+  },
+  "limits": [
+    "No Docker/tests/import execution by reviewer.",
+    "No source or HANDOFF edits.",
+    "Production native financial owner, actual retained worker, full factory, PAPER issuer, full gates and phase acceptance remain outside this source review.",
+    "ASYNC-K3 remains OPEN until coherent successor source/meaningful controls; other reviewed relations do not close that finding."
+  ],
+  "prep_proof_refusal": "Initial independent AST inverse removed all submitted guards across the module and overselected unrelated methods. Refused before evidence publication; corrected transformer restricts resume/_resume, then inverse exact. No product/test changes."
+}

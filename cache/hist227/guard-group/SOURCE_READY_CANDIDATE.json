@@ -1,0 +1,57 @@
+{
+  "base": "d0258f099",
+  "Guard_changed_methods": [
+    "__init__",
+    "pending",
+    "work_snapshot",
+    "_retain_fault",
+    "enqueue",
+    "run_due"
+  ],
+  "other_original_methods_AST_exact": true,
+  "source_pins": {
+    "src/trader/execution/guard.py": "361c899e8037c1cb95a433fbcf675af10e52386d8b796d1ce60db414197c9bca",
+    "src/trader/sys/service/guard_group.py": "78f55a889854e7726e25275f4de6ef23e6cab607bcdab8aa28bea568fe65d436",
+    "tests/unit/execution/test_guard_group.py": "f4b5d0e1d41dda74e405cde6d3cf58d194fa8b7d5bd8fc4b737a19e5b2241b6f"
+  },
+  "new_functions": [
+    "test_group_borrows_every_original_owner_and_structurally_fits_registry",
+    "test_one_real_protection_write_uses_original_desk_and_engine",
+    "test_direct_primitive_call_obeys_global_original_priority_and_own_result_shape",
+    "test_every_popped_child_and_future_job_is_visible_before_first_handler_await",
+    "test_overlapping_primitive_observer_preserves_duplicate_queue_occurrences",
+    "test_new_occurrence_while_batch_runs_is_executed_once_without_replaying_old_ones",
+    "test_cancelled_scheduler_waiter_does_not_cancel_or_retire_original_physical_work",
+    "test_cancelled_physical_batch_retains_every_uncompleted_original_occurrence",
+    "test_late_cancel_suppressed_by_original_handler_stays_visible_until_completion",
+    "test_original_fault_boundary_does_not_drop_other_child_or_clear_fault_debt",
+    "test_same_task_reentrant_primitive_refuses_without_deadlock_or_dropped_jobs",
+    "test_poll_keeps_identical_trade_ids_separate_by_original_scope",
+    "test_group_refuses_incomplete_foreign_or_rebound_owner_graph",
+    "test_changed_original_writer_refuses_group_and_direct_primitive_without_running",
+    "test_concurrent_group_and_primitive_never_pass_a_claimed_protect_with_lower_work",
+    "test_group_poll_cancellation_preserves_original_task_and_trade_debt",
+    "test_later_owner_clock_refusal_keeps_prior_popped_work_and_other_original_queue",
+    "test_late_new_occurrence_never_receives_a_completed_same_object_result",
+    "test_binding_refuses_an_existing_uncoordinated_task_without_partial_adoption",
+    "test_exhausted_duplicate_occurrences_retain_both_actual_fault_records"
+  ],
+  "new_cases": 27,
+  "affected_cases": 9,
+  "expected_native_cases": 36,
+  "selectors": [
+    "tests/unit/execution/test_guard_group.py",
+    "tests/unit/execution/test_guard_jobs.py::test_work_snapshot_retains_popped_batch_until_original_run_completes",
+    "tests/unit/execution/test_guard_jobs.py::test_work_snapshot_cancellation_keeps_current_and_unstarted_original_jobs",
+    "tests/unit/execution/test_guard_jobs.py::test_work_snapshot_late_original_completion_stays_active_until_task_retires",
+    "tests/unit/execution/test_guard_jobs.py::test_work_snapshot_original_fault_retry_and_exhaustion_remain_visible",
+    "tests/unit/execution/test_guard_jobs.py::test_repeated_poll_fault_retains_one_exact_work_without_losing_distinct_task",
+    "tests/unit/execution/test_guard_jobs.py::test_protective_modules_never_import_risk_or_the_engine_composition[guard.py]",
+    "tests/unit/execution/test_guard_jobs.py::test_no_bulk_cancel_dead_man_or_margin_add_path[guard.py]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E12R-G03]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-G03]"
+  ],
+  "static3": "Ruff_format_strictmypy_PASS",
+  "native": "UNRUN",
+  "phase_accepted": false
+}

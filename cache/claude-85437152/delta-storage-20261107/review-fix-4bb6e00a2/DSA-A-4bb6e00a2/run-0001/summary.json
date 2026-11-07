@@ -1,0 +1,40 @@
+{
+ "label": "DSA-A-4bb6e00a2",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-07T11:04:07.864588+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 184420,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.3,
+   "tail": "{\"files\": 2213, \"directories\": 202, \"skipped\": 0}",
+   "files": 2213,
+   "directories": 202,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 310.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1090
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

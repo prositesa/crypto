@@ -1,0 +1,98 @@
+{
+  "head": "8476f08b4cd730b1ad08fa0c5a35ba1c0e48ba75",
+  "archive_sha256": "886f4e396637b6f762481ee28f8d135904a33ca704d202a64c6a5ab20faf3886",
+  "file_count": 2479,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-ASYNC-847-K3-NEW15-AFFECTED12-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/execution/test_async_dispatch_uncertainty.py",
+    "tests/unit/execution/test_async_native_publication.py::test_clock_drift_during_native_claim_keeps_sent_without_handoff_or_o2",
+    "tests/unit/execution/test_async_native_publication.py::test_system_clock_drift_after_owned_wait_preserves_created_or_sent_truth",
+    "tests/unit/execution/test_async_slice_lifecycle.py::test_slice_only_clock_drift_after_publication_never_hands_off_that_slice",
+    "tests/unit/execution/test_async_native_publication.py::test_postpublication_cutoff_or_k3_change_never_sends_and_uses_o2",
+    "tests/unit/execution/test_engine.py::test_engine_commits_through_the_real_oms_and_native_publication_on_one_store",
+    "tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off",
+    "tests/unit/execution/test_engine.py::test_whole_chain_stores_the_face_frame_and_the_real_face_sends_it_once",
+    "tests/unit/execution/test_execution_tools.py::test_twap_sends_each_slice_once_and_protection_covers_after_each",
+    "tests/unit/execution/test_async_native_publication.py::test_real_protection_path_awaits_system_tx1_then_tx2_before_one_stop",
+    "tests/unit/execution/test_async_slice_lifecycle.py::test_public_engine_waits_for_slice_open_and_end_without_duplicate_send",
+    "tests/unit/execution/test_async_native_publication.py::test_tx1_and_tx2_are_awaited_on_final_record_before_one_real_handoff"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\async847-k3-27\\frozen-source\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-ASYNC-847-K3-NEW15-AFFECTED12-X86",
+    "--",
+    "tests/unit/execution/test_async_dispatch_uncertainty.py",
+    "tests/unit/execution/test_async_native_publication.py::test_clock_drift_during_native_claim_keeps_sent_without_handoff_or_o2",
+    "tests/unit/execution/test_async_native_publication.py::test_system_clock_drift_after_owned_wait_preserves_created_or_sent_truth",
+    "tests/unit/execution/test_async_slice_lifecycle.py::test_slice_only_clock_drift_after_publication_never_hands_off_that_slice",
+    "tests/unit/execution/test_async_native_publication.py::test_postpublication_cutoff_or_k3_change_never_sends_and_uses_o2",
+    "tests/unit/execution/test_engine.py::test_engine_commits_through_the_real_oms_and_native_publication_on_one_store",
+    "tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off",
+    "tests/unit/execution/test_engine.py::test_whole_chain_stores_the_face_frame_and_the_real_face_sends_it_once",
+    "tests/unit/execution/test_execution_tools.py::test_twap_sends_each_slice_once_and_protection_covers_after_each",
+    "tests/unit/execution/test_async_native_publication.py::test_real_protection_path_awaits_system_tx1_then_tx2_before_one_stop",
+    "tests/unit/execution/test_async_slice_lifecycle.py::test_public_engine_waits_for_slice_open_and_end_without_duplicate_send",
+    "tests/unit/execution/test_async_native_publication.py::test_tx1_and_tx2_are_awaited_on_final_record_before_one_real_handoff"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 89.9363325999584,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-ASYNC-847-K3-NEW15-AFFECTED12-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-07T11:06:08.479154+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 195368,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 41.1,
+        "tail": "{\"files\": 2479, \"directories\": 203, \"skipped\": 0}",
+        "files": 2479,
+        "directories": 203,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.8,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 37.6,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 27
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "eabf3fa6c986a61df726fe1fbff04708016d66ad464d1787ceba5fa8ab33554c"
+}

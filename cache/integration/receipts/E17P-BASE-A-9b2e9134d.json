@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_0a3f7f98-324-2",
+ "label": "E17P-BASE-A-9b2e9134d",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "E17P-BASE-A-9b2e9134d",
+  "--",
+  "tests/unit/paper/test_delta_storage.py"
+ ],
+ "before": {
+  "utc": "2026-11-07T09:05:22Z",
+  "head": "9b2e9134dce0fd1ff47894acda9e4066c22ca1f7",
+  "tree": "d359e0aab6878c021af87e5571fdf1f08c2bae21",
+  "status_porcelain": [],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "fd233dad9fff5eb7db5f5661d7ddd71480b1d9f7093ecfc02af46b3323c4733b"
+ },
+ "after": {
+  "utc": "2026-11-07T09:07:56Z",
+  "head": "9b2e9134dce0fd1ff47894acda9e4066c22ca1f7",
+  "tree": "d359e0aab6878c021af87e5571fdf1f08c2bae21",
+  "status_porcelain": [],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "fd233dad9fff5eb7db5f5661d7ddd71480b1d9f7093ecfc02af46b3323c4733b"
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/paper/test_delta_storage.py::test_work_per_call_stays_bounded_as_history_grows",
+  "RED E17P-BASE-A-9b2e9134d: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

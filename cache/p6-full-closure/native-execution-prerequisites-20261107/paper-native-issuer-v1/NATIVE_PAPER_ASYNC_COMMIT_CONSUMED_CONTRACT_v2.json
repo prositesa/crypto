@@ -1,0 +1,96 @@
+{
+  "status": "CONCRETE_CONSUMED_CONTRACT_PROPOSAL_NOT_IMPLEMENTED_API",
+  "source_head": "3f6d6db88616daf461fbca0ce1fd9951496c16b6",
+  "new_types": {
+    "trader.risk.native_paper.NativePaperPreparedEntry": "Issued only by exact native PAPER risk owner via separate RiskEngine PAPER prepare path; strong actual repository/root/Writer/Clock/Task/thread/lease and original sealed unit or retained receipt. Original LIVE PreparedEntry/DurableRiskRepository guards unchanged.",
+    "trader.sys.service.paper_runtime.NativePaperAdmission": "Same actual PAPER RiskEngine/intake/native repo and original PaperRepository.owner; no Memory owner alias.",
+    "trader.sys.service.paper_runtime.NativePaperAdmittedEntry": "Original admission properties plus actual async native publication; sync commit consumes only an exact one-use physical FULL receipt created for this same final record, never initiates a hidden worker or accepts a bool.",
+    "trader.sys.service.paper_runtime.NativePaperOrderRecords": "Actual one PaperWriter journal/machine owner; consumes final-plan observation on original Engine Task, builds original OrderRecord seed and stages one owned payload before async FULL commit. Implements original recovery/read/claim interfaces with exact scope; no Core table/NativeEntryPublication alias.",
+    "private _PaperEntryCommit": "Native callback result created AFTER FULL commit; actual source/Writer/generation/predecessor/successor/record/order/origin identities +nonce and original Task. Held/consumed internally once. Model/hash/flag alone is not receipt custody."
+  },
+  "actual_primary_sequence": [
+    "Original _stored performs K3/planner/request shaping and builds final original DispatchRecord. Original retain_dispatch observes exact spec/facts/request/record.",
+    "Original admit context follows planning; native PAPER prepare pins genuine current root and independently bound original approval/context/seals, same original Task/thread. Hash equality is used for canonical approval equivalence, not object identity donation.",
+    "Actual native machine commit_async(admitted, record, *, deadline_ns) validates same Engine/actor/plan producer and consumes exact final origin; all payload objects detached/canonically validated before worker enqueue.",
+    "Create/retain ONE actual owner.run Task on original PaperRepository.owner BEFORE await and shield observation. No new pool/Writer. Native callback revalidates source/current predecessor/lease/revocation/config/Clock and original deadline; one original FULL transaction appends risk/context/H1/cash +native dispatch/order/origin event.",
+    "Only AFTER with writer.transaction exits may same physical callback install committed native metadata and issue private _PaperEntryCommit. Failure after commit is UNKNOWN/held, not rollback.",
+    "Original Task collects same receipt; checks owner/root/current lifetime/deadline and consumes once via native admitted/machine commit. Returns None only for actual confirmed/current FULL result; then original dispatch may attempt actual TX2. No record rebuild, before-record precommit or boolean acknowledgement."
+  ],
+  "shared_engine_seam": {
+    "preferred": "Optional async native machine commit interface adjacent to original NativeOrderMachinePort; generic execution layer imports no service/risk type. Concrete PAPER receiver independently authenticates owner.",
+    "signature": "async commit_async(admitted: AdmittedEntry, record: DispatchRecord, *, deadline_ns: int) -> RiskCode | None",
+    "legacy": "Original ports without async method keep exact synchronous commit path. PAPER synchronous commit is an actual one-use receipt consumption guard after physical commit, not a stub/no-op publication.",
+    "after_await": "Re-check original K3/current actual source and same acceptance window before original dispatch. Never renew caller deadline/horizon. If late/unknown, no POST; original CREATED-only O2 only after genuine physical convergence.",
+    "refactor_condition": "Root may need extract existing post-TX1 TWAP tail. No algorithm copy or function move until actual H1-H5 prebaseline disposition, then exact inverse proof/affected current inputs."
+  },
+  "cancel_late_full": [
+    "Cancellation/timeouts never cancel/re-submit physical running callback or imply rollback. Exact job/result/Store/profile/source leases remain strongly retained.",
+    "Queued revoked callback performs no effect; running FULL may commit late. Owner records actual successor/CREATED debt but no dispatch capability leaves the cancelled/expired observer.",
+    "No same-key resend. Before convergence new admission is held; actual writer/replay identifies CREATED vs SENT. Only current native CREATED without TX2 may receive original O2 never-sent cleanup.",
+    "Prepared caller context may revoke promptly, but lease/receipt/job resources cannot be physically forgotten until callback and owned cleanup retire. Original caller exception/cancellation identity propagates; uncertainty survives GC/caller release."
+  ],
+  "tx2": "Use existing trader.execution.dispatch.AsyncDispatchClaim.claim_sent_async(record,deadline_ns). Native receiver persists actual SignData/SENT before True. Original dispatch alone creates token and sends once; a late SENT with no observed write remains UNKNOWN, never resend. No AsyncSettlement.handoff exists.",
+  "system": {
+    "actual": "_submit_system builds final original _system_record then synchronously system.reserve. _system_handoff currently dispatches without async claim_owner; never_sent is sync.",
+    "proposed": "Optional actual AsyncSystemLedger reserve_async(record,*,deadline_ns), never_sent_async(key,*,deadline_ns), plus existing AsyncDispatchClaim on SAME original bound system owner. Await reserve FULL after final record; pass actual async owner to original dispatch; await O2 only when real CREATED. Original SystemLedger fallback unchanged.",
+    "authority": "Original Guard/request/envelope/origin/reduce/protect checks unchanged. No entry approval borrowed; actual per-scope native owner and same PaperWriter required. Protection/reduction is not blocked by a blanket new-increase fence.",
+    "ownership": "Actual system Task retained before any await; independent pending/uncertain work kept. No new ThreadPool, fabricated receipt or synchronous off-loop facade."
+  },
+  "twap": {
+    "actual_nodes": [
+      "engine._commit calls reservation.open synchronously",
+      "engine._dispatch_slice calls reservation.commit synchronously",
+      "engine._schedule ends reservation synchronously including cancellation",
+      "tools.TwapRunner._released calls reservation.release synchronously inside _settle",
+      "tools.TwapRunner.restart uses sync admission.release/end_open; native machine restart currently avoids legacy global restart"
+    ],
+    "required": "Engine-only change is insufficient. Add optional async open/commit/release/end to actual SliceReservation/SliceLedger and await inside actual TwapRunner settlement; reuse original quantity/order/share/stop/recheck/H1 math. Original sync paths preserved. Each later slice stages its actual final plan origin and exact record before native async TX1.",
+    "restart": "Owned PAPER runtime uses original scoped CREATED-only recovery, preserves SENT/unknown, then original END semantics release unsent remainder only. Never reslice/re-send. Native async END/release must be physically retained even if caller cancelled.",
+    "deadline": "Open/commit use the SAME original caller per-slice deadline, capped by send_window(actual final record, actual captured AcceptanceBounds)[0]; never now+renewal. Release/END use no send deadline: actual native owner captures Settings/Clock/registered EXEC_REPORT_WAIT_MS (not a copied default), creates ONE distinct no-send cleanup observation deadline before first enqueue and retains it across observers. This never renews handoff authority. Physical owner drain has no inner timeout as original quiesce/reap. No real captured key/owner means no native cleanup port composition.",
+    "extra_scope": "Root disjoint execution/engine.py and execution/tools.py +their exact whole tests required; I will not edit shared files. No configured TWAP disable/always-refusing stand-in is completion.",
+    "exact_async_slice_admission_signatures": [
+      "async open_async(*, deadline_ns: int) -> RiskCode | None",
+      "async commit_async(record: DispatchRecord, *, deadline_ns: int) -> RiskCode | None",
+      "async release_async(record: DispatchRecord, filled: Decimal) -> RiskCode | None",
+      "async end_async() -> RiskCode | None"
+    ],
+    "exact_async_slice_ledger_signatures": [
+      "async open_async(first: DispatchRecord, *, deadline_ns: int) -> RiskCode | None",
+      "async commit_async(record: DispatchRecord, *, deadline_ns: int) -> RiskCode | None",
+      "async release_async(record: DispatchRecord, filled: Decimal) -> RiskCode | None",
+      "async end_async(book: RiskBook, intent_id: str) -> RiskCode | None"
+    ],
+    "every_primary_origin": "Every newly created PRIMARY, including every later TWAP slice, stages its OWN actual final producer observation/origin before actual TX1; no reuse of slice0 facts or reconstructed current mark. Original total reservation/order/share math remains original.",
+    "cancellation": "Create/retain actual cleanup Task/command before await. Shield physical work; report timeout/cancel retains debt. END runs once using original H1 semantics and cannot release SENT/unknown shares; caller original exception remains primary and cleanup failure is separately retained/observed. No second END or renewed observer deadline on repeat call."
+  },
+  "open_producers": [
+    "Native PAPER issuer/prepared/actual same-FULL persistence still under authorship.",
+    "Explicit18-field payload amendment requires Root approval before source; original14-field WIP insufficient for full order/evidence/plan custody.",
+    "Bounded STEP shared kernel conditional on actual pre-move H1-H5; no full ROOT per event.",
+    "Actual policy/config/financial initial inputs and Claude public hooks remain genuine prerequisites; no funds/defaults/FX/current-asof fabrication.",
+    "PAPER-specific plans must retain original actual same-result/spec/facts/profile/envelope; cannot claim LIVE NativeMarketPlans is a PAPER producer."
+  ],
+  "native_executed": false,
+  "source_pins": {
+    "src/trader/execution/engine.py": "6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e",
+    "src/trader/execution/tools.py": "9f7282afc81f12b32ed40ced6a4bea6c7f51b20b97d7825c4b8144be6b9261fc",
+    "src/trader/execution/system.py": "1ef6069b8e4ddf124aa4bab6d2b873d1060cb2b4dc250b9151ea846307b115ab",
+    "src/trader/execution/dispatch.py": "0b92f9d1b135fcc22a12a71273f402c4640b213d3605390d97e3315d830f39f6",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+    "src/trader/store/migrations/0002_paper.sql": "25621d8fc930c380a91d9cd6e6805473701b2d233f060a7ac29fb3ffaddf922d",
+    "src/trader/sys/service/order_records.py": "d5fac3278417c6e1717918f889744095b909d15eba7be0a207aa51ad99f6201f",
+    "src/trader/sys/service/entry_admission.py": "5febabc29362f8662079c1ce051d7813d0790a152038a94aaf6781a0018c4bab",
+    "src/trader/risk/prepared.py": "9ea14f73b0f3f825a40faed9127e858a9f5be4bbd8918fa48a733678529e33c2",
+    "src/trader/store/repos/paper.py": "3d896be07284159424a302e095a43c02c7301c5189c23563fb6bf4760f3163e0",
+    "src/trader/store/repos/paper_risk.py": "f0e206554968c52a681bfba12959e01786ac56c0947e0b42db915e1266b8ad67"
+  },
+  "revision": 2,
+  "payload_amendment": "NATIVE_PAPER_PUBLICATION_V2_PAYLOAD_AMENDMENT_v2.json",
+  "worker_task_custody": [
+    "Actual original caller Task/thread validates Prepared/Admitted and original sealed approval/record/source before enqueue.",
+    "Private immutable _PaperCommitCommand carries detached canonical payload and actual prepared/source/owner references; owner registers exact command+nonce before worker can run. This is not caller DTO/Boolean permission.",
+    "Actual Writer callback verifies retained command identity/lease metadata plus real same-owner/current root/FULL/file/Clock/deadline; it does NOT fake asyncio.current_task on the worker or disable caller checks.",
+    "Release all publication/native locks before awaiting Writer; logical admission lock may remain held only because callback does not need that lock.",
+    "Post-FULL private receipt carries exact persisted coordinates and is consumed on original caller Task only; cancellation/late completion cannot mint a dispatch token."
+  ]
+}

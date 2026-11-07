@@ -1,0 +1,40 @@
+{
+ "label": "P5-GUARD-GROUP-ECFC-REMEDY7-X86",
+ "head": "ecfc2912c402a3acbb6784ff1114e5542ed163ef",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-07T10:31:35.874294+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 140952,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 44.5,
+   "tail": "{\"files\": 2478, \"directories\": 203, \"skipped\": 0}",
+   "files": 2478,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 6.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 7
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

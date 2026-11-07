@@ -1,0 +1,106 @@
+{
+ "label": "P5-NATIVE-CAPTURE-PASS5-FA1E1-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[False]",
+  "failed: tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[True]"
+ ],
+ "started_utc": "2026-11-07T08:50:09.894463+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 199636,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 35.8,
+   "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}",
+   "files": 2476,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 14.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[False]",
+      "kind": "failed",
+      "fingerprint": "1df8a51889fd6926ea7971e96de270dc22ec23fe7102f8589d6c91bcdf30d6f3",
+      "lines": [
+       "E       AssertionError: assert ((<trader.adapters.binance.recon_reads.BinanceReconReads object at 0x?>, VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), None),) == ()",
+       "E",
+       "E         Left contains one more item: (<trader.adapters.binance.recon_reads.BinanceReconReads object at 0x?>, VenueResult(outcome=ClassifiedOutco...TED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), None)",
+       "E",
+       "E         Full diff:",
+       "E         - ()",
+       "E         + (",
+       "E         +     (",
+       "E         +         <trader.adapters.binance.recon_reads.BinanceReconReads object at 0x?>,",
+       "E         +         VenueResult(",
+       "E         +             outcome=ClassifiedOutcome(",
+       "E         +                         outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>,",
+       "E         +                         rule='http:200',",
+       "E         +                         http_status=200,",
+       "E         +                         exchange_code=None,",
+       "E         +                         retry_after_s=None,",
+       "E         +                     ),",
+       "E         +             snapshot=(),",
+       "E         +             native_code=None,",
+       "E         +         ),",
+       "E         +         None,",
+       "E         +     ),",
+       "E         + )"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[True]",
+      "kind": "failed",
+      "fingerprint": "1df8a51889fd6926ea7971e96de270dc22ec23fe7102f8589d6c91bcdf30d6f3",
+      "lines": [
+       "E       AssertionError: assert ((<trader.adapters.binance.recon_reads.BinanceReconReads object at 0x?>, VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), None),) == ()",
+       "E",
+       "E         Left contains one more item: (<trader.adapters.binance.recon_reads.BinanceReconReads object at 0x?>, VenueResult(outcome=ClassifiedOutco...TED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), None)",
+       "E",
+       "E         Full diff:",
+       "E         - ()",
+       "E         + (",
+       "E         +     (",
+       "E         +         <trader.adapters.binance.recon_reads.BinanceReconReads object at 0x?>,",
+       "E         +         VenueResult(",
+       "E         +             outcome=ClassifiedOutcome(",
+       "E         +                         outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>,",
+       "E         +                         rule='http:200',",
+       "E         +                         http_status=200,",
+       "E         +                         exchange_code=None,",
+       "E         +                         retry_after_s=None,",
+       "E         +                     ),",
+       "E         +             snapshot=(),",
+       "E         +             native_code=None,",
+       "E         +         ),",
+       "E         +         None,",
+       "E         +     ),",
+       "E         + )"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

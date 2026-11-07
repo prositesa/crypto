@@ -1,0 +1,16 @@
+{
+  "old_named_tests_exact": [
+    "test_default_factory_calls_actual_owner_and_keeps_missing_inputs_unavailable",
+    "test_revoked_default_owner_cannot_create_late_execution_inputs",
+    "test_service_pending_observation_retains_same_startup_on_cancel_until_release",
+    "VaultStateData",
+    "test_actual_preflight_cancellation_reuses_same_completed_store_open"
+  ],
+  "new_cases": 1,
+  "native_executed": false,
+  "timeout_exception": "500ms is deterministic finite-probe subject; actual functional Writer hold uses FUNCTIONAL_JOURNAL_WAIT_MS",
+  "pins": {
+    "src/trader/sys/service/execution_bootstrap.py": "f2972ff22c203490242164cf11453e6ab7c2e136cca9f076f4253866acb37690",
+    "tests/unit/service/test_production_execution_inputs.py": "3ddd0bc0040bb32226a99f8c54af0a7257f789f9b2a788f22dfbb4902cd828e1"
+  }
+}

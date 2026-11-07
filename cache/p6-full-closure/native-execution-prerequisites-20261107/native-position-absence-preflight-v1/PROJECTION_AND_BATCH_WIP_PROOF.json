@@ -1,0 +1,27 @@
+{
+  "status": "SOURCE_WIP_NOT_READY",
+  "files": {
+    "src/trader/sys/service/recon_runtime.py": "c6c968f5c7eced54baf44def86f07a35256ec615c673bd7d47efdd22888c3308",
+    "src/trader/store/repos/risk_publication.py": "fa1bc38fdc8e9c2f4920e88f15089a105978bd1df209f841ba06f12e82975f83",
+    "tests/unit/service/test_native_recon_adoption.py": "6b6465b90b3a4ae30df70bf19c37e56170dcf6b9df59e688deb447c4163bfae3"
+  },
+  "statics": "Ruff/format/strict mypy3 PASS",
+  "old_risk_methods_except_complete_reconciliation_pending_exact": true,
+  "all_old_test_nodes_exact": true,
+  "source_selectors": [
+    "tests/unit/service/test_native_recon_adoption.py::test_native_pass_retains_account_predecessor_before_remote_read_awaits",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_async_observation_leaves_service_loop_live_while_writer_is_held",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_pass_capture_refuses_local_and_read_data_without_actual_owned_observation",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_source_refuses_replaced_projection_preparation_before_callback",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_projection_capture_refuses_missing_actual_projection_without_conversion"
+  ],
+  "source_cases": 6,
+  "native": "UNRUN",
+  "financial_batch_native": "UNRUN; no original native RED invented",
+  "limits": [
+    "Strong once-only native projection conversion is retained DATA, not commit/account authority",
+    "Actual full publisher and physical successful/current completion required before retained_facts/account.update",
+    "Financial companion preserves original per-step math/canonical-parent/ledger-only checks, validates physical final ledger once; original _lifecycle_pending exact",
+    "E11 genuine QUERY OMS producer remains separate claimed prerequisite"
+  ]
+}

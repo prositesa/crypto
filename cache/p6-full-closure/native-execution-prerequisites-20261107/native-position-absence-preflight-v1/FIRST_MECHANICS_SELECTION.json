@@ -1,0 +1,15 @@
+{
+  "selectors": [
+    "tests/unit/execution/test_ownership_supplier.py::test_position_absence_codec_distinguishes_projection_from_exchange_observation",
+    "tests/unit/execution/test_ownership_supplier.py::test_position_absence_codec_refuses_donated_exchange_or_foreign_facts",
+    "tests/unit/execution/test_ownership_supplier.py::test_position_absence_native_sql_pair_is_closed_data_not_adoption",
+    "tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat",
+    "tests/unit/execution/test_ownership_supplier.py::test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary",
+    "tests/unit/execution/test_ownership_supplier.py::test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement",
+    "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do",
+    "tests/unit/execution/test_ownership_supplier.py::test_ownership_history_projects_only_audit_rows_after_its_verified_head"
+  ],
+  "literal_cases": 23,
+  "new_cases": 13,
+  "basis": "position materialization/history validation and absence DATA mechanics; no Source authority"
+}

@@ -1,0 +1,16 @@
+{
+  "base": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-query-fill-reception-v1\\run_first6.py",
+  "base_sha256": "b247ba3c0a4e4226f500eaee14a430ab0a7035598641f45f20cb985641155055",
+  "new_sha256": "df38afc8628bbda883984a0e8f91167e5d4e40c8983dc247e7de014b44aaa816",
+  "selectors": [
+    "tests/unit/service/test_native_recon_adoption.py::test_native_report_preserves_query_time_and_restart_identity_without_adopting_data",
+    "tests/unit/recon/test_recon_fakebinance.py::test_async_report_port_owns_completion_before_adoption_and_retires_on_failure",
+    "tests/unit/recon/test_recon_fakebinance.py::test_a_live_full_run_is_reads_only_and_a_foreign_order_freezes_its_symbol",
+    "tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration"
+  ],
+  "literal_cases": 7,
+  "changes": "source/paths/label/selectors/count/limits only; original native helper and all strict guards retained",
+  "pre_dependency_wrapper_sha256": "d5b7dff0f24549f3cf92b36ed1449742422f1873755ea6f256c5e2c985750416",
+  "current_head": "f908e4d58",
+  "dependency": "exact qualified E11 three-path six-hour patch; no test selection or count change"
+}

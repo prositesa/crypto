@@ -1,0 +1,19 @@
+{
+  "status": "CLAIM_BEFORE_STAGED_CONSUMER_SOURCE",
+  "owner": "UID uid_peer_causal_repair win-naji",
+  "root_contract": "6a517 consumed factory + Root current explicit staged-consumer assignment",
+  "branch": "codex/p5-live-runtime-inputs",
+  "base_head": "90e048aa999e61818fc2269681e9accf257ea5b2",
+  "paths": {
+    "src/trader/sys/service/runtime_inputs.py": "47d8cd03b0b7cdc97b5f64ba8ae9840d71eaf8a9c4ec01895ef871c04a59e465",
+    "src/trader/sys/service/execution_bootstrap.py": "48a8c0d983c39112327b38cd030f22520b28d7a2fafaafb9329b96848d263893",
+    "tests/unit/service/test_runtime_inputs.py": "dd67310b3e2aaee61cf5142598553ad5e3eb01353c57feb3d9ce282e542c68da",
+    "tests/unit/service/test_production_execution_inputs.py": "7e371b8f377e162556ccce2d5d1c86be8dd2e35ad0f70586ded9d9c3eebcc993"
+  },
+  "source_edit_condition": "No new consumer code until actual staged producer1b source review/checks/delta qualification is delivered. No speculative API use.",
+  "producer_signatures": {
+    "SIGNATURES.md": "2ca1e8da08017c754737691636d77669674662bf346a2b571036e0d372bd7667",
+    "SIGNATURES-MV21-STAGED.md": "2dee8c9330a908ef25b98a7d7a2cfae34c775b727c788c3c133a387bc33eeb15"
+  },
+  "preserved": "Paper PR149 clean3f6d6db88; native Admin15 four paths unchanged; no STEP move/native dispatch."
+}

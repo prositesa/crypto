@@ -1,0 +1,1191 @@
+diff --git a/src/trader/execution/guard.py b/src/trader/execution/guard.py
+index b1ef6558e..084fd58c5 100644
+--- a/src/trader/execution/guard.py
++++ b/src/trader/execution/guard.py
+@@ -21,6 +21,7 @@ dead-man switch (deadman.* stays inert). COIN-M protection is polled every
+ recon.poll_s.coinm_algo. Every write is the ExecEngine's (ExecEngine.submit_system).
+ """
+ 
++# ruff: noqa: SLF001 -- Shared executor preserves the original Guard's private work ownership.
+ import asyncio
+ from dataclasses import dataclass, field, replace
+ from decimal import Decimal
+@@ -167,7 +168,14 @@ class GuardWorkSnapshot:
+ 
+ @dataclass(slots=True)
+ class _Queue:
+-    jobs: list[GuardJob] = field(default_factory=list)
++    jobs: list["_Occurrence"] = field(default_factory=list)
++
++
++@dataclass(frozen=True, slots=True, eq=False)
++class _Occurrence:
++    """One original queue entry, including repeated references to the same job."""
++
++    job: GuardJob
+ 
+ 
+ class Guard:
+@@ -195,10 +203,11 @@ class Guard:
+         self._keys = keys
+         self._outage = outage_policy
+         self._queue = _Queue()
++        self._batch_coordinator: GuardBatchCoordinator | None = None
+         self._active_work: list[GuardWork] = []
+         self._uncertain_work: list[GuardWork] = []
+         # Values retain every key's actual objects: Python identity cannot be reused.
+-        self._faulted_work: dict[tuple[int, tuple[int, ...], tuple[str, ...]], GuardWork] = {}
++        self._faulted_work: dict[tuple[object, ...], GuardWork] = {}
+         self._polled: dict[str, int] = {}
+         self._entry_attempts: dict[str, int] = {}
+         self.incidents: list[str] = []
+@@ -208,25 +217,27 @@ class Guard:
+         return self._desk
+ 
+     def pending(self) -> tuple[GuardJob, ...]:
+-        return tuple(self._queue.jobs)
++        return tuple(entry.job for entry in self._queue.jobs)
+ 
+     def work_snapshot(self) -> GuardWorkSnapshot:
+         return GuardWorkSnapshot(
+             self,
+-            tuple(self._queue.jobs),
++            self.pending(),
+             tuple(self._active_work),
+             tuple(self._uncertain_work),
+             tuple(self._faulted_work.values()),
+         )
+ 
+-    def _retain_fault(self, work: GuardWork) -> None:
+-        key = id(work.task), tuple(id(job) for job in work.jobs), work.trades
++    def _retain_fault(self, work: GuardWork, *, occurrence: _Occurrence | None = None) -> None:
++        # Poll/default identity dedup is unchanged. A popped queue occurrence is
++        # retained itself, so distinct enqueues cannot collapse or reuse its id.
++        key = id(work.task), tuple(id(job) for job in work.jobs), work.trades, occurrence
+         self._faulted_work.setdefault(key, work)
+ 
+     def enqueue(self, job: GuardJob) -> None:
+         if type(job) is not GuardJob:
+             raise ProtectionError("GUARD_JOB_REFUSED")
+-        self._queue.jobs.append(job)
++        self._queue.jobs.append(_Occurrence(job))
+ 
+     def kill_command(
+         self, event: KillSwitchEngaged, entries: tuple[EntryTarget, ...]
+@@ -283,39 +294,10 @@ class Guard:
+         Each job runs in its own fault boundary: a job that raises is recorded as an incident
+         and kept (run again later, at most MAX_JOB_FAULTS times); every other due job still
+         runs, so one trade's fault never stops another trade's protection."""
+-        now = self._now()
+-        due = sorted(
+-            (job for job in self._queue.jobs if job.due_mono_ns <= now),
+-            key=lambda job: (_PRIORITY[job.kind], job.due_mono_ns),
+-        )
+-        self._queue.jobs = [job for job in self._queue.jobs if job.due_mono_ns > now]
+-        results: list[GuardResult] = []
+-        remaining = tuple(due)
+-        work = GuardWork(asyncio.current_task(), remaining)
+-        self._active_work.append(work)
+-        try:
+-            for job in due:
+-                try:
+-                    results.append(await self._run(job))
+-                except Exception as error:  # noqa: BLE001 - one job's fault never drops the others
+-                    code = f"GUARD_JOB_FAULT:{job.kind.value}:{type(error).__name__}"
+-                    self.incidents.append(code)
+-                    if job.faults + 1 < MAX_JOB_FAULTS:
+-                        self.enqueue(replace(job, due_mono_ns=self._later(), faults=job.faults + 1))
+-                    else:
+-                        self.incidents.append(f"GUARD_JOB_DROPPED:{job.kind.value}")
+-                        self._retain_fault(GuardWork(work.task, (job,)))
+-                    results.append(GuardResult(job, error=code))
+-                remaining = remaining[1:]
+-                replacement = GuardWork(work.task, remaining)
+-                self._active_work[self._active_work.index(work)] = replacement
+-                work = replacement
+-        finally:
+-            self._active_work.remove(work)
+-            if remaining:
+-                # BaseException propagates unchanged. No popped job silently disappears.
+-                self._uncertain_work.append(GuardWork(work.task, remaining))
+-        return tuple(results)
++        coordinator = self._batch_coordinator
++        if coordinator is not None:
++            return tuple(result for owner, result in await coordinator.run_due() if owner is self)
++        return tuple(row.result for row in await _execute_due((self,)))
+ 
+     async def _run(self, job: GuardJob) -> GuardResult:  # noqa: PLR0911 - one branch per kind
+         desk = self._desk
+@@ -423,9 +405,186 @@ class Guard:
+         return tuple(polled)
+ 
+ 
++@dataclass(slots=True)
++class _DueBatch:
++    owner: Guard
++    remaining: tuple[_Occurrence, ...]
++    work: GuardWork
++
++
++@dataclass(frozen=True, slots=True)
++class _Completed:
++    owner: Guard
++    occurrence: _Occurrence
++    result: GuardResult
++
++
++@dataclass(slots=True, eq=False)
++class _BatchObserver:
++    """Actual overlapping call metadata, not a runnable queue or permission."""
++
++    targets: tuple[_Occurrence, ...]
++    results: list[_Completed] = field(default_factory=list)
++
++
++async def _execute_due(
++    guards: tuple[Guard, ...], coordinator: "GuardBatchCoordinator | None" = None
++) -> tuple[_Completed, ...]:
++    batches: list[_DueBatch] = []
++    results: list[_Completed] = []
++    try:
++        # All original popped work is visible on its owner before the first await.
++        for owner in guards:
++            now = owner._now()
++            due = tuple(
++                sorted(
++                    (entry for entry in owner._queue.jobs if entry.job.due_mono_ns <= now),
++                    key=lambda entry: (_PRIORITY[entry.job.kind], entry.job.due_mono_ns),
++                )
++            )
++            owner._queue.jobs = [
++                entry for entry in owner._queue.jobs if entry.job.due_mono_ns > now
++            ]
++            if not due:
++                continue
++            work = GuardWork(asyncio.current_task(), tuple(entry.job for entry in due))
++            owner._active_work.append(work)
++            batches.append(_DueBatch(owner, due, work))
++        if coordinator is not None:
++            coordinator._inflight = tuple(
++                (batch.owner, entry) for batch in batches for entry in batch.remaining
++            )
++        # This temporary view orders the original queue occurrences; it owns no queue.
++        ordered = sorted(
++            ((batch, entry) for batch in batches for entry in batch.remaining),
++            key=lambda item: (_PRIORITY[item[1].job.kind], item[1].job.due_mono_ns),
++        )
++        for batch, entry in ordered:
++            owner, job, work = batch.owner, entry.job, batch.work
++            try:
++                result = await owner._run(job)
++            except Exception as error:  # noqa: BLE001 - Original per-job fault boundary.
++                code = f"GUARD_JOB_FAULT:{job.kind.value}:{type(error).__name__}"
++                owner.incidents.append(code)
++                if job.faults + 1 < MAX_JOB_FAULTS:
++                    owner.enqueue(replace(job, due_mono_ns=owner._later(), faults=job.faults + 1))
++                else:
++                    owner.incidents.append(f"GUARD_JOB_DROPPED:{job.kind.value}")
++                    owner._retain_fault(GuardWork(work.task, (job,)), occurrence=entry)
++                result = GuardResult(job, error=code)
++            results.append(_Completed(owner, entry, result))
++            occurrence_at = batch.remaining.index(entry)
++            batch.remaining = batch.remaining[:occurrence_at] + batch.remaining[occurrence_at + 1 :]
++            replacement = GuardWork(work.task, tuple(item.job for item in batch.remaining))
++            owner._active_work[owner._active_work.index(work)] = replacement
++            batch.work = replacement
++            if coordinator is not None:
++                coordinator._inflight = tuple(
++                    (remaining.owner, item) for remaining in batches for item in remaining.remaining
++                )
++    finally:
++        for batch in batches:
++            batch.owner._active_work.remove(batch.work)
++            if batch.remaining:
++                batch.owner._uncertain_work.append(
++                    GuardWork(batch.work.task, tuple(entry.job for entry in batch.remaining))
++                )
++    return tuple(results)
++
++
++class GuardBatchCoordinator:
++    """One finite scheduler shared by group and original primitive callers.
++
++    It creates no Task and grants no authority. Only overlapping actual callers
++    retain completed result references, until those calls themselves quiesce.
++    """
++
++    def __init__(self, guards: tuple[Guard, ...], clock: Clock) -> None:
++        if type(guards) is not tuple or not guards or clock is None:
++            raise ProtectionError("GUARD_BATCH_BINDING_REFUSED")
++        captured: list[tuple[Guard, ProtectionDesk, SystemWriter, ProtectionKeys]] = []
++        for guard in guards:
++            if (
++                type(guard) is not Guard
++                or guard._batch_coordinator is not None
++                or guard._active_work
++                or guard._clock is not clock
++                or guard._desk._clock is not clock
++                or guard._desk._writer is not guard._writer
++                or any(guard is row[0] or guard._desk is row[1] for row in captured)
++            ):
++                raise ProtectionError("GUARD_BATCH_BINDING_REFUSED")
++            captured.append((guard, guard._desk, guard._writer, guard._keys))
++        self._clock, self._bindings = clock, tuple(captured)
++        self._lock = asyncio.Lock()
++        self._owner: asyncio.Task[object] | None = None
++        self._inflight: tuple[tuple[Guard, _Occurrence], ...] = ()
++        self._observers: list[_BatchObserver] = []
++        for guard in guards:
++            guard._batch_coordinator = self
++
++    def check(self) -> None:
++        for guard, desk, writer, keys in self._bindings:
++            if (
++                guard._batch_coordinator is not self
++                or guard._desk is not desk
++                or guard._writer is not writer
++                or guard._keys is not keys
++                or guard._clock is not self._clock
++                or desk._clock is not self._clock
++                or desk._writer is not writer
++            ):
++                raise ProtectionError("GUARD_BATCH_OWNER_CHANGED")
++
++    async def run_due(self) -> tuple[tuple[Guard, GuardResult], ...]:
++        self.check()
++        task = asyncio.current_task()
++        if task is None or task is self._owner:
++            raise ProtectionError("GUARD_BATCH_REENTRANT")
++        guards = tuple(row[0] for row in self._bindings)
++        targets: list[_Occurrence] = []
++        waiting: list[tuple[Guard, GuardWork]] = []
++        for guard in guards:
++            now = guard._now()
++            entries = tuple(entry for entry in guard._queue.jobs if entry.job.due_mono_ns <= now)
++            entries += tuple(entry for owner, entry in self._inflight if owner is guard)
++            targets.extend(entries)
++            if entries:
++                work = GuardWork(task, tuple(entry.job for entry in entries))
++                waiting.append((guard, work))
++        observer = _BatchObserver(tuple(targets))
++        self._observers.append(observer)
++        for guard, work in waiting:
++            guard._active_work.append(work)
++        try:
++            async with self._lock:
++                self.check()
++                self._owner = task
++                for guard, work in waiting:
++                    guard._active_work.remove(work)
++                waiting.clear()
++                try:
++                    completed = await _execute_due(guards, self)
++                    for registered in self._observers:
++                        registered.results.extend(
++                            row
++                            for row in completed
++                            if registered is observer or row.occurrence in registered.targets
++                        )
++                    return tuple((row.owner, row.result) for row in observer.results)
++                finally:
++                    self._owner = None
++                    self._inflight = ()
++        finally:
++            for guard, work in waiting:
++                guard._active_work.remove(work)
++            self._observers.remove(observer)
++
++
+ __all__ = (
+     "EntryTarget",
+     "Guard",
++    "GuardBatchCoordinator",
+     "GuardJob",
+     "GuardJobKind",
+     "GuardResult",
+diff --git a/src/trader/sys/service/guard_group.py b/src/trader/sys/service/guard_group.py
+new file mode 100644
+index 000000000..399791ea4
+--- /dev/null
++++ b/src/trader/sys/service/guard_group.py
+@@ -0,0 +1,76 @@
++"""Finite original Guard owners; scheduling and work metadata, never authority.
++
++The native publisher independently authenticates the complete actual scope set
++and original Engine/desk/writer custody. Empty pending work is not readiness.
++"""
++
++# ruff: noqa: SLF001 -- Pin the exact original Guard/desk/Clock owner references.
++from typing import TYPE_CHECKING, Final
++
++from trader.execution.guard import Guard, GuardBatchCoordinator
++from trader.execution.protection import ProtectionError
++from trader_domain.venue_models import VenueScope
++
++if TYPE_CHECKING:
++    from trader.execution.guard import GuardJob, GuardResult, GuardWorkSnapshot
++    from trader_domain.clock import Clock
++
++_CHILD_FIELDS: Final = 2
++
++
++class GuardGroup:
++    """Borrow every original full-scope Guard; no queue, retry or clear API."""
++
++    def __init__(self, clock: "Clock", children: tuple[tuple[VenueScope, Guard], ...]) -> None:
++        if type(children) is not tuple or not children or clock is None:
++            raise ProtectionError("GUARD_GROUP_BINDING_REFUSED")
++        captured: list[tuple[VenueScope, Guard]] = []
++        for row in children:
++            if type(row) is not tuple or len(row) != _CHILD_FIELDS:
++                raise ProtectionError("GUARD_GROUP_BINDING_REFUSED")
++            scope, guard = row
++            if (
++                type(scope) is not VenueScope
++                or type(guard) is not Guard
++                or guard._clock is not clock
++                or any(scope == prior or guard is owner for prior, owner in captured)
++            ):
++                raise ProtectionError("GUARD_GROUP_BINDING_REFUSED")
++            captured.append((scope, guard))
++        self._clock, self._children = clock, tuple(captured)
++        self._coordinator = GuardBatchCoordinator(tuple(guard for _, guard in captured), clock)
++
++    @property
++    def clock(self) -> "Clock":
++        return self._clock
++
++    @property
++    def children(self) -> tuple[tuple[VenueScope, Guard], ...]:
++        return self._children
++
++    def pending(self) -> tuple["GuardJob", ...]:
++        """Only the original queued occurrences; no active/uncertain flat claim."""
++        self._coordinator.check()
++        return tuple(job for _, guard in self._children for job in guard.pending())
++
++    def work_snapshots(self) -> tuple[tuple[VenueScope, "GuardWorkSnapshot"], ...]:
++        self._coordinator.check()
++        return tuple((scope, guard.work_snapshot()) for scope, guard in self._children)
++
++    async def run_due(self) -> tuple[tuple[VenueScope, "GuardResult"], ...]:
++        self._coordinator.check()
++        results = await self._coordinator.run_due()
++        self._coordinator.check()
++        scopes = {guard: scope for scope, guard in self._children}
++        return tuple((scopes[guard], result) for guard, result in results)
++
++    async def poll(self) -> tuple[tuple[VenueScope, str], ...]:
++        result: list[tuple[VenueScope, str]] = []
++        for scope, guard in self._children:
++            self._coordinator.check()
++            result.extend((scope, trade) for trade in await guard.poll())
++        self._coordinator.check()
++        return tuple(result)
++
++
++__all__ = ("GuardGroup",)
+diff --git a/tests/unit/execution/test_guard_group.py b/tests/unit/execution/test_guard_group.py
+new file mode 100644
+index 000000000..e2bb7ebf5
+--- /dev/null
++++ b/tests/unit/execution/test_guard_group.py
+@@ -0,0 +1,798 @@
++"""Actual original Guard scheduling over public fixture DATA, not native authority.
++
++The second book binding is explicit scheduling DATA. No test qualifies a PAPER
++writer, native restoration, Root identity, signing or a production factory.
++"""
++
++import asyncio
++from dataclasses import dataclass, replace
++from typing import TYPE_CHECKING, cast
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.execution.e12_support import TRADE_ID, E12Rig, filled_rig
++from trader.execution.guard import MAX_JOB_FAULTS, Guard, GuardJob, GuardJobKind
++from trader.execution.protection import Cover, ProtectionDesk, ProtectionError, ProtectionStatus
++from trader.sys.service.guard_group import GuardGroup
++from trader.sys.venues.registry import GuardJobs
++from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
++from trader_domain.risk_intent import RiskBook
++from trader_domain.venue_models import VenueCapabilities, VenueScope
++
++if TYPE_CHECKING:
++    from trader.execution.protection import TradeBinding
++    from trader_domain.clock import Clock
++    from trader_domain.venue_models import VenueFill
++
++WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++
++
++@dataclass(frozen=True)
++class Owner:
++    scope: VenueScope
++    guard: Guard
++    binding: "TradeBinding"
++
++
++def owners() -> tuple[E12Rig, Owner, Owner]:
++    rig = filled_rig()
++    first = Guard(clock=rig.clock, desk=rig.desk, writer=rig.engine, keys=rig.keys)
++    scope = VenueScope(
++        book=RiskBook.PAPER,
++        venue_id=rig.binding.trade.scope.venue_id,
++        segment=rig.binding.trade.scope.segment,
++    )
++    assert rig.binding.trade.entry_client_ids == (rig.binding.trade.entry_client_id,)
++    assert rig.binding.trade.closing_client_id is None
++    assert rig.binding.trade.closing_order_id is None
++    paper_entry = client_id(
++        DispatchKey(rig.binding.intent_id, DispatchPurpose.PRIMARY, 0, 0),
++        ClientIdRole.ENT,
++        BookLetter.PAPER,
++        scope.segment,
++        0,
++    )
++    binding = replace(
++        rig.binding,
++        trade=replace(
++            rig.binding.trade,
++            scope=scope,
++            entry_client_id=paper_entry,
++            entry_client_ids=(paper_entry,),
++        ),
++        capabilities=VenueCapabilities.model_validate(
++            rig.binding.capabilities.model_dump(mode="python") | {"scope": scope}
++        ),
++    )
++    desk = ProtectionDesk(clock=rig.clock, writer=rig.engine, reads=rig.venue, keys=rig.keys)
++    second = Guard(clock=rig.clock, desk=desk, writer=rig.engine, keys=rig.keys)
++    return rig, Owner(rig.binding.trade.scope, first, rig.binding), Owner(scope, second, binding)
++
++
++def group_for(rig: E12Rig, first: Owner, second: Owner) -> GuardGroup:
++    return GuardGroup(rig.clock, ((first.scope, first.guard), (second.scope, second.guard)))
++
++
++def protect(owner: Owner) -> GuardJob:
++    return GuardJob(kind=GuardJobKind.PROTECT, binding=owner.binding)
++
++
++def test_group_borrows_every_original_owner_and_structurally_fits_registry() -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    assert isinstance(group, GuardJobs)
++    assert group.clock is rig.clock
++    assert group.children == ((first.scope, first.guard), (second.scope, second.guard))
++    assert group.children[0][1] is first.guard
++    assert group.children[1][1] is second.guard
++    assert group.pending() == ()
++    snapshots = group.work_snapshots()
++    assert len(snapshots) == len(group.children)
++    assert snapshots[0][0] == first.scope
++    assert snapshots[0][1].owner is first.guard
++    assert snapshots[1][0] == second.scope
++    assert snapshots[1][1].owner is second.guard
++    with pytest.raises(AttributeError):
++        object.__setattr__(group, "children", ())
++    with pytest.raises(AttributeError):
++        object.__setattr__(group, "clock", object())
++
++
++def test_one_real_protection_write_uses_original_desk_and_engine() -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    job = GuardJob(kind=GuardJobKind.PROTECT, binding=first.binding, fills=rig.fills)
++    first.guard.enqueue(job)
++    ((scope, result),) = asyncio.run(group.run_due())
++    assert scope == first.scope
++    assert result.job is job
++    assert result.status is ProtectionStatus.VERIFIED
++    assert len(rig.executed("submit_algo")) == 1
++    assert group.pending() == ()
++    assert not any(snapshot.active for _, snapshot in group.work_snapshots())
++
++
++def test_direct_primitive_call_obeys_global_original_priority_and_own_result_shape(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    seen: list[str] = []
++
++    async def first_protect(
++        _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
++    ) -> ProtectionStatus:
++        seen.append("first-protect")
++        return ProtectionStatus.VERIFIED
++
++    async def second_protect(
++        _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
++    ) -> ProtectionStatus:
++        seen.append("second-protect")
++        return ProtectionStatus.VERIFIED
++
++    async def low(_trade: str) -> ProtectionStatus:
++        seen.append("first-low")
++        return ProtectionStatus.VERIFIED
++
++    async def kill(_trade: str, _role: object) -> ProtectionStatus:
++        seen.append("second-kill")
++        return ProtectionStatus.FLAT
++
++    monkeypatch.setattr(first.guard.desk, "protect", first_protect)
++    monkeypatch.setattr(second.guard.desk, "protect", second_protect)
++    monkeypatch.setattr(first.guard.desk, "verify", low)
++    monkeypatch.setattr(second.guard.desk, "emergency", kill)
++    low_job = GuardJob(kind=GuardJobKind.OUTAGE_POLICY, trade_id=TRADE_ID)
++    first_job = replace(protect(first), due_mono_ns=1)
++    second_job = protect(second)
++    kill_job = GuardJob(kind=GuardJobKind.KILL, trade_id=TRADE_ID)
++    first.guard.enqueue(low_job)
++    first.guard.enqueue(first_job)
++    second.guard.enqueue(second_job)
++    second.guard.enqueue(kill_job)
++    results = asyncio.run(first.guard.run_due())
++    assert seen == ["second-kill", "second-protect", "first-protect", "first-low"]
++    assert tuple(result.job for result in results) == (first_job, low_job)
++    assert results[0].job is first_job
++    assert results[1].job is low_job
++    assert asyncio.run(group.run_due()) == ()  # No persistent completed-result cache.
++
++
++def test_every_popped_child_and_future_job_is_visible_before_first_handler_await(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    first_job, second_job = protect(first), protect(second)
++    future = GuardJob(
++        kind=GuardJobKind.OUTAGE_POLICY, due_mono_ns=rig.clock.monotonic_ns() + 1, trade_id=TRADE_ID
++    )
++    first.guard.enqueue(first_job)
++    second.guard.enqueue(second_job)
++    second.guard.enqueue(future)
++
++    async def scenario() -> None:
++        entered, release = asyncio.Event(), asyncio.Event()
++
++        async def blocked(
++            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
++        ) -> ProtectionStatus:
++            entered.set()
++            await release.wait()
++            return ProtectionStatus.VERIFIED
++
++        monkeypatch.setattr(first.guard.desk, "protect", blocked)
++        monkeypatch.setattr(second.guard.desk, "protect", blocked)
++        task = asyncio.create_task(group.run_due())
++        try:
++            await asyncio.wait_for(entered.wait(), WAIT_S)
++            snapshots = group.work_snapshots()
++            assert snapshots[0][1].active[0].task is task
++            assert snapshots[1][1].active[0].task is task
++            assert snapshots[0][1].active[0].jobs == (first_job,)
++            assert snapshots[1][1].active[0].jobs == (second_job,)
++            assert snapshots[1][1].queued == (future,)
++            assert group.pending() == (future,)
++        finally:
++            release.set()
++            await task
++        assert all(not snapshot.active for _, snapshot in group.work_snapshots())
++
++    asyncio.run(scenario())
++
++
++def test_overlapping_primitive_observer_preserves_duplicate_queue_occurrences(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    first_job = protect(first)
++    repeated = GuardJob(kind=GuardJobKind.OUTAGE_POLICY, trade_id=TRADE_ID)
++    first.guard.enqueue(first_job)
++    second.guard.enqueue(repeated)
++    second.guard.enqueue(repeated)
++    calls: list[GuardJob] = []
++
++    async def scenario() -> None:
++        entered, release = asyncio.Event(), asyncio.Event()
++
++        async def blocked(
++            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
++        ) -> ProtectionStatus:
++            entered.set()
++            await release.wait()
++            return ProtectionStatus.VERIFIED
++
++        async def verify(_trade: str) -> ProtectionStatus:
++            calls.append(repeated)
++            return ProtectionStatus.VERIFIED
++
++        monkeypatch.setattr(first.guard.desk, "protect", blocked)
++        monkeypatch.setattr(second.guard.desk, "verify", verify)
++        original = asyncio.create_task(first.guard.run_due())
++        await asyncio.wait_for(entered.wait(), WAIT_S)
++        observer = asyncio.create_task(second.guard.run_due())
++        try:
++            await asyncio.sleep(0)
++            for _, snapshot in group.work_snapshots():
++                assert any(work.task is observer for work in snapshot.active)
++            release.set()
++            own_results, observed = await asyncio.gather(original, observer)
++        finally:
++            release.set()
++            await asyncio.gather(original, observer, return_exceptions=True)
++        assert len(own_results) == 1
++        assert own_results[0].job is first_job
++        assert len(observed) == 2
++        assert observed[0] is not observed[1]
++        assert observed[0].job is repeated
++        assert observed[1].job is repeated
++        assert calls == [repeated, repeated]
++        assert group.pending() == ()
++        assert await group.run_due() == ()
++        assert not group._coordinator._observers
++        assert not group._coordinator._inflight
++
++    asyncio.run(scenario())
++
++
++def test_new_occurrence_while_batch_runs_is_executed_once_without_replaying_old_ones(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    repeated = GuardJob(kind=GuardJobKind.OUTAGE_POLICY, trade_id=TRADE_ID)
++    first.guard.enqueue(protect(first))
++    second.guard.enqueue(repeated)
++    calls: list[str] = []
++
++    async def scenario() -> None:
++        entered, release = asyncio.Event(), asyncio.Event()
++
++        async def blocked(
++            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
++        ) -> ProtectionStatus:
++            entered.set()
++            await release.wait()
++            return ProtectionStatus.VERIFIED
++
++        async def verify(_trade: str) -> ProtectionStatus:
++            calls.append("one-physical-occurrence")
++            return ProtectionStatus.VERIFIED
++
++        monkeypatch.setattr(first.guard.desk, "protect", blocked)
++        monkeypatch.setattr(second.guard.desk, "verify", verify)
++        original = asyncio.create_task(group.run_due())
++        await asyncio.wait_for(entered.wait(), WAIT_S)
++        second.guard.enqueue(repeated)  # Same object, new original queue occurrence.
++        observer = asyncio.create_task(second.guard.run_due())
++        try:
++            await asyncio.sleep(0)
++            assert second.guard.pending() == (repeated,)
++            release.set()
++            _, observed = await asyncio.gather(original, observer)
++        finally:
++            release.set()
++            await asyncio.gather(original, observer, return_exceptions=True)
++        assert len(observed) == 2
++        assert observed[0].job is repeated
++        assert observed[1].job is repeated
++        assert calls == ["one-physical-occurrence", "one-physical-occurrence"]
++        assert await group.run_due() == ()
++        assert not group._coordinator._observers
++
++    asyncio.run(scenario())
++
++
++def test_cancelled_scheduler_waiter_does_not_cancel_or_retire_original_physical_work(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    first_job, second_job = protect(first), protect(second)
++    first.guard.enqueue(first_job)
++    second.guard.enqueue(second_job)
++    seen: list[str] = []
++
++    async def scenario() -> None:
++        entered, release = asyncio.Event(), asyncio.Event()
++
++        async def blocked(
++            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
++        ) -> ProtectionStatus:
++            entered.set()
++            await release.wait()
++            seen.append("physical")
++            return ProtectionStatus.VERIFIED
++
++        monkeypatch.setattr(first.guard.desk, "protect", blocked)
++        monkeypatch.setattr(second.guard.desk, "protect", blocked)
++        original = asyncio.create_task(group.run_due())
++        await asyncio.wait_for(entered.wait(), WAIT_S)
++        waiter = asyncio.create_task(second.guard.run_due())
++        try:
++            await asyncio.sleep(0)
++            assert any(work.task is waiter for work in second.guard.work_snapshot().active)
++            waiter.cancel()
++            with pytest.raises(asyncio.CancelledError):
++                await waiter
++            assert not original.done()
++            for _, snapshot in group.work_snapshots():
++                assert any(work.task is original for work in snapshot.active)
++                assert all(work.task is not waiter for work in snapshot.active)
++                assert not snapshot.uncertain
++            release.set()
++            assert len(await original) == 2
++        finally:
++            release.set()
++            await asyncio.gather(original, waiter, return_exceptions=True)
++        assert seen == ["physical", "physical"]
++        assert not group._coordinator._observers
++
++    asyncio.run(scenario())
++
++
++def test_cancelled_physical_batch_retains_every_uncompleted_original_occurrence(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    first_job, second_job = protect(first), protect(second)
++    first.guard.enqueue(first_job)
++    second.guard.enqueue(second_job)
++    second.guard.enqueue(second_job)
++
++    async def scenario() -> None:
++        entered = asyncio.Event()
++
++        async def blocked(
++            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
++        ) -> ProtectionStatus:
++            entered.set()
++            await asyncio.Event().wait()
++            raise AssertionError("unreachable")
++
++        monkeypatch.setattr(first.guard.desk, "protect", blocked)
++        task = asyncio.create_task(group.run_due())
++        await asyncio.wait_for(entered.wait(), WAIT_S)
++        task.cancel()
++        with pytest.raises(asyncio.CancelledError):
++            await task
++        snapshots = group.work_snapshots()
++        assert snapshots[0][1].uncertain[0].jobs == (first_job,)
++        assert snapshots[1][1].uncertain[0].jobs == (second_job, second_job)
++        for _, snapshot in snapshots:
++            assert not snapshot.active
++            assert snapshot.uncertain[0].task is task
++        assert group.pending() == ()  # Queued-only, not healthy/retired.
++        assert await group.run_due() == ()
++        later = group.work_snapshots()
++        assert later[0][1].uncertain[0] is snapshots[0][1].uncertain[0]
++        assert later[1][1].uncertain[0] is snapshots[1][1].uncertain[0]
++
++    asyncio.run(scenario())
++
++
++def test_late_cancel_suppressed_by_original_handler_stays_visible_until_completion(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    job = protect(first)
++    first.guard.enqueue(job)
++
++    async def scenario() -> None:
++        entered, cancelled, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
++
++        async def retained(
++            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
++        ) -> ProtectionStatus:
++            entered.set()
++            try:
++                await release.wait()
++            except asyncio.CancelledError:
++                cancelled.set()
++                await release.wait()
++            return ProtectionStatus.VERIFIED
++
++        monkeypatch.setattr(first.guard.desk, "protect", retained)
++        task = asyncio.create_task(group.run_due())
++        await asyncio.wait_for(entered.wait(), WAIT_S)
++        task.cancel()
++        await asyncio.wait_for(cancelled.wait(), WAIT_S)
++        assert not task.done()
++        assert first.guard.work_snapshot().active[0].task is task
++        assert first.guard.work_snapshot().active[0].jobs[0] is job
++        release.set()
++        assert (await task)[0][1].job is job
++        assert not first.guard.work_snapshot().active
++        assert not first.guard.work_snapshot().uncertain
++
++    asyncio.run(scenario())
++
++
++@pytest.mark.parametrize("faults", [0, MAX_JOB_FAULTS - 1])
++def test_original_fault_boundary_does_not_drop_other_child_or_clear_fault_debt(
++    monkeypatch: pytest.MonkeyPatch,
++    faults: int,
++) -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    job = GuardJob(kind=GuardJobKind.OUTAGE_POLICY, trade_id=TRADE_ID, faults=faults)
++    other = protect(second)
++    first.guard.enqueue(job)
++    second.guard.enqueue(other)
++
++    async def fault(_trade: str) -> ProtectionStatus:
++        raise RuntimeError("public scheduling DATA fault")
++
++    async def complete(
++        _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
++    ) -> ProtectionStatus:
++        return ProtectionStatus.VERIFIED
++
++    monkeypatch.setattr(first.guard.desk, "verify", fault)
++    monkeypatch.setattr(second.guard.desk, "protect", complete)
++    results = asyncio.run(group.run_due())
++    assert results[0][1].job is other
++    assert results[0][1].status is ProtectionStatus.VERIFIED
++    assert results[1][1].job is job
++    assert results[1][1].error == "GUARD_JOB_FAULT:OUTAGE_POLICY:RuntimeError"
++    snapshot = first.guard.work_snapshot()
++    if faults == 0:
++        assert len(snapshot.queued) == 1
++        assert snapshot.queued[0].faults == 1
++        assert snapshot.queued[0] is not job
++        assert not snapshot.faulted
++    else:
++        assert not snapshot.queued
++        assert snapshot.faulted[0].jobs[0] is job
++        assert asyncio.run(group.run_due()) == ()
++        assert first.guard.work_snapshot().faulted[0] is snapshot.faulted[0]
++
++
++def test_same_task_reentrant_primitive_refuses_without_deadlock_or_dropped_jobs(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    first.guard.enqueue(protect(first))
++
++    async def reentrant(
++        _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
++    ) -> ProtectionStatus:
++        with pytest.raises(ProtectionError, match="GUARD_BATCH_REENTRANT"):
++            await second.guard.run_due()
++        return ProtectionStatus.VERIFIED
++
++    monkeypatch.setattr(first.guard.desk, "protect", reentrant)
++    assert len(asyncio.run(group.run_due())) == 1
++    assert not group._coordinator._observers
++
++
++def test_poll_keeps_identical_trade_ids_separate_by_original_scope(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    for owner in (first, second):
++        binding = replace(
++            owner.binding,
++            capabilities=VenueCapabilities.model_validate(
++                owner.binding.capabilities.model_dump(mode="python") | {"algo_push": False}
++            ),
++        )
++        cover = Cover(binding, binding.trade, (), rig.clock.monotonic_ns() + 1)
++        monkeypatch.setattr(owner.guard.desk, "covers", lambda cover=cover: (cover,))
++
++        async def verify(_trade: str) -> ProtectionStatus:
++            return ProtectionStatus.VERIFIED
++
++        monkeypatch.setattr(owner.guard.desk, "verify", verify)
++    assert asyncio.run(group.poll()) == ((first.scope, TRADE_ID), (second.scope, TRADE_ID))
++    assert asyncio.run(group.poll()) == ()  # Original per-owner poll cadence.
++
++
++@pytest.mark.parametrize(
++    "failure",
++    ["empty", "duplicate-scope", "duplicate-guard", "duplicate-desk", "clock", "row", "rebind"],
++)
++def test_group_refuses_incomplete_foreign_or_rebound_owner_graph(failure: str) -> None:
++    rig, first, second = owners()
++    children: tuple[tuple[VenueScope, Guard], ...] = (
++        (first.scope, first.guard),
++        (second.scope, second.guard),
++    )
++    clock: Clock = rig.clock
++    if failure == "empty":
++        children = ()
++    elif failure == "duplicate-scope":
++        children = ((first.scope, first.guard), (first.scope, second.guard))
++    elif failure == "duplicate-guard":
++        children = ((first.scope, first.guard), (second.scope, first.guard))
++    elif failure == "duplicate-desk":
++        duplicate = Guard(clock=rig.clock, desk=first.guard.desk, writer=rig.engine, keys=rig.keys)
++        children = ((first.scope, first.guard), (second.scope, duplicate))
++    elif failure == "clock":
++        clock = filled_rig().clock  # A separately constructed real DATA Clock, no reassignment.
++    elif failure == "row":
++        children = cast("tuple[tuple[VenueScope, Guard], ...]", ((first.scope,),))
++    elif failure == "rebind":
++        group_for(rig, first, second)
++    with pytest.raises(ProtectionError, match=r"GUARD_(GROUP|BATCH)_BINDING_REFUSED"):
++        GuardGroup(clock, children)
++
++
++def test_changed_original_writer_refuses_group_and_direct_primitive_without_running(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    job = protect(first)
++    first.guard.enqueue(job)
++    monkeypatch.setattr(first.guard, "_writer", object())
++    with pytest.raises(ProtectionError, match="GUARD_BATCH_OWNER_CHANGED"):
++        group.work_snapshots()
++    with pytest.raises(ProtectionError, match="GUARD_BATCH_OWNER_CHANGED"):
++        asyncio.run(first.guard.run_due())
++    assert first.guard.pending() == (job,)
++    assert rig.executed("submit_algo") == []
++
++
++def test_concurrent_group_and_primitive_never_pass_a_claimed_protect_with_lower_work(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    first.guard.enqueue(protect(first))
++    second.guard.enqueue(protect(second))
++    first.guard.enqueue(GuardJob(kind=GuardJobKind.OUTAGE_POLICY, trade_id=TRADE_ID))
++    seen: list[str] = []
++
++    async def scenario() -> None:
++        entered, release = asyncio.Event(), asyncio.Event()
++
++        async def blocked(
++            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
++        ) -> ProtectionStatus:
++            seen.append("first-protect")
++            entered.set()
++            await release.wait()
++            return ProtectionStatus.VERIFIED
++
++        async def other(
++            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
++        ) -> ProtectionStatus:
++            seen.append("second-protect")
++            return ProtectionStatus.VERIFIED
++
++        async def low(_trade: str) -> ProtectionStatus:
++            seen.append("lower-work")
++            return ProtectionStatus.VERIFIED
++
++        monkeypatch.setattr(first.guard.desk, "protect", blocked)
++        monkeypatch.setattr(second.guard.desk, "protect", other)
++        monkeypatch.setattr(first.guard.desk, "verify", low)
++        original = asyncio.create_task(group.run_due())
++        await asyncio.wait_for(entered.wait(), WAIT_S)
++        observer = asyncio.create_task(second.guard.run_due())
++        try:
++            await asyncio.sleep(0)
++            assert seen == ["first-protect"]
++            assert any(work.task is observer for work in second.guard.work_snapshot().active)
++            release.set()
++            rows, own_rows = await asyncio.gather(original, observer)
++        finally:
++            release.set()
++            await asyncio.gather(original, observer, return_exceptions=True)
++        assert seen == ["first-protect", "second-protect", "lower-work"]
++        assert len(rows) == 3
++        assert len(own_rows) == 1
++        assert own_rows[0] is rows[1][1]
++
++    asyncio.run(scenario())
++
++
++def test_group_poll_cancellation_preserves_original_task_and_trade_debt(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    binding = replace(
++        first.binding,
++        capabilities=VenueCapabilities.model_validate(
++            first.binding.capabilities.model_dump(mode="python") | {"algo_push": False}
++        ),
++    )
++    cover = Cover(binding, binding.trade, (), rig.clock.monotonic_ns() + 1)
++    monkeypatch.setattr(first.guard.desk, "covers", lambda: (cover,))
++
++    async def scenario() -> None:
++        entered = asyncio.Event()
++
++        async def blocked(_trade: str) -> ProtectionStatus:
++            entered.set()
++            await asyncio.Event().wait()
++            raise AssertionError("unreachable")
++
++        monkeypatch.setattr(first.guard.desk, "verify", blocked)
++        task = asyncio.create_task(group.poll())
++        await asyncio.wait_for(entered.wait(), WAIT_S)
++        assert first.guard.work_snapshot().active[0].task is task
++        task.cancel()
++        with pytest.raises(asyncio.CancelledError):
++            await task
++        snapshot = first.guard.work_snapshot()
++        assert not snapshot.active
++        assert snapshot.uncertain[0].task is task
++        assert snapshot.uncertain[0].trades == (TRADE_ID,)
++        assert group.pending() == ()
++        assert group.work_snapshots()[0][1].uncertain[0] is snapshot.uncertain[0]
++
++    asyncio.run(scenario())
++
++
++def test_later_owner_clock_refusal_keeps_prior_popped_work_and_other_original_queue(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    first_job, second_job = protect(first), protect(second)
++    first.guard.enqueue(first_job)
++    second.guard.enqueue(second_job)
++    original_now = second.guard._now
++    observed: list[int] = []
++
++    def refused_observation() -> int:
++        observed.append(1)
++        if len(observed) == 2:
++            raise ProtectionError("public DATA clock refusal after first owner capture")
++        return original_now()
++
++    monkeypatch.setattr(second.guard, "_now", refused_observation)
++    with pytest.raises(ProtectionError, match="public DATA clock refusal"):
++        asyncio.run(group.run_due())
++    assert first.guard.pending() == ()
++    assert first.guard.work_snapshot().uncertain[0].jobs[0] is first_job
++    assert second.guard.pending() == (second_job,)
++    assert not first.guard.work_snapshot().active
++    assert not second.guard.work_snapshot().active
++    assert rig.executed("submit_algo") == []
++
++
++def test_late_new_occurrence_never_receives_a_completed_same_object_result(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    repeated = protect(second)
++    second.guard.enqueue(repeated)
++    first.guard.enqueue(GuardJob(kind=GuardJobKind.OUTAGE_POLICY, trade_id=TRADE_ID))
++    writes: list[str] = []
++
++    async def scenario() -> None:
++        entered, release = asyncio.Event(), asyncio.Event()
++
++        async def complete(
++            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
++        ) -> ProtectionStatus:
++            writes.append("one-original-occurrence")
++            return ProtectionStatus.VERIFIED
++
++        async def blocked(_trade: str) -> ProtectionStatus:
++            entered.set()
++            await release.wait()
++            return ProtectionStatus.VERIFIED
++
++        monkeypatch.setattr(second.guard.desk, "protect", complete)
++        monkeypatch.setattr(first.guard.desk, "verify", blocked)
++        original = asyncio.create_task(group.run_due())
++        await asyncio.wait_for(entered.wait(), WAIT_S)
++        assert writes == ["one-original-occurrence"]
++        second.guard.enqueue(repeated)
++        observer = asyncio.create_task(second.guard.run_due())
++        try:
++            await asyncio.sleep(0)
++            release.set()
++            old_results, new_results = await asyncio.gather(original, observer)
++        finally:
++            release.set()
++            await asyncio.gather(original, observer, return_exceptions=True)
++        assert len(new_results) == 1
++        assert old_results[0][1].job is repeated
++        assert new_results[0].job is repeated
++        assert new_results[0] is not old_results[0][1]
++        assert writes == ["one-original-occurrence", "one-original-occurrence"]
++        assert await group.run_due() == ()
++        assert not group._coordinator._observers
++        assert not group._coordinator._inflight
++
++    asyncio.run(scenario())
++
++
++def test_binding_refuses_an_existing_uncoordinated_task_without_partial_adoption(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rig, first, second = owners()
++    job = protect(second)
++    second.guard.enqueue(job)
++
++    async def scenario() -> None:
++        entered, release = asyncio.Event(), asyncio.Event()
++
++        async def blocked(
++            _binding: "TradeBinding", _fills: tuple["VenueFill", ...]
++        ) -> ProtectionStatus:
++            entered.set()
++            await release.wait()
++            return ProtectionStatus.VERIFIED
++
++        monkeypatch.setattr(second.guard.desk, "protect", blocked)
++        task = asyncio.create_task(second.guard.run_due())
++        try:
++            await asyncio.wait_for(entered.wait(), WAIT_S)
++            with pytest.raises(ProtectionError, match="GUARD_BATCH_BINDING_REFUSED"):
++                group_for(rig, first, second)
++            assert first.guard._batch_coordinator is None
++            assert second.guard._batch_coordinator is None
++            assert second.guard.work_snapshot().active[0].task is task
++            release.set()
++            assert (await task)[0].job is job
++        finally:
++            release.set()
++            await task
++
++    asyncio.run(scenario())
++
++
++def test_exhausted_duplicate_occurrences_retain_both_actual_fault_records(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    rig, first, second = owners()
++    group = group_for(rig, first, second)
++    repeated = GuardJob(
++        kind=GuardJobKind.OUTAGE_POLICY, trade_id=TRADE_ID, faults=MAX_JOB_FAULTS - 1
++    )
++    first.guard.enqueue(repeated)
++    first.guard.enqueue(repeated)
++    observed: list[str] = []
++
++    async def fault(_trade: str) -> ProtectionStatus:
++        observed.append("one-actual-occurrence")
++        raise RuntimeError("public DATA exhausted occurrence")
++
++    monkeypatch.setattr(first.guard.desk, "verify", fault)
++    results = asyncio.run(group.run_due())
++    assert len(results) == 2
++    assert observed == ["one-actual-occurrence", "one-actual-occurrence"]
++    faults = first.guard.work_snapshot().faulted
++    assert len(faults) == 2
++    assert faults[0] is not faults[1]
++    assert faults[0].jobs[0] is repeated
++    assert faults[1].jobs[0] is repeated
++    assert faults[0].task is faults[1].task
++    assert asyncio.run(group.run_due()) == ()
++    assert first.guard.work_snapshot().faulted[0] is faults[0]
++    assert first.guard.work_snapshot().faulted[1] is faults[1]

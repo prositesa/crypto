@@ -1,0 +1,36 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d074d50c-3cb-1",
+ "label": "DSA-B-ed4fc8d80",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DSA-B-ed4fc8d80",
+  "--",
+  "tests/unit/paper",
+  "tests/unit/store"
+ ],
+ "before": {
+  "utc": "2026-11-07T10:40:23Z",
+  "head": "ed4fc8d80b01356360a5b5cd74775df57fb7ef45",
+  "tree": "cbc64bb486f1c677f35e1f57ecb1ead89d72fe47",
+  "status_porcelain": [],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "6148282eeb9da8089a9d22d53d7e21c4210b7ee2d8fb1ba489e373365117ccff"
+ },
+ "after": {
+  "utc": "2026-11-07T10:46:33Z",
+  "head": "ed4fc8d80b01356360a5b5cd74775df57fb7ef45",
+  "tree": "cbc64bb486f1c677f35e1f57ecb1ead89d72fe47",
+  "status_porcelain": [],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "6148282eeb9da8089a9d22d53d7e21c4210b7ee2d8fb1ba489e373365117ccff"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN DSA-B-ed4fc8d80: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

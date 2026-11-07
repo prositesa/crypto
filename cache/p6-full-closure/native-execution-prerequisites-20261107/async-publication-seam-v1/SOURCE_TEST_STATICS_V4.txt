@@ -1,0 +1,9 @@
+C:\Users\NSDAA\CRYPTO\.venv\Scripts\ruff.exe format --check src/trader/execution/engine.py src/trader/execution/tools.py src/trader/execution/system.py tests/unit/execution/test_async_native_publication.py tests/unit/execution/test_async_slice_lifecycle.py
+5 files already formatted
+
+C:\Users\NSDAA\CRYPTO\.venv\Scripts\ruff.exe check src/trader/execution/engine.py src/trader/execution/tools.py src/trader/execution/system.py tests/unit/execution/test_async_native_publication.py tests/unit/execution/test_async_slice_lifecycle.py
+All checks passed!
+
+C:\Users\NSDAA\CRYPTO\.venv\Scripts\mypy.exe --strict src/trader/execution/engine.py src/trader/execution/tools.py src/trader/execution/system.py tests/unit/execution/test_async_native_publication.py tests/unit/execution/test_async_slice_lifecycle.py
+tests\unit\execution\test_async_native_publication.py:285: error: Non-overlapping equality check (left operand type: "tuple[ExecEngine, ExecEngine]", right operand type: "tuple[None, None]")  [comparison-overlap]
+Found 1 error in 1 file (checked 5 source files)

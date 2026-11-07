@@ -1,0 +1,78 @@
+{
+  "head": "af807218d2360989f4f04fdc3a40e9e04361ebb2",
+  "archive_sha256": "3fb4a46321e1d94704b4f3c8c4057c1cbcbac7b92029ea14866c2067404171e9",
+  "file_count": 2345,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-PARENT150-REVIEW2-AF8-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/deploy/test_brain_version_startup.py::test_legacy_model_bound_version_and_public_callrun_stay_closed",
+    "tests/unit/deploy/test_brain_root_policy.py::test_login_does_not_require_an_auth_file_and_cannot_override_home"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\pr48-review2-af8\\frozen-source\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-PARENT150-REVIEW2-AF8-X86",
+    "--",
+    "tests/unit/deploy/test_brain_version_startup.py::test_legacy_model_bound_version_and_public_callrun_stay_closed",
+    "tests/unit/deploy/test_brain_root_policy.py::test_login_does_not_require_an_auth_file_and_cannot_override_home"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 43.45384690002538,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-PARENT150-REVIEW2-AF8-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-07T08:40:04.656547+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 68312,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 30.7,
+        "tail": "{\"files\": 2345, \"directories\": 192, \"skipped\": 0}",
+        "files": 2345,
+        "directories": 192,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.9,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 2.4,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "a746d2f7875aa3afe82f334436242e8b95b9845e059f349ae32c649859b4ce2d"
+}

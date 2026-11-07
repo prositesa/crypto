@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_4cd8999b-d4c-4",
+ "label": "mv21-staged-5267b-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "mv21-staged-5267b-B",
+  "--",
+  "tests/unit/sys/venues",
+  "tests/architecture",
+  "tests/unit/boundary"
+ ],
+ "before": {
+  "utc": "2026-11-07T09:05:18Z",
+  "head": "5267b46ee7c42fa9c2c074c786e69e1be9c60790",
+  "tree": "516274d69fd4775837e676a483275c4ff7fef299",
+  "status_porcelain": [],
+  "tracked_files": 2215,
+  "tracked_index_sha256": "70ee188886659a5a643507b488dba73a2a05454ff881ebda291e8e0136281c81"
+ },
+ "after": {
+  "utc": "2026-11-07T09:17:50Z",
+  "head": "5267b46ee7c42fa9c2c074c786e69e1be9c60790",
+  "tree": "516274d69fd4775837e676a483275c4ff7fef299",
+  "status_porcelain": [],
+  "tracked_files": 2215,
+  "tracked_index_sha256": "70ee188886659a5a643507b488dba73a2a05454ff881ebda291e8e0136281c81"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN mv21-staged-5267b-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

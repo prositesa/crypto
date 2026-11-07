@@ -1,0 +1,287 @@
+{
+ "label": "P5-GUARD-GROUP-E9F-NEW27-AFFECTED9-X86",
+ "head": "e9f35fccaa765799b879531e8808a8777031759f",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/execution/test_guard_group.py::test_group_borrows_every_original_owner_and_structurally_fits_registry",
+  "failed: tests/unit/execution/test_guard_group.py::test_one_real_protection_write_uses_original_desk_and_engine",
+  "failed: tests/unit/execution/test_guard_group.py::test_direct_primitive_call_obeys_global_original_priority_and_own_result_shape",
+  "failed: tests/unit/execution/test_guard_group.py::test_every_popped_child_and_future_job_is_visible_before_first_handler_await",
+  "failed: tests/unit/execution/test_guard_group.py::test_overlapping_primitive_observer_preserves_duplicate_queue_occurrences",
+  "failed: tests/unit/execution/test_guard_group.py::test_new_occurrence_while_batch_runs_is_executed_once_without_replaying_old_ones",
+  "failed: tests/unit/execution/test_guard_group.py::test_cancelled_scheduler_waiter_does_not_cancel_or_retire_original_physical_work",
+  "failed: tests/unit/execution/test_guard_group.py::test_cancelled_physical_batch_retains_every_uncompleted_original_occurrence",
+  "failed: tests/unit/execution/test_guard_group.py::test_late_cancel_suppressed_by_original_handler_stays_visible_until_completion",
+  "failed: tests/unit/execution/test_guard_group.py::test_original_fault_boundary_does_not_drop_other_child_or_clear_fault_debt[0]",
+  "failed: tests/unit/execution/test_guard_group.py::test_original_fault_boundary_does_not_drop_other_child_or_clear_fault_debt[2]",
+  "failed: tests/unit/execution/test_guard_group.py::test_same_task_reentrant_primitive_refuses_without_deadlock_or_dropped_jobs",
+  "failed: tests/unit/execution/test_guard_group.py::test_poll_keeps_identical_trade_ids_separate_by_original_scope",
+  "failed: tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[empty]",
+  "failed: tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[duplicate-scope]",
+  "failed: tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[duplicate-guard]",
+  "failed: tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[duplicate-desk]",
+  "failed: tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[clock]",
+  "failed: tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[row]",
+  "failed: tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[rebind]",
+  "failed: tests/unit/execution/test_guard_group.py::test_changed_original_writer_refuses_group_and_direct_primitive_without_running",
+  "failed: tests/unit/execution/test_guard_group.py::test_concurrent_group_and_primitive_never_pass_a_claimed_protect_with_lower_work",
+  "failed: tests/unit/execution/test_guard_group.py::test_group_poll_cancellation_preserves_original_task_and_trade_debt",
+  "failed: tests/unit/execution/test_guard_group.py::test_later_owner_clock_refusal_keeps_prior_popped_work_and_other_original_queue",
+  "failed: tests/unit/execution/test_guard_group.py::test_late_new_occurrence_never_receives_a_completed_same_object_result",
+  "failed: tests/unit/execution/test_guard_group.py::test_binding_refuses_an_existing_uncoordinated_task_without_partial_adoption",
+  "failed: tests/unit/execution/test_guard_group.py::test_exhausted_duplicate_occurrences_retain_both_actual_fault_records"
+ ],
+ "started_utc": "2026-11-07T10:02:37.379703+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 151888,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 36.7,
+   "tail": "{\"files\": 2478, \"directories\": 203, \"skipped\": 0}",
+   "files": 2478,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 10.1,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 26.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 27,
+     "passed": 9
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_group_borrows_every_original_owner_and_structurally_fits_registry",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_one_real_protection_write_uses_original_desk_and_engine",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_direct_primitive_call_obeys_global_original_priority_and_own_result_shape",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_every_popped_child_and_future_job_is_visible_before_first_handler_await",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_overlapping_primitive_observer_preserves_duplicate_queue_occurrences",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_new_occurrence_while_batch_runs_is_executed_once_without_replaying_old_ones",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_cancelled_scheduler_waiter_does_not_cancel_or_retire_original_physical_work",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_cancelled_physical_batch_retains_every_uncompleted_original_occurrence",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_late_cancel_suppressed_by_original_handler_stays_visible_until_completion",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_original_fault_boundary_does_not_drop_other_child_or_clear_fault_debt[0]",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_original_fault_boundary_does_not_drop_other_child_or_clear_fault_debt[2]",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_same_task_reentrant_primitive_refuses_without_deadlock_or_dropped_jobs",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_poll_keeps_identical_trade_ids_separate_by_original_scope",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[empty]",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[duplicate-scope]",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[duplicate-guard]",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[duplicate-desk]",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[clock]",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[row]",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_group_refuses_incomplete_foreign_or_rebound_owner_graph[rebind]",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_changed_original_writer_refuses_group_and_direct_primitive_without_running",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_concurrent_group_and_primitive_never_pass_a_claimed_protect_with_lower_work",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_group_poll_cancellation_preserves_original_task_and_trade_debt",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_later_owner_clock_refusal_keeps_prior_popped_work_and_other_original_queue",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_late_new_occurrence_never_receives_a_completed_same_object_result",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_binding_refuses_an_existing_uncoordinated_task_without_partial_adoption",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_guard_group.py::test_exhausted_duplicate_occurrences_retain_both_actual_fault_records",
+      "kind": "failed",
+      "fingerprint": "0aef8454cded9e39459c15eed3b3bef63af2411fbcb81e7a863a9cedf139a081",
+      "lines": [
+       "E               ValueError: E2_INVALID_TRADE_CLIENTS"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

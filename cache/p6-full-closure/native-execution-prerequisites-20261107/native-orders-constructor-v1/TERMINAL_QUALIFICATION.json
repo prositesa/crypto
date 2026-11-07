@@ -1,0 +1,28 @@
+{
+  "source": "b3e9e14d505ab8205369c989861329c46eb6cfcd",
+  "state": "STRICT_CTOR_FOCUSED6_PASS",
+  "raw_sha256": "3eb0467b3fbc36e5e2189e61250f5c304a0a8d0deb59c176de82ca992f3806dc",
+  "archive_sha256": "30658e0db9fa8949cb1024db3a797ab2de3a679d1a00d4855614de7a06de6aeb",
+  "files": 2476,
+  "host_identity_held": true,
+  "frozen_before": [],
+  "frozen_after": [],
+  "image_held": true,
+  "owned_label_cids": "",
+  "outcomes": {
+    "passed": 6
+  },
+  "outer_sha256": "69182bafbcfe845a6d6d10bba92d927d45cb2e64277aef77607293ee5a9ec7e8",
+  "scope": [
+    "new actual held-Writer constructor beyond500ms while same callback remains retained, eventual original FULL owner and unbound runtime check",
+    "Writer callback refused before public runtime metadata lock",
+    "foreign real same-Clock Store owner refused",
+    "closed Store refused",
+    "original real Engine two-case consumer scope"
+  ],
+  "limits": [
+    "off-loop constructor only; no universal runtime-lock nonblocking guarantee",
+    "paired actual startup_call validation awaits actual producer delivery",
+    "no Source048 evidence transfer and no full native publisher/default/PAPER/H1-H5/full gate/phase acceptance"
+  ]
+}

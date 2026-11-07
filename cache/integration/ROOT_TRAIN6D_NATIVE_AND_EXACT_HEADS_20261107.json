@@ -1,0 +1,173 @@
+{
+  "status": "NATIVE_SOURCE_REQUIREMENT_QUALIFIED_FULL_X86_GATE_PENDING",
+  "observed": "2026-11-07 11:26 AST",
+  "carrier": "021342f9cd212e57d0622b76b5cbb935efdb5bc8",
+  "native": [
+    {
+      "label": "train6c-final-arm",
+      "source": "9b2e9134dce0fd1ff47894acda9e4066c22ca1f7",
+      "passed": 5223,
+      "receipt_sha256": "fc4b2fd42a80bda81ac41d84bffa48eee97b9d6af7df55f40ee4fbde9f3f89a0",
+      "summary_sha256": "517b257dd793ea42c1a7b8e5be024ebd6329e38152b207378de15d30c49608e9",
+      "native_pack_files": 2211,
+      "removed": true,
+      "metadata_head": "unknown in original summary; exact nonretrospective before/after wrapper proves source",
+      "source_qualified": true
+    },
+    {
+      "label": "train6d-delta-arm",
+      "source": "021342f9cd212e57d0622b76b5cbb935efdb5bc8",
+      "passed": 261,
+      "receipt_sha256": "d353dc777be03c3bd606228161bb0329c072b6560663cc90b247d62eefaeb0e8",
+      "summary_sha256": "058ea84fe7f5e18d4ce697768204e6db36818afd0c7ee490b982ef3e4fe0cda3",
+      "native_pack_files": 2211,
+      "removed": true,
+      "metadata_head": "unknown in original summary; exact nonretrospective before/after wrapper proves source",
+      "source_qualified": true
+    }
+  ],
+  "carrier_delta": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/readme-answers.md",
+    "scripts/linux_gate.py",
+    "scripts/linux_uid_peer_fixture.py",
+    "tests/unit/scaffold/test_linux_gate.py"
+  ],
+  "infrastructure_source_review": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\whole-gate-budget-20261107\\ROOT_PR148_SOURCE_REVIEW.json",
+  "current_docs_architecture_qualified_by": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\GATE6H-A-021342f9c.json",
+  "rows": [
+    {
+      "pr": 92,
+      "exact_current_head": "86e9487688acef9a0971248eebff12d4d32c67a7",
+      "branch": "codex/p5-retained-native-job",
+      "draft": true,
+      "contained_in_frozen_train6d": true,
+      "merge_ack": false
+    },
+    {
+      "pr": 94,
+      "exact_current_head": "d9fc8891bd12afa33770f3064dc04b7898f9f210",
+      "branch": "codex/p5-native-entry-admission",
+      "draft": true,
+      "contained_in_frozen_train6d": true,
+      "merge_ack": false
+    },
+    {
+      "pr": 95,
+      "exact_current_head": "f858211e1cf17da2c456a489852e814e909d43f6",
+      "branch": "codex/p5-report-wait-key",
+      "draft": true,
+      "contained_in_frozen_train6d": true,
+      "merge_ack": false
+    },
+    {
+      "pr": 98,
+      "exact_current_head": "0fa1a0376010f239d6c3ad34ea00f36fc51ffe84",
+      "branch": "codex/p5-gate-timeout-producer",
+      "draft": true,
+      "contained_in_frozen_train6d": true,
+      "merge_ack": false
+    },
+    {
+      "pr": 100,
+      "exact_current_head": "a097d0b1908c81581cbaa7d1a9d1de5cdf2d301c",
+      "branch": "codex/p5-snapshot-replay-scope",
+      "draft": true,
+      "contained_in_frozen_train6d": true,
+      "merge_ack": false
+    },
+    {
+      "pr": 101,
+      "exact_current_head": "4e774f1f09df3e2fc91a1b7e45bceb6b578ca8b6",
+      "branch": "codex/p5-actual-engine-causal",
+      "draft": true,
+      "contained_in_frozen_train6d": true,
+      "merge_ack": false
+    },
+    {
+      "pr": 103,
+      "exact_current_head": "c7684779f9ff075118847577c02f2283797588f3",
+      "branch": "codex/p5-stream-delivery-lifetime",
+      "draft": true,
+      "contained_in_frozen_train6d": true,
+      "merge_ack": false
+    },
+    {
+      "pr": 104,
+      "exact_current_head": "26af9660810b152638ee912667ece65af8559c3d",
+      "branch": "codex/p5-audit-cooperative-abort",
+      "draft": true,
+      "contained_in_frozen_train6d": true,
+      "merge_ack": false
+    },
+    {
+      "pr": 105,
+      "exact_current_head": "0de330b93002711c3a5df0e41363f0a1fee9df76",
+      "branch": "codex/p5-reader-abort-snapshot",
+      "draft": true,
+      "contained_in_frozen_train6d": true,
+      "merge_ack": false
+    },
+    {
+      "pr": 107,
+      "exact_current_head": "ee7fc9b949f2b9e062997fa334c3b904ae7c5ba1",
+      "branch": "codex/p5-writer-read-worker",
+      "draft": true,
+      "contained_in_frozen_train6d": true,
+      "merge_ack": false
+    },
+    {
+      "pr": 108,
+      "exact_current_head": "4c201973bb284def6eee61851c418a4ae2e44157",
+      "branch": "codex/p5-admin-read-isolation",
+      "draft": true,
+      "contained_in_frozen_train6d": true,
+      "merge_ack": false
+    },
+    {
+      "pr": 127,
+      "exact_current_head": "7b1620f4a8977ecd02f40e65e33504976fa9cc60",
+      "branch": "codex/p5-financial-owner-facade",
+      "draft": true,
+      "contained_in_frozen_train6d": true,
+      "merge_ack": false
+    },
+    {
+      "pr": 130,
+      "exact_current_head": "c20b0053de2330c00c3c17d6b870d33850fac953",
+      "branch": "codex/p5-engine-async-composition",
+      "draft": true,
+      "contained_in_frozen_train6d": true,
+      "merge_ack": false
+    },
+    {
+      "pr": 141,
+      "exact_current_head": "3b4e2213b8ada2f046c6a2dad0cf97ca29a4031b",
+      "branch": "codex/p5-admin-audit-snapshot",
+      "draft": true,
+      "contained_in_frozen_train6d": true,
+      "merge_ack": false
+    },
+    {
+      "pr": 146,
+      "exact_current_head": "6abc1f5f01ddad1126f91f0841449abce8b5fb36",
+      "branch": "claude/p5-seeded-run-nohang",
+      "draft": true,
+      "contained_in_frozen_train6d": true,
+      "merge_ack": false
+    },
+    {
+      "pr": 148,
+      "exact_current_head": "ebb2840e7f0b80f9b352d1b9a465d28466395c1c",
+      "branch": "claude/gate-leg-timeout",
+      "draft": true,
+      "contained_in_frozen_train6d": true,
+      "merge_ack": false
+    }
+  ],
+  "merge_ack": false,
+  "full_gate": "TRAIN6D still running; no whole GREEN, no perPR ACK",
+  "phase_accepted": false,
+  "original_failures": "TRAIN5R3/6C INFRA and old native GIL RED retained; no fabricated retrospective receipts; new original receipts close native source frontier"
+}

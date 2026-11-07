@@ -1,0 +1,57 @@
+{
+  "status": "CLOSED0_BOUNDED_GUARD_GROUP_SOURCE_REVIEW",
+  "reviewer": "Root01a187fc",
+  "executed_source": "ecfc2912c402a3acbb6784ff1114e5542ed163ef",
+  "doc_head": "3554f177450cd70cc421cc772c5896f3395ecfcd",
+  "scope": [
+    "src/trader/execution/guard.py",
+    "src/trader/sys/service/guard_group.py",
+    "tests/unit/execution/test_guard_group.py",
+    "tests/hardening/h5/rows/protect.json"
+  ],
+  "findings": [
+    {
+      "id": "R1_COMPLETED_RESULT_LOST_ON_LATER_CANCEL",
+      "status": "CLOSED",
+      "proof": "Each completed occurrence delivered to live matching observers before next await, bounded to current calls; real Task/barrier negative now passes."
+    },
+    {
+      "id": "R2_CAPTURED_OWNER_CHANGED_BETWEEN_HANDLERS",
+      "status": "CLOSED",
+      "proof": "Captured refs checked before each next handler outside per-job retry catcher; unfinished original occurrences retained as uncertain and no foreign handler runs."
+    }
+  ],
+  "source_relations": [
+    "One finite scheduler shared by actual primitive and group calls; original KILL/PROTECT priority, no extra runnable queue/task or readiness authority.",
+    "Distinct queue occurrences retain identity, including identical GuardJob references and exhausted fault debt; original poll dedup unchanged.",
+    "All popped children and actual waiting tasks remain visible; new arrivals wait next finite batch; cancelled waiter cannot cancel physical owner.",
+    "Original handlers/poll/effects/retry limits preserved; direct original Guard call cannot bypass group scheduler.",
+    "GuardGroup is a metadata carrier; consumer must authenticate every genuine scope/Guard/desk/writer/Clock/SQL and never accept group shape as native custody.",
+    "Second PAPER book in tests is declared public DATA; only original SIM child demonstrates original Engine/desk write. No genuine PAPER/native financial factory acceptance."
+  ],
+  "evidence": {
+    "original_first36": "9PASS27fixtureFAIL/raw d7662f09",
+    "fixture_only_failed27": "27PASS/raw f0d16db4",
+    "successor_new2_affected5": {
+      "executed_source": "ecfc2912c402a3acbb6784ff1114e5542ed163ef",
+      "outcomes": {
+        "passed": 7
+      },
+      "platform": "x86_64",
+      "python": "3.14.8",
+      "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\hist227\\guard-group\\r7\\g\\run.log",
+      "raw_sha256": "597789a2507ac226794bea85f79fb07369a09159e78821159f68a7048357bc31",
+      "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\hist227\\guard-group\\r7\\g\\source\\.cache\\linux-gate\\P5-GUARD-GROUP-ECFC-REMEDY7-X86\\run-0001\\summary.json",
+      "summary_sha256": "56242925293ae4167271f10ed5391d12e450a69ab3ce5933eb7945e62f72ec89",
+      "full_git_files": 2478,
+      "source_zip_sha256": "526d2040264f37908397458e7bbe3f76ad52b065dce9123f7e8f631eb41db143",
+      "all_source_archive_image_caller_index_physical_held": true,
+      "own_containers_retired": true,
+      "scope": "New R1/R2 actual Task/barrier2 plus genuinely affected overlap/cancel5.",
+      "original9_and_fixture_only27_retained_without_blanket_replay": true,
+      "fresh36_or_phase_or_native_factory_or_PAPER_custody_accepted": false
+    }
+  },
+  "no_fresh36_or_blanket27_replay": true,
+  "full_native_factory_ARM_full_gates_MAIN_phase_acceptance": false
+}

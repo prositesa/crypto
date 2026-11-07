@@ -1,0 +1,14 @@
+{
+  "state": "CLAIMED_BEFORE_SOURCE",
+  "owner": "P6 / p6_parent_failure_cleanup",
+  "branch": "codex/p5-native-reconciliation-runtime",
+  "baseline": "9a7b2bb2968375b80ca1fc26142302c4e1d43041",
+  "paths": {
+    "src/trader/sys/service/order_records.py": "d5fac3278417c6e1717918f889744095b909d15eba7be0a207aa51ad99f6201f",
+    "tests/unit/service/test_order_records.py": "df0a24ce134e7f4668167843ff230f047aaff8991a51fd32bb805e7e755bd0e5"
+  },
+  "scope": "NativeOrderRecords off-loop constructor only: capture public intents owner metadata once instead of three finite core_writer probes; preserve original native FULL/owner/Clock/face/context guards. New ctor-specific whole-test controls; no Source048 acceptance transfer.",
+  "context": "NEVER construct inside paired startup_call callback; original intents accessor acquires runtime lock. Worker must retire before Store close. Paired producer validates captured owner later; no donated argument/private Store shortcut.",
+  "approval": "Root explicit same-goal lease/disposition received 2026-11-07 after exact source confirmation; source edit after this branch claim commit/push",
+  "native": "UNRUN; source/static and meaningful ctor controls required; paired integration waits actual delivered producer"
+}

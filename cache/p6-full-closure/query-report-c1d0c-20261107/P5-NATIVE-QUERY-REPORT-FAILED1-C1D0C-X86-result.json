@@ -1,0 +1,76 @@
+{
+  "head": "c1d0c006eda574bb6e95fa5070dcee41f1badc47",
+  "archive_sha256": "9c3762c044ad9808fc742d103cd939cb314c0ef0ce62538e8850d009d7d7e07b",
+  "file_count": 2476,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-NATIVE-QUERY-REPORT-FAILED1-C1D0C-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/service/test_native_recon_adoption.py::test_native_report_preserves_query_time_and_restart_identity_without_adopting_data[none]"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\query-report-c1d0c-20261107\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-NATIVE-QUERY-REPORT-FAILED1-C1D0C-X86",
+    "--",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_report_preserves_query_time_and_restart_identity_without_adopting_data[none]"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 55.13085590000264,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-NATIVE-QUERY-REPORT-FAILED1-C1D0C-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-07T08:41:31.643157+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 189572,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 34.2,
+        "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}",
+        "files": 2476,
+        "directories": 203,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.8,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 12.2,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "1ff577b4d8adb220bc0db5b49e5215096792c3b07c582143ce84ebfeeb3cc77b"
+}

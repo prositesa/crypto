@@ -1,0 +1,56 @@
+{
+  "head": "dd36aa7c840664c53e135b49692234f25c907d0e",
+  "new15_and_actual_affected12": true,
+  "expected_cases": 27,
+  "details": [
+    {
+      "selector": "tests/unit/execution/test_async_dispatch_uncertainty.py",
+      "cases": 10
+    },
+    {
+      "selector": "tests/unit/execution/test_async_native_publication.py::test_clock_drift_during_native_claim_keeps_sent_without_handoff_or_o2",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_async_native_publication.py::test_system_clock_drift_after_owned_wait_preserves_created_or_sent_truth",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/execution/test_async_slice_lifecycle.py::test_slice_only_clock_drift_after_publication_never_hands_off_that_slice",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/execution/test_async_native_publication.py::test_postpublication_cutoff_or_k3_change_never_sends_and_uses_o2",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/execution/test_engine.py::test_engine_commits_through_the_real_oms_and_native_publication_on_one_store",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/execution/test_engine.py::test_whole_chain_stores_the_face_frame_and_the_real_face_sends_it_once",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_execution_tools.py::test_twap_sends_each_slice_once_and_protection_covers_after_each",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_async_native_publication.py::test_real_protection_path_awaits_system_tx1_then_tx2_before_one_stop",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_async_slice_lifecycle.py::test_public_engine_waits_for_slice_open_and_end_without_duplicate_send",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_async_native_publication.py::test_tx1_and_tx2_are_awaited_on_final_record_before_one_real_handoff",
+      "cases": 1
+    }
+  ],
+  "no_blanket35_replay": true
+}

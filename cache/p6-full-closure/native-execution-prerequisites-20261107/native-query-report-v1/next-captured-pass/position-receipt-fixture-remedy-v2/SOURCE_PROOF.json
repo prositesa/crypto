@@ -1,0 +1,15 @@
+{
+  "basis": "8163bb739",
+  "product_unchanged": true,
+  "actual_source_chain": [
+    "Recon._capture_position_receipt retains original reader/result before _capture",
+    "CapturedRead.__post_init__ calls _copy_result",
+    "ReadSet._copy_segments recreates SegmentReads/CapturedRead and copies result again"
+  ],
+  "superseded_new_assertion": "original actual_result is packet.positions.result",
+  "replacement": "existing DATA projection capture hook retains original result identity; same pass receipt must be that exact original object; final packet is equal copied DATA and explicitly not original identity",
+  "no_native_authority": "observer.facts returns None; no account configured; no product methods replaced",
+  "failed2_only": true,
+  "original_three_passes_not_replayed": true,
+  "raw_before": "7999c66ebbab550da091a766bb507d154ebd604bf12af6aac3f6c281f29ab7bf"
+}

@@ -1,0 +1,102 @@
+{
+  "head": "8163bb7395f668a2cfca630990549065548ac053",
+  "archive_sha256": "20856d736c00c4a440202833de3598ffdfacff7eb8b2e7348d4191e7e30b3f3f",
+  "file_count": 2476,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-NATIVE-CAPTURE-FAILED2-8163B-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\pass-8163b-20261107\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-NATIVE-CAPTURE-FAILED2-8163B-X86",
+    "--",
+    "tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 45.03358469996601,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-NATIVE-CAPTURE-FAILED2-8163B-X86",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[False]",
+      "failed: tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[True]"
+    ],
+    "started_utc": "2026-11-07T08:54:34.010482+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 114524,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 31.4,
+        "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}",
+        "files": 2476,
+        "directories": 203,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.8,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 4.5,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 2
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[False]",
+              "kind": "failed",
+              "fingerprint": "d00baf9ea22496691f94574c9e63d3be0307a3fa710512b8fbecffa993cce356",
+              "lines": [
+                "E       AssertionError: assert VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None) is VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapsho",
+                "E        +  where VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None) = CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcom",
+                "E        +    where CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, si"
+              ]
+            },
+            {
+              "id": "tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[True]",
+              "kind": "failed",
+              "fingerprint": "d00baf9ea22496691f94574c9e63d3be0307a3fa710512b8fbecffa993cce356",
+              "lines": [
+                "E       AssertionError: assert VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None) is VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapsho",
+                "E        +  where VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None) = CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcom",
+                "E        +    where CapturedRead(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=0, result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), complete=True, si"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "7999c66ebbab550da091a766bb507d154ebd604bf12af6aac3f6c281f29ab7bf"
+}

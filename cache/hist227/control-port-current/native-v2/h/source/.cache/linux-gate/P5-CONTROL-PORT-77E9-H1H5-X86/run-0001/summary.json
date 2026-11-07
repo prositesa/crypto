@@ -1,0 +1,339 @@
+{
+ "label": "P5-CONTROL-PORT-77E9-H1H5-X86",
+ "head": "77e97161f982793c5f9586d00aedc9db070f5ea7",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/hardening/h1/test_mutations.py::test_m04_db_claim_granting_a_handed_row",
+  "failed: tests/hardening/h3/test_write_paths.py::test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site",
+  "failed: tests/hardening/h4/test_divergences.py::test_each_divergence_keeps_every_h4_property[durability_lost_stop_row]",
+  "failed: tests/hardening/h4/test_divergences.py::test_each_divergence_keeps_every_h4_property[durability_orphan_entry]",
+  "failed: tests/hardening/h4/test_divergences.py::test_generated_combinations_keep_every_h4_property[deposit_explained+durability_lost_stop_row+external_close]",
+  "failed: tests/hardening/h4/test_drift_mutations.py::test_m03_sbox_unknown_taken_as_sent_is_caught",
+  "failed: tests/hardening/h4/test_drift_mutations.py::test_m04_gps_exempted_without_sbox_sent_is_caught",
+  "failed: tests/hardening/h4/test_drift_mutations.py::test_m07_a_repeated_n13_sweep_is_caught",
+  "failed: tests/hardening/h4/test_drift_mutations.py::test_m11_a_protect_that_flattens_is_caught",
+  "failed: tests/hardening/h4/test_drift_mutations.py::test_m12_a_cancel_key_that_changes_per_call_is_caught",
+  "failed: tests/hardening/h4/test_guard_backstop.py::test_a_gps_stop_sbox_never_sent_or_does_not_know_stays_under_d14[False]",
+  "failed: tests/hardening/h4/test_guard_backstop.py::test_a_gps_stop_sbox_never_sent_or_does_not_know_stays_under_d14[None]",
+  "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-07]",
+  "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-04]",
+  "failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-09]",
+  "failed: tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[risk]",
+  "failed: tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[untrusted_clock]",
+  "failed: tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[uncertainty_cap]",
+  "failed: tests/hardening/h5/test_patient_kills.py::test_patient_indeterminate_answer_stays_unknown_with_the_cid"
+ ],
+ "started_utc": "2026-11-07T08:07:23.016224+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 329508,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 43.1,
+   "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}",
+   "files": 2476,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 2661.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 19,
+     "passed": 1305
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/hardening/h1/test_mutations.py::test_m04_db_claim_granting_a_handed_row",
+      "kind": "failed",
+      "fingerprint": "100deb3e3ce6a4807026caec0f12dded0002574c7d9ac975c9309c4346e2f55a",
+      "lines": [
+       "E           tests.hardening.h1.support.MutantNotAppliedError: if old.state != \"CREATED\":"
+      ]
+     },
+     {
+      "id": "tests/hardening/h3/test_write_paths.py::test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site",
+      "kind": "failed",
+      "fingerprint": "7e531fa0176e86e58cc91e45c9e5cdcaa3e4ea72e93dfd3a12b9ce86b1a09524",
+      "lines": [
+       "E       AssertionError: assert {'src/trader/admin/ctl/market_real_wiring.py', 'src/trader/admin/ctl/risk_wiring.py', 'src/trader/sys/service/execution_bootstrap.py', 'src/trader/admin/ctl/real_wiring.py'} == {'src/trader/admin/ctl/market_real_wiring.py', 'src/trader/admin/ctl/risk_wiring.py', 'src/trader/admin/ctl/real_wiring.py'}",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'src/trader/sys/service/execution_bootstrap.py'",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E               'src/trader/admin/ctl/market_real_wiring.py',",
+       "E               'src/trader/admin/ctl/real_wiring.py',",
+       "E               'src/trader/admin/ctl/risk_wiring.py',",
+       "E         +     'src/trader/sys/service/execution_bootstrap.py',",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/hardening/h4/test_divergences.py::test_each_divergence_keeps_every_h4_property[durability_lost_stop_row]",
+      "kind": "failed",
+      "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723",
+      "lines": [
+       "E       AssertionError"
+      ]
+     },
+     {
+      "id": "tests/hardening/h4/test_divergences.py::test_each_divergence_keeps_every_h4_property[durability_orphan_entry]",
+      "kind": "failed",
+      "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723",
+      "lines": [
+       "E       AssertionError"
+      ]
+     },
+     {
+      "id": "tests/hardening/h4/test_divergences.py::test_generated_combinations_keep_every_h4_property[deposit_explained+durability_lost_stop_row+external_close]",
+      "kind": "failed",
+      "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723",
+      "lines": [
+       "E       AssertionError"
+      ]
+     },
+     {
+      "id": "tests/hardening/h4/test_drift_mutations.py::test_m03_sbox_unknown_taken_as_sent_is_caught",
+      "kind": "failed",
+      "fingerprint": "efbf54c71258dff76ee5079e5bc776b55c75c5a43a806f313b50c07da3eab351",
+      "lines": [
+       "E       assert [36, 0, 0, 0] == [28, 0, 0, 0]",
+       "E",
+       "E         At index 0 diff: 36 != 28",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E         -     28,",
+       "E         +     36,",
+       "E               0,",
+       "E               0,",
+       "E               0,",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/hardening/h4/test_drift_mutations.py::test_m04_gps_exempted_without_sbox_sent_is_caught",
+      "kind": "failed",
+      "fingerprint": "efbf54c71258dff76ee5079e5bc776b55c75c5a43a806f313b50c07da3eab351",
+      "lines": [
+       "E       assert [36, 0, 0, 0] == [28, 0, 0, 0]",
+       "E",
+       "E         At index 0 diff: 36 != 28",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E         -     28,",
+       "E         +     36,",
+       "E               0,",
+       "E               0,",
+       "E               0,",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/hardening/h4/test_drift_mutations.py::test_m07_a_repeated_n13_sweep_is_caught",
+      "kind": "failed",
+      "fingerprint": "efbf54c71258dff76ee5079e5bc776b55c75c5a43a806f313b50c07da3eab351",
+      "lines": [
+       "E       assert [36, 0, 0, 0] == [28, 0, 0, 0]",
+       "E",
+       "E         At index 0 diff: 36 != 28",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E         -     28,",
+       "E         +     36,",
+       "E               0,",
+       "E               0,",
+       "E               0,",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/hardening/h4/test_drift_mutations.py::test_m11_a_protect_that_flattens_is_caught",
+      "kind": "failed",
+      "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723",
+      "lines": [
+       "E       AssertionError"
+      ]
+     },
+     {
+      "id": "tests/hardening/h4/test_drift_mutations.py::test_m12_a_cancel_key_that_changes_per_call_is_caught",
+      "kind": "failed",
+      "fingerprint": "d1839781f95ff533d18843697222e20b30c6aaaa12dced09d92721e992ea0723",
+      "lines": [
+       "E       AssertionError"
+      ]
+     },
+     {
+      "id": "tests/hardening/h4/test_guard_backstop.py::test_a_gps_stop_sbox_never_sent_or_does_not_know_stays_under_d14[False]",
+      "kind": "failed",
+      "fingerprint": "efbf54c71258dff76ee5079e5bc776b55c75c5a43a806f313b50c07da3eab351",
+      "lines": [
+       "E       assert [36, 0, 0, 0] == [28, 0, 0, 0]",
+       "E",
+       "E         At index 0 diff: 36 != 28",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E         -     28,",
+       "E         +     36,",
+       "E               0,",
+       "E               0,",
+       "E               0,",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/hardening/h4/test_guard_backstop.py::test_a_gps_stop_sbox_never_sent_or_does_not_know_stays_under_d14[None]",
+      "kind": "failed",
+      "fingerprint": "efbf54c71258dff76ee5079e5bc776b55c75c5a43a806f313b50c07da3eab351",
+      "lines": [
+       "E       assert [36, 0, 0, 0] == [28, 0, 0, 0]",
+       "E",
+       "E         At index 0 diff: 36 != 28",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E         -     28,",
+       "E         +     36,",
+       "E               0,",
+       "E               0,",
+       "E               0,",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-07]",
+      "kind": "failed",
+      "fingerprint": "ef3281f1912c08981fc234706644521eb3c03142a04169a7ff90f2d51dea27cd",
+      "lines": [
+       "E       AssertionError: M5-07: ZERO_CREDIT:setup (marker {'file_sha256': '4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655', 'import': 'ok', 'module': 'trader.store.migrate', 'mutated_sha256': 'a6cef78f6dc412e41857553e0881e53b1bc62881743f29c6d26ed9f9901564a5', 'origin': '/work/src/trader/store/migrate.py', 'row': 'M5-07', 'source_sha256': '4dbf04365bc863762acc370e152f1356d114fc1fee",
+       "E         .                                                                        [100%]",
+       "E         1 passed in 1.80s",
+       "E",
+       "E       assert 'ZERO_CREDIT:setup' == 'KILLED'",
+       "E",
+       "E         - KILLED",
+       "E         + ZERO_CREDIT:setup"
+      ]
+     },
+     {
+      "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-04]",
+      "kind": "failed",
+      "fingerprint": "12e6fa4812d1d71f54982188c738ed42e91d8046d6eabd69739713fda7ce5e60",
+      "lines": [
+       "E       AssertionError: M5-04: SURVIVED (marker {'file_sha256': '6b90850584fc21d1706285a870888117f8ae4d54c78831363b221be248f11d1e', 'import': 'ok', 'module': 'trader.execution.engine', 'mutated_sha256': '315811b0c6beb537ec83ae6a2f05ab6937c4ea0429500da23b2f112421e4652f', 'origin': '/work/src/trader/execution/engine.py', 'row': 'M5-04', 'source_sha256': '6b90850584fc21d1706285a870888117f8ae4d54c7883",
+       "E         .                                                                        [100%]",
+       "E         1 passed in 4.26s",
+       "E",
+       "E       assert 'SURVIVED' == 'KILLED'",
+       "E",
+       "E         - KILLED",
+       "E         + SURVIVED"
+      ]
+     },
+     {
+      "id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-09]",
+      "kind": "failed",
+      "fingerprint": "f323ccf03385cb031300eb2534a12629dafd25f6b3fdea07b711722ce53749ca",
+      "lines": [
+       "E       AssertionError: NEW-E11-CF-09: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_patient_kills::test_patient_indeterminate_answer_stays_unknown_with_the_cid did not pass: (('failure', \"ValueError: the rig's writer wait budget is 30000 ms, not 500 ms\"),))",
+       "E         F                                                                        [100%]",
+       "E         =================================== FAILURES ===================================",
+       "E         _________ test_patient_indeterminate_answer_stays_unknown_with_the_cid _________",
+       "E",
+       "E         tmp_path = PosixPath('<tmp>')",
+       "E",
+       "E             def test_patient_indeterminate_answer_stays_unknown_with_the_cid(tmp_path: Path) -> None:",
+       "E                 with _patient(engine_cases.engine_rig, \"ExecutionStoreRuntime\", _patient_runtime):",
+       "E         >           engine_cases.test_indeterminate_answer_stays_unknown_with_the_cid(tmp_path)",
+       "E",
+       "E         tests/hardening/h5/test_patient_kills.py:N:",
+       "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _",
+       "E         tests/unit/execution/test_engine.py:N: in test_indeterminate_answer_stays_unknown_with_the_cid",
+       "E             with engine_rig(tmp_path) as current:",
+       "E                  ^^^^^^^^^^^^^^^^^^^^",
+       "E         /usr/local/lib/python3.14/contextlib.py:N: in __enter__",
+       "E             return next(self.gen)",
+       "E                    ^^^^^^^^^^^^^^",
+       "E         tests/unit/execution/test_engine.py:N: in engine_rig",
+       "E             runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)",
+       "E                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         tests/hardening/h5/test_patient_kills.py:N: in counted",
+       "E             return factory(*args, **kwargs)",
+       "E                    ^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E         tests/hardening/h5/test_patient_kills.py:N: in _patient_runtime",
+       "E             _rig_budget(journal_timeout_ms)",
+       "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _",
+       "E",
+       "E         budget = 30000",
+       "E",
+       "E             def _rig_budget(budget: int) -> None:",
+       "E                 if budget != RIG_WAIT_MS:",
+       "E         >           raise ValueError(f\"the rig's writer wait budget is {budget} ms, not {RIG_WAIT_MS} ms\")",
+       "E         E           ValueError: the rig's writer wait budget is 30000 ms, not 500 ms",
+       "E",
+       "E         tests/hardening/h5/test_patient_kills.py:N: ValueError",
+       "E         =========================== short test summary info ============================",
+       "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_indeterminate_answer_stays_unknown_with_the_cid",
+       "E         1 failed in 1.89s",
+       "E",
+       "E       assert 'BASELINE_RED' == 'KILLED'",
+       "E",
+       "E         - KILLED",
+       "E         + BASELINE_RED"
+      ]
+     },
+     {
+      "id": "tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[risk]",
+      "kind": "failed",
+      "fingerprint": "d192363f0d89fb2c469259ddfc1cb1417e8738503e37ae660bf5003087889128",
+      "lines": [
+       "E           ValueError: the rig's writer wait budget is 30000 ms, not 500 ms"
+      ]
+     },
+     {
+      "id": "tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[untrusted_clock]",
+      "kind": "failed",
+      "fingerprint": "d192363f0d89fb2c469259ddfc1cb1417e8738503e37ae660bf5003087889128",
+      "lines": [
+       "E           ValueError: the rig's writer wait budget is 30000 ms, not 500 ms"
+      ]
+     },
+     {
+      "id": "tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[uncertainty_cap]",
+      "kind": "failed",
+      "fingerprint": "d192363f0d89fb2c469259ddfc1cb1417e8738503e37ae660bf5003087889128",
+      "lines": [
+       "E           ValueError: the rig's writer wait budget is 30000 ms, not 500 ms"
+      ]
+     },
+     {
+      "id": "tests/hardening/h5/test_patient_kills.py::test_patient_indeterminate_answer_stays_unknown_with_the_cid",
+      "kind": "failed",
+      "fingerprint": "d192363f0d89fb2c469259ddfc1cb1417e8738503e37ae660bf5003087889128",
+      "lines": [
+       "E           ValueError: the rig's writer wait budget is 30000 ms, not 500 ms"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

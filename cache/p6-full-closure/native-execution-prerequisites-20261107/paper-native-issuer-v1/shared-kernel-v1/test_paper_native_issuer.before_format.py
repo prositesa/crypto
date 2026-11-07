@@ -1,0 +1,384 @@
+"""Closed native PAPER inputs; these controls grant no installed issuer authority."""
+
+from dataclasses import replace
+from hashlib import sha256
+from types import MappingProxyType
+
+import pytest
+from pydantic import TypeAdapter, ValidationError
+
+from tests.unit.execution.test_journal_model import make_record
+from tests.unit.risk.test_memory_store import _case, _repo
+from tests.unit.risk.test_paper_native_context import anchors, native_context, paper_native_case
+from tests.unit.risk.test_paper_native_inputs import native_source
+from trader.risk.cash import opening_cash_requirement_from_context
+from trader.risk.memory_store import InvalidCommit, _Book, _Root
+from trader.risk.native_paper import (
+    decode_paper_step,
+    encode_paper_root,
+    encode_paper_step,
+    replay_paper_step,
+)
+from trader.store.audit_db import AuditIntegrityError
+from trader.store.repos.paper_risk import PaperRiskEvent, _next_machine, _PaperMachineState
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.exec_ids import DispatchPurpose
+from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exec_machine import (
+    LocalAction,
+    LocalEvidence,
+    OrderRecord,
+    OrderState,
+    apply_evidence,
+)
+from trader_domain.paper_financial import encode_financial, native_paper_projection
+from trader_domain.risk_ceilings import (
+    native_guard_from_record,
+    native_guard_record,
+    native_paper_guard_facts,
+)
+from trader_domain.risk_inputs import NativePaperSourceV2, RiskInputs
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_reservations import ReservationLedger, empty_ledger
+from trader_domain.venue_models import VenueScope
+
+
+def _source() -> NativePaperSourceV2:
+    economic = native_source()
+    ledger = native_paper_projection(economic).reservation_ledger
+    raw = canonical_bytes(loads_strict(TypeAdapter(ReservationLedger).dump_json(ledger)))
+    return NativePaperSourceV2(
+        version=2,
+        economic_source=economic,
+        economic_event_id="a" * 64,
+        economic_audit_sequence=1,
+        risk_publication_id="b" * 64,
+        risk_revision=0,
+        risk_audit_head="0" * 64,
+        risk_ledger_json=raw.decode("ascii"),
+    )
+
+
+def test_combined_source_preserves_economic_bytes_money_time_and_original_guard() -> None:
+    source = _source()
+    old = native_paper_projection(source.economic_source)
+    combined = native_paper_projection(source)
+    assert encode_financial(combined.cut) == encode_financial(old.cut)
+    assert combined.cut.inputs.utc_ns == old.cut.inputs.utc_ns
+    assert combined.reference_equity == old.reference_equity
+    assert combined.reservation_ledger == old.reservation_ledger
+    for actual, original in zip(combined.accounts, old.accounts, strict=True):
+        assert actual.model_copy(update={"source_sha256": original.source_sha256}) == original
+        assert actual.source_sha256 == source.sha256
+    old_guard = native_paper_guard_facts(source.economic_source, None)
+    guard = native_paper_guard_facts(source, None)
+    assert guard.headroom_total_usd == old_guard.headroom_total_usd
+    assert guard.headroom_fast_total_usd == old_guard.headroom_fast_total_usd
+    assert guard.as_of_ns == old_guard.as_of_ns
+    assert native_guard_record(old_guard)["version"] == 1
+    record = native_guard_record(guard)
+    assert record["version"] == 2
+    assert native_guard_record(native_guard_from_record(record)) == record
+    assert NativePaperSourceV2.model_validate_json(source.model_dump_json(), strict=True) == source
+
+
+@pytest.mark.parametrize("changed", [True, "2", 1, 3])
+def test_combined_source_refuses_nonliteral_version(changed: object) -> None:
+    body = _source().model_dump()
+    body["version"] = changed
+    with pytest.raises(ValidationError):
+        NativePaperSourceV2.model_validate(body, strict=True)
+
+
+def test_combined_source_refuses_normalized_or_foreign_original_ledger() -> None:
+    source = _source()
+    body = source.model_dump()
+    body["risk_ledger_json"] = source.risk_ledger_json + " "
+    with pytest.raises(ValidationError):
+        NativePaperSourceV2.model_validate(body, strict=True)
+    ledger = replace(source.reservation_ledger, book=RiskBook.LIVE)
+    body["risk_ledger_json"] = canonical_bytes(
+        loads_strict(TypeAdapter(ReservationLedger).dump_json(ledger))
+    ).decode("ascii")
+    with pytest.raises(ValidationError):
+        NativePaperSourceV2.model_validate(body, strict=True)
+
+
+def test_native_paper_root_does_not_adopt_original_memory_owner() -> None:
+    repository = _repo(_case())
+    original = repository._capture_root()
+    with pytest.raises(InvalidCommit):
+        encode_paper_root(original)
+    assert repository._capture_root() is original
+
+
+def test_combined_event_rejects_unknown_effects_and_changed_risk_bytes() -> None:
+    raw = canonical_bytes({"public": "DATA"})
+    event = PaperRiskEvent(
+        format="trader.paper-risk-publication.v2",
+        operation="GENESIS",
+        parent_publication_id=None,
+        policy_sha256="a" * 64,
+        economic_event_id="b" * 64,
+        economic_audit_sequence=1,
+        economic_cut_sha256="c" * 64,
+        risk_codec="ROOT",
+        risk_json=raw.decode("ascii"),
+        risk_payload_sha256=sha256(raw).hexdigest(),
+        risk_audit_sequences=(),
+        dispatch_previous_sha256=None,
+        dispatch_json=None,
+        order_previous_sha256=None,
+        order_json=None,
+        order_evidence_json=None,
+        plan_origin_json=None,
+        effects={},
+    )
+    assert PaperRiskEvent.from_bytes(event.to_bytes()) == event
+    changed = event.model_dump()
+    changed["risk_json"] = '{"public":"CHANGED"}'
+    with pytest.raises(ValidationError):
+        PaperRiskEvent.model_validate(changed, strict=True)
+    event.effects["unexpected"] = "DATA"
+    with pytest.raises(ValidationError):
+        event.to_bytes()
+
+
+def test_coincident_roots_replay_original_entry_and_cash_math_without_revaluation() -> None:
+    source = _source()
+    original_case = paper_native_case(source.economic_source)
+    projection = native_paper_projection(source)
+    inputs = original_case[1].model_copy(
+        update={"native_paper": source, "accounts": projection.accounts}
+    )
+    inputs = RiskInputs.model_validate_json(inputs.model_dump_json(), strict=True)
+    policy = replace(original_case[5], guard=native_paper_guard_facts(source, None))
+    combined_case = (*original_case[:1], inputs, *original_case[2:5], policy)
+    original = native_context(original_case)
+    combined = native_context(combined_case)
+    old_cash = opening_cash_requirement_from_context(original.to_bytes(), **anchors(original))
+    new_cash = opening_cash_requirement_from_context(combined.to_bytes(), **anchors(combined))
+    assert new_cash.reservation_spec == old_cash.reservation_spec
+    assert new_cash.paying_pool == old_cash.paying_pool
+    assert new_cash.native_amount == old_cash.native_amount
+    assert new_cash.e_usd == old_cash.e_usd
+    assert new_cash.v_usd == old_cash.v_usd
+    assert new_cash.collateral_usd_price == old_cash.collateral_usd_price
+    assert combined.context_hash != original.context_hash
+    assert combined.payload.native_paper == source
+    assert (
+        combined.payload.decision.inputs.now_utc_ns == original.payload.decision.inputs.now_utc_ns
+    )
+
+
+def _publication_v2(**changes: object) -> PaperRiskEvent:
+    raw = canonical_bytes({"public": "DATA"})
+    values: dict[str, object] = {
+        "format": "trader.paper-risk-publication.v2",
+        "operation": "GENESIS",
+        "parent_publication_id": None,
+        "policy_sha256": "a" * 64,
+        "economic_event_id": "b" * 64,
+        "economic_audit_sequence": 1,
+        "economic_cut_sha256": "c" * 64,
+        "risk_codec": "ROOT",
+        "risk_json": raw.decode("ascii"),
+        "risk_payload_sha256": sha256(raw).hexdigest(),
+        "risk_audit_sequences": (),
+        "dispatch_previous_sha256": None,
+        "dispatch_json": None,
+        "effects": {},
+        "order_previous_sha256": None,
+        "order_json": None,
+        "order_evidence_json": None,
+        "plan_origin_json": None,
+    }
+    values.update(changes)
+    return PaperRiskEvent.model_validate(values, strict=True)
+
+
+def test_publication_v2_requires_exact_eighteen_fields_and_refuses_legacy_upgrade() -> None:
+    value = _publication_v2()
+    document = loads_strict(value.to_bytes())
+    assert isinstance(document, dict)
+    assert len(document) == 18
+    assert document["order_json"] is None
+    assert document["order_evidence_json"] is None
+    assert document["plan_origin_json"] is None
+    old = dict(document)
+    old["format"] = "trader.paper-risk-publication.v1"
+    for name in ("order_previous_sha256", "order_json", "order_evidence_json", "plan_origin_json"):
+        del old[name]
+    with pytest.raises(ValidationError):
+        PaperRiskEvent.from_bytes(canonical_bytes(old))
+    document["created_mono_ns"] = 1
+    with pytest.raises(ValidationError):
+        PaperRiskEvent.from_bytes(canonical_bytes(document))
+
+
+@pytest.mark.parametrize("slice_number", [0, 1, 7])
+def test_every_primary_slice_requires_its_own_original_plan(slice_number: int) -> None:
+    original = make_record()
+    scope = VenueScope(
+        book=RiskBook.PAPER, venue_id=original.scope.venue_id, segment=original.scope.segment
+    )
+    record = replace(original, scope=scope, key=replace(original.key, slice=slice_number))
+    with pytest.raises(ValidationError, match="PAPER_RISK_NEW_PRIMARY_ORIGIN_REQUIRED"):
+        _publication_v2(
+            operation="JOURNAL",
+            parent_publication_id="d" * 64,
+            risk_codec="UNCHANGED",
+            risk_json=None,
+            risk_payload_sha256=None,
+            dispatch_json=canonical_bytes(record.body()).decode("ascii"),
+        )
+
+
+@pytest.mark.parametrize(
+    "field", ["order_previous_sha256", "order_evidence_json", "plan_origin_json"]
+)
+def test_publication_does_not_accept_detached_order_metadata(field: str) -> None:
+    value = "e" * 64 if field == "order_previous_sha256" else "{}"
+    with pytest.raises(ValidationError):
+        _publication_v2(**{field: value})
+
+
+def _system_publication() -> tuple[DispatchRecord, PaperRiskEvent]:
+    original = make_record(client_id="entP00" + "0" * 26)
+    scope = VenueScope(
+        book=RiskBook.PAPER, venue_id=original.scope.venue_id, segment=original.scope.segment
+    )
+    record = replace(
+        original,
+        scope=scope,
+        key=replace(original.key, purpose=DispatchPurpose.SETTING_LEVERAGE),
+        kind=None,
+    )
+    value = _publication_v2(
+        operation="JOURNAL",
+        parent_publication_id="d" * 64,
+        risk_codec="UNCHANGED",
+        risk_json=None,
+        risk_payload_sha256=None,
+        dispatch_json=canonical_bytes(record.body()).decode("ascii"),
+    )
+    return record, value
+
+
+def _evidence_text(evidence: LocalEvidence) -> str:
+    return canonical_bytes(loads_strict(TypeAdapter(LocalEvidence).dump_json(evidence))).decode(
+        "ascii"
+    )
+
+
+def test_system_native_replay_keeps_sent_debt_and_refuses_never_sent_cleanup() -> None:
+    record, first = _system_publication()
+    created = _next_machine(first, _PaperMachineState())
+    assert dict(created.dispatch_states)[record.key] == "CREATED"
+    evidence = LocalEvidence(LocalAction.TX2_COMMITTED, 10, 20, 50)
+    sent_event = PaperRiskEvent.model_validate(
+        first.model_dump()
+        | {
+            "dispatch_previous_sha256": sha256(first.dispatch_json.encode("ascii")).hexdigest()
+            if first.dispatch_json
+            else None,
+            "order_evidence_json": _evidence_text(evidence),
+        },
+        strict=True,
+    )
+    sent = _next_machine(sent_event, created)
+    assert dict(sent.dispatch_states)[record.key] == "SENT"
+    refused = PaperRiskEvent.model_validate(
+        sent_event.model_dump()
+        | {"order_evidence_json": _evidence_text(LocalEvidence(LocalAction.NOT_SENT, 30))},
+        strict=True,
+    )
+    with pytest.raises(AuditIntegrityError, match="PAPER_NATIVE_O2_FROM_STATE_REFUSED"):
+        _next_machine(refused, sent)
+    assert dict(sent.dispatch_states)[record.key] == "SENT"
+    assert created.orders == sent.orders == ()
+
+
+def test_native_order_replay_uses_original_evidence_and_independent_predecessor() -> None:
+    record, first = _system_publication()
+    assert record.client_id is not None
+    assert record.quantity is not None
+    order = OrderRecord(
+        record.scope,
+        record.instrument,
+        record.family,
+        record.client_id,
+        record.quantity,
+        1_000_000_000,
+        None,
+        None,
+        state=OrderState.CREATED,
+    )
+    order_text = canonical_bytes(loads_strict(TypeAdapter(OrderRecord).dump_json(order))).decode(
+        "ascii"
+    )
+    seeded_event = PaperRiskEvent.model_validate(
+        first.model_dump() | {"order_json": order_text}, strict=True
+    )
+    seeded = _next_machine(seeded_event, _PaperMachineState())
+    evidence = LocalEvidence(LocalAction.TX2_COMMITTED, 10, 20, 50)
+    successor, _ = apply_evidence(order, evidence)
+    successor_text = canonical_bytes(
+        loads_strict(TypeAdapter(OrderRecord).dump_json(successor))
+    ).decode("ascii")
+    changed = seeded_event.model_dump() | {
+        "dispatch_previous_sha256": sha256(canonical_bytes(record.body())).hexdigest(),
+        "order_previous_sha256": sha256(order_text.encode("ascii")).hexdigest(),
+        "order_json": successor_text,
+        "order_evidence_json": _evidence_text(evidence),
+    }
+    event = PaperRiskEvent.model_validate(changed, strict=True)
+    actual = _next_machine(event, seeded)
+    assert dict(actual.orders)[record.key] == successor_text
+    assert successor.sent_mono_ns == 10
+    assert successor.acceptance_horizon_mono_ns == 50
+    changed["order_previous_sha256"] = "f" * 64
+    stale = PaperRiskEvent.model_validate(changed, strict=True)
+    with pytest.raises(AuditIntegrityError, match="PAPER_NATIVE_ORDER_PREDECESSOR_CHANGED"):
+        _next_machine(stale, seeded)
+    assert dict(seeded.orders)[record.key] == order_text
+
+
+def _paper_graph_data() -> _Root:
+    # Explicit pure graph DATA, never an installed repository/restoration producer.
+    original = _repo(_case())._capture_root()
+    state = paper_native_case()[3]
+    book = _Book(0, (state,), empty_ledger(RiskBook.PAPER), (), None)
+    return replace(original, books=MappingProxyType({RiskBook.PAPER: book}))
+
+
+def test_paper_step_reuses_bounded_original_graph_and_preserves_source_time() -> None:
+    before = _paper_graph_data()
+    old = before.books[RiskBook.PAPER]
+    after = replace(before, books=MappingProxyType({RiskBook.PAPER: replace(old, revision=1)}))
+    parent = sha256(encode_paper_root(before)).hexdigest()
+    raw = encode_paper_step(before, after, parent)
+    step = decode_paper_step(raw)
+    assert step.parent == parent
+    assert step.records == ()
+    assert step.receipts == ()
+    assert step.states is None
+    replayed = replay_paper_step(before, raw, parent)
+    assert encode_paper_root(replayed) == encode_paper_root(after)
+    assert replayed.clock is before.clock
+    assert replayed.market is before.market
+    assert replayed.records == before.records
+    with pytest.raises(InvalidCommit, match="parent changed"):
+        replay_paper_step(before, raw, "f" * 64)
+    assert before.books[RiskBook.PAPER].revision == 0
+
+
+def test_paper_step_refuses_live_or_virtual_graph_and_wrong_successor() -> None:
+    live = _repo(_case())._capture_root()
+    with pytest.raises(InvalidCommit, match="PAPER-only"):
+        encode_paper_step(live, live, "a" * 64)
+    before = _paper_graph_data()
+    with pytest.raises(InvalidCommit, match="successor"):
+        encode_paper_step(before, before, "a" * 64)
+    with pytest.raises(InvalidCommit, match="parent digest"):
+        encode_paper_step(before, before, "not-a-digest")

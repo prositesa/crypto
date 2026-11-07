@@ -1,0 +1,38 @@
+{
+  "status": "AUTHOR_STOPPED_FOR_ONE_ROOT_INTEGRATED_REVIEW",
+  "current_clean_doc_head": "070a2b0709ce7e7a50c5e26008f0f102060037d3",
+  "executed_fixture_source": "eb888dc3f72dccb434f48db36eaaabb412233de6",
+  "product_source_exact": "e9f35fccaa765799b879531e8808a8777031759f",
+  "released_P6_base": "d0258f099",
+  "reviewed_control_dependency": "516f62fc7",
+  "own_source_pins": {
+    "src/trader/execution/guard.py": "361c899e8037c1cb95a433fbcf675af10e52386d8b796d1ce60db414197c9bca",
+    "src/trader/sys/service/guard_group.py": "78f55a889854e7726e25275f4de6ef23e6cab607bcdab8aa28bea568fe65d436",
+    "tests/unit/execution/test_guard_group.py": "6fd257792a32e41fc51ea2484311132ef122ffb08054a19a2009c4b9b0261d50"
+  },
+  "own_row": {
+    "id": "E12R-G03",
+    "group": "E12R",
+    "fault": "run_due ignores the protective priority (FIFO by due time)",
+    "kind": "RUN",
+    "module": "trader.execution.guard",
+    "anchor": "            key=lambda item: (_PRIORITY[item[1].job.kind], item[1].job.due_mono_ns),\n",
+    "replacement": "            key=lambda item: item[1].job.due_mono_ns,\n",
+    "killing": [
+      "tests/hardening/h5/test_protect_kills.py::test_due_jobs_run_by_protective_priority_not_by_due_time"
+    ],
+    "note": "E12 review mutant (.cache/claude-85437152/r6/e12-review/mutation-results.json: SURVIVED 2026-10-30 on the PR source; the edit itself was not retained, the anchor is re-derived from its name on the current source). The in-tree test never has two due jobs whose due order differs from their priority; the H5 node does. The finite shared executor uses this actual global comparator across original queue occurrences. Only priority is removed; occurrence retirement remains exact and independent of ordering. The original killing node is unchanged."
+  },
+  "all_other_rows_exact_to_reviewed_control": true,
+  "test_functions": 20,
+  "new_literal_cases": 27,
+  "static3": "Ruff/format/strictmypy PASS",
+  "actual_receipts": {
+    "first36": "first36/ACTUAL_FIRST_RED_QUALIFICATION.json",
+    "failed27_remedy": "fixture-paper-v2/ACTUAL_FAILED27_REMEDY_QUALIFICATION.json",
+    "fixture_delta": "fixture-paper-v2/FIXTURE_CANONICAL_DELTA_PROOF.json"
+  },
+  "source_only_open_concern": "Captured-owner check is not repeated between handler awaits; no actual service private-ref replacement found. Separate boundary trace pending.",
+  "no_fresh36_or_old32_replay": true,
+  "native_factory_PAPER_writer_ARM_full_gate_phase_accepted": false
+}

@@ -1,0 +1,40 @@
+{
+ "label": "P5-ASYNC-847-K3-NEW15-AFFECTED12-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-07T11:06:08.479154+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 195368,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 41.1,
+   "tail": "{\"files\": 2479, \"directories\": 203, \"skipped\": 0}",
+   "files": 2479,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.8,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 37.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 27
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

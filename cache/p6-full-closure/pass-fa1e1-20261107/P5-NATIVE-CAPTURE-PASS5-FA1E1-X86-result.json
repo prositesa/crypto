@@ -1,0 +1,148 @@
+{
+  "head": "fa1e176448ecf9928b5adef3b0df9fdd8264b1af",
+  "archive_sha256": "4cbba0e8d64e4247c93036544f112819f8084bc5867a00ff25ae5cce3bf338ad",
+  "file_count": 2476,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-NATIVE-CAPTURE-PASS5-FA1E1-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_pass_capture_refuses_local_and_read_data_without_actual_owned_observation",
+    "tests/unit/recon/test_recon_fakebinance.py::test_a_live_full_run_is_reads_only_and_a_foreign_order_freezes_its_symbol",
+    "tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\pass-fa1e1-20261107\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-NATIVE-CAPTURE-PASS5-FA1E1-X86",
+    "--",
+    "tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_pass_capture_refuses_local_and_read_data_without_actual_owned_observation",
+    "tests/unit/recon/test_recon_fakebinance.py::test_a_live_full_run_is_reads_only_and_a_foreign_order_freezes_its_symbol",
+    "tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 60.52004830003716,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-NATIVE-CAPTURE-PASS5-FA1E1-X86",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "failed: tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[False]",
+      "failed: tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[True]"
+    ],
+    "started_utc": "2026-11-07T08:50:09.894463+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 199636,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 35.8,
+        "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}",
+        "files": 2476,
+        "directories": 203,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.0,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 14.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 2,
+            "passed": 3
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[False]",
+              "kind": "failed",
+              "fingerprint": "1df8a51889fd6926ea7971e96de270dc22ec23fe7102f8589d6c91bcdf30d6f3",
+              "lines": [
+                "E       AssertionError: assert ((<trader.adapters.binance.recon_reads.BinanceReconReads object at 0x?>, VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), None),) == ()",
+                "E",
+                "E         Left contains one more item: (<trader.adapters.binance.recon_reads.BinanceReconReads object at 0x?>, VenueResult(outcome=ClassifiedOutco...TED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), None)",
+                "E",
+                "E         Full diff:",
+                "E         - ()",
+                "E         + (",
+                "E         +     (",
+                "E         +         <trader.adapters.binance.recon_reads.BinanceReconReads object at 0x?>,",
+                "E         +         VenueResult(",
+                "E         +             outcome=ClassifiedOutcome(",
+                "E         +                         outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>,",
+                "E         +                         rule='http:200',",
+                "E         +                         http_status=200,",
+                "E         +                         exchange_code=None,",
+                "E         +                         retry_after_s=None,",
+                "E         +                     ),",
+                "E         +             snapshot=(),",
+                "E         +             native_code=None,",
+                "E         +         ),",
+                "E         +         None,",
+                "E         +     ),",
+                "E         + )"
+              ]
+            },
+            {
+              "id": "tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task[True]",
+              "kind": "failed",
+              "fingerprint": "1df8a51889fd6926ea7971e96de270dc22ec23fe7102f8589d6c91bcdf30d6f3",
+              "lines": [
+                "E       AssertionError: assert ((<trader.adapters.binance.recon_reads.BinanceReconReads object at 0x?>, VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), None),) == ()",
+                "E",
+                "E         Left contains one more item: (<trader.adapters.binance.recon_reads.BinanceReconReads object at 0x?>, VenueResult(outcome=ClassifiedOutco...TED'>, rule='http:200', http_status=200, exchange_code=None, retry_after_s=None), snapshot=(), native_code=None), None)",
+                "E",
+                "E         Full diff:",
+                "E         - ()",
+                "E         + (",
+                "E         +     (",
+                "E         +         <trader.adapters.binance.recon_reads.BinanceReconReads object at 0x?>,",
+                "E         +         VenueResult(",
+                "E         +             outcome=ClassifiedOutcome(",
+                "E         +                         outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>,",
+                "E         +                         rule='http:200',",
+                "E         +                         http_status=200,",
+                "E         +                         exchange_code=None,",
+                "E         +                         retry_after_s=None,",
+                "E         +                     ),",
+                "E         +             snapshot=(),",
+                "E         +             native_code=None,",
+                "E         +         ),",
+                "E         +         None,",
+                "E         +     ),",
+                "E         + )"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "5613f2987d4d47e1719dd596db0140c17ebcb3e018a134d960070c976930784e"
+}

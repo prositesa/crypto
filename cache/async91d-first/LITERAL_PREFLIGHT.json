@@ -1,0 +1,84 @@
+{
+  "head": "91d17a5768ad3033c771d94dfdac354fb5924677",
+  "selectors": [
+    {
+      "selector": "tests/unit/execution/test_async_native_publication.py",
+      "cases": 11
+    },
+    {
+      "selector": "tests/unit/execution/test_async_slice_lifecycle.py",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/execution/test_engine.py::test_whole_chain_stores_the_face_frame_and_the_real_face_sends_it_once",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_engine.py::test_engine_commits_through_the_real_oms_and_native_publication_on_one_store",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/execution/test_engine.py::test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/execution/test_engine.py::test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/execution/test_engine.py::test_scoped_recovery_filter_precedes_original_primary_outcome_and_release",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_execution_tools.py::test_slice_reservation_binds_every_slice_under_one_reservation_never_above_it",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_execution_tools.py::test_twap_sends_each_slice_once_and_protection_covers_after_each",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_execution_tools.py::test_twap_not_sent_slice_releases_its_share_and_the_rest_continue",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_execution_tools.py::test_twap_never_sends_slice_zero_without_its_schedule_on_the_ledger",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_execution_tools.py::test_twap_crash_at_cp_t_never_resends_or_reslices",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_execution_tools.py::test_restart_replays_the_same_slice_ledger_and_ends_every_open_schedule",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_crash_points.py::test_resume_is_refused_while_a_row_of_this_instance_is_in_flight",
+      "cases": 1
+    },
+    {
+      "selector": "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[M5-04]",
+      "cases": 1
+    },
+    {
+      "selector": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-04]",
+      "cases": 1
+    },
+    {
+      "selector": "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E14R-R12]",
+      "cases": 1
+    },
+    {
+      "selector": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R12]",
+      "cases": 1
+    }
+  ],
+  "new14_plus_affected22": true,
+  "expected_cases": 36,
+  "prior_preparation": "First unknown sorted(NATIVE_CASES) AST refused before freeze/native. Exact original three-key dictionary and literal expression now qualified; no test/import/gate replay."
+}

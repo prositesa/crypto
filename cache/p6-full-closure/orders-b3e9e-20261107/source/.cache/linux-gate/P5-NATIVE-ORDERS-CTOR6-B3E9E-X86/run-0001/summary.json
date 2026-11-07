@@ -1,0 +1,40 @@
+{
+ "label": "P5-NATIVE-ORDERS-CTOR6-B3E9E-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-07T09:14:55.443178+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 187108,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 32.3,
+   "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}",
+   "files": 2476,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 18.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 6
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

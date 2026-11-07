@@ -1,0 +1,60 @@
+{
+  "status": "ROOT_APPROVED_TYPED_DATA_SCHEMA_BEFORE_SOURCE_WITH_ORIGINAL_REVOKE_PRECISION",
+  "source_base": "b4c512ab3; current owned journal/components WIP hashes explicitly included",
+  "native_source_root_invariant": "SourceV2.risk_ledger_json and its risk revision/audit head/publication coordinates continue to name the exact CURRENT actual native root. They are not replaced with a derived recheck ledger.",
+  "optional_source2_field": {
+    "name": "recheck",
+    "type": "NativePaperRecheckData | None",
+    "default": null,
+    "serialization": "Field(default=None, exclude_if=_absent), preserving every existing Source2-without-recheck and all Source1/V3 canonical bytes"
+  },
+  "closed_recheck_fields": {
+    "prior_answer_json": "StrictStr: canonical original trader_domain.risk_ports.GateAnswer JSON",
+    "prior_record_json": "StrictStr: canonical original trader_domain.risk_records.RiskCheckRecord JSON",
+    "evaluation_utc_ns": "existing TimeNs (StrictInt >=0), identical to original input/record decision time"
+  },
+  "typed_decode": "Use original TypeAdapter(GateAnswer)/TypeAdapter(RiskCheckRecord) strict JSON and exact original canonical bytes; lazy local typed properties follow the already approved risk_ledger_json pattern to avoid risk_inputs <-> risk_ports/reservations module initialization cycles. No dynamic resolver or class-name facade.",
+  "pure_binding_checks": [
+    "Original RiskCheckRecord.verify verifies its content hash ONLY. Original prior_answer.approval.verify plus GateAnswer original validator bind the approval to this verdict ONLY. Neither is evidence of actual issuance or native custody.",
+    "Require an actual non-dry-run PAPER entry approval; no protection payload or rejected/reducing answer can exclude a reservation. Decode record.intent through original parse_intent_json and record.verdict through original RiskVerdict TypeAdapter; require exact canonical intent/answer verdict/book/intent_id/record-kind agreement.",
+    "Reservation identity is derived ONLY from the original sealed approval, not a caller excluded-ID field. The native current ledger must contain exactly its original item; original revoke(current_ledger, approval.reservation_id, evaluation_utc_ns) derives the evaluation view.",
+    "Use ORIGINAL revoke without exception/default/phase overrides: preserve EXPIRED duplicate=True/changed=False and all original refused/conflicted/non-revocable/foreign/missing cases. No other item is removed; native current source ledger/events remain unchanged.",
+    "NativePaperSourceV2.reservation_ledger remains current base. A distinct evaluation_ledger property derives the view. PaperNativeProjection uses evaluation_ledger for calculation; original economic cut/policy/money/as-of stay byte exact. Account source hashes alone change to the explicit complete evaluation-source hash."
+  ],
+  "actual_native_receiver_checks": [
+    "Concrete actual NativePaperRiskRepository, same original PaperRepository/Writer/Clock/native binding/root, no Memory/LIVE alias or caller callback/flag.",
+    "Before capture, exact original RiskEngine._prior chain names its actual DecisionReceipt, RecheckRequest, original intent and previous record. Independently load actual context/release/record association from that same native root and SQL audit; compare full original GateAnswer and record bytes, not just the hash.",
+    "Require the current original base source revision/head/publication/economic/policy/ledger to match the actual captured native root/source by identity and canonical originals. A nested prior recheck view is never accepted as a fresh base capture.",
+    "Compare derived evaluation ledger exactly to ORIGINAL _Under.base and _supersession for the same original RecheckRequest/time. Bind source/accounts/reservations together before canonical_snapshot in actual _increase_view; caller original record remains the recheck request it was.",
+    "Repeat current root/source/financial/config/Clock and full prior association checks BEFORE actual FULL publication and after actual FULL before answer/one-use receipt release. A moved/replaced/late/cancelled source cannot publish entry authority."
+  ],
+  "bounds": {
+    "count": "Exactly one original GateAnswer, one original RiskCheckRecord and one time; no prior context/receipt tree, no embedded prior recheck data, no recursive nesting growth with recheck chain length.",
+    "original_limits": "Original canonical MAX_NESTING32, original bounded decimals/references, and original TradeIntent parsing MAX_INTENT_JSON_CHARS65536 remain. Existing complete current risk ledger is not duplicated as another stored ledger; evaluation ledger is derived by original revoke.",
+    "honest_limit": "No new arbitrary byte cap or general claim that all existing RiskVerdict utilization tuples have an independent finite byte limit. Additional DATA overhead is one actual previously accepted answer/record pair, constant in number of recheck-history references; existing model/record/publication bounds must still be enforced at the original receiver."
+  },
+  "required_controls": [
+    "exact own retained prior positive and no-asof refresh",
+    "foreign intent/book/root/Writer/Clock/record/seal refusal",
+    "dispatched/unknown/conflicted item refuses original revoke",
+    "no other holdings omitted",
+    "duplicate/late/replaced root before FULL and after await refusal",
+    "None serialization old canonical bytes exact",
+    "same recheck chain replay after actual reopen without renewed TTL/reservation",
+    "EXPIRED duplicate exact-retry and retained current base ledger canonical bytes unchanged"
+  ],
+  "schema_source_written": false,
+  "native_executed": false,
+  "source_pins": {
+    "src/trader_domain/risk_inputs.py": "e39c0b7f7359cbad93673ba6b8319577919ca0df3dbc1ab0b8d9426d32d87c7d",
+    "src/trader_domain/risk_ports.py": "756ee345ff834bb55ccffbb4dc2c0eecbf409e435f483bd6bfef25222d3ab347",
+    "src/trader_domain/risk_records.py": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+    "src/trader_domain/risk_verdict.py": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6",
+    "src/trader_domain/risk_replay.py": "6f5b41cd26f347fd1b13d945f50f878bec814dac9a65f3385f16070047c91624",
+    "src/trader_domain/risk_reservations.py": "4e78293acebfc34be601f9805cd0e916eac3d51e734bdb946eb5ee835690848e",
+    "src/trader/risk/engine.py": "bb524bb490aa9ea25d88f25a055b8f4c6fc72e69d0cf1a99aeb301479213ea81",
+    "src/trader/risk/memory_store.py": "6dc9498506924f44b15c329d6dd305830684f6e660c6219041ba9103d8e5cae4"
+  },
+  "historical_predecessor_sha256": "998e31185042d265a9f0c5be59f9f96dc597936e3e8aa66d44cb8e70763c581e",
+  "original_revoke_precision": "Actual risk_reservations.revoke lines989-1008: EXPIRED is duplicate=True/changed=False, not universal refusal. RESERVED yields original expiry tombstone. DISPATCHED/UNKNOWN/terminal/conflicted/late-revived and foreign/missing identity retain original refusal/conflict semantics. Preserve exact original behavior and Under.base equality; no prior-TTL freshness condition is invented for this historical derivation."
+}

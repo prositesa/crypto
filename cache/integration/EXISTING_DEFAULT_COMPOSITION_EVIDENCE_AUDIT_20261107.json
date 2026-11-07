@@ -1,0 +1,41 @@
+{
+  "old_source": "a61c6f96fa86ca8c3b955e404fb1a6142c844d05",
+  "whole_result": "RED41PASS2FAIL preserved",
+  "raw": "2f829cb7d194bbdf95691136cd5d2b07ebd43c937a026f7b0b218baf49805459",
+  "full_files": 1963,
+  "zip": "3f5e752ddc3f21515f250823715dcebe4f4c1271389c96074613dc462c583763",
+  "source_before_after": {
+    "before": [],
+    "after": []
+  },
+  "selected_safebox_literal_nodes": [
+    "tests/safebox/attestd/test_production_inputs.py::test_actual_factory_constructs_one_shared_clock_profile_and_real_owner_graph",
+    "tests/safebox/attestd/test_production_inputs.py::test_real_constructor_failure_closes_owned_helper_resources_once",
+    "tests/safebox/attestd/test_production_inputs.py::test_default_entrypoint_budget_failure_is_fixed_inputs_hold_before_relisten_or_ready",
+    "tests/safebox/attestd/test_production_inputs.py::test_release_refusal_precedes_listener_and_budget_composition",
+    "tests/safebox/attestd/test_production_inputs.py::test_runtime_inputs_refuses_legacy_account_predicate_without_new_context_methods",
+    "tests/safebox/attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error",
+    "tests/safebox/attestd/test_production_inputs.py::test_actual_owned_server_retires_late_writer_before_any_backend_or_slot_admission",
+    "tests/safebox/attestd/test_production_inputs.py::test_actual_shutdown_join_survives_repeated_caller_cancel_and_preserves_cleanup_result"
+  ],
+  "failures": [
+    {
+      "id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+      "kind": "failed",
+      "fingerprint": "2bcbefb6736520e8a26469770d45ee08689074476d2520add89991d61995ed2c",
+      "lines": [
+        "E       IndexError: list index out of range"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+      "kind": "failed",
+      "fingerprint": "2bcbefb6736520e8a26469770d45ee08689074476d2520add89991d61995ed2c",
+      "lines": [
+        "E       IndexError: list index out of range"
+      ]
+    }
+  ],
+  "current_accepted": false,
+  "disposition": "The eight literal default-composition nodes were actually selected with no failure in their file, not UNRUN. Entire run stays RED; currentf53 runtime/5310test inputs differ and full current lifetime/native acceptance remains unqualified. No passed cohort replay."
+}

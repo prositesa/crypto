@@ -1,0 +1,17 @@
+[
+  {
+    "label": "format",
+    "exit": 0,
+    "output": "1 file reformatted, 2 files left unchanged\n"
+  },
+  {
+    "label": "ruff",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "label": "mypy",
+    "exit": 1,
+    "output": "src\\trader\\execution\\tools.py:862: error: Incompatible types in assignment (expression has type \"RiskCode | None\", variable has type \"RiskCode\")  [assignment]\nsrc\\trader\\execution\\tools.py:864: error: Incompatible types in assignment (expression has type \"RiskCode | None\", variable has type \"RiskCode\")  [assignment]\nsrc\\trader\\execution\\tools.py:865: error: If condition is always false  [redundant-expr]\nFound 3 errors in 1 file (checked 3 source files)\n"
+  }
+]

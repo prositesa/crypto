@@ -1,0 +1,59 @@
+{
+  "status": "NATIVE_JOURNAL_REPLAY_SOURCE_NOT_COMPLETE_ISSUER",
+  "base": "c5af1e0d4",
+  "files": {
+    "src/trader/store/repos/paper_risk.py": "7b1e85f5a5af4bbc9819fa0a54ee9599b18f19071fbc37443dabb7c0d46df9b8",
+    "src/trader/store/repos/paper.py": "57665a1be842ef0f14f09e757bc8f43540fc9653fe376fa1e1ffb1c4661afb40",
+    "tests/unit/risk/test_paper_native_issuer.py": "3bf4392fa823cf7544feba06c8f7ce1a492cf576a710465f4056524aded32da5"
+  },
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/store/repos/paper_risk.py",
+        "src/trader/store/repos/paper.py",
+        "tests/unit/risk/test_paper_native_issuer.py"
+      ],
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/store/repos/paper_risk.py",
+        "src/trader/store/repos/paper.py",
+        "tests/unit/risk/test_paper_native_issuer.py"
+      ],
+      "exit": 0,
+      "output": "3 files already formatted\n"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "src/trader/store/repos/paper_risk.py",
+        "src/trader/store/repos/paper.py",
+        "tests/unit/risk/test_paper_native_issuer.py"
+      ],
+      "exit": 0,
+      "output": "Success: no issues found in 3 source files\n"
+    }
+  ],
+  "changed_original_PaperRepository_methods": [
+    "_sync"
+  ],
+  "no_function_move": true,
+  "durable_state_byte_exact": true,
+  "native_executed": false,
+  "new_replay_cases": 2,
+  "actual_consumption": "Original PaperRepository._sync resets only verified replay pointers before its original full audit scan; _consume invokes journal.verify; pending publication validates same issued native head and machine predecessor before original outbox_pending. No extra database/Writer/financial ledger.",
+  "scope_limits": [
+    "No actual installed native PAPER risk/prepared owner yet",
+    "No financial/root co-publication acceptance",
+    "No native or phase acceptance",
+    "STEP remains held pending Root baseline disposition"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "status": "SOURCE_WIP_NOT_READY",
+  "head_before": "ed768ecee4e1e39c3bb6e603192b1c0d68903ba6",
+  "files": {
+    "src/trader/store/repos/execution.py": "db588867a6a4cbed5a11798fd490c010fa4c5c2759801b3f696113c70ca51f86",
+    "tests/unit/execution/test_ownership_supplier.py": "813f14adaf8fc8214fe0daa09fb96269cae42379abf7c70642a44a29429e427b"
+  },
+  "old_named_nodes_exact": [
+    "project_order",
+    "OwnershipRig",
+    "balance",
+    "ownership_rig",
+    "descriptor",
+    "working",
+    "store_counts",
+    "native_trade",
+    "test_actual_fresh_restored_store_empty_observation_is_read_only",
+    "test_actual_native_working_order_preserves_explicit_owner",
+    "test_unknown_order_and_filled_quantity_cannot_become_unoccupied",
+    "test_native_financial_full_fill_retains_ownership_without_working_remainder",
+    "test_never_sent_outcome_frees_the_symbol_and_the_reserved_money",
+    "test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner",
+    "test_system_actor_or_unproven_lineage_never_supplies_an_owner",
+    "test_missing_actual_state_account_or_clock_refuses_instead_of_empty",
+    "test_actual_age_policy_and_current_clock_are_read_afresh",
+    "test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts",
+    "test_foreign_book_intent_cannot_lend_its_origin_to_a_live_order",
+    "test_nonflat_position_without_explicit_entry_lineage_is_not_assumed_manual",
+    "_foreign_position",
+    "test_foreign_position_on_another_symbol_never_blocks_this_intent",
+    "test_closed_writer_and_changed_financial_predecessor_never_return_empty",
+    "test_actual_reopen_keeps_owner_but_requires_a_new_native_clock_probe",
+    "_project_history",
+    "test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat",
+    "test_ambiguous_or_active_closed_history_still_blocks_the_actual_intake_ownership_boundary",
+    "test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement",
+    "test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do",
+    "test_ownership_history_projects_only_audit_rows_after_its_verified_head",
+    "_absence_codec_data",
+    "test_position_absence_codec_distinguishes_projection_from_exchange_observation",
+    "test_position_absence_codec_refuses_donated_exchange_or_foreign_facts"
+  ],
+  "new_cases": 9,
+  "native": "UNRUN",
+  "static": "Ruff/format/strict mypy both files PASS",
+  "remaining": [
+    "actual same-FULL writer and live Source authorization",
+    "rollback/forgery/partial/cancel and actual reader compatibility controls",
+    "full native publisher and integrated gates/review"
+  ],
+  "permission": "DATA codec/history hashes are not adoption authority; no DELETE/schema/base/authorizer/Portfolio changes"
+}

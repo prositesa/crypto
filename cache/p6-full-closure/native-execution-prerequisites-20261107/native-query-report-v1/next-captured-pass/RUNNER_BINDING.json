@@ -1,0 +1,13 @@
+{
+  "head": "fa1e17644",
+  "selectors": [
+    "tests/unit/recon/test_recon_fakebinance.py::test_owned_pass_capture_precedes_history_eviction_and_retires_actual_task",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_pass_capture_refuses_local_and_read_data_without_actual_owned_observation",
+    "tests/unit/recon/test_recon_fakebinance.py::test_a_live_full_run_is_reads_only_and_a_foreign_order_freezes_its_symbol",
+    "tests/unit/recon/test_recon_fakebinance.py::test_native_unfilled_source_retains_first_fill_worker_and_never_claims_restoration"
+  ],
+  "literal_cases": 5,
+  "wrapper_sha256": "46226b85949ef7c4909e1dca4b033fad753144dffe007de1745da2977507d813",
+  "helper": "original frozen_native.py unchanged",
+  "scope": "new3+actually affected2; no old unrelated receipt replay"
+}

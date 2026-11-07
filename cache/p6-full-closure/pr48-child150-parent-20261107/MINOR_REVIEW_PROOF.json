@@ -1,0 +1,30 @@
+{
+  "base": "bb109b6f4cfa3a1582ad1748b202e85ab674ba1d",
+  "review": "Claude 85437152 actual HF12:10 ACCEPT_WITH_FIXES",
+  "status": "SOURCE_FIXED_NATIVE2_UNRUN",
+  "gate_exact_bytes_proof": [
+    {
+      "path": "scripts/linux_gate.py",
+      "source": "ebb2840e7f0b80f9b352d1b9a465d28466395c1c",
+      "old_sha256": "2c6b106c2f8e65bccf43867885d3d5ac9c71a7d77bd28e7200ef72eaba68062b",
+      "current_sha256": "c5e7d45b69647b778a0317954b345528d628fa77bc2cc2ba4a6bef96f7285526",
+      "all_ast_exact": true
+    },
+    {
+      "path": "scripts/linux_uid_peer_fixture.py",
+      "source": "ebb2840e7f0b80f9b352d1b9a465d28466395c1c",
+      "old_sha256": "98ef24d993dfe072e418f5e44fd16d610345a98d016a9ee0aa9212791bd04ab8",
+      "current_sha256": "11d607acc350d1fd53374d6b4b40c6156a1a11157d026081517033d91673d423",
+      "all_ast_exact": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate.py",
+      "source": "ebb2840e7f0b80f9b352d1b9a465d28466395c1c",
+      "old_sha256": "c7b93e8123b52af05527ed8fb7b950f8d033dc0743fdd5cdb6fe7c71260c53cf",
+      "current_sha256": "2e0cac77304ab852ed74035c8cf3b8313f5b53ebfe97ec04315921be6852f9de",
+      "all_ast_exact": true
+    }
+  ],
+  "retained_native14": "f3dd8dc58aedc06f075727a4c841008e16cafa74cfdf723f272de227e322d42f",
+  "no_other14_replay": true
+}

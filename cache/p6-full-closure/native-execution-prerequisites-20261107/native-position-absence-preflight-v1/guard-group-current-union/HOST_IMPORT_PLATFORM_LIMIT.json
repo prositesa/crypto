@@ -1,0 +1,13 @@
+{
+  "status": "HOST_IMPORT_UNQUALIFIED_PLATFORM",
+  "interpreter_platform": "Windows development host",
+  "failed_module": "trader.sys.service.control_fallback -> trader.execution.ejournal -> fcntl",
+  "exception_class": "ModuleNotFoundError",
+  "missing": "fcntl",
+  "scope": "No tests/runtime constructors/native launched; no fake fcntl/emulation/source waiver",
+  "required": "Actual Linux source/import/affected architecture qualification before expensive gate",
+  "preparation_corrections": [
+    "Anchor helper first assumed all modules live in src; tests.contract target correctly resolved from repository tests without importing tests",
+    "Initial221 RUN-only inventory omitted one EQUIVALENT row; exact documented RUN+EQUIVALENT inventory222 now each once"
+  ]
+}

@@ -1,0 +1,36 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader_domain/risk_inputs.py",
+      "src/trader_domain/paper_financial.py",
+      "tests/unit/risk/test_paper_native_issuer.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "src/trader_domain/risk_inputs.py",
+      "src/trader_domain/paper_financial.py",
+      "tests/unit/risk/test_paper_native_issuer.py"
+    ],
+    "exit": 0,
+    "output": "3 files already formatted\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "src/trader_domain/risk_inputs.py",
+      "src/trader_domain/paper_financial.py",
+      "tests/unit/risk/test_paper_native_issuer.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 3 source files\n"
+  }
+]

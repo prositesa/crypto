@@ -1,0 +1,125 @@
+{
+  "head": "91d17a5768ad3033c771d94dfdac354fb5924677",
+  "archive_sha256": "322700bab57113221a16f264b34865a12571643b642994fa7a57b9fc7c90b1ac",
+  "file_count": 2478,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-ASYNC-91D-NEW14-AFFECTED22-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/execution/test_async_native_publication.py",
+    "tests/unit/execution/test_async_slice_lifecycle.py",
+    "tests/unit/execution/test_engine.py::test_whole_chain_stores_the_face_frame_and_the_real_face_sends_it_once",
+    "tests/unit/execution/test_engine.py::test_engine_commits_through_the_real_oms_and_native_publication_on_one_store",
+    "tests/unit/execution/test_engine.py::test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting",
+    "tests/unit/execution/test_engine.py::test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap",
+    "tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off",
+    "tests/unit/execution/test_engine.py::test_scoped_recovery_filter_precedes_original_primary_outcome_and_release",
+    "tests/unit/execution/test_execution_tools.py::test_slice_reservation_binds_every_slice_under_one_reservation_never_above_it",
+    "tests/unit/execution/test_execution_tools.py::test_twap_sends_each_slice_once_and_protection_covers_after_each",
+    "tests/unit/execution/test_execution_tools.py::test_twap_not_sent_slice_releases_its_share_and_the_rest_continue",
+    "tests/unit/execution/test_execution_tools.py::test_twap_never_sends_slice_zero_without_its_schedule_on_the_ledger",
+    "tests/unit/execution/test_execution_tools.py::test_twap_crash_at_cp_t_never_resends_or_reslices",
+    "tests/unit/execution/test_execution_tools.py::test_restart_replays_the_same_slice_ledger_and_ends_every_open_schedule",
+    "tests/unit/execution/test_crash_points.py::test_resume_is_refused_while_a_row_of_this_instance_is_in_flight",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[M5-04]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-04]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E14R-R12]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R12]"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\async91d-first\\frozen-source\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-ASYNC-91D-NEW14-AFFECTED22-X86",
+    "--",
+    "tests/unit/execution/test_async_native_publication.py",
+    "tests/unit/execution/test_async_slice_lifecycle.py",
+    "tests/unit/execution/test_engine.py::test_whole_chain_stores_the_face_frame_and_the_real_face_sends_it_once",
+    "tests/unit/execution/test_engine.py::test_engine_commits_through_the_real_oms_and_native_publication_on_one_store",
+    "tests/unit/execution/test_engine.py::test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting",
+    "tests/unit/execution/test_engine.py::test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap",
+    "tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off",
+    "tests/unit/execution/test_engine.py::test_scoped_recovery_filter_precedes_original_primary_outcome_and_release",
+    "tests/unit/execution/test_execution_tools.py::test_slice_reservation_binds_every_slice_under_one_reservation_never_above_it",
+    "tests/unit/execution/test_execution_tools.py::test_twap_sends_each_slice_once_and_protection_covers_after_each",
+    "tests/unit/execution/test_execution_tools.py::test_twap_not_sent_slice_releases_its_share_and_the_rest_continue",
+    "tests/unit/execution/test_execution_tools.py::test_twap_never_sends_slice_zero_without_its_schedule_on_the_ledger",
+    "tests/unit/execution/test_execution_tools.py::test_twap_crash_at_cp_t_never_resends_or_reslices",
+    "tests/unit/execution/test_execution_tools.py::test_restart_replays_the_same_slice_ledger_and_ends_every_open_schedule",
+    "tests/unit/execution/test_crash_points.py::test_resume_is_refused_while_a_row_of_this_instance_is_in_flight",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[M5-04]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-04]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[E14R-R12]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E14R-R12]"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 125.36355459992774,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-ASYNC-91D-NEW14-AFFECTED22-X86",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "failed: tests/unit/execution/test_async_native_publication.py::test_tx1_and_tx2_are_awaited_on_final_record_before_one_real_handoff"
+    ],
+    "started_utc": "2026-11-07T10:17:16.485276+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 199760,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 36.0,
+        "tail": "{\"files\": 2478, \"directories\": 203, \"skipped\": 0}",
+        "files": 2478,
+        "directories": 203,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.3,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 78.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 35
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/execution/test_async_native_publication.py::test_tx1_and_tx2_are_awaited_on_final_record_before_one_real_handoff",
+              "kind": "failed",
+              "fingerprint": "53dc0aaa742c9cb2c4f32ea8f51d2d788cb747fb2237de116a41ea287b9160ab",
+              "lines": [
+                "E       assert DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PER"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "adcc00ea5e13fa8a3ca2dc61cc58a291324363fce2d662748d4e1decea18e6cc"
+}

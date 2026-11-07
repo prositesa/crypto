@@ -1,0 +1,58 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "src/trader/sys/service/runtime_inputs.py",
+      "tests/unit/service/test_runtime_inputs.py",
+      "src/trader/sys/service/execution_bootstrap.py",
+      "tests/unit/service/test_production_execution_inputs.py",
+      "src/trader/sys/service/admin_composition.py",
+      "tests/unit/service/test_admin_composition.py"
+    ],
+    "exit": 0,
+    "output": "6 files already formatted\n",
+    "task_src": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs\\src"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/sys/service/runtime_inputs.py",
+      "tests/unit/service/test_runtime_inputs.py",
+      "src/trader/sys/service/execution_bootstrap.py",
+      "tests/unit/service/test_production_execution_inputs.py",
+      "src/trader/sys/service/admin_composition.py",
+      "tests/unit/service/test_admin_composition.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n",
+    "task_src": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs\\src"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "src/trader/sys/service/runtime_inputs.py",
+      "tests/unit/service/test_runtime_inputs.py",
+      "src/trader/sys/service/execution_bootstrap.py",
+      "tests/unit/service/test_production_execution_inputs.py",
+      "src/trader/sys/service/admin_composition.py",
+      "tests/unit/service/test_admin_composition.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 6 source files\n",
+    "task_src": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs\\src"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/lint-imports.exe",
+      "--no-cache",
+      "--no-logo"
+    ],
+    "exit": 0,
+    "output": "\n---------\nContracts\n---------\n\nAnalyzed 779 files, 7665 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 32 kept, 0 broken.\n",
+    "task_src": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-live-runtime-inputs\\src"
+  }
+]

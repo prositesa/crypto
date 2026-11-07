@@ -1,0 +1,84 @@
+{
+  "head": "e8bed0065212a73b4add462267635e1e7e5cb00c",
+  "archive_sha256": "6e226bea0648e931474edc0bfcb71f108a518fda7bc9d77257d347a1d6cade82",
+  "file_count": 2478,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-CAPTURE-PROJECTION6-E8BED-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/service/test_native_recon_adoption.py::test_native_pass_retains_account_predecessor_before_remote_read_awaits",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_async_observation_leaves_service_loop_live_while_writer_is_held",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_pass_capture_refuses_local_and_read_data_without_actual_owned_observation",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_source_refuses_replaced_projection_preparation_before_callback",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_projection_capture_refuses_missing_actual_projection_without_conversion"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\recon-capture-e8bed-20261107\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-CAPTURE-PROJECTION6-E8BED-X86",
+    "--",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_pass_retains_account_predecessor_before_remote_read_awaits",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_async_observation_leaves_service_loop_live_while_writer_is_held",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_pass_capture_refuses_local_and_read_data_without_actual_owned_observation",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_source_refuses_replaced_projection_preparation_before_callback",
+    "tests/unit/service/test_native_recon_adoption.py::test_native_projection_capture_refuses_missing_actual_projection_without_conversion"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 66.1324340000283,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-CAPTURE-PROJECTION6-E8BED-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-07T11:09:02.864609+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 193768,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 36.4,
+        "tail": "{\"files\": 2478, \"directories\": 203, \"skipped\": 0}",
+        "files": 2478,
+        "directories": 203,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.7,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 21.2,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 6
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "1a041d640dd9223da6053ef761dd16d9c542af093c491fe461da1ee658ec98f3"
+}

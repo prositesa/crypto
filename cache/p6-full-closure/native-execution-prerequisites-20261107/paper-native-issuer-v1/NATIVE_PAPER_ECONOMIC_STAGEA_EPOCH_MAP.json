@@ -1,0 +1,40 @@
+{
+  "status": "SOURCE_PINNED_CAUSAL_INPUT_MAP_NOT_NEW_AUTHORITY",
+  "flow": [
+    {
+      "producer": "PaperRepository.commit",
+      "path": "src/trader/store/repos/paper.py",
+      "effect": "Original actual transition is detached; PaperFinancialRepository.capture(proposed) runs before the original Writer FULL unit."
+    },
+    {
+      "producer": "PaperFinancialRepository.capture/propose",
+      "path": "src/trader/store/repos/paper_financial.py",
+      "effect": "Original financial_source.capture(actual transition) supplies original PaperFinancialInputs; original copy/derive preserve its utc_ns and bind actual transition/policy/previous cut. No native risk decision-time observation is made here."
+    },
+    {
+      "producer": "RiskCollector._capture_native_paper and _collect",
+      "path": "src/trader/risk/inputs.py",
+      "effect": "Capture actual native financial/risk source independently; after original awaited reads, use actual NativeStageA.now_utc_ns if StageA exists, otherwise original _pin -> owned corrected clock.now_utc_ns. _inputs forwards this exact observed epoch."
+    },
+    {
+      "consumer": "native_paper_pending_overlap",
+      "path": "src/trader/risk/cash.py",
+      "effect": "Only after unique own settlement/item/binding, nonzero pending/retained units, eligible DISPATCHED/UNKNOWN and original margin computation does original equality decision.inputs.now_utc_ns==cut.inputs.utc_ns qualify add-back. Foreign/missing/no pending keeps its existing full debit/None behavior; an eligible mismatched epoch refuses add-back."
+    }
+  ],
+  "minimal_genuine_producer_proposal": {
+    "scope": "One actual retained PAPER operation/market/StageA capture owner supplies BOTH the original transition financial input epoch and the original NativeStageA epoch from the SAME genuine captured Clock reading and original market/StageA construction. No copied frames/private fields/now override/frozen Clock or donated NativeStageA.",
+    "existing_seam": "PaperFinancialSource.capture receives the actual original PaperTransition; RiskCollector accepts original stage_a/book_stage_a producers. These can be consumed by the owned paper_runtime lifetime only when their genuine shared-capture API is delivered.",
+    "unresolved": "Current owned paper_runtime default producer is not implemented. The existing independent transition capture and StageA paths do not prove a shared native epoch merely because their Clock object matches. No existing shared-capture issuer is claimed here. Any needed PaperVenue capture handoff requires a precise separately claimed adapter/API supplement after tracing its actual operation boundary."
+  },
+  "safe_current_disposition": "Keep original cash guard and Source1 behavior exact. If genuine equality cannot be supplied, retain refusal/conservative full native debit; no Source2 valuation exception, default FX/funding, monetary/time refresh or ManualClock-as-production proof.",
+  "native_executed": false,
+  "source_pins": {
+    "src/trader/store/repos/paper.py": "3fa6083c6771dc20cc75a1baacd59e8554b5c9ec350be192649cd05cc265d45e",
+    "src/trader/store/repos/paper_financial.py": "3e2c3c1d95eb58bbecd88c4dc46fd25625595737f4fb685cfdb6e996b8cd8477",
+    "src/trader/risk/inputs.py": "6e31a9e9e7e56e2a31e3816bb45f21a0edef00503de0565528a45561dd365dcd",
+    "src/trader/risk/cash.py": "cfdac360a8ad3ba08f033e80b527c1260814ad07a3c964d2b4e1fe6bc61da68e",
+    "src/trader/adapters/paper/venue.py": "22120e94784d4e7f5bd06dc738350be873ce529aaed729de628f2e408d832345",
+    "src/trader_domain/risk_ports.py": "756ee345ff834bb55ccffbb4dc2c0eecbf409e435f483bd6bfef25222d3ab347"
+  }
+}

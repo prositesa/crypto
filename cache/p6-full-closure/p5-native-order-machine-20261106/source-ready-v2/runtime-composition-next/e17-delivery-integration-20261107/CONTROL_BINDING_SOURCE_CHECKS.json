@@ -1,0 +1,22 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "src/trader/sys/service/admin_composition.py",
+      "tests/unit/service/test_admin_composition.py"
+    ],
+    "exit": 0,
+    "output": "2 files reformatted\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/sys/service/admin_composition.py",
+      "tests/unit/service/test_admin_composition.py"
+    ],
+    "exit": 1,
+    "output": "too-many-statements: Too many statements (53 > 50)\n   --> tests\\unit\\service\\test_admin_composition.py:933:5\n    |\n932 | @pytest.mark.parametrize(\"existing\", [False, True])\n933 | def test_controls_replace_one_actual_native_snapshot_and_keep_authority_identity(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n934 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, existing: bool\n935 | ) -> None:\n    |\n\nFound 1 error.\n"
+  }
+]

@@ -1,0 +1,50 @@
+{
+  "status": "CONSUMER_ABI_ACK_WITH_EXPLICIT_DEPENDENCIES_NOT_IMPLEMENTATION_ACCEPTANCE",
+  "base_head": "90e048aa999e61818fc2269681e9accf257ea5b2",
+  "consumer_paths": {
+    "src/trader/sys/service/runtime_inputs.py": "47d8cd03b0b7cdc97b5f64ba8ae9840d71eaf8a9c4ec01895ef871c04a59e465",
+    "src/trader/sys/service/execution_bootstrap.py": "48a8c0d983c39112327b38cd030f22520b28d7a2fafaafb9329b96848d263893",
+    "tests/unit/service/test_runtime_inputs.py": "dd67310b3e2aaee61cf5142598553ad5e3eb01353c57feb3d9ce282e542c68da",
+    "tests/unit/service/test_production_execution_inputs.py": "7e371b8f377e162556ccce2d5d1c86be8dd2e35ad0f70586ded9d9c3eebcc993"
+  },
+  "producer_signature_pins": {
+    "SIGNATURES.md": "2ca1e8da08017c754737691636d77669674662bf346a2b571036e0d372bd7667",
+    "SIGNATURES-MV21-STAGED.md": "2dee8c9330a908ef25b98a7d7a2cfae34c775b727c788c3c133a387bc33eeb15"
+  },
+  "producer_source": "1b1b90771, registry4fb3f39b/start397826a8 from signature; no code consumed before actual review/checks",
+  "public_consumer_signatures": {
+    "RuntimeInputs.__init__": "Existing registry/venues/startup optional args retained; exact STAGED VenueRegistry and same account ports permitted, no effect exposure.",
+    "RuntimeInputs.bind_startup": "PROPOSED required new method bind_startup(startup: VenueStart) -> None, exactly once; same actual registry/Store/Clock/current lifetime and FINALIZED phase; closed/foreign/rebind refuses. Existing constructor startup counts as already bound.",
+    "RuntimeInputs.execution_inputs": "Existing signature preserved; genuine argumentless default consumes actual captured aggregate graph. Explicit per-scope legacy inputs remain valid. Missing actual scoped producers stay unavailable, never a fake tuple or Binance substitution.",
+    "RuntimeInputs.start_execution": "Existing start_execution(execution: AsyncOmsRuntime) -> None retains ONE original task; repeat observers reuse it, cancellation does not restart finalizers/constructors.",
+    "ProductionBootstrap.open_inputs": "Existing public callable remains actual producer consumed by production ExecutionFactory; no always-refusing API-only completion."
+  },
+  "actual_order": [
+    "Await actual native startup/seed/plan/read inputs using original retained work; seeds come only from existing AccountSeedStore.load and persist is same original handoff.",
+    "stage_registry(actual VenueStageSpec for EVERY connected venue, declared real books), SAME actual Store Clock/registry locks and each original part.",
+    "VenueSources.account is registry.account_port(venue) for EVERY connected venue, not bundles only. Build actual RuntimeInputs/RiskEngine/intake/admission privately with startup absent and entry refusal intact.",
+    "Actual aggregate builder creates finite original Engines over ONE canonical NativeOrderRecords/machine/token, separate genuine per-fullScope face/plans/context/capabilities. No side-effect bind inside build_engine.",
+    "Existing ExecutionInputs.bind binds each actual Engine to actual AsyncOmsRuntime and seals complete registry.",
+    "At start RuntimeInputs._start_execution, call registry.finalize actual synchronous finishers ONCE. This ordering is required by _native_repair_routes: real Engine settlement must already be bound and registration_closed true.",
+    "Each finisher uses exact registry.parts(venue), all actual scoped desks/repairs/Guard owners and same parts.accounts in actual NativeReconRuntime. Async input loads already finished; no callback await or duplicate reader.",
+    "Construct real VenueStart from finalized SAME registry and original real global ports; bind_startup once.",
+    "Only READY bundles start their actual same source/desks; retain source before first bind/await. Then original VenueStart.run. No factory success/read socket/policy marker implies keyed LIVE authority.",
+    "Expose only lawful actual scoped routes after genuine current original checks; missing/FAILED/stale venue remains refused without dropping seed exposure or halting independent valid lanes.",
+    "Shutdown first withdraws entry/control exposure, then joins startup/finalizers/ready and failed partial resources/native jobs, then closes registry Io and shared runtime/Store/keys last. Loop closure is not physical reap."
+  ],
+  "failed_and_non_flat": [
+    "FAILED stays connected/UNKNOWN with exact original account port/reader/parts/declared books and full durable last reconciled seed; no retry/fallback/dummy lane/Guard.",
+    "non_flat iterates registry.venues x registry.books(v), not bundles. Known nonempty original retained seed can prove non-flat; missing/freshness-unknown/FAILED/Staged/no actual source can never prove flat. Aggregate risk continues using original RegistryAccounts/port full exposure.",
+    "If no actual LIVE Engine can be built, no empty Engine tuple or false factory success. Registry failure metadata may finalize with missing finishers; lawful READ/PAPER lifetimes remain independent. Actual separate PAPER issuer is unfinished PR149, not a LIVE alias.",
+    "Finishers may fail after creating partial resources. Consumer owns each actual object immediately and retains returned/refused/partially built resources through physical cleanup. Shared actual identities are retired once; unique uncertain owners are never dropped.",
+    "Standard construction failures isolate venues; corrupt native Store/owner/source integrity remains fatal/held. Do not broadly catch every failure as absence."
+  ],
+  "source_frontiers": [
+    "Actual finite full-scope Guard group and global protect-first scheduling owner is Root-mapped, no delivered class/API yet. Never bind first guard or infer no work from empty pending.",
+    "Actual per-venue plan/face/current pin/PassedPhase producers are required. Missing BY/OKX cannot be replaced with Binance; keyed LIVE absence does not block lawful READ/PAPER.",
+    "NativeLocalStateSource048 constructor fix and native4 evidence reused, no replay. Separate Orders core_writer95/96/121 awaits P6 exact metadata constructor repair; no loan-internal _lock accessor.",
+    "All asynchronous source-start failure classifications must preserve per-venue isolation while retaining uncertainty; actual shared-integrity failures remain held/fatal.",
+    "Overall VenueStart HALTED report must not be misreported as complete current execution readiness. Existing app native15 paths remain unchanged until a concrete consumed change requires precise ownership/qualification."
+  ],
+  "no_native": true
+}

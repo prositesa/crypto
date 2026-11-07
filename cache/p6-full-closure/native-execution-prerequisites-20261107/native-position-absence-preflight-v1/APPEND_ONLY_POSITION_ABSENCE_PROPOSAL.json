@@ -1,0 +1,88 @@
+{
+  "state": "APPEND_ONLY_PROPOSAL_ONLY_NOT_SOURCE_ADOPTED",
+  "basis": "e916b75f0f1d91f9e99d5beec4e8ebeba7958460",
+  "files": {
+    "src/trader/store/repos/models.py": "d620daaec1bcb5c0ebee69a0f9057d999df737f859dfb1e05242d4bfc151e3d3",
+    "src/trader/store/repos/execution.py": "e0807642d66aa5cc1be9ebbe5894444053243f38448163ca95e4e746dd2957d8",
+    "src/trader/store/repos/base.py": "506a0cf3542cf10b58e60276fe346924f8fb8bd687ed626bbeddbc5545493c3a",
+    "src/trader/store/repos/portfolio.py": "d146f053bd179a9b5a170a400b8606bb200a361b75cb7438a89bc0ee415aca46",
+    "src/trader/sys/service/trade_wiring.py": "f2a47729affa487ab05f8c2cb3cb85621eaf9bdb3863fba84999fc7d0f5f063b",
+    "src/trader/sys/service/recon_runtime.py": "1da69eb91c5a6b384f2a5826df427150470bb104c4dbd4ce5bd4375f8b77b8bd",
+    "src/trader_domain/risk_reservations.py": "4e78293acebfc34be601f9805cd0e916eac3d51e734bdb946eb5ee835690848e"
+  },
+  "assessment": {
+    "schema": "UPDATE is allowed, DELETE unconditionally forbidden; PositionRow is a native financial mirror, but PortfolioRepository.position is explicitly an observed VenuePosition writer and MUST NOT be called for an absence",
+    "replay": "base.replace_pending already preserves before_hash/after/effect_hash and revision; execution._ownership_history currently treats zero ROW_REPLACE as flat observation without provenance, so derived absence needs explicit recognised action/proof",
+    "current_reader": "trade_wiring._closed_trades uses signed_qty0 + native trade CLOSED/closed_qty/entry-lineage/time/audit sequence; it does NOT require fabricated exchange update_time_ms",
+    "source_conversion": "NativeLocalStateSource currently converts every PositionRow to VenuePosition; it MUST distinguish a verified derived absence and represent local no-exposure without constructing an exchange VenuePosition",
+    "holds": "known conservative FILL/TERMINAL units remain EXACT and unchanged under original later H-1 contract. No new lifecycle kind/capacity restoration; UNKNOWN/conflict/in-flight/open trade still refuses"
+  },
+  "minimum_transition": {
+    "action": "POSITION_ABSENT",
+    "standard_row_effect": "SAME FULL callback original replace_pending; no schema/base/authorizer changes",
+    "proof": "one immediately bound native absence-proof audit payload, tied to standard before row/hash/audit sequence, derived projection hash and same admitted native full-pass/financial predecessor",
+    "fixed_fields_from_verified_before": [
+      "book",
+      "venue_id",
+      "venue",
+      "symbol",
+      "family",
+      "qty_unit",
+      "margin_asset"
+    ],
+    "derived_financial_quantity": "signed_qty = exact Decimal(0), only after proved closed-world absence AND compatible native closed obligations; not a VenuePosition/read fact",
+    "unknown_fields": [
+      "entry_price=None",
+      "mark_price=None",
+      "liquidation_price=None",
+      "leverage=None",
+      "unrealized_pnl=None",
+      "update_time_ms=None",
+      "owned_trade_id=None",
+      "margin_type=UNKNOWN (NOT NULL schema, explicit unknown config)"
+    ],
+    "metadata": [
+      "revision=before.revision+1",
+      "ts_utc_ns=actual owner Clock commit timestamp, never exchange update time"
+    ],
+    "proof_fields": [
+      "format",
+      "book/venue/segment/symbol",
+      "before_row_sha256",
+      "before_audit_sequence",
+      "projection_sha256",
+      "captured_native_pass_sha256",
+      "original_full_read_sha256",
+      "original_boot_id",
+      "original_started_mono_ns",
+      "original_observed_mono_ns",
+      "original_as_of_utc_ns",
+      "financial_before_sha256"
+    ]
+  },
+  "not_authority": [
+    "no passed/ready/verified/guard_idle booleans",
+    "audit/hash/L0 DATA alone cannot issue the transition; live actual Source/retained FULL owner validates all obligations",
+    "no counter/price/PNL/margin/clock default",
+    "no raw absent ReadSet close/release"
+  ],
+  "exact_reader_changes": {
+    "execution.py": "strict POSITION_ABSENT/proof pairing; original key/book/scope/before revision/hash and exact derived shape; preserve provenance in OwnershipPositionObservation (optional absence metadata), keep old actual observation rows exact",
+    "recon_runtime.py": "native writer emits derived mirror only under admitted same-pass full-context; Source recognises current exact derived-row observation provenance and never turns it into a fake VenuePosition; physical SQL is flat, not hidden stale data",
+    "trade_wiring.py": "no change initially proposed: existing closed-history guards remain and derived financial flat is explicitly provenance-checked by original ownership supplier. Root must confirm this interpretation before any source",
+    "portfolio.py": "EXACT, actual-observation writer unchanged",
+    "base.py/schema/authorizer": "EXACT"
+  },
+  "required_controls": [
+    "foreign scope/before hash/sequence",
+    "partial/untrustworthy/missing requested scope",
+    "stale account/financial predecessor/native method",
+    "open/UNKNOWN/conflicted/in-flight/trade/fill/cover/Guard/effect debt",
+    "missing original/forged audit proof/history tamper",
+    "rollback retains before row and audit chain",
+    "caller cancellation retains actual physical callback and no account publication",
+    "declared DATA Store positive demonstrates codec only, not native financial Source adoption",
+    "actual flat observation remains original ROW_REPLACE and is never reclassified as absence"
+  ],
+  "proposal_limit": "No source edits to this hypothesis before Root disposition; full native publisher independent work continues."
+}

@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_d074d50c-3cb-1",
+ "label": "PROBE-DSA-HEAD-021342f9c",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PROBE-DSA-HEAD-021342f9c",
+  "--",
+  "tests/unit/paper/test_zz_probe_delta_audit.py",
+  "-s"
+ ],
+ "before": {
+  "utc": "2026-11-07T10:31:20Z",
+  "head": "021342f9cd212e57d0622b76b5cbb935efdb5bc8",
+  "tree": "c9fe37ebe27ecd61a8cde82010715418a3c6aa05",
+  "status_porcelain": [
+   "?? tests/unit/paper/test_zz_probe_delta_audit.py"
+  ],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "7a7fad735743ab85338d111f4b93b8b27cd677913b89a3601c489a6c5bea11a1"
+ },
+ "after": {
+  "utc": "2026-11-07T10:33:20Z",
+  "head": "021342f9cd212e57d0622b76b5cbb935efdb5bc8",
+  "tree": "c9fe37ebe27ecd61a8cde82010715418a3c6aa05",
+  "status_porcelain": [
+   "?? tests/unit/paper/test_zz_probe_delta_audit.py"
+  ],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "7a7fad735743ab85338d111f4b93b8b27cd677913b89a3601c489a6c5bea11a1"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PROBE-DSA-HEAD-021342f9c: pytest-B"
+ ],
+ "identity": "IDENTITY_UNPROVEN"
+}

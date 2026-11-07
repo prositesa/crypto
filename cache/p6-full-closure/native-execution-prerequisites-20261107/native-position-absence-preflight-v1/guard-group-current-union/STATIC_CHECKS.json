@@ -1,0 +1,47 @@
+{
+  "paths": [
+    "src/trader/execution/guard.py",
+    "src/trader/sys/control/authority.py",
+    "src/trader/sys/service/control_fallback.py",
+    "src/trader/sys/service/control_fallback_files.py",
+    "src/trader/sys/service/guard_group.py",
+    "tests/hardening/h1/test_mutations.py",
+    "tests/hardening/h3/spies.py",
+    "tests/hardening/h3/test_write_paths.py",
+    "tests/hardening/h4/catalogue.py",
+    "tests/hardening/h4/test_guard_backstop.py",
+    "tests/hardening/h5/test_patient_kills.py",
+    "tests/unit/control/support.py",
+    "tests/unit/control/test_authority.py",
+    "tests/unit/execution/test_guard_group.py",
+    "tests/unit/service/test_admin_live_status.py",
+    "tests/unit/service/test_control_runtime.py",
+    "tests/unit/store/test_e4_journal.py"
+  ],
+  "checks": [
+    {
+      "argv": [
+        "ruff",
+        "check"
+      ],
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "argv": [
+        "ruff",
+        "format",
+        "--check"
+      ],
+      "exit": 0,
+      "output": "17 files already formatted\n"
+    },
+    {
+      "argv": [
+        "mypy"
+      ],
+      "exit": 0,
+      "output": "Success: no issues found in 17 source files\n"
+    }
+  ]
+}

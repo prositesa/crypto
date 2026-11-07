@@ -1,0 +1,40 @@
+{
+ "label": "P5-ABSENCE-SOURCE-PROVENANCE2-24903-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-07T10:29:43.064300+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 191796,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 61.9,
+   "tail": "{\"files\": 2476, \"directories\": 203, \"skipped\": 0}",
+   "files": 2476,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.1,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 15.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

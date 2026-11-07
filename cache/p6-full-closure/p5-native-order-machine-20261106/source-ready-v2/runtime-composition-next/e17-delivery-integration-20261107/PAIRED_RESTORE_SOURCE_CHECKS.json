@@ -1,0 +1,32 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "src/trader/sys/service/execution_bootstrap.py",
+      "tests/unit/service/test_production_execution_inputs.py"
+    ],
+    "exit": 0,
+    "output": "1 file reformatted, 1 file left unchanged\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "src/trader/sys/service/execution_bootstrap.py",
+      "tests/unit/service/test_production_execution_inputs.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--strict",
+      "src/trader/sys/service/execution_bootstrap.py",
+      "tests/unit/service/test_production_execution_inputs.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 2 source files\n"
+  }
+]

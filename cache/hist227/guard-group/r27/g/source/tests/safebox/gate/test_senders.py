@@ -1,0 +1,777 @@
+"""SI5 senders on loopback: FakeBinance and the minimal Bybit/OKX fakes over real TLS.
+
+What is shown: gate.write signs with the SI4 key and sends once on a single-use connection; a
+refusal sends zero bytes; a fault is never retried; the PROTECT spare is never taken by an entry
+and is replaced at once; writes to different hosts and signed reads never wait for each other.
+"""
+
+import base64
+import json
+import threading
+from collections.abc import Callable, Iterator
+from pathlib import Path
+from urllib.parse import parse_qsl
+
+import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from cryptography.hazmat.primitives.serialization import load_pem_public_key
+
+from tests.safebox.allowlist_samples import SAMPLES
+from tests.safebox.gate.fakes import (
+    BOOT_A,
+    Events,
+    FakeClock,
+    known_clocks,
+    limit_entry,
+    own_id,
+    write_request,
+)
+from tests.safebox.gate.loopback import (
+    CLOCK,
+    LOOPBACK,
+    Certs,
+    HttpsFake,
+    Seen,
+    StaticKeys,
+    VenueBook,
+    VenueClock,
+    binance_key,
+    binance_model,
+    bybit_key,
+    bybit_model,
+    fake_binance,
+    json_answer,
+    kraken_key,
+    make_certs,
+    okx_key,
+    okx_model,
+)
+from tests.safebox.vault.test_writer_runtime import World, world
+from trader_safebox import venues, wire
+from trader_safebox.gate.http import Connection, Connector, rehearsal_origins
+from trader_safebox.gate.journal import Journal
+from trader_safebox.gate.senders import (
+    WRITE_HOSTS,
+    GateDispatcher,
+    Nonces,
+    PoolStoppedError,
+    SenderPool,
+    SignedReader,
+    SpareKind,
+    Spares,
+    VaultKeys,
+    read_pool,
+    sign_request,
+    write_pool,
+)
+from trader_safebox.gate.server import (
+    Delivered,
+    GateWrite,
+    NoView,
+    RiskIncreasingRefused,
+    Undelivered,
+)
+from trader_safebox.gate.weight import RateBook, WeightBook
+from trader_safebox.sign import SigningRefusedError
+from trader_safebox.vault.keys import KeyAlgorithm, KeyManager, SigningKey
+from trader_safebox.venues import CanonicalRequest, Kind
+from trader_safebox.wire import FaultPhase, GateOutcomeKind, NotReadyReason, Venue
+
+__all__ = ("world",)
+
+FB_UTC_NS = 1_790_000_000_000_000_000
+FAPI = "fapi.binance.com"
+FORM = (("Content-Type", "application/x-www-form-urlencoded"),)
+JSON = (("Content-Type", "application/json"),)
+
+
+def wait_until(check: Callable[[], bool], timeout_s: float = 5.0) -> bool:
+    deadline = CLOCK.monotonic_ns() + int(timeout_s * 1e9)
+    pause = threading.Event()
+    while not check():
+        if CLOCK.monotonic_ns() > deadline:
+            return False
+        pause.wait(0.005)
+    return True
+
+
+def pause(seconds: float) -> None:
+    threading.Event().wait(seconds)
+
+
+@pytest.fixture(scope="module")
+def certs(tmp_path_factory: pytest.TempPathFactory) -> Certs:
+    return make_certs(tmp_path_factory.mktemp("si5-certs"))
+
+
+@pytest.fixture
+def plain(certs: Certs) -> Iterator[HttpsFake]:
+    server = HttpsFake(certs, lambda _seen: json_answer({}))
+    yield server
+    server.stop()
+
+
+def opener_for(certs: Certs, ports: dict[str, int], clock: FakeClock | None = None) -> Connector:
+    origins = rehearsal_origins({host: (LOOPBACK, port) for host, port in ports.items()})
+    return Connector(context=certs.client(), origins=origins, clock=clock or FakeClock())
+
+
+def all_hosts(port: int) -> dict[str, int]:
+    return {host: port for _, host in WRITE_HOSTS}
+
+
+def keys() -> StaticKeys:
+    return StaticKeys(
+        {
+            Venue.BINANCE: binance_key(),
+            Venue.BYBIT: bybit_key(),
+            Venue.OKX: okx_key(),
+            Venue.KRAKEN: kraken_key(),
+        }
+    )
+
+
+def write(venue: Venue, host: str) -> CanonicalRequest:
+    """A synthetic WRITE of each venue's form (only the sender is under test here)."""
+    path, body, headers = {
+        Venue.BINANCE: ("/fapi/v1/order", b"symbol=BTCUSDT", FORM),
+        Venue.BYBIT: ("/v5/order/create", b'{"symbol":"BTCUSDT"}', JSON),
+        Venue.OKX: ("/api/v5/trade/order", b'{"instId":"BTC-USDT-SWAP"}', JSON),
+        Venue.KRAKEN: ("/derivatives/api/v3/sendorder", b"symbol=PF_XBTUSD", FORM),
+    }[venue]
+    return CanonicalRequest("POST", host, path, "", body, headers, None, "UNIT", Kind.WRITE, "U", 1)
+
+
+class Delayed:
+    """An opener that adds a handshake delay (the injected round trips of the SI5 test)."""
+
+    def __init__(self, inner: Connector, delay_s: float) -> None:
+        self.inner = inner
+        self.delay_s = delay_s
+        self.opens = 0
+        self.gate = threading.Event()
+        self.gate.set()
+        self._lock = threading.Lock()
+
+    def open(self, venue: Venue, host: str) -> Connection:
+        with self._lock:
+            self.opens += 1
+        self.gate.wait(10)
+        pause(self.delay_s)
+        return self.inner.open(venue, host)
+
+
+def gate_with(directory: Path, clock: FakeClock, dispatcher: GateDispatcher) -> GateWrite:
+    directory.mkdir(parents=True, exist_ok=True)
+    return GateWrite(
+        journal=Journal(directory, boot_id=BOOT_A, clock=clock),
+        clocks=known_clocks(clock, offset_ms=0),
+        weights=WeightBook(),
+        rates=RateBook(),
+        guard=RiskIncreasingRefused(),
+        dispatcher=dispatcher,
+        view=NoView(),
+        events=Events(),
+        clock=clock,
+    )
+
+
+def timed(action: Callable[[], object]) -> tuple[object, float]:
+    started = CLOCK.monotonic_ns()
+    result = action()
+    return result, (CLOCK.monotonic_ns() - started) / 1e9
+
+
+# --- gate.write against FakeBinance --------------------------------------------------------------
+
+
+def binance_close(client_id: str) -> wire.WriteRequest:
+    return write_request(
+        "BN-UM-ORDER-NEW",
+        {
+            "symbol": "BTCUSDT",
+            "side": "SELL",
+            "type": "MARKET",
+            "quantity": "0.001",
+            "reduceOnly": "true",
+            "newClientOrderId": client_id,
+            "selfTradePreventionMode": "EXPIRE_MAKER",
+        },
+        client_id=client_id,
+    )
+
+
+def test_a_reduce_only_close_is_signed_and_sent_once_to_fake_binance(
+    tmp_path: Path, certs: Certs
+) -> None:
+    clock = VenueClock(utc_ns=FB_UTC_NS)
+    venue = fake_binance(clock)
+    venue.seed_position("fapi", "BTCUSDT", "0.002", entry_price="60000")
+    server = HttpsFake(certs, binance_model(venue))
+    pool = write_pool()
+    try:
+        dispatcher = GateDispatcher(
+            keys=keys(),
+            opener=opener_for(certs, {FAPI: server.port}, clock),
+            spares=None,
+            pool=pool,
+            nonces=Nonces(),
+        )
+        cid = own_id()
+        outcome = gate_with(tmp_path / "j", clock, dispatcher).handle(
+            binance_close(cid), role="core"
+        )
+        assert outcome.outcome is GateOutcomeKind.SENT, outcome
+        assert outcome.sent is not None
+        assert outcome.sent.status == 200, outcome.sent.body
+        assert json.loads(outcome.sent.body)["clientOrderId"] == cid
+        (seen,) = server.requests()
+        assert seen.header("X-MBX-APIKEY") == binance_key().api_key_id
+        params = dict(parse_qsl(seen.query + "&" + seen.body.decode()))
+        assert params["timestamp"] == str(FB_UTC_NS // 1_000_000)
+        assert outcome.sent.sign_ts == FB_UTC_NS // 1_000_000
+        assert [row.path for row in venue.log] == ["/fapi/v1/order"]
+    finally:
+        pool.stop()
+        server.stop()
+
+
+def test_a_refused_entry_and_a_missing_key_send_zero_bytes(
+    tmp_path: Path, certs: Certs, plain: HttpsFake
+) -> None:
+    clock = FakeClock(utc_ns=FB_UTC_NS)
+    pool = write_pool()
+    try:
+        opener = opener_for(certs, {FAPI: plain.port}, clock)
+        dispatcher = GateDispatcher(
+            keys=keys(), opener=opener, spares=None, pool=pool, nonces=Nonces()
+        )
+        refused = gate_with(tmp_path / "a", clock, dispatcher).handle(limit_entry(), role="core")
+        assert refused.outcome is GateOutcomeKind.REFUSED
+        keyless = GateDispatcher(
+            keys=StaticKeys({}), opener=opener, spares=None, pool=pool, nonces=Nonces()
+        )
+        missing = gate_with(tmp_path / "b", clock, keyless).handle(
+            binance_close(own_id()), role="core"
+        )
+        assert missing.not_ready is NotReadyReason.KEY_MISSING
+        assert keyless.send(
+            Venue.BINANCE, write(Venue.BINANCE, FAPI), sign_basis_ms=1, protect=True
+        ) == Undelivered(FaultPhase.CONNECT)
+        assert plain.requests() == []
+        assert plain.connections == 0
+    finally:
+        pool.stop()
+
+
+def test_a_read_fault_is_never_retried(certs: Certs, plain: HttpsFake) -> None:
+    plain.no_answer = True
+    pool = write_pool()
+    try:
+        dispatcher = GateDispatcher(
+            keys=keys(),
+            opener=opener_for(certs, {FAPI: plain.port}),
+            spares=None,
+            pool=pool,
+            nonces=Nonces(),
+        )
+        result = dispatcher.send(
+            Venue.BINANCE, write(Venue.BINANCE, FAPI), sign_basis_ms=1, protect=True
+        )
+        assert result == Undelivered(FaultPhase.READ)
+        assert len(plain.requests()) == 1
+        assert plain.connections == 1
+    finally:
+        pool.stop()
+
+
+@pytest.mark.parametrize(
+    ("venue", "host", "segment", "row", "model", "path"),
+    [
+        (Venue.BYBIT, "api.bybit.com", "BYBIT_LINEAR", "BY-ORDER-CREATE", bybit_model,
+         "/v5/order/create"),
+        (Venue.OKX, "www.okx.com", "OKX_SWAP", "OK-ORDER", okx_model, "/api/v5/trade/order"),
+    ],
+)  # fmt: skip
+def test_bybit_and_okx_writes_are_signed_and_accepted_by_the_minimal_fakes(
+    certs: Certs,
+    venue: Venue,
+    host: str,
+    segment: str,
+    row: str,
+    model: Callable[[VenueBook], Callable[[Seen], object]],
+    path: str,
+) -> None:
+    book = VenueBook()
+    server = HttpsFake(certs, model(book))  # type: ignore[arg-type]
+    pool = write_pool()
+    try:
+        canonical = venues.build(venue, segment, row, dict(SAMPLES[venue][row]))
+        dispatcher = GateDispatcher(
+            keys=keys(),
+            opener=opener_for(certs, {host: server.port}),
+            spares=None,
+            pool=pool,
+            nonces=Nonces(),
+        )
+        result = dispatcher.send(venue, canonical, sign_basis_ms=1_790_000_000_000, protect=False)
+        assert isinstance(result, Delivered)
+        assert result.status == 200
+        assert book.refused == 0
+        assert [entry[0] for entry in book.accepted] == [path]
+    finally:
+        pool.stop()
+        server.stop()
+
+
+def test_a_signed_read_never_sends_a_write_row(certs: Certs, plain: HttpsFake) -> None:
+    pool = read_pool()
+    try:
+        reader = SignedReader(
+            keys=keys(),
+            opener=opener_for(certs, {FAPI: plain.port}),
+            pool=pool,
+            nonces=Nonces(),
+        )
+        write_row = venues.build(
+            Venue.BINANCE,
+            "USD_M",
+            "BN-UM-ORDER-NEW",
+            dict(SAMPLES[Venue.BINANCE]["BN-UM-ORDER-NEW"]),
+        )
+        assert reader.read(Venue.BINANCE, write_row, sign_basis_ms=1) == Undelivered(
+            FaultPhase.CONNECT
+        )
+        read_row = venues.build_read(Venue.BINANCE, "USD_M", "/fapi/v3/account", {})
+        result = reader.read(Venue.BINANCE, read_row, sign_basis_ms=1)
+        assert isinstance(result, Delivered)
+        (seen,) = plain.requests()
+        assert (seen.method, seen.path) == ("GET", "/fapi/v3/account")
+    finally:
+        pool.stop()
+
+
+# --- the sender pools ----------------------------------------------------------------------------
+
+
+def test_at_most_three_in_flight_per_host_and_two_threads_kept_for_protect() -> None:
+    pool = SenderPool("unit", threads=12, per_host=3, reserved=2)
+    release = threading.Event()
+    started: list[str] = []
+    lock = threading.Lock()
+
+    def job(tag: str) -> Callable[[], str]:
+        def work() -> str:
+            with lock:
+                started.append(tag)
+            release.wait(10)
+            return tag
+
+        return work
+
+    def submit(host: str, tag: str, *, protect: bool = False) -> threading.Thread:
+        options = {"protect": protect, "work": job(tag)}
+        thread = threading.Thread(target=pool.run, args=(host,), kwargs=options, daemon=True)
+        thread.start()
+        return thread
+
+    threads = [submit("A", f"a{index}") for index in range(4)]
+    assert wait_until(lambda: pool.in_flight("A") == 3)
+    threads += [submit(host, f"{host}{index}") for host in "BC" for index in range(3)]
+    threads.append(submit("D", "d0"))
+    assert wait_until(lambda: len(started) == 10)
+    threads.append(submit("E", "general-11th"))
+    pause(0.2)
+    assert len(started) == 10  # the general queue may use 10 threads only
+    threads.append(submit("E", "protect", protect=True))
+    assert wait_until(lambda: "protect" in started)
+    assert "general-11th" not in started
+    assert "a3" not in started
+    release.set()
+    for thread in threads:
+        thread.join(5)
+    assert sorted(started) == sorted(
+        [f"a{i}" for i in range(4)]
+        + [f"{h}{i}" for h in "BC" for i in range(3)]
+        + ["d0", "general-11th", "protect"]
+    )
+    pool.stop()
+
+
+def test_a_failing_job_raises_in_its_caller_only() -> None:
+    pool = SenderPool("unit", threads=2, per_host=1, reserved=0)
+
+    def boom() -> None:
+        raise ValueError("job failed")
+
+    with pytest.raises(ValueError, match="job failed"):
+        pool.run("A", protect=False, work=boom)
+    assert pool.run("A", protect=False, work=lambda: 7) == 7
+    pool.stop()
+
+
+# --- the spares ----------------------------------------------------------------------------------
+
+
+def test_a_taken_spare_is_replaced_at_once_before_its_write(certs: Certs, plain: HttpsFake) -> None:
+    spares = Spares(
+        opener_for(certs, {FAPI: plain.port}), hosts=[(Venue.BINANCE, FAPI)], clock=FakeClock()
+    )
+    spares.start(maintain=False)
+    try:
+        assert wait_until(lambda: all(spares.ready(FAPI, kind) for kind in SpareKind))
+        taken = spares.take(FAPI, protect=False)
+        assert taken is not None
+        assert not taken.carried
+        assert wait_until(lambda: spares.ready(FAPI, SpareKind.GENERAL))
+        assert plain.requests() == []  # the replacement is open while the first is unused
+        assert plain.connections == 3
+        taken.close()
+    finally:
+        spares.stop()
+
+
+def test_an_entry_never_takes_the_protect_spare(certs: Certs, plain: HttpsFake) -> None:
+    opener = Delayed(opener_for(certs, {FAPI: plain.port}), 0)
+    spares = Spares(opener, hosts=[(Venue.BINANCE, FAPI)], clock=FakeClock())
+    spares.start(maintain=False)
+    try:
+        assert wait_until(lambda: all(spares.ready(FAPI, kind) for kind in SpareKind))
+        opener.gate.clear()  # no replacement completes from here on
+        general = spares.take(FAPI, protect=False)
+        assert general is not None
+        assert spares.take(FAPI, protect=False) is None
+        assert spares.ready(FAPI, SpareKind.PROTECT)
+        protect = spares.take(FAPI, protect=True)
+        assert protect is not None
+        assert spares.take(FAPI, protect=True) is None
+        general.close()
+        protect.close()
+    finally:
+        opener.gate.set()
+        spares.stop()
+
+
+def test_an_aged_spare_is_closed_and_never_used(certs: Certs, plain: HttpsFake) -> None:
+    clock = FakeClock()
+    spares = Spares(
+        opener_for(certs, {FAPI: plain.port}, clock),
+        hosts=[(Venue.BINANCE, FAPI)],
+        clock=clock,
+        max_age_s=30,
+    )
+    spares.start(maintain=False)
+    try:
+        assert wait_until(lambda: spares.ready(FAPI, SpareKind.GENERAL))
+        clock.advance(31 * 1_000_000_000)
+        assert spares.take(FAPI, protect=False) is None
+        assert wait_until(lambda: spares.ready(FAPI, SpareKind.GENERAL))
+        fresh = spares.take(FAPI, protect=False)
+        assert fresh is not None
+        assert fresh.opened_ns == clock.monotonic_ns()
+        fresh.close()
+    finally:
+        spares.stop()
+
+
+def test_the_maintainer_replaces_aged_spares_without_a_write(
+    certs: Certs, plain: HttpsFake
+) -> None:
+    clock = FakeClock()
+    spares = Spares(
+        opener_for(certs, {FAPI: plain.port}, clock),
+        hosts=[(Venue.BINANCE, FAPI)],
+        clock=clock,
+        max_age_s=30,
+    )
+    spares.start()  # with its maintainer
+    try:
+        assert wait_until(lambda: all(spares.ready(FAPI, kind) for kind in SpareKind))
+        assert plain.connections == 2
+        clock.advance(31 * 1_000_000_000)
+        assert wait_until(lambda: plain.connections == 4)  # one pass replaced both
+        assert wait_until(lambda: all(spares.ready(FAPI, kind) for kind in SpareKind))
+        for protect in (False, True):
+            fresh = spares.take(FAPI, protect=protect)
+            assert fresh is not None
+            assert fresh.opened_ns == clock.monotonic_ns()
+            fresh.close()
+        assert plain.requests() == []
+    finally:
+        spares.stop()
+
+
+def test_a_maintainer_pass_never_closes_a_spare_a_write_took(
+    certs: Certs, plain: HttpsFake, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A write takes the GENERAL spare while a pass judges the spares; its exchange has begun
+    (the connection is carried) and no byte is written yet. The pass must not close it."""
+    spares = Spares(
+        opener_for(certs, {FAPI: plain.port}), hosts=[(Venue.BINANCE, FAPI)], clock=FakeClock()
+    )
+    spares.start(maintain=False)
+    signed = sign_request(
+        Venue.BINANCE, write(Venue.BINANCE, FAPI), binance_key(), basis_ms=1, nonces=Nonces()
+    )
+    taken: list[Connection] = []
+    writers: list[threading.Thread] = []
+    judged = Spares._usable
+
+    def take_and_begin() -> None:
+        connection = spares.take(FAPI, protect=False)
+        assert connection is not None
+        with connection._lock:
+            connection._carried = True  # exchange()'s first step: the bytes follow
+        taken.append(connection)
+
+    def racing(self: Spares, connection: Connection) -> bool:
+        if not writers:
+            writers.append(threading.Thread(target=take_and_begin, daemon=True))
+            writers[0].start()
+            writers[0].join(0.5)  # the write runs while the pass judges (or waits for it)
+        return judged(self, connection)
+
+    try:
+        assert wait_until(lambda: all(spares.ready(FAPI, kind) for kind in SpareKind))
+        monkeypatch.setattr(Spares, "_usable", racing)
+        spares.refresh()  # one maintainer pass
+        writers[0].join(5)
+        (connection,) = taken
+        try:
+            result = connection._exchange(signed, timeout_s=5, body_cap=65_536)  # the write goes on
+        finally:
+            connection.close()
+        assert isinstance(result, Delivered), result
+        assert len(plain.requests()) == 1
+        assert spares.ready(FAPI, SpareKind.PROTECT)
+    finally:
+        spares.stop()
+
+
+def test_a_protect_write_190_ms_after_an_entry_leaves_on_the_protect_spare(
+    certs: Certs, plain: HttpsFake
+) -> None:
+    plain.delay_s = 0.15  # the injected round trip; a fresh handshake costs two (0.3 s)
+    opener = Delayed(opener_for(certs, {FAPI: plain.port}), 0.3)
+    spares = Spares(opener, hosts=[(Venue.BINANCE, FAPI)], clock=FakeClock())
+    spares.start(maintain=False)
+    pool = write_pool()
+    try:
+        assert wait_until(lambda: all(spares.ready(FAPI, kind) for kind in SpareKind))
+        dispatcher = GateDispatcher(
+            keys=keys(), opener=opener, spares=spares, pool=pool, nonces=Nonces()
+        )
+        request = write(Venue.BINANCE, FAPI)
+        entry = threading.Thread(
+            target=dispatcher.send,
+            args=(Venue.BINANCE, request),
+            kwargs={"sign_basis_ms": 1, "protect": False},
+            daemon=True,
+        )
+        entry.start()
+        assert wait_until(lambda: len(plain.requests()) == 1)
+        assert spares.ready(FAPI, SpareKind.PROTECT)
+        pause(0.19)
+        result, elapsed = timed(
+            lambda: dispatcher.send(Venue.BINANCE, request, sign_basis_ms=1, protect=True)
+        )
+        assert isinstance(result, Delivered)
+        assert elapsed < 0.3, elapsed  # no handshake was waited for
+        entry.join(5)
+    finally:
+        pool.stop()
+        spares.stop()
+
+
+def test_ten_protect_writes_across_five_hosts_never_wait_for_each_other(
+    certs: Certs, plain: HttpsFake
+) -> None:
+    plain.delay_s = 0.15
+    opener = Delayed(opener_for(certs, all_hosts(plain.port)), 0.3)
+    spares = Spares(opener, hosts=WRITE_HOSTS, clock=FakeClock())
+    spares.start(maintain=False)
+    pool = write_pool()
+    try:
+        assert wait_until(
+            lambda: all(spares.ready(host, kind) for _, host in WRITE_HOSTS for kind in SpareKind),
+            timeout_s=10,
+        )
+        dispatcher = GateDispatcher(
+            keys=keys(), opener=opener, spares=spares, pool=pool, nonces=Nonces()
+        )
+        elapsed: list[float] = []
+        lock = threading.Lock()
+
+        def one(venue: Venue, host: str) -> None:
+            result, seconds = timed(
+                lambda: dispatcher.send(venue, write(venue, host), sign_basis_ms=1, protect=True)
+            )
+            assert isinstance(result, Delivered)
+            with lock:
+                elapsed.append(seconds)
+
+        threads = [
+            threading.Thread(target=one, args=(venue, host), daemon=True)
+            for venue, host in WRITE_HOSTS
+            for _ in range(2)
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(10)
+        assert len(elapsed) == 10
+        assert max(elapsed) < 0.3, elapsed  # none waited for another write's answer
+        assert len(plain.requests()) == 10
+    finally:
+        pool.stop()
+        spares.stop()
+
+
+def test_a_held_host_and_a_signed_read_in_flight_delay_no_write(certs: Certs) -> None:
+    held = threading.Event()
+
+    def model(seen: Seen) -> tuple[int, list[tuple[str, str]], bytes]:
+        if seen.method == "GET" or seen.path.startswith("/fapi/"):
+            held.wait(10)
+        return json_answer({})
+
+    server = HttpsFake(certs, model)
+    writes, reads = write_pool(), read_pool()
+    try:
+        opener = opener_for(certs, all_hosts(server.port))
+        dispatcher = GateDispatcher(
+            keys=keys(), opener=opener, spares=None, pool=writes, nonces=Nonces(), timeout_s=5
+        )
+        reader = SignedReader(keys=keys(), opener=opener, pool=reads, nonces=Nonces(), timeout_s=5)
+        stuck = [
+            threading.Thread(
+                target=dispatcher.send,
+                args=(Venue.BINANCE, write(Venue.BINANCE, FAPI)),
+                kwargs={"sign_basis_ms": 1, "protect": False},
+                daemon=True,
+            ),
+            threading.Thread(
+                target=reader.read,
+                args=(
+                    Venue.BINANCE,
+                    venues.build_read(Venue.BINANCE, "COIN_M", "/dapi/v1/account", {}),
+                ),
+                kwargs={"sign_basis_ms": 1},
+                daemon=True,
+            ),
+        ]
+        for thread in stuck:
+            thread.start()
+        assert wait_until(lambda: len(server.requests()) == 2)
+        result, seconds = timed(
+            lambda: dispatcher.send(
+                Venue.BYBIT, write(Venue.BYBIT, "api.bybit.com"), sign_basis_ms=1, protect=False
+            )
+        )
+        assert isinstance(result, Delivered)
+        assert seconds < 1.0, seconds
+        held.set()
+        for thread in stuck:
+            thread.join(10)
+    finally:
+        held.set()
+        writes.stop()
+        reads.stop()
+        server.stop()
+
+
+# --- the SI4 keys --------------------------------------------------------------------------------
+
+
+def test_vault_keys_sign_with_the_si4_key_manager(world: World) -> None:
+    manager = KeyManager(world.vault, world.clock)
+    public = manager.generate("binance")
+    manager.set_api_key_id("binance", "A" * 64)
+    manager.generate("bybit", KeyAlgorithm.RSA_2048)  # no API key id yet: not ready
+    source = VaultKeys(manager)
+    key = source.key(Venue.BINANCE)
+    assert isinstance(key, SigningKey)
+    assert source.key(Venue.BINANCE) is key
+    assert source.key(Venue.BYBIT) is None
+    assert source.key(Venue.OKX) is None
+    assert source.key(Venue.KRAKEN) is None
+    request = venues.build_read(Venue.BINANCE, "USD_M", "/fapi/v3/account", {})
+    signed = sign_request(Venue.BINANCE, request, key, basis_ms=1_700_000_000_123, nonces=Nonces())
+    payload, signature = signed.query.rsplit("&signature=", 1)
+    verifier = load_pem_public_key(public.public_key_pem.encode())
+    assert isinstance(verifier, Ed25519PublicKey)
+    verifier.verify(base64.b64decode(dict(parse_qsl("s=" + signature))["s"]), payload.encode())
+    for venue in (Venue.OKX, Venue.KRAKEN):
+        with pytest.raises(SigningRefusedError):
+            sign_request(venue, request, key, basis_ms=1, nonces=Nonces())
+    source.drop(Venue.BINANCE)
+    assert source.key(Venue.BINANCE) is not key
+
+
+def test_kraken_nonces_only_increase() -> None:
+    nonces = Nonces()
+    assert [nonces.next(basis) for basis in (100, 100, 50, 300)] == [100, 101, 102, 300]
+
+
+def test_every_dispatcher_and_reader_refusal_sends_zero_bytes(
+    certs: Certs, plain: HttpsFake
+) -> None:
+    closed = Connector(
+        context=certs.client(),
+        origins=rehearsal_origins({"api.bybit.com": (LOOPBACK, 1)}),
+        clock=FakeClock(),
+    )
+    writes, reads = write_pool(), read_pool()
+    try:
+        opener = opener_for(certs, {FAPI: plain.port})
+        dispatcher = GateDispatcher(
+            keys=keys(), opener=opener, spares=None, pool=writes, nonces=Nonces()
+        )
+        connect = Undelivered(FaultPhase.CONNECT)
+        read_row = venues.build_read(Venue.BINANCE, "USD_M", "/fapi/v3/account", {})
+        assert dispatcher.send(Venue.BINANCE, read_row, sign_basis_ms=1, protect=False) == connect
+        patch = write(Venue.BINANCE, FAPI)
+        patch = CanonicalRequest(
+            "PATCH", FAPI, patch.path, "", patch.body, FORM, None, "U", Kind.WRITE, "U", 1
+        )
+        assert dispatcher.send(Venue.BINANCE, patch, sign_basis_ms=1, protect=False) == connect
+        unreachable = GateDispatcher(
+            keys=keys(), opener=closed, spares=None, pool=writes, nonces=Nonces()
+        )
+        bybit = write(Venue.BYBIT, "api.bybit.com")
+        assert unreachable.send(Venue.BYBIT, bybit, sign_basis_ms=1, protect=True) == connect
+        keyless = SignedReader(keys=StaticKeys({}), opener=opener, pool=reads, nonces=Nonces())
+        assert keyless.read(Venue.BINANCE, read_row, sign_basis_ms=1) == connect
+        blind = SignedReader(keys=keys(), opener=closed, pool=reads, nonces=Nonces())
+        bybit_read = venues.build_read(Venue.BYBIT, "BYBIT_LINEAR", "/v5/position/list", {})
+        assert blind.read(Venue.BYBIT, bybit_read, sign_basis_ms=1) == connect
+        assert plain.requests() == []
+    finally:
+        writes.stop()
+        reads.stop()
+
+
+def test_pool_bounds_a_stopped_pool_and_a_foreign_key_manager_are_refused(certs: Certs) -> None:
+    with pytest.raises(ValueError, match="bounds"):
+        SenderPool("x", threads=2, per_host=1, reserved=2)
+    with pytest.raises(ValueError, match="bounds"):
+        SenderPool("x", threads=2, per_host=0, reserved=0)
+    pool = SenderPool("x", threads=1, per_host=1, reserved=0)
+    pool.stop()
+    with pytest.raises(PoolStoppedError):
+        pool.run("A", protect=True, work=lambda: 1)
+    stopped = GateDispatcher(
+        keys=keys(),
+        opener=opener_for(certs, {}),
+        spares=None,
+        pool=pool,
+        nonces=Nonces(),
+    )
+    assert stopped.send(
+        Venue.BINANCE, write(Venue.BINANCE, FAPI), sign_basis_ms=1, protect=True
+    ) == Undelivered(FaultPhase.CONNECT)
+    reader = SignedReader(keys=keys(), opener=opener_for(certs, {}), pool=pool, nonces=Nonces())
+    read_row = venues.build_read(Venue.BINANCE, "USD_M", "/fapi/v3/account", {})
+    assert reader.read(Venue.BINANCE, read_row, sign_basis_ms=1) == Undelivered(FaultPhase.CONNECT)
+    with pytest.raises(TypeError):
+        VaultKeys(object())  # type: ignore[arg-type]

@@ -1,0 +1,23 @@
+{
+  "state": "PHYSICAL_DELETE_DENIED_BEFORE_SOURCE_EDITS",
+  "basis": "d0258f099e5b7b3981f938b15a04b7169fa69e6d",
+  "files": {
+    "src/trader/store/migrations/0001_core.sql": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+    "src/trader/store/authorizer.py": "d2908b8bda136b04638558c0540a843ea977b11f8ee41986f880ff5d5a8acd1b",
+    "src/trader/store/repos/base.py": "506a0cf3542cf10b58e60276fe346924f8fb8bd687ed626bbeddbc5545493c3a",
+    "src/trader/store/repos/execution.py": "e0807642d66aa5cc1be9ebbe5894444053243f38448163ca95e4e746dd2957d8",
+    "src/trader/store/repos/portfolio.py": "d146f053bd179a9b5a170a400b8606bb200a361b75cb7438a89bc0ee415aca46",
+    "tests/unit/execution/test_ownership_supplier.py": "e809d1d37b5a2c13cf59f5a38ee95ce024ce8dbd7c64149a1b39c33bc3d7dc98"
+  },
+  "exact_trigger": "CREATE TRIGGER \"position_no_delete\" BEFORE DELETE ON \"position\" BEGIN\n    SELECT RAISE(ABORT,'Phase5 rows cannot be deleted');\nEND;",
+  "line": 529,
+  "delete_constraint": "Unconditional original migration trigger aborts with Phase5 rows cannot be deleted; no trigger/schema/authorizer widening authorized",
+  "writer_authorizer": "Original writer deny-list only denies UPDATE/DELETE audit_log; final SQLITE_OK cannot bypass SQL trigger",
+  "position_schema": "Composite PK(book,venue_id,venue,symbol); audit_seq references audit_log(seq)",
+  "inbound_position_foreign_keys": [],
+  "current_codec": "base insert/replace only; execution ownership history accepts position ROW_INSERT/ROW_REPLACE; PortfolioRepository.position consumes actual typed VenuePosition, not an absence receipt",
+  "source_edits_to_supplement": false,
+  "no_synthetic_zero": true,
+  "independent_work_continues": "Full actual captured-pass native query/fill/projection/Guard/protection publisher; actual observed flat rows can use original audited ROW_REPLACE",
+  "next": "Root legal append-only absence representation and complete current-reader/financial obligations disposition; no physical delete bypass or filtering stale SQL behind other readers"
+}

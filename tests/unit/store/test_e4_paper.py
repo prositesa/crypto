@@ -1,23 +1,37 @@
 """Actual paper mirror rows live only in the FULL paper file, with a separate chain."""
 
+import asyncio
 from decimal import Decimal
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.risk.test_paper_native_inputs import native_source
+from tests.unit.risk.test_paper_native_issuer import _paper_graph_data
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - pytest fixture registration
 from trader.admin.audit.audit import AuditContext
+from trader.risk.native_paper import encode_paper_root
 from trader.store.audit_db import AuditIntegrityError, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.migrate import paper_database_settings
 from trader.store.repos.base import Repository, RepositoryError, outbox_pending
 from trader.store.repos.models import PaperOrderRow
 from trader.store.repos.paper import PaperRepository
-from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskRepository
+from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND
+from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskEvent, PaperRiskRepository
 from trader.store.writer_thread import WriterThread
 from trader_domain.clock import ManualClock, SystemClock
 from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.paper_financial import (
+    PaperFinancialCut,
+    PaperFinancialInputs,
+    PaperFinancialPolicy,
+    decode_financial,
+    encode_financial,
+)
+from trader_domain.paper_ports import PaperTransition, encode_transition
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import VenueId
 
@@ -135,3 +149,135 @@ def test_paper_risk_journal_requires_same_actual_writer_and_one_binding(data_dir
                 foreign.close()
         finally:
             owner.close()
+
+
+class _DeclaredFinancialData:
+    """Public original GENESIS inputs only; no native Risk owner or approval."""
+
+    def __init__(self, cut: PaperFinancialCut) -> None:
+        self.cut = cut
+
+    def capture(self, transition: PaperTransition) -> PaperFinancialInputs:
+        if sha256(encode_transition(transition)).hexdigest() != self.cut.transition_sha256:
+            raise ValueError("PUBLIC_ORIGINAL_GENESIS_CHANGED")
+        return self.cut.inputs
+
+
+def test_native_risk_source_is_actual_same_writer_data_and_rollback_cannot_publish(
+    data_dir: Path,
+) -> None:
+    declared = native_source()
+    cut = decode_financial(declared.cut_json.encode("ascii"))
+    policy = PaperFinancialPolicy.model_validate_json(declared.policy_json, strict=True)
+    state = cut.states[0]
+    transition = PaperTransition(
+        format_version=1,
+        scope=state.scope,
+        operation_id="PUBLIC-NATIVE-PAPER-GENESIS",
+        operation="GENESIS",
+        input_digest="0" * 64,
+        expected_revision=0,
+        utc_ns=cut.inputs.utc_ns,
+        state=state,
+        orders=(),
+        fills=(),
+        events=(),
+        wire_fault="NONE",
+        reply_kind="NONE",
+        reply_json="null",
+    )
+    assert sha256(encode_transition(transition)).hexdigest() == cut.transition_sha256
+    clock = SystemClock()
+    owner = WriterThread(
+        paper_database_settings(data_dir, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
+    try:
+        repository = PaperRepository(
+            owner, financial_policy=policy, financial_source=_DeclaredFinancialData(cut)
+        )
+        asyncio.run(repository.commit(transition))
+        journal = PaperRiskRepository(owner)
+        repository.bind_native_risk(journal)
+        root = encode_paper_root(_paper_graph_data())
+
+        def append(writer: WriterConnection, *, rollback: bool) -> None:
+            event_id, sequence = writer.query(
+                "SELECT event_id,audit_seq FROM event_outbox WHERE kind=?", (FINANCIAL_EVENT_KIND,)
+            )[0]
+            assert type(event_id) is str
+            assert type(sequence) is int
+            event = PaperRiskEvent(
+                format="trader.paper-risk-publication.v2",
+                operation="GENESIS",
+                parent_publication_id=None,
+                policy_sha256=cut.policy_sha256,
+                economic_event_id=event_id,
+                economic_audit_sequence=sequence,
+                economic_cut_sha256=sha256(encode_financial(cut)).hexdigest(),
+                risk_codec="ROOT",
+                risk_json=root.decode("ascii"),
+                risk_payload_sha256=sha256(root).hexdigest(),
+                risk_audit_sequences=(),
+                dispatch_previous_sha256=None,
+                dispatch_json=None,
+                effects={},
+                order_previous_sha256=None,
+                order_json=None,
+                order_evidence_json=None,
+                plan_origin_json=None,
+            )
+            with writer.transaction():
+                journal.publish_pending(writer, event, cut)
+                if rollback:
+                    raise RuntimeError("PUBLIC_EXPECTED_ROLLBACK")
+
+        before = owner.call(
+            lambda writer: AuditLog(writer, clock).verify(),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        with pytest.raises(RuntimeError, match="PUBLIC_EXPECTED_ROLLBACK"):
+            owner.call(
+                lambda writer: append(writer, rollback=True),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+        assert (
+            owner.call(
+                lambda writer: AuditLog(writer, clock).verify(),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+            == before
+        )
+        with pytest.raises(RepositoryError, match="RISK_GENESIS_MISSING"):
+            repository.native_risk_source()
+        owner.call(
+            lambda writer: append(writer, rollback=False),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+
+        def cannot_export_pending(writer: WriterConnection) -> None:
+            with (
+                writer.transaction(),
+                pytest.raises(RepositoryError, match="COMMITTED_SNAPSHOT_REQUIRED"),
+            ):
+                repository.native_risk_source()
+
+        owner.call(cannot_export_pending, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+        async def loop_refuses_source() -> None:
+            with pytest.raises(RepositoryError, match="SOURCE_WORKER_REQUIRED"):
+                repository.native_risk_source()
+
+        asyncio.run(loop_refuses_source())
+        actual = repository.native_risk_source()
+        assert actual.economic_source.cut_json == declared.cut_json
+        assert actual.economic_source.policy_json == declared.policy_json
+        assert actual.risk_revision == 0
+        assert actual.risk_audit_head == _paper_graph_data().head
+        assert actual.reservation_ledger.items == ()
+        assert owner.call(
+            lambda writer: writer.query("SELECT COUNT(*) FROM paper_order"),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        ) == [(0,)]
+        assert clock.now_utc_ns() != cut.inputs.utc_ns
+    finally:
+        owner.close()

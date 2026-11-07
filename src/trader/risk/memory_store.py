@@ -1202,20 +1202,27 @@ def _check_context(
     if binding.record_hash != final.record_hash:
         raise InvalidCommit("context association names another final record")
     try:
-        context = decode_decision_context(
-            binding.context_bytes, expected_context_hash=binding.context_hash
-        )
-        replayed = context.replay(
-            expected_context_hash=binding.context_hash,
-            expected_release_sha256=binding.release_sha256,
-            expected_record_bytes=final.to_json().encode("ascii"),
-        )
-        if canonical_bytes(plain_object(replayed.answer)) != canonical_bytes(plain_object(answer)):
-            raise InvalidCommit("context answer differs from candidate")
+        context = _replayed_context(binding, final, answer)
         if executable:
             _check_executable_context(context, binding, final, answer, states, ledger, installed)
     except (ValueError, TypeError) as exc:
         raise InvalidCommit("invalid full context association or local binding") from exc
+
+
+def _replayed_context(
+    binding: ContextBinding, final: AuditItem, answer: GateAnswer
+) -> DecisionContextV2 | DecisionContextV3:
+    context = decode_decision_context(
+        binding.context_bytes, expected_context_hash=binding.context_hash
+    )
+    replayed = context.replay(
+        expected_context_hash=binding.context_hash,
+        expected_release_sha256=binding.release_sha256,
+        expected_record_bytes=final.to_json().encode("ascii"),
+    )
+    if canonical_bytes(plain_object(replayed.answer)) != canonical_bytes(plain_object(answer)):
+        raise InvalidCommit("context answer differs from candidate")
+    return context
 
 
 def _check_executable_context(
@@ -1701,6 +1708,110 @@ def _hold_fee_operations[RepositoryT, Result](
     return invoke
 
 
+@dataclass(frozen=True, slots=True)
+class _DecisionParts:
+    """Original calculated DATA components; never a prepared lease or permission."""
+
+    book: _Book
+    answer: GateAnswer
+    records: tuple[AuditItem, ...]
+    states: tuple[RiskState, ...]
+    prior: ReservationLedger
+    ledger: ReservationLedger
+    binding: ContextBinding | None
+    request: DecisionRequest
+    key: RequestKey
+    content: bytes
+    expected: AdmissionStamp
+
+
+def _decision_parts(
+    base: _Root,
+    unit: PreparedDecision,
+    request: DecisionRequest,
+    key: RequestKey,
+    content: bytes,
+    expected: AdmissionStamp,
+    *,
+    state_copy: Callable[[RiskState], RiskState] | None = None,
+) -> _DecisionParts:
+    book = base.books[key[0]]
+    answer = _model(GateAnswer, unit.answer)
+    records = _audit(unit.records, request, expected, content, answer, book)
+    states = (
+        _states(book, unit.state_updates, records[:-1])
+        if state_copy is None
+        else _states(book, unit.state_updates, records[:-1], state_copy=state_copy)
+    )
+    prior = _supersession(base, request, content, records[-1].at_utc_ns)
+    ledger = _reserve_for(unit, prior, answer, request)
+    binding = _context(unit.context)
+    return _DecisionParts(
+        book, answer, records, states, prior, ledger, binding, request, key, content, expected
+    )
+
+
+def _decision_candidate(
+    base: _Root,
+    parts: _DecisionParts,
+    *,
+    state_copy: Callable[[RiskState], RiskState] | None = None,
+) -> tuple[_Root | None, Committed | CashBudgetRejected]:
+    book = parts.book
+    answer = parts.answer
+    records = parts.records
+    states = parts.states
+    prior = parts.prior
+    ledger = parts.ledger
+    binding = parts.binding
+    request = parts.request
+    key = parts.key
+    content = parts.content
+    expected = parts.expected
+    after = AdmissionStamp(key[0], expected.revision + 1, records[-1].record_hash)
+    cash = None
+    holds = book.cash_holds
+    if answer.approval is not None:
+        if binding is None:
+            raise InvalidCommit("entry cash requires its full actual context")
+        prepared = _cash_for(base, request, expected, binding, records[-1], ledger, prior=prior)
+        if isinstance(prepared, CashBudgetRejected):
+            return None, prepared
+        cash = prepared
+        holds = (*holds, _CashHold(records[-1].record_hash, cash.requirement, after, key))
+    receipt = DecisionReceipt(
+        request, content, expected, after, answer, records, binding, states, ledger, cash
+    )
+    # Prepare a distinct public copy BEFORE linearization. Returning it
+    # performs no model construction that could fail after publication.
+    returned = Committed(
+        _receipt(receipt) if state_copy is None else _receipt(receipt, state_copy=state_copy),
+        duplicate=False,
+    )
+    books, receipts, contexts = dict(base.books), dict(base.receipts), dict(base.contexts)
+    books[key[0]] = _Book(after.revision, states, ledger, holds, book.virtual)
+    receipts[key] = receipt
+    if binding is not None:
+        if binding.record_hash in contexts:
+            raise InvalidCommit("context association cannot be overwritten")
+        contexts[binding.record_hash] = AnchoredDecision(
+            binding.context_hash,
+            binding.release_sha256,
+            binding.context_bytes,
+            records[-1].to_json().encode("ascii"),
+        )
+    candidate = _Root(
+        after.audit_head,
+        MappingProxyType(books),
+        MappingProxyType(receipts),
+        MappingProxyType(contexts),
+        (*base.records, *(record.to_json().encode("ascii") for record in records)),
+        base.clock,
+        base.market,
+    )
+    return candidate, returned
+
+
 class MemoryRiskRepository:
     """Phase 4 memory sink, not durable RiskStore recovery or a complete engine."""
 
@@ -1985,60 +2096,11 @@ class MemoryRiskRepository:
         *,
         state_copy: Callable[[RiskState], RiskState] | None = None,
     ) -> tuple[_Root | None, Committed | CashBudgetRejected]:
-        book = base.books[key[0]]
-        answer = _model(GateAnswer, unit.answer)
-        records = _audit(unit.records, request, expected, content, answer, book)
-        states = (
-            _states(book, unit.state_updates, records[:-1])
-            if state_copy is None
-            else _states(book, unit.state_updates, records[:-1], state_copy=state_copy)
+        parts = _decision_parts(base, unit, request, key, content, expected, state_copy=state_copy)
+        _check_context(
+            parts.binding, parts.records, parts.answer, parts.states, parts.prior, parts.ledger
         )
-        prior = _supersession(base, request, content, records[-1].at_utc_ns)
-        ledger = _reserve_for(unit, prior, answer, request)
-        binding = _context(unit.context)
-        _check_context(binding, records, answer, states, prior, ledger)
-        after = AdmissionStamp(key[0], expected.revision + 1, records[-1].record_hash)
-        cash = None
-        holds = book.cash_holds
-        if answer.approval is not None:
-            if binding is None:
-                raise InvalidCommit("entry cash requires its full actual context")
-            prepared = _cash_for(base, request, expected, binding, records[-1], ledger, prior=prior)
-            if isinstance(prepared, CashBudgetRejected):
-                return None, prepared
-            cash = prepared
-            holds = (*holds, _CashHold(records[-1].record_hash, cash.requirement, after, key))
-        receipt = DecisionReceipt(
-            request, content, expected, after, answer, records, binding, states, ledger, cash
-        )
-        # Prepare a distinct public copy BEFORE linearization. Returning it
-        # performs no model construction that could fail after publication.
-        returned = Committed(
-            _receipt(receipt) if state_copy is None else _receipt(receipt, state_copy=state_copy),
-            duplicate=False,
-        )
-        books, receipts, contexts = dict(base.books), dict(base.receipts), dict(base.contexts)
-        books[key[0]] = _Book(after.revision, states, ledger, holds, book.virtual)
-        receipts[key] = receipt
-        if binding is not None:
-            if binding.record_hash in contexts:
-                raise InvalidCommit("context association cannot be overwritten")
-            contexts[binding.record_hash] = AnchoredDecision(
-                binding.context_hash,
-                binding.release_sha256,
-                binding.context_bytes,
-                records[-1].to_json().encode("ascii"),
-            )
-        candidate = _Root(
-            after.audit_head,
-            MappingProxyType(books),
-            MappingProxyType(receipts),
-            MappingProxyType(contexts),
-            (*base.records, *(record.to_json().encode("ascii") for record in records)),
-            base.clock,
-            base.market,
-        )
-        return candidate, returned
+        return _decision_candidate(base, parts, state_copy=state_copy)
 
     def apply_lifecycle(
         self, book: RiskBook, expected: AdmissionStamp, event: LifecycleEvent

@@ -19,12 +19,16 @@ from pydantic import (
     model_validator,
 )
 
+from trader.risk.durable_state import _audit_record
+from trader.risk.memory_store import InvalidCommit
+from trader.risk.native_paper import PaperRiskGraph
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.migrate import require_full
 from trader.store.repos.base import RepositoryConflictError, RepositoryError, outbox_pending
 from trader.store.repos.events import OutboxEvent, read_events
 from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND
+from trader.store.repos.risk import _head, checked_record
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
@@ -40,8 +44,9 @@ from trader_domain.exec_machine import (
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.guard_wire import WriteRequest, decode
 from trader_domain.paper_financial import PaperFinancialCut, encode_financial
-from trader_domain.risk_inputs import InstrumentRiskSpec
+from trader_domain.risk_inputs import InstrumentRiskSpec, NativePaperSource, NativePaperSourceV2
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_records import GENESIS_HASH
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.venue_models import OrderRequest
 
@@ -424,11 +429,13 @@ class PaperRiskRepository:
         self.owner = self._owner = owner
         self._clock = owner.clock
         self._publication: PaperRiskPublication | None = None
-        self.context = AuditContext("SYSTEM", "paper.risk", RiskBook.PAPER)
+        self._risk_graph: PaperRiskGraph | None = None
+        self.context = self._context = AuditContext("SYSTEM", "paper.risk", RiskBook.PAPER)
 
     def _home(self, writer: WriterConnection) -> None:
         if (
-            self.owner is not self._owner
+            self.context is not self._context
+            or self.owner is not self._owner
             or self.owner.clock is not self._clock
             or not self.owner.audit_connection_is_owned(writer)
         ):
@@ -441,6 +448,7 @@ class PaperRiskRepository:
         """Discard only verified replay pointers before the original full audit scan."""
         self._home(writer)
         self._publication = None
+        self._risk_graph = None
 
     @staticmethod
     def _event(writer: WriterConnection, event_id: str) -> OutboxEvent:
@@ -511,6 +519,8 @@ class PaperRiskRepository:
             raise AuditIntegrityError("PAPER_RISK_AUDIT_PAYLOAD_CHANGED")
         before = _PaperMachineState() if previous is None else previous.machine
         machine = _next_machine(value, before)
+        self._check_audited_records(writer, value)
+        self._advance_risk(value)
         publication = PaperRiskPublication(actual.event_id, actual.audit_sequence, value, machine)
         self._publication = publication
         return publication
@@ -535,6 +545,10 @@ class PaperRiskRepository:
         if parent != (None if current is None else current.event_id):
             raise RepositoryConflictError("PAPER_NATIVE_VERIFIED_HEAD_REQUIRED")
         _next_machine(checked, _PaperMachineState() if current is None else current.machine)
+        self._check_risk(checked)
+        self._check_audited_records(writer, checked)
+        if _head(writer) != self._successor_audit_head(checked):
+            raise AuditIntegrityError("PAPER_NATIVE_UNPUBLISHED_RISK_HISTORY")
         payload = loads_strict(checked.to_bytes())
         audit = AuditLog(writer, self.owner.clock).append_pending(
             "PAPER_RISK_PUBLICATION", payload, self.context
@@ -544,3 +558,178 @@ class PaperRiskRepository:
         return outbox_pending(
             writer, self.owner.clock, self.context, PAPER_RISK_EVENT_KIND, payload, audit.sequence
         )
+
+    def _check_risk(self, value: PaperRiskEvent) -> None:
+        try:
+            if value.risk_codec == "ROOT":
+                if self._risk_graph is not None or value.risk_json is None:
+                    raise AuditIntegrityError("PAPER_NATIVE_GENESIS_ROOT_REQUIRED")
+                PaperRiskGraph(value.risk_json.encode("ascii"))
+            elif self._risk_graph is None:
+                raise AuditIntegrityError("PAPER_NATIVE_RISK_GENESIS_MISSING")
+            elif value.risk_codec == "STEP":
+                if value.risk_json is None:
+                    raise AuditIntegrityError("PAPER_NATIVE_RISK_STEP_MISSING")
+                self._risk_graph.prepare(value.risk_json.encode("ascii"))
+        except (ValueError, TypeError, InvalidCommit) as error:
+            raise AuditIntegrityError("PAPER_NATIVE_RISK_REPLAY_REFUSED") from error
+
+    def _advance_risk(self, value: PaperRiskEvent) -> None:
+        self._check_risk(value)
+        if value.risk_codec == "ROOT":
+            if value.risk_json is None:
+                raise AuditIntegrityError("PAPER_NATIVE_GENESIS_ROOT_REQUIRED")
+            self._risk_graph = PaperRiskGraph(value.risk_json.encode("ascii"))
+        elif value.risk_codec == "STEP":
+            graph = self._risk_graph
+            if graph is None or value.risk_json is None:
+                raise AuditIntegrityError("PAPER_NATIVE_RISK_STEP_MISSING")
+            raw = value.risk_json.encode("ascii")
+            prepared = graph.prepare(raw)
+            # Drop the installed replay pointer before its original mutable metadata
+            # commit, so a failed commit cannot leave a reusable half-published graph.
+            self._risk_graph = None
+            graph.commit(prepared, raw)
+            self._risk_graph = graph
+
+    def capture_source(
+        self, writer: WriterConnection, cut: PaperFinancialCut
+    ) -> NativePaperSourceV2:
+        """One actual verified Writer snapshot; no fresh valuation or approval."""
+        self._home(writer)
+        if writer.transaction_active:
+            raise RepositoryError("PAPER_NATIVE_COMMITTED_SNAPSHOT_REQUIRED")
+        self.check_complete(writer)
+        current, graph = self._publication, self._risk_graph
+        if current is None or graph is None:
+            raise RepositoryError("PAPER_NATIVE_RISK_GENESIS_MISSING")
+        economic = self._economic(writer, current.value, cut)
+        policy_json = economic.payload.get("policy_json")
+        if type(policy_json) is not str:
+            raise AuditIntegrityError("PAPER_NATIVE_ORIGINAL_POLICY_REQUIRED")
+        ledger = graph.ledger()
+        ledger_json = canonical_bytes(loads_strict(TypeAdapter(type(ledger)).dump_json(ledger)))
+        return NativePaperSourceV2(
+            version=2,
+            economic_source=NativePaperSource(
+                version=1, cut_json=encode_financial(cut).decode("ascii"), policy_json=policy_json
+            ),
+            economic_event_id=economic.event_id,
+            economic_audit_sequence=economic.audit_sequence,
+            risk_publication_id=current.event_id,
+            risk_revision=graph.revision,
+            risk_audit_head=graph.audit_head,
+            risk_ledger_json=ledger_json.decode("ascii"),
+        )
+
+    def publish_economic_pending(
+        self, writer: WriterConnection, cut: PaperFinancialCut, economic_event_id: str
+    ) -> str | None:
+        """Pair an actual venue financial successor in its ORIGINAL FULL unit.
+
+        A native risk genesis must already exist. Absence is not initialized here,
+        and this never creates a venue transition, risk decision or approval.
+        """
+        self._home(writer)
+        previous = self._publication
+        if previous is None:
+            return None
+        economic = self._event(writer, economic_event_id)
+        value = PaperRiskEvent(
+            format="trader.paper-risk-publication.v2",
+            operation="ECONOMIC",
+            parent_publication_id=previous.event_id,
+            policy_sha256=cut.policy_sha256,
+            economic_event_id=economic.event_id,
+            economic_audit_sequence=economic.audit_sequence,
+            economic_cut_sha256=sha256(encode_financial(cut)).hexdigest(),
+            risk_codec="UNCHANGED",
+            risk_json=None,
+            risk_payload_sha256=None,
+            risk_audit_sequences=(),
+            dispatch_previous_sha256=None,
+            dispatch_json=None,
+            effects={},
+            order_previous_sha256=None,
+            order_json=None,
+            order_evidence_json=None,
+            plan_origin_json=None,
+        )
+        return self.publish_pending(writer, value, cut)
+
+    def _risk_records(self, value: PaperRiskEvent) -> tuple[bytes, ...]:
+        if value.risk_codec == "UNCHANGED":
+            return ()
+        if value.risk_json is None:
+            raise AuditIntegrityError("PAPER_NATIVE_RISK_BODY_REQUIRED")
+        raw = value.risk_json.encode("ascii")
+        if value.risk_codec == "ROOT":
+            return PaperRiskGraph(raw).initial_records()
+        if self._risk_graph is None:
+            raise AuditIntegrityError("PAPER_NATIVE_RISK_GENESIS_MISSING")
+        return self._risk_graph.prepare(raw).records
+
+    def _check_audited_records(self, writer: WriterConnection, value: PaperRiskEvent) -> None:
+        records = self._risk_records(value)
+        if len(records) != len(value.risk_audit_sequences):
+            raise AuditIntegrityError("PAPER_NATIVE_RISK_AUDIT_ASSOCIATION_CHANGED")
+        audit = AuditLog(writer, self.owner.clock)
+        for raw, sequence in zip(records, value.risk_audit_sequences, strict=True):
+            record = checked_record(_audit_record(raw))
+            payload = audit.payload(sequence)
+            hashes = writer.query(
+                "SELECT action,book,component,database_name,risk_record_hash "
+                "FROM audit_log WHERE seq=?",
+                (sequence,),
+            )
+            if payload.get("record") != loads_strict(raw) or hashes != [
+                ("RISK_RECORD", "PAPER", "paper.risk", "paper.db", record.record_hash)
+            ]:
+                raise AuditIntegrityError("PAPER_NATIVE_INDEPENDENT_RECORD_ANCHOR_CHANGED")
+
+    def append_records_pending(
+        self, writer: WriterConnection, value: PaperRiskEvent
+    ) -> tuple[int, ...]:
+        """Append original sealed risk records without any Core-table projection.
+
+        The enclosing native publisher must still append the matching combined
+        event in this SAME transaction; no root/receipt is installed here.
+        """
+        self._home(writer)
+        if not writer.transaction_active:
+            raise RepositoryError("PAPER_RISK_CALLER_FULL_TRANSACTION_REQUIRED")
+        self._check_risk(value)
+        sequences = []
+        for raw in self._risk_records(value):
+            record = checked_record(_audit_record(raw))
+            if record.prev_hash != _head(writer):
+                raise RepositoryConflictError("PAPER_NATIVE_RISK_CHAIN_CHANGED")
+            head = AuditLog(writer, self.owner.clock).append_pending(
+                "RISK_RECORD",
+                {"record": loads_strict(raw)},
+                self.context,
+                risk_record_hash=record.record_hash,
+            )
+            sequences.append(head.sequence)
+        return tuple(sequences)
+
+    def _successor_audit_head(self, value: PaperRiskEvent) -> str:
+        if value.risk_codec == "ROOT":
+            if value.risk_json is None:
+                raise AuditIntegrityError("PAPER_NATIVE_RISK_BODY_REQUIRED")
+            return PaperRiskGraph(value.risk_json.encode("ascii")).audit_head
+        graph = self._risk_graph
+        if graph is None:
+            raise AuditIntegrityError("PAPER_NATIVE_RISK_GENESIS_MISSING")
+        if value.risk_codec == "STEP":
+            if value.risk_json is None:
+                raise AuditIntegrityError("PAPER_NATIVE_RISK_BODY_REQUIRED")
+            return graph.prepare(value.risk_json.encode("ascii")).head
+        return graph.audit_head
+
+    def check_complete(self, writer: WriterConnection) -> None:
+        """Orphan native risk records never leave an apparently current old root."""
+        self._home(writer)
+        expected = GENESIS_HASH if self._risk_graph is None else self._risk_graph.audit_head
+        if _head(writer) != expected:
+            raise AuditIntegrityError("PAPER_NATIVE_UNPUBLISHED_RISK_HISTORY")

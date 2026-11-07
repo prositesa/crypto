@@ -7,14 +7,16 @@ unchanged. Actual publication must still own the original paper.db FULL unit.
 
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import ClassVar, Literal
+from typing import TYPE_CHECKING, ClassVar, Literal
 
 from pydantic import ConfigDict, TypeAdapter
 
 from trader.risk.durable_state import (
     FinancialBook,
+    FinancialHead,
     FinancialStep,
     NativeFinancialState,
+    PreparedStep,
     _book_base,
     _check_cash,
     _check_reservations,
@@ -24,6 +26,7 @@ from trader.risk.durable_state import (
     _prepare_book_step,
     _receipt_anchor,
     audit_records,
+    body_digest,
     decode_step,
     durable_state,
 )
@@ -39,6 +42,9 @@ from trader.risk.memory_store import (
 from trader.risk.replay_scope import _snapshot_replay_scope
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.risk_intent import RiskBook
+
+if TYPE_CHECKING:
+    from trader_domain.risk_reservations import ReservationLedger
 
 
 @dataclass(frozen=True, slots=True)
@@ -235,3 +241,71 @@ def replay_paper_step(before: _Root, data: bytes, parent: str) -> _Root:
         before.clock,
         before.market,
     )
+
+
+class PaperRiskGraph:
+    """The one original bounded graph held by the actual native journal replayer.
+
+    This class contains verified DATA, not a financial owner, approval or writer.
+    Complete snapshots are restricted to restart/inspection; step checks are bounded.
+    """
+
+    def __init__(self, data: bytes) -> None:
+        decoded = decode_paper_root(data)
+        self._head = FinancialHead(decoded.financial, body_digest(data))
+
+    @property
+    def digest(self) -> str:
+        return self._head.digest
+
+    @property
+    def revision(self) -> int:
+        return self._head.revision
+
+    @property
+    def audit_head(self) -> str:
+        return self._head.head
+
+    def initial_records(self) -> tuple[bytes, ...]:
+        """Genesis/restart audit DATA only; normal steps use their own delta."""
+        return tuple(self._head.records)
+
+    def ledger(self) -> "ReservationLedger":
+        return self._head.ledger
+
+    def prepare(self, data: bytes) -> PreparedStep:
+        step = decode_paper_step(data)
+        if step.parent != self._head.digest:
+            raise InvalidCommit("native PAPER step parent changed")
+        with _snapshot_replay_scope():
+            return _prepare_book_step(self._head.base(), step)
+
+    def commit(self, prepared: PreparedStep, data: bytes) -> None:
+        # The native journal calls this only for its already-verified committed row.
+        # Pure model/graph mutation alone never establishes physical publication.
+        self._head.commit(prepared, body_digest(data))
+
+    def snapshot(self) -> bytes:
+        head = self._head
+        value = PaperRiskRoot(
+            "trader.paper-risk-root.v1",
+            NativeFinancialState(
+                1,
+                head.head,
+                (
+                    FinancialBook(
+                        RiskBook.PAPER,
+                        head.revision,
+                        head.states,
+                        head.ledger,
+                        tuple(head.cash_holds),
+                    ),
+                ),
+                tuple(head.receipts.items()),
+                tuple(head.contexts.items()),
+                tuple(head.records),
+            ),
+        )
+        data = _root_bytes(value)
+        decode_paper_root(data)
+        return data

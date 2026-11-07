@@ -30,6 +30,7 @@ from genesis, exactly as before.
 from __future__ import annotations
 
 import weakref
+from asyncio import get_running_loop
 from bisect import bisect_right
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -86,6 +87,7 @@ if TYPE_CHECKING:
         PaperFinancialPolicy,
         PaperFinancialSource,
     )
+    from trader_domain.risk_inputs import NativePaperSourceV2
 
 _KIND = "PAPER_TRANSITION_V1"
 _BATCH = 256
@@ -324,7 +326,7 @@ class PaperRepository:
         self.owner.call(bind)
 
     def risk_publication(self) -> PaperRiskPublication | None:
-        """Verified latest coordinates only; native risk-body replay remains required."""
+        """Verified journal coordinates/graph DATA, never an installed Risk owner."""
 
         def read(writer: WriterConnection) -> PaperRiskPublication | None:
             if self._risk is None:
@@ -409,6 +411,8 @@ class PaperRepository:
                         writer, event, self._financial_cut, self._risk_publication
                     )
                 self._after = event.sequence
+        if self._risk is not None:
+            self._risk.check_complete(writer)
         if self.financial is not None and self._unpublished:
             raise AuditIntegrityError("PAPER_FINANCIAL_NATIVE_HISTORY_NOT_FULLY_PUBLISHED")
         if self._risk_publication is not None and (
@@ -657,6 +661,25 @@ class PaperRepository:
 
     # -- reads -----------------------------------------------------------------------
 
+    def native_risk_source(self) -> NativePaperSourceV2:
+        """Capture only actual audited economic/risk roots in the same Writer view."""
+        try:
+            get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            raise RepositoryError("PAPER_NATIVE_SOURCE_WORKER_REQUIRED")
+
+        def read(writer: WriterConnection) -> NativePaperSourceV2:
+            if writer.transaction_active:
+                raise RepositoryError("PAPER_NATIVE_COMMITTED_SNAPSHOT_REQUIRED")
+            self._sync(writer, self._financial_scopes)
+            if self._risk is None or self._financial_cut is None:
+                raise RepositoryError("PAPER_NATIVE_RISK_OWNER_NOT_BOUND")
+            return self._risk.capture_source(writer, self._financial_cut)
+
+        return self.owner.call(read)
+
     def financial_cut(self) -> PaperFinancialCut | None:
         if self.financial is None:
             raise RepositoryError("PAPER_FINANCIAL_NOT_BOUND")
@@ -831,6 +854,12 @@ class PaperRepository:
             **body,
         }, stored
 
+    def _pair_native_economic(
+        self, writer: WriterConnection, cut: PaperFinancialCut, event_id: str
+    ) -> None:
+        if self._risk is not None:
+            self._risk.publish_economic_pending(writer, cut, event_id)
+
     def _commit_pending(
         self,
         writer: WriterConnection,
@@ -905,6 +934,7 @@ class PaperRepository:
                 writer, saved, financial_cut
             )
             known[published] = _Known(canonical_json(financial_payload), cut=financial_cut)
+            self._pair_native_economic(writer, financial_cut, published)
         return saved, known
 
     async def commit(self, transition: PaperTransition) -> PaperSaved:

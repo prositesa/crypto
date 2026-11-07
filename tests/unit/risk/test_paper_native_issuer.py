@@ -14,6 +14,7 @@ from tests.unit.risk.test_paper_native_inputs import native_source
 from trader.risk.cash import opening_cash_requirement_from_context
 from trader.risk.memory_store import InvalidCommit, _Book, _Root
 from trader.risk.native_paper import (
+    PaperRiskGraph,
     decode_paper_step,
     encode_paper_root,
     encode_paper_step,
@@ -382,3 +383,23 @@ def test_paper_step_refuses_live_or_virtual_graph_and_wrong_successor() -> None:
         encode_paper_step(before, before, "a" * 64)
     with pytest.raises(InvalidCommit, match="parent digest"):
         encode_paper_step(before, before, "not-a-digest")
+
+
+def test_original_graph_metadata_advances_only_the_checked_paper_step() -> None:
+    before = _paper_graph_data()
+    root_bytes = encode_paper_root(before)
+    old = before.books[RiskBook.PAPER]
+    after = replace(before, books=MappingProxyType({RiskBook.PAPER: replace(old, revision=1)}))
+    graph = PaperRiskGraph(root_bytes)
+    raw = encode_paper_step(before, after, graph.digest)
+    prepared = graph.prepare(raw)
+    assert graph.revision == 0
+    assert graph.snapshot() == root_bytes
+    assert graph.ledger() == old.ledger
+    graph.commit(prepared, raw)
+    assert graph.revision == 1
+    assert graph.snapshot() == encode_paper_root(after)
+    assert graph.digest == sha256(raw).hexdigest()
+    with pytest.raises(InvalidCommit, match="parent changed"):
+        graph.prepare(raw)
+    assert graph.revision == 1
